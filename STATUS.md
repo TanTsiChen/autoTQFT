@@ -59,6 +59,15 @@ a selected algorithm needs them; no new model or heavy scientific computation wa
 launched for this review. Whole-repository contraction, active-document
 completion and independent receiving of later increments remain open.
 
+The [engineering follow-through](docs/reports/p1r-release-target-review-2026-09-21.md#retired-identity-declarations-and-engineering-obligations--2026-09-26)
+closes the implemented solver/verifier-interface ticket and supersedes the old
+in-place `spine_id` backfill. Historical product coverage and the remote-CI
+decision remain open. Removal of 38 unused identity/subject declaration and
+schema files preserves current mathematical consumers and five complete
+matrix public reads, with all 35 original files unchanged. This is source-tree
+clutter removal, not executable reduction; the P1-R census and gap above stay
+unchanged.
+
 The [local return of published PRs 76–81](docs/reports/theory-incremental-receiving-2026-09-24.md#published-receiving-return--prs-7681)
 is closed after receiving main at `f620214b` and repairing two stale gauging
 test fixtures. The report records passing segmented receiving checks, not an

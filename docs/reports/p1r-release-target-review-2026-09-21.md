@@ -793,3 +793,74 @@ source-proof premises, finite partitions, complete coordinate requirements and
 the original scientific scopes remain. The one incoming historical section
 link is preserved. This is documentation maintenance, not executable savings
 or another mathematical qualification; Roadmap/checkpoint retain their owners.
+
+## Retired identity declarations and engineering obligations — 2026-09-26
+
+The review on `447cbc15` traces the old engineering tasks through current
+proposal/completion, closed proof, identity, retained evidence and consumers.
+It does not treat every old task as a first-release prerequisite or every
+large source as a deletion candidate.
+
+| Task | Evidence and disposition |
+| --- | --- |
+| `T-SV-EXEC` | The original implementation ticket is closed: explicit query kinds live in `completion.contract`; scalar construction/complete returns in `completion.scalar`; selection-independent retention in `evidence.scalar_batch`; scoped object/parent/batch proofs in `verification.closed_object` and `local_batch`; requested coverage/quotients in their separate owners. Current attempts and complete supplied matrix methods use these responsibilities, not the retired mixed legacy runner. Existing native qualification, fresh contract/archive controls and actual retained consumers support that boundary. Future research, ordinary defect repair and P1-R remain ongoing, not a perpetual interface-construction task. |
+| `AUD-9` | Superseded by the retained-result and separately scoped product/migration boundary. The task asked to fill null fields in historical v2 rows; those are not current research inputs. Original rows must not be rewritten merely to fill an old field. Any selected current membership needs actual identity evidence and a new qualified mapping, under `T-SPINE`/product scope. This is not a claim that the old join or coverage is complete. |
+| `T-SPINE` | Remains open/blocked at its original entry-level product coverage, not current source refactoring. The obsolete short-R identity results cannot be promoted by changing pointers. Earlier solver/P1-R notes on this task are not its coverage progress; event 2846 already corrected that misrouting. No remint or product authority is introduced. |
+| `AUD-5` | Remains queued. The original approximately 26-second suite is no longer the current scientific-kernel workload. The checked CI configuration runs privacy checks; the supported local push runs scientific checks. Promoting them to remote CI remains the explicit governance/infrastructure decision, not an implicitly authorized deployment or a missing category algorithm. |
+
+Closing the interface ticket does not discharge arbitrary-N completion,
+global matrix quotient, independent production-causality or product release.
+Those retain their own tasks and authority boundaries. The local/API zero-tool
+proposal transport is also retained: its allowed-information contract differs
+from the tools-on host, so absence of an active campaign is not evidence that
+the two implementations are interchangeable.
+
+Likewise, `verdicts@v1` is still emitted by the documented native batch
+classifier. Its output validation is not obsolete merely because the current
+search archive uses another boundary. Keep that live external-recognition
+contract rather than deleting scientifically meaningful checks by call counts.
+
+The analogous obsolete-framework residue is a closed set of **38 declaration
+and schema files**, **282,097 bytes /1,832 physical lines**, now removed:
+21 identity-domain declarations, 13 subject/artifact declarations, and four
+private identity/spine/origin schemas. Their loaders and proposal-product
+consumers were already retired. Static executable, shell, host and schema
+reference review found no remaining live consumer. The current Python/Julia
+identity owners use their explicit stored mathematical domains without these
+tables. No new registry, replacement file or compatibility dispatcher is added.
+
+The original A1 family records and two matrix/refinement mathematical fixtures
+mention the old declarations as provenance. They are preserved, not relabelled
+or rewritten. Current matrix-polynomial/native-refinement controls extract
+the complete mathematical values, not the obsolete registry envelope. The
+original A1 source `613ebcf9` is reachable in Git and contains its identity
+declaration. All removed files are recoverable from `447cbc15`; the diff is
+the exact deletion list. Historical reports and decisions retain their history.
+
+Qualification after removal:
+
+- identity envelopes, independent integer lattices and collision controls pass
+  in 1.342 s;
+- complete independent matrix-polynomial reconstruction, all 15 unit-position
+  masks, six ordered path-join tensors and 15 mathematical/claim mutations pass
+  in 4.245 s; the join controls cover 12,101 predicates including genuine
+  multiplicity three and noncommutative fusion;
+- request/bundle/receipt, normal-return and physical-archive controls pass in
+  0.044 /0.041 /0.106 s, retaining quantifiers, duplicates, typed failures,
+  root-last publication and no repair of completed evidence;
+- five original rank-7/17/18, multiplicity-3/16/17 category exports, actual task
+  preparation and worker reads pass in 6.160 s; all 35 original files remain
+  byte-identical with subprocess launch, reconstruction and current-source
+  lookup forbidden.
+
+The last check reuses the existing driver at
+`WORK/theory-release-reconciliation.8SpkYX8N/read_current_consumers.py`;
+its new output is `WORK/theory-declaration-retirement.qAcuCT40/current-consumers.json`.
+Temporary task inputs clean themselves up. No checkout, category copy, native
+proof, model study or independent downstream acceptance is created. Existing
+kernel qualification is not rerun for deletion of unused declarations.
+
+Self-review: this closes a finite obsolete-responsibility unit, not the physical
+P1-R gap. Executable source remains **454 /213,669** and the unchanged gap is
+**154 /93,669**. Do not select more miscellaneous JSON deletion as a substitute
+for the still-missing substantial, owner-coordinated implementation plan.

@@ -1909,7 +1909,7 @@ without automatically making it first-release work.
 
 | Work | Existing tasks | When it enters execution |
 | --- | --- | --- |
-| Complete discovery, symmetry, method-neutral proposal and solver interface | `T-DISCOVERY`, `T-SYM`, `T-AI-PROPOSE`, `T-SV-EXEC`, `T-LIT-KNOWLEDGE` | P1-A/P1-R now; generic R4 has the explicit P1-C delivery above. Literature-informed and answer-blind methods retain distinct input contracts. |
+| Complete discovery, symmetry and method-neutral proposal | `T-DISCOVERY`, `T-SYM`, `T-AI-PROPOSE`, `T-LIT-KNOWLEDGE` | P1-A/P1-R now; generic R4 has the explicit P1-C delivery above. Reuse the implemented solver/verifier boundary rather than reopening its original construction ticket. Literature-informed and answer-blind methods retain distinct input contracts. |
 | Mathematical foundations and exact group-tool reuse | `T-SCI-REF`, `T-GAP-CAP-AUDIT` | P0 global screening and each affected algorithm decision; use primary mathematical sources and fixed-workload controls, not a new generic CAS adapter. |
 | Continuing scientific and architecture review | `T-SCI-ARCH-REVIEW` | Review affected claims and whole responsibilities at substantial capability, external-design receiving and refactoring boundaries; review the combined public chain and active documents at a release candidate. Follow the [existing self-review rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review). Each bounded review produces findings and an execution correction; the ongoing maintenance task is not an indefinitely open release gate. The [2026-09-25 theory review is closed](reports/theory-scientific-architecture-review-2026-09-25.md), with scientific/architecture remediation and the all-active-document review still open. |
 | Contributed DSH construction-scope reconciliation | `T-DSH-P3` | The selected original-parent A4-in-S4 gauging and A–E receiving are qualified; general gauging and the old orbifold entry are not. First reconcile the original catalogue's condensation/gauging terminology and overlapping crossed-extension/equivariantization proposal with the actual mathematical operation and public consumers. A menu name or successful unsupported E2E is not a separate scientific or release obligation. The pointed Z2 x Z4 `extension` is not a general crossed extension. Preserve the historical task and genuine unfinished requirements; propose any task/scope change explicitly after this review rather than implementing an independent orbifold wrapper or silently declaring completion. |
@@ -1919,7 +1919,7 @@ without automatically making it first-release work.
 | External qualification, native-profile reproduction, mappings and negatives | `T-EXT-QUAL`, `T-EXT-CENSUS`, `T-EXT-OBJECT`, `T-EXT-NEG`, `T-DISC-REFS`, `AUD-13` | A named unresolved source-native assertion or complete-record comparison during P1; preserve closed FP/S+h controls. Full census/union remains later. Discharge the comparisons required by a selected external/novelty claim, not every historical comparison before every trial. |
 | Physical-mechanism research and full-chain qualification | `T-FULLCHAIN-MICROSCOPIC-TRANSFER`, `T-FULLCHAIN-F-2D-EVIDENCE` | The full-chain and numerical sessions own their remaining research/integration work. PR #43 supersedes the old source-specific `T-SESSION-INTEGRATION-REAL-E2E-20260914` task; its original nonresult remains in the publication-baseline report. Scoped ED/MPS and research deliveries do not establish useful two-dimensional scaling or unrestricted E2E capability. Theory supplies qualified category inputs without taking over blind numerical decisions. |
 | Characterization and realization applicability | `T-KB-CHAR`, `T-WITT` | Category-to-proposal and study integration on the independent full-chain branch, using the released lattice contract and public retained readers. Keep boundary/convention controls and no new-discovery prerequisite. |
-| Historical coverage/bindings and engineering-ticket reconciliation | `T-SPINE`, `AUD-9`, `AUD-5` | Audit relevance during P1-R; current runtime/document/gate defects are fixed in their owner, archived-data joins only under the selected immutable-data/product boundary. No automatic expanded CI or rewritten DB. |
+| Historical product coverage and CI decision | `T-SPINE`, `AUD-5` | Historical entry-level coverage remains open for the selected product/migration claim, not ordinary research. Remote scientific CI requires the existing governance/infrastructure decision; local scientific validation is implemented. `AUD-9`'s in-place legacy-field backfill is superseded, not a reason to rewrite original DBs or restore a retired registry. |
 | Blind product regeneration, whole-union closure and activation | `T-50`, `T-45`, `T-STAGE1-RELEASE`, `T-PRODUCT-COMP` | Later reviewed product/release scope. The integrated Stage-I contract retains its selected discovery and complete external-union obligations; trial search does not inherit them. |
 
 #### First-release task scope
@@ -1949,6 +1949,15 @@ not a promise to execute every old experimental plan later.
 No new missing first-release algorithm was established by this four-task review.
 A reproduced defect or demonstrated missing research capability can change
 that assessment; an open broader classification question cannot by itself.
+
+The [engineering-obligation review](reports/p1r-release-target-review-2026-09-21.md#retired-identity-declarations-and-engineering-obligations--2026-09-26)
+closes `T-SV-EXEC` at its implemented request/complete-return/verification
+boundary and supersedes `AUD-9`'s obsolete in-place backfill. This does not
+complete `T-SPINE`, general matrix census/quotient work, producer-independent
+causality, product activation or all-repository refactoring. `AUD-5` remains
+queued for its explicit remote-CI decision, not automatic infrastructure work
+or an M3 blocker. The 38 unused candidate declarations found along that chain
+are removed; actual identity and independent mathematical consumers remain.
 
 AUD-2's original missing-version attribution is closed by the existing
 runtime observation and result bindings, qualified on 2026-09-21; see the

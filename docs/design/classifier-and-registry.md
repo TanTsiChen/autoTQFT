@@ -1,110 +1,80 @@
-# Classifier and framework registry — design sketch
+# Classification and profile boundaries
 
-Companion to [ADR 0011](../decisions/0011-verifier-as-classifier-scope-hierarchy-julia-engine.md). A
-concrete sketch of the L1 profile interface and the L2 classifier, so a new mathematical framework
-plugs in without touching the exact substrate (L0) or the classifier driver (L2). This is a design
-note (not a decision); the current fusion/modular region is the first registered profile.
+Reviewed: 2026-09-25 against the current exact consumers. This document keeps
+[ADR 0011](../decisions/0011-verifier-as-classifier-scope-hierarchy-julia-engine.md)'s
+distinction between exact mathematics, a selected proposition and classification.
+It is not an implemented generic framework registry or a requirement to build
+one. Current release scope and remaining work belong to the
+[roadmap](../ROADMAP.md#first-matrix-research-release).
 
-This early sketch is not the current product schema. ADRs 0025 and 0028--0033
-separate intrinsic typed claims, construction/family lineage, external-source
-assessments, and novelty; `named-family` and `NOVEL` are therefore not generic
-intrinsic classifier fields. See
+## The current research chain
+
+| Responsibility | Current owner and boundary |
+| --- | --- |
+| Complete presentation | [Category contract](../../prototype/autotqft/evidence/category_contract.py): exact N/F or N/F/R, scalar or genuine matrix coordinates, all required multiplicity/unit/zero entries. A complete fusion presentation need not carry R. |
+| Exact validity | [Closed-object verification](../../prototype/autotqft/verification/closed_object.py): complete predicates for the selected supplied presentation, through qualified exact kernels or sufficient certificates. This does not complete arbitrary N or prove all its categorifications. |
+| Additional categorical structure | [Refinement profiles](categorical-refinement-profiles.md): each pivotal, spherical, balanced, ribbon or unitary claim has its own subject, premises and witness/completeness scope. A checked NF/NFR object does not automatically acquire all these structures. |
+| Scoped identity | [Presentation comparison](../../prototype/autotqft/identity/presentation_pair.py) and the declared scalar/finite-partition owners: preserve exact equivalence evidence and unresolved comparisons. Validity neither supplies identity nor proves novelty. |
+| Retention and consumers | [Complete-result evidence](../../prototype/autotqft/evidence/finite_symmetry.py): retain the proved data and its original proof/identity scope; unknown identity does not turn a valid research output into an invalid category. Product admission is separate. |
+
+Construction, supplied input and generated-method research reach these same
+scientific owners. A constructor name, a successful process, an external match
+or a model's report is not a validity proof. Source-informed studies remain
+distinct from source-blind discovery and the later product/annex policy.
+
+## Outcomes name their proposition
+
+A verified failure of a required equation can refute **that complete
+presentation**. It does not refute every F/R completion of the same ring.
+Malformed/incomplete inputs, unsupported cases, timeouts, resource limits and
+implementation failures remain their typed nonresults, not mathematical
+refutations. See the [receipt owner](../../prototype/autotqft/verification/receipt.py).
+
+An already valid fusion or braided object is not disproved merely because a
+stronger structure was not supplied, not found or not supported. A failed
+candidate positive metric is not a proof of non-unitarizability. A failed
+internal derivation of modular data must not erase a proved lower rung.
+
+The finite list of **profile names** is not a finite classification of
+categories. Neither multiplicity-free input nor the existence of exact
+polynomial equations establishes practical classification/completion at
+arbitrary rank. High-rank/multiplicity research selects useful candidates and
+mathematical reductions; bounded enumeration retains its explicit domain.
+
+## Existing scalar classification is a narrower consumer
+
+[Verify.jl](../../prototype/jl/src/Verify.jl)'s scalar modular consumer first
+checks the complete lower fusion/braided rungs. It uses exact double braiding
+for transparency and keeps pseudo-unitarity distinct from compatible unitary
+structure. On its qualified pseudo-unitary branch it derives and checks
+canonical modular data; a positive result is not automatically a UMTC proof.
+Outside that branch, absent pivotal/spherical/ribbon evidence is not supplied
+by an N/F/R filename or by a modular fingerprint.
+
+This scalar consumer must not be advertised as the general matrix refinement
+classifier. Matrix validity, selected supplied refinement witnesses and
+matrix equivalence have their own implemented scopes and open requirements
+in the refinement/multiplicity designs. A local checker is also not a released
+all-child enumerator or product writer.
+
+Exact arithmetic, independent corroboration and formal proof are separate
+assurance claims. An available SymPy/native control for one proposition does
+not qualify every matrix profile, and generated Lean text is not a checked
+proof. Recognition of an exact candidate from external decimals proves neither
+its equality to the finite-decimal source nor blind-product provenance.
+
+## Wider frameworks and physical interpretation
+
+The earlier SPT/invertible/cobordism examples remain possible future scientific
+domains, not current capabilities or empty modules to implement now. A real
+new consumer must first name its input, equations, typed outcomes and evidence;
+reuse existing exact/evidence tools where suitable. Do not add a registry,
+parallel classifier or shared research-memory layer merely to illustrate
+extensibility.
+
+Intrinsic properties, construction/family lineage, external-source agreement
+and novelty remain separate under
 [characterization and lineage](characterization-and-construction-lineage.md).
-
-## The profile interface (L1)
-
-A **profile** registers one mathematical framework. It is a module exposing:
-
-| field / op | meaning |
-|---|---|
-| `representation` | what data defines an object (fusion: `labels, unit, N, F, R`; SPT: a group `G` + cocycle `ω ∈ H^{d+1}(G,U(1))`; …) |
-| `parse(input) → object \| INPUT_INVALID` | typed input → internal object; malformed/incomplete input is flagged, not classified |
-| `consistency(object) → :consistent \| (:inconsistent, reason) \| (:unresolved, state)` | the framework's axioms (pentagon+hexagon; cocycle condition; …). **`:inconsistent` is the only source of `DISPROVED`**; `:unresolved` covers TIMEOUT / unsupported input / implementation failure and NEVER maps to `DISPROVED`. |
-| `classify(object) → (type_tag, invariants)` | place a *consistent* object in this framework's type lattice + compute its invariants |
-| `type_lattice` | the enumerable classes (nodes) and their partial order |
-| `invariants` | exact intrinsic facts owned by the selected profile; construction lineage, external family labels, and novelty remain separate typed claims |
-| `grade(check) → :E2 \| :E3 \| :E4` | the trust basis of each check (exact / cross-checked / Lean) |
-
-**Invariant:** `consistency` checks the supplied complete presentation, not
-whether its underlying ring admits any categorification. Refuting one supplied
-F/R table does not refute all completions. `classify` never emits `DISPROVED`
-for a consistent object merely because it is outside a selected profile.
-
-## The classifier (L2)
-
-```
-classify(typed_input):
-    P   = route(typed_input.type_tags.framework)     # pick the registered profile
-    obj = P.parse(typed_input)                        # -> INPUT_INVALID / INPUT_INCOMPLETE on bad data
-    c   = P.consistency(obj)
-    c.tag == :inconsistent && return DISPROVED(c.reason)   # the only DISPROVED
-    c.tag == :unresolved   && return OPERATIONAL(c.state)  # TIMEOUT / UNSUPPORTED /
-                                                           # implementation failure
-    (type, inv) = P.classify(obj)                     # place in the lattice
-    return certificate(type, inv, grade)              # E2/E3/E4 per check; Lean apex
-```
-
-Only `:inconsistent` returns `DISPROVED`; `:unresolved` returns the operational verdict —
-invariant 3 (no verdict collapse, AGENTS.md): TIMEOUT, unsupported input and implementation
-failure are operational states, never refutation or acceptance.
-
-Grading, Lean (E4), and propose/verify are orthogonal to the framework — they wrap every profile.
-
-## First registered profile — fusion/modular (the current region)
-
-- **representation:** `(labels, unit, N, F, R)` — AnyonWiki NumericCategories,
-  from which full-precision recognition proposes exact QQBar candidates
-  (`prototype/export_spec.py` + `db_numeric_categories.recognize_minpoly_hp`).
-  Exact verification applies to the candidate; it does not prove equality to
-  an external finite-decimal source value.
-  Caveat: recognition-from-external-numerics is a VALIDATION-side tool (answer-key/annex lane);
-  production entries carry `f_r_origin=solver` (kb-schema-and-implementation.md ruling 2026-07-20).
-- **consistency:** pentagon (`verify_fusion_category`) + hexagon (`verify_braided`) + a non-degenerate
-  F-bubble. Exact over Nemo `QQBar`.
-- **type_lattice** (finite, enumerable — the point of scoping to categorifiable + semisimple +
-  multiplicity-free data):
-  ```
-  fusion parent ──▶ pivotal children ──▶ spherical children
-        │
-        └─(braiding)─▶ braided parent ──▶ balanced children ──▶ ribbon children
-                                                               │
-                                                               └─▶ modular
-      orthogonal evidence axes: pseudo-unitarity; compatible unitary structure
-  ```
-  The complete proposed child quantifiers are specified in
-  [categorical-refinement-profiles.md](categorical-refinement-profiles.md);
-  ADR 0018 accepts their scope, while their schemas, checkers, equivalence, and
-  enumeration remain to be implemented.
-  det-S gate, split criterion: symmetric vs pre-modular is decided by the Muger center
-  (symmetric = EVERY object transparent; pre-modular = a proper transparent subcategory);
-  det S ≠ 0 → modular.
-  Axis gate, labeled honestly: the implemented PSEUDO-unitarity flag is the
-  global equality `sum squared_norm(a) == FPdim(C)`, with
-  `squared_norm(a)=1/(bubble(a) bubble(a*))`. Unitarizability ("a compatible
-  unitary structure EXISTS") is strictly stronger.
-- **classify:** `prototype/jl/src/Verify.jl::verify_modular` — prove the lower
-  rung first. On the pseudo-unitary branch, use the canonical spherical
-  dimensions to derive twist and S and tag `MTC_pseudounitary`; the UMTC profile
-  additionally requires a separate compatible-unitary-structure proof. On the
-  non-pseudo branch, `(N,F,R)` supports braided/Müger-center tags only until
-  explicit pivotal/spherical/ribbon data are supplied.
-- **invariants (R5):** central charge `e^{2πic/8}` (Gauss sum), rank,
-  number field, and Galois orbit. Construction-family lineage and novelty are
-  separately typed claims; neither is an intrinsic classifier invariant.
-- **grade:** E2 (exact QQBar) now; E3 (sympy cross-check) available; E4 (Lean) the apex.
-
-## Adding a framework (illustration, not implemented)
-
-**SPT / invertible (SPT, TI):** `representation = (G, ω)`; `consistency` = the cocycle / cobordism
-condition; `type_lattice` = the cohomology / cobordism classes; `invariants` = the class + partition
-function on generating manifolds. Different math framework (cohomology / K-theory), NOT fusion
-categories — plugs in at L1, reusing L0 (exact substrate) and L2 (the driver). See ADR 0011 for the
-scope hierarchy (topological order → UMTC; SPT/invertible → cobordism; SET → G-crossed; fermionic → K-theory).
-
-## Boundaries preserved
-
-- **L0** exact substrate (Julia/Nemo/Hecke/Calcium + Lean) is framework-agnostic and shared.
-- **`DISPROVED` = inconsistent** (fails the framework's own axioms), never "off one profile".
-- The registry classifies **theories** (math objects); **models** (physical lattice realisations) are
-  L4, a separate realization map.
-- Design the seam now; **implement only the current region** (no empty framework stubs).
+A fingerprint match is not exact category identity. A mathematical category
+proof is not a lattice realization or numerical topological-order proof:
+the full-chain and numerical sessions retain those responsibilities.

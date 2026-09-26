@@ -207,15 +207,15 @@ pass or a requirement to change the file.
 | [docs/design/agent-harness.md](../../docs/design/agent-harness.md) | 84 | Corrected here: current matrix/method research and distinct role boundaries. |
 | [docs/design/agentic-theory-control-and-proposal-experiments.md](../../docs/design/agentic-theory-control-and-proposal-experiments.md) | 500 | Check complete-data and method-research roles, baseline/yield tests, grants and no compulsory memory trial. |
 | [docs/design/anyonwiki-sl2-source-blind-product-projection-and-comparison.md](../../docs/design/anyonwiki-sl2-source-blind-product-projection-and-comparison.md) | 212 | Retain source-blind and external-comparison scopes; reconcile actual producer/consumer paths. |
-| [docs/design/categorical-refinement-profiles.md](../../docs/design/categorical-refinement-profiles.md) | 524 | Preserve advertised unitary/pivotal/ribbon/modular premises and unsupported cases. |
+| [docs/design/categorical-refinement-profiles.md](../../docs/design/categorical-refinement-profiles.md) | 524 | [Current-owner reconciliation](#classification-refinement-and-storage-boundaries) separates retained predicates/scalar completeness from retired adapters and open matrix/product scope; no new theorem audit. |
 | [docs/design/category-proposal-input.md](../../docs/design/category-proposal-input.md) | 676 | Check complete NF/NFR, multiplicities, bases, construction information and physical nonpredictions. |
 | [docs/design/characterization-and-construction-lineage.md](../../docs/design/characterization-and-construction-lineage.md) | 189 | Keep intrinsic claims, construction provenance, source match and novelty distinct. |
-| [docs/design/classifier-and-registry.md](../../docs/design/classifier-and-registry.md) | 110 | Mixed early/current design: move live requirements to their owner before retirement or consolidation. |
+| [docs/design/classifier-and-registry.md](../../docs/design/classifier-and-registry.md) | 110 | [Reconciled](#classification-refinement-and-storage-boundaries) against complete matrix validity, narrower scalar classification and current exact owners; no compulsory registry or generic-classification claim. |
 | [docs/design/equivalence-v2-candidate-pair-decision.md](../../docs/design/equivalence-v2-candidate-pair-decision.md) | 456 | Check exact selected equivalence scope, unresolved outcomes and actual retained kernel responsibilities. |
 | [docs/design/external-database-scientific-benchmark-completeness.md](../../docs/design/external-database-scientific-benchmark-completeness.md) | 245 | Preserve bounded validation and distinct complete-reproduction obligations without universal blocking. |
 | [docs/design/external-source-snapshot-authentication-and-provenance-firewall.md](../../docs/design/external-source-snapshot-authentication-and-provenance-firewall.md) | 169 | Check source authority/access boundaries; no unnecessary current-code locks. |
 | [docs/design/first-round-numerical-protocol.md](../../docs/design/first-round-numerical-protocol.md) | 2467 | Co-review actual numerical release data, accuracy, coverage and decision scope with numerical owner. |
-| [docs/design/kb-schema-and-implementation.md](../../docs/design/kb-schema-and-implementation.md) | 313 | Mixed historical/current requirements: retain pending science, isolate obsolete schema and product mechanics. |
+| [docs/design/kb-schema-and-implementation.md](../../docs/design/kb-schema-and-implementation.md) | 313 | [Reconciled](#classification-refinement-and-storage-boundaries): current research retention is separate from historical encoding and future product requirements; retired DAG/assembly protocols are not pending cuts. |
 | [docs/design/lattice-contract-consumer-requirements.md](../../docs/design/lattice-contract-consumer-requirements.md) | 657 | Check category-to-lattice and physical-to-numerics requirements against actual consumers. |
 | [docs/design/lattice-model-authoring-template.md](../../docs/design/lattice-model-authoring-template.md) | 102 | Verify authoring fields and examples against the current physical model contract. |
 | [docs/design/lattice-model-contract-draft.md](../../docs/design/lattice-model-contract-draft.md) | 493 | Keep physical semantics distinct from target rationale, requests and evidence. |
@@ -469,3 +469,42 @@ owners retain distinct completion, zero-stratum, independent polynomial,
 proof-replay and external-source responsibilities; file size or matching
 outputs do not establish redundancy. The whole active-document semantic pass
 and whole P1-A/P1-R closeout remain open.
+
+### Classification, refinement and storage boundaries
+
+The current-owner review over `09f9d0e1` corrects three active designs against
+the actual complete-object, receipt, identity/evidence and native refinement
+owners. This is an implementation/scope reconciliation, not a new mathematical
+qualification of every cited theorem or an all-120-document pass.
+
+- The classifier sketch had presented the old scalar/multiplicity-free region
+  and an abstract profile registry as the current system, with an ambiguous
+  finite-classification claim. The current chain supports complete matrix
+  validity; the scalar modular classifier, refinement predicates and exact
+  identity remain separately scoped. Future frameworks do not require empty
+  registries or a common memory layer.
+- The refinement design still called removed Atlas primary/single-child
+  adapters current. Source and retirement history (`57eb58ef3`, `a491286d2`)
+  show their replacement by direct exact owners, not a reason to restore an
+  old protocol. Full equations, scalar character/count/orbit/lineage work and
+  the outstanding matrix/metric/atomic-child obligations remain. Both
+  hexagons qualify the braided rung; an advertised Müger-center classification
+  requires its separate computation, not an extra universal admission gate.
+- The KB design still said the physical DAG and successor assembly/session
+  cluster remained to be retired, although `983573062` already removed it.
+  Its historical schemas/DDL and separately authorized product/genesis rules
+  are now clearly distinguished from current complete-result retention.
+  The historical `f_r_origin=solver` spelling does not require generic solving
+  instead of constructive mathematics or erase actual method provenance.
+
+The selected existing native function names and consumers were inspected;
+their retained mathematical tests were not rerun for these prose edits. Local
+links, reference bindings, ledger, privacy and diff checks are the applicable
+controls: **566 selected local links** and **73 registered reference bindings**
+pass, with unchanged source lifecycle coverage. The first link probe rejected
+a valid directory link because it required every target to be a file; the
+corrected probe accepts directory targets without a heading. That was a probe
+error, not a repository defect. No implementation, original scientific data, lifecycle labels,
+release quantifiers or receiving status change, and no executable reduction
+is claimed. Broader active-document review and the sufficient whole-owner
+P1-R replacement plan remain open.

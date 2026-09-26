@@ -1079,3 +1079,84 @@ cut or failed replacement proposal is counted as executable contraction.
 The sufficient owner-coordinated replacement plan and actual later receiving
 remain open. A demonstrated high-multiplicity research obstacle takes priority
 over further general audits or speculative cuts at this boundary.
+
+## One generator-derived representation constructor — 2026-09-26
+
+Commit `319fa77e` removes the separate `dihedral` complete-construction
+entrypoint and `_dihedral_modules` precursor. The public finite-symmetry route
+now calls `group_representation("dihedral", n)`, which owns the charge modules,
+complete intertwiners, F/R construction and optional original-gauge group,
+module, splitting-basis and metric data. The cheap dense N-only operation
+shares that module source; it does not construct F/R. No wrapper, alias,
+second proposal format or completed-data conversion is introduced.
+
+The public labels, row-major inclusion basis, complete data and default
+ring/category descriptions are preserved. The former low-level generic
+dihedral producer's separate renaming and column-major convention are retired,
+not maintained as another mode. Current direct callers and native controls
+use the public convention. Original completed presentations remain readable
+without reconstruction; their producing source remains in Git.
+
+The full-group Reynolds and monomial-generator Hom methods are **not**
+interchangeable responsibilities: they have different admissible actions and
+proof premises. Both remain, as do the complete F/R kernel, independent full
+linear-system oracle, exact group/character controls and all-coordinate
+verification. Native fixtures replace obsolete producer-byte fingerprints
+with complete source-to-emission equality and the existing full scientific
+checks, not newly minted fingerprints. The independent dihedral character
+control also covers n=13, used by the native test outside the public window.
+
+Complete before/after comparison passes for all ten public parameters n=3..12,
+including dense N, every F/R coordinate and all construction data. The A4
+(maximum multiplicity 2), affine degree-5 (maximum 3) and dicyclic n=2/3
+complete outputs are also unchanged. These differential checks compare
+implementations, not independent mathematical proofs.
+The focused proposal, typed-failure, product/subcategory and actual
+category-to-lattice task/worker tests pass **36 tests in 45.171 s**.
+Six additional complete controls pass in **188.51 s**, maximum RSS
+**1,481,293,824 bytes**, zero swaps: original module/character decoding,
+full dihedral splitting/recoupling/metric checks, independent generator-Hom
+linear systems, positive/negative Python verification, twelve original/gauged
+Python/native identity comparisons and complete parent-bound batch consumers.
+
+The native suite initially fails on both the predecessor `0be031cd` and
+`319fa77e`: it assumes that the four mathematical progress phases are the
+entire event stream. Actual mathematical totals remain **138 /94 /1,846 /356**;
+additional coordinate-count and coefficient-home operations explain the
+failure. The same control also pins a historical first-counterexample traversal
+and an obsolete incomplete-input sentence. This is test-contract drift, not
+evidence of a new category failure or missing predicates.
+
+Follow-up `e1d831ae` preserves the full mathematical phases/denominators,
+requires exact source/emitter round trips, and replays both scalar-coordinate
+and multiplicity-block counterexamples directly. Missing F remains
+`INPUT_INCOMPLETE`, never a mathematical refutation. Auxiliary events,
+traversal order and explanatory wording do not define scientific acceptance.
+The analogous gate controls already compare selected operations' actual
+start/return events rather than a sealed event list; they need no change.
+No trusted verifier, mathematics or category output changes in this follow-up.
+
+The final native suite passes in **36.67 s**, maximum RSS
+**2,068,348,928 bytes**, zero swaps. It checks complete A4 and affine matrix
+N/F/R, adverse/incomplete cases, the three dihedral and three dicyclic scalar
+controls, full pentagon/hexagon verification and symmetric classification.
+The frozen production tree is `319fa77e`; the exact tested control file matches
+`e1d831ae`. Lifecycle, 73 scientific-reference bindings, privacy and diff checks
+pass. The full development gate and independent receiving were not rerun.
+
+Together the changes remove **78 executable lines**, no files added or
+removed: **454 /213,983**, still **154 /93,983** above the unchanged whole-repo
+ceilings. This is a small completed responsibility replacement, not a new
+high-rank capability, demonstrated speedup or sufficient whole-gap plan.
+Conclude this unit; do not allocate another wrapper/gauge optimization by default.
+The high-multiplicity research chain, actual receiving and owner-coordinated
+whole-responsibility plan remain the release priorities.
+
+`WORK/theory-representation-owner.3zrUWjsH` retains approximately **156 KiB**
+of compressed logs, launchers, comparison drivers and terminal statuses,
+including the initial test failures. All workers and passive watchers ended.
+Two 92-MiB source snapshots and disposable comparison JSON/control copies were
+removed after process/open-file checks; actual sources remain in the three Git
+commits above. Reproduction regenerates the temporary before/after inputs
+through the retained drivers. No original DB, proof, shared environment or
+other-owner working material was changed.

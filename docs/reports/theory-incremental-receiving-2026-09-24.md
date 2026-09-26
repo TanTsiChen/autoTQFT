@@ -13,106 +13,46 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
-Implementation through `ab5a9a7b` and guidance through `447cbc15` are now
-**locally received**, in A–E implementation batches and F documentation at
-`6fb80af8`. The [receiver's report](theory-increment-receiving-2026-09-26.md)
-owns the exact accepting commits, source scopes, independent checks and
-limitations. Earlier receiving is published through main `1daef8c4`; the
-later local return does not itself imply publication. Do not repeat either
-set of closed checks or treat their historical pending paragraphs below as
-current work.
+Implementation through `ab5a9a7b` and guidance through `447cbc15` are
+**locally received** at `6fb80af8`; the [receiver report](theory-increment-receiving-2026-09-26.md)
+owns accepting commits, scope and checks. Earlier receiving is published through
+main `1daef8c4`. Do not rerun those closed batches or interpret historical
+pending paragraphs below as new work. Local receiving is not publication.
 
-The next bounded deltas start with `c3ae0d7f`: retirement of 38 unused identity/subject
-declarations and schemas, with engineering-ticket reconciliation. Its
-[qualification](p1r-release-target-review-2026-09-21.md#retired-identity-declarations-and-engineering-obligations--2026-09-26)
-preserves live identity/math, original A1 records and mathematical fixtures,
-and five complete public category consumers. Review the actual deleted-file
-dependencies and affected reads on the receiving head; it changes no executable
-or mathematical contract and requires no model trial, numerical solve,
-category reconstruction or original-DB migration. This newer cleanup is not
-accepted by the earlier return.
+The current sender implementation cutoff is `e1d831ae`. The following are the
+actual pending responsibilities, grouped for review rather than independent
+cherry-pick instructions. Inspect dependencies and integrate in source order;
+do not merge unrelated work or overwrite the receiver's owned changes.
 
-The subsequent `d034c243` corrects the actual whole theory owner map and
-already-completed receiving descriptions; it changes no executable science.
-Source `405f7b59` fixes a real high-multiplicity method-intake limit using the
-existing launch grant; `966cd525` then removes admitted experimental output
-copies and reads failure feedback from the original proof. See the [bounded intake delivery](#launch-scoped-complete-input-delivery--2026-09-26)
-for source, tests and the remaining receiving action. These increments are
-not received by `6fb80af8`; neither is an instruction to merge unrelated work.
+| Pending responsibility | Implementation and qualification | Affected receiving check |
+| --- | --- | --- |
+| Unused declarations | `c3ae0d7f`: [38 declarations/schemas retired](p1r-release-target-review-2026-09-21.md#retired-identity-declarations-and-engineering-obligations--2026-09-26), live mathematics retained | Removed-file dependencies and original complete reads; no category reconstruction or DB conversion |
+| Launch-scoped complete method input | `405f7b59`, `966cd525`: [input bounds and original-proof ownership](#launch-scoped-complete-input-delivery--2026-09-26) | Complete high-multiplicity intake under the existing launch grant; typed failure and feedback, without duplicate output copies |
+| Retained selection and cross-program comparison | `0f71a32b`: [streamed checked inputs](p1r-release-target-review-2026-09-21.md#streaming-retained-category-inputs--2026-09-26); `10e7d17c`: [proved matrix pairs across programs](method-development-loop-2026-09-17.md#cross-program-matrix-research-comparison--2026-09-26) | Listing/selection, structured/generated NF/NFR parents, original proof joins and method-local accounting |
+| Complete product and representation construction | `fc5e988e`: [one product proposal](#complete-product-proposal-contraction--2026-09-26); `319fa77e` and `e1d831ae`: [one dihedral constructor and qualified controls](#representation-constructor-receiving--2026-09-26) | Complete scalar/matrix products, public family dispatch and unchanged group/module/basis/metric delivery; migrate direct calls, not original data |
+| Mathematical inputs and atomic method publication | `30b7e307`: [retained proof inputs](#retained-mathematical-method-inputs--2026-09-26); `7c57e174`: [publication before registration](#complete-method-input-publication-receiving--2026-09-26) | Authorized source-input reuse, malformed/failed writes, retry and manifest accounting |
+| Complete-coordinate and nonresult feedback | `c8180fc2`: [shared coordinate accounting](#complete-coordinate-feedback-receiving--2026-09-26); `b3f9f1f8`: [original exact-stage diagnostics](#recorded-nonresult-feedback-receiving--2026-09-26) | Missing matrix data, operational/nonresult diagnostics, explicit revision, authorized history and final accounting |
+| Current guidance | Associated documentation commits after `447cbc15`, including the current source/qualification records | Co-review complete NF/NFR, actual module/command ownership, selected independent assurance, research versus future product protocols and the unchanged whole-repository goal |
 
-The subsequent [design-authority guidance correction](active-documentation-inventory-2026-09-24.md#design-authority-and-validation-guidance--2026-09-26)
-removes obsolete gate-inventory and harvest-commit instructions from three
-current guides. Shared-document receiving should preserve the actual
-claim-selected gate policy and product/research distinction; there is no
-executable gate or scientific acceptance change and no new full-chain or
-numerical implementation requested.
-
-The following [assurance-guidance correction](active-documentation-inventory-2026-09-24.md#scientific-assurance-guidance--2026-09-26)
-replaces blanket language/engine-based E3 claims with the actual independent
-components and checked scope. Receiving should preserve stricter selected
-profiles and historical evidence; this changes no verifier predicate, result
-grade, product authority or required per-candidate execution. Its only
-executable-source edit is the finite differential's explanatory docstring.
-
-Source `0f71a32b` then [streams checked retained inputs](p1r-release-target-review-2026-09-21.md#streaming-retained-category-inputs--2026-09-26)
-instead of retaining the whole pool's F/R before selection. Public responses
-and data formats are unchanged. The internal `retained_roots` Python API now
-yields checked rows; current consumers explicitly collect only the data they
-need and retain public ordering at the consumer. All in-repository callers
-are migrated. Focused, full worker (45 tests), finite-symmetry, three selected
-method and original-input checks pass on the fixed source. Receiving should check listing with/without
-structure, explicit matrix selection, bounded default pairing, gauging and
-generated-method inputs on its combined head. No category reconstruction,
-new model campaign, original-DB conversion or numerical implementation change
-is requested. This is not accepted by the earlier `6fb80af8` return.
-
-The [core/write guidance review](active-documentation-inventory-2026-09-24.md#core-vocabulary-and-write-boundaries--2026-09-26)
-over `86ee4642` corrects `CORE_MODEL`, `WRITE_PROTOCOL_AND_INTEGRITY`, the
-schema-stub guide and documentation map. Shared-document review should preserve
-the actual untrusted LLM/method role, current complete-result byte/read
-contracts and separate future product scope. No named generic record, registry,
-signature or writer layer is added to current research. No executable, schema,
-original data or numerical behavior changes; this is not all-active-document
-completion or actual receiving of these later corrections.
-
-The [matrix/witness contract correction](active-documentation-inventory-2026-09-24.md#matrix-and-witness-contracts--2026-09-26)
-aligns the three mathematical guides and the witness header with current
-research use, numerical-versus-exact evidence and shared-compiler assurance.
-No executable statement, mathematical acceptance or original evidence changes;
-receive this as guidance, not a new pair algorithm or product rule release.
-
-Source `10e7d17c` then removes the shared pair verb's same-program restriction
-for already proved same-run matrix candidates. The [cross-program study](method-development-loop-2026-09-17.md#cross-program-matrix-research-comparison--2026-09-26)
-records passing bounded controls and the complete fixed-source NF/NFR consumer
-qualification (592.543 s). Receiving should check producer-owned fresh
-validation, a structured/generated NF/NFR pair, original proof/constructor
-joins and method-local feedback counts on the combined head. The existing C7
-and public category format are unchanged; no numerical implementation or new
-identity framework is requested. This later increment is not accepted by the
-earlier receiving cutoff.
-
-The subsequent [external-comparison/benchmark reconciliation](active-documentation-inventory-2026-09-24.md#external-comparison-and-benchmark-scope--2026-09-26)
-corrects obsolete causal-package prerequisites and dual-implementation claims,
-and separates ordinary research from proposed collection/product protocols.
-Four bounded source/projection/comparison/failure controls and five CLI help
-paths pass; no executable or mathematical acceptance change is delivered.
-Shared-document review should preserve the current M3 scope, useful exact
-local conclusions, source-blind access and complete external-union obligations
-at their respective claims. This asks for no numerical/lattice implementation,
-new evaluation service, source capture or category recomputation.
+Use the linked affected qualifications; do not repeat large-category proofs,
+model campaigns, numerical studies or already accepted consumer batches by
+default. A receiver still checks the actual combined head and records its
+accepting source. No sender test or table row supplies that acceptance.
+Guidance has no executable verifier, new registry, signature, memory or product
+activation authority; numerical/physical meanings retain owner co-review.
 
 Source-native, character/modular/transport and complete-input method
-contractions are no longer pending implementation deliveries. Partial
-nonintegral tensor work is received as scoped research, not as a complete
-rank-12 category or a qualified lattice input. No new trusted method or
-general completion promise follows.
+contractions before the accepted cutoff are no longer pending. Partial
+nonintegral tensor work is received only as research, not a complete rank-12
+category or qualified lattice input. Broader mathematical duties are not
+silently cancelled by this receiving scope.
 
-The sufficient [whole-repository contraction plan](#whole-repository-contraction-coordination)
-and broader current-document review remain open. Return actual owner
-replacement proposals and later accepting sources through existing records;
-this packet grants no merge/push authority and requests no evidence copies.
-Theory owns the all-active document reconciliation; other owners co-review
-their affected semantics without inheriting theory's checkpoint.
+The [whole-repository replacement plan](#whole-repository-contraction-coordination)
+and final all-active-document review remain open. Return actual owner
+replacement proposals and later accepting sources through existing records.
+This packet requests no new evidence copies and grants no merge/push authority.
+Theory owns the document reconciliation; other owners co-review affected
+semantics without inheriting theory's checkpoint.
 
 ## Sources and scope
 
@@ -2336,3 +2276,26 @@ equation. The runtime skill and operating guide now state that meaning.
 Record the actual accepting commit separately. The receiving branch remains
 `6fb80af8`; this delivery does not establish receiving, publication or P1-R
 completion, nor supply the still-missing owner replacement budgets.
+
+## Representation constructor receiving — 2026-09-26
+
+Receive `319fa77e` and the qualified test correction `e1d831ae` using the sender's
+[complete-construction qualification](p1r-release-target-review-2026-09-21.md#one-generator-derived-representation-constructor--2026-09-26).
+The public finite-symmetry family and complete category/representation data
+are unchanged. Its producer now uses the single generator-derived
+`group_representation("dihedral", n)` entrypoint, with the public labels and
+original splitting gauge. Direct source consumers must replace the removed
+`dihedral(n)` call; this is not a second runtime compatibility mode.
+The lower-level generic producer now uses that same label/gauge convention.
+Completed data are read as recorded, not recreated through either constructor.
+
+Check the combined family dispatch, error typing, optional construction data
+and actual task/worker input. The only lattice-owned source change is updating
+the test's forbidden-reconstruction interception to the surviving constructor;
+no lattice or numerical implementation is changed. Reuse the affected
+independent and original-output qualification rather than repeat a high-rank
+proof or model study. The follow-up removes stale event-list, first-traversal
+and diagnostic-wording locks while retaining full mathematical checks and
+direct negative-witness replay. It does not change the trusted verifier.
+Record actual receiving at its accepting commit; this
+sender packet and the unchanged receiving branch `6fb80af8` do not establish it.

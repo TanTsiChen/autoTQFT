@@ -130,6 +130,15 @@ not another current matrix format. The
 [multiplicity contract](design/multiplicity.md) owns the F/R index convention,
 full predicates and qualified sufficient-proof routes.
 
+`completion.representations.group_representation` owns generator-derived
+representation construction, including the public dihedral route and its
+optional exact group/module/splitting data. Dihedral full construction and
+the cheaper N-only character operation share one charge-module definition;
+there is no separate complete dihedral constructor or label-remapping layer.
+The full-group Reynolds and monomial-generator Hom methods retain their
+different mathematical premises. Both feed the existing complete F/R owner;
+neither constructor replaces independent exact verification.
+
 The same contract owner counts complete scalar/matrix N/F and N/F/R domains
 and reports bounded missing-channel examples on incomplete input. Method
 feedback passes this diagnostic onward; it does not revalidate the rejected

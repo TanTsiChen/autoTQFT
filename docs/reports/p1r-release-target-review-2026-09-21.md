@@ -969,3 +969,79 @@ owner-coordinated P1-R replacement plan remain release work. The executable
 census stays **454 /213,895**, with the full **154 /93,895** gap outstanding.
 No science, original result, release requirement or other owner's source is
 removed, and no whole-repository completion is claimed.
+
+## One complete product-proposal path — 2026-09-26
+
+Source `fc5e988e` over `4e6227e1` contracts the actual stacking research
+consumer. Previously, scalar braided factors created an embedded-factor
+parameter and deferred construction to a scalar-only route; matrix/NF factors
+already materialized through `search.deligne.product_spec` and used
+`search.presented`. Both computed the same tensor-product formulas but had
+different parameter, construction, failure-stage and cost-accounting paths.
+
+All products now use the existing complete-data path:
+`product_spec -> presented NF/NFR -> ordinary verification -> scoped identity
+and retention`. Factor IDs and explicit simple-pair selections remain proposal
+provenance; no duplicate factor tables or separate scalar construction protocol
+are retained in new product parameters. Default selection remains scalar
+braided; matrix/NF products still require explicit selection. The mathematical
+materializer, full tensor indices, exact arithmetic and verification predicates
+are unchanged. Product cost and operational failures are recorded during
+proposal for every profile. Unsupported or failed construction is not a
+category refutation, and complete proof remains useful without identity.
+
+The predecessor's builder, validator, stratum/construction documents and
+dispatcher entry are removed, together with two exclusive old-protocol tests.
+Complete arithmetic, closure, unit, dense Kronecker and adverse controls remain;
+the actual worker test now covers scalar and genuine-multiplicity NF/NFR on the
+same path. Completed readers do not need the deleted dispatch. Old unfinished
+parameters are not a second maintained execution format; their producing Git
+revision remains recoverable. No original DB or completed result is rewritten.
+
+Twelve bounded controls pass. Five original rank-7/17/18, multiplicity-3/16/17
+inputs also pass actual category export, task preparation and worker reading
+in **7.157 s**; all **35** original files remain byte-identical with subprocesses,
+reconstruction and current-source lookup forbidden. This reuses the existing
+read driver, not a new benchmark or category proof.
+
+The full affected Deligne/presented and selected real-worker suite passes
+**51 tests in 254.438 s**, maximum RSS **2,335,064,064 bytes**, zero swaps.
+It includes complete multiplicity-two products, NF/NFR profile preservation,
+both scalar and matrix public consumers, recorded duplicate comparison,
+negative controls and original reads. The complete finite-symmetry evidence
+module also passes in **3.50 s**, including three production verticals,
+root-last publication and read-without-reconstruction controls.
+
+Ten complete before/after NF/NFR products are byte-identical across rational,
+algebraic, rank-16 pointed, matrix/unit and matrix/pointed inputs. A control
+using the actual previous product source from `4e6227e1` produces a complete
+proved current-format result; current public reading preserves its original
+scalar parameter, all values and all eight files with construction and process
+launch forbidden. This **8.72 s** control is not an assertion that every older
+storage format is supported: retired v2/v3 storage still uses its producing
+revision or an explicitly qualified one-time conversion.
+
+Evidence is retained in `WORK/theory-product-input.qYcZDV`: fixed-source
+qualification log, terminal status zero, launchers, previous-source control
+and original-consumer result. The compute and passive watcher are closed.
+The clean **92-MiB** source snapshot was removed after terminal/process/open-file
+checks; `fc5e988e` remains Git-recoverable and about **3 MiB** of records remain.
+No ordinary full-gate, new model study or independent receiving is claimed.
+Lifecycle, scientific-reference (73 bindings), privacy (20 self-tests and
+changed files), ledger and diff checks pass. The skill helper cannot start
+without PyYAML; its unchanged frontmatter and affected guidance were directly
+reviewed, without installing a dependency or claiming a helper pass.
+
+The change removes **140 executable lines**, adds no executable file, and leaves
+**454 /213,814**. This is one complete duplicated responsibility, not a
+substantial solution to the **154-file /93,814-line** whole-repository gap.
+The sufficient owner-coordinated replacement plan, later actual receiving and
+release closure remain open. No new mathematical capability, category,
+performance speedup or independent verifier qualification is claimed.
+
+Self-review: conclude this product-protocol unit. Another product benchmark
+or catalogue addition is not the next default task. Prefer checking whether
+the high-multiplicity generated-method input path can reuse already retained
+mathematical proof inputs, rather than forcing a method to rediscover them;
+establish the actual gap before expanding the contract. The deferred bounded-
+enumeration instructions and whole-owner replacement plan remain visible duties.

@@ -2162,3 +2162,33 @@ at its unchanged scope. Record the accepting commit; no new model study,
 numerical run, source/evidence copy, original-DB conversion or whole-branch
 merge is requested. Whole P1-R owner replacement budgets and release closeout
 remain separate, open work.
+
+## Complete product-proposal contraction — 2026-09-26
+
+Theory `fc5e988e` removes the old scalar-only delayed Deligne parameter and
+construction protocol. Scalar/matrix N/F and N/F/R products all materialize
+once during `stacking.propose`, retain deterministic-construction provenance
+and factor IDs, then use the existing presented-data verification/retention
+path. Tensor formulas and complete verification are unchanged; scalar default
+pair allocation remains unchanged. No trusted method, new verifier, result
+format, numerical behavior or physical interpretation is introduced.
+
+The [sender qualification](p1r-release-target-review-2026-09-21.md#one-complete-product-proposal-path--2026-09-26)
+separates bounded controls, affected full worker/proof tests, previous-parameter
+completed reads and original high-multiplicity category/task/worker reads.
+The source contraction is one complete responsibility, not whole P1-R closure.
+
+Receiving should check actual scalar/matrix NF/NFR product and explicit child
+selection; proposal cost and typed construction failures now have the same
+stage for every product. Validation must consume the saved complete output
+without reconstructing it. Inspect complete retained data and source provenance
+through the public category/task/worker consumers, without a constructor or
+process on read. Removed `describe.family` and `describe.constructor_route`
+were scalar-only descriptions, not a common product contract. The host's
+generic tool forwarding requires no implementation change.
+
+This increment is delivered locally; actual independent acceptance and
+publication are not recorded. Reuse the named sender evidence at unchanged
+mathematical scope, check the receiving combined source, and record the
+accepting commit separately. No new model study or whole-branch merge is
+requested; do not mix this theory contraction into numerical implementation.

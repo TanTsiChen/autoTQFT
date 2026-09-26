@@ -428,3 +428,44 @@ No new mathematical theorem, execution grant, receiving verdict or blanket
 120-document pass follows. This review does not independently reprove every
 historical measurement cited by those guides. Broader semantic reconciliation
 and review on the actual receiving head remain open.
+
+### Release-order reconciliation and removal of closed experiment queues
+
+The theory work-order review over `3f8b0bfd` finds three stale instructions in
+the roadmap: the later A–E cutoff was still pending at the opening, the
+selected Z17 public proof/retention integration was still open in P2-A, and
+the composition routing still requested already completed gauging/browser
+receiving. The actual receiving sources are recorded in the
+[high-multiplicity report](theory-high-multiplicity-receiving-2026-09-25.md#d-complete-near-group-proofs-and-public-research-consumers)
+and [A–E acknowledgement](theory-incremental-receiving-2026-09-24.md#quotient-and-comparison-receiving-acknowledged-by-theory).
+Read-only remote inspection still finds main at `254cad54`; publication of the
+later receiving branches is not their merge or their integration into this
+theory checkout. In particular, receiver `61eedbe2` already corrects the old
+browser gauging fixture/operator entry; do not duplicate that implementation
+as a new theory fix while its reviewed integration remains separate.
+
+The roadmap replaces its repeated closed-experiment chronology with a compact
+dependency table and exact report links. It keeps the active nonintegral
+question, the no-circular-coherence boundary, campaign attribution and
+unresolved results, the existing P1-A priority, all routed task obligations,
+physical P1-R ceilings, actual owner/receiving boundaries and publication
+authority. The seven first-release capabilities remain unchanged. The
+generated affine study already addresses the required substantive method
+question at its declared scope; a fresh exposed model trial is not a missing
+release condition. New hard cases do not silently become release gates.
+
+`T-DSH-P3` remains open. Its original task includes an orbifold composition,
+but the present rank-eight pointed `extension` output cannot feed the scoped
+original-gauge D(A4) input of `gauging`; the latter already contains its own
+checked relative-center/equivariantization construction. Renaming or wrapping
+these entries supplies no additional mathematics. A first-release scope
+choice has been requested; no decision, deferral or task closure is assumed.
+
+This is a current-order correction and prose contraction, not a mathematical
+requalification, new consumer integration or executable contraction. The
+physical census remains **455 files /213,860 lines**, with no qualified plan
+yet covering the full **155-file /93,860-line** gap. The sampled large theory
+owners retain distinct completion, zero-stratum, independent polynomial,
+proof-replay and external-source responsibilities; file size or matching
+outputs do not establish redundancy. The whole active-document semantic pass
+and whole P1-A/P1-R closeout remain open.

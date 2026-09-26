@@ -39,10 +39,14 @@ also qualified in that report. A complete N/F/R proof with unknown identity now
 closes through the actual agent/CLI and category-to-lattice handoff. This is one
 candidate-local capability control, not arbitrary-ring completion or general
 method transfer. Continue useful candidate-directed research through the existing
-tools; a universal completion solver is not a preceding gate. Theory
-`3880553d` through `4581922a` and ongoing owner work need a subsequent cutoff.
-This bounded receiving does not close the broader scientific,
-physical-interpretation or whole P1-R obligations below.
+tools; a universal completion solver is not a preceding gate. The subsequent
+[A–E receiving](reports/theory-incremental-receiving-2026-09-24.md#quotient-and-comparison-receiving-acknowledged-by-theory)
+accepts the scoped quotient/projective, comparison, splitting and selected
+browser/CLI consumers through theory `93bac6dcf`. Its receiving heads are
+published; review/merge and later theory publication are separate. Later
+Haagerup research and source contraction are outside that cutoff. Bounded
+receiving does not close the broader scientific, physical-interpretation or
+whole P1-R obligations below.
 
 ## Governing scientific loop
 
@@ -217,297 +221,71 @@ repeat the closed combined checks.
 | 2. Retained obligations and actual receiving | Finish construction/composition, bounded enumeration, source-native/external/reference/GAP, refinements and real issues at their [routed scopes](#remaining-task-ledger-routing). Deliver qualified increments through the [existing receiving packet](reports/theory-incremental-receiving-2026-09-24.md). | Each pre-release obligation has evidence or an explicit approved scope change. Receiver checks the actual combined source and records its accepting commit. Pending receiving neither closes the task nor requires repeated sender experiments. |
 | 3. Joint release | Reconcile [release capabilities](#release-nodes), all retained tasks, actual public consumers, whole-repository contraction and current documentation. | Advertised profiles, affected original reads, claim-required assurance, receiving and storage closeout agree on the final source. A batch, pilot, documentation pass or E2E alone does not close the goal. Remote publication, DB release and product/API activation remain separately authorized. |
 
-P1-R is not deferred until all scientific research ends. Its large
-solver/witness/coverage, source-exactification and external/physical regions
-are review regions, not presumed dead code. Keep generic completion,
-zero-stratum and quotient premises, independent C6/C7/LRAT mathematics and
-necessary scalar/matrix specializations, or qualify a real replacement.
-Historical protocols may use their producing Git revision; needed old data
-can be converted once without rewriting the originals or retaining a
-permanent compatibility framework. No new archive, receipt registry, memory
-architecture, runner or hash/version matrix is needed for this work.
+P1-R is not deferred until research ends. Review complete responsibilities,
+not filenames or lifecycle labels: native completion/witness/coverage,
+identity, source-native intake and other-owner consumers. Each proposed
+replacement must name the surviving theorem, decoder or witness, its real
+consumer, independent qualification, complete-path cost and expected physical
+savings. Preserve zero strata, C6/C7/LRAT independence and required scalar/matrix
+specializations. Historical protocols may use their producing Git revision;
+convert necessary old packaging once, without rewriting original data or
+maintaining every obsolete runtime path.
 
-The physical ceilings are unchanged. Smaller dependency closures, shorter
-documents, deleted data bytes, unlanded experiments and scientific additions
-are not executable contraction. The current review has not yet established
-enough qualified whole-responsibility savings. If a proposed cut conflicts
-with necessary science or ownership, identify the concrete decision and
-evidence; do not silently relax the target or repeatedly substitute small
-cleanup trials for that missing plan.
+The [whole-owner review](reports/p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25)
+does not yet allocate enough qualified replacements to reach the unchanged
+ceilings. Regional totals are not deletion quotas. Smaller dependency closures,
+shorter documents, deleted data and unlanded experiments are not executable
+contraction. Coordinate full-chain/numerical replacements with those owners;
+do not edit their implementations or infer that unique mathematics is redundant.
+Resolve a concrete scope/ceiling conflict explicitly, rather than relaxing the
+target or repeatedly substituting small cleanup trials for the missing plan.
 
-The following orders the P1-R queue only; it does not precede the next P1-A
-scientific unit. These boundaries do not declare all source in a region redundant:
+#### Current scientific question and closed dependencies
 
-1. The native complete-object worker replacement is qualified, including
-   matrix/auxiliary-input and original-read controls. Its command/request-file/
-   result-file handshake and self-reported transport ledger are retired;
-   exact kernels, runtime observation and inner progress remain. This removes
-   253 executable lines, not the missing whole-gap savings plan. Do not repeat
-   its completed qualification as the next contraction unit.
-2. The **scalar attempt -> returned batch -> verification record -> bounded
-   consumer** now uses original record/batch references and exact receipts,
-   without duplicate selections, proposal lists or parent summaries. Its
-   [complete-path qualification](reports/theory-contract-redundancy-audit-2026-09-23.md#scalar-verification-record-and-bounded-consumer)
-   preserves full-return accounting, parent causality, original reads and
-   whole-ring recovery. The net saving is only 35 lines, not the nine-source
-   region's entire 6,254 lines or a solution to the whole-repository gap.
-   Do not repeat the closed field-level cut as the next work package.
-3. Review native completion/coverage and identity by mathematical responsibility,
-   then source-native external intake by complete claim. Retire superseded
-   experiment/protocol branches only after identifying their surviving theorem,
-   witness or decoder; do not remove an independent algorithm merely because
-   its output agrees. Compare complete outputs and total cost before a language
-   cutover. The rejected scalar-format migration is not rescheduled.
-4. Give the full-chain/numerical owners the measured shared-consumer boundary,
-   not an unapproved deletion quota. Their implementation and acceptance stay
-   with them. Resolve the remaining whole-repository savings budget explicitly;
-   a list covering every region is not evidence that the ceilings are achievable
-   with the proposed replacements.
+The next selected lead is the authors' nonintegral rank-12/multiplicity-two
+Haagerup center. This is supplied-candidate method research, not source-blind
+discovery or an added release requirement. The
+[existing study](reports/splitting-basis-pentagon-study-2026-09-21.md#complete-right-action-identities-on-the-six-summands)
+now supplies exact algebra/section identities, finite matrix-algebra splitting,
+original-coordinate primitive retractions and all six right-action identities.
+The separate supplied rank-6 ambient N/F is already publicly verified. These
+facts do not prove that the induced module category is that ambient category
+or that the original rank-12 F/R data are coherent.
 
-Keep unresolved high-rank/genuine-multiplicity scientific work first after P0.
-Complete associated and independently scheduled P1-R units without postponing
-all refactoring until research ends. Closed S13/S16 validity and toy constructor
-demonstrations are not substitutes. Neither a smaller worker nor this P1-R
-queue closes the unallocated physical gap or outranks the scientific objective.
+Next construct balanced tensor products and induced associators and bind the
+original-gauge F/R data; qualify the ambient structure without assuming the
+unproved center's coherence. Review the mathematical route and complete cost
+before a new certificate implementation or large solve. The existing
+integer-dimensional vector-space certificate does not apply. Reuse the original
+author data and checked finite calculations, not another DB, framework, full
+archive transfer or repeated timing. A failed ansatz is not nonexistence.
 
-The retained noncyclic Z4 x Z4 quartics now yield two complete positive
-rank-17/max-16 categories, independently checked source equations and a direct
-mixed-F invariant distinguishing the pair. Their public common-field and
-selected-source identity consumers are qualified; the duplicate fresh
-Cuntz/F/metric replay protocol is retired. Do not restart the root census,
-repeat these proofs or ask a model to rediscover their witnesses. The actual
-generated-method selected-partition/feedback consumer now accepts explicit
-source-theorem facts, preserving scope, nonresults, all original C7 relations
-and the whole experimental denominator. This receiving increment needs no
-second registry or automatic method selector.
+Already closed dependencies remain reusable evidence, not new queue entries:
 
-The [complete source-residual sharing study](reports/source-question-admission-audit-2026-09-11.md#complete-source-residual-sharing-and-recorded-feedback-cost)
-now preserves every cyclic/noncyclic and diagnostic residual, early rejection
-and the full original rank-18/max-17 public proof. Do not repeat its completed
-qualification or interpret the roughly one-second residual gain as the whole
-observed timing difference. The same unit removes a duplicate retained-input
-schema traversal; the actual high-multiplicity worker read falls from 12.49
-to 3.97 s with unchanged complete evidence.
-
-The [complete field-image binding](reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-field-image-binding)
-now shares the one formula owner and qualified exact image checker. All
-118,101 supplied F coordinates bind without a second expected F table;
-the full original public proof falls from 1,034.33 to 695.98 s in one pair,
-with complete positive/adverse and ordinary-proof controls. Do not repeat
-this closed qualification or turn its timing into a universal bound.
-
-The [single local embedding owner](reports/source-question-admission-audit-2026-09-11.md#one-local-field-embedding-owner)
-now closes the same-operation field-faithfulness question. Complete source,
-matrix and optional splitting-basis controls preserve every actual image,
-conjugate and changed-field check. The original complete high proof takes
-433.11 rather than 695.98 s, with a higher 18.33-GB peak within the time-first
-budget. No serialized trust flag or persistent proof cache is introduced.
-Do not repeat the closed Z17 comparison as the next scientific allocation.
-
-The retained **untwisted A4-in-S4 quotient-induced gauging** operation is now
-[qualified through the public chain](reports/fusion-closure-and-single-construction-2026-09-13.md#parent-bound-quotient-gauging-through-the-public-chain).
-It binds the complete original-gauge D(A4) parent and explicit split section,
-checks the finite-module crossed/equivariantization lineage, and proves all
-rank-21/multiplicity-two N/F/R. Existing construction coordinates feed the
-same canonical splitting-basis verifier; no second tensor database or executor
-is introduced. Do not repeat its closed baseline/qualification or call it
-arbitrary gauging. Deliver the increment with the obsolete browser fixture
-called out for its owner; independent receiving remains open.
-
-The [nonzero cocycle extension question](reports/fusion-closure-and-single-construction-2026-09-13.md#nonzero-quotient-cocycles-exact-construction-premises)
-now has finite positive witnesses through S4/V4 = S3. The selected power-one
-projective modules and whole fusion ring pass, including the necessary
-character-label shift.
-The [graded proof and recoupling increment](reports/fusion-closure-and-single-construction-2026-09-13.md#graded-ambient-splitting-proof-and-projective-recoupling)
-now supplies the missing mathematical interfaces in the existing owners:
-checked finite-group ambient associators, grade-preserving complete bases,
-and vector-grade-dependent DPR phases. Full old/new differential, affected
-producer regressions and scoped positive/adverse checks pass. The first actual
-twisted construction exposed expensive scalar root encoding, not a category
-obstruction. The fixed-field codec now agrees with independent exact values
-and complete old outputs, with full affected producer controls. The
-[actual rank-21 complete N/F/R](reports/fusion-closure-and-single-construction-2026-09-13.md#complete-nonzero-twisted-s4-category)
-is now canonically proved through the full graded splitting and braided route,
-with complete cost and unchanged process-free public reads. Do not repeat that
-closed proof as a baseline or restart generic pentagons. The
-[original-parent gauge transport](reports/fusion-closure-and-single-construction-2026-09-13.md#exact-original-parent-gauge-transport)
-now has complete native F/R witness and persisted replay, including all unit
-and multiplicity channels; do not reduce that result to a label match or
-repeat its closed proof. The [crossed-braiding convention bridge](reports/fusion-closure-and-single-construction-2026-09-13.md#nonzero-crossed-braiding-convention-bridge)
-now passes complete quotient phases and actual S4 action words, including
-wrong-phase and wrong-direction controls. The [scoped public implementation](reports/fusion-closure-and-single-construction-2026-09-13.md#nonzero-public-operation-qualification)
-passes full positive/adverse producers and actual worker qualification on the
-original parent boundary, complete baseline bytes and process-free original/
-result reads. It uses checked finite cochains, exact parent module transport
-and the existing graded splitting input, not another cohomology solver,
-intermediate category database or repeated baseline proof. Hand off this
-increment for independent receiving while selecting the next substantive
-high-rank/multiplicity question; receiving does not block disjoint theory
-development. Do not rerun closed phase/category controls or mistake this known
-structured family for novel-category discovery. Supporting whole-responsibility
-contraction remains mandatory and must retain independently interpreted science.
-The [projective cyclic-vector follow-through](reports/fusion-closure-and-single-construction-2026-09-13.md#cyclic-evaluation-with-projective-graded-associators)
-also closes the selected nontrivial-associator construction bottleneck: full
-outputs agree and complete validation drops from 586 to 363 seconds without
-changing the verifier. Reuse that qualified method and original DB; another
-timing of the same closed case is not the next scientific question.
-The [exact self-braiding obstruction](reports/fusion-closure-and-single-construction-2026-09-13.md#exact-self-braiding-obstruction-for-the-two-quotient-outputs)
-also settles braided inequivalence of the two complete zero/power-one outputs
-through the existing pair/replay owner, without gauge solving or another
-category database. The [A--E receiving response](reports/theory-incremental-receiving-2026-09-24.md#quotient-and-comparison-receiving-acknowledged-by-theory)
-now closes the independent quotient/projective/self-braiding consumer checks
-at `58d6a885`, `2e9e1a27` and `326ed354`. Reuse those actual original-result
-and worker checks. Splitting sufficiency and selected full-chain browser/CLI
-consumers are also received at `11560aee` /`61eedbe2`; their independent checks
-close those scoped receiving requests, not whole composition or a real-model
-gauging study. Their A--E publication gates and pushes are complete; follow
-the separate review/merge boundaries. Later science and source contraction
-retain their own receiving and publication requirements.
-Keep global identity and novelty unresolved. Do not
-repeat this closed comparison or turn a necessary invariant into a classifier.
-A standalone complete category does not by itself
-close that parent-bound operation or prove independent receiving. No larger generic
-pentagon run or duplicate solver is justified by a missing proof adapter.
-
-The [complete-splitting simplification and next non-group intake](reports/splitting-basis-pentagon-study-2026-09-21.md#complete-splitting-proof-without-duplicate-associator-work)
-remove redundant proof work on the already supplied rank-21 input. Do not
-repeat that closed timing. The next selected lead is the authors' rank-12,
-multiplicity-two Haagerup center: its full fusion table and exact nonintegral
-dimension character pass bounded checks, as do the complete R domain,
-invertibility and units. Selected exact F/hexagon blocks settle the observed
-CSV packing and embedding conventions, not full coherence. The
-[rank-6 ambient branching](reports/splitting-basis-pentagon-study-2026-09-21.md#nonintegral-ambient-branching-necessary-checks-and-full-size)
-passes all 144 ring products and sizes a possible complete tree check at
-58,192,425 scalar equations. The supplied complete rank-6 ambient N/F now
-passes the existing public verifier and retained reader, with adverse controls.
-Reuse that proof; determine availability/cost of original-gauge binary maps
-and their exact field binding before implementing the new route. The bounded
-[candidate-algebra study](reports/splitting-basis-pentagon-study-2026-09-21.md#candidate-algebra-complete-equations-before-solving)
-now preserves the full 1,431-equation associativity domain and reduces it to
-223 equivalent polynomial rows in 33 affine parameters. Its square-zero
-control rules out treating any associative solution as the required separable
-algebra. The [explicit multiplication study](reports/splitting-basis-pentagon-study-2026-09-21.md#explicit-multiplication-without-a-large-algebra-solve)
-now has an exact radical formula that passes every original multiplication
-identity and has nonsingular unit-pairing coefficients. Reuse its checked
-field map and polynomial reductions; do not rerun the closed search or full
-archive transfer. Its [explicit section](reports/splitting-basis-pentagon-study-2026-09-21.md#complete-bimodule-section-identities)
-now passes the retraction and both complete bimodule identities, with all
-outside-A channels and adverse controls. Do not rerun that closed unit or
-confuse its supplied-tensor identities with source-category coherence. The
-[finite endomorphism algebra and faithful original action](reports/splitting-basis-pentagon-study-2026-09-21.md#finite-module-endomorphism-algebra-and-faithful-original-action)
-also pass their complete exact predicates: dimension 18, center dimension six,
-full-rank regular trace, all 18 recovered basis maps and all 186,624 action
-product equations. Reuse these values, not another timing of the same step.
-The [central splitting follow-through](reports/splitting-basis-pentagon-study-2026-09-21.md#central-projectors-and-the-necessary-cubic-extension)
-now gives four exact projectors and an independently checked cubic-extension
-requirement for the last 12-dimensional ideal. The
-[explicit cubic splitting](reports/splitting-basis-pentagon-study-2026-09-21.md#explicit-cubic-splitting-and-original-coordinate-summands)
-now constructs all matrix units and original-coordinate primitive retractions,
-including every product, zero component and the necessary branching dimensions.
-Reuse those closed values; no higher-degree factorization or repeated finite
-splitting benchmark is needed. The [six complete right actions](reports/splitting-basis-pentagon-study-2026-09-21.md#complete-right-action-identities-on-the-six-summands)
-now pass all unit, inclusion/retraction linearity and 45,846 associativity
-predicates, including outside-support channels. Next construct balanced tensor
-products and induced associators, and the original-gauge F/R binding. Qualify
-the resulting ambient structure independently; the already proved supplied
-ambient N/F does not establish that identification. Decide the mathematical
-route and complete cost before adding an ambient certificate or large solve.
-Keep this optional case bounded while advancing mandatory whole-responsibility
-contraction; it does not add a release case or close the retained obligations.
-The supplied archive has no construction maps. The ring map, standalone
-ambient proof and multiplication formula are not a tensor-functor certificate. The generic
-denominator exceeds two billion pentagon predicates, and the current integer-
-dimensional splitting certificate does not apply. This is supplied-candidate
-method research, not source-blind discovery, a new compulsory database or a
-request to rebuild the full center. Use the existing research/verification
-chain and original author data; do not add a parallel framework.
-
-This is a candidate-local follow-through, not a new universal release gate or
-census. An LLM study needs an unmet method question and a strong checked
-baseline. Any positive category still needs complete exact N/F/R and qualified
-verification; a failed label/gauge ansatz is not nonexistence.
-Use the existing launch-specific method grant if a roughly 73-MB spec is needed,
-not its 1-MiB lightweight default or a blanket global-limit increase. Other
-gauging actions, orbifolds and global coverage are not supplied by this study.
-
-Alongside that science, continue whole-responsibility P1-R replacements.
-The [source-native item layer](reports/theory-search-campaign-review-2026-09-22.md#single-source-projection-with-independent-replay)
-is now retired: both independent readers and all 2,745 source occurrences
-pass complete before/after scientific-value checks, with 1,110 net executable
-lines and one file removed. Do not repeat that closed packaging work.
-Preserve independent T/F source-history meaning, source occurrence and
-exact/decimal distinctions in the remaining source/provenance consumers.
-The [source-extraction replacement](reports/theory-search-campaign-review-2026-09-22.md#source-extraction-without-temporary-replay-artifacts)
-also closes temporary producer self-replays and the source/derived-file coupling;
-do not extend that small completed unit into a new source framework.
-Allocate credible replacements across owners for the full 155-file /93,860-line
-gap; completed regional cuts are not a sufficient whole-gap budget.
+| Closed work | Retained evidence and limit |
+| --- | --- |
+| Scalar controls, selected R4/Z5/Z14 and actual affine/matrix method consumers | [Current theory status](../STATUS.md#scientific-state-by-lane) and the [receiving report](reports/theory-high-multiplicity-receiving-2026-09-25.md). No automatic repeat, exposed model contest or surrounding census. |
+| Near-group normal-gauge formulas, source proof, field embedding and real method/reader consumers | [Source-proof study](reports/source-question-admission-audit-2026-09-11.md#public-source-theorem-proof-and-generated-method-consumer). Complete public Z17 proof and receiving are no longer pending; neither supplies R, general identity or novelty. |
+| Original-parent zero/power-one A4-in-S4 gauging, projective recoupling, gauge transport and exact self-braiding distinction | [Construction study](reports/fusion-closure-and-single-construction-2026-09-13.md#nonzero-public-operation-qualification) and [A–E receiving](reports/theory-incremental-receiving-2026-09-24.md#quotient-and-comparison-receiving-acknowledged-by-theory). Splitting sufficiency and selected browser/CLI consumers are received through `93bac6dcf`; general gauging, orbifold, global identity and physical realization are not. |
+| Complete supplied-algebra affine local modules | [Local-module study](reports/theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category). The suspected spectral limitation was not encountered; no new eigensolver is justified without an unresolved input. |
+| Native object worker, scalar verification records, source-native item graph and temporary extraction self-replays | [Execution-owner contraction](reports/theory-execution-owner-contraction-2026-09-15.md), [scalar consumer](reports/theory-contract-redundancy-audit-2026-09-23.md#scalar-verification-record-and-bounded-consumer) and [source contraction](reports/theory-search-campaign-review-2026-09-22.md#source-extraction-without-temporary-replay-artifacts). These are completed cuts, not the remaining whole-gap budget. |
+| Rejected scalar-format migration and same-call image reuse | [Complete-path format comparison](reports/theory-contract-redundancy-audit-2026-09-23.md#scalar-input-retirement-rejected-on-complete-path-cost) and [image comparison](reports/splitting-basis-pentagon-study-2026-09-21.md#same-call-coefficient-image-reuse-not-adopted). Do not reschedule without a new measured reason. |
 
 The [Agentic Theory Research Campaign (2026-09)](reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
-remains part of P1-A in two tracks: investigate its scientific results and
-assimilate useful mathematics/methods or corrected lessons. Material receiving,
-original agent research, independent review and implementation adoption are
-different contributions. The completed inventory and selected result/method
-studies stay in the report, not in a growing queue of reruns. The
-[S13 q=1](reports/theory-search-campaign-review-2026-09-22.md#s13-cyclic-sector-complete-proofs-and-constructor-field-reuse)
-and [remaining q=0 proofs](reports/theory-search-campaign-review-2026-09-22.md#s13-remaining-q0-complete-proofs)
-now close their selected validity questions. The later
-[S16 complete proofs](reports/theory-search-campaign-review-2026-09-22.md#s16-complete-proofs-and-direct-cyclotomic-embedding)
-also close validity for all fifteen original rank-22 presentations. The
-[finite partition](reports/theory-search-campaign-review-2026-09-22.md#s16-finite-braided-partition)
-now closes their within-group equivalences: seven complete gauge witnesses
-and the canonical-twist lower bound prove exactly eight braided classes among
-these fifteen, without asserting whole-family coverage or a runtime partition
-certificate. Do not repeat those closed pairs as the next research unit.
-Specific literature-class identities, wider coverage and 213 Boolean census
-verdicts remain separately unresolved. Semilinear transport is not complex-linear
-braided equivalence, and neither validity nor known-family membership settles
-every novelty question. No blanket campaign merge or census restart is planned.
+remains part of P1-A: investigate scientific results and assimilate useful
+methods or corrected lessons, with original research, review and adoption
+attributed separately. S13 selected validity and all fifteen S16 complete
+rank-22 proofs are closed; their retained finite partition proves eight braided
+classes among those fifteen. Specific literature-class identifications, wider
+coverage and 213 Boolean census verdicts remain separately unresolved. No
+blanket merge or census restart follows. Semilinear transport is not
+complex-linear braided equivalence; neither validity nor known-family membership
+settles every novelty question.
 
-The locally qualified matrix input, coordinate/splitting-basis intake,
-method inspection/revision, recoupling, local-module and public-consumer
-deliveries retain their exact scopes in [status](../STATUS.md).
-Do not repeat those sender controls or the closed affine, R4, Z5 and Z14
-studies without a changed claim or regression. The rejected
-[scalar-format cutover](reports/theory-contract-redundancy-audit-2026-09-23.md#scalar-input-retirement-rejected-on-complete-path-cost)
-and [same-call image reuse](reports/splitting-basis-pentagon-study-2026-09-21.md#same-call-coefficient-image-reuse-not-adopted)
-remain rejected absent a new measured reason. A locally tested improvement
-does not imply independent receiving or a change to another operation's scope.
-The [nonpointed affine local-module question](reports/theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category)
-is also closed at its supplied-algebra scope, including direct confined method
-use. It did not encounter the suspected spectral-splitting limitation. Do not
-add a larger eigensolver without an actual unresolved input that needs it.
-
-The [complete Cuntz premise comparison](reports/source-question-admission-audit-2026-09-11.md#complete-right-action-comparison)
-now closes its n=1/n=3 evaluation-direction, range-contraction and coefficient-
-grouping trials. Do not launch another variant or scale to Z17 from partial
-timings. The subsequent [source/formula and complete-F study](reports/source-question-admission-audit-2026-09-11.md#complete-f-binding-and-the-source-theorem-boundary)
-closes the selected n=1/n=3 binary-family, supplied-F, unit, rigidity and
-changed-gauge controls. The [existing public arithmetic consumer](reports/source-question-admission-audit-2026-09-11.md#existing-public-arithmetic-consumer)
-now retains the measured dense-gauge benefit through full proof, persistence
-and complete category reads; wrong coordinates stay a nonresult. Do not repeat
-that closed consumer comparison or add a dispatcher for it. The
-[normal-gauge constructor replacement](reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement)
-now matches complete cyclic/noncyclic controls and all 118,101 original Z17 F
-coordinates. Its public-consumer and full-cost qualification closes the old
-operator/path implementation and its exclusive controls as one unit. Do not
-repeat this closed constructor comparison. Constructor equality is not Z17
-validity; it does not justify restarting the full 39,078,002-pentagon calculation.
-
-The [source-theorem qualification](reports/source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification)
-now closes the mathematical source/intertwiner/full-F bridge for the selected
-normal-gauge scope, including one original rank-18/max-17 complete input.
-Its full research process is 1,037.44 s; it is not a canonical public receipt.
-The [public/generated-method integration](reports/source-question-admission-audit-2026-09-11.md#public-source-theorem-proof-and-generated-method-consumer)
-is now locally qualified, including the original complete Z17 input and
-typed auxiliary-source failures. Independent receiving remains separate.
-An invalid source or a different valid gauge is not category refutation and
-must not silently restart generic pentagons. Preserve this proved boundary;
-do not bootstrap from a missing parent, infer applicability from family names,
-add a parallel proof framework or restore word algebra. The closed source,
-constructor and dense-gauge comparisons are not rerun without a changed
-dependency. Whole P1-A/P1-R and all retained obligations
-remain open.
+Later Haagerup research and source contraction are outside the A–E receiving
+cutoff. Deliver changed public consumers separately through the existing packet;
+do not repeat accepted sender or receiver controls without a changed dependency.
+Publication, independent receiving and research completion remain distinct.
 
 Retained operation work needs an explicit mathematical input and complete
 output. A fixed cyclic double, local-module example or generic generated
@@ -2036,9 +1814,11 @@ failure, duplicate and cost accounting. Source identity is not general category
 GL identity; same-implementation artifact replay is not independent mathematics.
 Do not restart the stopped workers, old slots or already exposed allocation.
 A different non-exhausted branch needs a new question and matched deterministic
-floor. The selected Z17 theorem-assisted N/F qualification is complete;
-its canonical public proof/retention integration remains open. No broad
-pentagon restart or additional Z17 family result follows.
+floor. The selected Z17 theorem-assisted N/F qualification, canonical public
+proof/retention and generated-method integration are complete at the
+[received scope](reports/theory-high-multiplicity-receiving-2026-09-25.md#d-complete-near-group-proofs-and-public-research-consumers).
+No broad pentagon restart, R/identity claim or additional Z17 family result
+follows.
 Completed DBs are outside conservative whole-unit attempt resume.
 
 ### P2-B — bounded-enumeration and coverage algorithms
@@ -2103,7 +1883,7 @@ unit; a replacement task must retain the actual unfinished scientific work.
 | --- | --- | --- |
 | Complete discovery, symmetry, method-neutral proposal and solver interface | `T-DISCOVERY`, `T-SYM`, `T-AI-PROPOSE`, `T-SV-EXEC`, `T-LIT-KNOWLEDGE` | P1-A/P1-R now; generic R4 has the explicit P1-C delivery above. Literature-informed and answer-blind methods retain distinct input contracts. |
 | Mathematical foundations and exact group-tool reuse | `T-SCI-REF`, `T-GAP-CAP-AUDIT` | P0 global screening and each affected algorithm decision; use primary mathematical sources and fixed-workload controls, not a new generic CAS adapter. |
-| DSH program completion | `T-DSH-P3` | Parent-bound A4-in-S4 quotient gauging for original cyclic cocycle powers zero and one now has complete public proof and original-read controls; independent receiving and its browser fixture remain open. Power one retains projective graded splitting evidence, not ordinary representation metadata. Other gauging inputs and orbifold remain unsupported. Extension only selects its complete pointed Z2 x Z4 stratum, not a general G-crossed extension. Finish the remaining scoped construction/composition obligations through existing owners after specifying their exact premises; the selected gauging result does not close this whole task. Condensation and gauging remain distinct. No repeated scalar calibration or silent expansion to arbitrary symmetry gauging. |
+| DSH program completion | `T-DSH-P3` | Parent-bound A4-in-S4 quotient gauging for original cyclic cocycle powers zero and one has complete public proof, original-read controls and independent A–E receiving, including the selected browser/CLI consumers. This is not a real-model gauging study or qualification of every composition. Power one retains projective graded splitting evidence, not ordinary representation metadata. Other gauging inputs and orbifold remain unsupported. Extension only selects its complete pointed Z2 x Z4 stratum, not a general G-crossed extension. Finish the remaining scoped construction/composition obligations through existing owners after specifying their exact premises; the selected gauging result does not close this whole task. Condensation and gauging remain distinct. No repeated scalar calibration or silent expansion to arbitrary symmetry gauging. |
 | Optional operator integration | `T-DSH-OPERATOR` | Reconcile its remaining integration/publication scope with the owning full-chain session. Preserve category-role isolation; operator completion supplies neither scientific acceptance nor a reason to delay disjoint theory development. |
 | Mathematical construction research | `T-SYMBOLIC-STUDY` | Optional tools and retained methods inside lattice construction research. The dedicated symbolic producer is retired; actual construction progress and consequential reuse determine further capability work. Independent of category enumeration and F study completion. |
 | Category coverage, multiplicity and refinements | `T-BRAID-COMP`, `T-49`, `T-UNIT-RIB`, `T-51`, `T-46` | Selected P1-C dependencies first, then P2-B expansion; local matrix validity is not a general solver or global quotient. |

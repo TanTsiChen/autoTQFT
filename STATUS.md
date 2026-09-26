@@ -130,9 +130,11 @@ or executable P1-R reduction.
 
 All [twelve original-object free-action decompositions](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-original-object-free-action-decompositions)
 now have complete original-coordinate maps, with **91,692** both-direction
-action equations and every inverse checked; construction takes **240.70 s /
-180 MB**, saved-map substitution **75.28 s /153 MB**. Binary tensor maps and
-full target F/R binding remain missing.
+action equations and every inverse checked. [Complete Hom-space transport](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-hom-space-transport-and-full-path-cost)
+lowers full construction from **240.70 to 158.33 s**, with peak RSS **189 MB**
+and all scientific output unchanged; this is one finite comparison, not a
+universal speedup. Saved-map substitution takes **75.28 s /153 MB**. Binary
+tensor maps and full target F/R binding remain missing.
 The [paired-dimension check](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#paired-dimension-obstruction-at-the-recorded-embeddings)
 also establishes that the proved non-real reference is **not unitarizable**.
 The original rank-12 numerical-source embedding fails the same necessary

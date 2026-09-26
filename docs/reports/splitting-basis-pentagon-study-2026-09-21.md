@@ -1914,3 +1914,45 @@ any unitary-target specialization must explicitly use and qualify its declared
 embedding. Neither necessary-condition success nor the free-action maps above
 replace complete category/physical verification. No production gate, owner,
 release requirement or P1-R census changes.
+
+### Complete Hom-space transport and full-path cost
+
+The already qualified order-three coefficient automorphism fixes the complete
+free actions and maps representative `3 -> 4 -> 5 -> 3` exactly. Apply it to
+the complete Hom equation system and kernel, not merely to its dimension or
+selected nonzero entries. The fixed free action, every transported equation
+row, the identical variable order and all kernel residuals are checked. Because
+the map is an algebra automorphism with an explicit inverse, it transports the
+whole kernel and its basis. Unit-pivot elimination is needed for **48** of the
+**72** systems; the other **24** are obtained this way. This is not a source
+coherence or categorical autoequivalence assumption.
+
+`images_transport.py` reuses the existing `cubic_transport.py` and its full
+576-product/order-three/action qualification. Every original action coordinate,
+inverse, two-direction intertwiner equation and adverse control remains. The
+object-3 pilot, including its repeated summand, takes **18.35 s /103,792,640
+bytes** and matches its complete original output. The whole twelve-object run
+then takes **158.33 s /188,776,448 peak RSS bytes**, zero swaps, versus the
+direct route's **240.70 s /180,453,376 bytes**. Both include construction,
+qualification and serialization. This is one complete sequential comparison:
+about **34% less elapsed time**, with about 8.3 MB more peak memory, not a
+universal or repeated statistical benchmark.
+
+Full output comparison takes **0.10 s /128,958,464 bytes**. Every coefficient,
+coordinate, path, inverse, denominator and adverse result agrees; only the two
+new method-accounting fields differ. The original complete saved-map replay
+therefore still applies to the identical data. No F predicate, zero channel,
+unit channel or multiplicity coordinate is removed. This qualifies the
+transported program as the selected successor for this finite construction,
+not a new canonical verifier or general research-method guarantee.
+
+The actual direct/transport source stays in
+`WORK/theory-free-module-images.C6JT0YJt`; the latter is frozen before launch
+and adds no duplicate arithmetic owner. `WORK/theory-free-module-transport.QC0bAB5i`
+retains the launcher, complete cost log, `compare.py`, `comparison.json` and
+comparison log. Its 3,297,991-byte duplicate output and the 247,367-byte pilot
+copy were removed after complete equality and dependency checks. The original
+3,297,952-byte maps, producer sources and all needed scientific inputs remain.
+The compute pane ended with exit zero and its sole passive observer is closed.
+No production source, accepted category, executable P1-R count or remote
+publication changes in this bounded performance study.

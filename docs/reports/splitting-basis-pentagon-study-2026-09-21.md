@@ -1064,3 +1064,74 @@ and passive observer are closed after exit zero. Tensor products, induced
 associators, ambient identification and original F/R binding remain open.
 This optional scientific unit changes no production acceptance, M3 release
 condition or executable P1-R census.
+
+### One complete balanced quotient and its descended right action
+
+The next calculation uses only representative 0 with itself, not all 36
+pairs. It proposes the usual separability projector from the retained
+section's `e = section(unit)` and `left_action = right_action * braiding`,
+with every associator and inverse in the original qualified CSV convention.
+The construction is treated as an untrusted formula: direct coordinate
+equations, rather than an assumption that the ambient category is already
+proved, establish the following finite linear-algebra result.
+
+The raw tensor has component dimensions
+`[3,12,15,12,12,12,9,9,9,9,9,9]`. All **1,296** projector entries are retained,
+including zero entries. Every idempotency entry and all **45,684** balancing
+entries pass. Unit-pivot elimination checks that the projector kills every
+balancing relation and that every column of `identity - projector` lies in
+their span. Thus the proposed projector's kernel is exactly the complete
+relation image; agreement of numerical ranks alone is not used. Both inverse
+identities of each full F block used for reassociation pass. On each of the
+three nonzero quotient components, doubling the projector breaks idempotency
+and the zero projector has the wrong kernel.
+
+The quotient has one copy of each original simple 4, 5 and 6. This alone
+cannot distinguish representatives 0 and 1. The subsequent calculation
+constructs its inclusion/retraction, rebrackets the original right action,
+and checks the entire descent:
+
+| Complete check | Scalar entries |
+| --- | ---: |
+| Both splitting identities | 1,299 |
+| Raw action commutes with the projector | 45,684 |
+| Both splitting maps intertwine the actions | 2,538 |
+| Descended unit identities | 3 |
+| Descended associativity | 1,323, including 648 outside-support intermediate channels |
+| Hom systems from the quotient to all six representatives | 468 |
+
+All **45** descended action coordinates are retained. The six Hom dimensions
+are `[0,1,0,0,0,0]`; the sole map to representative 1 has an explicitly checked
+inverse on every component, and that inverse satisfies every original reverse
+intertwiner equation. A changed nonunit action fails; five nonempty map domains
+reject a one-coordinate wrong map, while the remaining target has no component
+variable. This is an exact isomorphism of the selected balanced-coordinate
+right-action tensors, not a fusion rule inferred from matching dimensions.
+
+The projector process takes **6.42 s /86,474,752 bytes peak RSS**; its full-value
+read-only replay takes **6.48 s /87,293,952 bytes**. Right-action descent and all
+six comparisons take **5.65 s /102,400,000 bytes**; its read-only replay takes
+**5.58 s /102,039,552 bytes**. All four processes report zero swaps. Source
+intake is separate: the projector uses 327 F blocks /38,628 entries, adding
+317 missing files in 17.69 s; descent/laws use 393 blocks /45,144 entries,
+adding 318 files in 20.18 s. These timings are complete selected operations,
+not a full category proof, asymptotic improvement or a general tensor-cost bound.
+
+The existing action-law and Hom programs now guard their entrypoints so the
+new calculation reuses the same equation functions without writing old
+results on import. Complete original-value regressions pass after this
+control-only refactoring: all six action laws in **40.45 s /138,100,736 bytes**,
+and all 36 Hom spaces in **4.12 s /72,957,952 bytes**, with zero swaps. The
+original retained values are unchanged; this replay is not an independent
+mathematical proof. The two new compressed results occupy **32,484** and
+**17,246 bytes**, with exact maps, scripts and logs in the existing intake.
+Its 1,672 selected original F files now bring the whole study to about
+150 MiB; no full archive, DB copy or source checkout is created. Both owned
+compute/observer sessions are closed after successful completion.
+
+The remaining tensor pairs, induced associators, independent ambient
+qualification and complete original target F/R binding are still open.
+The source center is not yet verified, and no new category or complete module
+category is claimed. Review the larger noninvertible-pair workload and its
+mathematical reductions before expansion. No production source, public
+contract, receiving state, M3 gate or executable P1-R count changes here.

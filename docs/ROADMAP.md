@@ -245,16 +245,19 @@ target or repeatedly substituting small cleanup trials for the missing plan.
 The next selected lead is the authors' nonintegral rank-12/multiplicity-two
 Haagerup center. This is supplied-candidate method research, not source-blind
 discovery or an added release requirement. The
-[existing study](reports/splitting-basis-pentagon-study-2026-09-21.md#complete-intertwiner-spaces-of-the-six-supplied-actions)
+[existing study](reports/splitting-basis-pentagon-study-2026-09-21.md#one-complete-balanced-quotient-and-its-descended-right-action)
 now supplies exact algebra/section identities, finite matrix-algebra splitting,
 original-coordinate primitive retractions, all six right-action identities
-and their complete intertwiner spaces.
+and their complete intertwiner spaces. One balanced tensor quotient also has
+a fully checked descended action and an explicit isomorphism to representative
+1; the same-dimensional representative 0 is excluded by its complete Hom system.
 The separate supplied rank-6 ambient N/F is already publicly verified. These
 facts do not prove that the induced module category is that ambient category
 or that the original rank-12 F/R data are coherent.
 
-Next construct balanced tensor products and induced associators and bind the
-original-gauge F/R data; qualify the ambient structure without assuming the
+Next review the larger noninvertible balanced-pair workload, complete useful
+remaining tensor products and induced associators, and bind the original-gauge
+F/R data; qualify the ambient structure without assuming the
 unproved center's coherence. Review the mathematical route and complete cost
 before a new certificate implementation or large solve. The existing
 integer-dimensional vector-space certificate does not apply. Reuse the original

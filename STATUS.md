@@ -55,63 +55,31 @@ one complete paired measurement, not a universal speedup. Independent receiving
 at `11560aee` separately passes the whole matrix suite and actual original-result
 consumers without repeating this benchmark.
 
-The next [nonintegral Haagerup-center lead](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#next-non-group-candidate-bounded-haagerup-center-intake)
-has a checked rank-12/multiplicity-2 fusion ring and complete R-domain,
-invertibility and unit checks, **not** a complete category proof. Its noninteger
-positive dimensions exclude the current vector-space splitting certificate;
-the full generic pentagon count is 2,078,909,772. A bounded exact intake now
-settles the historical block packing on two discriminating multiplicity-bearing
-hexagon blocks (1,160 equalities), checks three unit blocks, and identifies the
-CSV coefficient embedding using selected F and all R numerical source values.
-Incorrect direct F-key mapping and untransposed R both fail the control.
-This is not complete F/coherence verification or a universal import convention.
-A necessary rank-6 ambient ring map now passes all 144 products; complete
-tree checks would have 58,192,425 scalar equations. The supplied complete
-rank-6 ambient N/F (63 N /1,431 F) now passes the existing public verifier,
-adverse controls and process-free retained read. Original-gauge splitting
-maps and the rank-12 center's full coherence remain missing. This is neither
-a tensor-functor proof nor a measured speedup.
-The [candidate-algebra follow-through](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#candidate-algebra-complete-equations-before-solving)
-reduces its 63 multiplication coefficients to 33 affine parameters, then
-forms all 1,431 associativity equations from 3,213 F coordinates and checks an
-equivalent 223-row polynomial system. All intermediate channels remain.
-The [explicit multiplication follow-through](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#explicit-multiplication-without-a-large-algebra-solve)
-finds a degree-12 coefficient subfield, reduces a declared nonsingular-pairing
-ansatz to six variables and constructs a radical formula. All original unit,
-commutativity and 1,431 associativity equations pass; changed/missing
-multiplication controls fail. The subsequent [explicit section check](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-bimodule-section-identities)
-also passes all six retraction entries and both full 1,431-equation bimodule
-identities, including 729 outside-A outputs per side. The complete check and
-adverse controls take 10.40 s /129 MB. These are separability tensor identities
-for the supplied data, not a proof of the source center's coherence or the
-missing module/splitting maps. The author's complete archive inventory
-contains only F/R/P/metadata, not the missing construction maps.
-The [finite endomorphism/action follow-through](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#finite-module-endomorphism-algebra-and-faithful-original-action)
-now constructs an 18-dimensional associative algebra with nondegenerate regular
-trace and a six-dimensional center, and its faithful original-coordinate action.
-All 104,976 scalar associativity predicates and 186,624 matrix-product equations
-pass, including discriminating adverse controls. The complete action process
-takes 3.87 s /53 MB; retained values replay unchanged. The subsequent
-[central splitting](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#central-projectors-and-the-necessary-cubic-extension)
-constructs four exact central projectors with ideal dimensions [1,1,4,12].
-An independent mod-157 certificate proves that splitting the last summand
-requires a cubic extension beyond the original coefficient algebra. That
-[explicit extension and splitting](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#explicit-cubic-splitting-and-original-coordinate-summands)
-now supplies all 18 matrix units, with every product checked, and six original-
-coordinate representatives with all 72 component retractions. Their dimensions
-match the necessary branching matrix; the complete summand process takes
-4.45 s /52 MB. The subsequent [complete right-action check](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-right-action-identities-on-the-six-summands)
-passes all 45 unit, 21,996 map-linearity and 45,846 associativity predicates,
-including every outside-support intermediate channel, in 43.86 s /109 MB.
-The [complete intertwiner calculation](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-intertwiner-spaces-of-the-six-supplied-actions)
-then checks all 36 pairs /5,967 linear equations with unit pivots: only the
-six scalar identity spaces remain, with no off-diagonal intertwiners.
-Complete cost is 4.45 s /74 MB; this does not establish categorical simplicity.
-Balanced tensor products, induced associators and original target F/R binding
-remain missing: this is not a complete category proof. The intake retains
-1,037 original F blocks in about 78 MiB, not the full 1.67-GB tree. A justified
-proof reduction still precedes any heavy launch. No new discovery, compulsory
-release case, external-DB target or framework is implied.
+The current [nonintegral Haagerup-center study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#one-complete-balanced-quotient-and-its-descended-right-action)
+has checked the supplied rank-12/multiplicity-2 ring/R domain and embedding
+conventions, a candidate algebra and its full bimodule section, an
+18-dimensional endomorphism algebra, its necessary cubic splitting, six
+original-coordinate representatives, all right-action laws and all pairwise
+intertwiner spaces. These are checked finite tensor identities, not source
+center coherence. The separately supplied rank-6 ambient N/F is publicly
+verified, but is not yet identified with the induced module category.
+
+One balanced quotient is now complete: all 1,296 projector entries and 45,684
+balancing equations pass, with the exact relation kernel checked in both
+directions. The descended right action passes all 1,323 associativity entries
+and a complete 468-equation comparison against the six representatives.
+It is explicitly isomorphic to representative 1, not the same-dimensional
+representative 0. Projector construction/checking costs 6.42 s /86 MB; complete
+action descent and comparison cost 5.65 s /102 MB. Read-only replays and
+changed-data controls pass. This does not yet establish categorical fusion.
+
+The remaining products, induced associators, independent ambient qualification
+and original target F/R binding remain open. A full generic proof would have
+2,078,909,772 pentagon entries; no such run is launched. Review mathematical
+reductions and the larger noninvertible-pair workload before expansion.
+The existing intake now retains 1,672 original F blocks in about 150 MiB,
+not the full 1.67-GB source tree. No new discovery, compulsory release case,
+external-DB target, production framework or executable P1-R reduction is implied.
 
 The selected [matrix-centralizer study](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)
 adds complete **rank-21/max-multiplicity-2 D(S4)**: 1,731 N /705,920 F /1,810 R,

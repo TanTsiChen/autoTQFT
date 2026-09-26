@@ -232,6 +232,17 @@ def cyclic_evaluation_controls():
         reduced = REP.quantum_double(group=group,with_construction_data=True)
         with patch.object(REP, "_complete", full_matrix):
             assert REP.quantum_double(group=group,with_construction_data=True) == reduced
+    # Nontrivial associators do not make evaluation injective by themselves:
+    # each projective module must still pass the exact cyclic-span premise.
+    # Compare ALL coefficients, not a few channels or only the fusion ring.
+    for group,power in (("C2",1),("C3",1),("C3",2),("S3",1),("A4",1),("A4",2)):
+        observed,full_observed = [],[]
+        reduced = REP.quantum_double(group=group,cyclic_cocycle=power,
+                                     stage_observer=lambda *row:observed.append(row))
+        with patch.object(REP, "_complete", full_matrix):
+            expected = REP.quantum_double(group=group,cyclic_cocycle=power,
+                                          stage_observer=lambda *row:full_observed.append(row))
+        assert reduced == expected and observed == full_observed
     for field in (S.QQ, S.QQ.algebraic_field(S.I)):
         for rows in ([[0, 0], [0, 0]], [[1, 2], [2, 4]], [[0, 1], [-1, 0]]):
             checked_rank(REP._dm([[field(value) for value in row] for row in rows], field))
@@ -304,7 +315,7 @@ def reynolds_controls():
     # reconstruction. Both gauges must select the same ordered seeds, including
     # noncyclic modules and complex nonunitary coordinates.
     def full_basis(target, source, inverses, dimension, *, projections, inner=None, seeds=None,
-                   inverse_weights=None):
+                   inverse_actions=None):
         field, rows, columns = target[0].domain, target[0].shape[0], source[0].shape[0]
         # Invert the actual matrices independently of either the group's
         # inverse index or the proposed projective inverse weights.
@@ -432,6 +443,65 @@ def cyclic_double_controls():
         else:
             raise AssertionError("projective modules mislabelled as ordinary representations")
     print("CYCLIC_DOUBLE_CONTROLS_PASS complete scalar pentagon/hexagon, convention and refusals",flush=True)
+
+
+def graded_double_controls():
+    """A non-conjugacy-invariant S3 coboundary exercises true vector-grade phases."""
+    from autotqft.verification import scalar as SCALAR
+    from autotqft.evidence import exact_json as CI
+    group,field,original,dimensions = REP._double_modules("S3")
+    mul,inv = REP._compose,REP._inverse
+    neutral = tuple(range(3))
+    positions = {g:i for i,g in enumerate(group)}
+    phase = field.from_sympy((-1+S.sqrt(-3))/2)
+    def cochain(g,h):
+        i,j = positions[g],positions[h]
+        return field.one if neutral in (g,h) else phase**((i+2*j+i*j*j)%3)
+    def omega(g,h,k):
+        return cochain(h,k)*cochain(g,mul(h,k))/(cochain(mul(g,h),k)*cochain(g,h))
+    def theta(g,x,y):
+        xy=mul(x,y)
+        return omega(g,x,y)*omega(x,y,mul(inv(xy),mul(g,xy)))/omega(x,mul(inv(x),mul(g,x)),y)
+    def gamma(x,g,h):
+        return omega(g,h,x)*omega(x,mul(inv(x),mul(g,x)),mul(inv(x),mul(h,x)))/omega(g,x,mul(inv(x),mul(h,x)))
+    # scientific-ref: Mason_Ng_twisted_double@arxiv_math_0002246v1_eq4_12
+    assert all(omega(g,h,k)*omega(g,mul(h,k),l)*omega(h,k,l) ==
+               omega(mul(g,h),k,l)*omega(g,h,mul(k,l)) for g,h,k,l in product(group,repeat=4))
+    modules = {}
+    for a,module in original.items():
+        grades=module["grades"]
+        actions={x:REP.DM.from_dok({(i,j):v*cochain(x,mul(inv(x),mul(grades[i],x)))/cochain(grades[i],x)
+            for (i,j),v in m.to_dok().items()},m.shape,field) for x,m in module["actions"].items()}
+        assert all(actions[x]*actions[y] == REP.DM.diag([theta(g,x,y) for g in grades],field)*actions[mul(x,y)]
+                   for x,y in product(group,repeat=2))
+        modules[a] = {"grades":grades,"actions":actions}
+    assert any(len({theta(g,x,inv(x)) for g in module["grades"]}) > 1
+               for module in modules.values() for x in group)
+    twist=dict(name="S3-coboundary-control", theta=theta, gamma=gamma,
+               associator=lambda g,h,k: field.one/omega(g,h,k))
+    source=(group,field,modules,dimensions)
+    spec=REP._complete_double(source,"S3",lambda *_:None,twist=twist)
+    complete = REP._complete
+    def full_matrix(*args,**kwargs):
+        kwargs["cyclic_evaluation"] = False
+        return complete(*args,**kwargs)
+    with patch.object(REP,"_complete",full_matrix):
+        assert REP._complete_double(source,"S3",lambda *_:None,twist=twist) == spec
+    fusion={(a,b,c):n for a,b,c,n in spec["N"]}
+    assert fusion == {(a,b,c):n for a,b,c,n in REP.quantum_double()["N"]}
+    selected=SCALAR.selected_presentation(CI.canonical_bytes(spec))
+    assert selected is not None
+    assert SCALAR.check_braided(selected)["outcome"] == "PROVED"
+    for operation in ("theta","gamma","associator"):
+        bad=dict(twist, **{operation:lambda *_:field.one})
+        try:
+            wrong=REP._complete_double((group,field,modules,dimensions),"S3",lambda *_:None,twist=bad)
+        except AssertionError:
+            pass
+        else:
+            supplied=SCALAR.selected_presentation(CI.canonical_bytes(wrong))
+            assert supplied is not None and SCALAR.check_braided(supplied)["outcome"] == "DISPROVED", operation
+    print("GRADED_DOUBLE_PASS full_projective_action=true mixed_grade_recoupling=true complete_NFR=true",flush=True)
 
 
 def group_controls():
@@ -612,12 +682,70 @@ def quotient_gauging_controls():
     print("QUOTIENT_GAUGING_PASS all six sections, full relative fusion, adverse actions",flush=True)
 
 
+def twisted_quotient_controls():
+    """Nonzero cocycle, all six actual sections and original-parent coordinates."""
+    observe = lambda *_:None
+    parent,_ = REP._cyclic_double_twist(REP._double_modules("A4"),"A4",1,observe)
+    output,twist = REP._s4_quotient_twist(REP._double_modules("S4"),observe)
+    G,q,w,lam,theta,gamma = coordinates = twist["coordinates"]
+    # Deliberately break a nonunit cochain phase. This changes the crossed
+    # identities, not an input hash or a source/version token.
+    damaged = (G,q,w,lambda g,x:(lam(g,x)+int(g == G[1] and x == G[1])) % 9,theta,gamma)
+    for s in G:
+        if s != G[0] and REP._compose(s,s) == G[0]:
+            REP._check_quotient_crossing(coordinates,s)
+            try:
+                REP._check_quotient_crossing(damaged,s)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError("a wrong crossed-braiding phase was accepted")
+    sections = [list(s) for s in output[0] if sum(i!=x for i,x in enumerate(s)) == 2]
+    for section in sections:
+        lineage = REP._a4_quotient_lineage(parent,output,section,observe,twist=twist)
+        transport = lineage["neutral_to_parent"]
+        assert len(transport) == 14 and {row["parent_label"] for row in transport.values()} == set(parent[2])
+        assert {a:row["parent_label"] for a,row in transport.items() if a != row["parent_label"]} == {
+            "2:0":"2:2","2:1":"2:0","2:2":"2:1"}
+        labels = tuple(lineage["relative_simple_dimensions"])
+        fusion = {(a,b,c):n for a,b,c,n in lineage["relative_N"]}
+        assert len(labels) == 18 and len(lineage["equivariant_restriction"]) == 21
+        assert max(fusion.values()) == 2
+        assert all(sum(fusion.get((a,b,x),0)*fusion.get((x,c,d),0) for x in labels) ==
+                   sum(fusion.get((b,c,x),0)*fusion.get((a,x,d),0) for x in labels)
+                   for a,b,c,d in product(labels,repeat=4))
+    for which,source in enumerate((parent,output)):
+        group,field,modules,dimensions = source
+        broken = copy.deepcopy(modules)
+        a = next(iter(modules))
+        x = group[1] if which == 0 else tuple(sections[0])
+        broken[a]["actions"][x] = broken[a]["actions"][x]*field(2)
+        sources = [parent,output]
+        sources[which] = (group,field,broken,dimensions)
+        try:
+            REP._a4_quotient_lineage(*sources,sections[0],observe,twist=twist)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("damaged projective action accepted")
+    for power in (True,False,-1,2,"1"):
+        try:
+            REP.a4_quotient_gauging({},sections[0],cyclic_cocycle=power)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unsupported quotient power accepted")
+    print("TWISTED_QUOTIENT_PASS complete phase/word/module controls and original-parent transport",flush=True)
+
+
 def main(*, julia=False):
+    twisted_quotient_controls()
     quotient_gauging_controls()
     matrix_centralizer_controls()
     _check_cocycle()
     reynolds_controls()
     cyclic_double_controls()
+    graded_double_controls()
     cyclic_evaluation_controls()
     group_controls()
     raw = FIXTURE.read_bytes()

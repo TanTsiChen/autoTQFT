@@ -174,6 +174,18 @@ def _exercise_constructed_splitting_selection():
         _rejects(lambda: RESULT._proved_proof(reference,b"",b""),"absent recorded basis")
         _rejects(lambda: RESULT._proved_proof(reference,b"",b"",constructed=resolved,splitting_basis={}),
                  "different explicit basis")
+        # Projective coordinates use the existing untrusted splitting input,
+        # never the ordinary representation/metric contract.
+        projective = dict(witness,graded_associator={"unit":0,"multiplication_table":[[0]],
+            "object_grades":{"1":[0]},"values":[[[{"rat":[1,1]}]]]})
+        resolved["construction_data"]["construction"]["body"] = {"splitting_basis":projective}
+        assert RESULT._constructed_splitting_basis(resolved) == projective
+        raw = CI.canonical_bytes(projective)
+        body["execution_trace"][0]["evidence_artifacts"] = [REFERENCE.build(
+            "splitting-basis-sha256-"+hashlib.sha256(raw).hexdigest(),CLOSED.SPLITTING_BASIS_SCHEMA,raw)]
+        RESULT._proved_proof(reference,b"",b"",constructed=resolved)
+        projective["graded_associator"]["values"][0][0][0] = {"rat":[-1,1]}
+        _rejects(lambda: RESULT._proved_proof(reference,b"",b"",constructed=resolved),"changed recorded associator")
 
 
 def _identity(spec_raw):

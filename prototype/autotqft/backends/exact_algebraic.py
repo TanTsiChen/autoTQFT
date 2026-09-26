@@ -853,7 +853,65 @@ def decode(value: dict[str, Any]) -> sympy.Expr:
     return selected
 
 
-def serialize(value: Any) -> dict[str, Any]:
+def _cyclotomic_field_root_index(field, value, polynomial):
+    """Local finite proof of the canonical index in a supplied cyclotomic field.
+
+    Check every distinct candidate against the minimal polynomial and exhaust
+    its degree. Exact conjugation decides equal real parts; certified balls
+    decide only the sign of a component already known to be nonzero. Thus no
+    decimal tolerance, approximate root selection or precision cap is used.
+    """
+    phase = _explicit_rational_exponential_phase(field.ext.as_expr())
+    if phase is None:
+        return None
+    from flint import acb, ctx, fmpq
+    if list(field.mod.to_list()) != sympy.Poly(
+            sympy.cyclotomic_poly(int(phase.q), _X), _X).all_coeffs():
+        raise ProductExactAlgebraicOperationalUnavailable(
+            "field polynomial does not match its cyclotomic embedding")
+
+    def evaluate(coefficients, argument):
+        result = argument * 0
+        for coefficient in coefficients:
+            result = result * argument + coefficient
+        return result
+    roots = {evaluate(value.to_list(), field.unit**e)
+             for e in range(int(phase.q)) if math.gcd(e, int(phase.q)) == 1}
+    coefficients = [field.convert(c) for c in polynomial.all_coeffs()]
+    if (len(roots) != polynomial.degree() or value not in roots or
+            any(evaluate(coefficients, root) != field.zero for root in roots)):
+        raise ProductExactAlgebraicOperationalUnavailable(
+            "cyclotomic coordinates did not exhaust the exact root set")
+    inverse, ordinal = field.unit**-1, 1
+    for root in roots - {value}:
+        difference = root - value
+        real_zero = difference + evaluate(difference.to_list(), inverse) == field.zero
+        coefficients = [fmpq(int(c.numerator), int(c.denominator)) for c in difference.to_list()]
+        precision = 64
+        while True:
+            # scientific-ref: Python_FLINT_certified_balls@0.9.0
+            with ctx.workprec(precision):
+                generator = acb(fmpq(int(2*phase.p), int(phase.q))).exp_pi_i()
+                rectangle = evaluate(coefficients, generator)
+                part = rectangle.imag if real_zero else rectangle.real
+                if part < 0:
+                    ordinal += 1
+                    break
+                if part > 0:
+                    break
+            precision *= 2
+    return ordinal
+
+
+def serialize(value: Any, *, field=None) -> dict[str, Any]:
+    """Canonical exact literal, retaining supplied fixed-field coordinates."""
+    if field is not None:
+        if isinstance(value, (bool, float, complex)) or (
+                isinstance(value, sympy.Basic) and value.has(sympy.Float)):
+            _reject("field scalar must be exact, not a float or boolean")
+        element = field.convert(value)
+        value = (field.to_alg_num(element) if field.is_AlgebraicField and
+                 not element.is_ground else field.to_sympy(element))
     value = sympy.sympify(value)
     # Number-field coordinates are already exact and reduced. Generic cancel
     # can expand/print their RootOf embedding merely to reorder generators.
@@ -867,13 +925,19 @@ def serialize(value: Any) -> dict[str, Any]:
         leading, constant = polynomial.all_coeffs()
         rational = sympy.Rational(-constant, leading)
         return {"rat": [int(rational.p), int(rational.q)]}
-    roots = canonical_exact_roots(polynomial)
+    try:
+        match = (_cyclotomic_field_root_index(field, element, polynomial)
+                 if field is not None and field.is_AlgebraicField and polynomial.degree() > 4 else None)
+    except (NotImplementedError, sympy.PolynomialError, TypeError, ValueError) as exc:
+        raise ProductExactAlgebraicOperationalUnavailable(
+            "exact cyclotomic root ordering is unavailable") from exc
+    roots = canonical_exact_roots(polynomial) if match is None else []
     comparison_value = value.as_expr() if value.is_AlgebraicNumber else value
     try:
         # The exact irreducible minimal polynomial has distinct roots in
         # characteristic zero, and canonical_exact_roots lists all of them.
         # One proved match therefore determines the unique canonical index.
-        match = next((
+        match = match or next((
             index for index, root in enumerate(roots, 1)
             if comparison_value == root or
             polynomial.same_root(comparison_value, root)), None)

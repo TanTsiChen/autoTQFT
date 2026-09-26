@@ -234,6 +234,16 @@ weighted-isometry test alone is insufficient. A proposed coefficient field
 must represent every exact input faithfully; failed field construction or
 undecided arithmetic cannot become a mathematical negative.
 
+This is distinct from a constructor's checked cyclic-vector reduction. If
+`v` generates a simple's full vector space under its actual action operators,
+evaluation `T -> T(v)` is injective on intertwiners: an intertwiner vanishing
+on `v` vanishes on every operator word applied to `v`. A correctly transported
+nontrivial associator does not change this argument. The constructor can solve
+all multiplicity coefficients using those evaluated trees after proving the
+cyclic span and intertwining premises. This does not authorize the generic
+splitting verifier to inspect only a first column: it receives untrusted
+splittings, not those module premises, and still checks the full equality above.
+
 The local sufficiency proof is as follows. Composition of complete invertible
 binary splittings gives an invertible realization of each full labelled
 binary tree in the same ordinary tensor-product vector space. The checked
@@ -265,6 +275,39 @@ requested braiding, metric or higher structure remain separate obligations.
 The verifier integration retains the existing canonical checks of those
 obligations, including associator invertibility. It grants no TQFT,
 equivalence, novelty, unitarity or representation-theoretic claim.
+
+The same proof can use a nontrivial **graded ambient associator**. The optional
+`graded_associator` object in the existing auxiliary input supplies a finite
+`multiplication_table`, zero-based `unit`, complete `object_grades` (one group
+index for each vector coordinate of every simple), and a full cubic `values`
+table. These are the actual associator coefficients `alpha(g,h,k)`; a DPR
+constructor using an inverse-cocycle convention must supply that inverse.
+There is no implicit inversion or assumption that one simple has only one grade.
+
+Check the group unit, inverses and every associativity triple; every alpha must
+be nonzero and equal one whenever a grade is the unit. Check the entire cocycle
+equation, for all group quadruples, in the same independently checked exact
+field as F and the splitting maps:
+
+```text
+alpha(gh,k,l) alpha(g,h,kl)
+  = alpha(g,h,k) alpha(g,hk,l) alpha(h,k,l).
+```
+
+Every nonzero `J_ab^c[(i,j),k]` must preserve the ordered grade product.
+The complete triple-tree equation above then has its left side multiplied
+coordinatewise by `alpha(grade_a[i],grade_b[j],grade_c[k])`. All other
+binary/triple premises stay unchanged. Grade preservation makes these maps
+morphisms in the ambient graded category; the full cocycle check supplies
+its pentagon. Tensoring the checked triple equalities therefore again gives
+equal injective endpoint realizations of both category pentagon paths.
+This is the same local transfer argument, now with the explicitly checked
+ambient associator, not a strict-vector-space proof applied to twisted data.
+See [EGNO, Example 2.3.8 and Exercise 2.3.9](https://math.mit.edu/~etingof/egnobookfinal.pdf),
+printed page 28. It does not require or certify ordinary group representations.
+A quotient grading is sufficient when every map preserves it and the supplied
+ambient associator has the stated values; the full original group need not be
+copied into the certificate merely to increase the finite denominator.
 
 The existing closed-object interface accepts optional frozen
 `splitting_basis_raw` bytes. They contain `simple_modules` with labels and
@@ -423,6 +466,29 @@ separate coordinate). An F-only proposal missing braiding phases retains the
 ordinary joint-field route. A covered but incorrect image is an execution
 nonresult, not category refutation; no supplied arithmetic bypasses exact
 image checking or any coherence equation.
+
+#### Construction scalars retain their exact field coordinates
+
+The common Python scalar codec can receive an element together with its
+existing number field. It derives the minimal polynomial from exact
+coordinates instead of expanding the element and rebuilding its field.
+For an explicitly embedded cyclotomic field, it checks the generator's
+cyclotomic polynomial, proposes all images under primitive-root substitutions,
+and checks every distinct image against the element's minimal polynomial.
+Their number must equal its degree and include the original element: this
+finite check proves that no root was omitted.
+
+The canonical index is one plus the number of these roots smaller than the
+original in exact `(Re, Im)` order. For a difference `d`, exact field arithmetic
+checks `d + conjugate(d) == 0`; only in that case is its imaginary sign used.
+Otherwise its real sign is nonzero. Certified rational-polynomial ball
+evaluation at the specified root of unity determines that sign, increasing
+precision until the enclosure is strictly signed. No approximate tie or
+precision ceiling is introduced. This is a local finite argument using the
+[declared ball arithmetic](../SCIENTIFIC_REFERENCES.md#python_flint_certified_balls090),
+not a new acceptance predicate. Other fields retain the generic exact codec.
+Stored scalar syntax, root order, complete category tables and completed-result
+reads do not change. The constructor still needs the ordinary complete proof.
 
 ### D3.3 Solver (matrix-valued pentagon)
 

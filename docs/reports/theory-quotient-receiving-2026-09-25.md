@@ -80,3 +80,48 @@ credentials and machine-local configuration are not publication inputs. The
 normal final-head publication gate remains separate from these focused checks.
 This is not a new model study, numerical validation, physical phase result or
 whole P1-A/P1-R release qualification.
+
+## B: nontrivial ambient associators and projective construction
+
+Sources `98191d6b..334751e9` extend the existing constructor and exact
+verifier. The optional graded certificate checks the complete finite group,
+normalized nonzero cocycle, grade-preserving binary bases and all recoupling
+equalities. The associator convention agrees with the checked ambient
+category. Failure of this auxiliary route does not refute a presentation;
+the ordinary complete equation path remains available. Projective action
+and tensor phases are evaluated on the actual vector grades, including
+mixed-grade modules. Exact cyclic evaluation has a complete injectivity
+premise and retains full coordinates.
+
+The fixed-field scalar codec establishes the complete cyclotomic root orbit
+and exact conjugate ties before using certified balls to order nonzero real
+or imaginary differences. Other fields retain the general exact codec.
+The selected original cyclic power-one D(A4) parent has complete native
+transport into the quotient-neutral component. Its public gauging operation
+binds that original data, explicit section and matching cocycle; neither a
+family label nor a fusion-ring match substitutes for this binding. These
+are scoped construction capabilities, not general gauging or cohomology
+classification. Projective graded splitting inputs are not exported as
+ordinary group representations.
+
+Independent receiving checks all pass:
+
+- Exact scalar controls: 9.918 s; actual parent-bound worker control: 19.405 s.
+- Complete affected producer/adverse controls: 268.285 s. The projective,
+  mixed-grade and cyclic/full-matrix controls retain all N/F/R coordinates.
+- Whole public/native matrix verifier suite: 596.055 s; retained-evidence
+  controls: 3.036 s. These include malformed auxiliary proofs and the
+  ordinary verification fallback.
+- Both original twisted primary/public records pass category export, task
+  preparation and every text page of the actual lattice-proposal worker in
+  38.015 s total. Each has rank 21, maximum multiplicity two and all 1,731 N /
+  705,920 F /1,810 R coordinates; all 13 original files remain unchanged.
+  The public result exposes its construction context without an ordinary
+  representation assertion. Both identities remain `not_computed`.
+
+The original inputs are `WORK/theory-twisted-qualified.gNpodKhw/proof` and
+`WORK/theory-nonzero-gauging.tAow6fs5/run/validations/0001`. They are read in
+place with process creation, reconstruction and current-source requirements
+forbidden. Sender measurements of the actual large construction are retained
+with their original source and cost; independent receiving does not rerun
+that closed construction as a benchmark or claim a new speed measurement.

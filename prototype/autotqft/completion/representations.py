@@ -88,7 +88,7 @@ def _column(matrix):
 
 
 def _reynolds_basis(target, source, inverses, dimension, *, projections, inner=None, seeds=None,
-                    inverse_weights=None):
+                    inverse_actions=None):
     """Ordered exact Hom basis; callers prove its dimension and full group action.
 
     Local reduction: T intertwines, so l*A(g)*T = l*T*B(g). If the rows
@@ -112,9 +112,7 @@ def _reynolds_basis(target, source, inverses, dimension, *, projections, inner=N
         inverse_frame = frame.extract(list(range(size)), list(pivots)).inv()
     positions = ([(0, j) for j in range(columns)] if projections else
                  [(i, 0) for i in range(rows)]) if cyclic else list(product(range(rows), range(columns)))
-    inverse_target = [target[i] for i in inverses]
-    if inverse_weights is not None:
-        inverse_target = [m*w for m,w in zip(inverse_target,inverse_weights,strict=True)]
+    inverse_target = [target[i] for i in inverses] if inverse_actions is None else inverse_actions
     left, right = [m.to_list() for m in inverse_target], [m.to_list() for m in source]
     basis, evaluations = [], []
     for i,j in (product(range(rows), range(columns)) if seeds is None else seeds):
@@ -182,7 +180,6 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
               *, projections=False, associator=None, cyclic_evaluation=False):
     # Projection trees: T_ec (T_ab x I); injection trees: (J_ab x I) J_ec.
     # In both cases L_i = sum_j R_j F[i,j], so coordinates are change[j,i].
-    assert not cyclic_evaluation or associator is None
     assert all(len(maps.get((a,b,c), [])) == fusion.get((a,b,c),0)
                for a,b,c in product(labels,repeat=3))
     matrix = any(n > 1 for n in fusion.values())
@@ -196,6 +193,9 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
     # A checked cyclic covector/vector determines a projection/injection.
     # Evaluate the LAST map before composing, keeping every first map and
     # multiplicity coefficient. The caller proves cyclicity and intertwining.
+    # A nontrivial associator still intertwines the two tensor actions. Its
+    # composition commutes with evaluating the final source vector/target
+    # covector, so strictness is not a premise of this injectivity argument.
     def final_map(t):
         if not cyclic_evaluation:
             return t
@@ -204,7 +204,7 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
     F, R, encoded = {}, {}, {}
     def encode(value):
         if value not in encoded:
-            encoded[value] = ALGEBRAIC.serialize(field.to_sympy(value))
+            encoded[value] = ALGEBRAIC.serialize(value, field=field)
         return {key: list(item) if isinstance(item, list) else item for key, item in encoded[value].items()}
     observe("ASSOCIATOR_ROWS", 0, len(labels)-1)
     for a, b, c in product(labels[1:], repeat=3):
@@ -564,7 +564,127 @@ def _cyclic_double_twist(source, group_name, power, observe):
         assert all(actions[x]*actions[y] == actions[_compose(x,y)]*
                    phase**exponent(q,charges[x],charges[y]) for x,y in product(group,repeat=2))
         modules[a] = {"grades": module["grades"], "actions": actions}
-    return (group,field,modules,dimensions), (n,power,charges,phase)
+    phases = [phase**i for i in range(n*n)]
+    def omega(g,h,k):
+        return phases[exponent(charges[g],charges[h],charges[k]) % (n*n)]
+    return (group,field,modules,dimensions), {
+        "name": "cyclic-cocycle-%d" % power, "theta": omega, "gamma": omega,
+        "associator": lambda g,h,k: phases[-exponent(charges[g],charges[h],charges[k]) % (n*n)]}
+
+
+def _s4_quotient_cocycle():
+    """One checked extension of the A4 power-one cocycle through S4/V4=S3.
+
+    These finite cochains are the solution retained in the nonzero-quotient
+    study, not a classification of H^3 or a new cohomology solver. Ordering is
+    lexicographic permutations; omega omits triples containing the identity.
+    Recheck their complete identities, not a stored solver-success flag.
+    """
+    G = tuple(permutations(range(3)))
+    e = G[0]
+    omega = dict(zip(product(G[1:],repeat=3), map(int,
+        "011112201000022102200000010220000222201001111000001022000022220100"
+        "11110000001111220100002210220000000000000000000000000000000"), strict=True))
+    cochain = dict(zip(product(G,repeat=2),map(int,
+        "000000" "006060" "060600" "004128" "032511" "000000"),strict=True))
+    w = lambda g,h,k: omega.get((g,h,k),0)
+    lam = lambda g,x: cochain[g,x]
+    # scientific-ref: Mason_Ng_twisted_double@arxiv_math_0002246v1_eq4_12
+    theta = lambda g,x,y: (w(g,x,y)+w(x,y,_conjugate(_inverse(_compose(x,y)),g))-
+                           w(x,_conjugate(_inverse(x),g),y)) % 3
+    gamma = lambda x,g,h: (w(g,h,x)+w(x,_conjugate(_inverse(x),g),_conjugate(_inverse(x),h))-
+                           w(g,x,_conjugate(_inverse(x),h))) % 3
+    for g,h,k,l in product(G,repeat=4):
+        assert (w(h,k,l)+w(g,_compose(h,k),l)+w(g,h,k)-
+                w(_compose(g,h),k,l)-w(g,h,_compose(k,l))) % 3 == 0
+    for g,x,y in product(G,repeat=3):
+        assert (lam(g,x)+lam(_conjugate(_inverse(x),g),y)-
+                lam(g,_compose(x,y))-3*theta(g,x,y)) % 9 == 0
+    assert all(w(e,g,h) == w(g,e,h) == w(g,h,e) == 0 for g,h in product(G,repeat=2))
+    assert all(lam(e,g) == lam(g,e) == 0 for g in G)
+    partitions = (((0,1),(2,3)),((0,2),(1,3)),((0,3),(1,2)))
+    def quotient(g):
+        return tuple(partitions.index(tuple(sorted(tuple(sorted(g[i] for i in pair))
+                                                   for pair in partition))) for partition in partitions)
+    E = tuple(permutations(range(4)))
+    assert set(map(quotient,E)) == set(G)
+    assert all(quotient(_compose(g,h)) == _compose(quotient(g),quotient(h)) for g,h in product(E,repeat=2))
+    return G,quotient,w,lam,theta,gamma
+
+
+def _rephase_modules(source, field, factor):
+    """Apply a grade/action cochain without changing any vector coordinates."""
+    group,old_field,modules,dimensions = source
+    embedded = {v:field.from_sympy(old_field.to_sympy(v)) for m in modules.values()
+                for a in m["actions"].values() for v in a.to_dok().values()}
+    phased = {a:dict(grades=m["grades"],actions={x:DM.from_dok({
+        (i,j):embedded[v]*factor(m["grades"][i],x) for (i,j),v in matrix.to_dok().items()},matrix.shape,field)
+        for x,matrix in m["actions"].items()}) for a,m in modules.items()}
+    return group,field,phased,dimensions
+
+
+def _s4_quotient_twist(source, observe):
+    G,q,w,lam,theta,gamma = coordinates = _s4_quotient_cocycle()
+    field = S.QQ.algebraic_field(S.exp(2*S.pi*S.I/36))
+    z = field.from_sympy(S.exp(2*S.pi*S.I/9))
+    phases = [z**i for i in range(9)]
+    phase = lambda n: phases[n % 9]
+    source = _rephase_modules(source,field,lambda g,x:phase(lam(q(g),q(x))))
+    group,_,modules,dimensions = source
+    observe("PROJECTIVE_MODULES",0,len(modules))
+    for ordinal,(a,m) in enumerate(modules.items(),1):
+        for x,y in product(group,repeat=2):
+            factor = DM.diag([phase(3*theta(q(g),q(x),q(y))) for g in m["grades"]],field)
+            assert m["actions"][x]*m["actions"][y] == factor*m["actions"][_compose(x,y)]
+        observe("PROJECTIVE_MODULES",ordinal,len(modules))
+    return source,dict(name="S4-quotient-nonzero-power-one", coordinates=coordinates, phase=phase,
+        theta=lambda g,x,y:phase(3*theta(q(g),q(x),q(y))),
+        gamma=lambda x,g,h:phase(3*gamma(q(x),q(g),q(h))),
+        associator=lambda g,h,k:phase(-3*w(q(g),q(h),q(k))))
+
+
+def _check_quotient_crossing(coordinates, s):
+    """Full phase equations in the dephased relative-module coordinates.
+
+    alpha:(XY)Z->X(YZ), J:T(XY)->T(X)T(Y), and
+    c(x_g tensor y_h)=zeta9^b(g,h) rho^0(s_q^-1 g)y_h tensor x_g.
+    The actual S4 action words are checked separately by the lineage owner.
+    """
+    # scientific-ref: Gelaki_Naidu_Nikshych_relative_center@arxiv_0905_3117v1
+    # Definition 2.10, diagrams 10--12. In diagram 12 the bottom inverse
+    # associator is traversed backwards, hence the final +alpha below.
+    G,_,w,lam,_,gamma = coordinates
+    e = G[0]
+    C = tuple(g for g in G if g == e or _compose(_compose(g,g),g) == e)
+    assert s != e and _compose(s,s) == e and len(C) == 3
+    mu = lambda x,g,h:(3*gamma(x,g,h)+lam(g,x)+lam(h,x)-lam(_compose(g,h),x)) % 9
+    alpha = lambda g,h,k:-3*w(g,h,k) % 9
+    b = lambda g,h:lam(_conjugate(g,h),g)
+    j = lambda t,g,h:mu(t,_conjugate(t,g),_conjugate(t,h))
+    for x,y,g,h in product(G,repeat=4):
+        assert (mu(x,g,h)+mu(y,_conjugate(_inverse(x),g),_conjugate(_inverse(x),h))-
+                mu(_compose(x,y),g,h)) % 9 == 0
+    for g,h,k in product(G,repeat=3):
+        assert (alpha(g,h,k)+j(s,g,_compose(h,k))+j(s,h,k)-j(s,_compose(g,h),k)-j(s,g,h)-
+                alpha(_conjugate(s,g),_conjugate(s,h),_conjugate(s,k))) % 9 == 0
+        t = e if g in C else s
+        local = _compose(_inverse(t),g)
+        ghg,gkg = _conjugate(g,h),_conjugate(g,k)
+        assert (alpha(g,h,k)+b(g,_compose(h,k))+mu(local,_conjugate(local,h),_conjugate(local,k))+
+                j(t,_conjugate(local,h),_conjugate(local,k))+alpha(ghg,gkg,g)-
+                b(g,h)-alpha(ghg,g,k)-b(g,k)) % 9 == 0
+        hkh,ghk = _conjugate(h,k),_conjugate(_compose(g,h),k)
+        assert (alpha(g,h,k)+b(h,k)-alpha(g,hkh,h)+b(g,hkh)+alpha(ghk,g,h)-b(_compose(g,h),k)) % 9 == 0
+    for g,h in product(G,repeat=2):
+        assert (j(s,g,h)+j(s,_conjugate(s,g),_conjugate(s,h))) % 9 == 0
+        assert (j(s,g,h)+b(_conjugate(s,g),_conjugate(s,h))-b(g,h)-j(s,_conjugate(g,h),g)) % 9 == 0
+        for x in C:
+            g1,h1 = _conjugate(x,g),_conjugate(x,h)
+            assert (mu(x,g1,h1)+b(g1,h1)-b(g,h)-mu(x,_conjugate(x,_conjugate(g,h)),g1)) % 9 == 0
+            assert (mu(x,_conjugate(s,g),_conjugate(s,h))+
+                    j(s,_conjugate(_inverse(_conjugate(s,x)),g),_conjugate(_inverse(_conjugate(s,x)),h))-
+                    j(s,g,h)-mu(_conjugate(s,x),g,h)) % 9 == 0
+    assert all(j(s,e,g) == j(s,g,e) == b(e,g) == b(g,e) == 0 for g in G)
 
 
 def _double_intertwiners(source, observe, twist=None, simple_labels=None):
@@ -590,20 +710,26 @@ def _double_intertwiners(source, observe, twist=None, simple_labels=None):
     injections = {}
     inverses = [group.index(_inverse(g)) for g in group]
     images = {c:[modules[c]["actions"][g] for g in group] for c in labels}
+    inverse_factors = {} if twist is None else {
+        (g,x):field.one/twist["theta"](g,x,_inverse(x)) for g,x in product(group,repeat=2)}
     observe("INTERTWINERS",0,len(labels)**2)
     for ordinal,(a,b) in enumerate(product(labels,repeat=2),1):
         da,db = dimensions[a],dimensions[b]
         tensor_maps = {g:_kron(modules[a]["actions"][g],modules[b]["actions"][g]) for g in group}
         grades = [_compose(x,y) for x in modules[a]["grades"] for y in modules[b]["grades"]]
-        inverse_weights = None
+        inverse_actions = None
         if twist is not None:
-            n,p,charges,phase = twist
-            qa,qb = (charges[modules[label]["grades"][0]] for label in (a,b))
-            tensor_maps = {g:m*phase**(p*n*charges[g]*((qa+qb)//n)) for g,m in tensor_maps.items()}
-            q = (qa+qb) % n
-            inverse_weights = [phase**(-p*n*q*((charges[g]+charges[_inverse(g)])//n)) for g in group]
-            assert all(tensor_maps[g]*tensor_maps[_inverse(g)]*w == _eye(da*db,field)
-                       for g,w in zip(group,inverse_weights,strict=True))
+            # DPR gamma multiplies the OUTPUT-grade row. The projective
+            # inverse is A(x^-1) theta_g(x,x^-1)^-1, scaling its INPUT column.
+            # A single phase per simple is insufficient for noncyclic quotients.
+            # scientific-ref: Mason_Ng_twisted_double@arxiv_math_0002246v1_eq4_12
+            tensor_maps = {x:DM.from_dok({(i,j):v*twist["gamma"](
+                x,modules[a]["grades"][i//db],modules[b]["grades"][i%db])
+                for (i,j),v in m.to_dok().items()},m.shape,field) for x,m in tensor_maps.items()}
+            inverse_actions = [DM.from_dok({(i,j):v*inverse_factors[grades[j],x]
+                for (i,j),v in tensor_maps[_inverse(x)].to_dok().items()},(da*db,da*db),field) for x in group]
+            assert all(tensor_maps[g]*m == _eye(da*db,field)
+                       for g,m in zip(group,inverse_actions,strict=True))
         for c in labels:
             if not fusion[a,b,c]:
                 continue
@@ -611,7 +737,7 @@ def _double_intertwiners(source, observe, twist=None, simple_labels=None):
             # Averaging on grading-preserving Hom is an invariant projector.
             # Its exact character trace gives the COMPLETE Hom denominator.
             basis = _reynolds_basis(list(tensor_maps.values()), images[c], inverses, fusion[a,b,c],
-                projections=False, inverse_weights=inverse_weights,
+                projections=False, inverse_actions=inverse_actions,
                 seeds=((i,j) for i,j in product(range(da*db),range(dc))
                                           if grades[i] == modules[c]["grades"][j]))
             for injection in basis:
@@ -664,7 +790,7 @@ def _representation_construction_data(kind, source, rotation_order=None):
                 for row in matrix.to_list():
                     for value in row:
                         if value not in encoded:
-                            encoded[value] = ALGEBRAIC.serialize(field.to_sympy(value))
+                            encoded[value] = ALGEBRAIC.serialize(value, field=field)
         modules = [{
             "label": label, "vector_space_dimension": dimensions[label],
             **({"basis_grading_indices": [positions[g] for g in module["grades"]]}
@@ -699,7 +825,7 @@ def _fusion_basis_data(labels, injections, metrics, field, observe):
     encoded, conjugates = {}, {}
     def encode(value):
         if value not in encoded:
-            encoded[value] = ALGEBRAIC.serialize(field.to_sympy(value))
+            encoded[value] = ALGEBRAIC.serialize(value, field=field)
         return deepcopy(encoded[value])
     def matrix_values(matrix):
         return [[encode(value) for value in row] for row in matrix.to_list()]
@@ -762,17 +888,16 @@ def _double_fusion(group, field, modules, dimensions, observe, twist=None):
     """Complete fusion of checked equivariant graded modules by exact traces."""
     labels=tuple(modules)
     characters={a:_graded_character(module) for a,module in modules.items()}
-    # On the g-graded block, the finite x-action has roots-of-unity eigenvalues:
-    # its inverse trace is the exact conjugate character, without approximation.
-    conjugate={a:{(g,_inverse(x)):v for (g,x),v in row.items()} for a,row in characters.items()}
+    # Exact traces of inverse actions give the graded Hom-projector trace.
+    # This needs neither a unitary matrix gauge nor numerical conjugation.
+    inverse_characters={a:{(g,_inverse(x)):v for (g,x),v in row.items()} for a,row in characters.items()}
     if twist is not None:
-        n,p,charges,phase = twist
-        conjugate={a:{(g,x):v*phase**(-p*n*charges[g]*((charges[x]+charges[_inverse(x)])//n))
-                      for (g,x),v in row.items()} for a,row in conjugate.items()}
+        inverse_characters={a:{(g,x):v/twist["theta"](g,x,_inverse(x))
+                      for (g,x),v in row.items()} for a,row in inverse_characters.items()}
     def inner(left,right):
         return sum((v*right.get(key,field.zero) for key,v in left.items()),field.zero)/field(len(group))
     for a,b in product(labels,repeat=2):
-        assert inner(characters[a],conjugate[b])==field(int(a==b))
+        assert inner(characters[a],inverse_characters[b])==field(int(a==b))
     fusion={}
     observe("CHARACTER_PRODUCTS",0,len(labels)**2)
     for ordinal,(a,b) in enumerate(product(labels,repeat=2),1):
@@ -781,10 +906,10 @@ def _double_fusion(group, field, modules, dimensions, observe, twist=None):
             for (h,y),w in characters[b].items():
                 if x==y:
                     key=(_compose(g,h),x)
-                    factor = field.one if twist is None else phase**(p*n*charges[x]*((charges[g]+charges[h])//n))
+                    factor = field.one if twist is None else twist["gamma"](x,g,h)
                     tensor[key]=tensor.get(key,field.zero)+v*w*factor
         for c in labels:
-            value=field.to_sympy(inner(tensor,conjugate[c]))
+            value=field.to_sympy(inner(tensor,inverse_characters[c]))
             assert value.is_Integer and value>=0
             fusion[a,b,c]=int(value)
         assert sum(fusion[a,b,c]*dimensions[c] for c in labels)==dimensions[a]*dimensions[b]
@@ -855,8 +980,6 @@ def quantum_double(simple_labels=None, *, group="S3", stage_observer=None, with_
         raise ValueError("orthonormal must select an explicit Boolean basis choice")
     if orthonormal and group != "S3":
         raise ValueError("normalized fusion basis is qualified only for the S3 double")
-    if cyclic_cocycle != 0 and (orthonormal or with_construction_data):
-        raise ValueError("twisted module/metric export is not the ordinary representation-data contract")
     observe = _observation(stage_observer)
     source,twist = _cyclic_double_twist(_double_modules(group),group,cyclic_cocycle,observe)
     return _complete_double(source, group, observe, simple_labels=simple_labels, twist=twist,
@@ -864,17 +987,21 @@ def quantum_double(simple_labels=None, *, group="S3", stage_observer=None, with_
 
 
 def _complete_double(source, group, observe, *, simple_labels=None, twist=None,
-                     orthonormal=False, with_construction_data=False):
+                     orthonormal=False, with_construction_data=False, with_splitting_basis=False):
     """One recoupling owner for direct and quotient-induced constructions."""
+    if twist is not None and (orthonormal or with_construction_data):
+        raise ValueError("twisted module/metric export is not the ordinary representation-data contract")
+    if with_splitting_basis and (orthonormal or with_construction_data):
+        raise ValueError("select splitting coordinates or the ordinary module/metric export")
     elements,field,modules,dimensions = source
     labels,dimensions,injections,fusion,field,modules = _double_intertwiners(source,observe,twist,simple_labels)
-    if twist is None:
-        observe("CYCLIC_MODULES",0,len(labels))
-        for a in labels:
-            # Dualizing the checked row-orbit proof checks the first source
-            # vector. No assumption that a graded simple is group-irreducible.
-            _assert_cyclic_covector([m.transpose() for m in modules[a]["actions"].values()])
-        observe("CYCLIC_MODULES",len(labels),len(labels))
+    observe("CYCLIC_MODULES",0,len(labels))
+    for a in labels:
+        # Dualize the exact row-span proof. It applies to any operator family,
+        # including projective actions: only cyclicity and intertwining enter.
+        # The checked DPR associator transports left trees to the right action.
+        _assert_cyclic_covector([m.transpose() for m in modules[a]["actions"].values()])
+    observe("CYCLIC_MODULES",len(labels),len(labels))
     def braid(a,b):
         da,db = dimensions[a],dimensions[b]
         rows = [[field.zero for _ in range(da*db)] for _ in range(da*db)]
@@ -886,15 +1013,37 @@ def _complete_double(source, group, observe, *, simple_labels=None, twist=None,
         return _dm(rows,field)
     associator = None
     if twist is not None:
-        n,p,charges,phase = twist
         def associator(a,b,c):
-            values = [phase**(-p*n*charges[g]*((charges[h]+charges[k])//n))
+            values = [twist["associator"](g,h,k)
                       for g in modules[a]["grades"] for h in modules[b]["grades"] for k in modules[c]["grades"]]
             return DM.diag(values,field)
     spec = _complete(labels,dimensions,injections,fusion,field,braid,
                      "D-%s-rank-%d"%(group,len(labels)),
-                     "exact-Reynolds-splitting-basis" if twist is None else "cyclic-cocycle-%d-splitting-basis" % twist[1],
-                     observe,associator=associator,cyclic_evaluation=twist is None)
+                     "exact-Reynolds-splitting-basis" if twist is None else twist["name"]+"-splitting-basis",
+                     observe,associator=associator,cyclic_evaluation=True)
+    if with_splitting_basis:
+        encoded = {}
+        def encode(value):
+            if value not in encoded:
+                encoded[value] = ALGEBRAIC.serialize(value,field=field)
+            return deepcopy(encoded[value])
+        data = {"simple_modules":[dict(label=a,vector_space_dimension=dimensions[a]) for a in labels],
+                "fusion_basis":{"indexing":"multiplicity@v2", "channels":[
+                    {"labels":list(key), "injections":[[[encode(v) for v in row] for row in m.to_list()]
+                                                       for m in values]}
+                    for key,values in injections.items()]}}
+        if twist is not None:
+            if "coordinates" in twist:
+                G,q,w,*_ = twist["coordinates"]
+                alpha = lambda g,h,k:twist["phase"](-3*w(g,h,k))
+            else:
+                G,q,alpha = elements,lambda g:g,twist["associator"]
+            data["graded_associator"] = {
+                "unit":G.index(tuple(range(len(G[0])))),
+                "multiplication_table":[[G.index(_compose(g,h)) for h in G] for g in G],
+                "object_grades":{a:[G.index(q(g)) for g in modules[a]["grades"]] for a in labels},
+                "values":[[[encode(alpha(g,h,k)) for k in G] for h in G] for g in G]}
+        return spec,data
     if with_construction_data or orthonormal:
         selected = {a: modules[a] for a in labels}
         data = _representation_construction_data(
@@ -930,13 +1079,14 @@ def a4_quotient_action(section):
     return {g:_conjugate(s,g) for g in subgroup}
 
 
-def _a4_quotient_lineage(parent_source, output_source, section, observe):
+def _a4_quotient_lineage(parent_source, output_source, section, observe, *, twist=None):
     """Exact split relative-center and equivariantization coordinates.
 
     Gelaki--Naidu--Nikshych, arXiv:0905.3117v1, Definition 2.10,
     Theorems 3.3/3.5: H-equivariant E-graded vector spaces for H=A4, E=S4.
-    Tensor products and associator are those of vector spaces, not another
-    intermediate tensor database. The final complete N/F/R is checked separately.
+    At nonzero cocycle, dephasing gives the checked tensorator/associator and
+    crossed braiding below. No intermediate tensor database is constructed.
+    The final complete N/F/R is checked separately.
     """
     # scientific-ref: Gelaki_Naidu_Nikshych_relative_center@arxiv_0905_3117v1
     H,K,parent,_ = parent_source
@@ -950,6 +1100,47 @@ def _a4_quotient_lineage(parent_source, output_source, section, observe):
     assert all(parity[_compose(g,h)] == (parity[g]+parity[h]) % 2 for g,h in product(E,repeat=2))
     assert all(_conjugate(g,h) in H for g in E for h in H)
     relative = dict(parent)
+    parent_transport = {}
+    if twist is not None:
+        G,q,w,lam,theta,gamma = twist["coordinates"]
+        phase = twist["phase"]
+        C = {G[0]:0,(1,2,0):1,(2,0,1):2}
+        assert all(q(h) in C for h in H)
+        # Exact equality with the original cyclic parent, before any change of
+        # simple labels or basis. The restricted DPR transgressions also agree.
+        for g,h,k in product(H,repeat=3):
+            exponent = C[q(g)]*((C[q(h)]+C[q(k)])//3)
+            assert w(q(g),q(h),q(k)) == theta(q(g),q(h),q(k)) == gamma(q(g),q(h),q(k)) == exponent % 3
+        _check_quotient_crossing(twist["coordinates"],q(s))
+        _,K,relative,_ = _rephase_modules(parent_source,L,
+            lambda g,x:phase(lam(q(g),q(x))-C[q(g)]*C[q(x)]))
+        # Bind the neutral component to the already matched original parent
+        # through actual grade-preserving invertible module maps, not names.
+        original = {a:dict(grades=m["grades"],actions={x:v.convert_to(K) for x,v in m["actions"].items()})
+                    for a,m in parent.items()}
+        assert all(original["0:1p"]["actions"][h] == _dm([[phase(3*C[q(h)])]],K) for h in H)
+        characters = {a:_graded_character(m) for a,m in original.items()}
+        encoded = {}
+        def encode(value):
+            if value not in encoded:
+                encoded[value] = ALGEBRAIC.serialize(value,field=K)
+            return deepcopy(encoded[value])
+        for a,m in relative.items():
+            matches = [b for b in original if _graded_character(m) == characters[b]]
+            assert len(matches) == 1
+            b, = matches
+            target = original[b]
+            witness, = _reynolds_basis(list(target["actions"].values()),list(m["actions"].values()),
+                [H.index(_inverse(h)) for h in H],1,projections=False,
+                inverse_actions=[target["actions"][h].inv() for h in H],
+                seeds=((i,j) for i,g in enumerate(target["grades"]) for j,h in enumerate(m["grades"]) if g == h))
+            assert witness.rank() == len(m["grades"]) == len(target["grades"])
+            assert all(target["actions"][h]*witness == witness*m["actions"][h] for h in H)
+            assert all(target["grades"][i] == m["grades"][j] for i,j in witness.to_dok())
+            parent_transport[a] = {"parent_label":b,"matrix":[[encode(v) for v in row]
+                                                            for row in witness.to_list()]}
+        assert {row["parent_label"] for row in parent_transport.values()} == set(parent)
+        assert parent_transport[next(iter(parent))]["parent_label"] == next(iter(parent))
     unseen = set(E)-set(H)
     while unseen:
         g = min(unseen)
@@ -958,30 +1149,41 @@ def _a4_quotient_lineage(parent_source, output_source, section, observe):
         assert orbit <= unseen and len(orbit) == 6 and len(centralizer) == 2
         unseen.difference_update(orbit)
         for sign in (1,-1):
-            relative["defect-%s-%+d" % ("".join(map(str,g)),sign)] = _induced_graded_module(
+            name = "defect-%s-%+d" % ("".join(map(str,g)),sign)
+            relative[name] = _induced_graded_module(
                 H,K,g,lambda h,sign=sign:_dm([[K.one if h == e else K(sign)]],K))
+            if twist is not None:
+                relative[name] = _rephase_modules((H,K,{name:relative[name]},{name:6}),K,
+                    lambda g,x:phase(lam(q(g),q(x))))[2][name]
     dimensions = {a:len(m["grades"]) for a,m in relative.items()}
     assert len(relative) == 18 and sum(d*d for d in dimensions.values()) == 288
     for module in relative.values():
         rho = module["actions"]
-        assert all(rho[x]*rho[y] == rho[_compose(x,y)] for x,y in product(H,repeat=2))
+        assert all(rho[x]*rho[y] == (rho[_compose(x,y)] if twist is None else
+            DM.diag([twist["theta"](g,x,y) for g in module["grades"]],K)*rho[_compose(x,y)])
+            for x,y in product(H,repeat=2))
         assert all(module["grades"][i] == _conjugate(x,module["grades"][j])
                    for x in H for i,j in rho[x].to_dok())
         assert len({parity[g] for g in module["grades"]}) == 1
-    fusion = _double_fusion(H,K,relative,dimensions,observe)
+    fusion = _double_fusion(H,K,relative,dimensions,observe,twist)
     characters = {a:_graded_character(m) for a,m in relative.items()}
     permutation = {}
     inverses = [H.index(_inverse(h)) for h in H]
     for a,module in relative.items():
         twisted = dict(grades=tuple(_conjugate(s,g) for g in module["grades"]),
                        actions={h:module["actions"][action[h]] for h in H})
+        if twist is not None:
+            twisted["actions"] = {h:DM.from_dok({(i,j):v*phase(
+                lam(q(_conjugate(s,module["grades"][i])),q(h))-lam(q(module["grades"][i]),q(action[h])))
+                for (i,j),v in m.to_dok().items()},m.shape,K) for h,m in twisted["actions"].items()}
         matches = [b for b in relative if _graded_character(twisted) == characters[b]]
         assert len(matches) == 1
         b, = matches
         target = relative[b]
         witness, = _reynolds_basis(list(target["actions"].values()),list(twisted["actions"].values()),
             inverses,1,projections=False,seeds=((i,j) for i,g in enumerate(target["grades"])
-                                              for j,h in enumerate(twisted["grades"]) if g == h))
+                                              for j,h in enumerate(twisted["grades"]) if g == h),
+            inverse_actions=None if twist is None else [target["actions"][h].inv() for h in H])
         assert witness.rank() == dimensions[a] == dimensions[b]
         assert all(target["actions"][h]*witness == witness*twisted["actions"][h] for h in H)
         assert all(target["grades"][i] == twisted["grades"][j] for i,j in witness.to_dok())
@@ -991,7 +1193,8 @@ def _a4_quotient_lineage(parent_source, output_source, section, observe):
                for a,b,c in product(relative,repeat=3))
     # c(x_g tensor y)=rho_Y(k_g)y tensor x_g in T_q(Y) tensor X,
     # k_g=s_q^-1 g. Exhaust grading, H-linearity, equivariance and both
-    # strict crossed-hexagon identities; the other tensor factor is unchanged.
+    # crossed-hexagon action words; in the twisted case the finite coefficient
+    # equations above supply the tensorator/associator/braiding factors.
     k = {g:_compose(_inverse(sections[parity[g]]),g) for g in E}
     assert all(h in H for h in k.values())
     for g,h in product(E,repeat=2):
@@ -1001,17 +1204,32 @@ def _a4_quotient_lineage(parent_source, output_source, section, observe):
                for x,g in product(H,E))
     assert all(k[_conjugate(t,g)] == _conjugate(t,k[g]) for t in sections for g in E)
     restriction = {}
+    inverse_characters = {a:{(g,_inverse(x)):v if twist is None else v/twist["theta"](g,_inverse(x),x)
+                            for (g,x),v in row.items()} for a,row in characters.items()}
     for a,module in output.items():
         rho = module["actions"]
         u = rho[s]
+        if twist is not None:
+            u = DM.from_dok({(i,j):v/phase(lam(q(module["grades"][i]),q(s)))
+                            for (i,j),v in u.to_dok().items()},u.shape,L)
         assert u*u == _eye(output_dimensions[a],L)
-        assert all(rho[h]*u == u*rho[action[h]] for h in H)
-        assert all(rho[sections[parity[g]]]*rho[k[g]] == rho[g] for g in E)
+        for h in H:
+            transformed = rho[action[h]]
+            if twist is not None:
+                transformed = DM.from_dok({(i,j):v*phase(lam(q(_conjugate(s,module["grades"][i])),q(h))-
+                    lam(q(module["grades"][i]),q(action[h]))) for (i,j),v in transformed.to_dok().items()},transformed.shape,L)
+            assert rho[h]*u == u*transformed
+        for g in E:
+            t = sections[parity[g]]
+            operator = _eye(output_dimensions[a],L) if t == e else u
+            factor = _eye(output_dimensions[a],L) if twist is None else DM.diag([
+                phase(lam(q(h),q(t))-3*theta(q(h),q(t),q(k[g]))) for h in module["grades"]],L)
+            assert factor*operator*rho[k[g]] == rho[g]
         character = _graded_character(dict(grades=module["grades"],actions={h:rho[h] for h in H}))
         character = {key:K.from_sympy(L.to_sympy(v)) for key,v in character.items()}
         row = {}
         for b in relative:
-            value = K.to_sympy(sum((v*characters[b].get((g,_inverse(x)),K.zero)
+            value = K.to_sympy(sum((v*inverse_characters[b].get((g,x),K.zero)
                                     for (g,x),v in character.items()),K.zero)/K(len(H)))
             assert value.is_Integer and value >= 0
             if value:
@@ -1023,7 +1241,7 @@ def _a4_quotient_lineage(parent_source, output_source, section, observe):
     assert all(sum(a in row for row in restriction.values()) == (2 if permutation[a] == a else 1)
                for a in relative)
     observe("QUOTIENT_LINEAGE",len(output),len(output))
-    return {"extension": "A4 normal in S4; parity quotient C2; untwisted",
+    return {"extension": "A4 normal in S4; parity quotient C2; " + ("untwisted" if twist is None else "selected nonzero quotient cocycle"),
             "section": [list(e),list(s)], "subgroup_elements": [list(h) for h in H],
             "nontrivial_action": [list(action[h]) for h in H],
             "relative_simple_dimensions": dimensions,
@@ -1033,29 +1251,42 @@ def _a4_quotient_lineage(parent_source, output_source, section, observe):
             "tensor_rule": "grade multiplication, diagonal H-action, identity vector-space associator",
             "crossed_braiding": "x_g tensor y -> rho_Y(s_q^-1 g)y tensor x_g in T_q(Y) tensor X",
             "equivariant_structure": "u_q=rho_E(s_q); u_q rho_H(s_q^-1 g)=rho_E(g)",
+            **({"neutral_to_parent":parent_transport,
+                "quotient_elements":[list(g) for g in G],
+                "omega_mod3":[[[w(g,h,k) for k in G] for h in G] for g in G],
+                "dephasing_mod9":[[lam(g,x) for x in G] for g in G],
+                "tensor_rule":"In dephased coordinates rho^0, tensor action has phase mu_x(g,h)=3*gamma_x(g,h)+lambda_g(x)+lambda_h(x)-lambda_gh(x) mod9; associator=-3*omega mod9. J_s(g,h)=mu_s(sgs^-1,shs^-1).",
+                "crossed_braiding":"In dephased coordinates: zeta9^lambda_(ghg^-1)(g) rho_Y^0(s_q^-1 g)y_h tensor x_g in T_q(Y) tensor X.",
+                "equivariant_structure":"u_q=rho_E^0(s_q); checked phased reconstruction gives the actual projective rho_E(g), hence the complete output braiding."} if twist is not None else {}),
             "scope": "Checked finite-module construction lineage in the supplied parent gauge; not a standalone G-crossed tensor proof, identity, physical symmetry or novelty verdict."}
 
 
-def a4_quotient_gauging(parent, section, *, stage_observer=None):
-    """Gauge the specified split C2 action on the complete original-gauge D(A4).
+def a4_quotient_gauging(parent, section, *, cyclic_cocycle=0, stage_observer=None):
+    """Gauge the selected split C2 action on original-gauge D^omega(A4).
 
     A different valid parent gauge is outside this scoped operation, not a
     refuted category. The supplied complete tables must bind before the larger
     output is constructed. No name, hash or stored Boolean stands in for them.
     """
     a4_quotient_action(section)
+    if type(cyclic_cocycle) is not int or cyclic_cocycle not in (0,1):
+        raise ValueError("only the untwisted and selected power-one parent operations are supported")
     observe = _observation(stage_observer)
     observe("GAUGING_PARENT",0,1)
-    parent_source = _double_modules("A4")
-    expected = _complete_double(parent_source,"A4",observe)
+    parent_source,parent_twist = _cyclic_double_twist(_double_modules("A4"),"A4",cyclic_cocycle,observe)
+    expected = _complete_double(parent_source,"A4",observe,twist=parent_twist)
     if (any(parent.get(key) != expected[key] for key in ("labels","unit","indexing","F","R")) or
             sorted(parent.get("N",[])) != sorted(expected["N"])):
         raise ValueError("parent outside the exact original-gauge D(A4) domain is unsupported")
     observe("GAUGING_PARENT",1,1)
     source = _double_modules("S4")
+    twist = None
+    if cyclic_cocycle:
+        source,twist = _s4_quotient_twist(source,observe)
     observe("QUOTIENT_LINEAGE",0,len(source[2]))
-    lineage = _a4_quotient_lineage(parent_source,source,section,observe)
-    spec,data = _complete_double(source,"S4",observe,with_construction_data=True)
+    lineage = _a4_quotient_lineage(parent_source,source,section,observe,twist=twist)
+    spec,data = _complete_double(source,"S4",observe,twist=twist,
+        with_construction_data=not cyclic_cocycle,with_splitting_basis=bool(cyclic_cocycle))
     return spec,data,lineage
 
 

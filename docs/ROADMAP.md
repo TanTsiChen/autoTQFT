@@ -112,17 +112,22 @@ A passed constructor control does not mean that the runtime search or a
 downstream consumer can use it. Full facts and closed experiments belong in
 [status](../STATUS.md), not an accumulating experiment queue here.
 
-Priority is execution order, not permission to remove release obligations.
-Every retained theory TODO in the agreed pre-release plan remains required,
-including the bounded-enumeration, external-validation, issue, mathematical/
-performance and refactoring work scheduled after the immediate P1-A path.
-Close each at its original scientific/consumer scope with evidence, or record
-an explicit user-approved scope change. A P2 label, a newer scientific focus,
-an unsuccessful experiment or lack of an immediate consumer does not silently
-defer an unfinished release obligation. Do not confuse this rule with restarting
-closed work, preserving obsolete code or enlarging a bounded task into an
-unrestricted census. Separately authorized product/activation milestones keep
-their existing scope and approval boundary.
+The [current first-release scope](#first-matrix-research-release), not the union
+of historical TODOs, determines release work. Reconcile each old P1-A/P1-R task
+against that scope and present evidence: required now, continuing research,
+separate product work, completed, or superseded with a stated reason and any
+surviving responsibility. Remove obsolete execution requirements from the
+active plan; keep their history in Git, the ledger and dated reports, not in
+permanent runtime compatibility or a release backlog. This applies equally to
+old benchmarks, framework proposals and publication gates.
+
+Still-applicable bounded-enumeration, external, issue, mathematical/performance
+and refactoring duties remain at the claims and consumers that require them.
+A priority label alone does not discharge such a duty. A real change to the
+approved release capability, scientific guarantees or whole-repository P1-R
+target needs an explicit decision; classifying an obsolete implementation task
+under the already approved scope does not require re-approving the same scope.
+Product/activation milestones remain separately authorized.
 
 The active goal is **whole-repository P1-A/P1-R closeout for an agent-facing
 category research framework**. Deliver an extensible, replaceable research
@@ -156,8 +161,8 @@ Close it only when all of these conditions hold together:
   controls and original-result reads pass; mathematical reductions preserve
   their full premises, and performance decisions use complete-path cost.
   Required receiving has the receiving owner's accepting source, not just a
-  delivery branch. Reconcile every retained pre-release TODO against its
-  completion evidence; reprioritization alone closes none. Release-critical
+  delivery branch. Reconcile applicable release TODOs against this scope and
+  completion evidence; retire superseded requirements explicitly. Release-critical
   defects and current documentation agree.
 - **Usable handoff:** necessary source, environment and original scientific
   evidence remain recoverable; temporary copies and ended dependencies are
@@ -239,7 +244,7 @@ repeat the closed combined checks.
 | Order | Work and responsibility | Completion evidence |
 | --- | --- | --- |
 | 0. Affected correctness and receiving baseline | Reconcile a demonstrated defect or a relevant incoming baseline without losing either owner's changes. Correct instructions affecting the selected claim before using them. | Complete affected positive/negative and original-read controls on the actual combined source; preserve the source and scope of each accepted contribution. |
-| Selection at a work-unit boundary | Reuse the [first-release evidence reconciliation](reports/theory-incremental-receiving-2026-09-24.md#first-matrix-release-evidence-reconciliation--2026-09-26). Name the missing agent capability, correctness or whole-chain maintenance outcome. Compare with an alternative from the actual release gaps, not only another subproblem of the current case; set an ending/reconsideration condition in the checkpoint. | Choose continue, conclude, defer or switch. Reuse closed controls; do not substitute another general audit, local optimization or case continuation for a higher-value framework delivery. |
+| Selection at a work-unit boundary | Reuse the [first-release evidence reconciliation](reports/theory-incremental-receiving-2026-09-24.md#first-matrix-release-evidence-reconciliation--2026-09-26) and [task-scope reconciliation](#first-release-task-scope). Name the missing agent capability, correctness or whole-chain maintenance outcome. Compare with an alternative from the actual release gaps, not only another subproblem of the current case; set an ending/reconsideration condition in the checkpoint. | Choose continue, conclude, defer or switch. Reuse closed controls; do not substitute another general audit, local optimization or case continuation for a higher-value framework delivery. |
 | 1A. Highest-priority scientific work | Address the selected high-rank/genuine-multiplicity capability or scientific question through current construction/completion/proof owners and the existing generated-method path. Use contributed methods where useful. A new model run needs an unmet question and a strong mathematical baseline. | Complete exact results or scoped informative failures, with assumptions, physical/identity limits, attribution and total cost. Reusable capability reaches its actual consumer. A known constructor demo, optional-case intermediate or local timing gain alone does not close a release requirement. |
 | Same unit: mathematics and performance | Inspect the complete bottleneck and potential benefit before implementation or expensive tests. Prefer a larger feasible domain, justified growth reduction, material whole-path gain or a simpler complete responsibility. Python owns control/evidence; a native cutover replaces a complete consumer. | Preserve every predicate, zero stratum, embedding and failure meaning. Qualify changed mathematics and full construction/conversion/proof/identity/read costs under the approximately 32-GB time-first policy. A failed optimization can end the experiment; testing remains proportionate to risk, not reduced to justify a small benefit. |
 | 1R. Supporting whole-responsibility contraction | Establish the still-missing owner-coordinated replacement plan against the [current physical gap](../STATUS.md#current-code-state). Select demonstrably duplicate or obsolete responsibilities in the actual research chain, with a simpler successor, surviving mathematics, affected consumers and net budget. Neither the scalar queue nor regional size chooses the next unit. | Remove the predecessor in the same qualified change. A reviewer can trace one complete candidate and understand where a new method or replacement kernel belongs. Check full outputs, original reads and complete-path cost; record net files/lines without deleting necessary mathematics or independent controls. |
@@ -1897,9 +1902,10 @@ This table routes all currently open ledger tasks without treating historical
 titles, counts or `in_progress` labels as current capability or running
 processes. Reconcile old engineering tickets against present code before
 closing, superseding or implementing them. The ledger retains exact history;
-this roadmap selects execution order, not unilateral removal from the release
-scope. Preserve each retained pre-release obligation when routing it to a later
-unit; a replacement task must retain the actual unfinished scientific work.
+this roadmap selects execution from the current release scope, not historical
+task status. Retire superseded implementation duties with a reason and a named
+surviving responsibility where needed. Keep real continuing science visible
+without automatically making it first-release work.
 
 | Work | Existing tasks | When it enters execution |
 | --- | --- | --- |
@@ -1915,6 +1921,34 @@ unit; a replacement task must retain the actual unfinished scientific work.
 | Characterization and realization applicability | `T-KB-CHAR`, `T-WITT` | Category-to-proposal and study integration on the independent full-chain branch, using the released lattice contract and public retained readers. Keep boundary/convention controls and no new-discovery prerequisite. |
 | Historical coverage/bindings and engineering-ticket reconciliation | `T-SPINE`, `AUD-9`, `AUD-5` | Audit relevance during P1-R; current runtime/document/gate defects are fixed in their owner, archived-data joins only under the selected immutable-data/product boundary. No automatic expanded CI or rewritten DB. |
 | Blind product regeneration, whole-union closure and activation | `T-50`, `T-45`, `T-STAGE1-RELEASE`, `T-PRODUCT-COMP` | Later reviewed product/release scope. The integrated Stage-I contract retains its selected discovery and complete external-union obligations; trial search does not inherit them. |
+
+#### First-release task scope
+
+The [2026-09-26 reconciliation](reports/theory-incremental-receiving-2026-09-24.md#first-release-task-scope-reconciliation--2026-09-26)
+checks original ledger obligations against the accepted M3 research-framework
+target. These broad tasks remain open; their titles are not additional release
+gates. Later research is neither cancelled nor declared implemented.
+
+| Task | First-release duty | Genuine remaining work and trigger |
+| --- | --- | --- |
+| `T-AI-PROPOSE` | Usable method-neutral proposal, complete scalar/matrix input, confined method revision, typed feedback, full verification and actual receiving. Reuse the completed direct/formula, generated affine and fixed-N/F braiding studies at their different scopes. | Receive later admission/instruction changes and qualify affected consumers. Broader method-placement, transfer and share comparisons remain research questions; no permanent specialist or new model trial is required without a named unmet question. |
+| `T-SYM` | Structured construction and supplied/generated methods share the complete NF/NFR chain and usable construction metadata. The received high-multiplicity controls qualify their named domains, not just a scalar pilot. | Higher-Lie-type complete F/R, broader root-data constructions and additional closure operations remain unfinished. Select a useful case with explicit premises and a complete-output or scoped-nonresult endpoint; do not equate existing group examples with completing those duties, or require all of them before M3. |
+| `T-49` | Genuine-multiplicity exact validity and selected witness/pair/partition consumers. Preserve unknown identity and the distinct NF/NFR/physical claims. | Arbitrary-N matrix completion, global product-GL/child quotients and multiplicity L0 remain open. They become prerequisites only for the selected completion, exhaustive-window, identity or product claim that needs them, not every complete positive candidate. |
+| `T-GAP-CAP-AUDIT` | Preserve the qualified fixed group/character, full-N and discrete-action controls and ordinary complete-category consumers. GAP has no verifier authority. | Keep the residual audit queued until a concrete finite-group/cohomology/orbit/backend replacement is selected. Qualify that replacement's actual premises and full consumer; do not reinstate retired trial producers, version locks or the entire historical trial list as M3 gates. |
+
+The immediate release work is the unreceived local implementation/instruction
+increment, active-document completion, and a sufficient whole-responsibility
+P1-R replacement plan and its execution. Theory prepares the scoped delta and
+affected checks; full-chain records actual receiving and coordinates shared
+consumers; numerical contributes its own contraction proposals without taking
+over theory. Use the [current handoff](reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start).
+The original placement experiment, all-root-data roadmap, general matrix
+classification and broad GAP trial list are not active first-release TODOs.
+Their useful unresolved scientific questions retain the scopes above; this is
+not a promise to execute every old experimental plan later.
+No new missing first-release algorithm was established by this four-task review.
+A reproduced defect or demonstrated missing research capability can change
+that assessment; an open broader classification question cannot by itself.
 
 AUD-2's original missing-version attribution is closed by the existing
 runtime observation and result bindings, qualified on 2026-09-21; see the
@@ -1991,8 +2025,9 @@ Low-rank and original R4 evidence remain controls for foundations and
 refactoring. Targeted external records provide independent source/convention
 and full-object comparisons where available. Recovering all three external
 databases, completing every rank or settling all source mappings is not a
-prerequisite for this research release. Preserve each previously agreed
-pre-release obligation and its evidence; changing its priority is not removal.
+prerequisite for this research release. Keep required comparisons and their
+evidence at the advertised claim's scope; review older pre-release TODOs against
+the current target rather than inheriting every former census or experiment.
 The [task routing](#remaining-task-ledger-routing) preserves broader scientific
 and separately authorized product obligations without silently closing them.
 
@@ -2029,8 +2064,8 @@ separate authority.
 
 Use existing status, task records and evidence to reconcile each capability;
 do not add a release registry, compatibility matrix or hash-lock system.
-Before readiness, finish every retained pre-release obligation at its agreed
-scope or record an explicit user-approved change, obtain required independent
+Before readiness, finish the obligations of the current approved release scope,
+record the disposition of superseded TODOs, obtain required independent
 and actual receiving evidence, and review current documentation for consistency.
 A completed named study or scalar milestone alone closes neither P1-A nor P1-R.
 

@@ -51,6 +51,14 @@ reuse qualified matrix capabilities and finish concrete contraction, documentati
 and receiving gaps. Haagerup continuation is not automatically selected.
 No scientific result or release obligation is removed.
 
+The [four-task scope reconciliation](docs/ROADMAP.md#first-release-task-scope)
+separates qualified first-release capability from later receiving, continuing
+method/construction research and conditional coverage/backend work. None of
+those broad tasks is declared complete. Remaining GAP trials are queued until
+a selected algorithm needs them; no new model or heavy scientific computation was
+launched for this review. Whole-repository contraction, active-document
+completion and independent receiving of later increments remain open.
+
 The [local return of published PRs 76–81](docs/reports/theory-incremental-receiving-2026-09-24.md#published-receiving-return--prs-7681)
 is closed after receiving main at `f620214b` and repairing two stale gauging
 test fixtures. The report records passing segmented receiving checks, not an

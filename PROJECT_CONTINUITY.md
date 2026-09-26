@@ -131,8 +131,12 @@ For theory, high-rank/genuine-multiplicity capability remains first after
 concrete P0 repairs; that priority is not an exemption for any chosen example.
 P1-R accompanies science and retains its whole-repository acceptance, without
 a fixed alternating quota or refactor-first gate. Only an actual dependency
-justifies a preceding repair. Keep all agreed pre-release obligations visible;
-changing them or adding a new mandatory case needs an explicit scope decision.
+justifies a preceding repair. Reconcile old TODOs against the current approved
+release scope before implementation: keep applicable duties, identify continuing
+research or separate product work, and retire superseded requirements with a
+reason. Historical task status is not a perpetual release obligation. Changing
+the approved capability or adding a new mandatory case needs an explicit scope
+decision; applying the existing scope to stale tasks does not add another gate.
 Development release priorities do not become runtime scientific-agent search
 quotas or expose development context to a blind role. Other sessions retain
 their scientific priorities and implementation ownership.

@@ -122,15 +122,14 @@ batches, existing evidence, affected consumers and the receiver's response.
 The [development-allocation correction](reports/theory-incremental-receiving-2026-09-24.md#development-allocation-correction--2026-09-26)
 is a separate documentation handoff: shared decision semantics, not new runtime
 authority, mathematical qualification or acceptance of optional case results.
-PRs #76--#81 are published on main `254cad54`: the affine, scalar-record,
-S16/near-group and matrix-method/accounting receiving scopes are closed there.
-Later S4/gauging/self-braiding theory increments retain their own receiving
-boundary; do not reopen the accepted batch or infer their acceptance from it.
-The [PR 70--72 closeout](reports/theory-incremental-receiving-2026-09-24.md#pr-70-72-main-closeout)
-records the published cutoff and its verification. The
-[post72 receiving report](reports/theory-post72-receiving-2026-09-25.md) separately
-records acceptance through `dd6f96bb`; subsequent owner work remains a later
-delivery. The packet records sender qualification, not inferred acceptance.
+Published matrix/method and quotient/comparison receiving is closed through
+main `1daef8c4` at the scopes in [Status](../STATUS.md#receiving-and-shared-baseline).
+Do not reopen those batches or infer acceptance of subsequent changes. The
+packet's current quick start separates later source-native and complete-consumer
+contraction, method admission and shared guidance. It records sender
+qualification, not another owner's acceptance or a whole-branch merge request.
+Old task/phase labels are reconciled against the [current release scope](ROADMAP.md#first-release-task-scope),
+not inherited as mandatory experiments or frameworks.
 Review independent batches without waiting for all campaign questions or whole P1-R to finish;
 integrate their actual dependencies and keep research usefulness separate
 from transport.

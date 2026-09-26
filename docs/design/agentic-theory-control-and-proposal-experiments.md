@@ -228,8 +228,9 @@ diagnostic data channel, not a modular/Witt/condensation classifier or a
 general report-based method theorem. Current validation evidence is recorded in
 status and the method-loop report.
 
-The ADR 0057 path now accepts generated complete scalar/matrix N/F or N/F/R
-through explicit profiles, while retaining the existing scalar contract. It
+The ADR 0057 path accepts generated complete scalar/matrix N/F or N/F/R
+through the same two complete-output profiles; indexing selects the actual
+scalar or multiplicity coordinates, not a separate scalar execution profile. It
 uses confined Python by default, or Julia when the launch explicitly grants
 that backend. Source revisions, actual runtime outcomes and copied dependency
 descriptions stay within the existing method record; no child process, host

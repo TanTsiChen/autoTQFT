@@ -237,5 +237,7 @@ Follow the [documentation policy](../DOCUMENTATION.md) and
 Update affected active instructions as implementations land, then review the
 combined current documentation at release. Preserve necessary scientific
 evidence and recoverable source/environment, not every temporary checkout.
-Whole P1-A/P1-R closure still requires all retained obligations at their agreed
-scopes; reprioritization or a finished case closes none by itself.
+Whole P1-A/P1-R closure requires the current approved release obligations.
+Reconcile old TODOs against that scope and actual consumers; explicitly retire
+superseded implementation requirements and keep continuing research separate.
+An archived task list or a finished case does not define release readiness.

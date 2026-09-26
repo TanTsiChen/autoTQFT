@@ -1580,8 +1580,11 @@ full verification. A counterexample refutes that output, not every input of
 the method, and never invalidates an earlier complete proof.
 Identity remains unresolved where unsupported and does not count as a
 distinct search terminal. The [candidate-specific research policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
-also calls for experimental program patches and selected exact backends;
-those and broader public receiving require implementation and qualification.
+permits candidate-specific methods and mathematical reductions. Current
+source revisions, optional reports and launch-granted Python/Julia execution
+are implemented through this loop. Additional backend access or trusted-kernel
+adoption needs its own implementation and qualification; do not confuse it
+with the already available experimental interface or grant it from prose.
 Changing permissions or bypassing confinement is not an operational substitute.
 Do not infer new commands, native access or trusted-verifier write authority
 from the roadmap. Existing credentials and environments remain unchanged.

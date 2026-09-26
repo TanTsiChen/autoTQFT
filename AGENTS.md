@@ -216,6 +216,13 @@ need that existing code and ordinary inputs cannot adequately serve. Remove
 the replaced responsibility in the same qualified change. Logging, resume,
 schemas, receipts, adapters and orchestration are not independent deliverables.
 
+When an issue is identified, first trace the affected end-to-end scientific
+chain and inspect other boundaries for the same or analogous cause. Then
+repair the shared responsibility and its consumers so the resulting chain is
+simplest; do not accumulate local exceptions or compatibility wrappers. Check
+the affected whole path and analogous cases, without turning the repair into
+an unrelated all-repository audit or another permanent review mechanism.
+
 The three research systems need not have the same software shape. Framework
 and tools describe responsibilities, not mandatory software layers. Reusable
 source and scientific records do not imply a separate memory system. Research

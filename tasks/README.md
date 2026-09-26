@@ -15,7 +15,10 @@ database and it does not own current priority.
 Current facts are summarized in [STATUS.md](../STATUS.md), and execution order
 is owned by [the roadmap](../docs/ROADMAP.md). Detailed open obligations remain
 in the ledger/checkpoint until explicitly completed, superseded, or moved into
-a reviewed successor task; deprioritization is not deletion.
+a reviewed successor task. Review stale tasks against the current release
+scope: historical task status does not make an old implementation or experiment
+a perpetual first-release requirement. Record the disposition and any surviving
+scientific duty; do not silently discard current obligations.
 
 ## Ledger commands
 

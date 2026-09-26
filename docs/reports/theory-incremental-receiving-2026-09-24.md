@@ -1,6 +1,6 @@
 # Theory increments for full-chain review, 2026-09-24
 
-The delivery cutoff is `ba830a5c`: implementation through `5b7d981e`, its
+The original delivery cutoff was `ba830a5c`: implementation through `5b7d981e`, its
 qualification recorded at `cef0267c`, and the subsequent active-document
 inventory/current-guide correction. This is the theory sender's review packet,
 not receiver acceptance or a request to merge the entire development branch.
@@ -13,36 +13,33 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
-The latest complete-input simplification is described in
-[the receiving scope below](#complete-input-profile-contraction--sender-qualified).
-It changes current method admission, not complete-category formats or native
-mathematics. Earlier independently received scopes remain closed.
+Current sender implementation cutoff: `ab5a9a7b`. Published A–E receiving is
+already closed on main `1daef8c4`; the early batches below preserve their dated
+history and are not instructions to repeat PRs #72 or #76–#86. Later local
+work is not implicitly accepted by those merges. Receive these bounded groups
+on the receiver's actual head, preserving its owned changes:
 
-For the later documentation-only work on `9e8fae9d`, review the separate
-[development-allocation correction](#development-allocation-correction--2026-09-26).
-Earlier scientific/implementation receiving below retains its original scope.
+| Pending group | Source and affected receiving check |
+| --- | --- |
+| Source-native responsibility contraction | `c0a1bab6` / `dc9c51e5`: direct external projections and extraction without temporary replay artifacts. Preserve source assertions, absence/decimal distinctions, complete source accounting and independent scientific replay. See the [qualified replacement](p1r-release-target-review-2026-09-21.md#qualified-source-native-responsibility-replacement); no all-DB reproduction or numerical rerun. |
+| Qualified complete-consumer contraction | Character ownership `136f6012`, completed-reader dependency `07dae3a4`, scalar modular projection `832b73d7`, private scalar stream `917107d4`. Their sender qualifications are linked below. Check changed native/exact-value consumers and original public category reads; the mathematical predicates and completed DB formats are not replaced. |
+| Complete-input method admission | `ab5a9a7b` and the related `6cabe329` instructions. [Receive current NF/NFR profiles](#complete-input-profile-contraction--sender-qualified), scalar/matrix validation, typed failures, readable old methods and explicit fresh adaptation. Preserve actual category/task/worker consumers; no retired execution alias or new model trial. |
+| Scientific-focus and release guidance | [Allocation correction](#development-allocation-correction--2026-09-26), [bounded catalogue correction](#bounded-theory-audit-and-catalogue-correction--awaiting-co-review), and [four-task scope reconciliation](#first-release-task-scope-reconciliation--2026-09-26). Review shared meanings and any real scope conflict; do not copy theory's checkpoint or treat broader research as newly mandatory M3 work. |
 
-**Requested action:** full-chain reviews and receives the qualified correction
-now, at the bounded scopes below. It need not wait for all P1-A/P1-R work or
-the remaining whole-repository documentation updates. No acceptance of these
-new increments is recorded on the receiver's behalf.
+These groups need their actual dependencies, not an indiscriminate branch
+merge or a PR per commit. Producer/kernel checks do not require rebuilding
+original categories merely to test reads. The method group reuses already
+qualified native mathematics; a new model study needs a new scientific
+question. The documentation group needs no numerical solve or category
+reconstruction. The separate [nonintegral tensor study](#selected-nonintegral-tensor-result--research-only)
+is research, not a new complete-category receiving requirement.
 
-1. Read the [minimal implementation rule](../../AGENTS.md#minimal-implementation-rule)
-   and [documentation correction below](#documentation-and-design-correction).
-   Accept or identify a concrete conflict in those shared meanings before
-   carrying older agent/memory requirements into integration.
-2. Establish the actual receiving head and preserve its owned changes. Review
-   the [data/evidence dependencies](#data-and-evidence-batch), then the
-   [method interface](#method-research-batch); independent review can proceed
-   concurrently, but execution needs its actual prerequisites. This packet
-   does not authorize a whole-branch merge or copying task history verbatim.
-3. Check the affected category input, task preparation, worker and method
-   boundaries on that combined source. Reuse original scientific inputs and
-   existing tests; do not reconstruct categories just to read them, repeat an
-   unaffected numerical solve, or require a new model-learning demonstration.
-4. Return the accepted scope, receiving commit and checks using the
-   [return record](#return-record-and-final-closeout). Keep remaining research,
-   whole-document reconciliation and publication separate.
+Return accepted scope, receiving commit and checks using the existing
+[return record](#return-record-and-final-closeout); sender tests do not fill
+it in. Also return concrete owner proposals for
+[whole-repository contraction](#whole-repository-contraction-coordination).
+Integration, publication and whole P1-A/P1-R closeout remain distinct. This
+packet grants no merge/push authority and copies no original evidence.
 
 Theory remains responsible for the full active-document inventory and its
 coordinated update. Full-chain/numerical co-review their affected meanings and
@@ -1952,3 +1949,62 @@ mathematical constraints and routing old chronology to existing reports.
 Review it as development guidance, not new runtime quotas or an expansion of
 the first release into arbitrary classification, every historical campaign or
 all remaining optional case studies. No numerical implementation is included.
+
+## First-release task-scope reconciliation — 2026-09-26
+
+On `ab5a9a7b`, theory reviewed the original and subsequent scope events for
+`T-AI-PROPOSE`, `T-SYM`, `T-49` and `T-GAP-CAP-AUDIT`, their current designs,
+the [actual matrix receiving](theory-high-multiplicity-receiving-2026-09-25.md),
+and the closed method studies. The [roadmap](../ROADMAP.md#first-release-task-scope)
+owns the resulting release/research boundary and order. This review changes
+neither acceptance mathematics nor the original research results.
+
+- `T-AI-PROPOSE` began as a method-placement question (ledger event 141), not
+  a commitment to a permanent specialist. The direct-data/formula study and
+  real generated high-multiplicity and fixed-N/F braiding studies answer
+  different questions. They qualify executable research and scoped results,
+  not a full placement experiment, transfer, model superiority or permanent
+  allocation. The fresh completion study at `3c399c24` includes a normal run
+  terminal and actual task/worker receiving; its earlier accounting failure
+  remains original evidence. Later admission/instruction receiving is open.
+- `T-SYM` retains ADR 0019's staged duties (event 138). Complete high-rank and
+  genuine-multiplicity group/source constructions are real progress, not
+  completion of higher-Lie-type F/R, all root data or every closure operation.
+  Partial modular data and numerical recognition remain proposals. The later
+  M3 framework target does not claim this entire production roadmap complete.
+- `T-49`'s scope correction (event 444) already distinguishes local exact
+  matrix validity/pair witnesses from a general solver, global product-GL
+  quotient, child quotient and released multiplicity window. Actual receiving
+  advances the former; it does not discharge the latter. Complete positive
+  categories with uncomputed identity remain usable without a novelty claim.
+- GAP's original task is conditional (event 368), not a blanket Stage-I gate.
+  Fixed character/full-N, Aut(N) and action controls have their bounded
+  [audit evidence](gap-capability-audit-2026-08-08.md); complete S3/D11/A4
+  construction was recorded at `6021f16d`. The later identity trial's shell
+  wrapper did not finish cleanly, so its printed check result is not a full
+  wrapper PASS. HAP/interop/scaling and broader adoption remain open only
+  when selected. The old trial producer and version locks are not restored.
+
+All four broad tasks remain open. The residual GAP audit is returned to
+`queued` because no such replacement is active. No higher-Lie-type or global
+matrix capability, independent acceptance, new scientific result, full gate
+or whole-repository closure is asserted. The design's stale suggestion of a
+separate scalar execution profile is corrected to the actual two complete
+NF/NFR profiles; scalar mathematical support remains intact.
+
+The subsequent [whole-chain guidance correction](active-documentation-inventory-2026-09-24.md#release-scope-and-entrypoint-chain--2026-09-26)
+removes the rule that every historical pre-release TODO must remain an active
+obligation. Original placement/all-root-data/global-matrix/GAP experiment
+plans are not first-release gates or promises to run every old trial later.
+Unresolved useful science remains visible, and current required capabilities
+retain their full scientific guarantees. This is the approved scope applied
+to old tasks, not a relaxed verifier or physical P1-R target.
+
+Self-review decision: conclude this finite scope review and switch to actual
+release delivery and substantial whole-responsibility work, rather than repeat
+the completed model question or continue an optional Haagerup subproblem by
+default. Existing evidence covers the reviewed first-release capabilities;
+later combined-source receiving, active documentation and the sufficient P1-R
+replacement plan/execution are still real gaps. A concrete new defect or
+missing capability takes precedence. No new framework, test quota, trial,
+checkout, DB copy or other-owner implementation is introduced.

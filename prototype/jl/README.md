@@ -34,14 +34,18 @@ The shared Python closed-object owner also selects the general fusion/braided
 and matrix kernel in `Verify.jl`. Both native kernels share `SpecIO.jl` for
 exact bytes/values and finite progress; proposal writers no longer require a
 solver. This explicit closure does not qualify every legacy refinement in
-Verify. The public cyclic matrix consumer now joins the Cuntz generator's
-complete supplied-source output, this shared verifier and Python finite
+Verify. The public finite-abelian source consumer joins the near-group
+generator's complete output, this shared verifier and Python finite
 Corollary-5 identity. The Julia source-orbit implementation remains a selected
 qualification reference, not a repeated ordinary identity stage.
 The complete near-group constructor uses exact normal-gauge formulas after
 source validation, including noncyclic groups and genuine multiplicities.
-Literal Cuntz expansion and its paired coefficient transport are retired;
-the full matrix verifier remains mandatory and unchanged.
+Literal Cuntz expansion and its paired coefficient transport are retired.
+Complete qualified verification remains mandatory: an explicitly selected
+source theorem must discharge all premises and bind every supplied F; it is
+not constructor authority or a sampled generic pentagon check. Requested R
+still needs the complete braiding checks. See the
+[matrix proof boundary](../../docs/design/multiplicity.md#complete-near-group-source-proof).
 
 `CyclicNearGroupInvariantTarget.screen_z14_branch` applies the exact necessary
 linear/norm screen to both sign strata. It shares the linear/norm computation
@@ -76,8 +80,8 @@ They are not an alternate current framework. In particular:
   drivers are generic solver research surfaces;
 - the remaining claim-scoped cyclic near-group sources implement the bounded Z5/Z14 research route,
   including proposal-only phase/linear-first seed refinement, exact cyclic
-  branch-orbit coverage, full invariant replay, and complete Cuntz F
-  compilation;
+  branch-orbit coverage and full invariant replay; current full F construction
+  uses the shared normal-gauge formulas, not a second literal compiler;
 - frozen A1/release readers validate their own point-in-time propositions; and
 - independent replays must remain separate when that separation is part of
   the evidence.
@@ -132,10 +136,12 @@ source .autotqft/env.local
 PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -B \
   -m autotqft.evidence.finite_symmetry_test
 PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -B \
-  -m autotqft.search.metaplectic_test
+  -m autotqft.search.quantum_group_test
 ```
 
-Run claim-scoped drivers only through the command recorded by their test,
+These complete native controls are not uniformly short; select the affected
+workload and check its prior cost before launch. Run claim-scoped drivers only
+through the command recorded by their test,
 dated report, or task. There is no supported command that interprets every
 file in this directory as one test suite.
 

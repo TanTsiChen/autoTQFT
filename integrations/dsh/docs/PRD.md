@@ -1,14 +1,13 @@
 # autoTQFT on DeepSeek Harness — product requirements
 
-**Status:** accepted requirements, revision 3 with implementation status
-(section 16), 2026-09-06, branch `dsh-support`, under
-[ADR 0054](../../../docs/decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md).
-Phases 1 through 3 are authorized as a secondary lane; Phases 4 and 5
-remain unscheduled. No scientific authority changes. Revision 1 assumed autoTQFT would build a harness kernel.
-Revision 2 replaced it with the existing DeepSeek Harness (`dsh`) at a
-pinned version, integrated through a Python MCP server. Revision 3 makes the
-integration TypeScript-native: Cordis plugins inside dsh, with Python kept
-where the science lives. Facts about dsh come from the project skill
+This is the maintained integration requirement boundary under
+[ADR 0054](../../../docs/decisions/0054-dsh-proposal-host-and-plugin-program-contracts.md),
+not a second P1-A/P1-R task queue. The [repository roadmap](../../../docs/ROADMAP.md#first-matrix-research-release)
+owns current release scope; [Status](../../../STATUS.md) records qualified
+capability and receiving. Section 16 and [DECISIONS.md](DECISIONS.md) preserve
+dated phase history, not outstanding work or current command instructions.
+The integration uses TypeScript-native Cordis plugins and the existing Python
+scientific owners. Facts about dsh come from the project skill
 [`.agents/skills/deepseek-harness`](../../../.agents/skills/deepseek-harness/SKILL.md)
 and are not restated here.
 
@@ -16,11 +15,10 @@ and are not restated here.
 documents keep their owners. Decisions and dates are in
 [DECISIONS.md](DECISIONS.md).
 
-Current theory amendment (2026-09-15): the completed S1 calibration no longer
-supplies a task verb, launcher flag, persona override or pinned prompt gate.
-New category runs take an explicit question; general local/API transports and
-all current constructors remain. Section 16 records the historical phase exit,
-not current performance, experiment status or active code ownership.
+New category runs take an explicit question. The completed S1 calibration
+supplies no current task verb, launcher flag, persona override or pinned prompt
+gate. Retired prompts and workflows remain at their producing revision, not
+as requirements to recreate them before the matrix research release.
 
 ## 1. Purpose
 
@@ -42,15 +40,14 @@ scientific owners, program manifests, skills, and two contracts.
 
 ## 2. Problem statement
 
-Unchanged from revision 2: proposal breadth is blocked by harness shape,
-structured constructions are not first-class methods, method comparison
-needs one denominator, model access is machine-local, and the repository
-must not own a harness. Revision 3 adds: the integration language follows
-the platform. dsh is a TypeScript plugin tree, its extension points are
-typed TypeScript events and services, and a bridge protocol in between
-(MCP, hooks) would discard exactly the guarantees those seams give
-(typed decisions, `restrict()`, `guard()`, replayable presenters, effect
-disposal). Python stays the language of the scientific vertical.
+Expose structured construction and generated mathematical methods through
+one confined research surface without owning a second harness. Keep method
+provenance, complete outcomes and permitted information inspectable, and keep
+model transport separate from scientific acceptance. The integration follows
+dsh's typed plugin interfaces; Python retains the scientific stage owners.
+Existing capabilities are not missing merely because the original motivation
+described them as blocked. New tools or architecture need a demonstrated
+research or execution gap.
 
 ## 3. Constraints inherited from the repository
 
@@ -165,10 +162,13 @@ overlay may register a keyless adapter instead (the composition smoke's
 
 ## 8. Programs on dsh
 
-Program scope, constructor state, and verifier-domain caveats are unchanged
-from revision 1 (rings; symmetry root datum/global form/level; finite
-symmetry + cohomology; gauging; extensions; sandwich as both stacking and
-SymTFT sandwich; orbifold; free exploration; program proposal).
+Program names do not define mathematical capability or required future
+constructors. Use the [current program map](../README.md#programs) and actual
+`list_programs` / `describe` responses. The bounded symmetry, original-parent
+gauging, pointed extension and complete scalar/matrix composition routes have
+different domains. Gauging is not a synonym for boson condensation; orbifold
+is unsupported, not an implemented composition. Constructions beyond the menu
+use the generated-method interface, with ordinary complete verification.
 
 Mechanism: `program.json` declares coordinate, firewall class, output
 profile, constructor state, denominator, theorem dependencies, worker verbs
@@ -299,7 +299,7 @@ authority flags.
 | FR-6 | Relay route through `llm-pi-ai`; route and model recorded; no DeepSeek credential needed | M |
 | FR-7 | Preserve the actual task and method label for each run. Any new matched comparison declares its allowed information and deterministic floor; the fixed S1 byte-equality experiment and its runtime gate are retired. Tool-free and tools-on observations remain distinct. | M |
 | FR-8 | `autotqft-web` profile for exploration; cannot write a manifest | S |
-| FR-9 | Program 6 stacking; programs 1, 2, 4, 5, 7 as `unsupported`-returning verbs | S |
+| FR-9 | Advertise the actual selected construction/composition domains; supported routes use shared complete verification, and unsupported operations return typed nonresults. Catalogue names alone create no constructor or release duty. | S |
 | FR-10 | Free-exploration union of supported constructors and the executable method-development loop; no separate inert program quarantine | S |
 | FR-11 | Yield report over manifests by `(program, method label)`, a Python script under `scripts/` | S |
 | FR-12 | Allocation controller per ADR 0051 D3 | C |
@@ -313,20 +313,20 @@ authority flags.
 
 ## 13. Delivery phases
 
-| Phase | Deliverable | Exit evidence |
-|---|---|---|
-| 0 | ADR 0054 accepted; contracts with examples; this tree | schema examples validate; docs map links |
-| 1 | workspace, bundle, worker, tools, policy, accounting, run surface, program 3, pin test, inventory `.ts` support | scripted mock-model tests with the real registry pass; one real four-slot relay run yields a conforming manifest; canary denial visible; S1 byte-equality control; gate passes |
-| 2 | `autotqft-web`; program 6 stacking; programs 1, 2, 4, 5, 7 as `unsupported` | one stacked scalar candidate through the full chain; yield report |
-| 3 | pointed-in, pointed-out constructors for gauging (boson-subgroup condensation) and extension (abelian group extension); 7 as composition returning `unsupported` | one gauged or extended pointed candidate with a terminal verifier outcome |
-| 4 | free exploration through the supported program union | one free-exploration run manifest; generated-method execution, complete verification and feedback use the FR-13 loop |
-| 5 | allocation controller | first allocation change justified by terminal data |
+The original numbered MVP phases are historical, not the current execution
+plan. Their evidence remains in section 16 and the linked dated reports. Do
+not restart the frozen S1 comparison, restore its byte-equality gate, keep
+implemented programs unsupported, or build a duplicate orbifold operation to
+fill an old phase table.
 
-Phases 1 through 4 are scheduled toward the MVP,
-as a secondary lane behind P1-A and P1-R. The MVP acceptance demo is one
-accounted real relay run of program 3, one stacked candidate through the
-full chain to a retained root, and a yield report over both manifests, with
-the web profile booting for exploration.
+Current delivery follows the [first matrix research release](../../../docs/ROADMAP.md#first-matrix-research-release)
+and its [task-scope reconciliation](../../../docs/ROADMAP.md#first-release-task-scope).
+Use qualified complete matrix/method studies at their actual scopes and finish
+changed consumers, maintainability and receiving. A new model study, operation
+or allocation controller needs an unmet question, not an unclosed historical
+phase label. Full-chain owns host integration; theory owns category meaning
+and qualification. This revision changes guidance, not execution permissions,
+scientific predicates or acceptance of later implementation increments.
 
 ## 14. Risks
 
@@ -344,9 +344,10 @@ the web profile booting for exploration.
 
 ## 15. Nonclaims
 
-Unchanged: no category certified, no verifier qualified or extended, no
-method share chosen, no novelty, no writer, no product, no reprioritization
-of running Z14, R4, or Z5 work.
+Host integration alone certifies no category, qualifies no verifier, chooses
+no permanent method share and establishes no novelty or product authority.
+Every scientific result and receiving decision needs its own actual evidence;
+the historical phase observations below retain their original limited scope.
 
 ## 16. Implementation status (2026-09-07)
 

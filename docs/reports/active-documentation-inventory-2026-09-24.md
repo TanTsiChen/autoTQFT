@@ -747,3 +747,52 @@ ledger validation; lifecycle coverage for all 454 executable sources; and
 privacy/diff checks across the final documentation/task changes.
 No executable source, kernel, schema or mathematical datum changed, so no
 native qualification, model campaign or whole scientific gate was rerun.
+
+### Release-scope and entrypoint chain — 2026-09-26
+
+The review on `ab5a9a7b` follows scope -> task selection -> research instructions
+-> advertised entrypoints -> receiving, rather than repairing one stale link.
+Current-facing P1-A/P1-R and release instructions were searched across the
+repository, with relevant context and actual program/consumer sources checked.
+Historical reports and decision logs retain their original statements.
+
+The same planning defect appeared in Roadmap, continuity, the execution plan
+and checkpoint: wording about preserving all old pre-release obligations could
+carry superseded experiments into the new framework release. Those current
+owners now distinguish applicable release work, continuing research, separate
+product work and superseded duties. The [four-task review](theory-incremental-receiving-2026-09-24.md#first-release-task-scope-reconciliation--2026-09-26)
+records the first actual dispositions; it does not close the entire ledger.
+The minimal-implementation rule now explicitly requires checking analogous
+causes along the affected chain before choosing its simplest whole repair.
+
+The host PRD still treated the original MVP phases as outstanding, required a
+retired S1 byte-equality control, listed implemented programs as unsupported,
+and confused gauging with condensation. Current requirements now follow actual
+program domains and the existing release owner; dated phase evidence stays
+historical. The handover's stale pending quotient/comparison status now links
+actual receiving instead of repeating a competing chronology. The existing
+incremental packet separates the genuinely unreceived groups; no receiving
+commit is invented or other-owner implementation changed.
+
+Both prototype guides advertised the deleted `search.metaplectic_test`;
+the Python guide also named the deleted constructor and an obsolete Z5 reader
+as current. They now point to shared quantum-group and finite-abelian source
+owners, distinguish normal-gauge formulas from retired literal Cuntz expansion,
+and expose the existing complete scalar/matrix method entrypoint. The operator
+guide no longer calls implemented source revision and launch-granted native
+research merely planned permission. No predecessor module or compatibility
+wrapper is restored.
+
+All 19 selected method-advertisement, coordinate and worker-domain controls
+pass in 0.952 s, including the small existing scalar complete path and typed
+unavailable-backend control. Documented module resolution/public entrypoints
+are checked without launching native construction. These are usability and
+contract checks, not a rerun of the full quantum-group suite, a new model
+study or an independent qualification of mathematical kernels.
+
+This closes the selected release-guidance/entrypoint slice, not the full
+120-document semantic review or executable P1-R. Shared host/development
+guidance still needs owner co-review on the actual receiving source. No new
+source snapshot, category copy, package, runtime schema or recurring gate is
+introduced. Continue with actual engineering-task dispositions and substantive
+responsibility contraction, not another generic documentation census.

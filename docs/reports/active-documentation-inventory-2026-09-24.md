@@ -174,7 +174,7 @@ pass or a requirement to change the file.
 | [STATUS.md](../../STATUS.md) | 1615 | Keep qualified scope and actual receiving status; contract repeated experiment chronology into evidence links. |
 | [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) | 2164 | Check actual module/language ownership and contractions; do not prescribe matching agent stacks. |
 | [docs/BENCHMARK_STRATEGY.md](../../docs/BENCHMARK_STRATEGY.md) | 542 | Keep source validation distinct from complete reproduction and from release prerequisites. |
-| [docs/CANDIDATE_SEARCH_DESIGN.md](../../docs/CANDIDATE_SEARCH_DESIGN.md) | 269 | Align structured research, full-data proposal and candidate-specific mathematical improvement. |
+| [docs/CANDIDATE_SEARCH_DESIGN.md](../../docs/CANDIDATE_SEARCH_DESIGN.md) | 269 | [Proposal/composition reconciliation](#complete-composition-and-proposal-accounting): complete matrix NF/NFR support, narrower family interface, preserved subcategory profiles and closed-study contraction. |
 | [docs/CORE_MODEL.md](../../docs/CORE_MODEL.md) | 1006 | Separate required mathematical representations from future product entities. |
 | [docs/CREDIBILITY_GRADING.md](../../docs/CREDIBILITY_GRADING.md) | 319 | Preserve claim-specific assurance; avoid routine duplicate verification. |
 | [docs/DESIGN_BASELINE.md](../../docs/DESIGN_BASELINE.md) | 112 | Reconcile scientific premise and minimal implementation with current release scope. |
@@ -205,7 +205,7 @@ pass or a requirement to change the file.
 | Document | Baseline lines | Disposition / review focus |
 | --- | ---: | --- |
 | [docs/design/agent-harness.md](../../docs/design/agent-harness.md) | 84 | Corrected here: current matrix/method research and distinct role boundaries. |
-| [docs/design/agentic-theory-control-and-proposal-experiments.md](../../docs/design/agentic-theory-control-and-proposal-experiments.md) | 500 | Check complete-data and method-research roles, baseline/yield tests, grants and no compulsory memory trial. |
+| [docs/design/agentic-theory-control-and-proposal-experiments.md](../../docs/design/agentic-theory-control-and-proposal-experiments.md) | 500 | [Reconciled](#complete-composition-and-proposal-accounting): complete NF/NFR and unresolved identity accounting, external-comparison firewall, closed calibrations; no new model allocation or grant. |
 | [docs/design/anyonwiki-sl2-source-blind-product-projection-and-comparison.md](../../docs/design/anyonwiki-sl2-source-blind-product-projection-and-comparison.md) | 212 | Retain source-blind and external-comparison scopes; reconcile actual producer/consumer paths. |
 | [docs/design/categorical-refinement-profiles.md](../../docs/design/categorical-refinement-profiles.md) | 524 | [Current-owner reconciliation](#classification-refinement-and-storage-boundaries) separates retained predicates/scalar completeness from retired adapters and open matrix/product scope; no new theorem audit. |
 | [docs/design/category-proposal-input.md](../../docs/design/category-proposal-input.md) | 676 | Check complete NF/NFR, multiplicities, bases, construction information and physical nonpredictions. |
@@ -645,3 +645,33 @@ receiving, whole-consumer replacement or release boundary selects a finite
 review scope and records evidence, findings and next actions. A completed
 review can close without exhausting future research; no audit daemon, new
 registry, per-edit approval or repeated blanket test gate is introduced.
+
+### Complete composition and proposal accounting
+
+The follow-through over `8511304e` reads the complete search and agentic-control
+designs against the actual Deligne, subcategory, presented-data and retained
+evidence owners. Complete matrix N/F and N/F/R composition was underdescribed
+as scalar braided only. The product constructor supports both profiles; its
+older family-parameter interface is narrower, while other complete products
+enter through presented data. Subcategory parameters require profile-matched
+complete parents and preserve every matrix index, even for multiplicity-one
+children. They do not silently discard R. These distinctions are now explicit.
+
+Proposal accounting no longer requires braided data or resolved identity for
+every complete positive result. An authenticated external comparison may
+establish a narrower source-datum/invariant relation while category identity
+remains unresolved; this does not relax the frozen source-blind proposal
+firewall or establish category equivalence/novelty. Closed S1/S2 and structural
+studies now route to their evidence instead of occupying a repeated current
+execution plan. Producing-source observations and existing heading links remain.
+
+Three existing complete product/restriction/adverse controls pass in **9.284 s**:
+full Rep(A4) with unit factors in both orientations and profiles, every selected
+matrix subcategory with a direct-index oracle, and malformed/incomplete-parent
+rejection. Original inputs remain unchanged. These controls support the stated
+construction/contract scope, not a new coherence proof or model observation.
+All 369 selected local links, 73 registered reference bindings, source-lifecycle,
+ledger and privacy checks pass; reference bindings are not theorem proofs.
+The broader active-document pass, mathematical-reference qualification and
+whole-gap executable replacement plan remain open; prose contraction is not
+an executable P1-R reduction.

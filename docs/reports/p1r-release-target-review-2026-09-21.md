@@ -530,3 +530,53 @@ the sole temporary candidate checkout were removed; exact source is recoverable
 at `136f6012`. No DB or original scientific result is copied or rewritten.
 This is sender-local qualification, not a full pre-push gate, independent
 downstream acceptance or remote publication.
+
+## Completed public reads without constructor-catalogue loading — 2026-09-26
+
+Commit `07dae3a4` removes the retained-result owner's module-level dependency
+on the complete structured-constructor catalogue. Only fresh completion imports
+that catalogue. Retained subcategory reads still check the exact parent and
+selected restriction through their existing mathematical owner. The redundant
+family lookup wrapper is removed; source/proof/identity bindings, recorded
+profiles, file checks and serialized data do not change. No legacy reader,
+registry, schema or reconstruction-on-read path is added.
+
+The complete finite-symmetry control suite passes in **3.89 s**, including
+three real pointed/product/subcategory terminals. Each is exported again in a
+fresh interpreter that asserts the constructor catalogue was not imported;
+all complete values and original files agree. Existing changed-spec,
+changed-proof, interrupted publication and typed-stage controls still pass.
+The full presented-input/public-category suites also pass **63 tests in
+71.138 s** (71.52 s process, peak RSS 1,817,018,368 bytes). This invocation
+includes native controls and is not the older approximately six-second
+consumer selector. Its committed source stayed unchanged throughout the run;
+future equivalent full invocations must use the longer observed cost.
+
+A separate fixed-source comparison against `b11523b3` reopens original results
+through `export_category_input`, with process launch and reconstruction
+forbidden. It compares every canonical output byte, not a selected projection:
+
+| Original result | Rank /maximum multiplicity | Complete F /R coordinates | Exported bytes |
+| --- | ---: | ---: | ---: |
+| Affine supplied-algebra local modules | 7 /3 | 3,367 /97 | 356,512 |
+| Original Z17 source-theorem proof | 18 /17 | 118,101 /0 | 63,524,805 |
+| Original-parent nonzero quotient operation | 21 /2 | 705,920 /1,810 | 77,951,818 |
+
+All **21 original files** remain unchanged and all three identity states remain
+explicitly `not_computed`. Baseline/candidate complete processes take
+**12.28 /12.22 s**, peak RSS **1,569,423,360 /1,558,052,864 bytes**, zero swaps.
+These similar costs establish no meaningful speedup. This qualifies the
+existing reader, not a new proof of those categories or independent receiving.
+
+The two executable files change by **26 inserted /16 removed lines**: tests
+included, the tree **grows by 10 lines** to **455 /214,219**. Removing an
+unnecessary dependency is useful architectural work but does not supply the
+still-missing **155-file /94,219-line** whole-gap replacement plan. The agreed
+ceilings and other owners' responsibilities remain unchanged.
+
+`WORK/theory-retained-reader.cIWgggm2` retains the bounded driver and measured
+log. Temporary complete comparison outputs were deleted after byte equality;
+the 7.3 MiB selected-source expansion was removed after both processes ended.
+Source is recoverable from `07dae3a4` and `b11523b3`. No original DB, shared
+environment or other session's worktree was changed; no remote publication or
+whole P1-A/P1-R closure is claimed.

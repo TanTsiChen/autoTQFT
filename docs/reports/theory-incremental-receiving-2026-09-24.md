@@ -1701,3 +1701,22 @@ actual combined source and record that source separately from the earlier
 A--E acceptance. There is no new model, category reconstruction, numerical
 implementation, DB conversion or repeat campaign requirement. No receiver
 acceptance or remote publication is claimed yet.
+
+## Completed-reader dependency cut — sender qualified
+
+Theory source `07dae3a4` limits constructor-catalogue loading to fresh
+completion. Completed results still check their recorded source, complete
+proof and any identity, and subcategories keep the exact parent/selection
+join. No mathematical data, public field or persistent format changes.
+
+The [qualification](p1r-release-target-review-2026-09-21.md#completed-public-reads-without-constructor-catalogue-loading--2026-09-26)
+includes the complete finite-symmetry suite, 63 presented/public consumer tests,
+three cold-interpreter exports, and byte-identical original matrix NF/NFR
+exports at rank18/multiplicity17 and rank21/multiplicity2. Original files stay
+unchanged. This is not a general speedup or physical source contraction.
+
+This source may accompany the next affected theory receiving batch. Check
+actual category input/task/worker consumers on the combined source; do not
+reconstruct categories, repeat an unaffected numerical solve or infer new
+physical interpretation. Actual receiving remains unrecorded until the owner
+returns its accepting commit. Whole P1-R and later science remain separate.

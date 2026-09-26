@@ -1465,3 +1465,78 @@ canonical verifier, parallel production framework or mandatory release gate.
 Complete induced F data, independently qualified ambient identification and
 original target F/R binding remain open. No novelty, broader model advantage
 or executable P1-R reduction is claimed.
+
+## Branched induced associator
+
+The next selected tensor question is `(0,3,3)`, rather than another diagonal
+pair benchmark. Its left inner product is `0*3 = 5`; its right inner product
+is `3*3 = 2+3+4+5`. Thus the two bracketings need a genuine direct sum of
+intermediate channels, not the single-intermediate assembly used for
+`(0,0,3)`. This remains finite tensor research over the supplied source data;
+no global coherence or reconstruction theorem is assumed.
+
+The bounded program retains both inner and outer multiplicity indices in each
+channel. It reconstructs all six Hom spaces for every needed pair, verifies
+the full direct-sum inverse and both action-intertwiner maps, and composes the
+original quotient inclusions/retractions with those maps. For each ambient
+simple it checks the complete descent equation
+`Q_R alpha = F_ind Q_L`, with `F_ind = Q_R alpha J_L`, and the exact inverse.
+Contracting `Q_R alpha` directly avoids materializing every large raw matrix;
+the first nonzero component also compares the full sparse raw-matrix product.
+Every original F coordinate and every descent coordinate is accounted for.
+
+Independent rational branching controls cover both bracketings, distinct and
+repeated intermediate channels, repeated outer multiplicities and non-diagonal
+bases: all **128 forward/inverse coordinates** agree, and each altered inverse
+is rejected. Running the generalized program on the complete original
+`(0,0,3)` case preserves every output coefficient, path and inverse. It checks
+13,923 descent coordinates and **780** action-intertwiner equations (now both
+directions), with all 11 nonzero-component corruption controls rejected.
+This control takes **69.07 s /483,639,296 peak RSS bytes**, zero swaps; the
+additional work is not presented as a speed improvement. Missing pair input
+reports the entered closure phase, fails and produces no terminal result.
+
+Only three additional pair dependencies are needed:
+
+| Complete dependency | Full process seconds /peak RSS bytes | Checked result |
+| --- | ---: | --- |
+| Pair `(0,2)` quotient | 6.90 /92,143,616 | Complete projector, quotient and inverse maps |
+| Pair `(0,2)` action | 5.42 /103,399,424 | Representative 0; all 1,323 action-associativity coordinates, including 648 zero-intermediate entries |
+| Pair `(5,3)` | 58.28 /2,785,525,760 | Power-two coefficient transport of original mixed `(3,4)` with full maps and action checks |
+| Pair `(0,4)` | 16.06 /592,396,288 | Power-one coefficient transport of original `(0,3)` with full maps and action checks |
+
+The calculation reuses original pairs `(0,3)`, `(3,3)` and `(0,5)`. Its exact
+input plan is **4,356 F blocks /542,289 entries**, with **193,822,551** full
+raw-matrix positions before contraction. Only 1,944 missing original F files
+were fetched from the already pinned source, without rewriting existing files.
+The single intake now contains **10,764 F files /978,983,774 bytes**; it is not
+a second source archive or a new category DB. Source, finite controls, necessary
+pair results and component progress are retained in
+`WORK/theory-branched-associator.qNOPF5D4`.
+
+The complete `(0,3,3)` run passes **151,866 descent equations**, **8,514
+forward/inverse action-intertwiner equations**, all exact inverse identities
+and all **11** nonzero-component changed-associator controls. Both bracketings
+decompose explicitly as `0+3+4+5`, each summand once. A read-only extraction
+checks all **240** induced/inverse matrix positions and verifies that each
+simple-channel coefficient is identical across every ambient copy: three
+copies for target 0 and eleven each for targets 3, 4 and 5. The four individual
+simple-target F blocks in this selected triple are one-dimensional; branching
+here is not a claim to have computed a dense higher-dimensional induced F block.
+
+The process takes **1,248.01 s /2,088,878,080 peak RSS bytes**, zero swaps.
+After the pair-map phase, nonzero ambient components report completion at
+roughly 75--143-second intervals; no hidden complete tensor stage is required
+before seeing progress. Recorded module laws and pair quotient/action files
+compare byte-equal after the run; original F files are read-only inputs.
+The finished worker and its passive observer are closed. The disposable
+56,748-byte regenerated `(0,0,3)` output was removed after complete comparison;
+the actual original result, source, controls and logs remain recoverable.
+
+This replaces the experiment's single-intermediate-only assembly with a
+complete branching implementation and tests it on actual supplied data. It
+does not extend trusted acceptance or create a second production constructor.
+Other induced F blocks, global coherence, independently qualified ambient
+identification and original target F/R binding remain open. No new complete
+category, novelty, general asymptotic speedup, executable P1-R contraction or
+new mandatory release requirement follows.

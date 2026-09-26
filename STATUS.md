@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | Parent-bound A4-in-S4 quotient gauging for original cyclic cocycle powers zero and one constructs and proves complete rank-21/multiplicity-two N/F/R through the public worker. It requires the complete original parent gauge and an explicit transposition section; other gauging inputs remain unsupported. Power one supplies projective graded splitting evidence, not ordinary representation metadata. Independent receiving is recorded at `58d6a885` /`2e9e1a27`; selected browser/CLI consumers are separately received at `61eedbe2`, not a real-model gauging study. Orbifold is unsupported and extension only covers its pointed Z2 x Z4 stratum; `T-DSH-P3` is not closed. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The nonpointed affine local-module study yields complete rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Independent fusion and adverse F/R checks, confined execution and actual public reads pass. Its independent receiving is published in PR #76; identity remains uncomputed. No general condensation, physical qualification or discovery is claimed. |
-| Whole-repository quality | The current tree has 455 executable sources /214,209 lines, including tests, above both approved P1-R ceilings. The [complete character-consumer replacement](docs/reports/p1r-release-target-review-2026-09-21.md#complete-character-consumer-replacement--2026-09-26) removes scalar refinement's generic-solver dependency and the predecessor character owner while retaining independent completeness checks. Complete original-parent and genuine-multiplicity character outputs agree; focused and full hexagon/coverage controls pass. Its net 45-line reduction is not a whole-gap plan. The [whole-owner review](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25) still lacks sufficient qualified replacements for the 155-file /94,209-line gap. Supporting contraction accompanies high-rank/multiplicity science; whole P1-R needs material replacements and coordinated owner acceptance. |
+| Whole-repository quality | The current tree has **455 executable sources /214,219 lines**, including tests, above both approved P1-R ceilings. The [character-consumer replacement](docs/reports/p1r-release-target-review-2026-09-21.md#complete-character-consumer-replacement--2026-09-26) removes the predecessor and scalar refinement's generic-solver dependency, saving 45 lines with complete controls. The subsequent [completed-reader cut](docs/reports/p1r-release-target-review-2026-09-21.md#completed-public-reads-without-constructor-catalogue-loading--2026-09-26) removes constructor-catalogue loading without changing any complete output, but adds 10 lines including tests. Neither supplies the still-missing sufficient **155-file /94,219-line** whole-owner replacement plan. Material contraction and coordinated receiving remain required alongside high-rank/multiplicity science. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -68,7 +68,7 @@ one complete paired measurement, not a universal speedup. Independent receiving
 at `11560aee` separately passes the whole matrix suite and actual original-result
 consumers without repeating this benchmark.
 
-The current [nonintegral Haagerup-center study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#mixed-noninvertible-quotient-and-action-law-transport)
+The current [nonintegral Haagerup-center study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#branched-induced-associator)
 has checked the supplied rank-12/multiplicity-2 ring/R domain and embedding
 conventions, a candidate algebra and its full bimodule section, an
 18-dimensional endomorphism algebra, its necessary cubic splitting, six
@@ -80,7 +80,11 @@ verified, but is not yet identified with the induced module category.
 Complete quotient/action maps give `(0,0) -> 1`, `(3,3)` and `(4,4) -> 2+3+4+5`,
 and the new mixed `(3,4) -> 0+3+4+5`, with each summand once. These include full
 relation-kernel, action, inverse, adverse and saved-result checks, not just
-matching dimensions. One induced associator `(0,0,3)` is also completely checked.
+matching dimensions. Induced associators `(0,0,3)` and branched `(0,3,3)` are
+completely checked at their finite tensor scope. The latter passes 151,866
+descent and 8,514 action-intertwiner equations, with exact inverses and adverse
+controls, in **1,248.01 s /2.09 GB**. Its four simple-target F blocks are each
+one-dimensional; this is not yet the full induced F table.
 
 Two qualified finite reductions reuse actual structure: a coefficient
 automorphism transports `(3,3)` to `(4,4)` in **56.99 s /2.74 GB**; full
@@ -95,8 +99,9 @@ acceptance shortcut or new production owner.
 The remaining products/associators, independent ambient identification and
 original target F/R binding remain open. A full generic proof would have
 2,078,909,772 pentagon entries; no such run is launched. All owned workers and
-observers are closed, with one reused original intake and no source-tree or DB
-copy. These finite results imply no new discovery, compulsory release case,
+observers are closed. The single original intake now contains 10,764 F files,
+with only previously missing blocks added and no DB copy. These finite results
+imply no new discovery, compulsory release case,
 production framework or executable P1-R reduction.
 
 The selected [matrix-centralizer study](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)

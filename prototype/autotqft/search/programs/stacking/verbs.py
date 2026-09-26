@@ -101,6 +101,7 @@ def list_retained(params, worker, program):
                 view["structure"]["unit_braiding_implicit_one" if spec["indexing"] == "scalar@v1"
                                   else "unit_braiding_implicit_identity"] = True
         output.append(view)
+    output.sort(key=RETAINED.order_key)
     return {"authority": AUTHORITY, "retained": output, "unavailable_inputs": unavailable,
             "scope": "Observed completed-root markers only; unreadable inputs are not absent categories or negative verdicts."}
 
@@ -192,17 +193,27 @@ def propose(params, worker, program):
             _refuse("invalid_request", "pairs must list exactly one [left_id, right_id] per slot")
         selected_ids = {identifier for pair in pairs for identifier in pair if isinstance(identifier, str)}
     unavailable = []
-    rows = {r["result_id"]: r for r in RETAINED.retained_roots(
+    deterministic = subcategories is None and product_subcategories is None and (pairs is None or pairs == [])
+    rows = {}
+    for row in RETAINED.retained_roots(
         worker, result_ids=selected_ids, unavailable=unavailable,
-        include_representation=subcategories is not None)}
-    if subcategories is None and product_subcategories is None and (pairs is None or pairs == []):
-        scalar_ids = [key for key, row in rows.items() if row["spec"]["indexing"] == "scalar@v1" and
-                      row.get("categorical_profile", "braided-fusion-category-validity@v1") == "braided-fusion-category-validity@v1"]
+        include_representation=subcategories is not None):
+        if deterministic and (row["spec"]["indexing"] != "scalar@v1" or
+                row.get("categorical_profile", "braided-fusion-category-validity@v1") != "braided-fusion-category-validity@v1"):
+            continue
+        rows[row["result_id"]] = row
+        if deterministic and len(rows) > slots:
+            # The first k lexicographic pairs use at most the first k parents.
+            # Scan every root, preserving errors and last-copy selection, but
+            # do not retain an entire category pool for a bounded proposal.
+            del rows[max(rows, key=lambda key: RETAINED.order_key(rows[key]))]
+    if deterministic:
+        scalar_ids = sorted(rows, key=lambda key: RETAINED.order_key(rows[key]))
         pairs = [list(pair) for pair in islice(combinations_with_replacement(scalar_ids, 2), slots)]
         if len(pairs) < slots:
             if unavailable:
                 _refuse("unavailable", "unreadable retained inputs prevent the requested pair allocation")
-            _refuse("unsupported", "only %d retained roots available; %d pairs enumerable" % (len(rows), len(pairs)))
+            _refuse("unsupported", "only %d compatible retained roots available; %d pairs enumerable" % (len(rows), len(pairs)))
     if worker.run_root is None:
         _refuse("invalid_request", "no run root; this session cannot write candidates")
     root = worker.run_root / "candidates"

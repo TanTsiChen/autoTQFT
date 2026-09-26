@@ -672,22 +672,22 @@ def main():
                 # Actual closed evidence, not a mocked validity verdict: a
                 # previously good path must not hide later damage or repair.
                 with patch.object(RETAINED, "_roots", return_value=(real_output,)):
-                    inventory = RETAINED.retained_roots(None)
+                    inventory = list(RETAINED.retained_roots(None))
                     assert len(inventory) == 1
                     assert inventory[0]["result_id"] == real["result_id"]
-                    assert RETAINED.retained_roots(None, result_ids={real["result_id"]}) == inventory
+                    assert list(RETAINED.retained_roots(None, result_ids={real["result_id"]})) == inventory
                     leaf = real_output / RESULT._SPEC_FILE
                     original = leaf.read_bytes()
                     try:
                         leaf.write_bytes(original + b" ")
                         unavailable = []
-                        assert RETAINED.retained_roots(None, unavailable=unavailable) == []
+                        assert list(RETAINED.retained_roots(None, unavailable=unavailable)) == []
                         assert len(unavailable) == 1 and set(unavailable[0]) == {"input_ordinal", "error_type"}
-                        assert RETAINED.retained_roots(None, result_ids={real["result_id"]}) == []
+                        assert list(RETAINED.retained_roots(None, result_ids={real["result_id"]})) == []
                     finally:
                         leaf.write_bytes(original)
-                    assert RETAINED.retained_roots(None) == inventory
-                    assert RETAINED.retained_roots(None, result_ids={real["result_id"]}) == inventory
+                    assert list(RETAINED.retained_roots(None)) == inventory
+                    assert list(RETAINED.retained_roots(None, result_ids={real["result_id"]})) == inventory
             assert real["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
             assert real["complete_exact_nfr_materialized"] is True
             # A completed public read must not import the constructor catalogue,

@@ -34,15 +34,16 @@ def _roots(worker):
 
 
 def retained_roots(worker, *, result_ids=None, unavailable=None, include_representation=False):
-    """Read allowed roots, optionally selecting exact result IDs before proof reads.
+    """Yield checked roots individually; only consumers retain their selected data.
 
     A raw header is only a routing hint. Every selected result still crosses
     the complete evidence boundary, and its checked ID must match the request.
     No path/version cache can hide damage or a repaired result on a later call.
     Optional operational failures contain scan ordinals and exception types,
     never paths, raw exception text or negative category conclusions.
+    Scan order is not scientific ordering; public inventories and deterministic
+    proposal allocation use order_key after projecting/selecting their inputs.
     """
-    rows = []
     for ordinal, directory in enumerate(_roots(worker), 1):
         # Each observation crosses the public evidence boundary. A path's old
         # verdict cannot authorize new bytes or permanently hide a repaired root.
@@ -63,6 +64,7 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                         "fusion-category-validity@v1", "braided-fusion-category-validity@v1"}):
                     raise ValueError("retained input requires a complete positive N/F or N/F/R proof")
                 spec = json.loads(execution.artifact_bytes(body["subject"]["artifact_id"]))
+                del execution
             else:
                 inspected = BRIDGE.inspect_retained_result(directory)
                 result = inspected["result"]
@@ -73,6 +75,7 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                 spec = json.loads(inspected["complete_spec_raw"])
                 if include_representation and "construction_data" in inspected:
                     representation = inspected["construction_data"]["construction"]["body"].get("representation_data")
+                del inspected
             if result_ids is not None and result.get(identifier_key) not in result_ids:
                 continue
         except (OSError, ValueError) as exc:
@@ -83,7 +86,7 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
             continue
         body = result.get("body", {})
         identity = body.get("braided_category_identity") or {}
-        rows.append({
+        row = {
             "result_id": result.get(identifier_key),
             "reopened_by_evidence_owner": True,
             "directory": os.fspath(directory),
@@ -95,13 +98,17 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
             "categorical_profile": profile,
             "indexing": spec["indexing"],
             "complete_proof_only": proof_only,
-            "rational_only": all(set(v) == {"rat"} for v in list(spec.get("F", {}).values()) + list(spec.get("R", {}).values())),
+            "rational_only": all(set(v) == {"rat"} for table in (spec.get("F", {}), spec.get("R", {})) for v in table.values()),
             "spec": spec,
-        })
+        }
         if representation is not None:
-            rows[-1]["representation_data"] = representation
-    rows.sort(key=lambda r: (r["identity_id"] or "", r["result_id"] or ""))
-    return rows
+            row["representation_data"] = representation
+        yield row
+        del row, spec
+
+
+def order_key(row):
+    return row.get("identity_id") or "", row.get("result_id") or ""
 
 
 def public_view(row):

@@ -918,11 +918,11 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual([row["result_id"] for row in selected], ["wanted"])
                 reader.assert_called_once_with(Path(root) / "validations" / "wanted")
                 inspected["result"]["result_id"] = "different-checked-result"
-                self.assertEqual(RETAINED.retained_roots(worker, result_ids={"wanted"}), [])
+                self.assertEqual(list(RETAINED.retained_roots(worker, result_ids={"wanted"})), [])
             with patch.object(RETAINED.BRIDGE, "inspect_retained_result", side_effect=ValueError("corrupt selected proof")):
-                self.assertEqual(RETAINED.retained_roots(worker, result_ids={"wanted"}), [])
+                self.assertEqual(list(RETAINED.retained_roots(worker, result_ids={"wanted"})), [])
             with patch.object(RETAINED.BRIDGE, "inspect_retained_result", side_effect=AssertionError("unrequested proof read")):
-                self.assertEqual(RETAINED.retained_roots(worker, result_ids={"absent"}), [])
+                self.assertEqual(list(RETAINED.retained_roots(worker, result_ids={"absent"})), [])
 
     def test_retained_inventory_reopens_each_observation_and_uses_inspected_bytes(self):
         from autotqft.evidence import exact_json as CI
@@ -950,8 +950,8 @@ class DshWorkerTest(unittest.TestCase):
                 with patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}), \
                         patch.object(RETAINED.BRIDGE, "inspect_retained_result",
                                      side_effect=outcomes) as inspector:
-                    first = RETAINED.retained_roots(worker)
-                    second = RETAINED.retained_roots(worker)
+                    first = list(RETAINED.retained_roots(worker))
+                    second = list(RETAINED.retained_roots(worker))
                 self.assertEqual(inspector.call_count, 2)
                 good, bad = (first, second) if initially_valid else (second, first)
                 self.assertEqual(bad, [])
@@ -959,6 +959,95 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(good[0]["result_id"], "inspected-result")
                 self.assertEqual(good[0]["rank"], 4)
                 self.assertEqual(good[0]["spec"], spec)
+
+    def test_retained_listing_does_not_accumulate_complete_presentations(self):
+        import weakref
+        from types import SimpleNamespace
+        from autotqft.evidence import exact_json as CI
+        from autotqft.search.deligne_test import _z2
+        from autotqft.search.programs import retained as RETAINED
+
+        class Presentation(dict):
+            pass
+
+        # Exercise the actual reader/listing flow with routing-only proof mocks.
+        # Liveness, not a tiny fixture's RSS, detects whole-pool accumulation.
+        raw = CI.canonical_bytes(_z2())
+        loads = json.loads
+        for structure in (False, True):
+            references, peaks = [], []
+
+            def decode(value):
+                decoded = loads(value)
+                if isinstance(decoded, dict) and decoded.get("schema") == "spec@v3":
+                    decoded = Presentation(decoded)
+                    references.append(weakref.ref(decoded))
+                    peaks.append(sum(ref() is not None for ref in references))
+                return decoded
+
+            def inspect(path):
+                number = int(path.name)
+                return {"result": {"result_id": "result-%02d" % number, "body": {
+                            "braided_category_identity": {"id": "identity-%d" % (number % 3), "domain": "control"}}},
+                        "complete_spec_raw": raw,
+                        "complete_presentation_reference": {"artifact_schema": "complete-exact-nfr-presentation@v1"}}
+
+            with self.subTest(structure=structure), tempfile.TemporaryDirectory() as root:
+                worker = WORKER.Worker(root, "stacking")
+                members = [Path(root) / str(i) for i in range(12)]
+                for member in members:
+                    member.mkdir()
+                    (member / "RESULT.json").write_text("{}", encoding="utf-8")
+                with patch.object(RETAINED, "_roots", return_value=iter(members)), \
+                        patch.object(RETAINED.BRIDGE, "inspect_retained_result", side_effect=inspect) as reader, \
+                        patch.object(RETAINED, "json", SimpleNamespace(loads=decode)):
+                    listed = worker.dispatch("stacking.list_retained", {"include_structure": structure})
+                self.assertEqual(reader.call_count, len(members))
+                self.assertEqual(listed["unavailable_inputs"], [])
+                self.assertEqual([row["result_id"] for row in listed["retained"]],
+                                 ["result-%02d" % i for i in sorted(range(12), key=lambda n: (n % 3, n))])
+                self.assertTrue(all(("structure" in row) == structure for row in listed["retained"]))
+                self.assertLessEqual(max(peaks), 2)
+                self.assertFalse(any(ref() is not None for ref in references))
+
+    def test_deterministic_pairs_retain_only_the_selected_prefix(self):
+        import weakref
+        from itertools import combinations_with_replacement, islice
+        from autotqft.search.deligne_test import _z2
+        from autotqft.search.programs import retained as RETAINED
+
+        class Presentation(dict):
+            pass
+
+        # Include unsorted identities, a repeated source occurrence and a
+        # nonbraided parent; compare with the original complete-pool ordering.
+        for size, slots in ((2, 3), (8, 1), (8, 3), (8, 9)):
+            references, peaks = [], []
+            identifiers = ["finite-symmetry-verified-category-sha256-%064x" % i for i in range(size)]
+            order = list(reversed(range(size))) + [1]
+            expected = sorted(identifiers, key=lambda key: ("identity-%d" % (identifiers.index(key) % 3), key))
+
+            def roots(*args, **kwargs):
+                for number in order:
+                    spec = Presentation(_z2())
+                    references.append(weakref.ref(spec))
+                    peaks.append(sum(ref() is not None for ref in references))
+                    yield {"result_id": identifiers[number], "identity_id": "identity-%d" % (number % 3),
+                           "spec": spec, "categorical_profile": "braided-fusion-category-validity@v1"}
+                yield {"result_id": "nf-only", "spec": _z2(), "categorical_profile": "fusion-category-validity@v1"}
+                kwargs["unavailable"].append({"input_ordinal": len(order) + 2, "error_type": "ValueError"})
+
+            with self.subTest(size=size, slots=slots), tempfile.TemporaryDirectory() as root, \
+                    patch.object(RETAINED, "retained_roots", side_effect=roots):
+                worker = WORKER.Worker(root, "stacking")
+                result = worker.dispatch("stacking.propose", {"slots": slots})
+                self.assertEqual([row["pair"] for row in result["candidates"]],
+                                 list(map(list, islice(combinations_with_replacement(expected, 2), slots))))
+                self.assertTrue(all(row["outcome"] == "proposed" for row in result["candidates"]))
+                self.assertEqual(len(result["unavailable_inputs"]), 1)
+                self.assertEqual(len(references), len(order))
+                self.assertLessEqual(max(peaks), min(size, slots) + 2)
+                self.assertFalse(any(ref() is not None for ref in references))
 
     def test_retained_matrix_roots_survive_unavailable_braiding_diagnostics(self):
         from autotqft.completion import contract as CONTRACT
@@ -1129,10 +1218,10 @@ class DshWorkerTest(unittest.TestCase):
             path = next(p for p in original if p.name.endswith(".bin"))
             path.write_bytes(b"damaged test-only evidence")
             failures = []
-            self.assertEqual(RETAINED.retained_roots(worker, result_ids={parents[0][1]}, unavailable=failures), [])
+            self.assertEqual(list(RETAINED.retained_roots(worker, result_ids={parents[0][1]}, unavailable=failures)), [])
             self.assertEqual(len(failures), 1)
             path.write_bytes(original[path])
-            self.assertEqual(len(RETAINED.retained_roots(worker, result_ids={parents[0][1]})), 1)
+            self.assertEqual(len(list(RETAINED.retained_roots(worker, result_ids={parents[0][1]}))), 1)
 
 
     def test_complete_matrix_products_use_the_existing_presented_proof_consumer(self):
@@ -1276,7 +1365,7 @@ class DshWorkerTest(unittest.TestCase):
             for failure in (AssertionError("unexpected internal error"), MemoryError("resource failure")):
                 with patch.object(RETAINED.BRIDGE, "inspect_retained_result", side_effect=failure):
                     with self.assertRaises(type(failure)):
-                        RETAINED.retained_roots(worker)
+                        list(RETAINED.retained_roots(worker))
 
     def test_unknown_program_refuses_before_any_verb(self):
         with tempfile.TemporaryDirectory() as root:

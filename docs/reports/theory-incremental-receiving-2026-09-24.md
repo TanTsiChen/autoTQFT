@@ -1826,3 +1826,8 @@ finds shared binary gauges for all 42 computed forward coordinates, but the
 retained source embedding selects complex quartic roots rather than the
 reference's proved real root. Abstract-field matching is not receiving the
 same complex category; resolve that binding without altering original data.
+The [complete non-real reference](splitting-basis-pentagon-study-2026-09-21.md#complete-non-real-algebraic-conjugate-reference)
+now has its own public N/F proof, with changed/missing-F and original-read
+controls. This closes that reference premise only. The rank-12 source, full
+induced category and their original-gauge tensor binding remain unverified;
+no corresponding complete-category receiving request is made.

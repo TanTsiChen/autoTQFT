@@ -1771,3 +1771,42 @@ and 3,793-byte preliminary root summaries were removed after checking that
 their scientific contents remain in the qualified successors and no consumer
 uses them. Original category/tensor data are unchanged; no worker remains
 active and no production implementation or executable census changes.
+
+### Complete non-real algebraic conjugate reference
+
+The selected root mismatch now has a qualified reference, without changing
+the original numerical-source embedding. Decode all original rational
+coefficient vectors from the supplied `H3-F-original.jl` at source revision
+`82dfd4019fdc01ea9ed7235b82b47b6b4b6cb423`. Re-encoding the 242 distinct
+quartic values at the earlier real root reproduces every one of its 1,431 F
+coordinates exactly. Re-encode those same vectors at the root of
+`x^4-x^3-x^2-x+1` in `(-33/50,-13/20) + i(3/4,77/100)`. Its certified
+enclosure agrees with the first selected exact field map at the retained
+numerical-source root. This is a **non-real algebraic conjugate** of the
+reference; it is not ordinary complex conjugation of real coefficients.
+All N, unit, dual, coordinate and multiplicity conventions remain unchanged.
+
+Using implementation `883e83d6`, the ordinary public complete-presentation
+verifier returns **PROVED** for **63 N /1,431 F /no R**, with no solver or
+source-theorem input. It checks all **46,494** pentagon predicates, including
+5,369 strict-unit identities, and all **594** invertibility blocks. The positive
+call takes **47.70 s**, of which the pentagon phase takes **23.34 s**. Preparation
+takes **6.07 s**. Changing the nonunit F coordinate
+`2|2|2|1|3|3|1|1|1|1` from one to zero returns **DISPROVED** in **22.48 s**;
+removing it returns **INPUT_INCOMPLETE** in **22.38 s**. Reopening both new and
+original proofs with subprocess creation forbidden passes, and every retained
+original input/proof byte remains unchanged.
+
+The complete process takes **99.15 s /2,188,673,024 peak RSS bytes**, zero
+swaps. `WORK/theory-ambient-conjugate.3mJXCODe` retains `qualify.py`, `run.log`,
+`qualification.json` and the canonical `proved-ambient/` output. No source
+checkout, DB replica, package installation or production implementation was
+added. The finite worker has finished; no new watcher is needed. These costs
+are qualification measurements, not a paired performance claim or a full gate.
+
+This supplies an independently verified complete reference at the required
+embedding. It does **not** establish a full induced category, the remaining
+tensor/binary-map identification, original rank-12 F/R binding, unitarity or
+novelty. The next question is which complete original-coordinate maps are
+actually needed to bind the target to this reference; do not automatically
+compute all intermediate triples or introduce a general certificate framework.

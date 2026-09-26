@@ -116,10 +116,15 @@ ambient identification and original target F/R binding remain open. A generic
 source proof would have 2,078,909,772 pentagon entries; no such run is launched.
 The [selected ambient comparison](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#selected-ambient-comparison-and-complex-root-boundary)
 now matches all 42 selected forward coordinates through shared binary gauges
-over abstract fields. However, the retained numerical-source root maps to
-non-real algebraic conjugates of the reference quartic generator, not its proved
-real embedding. That binding must be resolved before ambient identification;
-no root is silently changed. These results establish no complete induced
+over abstract fields. The retained numerical-source root selects a non-real
+algebraic conjugate of the reference quartic generator, not its original proved
+real embedding. A [complete reference at that non-real embedding](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-non-real-algebraic-conjugate-reference)
+now passes the public verifier: **63 N /1,431 F**, all **46,494** pentagon
+predicates and **594** invertibility blocks. Positive, changed-F, missing-F and
+process-free retained-read controls take **99.15 s /2.19 GB** in total. Neither
+the original source root nor the original reference proof is changed. This
+closes the independent reference premise, not the original-gauge tensor
+binding. These results establish no complete induced
 category, source coherence, novelty, new release requirement, production owner
 or executable P1-R reduction.
 

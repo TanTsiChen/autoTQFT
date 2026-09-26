@@ -2316,3 +2316,23 @@ research prerequisites. Core/Write/Trust remain the owners of their proposed
 types. The entire experimental-connection section is unchanged and still belongs
 to full-chain scientific co-review. Receive this prose separately from any
 numerical implementation; no data conversion or computational rerun is requested.
+
+## Recorded nonresult feedback receiving — 2026-09-26
+
+Receive `b3f9f1f8` with the existing method-research increments above. The
+[qualified control](method-development-loop-2026-09-17.md#recorded-nonresult-feedback--2026-09-26)
+exposes original exact-stage details for retained nonresults as well as
+counterexamples. `feedback` and `read_method` share the recorded diagnostic
+selector; only the former reads missing diagnostics from the original proof,
+without a new solve. Verdicts, mathematical inputs, grants and complete category
+outputs are unchanged. No numerical/lattice implementation is included.
+
+Check the combined method dispatch, nonresult/diagnosis distinction, authorized
+history read and final worker accounting. Reuse the sender's native m=2
+source-premise failure/revision control and previously received complete matrix
+consumers; no large-category reproof or model trial is requested. Existing
+`diagnosis.first_failure` is a stage diagnostic, not necessarily a coherence
+equation. The runtime skill and operating guide now state that meaning.
+Record the actual accepting commit separately. The receiving branch remains
+`6fb80af8`; this delivery does not establish receiving, publication or P1-R
+completion, nor supply the still-missing owner replacement budgets.

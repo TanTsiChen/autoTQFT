@@ -1207,3 +1207,59 @@ the test-inclusive census is **454 /213,992**, a net increase of 48 lines.
 This is a coupled capability/ownership correction, not the still-missing
 **154-file /93,992-line** whole-repository replacement plan. Conclude this
 diagnostic unit; do not default to further local diagnostic optimizations.
+
+## Recorded nonresult feedback — 2026-09-26
+
+`b3f9f1f8` repairs a different research capability: the existing diagnosis was
+restricted to `DISPROVED` outcomes in both `feedback` and `read_method`.
+Retained `INPUT_INVALID`, `INPUT_INCOMPLETE`, `UNRESOLVED`, `UNSUPPORTED` and
+`IMPLEMENTATION_FAILURE` records consequently lost their exact-stage details
+at these interfaces. All five omissions reproduce on `db322412`. This is not
+a new verifier or a local arithmetic optimization.
+
+The original receipt/kernel remains the diagnostic source. One shared selector
+matches the recorded experiment and validation occurrence; the existing receipt
+owner reads the kernel. Current feedback can inspect any retained nonpositive
+outcome, and authorized later research reads the recorded diagnosis. Missing
+historical diagnostics are not recomputed. No new tool, schema, hash, permission,
+acceptance rule or native mathematics is introduced. Only `DISPROVED` can remain
+a mathematical counterexample; an unavailable diagnostic changes no verdict.
+
+Qualification:
+
+- The five-outcome injected transport control fails before the repair and
+  passes afterward. It exercises real confined proposal execution, receipt
+  retention, feedback and an authorized later method reader; the injected
+  stages are explicitly not mathematical evidence.
+- **22 focused tests pass in 1.528 s**, including the above control, scalar and
+  matrix coordinate helpers, ordinary scalar counterexample/revision, recorded
+  evidence binding, runtime classification, free-exploration and worker manifest
+  handling. Public reads forbid subprocesses and preserve original proof files.
+- One native **rank-four/multiplicity-two** method control passes in **35.504 s**
+  (**35.82 s** process wall, **2,176,745,472 bytes** maximum RSS, zero swaps).
+  A complete known N/F presentation with an inapplicable near-group-source
+  artifact returns `UNRESOLVED`. Feedback delivers the original message that
+  the source theorem premises did not bind and no generic fallback occurred.
+  The scripted proposer explicitly revises its method to omit that auxiliary
+  input; ordinary full verification then returns `PROVED`. The old nonresult
+  and its original bytes stay unchanged. This is a controlled research-loop
+  repair, not a model experiment, new category or new high-rank qualification.
+- Lifecycle, the 73 registered reference bindings, 20 privacy self-tests,
+  changed-file privacy and diff checks pass. The full gate was not rerun.
+
+The frozen job exits zero and its sole passive observer is closed. The observer
+renders the native stages; it also warns about the separate unprefixed method
+execution JSON in the mixed log. That display limitation does not change the
+native result or its evidence and is not silently counted as a fixed behavior.
+After process/open-file checks, the **92 MiB** source copy and empty scratch
+are removed. `WORK/theory-nonresult-feedback.1fsJvYwL` retains about **72 KiB** of
+launcher, logs and exit status; source is recoverable at `b3f9f1f8`. No extra DB
+or active computation remains. Temporary test artifacts have no independent
+research claim and are cleaned by the tests.
+
+Non-test implementation has zero net line growth; the two new controls add 69
+lines. The test-inclusive census is **454 /214,061**, not P1-R contraction or
+whole closeout. Independent receiving and the sufficient whole-owner
+replacement plan remain open. Conclude this scoped feedback repair; do not
+make another diagnostic optimization or a fresh model study its automatic
+successor.

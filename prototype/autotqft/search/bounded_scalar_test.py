@@ -446,6 +446,7 @@ class BoundedScalarTests(unittest.TestCase):
                 self.assertGreater(result["verification_invocations"]["braided_child_empty_verification_invocation_count"], 0)
                 with mock.patch.object(CORE, "_resume_bindings", side_effect=AssertionError("current code")), \
                      mock.patch.object(CORE, "_identity_implementation", side_effect=AssertionError("current identity code")), \
+                     mock.patch.object(CORE.COMPLETION, "default_operational_controls", side_effect=AssertionError("current execution defaults")), \
                      mock.patch.object(CORE.ATTEMPT, "supervise_scalar_fusion", side_effect=AssertionError("solver")), \
                      mock.patch.object(CORE.ATTEMPT, "load_completed_attempt", side_effect=AssertionError("verifier")):
                     self.assertEqual(runner.validate_result(result, result_root=output), result)

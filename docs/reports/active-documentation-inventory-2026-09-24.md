@@ -183,8 +183,8 @@ pass or a requirement to change the file.
 | [docs/FULLCHAIN_PARALLEL_WORK.md](../../docs/FULLCHAIN_PARALLEL_WORK.md) | 370 | Reconcile independent session work and incremental receiving; owner co-review, not symmetric software. |
 | [docs/HANDOVER.md](../../docs/HANDOVER.md) | 233 | [Reconciled](#public-category-and-module-guidance--2026-09-26): current research/receiving boundaries, whole-chain repair and qualified-progress reuse; remove a competing episode/defect queue. |
 | [docs/INSTALL_AND_OPERATE.md](../../docs/INSTALL_AND_OPERATE.md) | 3183 | [Theory research entrypoints reconciled](#matrix-research-operating-instructions--2026-09-26): selected inputs, grants, actual request overlay and complete-result meanings. Broader installation/full-chain/numerical command review remains. |
-| [docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md](../../docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md) | 918 | Keep future product policy distinct from the ordinary research path. |
-| [docs/PRIVACY_AND_INFORMATION_POLICY.md](../../docs/PRIVACY_AND_INFORMATION_POLICY.md) | 127 | Check current portable-publication rules; preserve necessary scientific provenance. |
+| [docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md](../../docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md) | 918 | [Governance scope contracted](#research-versus-product-governance--2026-09-26): current evidence/retention versus future product records; preserve experimental-connection section unchanged for owner review. |
+| [docs/PRIVACY_AND_INFORMATION_POLICY.md](../../docs/PRIVACY_AND_INFORMATION_POLICY.md) | 127 | [Profile boundary reviewed unchanged](#research-versus-product-governance--2026-09-26): repository lint versus future surfaces; current self-controls/CI routing checked, not a fresh full-history leak audit. |
 | [docs/PROJECT_CONSTITUTION.md](../../docs/PROJECT_CONSTITUTION.md) | 407 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): preserve scientific responsibilities, not permanent historical implementations or speculative product prerequisites. |
 | [docs/README.md](../../docs/README.md) | 272 | Corrected here: inventory routing, NF/NFR scope, campaign attribution and retired directory reference. |
 | [docs/REPOSITORY_GOVERNANCE.md](../../docs/REPOSITORY_GOVERNANCE.md) | 247 | [Reviewed/corrected](#design-authority-and-validation-guidance--2026-09-26): actual hook and scoped-gate ownership; remove absent harvest workflow. |
@@ -193,7 +193,7 @@ pass or a requirement to change the file.
 | [docs/SCIENCE_OVERVIEW.md](../../docs/SCIENCE_OVERVIEW.md) | 347 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): complete validity is usable without identity; partial research is not positive category yield. |
 | [docs/SCIENTIFIC_CLAIMS_AND_EVIDENCE.md](../../docs/SCIENTIFIC_CLAIMS_AND_EVIDENCE.md) | 1143 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): current evidence owners, complete predicates and qualified reductions; no mandatory duplicate envelopes. |
 | [docs/SCIENTIFIC_REFERENCES.md](../../docs/SCIENTIFIC_REFERENCES.md) | 581 | Maintain research citations and scope; do not replace source inspection with model inference. |
-| [docs/SCIENTIFIC_REFERENCE_POLICY.md](../../docs/SCIENTIFIC_REFERENCE_POLICY.md) | 161 | Check reference/evidence duties against current scientific work, not universal process overhead. |
+| [docs/SCIENTIFIC_REFERENCE_POLICY.md](../../docs/SCIENTIFIC_REFERENCE_POLICY.md) | 161 | [Reviewed unchanged](#research-versus-product-governance--2026-09-26): actual external theorem dependencies versus direct local proofs; structural checker is not semantic qualification of every reference. |
 | [docs/SYSTEM_OVERVIEW.md](../../docs/SYSTEM_OVERVIEW.md) | 240 | Corrected here: actual untrusted method reuse; remove duplicated pilot chronology. |
 | [docs/THEORY_AND_REALIZATION_CONTRACTS.md](../../docs/THEORY_AND_REALIZATION_CONTRACTS.md) | 880 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): block invertibility, genuine-multiplicity gauge scope and current versus proposed contracts. |
 | [docs/VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md](../../docs/VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md) | 722 | [Assurance reconciliation](#scientific-assurance-guidance--2026-09-26): preserve stricter profiles and separate certificate checking, differential qualification and stored-evidence reopening. |
@@ -231,7 +231,7 @@ pass or a requirement to change the file.
 | [docs/design/single-construction-retention-review.md](../../docs/design/single-construction-retention-review.md) | 137 | [Reviewed](#structured-research-and-lineage-instructions--2026-09-26): current direct complete-result chain, recorded mathematical method inputs and actual receiving cutoff remain distinct. |
 | [docs/design/symbolic-study.md](../../docs/design/symbolic-study.md) | 226 | Check the existing lattice research calculation/tool path; do not reintroduce retired producer stacks. |
 | [docs/design/symmetry-native-proposal-lane.md](../../docs/design/symmetry-native-proposal-lane.md) | 326 | [Reconciled](#structured-research-and-lineage-instructions--2026-09-26): complete validity, construction coverage, identity and discovery have claim-specific requirements; revisions can occur between executions in one research run. |
-| [docs/design/theory-development-execution-plan.md](../../docs/design/theory-development-execution-plan.md) | 690 | Keep concrete scientific questions and whole-responsibility contractions aligned with roadmap, without duplicate chronology. |
+| [docs/design/theory-development-execution-plan.md](../../docs/design/theory-development-execution-plan.md) | 690 | [Reviewed current 246-line successor unchanged](#research-versus-product-governance--2026-09-26): d034c243 already removed the competing queue; correct only its misleading navigation description. |
 
 ### Runtime instructions
 
@@ -1277,3 +1277,45 @@ by combined refinement. The 120-document inventory is not blanket approval.
 Actual receiving and the sufficient owner-coordinated whole P1-R replacement
 plan remain open. Another optional model/case study or diagnostic optimization
 is not justified merely to create activity after the qualified research loop.
+
+## Research versus product governance — 2026-09-26
+
+The next-source check over `56cee706` finds that the theory execution design
+was already contracted to 246 lines by the preceding qualified changes,
+including `d034c243`. It correctly routes order/acceptance to ROADMAP, preserves
+whole-chain P1-R and high-multiplicity work, and treats closed/optional cases as
+evidence rather than automatic restarts. No further rewrite is justified.
+Only the navigation description calling it a concrete execution sequence changes.
+The inventory's 690 lines was a historical baseline, not the current document.
+
+The actual remaining conflict is the 918-line knowledge-governance draft:
+although its header says future design, its body applies generic artifact,
+claim/event, projection and permanent-archive requirements to all scientific
+records and context. The successor separates current complete proof/result
+owners and ordinary temporary-material lifecycle from a separately selected
+authoritative product. Duplicate generic field/status/query lists now link
+their existing Core/Write/Trust owners. It adds no ledger, memory service,
+source/version hash lock, runtime adapter, migration or cleanup action.
+Permanent registered-product archives and necessary scientific attempt
+denominators remain distinct from disposable tests/staging. Original completed
+data, exact failure meanings, affected dependencies, contribution attribution,
+human rule authority and separate numerical/physical claims remain required.
+
+The resulting document is 513 lines; its entire experimental-connection
+section 16 is byte-for-byte unchanged. That section still requires its owning
+scientific review; this unit neither implements numerical work nor qualifies
+experimental predictions. This is a current design-responsibility contraction,
+not executable-source savings, a product-policy release or whole P1-R completion.
+Current exact/category consumers are unchanged; no repeat proof/model experiment
+is needed for this prose boundary. Actual downstream co-review and the remaining
+all-active combined review stay open.
+
+The reference policy and its actual checker agree on 73 declared bindings and
+the limits of mechanical enforcement; no new bibliography or claim gate is
+introduced. The privacy policy retains a narrow repository profile and separate
+future surfaces; the existing self-controls and CI incremental/weekly routing
+support that distinction, not a new all-history privacy audit. Local link checks
+cover 324 references in the three initial changed documents, and the physics
+section preservation is checked directly against the baseline text. No current
+scientific source or data is changed. Local receiving is still at `6fb80af8`;
+read-only inspection finds no later theory-increment acceptance on that branch.

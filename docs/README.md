@@ -156,8 +156,8 @@ or execution history.
   conjugation, state phases and compound projection, with a generated view.
 - [Candidate search design](CANDIDATE_SEARCH_DESIGN.md): method-labelled
   proposal, exact completion, validation, and yield comparison.
-- [Theory execution plan](design/theory-development-execution-plan.md): the
-  concrete scientific development sequence behind the roadmap.
+- [Theory execution boundaries](design/theory-development-execution-plan.md):
+  implementation and qualification rules; the roadmap owns execution order.
 - [Symmetry-native proposal lane](design/symmetry-native-proposal-lane.md):
   symmetry-coordinate construction.
 - [Bounded-enumeration pipeline](design/ring-pipeline.md): finite based-ring

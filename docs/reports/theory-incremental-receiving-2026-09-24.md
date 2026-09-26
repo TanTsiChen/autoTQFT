@@ -2307,3 +2307,12 @@ checks pass; do not rerun large proofs or a model experiment for this prose.
 Full-chain should co-review its shared host instructions and record an accepting
 commit. Other-role semantics, independent acceptance and remote publication are
 not asserted by this sender-side review.
+
+The follow-through [research/product governance contraction](active-documentation-inventory-2026-09-24.md#research-versus-product-governance--2026-09-26)
+removes a competing generic-record/retention interpretation, not scientific
+invariants or implemented writers. Current complete evidence and temporary
+research material have different lifecycles; future product contracts are not
+research prerequisites. Core/Write/Trust remain the owners of their proposed
+types. The entire experimental-connection section is unchanged and still belongs
+to full-chain scientific co-review. Receive this prose separately from any
+numerical implementation; no data conversion or computational rerun is requested.

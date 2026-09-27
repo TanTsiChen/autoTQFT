@@ -238,11 +238,11 @@ pass or a requirement to change the file.
 | Document | Baseline lines | Disposition / review focus |
 | --- | ---: | --- |
 | [.agents/skills/deepseek-harness/SKILL.md](../../.agents/skills/deepseek-harness/SKILL.md) | 205 | [Method-authority correction](#historical-navigation-and-method-authority--2026-09-27) and [actual host routing](#upstream-capabilities-versus-project-integration--2026-09-27); broader numerical claims still need their owner review. |
-| [.agents/skills/deepseek-harness/references/architecture.md](../../.agents/skills/deepseek-harness/references/architecture.md) | 125 | Check supported host boundaries against the selected external harness and local integration. |
-| [.agents/skills/deepseek-harness/references/cli-profiles-config.md](../../.agents/skills/deepseek-harness/references/cli-profiles-config.md) | 116 | Verify portable CLI/config examples without machine-local authentication details. |
+| [.agents/skills/deepseek-harness/references/architecture.md](../../.agents/skills/deepseek-harness/references/architecture.md) | 125 | [Reconciled](#pinned-host-reference-contraction--2026-09-27): actual project chain versus optional upstream services; detailed APIs route to their pinned owner. |
+| [.agents/skills/deepseek-harness/references/cli-profiles-config.md](../../.agents/skills/deepseek-harness/references/cli-profiles-config.md) | 116 | [Reconciled](#pinned-host-reference-contraction--2026-09-27): installed CLI version/help and project launch/configuration boundaries; no provider or permission change. |
 | [.agents/skills/deepseek-harness/references/extension-points.md](../../.agents/skills/deepseek-harness/references/extension-points.md) | 142 | [Boundary corrected](#upstream-capabilities-versus-project-integration--2026-09-27): upstream options are not enabled project tools; remove nonexistent MCP command. |
 | [.agents/skills/deepseek-harness/references/plugin-authoring.md](../../.agents/skills/deepseek-harness/references/plugin-authoring.md) | 125 | [Current-source routing](#upstream-capabilities-versus-project-integration--2026-09-27): replace hypothetical project bundle/policy with actual owners; generic upstream mechanisms are not newly runtime-qualified. |
-| [.agents/skills/deepseek-harness/references/python-sdk.md](../../.agents/skills/deepseek-harness/references/python-sdk.md) | 100 | Verify selected SDK examples against the configured dependency. |
+| [.agents/skills/deepseek-harness/references/python-sdk.md](../../.agents/skills/deepseek-harness/references/python-sdk.md) | 100 | [Reconciled](#pinned-host-reference-contraction--2026-09-27): optional upstream client, not a second current project runner; pinned API/lifecycle checked. |
 | [.agents/skills/program-extension/SKILL.md](../../.agents/skills/program-extension/SKILL.md) | 53 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): finite Z2 x Z4 parameter scope, not arbitrary extensions. |
 | [.agents/skills/program-finite-symmetry/SKILL.md](../../.agents/skills/program-finite-symmetry/SKILL.md) | 132 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): advertised families, complete parameter denominator and common validation. |
 | [.agents/skills/program-free-exploration/SKILL.md](../../.agents/skills/program-free-exploration/SKILL.md) | 25 | [Research scope reconciled](#matrix-research-operating-instructions--2026-09-26): report qualified owner results, without self-approval or inferred novelty/release. |
@@ -1428,3 +1428,25 @@ actual plugin exports pass focused checks. These establish navigation and the
 documented project boundary, not fresh runtime qualification of every upstream
 API or completion of other-owner semantic review. No executable-source saving,
 new scientific capability or receiving acceptance is claimed.
+
+## Pinned host reference contraction — 2026-09-27
+
+Against `e21fdd25`, the three remaining DSH architecture/CLI/SDK references
+and their skill routing now distinguish the actual project launcher, program
+worker and scientific owners from available upstream services. The repeated
+package/configuration/API manuals route to the pinned source instead of
+prescribing another SDK runner, memory layer or permission mechanism. This
+removes 195 net prose lines in four guides, not executable source.
+
+The declared upstream revision's architecture, CLI, boot, SDK guide and API
+were inspected directly without a new checkout. The configured CLI reports
+`0.1.2-rc.1`; its help matches the retained inspection commands. The actual
+project launcher, patch and plugin owners support the documented distinction.
+Both the DSH and previously changed stacking skill validators pass using an
+isolated tool dependency; no scientific-environment dependency changes.
+All 24 local targets in the four changed guides exist, fences are balanced,
+the skill frontmatter is unchanged, and the privacy self-test passes 20 cases.
+
+This closes these three reference dispositions, not a live SDK qualification,
+all-active semantic review, changed mathematical capability or downstream
+acceptance. Other roles retain their owner co-review.

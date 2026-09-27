@@ -12,10 +12,11 @@ part of the product, including the model adapter, tool registry, session log,
 and agent loop, is a replaceable plugin. autoTQFT does not build a harness; it
 uses this one through native plugins, program tools and skills.
 
-This skill records what was read from the pinned source checkout. The
-reference files are condensed from the repository documentation at that
-version. When a reference and the checkout differ, the checkout wins; update
-the reference in the same change.
+This skill records the pinned upstream behavior and the actual project
+integration. References keep the boundaries needed here and route detailed API
+questions to that revision's source. When a reference and the selected source
+differ, the source wins; correct the reference without inventing project
+capabilities from an upstream service catalogue.
 
 ## Pinned version
 
@@ -195,13 +196,13 @@ repository, not in this skill.
 
 Load only what the task needs.
 
-- [references/architecture.md](references/architecture.md): Cordis, layers,
-  turn flow, events, session log, core services, package map.
+- [references/architecture.md](references/architecture.md): upstream composition
+  versus the actual project launcher, worker, scientific owners and accounting.
 - [references/cli-profiles-config.md](references/cli-profiles-config.md):
-  `dsh` commands and flags, `DSH_HOME` layout, environment variables,
-  permission and sandbox modes, telemetry, `settings.yaml` provider routes.
-- [references/python-sdk.md](references/python-sdk.md): install, the
-  `DeepSeekHarness` API, `RunResult`, patches, the JSON-RPC method set.
+  inspect the selected CLI/configuration; project run commands, local settings
+  and permission boundaries versus upstream profile options.
+- [references/python-sdk.md](references/python-sdk.md): optional upstream SDK
+  entrypoints and lifecycle; not a second current project runner or release task.
 - [references/extension-points.md](references/extension-points.md): tools,
   MCP client, skills discovery and format, hooks bridges, subagents,
   workflow, jobs, dynamic Cordis tools, headless runner.

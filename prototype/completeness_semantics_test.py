@@ -19,7 +19,8 @@ from autotqft.backends import exact_algebraic as NF
 import obstructions as OB
 import negative_test as NEGATIVE
 from autotqft.verification import scalar as FC
-import verify_modular as MOD
+import solver_verifier_causal_product_modular_projection_independent as MOD
+import metamorphic_test as META
 
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -133,7 +134,46 @@ def unit_coherence_controls(spec):
     assert counts == [(n**4 - (n-1)**4)*n**5, 2*(n**3 - (n-1)**3)*n**3]
 
 
+def characterization_encoding_controls():
+    """Full characterization depends on N values, not stored zero rows."""
+    cases = [META.canonical_spec(_fixture(name)) for name in META.GOOD]
+    with open(os.path.join(_HERE, "fixtures", "scalar_refinement_z3_parent.spec.json")) as handle:
+        cases.append(json.load(handle))
+    for spec in cases:
+        before = copy.deepcopy(spec)
+        expected = CH.characterize(spec)
+        projected = MOD.project(spec)
+        fusion = {tuple(row[:3]): row[3] for row in spec["N"]}
+        zeros = [[*key, 0] for key in itertools.product(spec["labels"], repeat=3)
+                 if key not in fusion]
+        for extra in (zeros[:1], zeros):
+            changed = dict(spec, N=list(reversed(spec["N"] + extra)))
+            saved = copy.deepcopy(changed)
+            assert MOD.project(changed) == projected
+            assert CH.characterize(changed) == expected
+            assert changed == saved
+        assert spec == before
+    # Zero filtering must not hide bad coordinates, repeated rows or changed N.
+    semion = cases[0]
+    zero = ["1", "1", "s", 0]
+    malformed = ([zero, zero], [zero, ["1", "1", "s", 1]],
+                 [["unknown", "1", "s", 0]], [["1", "1", "s", False]],
+                 [["1", "1", "s", 0.0]], [["1", "1", "s", -1]],
+                 [["1", "1", "s"]])
+    for rows in malformed:
+        bad = dict(semion, N=semion["N"] + rows)
+        _assert_raises(MOD.IndependentProductModularProjectionRejected,
+                       lambda: CH.characterize(bad))
+    changed = copy.deepcopy(semion)
+    changed["N"][0][3] = 0
+    _assert_raises(MOD.IndependentProductModularProjectionRejected,
+                   lambda: CH.characterize(changed))
+    print("CHARACTERIZATION_N_ENCODING_PASS five complete categories, mixed/dense zeros and malformed controls",
+          flush=True)
+
+
 def main():
+    characterization_encoding_controls()
     # Resource stops leave a scientific obligation unresolved, even when a
     # historical campaign requests a bounded proposer before exact fallback.
     with open(os.path.join(_HERE, "campaigns", "c4_nocat_v2.json")) as handle:
@@ -233,20 +273,33 @@ def main():
             finally:
                 FC.NF.Field = original_field
 
-    # The legacy FP-dimensional modular oracle must fail closed when its
-    # unitary-profile exact test is undecidable, and must classify a proved
-    # profile failure rather than calling a valid braided object inconsistent.
-    original_braided_check = FC.check_braided
-    original_mod_zero_status = MOD.NF.zero_status
-    FC.check_braided = lambda _spec: {"outcome": FC.PROVED}
-    try:
-        MOD.NF.zero_status = lambda _x: "unknown"
-        assert MOD.check(_fixture("semion"))["outcome"] == MOD.UNRESOLVED
-        MOD.NF.zero_status = lambda _x: "nonzero"
-        assert MOD.check(_fixture("semion"))["outcome"] == MOD.NOT_UNITARY
-    finally:
-        FC.check_braided = original_braided_check
-        MOD.NF.zero_status = original_mod_zero_status
+    # A missing exact proof stays operationally unresolved all the way through
+    # characterization; only an actual profile exclusion is NOT_APPLICABLE.
+    modular_spec = META.canonical_spec(_fixture("semion"))
+    assert CH.characterize(META.canonical_spec(_fixture("rep_z2")))["outcome"] == CH.NOT_APPLICABLE
+    _assert_raises(MOD.IndependentProductModularProjectionRejected,
+                   lambda: CH.characterize(META.canonical_spec(_fixture("fibonacci_bad_R"))))
+    with open(os.path.join(_HERE, "fixtures", "scalar_refinement_z3_parent.spec.json")) as handle:
+        nonselfdual = CH.characterize(json.load(handle))
+    assert nonselfdual["outcome"] == CH.CHARACTERIZED
+    assert nonselfdual["type_flags"]["self_dual"] is False
+    assert nonselfdual["relations"]["twist_galois_signature"]["conductor"] == 3
+    original_modular_zero = MOD._zero_status
+    for status in ("unknown", "nonzero"):
+        def controlled_zero(value, label):
+            if label == "pseudo-unitarity dimension equality":
+                with patch.object(MOD.NF, "zero_status", return_value=status):
+                    return original_modular_zero(value, label)
+            return original_modular_zero(value, label)
+
+        with patch.object(MOD, "_zero_status", side_effect=controlled_zero):
+            error = (MOD.IndependentProductModularProjectionOperationalUnavailable
+                     if status == "unknown" else MOD.IndependentProductModularProjectionInapplicable)
+            _assert_raises(error, lambda: MOD.project(modular_spec))
+            if status == "unknown":
+                _assert_raises(error, lambda: CH.characterize(modular_spec))
+            else:
+                assert CH.characterize(modular_spec)["outcome"] == CH.NOT_APPLICABLE
 
     # Unknown determinant equality cannot certify Deligne primality.
     original_characterize_zero_status = CH.NF.zero_status
@@ -265,12 +318,9 @@ def main():
 
     # Number-field torsion is theorem-bounded by the tower law and complete
     # inverse-totient enumeration, not by a guessed maximum order.
-    assert MOD._root_of_unity_torsion_exponent(1) == 2
-    assert MOD._root_of_unity_torsion_exponent(2) == 12
-    assert MOD._root_of_unity_torsion_exponent(4) == 120
-    exact_large_order = CH._exact_root_of_unity_order(
-        sympy.exp(2 * sympy.pi * sympy.I / 841))
-    assert exact_large_order == (841, None)
+    assert [int(sympy.ilcm(*NF.root_of_unity_orders_in_field_degree(degree)))
+            for degree in (1, 2, 4)] == [2, 12, 120]
+    assert NF.root_of_unity_data(sympy.exp(2 * sympy.pi * sympy.I / 841))[2] == 841
 
     # A failed exact minimal-polynomial computation is an unresolved obstruction,
     # never permission to substitute a heuristic algebraic reconstruction.
@@ -454,7 +504,8 @@ def main():
     try:
         assert FC.check(_fixture("semion"))["outcome"] == FC.UNRESOLVED
         FC.check_braided = lambda _spec: {"outcome": FC.PROVED}
-        assert MOD.check(_fixture("semion"))["outcome"] == MOD.UNRESOLVED
+        _assert_raises(MOD.IndependentProductModularProjectionOperationalUnavailable,
+                       lambda: MOD.project(modular_spec))
     finally:
         FC.NF.Field = original_field
         FC.check_braided = original_modular_braided_check

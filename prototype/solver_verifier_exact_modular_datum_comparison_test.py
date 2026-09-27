@@ -69,13 +69,25 @@ def _rejects(action):
     raise AssertionError("malformed exact modular comparison was accepted")
 
 
+def _isolating_reference(polynomial):
+    """The generic complete root-order path, independent of explicit formulas."""
+    exact = PRODUCT.EXACT
+    roots = exact._exact_root_objects(polynomial)
+    nonreal = [root for root in roots if root.is_real is False]
+    projection = (exact._complex_realpart_polynomial(
+        tuple(map(int, reversed(polynomial.all_coeffs())))) if nonreal else None)
+    ordinals = {root: exact._complex_realpart_ordinal(projection, root) for root in nonreal}
+    return sorted(roots, key=functools.cmp_to_key(
+        lambda a, b: exact._compare_roots(polynomial, a, b, ordinals)))
+
+
 def check_original_modular_consumers():
     """Old R3 examples now consume the complete two-path S/T comparison.
 
     Complete-category validity precedes projection. Matching modular data is
     still only an invariant match, never a category-equivalence certificate.
     """
-    from autotqft.verification import scalar as FC
+    import metamorphic_test as META
 
     specs, kernels = {}, {}
     for name in ("fibonacci", "ising", "toric_code", "semion", "anti_semion"):
@@ -83,20 +95,23 @@ def check_original_modular_consumers():
         original = CI.loads_source_json((HERE / "fixtures/braided" / (fixture + ".json")).read_bytes())
         if name == "anti_semion":
             original["r_symbols"] = {"s|s|1": "-I"}
-        specs[name] = {
-            "schema": "spec@v3", "indexing": "scalar@v1", "ring": name, "cat": name,
-            "labels": original["basis_labels"], "unit": original["unit_label"],
-            "N": [[row[k] for k in ("a", "b", "c", "n")]
-                  for row in original["fusion_coefficients"]],
-            "F": {key: PRODUCT.EXACT.serialize(FC.exact_value(value))
-                  for key, value in original["f_symbols"].items()},
-            "R": {key: PRODUCT.EXACT.serialize(FC.exact_value(value))
-                  for key, value in original["r_symbols"].items()},
-            "multiplicity_free": True, "unrecognised": [],
-        }
-        positions = {label: i for i, label in enumerate(specs[name]["labels"])}
-        specs[name]["N"].sort(key=lambda row: tuple(positions[x] for x in row[:3]))
+        specs[name] = META.canonical_spec(original)
         kernels[name] = PRODUCT.project(specs[name])
+        # Independent coordinate sums retain the old S-unitarity and complete
+        # Verlinde qualification without a second production modular checker.
+        labels = specs[name]["labels"]
+        values = {(row["row_label"], row["column_label"]): PRODUCT.EXACT.decode(row["exact_value"])
+                  for row in kernels[name]["anyonwiki_convention_s"]}
+        field = PRODUCT.EXACT.Field(list(values.values()))
+        s = {key: field(value) for key, value in values.items()}
+        conjugates = {key: field(sympy.conjugate(value)) for key, value in values.items()}
+        fusion = {tuple(row[:3]): row[3] for row in specs[name]["N"]}
+        for a in labels:
+            for b in labels:
+                assert sum((s[a,x]*conjugates[b,x] for x in labels), field.zero) == field(int(a == b))
+                for c in labels:
+                    assert sum((s[a,x]*s[b,x]*conjugates[c,x]/s[specs[name]["unit"],x]
+                                for x in labels), field.zero) == field(fusion.get((a,b,c), 0))
     results = []
     for a, b, count, outcome in (
             ("fibonacci", "fibonacci", 1, "COMPATIBLE_FIBRE"),
@@ -182,8 +197,8 @@ def main():
             assert exact.decode(literal) == a
 
     # Complete bounded coefficient grid, not selected favourable roots. The
-    # reference disables only the new formula and uses the unchanged exact
-    # isolation/order algorithm. Explicit controls also retain full roundtrips.
+    # reference uses the exact isolation/order algorithm, not either the
+    # cyclotomic/binomial or quadratic-tower formula. Keep full roundtrips.
     x = exact._X
     roundtrips = {
         tuple(sympy.Poly(expression, x).all_coeffs()) for expression in (
@@ -192,7 +207,8 @@ def main():
             2*x**4+3*x*x-1, 2*x**4+7*x*x+2,
             16*x**4+12*x*x+9, 4*x**4+2*x*x+1,
             4*x**4-2*x*x+1, 81*x**4+18*x*x+4, 9*x**4+3*x*x+1,
-            x**4+x+1, x**4+x*x+2)}
+            x**4+x+1, x**4+x*x+2, 16*x**8+1, 256*x**8+1,
+            2*x**8+3)}
     polynomials = set(roundtrips)
     for degree in (2, 4):
         for a in (1, 2, 3):
@@ -205,10 +221,12 @@ def main():
                         continue
                     polynomials.add(tuple(polynomial.all_coeffs()))
     root_count = 0
+    print("EXACT_ROOT_ORDER_START", len(polynomials), "complete polynomials", flush=True)
     for coefficients in sorted(polynomials, key=lambda row: (len(row), row)):
         polynomial = sympy.Poly.from_list(coefficients, x, domain=sympy.ZZ)
-        with patch.object(exact, "_quadratic_tower_roots", return_value=None):
-            reference = exact.canonical_exact_roots(polynomial)
+        if polynomial.degree() > 4:
+            print("SCALED_CYCLOTOMIC_ROOTS_START", coefficients, flush=True)
+        reference = _isolating_reference(polynomial)
         actual = exact.canonical_exact_roots(polynomial)
         assert len(actual) == len(reference) == polynomial.degree()
         for index, (old, new) in enumerate(zip(reference, actual), 1):
@@ -219,6 +237,7 @@ def main():
                            "root_order": exact.ROOT_ORDER, "root_index": index}
                 assert exact.serialize(new) == literal
                 assert polynomial.same_root(exact.decode(literal), old)
+    print("EXACT_ROOT_ORDER_PASS", len(polynomials), root_count, flush=True)
     polynomial = sympy.Poly(x**4+3*x*x+1, x, domain=sympy.ZZ)
     with patch.object(exact, "_quadratic_tower_roots", return_value=None):
         reference = exact.canonical_exact_roots(polynomial)

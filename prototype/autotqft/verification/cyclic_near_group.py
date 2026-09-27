@@ -2,7 +2,7 @@
 
 from math import prod
 
-from autotqft.evidence import exact_json as CI, reference as REFERENCE
+from autotqft.evidence import category_contract as CONTRACT, exact_json as CI, reference as REFERENCE
 from autotqft.verification import closed_object as CLOSED
 
 
@@ -49,15 +49,7 @@ def check_cyclic_fusion_structure(spec_raw, subject, data, noninvertible_label):
     for a in coordinates:
         expected.update({(a, rho, rho): 1, (rho, a, rho): 1, (rho, rho, a): 1})
     expected[rho, rho, rho] = n
-    if type(rows) is not list or len(rows) != len(expected):
-        raise ValueError("cyclic fusion rule has missing or extra nonzero rows")
-    observed = {}
-    for row in rows:
-        if (type(row) is not list or len(row) != 4 or
-                any(type(a) is not str or a not in labels for a in row[:3]) or
-                type(row[3]) is not int or row[3] < 1 or tuple(row[:3]) in observed):
-            raise ValueError("cyclic fusion row is invalid or repeated")
-        observed[tuple(row[:3])] = row[3]
+    observed = CONTRACT.fusion_coefficients(labels, rows)
     if observed != expected:
         raise ValueError("complete N differs from the cyclic near-group rule")
     cyclic = len(orders) == 1

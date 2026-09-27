@@ -299,3 +299,28 @@ therefore moves between the H^3 torsors of the permutation gauging, and it is a
 cheap way to obtain one torsor's complete F/R from the other's. Open parts of
 the brief are general invertible-valued zesting and full H^3 coverage, since
 only cocycles inflated from abelian quotients were tested.
+
+## Session 10 (2026-09-27): mirror transfer through a holomorphic conformal embedding
+
+Session 10 turned session 07's one-off trick into a general method and proved
+it on a new pair. The method rests on one theorem: for a finite conformal
+inclusion of strongly rational vertex algebras into a holomorphic one, an
+extension algebra with maximal marginal algebras gives a braid-reversing
+equivalence between the two local-module categories. Validation certifies the
+category that is built. It does not certify the binding to the named commutant.
+
+| Item | Result |
+| --- | --- |
+| Method | Exact A1 bosonic local recoupling and braid reversal for levels 4, 8, ..., 24 |
+| Reach | 11 hypothesis-dependent holomorphic pair descriptors, 7 with multiplicity 2 or more, and 21 pointed-gluing controls |
+| Reverse of the A1 level 20 local modules of 0+20 | Rank 7, multiplicity 2, 18,456 F, 2,510,266 pentagon entries, PROVED in 69 s; the R-derived S and T match the resolved-local data under the identity permutation, Galois element 1, c = 58/11 mod 8 |
+| Z3 condensation of SU(3) level 9 | Mirror located as the commutant of A2 level 9 in E8 level 1 cubed with the correct three-current marginal; neither side gained an executable F/R builder; no candidate submitted |
+| Z3 gauging of G2 level 1 cubed, torsor 2 (session 08's unmatched lead) | Exact reverse modular match to the Z3 gauging of F4 level 1 cubed, torsor 2; the orbifold bulk is pointed of rank 9 and the gluing and defect F/R are missing |
+
+The measured lesson is where the saving lies. Both mirror sides have identical
+F and pentagon counts, so the method does not reduce verification cost. It
+reduces construction cost, because the easy side is built from a
+multiplicity-free parent: the parent-to-local pentagon reduction is about 130
+times for A1 levels 16, 20 and 24. The method therefore trades a
+multiplicity-bearing Racah computation for multiplicity-free recoupling plus a
+local projection.

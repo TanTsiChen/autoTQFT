@@ -222,6 +222,26 @@ comparison and submits three other inequivalent momentum representatives,
 keeping its explicit analytic rotation argument separate from computed sector
 coverage. No all-momentum GSD or bulk gap is inferred from the first block.
 
+The selected first-block receiving subsequently succeeds through C in 82.39
+seconds, with sampled peak RSS 3926884352 bytes. Independent literal-word
+Hamiltonian action on all 10518300 physical coordinates checks the four retained
+columns with maximum residual 9.90e-10. It neither solves another spectrum nor
+certifies its lowest indices. A separate 0.10-second check validates the
+researcher's finite rotation argument: complete Hamiltonian-word covariance
+has zero discrepancy, the affine cycle residual is 3.34e-16, and independent
+integer translation-cycle traces partition all canonical states into the
+sixteen reported momentum dimensions. The rotation has orbits of sizes one,
+three, six and six. This supports the representative-sector choice, while
+retaining independent solver-coverage obligations within each representative.
+
+The developer receiving initially prepared a request whose helper would also
+read future measurements from the changing study. It is cancelled before
+dispatch and replaced by the explicitly selected four-column check above.
+Neither request changes a scientific job or supplies results to the agent.
+The final public endpoint receiver also follows the actual inference
+continuation and verifies its current source directly; the earlier inference
+host's zero exit on operator termination cannot qualify the finished study.
+
 The actual MPS/ED overlap takes 41.94 seconds through the existing direct
 measurement route. The bond-512 state has weights 0.9991506 and 0.9993264 in
 the first one and two returned ED states, respectively; one accurate trial is

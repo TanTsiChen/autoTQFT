@@ -39,6 +39,31 @@ def _fixture(name):
         return json.load(fh)
 
 
+def exact_decision_failure_controls():
+    """Actual consumers must retain an unavailable algebraic zero decision."""
+    difference = sympy.sqrt(2)-sympy.sqrt(3)
+    cases = []
+    for table, key, check in (("f_symbols", "1|s|s|1|s|1", FC.check),
+                               ("r_symbols", "1|s|s", FC.check_braided)):
+        spec = _fixture("semion")
+        spec[table][key] = 1+difference
+        assert check(spec)["outcome"] == FC.INPUT_INVALID
+        cases.append((spec, check, table))
+    good = _fixture("semion")
+    assert FC.check_braided(good)["outcome"] == FC.PROVED
+    canonical = META.canonical_spec(good)
+    cases.append((good, FC.check_braided, "braiding_nondegenerate"))
+    with patch.object(NF, "_qqbar_is_zero", return_value=None), \
+            patch.object(sympy, "minimal_polynomial", side_effect=NotImplementedError("exact backend unavailable")), \
+            patch.object(sympy.Expr, "equals", side_effect=AssertionError("heuristic verdict after backend failure")):
+        for spec, check, predicate in cases:
+            result = check(spec)
+            assert (result["outcome"], result["predicate"]) == (FC.UNRESOLVED, predicate)
+        for consumer in (MOD.project, CH.characterize):
+            _assert_raises(MOD.IndependentProductModularProjectionOperationalUnavailable,
+                           lambda: consumer(canonical))
+
+
 def rank_three_ring_controls():
     """All 625 self-dual rank-three tables in the declared coefficient box.
 
@@ -205,6 +230,7 @@ def factorization_stream_controls():
 
 
 def main():
+    exact_decision_failure_controls()
     factorization_stream_controls()
     characterization_encoding_controls()
     # Resource stops leave a scientific obligation unresolved, even when a
@@ -593,16 +619,9 @@ def main():
     floating_r["r_symbols"]["s|s|1"] = 1.0
     assert FC.check_braided(floating_r)["outcome"] == FC.INPUT_INVALID
 
-    # A legacy Boolean helper must not collapse an undecidable or approximate
-    # equality into False; callers either consume the three-valued result or
-    # receive a typed exception.
+    # Ordinary consumers use the shared three-valued exact decision, not a
+    # second Boolean conversion or a numerical fallback.
     assert NF.zero_status(0.1) == "unknown"
-    try:
-        NF.is_zero(0.1)
-    except NF.ExactDecisionUnknown:
-        pass
-    else:
-        raise AssertionError("is_zero collapsed an unknown exact decision")
 
     print("completeness semantic-boundary regressions: PASS")
 

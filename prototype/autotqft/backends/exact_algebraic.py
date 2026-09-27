@@ -81,10 +81,10 @@ def scalar_field_values(values):
         decoded[key] = decode(value)
     return decoded
 
-# Compiled exact-arithmetic backend (Sage QQbar), used by `is_zero` when available. QQbar decides
+# Compiled exact-arithmetic backend (Sage QQbar), used by `zero_status` when available. QQbar decides
 # equality of algebraic numbers over the algebraic closure of Q with no primitive-element / minpoly
 # construction, so it stays cheap on the number-field TOWERS (e.g. degree-6 CRootOf composites) where
-# sympy's minimal_polynomial stalls in Hensel lifting. UNTRUSTED like any tool but for `is_zero` it is
+# sympy's minimal_polynomial stalls in Hensel lifting. UNTRUSTED like any tool but for `zero_status` it is
 # the exact test itself. Selected substrate controls live in
 # `numberfield_test.py --full-composita`; they use exact expectations, not
 # numerical proximity. A pass is not Lean evidence or qualification of an
@@ -94,10 +94,6 @@ _QQBAR = None
 
 class FieldConstructionError(ValueError):
     """The exact common field could not be constructed."""
-
-
-class ExactDecisionUnknown(RuntimeError):
-    """An exact Boolean decision was requested but the backend did not close it."""
 
 
 def _qqbar_is_zero(x):
@@ -119,46 +115,28 @@ def _qqbar_is_zero(x):
         return None                                                  # not algebraic / uncoercible
 
 
-def is_zero(x):
-    """Exact Boolean zero test, raising if the exact decision is unavailable.
-
-    Terminal callers normally use `zero_status` and map "unknown" to their typed
-    UNRESOLVED outcome. This helper exists for callers that genuinely require a
-    Boolean and makes an undecided result impossible to confuse with nonzero.
-    """
-    status = zero_status(x)
-    if status == "unknown":
-        raise ExactDecisionUnknown("could not decide exact zero equality")
-    return status == "zero"
-
-
-# Historical synonym kept for callers that want to state intent explicitly.
-is_zero_exact = is_zero
-
-
 def zero_status(x):
-    """Three-valued exact zero test: "zero", "nonzero", or "unknown".
+    """Decide a concrete exact algebraic value, or return ``unknown``.
 
-    A checker maps "unknown" to UNRESOLVED rather than guessing nonzero."""
+    A failed exact backend cannot fall back to Expr.equals: that API may use
+    numerical sampling/evaluation. Consumers retain unknown as a nonresult.
+    Symbolic placeholders and floating-point inputs are not concrete values.
+    """
     x = sympy.expand(x)
     if x == 0:
         return "zero"
-    if x.atoms(sympy.Float):
+    if x.atoms(sympy.Float) or getattr(x, "free_symbols", set()):
         return "unknown"
-    if getattr(x, "free_symbols", set()):
-        simplified = sympy.simplify(x)
-        if simplified == 0:
-            return "zero"
-        eq = simplified.equals(0)
-        return {True: "zero", False: "nonzero"}.get(eq, "unknown")
+    if x.is_Rational:
+        return "nonzero"
     z = _qqbar_is_zero(x)
     if z is not None:
         return "zero" if z else "nonzero"
     try:
         return "zero" if sympy.minimal_polynomial(x, _T) == _T else "nonzero"
-    except (sympy.PolynomialError, NotImplementedError, ValueError, TypeError):
-        eq = x.equals(0)
-        return {True: "zero", False: "nonzero"}.get(eq, "unknown")
+    except (sympy.PolynomialError, sympy.polys.polyerrors.NotAlgebraic,
+            NotImplementedError, ValueError, TypeError):
+        return "unknown"
 
 
 class Field:
@@ -175,8 +153,7 @@ class Field:
     coefficient height; a field-element zero test is exact equality to zero.
 
     Use `field(expr)` to convert an atom (e.g. a quantum dimension or a twist) into
-    K, then compose with `+ - * /` and compare against `field.zero`. `is_zero(expr)`
-    reduces a stray sympy expression into K for the non-hot paths."""
+    K, then compose with `+ - * /` and compare against `field.zero`."""
 
     def __init__(self, generators):
         gens = []
@@ -238,20 +215,6 @@ class Field:
         if coordinates is not None:
             return self.K.new(list(coordinates))
         return self.K.from_sympy(x)
-
-    def is_zero(self, x):
-        """Exact zero test in this field, falling back to the field-free exact test
-        for anything not expressible in Q(theta). For hot loops, prefer explicit
-        domain arithmetic and `== self.zero`."""
-        x = sympy.expand(x)
-        if x == 0:
-            return True
-        if getattr(x, "free_symbols", set()):
-            return bool(sympy.simplify(x) == 0)
-        try:
-            return self.K.from_sympy(x) == self.zero
-        except Exception:                                  # noqa: BLE001
-            return is_zero(x)
 
 
 def exact_sign(x):

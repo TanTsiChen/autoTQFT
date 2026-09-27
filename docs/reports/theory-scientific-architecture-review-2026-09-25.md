@@ -203,3 +203,46 @@ review does not stay open until all research is solved. Review again at a
 material capability/whole-consumer change and on the combined release head.
 The remaining active-document semantic review and whole P1-A/P1-R targets
 stay open, without a new audit service, registry or per-edit gate.
+
+## Exact zero-decision failure boundary — 2026-09-27
+
+A later responsibility review on `752f4bfe` reproduced a concrete defect in
+the shared Python algebraic owner. When the exact minimal-polynomial backend
+failed, `zero_status` called `Expr.equals(0)`. Inspection of the installed
+SymPy implementation and a controlled unavailable-backend run confirmed a
+numerical `_random()` call before returning `nonzero` for `sqrt(2)-sqrt(3)`.
+The actual scalar verifier consequently reported a contradictory redundant
+unit F entry as `INPUT_INVALID`, despite lacking its declared exact decision.
+That entry really is invalid when exact arithmetic works: this is an
+unsupported-evidence/operational-classification defect, **not a demonstrated
+falsely accepted category**.
+
+The shared owner now returns `unknown` when neither selected exact backend
+decides the concrete value. Structural zero and nonzero rationals remain exact
+direct decisions; symbols, floats and nonalgebraic values do not acquire a
+verdict. No heuristic-equality fallback remains. The unused Boolean helper,
+historical alias and duplicate `Field.is_zero` path are removed; current
+consumers use the three-valued result or ordinary exact field arithmetic.
+The native `Exact.jl` zero predicate, exact root serialization and mathematical
+equations are unchanged. This is not a qualification of all CAS internals or
+of every sign predicate.
+
+Whole-path controls cover redundant F/R entries, braiding nondegeneracy,
+modular projection and characterization. An unavailable exact decision stays
+`UNRESOLVED` or the existing typed operational exception; a normally computed
+contradiction remains invalid. They forbid `Expr.equals` during the injected
+outage. The existing full `numberfield_test.py` passes in **8.05 s** with
+**97,370,112-byte** maximum RSS. The final complete
+`completeness_semantics_test.py` passes in **6.85 s**, **400,244,736 bytes**;
+both report zero swaps. Existing positive/negative, common-field versus
+field-free hexagon, exact modular, dense/sparse and unknown-result controls
+remain included. Lifecycle, 74 scientific-reference bindings, ledger and the
+20-case privacy self-test pass. Full G0/G1, optional full-composita controls,
+large-category reconstruction and independent receiving were not rerun.
+
+No original evidence or DB is edited; no persistent test output, source copy,
+new wrapper or new proof protocol is created. Production source contracts by
+37 lines; discriminating controls make the total change **+3 executable lines,
+zero files**. The current census is **452 /214,194**, not P1-R closure. Receive
+the shared owner through the existing packet and check affected nonresults on
+the combined source; this repair does not receive the pending method chain.

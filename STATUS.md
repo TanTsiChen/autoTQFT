@@ -56,8 +56,13 @@ in **2,279.24 s**, maximum RSS **2,751,250,432 bytes**, zero swaps. Independent
 receiving remains open; this is sender qualification, not release acceptance.
 
 The [bounded theory review](docs/reports/theory-scientific-architecture-review-2026-09-25.md)
-found no new proof defect in its tested scope; it was not whole-repository
-qualification or completion of the active-document review. Current allocation
+and later [exact-decision repair](docs/reports/theory-scientific-architecture-review-2026-09-25.md#exact-zero-decision-failure-boundary--2026-09-27)
+retain distinct scopes. The latter removes a numerical equality fallback after
+exact-backend failure and retires unused duplicate zero-decision APIs. Complete
+number-field and semantic-consumer controls pass (8.05 s /6.85 s); this corrects
+failure/evidence semantics, not a demonstrated false category acceptance.
+Neither unit is whole-repository qualification or completion of the
+active-document review. Current allocation
 follows the [first-release evidence reconciliation](docs/reports/theory-incremental-receiving-2026-09-24.md#first-matrix-release-evidence-reconciliation--2026-09-26)
 and [execution order](docs/ROADMAP.md#sustained-execution-and-self-review).
 High-rank/genuine-multiplicity research capability remains first, with coupled
@@ -117,8 +122,8 @@ retains every session's disposition, contributions, failures and open questions.
 
 ### Repository contraction and scientific evidence
 
-The current census is **452 executable sources /214,191 lines**, including tests,
-against **300 /120,000**. The outstanding **152-file /94,191-line** gap has no
+The current census is **452 executable sources /214,194 lines**, including tests,
+against **300 /120,000**. The outstanding **152-file /94,194-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.

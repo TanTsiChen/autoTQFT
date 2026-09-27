@@ -92,6 +92,29 @@ change pass 441 affected tests in 257.12 seconds. The original live fermion
 general study and current-capability autonomous follow-through remain pending. No four-family strict
 release acceptance is inferred from these focused results.
 
+The ordinary G0/G1 gate on `09c50032` passes in 2444.12 seconds. Actual C
+collection confirms unchanged source, stopped processes and sampled peak
+3,894,181,888 bytes. The live fermion study produces applicable finite complex
+C3/S candidates; independent full ED, JW word action, Cartesian rotation and
+graded Schmidt checks reproduce its original 3x3 measurements. This does not
+settle its physical vacuum, spin/framing interpretation or study endpoint.
+
+The ongoing checkerboard study exposes an avoidable native measurement cost:
+whole-chain reversal used 2556 adjacent swaps on each 72-site MPS, with
+discarded-weight sums about 0.58 at bond cap 256. TeNPy's existing spatial
+inversion performs the same ungraded operation directly on the tensors.
+The physical-action consumer now uses it when the selected cap does not bind;
+graded chains and binding caps keep the qualified swap route. Planning uses
+the same distinction, with no model-specific action or new numerical method.
+Complete small-state controls cover all seven local-space families, including
+the graded fallback, charge/norm preservation and binding-cap behavior. The
+341 affected consumer tests pass; the subsequent progress-event check passes.
+Independent native checks on both original larger states retain bond 256
+without new truncation and satisfy the independently checked physical group
+relation to 5.8e-15. New public C receiving and autonomous follow-through on
+this increment remain pending. The unchanged previous output remains an
+explicit compressed-image measurement, not a failed physical symmetry.
+
 Evidence is under `WORK/numerical-strict-release-12e85l9p`: original input audit,
 `case-002`, `category-question`, `direct-s-checker`, native-cost evidence and affected-consumer logs.
 Actual general research uses the clean immutable `945e11e3` source; focused

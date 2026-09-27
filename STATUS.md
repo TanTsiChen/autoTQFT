@@ -422,6 +422,10 @@ and its consumers, plus physical interpretation of multiplicity-free data with
 explicit redundant indices, pass 441 affected tests. These focused increments
 proceed independently of the live general study; they do not close the strict
 four-family acceptance requirement.
+The ordinary gate on `09c50032` is now collected successfully. Subsequent
+actual research exposes a whole-chain MPS inversion cost; the native tensor
+reversal correction passes 341 affected tests and independent small/retained
+state checks. Its public execution and final autonomous acceptance remain open.
 
 ### Agentic Theory Research Campaign (2026-09)
 

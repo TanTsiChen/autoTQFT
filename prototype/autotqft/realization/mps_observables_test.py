@@ -49,6 +49,82 @@ def values(record):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSObservableControls(unittest.TestCase):
+    def test_native_chain_inversion_matches_complete_physical_actions(self):
+        from tenpy.networks.mps import MPS
+        rng = np.random.default_rng(91827)
+        for family in FAMILIES:
+            doc = document(family, n=4)
+            model = interpret(doc)
+            columns = rng.normal(size=(model.dimension, 2))+1j*rng.normal(size=(model.dimension, 2))
+            columns /= np.linalg.norm(columns, axis=0)
+            results = from_columns(doc, columns)
+            d = model.spaces[model.assignment[0]].dimension
+            gate = np.diag(np.exp(.37j*np.arange(d)))
+            action = [{'factor_indices': [0], 'matrix': gate}, {'factor_permutation': [3, 2, 1, 0]}]
+            exact = obs.unitary_action(model, columns, action, memory_bytes=MEMORY)
+            ungraded = not any(-1 in model.spaces[s].parities for s in model.assignment)
+            native, calls = MPS.spatial_inversion, []
+            def invert(state):
+                calls.append(list(state.chi))
+                return native(state)
+            for cap in (None, max(results[0].state.chi)):
+                calls.clear()
+                with self.subTest(family=family, cap=cap), patch.object(MPS, 'spatial_inversion', invert):
+                    measured_action = measured.mapping_class(results, operations=action,
+                        permutation_max_bond=cap, memory_bytes=MEMORY)
+                    np.testing.assert_allclose(obs.matrix_from_record(measured_action['matrix']),
+                                               columns.conj().T @ exact, atol=2e-12)
+                    self.assertEqual(len(calls), 2 if ungraded else 0)
+                    for result, expected in zip(results, exact.T):
+                        state, diagnostic = measured._physical_action(result, action, None, cap)
+                        np.testing.assert_allclose(state.norm*ket(state), expected, atol=2e-12)
+                        if ungraded:
+                            self.assertEqual(list(state.chi), list(result.state.chi)[::-1])
+                            self.assertEqual(diagnostic['steps'][-1]['adjacent_swaps'], 0)
+                            self.assertEqual(diagnostic['steps'][-1]['discarded_weight_sum'], 0.)
+                    np.testing.assert_allclose(np.column_stack([ket(r.state) for r in results]), columns, atol=2e-12)
+
+    def test_native_inversion_preserves_charge_norm_and_binding_cap_semantics(self):
+        from tenpy.networks.mps import MPS
+        from autotqft.realization.mps_test import OPTIONS
+        from autotqft.realization.numerical_program import progress_event
+        doc = document('hardcore_boson', complex_action=True, n=6)
+        charges = [{'kind': 'sum', 'local_values': [[0, 1]]*6}]
+        result = mps.solve(doc, options=OPTIONS, sector={'charges': charges, 'label': [2]}, memory_bytes=MEMORY)
+        column = ket(result.state)
+        order = list(reversed(range(6)))
+        action = [{'factor_permutation': order}, {'factor_permutation': order}]
+        events = []
+        restored, diagnostic = measured._physical_action(result, action, events.append)
+        np.testing.assert_allclose(restored.norm*ket(restored), column, atol=2e-12)
+        self.assertTrue(all(step['adjacent_swaps'] == 0 for step in diagnostic['steps']))
+        self.assertTrue(all(progress_event(event) is not None for event in events))
+        result.state.norm = .5
+        changed, _ = measured._physical_action(result, action[:1], None)
+        self.assertAlmostEqual(changed.overlap(changed).real, 1., places=12)
+        self.assertEqual(result.state.norm, .5)
+        self.assertGreater(max(result.state.chi), 1)
+        with patch.object(MPS, 'spatial_inversion', side_effect=AssertionError('A binding cap needs native swaps.')):
+            coarse = measured.mapping_class([result], order=order, memory_bytes=MEMORY, permutation_max_bond=1)
+        self.assertEqual(coarse['status'], 'approximate_physical_projection')
+        self.assertGreater(coarse['action_approximation']['discarded_weight_sums'][0], 0.)
+
+    def test_native_inversion_forecast_does_not_invent_exponential_intermediate_bonds(self):
+        n = 72
+        model = interpret(document('hardcore_boson', n=n))
+        bonds = [min(256, 2**i, 2**(n-i)) for i in range(1, n)]
+        action = [{'factor_permutation': list(reversed(range(n)))}]
+        resident = 2*16*sum(a*2*b for a, b in zip([1]+bonds, bonds+[1]))
+        exact = measured.action_estimate_layouts(model, [bonds, bonds], resident, action)
+        capped = measured.action_estimate_layouts(model, [bonds, bonds], resident, action, permutation_max_bond=256)
+        identity = measured.action_estimate_layouts(model, [bonds, bonds], resident,
+                                                  [{'factor_permutation': list(range(n))}])
+        self.assertEqual(exact['estimated_peak_bytes'], capped['estimated_peak_bytes'])
+        self.assertEqual(exact['estimated_peak_bytes'], identity['estimated_peak_bytes'])
+        self.assertLess(exact['estimated_peak_bytes'], 32_000_000_000)
+        self.assertGreater(exact['workspace_bytes_upper'], resident)
+        self.assertEqual(exact['retained_state_bytes'], resident)
+
     def test_nonorthogonal_candidate_correlations_preserve_inherited_roundoff(self):
         from copy import deepcopy
         from autotqft.realization.mps_test import MPSControls

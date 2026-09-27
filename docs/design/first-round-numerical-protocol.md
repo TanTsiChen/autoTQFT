@@ -2889,6 +2889,12 @@ search. All arithmetic stays double precision. Original tensors are unchanged;
 planning includes their storage and the full SVD workspace before truncation.
 There is no automatic cap derived from a memory estimate.
 
+A complete reversal of a non-fermionic chain uses TeNPy's native tensor
+inversion when the selected cap does not bind the source bonds. This reverses
+the existing bonds without intermediate rank growth or SVD truncation; its
+estimate follows that actual route. Graded chains and binding caps retain
+the qualified adjacent-swap route and its original diagnostics.
+
 When a swap discards weight, `approximate_physical_projection` retains the
 complex matrix, source/image Grams, leakage and per-candidate discarded-weight
 sums. `compressed_image_checks_status` describes the compressed images;

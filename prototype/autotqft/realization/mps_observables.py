@@ -1,6 +1,6 @@
 """Finite MPS region entropies, candidate-span MES and physical permutations.
 
-TeNPy owns canonicalization, adjacent swaps, overlap environments and sums.
+TeNPy owns canonicalization, chain inversion, adjacent swaps, overlap environments and sums.
 No full ket is constructed. Swaps and sums retain every nonzero singular
 value by default; physical-action permutations may explicitly limit the
 native SVD bond with recorded approximation diagnostics. Finite measurements do not prove
@@ -587,6 +587,13 @@ def action_estimate(results, operations, *, permutation_max_bond=None):
         sector=results[0].diagnostics.get('sector'), permutation_max_bond=permutation_max_bond)
 
 
+def _native_inversion(model, order, bonds, max_bond):
+    """Native tensor reversal is exact for an ungraded chain without a binding cap."""
+    return (len(order) > 1 and list(order) == list(reversed(range(len(model.assignment)))) and
+            all(all(p == 1 for p in model.spaces[s].parities) for s in model.assignment) and
+            (max_bond is None or max(bonds, default=1) <= max_bond))
+
+
 def action_estimate_layouts(model, bonds, resident, operations, *, sector=None, permutation_max_bond=None):
     """Plan the same circuit from physical dimensions and saved native bonds."""
     if not operations:
@@ -608,6 +615,9 @@ def action_estimate_layouts(model, bonds, resident, operations, *, sector=None, 
                               for c in sector['charges'] for i, j in enumerate(order)):
                 raise ReferenceUnavailable('This native MPS action requires invariant charge tables; cross-sector transport is not implemented.')
             for j, row in enumerate(bounds):
+                if _native_inversion(model, order, row, permutation_max_bond):
+                    bounds[j] = row[::-1]
+                    continue
                 planned = _swap_layout(dimensions, row[1:-1], order, cuts, max_bond=permutation_max_bond)
                 bounds[j] = planned['bond_bounds']
                 workspace = max(workspace, planned['svd_workspace_bytes'], planned['counter_workspace_bytes'])
@@ -644,7 +654,7 @@ def action_estimate_layouts(model, bonds, resident, operations, *, sector=None, 
             'prepared_state_bytes_upper': tensor_peak, 'workspace_bytes_upper': workspace,
             'gate_bytes': gate_storage, 'scalar_dtype_bound': 'complex128',
             'permutation_max_bond': permutation_max_bond,
-            'scope': 'Whole native finite MPS circuit with intermediate rank bounds, original resident states and full pre-truncation SVD workspace; only an explicitly selected permutation bond cap changes ranks; empirical runtime/allocator margin.'}
+            'scope': 'Whole native finite MPS circuit with intermediate rank bounds, original resident states and full pre-truncation SVD workspace where used. Ungraded whole-chain inversion reverses existing tensors without rank growth; a binding permutation bond cap retains the native swap route. Empirical runtime/allocator margin.'}
 
 
 def _physical_action(result, operations, observer, permutation_max_bond=None):
@@ -654,6 +664,17 @@ def _physical_action(result, operations, observer, permutation_max_bond=None):
     movements = [initial]
     for ordinal, step in enumerate(operations):
         if 'factor_permutation' in step:
+            order = step['factor_permutation']
+            if _native_inversion(result.model, order, state.chi, permutation_max_bond):
+                _emit(observer, 'mps_region_start', total=1)
+                state.spatial_inversion()
+                defect = float(np.linalg.norm(state.norm_test()))
+                movements.append({'factor_order': list(order), 'method': 'native_spatial_inversion',
+                    'adjacent_swaps': 0, 'maximum_bond': int(max(state.chi)),
+                    'discarded_weight_sum': 0., 'canonical_norm_defect': defect,
+                    'truncation': 'none; exact native tensor reversal'})
+                _emit(observer, 'mps_region_return', completed=1, total=1, canonical_norm_defect=defect)
+                continue
             state, movement = _prepare(result, step['factor_permutation'], state=state, observer=observer,
                                        max_bond=permutation_max_bond)
             movements.append(movement)

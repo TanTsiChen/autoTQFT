@@ -1006,6 +1006,43 @@ print(json_text(result))
     }
   }, SMOKE_TIMEOUT_MS)
 
+  it('runs selected small category work while heavier construction tools are available', () => {
+    const run = launch('free-exploration', 'mock-llm.patch.yml', [], undefined, false, {
+      AUTOTQFT_PROGRAM: 'free-exploration', AUTOTQFT_MOCK_VALIDATE: '1',
+    })
+    try {
+      expect(run.status, run.stderr.slice(-2000)).toBe(0)
+      expect(run.workerAlive).toBe('')
+      expect(run.manifest?.body.terminal.state).toBe('completed')
+      expect(run.manifest?.body.program).toMatchObject({ name: 'free-exploration', heavy: true })
+      expect(run.manifest?.body.source.checkout_kind).not.toBe('frozen-snapshot')
+      expect(run.manifest?.body.source.snapshot_root).toBeNull()
+      expect(run.manifest?.body.dsh.registered_tools).toContain('autotqft_gauging_validate')
+      expect(run.manifest?.body.dsh.registered_tools).toContain('autotqft_method_development_run_method')
+      expect(run.manifest?.body.candidates.map((c: { outcome: string }) => c.outcome))
+        .toEqual(['verifier_positive_identity_terminal', 'proposed'])
+      expect(existsSync(join(run.runRoot, 'validations', '0001', 'RESULT.json'))).toBe(true)
+      expect(run.manifest?.body.session.canary_denied).toBe(true)
+      const worker = JSON.parse(readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8'))
+      expect(worker.validations).toHaveLength(1)
+      expect(worker.candidates.map((row: { program: string }) => row.program)).toEqual(['finite-symmetry', 'finite-symmetry'])
+    } finally { cleanup(run.runRoot) }
+  }, SMOKE_TIMEOUT_MS)
+
+  it('still requires tmux unless a bounded local probe explicitly opts out', () => {
+    const root = mkdtempSync(join(required('AUTOTQFT_WORK'), 'smoke-tmux-required-'))
+    const runRoot = join(root, 'run')
+    try {
+      const run = spawnSync(process.execPath, [LAUNCH, '--program', 'free-exploration',
+        '--run-root', runRoot, CATEGORY_TASK], {
+        env: { ...process.env, TMUX: '' }, encoding: 'utf8', timeout: 10_000,
+      })
+      expect(run.status).toBe(2)
+      expect(run.stderr).toContain('refusing to run outside a tmux session')
+      expect(existsSync(runRoot)).toBe(false)
+    } finally { cleanup(root) }
+  })
+
   it('uses the named symmetry entry to retain a complete A1 result without a second constructor', () => {
     const run = launch('symmetry', 'mock-llm.patch.yml', [], undefined, false, {
       AUTOTQFT_PROGRAM: 'symmetry', AUTOTQFT_MOCK_VALIDATE: '1',

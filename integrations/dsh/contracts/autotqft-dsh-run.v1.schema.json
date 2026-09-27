@@ -124,7 +124,8 @@
        ]
       },
       "heavy": {
-       "type": "boolean"
+       "type": "boolean",
+       "description": "At least one served program advertises potentially heavy work; this does not identify the computation selected in the session or attest source immutability."
       },
       "method_label": {
        "type": "object",
@@ -1579,36 +1580,6 @@
         "properties": {
          "external_rows_loaded": {
           "const": false
-         }
-        }
-       }
-      }
-     }
-    },
-    {
-     "if": {
-      "properties": {
-       "program": {
-        "properties": {
-         "heavy": {
-          "const": true
-         }
-        },
-        "required": [
-         "heavy"
-        ]
-       }
-      }
-     },
-     "then": {
-      "properties": {
-       "source": {
-        "properties": {
-         "checkout_kind": {
-          "const": "frozen-snapshot"
-         },
-         "snapshot_root": {
-          "type": "string"
          }
         }
        }

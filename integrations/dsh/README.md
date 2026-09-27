@@ -41,6 +41,12 @@ depends on a small named set of `autotqft` packages.
 | `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `recall`, `principle`, `search`, `fetch`, `calculate`, optional `algebra_expand` / `algebra_check` / `algebra_solve` |
 | `operator` | separate web-only role | operations helper: inventory of run roots, fixed transitions through the existing prepared-task writers, human-approved tmux dispatch; no constructor, no science | `describe`, `inventory`, `inspect`, `prepare`, `dispatch` (approval-gated), `status` |
 
+The `heavy` program flag describes a possible workload, not the computation
+selected in a session. It remains visible in run accounting without preventing
+small calls or free exploration. Before executing known-long work, use the
+existing frozen-source and compute-lifetime requirements in
+[AGENTS.md](../../AGENTS.md#long-computations); the launcher retains its tmux check.
+
 The theory [case-study policy](../../docs/design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 targets generated matrix data and isolated mathematical program research.
 The current worker accepts complete matrix outputs and runs confined Python or

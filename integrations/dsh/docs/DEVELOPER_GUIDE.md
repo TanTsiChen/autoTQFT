@@ -180,7 +180,7 @@ description.
 | `verbs[]` | Binding and tool schemas; lattice uses author/check/propose, numerics uses create_experiment/run/analyze, comparison uses assess, and category verification remains separate |
 | `allowed_dsh_tools` | dsh tools the program may see (`skill`, `todo_write`); shell, file, web, delegation, and workflow tools are forbidden by the schema |
 | `skill` | `.agents/skills/program-<name>/SKILL.md` |
-| `denominator`, `output_profile`, `theorem_dependencies`, `backends`, `heavy` | declared scope; the accounted surface refuses `heavy: true` programs, not a check of actual cost or source immutability. The launch owner applies known-long rules to every selected workload, including those served by `heavy: false` programs |
+| `denominator`, `output_profile`, `theorem_dependencies`, `backends`, `heavy` | declared scope; `heavy` advertises possible work, not the selected computation or source immutability. It does not block a session. The launch owner applies known-long rules to every selected workload, including those served by `heavy: false` programs |
 
 Tool names: `autotqft_<program with dashes as underscores>_<verb>`, plus
 `autotqft_list_programs` and the policy canary `autotqft_policy_canary`.
@@ -385,8 +385,8 @@ run unless it is denied.
 (assistant messages, tool calls with seconds and policy decision, turn end
 kind, event count). `autotqft-run-surface` then:
 
-1. waits for the loader and the worker, checks the checkout commit is a
-   40-hex id and no served program is heavy, runs the canary;
+1. waits for the loader and the worker, records the observed checkout facts
+   and served programs, and requires the policy canary to be denied;
 2. creates one agent with the default model selection (provider, model,
    reasoning effort), sends the task, waits for idleness;
 3. exports the in-memory session log to `session/session.jsonl` (plus the

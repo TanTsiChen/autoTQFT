@@ -117,8 +117,8 @@ retains every session's disposition, contributions, failures and open questions.
 
 ### Repository contraction and scientific evidence
 
-The current census is **453 executable sources /214,287 lines**, including tests,
-against **300 /120,000**. The outstanding **153-file /94,287-line** gap has no
+The current census is **453 executable sources /214,384 lines**, including tests,
+against **300 /120,000**. The outstanding **153-file /94,384-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.

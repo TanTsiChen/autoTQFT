@@ -2,12 +2,29 @@
 """Hermetic contract tests for the installation/run-mode checker."""
 import io
 import os
+import subprocess
+import sys
 import tempfile
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import check_environment as envcheck
 
+
+# The documented source-only setup must select this checkout, independently
+# of an inherited PYTHONPATH. No installation or category construction runs.
+probe = ('import os, autotqft; assert os.path.samefile(autotqft.__path__[0], '
+         'os.path.join(os.environ["AUTOTQFT_REPO_ROOT"], "prototype", "autotqft"))')
+for inherited in (None, "/unused/other-checkout"):
+    environment = dict(os.environ)
+    environment.pop("PYTHONPATH", None)
+    if inherited is not None:
+        environment["PYTHONPATH"] = inherited
+    result = subprocess.run([
+        "sh", "-c", '. .autotqft/env.local.example; exec "$1" -B -c "$2"',
+        "environment-template-test", sys.executable, probe,
+    ], cwd=envcheck.REPO, env=environment, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
 
 assert envcheck.EXACT_COMMAND_TIMEOUT is None
 pins = envcheck.parse_requirements()

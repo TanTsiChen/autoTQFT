@@ -52,7 +52,11 @@ cp .autotqft/env.local.example .autotqft/env.local
 ```
 
 Review `.autotqft/env.local`. It is ignored machine-local configuration; do
-not commit it. Then initialize external storage and the Julia environment:
+not commit it. The template selects this checkout's `prototype` package through
+`PYTHONPATH`, so the documented `python -m autotqft...` commands need no editable
+installation. If reusing an older local copy, add
+`export PYTHONPATH="${AUTOTQFT_REPO_ROOT}/prototype"` to that ignored file.
+Then initialize external storage and the Julia environment:
 
 ```sh
 source .autotqft/env.local
@@ -3345,7 +3349,11 @@ For the optional Lean lane:
 "$AUTOTQFT_PYTHON" scripts/check_environment.py formal
 ```
 
-Formal success applies only to the encoded theorem surface.
+This builds the generic Lean kernels; it does not check generated candidate
+theorems. The [formal-lane guide](../prototype/lean/README.md#check) supplies the
+separate fixture and selected-theorem commands. Formal success applies only
+to the encoded theorem surface, not complete category verification or M3
+acceptance. Missing Lean leaves this optional capability unavailable.
 
 ## Moving or repairing an installation
 

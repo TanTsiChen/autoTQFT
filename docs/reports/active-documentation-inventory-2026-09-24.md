@@ -170,7 +170,7 @@ pass or a requirement to change the file.
 | [CLAUDE.md](../../CLAUDE.md) | 6 | [Reviewed unchanged](#design-authority-and-validation-guidance--2026-09-26): router only, no duplicated policy. |
 | [CONTRIBUTING.md](../../CONTRIBUTING.md) | 159 | [Reviewed unchanged](#design-authority-and-validation-guidance--2026-09-26): current scoped contribution/validation boundaries. |
 | [PROJECT_CONTINUITY.md](../../PROJECT_CONTINUITY.md) | 965 | Keep durable lessons; remove repeated incident chronology and obsolete standing obligations. |
-| [README.md](../../README.md) | 202 | Align first-release scope, high-rank/multiplicity focus and current entrypoints. |
+| [README.md](../../README.md) | 202 | [Reviewed unchanged](#source-only-theory-setup-and-formal-run-lifecycle--2026-09-27): first matrix research scope, qualified versus received work, current stage owners and scoped assurance agree with the maintained chain. |
 | [STATUS.md](../../STATUS.md) | 1615 | Keep qualified scope and actual receiving status; contract repeated experiment chronology into evidence links. |
 | [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) | 2164 | [Theory chain reconciled](#current-theory-architecture-and-retained-input-chain--2026-09-26): direct owners, recorded-input scope and justified native boundaries. The preserved full-chain/numerical block still needs its owner co-review; this is not all-owner completion. |
 | [docs/BENCHMARK_STRATEGY.md](../../docs/BENCHMARK_STRATEGY.md) | 542 | [Reconciled](#external-comparison-and-benchmark-scope--2026-09-26): actual research accounting versus proposed collection/promotion protocols; no automatic model contest or whole-union prerequisite. |
@@ -182,7 +182,7 @@ pass or a requirement to change the file.
 | [docs/DOCUMENTATION.md](../../docs/DOCUMENTATION.md) | 125 | Corrected here: scope all maintained prose by function, not filename or directory. |
 | [docs/FULLCHAIN_PARALLEL_WORK.md](../../docs/FULLCHAIN_PARALLEL_WORK.md) | 370 | Reconcile independent session work and incremental receiving; owner co-review, not symmetric software. |
 | [docs/HANDOVER.md](../../docs/HANDOVER.md) | 233 | [Reconciled](#public-category-and-module-guidance--2026-09-26): current research/receiving boundaries, whole-chain repair and qualified-progress reuse; remove a competing episode/defect queue. |
-| [docs/INSTALL_AND_OPERATE.md](../../docs/INSTALL_AND_OPERATE.md) | 3183 | [Theory research entrypoints reconciled](#matrix-research-operating-instructions--2026-09-26): selected inputs, grants, actual request overlay and complete-result meanings. Broader installation/full-chain/numerical command review remains. |
+| [docs/INSTALL_AND_OPERATE.md](../../docs/INSTALL_AND_OPERATE.md) | 3183 | [Theory research entrypoints reconciled](#matrix-research-operating-instructions--2026-09-26), plus [source-only setup and optional formal commands corrected](#source-only-theory-setup-and-formal-run-lifecycle--2026-09-27). Full-chain/numerical installation and command co-review remains. |
 | [docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md](../../docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md) | 918 | [Governance scope contracted](#research-versus-product-governance--2026-09-26): current evidence/retention versus future product records; preserve experimental-connection section unchanged for owner review. |
 | [docs/PRIVACY_AND_INFORMATION_POLICY.md](../../docs/PRIVACY_AND_INFORMATION_POLICY.md) | 127 | [Profile boundary reviewed unchanged](#research-versus-product-governance--2026-09-26): repository lint versus future surfaces; current self-controls/CI routing checked, not a fresh full-history leak audit. |
 | [docs/PROJECT_CONSTITUTION.md](../../docs/PROJECT_CONSTITUTION.md) | 407 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): preserve scientific responsibilities, not permanent historical implementations or speculative product prerequisites. |
@@ -279,7 +279,7 @@ pass or a requirement to change the file.
 | [proposals/README.md](../../proposals/README.md) | 46 | [Reconciled](#public-category-and-module-guidance--2026-09-26): frozen proposal provenance and earlier distinct-identity yield are not current complete NF/NFR validity or publication requirements. |
 | [prototype/README.md](../../prototype/README.md) | 202 | [Reconciled](#public-category-and-module-guidance--2026-09-26): current research inputs, scoped complete-proof use and mathematical/consumer qualification without blanket byte-reproduction demands. |
 | [prototype/jl/README.md](../../prototype/jl/README.md) | 172 | [Reconciled](#public-category-and-module-guidance--2026-09-26): selected native mathematics and independent checks are not automatically obsolete; no permanent historical compatibility duty. |
-| [prototype/lean/README.md](../../prototype/lean/README.md) | 80 | [Reviewed, unchanged](#public-category-and-module-guidance--2026-09-26): generator/checker commands and GENERATED/NOT_CHECKED versus Lean proof remain distinct; no fresh Lean qualification. |
+| [prototype/lean/README.md](../../prototype/lean/README.md) | 80 | [Follow-through correction](#source-only-theory-setup-and-formal-run-lifecycle--2026-09-27): current based-ring owner, all three kernels, fresh-output commands and scoped check/cleanup semantics; no fresh Lean qualification. |
 | [rings/README.md](../../rings/README.md) | 50 | [Corrected](#bounded-enumeration-instructions--2026-09-26): replace retired writer/CLI references and lossless-resume claim with the maintained read-only canon boundary. |
 | [schema/README.md](../../schema/README.md) | 78 | [Reviewed/corrected](#core-vocabulary-and-write-boundaries--2026-09-26): current exact category owners replace retired flat/KB compatibility instructions; exploratory schemas stay nonauthoritative. |
 | [sources/README.md](../../sources/README.md) | 192 | [Reviewed](#external-comparison-and-benchmark-scope--2026-09-26): current source-only claims, retained commands and targeted FP scope; five CLI help checks pass without capture or full-source replay. |
@@ -1450,3 +1450,49 @@ the skill frontmatter is unchanged, and the privacy self-test passes 20 cases.
 This closes these three reference dispositions, not a live SDK qualification,
 all-active semantic review, changed mathematical capability or downstream
 acceptance. Other roles retain their owner co-review.
+
+### Source-only theory setup and formal run lifecycle — 2026-09-27
+
+The source-only installation review at `26b131c9` reproduces a real entry
+failure: sourcing the supplied environment template in a shell without
+`PYTHONPATH` leaves documented `python -m autotqft...` commands unable to
+import the package. The common template now selects its own checkout's
+`prototype` directory. The operating guide explains this setup for new and
+existing local configurations; no machine-local configuration is rewritten.
+An obsolete current-GAP-version instruction is also corrected to the already
+recorded archived-trial/current-Python-constructor boundary.
+
+The optional Lean guide still referenced the deleted flat based-ring checker,
+omitted the third generic kernel and advertised a fixture runner that removed
+an existing `certs/` directory. The guide now names the actual owner and
+distinguishes generic-kernel build, source generation and theorem checking.
+The same small runner uses configured Python, selects its own package source,
+creates one fresh external temporary directory, removes only its successful
+disposable output and retains failed inputs with their path. It refuses a
+zero-theorem run. No kernel, generator theorem, original certificate or
+completed database changes; no new proof framework or formal release gate.
+
+Qualification is deliberately bounded:
+
+- The actual construction, closed-object proof, retained-result, ring,
+  bounded-scalar and worker CLI help entries launch after sourcing the template
+  with no inherited package path. No scientific computation is requested.
+- Installation controls also test a conflicting inherited package path.
+  The selected package is the current checkout, not another worktree.
+- All original generator controls retain **9 generated /2 skipped** results.
+  Hermetic shell controls use the real generator and a fake Lean executable:
+  positive/refutation inputs are forwarded, input failure is skipped,
+  configured Python and paths with spaces work, failed exit status and inputs
+  survive, later success preserves the failed run, original `certs/` stays
+  unchanged, and an empty denominator cannot report success.
+- Shell syntax, source lifecycle, ledger, privacy and diff checks pass. There
+  is no Lean command on the configured PATH, so this unit **does not
+  claim fresh theorem checking** or a full development gate.
+
+The README's full current-state text was reviewed against the maintained stage
+owners and release/receiving distinctions and needs no change. This completes
+these bounded dispositions, not all-owner installation/command review or
+P1-R. Executable controls and the runner add **97 lines**; the current census
+is **453 /214,384**, not a contraction. Test-owned temporary files are cleaned
+by their contexts; no long task, new frozen checkout, model run, dependency
+installation or remote action is introduced.

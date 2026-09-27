@@ -3260,9 +3260,11 @@ events when two layers throttle them. Require:
 - elapsed time and exact input/output sizes on return; and
 - byte-identical scientific output when the observation sink fails.
 
-Never publish a percentage or ETA without a defensible denominator or measured
-history. A watcher may show liveness and resource movement but cannot repair an
-internally opaque phase.
+Publish a percentage only for a defensible finite denominator; any remaining-time
+projection must state its measured basis and assumptions. A historical duration
+or matching configuration label does not establish remaining work for opaque
+algebra. A watcher may show resource movement but cannot repair an internally
+opaque phase or establish liveness from a log alone.
 
 The read-only progress renderer is:
 
@@ -3284,10 +3286,12 @@ error. Incomplete final JSON remains ignored, not accepted as an event. Online
 follow resets its pending line and per-source histories after file replacement
 or observed truncation; it must not join two runs merely because a path is
 reused. Keep an independent output root for each run. Native long-line snapshots,
-finite-loop denominators, optional configuration-matched runtime calibration
-and task-chosen report intervals remain observational; neither queue motion nor
-a recent log timestamp proves liveness, completion, a scientific verdict or a
-strategy winner. Historical commands remain replayable at their producing Git
+finite-loop denominators, rolling native-event trends and task-chosen report
+intervals remain observational; neither queue motion nor a recent log timestamp
+proves liveness, completion, a scientific verdict or a strategy winner. Opaque
+Singular work has no global completion fraction or ETA. The separate label-based
+terminal-calibration protocol and its `--configuration`/`--calibration` options
+are retired. Historical commands remain replayable at their producing Git
 revision, without a compatibility launcher in current main.
 
 The generic exact C4 solver uses `AUTOTQFT_C4_EXACT_GB=std` by default.

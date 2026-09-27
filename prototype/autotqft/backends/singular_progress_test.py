@@ -149,50 +149,6 @@ def main() -> int:
     })
     assert comparison["winner"] is None
     assert len(comparison["rows"]) == 2
-    unavailable = TELEMETRY.empirical_eta(
-        summary, configuration_id="exact-r4-005-batch16",
-        terminal_calibrations=[])
-    assert unavailable["estimate_kind"] == "UNAVAILABLE"
-    assert unavailable["eta_seconds"] is None
-    calibrations = [
-        {
-            "schema": TELEMETRY.CALIBRATION_SCHEMA,
-            "configuration_id": "exact-r4-005-batch16",
-            "terminal_elapsed_nanoseconds": duration * 10**9,
-            "terminal_observation": "NORMAL_RETURN_REOPENED",
-            "scientific_authority": False,
-            "execution_authority": False,
-            "resume_authority": False,
-            "standalone_authority": False,
-        }
-        for duration in (40_000, 42_000, 44_000)
-    ]
-    estimate = TELEMETRY.empirical_eta(
-        summary, configuration_id="exact-r4-005-batch16",
-        terminal_calibrations=calibrations)
-    assert estimate["estimate_kind"] == "HISTORICAL_RUNTIME_ONLY"
-    assert estimate["confidence"] == "NONE"
-    assert estimate["eta_seconds"] is None
-    assert estimate["completion_fraction"] is None
-    assert estimate["terminal_elapsed_seconds_median"] == 42_000
-    exceeded = copy.deepcopy(summary)
-    exceeded["latest_elapsed_nanoseconds"] = 50_000 * 10**9
-    overdue = TELEMETRY.empirical_eta(
-        exceeded, configuration_id="exact-r4-005-batch16",
-        terminal_calibrations=calibrations)
-    assert overdue["estimate_kind"] == "HISTORICAL_RUNTIME_ONLY"
-    assert overdue["eta_seconds"] is None
-    assert overdue["elapsed_over_terminal_median_seconds"] == 8_000
-    duplicated = TELEMETRY.empirical_eta(
-        summary, configuration_id="exact-r4-005-batch16",
-        terminal_calibrations=[calibrations[0]] * 8)
-    assert duplicated["matching_terminal_sample_count"] == 8
-    assert duplicated["eta_seconds"] is None
-    assert duplicated["confidence"] == "NONE"
-    forged_calibration = copy.deepcopy(calibrations[0])
-    forged_calibration["terminal_observation"] = "PROCESS_PRESENT"
-    _reject(TELEMETRY.validate_terminal_calibration, forged_calibration)
-
     typed_event = copy.deepcopy(events[0])
     typed_event["message"] = "human text may change after typed transport"
     typed_event["singular_native_observation"] = parsed

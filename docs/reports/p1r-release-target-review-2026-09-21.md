@@ -1873,3 +1873,37 @@ scan and diff checks pass. No other owner's source or running task changed.
 End this complete protocol replacement. The sufficient whole-responsibility
 plan, active-document reconciliation and actual receiving remain open; the
 size reduction is not whole-P1-R completion or new high-rank capability.
+
+## Retired Singular timing-calibration protocol — 2026-09-27
+
+Against `f452c401`, `empirical_eta` already refused to forecast opaque algebra;
+it only summarized historical durations grouped by a caller-supplied label.
+Its separate validator, file loader, configuration options and estimate
+envelopes added no actual internal observation. Retaining that protocol was
+the concrete alternative, not a prerequisite for scientifically honest progress.
+
+Retire the whole calibration path and its exclusive controls. The existing
+watcher directly reports actual native events, phase accounting, finite-loop
+counts, rolling trends and side-by-side observations. Unknown Singular total
+work remains unknown; finite-loop projections retain their stated assumptions.
+No mathematical kernel, category format, original result or native log changes.
+
+Both complete focused suites pass before and after the cut. All **49 retained
+parser/analysis/watcher function and class bodies** outside the three changed
+CLI/render functions remain identical. Read-only comparison of the retained
+R4 exact-GB coverage and toric determinant traces preserves all **80 events**,
+including **four native observations /three windows** in the first trace and
+the explicit no-native-observation state in the second. Complete CLI JSON
+projections agree after removing only the obsolete estimate envelope; all
+**72,835 original bytes** remain unchanged. This comparison takes **0.105 s**
+and reruns no algebra. Live partial-tail, phase-shift, stale-log, file-replacement,
+finite-progress and malformed-event controls remain in the focused suites.
+
+The test-inclusive net is **222 executable lines removed /zero files**;
+census **450 /212,508**, still **150 /92,508** above the unchanged ceilings.
+No copied source/environment/DB, persistent output or heavy task is created;
+temporary test roots are removed. Operating guidance and the existing receiving
+packet describe the retirement. This is a small complete protocol retirement,
+not high-rank scientific progress or a sufficient whole-P1-R replacement plan.
+Lifecycle, all 74 scientific-reference bindings, ledger, changed receiving link,
+20 privacy controls, the intended ten-file privacy scan and diff checks pass.

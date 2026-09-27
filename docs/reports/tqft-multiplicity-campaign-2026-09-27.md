@@ -81,3 +81,33 @@ without coordinates, both proved. `read_method` still refused an empty
 branch (`5f71da08`). The brief itself misdirected the proposer to `feedback`
 for prior-run reports; `read_method` with `method_root` is the right verb.
 The proposer's final message is retained machine-locally as `02/final_report.txt`.
+
+## Session 03 (2026-09-27, branch `5f71da08`)
+
+Brief: the full modular Z2 permutation gauging of the A1 level-3 bilayer at
+rank 22 for both H^3 torsor choices, verified, with exact modular data compared
+against generated quantum-group candidates; then the near-group Z3+3 centre
+preflight and the repaired SU(3) charge-conjugation cost audit. Sessions 01
+and 02 were attached as method roots; the execution grant was 1,500 s, 8 GiB
+and 256 MiB per file. Run `tqft-mult-03-20260927-152316`, 16/16 slots, launch
+exit 0, about 100 minutes.
+
+| Output | Evidence |
+| --- | --- |
+| Z2 permutation gauging of C(A1,3) x C(A1,3), torsor 0, built as local modules of the diagonal Z2-charge algebra 1+(8,2,2) in A1_8^(9) x A1_2^(13) x A1_2^(15) with positive repivotalization | Rank 22, multiplicity 2, 1,170 N rows, 183,725 F / 1,217 R over Q(zeta_80), 16.6 MB presentation, PROVED in 645 s wall / 537 s verifier CPU (37,142,400 pentagon entries) |
+| The same with torsor 1, the semion Z2-zest of that presentation | PROVED in 567 s wall / 486 s verifier CPU |
+| Exact ribbon data of both | S, T and central charge 18/5 mod 8 over Q(zeta_80); unitary; explicit permutation to the Borisov-Halpern-Schweigert permutation-orbifold data; the two torsors have different dimension-twist multisets, so no modular-data permutation relates them; `compare_matrix` C7 unresolved after 120 s and 1,500 s budgets |
+| Quantum-group sieve at rank 22 | Every A1/A2/B2/G2 candidate at levels 1--64 in full, neutral and local-module form: five of rank 22 (A1 levels 21, 42, 43, 80; A2 level 10), all excluded by the global-dimension Galois test against 120+40 sqrt5; no rank-22 Deligne product of the requested shape exists. A non-match against a declared generated list only |
+| Neutral-sector binding | The rank-22 neutral sector and the session-02 rank-14 presentation share 8,225 literal F entries and differ on 753 blocks; a binary-basis gauge over Q(zeta_20) (368 unit pivots, 13 free scalings) was computed and replayed |
+| H^2 fractionalization | Unique class for this seed (invariants/norm of the swapped C2 x C2 module is trivial) |
+| Near-group Z3+3 centre preflight | Centre global dimension 63; induction Gram matrix and formal codegrees computed; the surviving inventory has rank 18 and 274,643 F, above the construction gate; the complete centre ring and maximal multiplicity remain unresolved; a construction needs Izumi's exact Cuntz-algebra invariants and at least four slots |
+| Charge-conjugation gauging of SU(3)_3 and SU(3)_4 (repaired audit) | SU(3)_3/C: rank 12, multiplicity-free, 42,569 F, c = 4; SU(3)_4/C: rank 18, multiplicity 2, 378,963 F, c = 32/7, requiring the twisted-weight reversal convention; exact modular, fusion-eigenvalue and associativity checks pass; no F/R constructed |
+
+The two rank-22 categories are the campaign's first complete verified modular
+categories with genuine multiplicity outside the group-theoretical world.
+They are the Z2 permutation orbifold of the A1 level-3 bilayer, a known
+theory, identified through exact modular data; their complete matrix F/R had
+not, to our knowledge, been written out and machine-verified before. No
+novelty is claimed. The compatible rank-20 defect fusion ring (four defects,
+multiplicity 2, 51,379 F) was derived but no separate G-crossed table emitted.
+The proposer's final message is retained machine-locally as `03/final_report.txt`.

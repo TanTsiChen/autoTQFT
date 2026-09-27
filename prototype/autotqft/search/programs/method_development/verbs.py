@@ -1125,9 +1125,9 @@ def _reuse_row(worker, root_name, name, version):
     "properties": {
         "name": {"type": "string", "description": "A method of this run, or a reused method when method_root is given."},
         "version": {"type": "integer", "minimum": 1, "description": "Version to report; default the latest (required with method_root)."},
-        "method_root": {"type": "string", "description": "Only for a reused method: the authorized method root it was applied from (with its version). Omit for a method of this run."},
+        "method_root": {"type": "string", "description": "Only for a reused method: the authorized method root it was applied from (with its version). Omit, or pass an empty string, for a method of this run."},
         "diagnose": {"type": "boolean", "description": "Read the original exact rejection to report the first failing equation (default true; diagnostic summary, not a new proof)."},
-        "report_reference": {"type": "string", "description": "Read this one research-report experiment of the selected version; its data are untrusted and never a category proof."},
+        "report_reference": {"type": "string", "description": "Read this one research-report experiment of the selected version; its data are untrusted and never a category proof. Omit, or pass an empty string, to read none."},
         "selected_partition": {"type": "object", "additionalProperties": False,
             "properties": {
                 "candidate_record_ids": {"type": "array", "minItems": 1, "uniqueItems": True, "items": {"type": "string"}},
@@ -1135,7 +1135,7 @@ def _reuse_row(worker, root_name, name, version):
                 "identity_method": {"type": "string", "enum": ["recorded_comparisons", "near_group_source"],
                     "description": "Default recorded_comparisons uses original C7 and identical subjects. Explicit near_group_source requires fusion-only canonical source-theorem parents on the same finite abelian group; no generic solve or inferred physical/novelty claim."}},
             "required": ["candidate_record_ids", "categorical_profile"],
-            "description": "Optional finite selection from this method/version: complete matrix proofs and all terminal scoped comparisons are checked before reporting classes or the next missing pair. No new category solve, global identity or coverage claim."},
+            "description": "Optional finite selection from this method/version: complete matrix proofs and all terminal scoped comparisons are checked before reporting classes or the next missing pair. Omit it, or pass an empty candidate_record_ids list, when no partition is requested. No new category solve, global identity or coverage claim."},
     },
     "required": ["name"],
 })
@@ -1145,8 +1145,8 @@ def feedback(params, worker, program):
     diagnose = params.get("diagnose", True)
     if type(diagnose) is not bool:
         _refuse("invalid_request", "diagnose must be boolean")
-    report_reference = params.get("report_reference")
-    if report_reference is not None and (type(report_reference) is not str or not report_reference):
+    report_reference = params.get("report_reference") or None  # an empty string means no report request
+    if report_reference is not None and type(report_reference) is not str:
         _refuse("invalid_request", "report_reference must select one research-report experiment")
     name = params.get("name")
     if type(name) is not str or not _NAME.match(name):
@@ -1183,6 +1183,8 @@ def feedback(params, worker, program):
         _refuse("invalid_request", "report_reference does not select a research report of this method/version")
     selected_ids = {row.get("candidate_record_id") for row in rows} - {None}
     selection = params.get("selected_partition")
+    if type(selection) is dict and not selection.get("candidate_record_ids"):
+        selection = None  # an empty selection means no partition request
     if selection is not None:
         if (type(selection) is not dict or set(selection) - {"candidate_record_ids", "categorical_profile", "identity_method"} or
                 not {"candidate_record_ids", "categorical_profile"} <= set(selection) or
@@ -1295,7 +1297,7 @@ def _read_method(root, name, version):
     "type": "object", "properties": {
         "name": {"type": "string", "description": "Method to inspect, including explicitly withdrawn research."},
         "version": {"type": "integer", "minimum": 1, "description": "Required for a prior run; defaults to latest for this run."},
-        "method_root": {"type": "string", "description": "Authorized prior root from list_methods; omit for this run."},
+        "method_root": {"type": "string", "description": "Authorized prior root from list_methods; omit it, or pass an empty string, for this run."},
         "report_reference": {"type": "string", "description": "Optionally read one recorded research report from this version; its contents remain untrusted."}},
     "required": ["name"],
 })
@@ -1303,7 +1305,7 @@ def read_method(params, worker, program):
     """Read one method's source, helpers, rationale, lineage and recorded outcomes without execution or proof replay."""
     del program
     name = params.get("name")
-    if params.get("method_root") is not None:
+    if params.get("method_root"):  # an empty string means a method of this run
         root = _authorized_method_root(worker, params)
         version, ledger = params["version"], None
     else:

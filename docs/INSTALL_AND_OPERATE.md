@@ -1561,7 +1561,9 @@ versions, languages and explicit withdrawal status, without source or feedback
 processing. Availability here is not an executable-source check.
 `read_method` selects `method_root`, `name` and `version` to return actual
 source, helper contents, rationale, lineage and detailed recorded outcomes;
-omit `method_root` for a method in this run. An optional `report_reference`
+omit `method_root` for a method in this run (an empty string, which some
+model clients send for every optional field, is treated as omitted; so are an
+empty `report_reference` and an empty `selected_partition` in `feedback`). An optional `report_reference`
 reads one untrusted research report. Reads do not execute code or replay proofs.
 An unavailable rationale is reported, not an execution veto. To derive a method,
 use `propose_method` with explicit source, statement,

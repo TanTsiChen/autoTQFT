@@ -1251,10 +1251,18 @@ No new C scheduler or partial-freezing interface was needed.
 
 #### Strict numerical release acceptance
 
-The approved follow-through begins at local numerical delivery `7afc78d1`.
-That [P1 receiving record](reports/numerical-p1-autonomous-qualification-2026-09-26.md)
-qualifies finite methods, representative general studies and actual feedback;
-it does not close this stronger six-case common-head autonomous requirement.
+**Local acceptance, 2026-09-27:** all six fresh studies pass their declared
+finite screening or extraction/judgment scopes on clean common candidate
+`f8968e17`. The common gate and public consumers pass; all 93 scientific C jobs
+are collected and their reservations released. The
+[local closeout](reports/numerical-p1-autonomous-qualification-2026-09-26.md#first-release-local-closeout)
+records actual measurements, independent checks, operational interruptions,
+retained evidence and unresolved physics. This completes this numerical work
+unit; remote publication and whole-project release remain separate.
+
+The approved follow-through began at local numerical delivery `7afc78d1`.
+Its finite-method and representative-study evidence remains a reference to
+the stronger acceptance contract below.
 Implementation correctness, physical applicability, autonomous use and actual
 handoff are separate evidence columns. No passing reader, method test, selected
 decision or final status substitutes for a missing column.
@@ -1282,15 +1290,15 @@ order, with supported, contrary and unresolved evidence leading to different
 decisions. Qualify changes with focused real-agent measurement/interpretation
 tests before selecting another full E2E; a full study is needed for end-to-end
 planning claims, not every instruction adjustment. The current revised release
-criterion explicitly requires fresh common-head studies for all six cases;
-none of the historical rows below closes that requirement. Gapless adverse models are
-deferred from this work unit. The gapped controls do not qualify gapless-phase
-recognition.
+criterion requires fresh common-head studies for all six cases; the table
+records their completed acceptance separately from historical controls.
+Gapless adverse models are deferred from this work unit. The gapped controls
+do not qualify gapless-phase recognition.
 
 | Benchmark | Required applicable scientific scope | Retained evidence and current common-head acceptance |
 | --- | --- | --- |
 | Toric code | Actual entropy/TEE calculation and its region/scale interpretation, low-energy/gap evidence, MES, complete complex S and relative T in the fresh autonomous study. | The fresh `f8968e17` endpoint passes independent receiving of all nineteen computed measurements, including actual finite KP and S/relative T, plus independent spectral and microscopic-action checks. Earlier no-TEE and retained-state controls remain at their original scopes. Microscopic entropy combinations remain distinct from numerical thermodynamic TEE; see the P1 receiving report. |
-| Honeycomb hard-core boson | Interacting-state accuracy, MES, finite complex S/relative T and meaningful bond, geometry and entropy judgment. | The fresh common-head study remains active. Prior audited general ED/DMRG evidence is a reference, not its acceptance. Finite candidates and justified uncertainty remain distinct from a converged large-bond or thermodynamic result. |
+| Honeycomb hard-core boson | Interacting-state accuracy, MES, finite complex S/relative T and meaningful bond, geometry and entropy judgment. | The fresh `f8968e17` study completes twelve solves and thirty-three measurements. It benchmarks warm-refined MPS with ED, resolves four symmetry-related momentum families, measures finite KP regions and two C3/MES cuts, and retains every complex S/relative-T branch. All twenty-nine ED measurements check independently, as do both native comparison records. The finite semion-type hypothesis retains unresolved bulk TEE, vacuum/chirality and thermodynamic scope. |
 | Checkerboard hard-core boson | Sector/candidate-space interpretation, MES, finite complex S and cross-size reasoning. | The fresh `f8968e17` endpoint has eighteen independently checked autonomous measurements, complete canonical momentum coverage, actual finite KP entropies and refined complex S branches. Its concrete unresolved physical judgment passes at finite scope. A developer storage mistake refuses one additional entropy refinement; private-copy repair and a separate C check qualify the repair, not a new autonomous measurement. The failed sudden shear supplies no T. |
 | Honeycomb spinless fermion | Fermionic signs/sectors, state precision, MES and an applicable complex-S calculation with correct fermionic conventions. | The fresh `f8968e17` endpoint passes all sixteen independent measurement checks, small full ED/JW, graded Schmidt and physical-cycle checks, and complete canonical sector-count receiving. Actual finite entropies and all complex rotation branches support a scoped unresolved judgment. No bulk identification or unqualified fermionic T is inferred. Earlier developer-ended studies remain references. |
 | Gapped ordered Ising | Separate tunneling splitting from exterior gap; use non-vacuous local-subspace/order evidence to identify conventional degeneracy and justify scoped stopping. | The fresh `f8968e17` endpoint passes independent spectra/span, full local-matrix and finite-pair checks, and supports conventional-order stopping. Original cold and retained-state controls remain references. |
@@ -1307,8 +1315,9 @@ Earlier contrary screening can justify stopping a conventional-order control
 without the expensive bundle. Never require a positive asymptotic TEE or force
 agreement with the evaluator's expected TQFT from unsuitable finite clusters.
 
-Execution and acceptance proceed in the following order, overlapping work when
-there is no actual scientific or resource dependency:
+The completed work followed this execution and acceptance order, overlapping
+work without an actual scientific or resource dependency. These criteria
+document this release obligation, not a new requirement to repeat the campaign:
 
 1. **Reconcile evidence and exposure.** Audit actual inputs, instructions and
    retained history, including names and indirect reference answers. Keep full

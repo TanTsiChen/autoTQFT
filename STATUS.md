@@ -365,15 +365,15 @@ the whole P1-R gap remains open.
 Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic
 topological order described by TQFT**, at the
 [topological comparison boundary](docs/design/first-round-numerical-protocol.md#topological-comparison-boundary).
-The **strict first numerical release remains open**. The previous local
-`7afc78d1` delivery qualifies finite methods and representative general research;
-it does not establish complete autonomous extraction on all four Hu families.
+The **strict first numerical release is locally qualified on `f8968e17`**.
 The approved [strict acceptance sequence](docs/ROADMAP.md#strict-numerical-release-acceptance)
-now requires six fresh autonomous endpoints on one clean common candidate:
-each Hu family and both gapped Ising controls. Applicable quantity-level
-evidence, physical parameter/size/stopping decisions, runtime supervision and
-actual downstream use remain required. Original successes and failures remain
-at their producing scopes in the [P1 report](docs/reports/numerical-p1-autonomous-qualification-2026-09-26.md).
+now has six fresh autonomous endpoints on one clean common candidate: each Hu
+family and both gapped Ising controls. Independent receiving covers applicable
+finite measurements, physical parameter/size/stopping decisions, runtime
+supervision and public downstream use. This is the numerical capability
+delivery; remote publication and whole-project release are separate. Original
+successes, failures and finite physical limits remain explicit in the
+[local closeout](docs/reports/numerical-p1-autonomous-qualification-2026-09-26.md#first-release-local-closeout).
 
 | Capability | Qualified implementation and evidence | Remaining boundary |
 | --- | --- | --- |
@@ -382,7 +382,7 @@ at their producing scopes in the [P1 report](docs/reports/numerical-p1-autonomou
 | Finite DMRG | Native TeNPy two-site MPO/MPS calculations, retained-MPS warm starts, supported charges, orthogonality references, sweep/variance diagnostics, ED comparison and explicit native-checkpoint stopping. Actual general fermion research uses safe stops after reviewing persistent truncation and sweep output. | Native stability and safe retention do not certify state or observable accuracy. Parameters remain agent choices; saved environments, live parameter editing and out-of-core DMRG are not implemented. |
 | Entropy, TEE and dimensions | ED/native physical-region entropy, finite KP/LW subtraction, state/refinement/region/size comparisons and empirical intercept fits; target-free conditional dimensions from measured S. | Geometry and length-scale applicability remain necessary. A finite constant is not bulk TEE, and S-derived dimensions are dependent evidence. |
 | MES, S and relative T | Standard-optimizer MES with direct contraction checks, finite Gram metrics and qualified cut/action routes; complete complex comparisons retain label, vacuum, cycle, phase and leakage information. | Unidentified two-cut overlaps and graded translations are not S/T. Cross-size correspondence needs physical justification. Interacting MPS bond/MES/action precision remains consequential. |
-| Agent and runtime | One general numerical role selects ED/DMRG work, reuses states, reviews waiting/running jobs on a clock, collects original output and freezes scoped analysis. Same-host inference recovery and actual C fault/reconnection controls pass. Five common-head endpoints pass their independently checked finite scopes; the interacting passes retain concrete unresolved physical conclusions. | Honeycomb boson and final delivery remain open. Earlier developer-ended episodes and the operational continuation/storage incident remain explicit. Host loss needs explicit context relaunch. |
+| Agent and runtime | One general numerical role selects ED/DMRG work, reuses states, reviews waiting/running jobs on a clock, collects original output and freezes scoped analysis. Same-host inference recovery and actual C fault/reconnection controls pass. All six common-head endpoints pass their independently checked finite scopes; all 93 scientific C jobs are terminal and collected, with reservations released. | Interacting studies retain concrete unresolved physical conclusions. Earlier developer-ended episodes and the operational continuation/storage incident remain explicit. Host loss needs explicit context relaunch; neither universal convergence nor optimal planning is claimed. |
 | Output and feedback | Independent target comparison and actual lattice-proposer feedback preserve original measurements, all branches and uncertainty. An actual target-free finding reaches one complete verified exact category through an existing informed mathematical task, then independent physical interpretation and comparison. | Compatible witness, exact identity, unique identification and Hamiltonian realization remain distinct. No complete classification or numerical category-validity Boolean is supplied. |
 
 New research inputs hide answer-bearing names, target TQFTs and reference
@@ -392,47 +392,42 @@ informed results remain evidence with their original exposure, not blind tests.
 Memory estimates coordinate concurrent jobs; temporary scarcity means waiting,
 and time estimates trigger scientific review rather than automatic termination.
 
-The original four-family evidence is not a four-model autonomous TEE/S/T pass.
-Current release acceptance requires six fresh complete autonomous studies on
-one clean common candidate: the four pinned Hu models plus ordered/disordered
-gapped Ising. All begin from H under the revised general screening/extraction
-role, without retained states or prior researcher history. Those six acceptance
-results are accepted only at their independently checked scopes. All six
-started on clean immutable `f8968e17`, with actual role bytes checked and
-independently selected initial calculations. Toric now passes with four solves,
-nineteen successful measurements plus one retained refusal, actual finite KP
-data, complete complex S/relative T, and an agent-chosen endpoint. Ordered Ising
-passes with five solves, eight checked measurements and supported conventional-
-order stopping. Disordered Ising now passes with six successful solves, one
-retained operational failure, nine checked measurements and seven comparisons.
-Its combined spectrum, polarization and correlation evidence supports a scoped
-high-field screening stop, with no invented trivial-category data. Checkerboard
-and honeycomb fermion now pass independent finite-computation and scoped
-unresolved-judgment receiving: all eighteen and sixteen autonomous measurements
-check respectively, including actual entropy, MES and complete complex actions.
-This does not identify a bulk TQFT or supply unavailable physical T. The honeycomb
-boson endpoint and final delivery remain open.
-The common candidate passes ordinary G0/G1 in 2110.29 seconds with unchanged
-source and successful C collection. Its released resources admit the original
-waiting boson ED request; initialization progress is visible. Gate success
-does not complete that study's scientific acceptance.
-Historical episodes and focused measurement successes
-provide references, not substitutes. Applicable quantities require concrete
-measurement or a specific assessed limitation, including independent entropy
-evidence where useful. The fresh toric episode must itself perform and assess
-entropy/TEE; previous method controls and S-derived dimensions cannot replace
-that calculation. Gapless controls remain deferred. Independent focused
-development proceeds while the campaign runs. Disk exhaustion interrupted the
-three interacting-model hosts and one paramagnet result write. The original
-failures remain execution failures. Existing public research readers validate
-the interrupted checkpoints; the three hosts continue with their own original
-tasks, source and C connections, without scientific steering. One uncheckpointed
-comparison is preserved separately. A developer hardlink cleanup preserved bytes
-but broke private-input admission for one extra checkerboard entropy refinement.
-Independent copy-on-write files restore isolation; an actual C replay agrees
-with the existing autonomous entropy data within 1.86e-11. That developer check
-does not become an autonomous measurement. Detailed receiving, storage repair
-and focused variance-estimation evidence is in the P1 report.
+All six fresh studies start from H under the same revised general role on
+clean immutable `f8968e17`, without prior states/history, answer-bearing model
+names or TQFT targets. Toric actually measures finite KP entropies, MES,
+complete complex S and relative T; all nineteen computed measurements check
+independently. The two gapped Ising studies justify conventional-order/high-field
+screening stops from spectra and local operators, without fabricated modular
+data. Checkerboard and honeycomb fermion have eighteen and sixteen independently
+checked measurements, including finite entropies, MES and full complex actions.
+Their physical limitations do not become bulk TQFT identification or an
+unsupported physical T.
+
+Honeycomb boson completes twelve solves, thirty-three measurements and thirteen
+size/measurement analyses. Warm MPS refinement leads to momentum-resolved ED
+and four symmetry-justified momentum families, finite KP regions and two
+physical C3/MES cuts with all complex S/relative-T branches retained. All
+twenty-nine ED measurements check independently within 7.81e-13; both native
+comparison records also check. The large native variance and MPS/ED overlap
+retain qualified-method evidence rather than a claim of independent repetition.
+The resulting finite semion-type hypothesis remains conditional on vacuum,
+chirality and bulk interpretation.
+
+The common scientific candidate passes ordinary G0/G1 in 2110.29 seconds.
+Forty fresh public comparisons receive twenty-two observations without new
+solves; the existing consequential proposer feedback and target-free category
+question also pass receiving. All owned computations and observers are closed.
+Original storage/provider failures remain explicit, with same-task continuation
+and unchanged scientific inputs. Private copy-on-write repair passes actual C
+receiving; a separate developer entropy replay is not an autonomous result.
+Original states, negative results, source and environment remain recoverable.
+
+Further tightening of conservative MPS workspace estimates and earlier method
+selection are useful improvements, not missing scientific acceptance. Larger
+regions, bonds and sizes are research decisions driven by a particular physical
+question; they are not automatic developer benchmark campaigns. Gapless controls
+remain deferred. Focused tests qualify affected methods and judgments; full E2E
+is reserved for changes requiring complete autonomous planning evidence.
 The additional [staged-screening audit](docs/reports/numerical-p1-autonomous-qualification-2026-09-26.md#adversarial-screening-qualification)
 adds blind general-agent controls for two gapped square-lattice Ising regimes.
 Independent full ED, adaptive low-energy, local-transition and finite-size
@@ -462,8 +457,9 @@ then chooses a scoped endpoint. All five new measurements pass independent
 receiving; this closes the finite-S follow-through item, not a bulk-phase claim.
 The earlier fermion study produces finite MES/C3/S candidates checked against
 independent full ED, JW signs, graded Schmidt contractions and the physical
-rotation. Spin/vacuum/framing interpretation and general-study acceptance remain
-open; these candidates do not imply a qualified thermodynamic phase. That
+rotation. That episode did not qualify general-study acceptance;
+spin/vacuum/framing interpretation remains limited and these candidates do not
+imply a qualified thermodynamic phase. That
 episode is developer-ended when superseded by the new acceptance campaign;
 its sole queued, undispatched variance job is cancelled and collected through
 the public tools. Its original states remain available for focused evaluation,
@@ -480,13 +476,13 @@ checkout on its own branch. Receiving main at `1daef8c4` passes 147 numerical
 input, category-interpretation and handoff tests, plus 66 shared DSH composition,
 policy and drift controls. Actual scripted jobs cover quiet-output reviews,
 waiting, inference recovery and retained-state continuation. These qualify the
-received interfaces; the strict scientific studies and final delivery remain open.
+received interfaces; the separate strict scientific acceptance is completed above.
 The native-cost correction `fa6d7620` passes 216 affected tests and an actual
 C replay: complete estimate 995 MB, sampled peak 736 MB. Direct-S extraction
 and its consumers, plus physical interpretation of multiplicity-free data with
 explicit redundant indices, pass 441 affected tests. These focused increments
-proceed independently of the live general study; they do not close the strict
-four-family acceptance requirement.
+proceeded independently of the then-live general study; they remain focused
+evidence, separate from the completed fresh six-case acceptance.
 The ordinary gate on `09c50032` is now collected successfully. Subsequent
 actual research exposes a whole-chain MPS inversion cost; the native tensor
 reversal correction passes 341 affected tests and independent small/retained

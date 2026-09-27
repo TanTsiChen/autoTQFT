@@ -282,3 +282,60 @@ new category, downstream receiving or whole-repository closure is claimed.
 There is no retained temporary checkout or output tree. The change adds **57
 executable lines, zero files**; the current census is **450 /213,898**. This is
 a finite correctness repair, not the still-missing whole-owner P1-R plan.
+
+## Mathematical N at the parent boundary — 2026-09-27
+
+Against `357ba6b6`, complete Rep(D3) has a positive N/F parent and a positive
+R child. Adding one valid explicit zero row to the child's N changes
+the dependent result to `INPUT_INVALID`, although the coefficient function
+is identical. Native matrix and scalar modular child comparisons have the
+same storage-sensitive equality. The old Python test even expected this
+refusal: agreement with the native representation was not an independent
+mathematical justification. This is a false input rejection, not evidence of
+an invalid category being accepted.
+
+`SpecIO` now checks every supplied N row before omitting zeros from its
+mathematical view. Thus existing native consumers compare the same coefficient
+function without their own exceptions. The Python child consumes its already
+checked positive N view instead of decoding both raw JSON inputs again.
+The process-local C1 snapshot owns the positive sparse function rather than
+expanding rank-cubed zero triples. Label order, unit, actual N/F differences,
+exact requested parent occurrence, all F/R predicates and original evidence
+bytes remain binding. F/R zeros and explicit unit values are not filtered.
+No schema, hash lock, compatibility adapter or persistent proof cache is added.
+
+Qualification uses `WORK/theory-parent-n.kfiWEP`, one reused environment and
+one temporary source over the recorded base plus its retained patch. The
+complete Python scalar consumer, 6,811 native matrix assertions (35.24 s),
+native gate controls (49.99 s) and actual multiplicity-two dependent/public
+task-worker consumer (35.71 s) pass. Sparse/dense N works in both parent/child
+directions; malformed/duplicate zeros, changed F, bad R, swapped parent
+occurrences and mutation of owned C1 inputs retain discriminating controls.
+The native child batch performs no C1/C4 replay. Its two complete primary
+parents share one C1 evaluation but keep their separate full F proofs.
+
+Two test-maintenance failures were corrected without changing the production
+mathematics: a wrong argument type in a new mutable-integer control, and an
+old embedded test that pinned the retired dense snapshot layout. The latter's
+mathematical obligations now live once in the native input test. Completed
+gate/consumer evidence was retained rather than rerun after that test-only move.
+The complete batch consumer then passes in **246.59 s**, including its native
+exception/poison boundary, primary/dependent evidence, scientific differential,
+positive, incomplete and adverse outcomes. Original complete rank-14/max-2
+D(A4), rank-11/max-9 affine and rank-17/max-16 near-group inputs reopen through
+the public category exporter without processes or current-source lookup:
+**41 files /13,381,937 bytes unchanged**. These are original reads, not three
+new high-rank coherence proofs. The final continuation takes 283.72 s with
+2,189,754,368-byte maximum RSS and zero swaps; the earlier successful
+gate/matrix-consumer segment has its own retained timing, not one combined
+end-to-end measurement. No general verifier speedup is claimed.
+
+After terminal and open-handle checks, the owned 92-MiB snapshot and empty
+scratch are moved to trash, and the one observer is closed. Source is also
+recoverable at the base plus retained patch; only the small drivers, summaries,
+status and compressed logs remain in the work root. Production code shrinks by
+five lines; discriminating tests, including the moved obligations, give
+**+43 executable lines /zero files** overall. Current **450 /212,607** is not
+physical P1-R contraction. No full G0/G1, independent receiving, new category
+or whole P1-R closure is claimed. Conclude this repair; do not automatically
+start another local performance-tuning iteration.

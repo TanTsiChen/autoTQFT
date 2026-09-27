@@ -59,6 +59,13 @@ missing-coordinate feedback and native unit-value controls are qualified;
 this simplifies research flow without changing the verifier or proving a
 general speedup. Independent receiving remains due.
 
+The [exact parent-bound N repair](docs/reports/theory-scientific-architecture-review-2026-09-25.md#mathematical-n-at-the-parent-boundary--2026-09-27)
+removes a false rejection caused solely by explicit zero fusion rows. Scalar,
+matrix and modular consumers now share the mathematical sparse-N meaning;
+process-local C1 snapshots no longer expand rank-cubed zeros. Complete affected
+tests and original rank-11/14/17 reads pass, with no proof-byte migration or
+independent receiving claim.
+
 The [bounded theory storage review](docs/reports/p1r-release-target-review-2026-09-21.md#bounded-theory-storage-producer-review--2026-09-27)
 finds no read-side writes in the selected complete D(A4) path. Actual task/role
 copies and category JSON formatting costs are returned to the full-chain S4
@@ -94,8 +101,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **450 executable sources /212,564 lines**, including tests,
-against **300 /120,000**. The outstanding **150-file /92,564-line** gap has no
+The current census is **450 executable sources /212,607 lines**, including tests,
+against **300 /120,000**. The outstanding **150-file /92,607-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.

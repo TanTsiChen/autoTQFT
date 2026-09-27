@@ -196,6 +196,13 @@ complete N within that operation can share its C1 proof. Every F/R subject
 retains all required predicates and occurrence accounting. A poisoned worker
 cannot publish a successful prefix.
 
+Exact input owners check every N row, including duplicate and malformed zeros,
+then supply a positive sparse coefficient view. Explicit zeros and omitted
+zeros are the same N function in parent binding and C1 reuse; original subject
+bytes and proof references remain unchanged. The process-local C1 snapshot owns
+that sparse function, not a dense rank-cubed expansion. A different N/F value,
+label order, unit or requested parent occurrence cannot reuse the proof.
+
 Complete matrix verification has the following existing mathematical choices,
 not parallel acceptance frameworks:
 

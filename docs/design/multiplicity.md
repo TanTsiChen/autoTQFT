@@ -87,6 +87,13 @@ index α ∈ {1..N^{ab}_c}:
   fixture has undergone a one-time complete exact-value conversion; historical
   bytes and their producing readers remain recoverable in Git. Legacy scalar
   `spec@v1` still serves external numerical recognition, not matrix acceptance.
+  Explicit zero N rows and omitted zero rows denote the same coefficient
+  function. Input owners check every supplied row before normalizing the
+  mathematical view; duplicate zeros, unknown labels and noninteger or negative
+  coefficients remain invalid. Parent-dependent R verification and process-local
+  C1 reuse compare that function, not row order or sparse/dense encoding. This
+  does not rewrite proof subjects, substitute a requested parent receipt or
+  relax any F/R coordinate or unit-value obligation.
 - `equivalence@v2` (ADR 0016 D6): the catalogue key must decide orbits under
   `prod GL(N^{ab}_c)` together with `Aut(N)`. This is not implemented. In
   particular, an `R^{ab}_c` block for `a != b` maps between two separately

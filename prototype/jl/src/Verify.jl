@@ -331,18 +331,9 @@ end
 
 function _based_ring_domain_key(loaded)
     labels, unit, Nd, _, _ = loaded.data
-    # Canonicalise the *complete* coefficient function, rather than the
-    # storage convention used by one presentation.  An omitted coefficient
-    # and an explicitly supplied zero are the same exact N datum throughout
-    # the verifier, so they must name the same reusable C1 domain.
-    rows = [
-        (a, b, c, deepcopy(BigInt(get(Nd, (a, b, c), 0))))
-        for a in labels for b in labels for c in labels]
-    # Keep rank-dependent lengths out of the Julia type. Hashing/comparing a
-    # huge NTuple caused substantial compilation before any F equation ran.
-    # Own the vectors and mutable BigInts; later input mutation must not change
-    # a previously proved domain. Dict equality still compares the complete N.
-    (copy(labels), unit, rows)
+    # Omitted and explicit zeros are one coefficient function, including for
+    # in-memory inputs. Own mutable integers without expanding rank^3 zeros.
+    (copy(labels), unit, Dict(key => deepcopy(BigInt(n)) for (key, n) in Nd if !iszero(n)))
 end
 
 function _certify_based_ring_domain_loaded(loaded)

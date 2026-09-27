@@ -319,6 +319,15 @@ z3_batch = Solve.Verify.verify_modular_children(
 @assert z3_batch.children == z3_standalone
 
 z3_doc = JSON.parsefile(z3_path)
+z3_dense_doc = deepcopy(z3_doc)
+z3_dense_doc["N"] = [Any[a,b,c,get(z3_N,(a,b,c),0)]
+    for a in z3_labels for b in z3_labels for c in z3_labels]
+reverse!(z3_dense_doc["N"])
+z3_dense_path = write_json_fixture(z3_dense_doc, "z3_child_dense_n.json")
+@assert Solve.Verify.verify_modular_children(z3_parent_path, [z3_dense_path]).children == z3_standalone[1:1]
+z3_dense_doc["R"] = Dict()
+z3_dense_parent = write_json_fixture(z3_dense_doc, "z3_parent_dense_n.json")
+@assert Solve.Verify.verify_modular_children(z3_dense_parent, [z3_path]).children == z3_standalone[1:1]
 z3_bad_n_doc = deepcopy(z3_doc)
 z3_bad_n_doc["N"][1][4] = 0
 z3_bad_n_path = write_json_fixture(

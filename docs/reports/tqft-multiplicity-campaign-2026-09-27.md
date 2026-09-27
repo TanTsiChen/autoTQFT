@@ -268,3 +268,34 @@ library, and neither is a novelty claim:
 Both entries passed a replay of all 8,000 Verlinde equations. Coverage gaps are
 independently conjugated layers, multi-fixed-point B2 resolution, most
 small-group cocycles, and higher-rank gauging matrices.
+
+## Session 09 (2026-09-27): braided zesting and twisted Drinfeld doubles
+
+Session 09 tried two construction methods new to the campaign and proved three
+complete presentations. It split its sixteen slots evenly between the methods.
+
+| Method and target | Result |
+| --- | --- |
+| Twisted double D^omega(A4) from quasi-Hopf Clebsch-Gordan recoupling, omega inflated from A4/V4 = Z3, class 1 | Rank 14, multiplicity 2, 62,317 F, PROVED in 86 s; S and T match the generated Dijkgraaf-Pasquier-Roche data under the identity permutation; c = 0 |
+| The same for the second nontrivial inflated class | Rank 14, multiplicity 2, 62,317 F, PROVED in 86 s; same match |
+| Negative-semion braided zest of the session-03 rank-22 Z2 gauging of the A1 level-3 bilayer | Rank 22, multiplicity 2, 183,725 F, PROVED in 379 s; the ribbon audit matches the other H^3 torsor of the permutation-orbifold data under an explicit permutation, Galois element 1, c = 18/5 |
+
+The twisted-double method is the campaign's first construction of a
+multiplicity-bearing category directly from a group 3-cocycle, without a
+gauging or condensation step. Its preflight costs were:
+
+| Group | Rank | Max multiplicity | F | Pentagon entries |
+| --- | --- | --- | --- | --- |
+| S3 | 8 | 1 | 2,623 | 96,356 |
+| D4 | 22 | 1 | 34,209 | 2,154,496 |
+| Q8 | 22 | 1 | 34,209 | 2,154,496 |
+| A4 | 14 | 2 | 62,317 | 8,982,806 |
+
+The zesting method produced a structural result rather than a new modular
+datum. The session-07 rank-6 condensation has only the trivial Z3 grading, so
+all of its scalar zestings are trivial. All four scalar Z2 zestings of the
+rank-22 gauging reproduce the two known torsors. Zesting by the negative semion
+therefore moves between the H^3 torsors of the permutation gauging, and it is a
+cheap way to obtain one torsor's complete F/R from the other's. Open parts of
+the brief are general invertible-valued zesting and full H^3 coverage, since
+only cocycles inflated from abelian quotients were tested.

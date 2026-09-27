@@ -159,3 +159,44 @@ and the S3 case is beyond this verifier at any session budget. The lesson for
 the next session is a direct crossed-extension construction with standalone
 verification, and a lower-dimensional parametrisation of the Izumi equations.
 The proposer's final message is retained machine-locally as `05/final_report.txt`.
+
+## Session 06 (2026-09-27, branch `5f71da08`)
+
+Brief: the crossed-extension construction itself (explicit Z_n permutation-defect
+F/R, equivariantized), first on pointed controls, then reproducing the rank-22
+Z2 gauging from crossed data and comparing it by `compare_matrix` with the
+session-03 proof regenerated in the same run, then the Z3 gauging of Fib^3.
+Sessions 01--05 attached. Run `tqft-mult-06-20260927-191631`, 16/16 slots,
+launch exit 0, about 90 minutes.
+
+| Output | Evidence |
+| --- | --- |
+| Z2 gauging of the pointed (A1 level 1)^2 bilayer by a charge de-equivariantization round trip | Rank 9, multiplicity-free, 1,022 F, PROVED in 37 s; internal crossed checks of 2,176 pentagon entries and two 288-entry crossed hexagons. A round trip through a known parent, not an independent defect construction |
+| Neutral Z3-equivariantization of (A1 level 1)^3 | Rank 8, multiplicity 2, 1,183 F, PROVED in 38 s |
+| Session-03 rank-22 torsor-0 category regenerated here by method reuse, and a charge-vertex-normalized presentation of it | Both rank 22, multiplicity 2, 183,725 F; PROVED in 406 s and 392 s; the parent-gauge audit checks every coordinate under identity labels |
+| Neutral Z3-equivariantization of Fib^3 | Rank 8, multiplicity 3, 20,303 F, PROVED in 54 s; 64-entry neutral S block and eight twists bound with Galois element 1 |
+| Crossed round trip on the rank-22 parent | Stopped at the 1,800 s execution limit before any candidate; the requested `compare_matrix` was not run; the binding gap stays open |
+| Full Z3 gauging of Fib^3 | Not written (rank 20, multiplicity 3, 549,539 F); the defect-space and genus-two sewing-block reports are preparatory only |
+
+## State after six sessions (2026-09-27)
+
+Twenty complete presentations PROVED across six sessions, thirteen with genuine
+multiplicity, the largest at rank 18 with 378,963 F coordinates and 154 million
+pentagon entries in 1,868 s. The physical programs that reached complete
+verified output on this verifier are: finite-group gauging and the
+Dijkgraaf-Witten slab (D(S3), Vec(V4)^Z3); the Drinfeld centre (Z(TY(Z3)));
+Z2 permutation gauging of bilayers, both as neutral sectors and as full modular
+categories for both torsors (A1 level 3, Ising, pointed); Z3 permutation
+equivariantization of triple layers (neutral sectors, pointed and Fibonacci);
+and the charge-conjugation gauging of SU(3)_4 (as a proposed identification).
+Every proved category is identified with a known theory by exact modular data
+or by construction; none is a novelty claim, and in no case is the categorical
+binding of a relative-product presentation to its named gauging certified
+beyond ring, action and modular-data agreement. Beyond reach at session scale:
+the S3 permutation gauging of Fib^3 (10^10 pentagon entries), the full Z3
+gauging of Fib^3 (549,539 F; needs a genuine crossed construction and a
+standalone hour of verification), and the near-group Z3+3 and its centre
+(the Izumi system was not solved by generic search). Worker defects found and
+fixed on this branch: #93 (empty optional fields) and the diagnosability gap
+#94 (reported, not changed). All records are on branch
+`tqft-multiplicity-search-20260927`; nothing is pushed.

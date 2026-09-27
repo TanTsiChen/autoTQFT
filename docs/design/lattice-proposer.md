@@ -46,10 +46,12 @@ ladders are not reinstated.
 Prepare a readable research brief linked to existing exact artifacts. It must
 make the following information available without inventing unavailable data:
 
-- **Target:** complete N/F/R with gauge, basis and scalar conventions; supplied
-  unitary/ribbon or spin structures; orientation, dimension and permitted
+- **Target:** complete qualified scalar/matrix N/F or N/F/R with gauge, basis
+  and exact-coefficient conventions; supplied unitary/ribbon or spin structures;
+  orientation, dimension and permitted
   equivalences. Distinguish verified category data from its physical
-  interpretation and state unresolved prerequisites.
+  interpretation and state unresolved prerequisites. Complete N/F supplies
+  neither braiding nor an identification of the constructed bulk with that input.
 - **Useful construction information:** groups, cocycles, representation labels,
   gradings, known presentation relations, center/condensation/stacking witnesses
   and available realization seeds. Preserve multiple lineages. They are optional
@@ -229,11 +231,13 @@ Normal entry accepts a separate supplied interpretation or a selected built-in
 profile. An unavailable profile remains a bound nonprediction record and does
 not prevent research on the verified category. Supplied predictions must bind
 that exact retained result and presentation, with their checks and physical
-scope; qualification still belongs to their producer. Complete N/F/R and
+scope; qualification still belongs to their producer. Complete N/F or N/F/R and
 construction coordinates remain distinct from these physical predictions.
-The public scalar-data view exposes ordered fusion outputs and complete F/R
-blocks without redoing exact verification or decoding algebraic roots. Recorded
-cyclic label coordinates are checked against all N products; they impose no
+The public scalar/matrix data view exposes ordered fusion outputs and complete
+F/R blocks in their recorded bases, including zeros and implicit unit identities,
+without redoing exact verification or decoding algebraic roots. Missing R in an
+N/F input remains unavailable. Recorded cyclic label coordinates are checked
+against all N products; they impose no
 microscopic symmetry and establish no F/R action or grading.
 
 `research_decision` records `continue`, `pause` or `complete_episode`, a reason

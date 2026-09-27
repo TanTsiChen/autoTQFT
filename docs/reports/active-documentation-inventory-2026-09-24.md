@@ -1526,3 +1526,31 @@ executable, mathematical predicate, scientific artifact, model allocation or
 other worktree changes. No runtime suite is rerun for these prose-only edits;
 the executable census stays **452 /214,194**. Full active-document semantic
 receiving and the sufficient whole-P1-R replacement plan remain open.
+
+## Runtime category handoff guidance — 2026-09-27
+
+Against `5d980c9e`, the complete lattice-proposal, proposal-check,
+target-comparison and operator instructions were read for theory-facing
+semantics. The first and third change; check-production and operator authority
+already preserve their scope and remain unchanged. The lattice design's
+NFR-only/scalar-only descriptions are corrected to the existing complete
+scalar/matrix NF/NFR input and ordered data views.
+
+Target comparison replaces an unqualified instruction to read the complete
+target with scoped data/proof reads, without requesting another coherence
+verification. Original complete evidence stays accessible;
+claims select needed coordinates, proof scope and physical premises. All
+attempted numerical outcomes and required measurement evidence remain in scope.
+Proposal guidance distinguishes construction groups, N-derived structures and
+physical actions, recorded bases/metrics and byte binding from mathematical
+qualification. Missing optional diagnostics supply no structural conclusion.
+These statements were checked against the public category reader/data view,
+the actual worker and the category-input/realization contracts.
+
+This is instruction alignment, not measured live-agent efficiency, new theory
+or numerical capability, complete review of other-owner semantics or receiving.
+All 372 local links/anchors in the five changed Markdown files, fences,
+unchanged skill frontmatter/other two roles, lifecycle, ledger and 20 privacy
+controls pass. No runtime suite is repeated for prose-only changes.
+No executable, original result, dependency, runtime allocation or scientific
+predicate changes; the executable census remains **450 /213,900**.

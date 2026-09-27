@@ -197,6 +197,26 @@ general finite-S follow-through item at its stated scope. It does not prove
 that the wording change alone caused the improved choice or guarantee the
 same decisions on every Hamiltonian.
 
+The three actual S-only records also pass the existing comparison consumer
+against qualified complex C4 and real V4 interpretation fixtures. Without a
+label correspondence, all four branches retain their original matrices and
+remain unresolved. Under an explicit evaluator-only hypothesis, independent
+arithmetic reproduces S and derived-dimension differences; no absent twist is
+manufactured and no branch is removed. Forward/inverse controls on the first
+matrix give maximum complex-entry differences 0.989913 and 0.033012, preserving
+the orientation distinction. These are conditional consumer controls, not
+new physical label assignments or proof of a realized category. No reference
+or comparison result is returned to numerical research.
+
+On delivery `26f8f146`, the public comparison/feedback readers and ordinary
+feedback-task writer also re-receive the existing consequential honeycomb
+episode: all nine comparisons, 302 original numerical resources and 649
+protected files remain unchanged. Temporary handoff staging is removed. This
+reuses the actual qualified proposer response, including its original
+post-freeze comparison CLI failure; it is not another E2E campaign or a new
+autonomy claim. The strict fermion endpoint and final unified receiving remain
+open.
+
 The fresh fermion study independently selects native-checkpoint stops after
 reviewing energy, entropy movement and persistent truncation. Both a warm
 bond refinement and a second initial state are retained for comparison rather

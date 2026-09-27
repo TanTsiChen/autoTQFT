@@ -1047,7 +1047,7 @@ without bringing DMRG implementation ahead of ED.
 
 ### Numerical topological-extraction release
 
-The first numerical release is defined by the current 2026-09-26 scientific
+The first numerical release is defined by the current 2026-09-27 scientific
 discussion, not by completing every historical item below. Deliver a useful
 general ED/DMRG research capability for 2+1D intrinsic topological order:
 correct finite calculations, applicable topological measurements, and an agent
@@ -1119,13 +1119,16 @@ Release requires three kinds of actual evidence:
 
 #### First-release benchmark and publication boundary
 
-**Passing the Hu benchmark models is a mandatory numerical-release condition.**
-The four retained model families below define the first-release test set.
+**Passing the Hu benchmark models and the two gapped Ising controls is a
+mandatory numerical-release condition.** The four positive families below and
+the ordered/disordered Ising cases define the six-case autonomous test set.
 Use the pinned inputs and reviewed Hu/Xiao experience; do not fetch new
-contributor heads or enlarge the set merely to extend qualification. Existing
-unaffected evidence can be reused after checking its applicability to the
-delivered behavior. Historical branch success alone does not qualify our tools
-or agent.
+contributor heads or enlarge the set merely to extend qualification. Reuse
+applicable independent method references, but run these six complete autonomous
+studies from H on one clean common candidate revision with the new general
+screening/extraction role. No prior states, spectra, researcher history or
+reference answers enter those fresh studies. Historical branch success or a
+retained-state continuation does not supply this acceptance evidence.
 
 | Hu benchmark family | Required scientific test scope | Qualified evidence and limits |
 | --- | --- | --- |
@@ -1157,10 +1160,14 @@ physical conclusion and whether the next calculation addresses that uncertainty.
 
 Use focused actual tool/integration tests, unprescribed decision tests and
 complete general-task studies for their respective claims. The strict release
-requires a qualified general-research endpoint for all four Hu families.
-Reuse a prior complete episode only after checking its input exposure, actual
-scientific decisions and applicability to the delivered behavior. A scoped
-judgment test or developer-ended campaign does not supply that endpoint.
+requires a qualified new general-research endpoint for all six cases on the
+same clean candidate. Evaluate coverage quantity by quantity: applicable TEE,
+dimensions, S and relative T cannot be silently omitted after a successful
+subset. A concrete method or geometry limitation may justify an omission;
+generic finite-size uncertainty or an untried feasible route does not. Earlier
+screening may justify stopping the conventional controls. A scoped judgment
+test, reused old endpoint or developer-ended campaign does not supply this
+fresh whole-study evidence.
 Every size/backend/observable combination need not receive a new full E2E.
 The existing report records each family's pass/open scope and actual source,
 without another release controller or permanent duplicate archives.
@@ -1247,7 +1254,7 @@ No new C scheduler or partial-freezing interface was needed.
 The approved follow-through begins at local numerical delivery `7afc78d1`.
 That [P1 receiving record](reports/numerical-p1-autonomous-qualification-2026-09-26.md)
 qualifies finite methods, representative general studies and actual feedback;
-it does not close this stronger four-family autonomous-research requirement.
+it does not close this stronger six-case common-head autonomous requirement.
 Implementation correctness, physical applicability, autonomous use and actual
 handoff are separate evidence columns. No passing reader, method test, selected
 decision or final status substitutes for a missing column.
@@ -1274,16 +1281,20 @@ spectral-quality, candidate-manifold, physical-origin and applicable-extraction
 order, with supported, contrary and unresolved evidence leading to different
 decisions. Qualify changes with focused real-agent measurement/interpretation
 tests before selecting another full E2E; a full study is needed for end-to-end
-planning claims, not every instruction adjustment. Gapless adverse models are
+planning claims, not every instruction adjustment. The current revised release
+criterion explicitly requires fresh common-head studies for all six cases;
+none of the historical rows below closes that requirement. Gapless adverse models are
 deferred from this work unit. The gapped controls do not qualify gapless-phase
 recognition.
 
-| Hu family | Required applicable scientific scope | Current strict acceptance |
+| Benchmark | Required applicable scientific scope | Retained evidence; fresh common-head acceptance remains open |
 | --- | --- | --- |
 | Toric code | Low-energy/gap interpretation, MES, complete complex S and relative T, with qualified entropy/TEE method controls. | Original neutral-input complete ED episode and exposure are audited; no TEE call occurred in that episode. The later corrected general-role retained-state control independently qualifies autonomous finite KP selection/geometry correction alongside MES and S/relative T. Microscopic entropy combinations remain distinct from numerical thermodynamic TEE and from a new cold complete-research episode. |
 | Honeycomb hard-core boson | Interacting-state accuracy, MES, finite complex S/relative T and meaningful bond, geometry and entropy judgment. | Original complete general ED/DMRG study and exposure are audited. Its finite candidates and justified uncertainty are distinct from a converged large-bond or thermodynamic result. |
 | Checkerboard hard-core boson | Sector/candidate-space interpretation, MES, finite complex S and cross-size reasoning. | General follow-through now autonomously extracts all finite complex S branches, tests independent MES-search refinement and cut-width dependence, and chooses a scoped endpoint. All five new measurements pass independent receiving. Original sector/size limitations and the earlier developer stop remain explicit. No T is required without a qualified physical route. |
 | Honeycomb spinless fermion | Fermionic signs/sectors, state precision, MES and an applicable complex-S calculation with correct fermionic conventions. | The fresh general study now produces finite MES/C3/S candidates checked by independent full ED/JW/graded Schmidt and physical-rotation calculations. The final research endpoint and interpretation remain open; raw translations/two-cut overlaps cannot fill a modular-data gap. No unqualified T is required. |
+| Gapped ordered Ising | Separate tunneling splitting from exterior gap; use non-vacuous local-subspace/order evidence to identify conventional degeneracy and justify scoped stopping. | Original cold and corrected retained-state controls pass independent receiving; neither is a fresh study under the final common instruction. |
+| Gapped disordered Ising | Assess finite uniqueness, gap and conventional polarization without inventing a TQFT or a bulk exclusion; avoid unnecessary expensive extraction. | Original cold and corrected retained-state controls pass independent receiving; fresh common-head acceptance remains open. |
 
 Execution and acceptance proceed in the following order, overlapping work when
 there is no actual scientific or resource dependency:
@@ -1308,13 +1319,19 @@ there is no actual scientific or resource dependency:
    Separate numerical error, finite bond, geometry effects and extraction
    assumptions; impose no universal fit or tolerance ladder. Reviewed experience
    must improve open decisions, not merely prescribe a benchmark recipe.
-4. **Complete four-family general research.** Use the same general instruction,
-   actual ED/DMRG and independent evaluation. Each family needs spontaneous
-   planning, applicable extraction, useful interpretation and an agent-chosen
-   endpoint. Reuse eligible complete studies; qualify missing cases or changed
-   consequential behavior. A scientifically justified finite mismatch or
-   unresolved endpoint can pass judgment, but an incorrect/unimplemented
-   required route or an overlooked feasible key calculation does not.
+4. **Complete six fresh common-head studies.** Freeze one clean candidate with
+   the general staged role and run all four Hu models and both gapped Ising
+   controls from H, without past state archives or researcher history. Use the
+   same general question, actual ED/DMRG and independent evaluation. Each case
+   needs spontaneous planning, applicable extraction or warranted early
+   stopping, useful interpretation and an agent-chosen endpoint. Assess every
+   applicable comparison quantity; a successful subset is not whole-study
+   completion. A scientifically justified finite mismatch or unresolved
+   endpoint can pass judgment, but an incorrect/unimplemented required route
+   or an overlooked feasible key calculation does not. If a consequential
+   repair changes the candidate, retain old runs as diagnostic evidence and
+   qualify the agreed common version; do not assemble a six-case pass from
+   different behavioral revisions.
 5. **Qualify useful runtime management.** Exercise startup and periodic reviews
    of numerical output, time-based waking without new logs, waiting and useful
    independent work, adaptive review cadence, interruption/reconnection and
@@ -1344,7 +1361,11 @@ Scientific correctness and necessary accuracy precede effort optimization.
 Useful physical discrimination does not require arbitrary extra digits or
 unbounded system/bond growth. Complete studies run alongside focused work;
 record the next independent question and the particular E2E evidence awaited.
-Only a real dependency can postpone the former. End developer experiments when
+Freeze the running source and develop separately. Review partial failures as
+they appear, reproduce them in focused controls and repair them without
+waiting for a final E2E report. Do not queue all development behind this
+release campaign or automatically restart it for each documentation change.
+Only a real dependency can postpone independent work. End developer experiments when
 their named question is resolved; do not retain campaigns solely for a perfect
 historical record. Cluster execution, out-of-core DMRG, saved-environment
 continuation and new general physical routes remain outside this first release.

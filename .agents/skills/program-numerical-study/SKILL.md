@@ -83,6 +83,21 @@ this default scientific order, using earlier retained work where qualified:
    region, sector, action, basis and finite-size qualifications; an ordinary
    entropy or entropy minimum alone is not topological evidence.
 
+For a candidate supported by the earlier screening, plan the extraction of each
+applicable comparison quantity: topology-conditioned ground multiplicity,
+TEE/entropy-derived total dimension, individual dimensions, S and relative
+T/topological spins. Assess concrete region/cut or physical-action routes and
+perform useful feasible measurements; finding one successful quantity does not
+complete the others. In particular, S-derived dimensions do not replace an
+independent entanglement measurement. Lack of an asymptotic region or size
+sequence does not by itself justify skipping a useful finite measurement, but
+retain its limited interpretation. If a quantity cannot usefully be extracted,
+identify the actual missing state, geometry, scale separation or physical
+operation, and consider whether a justified change can resolve it. An
+untried route is not evidence that the quantity is unavailable. Do not invent
+a result or grow the calculation indefinitely to fill a list; scientific
+premises and the information the next calculation can provide govern the work.
+
 After each result, distinguish support for deeper extraction, credible contrary
 evidence at the stated scope, and insufficient evidence. Contrary evidence may
 justify stopping this candidate without a compulsory TEE/MES/S/T calculation.
@@ -804,9 +819,15 @@ facts. Frozen evidence goes to a separate comparison that retains the original
 target and exploratory alternatives. The analysis
 changes no numerical quality or coverage and admits no phase or database record.
 Explain the screening decision and its evidence. When the candidate warrants
-topological extraction, account for applicable TEE/quantum dimensions, S and
-relative T: what was measured, what remains unresolved or unmeasured, and the
-physical or computational reason. Do not silently skip a useful available
-quantity or count dimensions inferred from S as an independent TEE measurement.
-This uses the existing analysis fields, not a mandatory measurement bundle or
-an automatic phase verdict.
+topological extraction, give a quantity-by-quantity account of ground
+multiplicity, TEE/entropy-derived total dimension, individual dimensions, S and
+relative T: the actual measurement and its supported scope; an attempted but
+unresolved extraction; a specifically justified inapplicable route; or an
+unperformed measurement that remains open. For any omitted applicable quantity,
+explain the concrete route considered and why further work would not currently
+resolve a useful physical question. Do not silently skip useful available
+measurements, use a generic finite-size caveat in place of assessing them, or
+count dimensions inferred from S as independent TEE. If earlier screening
+justifies stopping, state that shared reason without performing an unnecessary
+topological measurement bundle. This uses the existing analysis fields and
+does not assign an automatic phase verdict.

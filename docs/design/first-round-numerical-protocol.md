@@ -653,12 +653,23 @@ with evidence against its proposed gapped manifold should revisit that physical
 hypothesis rather than promote downstream matrices to a TQFT identification.
 It may stop on credible contrary evidence without measuring every topological
 quantity. This is a scoped scientific decision, not a numerical Boolean gate.
-For a promising candidate, the existing final analysis accounts for applicable
-TEE/quantum dimensions, S and relative T: measured evidence, unresolved or
-unmeasured quantities, and the physical or computational reason. A useful
-available measurement must not be silently omitted; dimensions inferred from S
-do not count as independent TEE. The role instruction contains this default
-order and coverage review because repository links are not registered resources.
+For a promising candidate, plan and assess each applicable comparison quantity:
+topology-conditioned GSD, TEE/entropy-derived total dimension, individual
+dimensions, S and relative T/spins. Consider actual regions, cuts and physical
+operations and perform useful feasible measurements. A successful S/T result
+does not complete the independent entropy question; S-derived dimensions are
+not TEE. A missing asymptotic size sequence need not prevent useful finite
+measurements, provided their interpretation remains qualified. Conversely,
+do not compute an inapplicable estimator or extend size indefinitely just to
+fill a list. An untried route is not evidence of unavailability.
+The existing final analysis accounts for each quantity's measured evidence,
+attempted but unresolved extraction, specifically justified inapplicability or
+unperformed work. An omitted applicable quantity needs the concrete route
+considered and a physical or computational reason why further work would not
+resolve a useful question; a generic finite-size caveat is insufficient.
+Earlier contrary screening can justify one shared reason for not proceeding
+to expensive extraction. The role instruction contains this planning and
+coverage review because repository links are not registered resources.
 
 ED and DMRG may supply different parts of the same study without duplicating
 every observable at every size. A single DMRG state does not establish complete
@@ -2192,6 +2203,18 @@ complete-study evidence against the delivered behavior: rerun affected paths,
 and reuse unaffected evidence with the intervening changes accounted for.
 A release-node review is required; a fresh expensive campaign for every commit,
 model or previously uncomputed size is not.
+
+The current first-release acceptance is a specifically requested exception to
+reusing earlier whole-study episodes: run the four pinned Hu models and two
+gapped Ising controls from H on one clean common candidate revision, with the
+new general screening/extraction role and no prior states or researcher history.
+Older studies and focused controls remain method/evaluator evidence, not six
+fresh complete episodes. Record every case's actual scope, omissions and
+independent assessment. A missing feasible key extraction fails the relevant
+acceptance claim even when the report honestly calls it unresolved. Do not
+splice trajectories from different scientific implementations to claim this
+common-head qualification. This campaign does not introduce a permanent
+per-commit E2E rule; see the release acceptance owner in the roadmap.
 
 Keep per-quantity development active while a complete study runs. TEE region
 contractions/subtractions, MES optimization and candidate-span sensitivity,

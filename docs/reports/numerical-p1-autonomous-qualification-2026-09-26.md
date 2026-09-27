@@ -21,6 +21,29 @@ controls. This is interface receiving, not new four-family scientific evidence.
 
 ## Strict follow-through
 
+### Fresh common-head release qualification
+
+The subsequent user-approved release criterion requires new complete studies
+of all four Hu models and both gapped Ising controls on one clean common
+candidate, from H with fresh researcher contexts and no retained state/history
+inputs. The historical and focused controls below remain reference evidence;
+they do not replace these six new endpoints. The common role now requires
+planning and final accounting for each applicable comparison quantity, not
+only explaining omissions after a successful S/T calculation. Independent
+entropy evidence remains distinct from dimensions inferred from S. Actual
+geometry, state or method limitations remain legitimate; an untried feasible
+measurement or a generic finite-size caveat does not complete the requirement.
+
+This campaign is a release acceptance obligation, not a new per-commit test
+policy. Its immutable source and output roots stay separate from development.
+The next independent focused questions are the treatment of finite entropy
+geometry in downstream comparison and conservative workspace estimation for
+the retained native-MPS variance calculation. These can use qualified existing
+states without waiting for new studies or supplying their results to them.
+Failures discovered during E2E become focused reproductions promptly. The six
+scientific endpoints and independent evaluation are still pending; no release
+claim is made here.
+
 ### Adversarial screening qualification
 
 The subsequent implementation makes the scientific order explicit in the

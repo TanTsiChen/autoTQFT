@@ -392,6 +392,15 @@ Memory estimates coordinate concurrent jobs; temporary scarcity means waiting,
 and time estimates trigger scientific review rather than automatic termination.
 
 The original four-family evidence is not a four-model autonomous TEE/S/T pass.
+Current release acceptance requires six fresh complete autonomous studies on
+one clean common candidate: the four pinned Hu models plus ordered/disordered
+gapped Ising. All begin from H under the revised general screening/extraction
+role, without retained states or prior researcher history. Those six acceptance
+results remain open; historical episodes and focused measurement successes
+provide references, not substitutes. Applicable quantities require concrete
+measurement or a specific assessed limitation, including independent entropy
+evidence where useful. Gapless controls remain deferred. Independent focused
+development proceeds while the campaign runs.
 The additional [staged-screening audit](docs/reports/numerical-p1-autonomous-qualification-2026-09-26.md#adversarial-screening-qualification)
 adds blind general-agent controls for two gapped square-lattice Ising regimes.
 Independent full ED, adaptive low-energy, local-transition and finite-size

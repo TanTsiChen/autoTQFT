@@ -382,7 +382,6 @@ prototype/jl/test_support/MatrixPresentationFixtures.jl,claim-scoped
 prototype/jl/unitary_witness_test.jl,claim-scoped
 prototype/jl/verify_batch.jl,claim-scoped
 prototype/jl/verify_scalar_progress_test.jl,claim-scoped
-prototype/jl/witness_replay.jl,claim-scoped
 prototype/kac_backend.py,claim-scoped
 prototype/kac_backend_test.py,claim-scoped
 prototype/kac_peterson.py,claim-scoped

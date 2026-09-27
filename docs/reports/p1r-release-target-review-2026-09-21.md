@@ -1294,3 +1294,41 @@ recoverable in the published Git commits. `WORK/theory-zero-n-publication-xXYsDG
 retains approximately 380 KiB of compressed logs, terminal statuses, launchers
 and the small matrix review driver. No original DB, proof, environment or
 other-owner worktree was changed.
+
+## Standalone witness-sweep retirement — 2026-09-27
+
+The finite cut after `4e29f3e3` removes `prototype/jl/witness_replay.jl`
+and its three exclusive campaign/replay environment names. This old CLI
+scanned directories and wrote diagnostic rows; it did not own the complete
+family denominator or the current proof-consumer boundary. The only remaining
+current instruction referring to it was the witness-replay skill. Source,
+dynamic-include, guide and retained-report searches found no current executable
+consumer. No open process consumed the removed primary-worktree file.
+
+Its scientific responsibilities already have maintained owners:
+
+- `verification.scalar_coverage.FUSION` / `BRAIDING` bind the exact request,
+  complete returned inventory, positive members, required parent and witnesses.
+- `Witness.replay_pentagon`, `replay_pentagon_strata` and `replay_hexagon`
+  reconstruct and check the selected mathematical certificates.
+- `scalar_coverage_integration_test.py` exercises complete Vec(Z2) atlas,
+  Fibonacci main-slice and Vec(S3) empty-R consumers, including adverse
+  premises, mutated witnesses and retained reads without fresh algebra.
+
+`Witness.jl`, `SparsePoly.jl`, `Solve.jl`, the C8 owner and its complete consumer
+test are unchanged. No exact predicate, independent mathematical method,
+original proof or DB was removed. Historical scanner behavior remains available
+at its producing Git revision; it does not require a second current protocol.
+The corrected skill documents implemented trace-form distinct-point counting,
+the full selected denominator and the remaining common-mode equation-builder
+boundary. Replay is not an automatic independence or validity upgrade.
+
+Short solver/verifier contract and environment controls, lifecycle inventory,
+skill validation and diff checks pass. The affected complete native coverage
+qualification is still pending at this checkpoint; these short checks do not
+substitute for it. The separate ordinary gate frozen at `e21fdd25` qualifies
+the earlier structural-selection change, not this later retirement.
+
+Net executable removal is **1 file /118 lines**, leaving **453 /214,287**.
+This is a bounded obsolete-protocol cut, not a sufficient plan for the remaining
+whole-repository gap or P1-R closeout.

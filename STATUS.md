@@ -116,8 +116,8 @@ retains every session's disposition, contributions, failures and open questions.
 
 ### Repository contraction and scientific evidence
 
-The current census is **454 executable sources /214,405 lines**, including tests,
-against **300 /120,000**. The outstanding **154-file /94,405-line** gap has no
+The current census is **453 executable sources /214,287 lines**, including tests,
+against **300 /120,000**. The outstanding **153-file /94,287-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.
@@ -136,6 +136,12 @@ and the [modular owner and scalar stream](docs/reports/p1r-release-target-review
 Do not schedule their retirement again or treat old region sizes as savings.
 Source moves, smaller helper tests and repeated timing trials do not replace
 a material whole-responsibility change.
+
+The orphaned directory-sweep witness driver is removed in favor of the existing
+C8 complete-coverage consumers and native witness methods. Its independent
+mathematics and original evidence are unchanged. Short contract/environment
+controls pass; the affected full native coverage qualification remains due.
+See the [retirement scope](docs/reports/p1r-release-target-review-2026-09-21.md#standalone-witness-sweep-retirement--2026-09-27).
 
 ### Receiving and shared baseline
 

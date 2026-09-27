@@ -259,7 +259,7 @@ pass or a requirement to change the file.
 | [.agents/skills/program-target-comparison/SKILL.md](../../.agents/skills/program-target-comparison/SKILL.md) | 93 | Preserve target-aware comparison after blind evidence and unresolved alternatives. |
 | [.claude/skills/refutation-dossier/SKILL.md](../../.claude/skills/refutation-dossier/SKILL.md) | 79 | Confirmed stale executable/schema references; repair before use while retaining external-error proof requirements. |
 | [.claude/skills/ring-campaign/SKILL.md](../../.claude/skills/ring-campaign/SKILL.md) | 37 | [Reviewed unchanged](#bounded-enumeration-instructions--2026-09-26): existing 32-GB/time-first, denominator, typed-failure and conservative recovery instructions agree. |
-| [.claude/skills/witness-replay/SKILL.md](../../.claude/skills/witness-replay/SKILL.md) | 34 | Verify actual replay command and trust scope; do not infer independent generators from a process replay. |
+| [.claude/skills/witness-replay/SKILL.md](../../.claude/skills/witness-replay/SKILL.md) | 34 | [Corrected with the old sweep's retirement](p1r-release-target-review-2026-09-21.md#standalone-witness-sweep-retirement--2026-09-27): current C8/native callers, implemented trace-form counting, complete denominators and no automatic independence upgrade. |
 
 ### Host guides
 

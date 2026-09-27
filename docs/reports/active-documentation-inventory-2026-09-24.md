@@ -216,7 +216,7 @@ pass or a requirement to change the file.
 | [docs/design/external-source-snapshot-authentication-and-provenance-firewall.md](../../docs/design/external-source-snapshot-authentication-and-provenance-firewall.md) | 169 | [Reconciled](#external-comparison-and-benchmark-scope--2026-09-26): snapshot authentication protects source bytes, not today's implementation; source-informed research and blind comparison have distinct access. |
 | [docs/design/first-round-numerical-protocol.md](../../docs/design/first-round-numerical-protocol.md) | 2467 | Co-review actual numerical release data, accuracy, coverage and decision scope with numerical owner. |
 | [docs/design/kb-schema-and-implementation.md](../../docs/design/kb-schema-and-implementation.md) | 313 | [Reconciled](#classification-refinement-and-storage-boundaries): current research retention is separate from historical encoding and future product requirements; retired DAG/assembly protocols are not pending cuts. |
-| [docs/design/lattice-contract-consumer-requirements.md](../../docs/design/lattice-contract-consumer-requirements.md) | 657 | Check category-to-lattice and physical-to-numerics requirements against actual consumers. |
+| [docs/design/lattice-contract-consumer-requirements.md](../../docs/design/lattice-contract-consumer-requirements.md) | 657 | [Theory-facing scope reconciled](#category-consumer-inventory--2026-09-27): complete matrix NF/NFR and physical-claim separation replace pointed-only starting-state guidance; retire the duplicated old fork-gap queue. Numerical method/physical semantics retain owner co-review. |
 | [docs/design/lattice-model-authoring-template.md](../../docs/design/lattice-model-authoring-template.md) | 102 | Verify authoring fields and examples against the current physical model contract. |
 | [docs/design/lattice-model-contract-draft.md](../../docs/design/lattice-model-contract-draft.md) | 493 | Keep physical semantics distinct from target rationale, requests and evidence. |
 | [docs/design/lattice-model-v2-release.md](../../docs/design/lattice-model-v2-release.md) | 191 | Verify current authoring/consumer entrypoints and the stated qualification scope. |
@@ -1375,3 +1375,33 @@ owners and qualifications instead of scheduling duplicate implementation.
 This read-only disposition does not accept the issue's suggested framework,
 guarantee its proposed A2 construction, rerun the historical campaign, close a
 remote issue or supply receiving evidence.
+
+## Category consumer inventory — 2026-09-27
+
+The consumer-requirements guide still used its September 4–7 starting state
+as current implementation guidance: two initial pointed targets, deferred
+DMRG, and an old structural-v1/fork gap table. Current category readers and
+the already recorded ED/MPS integration contradict that inventory role.
+The guide now owns conditional information requirements and its worked
+examples; STATUS and the existing architecture/roadmap retain current
+capability, ownership and order. Original source reviews and their
+contributors remain attributed through the historical reports, not erased.
+The duplicated old gap queue is replaced by those existing owners, while
+the actual complete-H, coverage and symmetry requirements remain.
+
+The theory-facing input section now follows `read_category_input` and
+`prepare_category_run_task`: full scalar/matrix NF/NFR, original gauge and
+zeros, optional recorded group/module/basis information, usable complete
+validity with unknown identity, and explicitly uninterpreted research where
+allowed. None supplies missing unitary/pivotal/ribbon/physical structure or
+an automatic center identification. Group metadata is not a physical action.
+This is not a new numerical implementation, admission service or target profile.
+
+Six existing focused controls pass in **0.581 s**: complete ordered matrix
+navigation/zeros/unit blocks, actual representation-data/task/worker reading,
+absent/malformed optional information, unavailable physical interpretation,
+nonpositive inputs and original retained/task reads without a worker or
+inference. These are bounded public-contract controls, not fresh high-rank
+coherence, numerical-method or thermodynamic qualification. Scientific formulas
+and code blocks in the worked guide remain unchanged. Broader numerical/physical
+semantic review and combined all-active receiving remain open with their owners.

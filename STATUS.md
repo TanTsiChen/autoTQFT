@@ -104,13 +104,14 @@ theory batches, PRs #87–#92, are now merged on main `a115350a`, exactly the
 reviewed `29ce19ac` tree; their [publication return](docs/reports/theory-incremental-receiving-2026-09-24.md#published-receiving-return--prs-8792)
 records the source/character/modular/stream/intake/documentation scope and the
 explicit-zero N repair. Later sender increments remain outside that cutoff.
-Local theory integration preserves the later method-input implementations and
-replays seven incoming ledger events through the existing writer. All 18
-overlapping files are reconciled; 27 focused input/method controls pass and the
-executable tree is unchanged from the qualified sender head `f429132a`.
-The combined-head ordinary gate remains to be run before this local baseline
-is declared closed. This does not receive the later sender changes downstream
-or complete whole P1-A/P1-R.
+Local merge `74d92a2d` receives that main baseline, preserves later method-input
+implementations and replays seven incoming ledger events through the existing
+writer. All 18 overlapping files are reconciled; the executable tree is
+unchanged from sender `f429132a`. The 27 focused controls and full fixed-source
+G0/G1 pass (2,462.30 s, peak RSS 2,476,572,672 bytes, no swaps). This closes
+local baseline receiving, not downstream acceptance of later sender changes
+or whole P1-A/P1-R. The [local return](docs/reports/theory-incremental-receiving-2026-09-24.md#local-main-return-and-remaining-release-work--2026-09-26)
+records qualification and disposal of the single temporary source checkout.
 
 The next [complete splitting-proof simplification](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-splitting-proof-without-duplicate-associator-work)
 is qualified locally at `43ebae84`: the checked complete basis/tree equations

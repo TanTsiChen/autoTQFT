@@ -20,7 +20,10 @@ owns accepting commits, scope and checks; the [publication return](#published-re
 records the actual reviewed heads and merges. Do not rerun those closed batches
 or interpret historical pending paragraphs below as new work.
 
-The current committed sender implementation cutoff is `8b6020c5`. The
+The current sender integration baseline is `74d92a2d`, receiving main
+`a115350a` while preserving later implementation through `8b6020c5` and the
+related local test correction `a4805a62`. Its [local return](#local-main-return-and-remaining-release-work--2026-09-26)
+records combined-source qualification separately from downstream acceptance. The
 [explicit-zero N repair](p1r-release-target-review-2026-09-21.md#explicit-zero-n-boundary-repair--2026-09-26)
 is separately published on PR #89 as `a75d6337`, with dependent heads
 `8580dda2` (#90), `4a6b1355` (#91) and `29ce19ac` (#92). All four exact-head
@@ -45,7 +48,7 @@ do not merge unrelated work or overwrite the receiver's owned changes.
 | Retained selection and cross-program comparison | `0f71a32b`: [streamed checked inputs](p1r-release-target-review-2026-09-21.md#streaming-retained-category-inputs--2026-09-26); `10e7d17c`: [proved matrix pairs across programs](method-development-loop-2026-09-17.md#cross-program-matrix-research-comparison--2026-09-26) | Listing/selection, structured/generated NF/NFR parents, original proof joins and method-local accounting |
 | Complete product and representation construction | `fc5e988e`: [one product proposal](#complete-product-proposal-contraction--2026-09-26); `319fa77e` and `e1d831ae`: [one dihedral constructor and qualified controls](#representation-constructor-receiving--2026-09-26) | Complete scalar/matrix products, public family dispatch and unchanged group/module/basis/metric delivery; migrate direct calls, not original data |
 | Mathematical inputs and atomic method publication | `30b7e307`: [retained proof inputs](#retained-mathematical-method-inputs--2026-09-26); `7c57e174`: [publication before registration](#complete-method-input-publication-receiving--2026-09-26) | Authorized source-input reuse, malformed/failed writes, retry and manifest accounting |
-| Complete-coordinate and nonresult feedback | `c8180fc2`: [shared coordinate accounting](#complete-coordinate-feedback-receiving--2026-09-26); `b3f9f1f8`: [original exact-stage diagnostics](#recorded-nonresult-feedback-receiving--2026-09-26) | Missing matrix data, operational/nonresult diagnostics, explicit revision, authorized history and final accounting |
+| Complete-coordinate and nonresult feedback | `c8180fc2`: [shared coordinate accounting](#complete-coordinate-feedback-receiving--2026-09-26); `b3f9f1f8`: [original exact-stage diagnostics](#recorded-nonresult-feedback-receiving--2026-09-26); `a4805a62`: typed input-regression expectation replacing the obsolete message lock | Missing matrix data, operational/nonresult diagnostics, explicit revision, authorized history and final accounting |
 | Current guidance | Associated documentation commits after `447cbc15`, including the current source/qualification records | Co-review complete NF/NFR, actual module/command ownership, selected independent assurance, research versus future product protocols and the unchanged whole-repository goal |
 
 Use the linked affected qualifications; do not repeat large-category proofs,
@@ -67,6 +70,23 @@ replacement proposals and later accepting sources through existing records.
 This packet requests no new evidence copies and grants no merge/push authority.
 Theory owns the document reconciliation; other owners co-review affected
 semantics without inheriting theory's checkpoint.
+
+For the next receiving unit, review the later method-input/feedback/retention
+and comparison changes as one usable research chain, rather than isolated
+API additions. Use the existing large-input evidence and affected bounded
+controls; preserve NF/NFR, original coordinates and auxiliary proof subjects,
+operational nonresults, explicit revision, method-local accounting and unknown
+identity through an actual task/worker. Product/representation contraction and
+unused-declaration retirement may form a separate coherent owned delta where
+dependencies permit. The groups above are not independent cherry-pick recipes.
+Return the accepting source and validation scope; baseline synchronization in
+the sender does not supply independent receiving.
+
+At that same handoff, return the outstanding whole-responsibility replacement
+proposals described in [contraction coordination](#whole-repository-contraction-coordination).
+They are necessary for whole P1-R closure, not a prerequisite to accepting the
+usable research increment. No new numerical study, model campaign, memory
+system, approval layer or historical-data duplication is requested.
 
 ## Sources and scope
 
@@ -2379,8 +2399,45 @@ unreceived changes rather than repeating stale local-only publication status.
 
 Before the local integration commit, all 27 presented-input and method-admission
 controls pass in 1.044 s; lifecycle coverage, 73 scientific-reference bindings
-and diff checks pass. The full ordinary gate on the fixed combined source is
-the remaining baseline qualification, not a new category/model study or a
-whole P1-A/P1-R acceptance. Its result and temporary-source disposition are
-recorded below when complete. No completed DB, original proof, environment or
-other session's source is changed.
+and diff checks pass. The fixed combined source `74d92a2d` then passes the
+complete ordinary G0/G1 gate in **2,462.30 s**, exit **0**, maximum RSS
+**2,476,572,672 bytes**, with **zero swaps**. This includes 45 worker controls
+(486.205 s), 14 presented-input controls (0.623 s), all 46 method-research
+controls (1,213.771 s), and the final native development scientific kernel.
+The method suite has seven more controls than published main; its expected
+illegal-coefficient rejection is followed by the module's `OK`, not a test
+failure. No suite or native control is skipped to complete receiving.
+
+This closes local baseline receiving. It is not a new category/model study,
+downstream acceptance of the later sender delta or whole P1-A/P1-R acceptance.
+Subsequent plan/status/checkpoint edits are documentation and task records,
+not a different executable qualification. Their targeted diff, privacy,
+reference and ledger checks are separate from this fixed-head gate.
+
+The one worker exits successfully and its passive watcher is closed. After
+clean-worktree and open-file checks, the owned 92-MiB temporary source checkout
+is removed; `74d92a2d` and both parents remain recoverable in Git. Compressed
+gate output, terminal status and the small launch script remain at
+`WORK/theory-baseline-closeout.zUndG5`. No completed DB, original proof,
+environment or other session's source is changed. No remote push is made.
+
+The goal review retains the first agent-facing M3 and whole P1-A/P1-R endpoint;
+the starting source and selected work unit need refinement, not expanded
+mathematical promises. The old `ab5a9a7b` starting instruction and its four-task
+scope reconciliation are already past work; use merged baseline `74d92a2d`
+and the actual later receiving delta instead. The [roadmap order](../ROADMAP.md#sustained-execution-and-self-review)
+now prioritizes actual delivery of the qualified high-multiplicity research
+chain alongside whole-responsibility replacements and owner receiving. The
+optional R-on-proved-NF coupling is deferred as an automatic allocation: an
+existing dependent-R owner is not evidence of a missing release algorithm,
+and a new change requires a consequential complete-path benefit. Broader
+construction, completion, campaign and external questions retain their routed
+scientific scopes; none is silently declared complete.
+
+The checkpoint is shortened from repeated experimental chronology to the
+current unit, evidence entrances and remaining responsibilities. Original
+ledger events, reports and Git attribution remain intact. The still-missing
+whole-owner replacement plan and all-active semantic documentation review
+remain explicit release duties. No goal completion, numerical implementation,
+new model campaign, independent downstream acceptance or remote push follows
+from this planning refinement.

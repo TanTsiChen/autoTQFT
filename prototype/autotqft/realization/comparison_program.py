@@ -514,10 +514,15 @@ def compare_quantity(params, session):
         points, family, identities = [], None, set()
         union_refs = study.get('source_sector_analyses')
         direct_unions = isinstance(union_refs, list)
-        for original_key in study['request'].get('plans', study['request'].get('sector_analyses', [])):
+        unions = {ref['resource']: ref for ref in union_refs} if direct_unions else union_refs or {}
+        selected_keys = list(study['request'].get('plans', []))
+        if direct_unions:
+            selected_keys.extend(study['request'].get('sector_analyses', []))
+        # Each size keeps its own spectral source; a series may contain both.
+        for original_key in selected_keys:
             key = experiment_reference(size_matches[0]['resource'], {'resource': original_key})['resource']
-            if direct_unions:
-                union = experiment_reference(size_matches[0]['resource'], next(r for r in union_refs if r['resource'] == original_key))
+            union = experiment_reference(size_matches[0]['resource'], unions[original_key]) if original_key in unions else None
+            if union:
                 compared = read_numerical(union)
                 member = experiment_reference(union['resource'], {'resource': compared['request']['plans'][0]})['resource']
                 plan_name = experiment_reference(member, {'resource': 'plans/'+member.rsplit('/', 1)[-1]+'/request.json'})['resource']
@@ -538,14 +543,12 @@ def compare_quantity(params, session):
                 raise ValueError("A size comparison needs distinct instances of the same physical definition and couplings.")
             identities.add(identity)
             family = physical
-            if 'sector_analyses' in study['request']:
+            if union:
                 from autotqft.realization.conserved_sectors import spectral_screen
                 # The numerical reader already bound this union to its original
                 # physical model. Scope historical references once and use
                 # the original union, including its unretained prefix limits.
-                if not direct_unions:
-                    union = experiment_reference(size_matches[0]['resource'], union_refs[original_key])
-                spectrum = spectral_screen(read_numerical(union)['result'])
+                spectrum = spectral_screen(compared['result'])
                 source = {'status': spectrum['status'], 'sector_analysis': union}
             else:
                 selected = [run for run in runs if run["plan"] == key]
@@ -557,7 +560,7 @@ def compare_quantity(params, session):
                 genus=params.get("genus", 1),
                 numerical_summary=read_numerical(source["summary"]) if source.get("summary") else None)
             points.append({"plan": key, "instance": deepcopy(model["instance"]),
-                'availability': 'retained_sector_union' if direct_unions else request['availability'],
+                'availability': 'retained_sector_union' if union else request['availability'],
                 "run_status": source.get("status", "not_run"),
                 "prediction_status": view["status"], "hypothesis_analysis": view.get("hypothesis_analysis")})
             dependencies[key + ":plan"] = plan_ref

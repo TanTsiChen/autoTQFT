@@ -366,7 +366,7 @@ Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic
 topological order described by TQFT**, at the
 [topological comparison boundary](docs/design/first-round-numerical-protocol.md#topological-comparison-boundary).
 The **strict first numerical release is not qualified**. The earlier local
-completion judgment on `f8968e17` is withdrawn. Six fresh studies and their
+completion judgment on `f8968e17` is withdrawn. The earlier six cold studies and their
 independent finite arithmetic checks remain useful evidence, but they do not
 close autonomous cross-size research, ED/DMRG planning and all applicable
 topological-extraction obligations. The original task is reopened with its
@@ -376,18 +376,27 @@ unchanged. See the [acceptance correction](docs/reports/numerical-p1-autonomous-
 The composition repair and paired focused decision reviews now pass at their
 stated scopes. The fermion reviewer recommends a concrete costed continuation;
 the ordered control still justifies early stopping. These are retained-evidence
-reviews, not cold research qualification. Six replacement studies and ordinary
-G0/G1 are running on clean immutable `96ab8230`; all six acceptance decisions
-and overall release remain pending.
+reviews, not cold research qualification. Six replacement studies started on
+clean immutable `96ab8230`; its ordinary G0/G1 now passes in 2471.94 seconds.
+The new ordered-Ising endpoint passes independent small-ED, local/entropy and
+cross-size receiving and supports scoped conventional screening. The other
+five studies and final downstream acceptance remain open. The five research
+controllers subsequently exit because two additions to the shared Python
+environment trigger the execution environment guard; existing packages and
+the interpreter are unchanged. This is an operational interruption, with
+original contexts and compute jobs retained, not a scientific result. Separately, a real
+mixed-source comparison-consumer failure is repaired with 91 handoff tests
+passing. That downstream increment does not alter the running numerical role
+or computations. Overall release remains unqualified.
 
 | Capability | Qualified implementation and evidence | Remaining boundary |
 | --- | --- | --- |
 | Physical representation and ED | Finite local spaces, shared physical chain/JW ordering, supported charges and joint translation blocks; dense/sparse/matrix-free double-precision Hermitian solves. Standard SLEPc block LOBPCG and generalized-Davidson recovery reuse retained initial spaces. Complete small ED and independent QuSpin controls qualify finite correctness. | Pair convergence, lowest-k correctness, window truncation and manifold selection remain separate. QuSpin is not a production dependency. |
-| Low-energy manifolds, GSD and gap | Adaptive windows, competing q, sector accounting, splitting/exterior-gap uncertainty and geometry-aware size analysis. Full-charge spectra and momentum unions now compose directly in one size comparison; a reproduced public-API regression and 33 affected controls pass against small full ED. | The six studies compare geometries but perform no declared spectral scaling fit. Meaningful autonomous two-dimensional trend planning remains incompletely qualified. The composition repair does not establish that behavior; no universal fit or thermodynamic certificate is required. |
+| Low-energy manifolds, GSD and gap | Adaptive windows, competing q, sector accounting, splitting/exterior-gap uncertainty and geometry-aware size analysis. Full-charge spectra and momentum unions now compose directly in one size comparison; a reproduced public-API regression and 33 affected controls pass against small full ED. | The original six studies compare geometries but perform no declared spectral scaling fit. Meaningful autonomous two-dimensional trend planning remains incompletely qualified. The composition repair does not establish that behavior; no universal fit or thermodynamic certificate is required. |
 | Finite DMRG | Native TeNPy two-site MPO/MPS calculations, retained-MPS warm starts, supported charges, orthogonality references, sweep/variance diagnostics, ED comparison and explicit native-checkpoint stopping. Actual general fermion research uses safe stops after reviewing persistent truncation and sweep output. | Native stability and safe retention do not certify state or observable accuracy. Parameters remain agent choices; saved environments, live parameter editing and out-of-core DMRG are not implemented. |
 | Entropy, TEE and dimensions | ED/native physical-region entropy, finite KP/LW subtraction, state/refinement/region/size comparisons and empirical intercept fits; target-free conditional dimensions from measured S. | Geometry and length-scale applicability remain necessary. A finite constant is not bulk TEE, and S-derived dimensions are dependent evidence. |
 | MES, S and relative T | Standard-optimizer MES with direct contraction checks, finite Gram metrics and qualified cut/action routes; complete complex comparisons retain label, vacuum, cycle, phase and leakage information. | Unidentified two-cut overlaps and graded translations are not S/T. Cross-size correspondence needs physical justification. Interacting MPS bond/MES/action precision remains consequential. |
-| Agent and runtime | One general numerical role selects ED/DMRG work, reuses states, reviews waiting/running jobs on a clock, collects original output and freezes scoped analysis. Same-host inference recovery and actual C fault/reconnection controls pass. All 93 scientific C jobs are terminal and collected, with reservations released. | Overall autonomous acceptance is reopened. Explaining finite-size limits does not qualify a decision to defer a useful next calculation. Only the fresh honeycomb-boson study uses DMRG, at one size; the six studies do not demonstrate autonomous multi-state MPS modular extraction. Earlier assisted episodes remain explicit. |
+| Agent and runtime | One general numerical role selects ED/DMRG work, reuses states, reviews waiting/running jobs on a clock, collects original output and freezes scoped analysis. Same-host inference recovery and actual C fault/reconnection controls pass. All 93 scientific C jobs from the original six studies are terminal and collected, with reservations released. | Overall autonomous acceptance is reopened. Explaining finite-size limits does not qualify a decision to defer a useful next calculation. Only the original honeycomb-boson study uses DMRG, at one size; that campaign does not demonstrate autonomous multi-state MPS modular extraction. Earlier assisted episodes remain explicit. |
 | Output and feedback | Independent target comparison and actual lattice-proposer feedback preserve original measurements, all branches and uncertainty. An actual target-free finding reaches one complete verified exact category through an existing informed mathematical task, then independent physical interpretation and comparison. | Compatible witness, exact identity, unique identification and Hamiltonian realization remain distinct. No complete classification or numerical category-validity Boolean is supplied. |
 
 New research inputs hide answer-bearing names, target TQFTs and reference

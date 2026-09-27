@@ -401,8 +401,9 @@ production validator or transport mechanism is introduced.
 The six replacement studies are launched on clean immutable `96ab8230`, using
 the same general question and original physical inputs, with no states,
 history, model names, reference answers or evaluator criteria. Their new
-outputs are `case-020` through `case-025`; all acceptance remains pending.
-Ordinary G0/G1 runs separately through C on that same commit. The developer
+outputs are `case-020` through `case-025`. Ordinary G0/G1 runs separately through
+C on that same commit and subsequently passes in 2471.94 seconds, with unchanged
+source, stopped processes and sampled peak RSS 3794567168 bytes. The developer
 continues independent focused work while the studies run. The old six-case
 observations below are historical evidence, not the new campaign or current
 release authority.
@@ -443,6 +444,63 @@ resources in 35.438 seconds. The 20694848608 logical duplicate bytes are not a
 claim of equal recovered physical capacity; observed free space remains small
 and requires monitoring. No active job or original scientific evidence is
 deleted.
+
+Continued focused receiving finds a downstream composition defect: the target
+comparison treats every point as a sector union when a size study contains
+both ordinary experiments and unions. An actual tiny ED/history/worker control
+reproduces `StopIteration`. The existing consumer now resolves each point's
+own source, preserving unavailable instances, original unions and their
+incomplete-sector or unretained-prefix limits. All 91 handoff tests pass; the
+final single-read cleanup passes the same suite in 19.486 seconds. No new
+solve, schema, anchor or wrapper is introduced. This
+comparison-only increment does not change the blind role or any running
+numerical computation; final downstream receiving must use the repaired
+consumer.
+
+The new ordered-Ising study finishes autonomously in 2424.87 seconds with four
+solves, eleven measurements and three analyses. It compares 3x3 and 3x4 tori,
+an open 3x3 system, and a 4x4 torus, distinguishing doublet tunneling from the
+external excitation separation. Full local projected matrices, symmetry
+characters, magnetized combinations and their entropy contrast support a
+conventional-order explanation. It explicitly declines to assign TEE or S/T
+to that locally distinguishable doublet; this is a supported screening stop,
+not a claim of universal absence of coexistence with intrinsic order.
+
+Public receiving preserves all 82 JSON files, resolves 17 report links and
+verifies cold common-role inputs and collection of all four jobs. Independent
+small full ED agrees on the entire 512-state spectra and selected ground spans;
+literal Hamiltonian action on sixteen columns of each larger result has maximum
+residual 9.73e-12. Eleven original local/entropy measurements agree within
+8.41e-14, and all 28 retained spectral size/prefix subtractions agree. This
+receiving takes 0.476 seconds with 283574272-byte process peak. It does not
+certify the sparse 4x4 lowest indices: the agent preserves that limitation and
+bases its screening conclusion on complete smaller spectra and direct local
+evidence. Final downstream feedback remains separate; the other five new
+studies and overall release remain open.
+
+The generic coordinate-prefix experiment also finds exact retained-prefix
+cardinalities in 0.308 seconds for 10518300 original physical coordinates.
+Heterogeneous local dimensions, unordered subsets and coordinates beyond
+64 bits agree with independent tuple counts. This is a small integer planning
+calculation, not a new physical algorithm or a complete memory estimate. The
+native contraction profile is still waiting for shared physical resources;
+no estimator change is justified solely by this count.
+
+The five remaining research hosts subsequently exit on the same execution
+environment check; this is not a provider-limit failure. The shared Python
+environment has gained `igraph` and `texttable`, while every originally
+recorded package version/record and the interpreter are unchanged. C compares
+the entire installed set, so even the queued focused profile is affected.
+Already launched numerical processes keep running independently. Original
+requests and sources are not edited, and no completed output becomes a
+negative physical result. Recovery requires checking the added packages'
+other users and original public contexts, rather than removing shared packages
+blindly, weakening evidence checks ad hoc or repeating active calculations.
+The operational interruption remains separate from scientific qualification.
+All five interrupted public research contexts reopen against their original
+task and C connection, retaining their jobs and 59, 59, 42, 46 and 35 resources,
+respectively. That recovery preflight does not resume computation or alter
+either runtime or scientific evidence.
 
 ### Withdrawn first-release closeout: historical evidence
 

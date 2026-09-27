@@ -1286,9 +1286,24 @@ The immediate execution order is:
    the six fresh studies; documentation corrections alone do not launch them.
    Independent focused development continues during any long E2E.
 
-Six replacement cold studies and ordinary G0/G1 are now running on common clean
-`96ab8230`. Existing qualified small ED/MPS and physical-action controls are
-reused at their actual scopes; all new autonomous acceptance is pending.
+Six replacement cold studies started on common clean `96ab8230`; its ordinary
+G0/G1 now passes. The new ordered-control endpoint has independent small-ED,
+measurement and size-series receiving; remaining studies and final delivery
+are still open. A downstream mixed-source comparison defect is also repaired
+and passes all 91 handoff tests, without changing the numerical studies.
+Existing qualified small ED/MPS and physical-action controls are reused at
+their actual scopes. Final acceptance must include the corrected consumer;
+passing arithmetic or an individual screening decision does not close the
+whole goal.
+
+An additive change to the shared environment subsequently interrupts the five
+remaining research controllers and the queued focused-profile driver. Existing
+dependencies and the interpreter are unchanged; the guard compares the entire
+installed-package set. Preserve original requests and outputs, establish the
+new packages' active dependencies before restoring an environment, and recover
+the same public research contexts without new scientific instructions. Do not
+rewrite completed evidence or blindly repeat active solves. This operational
+recovery does not reduce any scientific acceptance requirement.
 
 The approved follow-through began at local numerical delivery `7afc78d1`.
 Its finite-method and representative-study evidence remains a reference to

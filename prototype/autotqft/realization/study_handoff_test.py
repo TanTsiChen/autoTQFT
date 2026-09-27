@@ -1283,6 +1283,61 @@ class StudyHandoffTest(unittest.TestCase):
             self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), 5)
         self.assertEqual(original, {p: p.read_bytes() for p in original})
 
+    def test_target_size_comparison_composes_experiments_and_historical_unions(self):
+        numerical, _, _, sizes = self.sector_union_study()
+        physical = numerical.numerical_session.document
+        history = handoff.blind_history(handoff.reopen_numerical(numerical.run_root, physical), physical)
+        prepare_task(self.root / 'proposal/lattice/revisions/r0001/model.json', self.root / 'mixed-input',
+            numerical.numerical_session.policy, history=history, history_run=numerical.run_root)
+        continued = Worker(self.root / 'mixed-run', 'numerical-study', numerical_task=self.root / 'mixed-input')
+        call = lambda verb, **params: continued.dispatch('numerical-study.'+verb, params)
+        direct = call('create_experiment', shape=[1, 1], reason='Complete small physical space.')['experiment_id']
+        self.assertEqual(call('run', experiment_id=direct)['status'], 'computed')
+        unavailable = call('create_experiment', shape=[9, 9], reason='Retain an uncomputed instance.')['experiment_id']
+        comparisons = []
+        for size in sizes:
+            original = json.loads(numerical.numerical_session.resources[size['resource']])
+            union = 'history/s0001/'+original['request']['sector_analyses'][-1]
+            compared = call('compare_sizes', experiment_ids=[direct, unavailable], sector_analyses=[union], qs=[1],
+                reason='Combine an ordinary spectrum and a historical union without changing their coverage.')
+            comparisons.append((compared['resource'], union))
+        call('analyze', observations='Mixed source types at distinct physical sizes.',
+             limitations='No fit, ground manifold or phase claim.', next_questions='Preserve every source downstream.')
+        continued.checkpoint()
+        protected = {p: p.read_bytes() for p in continued.run_root.rglob('*') if p.is_file()}
+        from autotqft.realization import dense_reference, low_energy
+        with patch.object(dense_reference, 'solve', side_effect=AssertionError('No repeated ED')), \
+             patch.object(low_energy, 'solve_sector_dense', side_effect=AssertionError('No repeated sector ED')):
+            worker = self.quantity_worker(numerical_run=continued.run_root)
+            session = worker.comparison_session
+            for (resource, union), expected in zip(comparisons,
+                    ('finite_spectral_estimates_available', 'ordered_spectrum_unresolved',
+                     'prefix_not_returned', 'prefix_not_returned')):
+                result = worker.dispatch('target-comparison.compare_quantity', {
+                    'quantity': 'closed_surface_dimension', 'prediction': 'inputs/interpretation.json',
+                    'observation': 'inputs/'+session.index['numerical_resources'][resource]['name']})
+                record = json.loads(session.resources[result['resource']])
+                points = record['hypothesis_series']
+                self.assertEqual([p['plan'] for p in points], [direct, unavailable, union])
+                self.assertEqual(points[0]['availability'], 'ready')
+                self.assertAlmostEqual(points[0]['hypothesis_analysis']['returned_internal_splitting'], 10.)
+                self.assertEqual(points[1]['run_status'], 'not_run')
+                self.assertNotEqual(points[1]['availability'], 'ready')
+                self.assertEqual(points[2]['availability'], 'retained_sector_union')
+                self.assertEqual(points[2]['hypothesis_analysis']['status'], expected)
+                if expected == 'finite_spectral_estimates_available':
+                    self.assertAlmostEqual(points[2]['hypothesis_analysis']['returned_exterior_gap'], 1.)
+                    self.assertAlmostEqual(points[2]['hypothesis_analysis']['returned_internal_splitting'], 4.)
+                else:
+                    self.assertFalse(points[2]['hypothesis_analysis']['finite_gap_resolved'])
+                deps = record['data_dependencies']
+                self.assertEqual(deps[direct+':prefixes']['resource'], 'runs/'+direct+'/prefixes.json')
+                self.assertEqual(deps[union+':sector_analysis']['resource'], union)
+                self.assertIsNone(record['bulk_gap']); self.assertIsNone(record['ground_state_degeneracy'])
+            worker.dispatch('target-comparison.assess', comparison_args(worker)); worker.checkpoint()
+            self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), 4)
+        self.assertEqual(protected, {p: p.read_bytes() for p in protected})
+
     def test_target_size_comparison_keeps_complete_fixed_charge_unions_restricted(self):
         numerical, anchors, unions, sizes = self.sector_union_study(fixed_charge=True)
         worker = self.quantity_worker(numerical_run=numerical.run_root)

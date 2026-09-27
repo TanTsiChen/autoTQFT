@@ -234,6 +234,13 @@ does not authorize execution; adaptation is an explicit new proposal, not an
 alias. The [research policy](docs/design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 owns confinement, feedback and typed nonresults.
 
+The [standard-module study](docs/reports/method-development-loop-2026-09-17.md#standard-group-modules-through-confined-research--2026-09-27)
+now qualifies a reusable confined construction from supplied exact group
+modules: complete rank-5/multiplicity-2 A5 N/F/R, fresh-session A4 reuse,
+adverse controls and actual task/worker reads. This adds no fixed-family
+production module or autonomous GAP permission; it establishes neither
+novelty, physical qualification nor whole-repository P1-R contraction.
+
 The program/verb's `describe` supplies its actual finite family denominator;
 symmetry, extension and orbit queries cover less than the construction API.
 Parameter counts are not category counts. Malformed no-ID requests are

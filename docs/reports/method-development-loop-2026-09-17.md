@@ -1501,3 +1501,76 @@ not physical contraction or whole P1-R completion. End this unit at the actual
 consumer and receiving handoff, not another basis optimization. The sufficient
 whole-responsibility replacement plan, later independent receiving and joint
 release duties remain open.
+
+## Standard group modules through confined research — 2026-09-27
+
+Against `cbdb2add`, a bounded inquiry tests whether exact modules from a
+standard group tool can reach complete category verification without another
+fixed-family repository constructor. The alternative was more local tuning
+of the already delivered splitting-basis interface. This is disclosed,
+scripted developer research, not a live-model or source-blind yield study.
+
+GAP supplies A5 irreducibles of dimensions **1,4,5,3,3**, over the recorded
+standard cyclotomic embedding. Its
+[irreducible-representation interface](https://gap-system.github.io/gap/doc/ref/chap71_mj.html)
+and [exact cyclotomic arithmetic](https://gap-system.github.io/gap/doc/ref/chap18_mj.html)
+are proposal tools, not category acceptance. The existing optional Oscar/GAP
+environment is reused; GAP is not added to the ordinary runtime or method
+permissions. Module acquisition remains the disclosed developer-side step.
+
+The Python reference uses existing tensor mathematics. A separate untrusted
+Julia/Nemo method, using only the already allowed exact packages/codecs,
+checks the full group/module laws, character denominator, Reynolds Hom bases,
+binary decompositions and all tensor-tree changes. It emits every N/F/R
+coordinate, including zeros, plus candidate injection bases. The existing
+canonical verifier independently checks complete category validity and all
+auxiliary premises; no constructor verdict or extra acceptance path is added.
+
+Qualification and observed costs:
+
+- A5 has **rank 5 /maximum multiplicity 2**, **65 N /3,458 F /68 R**.
+  The complete braided proof is `PROVED`; the splitting certificate covers
+  **489 triple blocks /216,000 scalar equalities**, with requested braiding
+  checks retained. Every N/F/R value, label and indexing convention agrees
+  exactly between the two constructions. This is not a generic equivalence
+  solver result or a novelty claim.
+- GAP generation/export takes **2.680 s**, **16.70 s** including cold process
+  startup, peak RSS **2,019,262,464 bytes**. Python construction takes
+  **92.652 s**; construction/proof/read process **139.87 s**, peak
+  **2,666,758,144 bytes**. Its final operational-summary writer initially
+  rejects floating timing values; the positive proof was already persisted
+  and is recovered by read-only reopen, not repeated algebra.
+- The actual confined method takes **49.830 s** including native startup;
+  shared completion/verification/retention takes **39.856 s**. Whole worker
+  process **91.19 s**, peak **2,592,112,640 bytes**, zero swaps. These are
+  selected end-to-end observations, not a general language-speed claim.
+  Two earlier Nemo API mistakes remain recorded as implementation failures
+  (**23.521 /23.446 s**), without candidates or false mathematical negatives.
+- An authorized new session reuses the unchanged method on different A4
+  modules: complete multiplicity-two N/F/R is proved (**28.871 s** execution,
+  **34.346 s** validation). A corrupted unit module produces an implementation
+  failure (**25.415 s**), not a category counterexample. Removing one zero F
+  coordinate gives `INPUT_INCOMPLETE` (**23.030 s**); changing R gives
+  `DISPROVED` (**39.351 s**). Both original negative receipts reopen.
+- The real category/task/lattice-worker path reads all **14 resources /439
+  pages** in **0.258 s**, without construction or a backend launch. All seven
+  original result files /908,415 bytes remain unchanged. Identity stays
+  `not_computed`. Sender consumer qualification is not independent receiving.
+
+This yields a reusable **research method**, not an A5 production adapter,
+autonomous GAP access, general finite-group performance qualification, a new
+category, UMTC or microscopic realization. Method source and failed attempts,
+complete positive/negative evidence, exact module inputs and compact summaries
+remain in `WORK/theory-group-modules.PhF18G`; the qualified method is
+`method-qualified/group-modules@1`, reusable through the existing method-root
+contract. The producing repository source is recoverable at `cbdb2add`, and
+the optional environment remains `WORK/theory-library-probe.eWudmEom` plus
+the existing shared exact-verifier/Python environments. The temporary frozen
+checkout and temporary downstream task/worker copies are removed after use.
+
+Conclude this unit here: no larger alternating-group sweep or further local
+timing work follows automatically. No production executable is added, moved
+out of the census or removed: **450 files /212,572 lines remains unchanged**.
+Useful extensibility does not supply the still-missing sufficient whole-owner
+P1-R replacement plan. Independent receiving, that structural work and joint
+first-release duties remain open.

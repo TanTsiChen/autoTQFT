@@ -171,7 +171,7 @@ pass or a requirement to change the file.
 | [CONTRIBUTING.md](../../CONTRIBUTING.md) | 159 | [Reviewed unchanged](#design-authority-and-validation-guidance--2026-09-26): current scoped contribution/validation boundaries. |
 | [PROJECT_CONTINUITY.md](../../PROJECT_CONTINUITY.md) | 965 | [Theory continuity reconciled](#theory-continuity-and-language-boundaries--2026-09-27): complete witness/reduction research, completed-proof versus attempt bindings, and workload-specific migration; repeated theory rules contracted. Full guide read; unchanged numerical/full-chain sections still require their owners' semantic acceptance. |
 | [README.md](../../README.md) | 202 | [Reviewed unchanged](#source-only-theory-setup-and-formal-run-lifecycle--2026-09-27): first matrix research scope, qualified versus received work, current stage owners and scoped assurance agree with the maintained chain. |
-| [STATUS.md](../../STATUS.md) | 1615 | Keep qualified scope and actual receiving status; contract repeated experiment chronology into evidence links. |
+| [STATUS.md](../../STATUS.md) | 1615 | [Theory current-state owner reconciled](#one-theory-current-state-owner--2026-09-27): retain qualified capabilities, finite results, unresolved claims and actual acceptance; route implementation chronology to existing evidence. The full-chain/numerical block is unchanged and still requires owner co-review. |
 | [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) | 2164 | [Theory chain reconciled](#current-theory-architecture-and-retained-input-chain--2026-09-26): direct owners, recorded-input scope and justified native boundaries. The preserved full-chain/numerical block still needs its owner co-review; this is not all-owner completion. |
 | [docs/BENCHMARK_STRATEGY.md](../../docs/BENCHMARK_STRATEGY.md) | 542 | [Reconciled](#external-comparison-and-benchmark-scope--2026-09-26): actual research accounting versus proposed collection/promotion protocols; no automatic model contest or whole-union prerequisite. |
 | [docs/CANDIDATE_SEARCH_DESIGN.md](../../docs/CANDIDATE_SEARCH_DESIGN.md) | 269 | [Proposal/composition reconciliation](#complete-composition-and-proposal-accounting): complete matrix NF/NFR support, narrower family interface, preserved subcategory profiles and closed-study contraction. |
@@ -1588,3 +1588,40 @@ qualification; executable census remains **450 /213,841**. No scientific
 input, predicate, environment, model allocation, other worktree or receiving
 state changes. The sufficient whole-P1-R replacement plan, remaining active
 documentation and actual later receiving remain open.
+
+## One theory current-state owner — 2026-09-27
+
+Against `97862ccd`, reconcile the entire theory prefix and contraction/nonclaims
+tail of `STATUS.md`. Keep current capability, scientific scope and actual
+receiving together; remove repeated commit/test chronologies and duplicated
+execution rules in favor of their existing reports, roadmap and architecture.
+`4d964adc` and later sender deltas remain explicitly unreceived. The campaign's
+original contribution, scalar-only delivered presentations, subsequent matrix
+interface repair and unresolved identity/novelty remain distinct. The two old
+cohort roots' current-format availability gap remains visible.
+
+Rechecking the cited complete costs also corrects a boundary in the prior
+summary: the rank-21 quotient takes 407.353 s from proposal through final reads
+and 409.10 s for the whole process, not 407.35 s for the whole process. The
+rank-11 CG verification/preparation comparison now points directly to the
+splitting-basis study that measures it. No measurement or scientific result
+is changed.
+
+All 22 headings, seven scientific capability/result tables, the Z5 finite
+partition and the nonclaims section remain unchanged. The complete 614-line
+full-chain/numerical section is byte-identical; preserving it does not provide
+new semantic approval of its current-state assertions. Theory-owned prose
+contracts from 677 to 513 lines, and the full file from 1,291 to 1,127 lines.
+Current executable counts remain 450 /213,898; this is not physical P1-R
+contraction, a new high-rank capability or release acceptance.
+
+The alternative bounded implementation inspection supplies no qualified
+replacement: zero-tool proposal and DSH have different information-access
+contracts, independent matrix equation generation is assurance rather than
+duplicate orchestration, and the scalar-attempt region was already reviewed.
+No new adapter, protocol, model run, native gate, source copy or experimental
+output follows. Source/other-owner preservation, all 467 local links/anchors in
+the three changed documents, lifecycle, ledger, diff and 20 privacy controls
+pass; they qualify only this documentation unit. Whole-owner
+replacement planning, the remaining active-document/other-owner review and
+actual receiving continue as open duties.

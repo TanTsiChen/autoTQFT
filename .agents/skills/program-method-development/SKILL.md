@@ -121,6 +121,8 @@ can read selected parents with `input_files` and calculate the full gauge;
 the model need not transcribe its matrices. Only recorded reports in this run
 are selectable, not arbitrary paths. Reports remain untrusted inputs: complete
 parent proofs and exact witness checking are still required.
+Comparison, feedback and ledger tool responses omit the matrix payload; the
+on-disk ledger retains the actual supplied witness and proof references.
 Witness checking avoids gauge search; a failed witness is unresolved, not
 `DISTINCT`. Do not launch pair solving merely because validity proofs exist.
 

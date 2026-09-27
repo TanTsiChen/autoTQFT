@@ -140,10 +140,13 @@ class Worker:
             return []
 
     def ledger_view(self, _params):
-        """The ledger without local tracebacks (those stay in the on-disk copy)."""
+        """The ledger without local tracebacks or repeated exact witness payloads."""
         view = dict(self.ledger)
         view["errors"] = [{k: v for k, v in e.items() if k != "traceback"}
                           for e in self.ledger["errors"]]
+        if "matrix_comparisons" in view:
+            from autotqft.search.programs.validate import matrix_comparison_view
+            view["matrix_comparisons"] = [matrix_comparison_view(row) for row in view["matrix_comparisons"]]
         return {"authority": AUTHORITY, **view}
 
     def checkpoint(self):

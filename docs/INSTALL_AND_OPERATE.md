@@ -810,6 +810,10 @@ implicitly: a braided proof is not an accepted fusion-only input here.
 
 Every attempt is in `worker/ledger.json` under `matrix_comparisons`, with
 its exact endpoints, stage and measured Python/native CPU and wall time.
+Comparison, feedback and ledger tool responses keep outcomes and proof
+references without repeating the full supplied gauge; the on-disk ledger
+retains the actual exact input. This is a response projection, not loss of
+proof data or a new historical format.
 Admitted comparisons, including failed witnesses, remain recorded; malformed
 or unavailable witness inputs are refused before attempt registration.
 Feedback exposes the comparisons

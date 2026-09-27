@@ -348,7 +348,11 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
                     patch.object(subprocess, "Popen", side_effect=AssertionError("report granted a proof")):
                 result = _call(worker, "compare_matrix", request)
             parent.assert_called_once()
-            self.assertEqual(result["supplied_witness"], witness)
+            self.assertNotIn("supplied_witness", result)
+            self.assertEqual(worker.ledger["matrix_comparisons"][0]["supplied_witness"], witness)
+            self.assertNotIn("supplied_witness", worker.dispatch("ledger", {})["matrix_comparisons"][0])
+            self.assertEqual(json.loads((Path(root) / "worker/ledger.json").read_bytes())[
+                "matrix_comparisons"][0]["supplied_witness"], witness)
             self.assertEqual((result["outcome"], result["stage"]), ("unresolved", "parents"))
             self.assertIsNone(result["record"])
             report_file = Path(root) / report["path"] / "report.json"
@@ -1786,7 +1790,8 @@ def construct(p):
             supplied = _call(worker, "compare_matrix", dict(request,
                 supplied_witness=reports[0]["path"] if braided else witness))
             self.assertEqual(supplied["outcome"], "EQUIVALENT", supplied)
-            self.assertEqual(supplied["supplied_witness"], witness)
+            self.assertNotIn("supplied_witness", supplied)
+            self.assertEqual(worker.ledger["matrix_comparisons"][supplied["ordinal"] - 1]["supplied_witness"], witness)
             report_file = Path(tmp) / reports[0]["path"] / "report.json"
             original_report = report_file.read_bytes()
             report_file.write_bytes(b'{"outcome":"DISTINCT"}')
@@ -1810,11 +1815,13 @@ def construct(p):
                 supplied_witness=reports[1]["path"] if braided else wrong))
             self.assertEqual(rejected["outcome"], "unresolved", rejected)
             self.assertEqual(rejected["kernel_outcome"], "INDETERMINATE")
-            self.assertEqual(rejected["supplied_witness"], wrong)
+            self.assertNotIn("supplied_witness", rejected)
+            self.assertEqual(worker.ledger["matrix_comparisons"][rejected["ordinal"] - 1]["supplied_witness"], wrong)
             identical = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[1]]*2, supplied_witness=witness))
             self.assertEqual((identical["outcome"], identical["stage"]), ("unresolved", "parents"))
             feedback = _call(worker, "feedback", {"name":"matrix-pair"})
             self.assertEqual(len(feedback["matrix_comparisons"]), 9)
+            self.assertTrue(all("supplied_witness" not in row for row in feedback["matrix_comparisons"]))
             self.assertIsNone(feedback["selected_partition"])
             self.assertEqual(feedback["counts"], {"complete_verified_identity_unresolved":4, "invalid_output":1})
             with patch.object(subprocess, "Popen", side_effect=AssertionError("partition ran algebra")), \

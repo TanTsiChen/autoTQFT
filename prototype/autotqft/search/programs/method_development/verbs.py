@@ -1204,7 +1204,7 @@ def feedback(params, worker, program):
             "concluded": concluded,
             "counts": counts, "experiments": rows,
             "selected_partition": partition,
-            "matrix_comparisons": [pair for pair in worker.ledger.get("matrix_comparisons", [])
+            "matrix_comparisons": [VALIDATE.matrix_comparison_view(pair) for pair in worker.ledger.get("matrix_comparisons", [])
                 if any(endpoint["candidate_record_id"] in selected_ids
                        for endpoint in pair["endpoints"])],
             "classes": {"experiment": EXPERIMENT_CLASSES, "outcome": OUTCOME_CLASSES},

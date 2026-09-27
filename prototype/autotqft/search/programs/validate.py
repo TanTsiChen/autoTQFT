@@ -426,6 +426,11 @@ def read_matrix_partition(run_root, candidate_record_ids, categorical_profile,
         selected_scope_only=True, global_identity_computed=False, novelty_assessed=False)
 
 
+def matrix_comparison_view(entry):
+    """Keep outcomes and proof references in tool responses, not full gauge matrices."""
+    return {key: value for key, value in entry.items() if key != "supplied_witness"}
+
+
 @parameters({
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -556,4 +561,4 @@ def compare_matrix(params, worker, program):
         entry.update(seconds=round(time.monotonic()-started, 6), cpu_seconds=round(time.process_time()-cpu0, 6),
                      native_cpu_seconds=round(_children_cpu_seconds()-native0, 6))
         worker.checkpoint()
-    return {"authority": AUTHORITY, **entry}
+    return {"authority": AUTHORITY, **matrix_comparison_view(entry)}

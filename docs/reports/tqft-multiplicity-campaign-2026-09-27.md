@@ -358,3 +358,39 @@ The multiplicity anatomy of the proved categories set the method's limits:
 The demonstrated reach is rank 4 with multiplicity 2. Degenerate braid spectra
 and non-commuting junction actions are what prevent a universal canonical
 basis at multiplicity 3.
+
+## Session 12 (2026-09-28): the condensation web
+
+Session 12 built an étale-algebra finder that works from F and R rather than
+from modular data. For a candidate bosonic object it solves the algebra
+equations from F and R, checks an explicit separability section, and builds the
+local-module F and R by splitting free modules and recoupling balanced bases.
+It also added a diagonal Z2 condensed fiber product of two verified inputs. The
+enumerator is a tested partial implementation, not the complete one the brief
+asked for. The session regenerated seven proved seeds by method reuse, which
+are re-proofs and not new categories, and proved three new children.
+
+| Seed | Candidate objects | Witnessed algebras | Obstructed | Unresolved | Children proved |
+| --- | --- | --- | --- | --- | --- |
+| D(S3) | 9 | 6 | 1 | 2 | 2 |
+| D^omega(A4), each twisted class | 20 | 4 | 2 | 14 | 0 |
+| Vec(V4)^Z3 | 16 | 2 | 8 | 6 | 0 |
+| SU(3)_6/Z3 mirror seed | 1 | 1 | 0 | 0 | 0 |
+| Ising bilayer, torsor 0 | 5 | 5 | 0 | 0 | 0 |
+| Rank-22 bilayer gauging, torsor 0 | 2 | 2 | 0 | 0 | 0 |
+
+The obstructions are exact. In D(S3) the object 1+sign+std+c0 gives the unit
+ideal, so no algebra exists on it; the other obstructions are unequal dual
+multiplicities. The new proofs:
+
+- **Non-abelian condensations of D(S3).** The algebras 1+std and 1+c0, each
+  with a 2-dimensional summand, give rank-4 multiplicity-free children with
+  27 F each. Both PROVED in about 24 s, match toric-code S and T under the
+  identity permutation, and compare EQUIVALENT to each other.
+- **Condensed fiber product.** Condensing 1+(sign,e) in D(S3) times the proved
+  rank-4 child gives rank 8, multiplicity-free, 2,623 F. It PROVED in 35 s. Its
+  modular data match D(S3) and the even scalar Z2 zests, and the braided
+  comparison with D(S3) is unresolved after 120 s.
+
+Unfinished parts are exhaustive gauge quotients for repeated summands, the A4
+children, the second Ising torsor and the full crossmatch with session 08.

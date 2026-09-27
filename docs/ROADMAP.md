@@ -277,13 +277,15 @@ case before releasing the tools. A new model run needs an unanswered question,
 declared information access, a strong mathematical baseline and complete
 outcome/cost accounting, not a fixed LLM share or promised advantage.
 
-The proposed R-on-proved-NF method-consumer study is conditional, not the
-automatic next release gate. The qualified dependent-R execution already
-exists; first determine whether repeated NF proof dominates a useful research
-loop and whether using that owner materially improves the complete path.
-Preserve the exact parent/gauge and require fresh full verification for changed
-NF. Conclude or defer if there is no consequential missing capability or gain;
-do not let this investigation postpone current delivery or whole P1-R.
+The R-on-proved-NF method-consumer extension is **deferred** after the
+[existing-run cost review](reports/method-development-loop-2026-09-17.md#fixed-nf-braiding-consumer-cost-decision--2026-09-27).
+The two complete real-agent studies do not establish repeated fusion proof as
+the dominant cost; the qualified dependent-R owner already exists. Reopen this
+extension only for a concrete research workload with consequential repeated-NF
+cost or a demonstrated missing consumer capability, not merely because another
+interface is possible. Preserve the exact parent/gauge and require full fresh
+verification for changed NF. No new model trial, coefficient-field tuning or
+release prerequisite follows from this decision.
 
 P1-R is not deferred until research ends. Review complete responsibilities,
 not filenames or lifecycle labels: native completion/witness/coverage,

@@ -1322,3 +1322,42 @@ an LLM-yield result or a performance benchmark. The code/test delta adds **122
 lines** across existing owners; the census is **454 /214,295**. Whole P1-R's
 physical gap and independent receiving remain open. End this capability unit;
 do not turn it into a new identity service or automatic pair-search campaign.
+
+## Fixed-NF braiding consumer cost decision — 2026-09-27
+
+The proposed method-level R-on-proved-NF extension is assessed against the
+two [actual completion studies](theory-high-multiplicity-receiving-2026-09-25.md#f-actual-completion-research-and-independent-run-accounting),
+not a new toy timing or model campaign. Read-only inspection of their original
+`worker.log`, `worker/ledger.json` and second-run result under
+`WORK/matrix-research-receiving-ui7r2d4v` gives:
+
+| Original run | Full pentagon phase | F invertibility phase | Complete validation call |
+| --- | ---: | ---: | ---: |
+| `completion-agent-01` | 0.094736 s | 0.088935 s | 32.689 s |
+| `completion-agent-02` | 0.090317 s | 0.094404 s | 32.812 s |
+
+Both runs check all 1,846 pentagon entries (including 595 strict-unit
+identities), 94 associator blocks and 356 hexagon entries for the same
+rank-4/multiplicity-2 input. Each produces one complete positive N/F/R, not a
+repeated-many-child search. The second complete research driver takes
+408.804 s. The shared coefficient-home observations reach about 8.4 s, but
+their nested cumulative events must not be summed as separate phase costs.
+They also do not identify work removable by a dependent-R call.
+
+These are historical phase observations, not a current-head benchmark,
+complete attribution of every N/F cost or a bound on high-rank verification.
+In particular, startup/compilation, uninstrumented work, field preparation
+and parent reopening cannot simply be assigned to repeated pentagons.
+Even the entire second validation call is only about 8% of that study; its
+observed pentagon phase alone is below 0.03%. No material whole-research
+benefit from another method interface is demonstrated by these inputs.
+
+Decision: **defer the extension**, retaining the existing qualified dependent
+R verifier and full method-output route. Reconsider only for an actual useful
+many-child or expensive-N/F workload, or a demonstrated missing scientific
+consumer. Such a successor must preserve the exact proved parent/gauge and
+complete R checks; changed N/F needs full fresh proof. Do not open a new
+coefficient-field optimization from this observation. No implementation,
+original evidence, execution grant, model study or receiving state changes.
+This closes the conditional cost-selection question at these inputs, not
+P1-A/P1-R; current delivery and whole-responsibility replacement retain priority.

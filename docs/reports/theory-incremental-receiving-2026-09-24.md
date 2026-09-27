@@ -20,8 +20,9 @@ owns accepting commits, scope and checks; the [publication return](#published-re
 records the actual reviewed heads and merges. Do not rerun those closed batches
 or interpret historical pending paragraphs below as new work.
 
-The coherent sender source for the next receiving unit is `39a8d0e5`
-(implementation `198c0fca`). It includes the
+The coherent sender source for the next receiving unit is `4d964adc`.
+It includes the preceding `39a8d0e5` delivery and the
+[generated-witness consumer](method-development-loop-2026-09-17.md#generated-exact-witnesses-through-the-existing-comparison--2026-09-26), plus the
 [full-chain startup repair](#full-chain-startup-repair-received--2026-09-26)
 on `74d92a2d`, which receives main
 `a115350a` while preserving later implementation through `8b6020c5` and the
@@ -52,6 +53,7 @@ do not merge unrelated work or overwrite the receiver's owned changes.
 | Complete product and representation construction | `fc5e988e`: [one product proposal](#complete-product-proposal-contraction--2026-09-26); `319fa77e` and `e1d831ae`: [one dihedral constructor and qualified controls](#representation-constructor-receiving--2026-09-26) | Complete scalar/matrix products, public family dispatch and unchanged group/module/basis/metric delivery; migrate direct calls, not original data |
 | Mathematical inputs and atomic method publication | `30b7e307`: [retained proof inputs](#retained-mathematical-method-inputs--2026-09-26); `7c57e174`: [publication before registration](#complete-method-input-publication-receiving--2026-09-26) | Authorized source-input reuse, malformed/failed writes, retry and manifest accounting |
 | Complete-coordinate and nonresult feedback | `c8180fc2`: [shared coordinate accounting](#complete-coordinate-feedback-receiving--2026-09-26); `b3f9f1f8`: [original exact-stage diagnostics](#recorded-nonresult-feedback-receiving--2026-09-26); `a4805a62`: typed input-regression expectation replacing the obsolete message lock | Missing matrix data, operational/nonresult diagnostics, explicit revision, authorized history and final accounting |
+| Program-produced comparison witnesses | `cab301b2`, `4d964adc`: [report-to-comparator input and shared response projection](method-development-loop-2026-09-17.md#generated-exact-witnesses-through-the-existing-comparison--2026-09-26) | Generated exact gauge, original complete parents, invalid witness/nonresult semantics, comparison/feedback/ledger views and unchanged proof reads; no new numerical or identity framework |
 | Current guidance | Associated documentation commits after `447cbc15`, including the current source/qualification records | Co-review complete NF/NFR, actual module/command ownership, selected independent assurance, research versus future product protocols and the unchanged whole-repository goal |
 
 Use the linked affected qualifications; do not repeat large-category proofs,
@@ -93,7 +95,7 @@ system, approval layer or historical-data duplication is requested.
 
 ### Current receiving unit: complete method research
 
-Compare published base `a115350a` with source `39a8d0e5`. Receive the complete
+Compare published base `a115350a` with source `4d964adc`. Receive the complete
 input → confined method → typed feedback/revision → fresh proof → selected
 comparison/read path together. The table above locates original contributions;
 it is not an instruction to select isolated commits or replace the receiver's
@@ -111,13 +113,13 @@ delta; `realization/category_input_test.py` changes only a direct consumer
 fixture. The integration launcher fix belongs with its existing script and
 consumer controls, not a new local wrapper.
 
-On this source, the bounded `MethodCoordinateKitTest` and
-`MethodDevelopmentAdvertisementTest` groups pass **17 tests in 0.921 s**.
-Four additional reuse-accounting, unreadable-helper retry, failure-derived
-research and recorded-nonresult tests pass in **1.104 s**. These 21 checks cover
-actual complete-coordinate conventions, grants, publication failure/retry,
-typed outcomes and cross-program proof boundaries. They do not
-replace the retained native matrix studies. The earlier complete method suite
+On this source, `MethodCoordinateKitTest`,
+`MethodDevelopmentAdvertisementTest` and three report/reuse controls pass
+**21 tests in 1.482 s**. Complete native NF/NFR comparisons pass on `cab301b2`;
+the later response-only projection has actual original-proof, ledger and
+feedback reads on `4d964adc`, with all 31 files unchanged and no backend.
+The [qualification record](method-development-loop-2026-09-17.md#generated-exact-witnesses-through-the-existing-comparison--2026-09-26)
+separates those scopes. The earlier complete method suite
 is qualified on `74d92a2d`; the subsequent host/source-binding repair has the
 separate complete integration evidence recorded below. Do not relabel either
 as a new gate on the receiver's future combined head.
@@ -139,7 +141,7 @@ For receiving, use existing controls according to affected responsibilities:
    and remaining dependencies in the receiver's existing report.
 
 This is sender-ready, **not independently received or published**. The source
-diff contains 34 changed executable paths, +1,061/-702 lines, **net +359**;
+diff contains 34 changed executable paths, +1,198/-717 lines, **net +481**;
 the method capability and its controls do not constitute net executable P1-R
 contraction. The 38 retired declaration/schema files are a separate clutter
 reduction. Whole P1-R still needs its sufficient owner replacement plan.

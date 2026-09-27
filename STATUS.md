@@ -26,7 +26,12 @@ remain baseline evidence, not acceptance of the expanded matrix release or M4.
 | Partial nonintegral research | The [Haagerup tensor study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#branched-induced-associator) has exact finite algebra/action/selected-associator results, not complete induced F/R or source coherence. Binary tensor maps and original-gauge target binding remain missing. The proved non-real reference is not unitarizable; the original numerical-source embedding fails the same necessary condition. The separate constructor embedding passing that condition proves neither coherence nor unitarity. Optional continuation is not a new release gate. |
 | Whole-repository closeout | [P1-R](#repository-contraction-and-scientific-evidence) still lacks a sufficient owner-coordinated replacement plan; later receiving, all-active documentation reconciliation and retained scoped obligations remain open. Completed local cuts, tests and audits do not close these duties. |
 
-The current implementation baseline is `198c0fca`, recorded at `39a8d0e5`.
+The current implementation is `4d964adc`, following the receiving baseline
+`198c0fca` recorded at `39a8d0e5`. Generated witness reports now feed the
+existing comparator without model transcription, and tool responses omit
+repeated gauge matrices while retaining the actual input on disk. The
+[complete NF/NFR and current-response qualification](docs/reports/method-development-loop-2026-09-17.md#generated-exact-witnesses-through-the-existing-comparison--2026-09-26)
+passes at its recorded sources; independent receiving remains open.
 It receives published main `a115350a` and the full-chain startup repair while
 preserving the later qualified theory delta. Baseline G0/G1 passed on
 `74d92a2d`; the changed DSH integration path passed 79 tests with one optional
@@ -97,8 +102,8 @@ retains every session's disposition, contributions, failures and open questions.
 
 ### Repository contraction and scientific evidence
 
-The current census is **454 executable sources /214,173 lines**, including tests,
-against **300 /120,000**. The outstanding **154-file /94,173-line** gap has no
+The current census is **454 executable sources /214,295 lines**, including tests,
+against **300 /120,000**. The outstanding **154-file /94,295-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.
@@ -136,8 +141,8 @@ corrections. It also requests the still-missing cross-owner P1-R plan.
 No whole-branch merge, numerical/lattice implementation takeover or acceptance
 of unpublished work is implied.
 
-The coherent later research source is `39a8d0e5`, with implementation through
-`198c0fca`. Local merge `74d92a2d` receives main while preserving the sender
+The coherent later research source is `4d964adc`, including the preceding
+`39a8d0e5` delivery. Local merge `74d92a2d` receives main while preserving the sender
 delta; its focused controls and full G0/G1 pass. Full-chain startup repair
 `3b6c282e` is received at `50003c08`, and `198c0fca` binds integration-test
 Python consumers to the selected source. The complete DSH selector passes

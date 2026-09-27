@@ -1263,3 +1263,62 @@ whole closeout. Independent receiving and the sufficient whole-owner
 replacement plan remain open. Conclude this scoped feedback repair; do not
 make another diagnostic optimization or a fresh model study its automatic
 successor.
+
+## Generated exact witnesses through the existing comparison — 2026-09-26
+
+The next whole-consumer check reproduced a missing connection: a confined
+method could produce an exact gauge as a research report, but `compare_matrix`
+accepted only an inline object. Using that output therefore required the model
+to read and retransmit every matrix. Source `cab301b2` lets the existing
+`supplied_witness` parameter select a report experiment from this run. Its
+existing reader supplies the same exact object to the same pair owner; no
+new comparator, proof format, artifact store, hash lock or agent role is added.
+
+The report selection must be recorded in this run, readable under its existing
+size/privacy contract and exact JSON. Wrong targets, malformed/approximate
+data and unavailable reports are input refusals before pair registration.
+Both original complete parents, explicit NF/NFR scope, all gauge equations
+and certificate replay remain required. A failed witness is unresolved, never
+DISTINCT; timeout and runtime failure remain nonresults. Reading the selected
+input counts toward the comparison's elapsed budget.
+
+The return-chain review found the full witness repeated in comparison,
+feedback and ledger tool responses. Source `4d964adc` uses one response
+projection at those three consumers. It preserves outcomes, scope, costs and
+proof references; the on-disk ledger retains the actual supplied witness.
+There is no new on-disk format or loss of proof data. Completed comparison
+reading does not depend on the current contents of the untrusted report.
+
+Qualification:
+
+- Before the change, the report-selection control fails with `WorkerRefused`
+  before parent reading. On `4d964adc`, 21 coordinate, admission, report,
+  reuse and diagnostic controls pass in **1.482 s**. These include both
+  advertised input shapes, exact input refusal, expired input-read budget,
+  no authority from synthetic parent metadata and actual ledger projection.
+- On frozen `cab301b2`, the existing complete NF/NFR matrix comparison test
+  passes in **611.255 s** (611.62 s process wall), maximum RSS
+  **1,961,164,800 bytes**, zero swaps. It reuses the complete A4/multiplicity-two
+  parents, known fusion-basis change, distinct control, cross-program consumer,
+  timeouts and 19 semantic forgery controls. A confined method derives gauges
+  from retained N through `input_files`; direct NF and report-selected NFR
+  witnesses pass. Noninvertible gauges remain unresolved. Mutating the report after
+  comparison does not change the original proof read.
+- Current-source `4d964adc` then reads the actual complete NFR supplied-witness
+  result through the projected comparison, feedback and ledger consumers,
+  with process creation disabled. All **31 original files** are unchanged.
+  This qualifies the later response-only change, not a claim that the entire
+  native suite or G0/G1 was rerun on that head.
+
+One compute window and one passive observer are closed after exit zero. The
+clean, unused **92-MiB** source checkout and empty scratch are removed;
+`WORK/theory-generated-witness.PAfK2y` retains **44 KiB** of compressed logs,
+status, launcher and the read-only qualification script. Source remains in
+Git, the existing environment is unchanged and ordinary tests removed their
+temporary categories. No original DB or other session was changed.
+
+This is a reusable program-to-verifier research path, not new category data,
+an LLM-yield result or a performance benchmark. The code/test delta adds **122
+lines** across existing owners; the census is **454 /214,295**. Whole P1-R's
+physical gap and independent receiving remain open. End this capability unit;
+do not turn it into a new identity service or automatic pair-search campaign.

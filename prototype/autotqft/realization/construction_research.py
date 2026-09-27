@@ -156,7 +156,7 @@ def program_index(principles, resources):
             associated.setdefault(ref["sha256"], []).append(item)
     programs, seen = {}, set()
     for name, raw in resources.items():
-        if not name.endswith(".json") or not name.startswith(("research/", "inputs/history-")):
+        if not name.endswith(".json") or not name.startswith(("research/", "inputs/")):
             continue
         try:
             record = json.loads(raw)
@@ -415,13 +415,27 @@ def prepare_construction_task(output, *, base_task, research_run, principle=None
                               for ref, record in zip(records[:stop], prefix_records)
                               if record.get("operation") == "construction_principle"])
     files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+    # Reuse an already readable input rather than registering another history
+    # alias for the same payload. History indices are rewritten below when new
+    # feedback is merged, so their previous bytes need a separate reference.
+    names = {}
+    for name, (kind, raw) in files.items():
+        if kind != "construction_history":
+            names.setdefault((binding(raw)["sha256"], len(raw), Path(name).suffix), name)
     refs = {}
     for name, raw in materials.items():
+        bound = binding(raw)
         dest = reference_name(name, raw, prefix="history")
-        if dest in files and files[dest] != ("reference", raw):
-            raise ValueError("History input name collides with the base task.")
-        files[dest] = ("reference", raw)
-        refs[name] = {"resource": "inputs/" + dest, **binding(raw)}
+        identity = (bound["sha256"], bound["byte_count"], Path(dest).suffix)
+        existing = names.get(identity)
+        if existing is None:
+            if dest in files:
+                raise ValueError("History input name collides with the base task.")
+            files[dest] = ("reference", raw)
+            names[identity] = dest
+        else:
+            dest = existing
+        refs[name] = {"resource": "inputs/" + dest, **bound}
     indices = {json.loads(inputs[e["name"]])["principle"]["sha256"]:
                (e["name"], json.loads(inputs[e["name"]]))
                for e in manifest["files"] if e["kind"] == "construction_history"}

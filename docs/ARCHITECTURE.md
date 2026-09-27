@@ -557,7 +557,10 @@ separately checks one actual role's candidate completion, MES and physical-actio
 decisions; it does not qualify general MPS research or thermodynamic inference.
 `resource_read` supplies pure exact JSON selection and pagination to the
 existing role readers. Each role authorizes its own resources and page limits;
-the helper has no filesystem, category or scientific-policy dependency. Its
+model paging never follows filesystem paths. Its trusted file reader checks
+original bound bytes; its private-copy helper preserves independent input and
+export lifetimes, using filesystem clones where supported. It has no category
+or scientific-policy authority. Its
 single-entry immutable byte-to-text/digest view avoids whole-resource decoding
 and hashing on every page. Changed bytes replace the view; mutable byte arrays
 are copied. JSON selection still parses and validates each request, and no
@@ -652,8 +655,14 @@ results to the same numerical research context. `study_handoff` checks every
 experiment/request/result/analysis join, including explicit research inputs and
 original history. Historical collections retain their original assurance and bytes.
 `study_handoff.reopen_numerical(stage="research")` reopens an unfinished study
-checkpoint. The trusted launcher restores those original bytes into a fresh
-numerical context; C still holds only job identities and operational state.
+checkpoint. The trusted launcher gives the next invocation an accepted view of
+the same retained study. `numerical_storage` owns host-only artifact locations,
+atomic publication and the single research writer; original scientific bindings
+remain with their existing readers. C outputs and historical states retain
+their original owners. An explicit `study_handoff.export_numerical` creates an
+independent accepted archive for transfer or deliberate branching. No recursive
+copy is part of ordinary continuation or collection. C still holds only job
+identities and operational state.
 Inherited request errors remain available separately from the new worker's
 errors, so repeated continuation preserves history without recounting failures.
 The existing DSH run surface follows C's due times and requests output review

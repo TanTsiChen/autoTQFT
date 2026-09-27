@@ -221,10 +221,34 @@ while not Path('continue').exists(): time.sleep(.05)
         self.assertEqual(archive_reads, [frozen])
         self.assertIsInstance(frozen, Path)
         archive.write_bytes(b'changed original source')
+        archive.unlink()
         self.pool.submit(identity['job'])
         terminal = self.done(identity['job'])
         self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED')
         self.assertEqual(self.work(identity['job']).joinpath('answer').read_bytes(), b'original retained state')
+
+    def test_independent_file_retention_and_plain_copy_fallback(self):
+        from autotqft.realization import resource_read
+        from contextlib import nullcontext
+        for fallback in (False, True):
+            with self.subTest(fallback=fallback):
+                source, target = self.root/('source-'+str(fallback)), self.root/('copy-'+str(fallback))
+                raw = b'physical-double-precision-state' * 5000
+                source.write_bytes(raw)
+                with patch.object(resource_read, '_clone_file', return_value=False) if fallback else nullcontext():
+                    resource_read.copy_file(source, target)
+                self.assertNotEqual(source.stat().st_ino, target.stat().st_ino)
+                self.assertEqual(target.stat().st_nlink, 1)
+                source.write_bytes(b'changed source')
+                source.unlink()
+                self.assertEqual(target.read_bytes(), raw)
+
+    def test_disk_observation_has_no_termination_or_admission_authority(self):
+        from types import SimpleNamespace
+        with patch.object(execution.shutil, 'disk_usage', return_value=SimpleNamespace(total=1024, free=1)):
+            self.assertEqual(self.pool.resources()['storage']['free_bytes'], 1)
+        with patch.object(execution.shutil, 'disk_usage', side_effect=OSError('unavailable observation')):
+            self.assertIsNone(self.pool.storage()['free_bytes'])
 
     def intervene(self, job, action, identity=None):
         view = self.pool.inspect(job, log_bytes=0)

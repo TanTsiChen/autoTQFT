@@ -778,6 +778,44 @@ scopes are not a deduplicated internal DB.
 
 ## Full-chain and numerical connection
 
+The [storage producer review](docs/reports/storage-producer-review-handoff-2026-09-27.md)
+confirms whole-catalogue measurement inputs, complete-history continuation
+copies and repeated full-chain evidence materialization. A four-dimensional
+probe preserves measurement identity while its prepared input grows from
+28,270 to 75,306 bytes after unrelated observations; three context-only turns
+each copy the complete numerical tree. Full-chain snapshot writers now reuse
+unchanged local files through independent private clones, and construction
+imports avoid duplicate history aliases while keeping program recall and exact
+original records. New proposal revisions bind the complete category resource
+instead of embedding another full copy. The bounded theory storage audit at
+`376c2676` is received: no read-side writes were found in the selected complete
+D(A4) path. Its formatting finding is corrected at the full-chain task producer;
+the complete category input shrinks from 14,250,654 to 5,557,874 bytes, with
+unchanged original evidence and formatted JSON-path reads. Actual complete
+D(A4) task/two-worker controls and 260 selected tests (258 passed, two optional
+PDF controls skipped) qualify the local correction, including a tiny real-ED
+comparison/feedback path and public numerical-job consumers. The numerical
+storage delta through `f258433f` (handoff `68a7613c`) is now locally received:
+396 combined tests run, 394 pass and two optional PDF tests skip. The selected
+measurement stays at 23,299 bytes after eight unrelated observations; three
+continuations add no state copies. Two original studies reopen, and a native
+MPS/MES export remains usable with original owners unavailable. Local views
+still require their original study/C owners; independent exports transfer that
+lifetime explicitly. Later numerical capabilities/performance and theory
+scientific increments remain separate. Directory totals do not
+establish reclaimable physical capacity. Original evidence and active jobs
+remain unchanged. The isolated storage publication starts from main `a115350a`;
+its Python and real CLI consumer qualification is recorded in the report.
+
+The authorized historical cleanup coalesces 7,296 byte-identical full-chain
+files through private clones; all 133 public reads agree before/after and every
+file hash passes. Publication CLI checks exposed that two initially removed
+checkouts still owned dependencies of the shared DSH runtime. Both exact
+checkouts and pinned packages are restored and remain required; cold startup
+passes. The earlier 13.69 GiB free-space increase predates that restoration.
+Original scientific evidence, active calculations and the numerical runtime
+remain intact. See the [cleanup and runtime correction](docs/reports/storage-producer-review-handoff-2026-09-27.md#runtime-dependency-correction-during-publication).
+
 The earlier PR #41/#42 published baseline is `cc8cf0a6`.
 The [publication and E2E review](docs/reports/fullchain-publication-baseline-2026-09-16.md)
 distinguishes actual open construction research from the separate known-model

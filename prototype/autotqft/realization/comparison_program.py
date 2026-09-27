@@ -11,6 +11,7 @@ import jsonschema
 
 from autotqft.backends import exact_algebraic
 from autotqft.realization.lattice_task import JSON_SELECTION, JSON_SELECTIONS, binding, json_text, read_task, text_page
+from autotqft.realization.resource_read import write_file
 
 
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
@@ -88,9 +89,7 @@ class Session:
         path.parent.mkdir(parents=True, exist_ok=True)
         if any(p.is_symlink() for p in (self.root, path.parent, path)):
             raise ValueError("Comparison artifacts must be private regular files.")
-        with path.open("xb") as stream:
-            stream.write(raw)
-        self.resources[key] = bytes(raw)
+        self.resources[key] = write_file(path, raw)
         return {"resource": key, **binding(raw)}
 
 

@@ -16,7 +16,8 @@ import re
 
 from autotqft.realization.category_input import read_category_input
 from autotqft.lattice.expressions import load
-from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, text_page
+from autotqft.realization.resource_read import (
+    JSON_SELECTION, JSON_SELECTIONS, FileBytes, text_page, write_file)
 
 
 KINDS = {"category", "brief", "reference", "physical_interpretation",
@@ -184,7 +185,7 @@ def read_task(root, *, role="lattice_proposer"):
     manifest_path = root / "inputs.json"
     if manifest_path.is_symlink():
         raise ValueError("Task manifest must be a regular file.")
-    raw_manifest = manifest_path.read_bytes()
+    raw_manifest = FileBytes(manifest_path.read_bytes(), manifest_path)
     manifest = load(manifest_path)
     if (not isinstance(manifest, dict) or set(manifest) != {"role", "files"} or
             manifest["role"] != role or role not in {"lattice_proposer", "target_comparison", "proposal_check", "symbolic_research"} or
@@ -204,7 +205,7 @@ def read_task(root, *, role="lattice_proposer"):
         path = root / name
         if path.is_symlink() or not path.is_file():
             raise ValueError("Task inputs must be regular files.")
-        raw = path.read_bytes()
+        raw = FileBytes(path.read_bytes(), path)
         if binding(raw) != {k: entry[k] for k in ("sha256", "byte_count")}:
             raise ValueError("Task input bytes changed: " + name)
         if not name.endswith((".pdf", ".bin")):
@@ -242,8 +243,12 @@ def freeze_task(output, *, role, files):
     research_policy(manifest, {name: raw for name, (_, raw) in files.items()})
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
-    for name, (_, raw) in files.items():
-        (output / name).write_bytes(raw)
+    snapshots = {}
+    for entry in manifest["files"]:
+        name = entry["name"]
+        raw = files[name][1]
+        identity = (entry["sha256"], entry["byte_count"])
+        snapshots[identity] = write_file(output / name, snapshots.get(identity, raw))
     (output / "inputs.json").write_text(json_text(manifest), encoding="utf-8")
     read_task(output, role=role)
     return manifest
@@ -262,8 +267,12 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     if interpretation is not None and interpretation_profile is not None:
         raise ValueError("Select a supplied interpretation or an implemented profile, not both.")
     category, retained_bytes = read_category_input(category_root)
-    files = {"category.json": ("category", json_text(category).encode("utf-8")),
-             "brief.md": ("brief", Path(brief).read_bytes())}
+    # Store the complete machine input compactly; JSON-path reads still format
+    # selected values for inspection. Original retained members stay byte-exact.
+    category_bytes = json.dumps(category, ensure_ascii=False, sort_keys=True,
+                                separators=(",", ":"), allow_nan=False).encode("utf-8")
+    files = {"category.json": ("category", category_bytes),
+             "brief.md": ("brief", FileBytes(Path(brief).read_bytes(), brief))}
     if not files["brief.md"][1].decode("utf-8").strip():
         raise ValueError("A nonempty research brief is required.")
     selected = [(name, "reference", _REPO / path) for name, path in REFERENCES.items()]
@@ -303,7 +312,7 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
                          json_text(interpreted).encode("utf-8")))
     if interpretation is not None:
         from autotqft.realization.tqft_interpretation import check_supplied_interpretation
-        interpretation = interpretation if isinstance(interpretation, bytes) else Path(interpretation).read_bytes()
+        interpretation = interpretation if isinstance(interpretation, bytes) else FileBytes(Path(interpretation).read_bytes(), interpretation)
         check_supplied_interpretation(interpretation, category)
         selected.append(("interpretation.json", "physical_interpretation", interpretation))
     selected.extend(resources)
@@ -312,7 +321,7 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         if (name.casefold() in {n.casefold() for n in files} or name.casefold() == "inputs.json" or
                 kind not in KINDS - {"category", "brief"}):
             raise ValueError("Invalid or duplicate resource: " + name)
-        raw = path if isinstance(path, bytes) else Path(path).read_bytes()
+        raw = path if isinstance(path, bytes) else FileBytes(Path(path).read_bytes(), path)
         files[name] = (kind, raw)
     output = Path(output).absolute()
     source = Path(category_root).resolve(strict=True)

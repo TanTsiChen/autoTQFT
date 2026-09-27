@@ -74,6 +74,20 @@ quality measure, not a token-saving reason to discard F/R or construction data.
 Do not wait for every optional theory property before exploratory proposal.
 Missing a premise required by one claimed construction remains explicit.
 
+Each DSH proposal revision names the exact `inputs/category.json` resource and
+its byte binding through `category_resource`, alongside the existing research
+input-manifest binding. It does not embed another complete category view in
+every `proposal.json`. The full data remain readable through the same resource
+tools. The handoff checks the resource, manifest and original category evidence;
+historical embedded category assertions are still checked without rewriting
+their recorded bytes. This storage choice changes neither target information
+nor scientific authority.
+
+New tasks encode the complete category JSON compactly. Exact JSON-path reads
+still format selected values for inspection; original retained proof members
+and historical task bytes are preserved. Formatting is not a reason to omit
+coordinates, optional context or unresolved research information.
+
 Availability does not imply heuristic relevance. The lattice proposer chooses
 which optional construction resources to inspect and use; it need not invent a
 physical interpretation for each field or use every supplied lineage. Unknown

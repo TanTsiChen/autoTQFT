@@ -427,7 +427,7 @@ def run_candidate_checks(output, *, category_root, proposal_run, revision, max_r
             proposal_check_program.prepare_check_task(task, brief=CHECK_BRIEF,
                 subjects={field: (name, proposal["files"][name]) for field, name in (
                     ("model_binding", "model.json"), ("source_binding", "source.md"))},
-                references=[(name, (repo / path).read_bytes()) for name, path in REFERENCES.items()])
+                references=[(name, study_handoff.read_file(repo, path)) for name, path in REFERENCES.items()])
             store(str(directory.relative_to(root) / "candidate.json"), {
                 "selection": selected, "proposal": proposal["origin"], "archive": archive})
             stage = "proposal-check"

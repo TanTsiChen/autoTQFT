@@ -150,6 +150,7 @@ prototype/autotqft/realization/numerical_precision.py,live-core
 prototype/autotqft/realization/numerical_precision_test.py,claim-scoped
 prototype/autotqft/realization/numerical_program.py,live-core
 prototype/autotqft/realization/numerical_program_test.py,claim-scoped
+prototype/autotqft/realization/numerical_storage.py,live-core
 prototype/autotqft/realization/observables.py,live-core
 prototype/autotqft/realization/observables_test.py,claim-scoped
 prototype/autotqft/realization/operator_program.py,live-core
@@ -175,6 +176,7 @@ prototype/autotqft/realization/reference_study_test.py,claim-scoped
 prototype/autotqft/realization/research_loop.py,live-core
 prototype/autotqft/realization/research_report.py,live-core
 prototype/autotqft/realization/resource_read.py,live-core
+prototype/autotqft/realization/resource_read_test.py,claim-scoped
 prototype/autotqft/realization/slepc_solver.py,live-core
 prototype/autotqft/realization/slepc_solver_test.py,claim-scoped
 prototype/autotqft/realization/spectral_guard.py,live-core

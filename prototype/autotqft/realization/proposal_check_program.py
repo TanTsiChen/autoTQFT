@@ -19,6 +19,7 @@ from autotqft.realization.lattice_task import (
     JSON_SELECTION, JSON_SELECTIONS, artifact_name, binding, freeze_task, json_text,
     read_scoped_check, read_task, text_page)
 from autotqft.search.programs import AUTHORITY
+from autotqft.realization.resource_read import FileBytes, write_file
 
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
 SUBJECTS = ({"principle_binding"}, {"model_binding", "source_binding"})
@@ -177,9 +178,7 @@ class Session:
         path.parent.mkdir(parents=True, exist_ok=True)
         if any(p.is_symlink() for p in (self.root, path.parent, path)):
             raise ValueError("Check artifacts must be private regular files.")
-        with path.open("xb") as stream:
-            stream.write(raw)
-        self.resources[key] = bytes(raw)
+        self.resources[key] = write_file(path, raw)
         return {"resource": key, **binding(raw)}
 
     def material(self, key):
@@ -371,11 +370,11 @@ def main(argv=None):
     subjects = {}
     for field, filename in (("principle", args.principle), ("model", args.model), ("source", args.source)):
         if filename:
-            subjects[field + "_binding"] = (field + (".md" if field == "source" else ".json"), Path(filename).read_bytes())
+            subjects[field + "_binding"] = (field + (".md" if field == "source" else ".json"), FileBytes(Path(filename).read_bytes(), filename))
     refs = []
     for entry in args.reference:
         name, filename = entry.split("=", 1)
-        refs.append((name, Path(filename).read_bytes()))
+        refs.append((name, FileBytes(Path(filename).read_bytes(), filename)))
     prepare_check_task(args.output, brief=Path(args.brief).read_text(), subjects=subjects, references=refs)
 
 

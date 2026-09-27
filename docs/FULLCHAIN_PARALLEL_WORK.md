@@ -226,6 +226,24 @@ retain necessary science plus recoverable actual source. Record disposition in
 the existing handoff; do not assume a copied checkout must remain indefinitely
 or delete original scientific evidence merely because receiving passed.
 
+The [storage producer review](reports/storage-producer-review-handoff-2026-09-27.md)
+records confirmed numerical/full-chain duplication paths, the received bounded
+theory audit at `376c2676` and receiving checks. Correct unnecessary generation and
+propagation before relying on cleanup; preserve scientific access, evidence
+integrity and independent job lifetime.
+The full-chain S4 correction, including complete compact category input and
+actual D(A4) task/two-worker reads, is locally qualified in that report. Numerical
+S1-S3 through `f258433f` is now locally received with 396 combined controls
+(394 passed, two optional PDF skips), original-result reads and native independent
+export. Local views still depend on their original study/C owners. Do not
+delete a pool or study merely because its computation ended; retire consumers
+or first validate an independent export. The authorized historical full-chain
+cleanup now preserves all scientific paths while coalescing identical copies
+with 133 public reads agreeing before and after. Two initially removed
+checkouts were restored after CLI tests exposed incoming shared-runtime links;
+retain these dependency owners until independent runtime startup is qualified. See the report's [cleanup record](reports/storage-producer-review-handoff-2026-09-27.md#authorized-historical-cleanup).
+Publication and later numerical capabilities remain separate.
+
 ## PR scope boundary
 
 Category/theory iterations, including scientific-mainline advances and

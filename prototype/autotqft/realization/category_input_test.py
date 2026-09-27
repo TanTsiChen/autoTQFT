@@ -1059,6 +1059,9 @@ class CategoryInputTest(unittest.TestCase):
                 study_handoff.reopen_proposal(run, "r0001", case["root"])
             proposal_path = run / "lattice/revisions/r0001/proposal.json"
             changed = json.loads(proposal_path.read_bytes())
+            # An old embedded view remains a recorded assertion, even when a
+            # new resource binding is also present. Neither may hide a conflict.
+            changed["category_input"] = copy.deepcopy(data)
             changed["category_input"]["complete_presentation"]["N"][0][3] = True
             proposal_path.write_text(lattice_task.json_text(changed))
             with self.assertRaisesRegex(ValueError, "target"):

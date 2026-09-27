@@ -25,6 +25,7 @@ import xml.etree.ElementTree as ET
 import jsonschema
 
 from autotqft.backends import confined
+from autotqft.realization.resource_read import write_file
 
 
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
@@ -109,9 +110,7 @@ class ResearchRecords:
         """Only internally constructed keys reach this write-once boundary."""
         path = self.root / resource
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("xb") as stream:
-            stream.write(raw)
-        self.resources[resource] = bytes(raw)
+        self.resources[resource] = write_file(path, raw)
 
     def record_research(self, operation, result, files):
         """Retain full source/calculation bytes separately from scientific checks."""

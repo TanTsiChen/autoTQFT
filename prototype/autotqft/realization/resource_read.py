@@ -1,13 +1,94 @@
-"""Exact selected-value pages over bytes already authorized by a role.
+"""Exact resource reads, independent snapshots and role-authorized text pages.
 
-The trusted owner may also read one explicitly bound regular file. Model paging
-never follows paths. No category dependency, summary or scientific judgment.
+Trusted owners read bound regular files and retain their exact bytes. Model
+paging never follows paths. No category dependency, summary or scientific judgment.
 """
 
 import hashlib
 import json
+import os
+import shutil
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
+import sys
+
+
+class FileBytes(bytes):
+    """A byte snapshot with a local copy hint, never a retained path reference.
+
+    Readers still check the original evidence on every public reopen. Writers
+    may clone this file, but must compare the clone with these captured bytes:
+    the source can change or disappear after the read. Neither the hint nor a
+    clone confers scientific authority or expands a role's resource catalogue.
+    """
+
+    def __new__(cls, raw, source=None):
+        value = super().__new__(cls, raw)
+        value.source = Path(source).absolute() if source is not None else None
+        return value
+
+
+def _clone_file(source, destination):
+    """Try a private filesystem clone; never substitute a hard or symbolic link."""
+    if sys.platform != "darwin":
+        return False
+    import ctypes
+    clone = ctypes.CDLL(None).fclonefileat
+    clone.argtypes = (ctypes.c_int, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint32)
+    clone.restype = ctypes.c_int
+    try:
+        fd = os.open(source, os.O_RDONLY | os.O_NOFOLLOW)
+    except OSError:
+        return False
+    try:
+        # AT_FDCWD is ignored for the absolute destination. The source fd avoids
+        # following a subsequently replaced final path component.
+        return clone(fd, -2, os.fsencode(destination.absolute()), 0) == 0
+    finally:
+        os.close(fd)
+
+
+def write_file(path, raw):
+    """Write a fresh independent snapshot, reusing storage for unchanged bytes.
+
+    Ordinary flat files remain independently movable/deletable and all existing
+    readers keep working. Small/generated inputs use an exclusive ordinary
+    write. Unsupported filesystems use that same path. A source hint is only an
+    optimization: stale source bytes never replace the supplied snapshot.
+    """
+    path = Path(path)
+    source = getattr(raw, "source", None)
+    if source is not None and len(raw) >= 64 * 1024 and _clone_file(source, path):
+        with path.open("rb") as stream:
+            matches = (path.stat().st_size == len(raw) and
+                       hashlib.file_digest(stream, "sha256").digest() == hashlib.sha256(raw).digest())
+        if matches:
+            return FileBytes(raw, path)
+        # Only this call's newly created clone is removed. Write the captured
+        # bytes if the source was changed between the original read and clone.
+        path.unlink()
+    with path.open("xb") as stream:
+        stream.write(raw)
+    return FileBytes(raw, path)
+
+
+def copy_file(source, destination):
+    """Independently retain a regular file at a boundary requiring isolation.
+
+    A filesystem clone shares storage, not writable inodes. Ordinary files are
+    the fallback. Consumers keep their normal byte-binding checks in both cases.
+    """
+    source, destination = Path(source), Path(destination)
+    if source.is_symlink() or not source.is_file() or source.stat().st_nlink != 1:
+        raise ValueError('Retained inputs must be private regular files.')
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(destination)
+    if not _clone_file(source, destination):
+        with source.open('rb') as origin, destination.open('xb') as output:
+            shutil.copyfileobj(origin, output, length=2**20)
+            output.flush()
+            os.fsync(output.fileno())
+    return destination
 
 
 JSON_SELECTION = {"type": "array", "items": {"oneOf": [
@@ -132,7 +213,7 @@ def read_file(root, name, expected=None, *, check_only=False):
                 digest.update(part)
         actual, raw = {"sha256": digest.hexdigest(), "byte_count": path.stat().st_size}, None
     else:
-        raw = path.read_bytes()
+        raw = FileBytes(path.read_bytes(), path)
         actual = {'sha256': hashlib.sha256(raw).hexdigest(), 'byte_count': len(raw)}
     if expected is not None and actual != {k: expected[k] for k in ("sha256", "byte_count")}:
         raise ValueError("Changed research artifact: " + name)

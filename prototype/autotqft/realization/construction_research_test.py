@@ -87,6 +87,77 @@ class ConstructionResearchTest(unittest.TestCase):
         with self.assertRaises(WorkerRefused):
             third.dispatch("numerical-study.describe", {})
 
+    def test_continuations_register_unchanged_material_once_and_keep_failed_research(self):
+        import shutil
+        raw = json_text({"fixture": "retained context only", "data": "x" * 131072}).encode()
+        task = self.root / "large-input"
+        freeze_task(task, role="lattice_proposer", files={
+            "category.json": ("category", b'{"fixture":"not scientific category evidence"}'),
+            "brief.md": ("brief", b"Preserve all supplied research without repeating its payload."),
+            "reference.json": ("reference", raw)})
+        original = self.root / "large-input/reference.json"
+        sessions = []
+        for ordinal in range(4):
+            worker = Worker(self.root / ("continuation-%d" % ordinal), "lattice-proposal", task)
+            self.record(worker, title="Transport version %d" % ordinal, sources=["inputs/reference.json"])
+            code = b"# Unexecuted storage control.\n"
+            worker.lattice_session.record_research("proposal_calculation", {
+                "status": "unavailable", "code_binding": binding(code),
+                "reason": "Storage control; no executed scientific calculation."}, {"code.txt": code})
+            worker.checkpoint()
+            sessions.append(worker)
+            following = self.root / ("continuation-task-%d" % ordinal)
+            prepare_construction_task(following, base_task=task, research_run=worker.run_root)
+            manifest, inputs, _ = read_task(following)
+            matches = [entry for entry in manifest["files"] if inputs[entry["name"]] == raw]
+            self.assertEqual([entry["name"] for entry in matches], ["reference.json"])
+            history = construction_research.read_history(manifest, {"inputs/" + k: v for k, v in inputs.items()})
+            self.assertEqual(len(history), ordinal + 1)
+            failed = [json.loads(value) for name, value in inputs.items()
+                      if name.startswith("history-") and name.endswith(".json") and
+                      json.loads(value).get("operation") == "proposal_calculation"]
+            # Identical failures may share bytes, but every original run ledger
+            # and every distinct construction-principle version stay available.
+            self.assertTrue(failed)
+            self.assertTrue(all(record["status"] == "unavailable" for record in failed))
+            task = following
+        paths = [original, task / "reference.json"] + [w.lattice_session.root / "inputs/reference.json" for w in sessions]
+        self.assertEqual(len({p.stat().st_ino for p in paths}), len(paths))
+        self.assertTrue(all(p.stat().st_nlink == 1 for p in paths))
+        self.assertEqual(original.read_bytes(), raw)
+        shutil.rmtree(self.root / "large-input")
+        for worker in sessions:
+            shutil.rmtree(worker.run_root)
+        moved = self.root / "portable-task"
+        task.rename(moved)
+        # No surviving source path, task-relative alias or hidden cache is needed.
+        _, inputs, _ = read_task(moved)
+        self.assertEqual(inputs["reference.json"], raw)
+        resumed = Worker(self.root / "portable-run", "lattice-proposal", moved)
+        self.assertEqual(resumed.dispatch("lattice-proposal.recall", {})["total_matches"], 4)
+
+    def test_program_recall_does_not_require_a_duplicate_history_filename(self):
+        code = b"# retained_program: an unexecuted transport fixture\n"
+        retained = self.worker.lattice_session.record_research("proposal_calculation", {
+            "status": "unavailable", "code_binding": binding(code)}, {"code.txt": code})
+        self.record(self.worker, sources=[retained["resource"]])
+        files = {e["name"]: (e["kind"], self.worker.lattice_session.resources["inputs/" + e["name"]])
+                 for e in self.worker.lattice_session.manifest["files"]}
+        raw = self.worker.lattice_session.resources[retained["resource"]]
+        files["existing-calculation.json"] = ("reference", raw)
+        base = self.root / "program-base"
+        freeze_task(base, role="lattice_proposer", files=files)
+        task = self.root / "program-import"
+        prepare_construction_task(task, base_task=base, research_run=self.worker.run_root)
+        manifest, inputs, _ = read_task(task)
+        self.assertEqual([e["name"] for e in manifest["files"] if inputs[e["name"]] == raw],
+                         ["existing-calculation.json"])
+        successor = Worker(self.root / "program-successor", "lattice-proposal", task)
+        found = successor.dispatch("lattice-proposal.recall", {"kind": "programs", "query": "retained_program"})
+        self.assertEqual(found["total_matches"], 1)
+        self.assertEqual(found["matches"][0]["code"]["sha256"], binding(code)["sha256"])
+        self.assertEqual(found["matches"][0]["attempts"][0]["recorded_status"], "unavailable")
+
     def test_research_only_report_preserves_scoped_nonresult_and_check(self):
         from autotqft.realization import research_report
         first = self.record(self.worker)

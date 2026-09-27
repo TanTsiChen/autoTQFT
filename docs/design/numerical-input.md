@@ -674,7 +674,7 @@ This is an active-session timer, not a service that restarts exited agents.
 Provider failure ends the reviewing turn and retains the unfinished context;
 accepted calculations continue independently. A trusted relaunch with the same
 task, `--numerical-context` and original connection restores experiments, results and
-observations into a fresh root. Completed analyses remain immutable history,
+observations against the same retained study, with a new invocation checkpoint. Completed analyses remain immutable history,
 not mutable continuations. Scripted dense/partial C tests exercise startup,
 periodic and terminal log review plus provider interruption; autonomous
 scientific judgment needs separate physical qualification.
@@ -806,6 +806,93 @@ Use isolated fault injection, not changes to the user's
 network or accounts. Mock lifecycle tests do not qualify a real scheduler;
 exercise the selected backend before any long numerical launch.
 
+## Numerical storage ownership and continuation
+
+Storage preserves scientific evidence and enables state reuse, convergence and
+finite-size comparisons. Local continuation, measurement and collection refer
+to retained originals. They do not make another scientific archive on every
+agent invocation. No solver, precision, selected state count or physical
+interpretation changes at this boundary.
+
+| Material | Owner and lifetime |
+| --- | --- |
+| ED eigenpairs or native MPS, model, basis/geometry/JW conventions, numerical settings and precision/coverage | The producing experiment retains the original result. Its consumers keep that owner available. C termination releases execution capacity, not referenced evidence. |
+| Measurements, MES coefficients, physical S/T actions, size/bond analyses and negative results | The study adds each accepted record with its original selected sources. Earlier observations and completed analyses remain immutable. |
+| Agent invocation | Its own conversation and ledger checkpoint, referencing the existing study. No recursive scientific-tree copy. |
+| Preparation and interrupted writes | The producer owns temporary staging and removes it on success or failure. Uncheckpointed results are preserved separately for diagnosis; they do not become accepted measurements. |
+
+### One owner and one research writer
+
+`--numerical-context` resumes the same unfinished study and original C
+connection. A local writer lock lasts for the worker process; another live
+writer is refused. Writer handover records the initial accepted view before new
+requests. Process exit releases the lock; accepted C jobs continue independently.
+A checkpoint is published atomically. Earlier invocation checkpoints remain
+readable views of their original accepted records. Resuming a checkpoint that
+precedes newer accepted research is refused; use the latest invocation. An
+intentional independent study uses a fresh task or an explicit export.
+
+The host-only `worker/numerical-root.json` locates the shared study when needed.
+Its `storage.json` records original C and historical frame owners. These are
+locations, not new scientific IDs, byte-binding authorities or agent resources.
+Public readers still check the original model, request, state, derived-source
+and provenance bindings. Model tools cannot follow these paths or read another
+role's catalogue. Sharing storage does not expose category targets, benchmark
+names or target-aware feedback to numerical research.
+
+After a write interruption, resume the last durable checkpoint. Unaccepted files
+are moved to an `uncommitted-*` diagnostic directory before their names are
+reused; nothing is accepted merely because a file exists. Collection can retry
+the original completed C result without rerunning the solver. Frozen analyses
+still require complete attempt and observation accounting, including failures.
+
+### A calculation carries its actual dependencies
+
+An ED/DMRG solve receives the physical model, policy, selected experiment and
+any original MPS warm-start/orthogonality inputs. Research questions and history
+stay with the researcher. A measurement receives its selected states, physical
+and precision/coverage records, and the complete selected sector/MES dependency
+closure. Unrelated observations neither enlarge that payload nor change its
+job identity. The agent retains its complete eligible research history.
+
+Local C output remains its retained origin. Collection validates that output and
+records acceptance in the study; it does not copy the output tree or repeat the
+measurement-input catalogue. Historical frame preparation likewise retains
+checked references to original state owners; accepted studies do not depend on
+disposable input staging. Text-only history retains its explicit limitations.
+
+A C input snapshot has a different lifetime and must remain independent of
+changes to, or removal of, its submitting source. At that boundary, regular
+files use a private filesystem clone when supported and a streamed ordinary
+copy otherwise. The files have distinct writable identities; hardlinks and
+symlinks are not substitutes. Subsequent readers check the same original bytes
+in either case. Clones reduce physical storage on supported filesystems; logical
+directory totals must not be reported as exclusive physical usage.
+
+### Explicit export and review
+
+`study_handoff.export_numerical(run, output, physical, stage=...)` materializes
+one selected accepted view and its scientific dependencies for independent
+transfer or deliberate branching. It checks the public reopened result before
+publishing the destination. Local continuation uses references; an exported
+archive uses independent regular files and remains readable after the original
+owners are unavailable. A consumer must explicitly retire its dependency before
+the creator removes a referenced owner. Completed private C metadata is retained
+for provenance, not exposed as a numerical agent resource or published wholesale.
+
+Existing startup and periodic C inspection include free bytes on the actual
+output filesystem. This is a shared-space observation, not a quota, prediction,
+scientific veto or termination threshold. Shortage requires reviewing storage
+and upcoming writes; it does not justify lower precision or loss of evidence.
+No global content service, retention scheduler or automatic solver kill is added.
+
+Qualification covers real small ED and native MPS, selected MES/sector evidence,
+repeated measurements and continuations, C collection/reconnection, worker loss,
+interrupted publication, source mutation/loss, independent export and public
+comparison/feedback consumers. This storage qualification does not establish
+autonomous scientific release readiness. Compact symmetry-basis ED archives
+remain a separate optimization; existing double-precision formats are preserved.
+
 ## Separate numerical session
 
 [`numerical_program`](../../prototype/autotqft/realization/numerical_program.py)
@@ -875,12 +962,13 @@ original history; it never overwrites previous observations or analyses.
 
 The same trusted preparer can supply `history_run`, the original completed
 numerical run. It reopens that run and requires the exact complete study-history
-export before copying its bound arrays into an optional `frames/` input
-directory. The directory admits only arrays already named by that history;
-it carries no arbitrary code, path access or additional scientific context.
-Original C collections and partial-spectrum archives use their existing readers.
-Copying preserves original bytes and can incur additional disk I/O and storage;
-it does not repeat Hamiltonian assembly, an eigensolve or producer qualification.
+export before recording host-only `frames.json` references to its original
+state owners. Only arrays already named by that history are accepted; the
+numerical agent sees the existing historical resource IDs. Supplied independent
+`frames/` files are also supported for portable input. Original C collections and
+partial-spectrum archives retain their bound readers. Local history reuse does
+not copy arrays, assemble a Hamiltonian, or repeat a solve; use the explicit
+[storage export](#explicit-export-and-review) when an independent archive is needed.
 
 `describe.history` lists computed frames and whether their states were supplied.
 The existing `measure`, `compare_sizes` and `compare_sectors` tools accept

@@ -29,12 +29,13 @@ CATEGORY = {"fixture": "category transport only; public-reader join mocked",
             "retained_result": {"body": {"artifacts": {"complete_presentation": {"sha256": "2"*64, "byte_count": 1}}}}}
 
 
-def setup_fixture(root, *, literature_access=None, policy_name="access.json"):
+def setup_fixture(root, *, literature_access=None, policy_name="access.json", references=(), continue_numerical=False):
     """Create real proposal and numerical records using their existing writers."""
     root = Path(root)
     files = {"category.json": ("category", json_text(CATEGORY).encode()),
              "brief.md": ("brief", b"A scoped interface control."),
              "interpretation.json": ("physical_interpretation", b'{"fixture":"conditional target data"}')}
+    files.update({name: ("reference", raw) for name, raw in references})
     if literature_access is not None:
         files[policy_name] = ("research_policy", json_text({"literature_access": literature_access}).encode())
     freeze_task(root / "proposal-input", role="lattice_proposer", files=files)
@@ -52,6 +53,11 @@ def setup_fixture(root, *, literature_access=None, policy_name="access.json"):
     numerical.dispatch("numerical-study.create_experiment", {"shape": [1, 1], "reason": "A separately recorded unavailable-attempt control."})
     with patch("autotqft.realization.numerical_program.dense_reference.solve", side_effect=ReferenceUnavailable("Synthetic unavailable capability.")):
         numerical.dispatch("numerical-study.run", {"experiment_id": "p0002"})
+    if continue_numerical:
+        numerical.checkpoint()
+        numerical.close()
+        numerical = Worker(root / "numerical-continuation", "numerical-study",
+            numerical_task=root / "numerical-input", numerical_context=numerical.run_root)
     numerical.dispatch("numerical-study.analyze", {"observations": "One full finite spectrum and one operational nonresult.",
                        "limitations": "No scaling or phase discrimination.", "next_questions": "Further qualified evidence."})
     numerical.checkpoint()
@@ -1042,6 +1048,48 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertEqual((root / "numerical/numerical/inputs/model.json").read_bytes(),
                          (self.root / "numerical/numerical/inputs/model.json").read_bytes())
 
+    def test_private_snapshots_cross_comparison_and_feedback_without_target_leakage(self):
+        import shutil
+        root = self.root / "storage-flow"
+        raw = b"TARGET_SIDE_CONTEXT_ONLY\n" * 8192
+        numerical = setup_fixture(root, references=[("selected.txt", raw)], continue_numerical=True)
+        self.addCleanup(numerical.close)
+        self.assertEqual(numerical.numerical_session.root, root / "numerical/numerical")
+        self.assertFalse((numerical.run_root / "numerical").exists())
+        before = {str(p.relative_to(root)): p.read_bytes()
+                  for directory in (root / "proposal", root / "numerical")
+                  for p in directory.rglob("*") if p.is_file()}
+        handoff.prepare_comparison_task(root / "comparison-input", proposal_run=root / "proposal",
+            revision="r0001", category_root=self.root / "category", numerical_run=numerical.run_root)
+        comparison = Worker(root / "comparison", "target-comparison", comparison_task=root / "comparison-input")
+        comparison.dispatch("target-comparison.assess", comparison_args(comparison))
+        comparison.checkpoint()
+        self.assertEqual(len(handoff.reopen_comparison(comparison.run_root)["assessment"]["all_numerical_runs"]), 2)
+        handoff.prepare_feedback_task(root / "feedback-input", comparison_run=comparison.run_root)
+        author = Worker(root / "feedback", "lattice-proposal", lattice_task=root / "feedback-input")
+        previous = author.dispatch("lattice-proposal.describe", {})["response_guidance"]["previous"]
+        answer = author.dispatch("lattice-proposal.respond", {**previous, "decision": "continue",
+            "reason": "Transport control: preserve both the finite result and operational nonresult."})
+        author.checkpoint()
+        self.assertEqual(answer["decision"], "continue")
+        self.assertEqual({str(p.relative_to(root)): p.read_bytes()
+                         for directory in (root / "proposal", root / "numerical")
+                         for p in directory.rglob("*") if p.is_file()}, before)
+        for value in numerical.numerical_session.resources.values():
+            self.assertNotIn(b"TARGET_SIDE_CONTEXT_ONLY", value)
+        snapshots = [root / "proposal-input/selected.txt", root / "proposal/lattice/inputs/selected.txt",
+                     root / "comparison-input/selected.txt", root / "comparison/comparison/inputs/selected.txt",
+                     root / "feedback-input/selected.txt", root / "feedback/lattice/inputs/selected.txt"]
+        self.assertTrue(all(p.read_bytes() == raw and p.stat().st_nlink == 1 for p in snapshots))
+        self.assertEqual(len({p.stat().st_ino for p in snapshots}), len(snapshots))
+        # The final task/run need no shared object directory or surviving origin.
+        for name in ("proposal-input", "proposal", "comparison-input", "comparison", "feedback-input"):
+            shutil.rmtree(root / name)
+        task = root / "feedback/lattice/inputs"
+        _, inputs, _ = read_task(task)
+        self.assertEqual(inputs["selected.txt"], raw)
+        self.assertEqual(handoff.reopen_lattice_run(author.run_root)["responses"][0]["decision"], "continue")
+
     def test_policy_collision_is_refused_before_comparison_inputs_are_written(self):
         root = self.root / "collision"
         setup_fixture(root, literature_access="disabled", policy_name="handoff.json")
@@ -1049,6 +1097,60 @@ class StudyHandoffTest(unittest.TestCase):
             handoff.prepare_comparison_task(root / "comparison-input", proposal_run=root / "proposal",
                 revision="r0001", category_root=self.root / "category", numerical_run=root / "numerical")
         self.assertFalse((root / "comparison-input").exists())
+
+    def test_category_resource_and_historical_embedded_view_bind_the_same_target(self):
+        run = self.root / "proposal"
+        path = run / "lattice/revisions/r0001/proposal.json"
+        raw = path.read_bytes()
+        proposal = json.loads(raw)
+        category = (run / "lattice/inputs/category.json").read_bytes()
+        expected = {"resource": "inputs/category.json", **binding(category)}
+        self.assertEqual(proposal["category_resource"], expected)
+        self.assertNotIn("category_input", proposal)
+        original = handoff.reopen_proposal(run, "r0001", self.root / "category")
+        legacy = {k: v for k, v in proposal.items() if k != "category_resource"}
+        legacy["category_input"] = json.loads(category)
+        path.write_text(json_text(legacy))
+        recorded = path.read_bytes()
+        reopened = handoff.reopen_proposal(run, "r0001", self.root / "category")
+        self.assertEqual(reopened["physical"], original["physical"])
+        self.assertEqual(reopened["inputs"], original["inputs"])
+        self.assertEqual(path.read_bytes(), recorded)
+        variants = []
+        for key, value in (("resource", "inputs/another-category.json"), ("sha256", "0" * 64),
+                           ("byte_count", expected["byte_count"] + 1)):
+            changed = deepcopy(proposal)
+            changed["category_resource"][key] = value
+            variants.append(changed)
+        variants.append({k: v for k, v in proposal.items() if k != "category_resource"})
+        variants.append({**proposal, "category_input": {"fixture": "conflicting target"}})
+        variants.append({**legacy, "category_input": {"fixture": "conflicting historical target"}})
+        for changed in variants:
+            with self.subTest(changed=changed):
+                path.write_text(json_text(changed))
+                with self.assertRaisesRegex(ValueError, "target"):
+                    handoff.reopen_proposal(run, "r0001", self.root / "category")
+        path.write_bytes(raw)
+
+    def test_new_revision_size_does_not_repeat_the_complete_category(self):
+        root = self.root / "large-category"
+        category = json_text({"fixture": "large category transport only", "data": "x" * 131072}).encode()
+        freeze_task(root / "task", role="lattice_proposer", files={
+            "category.json": ("category", category), "brief.md": ("brief", b"Storage control only.")})
+        author = Worker(root / "run", "lattice-proposal", root / "task")
+        author.dispatch("lattice-proposal.write", {"name": "model.json",
+            "text": (ROOT / "harness/contracts/examples/lattice-v2/binary-cell.json").read_text()})
+        author.dispatch("lattice-proposal.write", {"name": "source.md", "text": "Finite onsite control, no target claim."})
+        for _ in range(2):
+            revision = author.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+                "assembly_notes": ["Storage control only."]})
+            resource = "revisions/" + revision["revision"] + "/proposal.json"
+            raw = author.lattice_session.resources[resource]
+            self.assertLess(len(raw), len(category) // 4)
+            ref = json.loads(raw)["category_resource"]
+            read = author.dispatch("lattice-proposal.read", {"resource": ref["resource"], "json_path": ["data"]})
+            self.assertEqual({k: read[k] for k in ("sha256", "byte_count")}, binding(category))
+            self.assertIn('x' * 100, read["text"])
 
     def test_complete_join_comparison_and_old_candidate_response_preserve_upstream(self):
         before = self.snapshot()

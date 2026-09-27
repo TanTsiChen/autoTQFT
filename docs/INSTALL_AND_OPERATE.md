@@ -2716,6 +2716,26 @@ for authority and access limits.
 
 ### Research-episode inspection and numerical continuation
 
+An unfinished numerical role resumes through `--numerical-context` using the
+latest durable invocation and the original execution connection. New invocations
+share the retained study; they do not copy its scientific tree. Stop or close
+the previous research worker before handing over its writer. C computations
+continue independently. On interrupted publication, the new writer preserves
+unaccepted files separately and reuses the accepted checkpoint; no manual
+deletion of measurements is needed.
+
+Keep original C outputs and historical state owners while any local study
+references them. Accepted task preparation may be removed after consumption;
+it is not the owner of the referenced states. For independent transfer, use the
+public Python function
+`study_handoff.export_numerical(run, output, physical, stage='analysis')`, with
+a fresh output directory. Select `stage='research'` for an unfinished accepted
+checkpoint. The exported view reopens without its original state owners. Do
+not export at every invocation. See the
+[storage contract](design/numerical-input.md#numerical-storage-ownership-and-continuation)
+for input isolation and producer lifetimes. Job inspection reports actual
+filesystem free space as an observation, never a scientific stopping rule.
+
 Reopen the complete original category-to-feedback joins before routing a new
 study. Select an actual category validation ordinal and supply the independently
 produced checks that the comparison received. Keep all source runs immutable.
@@ -3116,12 +3136,28 @@ Intermediate transfer copies and old checkouts are not permanent evidence by
 default. Completed DBs and original scientific evidence are not rewritten by
 this cleanup.
 
+Full-chain task, research-check, comparison and feedback snapshots retain
+ordinary independent files. Their common writer can reuse local filesystem
+storage through private copy-on-write clones of unchanged inputs; it checks the
+clone against the captured bytes and otherwise writes those bytes normally.
+Construction imports reuse an already registered resource with the same bytes
+and representation. These operations preserve the complete selected context,
+original records, role visibility and existing byte bindings. They do not use
+writable hard links, require an external object-store service or make a retained
+snapshot depend on its origin's later lifetime. Unsupported filesystems use
+ordinary copies, so this optimization does not establish space savings there.
+Scientific readers still require their declared original proof and provenance;
+an independent snapshot does not authorize removal of that evidence.
+Existing archives remain unchanged; their cleanup still requires the checks below.
+
 At work-unit completion, handoff or PR preparation, record five short items in
 the existing note: retained evidence location; source/environment; validation
 and failures; remaining consumers; temporary-material disposition. A receiver
 names paths it still needs and informs the creator when that dependency ends.
 Before removing a copy, check actual processes and supported readers, not only
-directory age, a screening label or a successful transfer. These rules do not
+directory age, a screening label or a successful transfer. Also inspect shared
+runtime links into its generated dependencies and exercise cold executable
+startup: successful scientific reads alone do not qualify runtime independence. These rules do not
 claim that every historical harness already enforces cleanup automatically.
 
 ### Memory budget and host safety

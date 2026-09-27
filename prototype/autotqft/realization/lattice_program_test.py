@@ -400,7 +400,9 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertEqual(ledger["validations"], [])
         self.assertEqual(len(ledger["lattice_proposal"]["responses"]), 2)
         proposal = json.loads(self.call("read", resource="revisions/r0002/proposal.json", characters=100000)["text"])
-        self.assertEqual(proposal["category_input"], {"fixture": "transport only"})
+        self.assertNotIn("category_input", proposal)
+        category = self.worker.lattice_session.resources["inputs/category.json"]
+        self.assertEqual(proposal["category_resource"], {"resource": "inputs/category.json", **lattice_task.binding(category)})
         self.assertEqual(proposal["assembly"]["source_fidelity"], "requires_separate_conformance_or_review")
         # The definition still passes through the existing physical-only
         # numerical input, with exact action unchanged; no solver is called.
@@ -509,6 +511,34 @@ class LatticeProgramTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "bytes changed"):
             lattice_task.read_task(self.task)
         self.assertEqual((self.root / "run/lattice/inputs/brief.md").read_text(), original)
+
+    def test_compact_category_preserves_exact_data_and_readable_selections(self):
+        category = {"fixture": "transport only", "coordinates": [
+            {"label": "α/0", "exact": [2**70 + 1, "-i"], "note": "line one\nline two"}],
+            "identity": None}
+        task = self.root / "compact-task"
+        with patch.object(lattice_task, "read_category_input", return_value=(category, {})):
+            lattice_task.prepare_lattice_task(task, category_root=self.category_root,
+                                              brief=self.root / "brief.md")
+        _, inputs, _ = lattice_task.read_task(task)
+        raw = inputs["category.json"]
+        self.assertEqual(json.loads(raw), category)
+        self.assertLess(len(raw), len(lattice_task.json_text(category).encode()))
+        worker = Worker(self.root / "compact-run", "lattice-proposal", task)
+        for path, expected in (([], category), (["coordinates", 0], category["coordinates"][0])):
+            pieces, offset = [], 0
+            while offset is not None:
+                page = worker.dispatch("lattice-proposal.read", {
+                    "resource": "inputs/category.json", "json_path": path,
+                    "offset": offset, "characters": 53})
+                self.assertEqual({key: page[key] for key in ("sha256", "byte_count")},
+                                 lattice_task.binding(raw))
+                pieces.append(page["text"])
+                offset = page["next_offset"]
+            display = "".join(pieces)
+            self.assertEqual(json.loads(display), expected)
+            self.assertIn("\n", display)
+        self.assertEqual((task / "category.json").read_bytes(), raw)
 
     def test_json_navigation_preserves_whole_resource_and_complete_selected_values(self):
         # Real manifest semantics differ from an invented resources/key map.

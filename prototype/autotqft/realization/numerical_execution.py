@@ -387,8 +387,17 @@ class LocalExecution:
                     "admissible_threads": max(0, min(capacity['threads'],
                         headroom.get('usable_logical_threads', headroom['threads']))-charged_threads),
                     "host_observation": headroom,
-                    "available": available,
+                    "available": available, 'storage': self.storage(),
                     "scope": "full pool reservations; host headroom credits only owned private resident pages, with future growth still reserved; read-only, not an allocation"}
+
+    def storage(self):
+        """Observe the actual output filesystem; no quota, reservation or stop rule."""
+        try:
+            used = shutil.disk_usage(self.root)
+            return {'total_bytes': used.total, 'free_bytes': used.free,
+                    'scope': 'Shared output filesystem at observation time, not a per-job allowance.'}
+        except OSError:
+            return {'total_bytes': None, 'free_bytes': None, 'scope': 'Output filesystem observation unavailable.'}
 
     def _reserved(self):
         """Account for estimation errors before admitting more work, never kill it.
@@ -496,16 +505,14 @@ class LocalExecution:
             for name, raw in files.items():
                 path = job / name
                 path.parent.mkdir(parents=True, exist_ok=True)
-                with path.open("xb") as stream:
-                    if isinstance(raw, Path):
-                        # Native state archives may be much larger than the
-                        # research worker. Freeze them with bounded I/O storage.
-                        with raw.open('rb') as source:
-                            shutil.copyfileobj(source, stream, length=2**20)
-                    else:
+                if isinstance(raw, Path):
+                    from autotqft.realization.resource_read import copy_file
+                    copy_file(raw, path)
+                else:
+                    with path.open("xb") as stream:
                         stream.write(raw)
-                    stream.flush()
-                    os.fsync(stream.fileno())
+                        stream.flush()
+                        os.fsync(stream.fileno())
                 path.chmod(0o444)
             request = {"job": job_id, "created_at": time.time(), "stages": stages,
                        "threads": threads, "thread_selection": thread_selection,
@@ -723,7 +730,7 @@ class LocalExecution:
                 "review": {"due": review_at is not None and time.time() >= review_at,
                            "kind": review_kind, "next_review_at": review_at,
                            "interval_seconds": request.get("review_after_seconds") or DEFAULT_REVIEW_SECONDS},
-                "startup": startup,
+                "startup": startup, 'storage': self.storage(),
                 "logs": [{"stage": int(path.stem), "byte_count": path.stat().st_size} for path in logs],
                 "capabilities": {"stop": "completed_stage_boundary", "cancel": "owned_process_group",
                                  "review": "acknowledge_and_schedule_observation_only",
@@ -1053,7 +1060,7 @@ def numerical_sources(checkout):
              "integrations/dsh/contracts/autotqft-program.v1.schema.json",
              "integrations/dsh/programs/numerical-study/program.json"]
     paths += ["prototype/autotqft/realization/" + name + ".py" for name in
-              ("numerical_program", "numerical_input", "numerical_precision", "numerical_execution", "resource_read", "dense_reference", "mps", "mps_observables", "observables", "topological_observables", "finite_size",
+              ("numerical_program", "numerical_input", "numerical_precision", "numerical_storage", "numerical_execution", "resource_read", "dense_reference", "mps", "mps_observables", "observables", "topological_observables", "finite_size",
                "low_energy", "matrix_free", "conserved_sectors", "translation_sectors", "low_energy_run", "slepc_solver", "pauli_count", "pauli_reference", "pauli_block_counts", "majorana_reference", "spectral_window", "spectral_guard")]
     paths += [p.relative_to(root).as_posix() for p in (root / "prototype/autotqft/lattice").glob("*.py")
               if not p.name.endswith("_test.py") and p.name not in

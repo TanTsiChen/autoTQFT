@@ -30,6 +30,7 @@ from autotqft.lattice.render import render
 from autotqft.realization import dense_reference, spectral_window, finite_size
 from autotqft.realization.numerical_input import prepare_numerical_input
 from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, text_page
+from autotqft.realization import numerical_storage as storage
 
 
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
@@ -676,33 +677,34 @@ def prepare_task(model_path, output, policy, *, history=None, history_run=None, 
         raise ValueError("Prepare a fresh directory, separate from the source.")
     if history_run is not None and root.resolve().is_relative_to(Path(history_run).resolve()):
         raise ValueError('Prepare a fresh directory outside the original numerical study.')
-    root.mkdir(parents=True, exist_ok=False)
-    files = {"model.json": encoded(document), "policy.json": encoded(policy)}
-    if history is not None:
-        files["history.json"] = encoded(history)
-    if research is not None:
-        files['research.json'] = encoded(research)
-    for name, raw in files.items():
-        (root / name).write_bytes(raw)
-    if previous is not None:
-        from autotqft.realization.resource_read import read_file
-        source = Path(history_run) / "numerical"
-        for ordinal, study in enumerate(history['studies'], 1):
-            for ref in study['raw_arrays']:
-                owner = source / ('history/s%04d' % ordinal)
-                if ordinal == len(history['studies']):
+    with storage.directory(root) as root:
+        root.mkdir(parents=True, exist_ok=False)
+        files = {"model.json": encoded(document), "policy.json": encoded(policy)}
+        if history is not None:
+            files["history.json"] = encoded(history)
+        if research is not None:
+            files['research.json'] = encoded(research)
+        for name, raw in files.items():
+            (root / name).write_bytes(raw)
+        if previous is not None:
+            from autotqft.realization.resource_read import read_file
+            source = storage.study_root(history_run)
+            frames = {}
+            for ordinal, study in enumerate(history['studies'], 1):
+                for ref in study['raw_arrays']:
                     experiment_id = ref['resource'].split('/')[1]
-                    owner = (source / 'computation/numerical' if previous.get('source_computation') else
-                             source / 'executions' / experiment_id / 'numerical' if previous.get('jobs', {}).get(experiment_id, {}).get('collection') else source)
-                elif not (owner / ref['resource']).exists():
-                    # Older text-only studies may not retain their ancestors'
-                    # arrays. Availability is explicit, never a fresh solve.
-                    continue
-                read_file(owner, ref['resource'], ref, check_only=True)
-                destination = root / ('frames/s%04d' % ordinal) / ref['resource']
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(owner / ref['resource'], destination)
-                read_file(destination.parent, destination.name, ref, check_only=True)
+                    key = 'history/s%04d/' % ordinal + experiment_id
+                    owner = storage.frame_root(source, key)
+                    if ordinal == len(history['studies']):
+                        owner = (source / 'computation/numerical' if previous.get('source_computation') else
+                                 storage.collection(source, experiment_id)[0] / 'numerical' if previous.get('jobs', {}).get(experiment_id, {}).get('collection') else source)
+                    elif not (owner / ref['resource']).exists():
+                        # Older text-only studies may not retain their ancestors'
+                        # arrays. Availability is explicit, never a fresh solve.
+                        continue
+                    read_file(owner, ref['resource'], ref, check_only=True)
+                    frames[key] = str(owner.absolute())
+            storage.write_json(root/'frames.json', frames)
     return {name: binding(raw) for name, raw in files.items()}
 
 
@@ -774,7 +776,9 @@ def task_inputs(task_root):
     if (task / 'research.json').exists() or (task / 'research.json').is_symlink():
         names.add('research.json')
     present = {p.name for p in task.iterdir()}
-    if task.is_symlink() or present - {'frames'} != names or ('frames' in present and 'history.json' not in names):
+    if (task.is_symlink() or present - {'frames', 'frames.json'} != names or
+            (present & {'frames', 'frames.json'} and 'history.json' not in names) or
+            {'frames', 'frames.json'} <= present):
         raise ValueError("Numerical inputs allow only physical model, policy, explicit research, history and its retained frames.")
     files = {}
     for name in sorted(names):
@@ -792,6 +796,19 @@ def task_inputs(task_root):
     if "history.json" in files:
         history = json.loads(files["history.json"])
         validate_history(history, document)
+        if 'frames.json' in present:
+            from autotqft.realization.resource_read import read_file
+            frames = json.loads(read_file(task, 'frames.json'))
+            expected = {}
+            for ordinal, study in enumerate(history['studies'], 1):
+                for ref in study['raw_arrays']:
+                    key = 'history/s%04d/' % ordinal + ref['resource'].split('/')[1]
+                    expected.setdefault(key, []).append(ref)
+            if not isinstance(frames, dict) or set(frames) - set(expected):
+                raise ValueError('A retained frame is outside the bound original history.')
+            for key, owner in frames.items():
+                for ref in expected[key]:
+                    read_file(owner, ref['resource'], ref, check_only=True)
         if 'frames' in present:
             from autotqft.realization.resource_read import read_file
             if (task / 'frames').is_symlink() or not (task / 'frames').is_dir():
@@ -825,20 +842,24 @@ class Session:
         restored = None
         if context is not None:
             from autotqft.realization.study_handoff import read_file, reopen_numerical
-            restored = reopen_numerical(context, self.document, stage="research")
-            if restored["input_bindings"] != {name: binding(raw) for name, raw in inputs.items()}:
-                raise ValueError("Research continuation requires the original physical task and policy.")
-            prior = json.loads(read_file(context, "worker/ledger.json"))["numerical_study"]
-            if any(not job.get("collection") for job in prior.get("jobs", {}).values()) and execution is None:
-                raise ValueError("Uncollected experiments need their original C connection for continuation.")
-            source = Path(context) / "numerical"
-            if any(p.is_symlink() or not (p.is_file() or p.is_dir()) for p in source.rglob("*")):
-                raise ValueError("Research context contains linked or special files.")
-            # Preserve the previous turn and its bindings. Continue in a fresh
-            # directory with original bytes, not partial solver checkpoints.
-            shutil.copytree(source, self.root)
+            self.root = storage.study_root(context)
+            self._writer = storage.writer(self.root)
+            try:
+                restored = reopen_numerical(context, self.document, stage="research")
+                if restored["input_bindings"] != {name: binding(raw) for name, raw in inputs.items()}:
+                    raise ValueError("Research continuation requires the original physical task and policy.")
+                prior = json.loads(read_file(context, "worker/ledger.json"))["numerical_study"]
+                if any(not job.get("collection") for job in prior.get("jobs", {}).values()) and execution is None:
+                    raise ValueError("Uncollected experiments need their original C connection for continuation.")
+                storage.check_current(self.root, prior)
+                storage.recover(self.root, prior)
+                storage.write_json(Path(run_root)/'worker/numerical-root.json', str(self.root))
+            except BaseException:
+                self.close()
+                raise
         else:
             self.root.mkdir(exist_ok=False)
+            self._writer = storage.writer(self.root)
         self.resources = {}
         self.experiments = {}
         self.runs = {}
@@ -860,12 +881,10 @@ class Session:
                 for name, text in study["files"].items():
                     self.resources["history/s%04d/" % ordinal + name] = text.encode()
             if restored is None and (Path(task_root) / 'frames').exists():
-                shutil.copytree(Path(task_root) / 'frames', self.root / 'history')
-                for name, raw in self.resources.items():
-                    if name.startswith('history/'):
-                        path = self.root / name
-                        path.parent.mkdir(parents=True, exist_ok=True)
-                        path.write_bytes(raw)
+                from autotqft.realization.resource_read import copy_file
+                shutil.copytree(Path(task_root) / 'frames', self.root / 'history', copy_function=copy_file)
+            if restored is None and (Path(task_root)/'frames.json').exists():
+                storage.write_json(self.root/'storage.json', {'frames': json.loads((Path(task_root)/'frames.json').read_bytes())})
         if restored is not None:
             self.resources.update(restored["files"])
             self.ledger = deepcopy(prior)
@@ -891,8 +910,11 @@ class Session:
         # directory; deployment permissions still protect against host writers.
         if any(p.is_symlink() for p in (self.root, path.parent, path)):
             raise ValueError("Numerical artifact path is not private.")
-        with path.open("xb") as stream:
-            stream.write(raw)
+        if key in self.resources:
+            raise ValueError('A retained numerical resource cannot be overwritten.')
+        storage.preserve_uncommitted(self.root, key)
+        with storage.writing(path) as temporary:
+            temporary.write_bytes(raw)
         self.resources[key] = bytes(raw)
         return {"resource": key, **binding(raw)}
 
@@ -905,8 +927,11 @@ class Session:
         path.parent.mkdir(parents=True, exist_ok=True)
         if any(p.is_symlink() for p in (self.root, path.parent, path)):
             raise ValueError("Numerical artifact path is not private.")
-        with path.open("xb") as stream:
-            np.savez(stream, **arrays)
+        if path.exists():
+            raise ValueError('A retained state array cannot be overwritten.')
+        with storage.writing(path) as temporary:
+            with temporary.open('wb') as stream:
+                np.savez(stream, **arrays)
         return self.file_reference(key)
 
     def file_reference(self, key):
@@ -916,8 +941,24 @@ class Session:
         return {'resource': key, **file_binding(self.root / key)}
 
     def mutable(self):
+        if getattr(self, '_writer', None) is not None and self._writer.closed:
+            raise ValueError('The numerical writer has been released.')
         if self.frozen:
             raise ValueError("Analysis is frozen; further studies require a fresh session.")
+
+    def close(self):
+        if getattr(self, '_writer', None) is not None:
+            self._writer.close()
+
+    def measurement_key(self):
+        # A detached calculation carries a sparse subset of original source
+        # IDs. Allocate after those IDs, not after the subset's length.
+        indices = [int(m[1]) for name in self.resources
+                   if (m := re.fullmatch(r'measurements/m([0-9]+)\.json', name))]
+        return 'measurements/m%04d.json' % (max(indices, default=0)+1)
+
+    def __del__(self):
+        self.close()
 
     def experiment_budget(self):
         """Derive solve commitments from frozen requests, not outcome labels.
@@ -964,12 +1005,9 @@ def describe(params, session):
                          "analysis_resource": "history/s%04d/" % ordinal + study["analysis"]["resource"],
                          "attempts": deepcopy(study["attempts"]),
                          "frames": [{"plan": "history/s%04d/" % ordinal + row['plan'],
-                                     "states_available": (session.root / ('history/s%04d/' % ordinal) /
-                                         ('runs/'+row['plan']+'/arrays.npz')).is_file() or
-                                         (session.root / ('history/s%04d/' % ordinal) /
-                                         ('runs/'+row['plan']+'/low-energy/states.npz')).is_file() or
-                                         (session.root / ('history/s%04d/' % ordinal) /
-                                         ('runs/'+row['plan']+'/state.h5')).is_file()}
+                                     "states_available": any((storage.frame_root(session.root,
+                                         'history/s%04d/' % ordinal + row['plan']) / ('runs/'+row['plan']+'/'+name)).is_file()
+                                         for name in ('arrays.npz', 'low-energy/states.npz', 'state.h5'))}
                                     for row in study['attempts'] if row['status'] == 'computed']}
                         for ordinal, study in enumerate(session.history["studies"] if session.history else [], 1)],
             "jobs": deepcopy(session.ledger.get("jobs", {})),
@@ -1254,8 +1292,8 @@ def _create_experiment(params, session):
         if record["method"] in {"matrix_free_low_energy", "iterative_low_energy"}:
             record["allow_empirical_observables"] = effective["low_energy"].get("allow_empirical_observables", False)
     if session.executor is not None:
-        from autotqft.realization.numerical_jobs import execution_estimate
-        estimate = execution_estimate(record, session.executor['inputs'])
+        from autotqft.realization.numerical_jobs import execution_estimate, computation_inputs
+        estimate = execution_estimate(record, computation_inputs(session.executor['inputs']))
         if estimate is not None:
             record['execution_resource_estimate'] = estimate
     session.store(model_ref["resource"], encoded(document))
@@ -1278,6 +1316,7 @@ def run(params, session):
     if request['availability'] == 'ready' and not session.experiment_budget()['remaining_runs']:
         raise ValueError("The session's authorized solve count is exhausted.")
     prefix = "runs/" + key + "/"
+    storage.preserve_uncommitted(session.root, prefix)
     record = {"plan": key, "model": request["model"], "arrays": None}
     partial = request["method"] in {"matrix_free_low_energy", "iterative_low_energy", 'complete_sector_reference'}
     _progress_line("numerical " + key + ": starting " + request['method'])
@@ -1299,7 +1338,9 @@ def run(params, session):
                     observer=lambda event: numerical_progress(key, event))
                 path = session.root / prefix / 'state.h5'
                 path.parent.mkdir(parents=True, exist_ok=True)
-                result.save(path, observer=lambda event: numerical_progress(key, event))
+                with storage.writing(path) as temporary:
+                    temporary.unlink()  # Native HDF5 creates its file exclusively.
+                    result.save(temporary, observer=lambda event: numerical_progress(key, event))
                 record['arrays'] = session.file_reference(prefix+'state.h5')
                 summary = {**result.summary(), 'physical_binding': binding(encoded(document))}
                 record.update(status='computed', summary=session.store(prefix+'spectrum.json', encoded(summary)))
@@ -1367,7 +1408,7 @@ def experiment(session, key):
     """Resolve a current experiment or a bound history/sNNNN/pNNNN identifier."""
     if key in session.experiments:
         document, request = session.experiments[key]
-        root = (session.root / 'executions' / key / 'numerical' if
+        root = (storage.collection(session.root, key)[0] / 'numerical' if
                 session.ledger.get('jobs', {}).get(key, {}).get('collection') else session.root)
         return SimpleNamespace(document=document, request=request, record=session.runs.get(key),
                                root=session.retained_roots.get(key, root))
@@ -1381,7 +1422,8 @@ def experiment(session, key):
             ref = next((r for r in study['runs'] if r['resource'] == 'runs/'+matched[2]+'/record.json'), None)
             record = {**json.loads(study['files'][ref['resource']]), **ref} if ref else None
             return SimpleNamespace(document=document, request=request, record=record,
-                                   root=session.retained_roots.get(key, session.root / key.rsplit('/', 1)[0]))
+                                   root=(session.retained_roots[key] if key in session.retained_roots
+                                         else storage.frame_root(session.root, key)))
     raise ValueError('Select a current plan or a declared history/sNNNN/pNNNN plan.')
 
 
@@ -1677,11 +1719,16 @@ def measurement_source(session, key, read):
 def prepare_measurement(session, params):
     """Bind an existing measurement and its original inputs for C execution.
 
-    Only selected binary archives are staged. The text catalogue carries
-    original references, including sector comparisons and MES bases; it does
-    not create a new state namespace or require freezing the research analysis.
+    Freeze the dependency closure of this calculation, including the original
+    sector/MES evidence. The research catalogue is not a calculation input.
     """
-    read = evidence_reader(session)
+    selected_refs, resources = {}, {}
+    original_read = evidence_reader(session, raw_records=resources)
+
+    def read(ref):
+        value = original_read(ref)
+        selected_refs[ref['resource']] = {k: ref[k] for k in ('resource', 'sha256', 'byte_count')}
+        return value
     preview = _measure(params, session, estimate_only=True, read=read)
     inputs, sources = {}, {}
     # A physical path may revisit a state. Stage its archive only once;
@@ -1692,12 +1739,16 @@ def prepare_measurement(session, params):
         root = experiment(session, key).root
         inputs.update({prefix + name: root / name for name in source['files']})
         sources[key] = {**source, 'directory': prefix.rstrip('/')}
-    payload = {'request': preview['request'], 'sources': sources,
-        'plans': session.experiments, 'runs': session.runs,
-        'ledger': {k: deepcopy(session.ledger[k]) for k in ('input_bindings', 'plans', 'runs', 'measurements', 'sector_analyses')
-                   if k in session.ledger},
-        'resources': {name: raw.decode('utf-8') for name, raw in session.resources.items()
-                      if not name.startswith(('inputs/', 'history/'))}}
+    measurement_dependencies(preview['request'], session.ledger, read, history=session.history)
+    ledger = {'input_bindings': deepcopy(session.ledger['input_bindings'])}
+    for field, prefix in (('plans', 'plans/'), ('runs', 'runs/'),
+                          ('measurements', 'measurements/'), ('sector_analyses', 'sector-analyses/')):
+        ledger[field] = [ref for name, ref in sorted(selected_refs.items())
+                         if re.sub(r'^history/s[0-9]{4}/', '', name).startswith(prefix)
+                         and (field != 'runs' or name.endswith('/record.json'))
+                         and (field != 'plans' or name.endswith('/request.json'))]
+    payload = {'request': preview['request'], 'sources': sources, 'ledger': ledger,
+               'document': session.document, 'policy': session.policy, 'resources': resources}
     inputs['measurement.json'] = encoded(payload)
     return preview, inputs
 
@@ -1850,7 +1901,7 @@ def _measure(params, session, *, estimate_only=False, read=None):
     calculation_estimate(session, output['resource_estimate'],
         sector_source['loaded_plans'] if sector_source is not None else
         [item['plan'] for item in path_sources] if path_sources else [key])
-    ref = session.store("measurements/m%04d.json" % (len(session.ledger.get("measurements", [])) + 1), encoded(output))
+    ref = session.store(session.measurement_key(), encoded(output))
     session.ledger.setdefault("measurements", []).append(ref)
     return {**ref, "status": output["status"], "request": request,
             **{k: output[k] for k in ('source_run', 'source_sector_analysis') if k in output},
@@ -2010,7 +2061,7 @@ def _mps_contractions(params, session, request, mes):
         log_failure()
         output.update(status='implementation_failure', reason='MPS observation failed; inspect the trusted worker log.')
     calculation_estimate(session, estimate, keys)
-    ref = session.store('measurements/m%04d.json' % (len(session.ledger.get('measurements', []))+1), encoded(output))
+    ref = session.store(session.measurement_key(), encoded(output))
     session.ledger.setdefault('measurements', []).append(ref)
     return {**ref, 'status': output['status'], 'request': request, 'resource_estimate': estimate,
             **{k: output[k] for k in ('source_run', 'source_trials') if k in output}}
@@ -2141,7 +2192,7 @@ def _mps_ed_overlap(params, session):
         log_failure()
         output.update(status='implementation_failure', reason='ED/MPS comparison failed; inspect the trusted worker log.')
     calculation_estimate(session, estimate, [params['plan'], params['other_plan']])
-    ref = session.store('measurements/m%04d.json' % (len(session.ledger.get('measurements', []))+1), encoded(output))
+    ref = session.store(session.measurement_key(), encoded(output))
     session.ledger.setdefault('measurements', []).append(ref)
     return {**ref, 'status': output['status'], 'request': deepcopy(params),
             'source_run': sources[0]['source_run'], 'resource_estimate': estimate}
@@ -2700,7 +2751,7 @@ def _mes_overlap(params, request, session, mes, read):
             output.update(status='implementation_failure', reason='MES overlap failed; inspect the trusted worker log.')
     calculation_estimate(session, output['resource_estimate'],
         params.get('candidate_plans', [r['plan'] for r in output.get('source_sectors', [])] or [params['plan']]))
-    ref = session.store('measurements/m%04d.json' % (len(session.ledger.get('measurements', []))+1), encoded(output))
+    ref = session.store(session.measurement_key(), encoded(output))
     session.ledger.setdefault('measurements', []).append(ref)
     return {**ref, 'request': request, 'status': output['status'], 'resource_estimate': output['resource_estimate']}
 
@@ -3305,7 +3356,7 @@ def _sector_inputs(params, known, read):
     return document, charges, entries, sources, spectra, source_bytes
 
 
-def evidence_reader(session, *, frozen_inputs=None):
+def evidence_reader(session, *, frozen_inputs=None, raw_records=None):
     """Read original evidence once per operation, never trust a live-session cache.
 
     Current files must still match their bindings at first consumption. Virtual
@@ -3325,15 +3376,19 @@ def evidence_reader(session, *, frozen_inputs=None):
     def contents(name, sha256, byte_count):
         expected = {'sha256': sha256, 'byte_count': byte_count}
         binary = name.endswith(('.npz', '.h5'))
-        if name.startswith('history/'):
+        if frozen_inputs is not None:
+            if binary:
+                prefix, relative = (name.rsplit('/runs/', 1) if name.startswith('history/') else ('', name.removeprefix('runs/')))
+                key = (prefix+'/' if prefix else '') + relative.split('/')[0]
+                return read_file(retained_path(session, key), 'runs/'+relative, expected, check_only=True)
+            raw = frozen_inputs[name].encode('utf-8')
+        elif name.startswith('history/'):
             check_history()
             if binary:
                 history, study, relative = name.split('/', 2)
                 key = history + '/' + study + '/' + relative.split('/')[1]
                 return read_file(retained_path(session, key), relative, expected, check_only=True)
             raw = session.resources[name]
-        elif frozen_inputs is not None and name in frozen_inputs:
-            raw = frozen_inputs[name].encode('utf-8')
         else:
             root = retained_path(session, name.split('/')[1]) if name.startswith('runs/') else session.root
             return read_file(root, name, expected, check_only=binary)
@@ -3343,6 +3398,8 @@ def evidence_reader(session, *, frozen_inputs=None):
 
     def read(ref):
         raw = contents(ref['resource'], ref['sha256'], ref['byte_count'])
+        if raw_records is not None and raw is not None:
+            raw_records[ref['resource']] = raw.decode('utf-8')
         return json.loads(raw) if raw is not None else None
     return read
 
@@ -3818,7 +3875,6 @@ def execute():
 def execute_measurement():
     """Run one frozen retained-state measurement using the ordinary implementation."""
     parser = argparse.ArgumentParser(description=execute_measurement.__doc__)
-    parser.add_argument('--task', required=True)
     parser.add_argument('--measurement', required=True)
     parser.add_argument('--output', required=True)
     args = parser.parse_args(sys.argv[2:])
@@ -3826,14 +3882,17 @@ def execute_measurement():
     if root.exists() or root.is_relative_to(Path(__file__).resolve().parents[3]):
         raise ValueError('Use a fresh measurement output outside the source checkout.')
     root.mkdir()
-    session = Session(root, args.task)
     payload = json.loads(source.read_bytes())
-    if payload['ledger']['input_bindings'] != session.ledger['input_bindings']:
-        raise ValueError('The measurement changed its original research inputs.')
-    session.resources.update({name: text.encode('utf-8') for name, text in payload['resources'].items()})
-    session.ledger.update(payload['ledger'])
-    session.experiments.update(payload['plans'])
-    session.runs.update(payload['runs'])
+    # One detached calculation has no researcher, conversation or complete
+    # historical catalogue. Its selected sources retain their original IDs.
+    session = Session.__new__(Session)
+    session.root = root/'numerical'
+    session.root.mkdir()
+    session.document, session.policy = payload['document'], payload['policy']
+    session.history, session.executor, session.frozen = None, None, False
+    session.mps_inputs, session.retained_roots, session.experiments, session.runs, session.jobs = {}, {}, {}, {}, {}
+    session.resources = {name: text.encode('utf-8') for name, text in payload['resources'].items()}
+    session.ledger = payload['ledger']
     for key, selected in payload['sources'].items():
         session.experiments[key] = selected['document'], selected['request']
         session.runs[key] = selected['record']
@@ -3849,7 +3908,6 @@ def execute_measurement():
     except Exception:
         numerical_progress(key, {'phase': 'measurement_failure', 'elapsed_seconds': time.monotonic()-started})
         raise
-    shutil.rmtree(session.root/'inputs')
     (root/'result.json').write_bytes(encoded(result))
     numerical_progress(key, {'phase': 'measurement_return', 'elapsed_seconds': time.monotonic()-started})
 

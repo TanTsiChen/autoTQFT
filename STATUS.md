@@ -87,8 +87,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **450 executable sources /212,492 lines**, including tests,
-against **300 /120,000**. The outstanding **150-file /92,492-line** gap has no
+The current census is **450 executable sources /212,557 lines**, including tests,
+against **300 /120,000**. The outstanding **150-file /92,557-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.

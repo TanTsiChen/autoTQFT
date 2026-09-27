@@ -1679,3 +1679,31 @@ No GAP production constructor, model share, generic completion theorem,
 novelty, UMTC or microscopic realization follows. Stop this unit without
 another alternating-group sweep or package-cache optimization. Whole P1-R,
 receiving and joint release obligations remain open.
+
+### Runtime preparation shares the research deadline
+
+Follow-through `3278507d` over `9b8726dc` fixes a reproduced execution-boundary
+defect, not a mathematical or GAP algorithm change. A one-second call whose
+runtime probe slept for two seconds returned only after **2.031 s**, then
+raised `KeyError` on its empty observation. The probe's separate ten-second
+timeout ignored the smaller total grant. The confined launch could also start
+after preparation had already exhausted that grant; memory sampling had its
+own two-second wait.
+
+The probe now uses the existing process-group capture/deadline owner, with
+the earlier of the probe timeout and remaining execution budget. The shared
+Python/Julia confined runner refuses expired launches and bounds monitoring
+waits by the same deadline. Empty/wrong-type runtime observations are execution
+unavailability, not an uncaught ingestion error or category rejection. No new
+deadline service, fallback backend or runtime version lock is added.
+
+Seven focused controls pass (**2.198 +5.658 s**), including actual worker
+accounting for the stalled/malformed probe, Python deadline and no-launch
+controls, private-storage cleanup and host/input/network/child boundaries.
+The actual Julia one-second execution stops at **1.005 s** including cleanup.
+Existing Julia command/probe/process-group controls, real standard-library
+loading and the verifier-attestation deadline controls also pass. The earlier
+40-test result belongs to `cc15852b`; it was not rerun for this bounded change.
+No scientific proof, original result, shared environment or other-owner source
+changed. Test-inclusive source grows another **65 lines**, to **450 /212,557**.
+Independent shared-consumer receiving is still due.

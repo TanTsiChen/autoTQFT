@@ -2054,3 +2054,25 @@ terminal status remain in `WORK/theory-quantum-direct.pqq4Uj` (**160 KiB**).
 The successful worker and its observer have ended; the owned **92 MiB** source
 checkout and empty temporary directory are removed. Actual source remains
 recoverable at the named Git commit; no original DB or other-owner task changed.
+
+## Qualification-driver replacement selection — 2026-09-27
+
+The bounded inspection against `9b8726dc` does not qualify a whole-driver
+retirement. In the selected current consumers, `mult_control_test.py` checks
+the mathematical representation reductions and cocycle obstruction;
+`matrix_fusion_scheme_test.jl` evaluates the complete symbolic equations
+against an independently constructed point and compares scalar/matrix equation
+generation. The closed-object and contract controls check acceptance, parent
+binding and operational nonresults. These are different propositions, not
+interchangeable checks merely because they all use Rep(A4) or current kernels.
+This is not a claim that all of those files are irreducible.
+
+No file or projected saving is assigned to that inspection. It did expose the
+separate confined-probe deadline defect, repaired through the existing process
+owner in `3278507d`; its [qualification](method-development-loop-2026-09-17.md#runtime-preparation-shares-the-research-deadline)
+does not retire mathematical controls. The current **450 /212,557** still lacks
+a sufficient nonoverlapping whole-responsibility replacement plan. Further
+work needs an actual simpler successor and complete consumer comparison, not
+another blanket test deletion, literal duplicate scan, package-cache trial or
+claim that small execution repairs close the physical gap. Independent later
+receiving and all-active-document owner review remain separate open duties.

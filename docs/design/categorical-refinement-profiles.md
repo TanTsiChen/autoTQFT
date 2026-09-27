@@ -8,10 +8,17 @@ and completion state are owned by the [roadmap](../ROADMAP.md).
 **Authority:** ADR 0017 fixes the semantic separations; ADR 0018 accepts the
 release quantifiers. This document owns their implementation design.
 
+Current-consumer review: 2026-09-25. The equations and finite-window completeness
+requirements below remain scientific obligations; they do not assert that every
+research NF/NFR result already supplies every refinement. The current owners
+and open limits are separated from retired proposal protocols in the
+[implementation snapshot](#retained-claim-scoped-implementation-snapshot).
+
 ## Scientific proposition
 
-Bare `(N,F)` data define a fusion-category parent after rigidity is verified. Bare
-`(N,F,R)` data define a braided-category parent after the hexagons are verified. Neither
+Complete `(N,F)` data define a verified fusion-category parent only after the
+required fusion, invertibility, rigidity and pentagon predicates pass.
+Complete `(N,F,R)` additionally requires both hexagons for a braided parent. Neither
 parent silently contains a pivotal, spherical, ribbon, or compatible unitary structure.
 Those structures are additional mathematical data and can change dimensions, twists,
 modular data, and the resulting TQFT.
@@ -23,7 +30,7 @@ The proposed catalogue hierarchy is:
 | fusion parent | `(N,F)` plus rigidity | pentagon, invertible associator blocks, duality bubbles |
 | pivotal child | monoidal natural isomorphism `j: Id -> **` | pivotal coherence |
 | spherical child | a pivotal child | equality of left and right traces on all simples |
-| braided parent | fusion parent plus `R` | both hexagons and exact Müger-center computation |
+| braided parent | fusion parent plus `R` | both hexagons; a claimed Müger-center classification has its own exact computation |
 | balanced child | braided parent plus twist; its pivotal child is derived through the versioned Drinfeld isomorphism | balancing coherence plus exact induced-pivotal binding |
 | ribbon child | balanced child | dual compatibility and independently replayed agreement with sphericality of the induced pivotal child |
 | modular child | ribbon child | nondegenerate braiding / invertible exact S |
@@ -206,17 +213,15 @@ scalar calculation directly, retaining canonical parent-bound child identities,
 all counts, partitions and lineage witnesses. The old proposal bundle's
 persistence and separate lineage/completeness identity wrappers are retired;
 original data and producing-revision replay remain available.
-The separate single-child successor applies the same exact parent-stabilizer
-semantics to one proved balanced presentation without invoking the global
-Smith enumeration. It mints the balanced and induced-pivotal child identities,
-replays Drinfeld equivariance for every braided-parent stabilizer action, and
-reproduced the same lineage and wrapper identities as the historical full
-pointed-`Z3` bundle. The `V4` control fixes the distinction between the six-element fusion
-stabilizer, two-element braided stabilizer, size-two balanced orbit, and size-
-three induced-pivotal orbit. This is a local identity path, not a complete
-child-set proof. It is not a released profile or product authority, the claim-
-runtime additional-artifact connection validator is still open, and the
-multiplicity-v2 extension remains open. Detailed scope is recorded in the
+The historical single-child successor demonstrated these parent-stabilizer
+semantics for one proved balanced presentation without global Smith
+enumeration. Its pointed-`Z3` and `V4` controls distinguish the same-child
+identity/lineage calculation from a complete child-set proof. The proposal
+adapters and their claim-runtime connection protocol are no longer current
+APIs; preserving that scientific distinction does not require restoring them.
+Current child keys and the complete scalar consumer use the retained exact
+owners above. Matrix child identity/quotient and released-profile authority
+remain open. The earlier local-identity experiment is recorded in the
 [balanced scalar subject audit](../reports/balanced-scalar-subject-and-lineage-audit-2026-07-29.md).
 
 These equations are again a complete Laurent-character system. The same
@@ -281,16 +286,17 @@ or nonreal dimension is a child-level obstruction, while rejection of the suppli
 metric leaves the positive existential proposition `UNRESOLVED`. The
 `Rep(Z2)` positive and negative children exercise the two outcomes.
 
-The proposal-only content-bound scalar successor now persists canonical dense
+The historical proposal-only scalar successor persisted canonical dense
 Gram bytes, a complete logical metric witness, the proved balanced
 proposition, every induced child/lineage endpoint, and a three-state validity
 proposition whose semantic subject is the existing exact ribbon child. It
-reuses one exact parent-metric result inside the same Julia call instead of
+reused one exact parent-metric result inside the same Julia call instead of
 deterministically recomputing it; the Drinfeld lineage and every registered
-entrypoint still replay. This closes the supplied-witness theorem-application
+entrypoint still replayed. That experiment closed its supplied-witness theorem-application
 slice, not complete parent-metric existence, the direct atomic
 dagger/standard-duality witness, matrix child identity, a released theorem
-certificate, or independent replay.
+certificate, or independent replay. Its retired persistence adapter is not a
+current research requirement; the direct exact predicates remain in `Verify`.
 
 A rejected witness is never a negative existential result. A parent or child
 `DISPROVED` claim requires an independently replayable exact decision of the corresponding
@@ -395,6 +401,10 @@ resumable, never semantic limits.
 
 ## Implementation order inside theory step 5
 
+This is the dependency order of the retained refinement work, not an instruction
+to repeat already qualified checker/scalar-consumer steps. Actual next work is
+selected through the roadmap and the remaining limits below.
+
 1. Specify exact pivotal, spherical, balancing/ribbon, induced-Drinfeld/pivotal, parent
    positive-metric, and child-compatible-unitarity tensors, including basis-change laws
    and typed completeness semantics.
@@ -412,88 +422,48 @@ resumable, never semantic limits.
 
 ## Retained claim-scoped implementation snapshot
 
-The retained proposal snapshot includes exact pivotal/spherical,
-balancing/ribbon, and parent-unitarity predicates, each with a
-multiplicity-free wrapper, implement the complete pivotal-operator,
-double-braiding, and positive-metric equations. Pivotal controls cover
-non-spherical pointed `Z3` characters, a non-unitary duality gauge, the Yang--Lee
-negative pivotal indicator, a genuine `Rep(A4)` multiplicity-two block, and a nonscalar
-involutive obstruction. Balancing controls cover a ribbon and a balanced non-ribbon
-pointed `Z3` structure, an arbitrary non-unitary vertex-basis gauge transform,
-relabelling, incomplete inputs, and a multiplicity-two block whose trace and determinant
-agree with the target while the full matrix does not. This remains checker
-evidence until composed by the complete scalar consumer; it is not a
-released child writer. The parent prerequisite is now
-stronger: the committed representation-theoretic writer constructs a genuine
-braided `Rep(A4)` parent from explicit intertwiners and the symmetric flip, and
-the exact matrix checker verifies both hexagons before the same complete
-balancing block is used. The parent-unitarity controls include
-pointed `Z3` in both unitary and non-unit-modulus gauges and the genuine
-`N^{3,3}_3=2` Rep(A4) parent before and after a non-diagonal, non-unitary
-`GL(2)` presentation change; non-Hermitian, indefinite, incomplete, and
-F/R-isometry mutations are rejected. A rejected metric remains a rejected candidate
-witness, never a proof of non-unitarizability. The metric predicate currently proves only
-a parent witness. The balanced-to-induced-pivotal coordinate primitive and
-positive-dimension child-specific unitary-ribbon theorem application are
-implemented locally. Historical scalar child/lineage bundles remain readable
-at their producing source, but no atomic unitary-child theorem artifact exists. The complete
-character proposal
-enumerator now extracts all raw pivotal and balancing solutions through an exact Smith
-transformation; an independent relation-lattice/Smith/count checker verifies every
-assignment and catches missing or duplicate points. Pointed `Z3`, Yang--Lee, and
-`Rep(A4)` controls pass. The multiplicity-free parent-stabilizer quotient now exhausts
-ring automorphisms, filters them by exact F or joint F/R parent-orbit membership, and
-replays every child edge. A nontrivial `V4` cocycle control proves why all of `Aut(N)`
-cannot be used in place of the stabilizer. A second pointed `V4` control
-proves the proper braided-to-fusion stabilizer inclusion and lineage-orbit
-descent. The direct scalar consumer preserves that complete calculation
-without the old persistence protocol. Profile release, compatible-metric existence
-enumeration, the direct atomic unitary-child witness, and the multiplicity
-`equivalence@v2` stabilizer/orbit proof remain open.
+The current exact owners are
+[Verify](../../prototype/jl/src/Verify.jl),
+[ScalarRefinements](../../prototype/jl/src/ScalarRefinements.jl) and
+[ScalarIdentity](../../prototype/jl/src/ScalarIdentity.jl). A `claim-scoped`
+label is a lifecycle classification, not evidence that the mathematics is
+unused, incomplete or redundant.
 
-The content-bound primary-artifact lane now also accepts one dense complete
-exact pivotal presentation, binds it to one complete exact `F` proposition,
-reconstructs every scalar or matrix pivotal-operator block, and reports local
-pivotal validity separately from sphericality. It retains non-spherical
-children and does not use complete enumeration merely to validate
-one nominated child. A successor component now gives one such proved-valid
-multiplicity-free scalar child its existing
-`pivotal-refinement-child-key@v1` identity under the exact F-parent
-stabilizer. The nontrivial `V4` cocycle control has six ring automorphisms but
-produces child classes of sizes `[1,1,2]`, mechanically preventing replacement
-of the parent stabilizer by all of `Aut(N)`. This single-child component does
-not solve or enumerate the complete character system. Independent
-mathematical replay, general matrix equivalence, all-child completeness and
-quotient evidence, and release authority remain open.
+| Capability | Current scope and limitation |
+| --- | --- |
+| Supplied pivotal, balanced and positive-metric predicates | Scalar/matrix kernels check complete blocks, including genuine multiplicity, in the specified conventions. They do not solve arbitrary existence problems. |
+| Drinfeld lineage and unitary-ribbon theorem application | Direct predicates bind the supplied parent/metric/child data. A rejected metric is not a negative existential theorem, and local checks do not supply a released atomic child certificate. |
+| Complete scalar refinement sets | `scalar_refinements` takes one completely verified **scalar braided parent**, solves the full character systems and checks Smith/count, raw solutions, classification, parent-stabilizer quotient, child identity and lineage. It returns mathematical data without the old bundle writer/replayer. |
+| Matrix child identity, complete matrix child quotient and compatible-metric existence | Retained open obligations, not supplied by scalar completeness or a valid matrix parent. Selected pair witnesses do not replace the full parent-stabilizer problem. |
 
-The one-parent/many-child implementation additionally has a private execution
-composition path. A freshly completed `F` or pivotal proposition may be reused
-only inside the same top-level transaction and only after complete canonical
-identity-byte equality and proposition-kind equality. The context is
-nonserializable, nonpersistent, and nonauthoritative; the registered component
-still performs a full replay without it. This removes duplicate execution of
-an identical proposition, not any parent, child, equivalence, enumeration, or
-independent-replay obligation. The exact call audit and controls are recorded
-in the
-[transaction-local reuse report](../reports/pivotal-transaction-validation-reuse-audit-2026-07-29.md).
+The current
+[scalar controls](../../prototype/jl/scalar_refinements_test.jl) compare all
+mathematical values against the original retained Z3 result without rewriting
+it, exercise arbitrary gauge/label changes, non-ribbon children, rank-one
+empty coordinate tables and complete empty character solution sets, and reject
+missing/repeated children and inconsistent lineage. The
+[metric controls](../../prototype/jl/unitary_witness_test.jl) include genuine
+multiplicity and non-unitary changes of vertex basis. These controls have
+their own qualified scopes; this documentation review does not rerun them or
+upgrade their assurance.
 
-The content-bound primary-artifact lane also now accepts one dense complete
-exact balanced presentation under one proved-valid R parent. It checks every
-double-braiding block, retains balanced non-ribbon children, derives rather
-than accepts the pivotal coordinates through the fixed Drinfeld convention,
-replays the complete derived pivotal presentation, and requires ribbon
-duality to agree with sphericality. Semion fixes the pivotal-indicator sign;
-pointed `Z3` retains a balanced non-ribbon child; and symmetric `Rep(A4)`
-exercises a genuine multiplicity-two block. This is deliberately a local
-validity slice: balanced, ribbon, and induced-pivotal semantic identities,
-all-child enumeration and quotient, general matrix equivalence, compatible
-unitarity, and release remain open at that balanced-local checkpoint. The
-subsequent scalar compatible-unitarity successor closes only the supplied-
-witness same-ribbon-child proposition described above; all global and matrix
-obligations remain open. See the
-[balanced local-validity audit](../reports/balanced-local-validity-and-registry-loading-audit-2026-07-29.md).
-See also the
-[compatible-unitarity boundary audit](../reports/compatible-unitarity-content-boundary-audit-2026-07-29.md).
+The old Atlas primary-artifact/single-child/successor adapters and command
+drivers are retired (including `57eb58ef3` and `a491286d2`). Their July
+[balanced-local](../reports/balanced-local-validity-and-registry-loading-audit-2026-07-29.md),
+[unitary-child](../reports/compatible-unitarity-content-boundary-audit-2026-07-29.md)
+and [transaction-local reuse](../reports/pivotal-transaction-validation-reuse-audit-2026-07-29.md)
+reports remain historical evidence, not current commands or a reason to
+recreate a component-registry/persistence stack. Same-parent reuse belongs
+inside the actual checked operation; it is not a separate serialized proof.
+
+The mathematical requirements above remain: supplied-child validity differs
+from all-child completeness; fusion and braided stabilizers differ; balanced
+non-ribbon and non-spherical children cannot be discarded; parent unitarity
+does not qualify every ribbon child. Product storage/profile release, general
+matrix refinement equivalence, compatible-metric existence and the direct
+atomic dagger/standard-duality child witness remain open at their declared
+scopes. Their priority is not a closure or permission to weaken an advertised
+refinement claim.
 <!-- scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30 -->
 <!-- scientific-ref: Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2 -->
 

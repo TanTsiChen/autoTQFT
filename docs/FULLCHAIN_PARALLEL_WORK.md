@@ -34,6 +34,14 @@ agents or merge their context and checking boundaries. Development builds and
 qualifies those capabilities; it does not substitute its own research answers
 for the isolated scientific roles.
 
+All development sessions follow the shared
+[task-selection rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
+within their owned priorities. Review useful outcomes and alternatives, not
+activity counts or automatic continuation of one case. These release/allocation
+decisions do not become runtime research quotas, change scientific acceptance
+or merge blind contexts. A shared-document handoff requests review of this
+meaning, not takeover of another session's plan or implementation.
+
 The existing [input increment](reports/hypothesis-informed-research-2026-09-13.md)
 qualified explicit packets, immutable history and separate original/alternative
 assessments. Those completed informed/control episodes and their original

@@ -25,8 +25,11 @@ at work-unit, interface-change and integration checkpoints.
 
 During sustained development, follow the
 [scientific-focus review](PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
-at complete work-unit boundaries and before new experiments. Keep the review
-in the existing checkpoint; it is not a separate framework or an agent role.
+at complete work-unit boundaries and before new experiments. Choose the next
+unit against an alternative open task; a case's next subproblem is not the
+project's default next task. Name the outcome, expected whole-path value and
+ending/reconsideration condition in the existing checkpoint. Review decisions,
+not activity counts; do not add a framework, reviewer agent or per-edit gate.
 
 ## Scientific invariants
 
@@ -89,12 +92,16 @@ The live theory chain is:
 
 ```text
 method-labelled proposal
-  -> exact completion
+  -> structured construction or necessary exact completion
   -> complete N/F or N/F/R accounting
   -> qualified exact verification
-  -> exact identity/equivalence
+  -> scoped identity/equivalence where computed
   -> retained evidence
 ```
+
+Complete supplied data require verification, not a missing-data solve. A
+complete positive proof can be retained with identity explicitly unresolved;
+it does not count as a proved distinct category or novelty.
 
 For the current braided pilots, only complete exact `N/F/R` enters a positive
 terminal. A ring, family label, ansatz, model response, numerical fit, partial
@@ -208,6 +215,13 @@ a demonstrated scientific capability, correctness, execution or efficiency
 need that existing code and ordinary inputs cannot adequately serve. Remove
 the replaced responsibility in the same qualified change. Logging, resume,
 schemas, receipts, adapters and orchestration are not independent deliverables.
+
+When an issue is identified, first trace the affected end-to-end scientific
+chain and inspect other boundaries for the same or analogous cause. Then
+repair the shared responsibility and its consumers so the resulting chain is
+simplest; do not accumulate local exceptions or compatibility wrappers. Check
+the affected whole path and analogous cases, without turning the repair into
+an unrelated all-repository audit or another permanent review mechanism.
 
 The three research systems need not have the same software shape. Framework
 and tools describe responsibilities, not mandatory software layers. Reusable

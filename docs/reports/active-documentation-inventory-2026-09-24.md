@@ -174,7 +174,7 @@ pass or a requirement to change the file.
 | [STATUS.md](../../STATUS.md) | 1615 | Keep qualified scope and actual receiving status; contract repeated experiment chronology into evidence links. |
 | [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) | 2164 | Check actual module/language ownership and contractions; do not prescribe matching agent stacks. |
 | [docs/BENCHMARK_STRATEGY.md](../../docs/BENCHMARK_STRATEGY.md) | 542 | Keep source validation distinct from complete reproduction and from release prerequisites. |
-| [docs/CANDIDATE_SEARCH_DESIGN.md](../../docs/CANDIDATE_SEARCH_DESIGN.md) | 269 | Align structured research, full-data proposal and candidate-specific mathematical improvement. |
+| [docs/CANDIDATE_SEARCH_DESIGN.md](../../docs/CANDIDATE_SEARCH_DESIGN.md) | 269 | [Proposal/composition reconciliation](#complete-composition-and-proposal-accounting): complete matrix NF/NFR support, narrower family interface, preserved subcategory profiles and closed-study contraction. |
 | [docs/CORE_MODEL.md](../../docs/CORE_MODEL.md) | 1006 | Separate required mathematical representations from future product entities. |
 | [docs/CREDIBILITY_GRADING.md](../../docs/CREDIBILITY_GRADING.md) | 319 | Preserve claim-specific assurance; avoid routine duplicate verification. |
 | [docs/DESIGN_BASELINE.md](../../docs/DESIGN_BASELINE.md) | 112 | Reconcile scientific premise and minimal implementation with current release scope. |
@@ -205,17 +205,17 @@ pass or a requirement to change the file.
 | Document | Baseline lines | Disposition / review focus |
 | --- | ---: | --- |
 | [docs/design/agent-harness.md](../../docs/design/agent-harness.md) | 84 | Corrected here: current matrix/method research and distinct role boundaries. |
-| [docs/design/agentic-theory-control-and-proposal-experiments.md](../../docs/design/agentic-theory-control-and-proposal-experiments.md) | 500 | Check complete-data and method-research roles, baseline/yield tests, grants and no compulsory memory trial. |
+| [docs/design/agentic-theory-control-and-proposal-experiments.md](../../docs/design/agentic-theory-control-and-proposal-experiments.md) | 500 | [Reconciled](#complete-composition-and-proposal-accounting): complete NF/NFR and unresolved identity accounting, external-comparison firewall, closed calibrations; no new model allocation or grant. |
 | [docs/design/anyonwiki-sl2-source-blind-product-projection-and-comparison.md](../../docs/design/anyonwiki-sl2-source-blind-product-projection-and-comparison.md) | 212 | Retain source-blind and external-comparison scopes; reconcile actual producer/consumer paths. |
-| [docs/design/categorical-refinement-profiles.md](../../docs/design/categorical-refinement-profiles.md) | 524 | Preserve advertised unitary/pivotal/ribbon/modular premises and unsupported cases. |
+| [docs/design/categorical-refinement-profiles.md](../../docs/design/categorical-refinement-profiles.md) | 524 | [Current-owner reconciliation](#classification-refinement-and-storage-boundaries) separates retained predicates/scalar completeness from retired adapters and open matrix/product scope; no new theorem audit. |
 | [docs/design/category-proposal-input.md](../../docs/design/category-proposal-input.md) | 676 | Check complete NF/NFR, multiplicities, bases, construction information and physical nonpredictions. |
 | [docs/design/characterization-and-construction-lineage.md](../../docs/design/characterization-and-construction-lineage.md) | 189 | Keep intrinsic claims, construction provenance, source match and novelty distinct. |
-| [docs/design/classifier-and-registry.md](../../docs/design/classifier-and-registry.md) | 110 | Mixed early/current design: move live requirements to their owner before retirement or consolidation. |
+| [docs/design/classifier-and-registry.md](../../docs/design/classifier-and-registry.md) | 110 | [Reconciled](#classification-refinement-and-storage-boundaries) against complete matrix validity, narrower scalar classification and current exact owners; no compulsory registry or generic-classification claim. |
 | [docs/design/equivalence-v2-candidate-pair-decision.md](../../docs/design/equivalence-v2-candidate-pair-decision.md) | 456 | Check exact selected equivalence scope, unresolved outcomes and actual retained kernel responsibilities. |
 | [docs/design/external-database-scientific-benchmark-completeness.md](../../docs/design/external-database-scientific-benchmark-completeness.md) | 245 | Preserve bounded validation and distinct complete-reproduction obligations without universal blocking. |
 | [docs/design/external-source-snapshot-authentication-and-provenance-firewall.md](../../docs/design/external-source-snapshot-authentication-and-provenance-firewall.md) | 169 | Check source authority/access boundaries; no unnecessary current-code locks. |
 | [docs/design/first-round-numerical-protocol.md](../../docs/design/first-round-numerical-protocol.md) | 2467 | Co-review actual numerical release data, accuracy, coverage and decision scope with numerical owner. |
-| [docs/design/kb-schema-and-implementation.md](../../docs/design/kb-schema-and-implementation.md) | 313 | Mixed historical/current requirements: retain pending science, isolate obsolete schema and product mechanics. |
+| [docs/design/kb-schema-and-implementation.md](../../docs/design/kb-schema-and-implementation.md) | 313 | [Reconciled](#classification-refinement-and-storage-boundaries): current research retention is separate from historical encoding and future product requirements; retired DAG/assembly protocols are not pending cuts. |
 | [docs/design/lattice-contract-consumer-requirements.md](../../docs/design/lattice-contract-consumer-requirements.md) | 657 | Check category-to-lattice and physical-to-numerics requirements against actual consumers. |
 | [docs/design/lattice-model-authoring-template.md](../../docs/design/lattice-model-authoring-template.md) | 102 | Verify authoring fields and examples against the current physical model contract. |
 | [docs/design/lattice-model-contract-draft.md](../../docs/design/lattice-model-contract-draft.md) | 493 | Keep physical semantics distinct from target rationale, requests and evidence. |
@@ -428,3 +428,371 @@ No new mathematical theorem, execution grant, receiving verdict or blanket
 120-document pass follows. This review does not independently reprove every
 historical measurement cited by those guides. Broader semantic reconciliation
 and review on the actual receiving head remain open.
+
+### Release-order reconciliation and removal of closed experiment queues
+
+The theory work-order review over `3f8b0bfd` finds three stale instructions in
+the roadmap: the later A–E cutoff was still pending at the opening, the
+selected Z17 public proof/retention integration was still open in P2-A, and
+the composition routing still requested already completed gauging/browser
+receiving. The actual receiving sources are recorded in the
+[high-multiplicity report](theory-high-multiplicity-receiving-2026-09-25.md#d-complete-near-group-proofs-and-public-research-consumers)
+and [A–E acknowledgement](theory-incremental-receiving-2026-09-24.md#quotient-and-comparison-receiving-acknowledged-by-theory).
+Read-only remote inspection still finds main at `254cad54`; publication of the
+later receiving branches is not their merge or their integration into this
+theory checkout. In particular, receiver `61eedbe2` already corrects the old
+browser gauging fixture/operator entry; do not duplicate that implementation
+as a new theory fix while its reviewed integration remains separate.
+
+The roadmap replaces its repeated closed-experiment chronology with a compact
+dependency table and exact report links. It keeps the active nonintegral
+question, the no-circular-coherence boundary, campaign attribution and
+unresolved results, the existing P1-A priority, all routed task obligations,
+physical P1-R ceilings, actual owner/receiving boundaries and publication
+authority. The seven first-release capabilities remain unchanged. The
+generated affine study already addresses the required substantive method
+question at its declared scope; a fresh exposed model trial is not a missing
+release condition. New hard cases do not silently become release gates.
+
+`T-DSH-P3` remains open. Its original task includes an orbifold composition,
+but the present rank-eight pointed `extension` output cannot feed the scoped
+original-gauge D(A4) input of `gauging`; the latter already contains its own
+checked relative-center/equivariantization construction. Renaming or wrapping
+these entries supplies no additional mathematics. A first-release scope
+choice has been requested; no decision, deferral or task closure is assumed.
+
+This is a current-order correction and prose contraction, not a mathematical
+requalification, new consumer integration or executable contraction. The
+physical census remains **455 files /213,860 lines**, with no qualified plan
+yet covering the full **155-file /93,860-line** gap. The sampled large theory
+owners retain distinct completion, zero-stratum, independent polynomial,
+proof-replay and external-source responsibilities; file size or matching
+outputs do not establish redundancy. The whole active-document semantic pass
+and whole P1-A/P1-R closeout remain open.
+
+### Classification, refinement and storage boundaries
+
+The current-owner review over `09f9d0e1` corrects three active designs against
+the actual complete-object, receipt, identity/evidence and native refinement
+owners. This is an implementation/scope reconciliation, not a new mathematical
+qualification of every cited theorem or an all-120-document pass.
+
+- The classifier sketch had presented the old scalar/multiplicity-free region
+  and an abstract profile registry as the current system, with an ambiguous
+  finite-classification claim. The current chain supports complete matrix
+  validity; the scalar modular classifier, refinement predicates and exact
+  identity remain separately scoped. Future frameworks do not require empty
+  registries or a common memory layer.
+- The refinement design still called removed Atlas primary/single-child
+  adapters current. Source and retirement history (`57eb58ef3`, `a491286d2`)
+  show their replacement by direct exact owners, not a reason to restore an
+  old protocol. Full equations, scalar character/count/orbit/lineage work and
+  the outstanding matrix/metric/atomic-child obligations remain. Both
+  hexagons qualify the braided rung; an advertised Müger-center classification
+  requires its separate computation, not an extra universal admission gate.
+- The KB design still said the physical DAG and successor assembly/session
+  cluster remained to be retired, although `983573062` already removed it.
+  Its historical schemas/DDL and separately authorized product/genesis rules
+  are now clearly distinguished from current complete-result retention.
+  The historical `f_r_origin=solver` spelling does not require generic solving
+  instead of constructive mathematics or erase actual method provenance.
+
+The selected existing native function names and consumers were inspected;
+their retained mathematical tests were not rerun for these prose edits. Local
+links, reference bindings, ledger, privacy and diff checks are the applicable
+controls: **566 selected local links** and **73 registered reference bindings**
+pass, with unchanged source lifecycle coverage. The first link probe rejected
+a valid directory link because it required every target to be a file; the
+corrected probe accepts directory targets without a heading. That was a probe
+error, not a repository defect. No implementation, original scientific data, lifecycle labels,
+release quantifiers or receiving status change, and no executable reduction
+is claimed. Broader active-document review and the sufficient whole-owner
+P1-R replacement plan remain open.
+
+### Scientific and architecture review of the current chain
+
+The 2026-09-25 pass reviews theory baseline `de0b46a2`, its public consumers
+and the shared full-chain/numerical contracts. Read-only remote inspection
+still finds main at `254cad54`. It does not include every unmerged peer head,
+reprove every historical result, qualify numerical implementations, or finish
+the semantic review of all 120 active documents. This is the first bounded
+pass of the continuing `T-SCI-ARCH-REVIEW` responsibility, not a blanket
+scientific approval.
+
+**Findings and corrections.**
+
+1. The contributed DSH catalogue was being treated as a disjoint scientific
+   taxonomy and release checklist. Original design `5779e2215` called
+   condensation/local modules “gauging” and described “orbifold” as crossed
+   extension followed by equivariantization. Task `T-DSH-P3` was added in
+   `44d7d42f4`; the orbifold manifest originated in `77845e45a`. Its existence
+   is not evidence of a distinct missing operation after the current gauging
+   correction. The historical [MVP E2E](dsh-mvp-e2e-2026-09-06.md) tested
+   several entries returning `unsupported`; that is legitimate engineering
+   evidence, not qualification of their proposed mathematics. This does not
+   erase the contribution or imply that no review occurred.
+2. Our later release-order review inherited that catalogue assumption and
+   prematurely posed an independent-orbifold release choice. The preceding
+   section records that then-current question; this review corrects its
+   premise. First determine a distinct mathematical input/output and actual
+   consumer need. Do not implement a wrapper to fill a menu slot. The current
+   pointed `extension` and original-gauge D(A4) `gauging` do not compose as
+   advertised. `T-DSH-P3` stays open for scope reconciliation and genuine
+   unfinished work; neither general gauging nor task closure is asserted.
+3. Several top-level diagrams could make completion and identity appear
+   mandatory before retaining any positive result. Actual complete-data
+   intake skips missing-data solving, and the evidence owner retains a
+   complete positive proof even when identity fails or is outside scope.
+   The router, README, architecture and search/roadmap diagrams now state
+   those boundaries. Unknown identity permits no distinctness or novelty
+   claim. No acceptance implementation needed changing for this finding.
+4. Whole P1-R remains materially incomplete: the physical census is still
+   **455 files /213,860 lines**, including tests, against the unchanged
+   **300 /120,000** ceilings. A qualified whole-responsibility replacement
+   plan does not yet cover the **155-file /93,860-line** gap. Catalogue or
+   prose cleanup cannot close it; lifecycle labels, file moves and removing
+   independent scientific controls are not substitutes for contraction.
+
+**Catalogue versus actual execution.** The current manifests and bound verbs
+were inspected, not treated as authority merely because they validate against
+their registry schema.
+
+| Entry | Actual bounded role | Unsupported inference |
+| --- | --- | --- |
+| `rings` | DSH proposal binding returns `unsupported` | Bounded enumeration is absent elsewhere in the repository |
+| `symmetry` | A1 levels 1–4 and fixed SO(5)2 through existing finite-symmetry verbs | The full symmetry lane is only these five choices |
+| `finite-symmetry` | Selected pointed, TY, dihedral, quantum-group, double and S4 constructions | Exhaustive family classification or a generic constructor |
+| `gauging` | Original-parent D(A4), selected twists and explicit section give complete rank-21/multiplicity-two data | Arbitrary actions, cocycles or gauges are accepted |
+| `extension` | The declared 64-point braided Z2 x Z4 parameter stratum | A general G-crossed extension constructor |
+| `orbifold` | Unsupported placeholder carrying historical composition wording | A separate mathematics/release obligation is already established |
+| `stacking` | Complete scalar/matrix NF/NFR products and full fusion subcategories | A physical symmetry action or SymTFT sandwich construction |
+| `method-development` | Confined candidate-specific methods emit complete data or untrusted research reports | A fixed-family menu or permission to change trusted acceptance |
+| `free-exploration` | Access to existing construction and method programs | A further mathematical construction of its own |
+
+The orbifold manifest/skill still need consumer-coordinated wording and scope
+resolution. This pass does not remove or rename public program identifiers.
+Static output-profile summaries for stacking and method development also do
+not describe every accepted NF/NFR input; no dispatch failure was reproduced.
+Use actual parameter/proof types, not catalogue summaries, for acceptance.
+The already-received browser correction at `61eedbe2` must not be duplicated
+in this worktree while its integration remains separate.
+
+**Implementation boundaries traced.**
+
+| Responsibility | Inspected owner and scientific boundary |
+| --- | --- |
+| Proposal/intake | `search/candidate.py`, `search/presented.py`: complete coordinates and declared profile; descriptive legacy stratum IDs do not decide acceptance; complete matrix profiles have no global rank ceiling |
+| Construction/completion | `completion/finite_symmetry.py`, `completion/contract.py`: selected constructors, distinct query quantifiers, input rejection separate from operational nonresults |
+| Exact proof | `verification/closed_object.py`, native `Verify.jl`: full domain/unit/zero accounting and qualified proof routes; ordinary or graded splitting premises are not assumed for arbitrary nonintegral data |
+| Identity | `identity/presentation_pair.py`: selected complete-parent comparison and replay; unresolved identity is not invalidity or a global quotient |
+| Retention/feedback | `evidence/finite_symmetry.py`, `search/programs/validate.py`: complete positive evidence survives later identity failure; operational failures remain nonresults |
+| Public receiving | `realization/category_input.py`: original complete NF/NFR and optional data are read without reconstruction; construction group, invertibles, grading and physical symmetry remain distinct |
+| Physical/numerical claims | Shared category-input and session contracts: category coherence alone grants neither unitary/ribbon/modular qualification nor a lattice realization; implementation review belongs to the respective owner |
+
+The native splitting route checks its algebraic premises, complete bases and
+F-tree coordinates; unsuitable auxiliary evidence falls back to the generic
+route rather than accepting a family label. R coherence is a separate
+obligation. Source inspection here is not a fresh independent mathematical
+qualification of those algorithms. Existing full and adverse evidence stays
+with the corresponding scientific reports.
+
+The code census also identifies the scale of the architecture task:
+
+| Physical source region, including its controls | Files | Lines |
+| --- | ---: | ---: |
+| Theory stage packages | 107 | 49,214 |
+| Flat scientific/reference sources | 80 | 31,195 |
+| Native mathematics and controls | 102 | 59,165 |
+| DSH integration | 22 | 4,661 |
+| Full-chain/numerical realization | 96 | 57,202 |
+| Other operations/shared source | 48 | 12,423 |
+| Total | 455 | 213,860 |
+
+These are ownership-review regions, not deletion quotas. Large completion,
+witness, verification, equivalence and refinement owners retain distinct
+mathematics. For example, scalar refinement loading the whole solver for its
+character-system operation is a candidate dependency reduction, not an
+already-qualified deletion. Review the complete consumer, independent
+controls and cost before replacing it. `MatrixEquivalence` already shed its
+solver dependency; do not count that previous cut again.
+
+**Validation and next order.** Forty selected Python tests pass in 2.977 s:
+complete-data intake, no global matrix-rank ceiling, actual program choices,
+unsupported/operational outcomes, method coordinate/advertisement controls,
+group/physical distinctions and positive-proof retention through identity
+failure. The log is `WORK/theory-science-architecture-audit.d15eAofj/focused.log`;
+actual source is recoverable at the baseline above. No source checkout or
+scientific DB was copied. Lifecycle coverage passes for all 455 sources
+(`281 claim-scoped /1 historical /173 live-core`), and all 73 registered
+reference bindings pass. Binding checks do not prove the cited theorems.
+No full G0/G1 gate, new native campaign, model run or peer implementation
+qualification is claimed.
+
+Continue in this order: resolve the concrete catalogue/consumer semantics;
+advance high-rank/genuine-multiplicity mathematics through the existing
+research path; replace demonstrated redundant whole responsibilities alongside
+that science; measure complete predicates and cost in the same work unit;
+obtain affected-owner receiving; review the combined release head. The
+optional Haagerup lead remains optional, not a newly imposed release gate.
+Full-chain should co-review actual catalogue exposure, retained proof types
+and any later identifier change. Numerical co-review concerns the shared
+physical-interpretation boundary, not a theory takeover of numerical code.
+
+The continuing review rule lives in
+[Project continuity](../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
+and the existing roadmap/ledger. Each substantial capability, external-design
+receiving, whole-consumer replacement or release boundary selects a finite
+review scope and records evidence, findings and next actions. A completed
+review can close without exhausting future research; no audit daemon, new
+registry, per-edit approval or repeated blanket test gate is introduced.
+
+### Complete composition and proposal accounting
+
+The follow-through over `8511304e` reads the complete search and agentic-control
+designs against the actual Deligne, subcategory, presented-data and retained
+evidence owners. Complete matrix N/F and N/F/R composition was underdescribed
+as scalar braided only. The product constructor supports both profiles; its
+older family-parameter interface is narrower, while other complete products
+enter through presented data. Subcategory parameters require profile-matched
+complete parents and preserve every matrix index, even for multiplicity-one
+children. They do not silently discard R. These distinctions are now explicit.
+
+Proposal accounting no longer requires braided data or resolved identity for
+every complete positive result. An authenticated external comparison may
+establish a narrower source-datum/invariant relation while category identity
+remains unresolved; this does not relax the frozen source-blind proposal
+firewall or establish category equivalence/novelty. Closed S1/S2 and structural
+studies now route to their evidence instead of occupying a repeated current
+execution plan. Producing-source observations and existing heading links remain.
+
+Three existing complete product/restriction/adverse controls pass in **9.284 s**:
+full Rep(A4) with unit factors in both orientations and profiles, every selected
+matrix subcategory with a direct-index oracle, and malformed/incomplete-parent
+rejection. Original inputs remain unchanged. These controls support the stated
+construction/contract scope, not a new coherence proof or model observation.
+All 369 selected local links, 73 registered reference bindings, source-lifecycle,
+ledger and privacy checks pass; reference bindings are not theorem proofs.
+The broader active-document pass, mathematical-reference qualification and
+whole-gap executable replacement plan remain open; prose contraction is not
+an executable P1-R reduction.
+
+### Research instructions and complete matrix input
+
+Source `6cabe329` corrects three active category-proposer skills and the existing
+method-description strings against their actual consumers. Free exploration
+uses the served-program catalogue instead of a second, incomplete constructor
+list. The bounded symmetry program is not a global lane/rank ceiling. The
+method skill routes format details to `describe` and distinguishes its kit's
+implicit-unit convention from complete inputs, which may retain admissible
+explicit unit coordinates. Such coordinates remain subject to exact verification;
+they cannot replace missing nonunit coordinates or certify themselves.
+
+Seventeen focused method/advertisement, worker and complete-input tests pass
+(13 in 0.631 s; four in 0.244 s). A separate genuine-multiplicity Rep(A4)
+intake control retains four explicit unit entries, including two zeros, and
+rejects an equally sized table missing four nonunit entries. Existing native
+unit-value controls were inspected, not rerun. All three skill validators and
+source-lifecycle/privacy checks pass. No native coherence campaign or model
+yield experiment ran. The skills contract by 62 lines in total; executable
+size remains 454 files /213,662 lines. This closes the selected instruction
+defects, not the 120-document semantic pass, P1-A or physical P1-R.
+
+### Current lane state without repeated experiment chronology
+
+The theory-lane section of `STATUS.md` contracts from 448 to 250 lines.
+It preserves all seven lane headings, the complete selected construction and
+enumeration denominators, model outcomes, proof/identity/physical distinctions
+and open external obligations. Detailed timings, intermediate repairs and
+historical receiving now remain in their existing reports. All 30 local links
+and the unchanged headings pass a focused check; the diff and privacy check
+pass. Full-chain/numerical status is untouched. No scientific datum, execution
+path or executable census changes, and the all-active semantic review remains
+open. The zero-tool proposal transport retains a distinct declared scientific
+input boundary from tool-using DSH; absence of internal imports alone does not
+justify retiring that capability.
+
+### Development allocation consistency — 2026-09-26
+
+This documentation/task-only correction is based on `9e8fae9d`. Review of
+development history found useful earlier matrix, source-proof and public
+consumer deliveries, followed by disproportionate work on optional-case
+intermediates and small local optimizations. From Haagerup intake `090c1d89`
+through that baseline, 34 of 45 nonmerge commits changed only Markdown/task
+records. This is not a time estimate or evidence that externally retained
+research programs did no work. The scientific findings remain valid at their
+recorded scopes; the correction concerns which task should be done next.
+
+The 120-path active inventory was searched for allocation, continuation,
+performance and release instructions, with affected context reviewed. Shared
+rules now have one owner in [Project continuity](../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review);
+developer entrypoints link to it. Roadmap, status and checkpoint no longer
+automatically schedule another Haagerup dependency. Constitution wording now
+distinguishes a selected claim's necessary proof from a duty to pursue every
+optional question. Two old pipeline diagrams also incorrectly made completion
+and resolved identity universal requirements; they now match the existing
+complete-input and explicit unknown-identity contracts.
+
+The next bounded unit reconciles existing first-release evidence with actual
+missing capability and whole-responsibility outcomes. No new scientific agent,
+quota, supervisor, registry or test gate was added. Mathematical acceptance,
+runtime grants, source/data and other sessions' implementations are unchanged.
+This targeted policy-consistency pass does not complete the broader active-
+document semantic review, executable P1-R or P1-A. Independent owner review is
+requested through the [existing receiving packet](theory-incremental-receiving-2026-09-24.md#development-allocation-correction--2026-09-26),
+not assumed from local documentation checks.
+
+Focused validation passes: 809 inline local links across the 18 changed
+Markdown documents; unchanged prior checkpoint evidence and retained backlog;
+ledger validation; lifecycle coverage for all 454 executable sources; and
+privacy/diff checks across the final documentation/task changes.
+No executable source, kernel, schema or mathematical datum changed, so no
+native qualification, model campaign or whole scientific gate was rerun.
+
+### Release-scope and entrypoint chain — 2026-09-26
+
+The review on `ab5a9a7b` follows scope -> task selection -> research instructions
+-> advertised entrypoints -> receiving, rather than repairing one stale link.
+Current-facing P1-A/P1-R and release instructions were searched across the
+repository, with relevant context and actual program/consumer sources checked.
+Historical reports and decision logs retain their original statements.
+
+The same planning defect appeared in Roadmap, continuity, the execution plan
+and checkpoint: wording about preserving all old pre-release obligations could
+carry superseded experiments into the new framework release. Those current
+owners now distinguish applicable release work, continuing research, separate
+product work and superseded duties. The [four-task review](theory-incremental-receiving-2026-09-24.md#first-release-task-scope-reconciliation--2026-09-26)
+records the first actual dispositions; it does not close the entire ledger.
+The minimal-implementation rule now explicitly requires checking analogous
+causes along the affected chain before choosing its simplest whole repair.
+
+The host PRD still treated the original MVP phases as outstanding, required a
+retired S1 byte-equality control, listed implemented programs as unsupported,
+and confused gauging with condensation. Current requirements now follow actual
+program domains and the existing release owner; dated phase evidence stays
+historical. The handover's stale pending quotient/comparison status now links
+actual receiving instead of repeating a competing chronology. The existing
+incremental packet separates the genuinely unreceived groups; no receiving
+commit is invented or other-owner implementation changed.
+
+Both prototype guides advertised the deleted `search.metaplectic_test`;
+the Python guide also named the deleted constructor and an obsolete Z5 reader
+as current. They now point to shared quantum-group and finite-abelian source
+owners, distinguish normal-gauge formulas from retired literal Cuntz expansion,
+and expose the existing complete scalar/matrix method entrypoint. The operator
+guide no longer calls implemented source revision and launch-granted native
+research merely planned permission. No predecessor module or compatibility
+wrapper is restored.
+
+All 19 selected method-advertisement, coordinate and worker-domain controls
+pass in 0.952 s, including the small existing scalar complete path and typed
+unavailable-backend control. Documented module resolution/public entrypoints
+are checked without launching native construction. These are usability and
+contract checks, not a rerun of the full quantum-group suite, a new model
+study or an independent qualification of mathematical kernels.
+
+This closes the selected release-guidance/entrypoint slice, not the full
+120-document semantic review or executable P1-R. Shared host/development
+guidance still needs owner co-review on the actual receiving source. No new
+source snapshot, category copy, package, runtime schema or recurring gate is
+introduced. Continue with actual engineering-task dispositions and substantive
+responsibility contraction, not another generic documentation census.

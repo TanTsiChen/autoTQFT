@@ -1374,6 +1374,111 @@ validation responsibility, with a named and qualified successor before any
 retirement, not a series of reference-helper edits. Separate A2 receiving-owner
 acceptance remains pending; it does not block that work.
 
+## Single source projection with independent replay
+
+The next complete source-consumer replacement, based on `090c1d89), removes
+the remaining duplicated raw-field/item/assertion graph. Each reader now
+owns one scientific projection, with original bytes beside parsed values;
+the independent reader returns the checked record ID. Ring/property fields
+explicitly distinguish True, False and None. Aggregate decimals remain finite
+source tokens, multiplicity-free support remains integer N, nested ZIPs remain
+metadata, and modular rows remain associated with a ring, not a category.
+The shared item-vocabulary module and exclusive envelope controls are retired.
+Both independent scientific parsers, semantic/history checks, original
+source bindings and operational failure meanings survive.
+
+The actual all-record consumer qualifies this replacement:
+
+- All 5,393 source items and 2,745 occurrences pass both independent readers:
+  353 rings, 989 listed categories, 993 aggregate occurrences and 410 modular
+  rows. A temporary normalizer compares **159,769,374 bytes** of complete
+  scientific values/context/raw bytes before and after, with no differences.
+  The 11,367 assertions, 2,470 absences and 993 metadata occurrences agree.
+- The focused suite passes 1,096 individual actual-value mutations plus
+  source-history, exact-type, malformed/missing, scientific-scope, cache-isolation
+  and operational controls. The former larger mutation count included the
+  deleted duplicate envelopes; no independent scientific parser is removed.
+- Source bytes are bound before entering a private per-operation cache, then
+  reused without hashing the same large ZIP for every record. Each use still
+  checks mutual record/item membership. Both implementations have controls for
+  one read/hash per immutable source, alien-record rejection, and successful
+  retry after a failed source read is repaired. No persistent proof cache or
+  current-code lock is added.
+- Fresh ordinary full-consumer processes take **43.966 s before /33.621 s
+  after**, with aggregate interpretation **16.365 /6.336 s**. Peak RSS is
+  **400,048,128 /446,939,136 bytes**, both zero swaps. The after run precedes
+  the before run on the same source slot/environment. This is one complete
+  pair, not a universal speedup or lower-memory claim. The separate comparison
+  runs include unequal compression/read work and are not the timing baseline.
+- Both source-universe focused suites and lifecycle inventory pass. The five
+  affected executable sources contract by **1,110 net physical lines and one
+  file**; independent readers and both complete/focused consumers remain.
+
+`WORK/theory-source-projection.lzMNzf` retains logs, the one-time comparison
+driver and the recovery patch. The initial missing-source-environment failure
+is retained as operational evidence. Original external data is reused read-only.
+No current category, full-chain or numerical consumer changes; no completed
+DB is rewritten. Source-only qualification is not category verification.
+The qualified code is committed at `c0a1bab6`. Both terminal worker and sole
+observer are closed; the 92-MiB frozen checkout and 21-MiB temporary comparison
+dump are removed. The remaining evidence is below 0.2 MiB and includes recovery
+from Git base `090c1d89` plus the exact tested patch. No original science is deleted.
+
+## Source extraction without temporary replay artifacts
+
+The next complete source-processing unit, based on `d59944b3`, removes the
+three producer self-replay paths and duplicated JSON writers/binding readers.
+Generation returns the checked universe and encoded comparisons in memory;
+explicit persistence uses the existing new-file writer. The three independent
+scientific replayers remain, consuming each checked derived file once. No
+independent parser, scientific predicate or original data format is retired.
+
+The same boundary review reproduced two source-only defects: native
+interpreters required derived files, and their returned record included
+`comparison_mappings`. Both are removed from the native interpretation path.
+The inventory envelope still receives structural/accounting validation;
+complete intake still independently replays the actual pinned source.
+Inventory validation alone is not snapshot authentication. Mathematical
+comparison consumers continue to reject missing/stale required artifacts.
+
+Qualification covers the complete available scope:
+
+- All **3,848 records** and **3,826 derived artifacts /16,370,966 bytes** agree
+  exactly with the predecessor, including the original universe identities.
+  The comparison checks bytes, not just their digests. Generation passes with
+  file writes and directory creation prohibited.
+- All **2,745 AnyonWiki native records** agree with the predecessor after
+  removing only the derived mapping descriptor. Original values, raw bytes,
+  semantic scope, T/F/absence, decimal-versus-exact meaning and independent
+  reconstruction agree. No source-only evidence is promoted to a category.
+- The three-source independent replays and complete current query pass in
+  **72.365 s**, peak RSS **614,662,144 bytes**, zero swaps. Every derived file
+  is opened once per independent replay. All 22 unresolved GHY records remain
+  in the denominator; the Kac full-N/metadata-only split remains 130/296.
+- All five focused suites pass, including **891 actual source-value mutations**,
+  source-history, exact-type and operational controls. Changed, validly resealed
+  derived values and missing derived files leave the five native projections
+  unchanged, while comparison consumers fail as required. The lower mutation
+  count excludes the deleted derived descriptors, not source science.
+- New-file persistence, unchanged original reads, overwrite refusal, path
+  rejection and lifecycle checks pass. This is not a new full G0/G1 gate.
+- The complete AnyonWiki consumer takes **28.635 s before /23.447 s after**
+  in fresh processes; RSS is **475,856,896 /499,679,232 bytes**, both zero
+  swaps. Primary/independent setup changes from 4.286/4.224 s to 1.500/1.548 s.
+  This is one scoped complete pair, not a general speedup or lower-memory claim.
+
+The one-time comparison driver and logs are retained at
+`WORK/theory-source-replay.HWfwWSAI`; its predecessor is recoverable from Git.
+All generated comparison directories are automatically cleaned. No frozen
+checkout, duplicate category DB, registry remint or other-session edit is added.
+The initial missing local source configuration was corrected without changing
+pins; the new derived-mutation control first failed on the leaked descriptor
+and passes only after that descriptor is removed.
+The physical net change is **68 fewer executable lines /zero files**, including
+the new regression controls. This closes the temporary self-replay responsibility
+and repairs its source/derived boundary; it is not a credible whole-gap P1-R
+replacement budget or a high-rank solver performance result.
+
 ## Direct source interpretation without a candidate protocol
 
 The selected source-occurrence responsibility review found no current consumer

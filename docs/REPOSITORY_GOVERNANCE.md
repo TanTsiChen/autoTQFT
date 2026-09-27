@@ -15,7 +15,8 @@ validation of that claim. “Focused” always means complete for the declared
 proposition, never a weakened proposition chosen for speed. The work-priority
 owner is the [roadmap](ROADMAP.md); the
 [project constitution](PROJECT_CONSTITUTION.md) supplies the durable decision
-order.
+order. The [development decision rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
+governs task selection and reconsideration, not a new commit/test gate.
 
 ## Commits
 

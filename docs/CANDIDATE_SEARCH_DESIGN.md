@@ -37,10 +37,10 @@ of who proposed the parameter.
 candidate
   -> schema and scope validation
   -> cheap exact necessary filters
-  -> deterministic exact completion
+  -> structured construction or necessary exact completion
   -> complete-coordinate accounting
   -> canonical exact verification
-  -> exact identity/equivalence
+  -> scoped exact identity/equivalence where computed
   -> retained outcome and public reopen
 ```
 
@@ -76,11 +76,18 @@ The same category may be reached from both coordinates. Their results meet at
 exact identity/equivalence, not at matching names, rank, fusion rules, or
 modular summaries.
 
-Structured composition includes whole Deligne products and explicit full
-fusion-subcategory selection from retained complete scalar braided parents.
-The two operations have distinct parameter contracts. A selected simple set
-must contain the unit, duals and every tensor-product summand; its own complete
-N/F/R is materialized and ordinarily verified. A failed selection does not
+Structured composition supports complete scalar or matrix N/F or N/F/R
+Deligne products and explicit full fusion subcategories. The product family's
+parameter interface remains scalar braided; general complete products use
+the existing presented-data route. The two operations have distinct contracts.
+For subcategory selection, the simple set must contain the unit, duals and
+every tensor-product summand. Restriction preserves the parent's exact indexing
+and basis. Each fusion or braided subcategory parameter requires a
+profile-matched complete parent; it does not silently discard a supplied R
+table. The child has the same N/F or N/F/R obligation. Matrix indexing is not
+silently scalarized when selected multiplicities happen to be one. The child
+is ordinarily verified; a parent name or construction record alone is not
+proof. A failed selection does not
 prove absence of other subcategories. A complete child is not a partial parent,
 ambient coverage, a condensable algebra or a physical symmetry action.
 Own retained N and exact self-braiding may guide selection under the experiment's
@@ -97,31 +104,17 @@ cannot change trusted acceptance. Current executable support remains separately
 scoped in status. The [case-study policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 permits authorized isolated experiments, not automatic trusted-source updates.
 
-The initial real-model calibration asked for four bounded pointed-V4 parameters
-and compared them with four deterministic slots. The response had no tools or
-feedback. All eight slots completed the exact terminal path; the model arm
-yielded two distinct SP2 identities and the deterministic arm one, with one
-identity in common. This remains instrument calibration on a known stratum,
-not discovery or a permanent proposal allocation.
+Closed V4, held-out quadratic and structured-selection calibrations retain
+their original scopes and producing-source observations. Their outcomes live
+in [status](../STATUS.md#rapid-llm-compatible-symmetry-lane) and linked reports,
+not a new model-run queue. Constructor availability does not imply a useful
+selection contest, model advantage or permanent allocation. A different
+construction or method-research question needs its own strong baseline.
 
-The completed source-blind S2 control used the `Z/2 x Z/4` quadratic
-family: 64 parameters, 30 automorphism orbits and 29 eligible representatives
-after holding out the exposed four-point orbit. Four model and four
-deterministic slots all completed; each arm yielded four identities, with two
-shared. The closed trial's response/accounting harness is retired. Its
-recorded observation and current full-input reproduction remain separate.
-
-Constructor availability does not imply an LLM allocation. The earlier
-braided-TY E3 identity-yield audit has a deterministic four-distinct floor,
-already optimal for four slots; the fixed odd-metaplectic `so(5)_2` member
-likewise does not supply a useful parameter-selection contest. Neither fact
-rules out a different constrained structure/composition question. The later
-bounded rank-nine structural pilot returns both complete targets for both
-methods, without a measured model advantage. Its catalogue-read cost motivates
-the qualified compact parameter interface, not a wider model share.
-
-Current proposal tools accept exact natural constructor parameters or existing
-codes/ordinals. Catalogue pages explicitly report their partial scope and full
+Finite-family proposal tools accept exact natural constructor parameters or
+existing codes/ordinals. Complete supplied/generated tables and confined
+programs use the existing method-development route; the family menu is not
+the category research domain. Catalogue pages report their partial scope and full
 source metadata. They do not redefine a frozen denominator. Only downstream
 complete verification, supported identity and retained evidence establish
 positive yield; a catalogue lookup or unverified preview does not.
@@ -259,9 +252,9 @@ The maintained vertical is under:
 
 Claim-scoped generic solvers and past campaigns remain in the flat prototype
 corpus. Do not add compatibility imports from the live package to those files.
-The shared pointed-quadratic owner currently contains the frozen V4 profile
-and the held-out `Z/2 x Z/4` profile; it is one constructor implementation, not
-two scientific workflows. The shared braided-TY owner covers V4 and fixed E3
+The shared pointed-quadratic owner covers the V4, `Z/2 x Z/4` and `Z/3 x Z/3`
+profiles through one constructor implementation, not separate workflows.
+The shared braided-TY owner covers V4 and fixed E3
 controls, while the odd-metaplectic owner covers only one fixed published
 member. Neither constructor's presence opens a campaign or family census.
 

@@ -167,3 +167,12 @@ applies. A contributor extending any external lane must first identify the
 source transport, source-only projection, and validation-derived artifacts in
 that lane. If they cannot be separated mechanically, the correct result is a
 typed unresolved design boundary—not a best-effort source profile.
+
+The current source-native AnyonWiki interpreters also exclude derived mapping
+descriptors from their returned records and no longer resolve derived files.
+Changed, consistently resealed comparison values and missing comparison files
+leave all five focused source projections unchanged; comparison consumers
+still reject stale or missing required artifacts. The complete intake retains
+independent source-universe replay before interpretation. Inventory shape
+validation alone neither authenticates source extraction nor proves membership.
+See the [complete extraction and replay qualification](../reports/theory-search-campaign-review-2026-09-22.md#source-extraction-without-temporary-replay-artifacts).

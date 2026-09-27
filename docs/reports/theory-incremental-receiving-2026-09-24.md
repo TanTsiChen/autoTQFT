@@ -1,6 +1,6 @@
 # Theory increments for full-chain review, 2026-09-24
 
-The delivery cutoff is `ba830a5c`: implementation through `5b7d981e`, its
+The original delivery cutoff was `ba830a5c`: implementation through `5b7d981e`, its
 qualification recorded at `cef0267c`, and the subsequent active-document
 inventory/current-guide correction. This is the theory sender's review packet,
 not receiver acceptance or a request to merge the entire development branch.
@@ -13,27 +13,33 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
-**Requested action:** full-chain reviews and receives the qualified correction
-now, at the bounded scopes below. It need not wait for all P1-A/P1-R work or
-the remaining whole-repository documentation updates. No acceptance of these
-new increments is recorded on the receiver's behalf.
+Current sender implementation cutoff: `ab5a9a7b`. Published A–E receiving is
+already closed on main `1daef8c4`; the early batches below preserve their dated
+history and are not instructions to repeat PRs #72 or #76–#86. Later local
+work is not implicitly accepted by those merges. Receive these bounded groups
+on the receiver's actual head, preserving its owned changes:
 
-1. Read the [minimal implementation rule](../../AGENTS.md#minimal-implementation-rule)
-   and [documentation correction below](#documentation-and-design-correction).
-   Accept or identify a concrete conflict in those shared meanings before
-   carrying older agent/memory requirements into integration.
-2. Establish the actual receiving head and preserve its owned changes. Review
-   the [data/evidence dependencies](#data-and-evidence-batch), then the
-   [method interface](#method-research-batch); independent review can proceed
-   concurrently, but execution needs its actual prerequisites. This packet
-   does not authorize a whole-branch merge or copying task history verbatim.
-3. Check the affected category input, task preparation, worker and method
-   boundaries on that combined source. Reuse original scientific inputs and
-   existing tests; do not reconstruct categories just to read them, repeat an
-   unaffected numerical solve, or require a new model-learning demonstration.
-4. Return the accepted scope, receiving commit and checks using the
-   [return record](#return-record-and-final-closeout). Keep remaining research,
-   whole-document reconciliation and publication separate.
+| Pending group | Source and affected receiving check |
+| --- | --- |
+| Source-native responsibility contraction | `c0a1bab6` / `dc9c51e5`: direct external projections and extraction without temporary replay artifacts. Preserve source assertions, absence/decimal distinctions, complete source accounting and independent scientific replay. See the [qualified replacement](p1r-release-target-review-2026-09-21.md#qualified-source-native-responsibility-replacement); no all-DB reproduction or numerical rerun. |
+| Qualified complete-consumer contraction | Character ownership `136f6012`, completed-reader dependency `07dae3a4`, scalar modular projection `832b73d7`, private scalar stream `917107d4`. Their sender qualifications are linked below. Check changed native/exact-value consumers and original public category reads; the mathematical predicates and completed DB formats are not replaced. |
+| Complete-input method admission | `ab5a9a7b` and the related `6cabe329` instructions. [Receive current NF/NFR profiles](#complete-input-profile-contraction--sender-qualified), scalar/matrix validation, typed failures, readable old methods and explicit fresh adaptation. Preserve actual category/task/worker consumers; no retired execution alias or new model trial. |
+| Scientific-focus and release guidance | [Allocation correction](#development-allocation-correction--2026-09-26), [bounded catalogue correction](#bounded-theory-audit-and-catalogue-correction--awaiting-co-review), and [four-task scope reconciliation](#first-release-task-scope-reconciliation--2026-09-26). Review shared meanings and any real scope conflict; do not copy theory's checkpoint or treat broader research as newly mandatory M3 work. |
+
+These groups need their actual dependencies, not an indiscriminate branch
+merge or a PR per commit. Producer/kernel checks do not require rebuilding
+original categories merely to test reads. The method group reuses already
+qualified native mathematics; a new model study needs a new scientific
+question. The documentation group needs no numerical solve or category
+reconstruction. The separate [nonintegral tensor study](#selected-nonintegral-tensor-result--research-only)
+is research, not a new complete-category receiving requirement.
+
+Return accepted scope, receiving commit and checks using the existing
+[return record](#return-record-and-final-closeout); sender tests do not fill
+it in. Also return concrete owner proposals for
+[whole-repository contraction](#whole-repository-contraction-coordination).
+Integration, publication and whole P1-A/P1-R closeout remain distinct. This
+packet grants no merge/push authority and copies no original evidence.
 
 Theory remains responsible for the full active-document inventory and its
 coordinated update. Full-chain/numerical co-review their affected meanings and
@@ -1525,3 +1531,490 @@ Before joint release, reconcile all retained P1-A/P1-R obligations, advertised
 profiles, actual consumers and whole-repository contraction on the final
 combined head, then review/refine the repository documentation again. A
 received batch, campaign review or successful E2E alone cannot close that goal.
+
+## Quotient and comparison receiving acknowledged by theory
+
+The receiver's `docs/reports/theory-quotient-receiving-2026-09-25.md`, read at
+`326ed354`, supplies the actual independent outcomes for the next three
+batches. Their baseline is published main `254cad54`; the stated theory
+cutoff is `93bac6dc`. The accepting sources are:
+
+| Batch | Accepted scope | Receiving commit |
+| --- | --- | --- |
+| A | Matrix-centralizer construction and original-parent-bound untwisted A4-in-S4 gauging | `58d6a885` |
+| B | Complete graded splitting premises, projective recoupling, exact scalar codec and selected nonzero original-parent operation | `2e9e1a27` |
+| C | Exact self-braiding exclusion, ordinary pair consumers and persisted replay | `326ed354` |
+
+The receiver runs the complete affected constructor, scalar, matrix-verifier,
+pair and replay controls, not just sender smoke tests. Four original complete
+rank-21/multiplicity-two primary/public records reach category export, actual
+task preparation and every paginated lattice-proposal worker resource, with
+process creation and reconstruction forbidden. Their N/F/R denominators are
+1,731 /705,920 /1,810 per record. The two untwisted records take 36.991 s, the
+two twisted records 38.015 s; 13 original files in each pair remain unchanged.
+The original zero/power-one comparison and its 139 self-fusion channels /
+147 diagonal entries per parent reopen in 31.928 s; 26 original files remain
+unchanged. Independent literal one-dimensional counting confirms its witness.
+
+This closes those three scoped receiving responses; do not schedule sender
+reconstruction, copy the DBs or keep their answered receiving question open.
+Original global identities remain `not_computed`. Projective graded inputs
+do not become ordinary representations, and neither a selected pair exclusion
+nor actual worker consumption establishes novelty or physical realization.
+
+The receiver's `WORK/theory-gauging-receiving-y7cfw_q6/publication/A/result.json`
+records the normal final-head gate PASS and ordinary push of `58d6a885`;
+[PR #82](https://github.com/TanTsiChen/autoTQFT/pull/82) is the A review boundary.
+The later publication records close B/C normally at their same receiving
+heads. Independent PR review and merge remain distinct. Theory did not
+launch, modify or stop those peer-owned workers.
+
+The subsequent receiver report at `61eedbe2` now supplies D/E outcomes:
+
+| Batch | Accepted scope | Receiving commit |
+| --- | --- | --- |
+| D | `43ebae84` complete-splitting sufficiency and the coherent theory delivery through `93bac6dcf` | `11560aee` |
+| E | Existing browser reader/operator guidance and selected actual matrix CLI/worker composition consumers | `61eedbe2` |
+
+D retains every complete binary/tree premise, unit and rigidity check. R and
+both hexagons remain separate full obligations; an unavailable or invalid
+auxiliary certificate still takes the ordinary verification path. The complete
+public/native matrix suite passes in 597.786 s and retained-evidence controls
+in 3.086 s. The two original nonzero primary/public results pass export, actual
+task preparation and all lattice-worker pages in 38.947 s, with all 13 source
+files unchanged. These independent consumer checks do not repeat the sender's
+paired construction/performance experiment.
+
+E uses the existing candidate classifier and public complete-category reader,
+not a second acceptance owner. Complete verified data may have unknown
+identity; programs requiring computed identity retain that condition. Supplied
+parent roots are read in place and excluded from temporary cleanup. All ten
+browser-driver controls and the TypeScript build pass. Two actual scripted
+CLI/worker controls cover matrix N/F and N/F/R through verification, retention,
+accounting and handoff in 53.037 s; the other 23 composition controls are not
+selected. Actual browser-reader reopening of both original nonzero results
+takes 9.609 s, preserves all 13 files and leaves identity `not_computed`.
+No real-model gauging browser study, new lattice construction or physical
+phase result is implied.
+
+Theory reviewed the report, retained logs/results and committed consumer
+changes read-only. The recorded D/E test heads are the preceding commits plus
+their retained patches; comparison of those patches with the committed
+implementation deltas matches exactly. D's `prototype/` and DSH package bytes
+match the `93bac6dcf` delivery. This acknowledges actual tested source, not a
+claim that the metadata named the later clean commit. The subsequent terminal
+publication records show normal final-head development-gate PASS and matching
+remote heads for all A--E batches. D/E take 2,144.198 and 2,146.027 seconds;
+read-only remote-ref checks independently confirm `11560aee` /`61eedbe2`.
+Those gates qualify their own publication heads, not later theory work, and
+do not establish PR review or merge. Theory did not modify those workers,
+another session's source or any remote ref.
+
+The later Haagerup research and source-native item-layer contraction remain
+outside this receiving cutoff. Whole P1-A/P1-R, broader composition obligations
+and joint release remain open; no broad task state is closed merely by this
+acknowledgement. The receiver's existing small patches and logs remain under
+`WORK/theory-gauging-receiving-y7cfw_q6`; no source or category copy is needed.
+
+## Published receiving return — PRs 82–86
+
+On 2026-09-26, the authorized publication merged the independently reviewed
+stack into main in dependency order, using ordinary merge commits. Each next
+PR was retargeted to main after its predecessor landed; every reviewed head
+remained unchanged and its remote checks passed.
+
+| PR | Reviewed head | Merge into main |
+| --- | --- | --- |
+| [#82](https://github.com/TanTsiChen/autoTQFT/pull/82) | `ba11372e` | `96dc9449` |
+| [#83](https://github.com/TanTsiChen/autoTQFT/pull/83) | `fa4f6c4a` | `4d907131` |
+| [#84](https://github.com/TanTsiChen/autoTQFT/pull/84) | `ad5d4998` | `3e4f092e` |
+| [#85](https://github.com/TanTsiChen/autoTQFT/pull/85) | `94434d41` | `b78b6da4` |
+| [#86](https://github.com/TanTsiChen/autoTQFT/pull/86) | `3237b745` | `1daef8c4` |
+
+Final main `1daef8c4` has exactly the reviewed `3237b745` tree. The five normal
+pre-push gates and the subsequent independent reviews already passed; merge
+does not claim a new full-gate execution. In particular, the supported
+coefficient-home observations no longer invalidate a mathematical trace
+certificate, and browser cleanup owns only its fresh outputs. Completed
+evidence preserves its mathematical bindings without repeating producer
+search policy or consulting the live constructor catalogue. Negative coverage
+and invalid-input versus operational-nonresult distinctions remain checked.
+
+The theory worktree receives this published baseline on top of `e379847a`,
+preserving its later scientific results and source contraction. There are no
+executable-code conflicts. Current theory planning and later scientific report
+sections are preserved; seven missing receiver events are replayed through the
+existing ledger writer without replacing the local prefix. One identical
+reference entry introduced by automatic document merging is removed. The
+incoming executable delta is confined to the already-reviewed browser driver
+and its controls; the theory mathematical source is unchanged by this merge.
+
+On the actual combined source, all 68 browser-driver, complete category-input
+and selected-partition tests pass in 72.604 s (72.98 s process wall time).
+Source-lifecycle inventory and its boundary tests also pass. Ledger validation,
+append-only-prefix, selected-document references and diff checks pass. The
+log is `WORK/theory-replay-fix-Gv7qFR4t/merged-theory-consumers.log`. This is
+scoped receiving, not another full publication gate, live browser/model journey
+or a new high-rank construction benchmark.
+
+All five PRs are merged; no branch is deleted, history rewritten, peer-owned
+worktree advanced or existing scientific DB changed. Existing repair evidence
+and logs remain under `WORK/theory-replay-fix-Gv7qFR4t`; its five temporary
+publication checkouts were already removed after their workers ended. This
+return creates no new checkout or scientific evidence copy. The source remains
+recoverable from Git. Later Haagerup research, source contraction and bounded
+audit delivery are outside these PRs and remain separately receivable.
+
+The current test-inclusive census is 455 executable files /214,254 lines:
+the receiving delta adds 394 lines, chiefly browser lifecycle controls. This
+is not contraction or whole P1-R completion. The 155-file /94,254-line gap to
+the unchanged ceilings remains. This bounded P0 publication is closed; whole
+P1-A/P1-R remain open. Resume candidate-directed high-rank/genuine-multiplicity
+science with qualified mathematical/performance and whole-responsibility
+contraction work, rather than repeat this publication or closed controls.
+
+## Bounded theory audit and catalogue correction — awaiting co-review
+
+The [2026-09-25 theory audit](theory-scientific-architecture-review-2026-09-25.md)
+closes its finite review scope, not whole P1-A/P1-R or all active documentation.
+This delivery corrects the orbifold manifest and runtime skill: current pointed
+extension and original-parent gauging are not a qualified composition. The
+entry stays unsupported; its identifier, verbs, result types, category contracts
+and scientific data are unchanged. Two mathematical source comments are also
+corrected to match existing missing-coordinate and nonzero-chart checks.
+
+Full-chain should review actual menu/describe/skill exposure and the remaining
+`T-DSH-P3` scope, with no new constructor inferred from a catalogue name. Sender
+controls pass the three affected worker selectors (unsupported behavior,
+manifest schema and advertised choices) plus all presented-input controls:
+16 tests in 0.829 s. Receiver need only check the affected combined-source
+consumer; there is no reason to reconstruct categories, copy DBs or repeat the
+closed A--E scientific campaigns for this descriptive change. Record actual
+acceptance separately. No numerical implementation or physical-interpretation
+change is included, and the broader scientific/P1-R findings remain theory work.
+
+## Native character-consumer simplification — sender qualified
+
+Theory source `136f6012` removes scalar refinement's generic-solver dependency
+and shares exact character extraction with binomial hexagon completion. The
+independent complete-list checks remain with `Verify`; no public category,
+receipt, identity or retained-data format changes. The [complete qualification](p1r-release-target-review-2026-09-21.md#complete-character-consumer-replacement--2026-09-26)
+records 1,434 focused assertions, byte-identical original/multiplicity-bearing
+outputs, the full positive-completeness suite and complete process costs.
+
+On receiving this local increment, check the affected native consumers on the
+actual combined source and record that source separately from the earlier
+A--E acceptance. There is no new model, category reconstruction, numerical
+implementation, DB conversion or repeat campaign requirement. No receiver
+acceptance or remote publication is claimed yet.
+
+## Completed-reader dependency cut — sender qualified
+
+Theory source `07dae3a4` limits constructor-catalogue loading to fresh
+completion. Completed results still check their recorded source, complete
+proof and any identity, and subcategories keep the exact parent/selection
+join. No mathematical data, public field or persistent format changes.
+
+The [qualification](p1r-release-target-review-2026-09-21.md#completed-public-reads-without-constructor-catalogue-loading--2026-09-26)
+includes the complete finite-symmetry suite, 63 presented/public consumer tests,
+three cold-interpreter exports, and byte-identical original matrix NF/NFR
+exports at rank18/multiplicity17 and rank21/multiplicity2. Original files stay
+unchanged. This is not a general speedup or physical source contraction.
+
+This source may accompany the next affected theory receiving batch. Check
+actual category input/task/worker consumers on the combined source; do not
+reconstruct categories, repeat an unaffected numerical solve or infer new
+physical interpretation. Actual receiving remains unrecorded until the owner
+returns its accepting commit. Whole P1-R and later science remain separate.
+
+## Scalar modular owner replacement — sender qualified
+
+Theory source `832b73d7` removes the obsolete modular checker. R5 now takes
+canonical scalar N/F/R and uses the existing exact projection; current fixture
+conversion is test-only. Unique characterization and independent modular/native
+controls remain. Operational unavailability no longer becomes R5 profile
+exclusion. Completed category records, public NF/NFR fields and identities do
+not change, and no old DB is reminted.
+
+The shared exact decoder now keeps scaled power-of-two cyclotomic roots
+explicit. [Qualification](p1r-release-target-review-2026-09-21.md#one-scalar-modular-projection-with-complete-consumers--2026-09-26)
+covers complete ordered roots, original modular/characterization data, all
+18 exact transformations, typed failures and original native identity consumers.
+On the actual combined head, review affected exact-value, characterization and
+category-input consumers. Do not infer a new constructor, high-rank coverage,
+unitary structure or numerical-method change. Record the receiving commit;
+sender tests and the earlier A--E receiving do not constitute this acceptance.
+
+## Whole-repository contraction coordination
+
+The next receiving discussion also needs the
+[current whole-owner decision input](p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26).
+It does not request a whole-branch merge or assign another session's code to
+theory. Qualified transport source `917107d4` is 454 executable files /213,662
+physical lines. Keeping other owners unchanged would require theory's
+295-file /141,323-line portion to fit 141 files /47,661 lines. A series of
+small theory wrapper cuts is not a sufficient plan for that gap.
+
+Requested owner responses, alongside their next affected scientific delivery:
+
+- Theory: identify complete proposal/completion/proof/identity/reference
+  responsibilities with actual successors and removable predecessors. Preserve
+  current complete outputs, independent mathematical controls and original
+  proof/result reads; do not remove `Witness` or `GaugeClasses` wholesale.
+- Full-chain: identify its research-loop, method/execution and shared-consumer
+  replacements, retaining the required blind-role, physical-input, history and
+  browser/worker semantics. Coordinate the integration of any shared change.
+- Numerical: identify its own obsolete or duplicated solver/execution/
+  measurement responsibilities and replacement costs, retaining required
+  numerical accuracy, independent controls and original-state consumers.
+
+For each actual replacement, return the owned baseline, successor, removed
+responsibility, source/test net budget, qualification and affected consumers
+in the existing owner report. Reconcile nonoverlapping budgets before calling
+the whole-gap plan sufficient. A concrete remaining conflict needs a user
+decision; no target is relaxed here. Latest local pointers observed for routing
+are full-chain `40ce4951` and numerical `b514f831`; this is not receiving their
+unpublished work or certifying their complete sources. No other worktree was
+modified. These responses remain open, independently of sender-side transport
+qualification and the ongoing finite tensor study.
+
+## Private scalar return stream — sender qualified
+
+Theory source `917107d4` replaces the redundant worker command/result-file/
+marker/close protocol with one serial exact JSON return stream. Full native
+outputs and witness values match the previous source. Persistent/complete
+attempts, archive identity and existing R4_010 negative-witness consumers pass;
+[scope and full costs](p1r-release-target-review-2026-09-21.md#one-private-scalar-return-stream--2026-09-26)
+are retained. There is no new public format, category evidence or numerical
+method. Original category data and completed-result reads remain unchanged.
+
+Receive the private Python and Julia changes together. Review actual scalar
+attempt consumers on the combined head, retaining operational failures as
+nonresults and all exact witness/parent bindings. No reconstruction of existing
+categories, repeat of unaffected numerical work or new release gate is needed.
+This is sender qualification, not a downstream accepting commit. Keep it
+separate from the finite nonintegral tensor study and the open
+whole-repository contraction decision.
+
+## Complete-matrix research instructions — sender qualified
+
+Source `6cabe329` aligns the category-proposer skills and method descriptions
+with existing served programs, unrestricted complete-matrix rank intake and
+admissible explicit unit coordinates. There is no new mathematical acceptance,
+permission, data format or execution layer. The [scoped qualification](active-documentation-inventory-2026-09-24.md#research-instructions-and-complete-matrix-input)
+records 17 focused tests, a genuine-multiplicity intake control and all three
+skill validations; it does not claim improved model yield.
+
+Receive these instructions with the actual program catalogue and method
+description. Check the combined category-proposer preparation/worker exposure;
+no category reconstruction or unaffected numerical run is required. Actual
+receiving remains separate from this sender qualification and earlier A--E.
+
+## Selected nonintegral tensor result — research only
+
+The [completed multichannel recoupling and shared binary gauge](splitting-basis-pentagon-study-2026-09-21.md#multichannel-associator333-dependencies)
+now retain exact selected `(0,3,3)` and `(3,3,3)` maps, full finite checks and
+a common base-field expression for all 82 simple induced/inverse coefficients.
+The paired inputs and original `(0,0,3)` result remain unchanged. Both compute
+workers and their passive observers are closed. The separate central-linear
+contraction reproduces the whole original selected result and records its
+complete process cost; neither result changes a public contract or trusted
+acceptance.
+
+This is a research lead, not a complete category delivery. Do not ingest it as
+a lattice-proposer category, identify it with the separately proved rank-6
+ambient N/F, or mark the original rank-12/multiplicity-two source verified.
+Remaining compatible tensor data, ambient identification and original F/R
+binding precede any stronger receiving request. Keep these research materials
+separate from the qualified private-stream and instruction changes above.
+The [subsequent exact selected comparison](splitting-basis-pentagon-study-2026-09-21.md#selected-ambient-comparison-and-complex-root-boundary)
+finds shared binary gauges for all 42 computed forward coordinates, but the
+retained source embedding selects complex quartic roots rather than the
+reference's proved real root. Abstract-field matching is not receiving the
+same complex category; resolve that binding without altering original data.
+The [complete non-real reference](splitting-basis-pentagon-study-2026-09-21.md#complete-non-real-algebraic-conjugate-reference)
+now has its own public N/F proof, with changed/missing-F and original-read
+controls. This closes that reference premise only. The rank-12 source, full
+induced category and their original-gauge tensor binding remain unverified;
+no corresponding complete-category receiving request is made.
+All twelve original free-action images now have checked maps and inverses,
+but no complete binary tensor binding. A [paired-dimension obstruction](splitting-basis-pentagon-study-2026-09-21.md#paired-dimension-obstruction-at-the-recorded-embeddings)
+shows that the proved non-real reference is not unitarizable; the original
+rank-12 numerical-source coordinates fail the same necessary unitary condition.
+Do not present either as a unitary TQFT target. The separately recorded
+constructor embedding passes only this necessary condition, not a positive
+physical or full-category qualification. These bounded mathematical findings
+are research feedback, not a new trusted classifier or an external-error claim.
+
+## Development allocation correction — 2026-09-26
+
+This documentation/task-only increment is based on `9e8fae9d`, not a
+new published or independently accepted head. It responds to the development
+history review, without changing category data, kernels, public contracts,
+runtime grants or any numerical/lattice implementation. The existing goal is
+re-established for whole P1-A/P1-R with the same scientific and physical
+acceptance; its execution rule now selects outcomes against alternatives.
+
+Review the revised [continuity rule](../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review),
+AGENTS/contributor entrypoints, the [session agreement](../FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation)
+and theory roadmap/checkpoint together. The shared meaning is: choose a useful
+outcome over another open task; name its ending/reconsideration condition;
+assess whole-path benefit before costly optimization; and reconsider optional
+cases instead of renewing them automatically. Runtime scientific agents keep
+their authorized questions and information boundaries. This creates no central
+supervisor, per-edit approval, scientific iteration quota or weaker verifier.
+
+Theory defers automatic Haagerup continuation while reconciling existing
+first-release evidence and actual missing outcomes. All original results and
+unresolved obligations remain. Neither the optional case nor this correction
+is an added release gate. The [targeted documentation record](active-documentation-inventory-2026-09-24.md#development-allocation-consistency--2026-09-26)
+separates this pass from the still-open full semantic review.
+
+Full-chain and numerical sessions should co-review the shared development
+meaning against their current owned instructions; do not copy theory's task
+order or checkpoint. Reconcile only the affected prose on the receiving source,
+preserving other-owner edits and earlier accepting commits. No category
+reconstruction, model run or numerical solve is needed for this documentation
+handoff. Return accepted scope/source and any concrete conflict through the
+existing receiving record. Receiving is pending; no acceptance is asserted
+on either session's behalf, and no remote publication is requested here.
+
+## First matrix release evidence reconciliation — 2026-09-26
+
+Source `9e8fae9d` is compared with the existing first-release requirements,
+not a newly enlarged release scope. Original accepting commits and retained
+receiving outputs are present. Earlier reports' then-pending statements are
+not current failures when their later receiving is already recorded.
+
+| Existing requirement | Evidence and actual remaining boundary |
+| --- | --- |
+| Complete scalar and genuine-multiplicity N/F, N/F/R | Shared verifier/intake and original Rep(A4), affine, D(A4), near-group and quotient controls qualify their declared domains. This is not universal completion or a claim that every algebraic domain has low cost. |
+| Nontrivial structured/generated construction | The generated rank-11/max-9 study, complete local modules and complete matrix constructors reach ordinary proof and public inputs. Known constructions do not establish novelty. |
+| Executable method research | [The actual R-completion study](theory-high-multiplicity-receiving-2026-09-25.md#fresh-real-agent-confirmation-on-the-corrected-head) closes normally at `3c399c24`, with revision/report tools, fresh independent verification and actual task/worker receiving. The initial accounting failure remains original evidence. No new model study is needed to re-demonstrate this capability. |
+| Exact correctness and useful performance | Existing independent matrix/adverse/gauge controls and complete-cost studies qualify the selected source, splitting and ordinary routes. Later source changes still need their affected combined qualification, not repetition of every closed experiment. |
+| Scoped identity and research results | Complete selected matrix witnesses, S16's eight-class finite set and optional reports have recorded consumers. Unknown identity and partial research remain explicitly nonclassifying. |
+| Actual downstream use | High-multiplicity A–F receiving and quotient/comparison A–E receiving are recorded at separate accepting commits and published through main `1daef8c4`. They do not accept later local source, interpretation or documentation changes. |
+| Whole-repository maintainability and handoff | Not complete: 454 executable sources /213,662 lines, no sufficient 154-file /93,662-line replacement plan, remaining active-document semantics and later receiving. All routed pre-release obligations remain; no scope is silently cancelled. |
+
+A current-source read check reuses five accepted complete categories: the
+rank-7/max-3 affine N/F/R, two rank-18/max-17 N/F and two rank-17/max-16 N/F
+results. Public export, actual task preparation and complete worker reads
+agree; all 35 original files are unchanged. Constructor calls, native process
+creation and current-source snapshots are forbidden during the check. The five
+cases complete in 7.376 seconds total. This is current consumer evidence, not
+a new category proof, independent receiving of later changes or a performance
+comparison. `WORK/theory-release-reconciliation.8SpkYX8N` retains only the
+read driver and its result; temporary task directories are removed. No category,
+environment or checkout was copied. Runtime/source roots were selected explicitly;
+the shared machine-local environment file was not changed.
+
+The review also found stale pending/native/model-receiving descriptions in
+the active `STATUS.md` code-state section. That whole section now records the
+current state and routes chronology to its existing reports, retaining its
+headings, campaign attribution, accepted sources, unresolved archive/physical
+boundaries and other-owner scope. It contracts from 516 to 191 lines; this is
+documentation maintainability, not executable P1-R savings.
+
+The nine-source scalar completion/attempt/cohort region is currently 6,297
+lines. Its earlier 35-line record reduction is already closed; the remaining
+request, batch, parent and coverage roles are not proved redundant merely by
+their size. No rewrite or line saving is justified merely by that size.
+The next physical-P1-R decision needs a concrete whole-responsibility successor
+and complete scientific preservation argument, together with the
+[requested cross-owner budgets](#whole-repository-contraction-coordination).
+Haagerup remains optional and deferred; arbitrary matrix completion, general
+UMTC classification and a guaranteed new discovery were not added as gates.
+
+## Complete-input profile contraction — sender qualified
+
+The implementation over `04c36ab2` retains only the existing complete N/F and
+N/F/R method profiles for both scalar and matrix input. The separate
+presented-scalar execution family is removed, not aliased. The
+[whole-path qualification](p1r-release-target-review-2026-09-21.md#one-complete-input-admission-path--2026-09-26)
+preserves scalar proof/identity, matrix evidence, typed failures and original
+completed-result reads. This is not a new category format or native kernel.
+
+Receive the current profile advertisement, execution and research instructions
+together. Check actual method discovery, scalar/matrix validation, failure
+feedback and public category reads on the combined source. Original methods
+remain readable as untrusted research; restarting a retired profile requires
+an explicit new proposal with the current profile, not mutation of its source
+record or inherited verification. No all-history migration, original DB rewrite,
+numerical rerun or new model trial is required. Return the actual accepting
+commit; local qualification is not independent receiving or P1-R closeout.
+
+The [theory execution design](../design/theory-development-execution-plan.md)
+is reduced to current implementation boundaries, retaining the case-specific
+mathematical constraints and routing old chronology to existing reports.
+Review it as development guidance, not new runtime quotas or an expansion of
+the first release into arbitrary classification, every historical campaign or
+all remaining optional case studies. No numerical implementation is included.
+
+## First-release task-scope reconciliation — 2026-09-26
+
+On `ab5a9a7b`, theory reviewed the original and subsequent scope events for
+`T-AI-PROPOSE`, `T-SYM`, `T-49` and `T-GAP-CAP-AUDIT`, their current designs,
+the [actual matrix receiving](theory-high-multiplicity-receiving-2026-09-25.md),
+and the closed method studies. The [roadmap](../ROADMAP.md#first-release-task-scope)
+owns the resulting release/research boundary and order. This review changes
+neither acceptance mathematics nor the original research results.
+
+- `T-AI-PROPOSE` began as a method-placement question (ledger event 141), not
+  a commitment to a permanent specialist. The direct-data/formula study and
+  real generated high-multiplicity and fixed-N/F braiding studies answer
+  different questions. They qualify executable research and scoped results,
+  not a full placement experiment, transfer, model superiority or permanent
+  allocation. The fresh completion study at `3c399c24` includes a normal run
+  terminal and actual task/worker receiving; its earlier accounting failure
+  remains original evidence. Later admission/instruction receiving is open.
+- `T-SYM` retains ADR 0019's staged duties (event 138). Complete high-rank and
+  genuine-multiplicity group/source constructions are real progress, not
+  completion of higher-Lie-type F/R, all root data or every closure operation.
+  Partial modular data and numerical recognition remain proposals. The later
+  M3 framework target does not claim this entire production roadmap complete.
+- `T-49`'s scope correction (event 444) already distinguishes local exact
+  matrix validity/pair witnesses from a general solver, global product-GL
+  quotient, child quotient and released multiplicity window. Actual receiving
+  advances the former; it does not discharge the latter. Complete positive
+  categories with uncomputed identity remain usable without a novelty claim.
+- GAP's original task is conditional (event 368), not a blanket Stage-I gate.
+  Fixed character/full-N, Aut(N) and action controls have their bounded
+  [audit evidence](gap-capability-audit-2026-08-08.md); complete S3/D11/A4
+  construction was recorded at `6021f16d`. The later identity trial's shell
+  wrapper did not finish cleanly, so its printed check result is not a full
+  wrapper PASS. HAP/interop/scaling and broader adoption remain open only
+  when selected. The old trial producer and version locks are not restored.
+
+All four broad tasks remain open. The residual GAP audit is returned to
+`queued` because no such replacement is active. No higher-Lie-type or global
+matrix capability, independent acceptance, new scientific result, full gate
+or whole-repository closure is asserted. The design's stale suggestion of a
+separate scalar execution profile is corrected to the actual two complete
+NF/NFR profiles; scalar mathematical support remains intact.
+
+The subsequent [whole-chain guidance correction](active-documentation-inventory-2026-09-24.md#release-scope-and-entrypoint-chain--2026-09-26)
+removes the rule that every historical pre-release TODO must remain an active
+obligation. Original placement/all-root-data/global-matrix/GAP experiment
+plans are not first-release gates or promises to run every old trial later.
+Unresolved useful science remains visible, and current required capabilities
+retain their full scientific guarantees. This is the approved scope applied
+to old tasks, not a relaxed verifier or physical P1-R target.
+
+Self-review decision: conclude this finite scope review and switch to actual
+release delivery and substantial whole-responsibility work, rather than repeat
+the completed model question or continue an optional Haagerup subproblem by
+default. Existing evidence covers the reviewed first-release capabilities;
+later combined-source receiving, active documentation and the sufficient P1-R
+replacement plan/execution are still real gaps. A concrete new defect or
+missing capability takes precedence. No new framework, test quota, trial,
+checkout, DB copy or other-owner implementation is introduced.
+
+## Independent receiver return — 2026-09-26
+
+The [receiver report](theory-increment-receiving-2026-09-26.md) records local
+A–E implementation acceptance through `ab5a9a7b` and F documentation review
+through `447cbc15`, with affected native, method and actual lattice-worker
+checks. It preserves partial tensor research as research and leaves whole
+P1-A/P1-R open at the current approved scope. Source heads, accepting commits,
+initial launch corrections and remaining validation/publication boundaries
+are recorded there. No numerical or lattice-proposer implementation is included.

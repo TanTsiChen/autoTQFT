@@ -78,6 +78,13 @@ current assertions against the implementation and affected consumers, remove
 competing current claims, and then review the combined result. Use the existing
 work-unit records; no new registry or per-edit audit gate is required.
 
+For a development-policy correction, inspect all active surfaces for conflicting
+instructions but change only affected text. The shared
+[decision rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review) has one
+owner; other guides link to it. Do not copy development release constraints into
+runtime scientific-agent skills or call a targeted consistency pass a complete
+scientific/semantic audit. Documentation work also needs a finite outcome.
+
 ## Required document shape
 
 A maintained document should make these points clear near the beginning:

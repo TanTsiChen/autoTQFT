@@ -76,6 +76,24 @@ This packet requests no new evidence copies and grants no merge/push authority.
 Theory owns the document reconciliation; other owners co-review affected
 semantics without inheriting theory's checkpoint.
 
+The receiver's local report commit `64e99a6e` records extended checks on
+scientific source `7157bf46`: 182 Python/CLI tests, eight scientific script
+chains, three real category-agent episodes, and original complete matrix
+inputs through actual lattice-task/worker reads. Its recorded nonclaims
+exclude later sender changes and a full release gate. This strengthens
+evidence for the already accepted chain; it neither receives `4d964adc` nor
+requests a repeat model campaign. The theory review of this report is a scope
+check, not a rerun or independent qualification of its entire calculation.
+
+The accompanying [navigation/skill correction](active-documentation-inventory-2026-09-24.md#historical-navigation-and-method-authority--2026-09-27)
+removes a competing historical implementation queue and an obsolete
+worker-certified-method claim. Receive that current guidance with the research
+chain; original ADRs and mathematical acceptance are unchanged. The refined
+goal keeps the existing first-release endpoint, while the checkpoint selects
+the current finite qualification unit. Whole-owner replacement proposals and
+all-active semantic review remain outstanding, not presumed completed by this
+documentation delivery.
+
 For the next receiving unit, review the later method-input/feedback/retention
 and comparison changes as one usable research chain, rather than isolated
 API additions. Use the existing large-input evidence and affected bounded

@@ -198,7 +198,7 @@ pass or a requirement to change the file.
 | [docs/THEORY_AND_REALIZATION_CONTRACTS.md](../../docs/THEORY_AND_REALIZATION_CONTRACTS.md) | 880 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): block invertibility, genuine-multiplicity gauge scope and current versus proposed contracts. |
 | [docs/VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md](../../docs/VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md) | 722 | [Assurance reconciliation](#scientific-assurance-guidance--2026-09-26): preserve stricter profiles and separate certificate checking, differential qualification and stored-evidence reopening. |
 | [docs/WRITE_PROTOCOL_AND_INTEGRITY.md](../../docs/WRITE_PROTOCOL_AND_INTEGRITY.md) | 544 | [Reconciled](#core-vocabulary-and-write-boundaries--2026-09-26): actual immutable research evidence and byte contracts are distinct from the unselected future writer protocol. |
-| [docs/decisions/README.md](../../docs/decisions/README.md) | 106 | Keep navigation/supersession; do not maintain another current implementation-status table. |
+| [docs/decisions/README.md](../../docs/decisions/README.md) | 106 | [Historical/current authority corrected](#historical-navigation-and-method-authority--2026-09-27): preserve all 58 ADR links and original records; remove the competing implementation/test/release queue. |
 
 ### Scientific designs
 
@@ -237,7 +237,7 @@ pass or a requirement to change the file.
 
 | Document | Baseline lines | Disposition / review focus |
 | --- | ---: | --- |
-| [.agents/skills/deepseek-harness/SKILL.md](../../.agents/skills/deepseek-harness/SKILL.md) | 205 | Verify current external-host routing and actual local integration; no vendor-based scientific authority. |
+| [.agents/skills/deepseek-harness/SKILL.md](../../.agents/skills/deepseek-harness/SKILL.md) | 205 | [Method-authority correction](#historical-navigation-and-method-authority--2026-09-27): remove the obsolete worker-qualified-version premise; broader external-host/numerical claims still need their owner review. |
 | [.agents/skills/deepseek-harness/references/architecture.md](../../.agents/skills/deepseek-harness/references/architecture.md) | 125 | Check supported host boundaries against the selected external harness and local integration. |
 | [.agents/skills/deepseek-harness/references/cli-profiles-config.md](../../.agents/skills/deepseek-harness/references/cli-profiles-config.md) | 116 | Verify portable CLI/config examples without machine-local authentication details. |
 | [.agents/skills/deepseek-harness/references/extension-points.md](../../.agents/skills/deepseek-harness/references/extension-points.md) | 142 | Check real extension surfaces; no new framework from hypothetical extensibility. |
@@ -1319,3 +1319,59 @@ cover 324 references in the three initial changed documents, and the physics
 section preservation is checked directly against the baseline text. No current
 scientific source or data is changed. Local receiving is still at `6fb80af8`;
 read-only inspection finds no later theory-increment acceptance on that branch.
+
+## Historical navigation and method authority — 2026-09-27
+
+The active ADR index still duplicated implementation, test and release state
+from historical decisions. Concrete conflicts on source `e07ab98a` include
+the retired registry/DAG framework described as implemented, a Julia-only
+exact-stack rule despite qualified Python domains, the retired fixed S1
+runner described as retained, and the old presented-scalar/method-version
+qualification path described as the current generated-method interface.
+These are current-navigation defects, not new defects in those historical
+decisions or evidence that the mathematical verifier accepts invalid data.
+
+The index now owns navigation only. It preserves all 58 decision links,
+disambiguates the two number-0054 records and keeps all three historical
+audit links. Current state, order, architecture and method acceptance point
+to their existing owners. Numbered ADRs and original scientific records are
+unchanged; no accepted mathematical requirement or product authority is
+silently cancelled. Removing this competing status/queue cuts the index from
+48,955 to 9,329 characters; this is documentation contraction, not executable
+P1-R savings or proof that all current documents are reconciled.
+
+The same obsolete worker-qualified-version premise appears in the general
+DSH skill. Its theory paragraph now uses the existing method program skill:
+local execution/revision and authorized prior-run reuse operate on untrusted
+source, not a certified method. Every new category requires complete exact
+verification. The actual manifest, `conclude_method`, `list_methods`,
+`read_method` and `apply_method` own those behaviors; no implementation,
+permission, schema, method gate or extra skill is added. Other host/numerical
+instructions are outside this correction and retain owner co-review.
+
+The fixed active-file inventory is searched for the analogous authority,
+retired single-engine and scalar-only claims. The other matches explicitly
+describe retirement, deny method certification or concern distinct numerical
+qualification; they are not mechanically rewritten. The missing old executor
+path in the equivalence design is explicitly dated historical regression
+evidence, not a broken current command. Upstream DSH documentation paths in
+its reference guides are relative to the pinned external source, not missing
+autoTQFT files. These distinctions keep the review from erasing useful history
+or changing another owner's implementation.
+
+Focused checks preserve all 58 ADR link titles/targets and every numbered
+record, resolve all local file targets in the changed guidance, and preserve
+the DSH skill's frontmatter. The skill quick validator passes using an isolated
+tool environment; no repository or scientific-environment dependency changes.
+The scientific-reference check passes all 73 bindings, lifecycle validation
+still reports 454 executable files, and the privacy self-test passes 20 cases.
+These checks do not replace semantic review or qualify new mathematics.
+
+The same current-versus-historical distinction applies to the still-open
+issues #55, #56 and #29, read on 2026-09-27. Current matrix method interfaces,
+bounded readable reports and full cross-attempt L0 comparison already address
+their original interface defects at recorded scopes. ROADMAP now links those
+owners and qualifications instead of scheduling duplicate implementation.
+This read-only disposition does not accept the issue's suggested framework,
+guarantee its proposed A2 construction, rerun the historical campaign, close a
+remote issue or supply receiving evidence.

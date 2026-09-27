@@ -79,9 +79,14 @@ re-run the autoTQFT dsh integration checks.
 - `method-development` (served alone or in free exploration) executes a
   model-proposed method inside the worker's confined execution backend and
   routes each complete scalar or matrix presentation through the complete
-  N/F or N/F/R input family into the unchanged exact owners; a worker-qualified version is
-  reusable only in a later session launched with `--method-roots`. Generated
-  code never becomes a tool, program or constructor (ADR 0057).
+  N/F or N/F/R input family into the unchanged exact owners. Methods and
+  research reports remain untrusted; the worker does not certify a method
+  version or its declared domain. Local execution/revision and authorized
+  prior-run source reuse use the existing
+  [method program skill](../program-method-development/SKILL.md).
+  `--method-roots` grants access to selected prior research, not inherited
+  validity; every new category needs full verification. Generated code cannot
+  install trusted tools, programs or constructors.
 - Category profiles: `autotqft-run` (accounted one-shot surface that writes
   `autotqft-dsh-run@v1` last) and `autotqft-web` (the dsh browser surface
   with the `autotqft` agent preset and approval-gated validation).

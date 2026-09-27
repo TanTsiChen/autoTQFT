@@ -212,6 +212,16 @@ category/TQFT and affected public contracts. Full-chain/numerical owners retain
 their implementations and record their own acceptance; this session does not
 edit their worktrees or implement numerical/lattice behavior.
 
+Keep the persistent goal about these acceptance conditions, not a fixed old
+commit or a completed task audit. The checkpoint names the current source and
+finite work unit. A completed unit leaves the active execution queue; later
+receiving checks only the actual delta. The sufficient whole-responsibility
+replacement plan is still a concrete delivery obligation: identify successors,
+retired predecessors, surviving scientific consumers and nonoverlapping net
+changes with their owners. Another regional census or list of possible cuts
+does not satisfy it. Neither pending receiving nor the absence of a supported
+large retirement justifies inventing another local optimization.
+
 The [2026-09-25 bounded theory audit](reports/theory-scientific-architecture-review-2026-09-25.md)
 is closed, not waiting for all research or P1-R to finish. Its remaining
 findings enter the affected capability or whole-responsibility work units
@@ -2099,23 +2109,33 @@ gates. Judge their scientific need, current implementation, necessary consumer,
 maintenance cost and proposed scope separately:
 
 - [#55](https://github.com/TanTsiChen/autoTQFT/issues/55): the matrix research
-  need belongs to P1-A. Reuse the existing spec, exact verifier and construction
-  owners and finish the actual method/consumer connection. Do not infer a need
+  need belongs to P1-A. Its original multiplicity-free-only description no
+  longer describes the current spec, exact verifier, selected construction or
+  method interfaces. Finish [receiving the qualified research chain](reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start),
+  rather than implementing those owners again. Do not infer a need
   for a new spec/framework, mandatory global GL classification, guaranteed
   completion/refutation of a seed ring or permanent old-experiment compatibility.
   An A2 target requires its own exact subject/construction review; the issue
   does not select the next scientific study.
 - [#56](https://github.com/TanTsiChen/autoTQFT/issues/56): a selected study must
-  return its necessary exact research results. Add only a demonstrated missing
-  diagnostic channel through existing confined output/result owners, with a
-  declared bound and readable payload. It grants no validity or method theorem.
+  return its necessary exact research results. The [bounded report channel](reports/method-development-loop-2026-09-17.md#bounded-research-results-without-a-category-carrier--2026-09-21)
+  already returns readable untrusted JSON through the existing confined
+  output/result owners. Reuse it; repair only a demonstrated remaining
+  consumer gap. It grants no validity or method theorem and needs no new
+  report-hash contract.
   Broad modular/Witt/condensation/atlas algorithms are separate scientific
   choices, not implicit deliverables of an export repair.
-- [#29](https://github.com/TanTsiChen/autoTQFT/issues/29): review mathematical
-  workload comparison separately from attempt identity in the current L0
-  owner. Prefer existing stable partitions and an explicit mathematical
-  projection when sufficient. Do not widen conservative resume, rewrite
-  completed databases or introduce a generic identity service.
+- [#29](https://github.com/TanTsiChen/autoTQFT/issues/29): the [qualified
+  cross-attempt comparison](reports/theory-execution-owner-contraction-2026-09-15.md#l0-cross-attempt-scientific-comparison--2026-09-21)
+  already compares the complete mathematical workload separately from attempt
+  identity. The current `compare-replay` consumer freshly executes the full
+  partition, preserves original data and leaves resume/release authority
+  unchanged. Do not add another mathematical-ID service or revive the retired
+  owner named in the issue. Any broader requested scope needs its own review.
+
+These are local dispositions after reading the still-open issues on
+2026-09-27 and checking current owners and recorded qualification, not new
+execution evidence, remote closure or acceptance of every suggested design.
 
 A proven scientific defect in an advertised profile takes precedence.
 A missing optional operation narrows that operation, not unrelated verified

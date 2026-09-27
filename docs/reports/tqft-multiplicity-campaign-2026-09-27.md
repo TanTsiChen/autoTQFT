@@ -137,3 +137,25 @@ the two D(S3) presentations counted above once more by indexing). Every one is
 identified with a known theory by exact modular data or by construction; none
 is a novelty claim. The proposer's final message is retained machine-locally as
 `04/final_report.txt`.
+
+## Session 05 (2026-09-27, branch `5f71da08`)
+
+Brief: the S3 permutation gauging of Fib^3 as complete verified N/F/R with the
+Z3 gauging as intermediate control, ribbon audits and comparisons, and the
+near-group Z3+3 fusion category proved through the finite-abelian near-group
+source route. Sessions 01--04 attached. Run `tqft-mult-05-20260927-184148`,
+16/16 slots, launch exit 0, about 45 minutes. No candidate was emitted.
+
+| Output | Evidence |
+| --- | --- |
+| Fib^3 / Z3 preflight | Rank 20, maximum multiplicity 3, 549,539 F, 232,593,700 pentagon entries (estimated 47--63 min of verification at the measured rate); exact orbifold ring and S/T pass internal checks; c = 42/5 mod 8 |
+| Fib^3 / S3 preflight | Rank 24, maximum multiplicity 3, 6,023,411 F, about 10^10 pentagon entries (estimated 34--45 h; presentation at least 217 MB); exact ring and non-abelian Bantay S/T pass internal checks; c = 42/5 |
+| Cohomology and stages | H^2 fractionalization trivial (Inv(Fib^3) = 0), ordinary H^2(U(1)) = 0, H^3 torsors Z3 and Z6, H^4(U(1)) = 0 by Lyndon-Hochschild-Serre with normalized bar checks; the 24 x 20 branching matrix intertwines S and T and preserves the rank-16 sign-centralizer products |
+| Quantum-group sieve at ranks 20 and 24 | All same-rank A1/A2/B2/G2 rows at levels 1--64 excluded by dimension; no nontrivial fusion-subring product factorization |
+| Near-group Z3+3 | Four branch/bicharacter experiments each pass 15 further exact normalization, Fourier and trilinear identities over Q(sqrt21, i sqrt(3d), i sqrt3); two numerical matrix pentagon searches (243 complex unknowns) stagnate at residual 0.84; twelve structured gauges fail preliminary checks; the full Cuntz system and the source/F binding remain open |
+
+The construction gate was honest: no crossed defect associators were built,
+and the S3 case is beyond this verifier at any session budget. The lesson for
+the next session is a direct crossed-extension construction with standalone
+verification, and a lower-dimensional parametrisation of the Izumi equations.
+The proposer's final message is retained machine-locally as `05/final_report.txt`.

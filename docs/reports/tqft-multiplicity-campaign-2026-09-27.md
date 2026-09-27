@@ -200,3 +200,29 @@ standalone hour of verification), and the near-group Z3+3 and its centre
 fixed on this branch: #93 (empty optional fields) and the diagnosability gap
 #94 (reported, not changed). All records are on branch
 `tqft-multiplicity-search-20260927`; nothing is pushed.
+
+## Session 07 (2026-09-27): anyon condensation with fixed-point resolution
+
+Session 07 opened the campaign's third physical route to multiplicity, anyon
+condensation of a diagonal simple current with fixed-point resolution, and the
+phase-2 goal of finding data no construction has written down completely. It
+used all sixteen slots and proved one category.
+
+| Target | Result |
+| --- | --- |
+| Z3 simple-current condensation of SU(3) level 6 (the D-type modular invariant) | Rank 6, multiplicity 2, 5,525 F, PROVED in 191 s. Built as local modules of the reversed A1 level 16 charge algebra 1+16 (the A2 level 6 x A1 level 16 marginal data of the E8 level 1 conformal embedding); R-derived S and T match the resolved fixed-point target under the permutation [0,3,1,2,4,5], Galois element 1; c = 16/3. The categorical mirror binding is not certified |
+| SU(3) level 3 charge-conjugation gauging | Rank 12, multiplicity-free, 42,569 F. No complete candidate built: the two- and three-factor diagonal A1 relative-local adaptation fails the exact rank and dimension tests, and the finite family sieve misses. Its 3 sqrt 2 dimensional simples exclude group-theoreticality; the ENO p^a q^b theorem gives solvable, hence weakly group-theoretical, at global dimension 144 |
+| Z2 permutation gauging of the A1 level 4 bilayer | Preflight only: rank 30, multiplicity 2, 1,379,705 F, 769,545,216 pentagon entries, above the ~250 million budget. Two independent counts agree; not submitted |
+| Z3 simple-current condensation of SU(3) level 9 (the E-type invariant uses a different algebra; the simple-current one) | Preflight only: rank 9, multiplicity 5, 446,234 F, 298,844,187 pentagon entries, global dimension 336+192 sqrt 3 approximately 668.55, c = 6 |
+
+The proved rank-6 category is the D-series modular invariant of SU(3) level 6, a
+known theory; the complete matrix F and R for it had not, to our knowledge, been
+written down and machine-verified before. The most interesting preflight is the
+rank-9 multiplicity-5 condensation of SU(3) level 9: its global dimension
+336+192 sqrt 3 is exactly the non-pointed factor that Ng, Rowell and Wen
+(arXiv:2308.09670) list at rank 9 as a candidate realization of their potential
+modular datum by condensing the Z3 bosons of SU(3) level 9, and its 298 million
+pentagon entries sit just above one session budget but within a standalone hour
+of verification. It is the campaign's best current route to a complete verified
+presentation of a modular category whose full data is not in the literature,
+though the modular datum itself is a known (identified) one.

@@ -17,7 +17,7 @@ import argparse
 import copy
 import json
 import os
-from itertools import product
+from itertools import permutations, product
 
 import sympy
 
@@ -84,17 +84,62 @@ def _is_based_ring(spec):
     labels = spec["basis_labels"]
     coefficients = {(row["a"], row["b"], row["c"]): row["n"]
                     for row in spec["fusion_coefficients"]}
-    logical = {
-        "schema": "atlas-n-logical-coordinate-presentation@v2",
-        "artifact_profile": "n_coordinates", "basis_labels": labels,
-        "unit_label": spec["unit_label"],
-        "dual_labels": [spec["dual"][a] for a in labels],
-        "coordinate_order": "basis-label-order-a-major-b-middle-c-minor@v1",
-        "fusion_convention": "N_ab^c=dim_Hom(c,a_tensor_b)@v1",
-        "value_language": "nonnegative-arbitrary-precision-integers@v1",
-        "coefficients": [coefficients.get((a,b,c),0) for a in labels for b in labels for c in labels],
-    }
-    return INDEPENDENT_N.replay(logical)["outcome"] == "PROVED"
+    return INDEPENDENT_N.replay(labels, spec["unit_label"], [spec["dual"][a] for a in labels],
+        [coefficients.get((a,b,c),0) for a in labels for b in labels for c in labels])["outcome"] == "PROVED"
+
+
+def check_based_ring_replay():
+    """Qualify the independent mathematics, not a second artifact protocol."""
+    def compare(labels, unit, dual, coefficients):
+        coordinates = (labels, unit, dual, coefficients)
+        original = copy.deepcopy(coordinates)
+        independent = INDEPENDENT_N.replay(*coordinates)
+        spec = dict(schema_version="BasedRingPresentationSpec@v1",
+            convention_version="autotqft-basedring-conventions@v0-draft",
+            basis_labels=labels, unit_label=unit, dual=dict(zip(labels, dual)),
+            fusion_coefficients=[dict(a=a, b=b, c=c, n=n)
+                for (a,b,c),n in zip(product(labels, repeat=3), coefficients) if n])
+        assert BR.check(spec)["outcome"] == independent["outcome"]
+        assert coordinates == original
+        return independent["outcome"]
+
+    for coefficients in product(range(3), repeat=8):
+        compare(["1", "x"], "1", ["1", "x"], list(coefficients))
+    for multiplicity in (0, 1, 2 ** 100):
+        assert compare(["1", "x"], "1", ["1", "x"],
+                       [1, 0, 0, 1, 0, 1, 1, multiplicity]) == "PROVED"
+    assert compare(["1", "x"], "1", ["x", "1"],
+                   [1, 0, 0, 1, 0, 1, 1, 1]) == "DISPROVED"
+
+    # Independent labels are not delimiter-encoded F/R keys.
+    assert INDEPENDENT_N.replay(["unit|label"], "unit|label", ["unit|label"], [1])["outcome"] == "PROVED"
+    # Noncommutative S3 multiplication, including a nonfirst unit and a
+    # different basis order. The dense matrix oracle must keep handedness.
+    group = list(permutations(range(3)))
+    for elements in (group, list(reversed(group))):
+        labels = ["g%d" % i for i in range(len(elements))]
+        dual = [labels[elements.index(tuple(p.index(i) for i in range(3)))] for p in elements]
+        coefficients = [int(tuple(p[q[i]] for i in range(3)) == r)
+                        for p,q,r in product(elements, repeat=3)]
+        assert compare(labels, labels[elements.index((0, 1, 2))], dual, coefficients) == "PROVED"
+
+    valid = (["1", "x"], "1", ["1", "x"], [1, 0, 0, 1, 0, 1, 1, 1])
+    for position, values in (
+            (0, ([], ["1", "1"], ["1", ""], ["1", 2], ("1", "x"))),
+            (1, ("outside",)), (2, (["1"], ["1", "outside"], ("1", "x"))),
+            (3, ([1], tuple(valid[3]), [True] + valid[3][1:],
+                 [-1] + valid[3][1:], [1.0] + valid[3][1:]))):
+        for value in values:
+            changed = list(valid)
+            changed[position] = value
+            try:
+                INDEPENDENT_N.replay(*changed)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("incomplete/inexact N coordinates were admitted")
+    print("Independent N: 6561 complete rank-two comparisons, large integers, "
+          "explicit duals, noncommutative/relabelled rings and malformed-domain controls pass")
 
 
 def test_object(name):
@@ -122,6 +167,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", help="Optional new diagnostic JSON file; never overwrite an existing report.")
     args = parser.parse_args(argv)
+    check_based_ring_replay()
     reports = [test_object(n) for n in GOOD]
     print("Negative / rejection tests (break one equation, expect the verifier to REJECT):")
     total, total_rej, sneaks = 0, 0, []

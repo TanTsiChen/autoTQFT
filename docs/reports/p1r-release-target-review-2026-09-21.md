@@ -1509,3 +1509,53 @@ No executable file/line saving is claimed; the whole-gap plan remains open.
 complete inputs, four original execution records and logs. The worker and its
 single observer are closed; no extra source checkout was created, no canonical
 DB was changed, and no other owner's project or worktree was modified.
+
+## Direct independent N consumer — 2026-09-27
+
+On `9a67d50a`, the remaining Atlas N-coordinate decoder and its physical schema
+have only their exclusive test consumer. Current F/R verification, independent
+C6/C7, retained results, registry data and launch/gate instructions do not use
+that protocol. The independent dense left-regular N checker **does** have a
+current consumer: `negative_test.py` distinguishes valid alternative rings from
+false category acceptance. Removing that mathematics would weaken assurance.
+
+Retire the complete unused decoder/schema, not the independent checker. Its
+consumer now passes labels, unit, explicit dual labels and the complete dense
+integer tensor directly. The mathematical predicate AST from rank/index
+construction through the final verdict is unchanged. The old wrapper's unique
+mathematical/domain controls move into the existing negative battery; tests of
+the retired encoding/schema do not survive as another compatibility interface.
+Malformed coordinates still raise an input error, not a refutation. Every zero
+cell, arbitrary-size integer and noncommutative product remains in the domain.
+
+Qualification:
+
+- The predecessor's complete coordinate battery passes in 0.14 s; its actual
+  F/R/N negative consumer passes in 1.21 s, maximum RSS 87,785,472 bytes.
+- All **6,561** rank-two tensors with coefficients in `{0,1,2}` have byte-equal
+  complete returns against the predecessor, including the first failure witness.
+  This is a test denominator, not an enumeration/category-existence claim.
+- All **81** complete perturbation records from the actual consumer agree:
+  80 rejections and one valid alternative based ring. No F/R verdict changes.
+- The new combined battery also preserves explicit-dual, nonfirst-unit,
+  relabelled noncommutative S3, arbitrary-label, `2^100` multiplicity and 14
+  malformed/inexact-domain controls. It passes in **1.27 s**, maximum RSS
+  **87,834,624 bytes**, zero swaps. No general speedup is claimed.
+- Current complete-input/schema controls pass: 96 scalar/matrix N/F or N/F/R
+  coordinate cases and 115 off-contract refusals. Lifecycle classification
+  passes at 277 claim-scoped, 172 live and one historical source.
+
+Two executable files and **417 net executable lines**, including relocated
+tests, are removed; the 116-line unused schema is additional non-executable
+contraction. Census is **450 /213,900**. No source/environment copy, persistent
+test output, new format, completed-DB conversion, native change, full gate or
+new receiving claim is introduced. Deleted source remains recoverable from Git;
+historical Atlas experiments use their producing revision. Necessary existing
+scientific data and current completed-result readers are unchanged.
+
+End this finite replacement. Sparse-library tuning of the independent N
+algorithm was considered but not selected: this boundary has no demonstrated
+high-rank workload requiring it, and keeping the distinct mathematical oracle
+is more useful than introducing a second optimization experiment. This cut
+neither supplies the missing whole-gap plan nor closes later receiving; do not
+reschedule its packaging audit or make another low-rank pilot a release gate.

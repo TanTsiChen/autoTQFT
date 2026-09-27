@@ -127,11 +127,17 @@ retains every session's disposition, contributions, failures and open questions.
 
 ### Repository contraction and scientific evidence
 
-The current census is **452 executable sources /214,317 lines**, including tests,
-against **300 /120,000**. The outstanding **152-file /94,317-line** gap has no
+The current census is **450 executable sources /213,900 lines**, including tests,
+against **300 /120,000**. The outstanding **150-file /93,900-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.
+
+The [unused N-coordinate protocol retirement](docs/reports/p1r-release-target-review-2026-09-21.md#direct-independent-n-consumer--2026-09-27)
+removes its decoder, schema and exclusive packaging controls. Independent
+based-ring mathematics and the actual F/R/N negative-test consumer remain;
+6,561 complete predecessor comparisons and all 81 perturbation returns agree.
+This is a two-executable/417-line cut, not a new category or whole-P1-R closure.
 
 The [whole-owner decision input](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26)
 partitions the actual source and requests successor/predecessor, independent

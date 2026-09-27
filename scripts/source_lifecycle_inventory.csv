@@ -234,8 +234,6 @@ prototype/autotqft/search/subcategory.py,live-core
 prototype/autotqft/verification/__init__.py,live-core
 prototype/autotqft/verification/based_ring.py,live-core
 prototype/autotqft/verification/closed_object.py,live-core
-prototype/autotqft/verification/coordinates.py,live-core
-prototype/autotqft/verification/coordinates_test.py,claim-scoped
 prototype/autotqft/verification/cyclic_near_group.py,live-core
 prototype/autotqft/verification/environment.py,live-core
 prototype/autotqft/verification/independent_based_ring.py,live-core

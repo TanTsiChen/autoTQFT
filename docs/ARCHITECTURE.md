@@ -128,6 +128,12 @@ history and run summaries consume the ledger; a preparation/ingestion failure
 remains an accounted nonresult. Complete category proofs keep their separate
 exact-verification and immutable-evidence boundary.
 
+The independent based-ring oracle takes complete labels, unit, explicit duals
+and dense integer coefficients directly. Its left-regular matrix mathematics
+is separate from the ordinary sparse checker; the negative-test consumer
+does not construct an Atlas physical/logical envelope. That unused N-only
+decoder and schema are retired, not replaced by another serialization layer.
+
 `evidence.category_contract` owns exact `spec@v3` shape and complete-coordinate
 accounting for `scalar@v1` and `multiplicity@v2`. Canonical algebraic roots,
 all admissible nonunit coordinates including zeros, and every supplied unit

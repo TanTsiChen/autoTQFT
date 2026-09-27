@@ -169,7 +169,7 @@ pass or a requirement to change the file.
 | [AGENTS.md](../../AGENTS.md) | 472 | Reconcile shared invariants with current minimality rule; do not add common memory architecture. |
 | [CLAUDE.md](../../CLAUDE.md) | 6 | [Reviewed unchanged](#design-authority-and-validation-guidance--2026-09-26): router only, no duplicated policy. |
 | [CONTRIBUTING.md](../../CONTRIBUTING.md) | 159 | [Reviewed unchanged](#design-authority-and-validation-guidance--2026-09-26): current scoped contribution/validation boundaries. |
-| [PROJECT_CONTINUITY.md](../../PROJECT_CONTINUITY.md) | 965 | Keep durable lessons; remove repeated incident chronology and obsolete standing obligations. |
+| [PROJECT_CONTINUITY.md](../../PROJECT_CONTINUITY.md) | 965 | [Theory continuity reconciled](#theory-continuity-and-language-boundaries--2026-09-27): complete witness/reduction research, completed-proof versus attempt bindings, and workload-specific migration; repeated theory rules contracted. Full guide read; unchanged numerical/full-chain sections still require their owners' semantic acceptance. |
 | [README.md](../../README.md) | 202 | [Reviewed unchanged](#source-only-theory-setup-and-formal-run-lifecycle--2026-09-27): first matrix research scope, qualified versus received work, current stage owners and scoped assurance agree with the maintained chain. |
 | [STATUS.md](../../STATUS.md) | 1615 | Keep qualified scope and actual receiving status; contract repeated experiment chronology into evidence links. |
 | [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) | 2164 | [Theory chain reconciled](#current-theory-architecture-and-retained-input-chain--2026-09-26): direct owners, recorded-input scope and justified native boundaries. The preserved full-chain/numerical block still needs its owner co-review; this is not all-owner completion. |
@@ -1496,3 +1496,33 @@ P1-R. Executable controls and the runner add **97 lines**; the current census
 is **453 /214,384**, not a contraction. Test-owned temporary files are cleaned
 by their contexts; no long task, new frozen checkout, model run, dependency
 installation or remote action is introduced.
+
+## Theory continuity and language boundaries — 2026-09-27
+
+The complete 985-line continuity guide at `d5ef401f` was read against the
+current first-release scope, actual complete-category/evidence owners and
+accepted ADR 0052. Seven theory sections change; all headings and the other
+31 sections remain byte-identical, including numerical/full-chain guidance.
+This is not independent acceptance of those other owners' semantics.
+
+The corrected instructions no longer equate fast iteration with cheap families:
+complete witnesses and candidate-specific mathematical reductions also serve
+high-rank/multiplicity research. Bounded enumeration and structured construction
+both produce categories. Original proof reopening is separated from fresh
+execution and attempt-resume source/runtime bindings; current code must not
+invalidate completed DBs. Retirement guidance preserves required mathematics,
+trial denominators, original evidence and actual consumers without perpetual
+protocol compatibility.
+
+The accepted solver-first migration qualification remains. Its former rationale
+that generic solving is *the current bottleneck* is not a universal allocation
+rule or a requirement to complete generic solving before independent matrix
+research. AGENTS, architecture and roadmap now route to the one fixed-workload
+boundary; no verifier migration or weaker qualification is authorized here.
+
+All **295 local links/anchors** in the four affected guides pass, along with
+heading/unchanged-section comparison, diff and scoped privacy checks. No
+executable, mathematical predicate, scientific artifact, model allocation or
+other worktree changes. No runtime suite is rerun for these prose-only edits;
+the executable census stays **452 /214,194**. Full active-document semantic
+receiving and the sufficient whole-P1-R replacement plan remain open.

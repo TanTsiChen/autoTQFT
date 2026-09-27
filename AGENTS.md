@@ -203,9 +203,9 @@ packaging changes and cannot be repaired by renaming fields.
 
 Python is the default for new control, contracts, filesystem behavior, and
 evidence. Retain Julia or another native system for a selected exact,
-independent, or measured kernel. A migration freezes one exact workload,
-compares complete output/accounting, measures resources, and cuts over one
-consumer. Solver experiments precede canonical-verifier migration.
+independent, or measured kernel. Follow the [fixed-workload language boundary](PROJECT_CONTINUITY.md#choose-languages-per-fixed-workload)
+for complete comparisons, solver-first migration qualification and actual
+consumer cutover; it is not a gate on unrelated matrix research.
 
 ## Minimal implementation rule
 

@@ -1824,9 +1824,11 @@ mathematics.
 
 Python owns control, accounting and evidence by default. Keep native kernels
 where exact mathematics, independent assurance or measured workload cost
-justifies them. Review solver cutovers before canonical-verifier migration;
-preserve the full workload, coefficient fields and scientific failure
-semantics. A second unused Python implementation is not a completed cutover.
+justifies them. Follow the [fixed-workload language boundary](../PROJECT_CONTINUITY.md#choose-languages-per-fixed-workload),
+preserving the solver-first migration qualification, complete workload,
+coefficient fields and scientific failure semantics. It does not turn generic
+solver completion into a gate on independent matrix research. A second unused
+Python implementation is not a completed cutover.
 
 Completed owner retirements and rejected cutovers are recorded in the
 [capability audit](reports/scientific-capability-preservation-and-source-contraction-audit-2026-08-30.md),

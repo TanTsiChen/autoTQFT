@@ -1015,8 +1015,9 @@ disproofs. A search miss is not a nonexistence certificate.
 Python owns new control, contracts, filesystem behavior, failure semantics and
 evidence. A native backend remains for justified exact mathematics, a measured
 kernel, independent evidence or a required historical replay. A language change
-is qualified on one complete fixed workload and actual consumer before cutover;
-solver experiments precede canonical-verifier migration.
+follows the [fixed-workload qualification](../PROJECT_CONTINUITY.md#choose-languages-per-fixed-workload)
+and solver-first migration order. That order does not make generic solver
+completion a prerequisite to independent high-rank/multiplicity research.
 
 | Selected Python domain | Primary exact verification | Complete scalar identity (SP2) |
 |---|---|---|

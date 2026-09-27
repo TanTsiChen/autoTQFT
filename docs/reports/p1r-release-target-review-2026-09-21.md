@@ -1254,8 +1254,10 @@ fast-forward pushes preserve the existing PR history and dependency order:
 | #92 | `29ce19ac` | PASS | 42 min 08 s |
 
 All four remote heads are confirmed. #87/#88 need no repair and are unchanged;
-all six PRs remain open and their GitHub privacy checks pass. #92 additionally
-records the repair and qualification.
+all six PRs subsequently pass independent re-review and are merged on main
+`a115350a`, exactly the reviewed `29ce19ac` tree. Their GitHub privacy checks
+pass. The [publication return](theory-incremental-receiving-2026-09-24.md#published-receiving-return--prs-8792)
+records the merge commits. #92 additionally records the repair and qualification.
 The receiver-owned `6fb80af8` checkout is untouched. The local-only stale
 presented-input wording correction depends on later sender work and is not
 backported. The published repair's net executable change is +4 production and

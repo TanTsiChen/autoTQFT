@@ -14,10 +14,11 @@ prerequisite for receiving a qualified increment.
 ## Receiver quick start
 
 Implementation through `ab5a9a7b` and guidance through `447cbc15` are
-**locally received** at `6fb80af8`; the [receiver report](theory-increment-receiving-2026-09-26.md)
-owns accepting commits, scope and checks. Earlier receiving is published through
-main `1daef8c4`. Do not rerun those closed batches or interpret historical
-pending paragraphs below as new work. Local receiving is not publication.
+received at `6fb80af8` and **published on main `a115350a`** through PRs #87–#92,
+including the subsequent explicit-zero N repair. The [receiver report](theory-increment-receiving-2026-09-26.md)
+owns accepting commits, scope and checks; the [publication return](#published-receiving-return--prs-8792)
+records the actual reviewed heads and merges. Do not rerun those closed batches
+or interpret historical pending paragraphs below as new work.
 
 The current committed sender implementation cutoff is `8b6020c5`. The
 [explicit-zero N repair](p1r-release-target-review-2026-09-21.md#explicit-zero-n-boundary-repair--2026-09-26)
@@ -29,7 +30,7 @@ on #92, all 15 focused consumer tests, complete characterization semantics and
 96 coordinate/115 off-contract controls pass. Mixed/dense zero rows preserve
 optional complete-N group information through proof reads, task preparation
 and the actual worker. No original evidence conversion or large-category
-rerun is needed. These PRs remain open, not merged; the receiver-owned checkout
+rerun is needed. These PRs are merged; the receiver-owned checkout
 at `6fb80af8` was not changed. Publication of this repair does not receive the
 other later sender increments listed below.
 The following are the
@@ -2312,3 +2313,50 @@ and diagnostic-wording locks while retaining full mathematical checks and
 direct negative-witness replay. It does not change the trusted verifier.
 Record actual receiving at its accepting commit; this
 sender packet and the unchanged receiving branch `6fb80af8` do not establish it.
+
+## Published receiving return — PRs 87–92
+
+On 2026-09-26 local time, the authorized merge closes the six theory receiving
+batches in dependency order. The current heads match their latest independent
+reviews; no newly introduced actionable scientific-correctness or
+agent-interpretation blocker remains. Each dependent PR is retargeted to main
+only after its predecessor lands. Merge commits preserve the reviewed history:
+
+| PR | Reviewed head | Main merge |
+| --- | --- | --- |
+| [#87](https://github.com/TanTsiChen/autoTQFT/pull/87) | `cb8df932` | `2eeb3b40` |
+| [#88](https://github.com/TanTsiChen/autoTQFT/pull/88) | `9e17415a` | `b65302b9` |
+| [#89](https://github.com/TanTsiChen/autoTQFT/pull/89) | `a75d6337` | `858f6c7c` |
+| [#90](https://github.com/TanTsiChen/autoTQFT/pull/90) | `8580dda2` | `ba0cb507` |
+| [#91](https://github.com/TanTsiChen/autoTQFT/pull/91) | `4a6b1355` | `1dc0f700` |
+| [#92](https://github.com/TanTsiChen/autoTQFT/pull/92) | `29ce19ac` | `a115350a` |
+
+The [public closeout comment](https://github.com/TanTsiChen/autoTQFT/pull/92#issuecomment-5851540604)
+records the stack's merged scope and remaining obligations.
+
+Final main has exactly the reviewed `29ce19ac` tree. The updated #89–#92 heads
+already have complete native pre-push gate passes; independent reviewers reran
+the affected Python/Julia and original-reader controls at the current heads.
+All PR privacy checks and the final main check pass. No new full release gate,
+live model/numerical campaign or expensive tensor study was run merely for
+these merge commits. Exact merged-tree equality is a Git integration check,
+not mathematical evidence or a new runtime hash lock.
+
+The published boundary includes source interpretation, shared exact-character
+extraction, modular projection/characterization with the zero-N correction,
+the private scalar stream, complete method intake/retained reads and the
+scoped documentation. Partial Haagerup tensor calculations remain partial:
+neither full rank-12 coherence nor physical qualification follows. Later sender
+increments in the quick-start table and whole P1-A/P1-R remain open.
+
+Local receiving is a separate remaining step. The theory development branch
+contains later qualified but unreceived changes. A read-only merge preflight
+finds 18 overlapping files: four complete-method input/test owners, current
+and historical documentation, and the independently appended ledger. No
+working-tree merge was started and no side was discarded. Reconcile those
+responsibilities and ledger chronology, then run affected combined-head
+controls before the next scientific unit; do not overwrite later work or
+repeat the whole published qualification by default. The receiver-owned
+`6fb80af8` checkout and original DBs/proofs are untouched; no source branch
+was deleted or rewritten.
+No compute job or source copy was created for this closeout.

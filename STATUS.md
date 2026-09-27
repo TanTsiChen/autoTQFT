@@ -100,8 +100,14 @@ Later Haagerup research and source refactoring remain outside that scope.
 All A–E receiving publication heads have normal development-gate PASS and
 independent review. PRs #82–#86 are merged in order on main `1daef8c4`, whose
 tree matches the reviewed final head `3237b745`. The [publication return](docs/reports/theory-incremental-receiving-2026-09-24.md#published-receiving-return--prs-8286)
-records the fixes and local receiving. Later theory science remains unpublished;
-this bounded closeout does not complete whole P1-A/P1-R.
+records the fixes and local receiving. The next six independently reviewed
+theory batches, PRs #87–#92, are now merged on main `a115350a`, exactly the
+reviewed `29ce19ac` tree; their [publication return](docs/reports/theory-incremental-receiving-2026-09-24.md#published-receiving-return--prs-8792)
+records the source/character/modular/stream/intake/documentation scope and the
+explicit-zero N repair. Later sender increments remain outside that cutoff.
+The local theory branch has not yet merged this new baseline: method-input,
+documentation and ledger overlaps need scoped reconciliation before the next
+development unit. This bounded closeout does not complete whole P1-A/P1-R.
 
 The next [complete splitting-proof simplification](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-splitting-proof-without-duplicate-associator-work)
 is qualified locally at `43ebae84`: the checked complete basis/tree equations

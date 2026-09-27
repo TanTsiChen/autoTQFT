@@ -127,17 +127,19 @@ retains every session's disposition, contributions, failures and open questions.
 
 ### Repository contraction and scientific evidence
 
-The current census is **450 executable sources /213,985 lines**, including tests,
-against **300 /120,000**. The outstanding **150-file /93,985-line** gap has no
+The current census is **450 executable sources /213,841 lines**, including tests,
+against **300 /120,000**. The outstanding **150-file /93,841-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.
 
-The [unused N-coordinate protocol retirement](docs/reports/p1r-release-target-review-2026-09-21.md#direct-independent-n-consumer--2026-09-27)
-removes its decoder, schema and exclusive packaging controls. Independent
-based-ring mathematics and the actual F/R/N negative-test consumer remain;
-6,561 complete predecessor comparisons and all 81 perturbation returns agree.
-This is a two-executable/417-line cut, not a new category or whole-P1-R closure.
+The [independent C6 request contraction](docs/reports/p1r-release-target-review-2026-09-21.md#one-independent-c6-request--2026-09-27)
+removes unconsumed source snapshots and duplicate request/transport envelopes.
+One immutable mathematical request now joins execution to its result. All 40
+positive NF/NFR controls and two adverse presentations match predecessor kernel
+bytes; complete Ising and R4_005 consumers pass, and 22 original evidence files
+remain unchanged. This removes 144 executable lines, not independent mathematics,
+original evidence, or any whole-P1-R obligation.
 
 The [compact tensor-automorphism replacement](docs/reports/p1r-release-target-review-2026-09-21.md#compact-exact-tensor-automorphisms--2026-09-27)
 removes custom isomorphism search in favour of exact graph generators and

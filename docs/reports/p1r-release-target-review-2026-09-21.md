@@ -1697,3 +1697,59 @@ Do not promote the unfinished rank-32 lexmin into an automatic next task.
 Actual downstream receiving, the sufficient whole-owner P1-R replacement plan
 and all-active documentation reconciliation remain open; local qualification
 does not close any of them.
+
+## One independent C6 request — 2026-09-27
+
+Against `130cf507`, the two current C6 consumers are the complete Ising and
+R4_005 A1-even controls. Both discarded the implementation snapshot after
+testing it against itself; the executor never consumed that snapshot or the
+per-F/R transport sidecars. Retire that unused responsibility, its private
+schemas/identity helpers and exclusive tests. Other source-retaining owners
+actually consume their recorded implementation and are not changed.
+
+`build_input` now returns one immutable exact byte request; `run_kernel`
+decodes it once, passes those bytes to the native driver and checks the result
+against that same decoded input. There is no separately mutable document,
+self-digest or transport-copy view to keep synchronized. This structurally
+removes the two-view error described in the
+[earlier input-binding repair](independent-scalar-input-and-s2-qualification-2026-09-11.md#defect-and-bounded-repair).
+Source artifact bindings, exact R-to-F parent equality, complete scalar
+domains, checked strict-unit projection, duplicate/empty-input refusal, every
+original occurrence and native proof accounting remain. Harmless request JSON
+whitespace is not a mathematical defect. Invalid bytes are refused; absent or
+failed execution remains operational, not category refutation.
+
+The Julia driver and independent Atlas F/R algorithms are unchanged. The
+builder's mathematical request and canonical kernel bytes retain their
+existing formats. Historical snapshot production is recoverable at its Git
+revision, not maintained as a compatibility API. Retained original source
+evidence is neither deleted nor checked against today's source.
+
+| Complete affected qualification | Result |
+| --- | --- |
+| 40 complete V4/bicharacter NF/NFR inputs, plus invalid supplied F and R | Predecessor/current request and kernel equality; all positive outcomes, failed-F child skip and failed-R verdict preserved; all 41 F /42 R occurrences retained, five distinct F executions |
+| Actual old/new independent-kernel comparison | 18.65 s total, maximum RSS 899,563,520 bytes, zero swaps; about 6.62 s per native batch, no speedup claim |
+| Full Ising solve /ordinary verifier /independent verifier /identity consumer | 59.39 s, maximum RSS 1,706,311,680 bytes, zero swaps; two byte-equal four-table emissions, eight independent result occurrences, two fusion identities |
+| Full R4_005 A1-even consumer | 54.42 s, maximum RSS 1,780,547,584 bytes, zero swaps; complete 30 N /335 F /23 R, ordinary/independent proofs and both fixed SP2 identities |
+| Original selected S2 independent evidence | Four F /six R occurrences reopen; original request, kernel, runtime, implementation, index and 17 recorded source components remain readable; all 22 files unchanged with subprocess creation forbidden |
+
+The committed cheap controls retain source/reference and mathematical parent
+failures and cover immutable input, malformed exact JSON, missing runtime,
+failed process and absent output. The retired snapshot's self-comparison is
+not replaced with another assurance wrapper. Lifecycle classification and
+scientific-reference checks pass; no new source/environment copy, category
+format, DB migration, full release gate or model run is introduced.
+
+This unit removes **144 executable lines /zero files**, including changed
+tests. Current physical census is **450 /213,841**, still **150 /93,841** above
+the unchanged whole-repository ceilings. Necessary comparison input, old/new
+kernels, runtime, small producer script and compressed logs remain under
+`WORK/theory-c6-request.XdzCnrtK`; predecessor source is `130cf507`. Temporary
+request directories are disposed on process return. Original S2 evidence
+remains at `WORK/theory-m3-independent-AKIcykkc/s2-complete-evidence`.
+
+End this finite contraction. Do not continue with a blanket source-snapshot
+purge, a larger low-rank campaign or a fresh native mathematics qualification.
+The outstanding owner-coordinated structural replacements, actual receiving
+and all-active documentation duties remain open; this focused retirement is
+not whole-P1-R closeout or new high-rank capability.

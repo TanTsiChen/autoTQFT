@@ -216,6 +216,13 @@ full canonical verification, not routine duplication of every qualified
 algorithm. A fresh process, another language or an identical formula is not
 algorithmic independence.
 
+Independent scalar C6 transports one immutable exact request to the unchanged
+Atlas F/R kernel and binds all returned occurrences to that same input. Source
+F/R references and the exact parent join remain checked; unused request-side
+digests, transport copies and implementation-snapshot generation are retired.
+Original recorded input/kernel/source evidence remains readable independently
+of today's implementation; this contraction changes no stored wire format.
+
 `identity.spine` owns complete based-ring canonicalization/isomorphisms,
 invertibles, adjoint structure and universal grading. Exact coloured tensor
 graphs and igraph/BLISS supply automorphism generators; SymPy's permutation

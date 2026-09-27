@@ -74,7 +74,9 @@ def check_independent_bindings():
     fusion = [{"presentation": reference, "spec": spec}]
     braided = [{"presentation": reference, "parent_fusion_presentation": reference,
                 "spec": spec}]
-    state = C6.build_input("input-boundary-control", fusion, braided)
+    request = C6.build_input("input-boundary-control", fusion, braided)
+    assert isinstance(request, bytes)
+    document = CI.loads_exact_json(request.decode("utf-8"))
     with mock.patch("subprocess.Popen", side_effect=AssertionError(
             "inconsistent C6 input reached the native process")) as process:
         stale = dict(reference, sha256="0" * 64)
@@ -89,22 +91,44 @@ def check_independent_bindings():
         _c6_reject(lambda: C6.build_input("control", [], []))
         _c6_reject(lambda: C6.build_input("", fusion, []))
         _c6_reject(lambda: C6.matrix_transport(dict(spec, R={}), include_r=True))
+        changed = CI.copy_exact(spec)
+        f_key = next(key for key in changed["F"] if spec["unit"] not in key.split("|")[:3])
+        changed["F"][f_key] = {"rat": [2, 1]}
+        changed_reference = REFERENCE.build("different-f", "spec@v3", CI.canonical_bytes(changed))
+        _c6_reject(lambda: C6.build_input("control", fusion, [dict(
+            braided[0], presentation=changed_reference, spec=changed)]))
 
-        # A result for unchanged raw bytes must not be validated against a
-        # different mathematical document, even with identical row names.
-        changed = C6.copy_exact(state["document"])
-        table = changed["fusion_presentations"][0]["transport"]["F"]
-        table[next(iter(table))] = {"rat": [2, 1]}
+        # There is no separately mutable document/reference at execution.
+        # Reject malformed requests, not harmless JSON whitespace.
         for malformed in (
-                dict(state, document=changed),
-                dict(state, raw=state["raw"] + b"\n"),
-                dict(state, raw=bytearray(state["raw"])),
-                dict(state, reference=dict(state["reference"], sha256="0" * 64)),
-                dict(state, reference=dict(state["reference"], byte_count=True)),
-                dict(state, reference=dict(state["reference"], artifact_id="other-input")),
-                dict(state, reference=dict(state["reference"], artifact_schema="other@v1"))):
+                request.decode(), bytearray(request), {"raw": request},
+                b"\xff", b"{", b"[]", b"{}", b'{"x":1,"x":2}', b'{"x":0.5}',
+                CI.canonical_bytes(dict(document, schema="other@v1"))):
             _c6_reject(lambda: C6.run_kernel(malformed, {}, {}))
+        for exact_request in (request, request + b"\n"):
+            try:
+                C6.run_kernel(exact_request, {}, {})
+            except C6.IndependentScalarC6Unavailable:
+                pass  # Valid input; absent runtime is not a mathematical failure.
+            else:
+                raise AssertionError("independent C6 ran without an exact runtime")
         process.assert_not_called()
+    # Later caller mutations cannot change the one input used for execution
+    # and result binding. No sidecar digest is needed to freeze bytes.
+    spec["F"][next(iter(spec["F"]))] = {"rat": [2, 1]}
+    reference["artifact_id"] = "mutated-after-build"
+    assert request == CI.canonical_bytes(document)
+    environment = {"JULIA_BIN": "julia", "JULIA_VERIFY_PROJECT": "unused-control"}
+    for failure in (OSError("missing runtime"), mock.Mock(returncode=1),
+                    mock.Mock(returncode=0)):
+        with mock.patch.object(C6.subprocess, "run", side_effect=(
+                failure if isinstance(failure, OSError) else None), return_value=failure):
+            try:
+                C6.run_kernel(request, {}, environment)
+            except C6.IndependentScalarC6Unavailable:
+                pass  # Start failure, failed child and missing output stay operational.
+            else:
+                raise AssertionError("independent C6 accepted an absent native result")
     print("independent C6 exact input/binding/completeness controls PASS", flush=True)
 
 
@@ -172,11 +196,7 @@ def main():
                 CI.canonical_bytes(row["spec"]))) for row in fusion]
             independent_input = C6.build_input(
                 "ising-four-f-tables", fusion + aliases, [])
-            implementation, _raw, _reference, _closure, _sources = (
-                C6.implementation_snapshot())
-            assert implementation["body"]["sources"] == {name: data.decode("utf-8") for name, data in _sources.items()}
-            assert not any(name.endswith("/Verify.jl") for name in _sources)
-            assert not _closure
+            input_document = CI.loads_exact_json(independent_input.decode("utf-8"))
             clean = C6.scrubbed_environment()
             runtime = C6.observe_runtime(clean)
             kernel, raw = C6.run_kernel(independent_input, runtime, clean)
@@ -189,21 +209,21 @@ def main():
             # Same N with different F stays distinct; aliases keep every
             # original result. Recorded per-occurrence kernels still reopen.
             C6.validate_kernel(dict(kernel, fusion_execution_count=8),
-                               independent_input["document"])
+                               input_document)
             for count in (0, 3, 5, 7, 9):
                 _c6_reject(lambda: C6.validate_kernel(
                     dict(kernel, fusion_execution_count=count),
-                    independent_input["document"]))
-            changed = C6.copy_exact(kernel)
+                    input_document))
+            changed = CI.copy_exact(kernel)
             changed["fusion_results"][0]["fusion"]["outcome"] = "DISPROVED"
             _c6_reject(lambda: C6.validate_kernel(
-                changed, independent_input["document"]))
+                changed, input_document))
             for field in ("fusion_execution_count", "braided_presentation_count",
                           "braided_attempt_count", "braided_kernel_execution_count"):
                 for value in (float(kernel[field]), bool(kernel[field]), -1):
                     changed = dict(kernel, **{field: value})
                     _c6_reject(lambda: C6.validate_kernel(
-                        changed, independent_input["document"]))
+                        changed, input_document))
             assert raw == CI.canonical_bytes(kernel)
 
     print(

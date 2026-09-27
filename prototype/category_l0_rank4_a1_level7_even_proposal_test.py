@@ -139,15 +139,11 @@ def main():
         "spec": spec,
     }]
     c6_input = C6.build_input(reference["artifact_id"], fusion, braided)
-    c6_implementation, _raw, _reference, _closure, _sources = (
-        C6.implementation_snapshot())
-    assert c6_implementation["body"]["sources"] == {name: data.decode("utf-8") for name, data in _sources.items()}
-    assert not any(name.endswith("/Verify.jl") for name in _sources)
-    assert not _closure
     clean = C6.scrubbed_environment(os.environ.copy())
     runtime = C6.observe_runtime(clean)
     c6_kernel, c6_raw = C6.run_kernel(c6_input, runtime, clean)
-    assert C6.validate_kernel(c6_kernel, c6_input["document"]) == c6_kernel
+    assert C6.validate_kernel(
+        c6_kernel, CI.loads_exact_json(c6_input.decode("utf-8"))) == c6_kernel
     assert c6_raw == CI.canonical_bytes(c6_kernel)
     assert c6_kernel["fusion_execution_count"] == 1
     assert c6_kernel["braided_kernel_execution_count"] == 1

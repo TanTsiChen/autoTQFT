@@ -20,7 +20,8 @@ owns accepting commits, scope and checks; the [publication return](#published-re
 records the actual reviewed heads and merges. Do not rerun those closed batches
 or interpret historical pending paragraphs below as new work.
 
-The current sender integration baseline is `198c0fca`, including the
+The coherent sender source for the next receiving unit is `39a8d0e5`
+(implementation `198c0fca`). It includes the
 [full-chain startup repair](#full-chain-startup-repair-received--2026-09-26)
 on `74d92a2d`, which receives main
 `a115350a` while preserving later implementation through `8b6020c5` and the
@@ -89,6 +90,61 @@ proposals described in [contraction coordination](#whole-repository-contraction-
 They are necessary for whole P1-R closure, not a prerequisite to accepting the
 usable research increment. No new numerical study, model campaign, memory
 system, approval layer or historical-data duplication is requested.
+
+### Current receiving unit: complete method research
+
+Compare published base `a115350a` with source `39a8d0e5`. Receive the complete
+input → confined method → typed feedback/revision → fresh proof → selected
+comparison/read path together. The table above locates original contributions;
+it is not an instruction to select isolated commits or replace the receiver's
+whole tree. The local full-chain head observed during this handoff is
+`7157bf46`; its startup fix `3b6c282e` is already integrated here. Reconcile that
+overlap once. Preserve the receiver's own task/checkpoint history and unrelated
+lattice/numerical changes; shared active guides need semantic reconciliation,
+not wholesale sender replacement.
+
+The code boundary is the existing search/program, complete-presentation,
+retained-evidence and direct worker consumers, with their tests. The qualified
+product/representation simplifications use the same retained inputs and may be
+received alongside that chain. No numerical implementation changes are in this
+delta; `realization/category_input_test.py` changes only a direct consumer
+fixture. The integration launcher fix belongs with its existing script and
+consumer controls, not a new local wrapper.
+
+On this source, the bounded `MethodCoordinateKitTest` and
+`MethodDevelopmentAdvertisementTest` groups pass **17 tests in 0.921 s**.
+Four additional reuse-accounting, unreadable-helper retry, failure-derived
+research and recorded-nonresult tests pass in **1.104 s**. These 21 checks cover
+actual complete-coordinate conventions, grants, publication failure/retry,
+typed outcomes and cross-program proof boundaries. They do not
+replace the retained native matrix studies. The earlier complete method suite
+is qualified on `74d92a2d`; the subsequent host/source-binding repair has the
+separate complete integration evidence recorded below. Do not relabel either
+as a new gate on the receiver's future combined head.
+
+For receiving, use existing controls according to affected responsibilities:
+
+1. Check method intake/publication and read/feedback/accounting on the combined
+   source. The two bounded test classes above and the existing reuse/diagnostic
+   controls are runnable through `python -B -m unittest` with the selected
+   checkout's `prototype` on `PYTHONPATH`.
+2. Check actual combined category/task/worker reads of the retained complete
+   NF/NFR controls, preserving every coordinate and recorded auxiliary input.
+   Retained proof reads must not launch constructors, solvers or fresh proofs.
+   Reuse the large rank-18/max-17 evidence; repeat expensive proof work only
+   where the combined change affects its proposition or execution.
+3. Use `./scripts/dsh_bundle_vitest.sh` for host/worker composition. That entry
+   owns the selected Python source; an ambient older `PYTHONPATH` must not
+   substitute another checkout. Record the accepting commit, actual checks
+   and remaining dependencies in the receiver's existing report.
+
+This is sender-ready, **not independently received or published**. The source
+diff contains 34 changed executable paths, +1,061/-702 lines, **net +359**;
+the method capability and its controls do not constitute net executable P1-R
+contraction. The 38 retired declaration/schema files are a separate clutter
+reduction. Whole P1-R still needs its sufficient owner replacement plan.
+No new source copy, category copy, hash lock, test runner or release gate is
+created for this handoff; Git and the existing evidence locations suffice.
 
 ## Sources and scope
 

@@ -140,7 +140,8 @@ a material whole-responsibility change.
 The orphaned directory-sweep witness driver is removed in favor of the existing
 C8 complete-coverage consumers and native witness methods. Its independent
 mathematics and original evidence are unchanged. Short contract/environment
-controls pass; the affected full native coverage qualification remains due.
+controls and the complete native atlas/main-slice/empty-locus consumer pass on
+`637cb3df` (275.64 s, 2,089,844,736-byte maximum RSS, zero swaps).
 See the [retirement scope](docs/reports/p1r-release-target-review-2026-09-21.md#standalone-witness-sweep-retirement--2026-09-27).
 
 ### Receiving and shared baseline

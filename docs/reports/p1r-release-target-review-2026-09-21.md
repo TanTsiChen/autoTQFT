@@ -1325,10 +1325,20 @@ boundary. Replay is not an automatic independence or validity upgrade.
 
 Short solver/verifier contract and environment controls, lifecycle inventory,
 skill validation and diff checks pass. The affected complete native coverage
-qualification is still pending at this checkpoint; these short checks do not
-substitute for it. The separate ordinary gate frozen at `e21fdd25` qualifies
-the earlier structural-selection change, not this later retirement.
+test on frozen `637cb3df` also passes: **275.64 s**, maximum RSS
+**2,089,844,736 bytes**, zero swaps. All three complete chains above pass,
+including their bad-premise, mutated-witness and original-read controls.
+This is qualification of retained responsibilities, not a new category or
+fresh proof of all historical campaigns. The separate ordinary gate frozen
+at `e21fdd25` qualifies the earlier structural-selection change, not this later
+retirement.
 
 Net executable removal is **1 file /118 lines**, leaving **453 /214,287**.
 This is a bounded obsolete-protocol cut, not a sufficient plan for the remaining
 whole-repository gap or P1-R closeout.
+
+After terminal, clean-source and open-handle checks, the owned 92-MiB checkout,
+empty temporary directory and one passive observer are removed. Actual source
+is recoverable at `637cb3df`; `WORK/theory-witness-coverage.ZxBCZ7` retains
+the compressed log, exit status and launchers. No scientific database,
+environment or other owner's task is changed.

@@ -189,7 +189,7 @@ pass or a requirement to change the file.
 | [docs/README.md](../../docs/README.md) | 272 | Corrected here: inventory routing, NF/NFR scope, campaign attribution and retired directory reference. |
 | [docs/REPOSITORY_GOVERNANCE.md](../../docs/REPOSITORY_GOVERNANCE.md) | 247 | [Reviewed/corrected](#design-authority-and-validation-guidance--2026-09-26): actual hook and scoped-gate ownership; remove absent harvest workflow. |
 | [docs/RISK_REGISTER.md](../../docs/RISK_REGISTER.md) | 81 | Corrected here: remove competing task-status column; retain risks and scoped controls. |
-| [docs/ROADMAP.md](../../docs/ROADMAP.md) | 2125 | Keep release obligations and order explicit; preserve P1-A/P1-R and bounded external/enumeration work. |
+| [docs/ROADMAP.md](../../docs/ROADMAP.md) | 2125 | [Theory execution owner reconciled](#one-theory-execution-and-acceptance-owner--2026-09-27): consolidate repeated sequence/acceptance instructions, preserve every task route and release condition. The full-chain/numerical block is unchanged and still requires owner co-review. |
 | [docs/SCIENCE_OVERVIEW.md](../../docs/SCIENCE_OVERVIEW.md) | 347 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): complete validity is usable without identity; partial research is not positive category yield. |
 | [docs/SCIENTIFIC_CLAIMS_AND_EVIDENCE.md](../../docs/SCIENTIFIC_CLAIMS_AND_EVIDENCE.md) | 1143 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): current evidence owners, complete predicates and qualified reductions; no mandatory duplicate envelopes. |
 | [docs/SCIENTIFIC_REFERENCES.md](../../docs/SCIENTIFIC_REFERENCES.md) | 581 | Maintain research citations and scope; do not replace source inspection with model inference. |
@@ -1554,3 +1554,37 @@ unchanged skill frontmatter/other two roles, lifecycle, ledger and 20 privacy
 controls pass. No runtime suite is repeated for prose-only changes.
 No executable, original result, dependency, runtime allocation or scientific
 predicate changes; the executable census remains **450 /213,900**.
+
+## One theory execution and acceptance owner — 2026-09-27
+
+Against `de33a7e9`, review the entire theory-facing roadmap prefix and the
+theory-checkpoint/release tail against the current goal, checkpoint, actual
+owners and existing evidence. Replace the two overlapping execution tables
+with one delivery sequence; capability acceptance stays in the M3 table and
+structural acceptance in P1-R. Repeated receiving chronology routes to Status
+and the existing packet. The stale task-row instruction for another P0 global
+screening becomes affected-claim review, consistent with the closed audit and
+existing self-review rule.
+
+All 37 task identifiers and all 29 headings remain. The complete 1,354-line
+full-chain/numerical block is byte-identical; it is neither rewritten nor
+newly semantically approved. The theory-owned portion contracts from 840 to
+577 lines (263 removed), leaving the full roadmap at 1,931 lines. Preserve
+high-rank/genuine-multiplicity priority, all seven M3 capability rows, five
+P1-R structural conditions, the binding test-inclusive ceilings, actual
+receiving, scoped external/enumeration duties, deferred research, original
+evidence and separate product authority. No unfinished obligation is closed.
+
+The alternative native-polynomial/module inspection supplies no qualified
+whole-responsibility replacement: sparse independent trace replay has a
+different assurance and memory role, and the inspected primary consumers
+already share required modules. No speculative arithmetic merge, scalar-wrapper
+cleanup or expensive qualification follows from that inspection.
+
+All 204 roadmap-local link/anchor targets pass, as do unchanged-section,
+heading/task preservation, lifecycle, ledger, diff and 20 privacy controls.
+This is current-guidance simplification, not executable contraction or runtime
+qualification; executable census remains **450 /213,841**. No scientific
+input, predicate, environment, model allocation, other worktree or receiving
+state changes. The sufficient whole-P1-R replacement plan, remaining active
+documentation and actual later receiving remain open.

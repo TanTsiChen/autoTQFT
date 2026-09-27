@@ -161,7 +161,7 @@ def _exercise_constructed_splitting_selection():
             "fusion_basis": {"channels":[]}}
     resolved = {"spec":{"indexing":"multiplicity@v2"},
                 "construction_data":{"construction":{"body":{"representation_data":data}}}}
-    witness = RESULT._constructed_splitting_basis(resolved)
+    witness = RESULT.construction_splitting_basis(resolved["spec"], resolved["construction_data"]["construction"])
     assert witness == data
     body = {"subject":reference,"outcome":"PROVED","execution_trace":[{"evidence_artifacts":[]}]}
     # Mock only the already-qualified proof reader to isolate the exact join;
@@ -183,7 +183,7 @@ def _exercise_constructed_splitting_selection():
         projective = dict(witness,graded_associator={"unit":0,"multiplication_table":[[0]],
             "object_grades":{"1":[0]},"values":[[[{"rat":[1,1]}]]]})
         resolved["construction_data"]["construction"]["body"] = {"splitting_basis":projective}
-        assert RESULT._constructed_splitting_basis(resolved) == projective
+        assert RESULT.construction_splitting_basis(resolved["spec"], resolved["construction_data"]["construction"]) == projective
         raw = CI.canonical_bytes(projective)
         body["execution_trace"][0]["evidence_artifacts"] = [REFERENCE.build(
             "splitting-basis-sha256-"+hashlib.sha256(raw).hexdigest(),CLOSED.SPLITTING_BASIS_SCHEMA,raw)]

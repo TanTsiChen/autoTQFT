@@ -1566,6 +1566,9 @@ Select inputs without copying databases or opening the host filesystem:
   other than `parameters.json` to those IDs or to this run's selected report
   references. Retained inputs are `{spec, ...}`, preserving any recorded
   `splitting_basis`, `coefficient_coordinates` and `near_group_source`.
+  A full result also exposes its recorded construction basis if its proof
+  selected neither a basis nor a near-group source; a proof-only root cannot
+  supply absent construction data. None of these inputs inherits validity.
   Read `value['spec']`; absent auxiliary inputs are not regenerated.
   Small per-slot parameters remain bounded at 4,096 bytes. Reports keep their
   own JSON shape and have no mathematical authority.

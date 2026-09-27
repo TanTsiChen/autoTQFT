@@ -128,6 +128,13 @@ history and run summaries consume the ledger; a preparation/ingestion failure
 remains an accounted nonresult. Complete category proofs keep their separate
 exact-verification and immutable-evidence boundary.
 
+Retained method inputs keep recorded mathematics distinct from proof authority.
+`evidence.finite_symmetry.construction_splitting_basis` projects existing
+construction data for fresh verification and research; it does not construct
+missing modules or bases. The research reader may expose a recorded basis that
+the original proof did not select. Reopening still checks only that proof's
+bound inputs, and every new output must discharge its own auxiliary premises.
+
 The independent based-ring oracle takes complete labels, unit, explicit duals
 and dense integer coefficients directly. Its left-regular matrix mathematics
 is separate from the ordinary sparse checker; the negative-test consumer

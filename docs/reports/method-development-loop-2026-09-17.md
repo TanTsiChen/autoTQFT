@@ -1434,3 +1434,70 @@ redundant files per experiment is not a claim to close the repository's
 152-file /94,317-line gap. The independent AnyonWiki semantic parsers reviewed
 before this selection are retained; their already-closed projection cut is
 not repeated or re-counted.
+
+## Recorded construction bases reach method research — 2026-09-27
+
+Against `376c2676`, the original current-format rank-14/multiplicity-2 D(A4)
+result retains complete module dimensions and fusion splittings, but its old
+ordinary proof selected no auxiliary input. Method `input_files` consequently
+delivered the complete N/F/R without the available construction basis. A
+research program could not reuse those recorded mathematical coordinates
+through this input boundary. Fixing that missing capability takes priority over
+another storage/bookkeeping cut; this is not a claim of a faster verifier.
+
+The existing construction-to-splitting projection now has one explicit public
+boundary used by fresh verification, original-proof joining and retained
+method input selection. The retained research view is called
+`mathematical_inputs`, not `proof_inputs`: a full result may supply a recorded
+basis that its proof never used. Explicit proof inputs retain precedence,
+including an inapplicable basis; a near-group source excludes the alternative
+basis. Proof-only roots expose only their recorded auxiliary inputs. No modules,
+missing bases or current-constructor outputs are regenerated. The original
+proof and its exact selected-input join are unchanged.
+
+This reuses the current `{spec, optional auxiliary inputs}` output shape,
+ordinary confined execution, admission and fresh exact verification. There is
+no new schema, result store, hash lock, compatibility wrapper or certificate
+authority. The old private projection and narrowly named internal research
+option are replaced, not retained as aliases. Current method instructions,
+operating and retention guidance explain that coordinates do not certify their
+own premises, and changed F/gauge may require changing or discarding the basis.
+
+Qualification:
+
+- Four retained-selection/routing tests pass in **0.103 s**, including explicit
+  invalid-basis precedence, source exclusivity, projective data preservation,
+  no absent-data reconstruction and no mutation of old proof-input selections.
+  The evidence-owner suite and all **18** method advertisement/coordinate
+  controls pass; the latter take **1.287 s**.
+- The original D(A4) comparison reproduces the omission on `376c2676` and
+  restores the exact recorded basis. Actual Seatbelt-confined execution rejects
+  one missing F coordinate, then accepts the complete revision and fresh-session
+  method reuse as **unverified candidates**. All **497 N /62,317 F /539 R** and
+  supplied splitting data agree. Each complete run/ingestion takes about
+  **4.1 s**; this is transport/admission, not a new D(A4) coherence proof.
+  The seven original files /5,557,339 bytes remain unchanged.
+- Three older twisted-double archives lacking recorded bases remain without
+  them. The read-only check takes **7.503 s**, preserves all **22 original files
+  /72,976,316 bytes**, and executes no constructor or proof.
+- A complete rank-4/multiplicity-2 N/F control has **19 N /123 F**. Its correct
+  basis proves all pentagons through **94 triple blocks /1,728 scalar equalities**
+  in **37.018 s**. An empty/inapplicable basis falls back to generic pentagons
+  and still proves the unchanged category (**24.326 s**). A changed nonunit F
+  coordinate is **DISPROVED** by a pentagon (**35.288 s**), not accepted through
+  the parent's basis. All three receipts reopen in memory. Total process
+  **98.04 s**, maximum RSS **1,967,194,112 bytes**, zero swaps. These exercise
+  unchanged qualified native predicates, not a new proof-reduction theorem.
+
+`WORK/theory-recorded-basis.V0QAwPC5` retains the small consumer/native drivers,
+their summaries and compressed native log. Temporary method/candidate inputs
+were removed on exit; no new checkout, environment, completed-category copy or
+other-owner edit remains. No live-model trial, large original reproof, full gate,
+downstream acceptance or remote publication is claimed.
+
+The test-inclusive executable net is **64 lines added /zero files**, giving
+**450 /212,572**. This is a scientific input-access and ownership correction,
+not physical contraction or whole P1-R completion. End this unit at the actual
+consumer and receiving handoff, not another basis optimization. The sufficient
+whole-responsibility replacement plan, later independent receiving and joint
+release duties remain open.

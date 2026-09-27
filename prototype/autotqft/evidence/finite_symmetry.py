@@ -734,11 +734,16 @@ def _fresh_target(path, repo):
     return target
 
 
-def _constructed_splitting_basis(resolved):
-    """Reuse supplied matrix construction coordinates, never infer their validity."""
-    if resolved["spec"]["indexing"] != "multiplicity@v2":
+def construction_splitting_basis(spec, construction):
+    """Project recorded matrix construction coordinates, not a proof verdict.
+
+    Fresh verification and method research use the same optional input. A
+    historical proof still selects only its own bound auxiliary artifacts.
+    No missing basis or group representation is reconstructed here.
+    """
+    if spec["indexing"] != "multiplicity@v2":
         return None
-    body = resolved["construction_data"]["construction"]["body"]
+    body = construction["body"]
     if "splitting_basis" in body:
         return body["splitting_basis"]
     data = body.get("representation_data")
@@ -765,7 +770,8 @@ def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="br
         # The recorded proof, not today's preferred method, selects its inputs.
         # A previous ordinary proof remains ordinary even when its construction
         # also retained optional bases. No re-execution or source-version lock.
-        splitting_basis = _constructed_splitting_basis(constructed)
+        splitting_basis = construction_splitting_basis(
+            constructed["spec"], constructed["construction_data"]["construction"])
     for proposal, schemas, prefix in (
             (splitting_basis, (CLOSED.SPLITTING_BASIS_SCHEMA,), "splitting-basis"),
             (coefficient_coordinates, (CLOSED.COEFFICIENT_COORDINATES_SCHEMA,), "coefficient-home"),
@@ -797,7 +803,8 @@ def _production_verify(source, resolved, environment):
     scalar_only = braided and resolved["spec"]["indexing"] == "scalar@v1"
     splitting_basis = source["parameter"]["body"].get("splitting_basis")
     if splitting_basis is None:
-        splitting_basis = _constructed_splitting_basis(resolved)
+        splitting_basis = construction_splitting_basis(
+            resolved["spec"], resolved["construction_data"]["construction"])
     coefficient_coordinates = source["parameter"]["body"].get("coefficient_coordinates")
     near_group_source = source["parameter"]["body"].get("near_group_source")
     auxiliary = {} if splitting_basis is None else {"splitting_basis_raw": CI.canonical_bytes(splitting_basis)}

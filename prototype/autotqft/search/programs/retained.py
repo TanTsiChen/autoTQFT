@@ -34,7 +34,7 @@ def _roots(worker):
 
 
 def retained_roots(worker, *, result_ids=None, unavailable=None, include_representation=False,
-                   include_proof_inputs=False):
+                   include_mathematical_inputs=False):
     """Yield checked roots individually; only consumers retain their selected data.
 
     A raw header is only a routing hint. Every selected result still crosses
@@ -44,6 +44,9 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
     never paths, raw exception text or negative category conclusions.
     Scan order is not scientific ordering; public inventories and deterministic
     proposal allocation use order_key after projecting/selecting their inputs.
+    Mathematical inputs include recorded construction splittings even when an
+    older proof used generic pentagons. This never changes that proof's inputs
+    or certifies the supplied basis; fresh outputs check all their premises.
     """
     for ordinal, directory in enumerate(_roots(worker), 1):
         # Each observation crosses the public evidence boundary. A path's old
@@ -55,7 +58,7 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                 header = json.loads(FILES.read_regular(directory / ("RECEIPT.json" if proof_only else "RESULT.json")))
                 if not isinstance(header, dict) or header.get(identifier_key) not in result_ids:
                     continue
-            representation, proof_inputs = None, {}
+            representation, mathematical_inputs = None, {}
             if proof_only:
                 execution = CLOSED.reopen_closed_execution(directory)
                 result = execution.receipt
@@ -65,14 +68,14 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                         "fusion-category-validity@v1", "braided-fusion-category-validity@v1"}):
                     raise ValueError("retained input requires a complete positive N/F or N/F/R proof")
                 spec = json.loads(execution.artifact_bytes(body["subject"]["artifact_id"]))
-                if include_proof_inputs:
+                if include_mathematical_inputs:
                     for name, schemas in (
                             ("splitting_basis", (CLOSED.SPLITTING_BASIS_SCHEMA,)),
                             ("coefficient_coordinates", (CLOSED.COEFFICIENT_COORDINATES_SCHEMA,)),
                             ("near_group_source", CLOSED.NEAR_GROUP_SOURCE_SCHEMAS)):
                         for reference in body["execution_trace"][0]["evidence_artifacts"]:
                             if reference["artifact_schema"] in schemas:
-                                proof_inputs[name] = json.loads(execution.artifact_bytes(reference["artifact_id"]))
+                                mathematical_inputs[name] = json.loads(execution.artifact_bytes(reference["artifact_id"]))
                 del execution
             else:
                 inspected = BRIDGE.inspect_retained_result(directory)
@@ -82,8 +85,13 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                     "complete-exact-nfr-presentation@v1": "braided-fusion-category-validity@v1",
                 }[inspected["complete_presentation_reference"]["artifact_schema"]]
                 spec = json.loads(inspected["complete_spec_raw"])
-                if include_proof_inputs:
-                    proof_inputs = inspected["proof_inputs"]
+                if include_mathematical_inputs:
+                    mathematical_inputs = dict(inspected["proof_inputs"])
+                    if not {"splitting_basis", "near_group_source"} & mathematical_inputs.keys():
+                        basis = BRIDGE.construction_splitting_basis(
+                            spec, inspected["construction_data"]["construction"])
+                        if basis is not None:
+                            mathematical_inputs["splitting_basis"] = basis
                 if include_representation and "construction_data" in inspected:
                     representation = inspected["construction_data"]["construction"]["body"].get("representation_data")
                 del inspected
@@ -114,8 +122,8 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
         }
         if representation is not None:
             row["representation_data"] = representation
-        if include_proof_inputs:
-            row["proof_inputs"] = proof_inputs
+        if include_mathematical_inputs:
+            row["mathematical_inputs"] = mathematical_inputs
         yield row
         del row, spec
 

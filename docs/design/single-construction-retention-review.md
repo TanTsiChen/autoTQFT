@@ -87,7 +87,11 @@ unavailable diagnostics are not a category failure.
 Selected category inputs for generated methods use the existing complete-output
 shape: `spec` plus available recorded `splitting_basis`,
 `coefficient_coordinates` and `near_group_source`. Missing material is not
-reconstructed. Recording auxiliary inputs alone does not certify their claims:
+reconstructed. Full results may supply an already recorded construction
+splitting basis even when their proof used generic pentagons; explicit proof
+inputs take precedence, and a near-group source is not combined with a basis.
+The original proof-input binding is unchanged. Recording auxiliary inputs
+alone does not certify their claims:
 fresh outputs must check their own premises and full category, including when
 the parent's ordinary proof did not use a supplied reduction. See the
 [method-input delivery](../reports/theory-incremental-receiving-2026-09-24.md#retained-mathematical-method-inputs--2026-09-26)

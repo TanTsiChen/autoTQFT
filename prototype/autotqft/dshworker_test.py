@@ -921,6 +921,55 @@ class DshWorkerTest(unittest.TestCase):
             with patch.object(RETAINED.BRIDGE, "inspect_retained_result", side_effect=AssertionError("unrequested proof read")):
                 self.assertEqual(list(RETAINED.retained_roots(worker, result_ids={"absent"})), [])
 
+    def test_method_inputs_include_recorded_construction_without_changing_proof_inputs(self):
+        from autotqft.evidence import exact_json as CI
+        from autotqft.search.programs import retained as RETAINED
+        from autotqft.search.programs.method_development import kit, verbs
+        spec = kit.presentation(["1"], "1", [["1", "1", "1", 1]], {}, {}, indexing="multiplicity@v2")
+        basis = {"simple_modules": [{"label": "1", "vector_space_dimension": 1}],
+                 "fusion_basis": {"channels": []}}
+        inspected = {"result": {"result_id": "parent", "body": {}},
+            "complete_presentation_reference": {"artifact_schema": "complete-exact-nfr-presentation@v1"},
+            "complete_spec_raw": CI.canonical_bytes(spec), "proof_inputs": {},
+            "construction_data": {"construction": {"body": {"representation_data": basis}}}}
+        # Mock only the proof reader: these exercise data routing, not a
+        # scientific assertion about the intentionally incomplete basis.
+        with tempfile.TemporaryDirectory() as root, \
+                patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}), \
+                patch.object(RETAINED.BRIDGE, "inspect_retained_result", return_value=inspected):
+            worker = WORKER.Worker(root, "method-development")
+            member = Path(root) / "validations" / "parent"
+            member.mkdir(parents=True)
+            (member / "RESULT.json").write_text('{"result_id":"parent"}')
+            original = copy.deepcopy(inspected)
+            selected = lambda: json.loads(verbs._input_files(worker, {"parent.json": "parent"})["parent.json"])
+            self.assertEqual(selected(), {"spec": spec, "splitting_basis": basis})
+            self.assertEqual(inspected, original)  # Do not rewrite the old proof's input selection.
+            plain, = RETAINED.retained_roots(worker)
+            self.assertNotIn("mathematical_inputs", plain)
+            # Explicit prior inputs retain precedence, even a basis that was
+            # inapplicable and therefore not a positive coherence certificate.
+            for supplied in ({"splitting_basis": {}}, {"near_group_source": {"untrusted": True}}):
+                inspected["proof_inputs"] = supplied
+                with patch.object(RETAINED.BRIDGE, "construction_splitting_basis",
+                                  side_effect=AssertionError("selected input was replaced")):
+                    self.assertEqual(selected(), {"spec": spec, **supplied})
+            inspected["proof_inputs"] = {}
+            body = inspected["construction_data"]["construction"]["body"]
+            projective = {**basis, "graded_associator": {"untrusted": True}}
+            body["splitting_basis"] = projective
+            self.assertEqual(selected(), {"spec": spec, "splitting_basis": projective})
+            body.clear()
+            self.assertEqual(selected(), {"spec": spec})  # No constructor call or guessed basis.
+            inspected["proof_inputs"] = {"coefficient_coordinates": {"values": []}}
+            body["representation_data"] = basis
+            self.assertEqual(selected(), {"spec": spec, "splitting_basis": basis,
+                                         "coefficient_coordinates": {"values": []}})
+            scalar = dict(spec, indexing="scalar@v1")
+            inspected["complete_spec_raw"] = CI.canonical_bytes(scalar)
+            inspected["proof_inputs"] = {}
+            self.assertEqual(selected(), {"spec": scalar})
+
     def test_retained_inventory_reopens_each_observation_and_uses_inspected_bytes(self):
         from autotqft.evidence import exact_json as CI
         from autotqft.search.pointed_quadratic import BICHARACTER as POINTED

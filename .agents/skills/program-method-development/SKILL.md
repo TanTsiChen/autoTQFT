@@ -74,10 +74,14 @@ qualification are separate claims; never self-approve them.
   authorized retained result/receipt ID or this run's report-experiment path.
   A retained input uses the complete-output shape: `spec` plus any recorded
   `splitting_basis`, `coefficient_coordinates` and `near_group_source`.
+  Full results can also supply their recorded construction basis when the
+  proof selected neither a basis nor a near-group source. Proof-only roots
+  expose only recorded proof inputs; no missing construction is regenerated.
   Read `value['spec']` for category data. Reuse auxiliary inputs only where
   their mathematical premises still apply; each new output is verified afresh.
   Recorded inputs are not separately certified facts: an inapplicable splitting
-  basis may accompany a category proved by the generic verification path.
+  or previously unused basis may accompany a category proved by the generic
+  verification path. The old proof's selected inputs remain unchanged.
   Absent inputs are not reconstructed. Reports keep their own JSON shape.
   Selected files reach each slot read-only; arbitrary host paths are forbidden.
   A report or algebra still needs its premises checked. Source-blind inputs

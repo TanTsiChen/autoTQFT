@@ -38,7 +38,8 @@ The shared published baseline is main `a115350a` (PRs #87–#92); the local
 branch contains later qualified but not independently received theory work.
 [Receiving](#receiving-and-shared-baseline) records the precise boundary.
 Current implementation includes complete matrix method inputs and retained
-reports, typed revision/reuse feedback, on-demand structural selection,
+reports, [recorded construction bases for method research](docs/reports/method-development-loop-2026-09-17.md#recorded-construction-bases-reach-method-research--2026-09-27),
+typed revision/reuse feedback, on-demand structural selection,
 compact exact ring automorphisms and a single independent C6 request.
 The [bounded correctness review](docs/reports/theory-scientific-architecture-review-2026-09-25.md)
 also qualifies exact-decision failure handling and mathematical fibre replay
@@ -80,8 +81,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **450 executable sources /212,508 lines**, including tests,
-against **300 /120,000**. The outstanding **150-file /92,508-line** gap has no
+The current census is **450 executable sources /212,572 lines**, including tests,
+against **300 /120,000**. The outstanding **150-file /92,572-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.

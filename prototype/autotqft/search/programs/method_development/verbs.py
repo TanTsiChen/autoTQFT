@@ -59,7 +59,7 @@ _PRESENTATIONS = {FUSION.PRESENTATION_PROFILE: FUSION,
 REPORT_PROFILE = "untrusted-research-report"
 _INPUT_FILES_SCHEMA = {
     "type": "object", "additionalProperties": {"type": "string"},
-    "description": "Optional flat JSON filename -> retained result/receipt ID or this run's research-report experiment path. A retained input is {spec, optional splitting_basis/coefficient_coordinates/near_group_source}; a report keeps its own JSON shape. Files are copied read-only into confinement, shared by this call's slots; no arbitrary host path is accepted.",
+    "description": "Optional flat JSON filename -> retained result/receipt ID or this run's research-report experiment path. A retained input is {spec, optional splitting_basis/coefficient_coordinates/near_group_source} from its proof or recorded construction; a report keeps its own JSON shape. Auxiliary inputs are untrusted, not inherited proof. Files are copied read-only into confinement, shared by this call's slots; no arbitrary host path is accepted.",
 }
 
 # Experiment classifications written by run_method / apply_method. Only
@@ -110,7 +110,7 @@ STATEMENT_SCHEMA = {
 }
 
 CONVENTIONS = {
-    "input_files": "Keep parameters small. run_method/apply_method input_files maps names such as parent.json and algebra.json to a retained result/receipt ID from the authorized canon, or this run's research-report experiment path. A retained input has spec plus any splitting_basis, coefficient_coordinates and near_group_source recorded in its proof, using the same shape as a complete method output. Read value['spec'] for category data; return the whole value only if its mathematical inputs still apply. Auxiliary values are recorded inputs, not separately certified facts: an inapplicable splitting basis may have led to generic verification. Absent inputs are not reconstructed. Reports keep their own JSON shape and remain untrusted. Every new category output is verified afresh, including all auxiliary premises; neither a parent proof nor a report certifies a method. IDs and report selections remain provenance, not source locks. Files are scoped copies, not host filesystem permission. Do not supply externally informed material to a source-blind run.",
+    "input_files": "Keep parameters small. run_method/apply_method input_files maps names such as parent.json and algebra.json to a retained result/receipt ID from the authorized canon, or this run's research-report experiment path. A retained input has spec plus recorded splitting_basis, coefficient_coordinates and near_group_source, using the same shape as a complete method output. Full results also supply an existing construction splitting basis when the original proof supplied neither basis nor near-group source; no modules or missing basis are reconstructed. Proof-only roots expose only their recorded inputs. Read value['spec'] for category data; return the whole value only if its mathematical inputs still apply. Auxiliary values are untrusted, not certified facts: a basis may never have been checked or may have led to generic verification. The original proof and its input selection remain unchanged. Reports keep their own JSON shape and remain untrusted. Every new category output is verified afresh, including all auxiliary premises; neither a parent proof nor a report certifies a method. IDs and report selections remain provenance, not source locks. Files are scoped copies, not host filesystem permission. Do not supply externally informed material to a source-blind run.",
     "research_scope": (
         "Separate a search restriction from a theorem excluding categories. "
         "Solvable or weakly group-theoretical does not itself mean completely classified or previously identified. "
@@ -797,13 +797,13 @@ def _input_files(worker, selection):
                if row["classification"] == "research_report"}
     result_ids = set(selection.values()) - reports.keys()
     parents = {row["result_id"]: row for row in retained_roots(
-        worker, result_ids=result_ids, include_proof_inputs=True)} if result_ids else {}
+        worker, result_ids=result_ids, include_mathematical_inputs=True)} if result_ids else {}
     if result_ids - parents.keys():
         _refuse("invalid_request", "input_files selects unavailable complete evidence or a report not produced in this run")
     files = {}
     try:
         for name, key in selection.items():
-            files[name] = (CI.canonical_bytes({"spec": parents[key]["spec"], **parents[key]["proof_inputs"]}) if key in parents
+            files[name] = (CI.canonical_bytes({"spec": parents[key]["spec"], **parents[key]["mathematical_inputs"]}) if key in parents
                            else read_report(worker.run_root, reports[key])[0])
     except (OSError, TypeError, ValueError, RecursionError) as exc:
         _refuse("invalid_request", "selected report is unavailable: " + type(exc).__name__)

@@ -194,14 +194,19 @@ literal/combined-byte limits; there is no new schema or proof authority.
 For continuation from an authorized retained parent, `input_files` supplies
 the same `{spec, optional mathematical inputs}` shape, whether the selected ID
 names a proof-only root or a complete retained result. Only inputs recorded
-in that proof are included; absence never triggers reconstruction. Reports
+in that proof are available from a proof-only root. A full result additionally
+supplies its recorded construction splitting basis when the proof supplied
+neither a basis nor a near-group source. This uses the same construction-to-basis
+projection as fresh verification; it does not reconstruct modules, missing
+bases or absent data, and leaves the original proof's selected inputs unchanged. Reports
 keep their own JSON shape. A method must adapt or discard auxiliary inputs
 when changing the category's coordinates or gauge. Every new output crosses
 fresh full verification; a retained parent supplies data, not inherited
 validity or method certification. No parallel legacy bare-spec input format
 or source-version lock is maintained.
 Recorded auxiliary values are not individually certified: an inapplicable
-splitting basis can coexist with a positive generic category proof.
+or previously unused splitting basis can coexist with a positive generic
+category proof. Receiving these coordinates does not establish their premises.
 
 The same report output can supply an exact matrix-equivalence witness.
 `compare_matrix.supplied_witness` accepts either the complete witness object

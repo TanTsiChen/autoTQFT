@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Program 7, orbifold: compose gauging and extension (orbifold of a retained category by a finite symmetry). Proposal-only in this version: it is the composition of programs 4 and 5, neither of which is constructor-backed for the composition, so propose returns the typed nonresult unsupported.",
+ "description": "Program 7, orbifold: unsupported catalogue entry. A distinct mathematical input/output contract has not been qualified. The current pointed extension and selected original-parent gauging operations are not composable through this entry. Propose returns the typed nonresult unsupported; this entry does not establish a separate construction capability or release requirement.",
  "verbs": [
   {
    "name": "describe",
@@ -40,8 +40,6 @@
   "kind": "budget"
  },
  "output_profile": "scalar-N/F/R",
- "theorem_dependencies": [
-  "gauging a finite symmetry of a braided fusion category is the G-crossed braided extension followed by equivariantization; the composition is not constructor-backed in this version"
- ],
+ "theorem_dependencies": [],
  "constructor_state": "proposal_only"
 }

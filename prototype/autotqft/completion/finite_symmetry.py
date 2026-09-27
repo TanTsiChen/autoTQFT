@@ -14,7 +14,7 @@ from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import quantum_group as QUANTUM_GROUP
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
-from autotqft.search.presented import SCALAR as PRESENTED_SCALAR, FUSION as PRESENTED_FUSION, BRAIDED as PRESENTED_BRAIDED
+from autotqft.search.presented import FUSION as PRESENTED_FUSION, BRAIDED as PRESENTED_BRAIDED
 from autotqft.search import deligne as STACKED_SCALAR
 from autotqft.search import subcategory as SUBCATEGORY
 from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, A4_DOUBLE, S3_TWISTED_DOUBLE, A4_TWISTED_DOUBLE, S4, A4_QUOTIENT_GAUGING
@@ -54,7 +54,6 @@ FAMILIES = MappingProxyType({
         (A4_QUOTIENT_GAUGING, "parent-bound selected A4-in-S4 quotient gauging"),
         (POINTED_QUADRATIC.Z3_Z3, "pointed quadratic-form Z3 x Z3"),
         (QUANTUM_GROUP.A1, "A1/WZW"), (QUANTUM_GROUP.SO5, "odd metaplectic SO(5)"),
-        (PRESENTED_SCALAR, "presented scalar"),
         (PRESENTED_FUSION, "presented fusion"), (PRESENTED_BRAIDED, "presented braided"),
     )
 })

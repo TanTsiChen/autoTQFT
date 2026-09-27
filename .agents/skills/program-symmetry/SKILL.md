@@ -5,7 +5,10 @@ description: "Use the autotqft_symmetry_* tools for the bounded A1 and fixed SO(
 
 # Program symmetry (program 2)
 
-You are an untrusted proposer. The exact owners decide every outcome.
+You are an untrusted category proposer. The exact owners decide every outcome.
+This bounded program is not the capability limit of the symmetry search lane.
+For complete generated scalar/matrix N/F or N/F/R and candidate-specific
+methods, use `program-method-development` when served in this session.
 
 `autotqft_symmetry_describe` reports the selected family's scope and full
 parameter denominator. Two existing exact-construction domains are available:

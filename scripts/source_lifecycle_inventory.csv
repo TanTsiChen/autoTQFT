@@ -344,7 +344,6 @@ prototype/jl/src/AtlasRIndependent.jl,live-core
 prototype/jl/src/BasedRingCanonicalIntegration.jl,claim-scoped
 prototype/jl/src/BasedRingCanonicalLRAT.jl,claim-scoped
 prototype/jl/src/BasedRingCanonicalSAT.jl,claim-scoped
-prototype/jl/src/BasedRingCanonicalSpineAdapter.jl,claim-scoped
 prototype/jl/src/CanonicalGaugeLattice.jl,live-core
 prototype/jl/src/CanonicalIdentity.jl,live-core
 prototype/jl/src/ChildCharts.jl,claim-scoped

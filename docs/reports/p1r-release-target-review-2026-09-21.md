@@ -1401,3 +1401,37 @@ inputs/log, terminal status and all thirteen result rows. Its worker and one
 observer are closed. Actual source remains recoverable in Git; original proofs
 and DBs are unchanged. No source saving, replacement qualification or whole
 P1-R closeout is claimed.
+
+## Retired proposal-to-Spine experiment — 2026-09-27
+
+The change after `bd05a0e7` retires the complete unused
+`BasedRingCanonicalSpineAdapter.jl` bridge and its exclusive downstream
+compatibility tests. Source, dynamic-include and tracked-contract review finds
+only that test as a caller; current scalar identity consumes its checked layout
+directly. The adapter supplied no accepted-result reader or independent proof.
+It and its historical experiment remain recoverable at `bd05a0e7`; original
+data and historical reports are unchanged. There is no replacement wrapper.
+
+The SAT/LRAT generators, independent Python/Julia reconstruction and replay,
+canonical normalization and its adverse controls remain. In particular, the
+first 61 lines of the normalization control still check both primary choices,
+the full canonical action and rejection of reordered or incomplete minimizers.
+Only the old adapter's second translation/validation path is removed. This
+does not retire the entire canonicalization cluster, collapse independent
+assurance, or establish LRAT admission into the current identity consumer.
+
+The pre-cut normalization/adapter controls pass in **6.553 s**. After the cut,
+normalization passes in **1.247 s**, and the direct native scalar identity
+control passes in **6.076 s**, including exact identities, relabelling,
+complete coordinates, NF/NFR, batching and inert failed observers. The full
+Python SAT control passes its **115 rings /375 canonical primary choices**;
+the LRAT control passes its independent parser/replay and normalization
+selection. Its optional native proof-production/reference-checker portion is
+explicitly unavailable with the configured environment, not a pass. No fresh
+E3 evidence, historical rank-31 proof, full gate or category rerun is claimed.
+
+One executable file and **193 physical lines** are removed: **452 /214,191**,
+including tests. The full **152-file /94,191-line** gap remains. No extra
+checkout, environment or persistent scientific data was created. Conclude
+this bounded retirement; it is neither a high-multiplicity capability gain
+nor a sufficient whole-responsibility replacement plan.

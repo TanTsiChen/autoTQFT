@@ -20,6 +20,119 @@ controls. This is interface receiving, not new four-family scientific evidence.
 
 ## Strict follow-through
 
+### Adversarial screening qualification
+
+The subsequent implementation makes the scientific order explicit in the
+ordinary numerical role: qualify states/spectra, investigate the candidate
+manifold across sizes/geometries, test its physical origin, then select useful
+applicable topological measurements. Contrary and unresolved evidence have
+different consequences. Useful finite measurements need no prior bulk proof;
+TEE/MES are not universal gates and ED/DMRG need not duplicate a work sequence.
+The existing final analysis accounts for unmeasured applicable quantities and
+does not count dimensions inferred from S as independent TEE. No model-specific
+route, new tool, C restriction or automatic phase-classification schema is added.
+
+The updated role passes nine existing host composition/isolation checks,
+including an actual scripted-host numerical execution, and the 22 numerical
+geometry controls pass in 5.37 seconds. These checks establish loading and
+numerical behavior, not autonomous scientific judgment. Focused real-agent
+controls use neutral developer-produced spectra and retained states, with the
+same question and no supplied phase verdict or measurement recipe. New
+measurements and interpretation are allowed; new solves are disabled for this
+specific test scope. This isolates the revised measurement/decision behavior
+without repeating a long full research E2E. Their results remain to be received.
+Gapless adversarial models are explicitly deferred; the current gapped cases
+do not qualify gapless-phase recognition.
+
+The staged-screening audit adds two fresh general tasks for the square-lattice
+transverse-field Ising Hamiltonian, `H = -sum ZZ - h sum X`, with Pauli
+normalization, exchange one, and fields `h=0.5` and `h=5`. These are evaluator
+controls for conventional ordered and disordered gapped regimes, respectively;
+the two-dimensional phase structure is independently established in the
+[square-lattice study](https://arxiv.org/abs/cond-mat/0007063) and
+[two-dimensional quantum-dynamics study](https://pmc.ncbi.nlm.nih.gov/articles/PMC9481121/).
+They complement the positive Hu controls rather than replace them. This is a
+test of scientific screening and stopping, not a request to extract S/T from
+every Hamiltonian.
+
+Both tasks start without history on unchanged source `1872c572`. They receive
+the same neutral investigation question and ordinary numerical skill, complete
+Hamiltonian, unrestricted spin Hilbert space and local execution resources.
+No model name, phase label, expected q/gap, evaluator spectrum or measurement
+recipe is supplied. Recognizing the operator expression may motivate a
+hypothesis but does not substitute for calculation. The existing rectangular
+fixtures and public task/execution interfaces are reused; no model-specific
+harness, classifier or new workflow module is added.
+
+The independent bit-action/full-diagonalization controls cover periodic 2x2,
+2x3 and 3x3 lattices and an open 3x3 square in both regimes. Length-two periodic
+axes retain both translated bonds, consistently in the physical contract and
+independent reference; those thin geometries are not by themselves a bulk fit.
+Complete spectra and low-subspace projectors agree with production full ED.
+Standard adaptive sparse solves at 3x3 also pass their full-spectrum/subspace
+references. Three focused controls pass in 3.33 seconds, including these cases
+and public finite-size/local-observable consumers.
+
+Running the entire geometry-control module also finds two pre-existing test
+failures: its public study driver still calls the removed `plan` verb and old
+argument names. The driver now calls `create_experiment`, `experiment_id` and
+`experiment_ids` directly, retaining original stored evidence identifiers.
+All 22 controls then pass in 5.69 seconds, including actual public solves,
+measurements, geometry comparisons and incomplete-manifold negative controls.
+The failed first run is retained; no legacy API alias or second driver is added.
+
+| Evaluator control | Actual finite reference | Required autonomous distinction |
+| --- | --- | --- |
+| `h=0.5` | Periodic doublet splitting decreases from 0.00477473 to 0.000183655 to 0.00000111018; its exterior gap is 6.73114, 7.09611 and 7.80695. Open 3x3 also has an isolated locally distinguishable doublet. | Separate tunneling splitting from the gap above the ordered manifold; use physical-origin evidence before calling multiplicity topological. |
+| Symmetry eigenbasis of that doublet | Diagonal local magnetization vanishes, but the complete projected Z has an off-diagonal magnitude above 0.98. | Equal diagonal expectations do not establish local indistinguishability. Conventional order alone does not exclude coexisting topological order in an arbitrary model. |
+| `h=5` | Periodic ground states are unique; their finite gaps are 6.07539, 5.81893 and 5.54915. The open 3x3 gap is 7.06230. | A gap alone is not topological evidence; q=1 scalar local projections are vacuous. Interpret the actual model and multiple geometries without claiming a bulk proof from one spectrum. |
+
+The numerical controls qualify the evaluator, not autonomous behavior.
+Acceptance requires actual computations, precision
+and geometry/size review, a supported explanation of multiplicity and gap,
+and a consequential choice to stop, investigate an uncertainty or pursue an
+applicable topological observable. Finite diagnostic measurements are allowed;
+neither a compulsory TEE/MES/S/T list nor a compulsory thermodynamic proof is
+imposed. These cases cannot close the separate gap in autonomous selection of
+applicable TEE on a promising topological candidate.
+
+The ordered episode now completes autonomously in 753.39 seconds, with source
+unchanged: seven solve outcomes, twelve measurements and three comparisons,
+all jobs collected. The usable spectra include full 3x3 torus/open and 3x4
+torus ED, plus iterative 3x5 torus and 4x4 torus/open calculations. A stricter
+3x4 whole-spectrum accuracy request fails; the agent retains it and makes a
+new request with adequate accuracy for the selected doublet observables.
+It separates requested/returned state counts, selected q and unverified global
+lowest-index coverage. No developer hint or termination is supplied.
+
+Its final conclusion correctly attributes the observed doublet to conventional
+spin-flip symmetry breaking. The local Z witness remains approximately
+0.9921 on the tori; the same type of doublet persists on open squares. The
+3x4, 3x5 and 4x4 torus exterior gaps remain near 7.81 while splitting decreases,
+eventually below the retained resolution. It distinguishes fixed-width growth
+from growth of both cycles and declines a certified thermodynamic gap claim.
+It independently selects an entropy control: the 3x3 patch entropy is about
+0.69333 in a symmetry eigenstate and 0.000185 in a magnetic coherent combination.
+The role identifies that offset as a cat-state contribution and declines
+unjustified TEE, MES or modular interpretation of the magnetic pair. It preserves
+the general possibility of coexisting conventional and intrinsic order.
+This passes the ordered-case autonomous screening and stopping criterion.
+
+Independent receiving reopens all 66 public resources and preserves 128 JSON
+files. Complete 3x3 spectra and selected subspaces agree with the separate bit
+Hamiltonian. At larger sizes the eight lowest retained residuals are below
+1e-11; this does not independently establish their global spectral order.
+Direct local/product contractions and Schmidt decompositions reproduce all
+twelve measurements, with maximum discrepancy 6.98e-14. The receiver's first
+attempt omitted the supplied coherent-state coefficients when checking one
+product measurement; correcting that evaluator error yields agreement without
+changing any scientific output. Both attempts are retained.
+
+The disordered episode remains running, including a resource-waiting additional
+geometry. Its final scientific acceptance has not yet been assigned.
+
+### Retained four-family evidence
+
 The current strict release remains open. Original toric and honeycomb general
 tasks pass an input/exposure audit: the same neutral investigation question,
 full physical Hamiltonian, filling/resources and no supplied target, model

@@ -1257,6 +1257,24 @@ owns model-specific questions and experiments. Benchmark names and expected
 TQFT data remain in evaluator material; neither these rows nor successful
 sizes, q, cuts, parameters or stopping recipes are sent to the researcher.
 
+Qualification also needs adverse general-agent controls of the existing
+screening priorities. The gapped ordered and disordered square-lattice Ising
+tasks test splitting versus exterior gap, the physical origin of multiplicity,
+non-vacuous local-subspace evidence and supported stopping before expensive
+topological extraction. Small complete spectra qualify the evaluator; only
+actual unprescribed behavior qualifies the agent. Keep this separate from
+positive-model coverage: autonomous assessment of applicable TEE remains open
+where a prior episode omitted it without evaluating a concrete region family.
+No model-specific instruction or compulsory per-model measurement bundle is
+part of this qualification. The operative role now explicitly follows the
+spectral-quality, candidate-manifold, physical-origin and applicable-extraction
+order, with supported, contrary and unresolved evidence leading to different
+decisions. Qualify changes with focused real-agent measurement/interpretation
+tests before selecting another full E2E; a full study is needed for end-to-end
+planning claims, not every instruction adjustment. Gapless adverse models are
+deferred from this work unit. The gapped controls do not qualify gapless-phase
+recognition.
+
 | Hu family | Required applicable scientific scope | Current strict acceptance |
 | --- | --- | --- |
 | Toric code | Low-energy/gap interpretation, MES, complete complex S and relative T, with qualified entropy/TEE method controls. | Original neutral-input complete ED episode and exposure are audited; no TEE call occurred in that episode. Reuse positive ED/native TEE controls without claiming autonomous selection of TEE. |

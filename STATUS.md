@@ -392,6 +392,16 @@ Memory estimates coordinate concurrent jobs; temporary scarcity means waiting,
 and time estimates trigger scientific review rather than automatic termination.
 
 The original four-family evidence is not a four-model autonomous TEE/S/T pass.
+The additional [staged-screening audit](docs/reports/numerical-p1-autonomous-qualification-2026-09-26.md#adversarial-screening-qualification)
+adds blind general-agent controls for two gapped square-lattice Ising regimes.
+Independent full ED, adaptive low-energy, local-transition and finite-size
+checks pass. The ordered episode autonomously distinguishes symmetry breaking,
+tunneling splitting and the exterior gap and stops with justified scope;
+all twelve measurements pass independent receiving. The disordered episode
+remains under evaluation. This tests
+whether gap and conventional degeneracy are interpreted before costly
+topological extraction. It does not establish autonomous TEE selection on a
+topological candidate, which remains an explicit qualification gap.
 The neutral toric episode performs six solves, thirteen measurements and a
 justified endpoint with independently checked complex S/relative T; it makes
 no TEE call. Honeycomb completes 23 solves and 73 measurements, including

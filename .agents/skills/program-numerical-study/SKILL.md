@@ -59,19 +59,45 @@ without new ED or treating historical attempts as current computations.
 
 ## Choose and freeze individual experiments
 
-Choose a numerical question after reading H and the available evidence. Assess
-spectral/state accuracy, candidate low-energy manifolds, size dependence and
-competing physical origins alongside the measurements that can distinguish
-them. This is an evidential order, not a requirement to establish a bulk phase
-before measuring finite topological candidates. Separate accuracy of a finite
-measurement, its conditional topological interpretation and a thermodynamic
-claim. An unresolved bulk limit or an inaccurate larger state does not erase
-usable smaller-system evidence. A missing physical operation or unreliable
-source for the selected measurement is a different limitation. Preserve each
-premise in the result and choose follow-up work at the scope it can answer.
-Torus multiplicity requires the appropriate geometry and sectors; finite-size
-splitting need not vanish exactly. Local
-order can contribute degeneracy and can coexist with intrinsic order.
+Choose a numerical question after reading H and the available evidence. Follow
+this default scientific order, using earlier retained work where qualified:
+
+1. Establish usable state accuracy, ordered low-energy coverage and relevant
+   conserved sectors. Unresolved numerical accuracy is not a physical negative.
+2. Investigate candidate ground manifolds and their size/geometry dependence.
+   For each plausible q, distinguish internal splitting `E_(q-1)-E_0` from
+   exterior separation `E_q-E_(q-1)`. A closing first level spacing need not
+   mean a gapless bulk. Exact finite-size degeneracy is unnecessary; torus
+   multiplicity requires the appropriate boundaries and sectors. Different
+   aspect ratios of the same topology need not have different topological GSD.
+3. Test the physical origin of a candidate multiplet before calling it
+   topological. Use full projected local operators `P O P`, not just diagonal
+   expectations, and relevant order/correlation evidence. Equal diagonal
+   values can hide locally distinguishable states; q=1 scalar projections
+   supply no such test. Resolve conventional-order contributions without
+   excluding possible coexistence with intrinsic order.
+4. For a promising candidate, assess applicable TEE/quantum-dimension, S and
+   relative-T measurements and choose those that address the remaining
+   physical questions. MES constructs useful bases; it is not a topological
+   invariant or a phase gate. Neither TEE nor MES must precede S/T. Retain
+   region, sector, action, basis and finite-size qualifications; an ordinary
+   entropy or entropy minimum alone is not topological evidence.
+
+After each result, distinguish support for deeper extraction, credible contrary
+evidence at the stated scope, and insufficient evidence. Contrary evidence may
+justify stopping this candidate without a compulsory TEE/MES/S/T calculation.
+For unresolved premises, choose a discriminating follow-up or an explicitly
+unresolved endpoint; do not equate a small system's absent multiplet with
+absence of intrinsic order. This order does not require a thermodynamic proof
+before useful finite measurements. Such a measurement may help resolve an
+earlier uncertainty. Unreliable selected states or a missing physical operation
+do prevent the corresponding interpretation. Keep numerical accuracy,
+conditional finite interpretation and a bulk-phase claim separate.
+
+ED and DMRG share these questions, not an identical execution sequence. A
+single DMRG state does not establish complete GSD; qualified cylinder entropy
+can be useful without first obtaining every ground sector. Edge excitations
+on open geometries do not alone establish a gapless bulk.
 
 Use the same research loop for every supported model: identify an uncertainty
 that matters to the physical conclusion, check which applicable observations
@@ -777,3 +803,10 @@ inputs. Distinguish hypothesis-conditioned interpretations from numerical
 facts. Frozen evidence goes to a separate comparison that retains the original
 target and exploratory alternatives. The analysis
 changes no numerical quality or coverage and admits no phase or database record.
+Explain the screening decision and its evidence. When the candidate warrants
+topological extraction, account for applicable TEE/quantum dimensions, S and
+relative T: what was measured, what remains unresolved or unmeasured, and the
+physical or computational reason. Do not silently skip a useful available
+quantity or count dimensions inferred from S as an independent TEE measurement.
+This uses the existing analysis fields, not a mandatory measurement bundle or
+an automatic phase verdict.

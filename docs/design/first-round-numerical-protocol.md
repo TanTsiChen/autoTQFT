@@ -615,14 +615,17 @@ For these studies, prioritize evidence in this order:
    splitting and a nonzero bulk gap. A finite level spacing alone is not that
    gap; exact finite-size degeneracy is not required. Neither one gap ratio nor
    the supplied target chooses q. Distinguish growth of both physical cycles
-   from fixed-width growth. Open boundaries and cylinders require their own
-   boundary/sector analysis, not the torus multiplicity test.
+   from fixed-width growth. Different aspect ratios of the same topology need
+   not have different topological GSD. Open boundaries and cylinders require
+   their own boundary/sector analysis, not the torus multiplicity test.
 3. **Test the physical origin of that manifold.** Examine full projected local
    operator matrices, connected correlations, relevant structure factors and
    symmetry labels. Check local distinguishability and competing conventional
-   order before assigning the multiplicity to topology. If conventional order
-   is present, resolve its sectors before assessing any remaining topological
-   multiplicity; coexistence is not excluded by a local-order signal alone.
+   order before assigning the multiplicity to topology. Equal diagonal
+   expectations alone do not test `P O P = c P`; the q=1 condition is vacuous.
+   If conventional order is present, resolve its sectors before assessing any
+   remaining topological multiplicity; coexistence is not excluded by a
+   local-order signal alone.
 4. **Select measurements that distinguish topological hypotheses.** Use TEE on
    justified region families, MES when its cut-dependent bases are useful, and
    modular measurements through qualified cuts, actions or paths. These are
@@ -648,10 +651,22 @@ observations retain unresolved premises and cannot certify the candidate ground
 manifold. Do not infer absence of a phase from an inconclusive cluster. A study
 with evidence against its proposed gapped manifold should revisit that physical
 hypothesis rather than promote downstream matrices to a TQFT identification.
+It may stop on credible contrary evidence without measuring every topological
+quantity. This is a scoped scientific decision, not a numerical Boolean gate.
+For a promising candidate, the existing final analysis accounts for applicable
+TEE/quantum dimensions, S and relative T: measured evidence, unresolved or
+unmeasured quantities, and the physical or computational reason. A useful
+available measurement must not be silently omitted; dimensions inferred from S
+do not count as independent TEE. The role instruction contains this default
+order and coverage review because repository links are not registered resources.
+
 ED and DMRG may supply different parts of the same study without duplicating
-every observable at every size. A proposed TQFT comparison states which measured
-predictions support it, which alternatives remain and which measurements are
-unavailable or inapplicable.
+every observable at every size. A single DMRG state does not establish complete
+GSD, but a qualified cylinder-entropy study need not first obtain every ground
+sector. A proposed TQFT comparison states which measured predictions support
+it, which alternatives remain and which measurements are unavailable or
+inapplicable. No new execution phase, analysis schema or C admission rule is
+introduced.
 
 Cross-size analysis of the exterior gap, internal splitting and candidate
 ground manifold takes priority over correlation-length estimation. A selected

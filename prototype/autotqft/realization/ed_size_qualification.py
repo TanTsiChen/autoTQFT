@@ -193,7 +193,7 @@ def geometry_campaign(output, *, families, seeds, instances, faults=('none',), m
 
 
 def geometry_studies(output, *, studies, policy, observation_counts=(1, 2, 3, 4, 8, 16)):
-    """Actual shared-plan numerical studies with independent post-solve checks.
+    """Actual shared-instance studies with independent post-solve checks.
 
     This is a qualification loop over existing public tools, not a production
     scheduler or a physical phase classifier. No oracle is available during
@@ -220,52 +220,55 @@ def geometry_studies(output, *, studies, policy, observation_counts=(1, 2, 3, 4,
             value = worker.dispatch('numerical-study.'+name, args)
             worker.checkpoint()
             return value
-        plans = call('plan', instances=instances, reason='Shared physical geometry study with unchanged couplings.')['plans']
+        experiments = call('create_experiment', instances=instances,
+                           reason='Shared physical geometry study with unchanged couplings.')['experiments']
         results = []
-        for plan in plans:
+        for experiment in experiments:
             print(json.dumps({'phase': 'geometry_study_start', 'study': ordinal+1,
-                              'family': family, 'instance': plan['instance'], 'plan': plan['plan']}), flush=True)
+                              'family': family, 'instance': experiment['instance'],
+                              'experiment_id': experiment['experiment_id']}), flush=True)
             before = time.monotonic()
-            result = call('run', plan=plan['plan'])
+            result = call('run', experiment_id=experiment['experiment_id'])
             result['elapsed_seconds'] = time.monotonic()-before
-            results.append((plan, result))
+            results.append((experiment, result))
             if result['status'] == 'computed':
                 session = worker.numerical_session
                 prefix = json.loads(session.resources[result['prefixes']['resource']])
                 qs = [q for q in observation_counts if q <= len(prefix['prefixes'])]
                 if qs:
-                    lx, ly = plan['instance']['shape']
+                    lx, ly = experiment['instance']['shape']
                     center = (lx//2)*ly+ly//2
                     interior_neighbor = ((lx//2+1) % lx)*ly+ly//2
                     pairs = sorted({tuple(sorted(pair)) for pair in ((0, ly), (0, center), (center, interior_neighbor))})
-                    call('measure', plan=plan['plan'], kind='local', qs=qs, factor_indices=[0, center],
+                    call('measure', experiment_id=experiment['experiment_id'], kind='local', qs=qs, factor_indices=[0, center],
                          pairs=[list(pair) for pair in pairs], memory_bytes=policy['memory_bytes'],
                          reason='Compare boundary/interior local projections and correlations across candidate prefixes.')
-                    call('measure', plan=plan['plan'], kind='entanglement', qs=qs, regions=[list(range(ly))],
+                    call('measure', experiment_id=experiment['experiment_id'], kind='entanglement', qs=qs, regions=[list(range(ly))],
                          memory_bytes=policy['memory_bytes'], reason='Retain a declared physical column cut across geometries.')
-            print(json.dumps({'phase': 'geometry_study_return', 'study': ordinal+1, 'plan': plan['plan'],
+            print(json.dumps({'phase': 'geometry_study_return', 'study': ordinal+1,
+                              'experiment_id': experiment['experiment_id'],
                               'status': result['status'], 'elapsed_seconds': result['elapsed_seconds']}), flush=True)
-        comparison = call('compare_sizes', plans=[p['plan'] for p in plans],
+        comparison = call('compare_sizes', experiment_ids=[p['experiment_id'] for p in experiments],
                           reason='Compare low-energy splitting and exterior gaps in separate boundary families.')
         fits = []
         for request in study.get('fits', []):
-            selected = [p['plan'] for p in plans if p['instance']['periodic'] == request['periodic']
+            selected = [p['experiment_id'] for p in experiments if p['instance']['periodic'] == request['periodic']
                         and p['instance']['shape'] in [point['shape'] for point in request['assumptions']['coordinates']]]
-            fits.append(call('compare_sizes', plans=selected, qs=request['qs'], finite_size=request['assumptions'],
+            fits.append(call('compare_sizes', experiment_ids=selected, qs=request['qs'], finite_size=request['assumptions'],
                              reason='Explicit conditional model for one geometry family and spectral quantity.'))
         call('analyze', observations='Finite spectra, observations and separate geometry families retained.',
              limitations='Conditional finite-size evidence; no automatic bulk gap or physical GSD.',
              next_questions='Inspect width, parity, boundary sensitivity and competing low manifolds.')
         # Independent references are constructed only after the study freezes.
         checks = []
-        for plan, result in results:
-            check = {'plan': plan['plan'], 'instance': plan['instance'], 'errors': [],
+        for experiment, result in results:
+            check = {'plan': experiment['experiment_id'], 'instance': experiment['instance'], 'errors': [],
                      'elapsed_seconds': result['elapsed_seconds'], 'status': result['status']}
             if result['status'] != 'computed':
                 check['errors'].append({'kind': 'declared_physical_study_not_computed'})
                 checks.append(check)
                 continue
-            shape, periodic = plan['instance']['shape'], plan['instance']['periodic']
+            shape, periodic = experiment['instance']['shape'], experiment['instance']['periodic']
             session = worker.numerical_session
             with np.load(session.root/result['arrays']['resource'], allow_pickle=False) as archive:
                 energies = archive['energies'].copy()

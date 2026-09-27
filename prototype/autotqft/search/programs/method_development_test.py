@@ -979,17 +979,21 @@ def construct(p):
                 self.assertEqual(data["claimed_verdict"], "PROVED")  # Still untrusted; no promoted field.
                 self.assertEqual(worker.ledger["validations"], [])
                 # Some model clients send every optional field; empty optional values mean absent.
-                lenient = dict(request, method_root="", diagnose=True, selected_partition={
-                    "candidate_record_ids": [], "categorical_profile": "fusion_category",
-                    "identity_method": "recorded_comparisons"})
-                same = _call(worker, "feedback", lenient)
-                self.assertEqual(same["experiments"][0]["report"]["data"], data)
-                self.assertIsNone(same["selected_partition"])
+                for empty_ids in ([], [""]):
+                    lenient = dict(request, method_root="", diagnose=True, selected_partition={
+                        "candidate_record_ids": empty_ids, "categorical_profile": "fusion_category",
+                        "identity_method": "recorded_comparisons"})
+                    same = _call(worker, "feedback", lenient)
+                    self.assertEqual(same["experiments"][0]["report"]["data"], data)
+                    self.assertIsNone(same["selected_partition"])
                 self.assertNotIn("report", _call(worker, "feedback",
                     {"name": "workload", "report_reference": ""})["experiments"][0])
                 read = _call(worker, "read_method",
                     {"name": "workload", "method_root": "", "report_reference": row["reference"]})
                 self.assertEqual(read["experiments"][0]["report"]["data"], data)
+                self.assertNotIn("report", _call(worker, "read_method",
+                    {"name": "workload", "method_root": "", "report_reference": ""})["experiments"][0])
+                _refused(self, worker, "read_method", {"name": "workload", "report_reference": "/"}, "invalid_request")
                 _refused(self, worker, "feedback", dict(request, report_reference="v0001/0099"), "invalid_request")
                 path = Path(tmp) / row["path"] / "report.json"
                 original = path.read_bytes()

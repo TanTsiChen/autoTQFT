@@ -1180,11 +1180,14 @@ def feedback(params, worker, program):
         counts[row["outcome_class"]] = counts.get(row["outcome_class"], 0) + 1
         rows.append(row)
     if report_reference is not None and not any("report" in row for row in rows):
-        _refuse("invalid_request", "report_reference does not select a research report of this method/version")
+        _refuse("invalid_request", "report_reference does not select a research report of this method/version; "
+                "use an experiment reference such as v0001/0002, or omit it (or pass an empty string) to read no report")
     selected_ids = {row.get("candidate_record_id") for row in rows} - {None}
     selection = params.get("selected_partition")
+    if type(selection) is dict and type(selection.get("candidate_record_ids")) is list:
+        selection = dict(selection, candidate_record_ids=[key for key in selection["candidate_record_ids"] if key != ""])
     if type(selection) is dict and not selection.get("candidate_record_ids"):
-        selection = None  # an empty selection means no partition request
+        selection = None  # an empty selection (no ids, or only empty strings) means no partition request
     if selection is not None:
         if (type(selection) is not dict or set(selection) - {"candidate_record_ids", "categorical_profile", "identity_method"} or
                 not {"candidate_record_ids", "categorical_profile"} <= set(selection) or
@@ -1346,12 +1349,13 @@ def read_method(params, worker, program):
                 row["diagnosis"] = diagnosis
         experiments.append(row)
         counts[outcome] = counts.get(outcome, 0) + 1
-    report_reference = params.get("report_reference")
+    report_reference = params.get("report_reference") or None  # an empty string means no report request
     if report_reference is not None:
         record = next((row for row in experiments
                        if row["reference"] == report_reference and row["classification"] == "research_report"), None)
         if record is None:
-            _refuse("invalid_request", "report_reference does not select a research report of this method/version")
+            _refuse("invalid_request", "report_reference does not select a research report of this method/version; "
+                    "use an experiment reference such as v0001/0002, or omit it (or pass an empty string) to read no report")
         try:
             _raw, payload = _read_report(root, record)
             record["report"] = {"status": "available", "untrusted": True, "data": payload}

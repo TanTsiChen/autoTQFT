@@ -1,6 +1,7 @@
 # Project status
 
-Reviewed: 2026-09-26. This file owns current facts, not experiment chronology.
+Theory qualification reviewed: 2026-09-27; other-owner scopes retain their
+recorded sources. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -33,9 +34,14 @@ repeated gauge matrices while retaining the actual input on disk. The
 [complete NF/NFR and current-response qualification](docs/reports/method-development-loop-2026-09-17.md#generated-exact-witnesses-through-the-existing-comparison--2026-09-26)
 passes at its recorded sources; independent receiving remains open.
 It receives published main `a115350a` and the full-chain startup repair while
-preserving the later qualified theory delta. Baseline G0/G1 passed on
-`74d92a2d`; the changed DSH integration path passed 79 tests with one optional
-PDF skip on `198c0fca`. These are different qualification scopes.
+preserving the later qualified theory delta. Complete ordinary G0/G1 now passes
+on frozen `e07ab98a`, which contains this execution source: **2,265.68 s**,
+maximum RSS **2,753,216,512 bytes**, zero swaps, including 47 method-research,
+45 worker and 14 presented-input tests plus the native scientific kernel.
+Later commits through `d5787209` change only guidance/task records; the changed
+DSH integration path retains its separate 79-test qualification with one
+optional PDF skip on `198c0fca`. These are sender qualifications, not independent
+receiving, new high-rank science or first-release acceptance.
 [Receiving and shared baseline](#receiving-and-shared-baseline) and the
 [current delivery packet](docs/reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start)
 identify actual accepting sources and remaining dependencies.

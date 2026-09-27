@@ -137,10 +137,24 @@ On this source, `MethodCoordinateKitTest`,
 the later response-only projection has actual original-proof, ledger and
 feedback reads on `4d964adc`, with all 31 files unchanged and no backend.
 The [qualification record](method-development-loop-2026-09-17.md#generated-exact-witnesses-through-the-existing-comparison--2026-09-26)
-separates those scopes. The earlier complete method suite
-is qualified on `74d92a2d`; the subsequent host/source-binding repair has the
-separate complete integration evidence recorded below. Do not relabel either
-as a new gate on the receiver's future combined head.
+separates those scopes. Complete ordinary G0/G1 subsequently passes on frozen
+`e07ab98a` on 2026-09-27, containing execution source `4d964adc`: exit **0**,
+**2,265.68 s** wall time, maximum RSS **2,753,216,512 bytes**, **zero swaps**.
+The complete method group passes **47 tests in 1,093.734 s**, the worker group
+**45 in 479.224 s**, and presented-input group **14 in 0.596 s**; the native
+scientific kernel and ordinary hygiene/scientific controls also pass. Later
+changes through `d5787209` are guidance/task records only. This does not replace
+the separate host/source-binding integration qualification below or establish
+a gate on the receiver's future combined head. It is not a fresh high-rank
+benchmark, discovery result or M3 acceptance.
+
+After the terminal, clean-source and open-file checks, the owned 92-MiB
+checkout and empty temporary directory are removed and the sole passive
+observer closed. Git retains the exact source; the 100-KiB local record at
+`WORK/theory-current-chain.1soWe9` keeps the compressed complete log, exit status
+and launcher. No original category data, environment or other-owner worktree
+is changed. The finite sender-qualification unit is closed; actual receiving,
+the sufficient whole-owner replacement plan and joint P1-A/P1-R remain open.
 
 For receiving, use existing controls according to affected responsibilities:
 

@@ -107,6 +107,7 @@ def run_confined(command, *, source, root, executables, read_roots, env, outputs
         return {"status": "unavailable", "reason": "No qualified confined execution backend on this platform."}, {}
     import resource
     began = time.monotonic() if started is None else started
+    deadline = began + seconds
     destination = root / "outputs"
     scratch = root / "scratch"
     scratch.mkdir()
@@ -150,6 +151,9 @@ def run_confined(command, *, source, root, executables, read_roots, env, outputs
 
     result, files = {}, {}
     with (root / "stdout").open("wb") as stdout, (root / "stderr").open("wb") as stderr:
+        if time.monotonic() >= deadline:
+            return {"status": "resource_limit", "reason": "Wall budget exhausted before confined launch.",
+                    "seconds": time.monotonic() - began}, files
         try:
             child = subprocess.Popen(["/usr/bin/sandbox-exec", "-f", str(root / "profile.sb"), *command],
                 cwd=source, env=env, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
@@ -160,19 +164,23 @@ def run_confined(command, *, source, root, executables, read_roots, env, outputs
         try:
             with (root / "stderr").open("rb") as progress:
                 while child.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        status = "resource_limit"
+                        break
                     sampled = subprocess.run(["/bin/ps", "-o", "rss=", "-p", str(child.pid)],
-                        capture_output=True, text=True, timeout=2, env={"PATH": "/usr/bin:/bin"})
+                        capture_output=True, text=True, timeout=min(2, remaining), env={"PATH": "/usr/bin:/bin"})
                     if sampled.returncode == 0:
                         peak_rss = max(peak_rss, int(sampled.stdout.strip())*1024)
                     elif child.poll() is None:
                         raise OSError("Unable to sample confined process memory.")
                     drain(progress)
                     peak_temporary = max(peak_temporary, _temporary_bytes(scratch, output_bytes))
-                    if time.monotonic()-began >= seconds or peak_rss > memory_bytes or peak_temporary > output_bytes:
+                    if time.monotonic() >= deadline or peak_rss > memory_bytes or peak_temporary > output_bytes:
                         status = "resource_limit"
                         break
                     try:
-                        child.wait(timeout=0.1)
+                        child.wait(timeout=min(0.1, max(0, deadline-time.monotonic())))
                     except subprocess.TimeoutExpired:
                         pass
             if status != "resource_limit":
@@ -180,6 +188,9 @@ def run_confined(command, *, source, root, executables, read_roots, env, outputs
             peak_temporary = max(peak_temporary, _temporary_bytes(scratch, output_bytes))
             if peak_temporary > output_bytes:
                 status = "resource_limit"
+        except subprocess.TimeoutExpired:
+            status = "resource_limit" if time.monotonic() >= deadline else "implementation_failure"
+            result["reason"] = "Resource monitoring timed out."
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             status = "implementation_failure"
             result["reason"] = "Resource monitoring failed: " + type(exc).__name__

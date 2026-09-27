@@ -1591,6 +1591,10 @@ Set it **before** the launcher. These example 3-minute/4-GiB/8-MiB limits
 are per method execution, not host limits or a recommended allocation for every
 matrix problem. Omission keeps Python-only 60 seconds/2 GiB/1 MiB;
 each call's `seconds` defaults to `min(30, grant)`, and cannot raise the grant.
+Runtime probing, preparation and confined execution share this wall budget;
+an exhausted budget cannot start generated code. Process cleanup may take a
+small additional time. Missing or malformed runtime observations are execution
+nonresults, not category rejections.
 Optional `max_literal_degree` and `max_literal_bits` default to 64 and 256.
 A complete degree-128/393-bit output needs at least those larger literal
 limits and enough output space for its full spec and auxiliary inputs.

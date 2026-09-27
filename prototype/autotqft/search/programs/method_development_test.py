@@ -2513,6 +2513,50 @@ def construct(p):
 class MethodDevelopmentConfinementTest(unittest.TestCase):
     """The confinement itself: only the real backend can show these."""
 
+    def test_preparation_and_monitoring_share_the_execution_deadline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "outputs").mkdir()
+            with patch.object(CONFINED.subprocess, "Popen") as launch:
+                result, files = CONFINED.run_confined([sys.executable], source=root,
+                    root=root, executables=[], read_roots=[], env={}, outputs=[],
+                    seconds=1, memory_bytes=1024**3, output_bytes=1024**2,
+                    started=time.monotonic()-2)
+            launch.assert_not_called()
+            self.assertEqual(result["status"], "resource_limit")
+            self.assertEqual(files, {})
+        started = time.monotonic()
+        with patch.object(CONFINED.subprocess, "run", wraps=subprocess.run) as sample:
+            result, _ = CONFINED.isolated_python(b"import time; time.sleep(5)", {}, [], seconds=1)
+        self.assertEqual(result["status"], "resource_limit", result)
+        self.assertLess(time.monotonic()-started, 2)
+        self.assertTrue(sample.call_args_list)
+        self.assertTrue(all(0 < call.kwargs["timeout"] <= 1 for call in sample.call_args_list))
+
+    def test_native_probe_deadline_and_malformed_observation_are_recorded_nonresults(self):
+        grant = {"backends":["julia"], "seconds":1, "memory_bytes":1024**3, "output_bytes":1024**2}
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
+                "AUTOTQFT_METHOD_EXECUTION":json.dumps(grant),
+                "JULIA_BIN":sys.executable, "JULIA_VERIFY_PROJECT":tmp}):
+            worker = WORKER.Worker(Path(tmp)/"run", PROGRAM)
+            _call(worker, "propose_method", {"name":"probe", "statement":STATEMENT,
+                "julia_source":"construct(p) = Dict()", "rationale":"Runtime-boundary adverse control."})
+            # Only the trusted environment probe is replaced by a real process.
+            # Neither a stalled nor a malformed observation may launch method code.
+            for source, expected in (("import time; time.sleep(5)", "resource_stop"),
+                                     ("pass", "execution_unavailable"),
+                                     ("print('version = 7')", "execution_unavailable")):
+                with self.subTest(expected=expected, source=source), \
+                        patch.object(JuliaProcessRuntime, "command", return_value=[sys.executable, "-c", source]), \
+                        patch.object(CONFINED, "run_confined", side_effect=AssertionError("No generated-code fallback")):
+                    started = time.monotonic()
+                    run = _call(worker, "run_method", {"name":"probe", "slots":1, "parameters":[{"n":2}]})
+                    self.assertLess(time.monotonic()-started, 2)
+                    self.assertEqual(run["experiments"][0]["classification"], expected, run)
+                    self.assertEqual(run["candidates"], [])
+            self.assertEqual(len(worker.ledger["method_development"]["experiments"]), 3)
+            self.assertEqual(worker.ledger["validations"], [])
+
     def test_private_temporary_files_are_disposable_not_extra_outputs(self):
         source = b'''import json, os, tempfile
 from pathlib import Path

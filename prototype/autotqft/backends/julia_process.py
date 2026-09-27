@@ -307,14 +307,19 @@ def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str],
     emit("julia_start", input_bytes=sum(map(len, files.values())), seconds=seconds)
     try:
         configured = JuliaProcessRuntime.from_environment(selected)
-        probe = subprocess.run(configured.command("-e",
+        probe = capture_process(configured.command("-e",
             'using TOML; p = Base.active_project(); TOML.print(Dict('
             '"version" => string(VERSION), '
             '"executable" => joinpath(Sys.BINDIR, Base.julia_exename()), '
             '"project" => p, "manifest" => Base.project_file_manifest_path(p)))'),
-            env={key: selected[key] for key in ("HOME", "PATH", "JULIAUP_DEPOT_PATH", "JULIA_DEPOT_PATH") if key in selected},
-            stdin=subprocess.DEVNULL, capture_output=True, timeout=10, check=True)
+            repo=Path.cwd(),
+            environment={key: selected[key] for key in ("HOME", "PATH", "JULIAUP_DEPOT_PATH", "JULIA_DEPOT_PATH") if key in selected},
+            deadline=min(started + seconds, time.monotonic() + 10))
+        probe.check_returncode()
         observed = tomllib.loads(probe.stdout.decode())
+        if any(not isinstance(observed.get(key), str) or not observed[key]
+               for key in ("version", "executable", "project", "manifest")):
+            raise ValueError("Incomplete Julia runtime observation.")
         version = observed["version"]
         executable = Path(observed["executable"]).resolve(strict=True)
         # Freeze the selected environment under the private project's ordinary
@@ -326,6 +331,11 @@ def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str],
         depots = [Path(p).resolve(strict=True) for p in selected.get("JULIA_DEPOT_PATH", "").split(os.pathsep) if p]
         if not depots:
             raise ValueError("Explicit JULIA_DEPOT_PATH is required for confined loading.")
+    except (TimeoutError, subprocess.TimeoutExpired) as exc:
+        status = "resource_limit" if time.monotonic() - started >= seconds else "unavailable"
+        emit("julia_failure", status=status, reason=type(exc).__name__)
+        return {**result, "status": status, "reason": "Julia runtime probe timed out.",
+                "seconds": time.monotonic() - started}, files
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         emit("julia_failure", status="unavailable", reason=type(exc).__name__)
         return {**result, "reason": str(exc)}, files

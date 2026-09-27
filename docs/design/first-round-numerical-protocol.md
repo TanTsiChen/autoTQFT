@@ -633,12 +633,19 @@ For these studies, prioritize evidence in this order:
    supplied target answers.
 
 This order sets scientific priorities and evidential dependencies, not a new
-execution stage or a per-job measurement bundle. At each level distinguish
-support, scoped tension and insufficient evidence. When an earlier premise is
-unresolved, select further spectra, geometries or inexpensive retained-state
-measurements that can resolve it; do not infer absence of a phase from a small
-inconclusive cluster. Later entanglement or modular observations retain that
-unresolved premise and cannot certify the candidate ground manifold. A study
+execution stage or a per-job measurement bundle. Distinguish the accuracy of a
+finite measurement, its conditional topological interpretation and a
+thermodynamic claim. Establishing the bulk phase is not a prerequisite for
+useful finite topological candidates; an unqualified larger state does not
+invalidate supported smaller-system observations. Conversely, missing physical
+operations or unreliable sources for the selected estimator cannot be repaired
+by calling its output conditional. At each level distinguish support, scoped
+tension and insufficient evidence. When an earlier premise is unresolved,
+select further spectra, geometries or retained-state measurements that can
+answer a consequential question at their supported scope. Review that scope
+before either extending size or ending the study. Later entanglement or modular
+observations retain unresolved premises and cannot certify the candidate ground
+manifold. Do not infer absence of a phase from an inconclusive cluster. A study
 with evidence against its proposed gapped manifold should revisit that physical
 hypothesis rather than promote downstream matrices to a TQFT identification.
 ED and DMRG may supply different parts of the same study without duplicating

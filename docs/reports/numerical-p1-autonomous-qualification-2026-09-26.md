@@ -112,15 +112,65 @@ the graded fallback, charge/norm preservation and binding-cap behavior. The
 Independent native checks on both original larger states retain bond 256
 without new truncation and satisfy the independently checked physical group
 relation to 5.8e-15. New public C receiving and autonomous follow-through on
-this increment remain pending. The unchanged previous output remains an
-explicit compressed-image measurement, not a failed physical symmetry.
+this increment are recorded separately below. The unchanged previous output
+remains an explicit compressed-image measurement, not a failed physical symmetry.
+
+Actual public C replay on `6179890e` uses the original measurement request and
+retained states, completes in 8.55 seconds with sampled peak 906.6 MB, and
+reproduces the independent complete complex matrix to 2.7e-15. It introduces
+no truncation. The uncompressed projection retains leakage 0.0415783 and
+`failed_subspace_checks`; preserving the physical operation does not close the
+two-state candidate span. The complete 10.65 GB estimate remains conservative,
+dominated by retained tensor bounds and context. This result qualifies the
+native operation, not a claim that its estimate now closely matches RSS.
+
+The old larger-cap measurement had not dispatched. It is explicitly cancelled
+because exact native inversion removes that compression refinement. The
+research context is continued on the qualified source with the original
+general task; neither the developer's exact matrix nor a scientific recipe is
+supplied. The agent reconciles the cancellation and independently repeats the
+physical-action request. Its result agrees with the receiving check and keeps
+the leakage failure. The preceding inference interruption is an operational
+transition, not a completed scientific endpoint.
+
+The continued role ends normally in 892.30 seconds. It also measures full
+projected density matrices and distinguishes local contrast from microscopic
+symmetry exchange. Its stopping analysis preserves finite spectra, state
+inaccuracy and the absence of a bulk conclusion. However, it performs no
+direct-S interpretation of the already available smaller-system MES/action
+evidence. The tool and current skill expose that route; this is a research
+decision gap rather than an absent numerical operation. The agent defers
+modular analysis until a complete larger manifold and bulk premises are
+qualified, although those are stronger claims than a conditional finite
+extraction. This endpoint therefore does not close the strict checkerboard
+acceptance item. Its useful physical findings are retained separately.
+
+The general scientific-loop wording is revised to distinguish finite
+measurement accuracy, conditional interpretation and thermodynamic inference.
+It neither prescribes a quantity or model route nor excuses unreliable inputs
+or missing physical operations. A focused retained-evidence decision test
+precedes another general follow-through; no target, successful route or
+developer's preferred answer is supplied to either. Qualification of this
+behavior remains open.
+
+The fresh fermion study independently selects native-checkpoint stops after
+reviewing energy, entropy movement and persistent truncation. Both a warm
+bond refinement and a second initial state are retained for comparison rather
+than labelled converged. While those jobs run, the agent performs distinct
+small-ED MES and geometry work. This supplies actual use of periodic review,
+safe stopping and independent work; it does not yet qualify the final study.
 
 Evidence is under `WORK/numerical-strict-release-12e85l9p`: original input audit,
 `case-002`, `category-question`, `direct-s-checker`, native-cost evidence and affected-consumer logs.
-Actual general research uses the clean immutable `945e11e3` source; focused
-development uses a separate checkout and fresh outputs with the same qualified
-environment. Original states and proof artifacts remain available. Background
-work and final delivery are still open; no remote publication is performed.
+The fermion study uses clean immutable `945e11e3`; the resumed checkerboard
+study and new ordinary gate use clean immutable `6179890e`. Documentation
+receiving uses a separate idle checkout. Original states and proof artifacts
+remain available. The superseded checkerboard context's exact duplicate history
+tree is removed after full file-hash comparison with the active continuation;
+restoration from that retained copy is recorded before reopening the old
+context. Current task inputs and the active continuation remain intact.
+Background work and final delivery are still open; no remote publication is
+performed.
 
 ## Earlier local qualification
 

@@ -378,7 +378,7 @@ at their producing scopes in the [P1 report](docs/reports/numerical-p1-autonomou
 | --- | --- | --- |
 | Physical representation and ED | Finite local spaces, shared physical chain/JW ordering, supported charges and joint translation blocks; dense/sparse/matrix-free double-precision Hermitian solves. Standard SLEPc block LOBPCG and generalized-Davidson recovery reuse retained initial spaces. Complete small ED and independent QuSpin controls qualify finite correctness. | Pair convergence, lowest-k correctness, window truncation and manifold selection remain separate. QuSpin is not a production dependency. |
 | Low-energy manifolds, GSD and gap | Adaptive windows, competing q, sector accounting, splitting/exterior-gap uncertainty and geometry-aware size analysis. | A finite candidate is not automatically topological GSD; declared scaling assumptions do not become a universal model selector or thermodynamic certificate. |
-| Finite DMRG | Native TeNPy two-site MPO/MPS calculations, retained-MPS warm starts, supported charges, orthogonality references, sweep/variance diagnostics, ED comparison and explicit native-checkpoint stopping. | Native stability does not certify state or observable accuracy. Parameters remain agent choices. Autonomous use of the explicit stop still needs qualification; saved environments, live parameter editing and out-of-core DMRG are not implemented. |
+| Finite DMRG | Native TeNPy two-site MPO/MPS calculations, retained-MPS warm starts, supported charges, orthogonality references, sweep/variance diagnostics, ED comparison and explicit native-checkpoint stopping. Actual general fermion research uses safe stops after reviewing persistent truncation and sweep output. | Native stability and safe retention do not certify state or observable accuracy. Parameters remain agent choices; saved environments, live parameter editing and out-of-core DMRG are not implemented. |
 | Entropy, TEE and dimensions | ED/native physical-region entropy, finite KP/LW subtraction, state/refinement/region/size comparisons and empirical intercept fits; target-free conditional dimensions from measured S. | Geometry and length-scale applicability remain necessary. A finite constant is not bulk TEE, and S-derived dimensions are dependent evidence. |
 | MES, S and relative T | Standard-optimizer MES with direct contraction checks, finite Gram metrics and qualified cut/action routes; complete complex comparisons retain label, vacuum, cycle, phase and leakage information. | Unidentified two-cut overlaps and graded translations are not S/T. Cross-size correspondence needs physical justification. Interacting MPS bond/MES/action precision remains consequential. |
 | Agent and runtime | One general numerical role selects ED/DMRG work, reuses states, reviews waiting/running jobs on a clock, collects original output and freezes scoped analysis. Same-host inference recovery and actual C fault/reconnection controls pass. Original toric/honeycomb exposure and endpoints are audited; checkerboard completes an unprescribed continuation with independently checked retained-state comparison. | The earlier checkerboard developer stop remains explicit. A fresh general fermion episode is running; applicable extraction and final scientific acceptance remain open. Host loss needs explicit context relaunch. |
@@ -401,8 +401,10 @@ with original finite MES/C4 evidence and a new independently checked comparison
 of the two retained larger MPS. Direct-S interpretation passes actual retained
 Hu/C receiving with its raw matrix unchanged, all four finite branches and no
 invented T. Autonomous use of that newly exposed route remains to be qualified.
-Fermion evidence qualifies signs, states, entropies and complex overlaps;
-its required applicable MES/S and general-study acceptance remain open.
+The fresh fermion study now produces finite MES/C3/S candidates checked against
+independent full ED, JW signs, graded Schmidt contractions and the physical
+rotation. Spin/vacuum/framing interpretation and general-study acceptance remain
+open; these candidates do not imply a qualified thermodynamic phase.
 No reference without a qualified T action supplies an invented T result.
 
 The prior executable `25ed806e` passed G0/G1 in 1836.46 seconds and actual
@@ -425,7 +427,16 @@ four-family acceptance requirement.
 The ordinary gate on `09c50032` is now collected successfully. Subsequent
 actual research exposes a whole-chain MPS inversion cost; the native tensor
 reversal correction passes 341 affected tests and independent small/retained
-state checks. Its public execution and final autonomous acceptance remain open.
+state checks. Actual public C replay on `6179890e` completes in 8.55 seconds,
+agrees with the independent complex matrix to 2.7e-15 and introduces no
+truncation. The nonzero 0.0415783 candidate-span leakage remains explicit.
+The old unstarted compression refinement is cancelled; the same-context agent
+continues on the qualified tool and independently reproduces this measurement.
+It reaches a normal endpoint in 892.30 seconds, but does not use the smaller
+retained finite-S route and defers it behind stronger bulk premises. This is
+an open research-decision acceptance item. The general loop now separates
+finite extraction from phase identification; actual decision qualification and
+the new ordinary gate remain open.
 
 ### Agentic Theory Research Campaign (2026-09)
 

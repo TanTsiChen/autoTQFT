@@ -59,12 +59,18 @@ without new ED or treating historical attempts as current computations.
 
 ## Choose and freeze individual experiments
 
-Choose a numerical question after reading H and the available evidence. Qualify
-the spectra, investigate an isolated candidate low-energy manifold and its size
-dependence, test its physical origin, then select discriminating topological
-measurements. Unresolved earlier premises guide follow-up questions and remain
-explicit in later interpretations. Torus multiplicity requires the appropriate
-geometry and sectors; finite-size splitting need not vanish exactly. Local
+Choose a numerical question after reading H and the available evidence. Assess
+spectral/state accuracy, candidate low-energy manifolds, size dependence and
+competing physical origins alongside the measurements that can distinguish
+them. This is an evidential order, not a requirement to establish a bulk phase
+before measuring finite topological candidates. Separate accuracy of a finite
+measurement, its conditional topological interpretation and a thermodynamic
+claim. An unresolved bulk limit or an inaccurate larger state does not erase
+usable smaller-system evidence. A missing physical operation or unreliable
+source for the selected measurement is a different limitation. Preserve each
+premise in the result and choose follow-up work at the scope it can answer.
+Torus multiplicity requires the appropriate geometry and sectors; finite-size
+splitting need not vanish exactly. Local
 order can contribute degeneracy and can coexist with intrinsic order.
 
 Use the same research loop for every supported model: identify an uncertainty
@@ -77,9 +83,10 @@ not coincide. Compare complete added costs at the needed precision, including
 missing states, sectors or sizes.
 Retained spectroscopy, direct physical actions, fixed-region entropies,
 within-span MES optimization and new path/geometry solves are work choices,
-not compulsory stages. Reuse qualified states and measurements where they
-answer the question. A justified direct modular action may be cheaper than
-TEE; existing MES/path frames can make their further analysis inexpensive.
+not compulsory stages. Reuse states and measurements at their supported scope
+before extending size or ending with unresolved questions. A justified direct
+modular action may be cheaper than TEE; existing MES/path frames can make their
+further analysis inexpensive.
 An unavailable prerequisite remains an open question, not a model refutation.
 Use existing `reason` and analysis fields to explain the choice and what the
 result changes; no model-name recipe, fixed cost score or target disclosure is

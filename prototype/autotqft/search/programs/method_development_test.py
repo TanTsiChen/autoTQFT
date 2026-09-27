@@ -2532,14 +2532,19 @@ try:
     link.write_text("changed through link")
 except PermissionError:
     denied.append("linked-input")
-assert denied == ["input", "output", "linked-input"]
+try:
+    os.link("input.txt", scratch / "input-hardlink")
+    (scratch / "input-hardlink").write_text("changed through hardlink")
+except PermissionError:
+    denied.append("hardlinked-input")
+assert denied == ["input", "output", "linked-input", "hardlinked-input"]
 assert Path("input.txt").read_text() == "immutable input"
 Path(os.environ["RESEARCH_OUTPUT"], "value.json").write_text(json.dumps(denied))
 print(scratch)
 '''
         result, files = CONFINED.isolated_python(source, {"input.txt": b"immutable input"}, ["value.json"])
         self.assertEqual(result["status"], "completed", (result, files.get("stderr.txt")))
-        self.assertEqual(json.loads(files["output-value.json"]), ["input", "output", "linked-input"])
+        self.assertEqual(json.loads(files["output-value.json"]), ["input", "output", "linked-input", "hardlinked-input"])
         self.assertGreaterEqual(result["peak_sampled_temporary_bytes"], 4096)
         self.assertFalse(Path(files["stdout.txt"].decode().strip()).exists())
         self.assertEqual([name for name in files if name.startswith("output-")], ["output-value.json"])

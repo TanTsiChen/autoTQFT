@@ -1616,7 +1616,11 @@ per entry); exceeding it is a resource stop, never a mathematical rejection.
 Inputs, installed packages and the host remain read-only. Selecting a Julia
 project selects its already installed packages; it does not permit installation,
 network access or child processes. Qualify a selected optional package through
-the actual confined method before relying on it.
+the actual confined method before relying on it. Use one selected project with
+the normal exact-verifier dependencies plus the research library; the operator
+must not need to switch projects between proposal, construction and validation.
+Import only the library needed by the method. An umbrella package that starts
+unneeded external tools is not a reason to expand execution permissions.
 
 The worker bridge separately defaults to a 3,600,000-ms **per-request**
 deadline. For a selected longer call, use the existing `--dsh-patch <file>`

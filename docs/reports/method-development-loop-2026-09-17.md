@@ -1574,3 +1574,108 @@ out of the census or removed: **450 files /212,572 lines remains unchanged**.
 Useful extensibility does not supply the still-missing sufficient whole-owner
 P1-R replacement plan. Independent receiving, that structural work and joint
 first-release duties remain open.
+
+## Direct GAP research through the existing confined method — 2026-09-27
+
+This closes a missing consumer of the preceding study, not another group
+census: the research method itself obtains exact modules from the installed
+CAS instead of receiving a developer-exported table. It is a scripted,
+source-informed qualification, not a live-LLM experiment or category discovery.
+The implementation is `cc15852b` over `3188e219`.
+
+The actual worker exposed two different execution failures before producing
+science. The original confinement allowed only named output files; ordinary
+Julia `Downloads` loading calls `mktemp`, so Oscar failed before GAP ran
+(5.883 s). `backends.confined` now owns one disposable private temporary area
+for both languages, rather than Julia preparing an unwritable directory and
+Python pointing temporary work into the result directory. The existing
+output-byte grant also bounds sampled temporary disk use, charging at least
+4 KiB per entry and never following directory symlinks. Resource exhaustion
+is a nonresult; only declared outputs are returned. Installed/source inputs,
+host files, network and child processes remain protected. No hash lock,
+package-specific permission, new execution backend or scientific predicate
+was added.
+
+With that repair, loading all of Oscar still attempted a Singular `libparse`
+child and failed after 172.084 s. This is not a reason to permit children.
+The same selected installed dependency environment, exposed by a small
+GAP/JSON/Nemo project, runs the actual needed GAP library directly. It reuses
+the existing manifest and depot; nothing is installed, the prior environment
+is unchanged, and ordinary verification returns to its existing exact project.
+The new method declares the failed one as its predecessor through the existing
+research interface. Missing optional dependencies also remain recorded
+implementation failures, with no candidate or mathematical rejection.
+
+The first complete path on `cc15852b` used GAP for module acquisition and
+the existing exact project for construction/verification. It establishes the
+data path, not yet a single-configuration runtime launch:
+
+1. Confined GAP generates the order-60 A5 multiplication/action data and
+   dimensions 1,4,5,3,3 over conductor 15: **32.640 s**, of which the reported
+   group/module work is **1.841 s**. Every supplied module coordinate agrees
+   with the earlier standard-tool input. Sampled RSS is **1,464,598,528 bytes**;
+   sampled temporary disk charge is **1,212,416 bytes**, below the selected
+   8-MiB limit.
+2. The unchanged authorized `group-modules@1` method consumes that untrusted
+   report and constructs full rank-5/multiplicity-2 data in **50.788 s**.
+   All **65 N /3,458 F /68 R** values, labels, unit and indexing match the
+   earlier independent Python reference, including the zero coordinates.
+3. Shared complete verification and retention take **41.516 s** and return
+   **`PROVED`**. Identity remains `not_computed`; the overall research outcome
+   still reports the unresolved identity rather than claiming a new class.
+4. Actual category/task/lattice-worker reads consume **14 resources /439
+   pages**, with construction, subprocesses and fresh verification prohibited
+   during reading. All **7 original result files /908,470 bytes** remain exact.
+
+The complete successful process takes **126.71 s**, maximum RSS
+**2,584,559,616 bytes**, zero swaps. The prior developer-exported path's costs
+remain in the preceding section; this is a capability improvement, not a
+claimed speedup over that path or a general finite-group performance result.
+Failed attempts are not hidden in the successful elapsed time. Complete
+category acceptance is still separate from the untrusted CAS report and
+experimental constructor.
+
+Closeout review identified the driver-side project switch as an unnecessary
+operator dependency. The final `run-unified` uses **one project for the entire
+chain**, with the ordinary verifier's Hecke/JSON/Nemo/Singular dependencies
+plus GAP, all from the already installed optional manifest. It reuses both
+recorded methods unchanged; there is no new per-stage environment interface.
+Module acquisition takes **33.969 s**, construction **53.702 s**, and complete
+verification/retention **41.436 s**. All module and N/F/R coordinates still
+agree with the independent reference. The positive path, including actual
+14-resource/439-page reads, takes **129.691 s**, preserving all **7 files
+/908,485 bytes**. Removing a zero F gives `INPUT_INCOMPLETE` (**23.629 s**);
+changing R gives `DISPROVED` (**40.260 s**). Both negative receipts reopen.
+The whole process including those controls takes **194.90 s**, maximum RSS
+**2,621,718,528 bytes**, zero swaps. This qualifies the selected consumer on
+that single environment, not every optional-package algorithm or all verifier
+domains on a new global default.
+
+Focused controls cover temporary writes/cleanup and total-resource stops,
+ordinary and symlink/hardlink input protection, undeclared outputs, Python
+and Julia host/network/child restrictions, selected manifest provenance and
+the standard-library load that reproduced the original fault. All pass.
+The broader method advertisement/loop and actual binary-input lattice
+consumer regression passes **40 tests in 1,091.142 s**. It exercised existing
+native verification and comparison, not another GAP search. Its frozen-source
+execution used a continuous terminal rather than tmux; future equivalent
+known-long runs must follow the documented tmux rule. Do not repeat this whole
+suite as a routine temporary-file check. Lifecycle, 74 scientific references,
+scoped privacy and the 20 privacy self-tests also pass.
+The existing exact-codec, mathematical verification and original-format
+boundaries are unchanged. No full G0/G1 or independent receiving is claimed.
+
+`WORK/theory-confined-gap.nOK0b3` retains the actual method programs, actual
+method attempts, complete proof/result, failed alternatives, cost summaries
+and the small project pointing to the reused environment. The tensor method
+and independent controls remain at `WORK/theory-group-modules.PhF18G`.
+All owned workers and the observer are closed. The clean 92-MiB source checkout
+and empty temporary directory were removed; actual source is recoverable from
+Git at `cc15852b`. Compressing the completed logs leaves about **11 MiB** of
+necessary results, controls, programs and launch evidence. No original category
+or shared environment was removed. Test-inclusive source is **450 /212,492**,
+a **109-line increase** over `3188e219`, not a contraction success.
+No GAP production constructor, model share, generic completion theorem,
+novelty, UMTC or microscopic realization follows. Stop this unit without
+another alternating-group sweep or package-cache optimization. Whole P1-R,
+receiving and joint release obligations remain open.

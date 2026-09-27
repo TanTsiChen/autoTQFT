@@ -41,6 +41,12 @@ Current implementation includes complete matrix method inputs and retained
 reports, [recorded construction bases for method research](docs/reports/method-development-loop-2026-09-17.md#recorded-construction-bases-reach-method-research--2026-09-27),
 typed revision/reuse feedback, on-demand structural selection,
 compact exact ring automorphisms and a single independent C6 request.
+The [direct confined-GAP consumer](docs/reports/method-development-loop-2026-09-17.md#direct-gap-research-through-the-existing-confined-method--2026-09-27)
+now obtains exact group modules inside the research method and reaches complete
+multiplicity-two N/F/R verification and actual task reads. A shared private
+temporary-work repair enables ordinary installed-library loading without host
+writes or child/network permission. This is a scripted capability qualification,
+not a new category or a new fixed-family production module.
 The [bounded correctness review](docs/reports/theory-scientific-architecture-review-2026-09-25.md)
 also qualifies exact-decision failure handling and mathematical fibre replay
 without locking historical search counters. The packet retains each change's
@@ -81,8 +87,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **450 executable sources /212,383 lines**, including tests,
-against **300 /120,000**. The outstanding **150-file /92,383-line** gap has no
+The current census is **450 executable sources /212,492 lines**, including tests,
+against **300 /120,000**. The outstanding **150-file /92,492-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.

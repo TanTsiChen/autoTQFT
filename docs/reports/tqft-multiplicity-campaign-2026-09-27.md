@@ -226,3 +226,45 @@ pentagon entries sit just above one session budget but within a standalone hour
 of verification. It is the campaign's best current route to a complete verified
 presentation of a modular category whose full data is not in the literature,
 though the modular datum itself is a known (identified) one.
+
+## Phase 2: construction and search methods (2026-09-27)
+
+After session 07 the user redirected the campaign: the goal is new methods to
+find or construct TQFTs, with attention to the structure of high multiplicity;
+a new theory is not required. Sessions from 08 onward are judged by the method
+they deliver, its reach and cost, and at least one verified category that
+proves it works.
+
+## Session 08 (2026-09-27): the modular-data sieve and cross-match
+
+Session 08 built an exact modular-data library of construction space and a
+cross-matcher, and submitted no candidate (python only, sixteen slots). The
+sieve itself remains incomplete against the brief.
+
+| Class | Base entries |
+| --- | --- |
+| Quantum groups (A1 22, A2 7, B2 7, G2 9) | 45 |
+| Diagonal-current condensations with fixed-point resolution | 16 |
+| Z2 and Z3 permutation gaugings | 16 and 6 |
+| Charge-conjugation gaugings | 12 |
+| Twisted doubles | 74 |
+| Ribbon zestings | 32 |
+
+The library holds 201 base entries with 6,688 simultaneous-Galois image
+recipes. The cross-match found 752 direct pairwise coincidences between
+different constructions, each with an explicit permutation and Galois element.
+It also found one quantum-group product match and 16 pointed-stabilized
+witnesses covering 10 base pairs. These coincidences are cheap identity
+certificates for later proofs. Only two entries are unmatched within this
+library, and neither is a novelty claim:
+
+- The Z3 permutation gauging of three G2 level 1 layers, torsor 2: rank 20,
+  multiplicity 3, c = 2/5, 549,539 F, 232,593,700 pentagon entries, global
+  dimension 225+90 sqrt 5. No campaign route builds it yet.
+- The Z3 permutation gauging of three A1 level 1 layers, torsor 2: rank 20,
+  multiplicity 2, c = 3, 33,187 F, 2,310,496 pentagon entries. It is
+  downranked because an exact tensor-factor certificate exposes a rank-10 core.
+
+Both entries passed a replay of all 8,000 Verlinde equations. Coverage gaps are
+independently conjugated layers, multi-fixed-point B2 resolution, most
+small-group cocycles, and higher-rank gauging matrices.

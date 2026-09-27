@@ -382,7 +382,7 @@ at their producing scopes in the [P1 report](docs/reports/numerical-p1-autonomou
 | Finite DMRG | Native TeNPy two-site MPO/MPS calculations, retained-MPS warm starts, supported charges, orthogonality references, sweep/variance diagnostics, ED comparison and explicit native-checkpoint stopping. Actual general fermion research uses safe stops after reviewing persistent truncation and sweep output. | Native stability and safe retention do not certify state or observable accuracy. Parameters remain agent choices; saved environments, live parameter editing and out-of-core DMRG are not implemented. |
 | Entropy, TEE and dimensions | ED/native physical-region entropy, finite KP/LW subtraction, state/refinement/region/size comparisons and empirical intercept fits; target-free conditional dimensions from measured S. | Geometry and length-scale applicability remain necessary. A finite constant is not bulk TEE, and S-derived dimensions are dependent evidence. |
 | MES, S and relative T | Standard-optimizer MES with direct contraction checks, finite Gram metrics and qualified cut/action routes; complete complex comparisons retain label, vacuum, cycle, phase and leakage information. | Unidentified two-cut overlaps and graded translations are not S/T. Cross-size correspondence needs physical justification. Interacting MPS bond/MES/action precision remains consequential. |
-| Agent and runtime | One general numerical role selects ED/DMRG work, reuses states, reviews waiting/running jobs on a clock, collects original output and freezes scoped analysis. Same-host inference recovery and actual C fault/reconnection controls pass. The new cold toric and ordered-Ising endpoints pass independent finite-scope receiving. | Earlier developer-ended episodes remain explicit. Four of the six common-head endpoints remain open; three require operational continuation after disk exhaustion. Host loss needs explicit context relaunch. |
+| Agent and runtime | One general numerical role selects ED/DMRG work, reuses states, reviews waiting/running jobs on a clock, collects original output and freezes scoped analysis. Same-host inference recovery and actual C fault/reconnection controls pass. Five common-head endpoints pass their independently checked finite scopes; the interacting passes retain concrete unresolved physical conclusions. | Honeycomb boson and final delivery remain open. Earlier developer-ended episodes and the operational continuation/storage incident remain explicit. Host loss needs explicit context relaunch. |
 | Output and feedback | Independent target comparison and actual lattice-proposer feedback preserve original measurements, all branches and uncertainty. An actual target-free finding reaches one complete verified exact category through an existing informed mathematical task, then independent physical interpretation and comparison. | Compatible witness, exact identity, unique identification and Hamiltonian realization remain distinct. No complete classification or numerical category-validity Boolean is supplied. |
 
 New research inputs hide answer-bearing names, target TQFTs and reference
@@ -403,7 +403,15 @@ independently selected initial calculations. Toric now passes with four solves,
 nineteen successful measurements plus one retained refusal, actual finite KP
 data, complete complex S/relative T, and an agent-chosen endpoint. Ordered Ising
 passes with five solves, eight checked measurements and supported conventional-
-order stopping. The other four endpoints remain open.
+order stopping. Disordered Ising now passes with six successful solves, one
+retained operational failure, nine checked measurements and seven comparisons.
+Its combined spectrum, polarization and correlation evidence supports a scoped
+high-field screening stop, with no invented trivial-category data. Checkerboard
+and honeycomb fermion now pass independent finite-computation and scoped
+unresolved-judgment receiving: all eighteen and sixteen autonomous measurements
+check respectively, including actual entropy, MES and complete complex actions.
+This does not identify a bulk TQFT or supply unavailable physical T. The honeycomb
+boson endpoint and final delivery remain open.
 Historical episodes and focused measurement successes
 provide references, not substitutes. Applicable quantities require concrete
 measurement or a specific assessed limitation, including independent entropy
@@ -415,9 +423,12 @@ three interacting-model hosts and one paramagnet result write. The original
 failures remain execution failures. Existing public research readers validate
 the interrupted checkpoints; the three hosts continue with their own original
 tasks, source and C connections, without scientific steering. One uncheckpointed
-comparison is preserved separately. Verified completed-state duplicate storage
-is coalesced while preserving all scientific bytes and paths. Detailed receiving,
-recovery and focused variance-estimation evidence is in the P1 report.
+comparison is preserved separately. A developer hardlink cleanup preserved bytes
+but broke private-input admission for one extra checkerboard entropy refinement.
+Independent copy-on-write files restore isolation; an actual C replay agrees
+with the existing autonomous entropy data within 1.86e-11. That developer check
+does not become an autonomous measurement. Detailed receiving, storage repair
+and focused variance-estimation evidence is in the P1 report.
 The additional [staged-screening audit](docs/reports/numerical-p1-autonomous-qualification-2026-09-26.md#adversarial-screening-qualification)
 adds blind general-agent controls for two gapped square-lattice Ising regimes.
 Independent full ED, adaptive low-energy, local-transition and finite-size

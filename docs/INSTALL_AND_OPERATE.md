@@ -3120,6 +3120,12 @@ Intermediate transfer copies and old checkouts are not permanent evidence by
 default. Completed DBs and original scientific evidence are not rewritten by
 this cleanup.
 
+Storage reuse must preserve input isolation as well as bytes. Use independent
+copies, including filesystem copy-on-write clones where supported, for private
+execution inputs. Hardlinks can invalidate admission even when ordinary readers
+still reopen the data. After changing archive storage, check the consuming
+preparation/submission boundary as well as public readers.
+
 At work-unit completion, handoff or PR preparation, record five short items in
 the existing note: retained evidence location; source/environment; validation
 and failures; remaining consumers; temporary-material disposition. A receiver

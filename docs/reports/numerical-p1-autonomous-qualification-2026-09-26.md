@@ -47,9 +47,11 @@ The next independent focused questions are the treatment of finite entropy
 geometry in downstream comparison and conservative workspace estimation for
 the retained native-MPS variance calculation. These can use qualified existing
 states without waiting for new studies or supplying their results to them.
-Failures discovered during E2E become focused reproductions promptly. Two
+Failures discovered during E2E become focused reproductions promptly. Five
 scientific endpoints now pass their independent finite-scope evaluation; the
-other four and final delivery remain pending. No release claim is made here.
+honeycomb boson endpoint and final delivery remain pending. The interacting
+passes qualify finite extraction and concrete unresolved judgments, not bulk
+TQFT identification. No release claim is made here.
 
 All six tasks are now prepared and launched on clean immutable `f8968e17`,
 reusing the existing qualified environment and one shared frozen checkout.
@@ -95,11 +97,18 @@ in the toric endpoint. Independent receiving now establishes:
 | --- | --- | --- |
 | Toric, 2129.68 s | Four solves, twenty measurement records and twelve comparisons. The agent resolves the four-state ground interval separately from a truncated excited multiplet, tests contractible versus winding local algebras, calculates two finite KP geometries, refines MES and extracts physical S/relative T with measured loop labels. It stops with microscopic-entropy, framing and finite-size scope explicit. | All nineteen computed measurements pass direct contractions; maximum discrepancy 8.58e-13. Independent stabilizer level counts and bit actions check every retained energy and selected vectors, with energy error at most 6.04e-13 and residual 6.23e-13. The microscopic circuits preserve the complete Hamiltonian and have the declared logical-cycle action modulo two. The original refused gate-coordinate request remains a nonresult. Public reopening retains 65 resources and leaves 100 original JSON files unchanged. |
 | Ordered Ising, 780.71 s | Five solves, eight measurements and four comparisons. The agent separates tunneling from the exterior gap across square/rectangular torus and open geometries, uses full projected local algebras and coherent branch contrasts, identifies conventional order and stops before misleading modular extraction. | All eight measurements pass direct contractions, maximum discrepancy 8.46e-14. Small complete spectra/spans agree; larger selected-vector residuals remain within 7.85e-12. Independent classical counting and binary64 Ritz evaluation verify its finite-pair min-max supplement, giving a conservative separation above 0.50065. This is neither an interval-certified full excited spectrum nor a thermodynamic theorem. Public reopening retains 51 resources and leaves 105 JSON files unchanged. |
+| Disordered Ising, 3260.76 s | Six successful solves, one retained operational failure, nine measurements and seven comparisons. Four tori and separate open squares support an isolated ground state, broad competing multiplets and conventional high-field evidence. The researcher retries the failed archive operation after resource waiting and stops from successful physical evidence. | All nine measurements pass independent contractions, maximum discrepancy 5.14e-13. Small full spectra/spans agree; larger selected-vector residuals are below 9.61e-10. Public reopening retains 69 resources and leaves 143 JSON files unchanged. Large-size prefix coverage remains empirical, short circumferences do not prove a bulk gap, and no trivial category or unmeasured TEE/S/T is assigned. |
+| Honeycomb fermion, 1162.59 s continuation | Fourteen attempted solves, thirteen computed, sixteen measurements, two sector unions and thirteen analyses across four tori. Full local algebras distinguish thin-torus sharp clustering from wider, less locally distinguishable but less isolated candidates. Actual graded KP entropies, repeated MES, two-cut overlaps and the physical sixty-degree rotation retain all complex decomposition branches and fermionic convention limits. The researcher ends with a concrete unresolved physical assessment. | All sixteen measurements pass independent binary/JW actions and graded Schmidt/matrix contractions; maximum discrepancy 7.54e-15. Small full spectra/spans agree. Independent translation characters count both complete 10626-state partitions; the earlier iterative low 32 energies agree within 2.94e-13. Complete Hamiltonian covariance and affine cycle orientation check independently. Public reopening retains 149 resources and 298 unchanged JSON files. No qualified fermionic T oracle, bulk gamma or unique physical vacuum is claimed. |
+| Checkerboard boson, 1490.01 s continuation | Twenty-eight attempted solves, twenty-one computed, eighteen measurements, two sector analyses and ten comparisons. The complete sixteen-momentum partition resolves the finite ordering question. The agent measures multiple finite KP geometries, refines MES and complete complex physical S branches, and rejects a sudden shear with large leakage rather than inventing T. It retains a promising approximately Abelian four-state hypothesis with physical limits. | All eighteen autonomous measurements pass direct contractions, maximum discrepancy 2.29e-14. Independent character counts account for all 35960 canonical states; the iterative low 32 energies agree within 3.02e-13. Hamiltonian covariance and cycle geometry validate the S rotation and reject the shear shortcut. Public reopening retains 234 resources and 514 unchanged JSON files. The developer storage incident and additional non-autonomous check below remain explicit. |
 
-Both actual input sets and mounted roles match the common candidate, with no
-prior history or developer scientific steering. Their per-case acceptance
-does not qualify the still-open interacting-model or disordered-control
-endpoints. Finite KP values are not numerical thermodynamic TEE.
+All five initial physical inputs and mounted roles match the common candidate;
+the common question and resource conditions are identical, while necessary
+statistics/filling conditions differ. No prior scientific history or developer
+scientific steering is supplied. Continuation times above cover only the
+operationally resumed host; original attempts and downtime are not erased or
+folded into those durations. Per-case receiving does not qualify the still-open
+boson endpoint or complete release. Finite KP values are not numerical
+thermodynamic TEE.
 
 During the same work unit, disk exhaustion interrupts the three interacting-
 model hosts and a disordered-control archive write. C preserves the latter as
@@ -123,6 +132,25 @@ coalesced logical bytes; this is storage reuse, not deleted scientific evidence.
 The shared environment and producing source remain in use; no other session's
 data or worktree is modified.
 
+The subsequent checkerboard cleanup coalesces another 24 collected archive
+copies, representing 26150436784 logical bytes. This exposes an operator error:
+hardlinks preserve bytes and paths but violate the executor's independent
+regular-file requirement. The final optional dense-source KP refinement is
+refused before submission. Public reopening alone did not exercise that input
+admission boundary. The error is corrected without weakening the executor:
+112 recorded paths are checked, 71 links are replaced with separate copy-on-write
+files, and all scientific bytes and protections remain unchanged.
+
+A developer-only replay then completes actual public C preparation, execution
+and collection. The same finite KP region on the complete-sector source takes
+2.85 s, peaks at 1933803520 bytes and differs from the autonomous sparse-source
+measurement by at most 1.86e-11. The original eighteen autonomous measurements
+were already valid; the refused extra refinement and original analysis remain
+unchanged. This replay is neither a nineteenth autonomous measurement nor an
+autonomous storage-recovery claim. Initial receiver path/schema/convention
+errors and a local collection-serialization error are retained separately;
+collection retries reuse the one successful C job, with no new eigensolve.
+
 The parallel charge-layout inquiry finds 330161540 possible complex entries
 at the largest 48-site variance intermediate, versus 1763704832 in the dense
 bound. This is a potential tightening, not a qualified process-peak estimate.
@@ -136,6 +164,47 @@ Packing, metadata, centering and larger-state peak qualification are still
 required before replacing the production estimate. No new sweep, variance
 algorithm, production estimate reduction or large-state variance result is
 claimed.
+
+The still-active boson study reuses its retained 4x4 MPS through bonds 128,
+256 and 512. Its energy changes by 0.06559 and 0.02741 across the two
+refinements; the latter pair has fidelity 0.20575 despite substantially closer
+selected local observables. The researcher retains state-selection and finite-
+bond uncertainty and requests independent momentum-resolved ED, explicitly
+without claiming complete momentum or ground-space coverage. Temporary physical
+memory scarcity leaves this request waiting, not scientifically unavailable.
+Independent native local-word contractions and overlaps check both actual
+comparison records within 1.78e-15. Recomputed energies using the qualified MPO
+compiler agree within 6.76e-14. This 14.31-second receiving check peaks at
+637845504 bytes and neither performs new sweeps nor certifies state accuracy.
+
+Inspection of actual inference events subsequently finds repeated quota
+failures during the resource wait: host liveness and refreshed job accounting
+did not imply successful researcher reviews. Public preflight reopens 87
+resources, then only the inference host is stopped and continued from its own
+checkpoint through the next authorized local provider configuration. The
+original C job and scientific settings remain unchanged. Actual successful
+tool calls confirm resumed evidence review, a justified ten-minute waiting
+review interval and useful analysis of retained data. The host's zero exit code
+on operator termination is not a completed scientific endpoint. No provider
+identity or selection order enters shared instructions or evidence claims.
+
+Downstream receiving also proceeds independently. Twenty-eight fresh finite-
+quantity comparisons preserve all fourteen selected observations from the new
+toric and checkerboard studies, including raw finite KP values, geometry and
+source allowances, complete complex matrices and every vacuum branch. Explicit
+evaluator-only correspondence hypotheses exercise both cycle directions;
+thermodynamic gamma and unsupported physical regimes remain unset. Public
+receiving of the existing consequential feedback episode preserves 302 original
+numerical resources, nine quantity comparisons and all 649 protected files,
+without loading states or rerunning agents. The existing target-free category
+question also reopens one complete verified witness and two four-branch
+comparisons. This qualifies the unchanged handoff behavior; it is not a new
+autonomous discovery or a category-identity claim.
+
+The ordinary G0/G1 gate is running on the same clean immutable `f8968e17`
+used by all six studies. Documentation-only receiving updates do not alter
+those running scientific instructions or numerical kernels. Gate completion,
+the remaining autonomous endpoint and final local delivery are still pending.
 
 ### Adversarial screening qualification
 

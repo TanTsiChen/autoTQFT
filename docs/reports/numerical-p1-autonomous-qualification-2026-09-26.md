@@ -44,6 +44,42 @@ Failures discovered during E2E become focused reproductions promptly. The six
 scientific endpoints and independent evaluation are still pending; no release
 claim is made here.
 
+All six tasks are now prepared and launched on clean immutable `f8968e17`,
+reusing the existing qualified environment and one shared frozen checkout.
+The nine actual host mount/isolation controls pass in 3.38 seconds. Physical
+inputs and filling conditions match the pinned originals; no states/history,
+model names, TQFT answers or model-specific next steps are supplied. The actual
+mounted role bytes match that candidate in every context. Each has begun
+independently selected ED, with subsequent measurements and waiting work
+managed through the existing tools. These are startup observations, not passes.
+Cases 014--019 under `WORK/numerical-strict-release-12e85l9p` retain the inputs,
+run logs and evaluator-only references; the latter never enter task resources.
+
+The superseded fermion episode on `945e11e3` is developer-ended after 20893.43
+seconds. At that point no solver is running and its sole pending variance job
+has not dispatched. The public control/collection route cancels and collects
+that job; a separate developer-owned analysis reopens 159 resources without a
+new numerical calculation. Original states, measurements and researcher history
+remain intact. This endpoint is explicitly not autonomous. A first closeout
+call incorrectly supplied review-only notes to cancellation and was refused;
+the corrected public call succeeds. Its duplicate failed execution staging
+is removed only after full byte comparison, reclaiming 588853315 logical bytes,
+with exact restoration metadata retained.
+
+Independent focused work proceeds during the new campaign. The actual three
+finite KP outputs from the earlier positive control pass public target
+comparison without changing their raw values, source allowances or geometry
+obligations; thermodynamic gamma remains unset and no phase is inferred.
+Separately, retained 48-site, maximum-bond-512 native-MPS variance planning
+takes 7.85 seconds and reports a dense leg-size upper estimate of 176853651170
+bytes, dominated by 141096386560 bytes of double-MPO workspace. Inspection of
+the installed native variance implementation confirms the double-MPO tensor
+sequence underlying that bound. The planning process peak of 322191360 bytes
+does not measure the actual variance contraction, which was not run. Charged
+block structure may permit a tighter justified estimate; do not replace the
+bound with a guessed factor or turn it into a physical rejection. That focused
+question remains distinct from the six autonomous acceptance results.
+
 ### Adversarial screening qualification
 
 The subsequent implementation makes the scientific order explicit in the
@@ -109,7 +145,8 @@ deferred; the current gapped cases do not qualify gapless-phase recognition.
 neutral seed states, receiving scripts/results and the earlier invalid test's
 scope record. The existing environment and source checkout are reused; no new
 checkout or environment copy was made. Test jobs and passive watchers are
-closed, while the separate ongoing fermion study retains its own dependencies.
+closed. At that checkpoint the separate fermion study remained active; its
+subsequent developer closeout is recorded above.
 
 The staged-screening audit adds two fresh general tasks for the square-lattice
 transverse-field Ising Hamiltonian, `H = -sum ZZ - h sum X`, with Pauli
@@ -281,13 +318,13 @@ The [native-cost follow-through](numerical-native-job-cost-2026-09-17.md#follow-
 also closes two proved workspace overcounts with native/full-ED controls,
 216 affected tests and an actual retained-state C replay. Separately, direct-S
 interpretation, its ED/native and comparison consumers, and the coordinate-view
-change pass 441 affected tests in 257.12 seconds. The original live fermion
-general study and current-capability autonomous follow-through remain pending. No four-family strict
+change pass 441 affected tests in 257.12 seconds. At that checkpoint the original
+fermion general study and current-capability autonomous follow-through remained pending. No four-family strict
 release acceptance is inferred from these focused results.
 
 The ordinary G0/G1 gate on `09c50032` passes in 2444.12 seconds. Actual C
 collection confirms unchanged source, stopped processes and sampled peak
-3,894,181,888 bytes. The live fermion study produces applicable finite complex
+3,894,181,888 bytes. That fermion study produces applicable finite complex
 C3/S candidates; independent full ED, JW word action, Cartesian rotation and
 graded Schmidt checks reproduce its original 3x3 measurements. This does not
 settle its physical vacuum, spin/framing interpretation or study endpoint.
@@ -407,10 +444,10 @@ episode: all nine comparisons, 302 original numerical resources and 649
 protected files remain unchanged. Temporary handoff staging is removed. This
 reuses the actual qualified proposer response, including its original
 post-freeze comparison CLI failure; it is not another E2E campaign or a new
-autonomy claim. The strict fermion endpoint and final unified receiving remain
-open.
+autonomy claim. At that checkpoint the strict fermion endpoint and final
+unified receiving remained open; current six-case acceptance is recorded above.
 
-The fresh fermion study independently selects native-checkpoint stops after
+That fermion study independently selects native-checkpoint stops after
 reviewing energy, entropy movement and persistent truncation. Both a warm
 bond refinement and a second initial state are retained for comparison rather
 than labelled converged. While those jobs run, the agent performs distinct

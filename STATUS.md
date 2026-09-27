@@ -381,7 +381,7 @@ at their producing scopes in the [P1 report](docs/reports/numerical-p1-autonomou
 | Finite DMRG | Native TeNPy two-site MPO/MPS calculations, retained-MPS warm starts, supported charges, orthogonality references, sweep/variance diagnostics, ED comparison and explicit native-checkpoint stopping. Actual general fermion research uses safe stops after reviewing persistent truncation and sweep output. | Native stability and safe retention do not certify state or observable accuracy. Parameters remain agent choices; saved environments, live parameter editing and out-of-core DMRG are not implemented. |
 | Entropy, TEE and dimensions | ED/native physical-region entropy, finite KP/LW subtraction, state/refinement/region/size comparisons and empirical intercept fits; target-free conditional dimensions from measured S. | Geometry and length-scale applicability remain necessary. A finite constant is not bulk TEE, and S-derived dimensions are dependent evidence. |
 | MES, S and relative T | Standard-optimizer MES with direct contraction checks, finite Gram metrics and qualified cut/action routes; complete complex comparisons retain label, vacuum, cycle, phase and leakage information. | Unidentified two-cut overlaps and graded translations are not S/T. Cross-size correspondence needs physical justification. Interacting MPS bond/MES/action precision remains consequential. |
-| Agent and runtime | One general numerical role selects ED/DMRG work, reuses states, reviews waiting/running jobs on a clock, collects original output and freezes scoped analysis. Same-host inference recovery and actual C fault/reconnection controls pass. Original toric/honeycomb exposure and endpoints are audited; checkerboard completes an unprescribed continuation with independently checked retained-state comparison. | The earlier checkerboard developer stop remains explicit. A fresh general fermion episode is running; applicable extraction and final scientific acceptance remain open. Host loss needs explicit context relaunch. |
+| Agent and runtime | One general numerical role selects ED/DMRG work, reuses states, reviews waiting/running jobs on a clock, collects original output and freezes scoped analysis. Same-host inference recovery and actual C fault/reconnection controls pass. Original toric/honeycomb exposure and endpoints are audited; checkerboard completes an unprescribed continuation with independently checked retained-state comparison. | Earlier developer-ended episodes remain explicit. Six fresh common-head studies are now running; final scientific acceptance remains open. Host loss needs explicit context relaunch. |
 | Output and feedback | Independent target comparison and actual lattice-proposer feedback preserve original measurements, all branches and uncertainty. An actual target-free finding reaches one complete verified exact category through an existing informed mathematical task, then independent physical interpretation and comparison. | Compatible witness, exact identity, unique identification and Hamiltonian realization remain distinct. No complete classification or numerical category-validity Boolean is supplied. |
 
 New research inputs hide answer-bearing names, target TQFTs and reference
@@ -396,7 +396,9 @@ Current release acceptance requires six fresh complete autonomous studies on
 one clean common candidate: the four pinned Hu models plus ordered/disordered
 gapped Ising. All begin from H under the revised general screening/extraction
 role, without retained states or prior researcher history. Those six acceptance
-results remain open; historical episodes and focused measurement successes
+results remain open. All six have started on clean immutable `f8968e17`, with
+actual role bytes checked and independently selected initial calculations.
+Historical episodes and focused measurement successes
 provide references, not substitutes. Applicable quantities require concrete
 measurement or a specific assessed limitation, including independent entropy
 evidence where useful. Gapless controls remain deferred. Independent focused
@@ -428,10 +430,14 @@ invented T. A subsequent general episode now autonomously performs that
 extraction, independent MES-search refinement and a physical-cut stress test,
 then chooses a scoped endpoint. All five new measurements pass independent
 receiving; this closes the finite-S follow-through item, not a bulk-phase claim.
-The fresh fermion study now produces finite MES/C3/S candidates checked against
+The earlier fermion study produces finite MES/C3/S candidates checked against
 independent full ED, JW signs, graded Schmidt contractions and the physical
 rotation. Spin/vacuum/framing interpretation and general-study acceptance remain
-open; these candidates do not imply a qualified thermodynamic phase.
+open; these candidates do not imply a qualified thermodynamic phase. That
+episode is developer-ended when superseded by the new acceptance campaign;
+its sole queued, undispatched variance job is cancelled and collected through
+the public tools. Its original states remain available for focused evaluation,
+and its developer closeout is not an autonomous endpoint.
 No reference without a qualified T action supplies an invented T result.
 
 The prior executable `25ed806e` passed G0/G1 in 1836.46 seconds and actual
@@ -472,7 +478,7 @@ repeatability from finite-region effects and chooses a supported stop. All
 324 public files reopen, with 331 original JSON files unchanged; independent
 contractions validate the new MES entropies, physical actions and every complex
 S branch. The ordinary G0/G1 gate on `6179890e` is collected successfully.
-The fermion endpoint and final unified receiving remain open.
+The six new common-head endpoints and final unified receiving remain open.
 
 ### Agentic Theory Research Campaign (2026-09)
 

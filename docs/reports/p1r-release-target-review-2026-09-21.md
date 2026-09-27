@@ -1435,3 +1435,77 @@ including tests. The full **152-file /94,191-line** gap remains. No extra
 checkout, environment or persistent scientific data was created. Conclude
 this bounded retirement; it is neither a high-multiplicity capability gain
 nor a sufficient whole-responsibility replacement plan.
+
+## Existing-library constructor eligibility — 2026-09-27
+
+At theory source `1ce62c67`, a bounded experiment evaluates
+[TensorCategories.jl](https://github.com/TensorCategories/TensorCategories.jl/tree/5e55c0cf938e8902d36033dc670b0365d34e0e42)
+as an alternative complete mathematical constructor, not a replacement for
+trusted acceptance. The isolated project uses TensorCategories 0.7.2 at that
+revision, Oscar 1.8.2, Nemo 0.56.1 and Julia 1.12.6. It reuses the package
+cache and installs additional library dependencies there; the qualified
+project, verifier, runtime agent grants and production dependencies are unchanged.
+
+The actual consumer is `Rep(A4)` over the exact cyclotomic field of order three:
+`representation_category` -> `skeletonize` -> complete F/R export -> the existing
+`closed_object` braided verifier -> persistence and reopening. No missing-data
+solve, new acceptance adapter, schema or evidence store is introduced. The
+library's explicit
+[Bonderson symbol convention](https://github.com/TensorCategories/TensorCategories.jl/blob/5e55c0cf938e8902d36033dc670b0365d34e0e42/src/TensorCategoryFramework/SixJCategory/FusionCategory.jl#L1831)
+maps its left/right multiplicity indices to the existing matrix specification;
+the historical column-major dictionary is not interpreted by a naive key
+permutation. Values use an exact positive-imaginary third root of unity and
+the existing exact codec, never floating-point recognition.
+
+The library produces rank four /maximum multiplicity two, with **19** nonzero
+N channels, **178 F /22 R coordinates**, including unit coordinates and **50
+zero F /2 zero R values**. The unchanged native verifier proves the complete
+braided presentation, including both hexagons on all 94 path-space blocks.
+Its nonunit domain is the same size, 123 F /15 R, as the existing constructor's
+domain. This is not byte equality or a proved gauge equivalence between the
+two presentations, a novelty result, or physical qualification.
+
+| Complete existing consumer | Result | Fresh acceptance seconds |
+| --- | --- | ---: |
+| Existing generator-derived Rep(A4) | `PROVED` | 27.602 |
+| Library-derived complete matrix presentation | `PROVED` | 27.362 |
+| Library output with one nonunit F entry removed | `INPUT_INCOMPLETE`, 122/123 F entries | 18.264 |
+| Library output with the rho-rho-to-unit R entry changed to 2 | `DISPROVED`, explicit matrix hexagon failure | 27.480 |
+
+All four original execution records reopen successfully. The library also
+passes its own exhaustive exact pentagon and both-hexagon checks; those do not
+replace our independent ordinary consumer or its additional predicates.
+The four-consumer process takes 101.58 seconds, reports 2,003,140,608-byte
+maximum RSS and zero swaps. No full gate or model study is rerun.
+
+On this one case, the existing Python construction takes **0.050 s**. Library
+skeletonization takes **15.378 s**, its own coherence checks **0.812 s** and
+complete export **0.720 s**. The successful library process, including loading,
+group/field initialization and JIT work, takes **56.27 s**, maximum RSS
+**5,241,995,264 bytes**, zero swaps. These are measured first calls, not a warmed
+throughput comparison or a high-rank extrapolation. The preceding first-load
+attempt takes 307.12 seconds including dependency precompilation, then stops
+on a probe-only namespace mistake before constructing a category. Correcting
+the probe to call `Oscar.alternating_group` resolves it; this is not a library
+or scientific defect. Installation time is not included in those measurements.
+
+**Decision:** the existing complete-data boundary accepts this external
+genuine-multiplicity producer without new framework code. Do not adopt it as
+the replacement for `completion/representations.py` on this evidence. That
+owner additionally handles twisted/coherent constructions, selected doubles,
+quotient lineage and same-gauge group/module/basis delivery, none qualified by
+this experiment. The library's
+[generic characteristic-zero Hom implementation](https://github.com/TensorCategories/TensorCategories.jl/blob/5e55c0cf938e8902d36033dc670b0365d34e0e42/src/Examples/GroupRepresentations/GroupRepresentations.jl#L881)
+also uses a dense generator-equation system; it does not by itself preserve
+our selected charge/monomial reductions. This source observation is not a
+measured large-case performance verdict. Its pentagon/hexagon methods alone
+are not the complete input, rigidity, invertibility and retained-proof owner.
+
+Conclude this candidate, without an automatic larger benchmark, production
+adapter or new receiving obligation. Reopen for a named missing construction
+or credible whole-responsibility replacement, not to accumulate known cases.
+No executable file/line saving is claimed; the whole-gap plan remains open.
+`WORK/theory-library-probe.eWudmEom` retains the small drivers, project/manifest,
+complete inputs, four original execution records and logs. The worker and its
+single observer are closed; no extra source checkout was created, no canonical
+DB was changed, and no other owner's project or worktree was modified.

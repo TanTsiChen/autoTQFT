@@ -152,6 +152,14 @@ No production adapter or dependency is added; no exact category result or
 source saving is claimed. This candidate is closed, not an automatic tuning
 campaign or evidence that the outstanding whole-owner plan is sufficient.
 
+The [existing-library constructor probe](docs/reports/p1r-release-target-review-2026-09-21.md#existing-library-constructor-eligibility--2026-09-27)
+delivers complete TensorCategories Rep(A4) matrix data through the unchanged
+exact verifier and retained reader; incomplete-F and wrong-R controls pass.
+This demonstrates external-producer interoperability, not a qualified whole
+constructor replacement: the selected case costs more and does not cover the
+existing twisted/quotient or same-gauge metadata responsibilities. No live
+adapter, production dependency, executable saving or new release gate is added.
+
 ### Receiving and shared baseline
 
 Actual accepting commits, rather than sender tests, establish receiving.

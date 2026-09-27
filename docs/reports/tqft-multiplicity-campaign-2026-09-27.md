@@ -488,3 +488,29 @@ near-group system probably needs Izumi's own equations in the Cuntz
 parametrization, not a reduced pentagon system. For the cubic ring, the next
 step is to solve and recognize the untouched 19,239 variables, not to refine
 the block.
+
+## Session 17 (2026-09-28): a family finder for near-group categories
+
+Session 17 replaced the pentagon system of the near-group ring G + |G|, which
+generic search had failed on three times, with Izumi's structural system. The
+method, `izumi-fourier-elimination` v2, enumerates bicharacters and quadratic
+refinements. It then applies conjugate-Fourier elimination and solves and
+replays the moment equations exactly in quadratic towers.
+
+| G | Solutions modulo Aut(G) | Field | F required |
+| --- | --- | --- | --- |
+| Z2 | 2 | Q(zeta_24), degree 8 | 66 |
+| Z3 | 2 | Q(zeta_12, sqrt((3+sqrt 21)/6)), degree 16 | 263 |
+| Z4 | 2 | Q(zeta_8, sqrt(-(1+i)/2)), degree 8 | 698 |
+| Z2 x Z2 | 1 | Q(zeta_8), degree 4 | 698 |
+| Z5 | at least 1 (search incomplete) | Q(zeta_5), degree 4 | 1,497 |
+
+All retained solutions passed an exact residual replay, and the search over the
+four groups of order at most 4 took 10.9 s. The counts are solutions of the
+implemented system, not equivalence classes of categories. The step from a
+Cuntz solution to F-symbols was not implemented, so no near-group category or
+centre was emitted or proved. The comparison target for the Z3+3 centre, the G2
+level 3 x A2 level 1 data, was generated independently: rank 18, multiplicity
+2, 274,643 F and 82,601,046 pentagon entries, within one validate call. The
+Izumi system is small in unknowns (n complex b variables) but has n^2+n moment
+equations, and the complete F count grows as n^4+7n^3+n^2-6n+2.

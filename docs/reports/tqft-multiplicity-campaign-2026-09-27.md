@@ -324,3 +324,37 @@ multiplicity-free parent: the parent-to-local pentagon reduction is about 130
 times for A1 levels 16, 20 and 24. The method therefore trades a
 multiplicity-bearing Racah computation for multiplicity-free recoupling plus a
 local projection.
+
+## Session 11 (2026-09-28): a ring-only junction-symmetry solver
+
+Session 11 built the campaign's first method that finds a braided category from
+its fusion ring alone rather than constructing it from a parent. The method,
+`ring-junction-elimination` v2, takes a fusion ring and optional twists. It
+fixes the gauge of each multiplicity space by its rotation and braid
+eigenvalues, imposes those eigenvalues as constraints, and eliminates the
+pentagon and hexagon systems exactly by sparse elimination with a bounded
+Groebner backend.
+
+The multiplicity anatomy of the proved categories set the method's limits:
+
+- In the rank-4 multiplicity-2 controls the rotation acts trivially and the
+  braid spectra are simple ({±1} or {±i}), so the junction lines are fixed up
+  to phases.
+- In session 07's rank-6 category, R^{33}_2 = -1 on a 2-dimensional space
+  leaves a residual U(2) gauge, while R^{33}_3 has eigenvalues {omega, -omega}
+  and fixes the lines.
+- In the multiplicity-3 Fibonacci-neutral sector the braid eigenvalues
+  {zeta_10, -zeta_10, -zeta_10} leave U(1) x U(2). The Z3 insertion splits the
+  three lines but does not commute with braiding, so no simultaneous eigenbasis
+  exists.
+
+| Ring | Unknowns (raw, branch, remaining) | Result |
+| --- | --- | --- |
+| Rep(A4) ring, rank 4, multiplicity 2 | 138, 61, 0 | Solved blind in 0.25 s over Q(zeta_3); PROVED in 37 s; EQUIVALENT to the regenerated control by compare_matrix |
+| The same ring, three-fermion crossing | 138, 61, 0 | Solved blind in 0.29 s; PROVED in 36 s; EQUIVALENT to its control |
+| Fibonacci-neutral Z3 sector, rank 8, multiplicity 3 | 20,493 to 20,235 | Stopped at the implementation's partial-system gate; no solution |
+| Near-group Z3+3, rank 4, multiplicity 3 | 263, 207, 66 with 1,149 residual equations | Groebner elimination over Q(sqrt 21, sqrt -3) exhausted its 2,205 s budget; unresolved, not a nonexistence result |
+
+The demonstrated reach is rank 4 with multiplicity 2. Degenerate braid spectra
+and non-commuting junction actions are what prevent a universal canonical
+basis at multiplicity 3.

@@ -363,7 +363,88 @@ or measurements, so even a sound recommendation cannot qualify executed
 research. Baseline and revised-role outcomes must be received separately;
 the release remains open.
 
-### First-release local closeout
+Both baseline and revised-role focused decision controls now finish and pass
+public receiving, with no new solves or measurements. The ordered-Ising review
+stops at the supported conventional-order finding under either role; it does
+not fabricate TEE or modular data. Both fermion reviews recommend continuing
+the original investigation, rather than interpreting the focused test's
+no-solve restriction as a physical reason to stop. The baseline therefore
+already demonstrates reflective reasoning that its original autonomous
+trajectory did not reliably apply. These individual observations do not
+establish a statistical or causal effect of the role change.
+
+The revised fermion review also executes a mixed-source comparison of the four
+retained complete canonical spectra and two unexecuted 5x3, N=5 momentum-block
+preflights. The iterative path forecasts 2522964048 bytes; the full-spectrum
+archive alternative forecasts 61176720208 bytes, including restored physical
+states. It explicitly requires all relevant momentum blocks, source coverage,
+selected-observable precision and sequential reassessment before wider growth.
+Its proposed calculation addresses an intermediate physical uncertainty and
+need not alone prove a two-dimensional phase. Public receiving preserves all
+ten original JSON files and resolves all three report links. This qualifies
+actual planning and retained analysis, not execution of that proposed study.
+The four focused agent runs take 435.50, 709.84, 553.55 and 867.92 seconds;
+the initial provider-limit attempts before any scientific response remain
+operational nonresults. Evidence is in `decision-002` through `decision-005`
+under the existing work root.
+
+A separate exact-integer audit checks ten successful declared cycle actions
+against their actual MES cuts. Direct-S cycles have square minus identity and
+the appropriate oriented cut intersection. Each declared `U*S^-1` action has
+a primitive parabolic U that fixes the MES cycle. The boson C3 and fermion C6
+operations retain their different shear directions; the checkerboard C4
+operation supplies S, not T. Existing independent Hamiltonian/action and full
+complex-matrix receiving remains necessary. This word/cut check does not
+establish a ground manifold, vacuum, spin structure or physical TQFT. No new
+production validator or transport mechanism is introduced.
+
+The six replacement studies are launched on clean immutable `96ab8230`, using
+the same general question and original physical inputs, with no states,
+history, model names, reference answers or evaluator criteria. Their new
+outputs are `case-020` through `case-025`; all acceptance remains pending.
+Ordinary G0/G1 runs separately through C on that same commit. The developer
+continues independent focused work while the studies run. The old six-case
+observations below are historical evidence, not the new campaign or current
+release authority.
+
+All six replacement studies actually begin with small ED. During the new boson
+study, the researcher also performs matched 3x2 ED/MPS calibration before its
+larger MPS work, then warm-refines the small state and tests standard exact
+local diagonalization. Independent complete 220-dimensional ED and full native
+ket contractions receive the three selected calibration comparisons in 1.130
+seconds: spectral discrepancy is 2.58e-14 and overlap/energy discrepancies are
+at most 3.34e-15. The ground-ray distances remain about 0.0120, 0.00948 and
+0.00751, while doublet-span distances are 2.75e-6, 5.65e-6 and 4.48e-6. Native
+sweep stability remains false. Thus the observed distinction between single-ray
+selection and span accuracy is real; neither increasing sweeps nor choosing an
+exact local solver has completed global state convergence. This is a selected
+ongoing-study observation, not acceptance of its larger state or endpoint.
+
+The focused fermion review's actual mixed comparison also checks independently
+against raw source spectra for all 24 selected size/prefix pairs, with zero
+subtraction discrepancy. Exact translation characters give three 9502-state
+and twelve 9500-state blocks for the proposed 5x3 N=5 example, summing to its
+142506-dimensional canonical space. No proposed eigensolve is qualified by
+these bookkeeping/arithmetic checks.
+
+Independent runtime work revisits the demonstrated native/ED overlap
+overestimate. A representative contraction profile reuses the original
+bond-128 MPS and ED frame, with a 30-GB full-workspace reservation and existing
+C waiting semantics. The bond-512 structural count alone is not a safe basis
+for lowering the whole-job estimate or repeating that larger contraction.
+The profile is pending; no production estimator or scientific state changes.
+
+A low-disk observation also triggers bounded lifecycle work while computation
+continues. Sixteen duplicate archives from stopped, collected checkerboard C
+jobs pass complete hash checks and are replaced by private copy-on-write
+clones of their retained results. All scientific bytes, paths, modes and
+single-link isolation remain intact. The original study reopens all 234 public
+resources in 35.438 seconds. The 20694848608 logical duplicate bytes are not a
+claim of equal recovered physical capacity; observed free space remains small
+and requires monitoring. No active job or original scientific evidence is
+deleted.
+
+### Withdrawn first-release closeout: historical evidence
 
 The six cold studies complete on the same clean scientific candidate
 `f8968e17`, with the same general research question and staged role. They
@@ -867,9 +948,10 @@ performed.
 
 ## Earlier local qualification
 
-The first numerical release is locally qualified for accurate finite ED/DMRG
-observations, applicable topological-data extraction and useful target-blind
-research. The four-family controls, representative complete studies and actual
+The earlier local qualification covers finite ED/DMRG observations, applicable
+topological-data tools and representative target-blind research. It does not
+close the current strict first-release requirements. The four-family controls,
+representative complete studies and actual
 comparison-to-lattice-proposer feedback have their independent receiving below.
 Final ordinary checks pass on `25ed806e`. This does not certify a thermodynamic
 phase or autonomous extraction for every Hamiltonian; exact controls do not
@@ -1096,5 +1178,6 @@ while the ordinary gate's source stays immutable through its completed run.
 After collection and a process check, the ended expanded gate checkout is
 removed; its actual source and all preceding producing commits remain
 Git-recoverable. The built delivery checkout and qualified shared environment
-remain available. This is local numerical release qualification, not remote
-publication or a whole-project release.
+remain available. This is the earlier finite-scope local qualification, not
+the current strict release acceptance, remote publication or a whole-project
+release.

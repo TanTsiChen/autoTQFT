@@ -373,6 +373,13 @@ topological-extraction obligations. The original task is reopened with its
 full [acceptance requirements](docs/ROADMAP.md#strict-numerical-release-acceptance)
 unchanged. See the [acceptance correction](docs/reports/numerical-p1-autonomous-qualification-2026-09-26.md#acceptance-correction).
 
+The composition repair and paired focused decision reviews now pass at their
+stated scopes. The fermion reviewer recommends a concrete costed continuation;
+the ordered control still justifies early stopping. These are retained-evidence
+reviews, not cold research qualification. Six replacement studies and ordinary
+G0/G1 are running on clean immutable `96ab8230`; all six acceptance decisions
+and overall release remain pending.
+
 | Capability | Qualified implementation and evidence | Remaining boundary |
 | --- | --- | --- |
 | Physical representation and ED | Finite local spaces, shared physical chain/JW ordering, supported charges and joint translation blocks; dense/sparse/matrix-free double-precision Hermitian solves. Standard SLEPc block LOBPCG and generalized-Davidson recovery reuse retained initial spaces. Complete small ED and independent QuSpin controls qualify finite correctness. | Pair convergence, lowest-k correctness, window truncation and manifold selection remain separate. QuSpin is not a production dependency. |
@@ -390,7 +397,7 @@ informed results remain evidence with their original exposure, not blind tests.
 Memory estimates coordinate concurrent jobs; temporary scarcity means waiting,
 and time estimates trigger scientific review rather than automatic termination.
 
-All six fresh studies start from H under the same revised general role on
+The original six studies started from H under the same general role on
 clean immutable `f8968e17`, without prior states/history, answer-bearing model
 names or TQFT targets. Toric actually measures finite KP entropies, MES,
 complete complex S and relative T; all nineteen computed measurements check

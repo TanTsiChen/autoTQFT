@@ -1277,11 +1277,18 @@ The immediate execution order is:
    future questions or a generic finite-size caveat is not a stopping rationale.
    Keep gap/splitting, entropy regions and modular-action geometry distinct;
    require no fixed size ladder, universal scaling fit or target-specific recipe.
+   Paired retained-evidence reviews now support concrete continued fermion
+   planning and conventional-control stopping. Their unexecuted recommendations
+   do not replace the cold autonomous studies.
 4. Close the actual geometry/action and ED/MPS measurement gaps with focused
    numerical and behavior controls, then perform the originally required
    common-candidate autonomous receiving. Consequential behavior changes need
    the six fresh studies; documentation corrections alone do not launch them.
    Independent focused development continues during any long E2E.
+
+Six replacement cold studies and ordinary G0/G1 are now running on common clean
+`96ab8230`. Existing qualified small ED/MPS and physical-action controls are
+reused at their actual scopes; all new autonomous acceptance is pending.
 
 The approved follow-through began at local numerical delivery `7afc78d1`.
 Its finite-method and representative-study evidence remains a reference to

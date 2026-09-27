@@ -72,8 +72,10 @@ common finite-symmetry worker, constructors and retained-category bridge.
 
 `autotqft.search.quantum_group` owns the A1 and fixed odd-metaplectic
 `so(5)_2` parameter routes. `autotqft.completion.quantum_group` materializes
-their exact formulas through the shared Julia process adapter. The fixed
-SO(5) point is not a general metaplectic solver. Both use ordinary complete
+their exact formulas through the shared Julia process adapter, returning the
+complete `spec@v3` directly. Completion checks its shape and selected fusion
+domain once; producer flags and duplicate coverage reports are not proof.
+The fixed SO(5) point is not a general metaplectic solver. Both use ordinary complete
 verification, identity and retained reads; no family label supplies validity.
 
 For complete supplied data or constructions beyond the built-in menu, use

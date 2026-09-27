@@ -266,7 +266,7 @@ class DshWorkerTest(unittest.TestCase):
                     worker = WORKER.Worker(root, "symmetry")
                     row = worker.dispatch("symmetry.propose", {
                         "family": family, "slots": 1, "point_ordinals": [1]})["candidates"][0]
-                    with patch.object(MATERIALIZER, "_native_primary", side_effect=failure):
+                    with patch.object(MATERIALIZER, "_native_spec", side_effect=failure):
                         result = worker.dispatch("symmetry.validate", {
                             "candidate_record_id": row["candidate_record_id"]})
                     self.assertEqual(result["outcome"], "unresolved", result)

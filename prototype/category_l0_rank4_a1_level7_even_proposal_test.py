@@ -76,7 +76,7 @@ def main():
     target = targets[0]["input_spec"]
     assert target["labels"] == ["1", "2", "3", "4"] and target["unit"] == "1"
     assert not target["F"] and not target["R"]
-    parent = A1.generate_primary(7)["spec"]
+    parent = A1.generate_a1(7)
     assert parent["labels"] == [str(index) for index in range(8)]
     assert parent["unit"] == "0" and parent["ring"] == "A1-level-7-fusion-ring"
     subsets, fibres, proposals = complete_target_transports(parent, target)
@@ -97,8 +97,8 @@ def main():
         30, 335, 23)
     # Reproduce the whole supplied-data derivation without regenerating the
     # parent; this is mathematics, not an extra persisted-proposal reader.
-    original_generate = A1.generate_primary
-    A1.generate_primary = lambda *_args, **_kwargs: (_ for _ in ()).throw(
+    original_generate = A1.generate_a1
+    A1.generate_a1 = lambda *_args, **_kwargs: (_ for _ in ()).throw(
         AssertionError("subcategory output replay regenerated the parent"))
     try:
         assert complete_target_transports(parent, target) == (subsets, fibres, proposals)
@@ -108,7 +108,7 @@ def main():
         _must_fail(lambda: SUBCATEGORY.restrict_spec(parent, proposal["source_subset"],
             label_map={a: "same" for a in proposal["source_subset"]}))
     finally:
-        A1.generate_primary = original_generate
+        A1.generate_a1 = original_generate
 
     raw = CI.canonical_bytes(spec)
     reference = REFERENCE.build(

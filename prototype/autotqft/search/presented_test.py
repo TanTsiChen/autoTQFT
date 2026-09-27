@@ -356,7 +356,7 @@ class StructuredBoundaryTest(unittest.TestCase):
         quantum = COMPLETION.QUANTUM_GROUP
         for parameter in (quantum.A1.build_parameter(level=1), quantum.SO5.build_parameter()):
             with self.subTest(schema=parameter["schema"]):
-                with patch.object(quantum.MATERIALIZER, "_native_primary", return_value={}), \
+                with patch.object(quantum.MATERIALIZER, "_native_spec", return_value={}), \
                         self.assertRaises(COMPLETION.FiniteSymmetryCompletionUnavailable) as caught:
                     COMPLETION.complete_parameter(parameter)
                 self.assertEqual(VALIDATE.classify(caught.exception)[0], "unresolved")

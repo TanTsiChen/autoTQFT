@@ -817,7 +817,7 @@ end
               hexagon_rows
     end
 
-    spec, _, _ = build_a1_spec(1)
+    spec = build_a1_spec(1)
     _with_spec(spec) do path
         ordinary = Verify.verify_closed_scalar_object(path)
         @test ordinary.fusion[1] == :PROVED
@@ -1131,7 +1131,7 @@ end
 
     # Compare the complete public verifier, including original completeness and
     # rigidity, with QQBar. A supplied image must not select fewer equations.
-    ising,_,_=build_a1_spec(2)
+    ising=build_a1_spec(2)
     ising["indexing"]="multiplicity@v2"
     ising["F"]=Dict(key*"|1|1|1|1"=>value for (key,value) in ising["F"])
     ising["R"]=Dict(key*"|1|1"=>value for (key,value) in ising["R"])

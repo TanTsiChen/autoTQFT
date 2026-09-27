@@ -54,7 +54,11 @@ The obsolete Z5 fresh-verifier compilation-replay launcher is removed; its
 still-needed source/compilation and full source-to-F kernels remain.
 
 `quantum_group_generate.jl` selects the A1 formula or `src/OddMetaplecticSO5.jl`.
-The latter materializes only the fixed published `so(5)_2` exact `N/F/R` formulas. Its local
+Both modes return the complete `spec@v3` directly, without a separate primary
+output protocol. The independent `a1_formula_check.jl LEVEL SPEC.json` rebuilds
+the selected root, every formula coordinate, monodromy and twist from the level
+and supplied data, then runs the general coherence/classification checks.
+The SO(5) kernel materializes only the fixed published `so(5)_2` exact `N/F/R` formulas. Its local
 associativity and orthogonality checks guard the table translation; the
 ordinary scalar verifier still owns all pentagon and hexagon verdicts. They do
 not expose a generic metaplectic solver or campaign.

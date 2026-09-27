@@ -14,15 +14,6 @@ const QQBAR = QQBarField()
 _require(condition, message) =
     condition || throw(ArgumentError(message))
 
-function _integer(value, label)
-    _require(
-        value isa Integer && !(value isa Bool),
-        "$label must be an integer")
-    value <= typemax(Int) && value >= typemin(Int) ||
-        throw(ArgumentError("$label is outside the addressable integer range"))
-    Int(value)
-end
-
 function _standard_root(order::Int)
     Zx, x = polynomial_ring(ZZ, "x")
     candidates = roots(QQBAR, cyclotomic(order, x))
@@ -162,21 +153,8 @@ function _write_spec(action, spec)
     end
 end
 
-function check_primary(candidate)
-    _require(candidate isa Dict && Set(keys(candidate)) == Set([
-        "schema", "level", "standard_zeta", "qfactorial_index_max",
-        "spec", "coverage", "producer_checks"]),
-        "expected one complete A1 primary output")
-    _require(candidate["schema"] == "symmetry-a1-s1-primary-output@v1",
-        "input is not the exact A1 primary profile")
-    level = _integer(candidate["level"], "A1 level")
-    _require(level >= 1 && candidate["qfactorial_index_max"] == 2 * level + 1,
-        "A1 level or q-factorial domain changed")
+function check_spec(level::Int, spec)
     expected = _expected_values(level)
-    _require(
-        Verify.rebuild_algnum(candidate["standard_zeta"]) == expected.zeta,
-        "serialized standard root is not exp(2*pi*i/(8*(level+2)))")
-    spec = candidate["spec"]
     _require(
         spec isa Dict &&
         spec["schema"] == "spec@v3" &&
@@ -187,7 +165,7 @@ function check_primary(candidate)
         spec["unit"] == "0" &&
         spec["unrecognised"] == Any[] &&
         spec["multiplicity_free"] === true,
-        "A1 S1 spec envelope changed")
+        "A1 formula domain changed")
 
     result = _write_spec(spec) do path
         labels, unit, fusion_raw, f_raw, r_raw = Verify.load_spec(path)
@@ -255,25 +233,6 @@ function check_primary(candidate)
         )
     end
 
-    coverage = candidate["coverage"]
-    _require(
-        coverage == Dict{String,Any}(
-            "fusion_nonzero_row_count" => length(expected.fusion),
-            "required_all_nonunit_F_key_count" => result.f_count,
-            "emitted_all_nonunit_F_key_count" => result.f_count,
-            "required_all_nonunit_R_key_count" => result.r_count,
-            "emitted_all_nonunit_R_key_count" => result.r_count,
-        ),
-        "A1 S1 coverage statement is not exact")
-    _require(
-        candidate["producer_checks"] == Dict{String,Any}(
-            "exact_level_fusion_rule" => true,
-            "complete_allowed_nonunit_F_key_universe" => true,
-            "complete_allowed_nonunit_R_key_universe" => true,
-            "positive_qfactorials_fix_square_root_gauge" => true,
-            "pentagon_or_hexagon_authority_claimed" => false,
-        ),
-        "primary producer-check boundary changed")
     return (
         level = level,
         f_count = result.f_count,
@@ -283,9 +242,11 @@ function check_primary(candidate)
 end
 
 function main(arguments)
-    length(arguments) == 1 ||
-        throw(ArgumentError("usage: a1_formula_check.jl PRIMARY.json"))
-    result = check_primary(JSON.parsefile(arguments[1]; dicttype=Dict{String,Any}))
+    length(arguments) == 2 ||
+        throw(ArgumentError("usage: a1_formula_check.jl LEVEL SPEC.json"))
+    level = tryparse(Int, arguments[1])
+    level === nothing && throw(ArgumentError("A1 level must be a base-ten integer"))
+    result = check_spec(level, Verify.SpecIO.load_spec_document(arguments[2]))
     JSON.print(stdout, Dict{String,Any}(
         "level" => result.level, "F_key_count" => result.f_count,
         "R_key_count" => result.r_count, "modular_class" => result.modular_class,

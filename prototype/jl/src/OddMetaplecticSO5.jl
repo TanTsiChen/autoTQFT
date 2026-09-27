@@ -88,7 +88,6 @@ function _fusion_rows()
 end
 
 function _check_associativity()
-    checks = 0
     for a in LABELS, b in LABELS, c in LABELS, d in LABELS
         left = sum(
             Int(_contains(a, b, e) && _contains(e, c, d))
@@ -98,9 +97,8 @@ function _check_associativity()
             for f in LABELS)
         left == right || throw(ArgumentError(
             "metaplectic fusion rule lost associativity"))
-        checks += 1
     end
-    checks
+    nothing
 end
 
 _q(value) = QQb(value)
@@ -283,7 +281,6 @@ end
 
 function _f_values()
     values = Dict{String,QQBarFieldElem}()
-    matrix_checks = 0
     for a in NONUNIT, b in NONUNIT, c in NONUNIT, d in LABELS
         rows = [
             e for e in LABELS
@@ -303,12 +300,11 @@ function _f_values()
         _orthogonal(matrix) || throw(ArgumentError(
             "metaplectic F matrix is not exactly orthogonal for " *
             "($a,$b,$c;$d): $matrix"))
-        matrix_checks += 1
         for (row, e) in enumerate(rows), (column, f) in enumerate(columns)
             values[join((a, b, c, d, e, f), "|")] = matrix[row, column]
         end
     end
-    values, matrix_checks
+    values
 end
 
 function _h_value(label)
@@ -359,14 +355,13 @@ end
 """Construct the fixed exact member without asserting coherence."""
 function construct_values()
     fusion_rows = _fusion_rows()
-    f_values, matrix_checks = _f_values()
+    f_values = _f_values()
     r_values = _r_values()
+    _check_associativity()
     (
         fusion_rows = fusion_rows,
         f_values = f_values,
         r_values = r_values,
-        fusion_associativity_checks = _check_associativity(),
-        exact_orthogonal_f_matrix_checks = matrix_checks,
     )
 end
 

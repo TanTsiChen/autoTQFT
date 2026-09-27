@@ -791,11 +791,18 @@ fusion-only equivalence nor computes global identity or novelty.
 
 The method-development worker exposes this existing owner as `compare_matrix`:
 select two `candidate_record_ids` already carrying complete positive matrix
-proofs in this program/run, an explicit `categorical_profile`
+proofs in this run, including different proposal programs, an explicit `categorical_profile`
 (`fusion_category` for N/F or `braided_fusion_category` for N/F/R), and a
 positive `seconds` budget for C7 plus certificate replay. Optional
 `supplied_witness` uses `target_candidate_record_id` instead of the artifact
-identifier above. A budget stop, unavailable runtime, unsupported
+identifier above. Pass that object directly, or pass the `path` returned by
+`run_method`/`apply_method` for a `research_report` experiment containing it.
+This lets a confined method compute a large gauge from selected `input_files`
+without copying matrices through the model. Only reports recorded in this run
+are selectable; the report reader preserves the existing size/privacy bounds,
+and the resolved witness must use exact JSON. The comparison's elapsed budget
+includes reading that input. No report verdict substitutes for parent proofs,
+full witness checking or certificate replay. A budget stop, unavailable runtime, unsupported
 profile or failed certificate gives `unresolved`, not distinctness. Complete
 identical presentations need no new algebra and accept no supplied witness.
 This interface does not forget R
@@ -803,7 +810,9 @@ implicitly: a braided proof is not an accepted fusion-only input here.
 
 Every attempt is in `worker/ledger.json` under `matrix_comparisons`, with
 its exact endpoints, stage and measured Python/native CPU and wall time.
-Failed supplied requests remain recorded. Feedback exposes the comparisons
+Admitted comparisons, including failed witnesses, remain recorded; malformed
+or unavailable witness inputs are refused before attempt registration.
+Feedback exposes the comparisons
 involving the selected method. Only new
 pair/kernel/runtime/result/replay bytes are written in `matrix-comparisons/`;
 complete parent proofs remain at their original paths. The public

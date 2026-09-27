@@ -488,7 +488,7 @@ def describe(params, worker, program):
             "intended_benefit": "the scientific construction or proof question this method addresses; known controls and unresolved identity remain useful",
             "max_rank": 8,
         },
-        "selected_equivalence": "compare_matrix selects two complete positive matrix candidates from this run, including different proposal programs in free-exploration, an explicit categorical_profile (fusion_category for NF or braided_fusion_category for NFR), and a total seconds budget. Fresh validation remains with each producer; comparison reuses original proofs, decides one C7 pair and checks its certificate. Optional supplied_witness names target_candidate_record_id, a complete target_to_source_labels bijection and every invertible target_basis_gauge block including unit channels, with exact literals. This route checks all F/R equations without map enumeration or gauge solving; a failed witness is unresolved, never DISTINCT. Without a witness the existing bounded exact search applies. EQUIVALENT/DISTINCT concerns only the selected profile and pair, not permanent category identity, global partition or novelty. Every attempt and total cost stays in matrix_comparisons; method feedback includes comparisons touching that method's candidates.",
+        "selected_equivalence": "compare_matrix selects two complete positive matrix candidates from this run, including different proposal programs in free-exploration, an explicit categorical_profile (fusion_category for NF or braided_fusion_category for NFR), and a total seconds budget. Fresh validation remains with each producer; comparison reuses original proofs, decides one C7 pair and checks its certificate. Optional supplied_witness is the complete object or the path of a research-report experiment in this run containing that object; use generated reports to avoid transcribing large exact matrices. The object names target_candidate_record_id, a complete target_to_source_labels bijection and every invertible target_basis_gauge block including unit channels, with exact literals. This route checks all F/R equations without map enumeration or gauge solving; a failed witness is unresolved, never DISTINCT. Without a witness the existing bounded exact search applies. EQUIVALENT/DISTINCT concerns only the selected profile and pair, not permanent category identity, global partition or novelty. Every attempt and total cost stays in matrix_comparisons; method feedback includes comparisons touching that method's candidates.",
         "selected_partition": "feedback optionally accepts selected_partition with distinct candidate_record_ids from the reported method/version and an explicit categorical_profile. It reads every selected original complete matrix proof and terminal scoped comparison, then returns COMPLETE or PAIR_REQUIRED with next_pair. Equivalence paths and identical complete presentations avoid unnecessary pair solves. Optional identity_method=near_group_source is fusion-only: distinct representatives must carry canonical source/F theorem proofs on the same finite abelian group; finite full source orbits then supply theorem facts without reconstruction or a C7 solve. It is not a fallback for missing premises; automorphism costs depend on the group. Only the explicit finite selection is partitioned; all experiment outcomes and pair costs remain visible. No global identity, family coverage or novelty follows.",
         "authorized_method_roots": [r.name for r in _method_roots(worker)],
         "how": "Read the skill. Propose one method with a complete statement and source, run it on in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, or reuse an authorized method as untrusted source. Verify each category output; historical outcomes are feedback, not method certification. Unresolved identity stays explicit. Never self-approve validity, novelty or release.",
@@ -771,7 +771,8 @@ def _inputs(params):
     return slots, inputs
 
 
-def _read_report(root, record):
+def read_report(root, record):
+    """Read one selected experiment's untrusted report, never a proof or program."""
     path = Path(CANDIDATE.resolve_file(root, record["path"] + "/report.json"))
     if path.stat().st_size > record["report_bytes"]:
         raise ValueError("report exceeds its recorded size")
@@ -803,7 +804,7 @@ def _input_files(worker, selection):
     try:
         for name, key in selection.items():
             files[name] = (CI.canonical_bytes({"spec": parents[key]["spec"], **parents[key]["proof_inputs"]}) if key in parents
-                           else _read_report(worker.run_root, reports[key])[0])
+                           else read_report(worker.run_root, reports[key])[0])
     except (OSError, TypeError, ValueError, RecursionError) as exc:
         _refuse("invalid_request", "selected report is unavailable: " + type(exc).__name__)
     return files
@@ -1173,7 +1174,7 @@ def feedback(params, worker, program):
         row, validation = _experiment_feedback(record, grouped)
         if record["classification"] == "research_report" and record["reference"] == report_reference:
             try:
-                _raw, payload = _read_report(worker.run_root, record)
+                _raw, payload = read_report(worker.run_root, record)
                 row["report"] = {"status": "available", "untrusted": True, "data": payload}
             except (OSError, TypeError, ValueError, RecursionError) as exc:
                 row["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}
@@ -1351,7 +1352,7 @@ def read_method(params, worker, program):
         if record is None:
             _refuse("invalid_request", "report_reference does not select a research report of this method/version")
         try:
-            _raw, payload = _read_report(root, record)
+            _raw, payload = read_report(root, record)
             record["report"] = {"status": "available", "untrusted": True, "data": payload}
         except (OSError, TypeError, ValueError, RecursionError) as exc:
             record["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}

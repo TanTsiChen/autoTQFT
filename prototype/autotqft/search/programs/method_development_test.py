@@ -321,6 +321,70 @@ class MethodCoordinateKitTest(unittest.TestCase):
 
 
 class MethodDevelopmentAdvertisementTest(unittest.TestCase):
+    def test_generated_witness_report_is_input_not_comparison_authority(self):
+        witness = {"target_candidate_record_id": "generated", "target_to_source_labels": {"x": "x"},
+                   "target_basis_gauge": {"x|x|x": [[{"rat": [1, 1]}]]}}
+        statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+        statement.pop("max_rank")
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "free-exploration")
+            _propose(worker, "def construct(p):\n    return " + repr(witness),
+                     name="gauge", statement=statement)
+            report, = _call(worker, "run_method", {"name": "gauge", "slots": 1,
+                                                   "parameters": [{"n": 2}]})["experiments"]
+            worker.ledger["candidates"] = [{"candidate_record_id": key}
+                                            for key in ("generated", "constructed")]
+            worker.ledger["validations"] = [{"candidate_record_id": key}
+                                             for key in ("generated", "constructed")]
+            request = dict(candidate_record_ids=["generated", "constructed"],
+                           categorical_profile="fusion_category", seconds=1,
+                           supplied_witness=report["path"])
+            validator = VERBS.jsonschema.Draft202012Validator(VALIDATE.compare_matrix.parameters)
+            validator.validate(request)
+            validator.validate(dict(request, supplied_witness=witness))
+            with patch.object(VALIDATE, "candidate_outcome", return_value=(
+                    "complete_verified_identity_unresolved", {"ordinal": 1})), \
+                    patch.object(VALIDATE, "_matrix_parent", side_effect=ValueError("no original proof")) as parent, \
+                    patch.object(subprocess, "Popen", side_effect=AssertionError("report granted a proof")):
+                result = _call(worker, "compare_matrix", request)
+            parent.assert_called_once()
+            self.assertEqual(result["supplied_witness"], witness)
+            self.assertEqual((result["outcome"], result["stage"]), ("unresolved", "parents"))
+            self.assertIsNone(result["record"])
+            report_file = Path(root) / report["path"] / "report.json"
+            original = report_file.read_bytes()
+            for wrong in ("unrecorded/report", str(report_file), report["path"] + "/../other"):
+                _refused(self, worker, "compare_matrix", dict(request, supplied_witness=wrong), "invalid_request")
+            # The same owning reader serves method feedback, method inputs and
+            # comparison. A verdict label, bad JSON or approximate gauge is not
+            # an exact witness; no pair attempt is registered for these inputs.
+            approximate = CI.copy_exact(witness)
+            approximate["target_basis_gauge"]["x|x|x"] = [[1.0]]
+            wrong_target = dict(witness, target_candidate_record_id="foreign")
+            for value in (b"{", b'{"outcome":"EQUIVALENT"}', b'{"value":NaN}',
+                          json.dumps(approximate).encode(), json.dumps(wrong_target).encode()):
+                report_file.write_bytes(value)
+                _refused(self, worker, "compare_matrix", request, "invalid_request")
+            report_file.write_bytes(original)
+            for wrong in (approximate, wrong_target):
+                _refused(self, worker, "compare_matrix", dict(request, supplied_witness=wrong), "invalid_request")
+            self.assertEqual(len(worker.ledger["matrix_comparisons"]), 1)
+            clock, offset, reader = time.monotonic, [0.0], VERBS.read_report
+
+            def delayed_read(*args):
+                result = reader(*args)
+                offset[0] = 2.0  # deterministic input-cost injection, no sleep
+                return result
+
+            with patch.object(VALIDATE.time, "monotonic", side_effect=lambda: clock() + offset[0]), \
+                    patch.object(VERBS, "read_report", side_effect=delayed_read), \
+                    patch.object(VALIDATE, "candidate_outcome", return_value=(
+                        "complete_verified_identity_unresolved", {"ordinal": 1})), \
+                    patch.object(VALIDATE, "_matrix_parent", side_effect=AssertionError("expired before parent read")):
+                expired = _call(worker, "compare_matrix", request)
+            self.assertEqual((expired["outcome"], expired["stage"], expired["reason"]),
+                             ("unresolved", "parents", "TimeoutError"))
+
     def test_cross_program_comparison_still_requires_original_proofs(self):
         # Dispatch only: synthetic positive metadata must not supply proof.
         with tempfile.TemporaryDirectory() as root:
@@ -1697,10 +1761,38 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                 "target_basis_gauge": {"|".join((a,b,c)):
                     [[{"rat":[int(i+j == n-1 if (a,b,c)==("3","3","3") else i==j),1]}
                       for j in range(n)] for i in range(n)] for a,b,c,n in base["N"] if n}}
-            supplied = _call(worker, "compare_matrix", dict(request, supplied_witness=witness))
+            report_statement = dict(statement, output_profile=VERBS.REPORT_PROFILE,
+                subject="Generate an explicit fusion-basis gauge from retained N",
+                input_domain={"description": "Known A4 basis-permutation control", "parameter_schema": {"type": "object"}})
+            report_statement.pop("max_rank")
+            report_source = '''import json
+def construct(p):
+    with open('parent.json') as handle: spec = json.load(handle)['spec']
+    gauge = {'|'.join((a,b,c)):
+        [[{'rat':[int(i+j == n-1 if (a,b,c)==('3','3','3') else i==j),1]}
+          for j in range(n)] for i in range(n)] for a,b,c,n in spec['N'] if n}
+    if p.get('bad'): gauge['3|3|3'][0] = gauge['3|3|3'][1]
+    return {'target_candidate_record_id':p['target'],
+            'target_to_source_labels':{label:label for label in spec['labels']},
+            'target_basis_gauge':gauge}
+'''
+            _propose(worker, report_source, name="basis-witness", statement=report_statement)
+            reports = _call(worker, "run_method", {"name": "basis-witness", "slots": 2,
+                "parameters": [{"target": keys[1]}, {"target": keys[1], "bad": True}],
+                "input_files": {"parent.json": validations[0]["retained_root_reference"]}})["experiments"]
+            self.assertEqual([row["classification"] for row in reports], ["research_report"] * 2)
+            # Keep direct NF and generated-report NFR consumers in one existing
+            # complete pair qualification, not another set of parent proofs.
+            supplied = _call(worker, "compare_matrix", dict(request,
+                supplied_witness=reports[0]["path"] if braided else witness))
             self.assertEqual(supplied["outcome"], "EQUIVALENT", supplied)
+            self.assertEqual(supplied["supplied_witness"], witness)
+            report_file = Path(tmp) / reports[0]["path"] / "report.json"
+            original_report = report_file.read_bytes()
+            report_file.write_bytes(b'{"outcome":"DISTINCT"}')
             with patch.object(subprocess, "Popen", side_effect=AssertionError("supplied original read ran algebra")):
                 result = VALIDATE.read_matrix_comparison(tmp, supplied)
+            report_file.write_bytes(original_report)
             self.assertEqual(result["evidence"]["witness_search_route"], "SUPPLIED_EXACT_WITNESS_REPLAY")
             self.assertIsNone(result["evidence"]["based_ring_isomorphism_count"])
             # Reuse the pair owner's semantic forgery controls over these real
@@ -1714,7 +1806,8 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
             self.assertEqual(recorded_matrix_controls(supplied["record"], parent_artifacts), 19)
             wrong = CI.copy_exact(witness)
             wrong["target_basis_gauge"]["3|3|3"][0] = wrong["target_basis_gauge"]["3|3|3"][1]
-            rejected = _call(worker, "compare_matrix", dict(request, supplied_witness=wrong))
+            rejected = _call(worker, "compare_matrix", dict(request,
+                supplied_witness=reports[1]["path"] if braided else wrong))
             self.assertEqual(rejected["outcome"], "unresolved", rejected)
             self.assertEqual(rejected["kernel_outcome"], "INDETERMINATE")
             self.assertEqual(rejected["supplied_witness"], wrong)

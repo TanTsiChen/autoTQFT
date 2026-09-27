@@ -203,6 +203,15 @@ or source-version lock is maintained.
 Recorded auxiliary values are not individually certified: an inapplicable
 splitting basis can coexist with a positive generic category proof.
 
+The same report output can supply an exact matrix-equivalence witness.
+`compare_matrix.supplied_witness` accepts either the complete witness object
+or a research-report experiment path from this run. The existing report reader
+delivers its data to the existing comparison owner, without model transcription,
+new proof formats or arbitrary filesystem access. The report is not a verdict:
+both complete parent proofs and every witness equation are checked at the
+requested NF/NFR scope. A failed witness is unresolved, not inequivalence.
+Later proof reading uses retained comparison evidence, not a mutable report.
+
 An ansatz used to find a witness may deliberately restrict the search. It need
 not exhaust the original solution space. Claiming nonexistence, exhaustive
 coverage or replacing omitted verification equations requires the stronger

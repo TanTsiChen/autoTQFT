@@ -433,12 +433,13 @@ def read_matrix_partition(run_root, candidate_record_ids, categorical_profile,
                                  "description": "Two complete positive matrix candidates from this run, including different served proposal programs. Fresh validation remains with each producer's validate verb.",
                                  "items": {"type": "string"}},
         "categorical_profile": {"type": "string", "enum": list(_MATRIX_PROPOSITIONS)},
-        "supplied_witness": {"type": "object", "additionalProperties": False,
+        "supplied_witness": {"oneOf": [{"type": "object", "additionalProperties": False,
             "properties": {"target_candidate_record_id": {"type": "string"},
                            "target_to_source_labels": {"type": "object", "additionalProperties": {"type": "string"}},
                            "target_basis_gauge": {"type": "object"}},
-            "required": ["target_candidate_record_id", "target_to_source_labels", "target_basis_gauge"],
-            "description": "Optional full invertible gauge, including unit channels, from the named target to the other selected candidate. Exact checking only; a failed witness does not trigger search or prove DISTINCT."},
+            "required": ["target_candidate_record_id", "target_to_source_labels", "target_basis_gauge"]},
+            {"type": "string", "description": "The path returned for a research-report experiment in this run; the report must contain the same complete witness object."}],
+            "description": "Optional full invertible gauge, including unit channels, supplied directly or selected from a generated research report without copying matrices into a tool call. Exact checking only; a failed witness does not trigger search or prove DISTINCT."},
         "seconds": {"type": "number", "exclusiveMinimum": 0,
                     "description": "Explicit total wall budget for this selected C7 decision and certificate replay; exhaustion is unresolved."}},
     "required": ["candidate_record_ids", "categorical_profile", "seconds"],
@@ -453,6 +454,18 @@ def compare_matrix(params, worker, program):
             type(profile) is not str or profile not in _MATRIX_PROPOSITIONS or
             type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0):
         raise WorkerRefused("invalid_request", "select two candidate ids, an explicit NF/NFR profile and a positive finite wall budget")
+    started, cpu0, native0 = time.monotonic(), time.process_time(), _children_cpu_seconds()
+    try:
+        if type(witness) is str:
+            from autotqft.search.programs.method_development.verbs import read_report
+            report = next((row for row in (worker.ledger.get("method_development") or {}).get("experiments", [])
+                           if row["path"] == witness and row["classification"] == "research_report"), None)
+            if report is None:
+                raise ValueError("witness selection is not a research report from this run")
+            _raw, witness = read_report(worker.run_root, report)
+        witness = CI.copy_exact(witness)
+    except (OSError, TypeError, ValueError, RecursionError) as exc:
+        raise WorkerRefused("invalid_request", "exact witness input unavailable: " + type(exc).__name__) from exc
     if witness is not None and (type(witness) is not dict or set(witness) != {
             "target_candidate_record_id", "target_to_source_labels", "target_basis_gauge"} or
             witness["target_candidate_record_id"] not in ids):
@@ -473,10 +486,9 @@ def compare_matrix(params, worker, program):
              "outcome": "unresolved", "stage": "parents", "record": None, "artifacts": {},
              "global_identity_computed": False, "novelty_assessed": False}
     if witness is not None:
-        entry["supplied_witness"] = CI.copy_exact(witness)
+        entry["supplied_witness"] = witness
     comparisons.append(entry)
     worker.checkpoint()
-    started, cpu0, native0 = time.monotonic(), time.process_time(), _children_cpu_seconds()
     artifacts = {}
     directory = worker.run_root / "matrix-comparisons" / ("%04d" % entry["ordinal"])
 
@@ -500,6 +512,7 @@ def compare_matrix(params, worker, program):
         return value
 
     try:
+        remaining()
         parents = [_matrix_parent(worker.run_root, c, v, profile) for c, v in selected]
         for parent in parents:
             for key in parent.artifact_ids:

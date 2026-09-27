@@ -115,6 +115,12 @@ through its own producer's verb. Comparison does not copy candidates into
 another program or repeat their validity proof. Read
 `describe.selected_equivalence`: select the explicit fusion or braided profile,
 total `seconds` budget and, when known, a complete exact `supplied_witness`.
+Supply the witness object directly, or pass the `path` of this run's
+`research_report` experiment containing that same object. A generated method
+can read selected parents with `input_files` and calculate the full gauge;
+the model need not transcribe its matrices. Only recorded reports in this run
+are selectable, not arbitrary paths. Reports remain untrusted inputs: complete
+parent proofs and exact witness checking are still required.
 Witness checking avoids gauge search; a failed witness is unresolved, not
 `DISTINCT`. Do not launch pair solving merely because validity proofs exist.
 

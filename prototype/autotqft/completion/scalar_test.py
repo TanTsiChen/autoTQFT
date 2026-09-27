@@ -109,14 +109,8 @@ Base.Libc.flush_cstdio()
                           ("failure", n_raw), ("interrupt", n_raw)):
             (root / name).write_bytes(raw)
 
-        def request(identity, mode=None, name=None):
-            return CI.canonical_bytes({
-                "schema": ADAPTER.COMMAND_SCHEMA,
-                "command": "close" if name is None else "propose",
-                "request_id": identity, "mode": mode,
-                "input_path": None if name is None else str(root / name),
-                "output_path": None if name is None else str(root / (identity + ".json")),
-            }) + b"\n"
+        def request(mode, name):
+            return CI.canonical_bytes([mode, str(root / name)]) + b"\n"
 
         def run(arguments, commands=b""):
             # The actual pipe must retain the entire native burst as well as
@@ -125,35 +119,27 @@ Base.Libc.flush_cstdio()
                                   capture_output=True, timeout=180, check=False)
 
         completed = run(["--session", str(root)],
-                        request("first", "fusion", "short") +
-                        request("second", "braiding", "long") + request("done"))
+                        request("fusion", "short") + request("braiding", "long"))
         assert completed.returncode == 0, completed.stderr[-4000:]
         assert completed.stdout == (
-            b"AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr\n"
-            b"AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT first\n"
-            b"AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT second\n"
-            b"AUTOTQFT_PROPOSAL_CAMPAIGN_CLOSED done\n"), completed.stdout[-4000:]
+            b'"ready"\n' + CI.canonical_bytes(fusion) + b"\n" +
+            CI.canonical_bytes(braiding) + b"\n"), completed.stdout[-4000:]
         assert completed.stderr.count(b"NATIVE_REQUEST_TAIL") == 2, completed.stderr[-4000:]
         assert b"x" * (2**21) + b"NATIVE_REQUEST_TAIL" in completed.stderr
-        assert (root / "first.json").read_bytes() == CI.canonical_bytes(fusion)
-        assert (root / "second.json").read_bytes() == CI.canonical_bytes(braiding)
+        assert set(p.name for p in root.iterdir()) == {"short", "long", "failure", "interrupt"}
 
         failed = run(["--session", str(root)],
-                     request("preserved", "fusion", "short") +
-                     request("failed", "fusion", "failure") + request("unreached"))
+                     request("fusion", "short") + request("fusion", "failure"))
         assert failed.returncode != 0
         assert failed.stdout == (
-            b"AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr\n"
-            b"AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT preserved\n")
+            b'"ready"\n' + CI.canonical_bytes(fusion) + b"\n")
         assert b"NATIVE_FAILURE_TAIL" in failed.stderr
-        assert (root / "preserved.json").read_bytes() == CI.canonical_bytes(fusion)
-        assert not (root / "failed.json").exists()
 
-        interrupted = run(["--session", str(root)], request("interrupted", "fusion", "interrupt"))
+        interrupted = run(["--session", str(root)], request("fusion", "interrupt"))
         assert interrupted.returncode != 0
-        assert interrupted.stdout == b"AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr\n"
+        assert interrupted.stdout == b'"ready"\n'
         assert b"NATIVE_INTERRUPT_TAIL" in interrupted.stderr
-        assert not (root / "interrupted.json").exists()
+        assert set(p.name for p in root.iterdir()) == {"short", "long", "failure", "interrupt"}
     print("native stdout controls: real basis, complete F/R, 2MiB buffered diagnostics, "
           "failure and interrupt preserve the single result protocol", flush=True)
 
@@ -272,13 +258,9 @@ def main():
         assert telemetry["worker_process_started_count"] == 1
         assert telemetry["worker_restart_count"] == 0
         assert telemetry["request_count"] == 3
-        assert telemetry["sealed_request_count"] == 3
-        assert telemetry["last_sealed_request_ordinal"] == 3
         assert telemetry["fusion_request_count"] == 2
         assert telemetry["braiding_request_count"] == 1
-        assert telemetry["temporary_input_file_write_count"] == 3
-        assert telemetry["temporary_output_file_read_count"] == 3
-        assert telemetry["explicit_fsync_count"] == 0
+        assert not list(Path(session._root).glob("request-*"))
         for mode in sorted(ADAPTER.COVERAGE_MODES | {"fusion_empty"}):
             events = []
             output, witnesses = session.execute(mode, n_raw, progress_observer=events.append)

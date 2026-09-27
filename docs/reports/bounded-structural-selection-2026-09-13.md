@@ -987,7 +987,7 @@ scientific question, not another run of an exposed case.
 
 ## On-demand subcategory enumeration — 2026-09-27
 
-Baseline `50aa6fc8`. The bounded agent page previously computed and retained
+Baseline `50aa6fc8`; implementation `89080417`. The bounded agent page previously computed and retained
 the entire subcategory lattice before slicing, repeating this prerequisite
 for each page. This is a research-tool obstacle even when only a few complete
 children are needed, not a reason to launch another category census or model
@@ -1014,6 +1014,11 @@ A selected valid factor witness may differ with traversal order. Its proof
 meaning does not change, and no old characterization record is rewritten.
 
 Qualification:
+
+The committed controls are in [structural selection](../../prototype/autotqft/search/deligne_test.py),
+[the public worker](../../prototype/autotqft/dshworker_test.py),
+[complete characterization](../../prototype/completeness_semantics_test.py) and
+[independent structure receiving](../../prototype/based_ring_exact_structure_test.py).
 
 - The complete independent structural comparison passes for all 115 retained
   rank-1–7 ring controls, genuine-multiplicity-two Rep(A4), and noncommutative

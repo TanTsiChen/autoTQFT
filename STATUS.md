@@ -46,7 +46,7 @@ receiving, new high-rank science or first-release acceptance.
 [current delivery packet](docs/reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start)
 identify actual accepting sources and remaining dependencies.
 
-The later [on-demand structural selection](docs/reports/bounded-structural-selection-2026-09-13.md#on-demand-subcategory-enumeration--2026-09-27)
+The later [on-demand structural selection](docs/reports/bounded-structural-selection-2026-09-13.md#on-demand-subcategory-enumeration--2026-09-27) at `89080417`
 replaces eager subcategory traversal with one exact iterator shared by paged
 agent selection, complete structural evidence and factorization. The 117-input
 independent census, genuine-multiplicity controls and actual worker tests pass;

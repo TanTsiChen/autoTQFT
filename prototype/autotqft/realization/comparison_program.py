@@ -275,10 +275,10 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
     result.update(prediction_labels=deepcopy(labels), prediction_vacuum_index=vacuum,
                   prediction_conventions=deepcopy(prediction['physical_scope']), floating_point_certified=False)
     kind, measured = observation.get('request', {}).get('kind'), observation.get('result', {})
-    generator = (kind == 'mapping_class' and observation['request'].get('generator_product') == 'U*S^-1'
-                 and measured.get('word') == 'U*S^-1')
+    generator = (kind == 'mapping_class' and measured.get('word') in {'S', 'U*S^-1'}
+                 and observation['request'].get('generator_product') == measured['word'])
     if kind != 'modular_s' and not generator:
-        raise ValueError('Select an extracted modular S or a retained U*S^-1 decomposition, not an uninterpreted physical action.')
+        raise ValueError('Select an extracted modular S or a retained S/U*S^-1 interpretation, not an uninterpreted physical action.')
     result.update(source_status=measured.get('status'),
         source_diagnostics={k: deepcopy(v) for k, v in measured.items() if k not in {'S', 'T', 'candidates'}},
         source_request=deepcopy(observation['request']),

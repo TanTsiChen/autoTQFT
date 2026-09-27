@@ -167,6 +167,26 @@ class ModularQuantityTest(unittest.TestCase):
         self.assertAlmostEqual(matrix_from_record(row['total_quantum_dimension']['observed'])[0, 0].real, math.sqrt(1+phi*phi))
         self.assertIsNone(row['S']['within_comparison_tolerance'])
 
+    def test_direct_s_comparison_keeps_every_vacuum_and_has_no_twists(self):
+        from autotqft.realization import topological_observables as topo
+        for target in self.targets:
+            s, _ = self.arrays(target)
+            q = len(s)
+            order = list(reversed(range(q)))
+            basis = np.eye(q, dtype=np.complex128)[:, order]*np.exp(.23j*np.arange(q))
+            projected = topo.mapping_class_matrix(basis, np.exp(.51j)*s@basis)
+            record = {'status': 'computed', 'request': {'kind': 'mapping_class', 'generator_product': 'S'},
+                      'result': topo.modular_generator_candidates(projected, word='S')}
+            original = deepcopy(record)
+            compared = self.compare(target, record, tolerance=1e-12, correspondence=self.correspondence(order))
+            self.assertEqual(compared['status'], 'compared')
+            self.assertEqual(len(compared['branches']), q)
+            vacuum = order.index(target['derived_data']['vacuum_index'])
+            self.assertTrue(compared['branches'][vacuum]['S']['within_comparison_tolerance'])
+            self.assertTrue(compared['branches'][vacuum]['quantum_dimensions']['within_comparison_tolerance'])
+            self.assertTrue(all('relative_twist' not in c for c in compared['branches']))
+            self.assertEqual(record, original)
+
     def test_unknown_correspondence_and_directions_do_not_fit_target(self):
         target = self.targets[-1]
         record = self.measurement(target)

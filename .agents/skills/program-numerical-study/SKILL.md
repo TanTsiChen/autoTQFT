@@ -680,6 +680,12 @@ MES frame. It retains every possible vacuum-anchor decomposition and the
 diagonal-U/positive-vacuum-row assumptions. Relative twist candidates leave the
 common phase, framing, anyon labels and physical vacuum unresolved; top-level
 S/T stay unset. Failed finite-frame checks remain diagnostic decompositions.
+For a physically justified direct S action, `generator_product: 'S'` instead
+fixes the same MES phases and one common action phase from each possible
+positive vacuum row. It retains complete complex S and conditional dimension
+candidates, with all original defects and vacuum choices. It supplies no
+relative T or spins. These interpretations and raw actions share the existing
+measurement, refinement, cross-size and separate target-comparison routes.
 Establish the action direction explicitly: an overlap with the transformed
 frame on the bra side uses the inverse ket action. Do not silently replace a
 rotation by its inverse to match an expected matrix.

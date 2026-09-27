@@ -1429,6 +1429,18 @@ class MPSPublicControls(unittest.TestCase):
                 framing='Literal ket action; no modular interpretation.', reason='Retain the finite projection and its leakage.')
             self.assertEqual(measured['status'], 'computed')
             actions.append(measured['resource'])
+            direct_s = self.call('measure', kind='mapping_class',
+                mes_bases=[{'measurement': mes['resource'], 'basis_index': 0, 'column_order': [0]}],
+                generator_product='S', action=action, mapping_class='S interpretation control',
+                cycle_action=[[0, -1], [1, 0]], framing='Literal action, no physical modular claim.',
+                reason='The same leaking ED/native action remains diagnostic under a direct S interpretation.')
+            direct_result = json.loads(session.resources[direct_s['resource']])['result']
+            previous_result = json.loads(session.resources[measured['resource']])['result']
+            previous_projection = previous_result.get('projection', previous_result)
+            for field in ('matrix', 'leakage_frobenius', 'source_gram_matrix', 'unitarity_error', 'status'):
+                self.assertEqual(direct_result['projection'][field], previous_projection[field])
+            self.assertEqual(direct_result['conditional_candidate_count'], 0)
+            self.assertTrue(all('relative_twist' not in row and 'U' not in row for row in direct_result['candidates']))
             if p != exact:
                 native_mes.append(mes['resource'])
         overlaps = [self.call('measure', kind='ed_overlap', experiment_id=p, other_experiment_id=exact,

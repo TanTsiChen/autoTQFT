@@ -1614,7 +1614,7 @@ MEASUREMENT_PROPERTIES = {"plan": TEXT, "kind": {"type": "string", "enum": ["loc
            'description': 'Optional native MPS SVD bond cap for physical-action permutations only. '
                'Omit for untruncated measurements. This changes measurement accuracy, not solver precision or resource admission. '
                'Refine the measured complex action and leakage; normalized images and discarded weights do not certify error.'},
-       "generator_product": {'type': 'string', 'enum': ['U*S^-1']},
+       "generator_product": {'type': 'string', 'enum': ['S', 'U*S^-1']},
        "cycle_action": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {
            'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'type': 'integer'}}},
        "framing": TEXT,

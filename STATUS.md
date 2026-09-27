@@ -381,8 +381,8 @@ at their producing scopes in the [P1 report](docs/reports/numerical-p1-autonomou
 | Finite DMRG | Native TeNPy two-site MPO/MPS calculations, retained-MPS warm starts, supported charges, orthogonality references, sweep/variance diagnostics, ED comparison and explicit native-checkpoint stopping. | Native stability does not certify state or observable accuracy. Parameters remain agent choices. Autonomous use of the explicit stop still needs qualification; saved environments, live parameter editing and out-of-core DMRG are not implemented. |
 | Entropy, TEE and dimensions | ED/native physical-region entropy, finite KP/LW subtraction, state/refinement/region/size comparisons and empirical intercept fits; target-free conditional dimensions from measured S. | Geometry and length-scale applicability remain necessary. A finite constant is not bulk TEE, and S-derived dimensions are dependent evidence. |
 | MES, S and relative T | Standard-optimizer MES with direct contraction checks, finite Gram metrics and qualified cut/action routes; complete complex comparisons retain label, vacuum, cycle, phase and leakage information. | Unidentified two-cut overlaps and graded translations are not S/T. Cross-size correspondence needs physical justification. Interacting MPS bond/MES/action precision remains consequential. |
-| Agent and runtime | One general numerical role selects ED/DMRG work, reuses states, reviews waiting/running jobs on a clock, collects original output and freezes scoped analysis. Same-host inference recovery and actual C fault/reconnection controls pass. | Retained toric and honeycomb complete episodes require explicit eligibility review for the new scope. Checkerboard transfer was developer-ended; scoped fermion decisions are not a complete general episode. Host loss needs explicit context relaunch. |
-| Output and feedback | Independent target comparison and actual lattice-proposer feedback preserve original measurements, all branches and uncertainty. | The target-free finding-to-category-question boundary still needs a numerical-side interface experiment and design conclusion; no numerical category-validity Boolean is supplied. |
+| Agent and runtime | One general numerical role selects ED/DMRG work, reuses states, reviews waiting/running jobs on a clock, collects original output and freezes scoped analysis. Same-host inference recovery and actual C fault/reconnection controls pass. Original toric/honeycomb exposure and endpoints are audited; checkerboard completes an unprescribed continuation with independently checked retained-state comparison. | The earlier checkerboard developer stop remains explicit. A fresh general fermion episode is running; applicable extraction and final scientific acceptance remain open. Host loss needs explicit context relaunch. |
+| Output and feedback | Independent target comparison and actual lattice-proposer feedback preserve original measurements, all branches and uncertainty. An actual target-free finding reaches one complete verified exact category through an existing informed mathematical task, then independent physical interpretation and comparison. | Compatible witness, exact identity, unique identification and Hamiltonian realization remain distinct. No complete classification or numerical category-validity Boolean is supplied. |
 
 New research inputs hide answer-bearing names, target TQFTs and reference
 matrices while preserving the complete physical Hamiltonian. Actual physical
@@ -396,8 +396,11 @@ The neutral toric episode performs six solves, thirteen measurements and a
 justified endpoint with independently checked complex S/relative T; it makes
 no TEE call. Honeycomb completes 23 solves and 73 measurements, including
 finite entropy subtractions and modular candidates, while retaining bond and
-geometry uncertainty. Checkerboard has qualified finite MES/S and scoped
-judgment; its larger general continuation has no autonomous endpoint.
+geometry uncertainty. Checkerboard now has an autonomous continuation endpoint,
+with original finite MES/C4 evidence and a new independently checked comparison
+of the two retained larger MPS. Direct-S interpretation passes actual retained
+Hu/C receiving with its raw matrix unchanged, all four finite branches and no
+invented T. Autonomous use of that newly exposed route remains to be qualified.
 Fermion evidence qualifies signs, states, entropies and complex overlaps;
 its required applicable MES/S and general-study acceptance remain open.
 No reference without a qualified T action supplies an invented T result.
@@ -413,6 +416,12 @@ input, category-interpretation and handoff tests, plus 66 shared DSH composition
 policy and drift controls. Actual scripted jobs cover quiet-output reviews,
 waiting, inference recovery and retained-state continuation. These qualify the
 received interfaces; the strict scientific studies and final delivery remain open.
+The native-cost correction `fa6d7620` passes 216 affected tests and an actual
+C replay: complete estimate 995 MB, sampled peak 736 MB. Direct-S extraction
+and its consumers, plus physical interpretation of multiplicity-free data with
+explicit redundant indices, pass 441 affected tests. These focused increments
+proceed independently of the live general study; they do not close the strict
+four-family acceptance requirement.
 
 ### Agentic Theory Research Campaign (2026-09)
 

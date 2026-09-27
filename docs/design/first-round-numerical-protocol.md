@@ -537,16 +537,22 @@ structure is a question for the category side; finite-state precision,
 geometry and microscopic correspondence remain numerical/lattice questions.
 No match in a partial catalogue is a coverage limitation, not nonexistence.
 
-The current default destination remains the existing comparison and lattice
-feedback chain. The precise interface for a new category-side mathematical
-question is still a design question; do not add a general validity classifier,
-mandatory reverse-category pipeline or automatic classification request.
+The default destination remains the existing comparison and lattice feedback
+chain. A specific question raised by a target-free finding can also use the
+existing category `method-development` task: supply the original finite data,
+uncertainty, conventions and unresolved branches, and ask for a compatible
+complete exact witness or a precise mathematical question. This is an informed
+follow-up, not a blind prediction. Ordinary complete verification owns its
+category validity; the separate physical interpreter and comparison retain
+the original numerical evidence. Neither unique classification nor Hamiltonian
+realization follows. The [actual interface experiment](../reports/numerical-p1-autonomous-qualification-2026-09-26.md#strict-follow-through)
+requires no complete category catalogue or new mandatory reverse pipeline.
 The [output-boundary probe](../reports/numerical-topological-output-boundary-2026-09-24.md)
 tests the existing route without changing that boundary.
 
 The existing target-aware `compare_quantity(quantity="modular_data")` consumes
-an already extracted `modular_s.S` or the branches of a retained `U*S^-1`
-decomposition. It compares complete complex S and relative-twist matrices and
+an already extracted `modular_s.S` or the branches of a retained `S` or `U*S^-1`
+interpretation. It compares complete complex S and available relative-twist matrices and
 derives conditional `d_a=S_va/S_vv`, `D=1/S_vv` from that same S. One explicit
 `correspondence.target_indices` permutation applies jointly to all quantities;
 `s_direction` and `twist_direction` relate the measured generators to the
@@ -735,7 +741,9 @@ discarding disagreeing branches may manufacture a measured result.
 
 `compare_measurements(quantity="relative_twists", comparison="size")` compares
 saved `U*S^-1` decompositions under a declared correspondence. The same entry
-accepts `quantity="modular_s"` for their complete complex S candidates. The first sample
+accepts `quantity="modular_s"` for their complete complex S candidates and for
+direct-S candidates under the same declared word. A direct S action supplies
+no twists. The first sample
 contains only `measurement` and defines the reference column order. Every later
 sample supplies `measurement` and a complete `column_order` permutation: entry
 `i` identifies that sample's original column corresponding to reference column
@@ -2920,11 +2928,13 @@ Original records remain unchanged, and a declared cycle action or framing
 does not validate the physical interpretation of the supplied permutation.
 
 An explicitly justified generator action can use
-`measure(kind="mapping_class", generator_product="U*S^-1")` with one retained
+`measure(kind="mapping_class", generator_product="S")` or `"U*S^-1"` with one retained
 MES basis. The measured matrix is `V† A V` in that same basis, not an overlap
-between independently labelled cuts. Under a positive vacuum-row convention
-for S and diagonal U, every possible vacuum anchor supplies a conditional
-decomposition. Zero anchors and failed symmetry/unitarity checks remain
+between independently labelled cuts. A direct S action fixes the MES phases
+and common action phase from each possible positive vacuum row. It retains
+complex S and conditional dimension estimates, but no U, T or spins. For
+U*S^-1, the additional diagonal-U premise supplies a conditional decomposition
+for every possible vacuum anchor. Zero anchors and failed symmetry/unitarity checks remain
 unresolved diagnostics. Relative twist candidates do not determine a physical
 vacuum, anyon labels, chirality or the common phase of U. Top-level S/T remain
 unset. Establish the action direction: a transformed bra corresponds to the

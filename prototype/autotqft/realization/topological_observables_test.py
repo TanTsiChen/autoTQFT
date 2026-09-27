@@ -561,6 +561,58 @@ class MeasuredDimensionsTest(unittest.TestCase):
 
 
 class TopologicalObservablesTest(unittest.TestCase):
+    def test_direct_s_preserves_chirality_labels_and_finite_defects_without_twists(self):
+        rng = np.random.default_rng(91307)
+        d = (1+np.sqrt(5.))/2
+        controls = [np.array([[1., d], [d, -1.]])/np.sqrt(1+d*d)]
+        controls += [np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+                     for q in (3, 4)]
+        for s in controls:
+            q = len(s)
+            physical = np.linalg.qr(rng.normal(size=(16, q))+1j*rng.normal(size=(16, q)))[0]
+            for inverse in (False, True):
+                expected = s.conj().T if inverse else s
+                common = np.exp(.39j)
+                action = common*physical @ expected @ physical.conj().T+np.eye(16)-physical @ physical.conj().T
+                reference = topo.modular_generator_candidates(
+                    topo.mapping_class_matrix(physical, action@physical), word='S')
+                for _ in range(3):
+                    order = rng.permutation(q)
+                    v = physical[:, order]*np.exp(1j*rng.normal(size=q))
+                    projected = topo.mapping_class_matrix(v, action@v)
+                    original = json.dumps(projected)
+                    result = topo.modular_generator_candidates(projected, word='S')
+                    vacuum = int(np.flatnonzero(order == 0)[0])
+                    candidate = result['candidates'][vacuum]
+                    self.assertEqual(candidate['status'], 'computed_conditional')
+                    np.testing.assert_allclose(decoded(candidate['S']), expected[np.ix_(order, order)], atol=2e-14)
+                    np.testing.assert_allclose(decoded(candidate['common_action_phase']), [[common]], atol=2e-14)
+                    np.testing.assert_allclose(decoded(candidate['dimensions']['quantum_dimensions'])[:, 0],
+                                               s[0, order]/s[0, 0], atol=2e-14)
+                    self.assertEqual(json.dumps(projected), original)
+                    self.assertIsNone(result['T'])
+                    self.assertTrue(all('relative_twist' not in c and 'U' not in c for c in result['candidates']))
+                    compared = topo.compare_generator_s(reference, result,
+                        column_order=np.argsort(order).tolist(), tolerance=1e-12)
+                    self.assertTrue(compared['within_tolerance'])
+                    twists = topo.compare_relative_twists(result, result,
+                        column_order=list(range(q)), tolerance=1e-12)
+                    self.assertEqual(twists['status'], 'incomplete_relative_twist_comparison')
+                nonorthogonal = physical.copy()
+                nonorthogonal[:, 1] += .02*physical[:, 0]
+                nonorthogonal[:, 1] /= np.linalg.norm(nonorthogonal[:, 1])
+                finite = topo.modular_generator_candidates(
+                    topo.mapping_class_matrix(nonorthogonal, action@nonorthogonal), word='S')
+                self.assertEqual(finite['status'], 'finite_overlap_estimates')
+                self.assertGreater(finite['candidates'][0]['errors']['S_unitarity_frobenius'], .01)
+                self.assertEqual(finite['conditional_candidate_count'], 0)
+                leaked = action@physical
+                outside = np.linalg.qr(np.column_stack([physical, np.eye(16)]))[0][:, q]
+                leaked[:, 0] = np.cos(.1)*leaked[:, 0]+np.sin(.1)*outside
+                failed = topo.modular_generator_candidates(topo.mapping_class_matrix(physical, leaked), word='S')
+                self.assertEqual(failed['finite_estimate_count'], 0)
+                self.assertEqual(failed['conditional_candidate_count'], 0)
+
     def test_generator_candidates_recover_twists_with_unknown_phases_and_labels(self):
         rng = np.random.default_rng(91406)
         d = (1+np.sqrt(5.))/2

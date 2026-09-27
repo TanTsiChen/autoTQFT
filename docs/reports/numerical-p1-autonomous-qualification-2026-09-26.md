@@ -8,6 +8,8 @@ below retains its original finite-method and representative-study scope; it
 is not acceptance of that stronger goal. In particular, the new toric episode
 contains no TEE request, the checkerboard transfer was developer-ended, and
 scoped fermion decisions do not qualify a complete autonomous MES/S study.
+The strict follow-through below updates those open items without rewriting the
+earlier experiments or their original scope.
 
 The strict follow-through receives main at `1daef8c4` without an executable
 conflict. Shared task events are replayed through the canonical ledger writer.
@@ -15,6 +17,89 @@ The combined tree passes 147 numerical input/interpretation/handoff tests in
 35.19 seconds and 66 DSH composition/policy/drift controls in 243.41 seconds,
 including actual quiet-job, waiting, inference-recovery and continuation
 controls. This is interface receiving, not new four-family scientific evidence.
+
+## Strict follow-through
+
+The current strict release remains open. Original toric and honeycomb general
+tasks pass an input/exposure audit: the same neutral investigation question,
+full physical Hamiltonian, filling/resources and no supplied target, model
+name or successful calculation recipe. Original complete episodes remain
+eligible at their recorded scopes. The token scan accompanies inspection of
+the actual resource contents; it alone is not a blindness proof.
+
+The checkerboard continuation on `945e11e3` completes in 996.66 seconds under
+the unchanged general question. It collects the original safe-stopped MPS and
+cancelled-before-dispatch nonresult, makes one additional comparison of the
+two retained 6x6 chi=256 states, then chooses its own finite-evidence endpoint.
+It retains 32 run outcomes, 26 measurements, twelve size comparisons and two
+sector unions. This is a continuation, not a fresh independent campaign; the
+earlier developer intervention remains explicit.
+
+The new comparison finds an energy difference 0.000343444142, fidelity
+6.55720545e-10 and density differences 0.0237–0.0448. The agent correctly treats
+possible distinct physical branches separately from optimization error. It
+retains complete small-sector spectroscopy, the four-state finite cluster,
+shape dependence, nonorthogonal MES and complete complex C4 data, without
+declaring a bulk GSD/gap or inventing T. Public receiving reopens 297 files;
+59 original independent spectrum/rotation source bindings match. A direct
+native overlap and local-matrix calculation reproduce the new comparison,
+with maximum density error 4.72e-16; 657 original JSON files remain unchanged.
+Direct-S interpretation is qualified separately through the actual retained
+4x4 MES/C4 measurement and C execution. Its raw complex projection is unchanged;
+all four vacuum candidates retain Gram defect 0.0509648 and remain finite
+estimates, with no relative T. Two branches differ from the evaluator's complete
+complex four-channel Fourier reference by at most 0.03302 per entry under
+explicit comparison permutations; the other two differ by about one and remain
+retained. Those evaluator correspondences are not supplied to the researcher.
+The job waits for thread resources, completes in 4.50 seconds with sampled
+peak 618 MB, is collected and reopens 304 public files. An initial developer
+retry wrongly resupplied fixed allocation fields; the corrected controller
+reconnects and submits the same original job ID, without a replacement solve
+or duplicated measurement. Autonomous use of this new interpretation remains
+separate acceptance; raw C4 alone is not an anyon-labelled matrix.
+
+The target-free finding-to-category experiment forwards two actual completed
+toric measurements with all four vacuum branches each, their original bytes,
+finite scope and logical-action premises. It supplies no fusion ring, F/R,
+category target or classification catalogue. An informed `method-development`
+role completes in 426.01 seconds and proposes one complete exact rank-four
+N/F/R witness. Ordinary verification returns PROVED; category identity remains
+uncomputed. Its extra prediction report is untrusted arithmetic, not a second
+proof. No new numerical solve is performed.
+
+Receiving initially exposes a format-only refusal: the witness uses explicit
+multiplicity indices, all equal to one, while the physical interpreter required
+scalar indexing. The interpreter now uses a local scalar coordinate view
+without changing coefficients, intermediate channels or original proof.
+Genuine higher multiplicity remains outside these physical profiles. The
+existing public interpretation and quantity comparison then preserve all eight
+branches; the selected proposed column correspondences have maximum complex-S
+and relative-twist discrepancies 1.48e-11 and 1.33e-11. This establishes one
+compatible exact witness under stated premises, not a unique category, selected
+physical vacuum, geometrical Dehn twist or Hamiltonian realization.
+
+The design conclusion is to keep ordinary numerical feedback with the
+comparison/lattice chain and use an existing mathematical research task for
+specific categorical follow-up questions. Full classification is unnecessary.
+No automatic validity classifier or mandatory new module is introduced, and
+the informed follow-up never rewrites the original target-free analysis.
+
+The [native-cost follow-through](numerical-native-job-cost-2026-09-17.md#follow-through-native-dense-branches)
+also closes two proved workspace overcounts with native/full-ED controls,
+216 affected tests and an actual retained-state C replay. Separately, direct-S
+interpretation, its ED/native and comparison consumers, and the coordinate-view
+change pass 441 affected tests in 257.12 seconds. The original live fermion
+general study and current-capability autonomous follow-through remain pending. No four-family strict
+release acceptance is inferred from these focused results.
+
+Evidence is under `WORK/numerical-strict-release-12e85l9p`: original input audit,
+`case-002`, `category-question`, `direct-s-checker`, native-cost evidence and affected-consumer logs.
+Actual general research uses the clean immutable `945e11e3` source; focused
+development uses a separate checkout and fresh outputs with the same qualified
+environment. Original states and proof artifacts remain available. Background
+work and final delivery are still open; no remote publication is performed.
+
+## Earlier local qualification
 
 The first numerical release is locally qualified for accurate finite ED/DMRG
 observations, applicable topological-data extraction and useful target-blind

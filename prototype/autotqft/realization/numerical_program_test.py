@@ -655,10 +655,20 @@ class NumericalProgramTest(unittest.TestCase):
             self.assertEqual(value['result']['candidates'][0]['dimensions']['status'], 'conditional_S_ratios')
             np.testing.assert_allclose(obs.matrix_from_record(value['result']['candidates'][0]['U']), [[-1.]], atol=1e-12)
             np.testing.assert_allclose(obs.matrix_from_record(value['result']['candidates'][0]['relative_twist']), [[1.]], atol=1e-12)
+            direct = self.call('measure', kind='mapping_class',
+                action=[{'factor_indices': [0], 'matrix': obs.matrix_record(-np.eye(2))}],
+                mapping_class='S', generator_product='S', mes_bases=references[:1],
+                cycle_action=[[0, -1], [1, 0]], framing='Algebra control, not a physical rotation.',
+                tolerance=1e-5, memory_bytes=2**30, reason='Direct S must preserve the measured common phase without inventing T.')
+            candidate = json.loads(session.resources[direct['resource']])['result']['candidates'][0]
+            np.testing.assert_allclose(obs.matrix_from_record(candidate['S']), [[1.]], atol=1e-12)
+            np.testing.assert_allclose(obs.matrix_from_record(candidate['common_action_phase']), [[-1.]], atol=1e-12)
+            self.assertNotIn('relative_twist', candidate)
+            self.assertNotIn('U', candidate)
         self.call('analyze', observations='Measurement dependencies and phases retained.',
                   limitations='One-state protocol test, not modular physics.', next_questions='Physical finite-model qualification.')
         self.worker.checkpoint()
-        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 8)
+        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 9)
         with np.load(session.root/computed['arrays']['resource']) as arrays:
             self.assertEqual(arrays['states'].dtype, np.dtype('float64'))
 

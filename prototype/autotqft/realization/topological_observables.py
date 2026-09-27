@@ -860,7 +860,7 @@ def compare_action_frames(reference, candidate, reference_gram, candidate_gram, 
 
 def _generator_branch_correspondence(reference, candidate, frame_comparison, column_order, tolerance):
     """Keep the declared generator, column labels and every vacuum branch."""
-    if (reference.get('word') != 'U*S^-1' or candidate.get('word') != reference['word'] or
+    if (reference.get('word') not in {'S', 'U*S^-1'} or candidate.get('word') != reference['word'] or
             tolerance is not None and (not math.isfinite(tolerance) or tolerance <= 0)):
         raise ValueError('Compare the same retained generator word with a positive tolerance.')
     if (frame_comparison is None) == (column_order is None):
@@ -976,13 +976,15 @@ def compare_generator_s(reference, candidate, frame_comparison=None, *, column_o
 
 
 def modular_generator_candidates(projection, *, word, tolerance=1e-7):
-    """Decompose a declared U S^-1 action in one physical MES basis.
+    """Interpret a declared S or U S^-1 action in one physical MES basis.
 
     The measured matrix is V† A V, with the *same* MES frame on both sides.
     For each possible vacuum v, fix the MES phases using row v, extract the
     diagonal phases of U from column v, and obtain S† = U† R. This uses the
     vacuum-row positivity and diagonal-twist hypotheses, not supplied anyon
     data. U includes the framing phase; normalized spins are U_aa/U_vv.
+    For a direct S action, that row instead fixes the MES phases and common
+    action phase; retain S without inferring U or any relative twists.
     A candidate is conditional even when its floating-point checks pass.
 
     Nonorthogonal finite MES frames retain finite estimates and their defects;
@@ -990,8 +992,8 @@ def modular_generator_candidates(projection, *, word, tolerance=1e-7):
     exact modular-data acceptance. Phase fixing never orthogonalizes a frame
     or replaces the measured R.
     """
-    if word != 'U*S^-1':
-        raise ValueError('The qualified generator word is U*S^-1 in the measured action direction.')
+    if word not in {'S', 'U*S^-1'}:
+        raise ValueError('The qualified generator words are S and U*S^-1 in the measured action direction.')
     if not math.isfinite(tolerance) or not 0 < tolerance < 1:
         raise ValueError('Use a finite positive numerical tolerance below one.')
     raw = obs.matrix_from_record(projection['matrix'])
@@ -1017,22 +1019,26 @@ def modular_generator_candidates(projection, *, word, tolerance=1e-7):
         phases = raw[vacuum]/np.abs(raw[vacuum])
         gauge = phases[vacuum]/phases
         changed = gauge.conj()[:, None]*raw*gauge[None, :]
-        u = changed[:, vacuum]/np.abs(changed[:, vacuum])
-        s_adjoint = u.conj()[:, None]*changed
-        s = s_adjoint.conj().T
-        theta = u/u[vacuum]
+        if word == 'S':
+            s = phases[vacuum].conjugate()*changed
+            additional = {'common_action_phase': obs.matrix_record(np.array([[phases[vacuum]]]))}
+        else:
+            u = changed[:, vacuum]/np.abs(changed[:, vacuum])
+            s = (u.conj()[:, None]*changed).conj().T
+            additional = {'U': obs.matrix_record(np.diag(u)),
+                          'relative_twist': obs.matrix_record(np.diag(u/u[vacuum]))}
         errors = {'S_unitarity_frobenius': float(np.linalg.norm(s.conj().T @ s-np.eye(q), 'fro')),
             'S_symmetry_frobenius': float(np.linalg.norm(s-s.T, 'fro')),
-            'generator_product_frobenius': float(np.linalg.norm(changed @ s-np.diag(u), 'fro')),
             'vacuum_row_imaginary_norm': float(np.linalg.norm(s[vacuum].imag))}
+        if word == 'U*S^-1':
+            errors['generator_product_frobenius'] = float(np.linalg.norm(changed @ s-np.diag(u), 'fro'))
         qualified = valid_projection and max(errors.values()) <= tolerance and np.min(s[vacuum].real) > 0
         candidates.append({'vacuum_column': vacuum,
             'status': ('computed_conditional' if qualified else
                        'finite_overlap_estimate' if finite_projection else 'finite_decomposition_only'),
             'basis_phases': obs.matrix_record(gauge[:, None]),
-            'S': obs.matrix_record(s), 'U': obs.matrix_record(np.diag(u)),
+            'S': obs.matrix_record(s), **additional,
             'dimensions': dimensions_from_s(s, vacuum_column=vacuum),
-            'relative_twist': obs.matrix_record(np.diag(theta)),
             'errors': errors})
     count = sum(c.get('status') == 'computed_conditional' for c in candidates)
     finite_count = sum(c.get('status') == 'finite_overlap_estimate' for c in candidates)
@@ -1043,10 +1049,14 @@ def modular_generator_candidates(projection, *, word, tolerance=1e-7):
         'finite_estimate_count': finite_count,
         'tolerance': tolerance,
         'matrix_convention': 'V.adjoint @ physical_action @ V; columns use the same retained MES basis',
-        'assumptions': 'physical action realizes the declared word on a complete torus ground span; basis columns are MES flux states; the vacuum row of S is positive and U is diagonal in this basis',
+        'assumptions': ('physical action realizes the declared word up to a common phase on a complete torus ground span; '
+            'basis columns are MES flux states; the vacuum row of S is positive'+
+            (' and U is diagonal in this basis' if word == 'U*S^-1' else '')),
         'ambiguities': ['all vacuum-column choices retained', 'unidentified anyon labels',
-                        'physical orientation and chirality', 'framing and common phase of U'],
-        'scope': 'conditional generator decomposition, not category identification; relative twists remove the common phase, without determining central charge or choosing a vacuum from expected data'}
+                        'physical orientation and chirality', 'framing and physical meaning of the common action phase'],
+        'scope': ('conditional generator interpretation, not category identification; no vacuum is chosen from expected data. '+
+            ('Relative twists remove the common phase without determining central charge.' if word == 'U*S^-1'
+             else 'A direct S action supplies no T, topological spins or central charge.'))}
 
 
 def parallel_transport(frames, *, endpoint_image=None, gap_lower_estimates=None, tolerance=1e-7, observer=None):

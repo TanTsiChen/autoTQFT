@@ -127,8 +127,8 @@ retains every session's disposition, contributions, failures and open questions.
 
 ### Repository contraction and scientific evidence
 
-The current census is **450 executable sources /213,900 lines**, including tests,
-against **300 /120,000**. The outstanding **150-file /93,900-line** gap has no
+The current census is **450 executable sources /213,985 lines**, including tests,
+against **300 /120,000**. The outstanding **150-file /93,985-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.
@@ -138,6 +138,17 @@ removes its decoder, schema and exclusive packaging controls. Independent
 based-ring mathematics and the actual F/R/N negative-test consumer remain;
 6,561 complete predecessor comparisons and all 81 perturbation returns agree.
 This is a two-executable/417-line cut, not a new category or whole-P1-R closure.
+
+The [compact tensor-automorphism replacement](docs/reports/p1r-release-target-review-2026-09-21.md#compact-exact-tensor-automorphisms--2026-09-27)
+removes custom isomorphism search in favour of exact graph generators and
+permutation-group operations. N-only identity avoids full group expansion;
+complete F/R consumers keep every action and the unchanged tensor lexmin.
+All 96 predecessor contexts, 1,024 direct-cell fibres and independent layout/
+SAT controls agree. Complete rank-16 context time falls from about 3.26 s to
+0.38–0.41 s on the measured inputs. The bounded rank-32 full lexmin remains
+unfinished. This is a qualified kernel replacement with 85 net added executable
+lines, largely adverse/scientific controls, not repository contraction, new
+category discovery or receiving acceptance.
 
 The [whole-owner decision input](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26)
 partitions the actual source and requests successor/predecessor, independent

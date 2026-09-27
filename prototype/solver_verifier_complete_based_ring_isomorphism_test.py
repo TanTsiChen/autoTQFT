@@ -139,22 +139,25 @@ def main():
         z3, renamed, progress=progress.append)
     assert CI.canonical_bytes(observed_fibre) == CI.canonical_bytes(fibre)
     assert [(row["phase"], row["state"]) for row in progress] == [
-        ("PRIMARY_CONSTRAINT_BACKTRACK", "STARTED"),
-        ("PRIMARY_CONSTRAINT_BACKTRACK", "RETURNED"),
+        ("PRIMARY_TENSOR_GRAPH", "STARTED"),
+        ("PRIMARY_TENSOR_GRAPH", "RETURNED"),
+        ("PRIMARY_AUTOMORPHISM_GROUP", "STARTED"),
+        ("PRIMARY_AUTOMORPHISM_GROUP", "RETURNED"),
+        ("PRIMARY_COMPLETE_FIBRE", "STARTED"),
+        ("PRIMARY_COMPLETE_FIBRE", "RETURNED"),
         ("INDEPENDENT_FIXED_ORDER_CONSTRAINT_BACKTRACK", "STARTED"),
         ("INDEPENDENT_FIXED_ORDER_CONSTRAINT_BACKTRACK", "RETURNED"),
     ]
+    assert progress[1]["isomorphic"] is True
+    assert progress[3]["automorphism_order"] == 2
+    assert [row["completed"] for row in progress[4:6]] == [0,2]
+    assert all(row["total"] == 2 for row in progress[4:6])
     assert all(row.get(
         "colour_preserving_candidate_bijection_count",
-        row.get("candidate_bijection_count")) == 2 for row in progress)
-    assert [progress[index]["complete_candidates_checked"]
-            for index in (0, 1)] == [0, 2]
-    assert [progress[index]["complete_candidates_checked"]
-            for index in (2, 3)] == [0, 2]
-    assert progress[0]["search_nodes_visited"] == 0
-    assert progress[1]["search_nodes_visited"] > 0
-    assert progress[2]["search_nodes_visited"] == 0
-    assert progress[3]["search_nodes_visited"] > 0
+        row.get("candidate_bijection_count")) == 2 for row in progress[6:])
+    assert [row["complete_candidates_checked"] for row in progress[6:]] == [0,2]
+    assert progress[6]["search_nodes_visited"] == 0
+    assert progress[7]["search_nodes_visited"] > 0
 
     chunked_progress = []
     primary_chunk = SPINE._ISOMORPHISM_PROGRESS_CHUNK
@@ -170,7 +173,7 @@ def main():
     assert CI.canonical_bytes(chunked_fibre) == CI.canonical_bytes(fibre)
     assert {row["phase"] for row in chunked_progress
             if row["state"] == "OBSERVED"} == {
-                "PRIMARY_CONSTRAINT_BACKTRACK",
+                "PRIMARY_COMPLETE_FIBRE",
                 "INDEPENDENT_FIXED_ORDER_CONSTRAINT_BACKTRACK",
             }
 
@@ -180,6 +183,22 @@ def main():
     broken_observed = FIBRE.enumerate_complete_fibre(
         z3, renamed, progress=broken_progress)
     assert CI.canonical_bytes(broken_observed) == CI.canonical_bytes(fibre)
+
+    for owner, name, phase in (
+            (SPINE, "_tensor_graph", "PRIMARY_TENSOR_GRAPH"),
+            (SPINE, "_tensor_automorphisms", "PRIMARY_AUTOMORPHISM_GROUP"),
+            (SPINE.PermutationGroup, "generate_schreier_sims", "PRIMARY_COMPLETE_FIBRE")):
+        failed_progress = []
+        failure = RuntimeError("native graph or group operation failed")
+        with patch.object(owner, name, side_effect=failure):
+            try:
+                FIBRE.enumerate_complete_fibre(z3, renamed, progress=failed_progress.append)
+            except RuntimeError as exc:
+                assert exc is failure
+            else:
+                raise AssertionError("operational failure returned a mathematical fibre")
+        assert failed_progress[-1]["phase"] == phase
+        assert failed_progress[-1]["state"] == "FAILED"
 
     # V4 has S3 based-ring automorphisms; every one must be retained.
     v4 = _group(("1", "a", "b", "c"), (

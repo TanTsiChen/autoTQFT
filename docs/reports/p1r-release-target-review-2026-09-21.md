@@ -1559,3 +1559,141 @@ high-rank workload requiring it, and keeping the distinct mathematical oracle
 is more useful than introducing a second optimization experiment. This cut
 neither supplies the missing whole-gap plan nor closes later receiving; do not
 reschedule its packaging audit or make another low-rank pilot a release gate.
+
+## Compact exact tensor automorphisms — 2026-09-27
+
+Against `5e2388a0`, the actual N-identity consumer unnecessarily constructs the
+full automorphism list required by the stronger F/R context. Replace the custom
+product-guided isomorphism DFS with exact coloured graphs, complete
+[igraph/BLISS generators](https://python.igraph.org/en/main/api/igraph.GraphBase.html#automorphism_group)
+and SymPy's deterministic
+[permutation-group order, orbits and stabilizers](https://docs.sympy.org/latest/modules/combinatorics/perm_groups.html).
+The tensor lexicographic-minimum search is retained: a graph canonical label
+would not preserve its mathematical payload or existing BR/SP2 addresses.
+
+Each nonzero ordered cell `(a,b,c,n)` is a vertex coloured by its exact integer
+coefficient, with three separately coloured ports attached to the respective
+object vertices. The unit has its own object colour. A tensor bijection lifts
+uniquely to a colour-preserving graph bijection, including repeated indices;
+conversely such a graph bijection preserves every cell and implicit zero.
+For two tensors, compare exact coefficient multisets before using local colour
+indices. A graph isomorphism `f` and the complete source automorphism group `G`
+then give the whole isomorphism fibre `fG`. Neither graph equivalence nor N
+identity establishes category validity or F/R equivalence.
+
+N-only callers retain generators and exact group order. The existing layout
+search uses stabilizer orbits without expanding the group; its minimizer count
+still checks the group order. Complete-context and fibre consumers expand all
+actions on request, retaining the previous product-guided presentation order,
+source pullback and detached public values. There is no second implementation
+left as a fallback, new protocol or result conversion. The independent
+fixed-order DFS, exhaustive small-layout oracle, native scalar identity and
+selected SAT/LRAT evidence retain their distinct assurance roles.
+
+Qualification completed before adoption:
+
+- **96 complete contexts** agree with the predecessor, including the full
+  ordered action and source pullback: 92 small named/non-ring controls and four
+  larger controls. They include noncommutative S3, D4/Q8, genuine-multiplicity
+  Rep(A4), products, shuffled labels/unit, zeros and coefficients of size `2^70`.
+- The committed **1,024 complete-fibre comparisons** cover every rank-two binary
+  tensor, two relabellings and two target units, against direct permutations of
+  every tensor cell. A distinct-integer palette control prevents false matches.
+- The existing **89 exhaustive-layout comparisons**, complete rank-16 action,
+  independent isomorphism control and **115-ring /375-primary SAT** checks pass.
+  N-only rank-16 identity succeeds while full-group expansion is forbidden;
+  the complete-context consumer still returns all **20,160** actions.
+  The final cold-cache layout suite passes in **5.04 s**, maximum RSS
+  **124,026,880 bytes**, zero swaps. Its rank-16 context takes about 0.3 seconds;
+  the earlier warmed 0.1-second test observation is not a cold benchmark.
+- Graph/group/fibre backend failures propagate as operational failures, not
+  an empty mathematical fibre. Observer failures do not change answers.
+  Actual complete-category retention with missing/allocation-failed graph
+  dependencies passes and reopens as `COMPLETE_VERIFIED_IDENTITY_UNRESOLVED`.
+  The full finite-symmetry consumer takes **5.47 s**, maximum RSS
+  **118,210,560 bytes**, zero swaps, including its three real production paths.
+- One original retired-profile scalar category and four original matrix
+  positive/invalid/incomplete records reopen through current public owners.
+  All **28 original files** stay unchanged, with subprocess creation forbidden;
+  the scalar category's full public export matches its recorded original.
+
+| Complete context, same inputs and payload | Predecessor | Candidate |
+| --- | ---: | ---: |
+| `(C2)^4`, rank 16, 20,160 actions | 3.2590 s | 0.3812 s |
+| Same ring, shuffled source order | 3.2646 s | 0.4122 s |
+| `Rep(A4) × C3`, rank 12/max multiplicity 2 | 0.00815 s | 0.00509 s |
+| Same product, shuffled source order | 0.00549 s | 0.00499 s |
+
+These are whole Python context calls, not F/R verification times. The four-case
+comparison process takes **7.74 s**, maximum RSS **190,808,064 bytes**, zero
+swaps. Tiny inputs are not uniformly faster: aggregate small-call time changes
+from 0.0204 to 0.0492 seconds, including the candidate's first 0.0286-second
+library setup. No high-multiplicity category search speedup is inferred from
+these N-only timings.
+
+The rank-32 `(C2)^5` full lexmin probe is explicitly **unfinished**: the owned
+probe was interrupted after **132.58 s**, maximum RSS **107,806,720 bytes**, zero
+swaps, while processing layout cells. The separate group-only control obtains
+order **9,999,360** and checks each generator on every N cell; that is not a
+rank-32 canonical identity, F/R proof or new category. Do not automatically
+continue larger lexmin runs or add an unrelated optimization project.
+
+The initially selected whole `complete_scalar_test` run is **not a pass**.
+Eight complete F-only identities, the nine-occurrence F batch, eight phase
+controls and twelve rational parent/gauge controls finish successfully. The
+run is then deliberately interrupted at **1,077.95 s**, maximum RSS
+**3,132,309,504 bytes**, zero swaps, during the forced native S3-double
+comparison. The one-second stack sample identifies FLINT's unchanged
+`fmpz_mat_hnf_transform` / `fmpz_mat_hnf_pernet_stein`, after the native N context
+has returned; this is not evidence that the new graph kernel stalled.
+The full module's remaining large native comparisons are not claimed.
+
+The affected S3-double N context is separately equal to the predecessor,
+including all **48** ordered actions. Its current complete Python F/R identity
+also equals the previously retained independent native kernel in
+`WORK/theory-eisenstein-scalar-AR4RcidG/primary-public/quadratic-s3-double-science.json`.
+The full-kernel comparison and validation take **18.74 s**, maximum RSS
+**1,533,820,928 bytes**, zero swaps, without launching a subprocess or changing
+the original record. Reusing that already qualified result avoids turning an
+unchanged native algorithm's full recomputation into a new release requirement;
+it is not a fresh native qualification or an end-to-end speed comparison.
+
+The remaining affected consumer selection completes in **197.22 s**, maximum
+RSS **1,790,541,824 bytes**, zero swaps: `check_original_gauge_consumers`,
+`check_explicit_zero_n_batch` and `check_braided_batch_transport`. It preserves
+full original/gauged/opposite-braiding results, invalid and incomplete inputs,
+both NF/NFR explicit-zero profiles, occurrence order without deduplication,
+selected/native mixed batches, malformed-return refusal and deadline behavior.
+This is the selected three-function qualification, not a retrospective pass
+of the interrupted whole module. Environment, lifecycle, 74 registered
+scientific references, 393 local documentation links and the 20-case privacy
+self-test also pass; no full G0/G1 or model campaign is rerun.
+
+Dependency adoption uses an isolated CPython 3.12.13 environment with all
+**13 ordinary pins** and **two optional SAT-evidence pins** checked. The first
+adoption command mistakenly installed igraph/texttable in the previously
+configured shared environment. After its owned test exited, only those two
+new packages were uninstalled: both are absent and all **11 original pins**
+still match. The theory worktree now selects the independent environment in
+ignored local configuration; other owners' source/project files are unchanged.
+The separate trial-only package copy is removed, recovering about 5.5 MiB;
+the selected environment remains a maintained dependency, not disposable staging.
+
+The old DFS responsibility is retired in the same change. This is not a
+physical contraction: the producer has five net additional lines, and the
+whole executable delta is **+85 lines /zero files**, chiefly scientific and
+adverse controls. Census is **450 /213,985**, still **150 /93,985** above the
+unchanged ceilings. No new verifier predicate, category format, hash/version
+lock, completed-DB conversion or current-source requirement for old reads is
+introduced. The existing architecture, operating instructions and receiving
+packet describe the new dependency and unchanged mathematical contract.
+
+End this finite kernel replacement. Necessary comparison inputs/outputs,
+small driver and compressed diagnostics remain at
+`WORK/theory-ring-automorphism.rK3DtN`; the producing comparison source is
+`5e2388a0`, recoverable in Git. All owned qualification processes and temporary
+test roots are closed. No full checkout copy or category DB was made.
+Do not promote the unfinished rank-32 lexmin into an automatic next task.
+Actual downstream receiving, the sufficient whole-owner P1-R replacement plan
+and all-active documentation reconciliation remain open; local qualification
+does not close any of them.

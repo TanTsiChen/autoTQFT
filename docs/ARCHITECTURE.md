@@ -217,7 +217,13 @@ algorithm. A fresh process, another language or an identical formula is not
 algorithmic independence.
 
 `identity.spine` owns complete based-ring canonicalization/isomorphisms,
-invertibles, adjoint structure and universal grading. `identity.lattice`
+invertibles, adjoint structure and universal grading. Exact coloured tensor
+graphs and igraph/BLISS supply automorphism generators; SymPy's permutation
+groups supply exact order, orbits and stabilizers. The existing tensor
+lexicographic minimum remains the identity convention, not a graph canonical
+label. N-only callers keep the compact group; complete F/R context and
+isomorphism-fibre callers expand every requested action. Independent fixed-order
+and selected SAT/LRAT assurance remain separate algorithms. `identity.lattice`
 owns saturated integer kernels and HNF; rational nullspaces with cleared
 denominators are not substitutes. Complete scalar identity accounts for every
 nonzero support, gauge character and ring automorphism, including joint F/R.

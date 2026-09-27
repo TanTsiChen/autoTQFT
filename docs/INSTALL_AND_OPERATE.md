@@ -33,6 +33,11 @@ The current checked environment expects:
 The Python integer-kernel producer uses python-flint. Its complete certificate
 checker explicitly selects sparse Gauss-Jordan, so installing this dependency
 does not turn the checker into a second call to the native HNF algorithm.
+Based-ring identity uses igraph/BLISS for exact coloured-tensor graph
+automorphisms and SymPy for permutation-group operations. Both are ordinary
+Python requirements, not a new service; N-only identity does not enumerate the
+whole group. Complete F/R context still supplies every action. An unavailable
+identity dependency cannot refute an otherwise complete verified category.
 Qualify dependency changes in an isolated environment before selecting it in
 this worktree's ignored local configuration; do not mutate another session's
 environment or completed scientific data.

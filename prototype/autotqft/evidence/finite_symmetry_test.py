@@ -21,6 +21,7 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.completion import finite_symmetry as COMPLETION, contract as CONTRACT
 from autotqft.identity import complete_scalar as IDENTITY
+from autotqft.identity import spine as SPINE
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
@@ -327,6 +328,18 @@ def main():
         assert (control_output / RESULT._SPEC_FILE).read_bytes() == (
             guided_output / RESULT._SPEC_FILE).read_bytes()
         assert all(control[field] is False for field in RESULT._FALSE_AUTHORITIES)
+
+        # A missing/exhausted graph backend leaves the actual complete proof
+        # retainable; neither failure refutes this category or fakes identity.
+        for failure in (ImportError("graph backend absent"), MemoryError("graph allocation")):
+            SPINE._canonical_based_ring_cached.cache_clear()
+            output = parent / type(failure).__name__
+            with patch.object(SPINE, "_tensor_graph", side_effect=failure):
+                unresolved = RESULT.run_real(control_file, source_root=source,
+                                             output_directory=output)
+            assert unresolved["disposition"] == "COMPLETE_VERIFIED_IDENTITY_UNRESOLVED"
+            assert unresolved["identity_unavailable"] == "CompleteScalarIdentityUnavailable"
+            assert RESULT.reopen(output)["disposition"] == unresolved["disposition"]
 
         # A retained proof binds its producer-selected subject address. A new
         # address convention is not a new mathematical acceptance condition.

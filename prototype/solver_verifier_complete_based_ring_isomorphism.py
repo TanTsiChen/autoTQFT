@@ -1,6 +1,6 @@
 """Complete exact unit/dual-preserving based-ring isomorphism fibre.
 
-The primary path uses the shared product-guided exact tensor search. The separate
+The primary path uses the exact coloured-tensor graph and complete group coset. The separate
 ``solver_verifier_complete_based_ring_isomorphism_independent`` implementation
 uses fixed-order backtracking, necessary partial-assignment constraints and a
 complete tensor check at surviving leaves. Both compute the entire fibre;

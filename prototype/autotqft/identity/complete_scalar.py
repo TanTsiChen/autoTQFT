@@ -126,7 +126,11 @@ def _python_kernel(spec, *, fusion_only=False, single_input=False):
                     symbols[value] = len(alphabet)
                     alphabet.append(value)
                 table[key] = symbols[value]
-    context = SPINE.canonical_based_ring_context(labels, unit, rows)
+    try:
+        context = SPINE.canonical_based_ring_context(labels, unit, rows)
+    except (ImportError, MemoryError) as exc:
+        raise CompleteScalarIdentityUnavailable(
+            "exact based-ring identity runtime is unavailable") from exc
     ring = SPINE.mint_based_ring_identity(labels, unit, rows)
     fkeys, rkeys, vertices, fmatrix, joint = canonical_ring_character_matrices(ring)
     source = context["canonical_to_source"]

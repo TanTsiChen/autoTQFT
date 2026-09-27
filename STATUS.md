@@ -45,6 +45,12 @@ also qualifies exact-decision failure handling and mathematical fibre replay
 without locking historical search counters. The packet retains each change's
 checks; there is no claim that one gate qualified all later commits.
 
+The [bounded theory storage review](docs/reports/p1r-release-target-review-2026-09-21.md#bounded-theory-storage-producer-review--2026-09-27)
+finds no read-side writes in the selected complete D(A4) path. Actual task/role
+copies and category JSON formatting costs are returned to the full-chain S4
+owner; its local repair is not yet independently received here. Original data
+and theory executables are unchanged; this is not a whole-storage audit.
+
 Useful first-release capabilities exist, but whole P1-R, later receiving,
 all-active documentation reconciliation and retained scoped obligations remain
 open. Rebuilding the matrix verifier, repeating closed model studies or finishing

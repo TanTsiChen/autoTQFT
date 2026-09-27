@@ -104,6 +104,20 @@ evidence for the already accepted chain; it neither receives `4d964adc` nor
 requests a repeat model campaign. The theory review of this report is a scope
 check, not a rerun or independent qualification of its entire calculation.
 
+Theory has also completed the requested
+[bounded storage-producer check](p1r-release-target-review-2026-09-21.md#bounded-theory-storage-producer-review--2026-09-27)
+against `6eb70211`. The original complete rank-14/multiplicity-2 D(A4) archive
+passes retained-method selection and full public/task/two-worker consumption
+without any read-side writes or new proof. Repeated task/role snapshots belong
+to full-chain S4, already under its separate repair; compact encoding also
+removes 8,692,780 formatting bytes from the measured category view without
+changing its value. This is a measured proposal, not an applied serialization
+change. Return this evidence to the full-chain owner and review its eventual
+committed correction at these consumers, without another storage framework
+or whole-category reproof. Its local 258-test report on the dirty increment
+over `64e99a6e` is not independent receiving. No theory executable changes,
+original evidence edits, numerical takeover or acceptance of `4d964adc` follow.
+
 The accompanying [navigation/skill correction](active-documentation-inventory-2026-09-24.md#historical-navigation-and-method-authority--2026-09-27)
 removes a competing historical implementation queue and an obsolete
 worker-certified-method claim. Receive that current guidance with the research

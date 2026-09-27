@@ -1907,3 +1907,79 @@ packet describe the retirement. This is a small complete protocol retirement,
 not high-rank scientific progress or a sufficient whole-P1-R replacement plan.
 Lifecycle, all 74 scientific-reference bindings, ledger, changed receiving link,
 20 privacy controls, the intended ten-file privacy scan and diff checks pass.
+
+## Bounded theory storage-producer review — 2026-09-27
+
+Full-chain's `storage-producer-review-handoff-2026-09-27.md` requests a bounded
+theory check, not an assumed defect or cleanup. Against theory `6eb70211`, use
+the existing current-format D(A4) archive at
+`WORK/theory-current-storage.osMhZNP0/categories/a4_control`: rank 14, maximum
+multiplicity 2, complete **497 N /62,317 F /539 R**, with identity uncomputed.
+The seven original files contain **5,557,339 bytes**. No source checkout or
+environment is copied; no category is constructed and no proof is rerun.
+
+The bounded driver exercises retained reading, public category export,
+selected retained-method input, two repeat exports, actual lattice-task
+preparation and two independent actual lattice workers. Every one of the
+14 advertised resources is read completely through the public paginated tool
+(2,493 pages per worker). The complete exported values and every original
+artifact agree; original archive and prepared-task bytes remain unchanged.
+Subprocess launch, construction and new verification are forbidden during the
+probe. These are deterministic consumer checks, not live-agent research or
+fresh mathematical qualification.
+
+| Boundary | Files | Logical bytes | Observed writes |
+| --- | ---: | ---: | --- |
+| Original complete archive | 7 | 5,557,339 | None |
+| Retained read, public/repeated export and retained-method selection | 0 new | 0 new on disk | None; complete views are in memory |
+| Prepared lattice task | 15 | 19,880,700 | Each task resource and its manifest |
+| Each of two lattice-worker input snapshots | 15 | 19,880,700 | One complete task snapshot each |
+| Original plus task plus two workers | 52 | 65,199,439 | 19,880,700 distinct whole-file content bytes; 45,318,739 repeated content bytes |
+
+The repeated materialization is at full-chain's existing **S4** task/role
+boundary, not a new theory read-side defect. These logical totals do not
+measure exclusive physical allocation or recoverable disk space. Different
+scientific roles can still need durable independent files; this result does
+not justify deleting them, hard-linking writable consumers or removing proof
+members from the category's public resources.
+
+A further measured cost is serialization: `category.json` is **14,250,654
+bytes**, while compact JSON encoding of the same complete recursive value is
+**5,557,874 bytes**. The **8,692,780-byte** difference is formatting, with exact
+decoded equality and no omitted coordinates or metadata. This is a concrete
+input to the full-chain producer repair, not an applied change or measured
+physical saving. Evaluate compact serialization at the machine-generated
+category boundary with its actual readers; do not change the shared display
+formatter blindly. Private clones can reduce physical copying but do not
+remove formatting overhead or the logical repeated resource views.
+
+Static tracing also checks the analogous complete-proof producers:
+`finite_symmetry.run_real` publishes a finite set of named category members
+and referenced sidecars; `persist_closed_execution` writes its bound receipt
+members once per target. Neither recursively packages a research history.
+The existing optional separate proof output retains its own positive, negative
+or operational outcome, and is not authority to rerun a proof during reading.
+That trace is not a dynamic qualification of every producer/source mode or a
+proof that every separate retained output is necessary. The chosen D(A4)
+source parameter is small; larger presented-method input duplication and
+long continuation histories were not measured here. No speculative retention
+policy or second storage framework is introduced.
+
+Full-chain's report now describes local S4 corrections and **258 selected
+tests, 256 passing /two optional skips**, on its working increment over
+`64e99a6e`. That is the owner's reported qualification, not a theory rerun or
+acceptance of the dirty working tree. Receive its coherent committed change
+at the affected category/task/worker boundary when available. Numerical S1–S3
+corrections and accepting later theory `4d964adc` remain separate duties.
+
+The local **10,973-byte** driver/summary record is
+`WORK/theory-storage-producer.fvDlnB` (`probe.py`, `summary.json`); retain it
+until receiving, then reassess with its creator. Temporary task/worker copies
+are already removed by the driver's temporary-directory owner. All original
+scientific evidence and other sessions' work remain unchanged. No executable
+source changed: census remains **450 /212,508**. This closes the requested
+bounded audit and returns its findings; it does not close P1-A, whole P1-R,
+independent receiving or the still-required whole-responsibility plan.
+Lifecycle coverage, 74 scientific-reference bindings, task-ledger validation,
+the two new report links, 20 privacy controls, the five-file intended diff and
+the retained driver/summary privacy scans pass. No full gate is rerun.

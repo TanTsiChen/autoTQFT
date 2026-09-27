@@ -361,6 +361,9 @@ closed R4 work is not automatically restarted.
 
 `ScalarRefinements` retains complete pivotal/balancing equations,
 independent Smith/count, stabilizer and Drinfeld-lineage checks.
+Its verified scalar parent is lifted to blocks once; all refinement predicates
+use the same `Verify` matrix entries as genuine-multiplicity inputs. Scalar
+gauge/identity algorithms retain their distinct scalar data and domain.
 `ExactIdeals.solve_character_system` shares untrusted point extraction with
 binomial hexagon completion; `Verify` independently checks each complete
 labelled list. `ScalarIdentity` owns parent-bound child identities.

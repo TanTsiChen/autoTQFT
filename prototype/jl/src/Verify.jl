@@ -26,18 +26,12 @@ export verify_based_ring, verify_fusion_category, verify_braided,
        verify_braided_v2,
        verify_modular, verify_modular_children, verify_modular_batch,
        verify_closed_scalar_object,
-       verify_pivotal_refinement,
-       verify_pivotal_refinement_v2, pivotal_character_system,
-       pivotal_character_system_v2, verify_balanced_refinement,
-       verify_balanced_refinement_v2, balancing_character_system,
+       verify_pivotal_refinement_v2, pivotal_character_system_v2,
+       verify_balanced_refinement_v2,
        balancing_character_system_v2,
-       verify_balanced_pivotal_lineage,
        verify_balanced_pivotal_lineage_v2,
-       verify_balanced_pivotal_action_equivariance,
        verify_balanced_pivotal_action_equivariance_v2,
-       verify_compatible_unitary_witness,
        verify_compatible_unitary_witness_v2,
-       verify_unitary_ribbon_child,
        verify_unitary_ribbon_child_v2,
        refinement_character_matrix, verify_refinement_character_solution_list, rebuild_algnum,
        load_spec_document
@@ -2275,54 +2269,6 @@ function pivotal_character_system_v2(labels, unit, Nd, FM)
                 reconstructed[3]["fusion_dimensions"]))
 end
 
-"""Scalar multiplicity-free wrapper for `verify_pivotal_refinement_v2`."""
-function verify_pivotal_refinement(labels, unit, Nd, Ftab, gamma)
-    any(n > 1 for n in values(Nd)) &&
-        return (:UNSUPPORTED,
-                "scalar pivotal checker does not support fusion multiplicity N>1")
-    Ftab isa AbstractDict ||
-        return (:INPUT_INVALID,
-                "pivotal/shape: scalar F data must be a dictionary")
-    FM = Dict{
-        NTuple{6,String},
-        Dict{NTuple{4,Int},QQBarFieldElem}}()
-    for (key, value) in Ftab
-        (key isa Tuple && length(key) == 6 &&
-         all(x -> x isa String, key)) ||
-            return (:INPUT_INVALID,
-                    "pivotal/F_shape: every scalar F key must be a six-tuple of string labels")
-        value isa QQBarFieldElem ||
-            return (:INPUT_INVALID,
-                    "pivotal/exactness: every scalar F value must be an exact QQBar element")
-        FM[key] = Dict((1, 1, 1, 1) => value)
-    end
-    _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, gamma)
-end
-
-"""Scalar multiplicity-free pivotal Laurent-character reconstruction."""
-function pivotal_character_system(labels, unit, Nd, Ftab)
-    any(n > 1 for n in values(Nd)) &&
-        return (:UNSUPPORTED,
-                "scalar pivotal system does not support fusion multiplicity N>1")
-    Ftab isa AbstractDict ||
-        return (:INPUT_INVALID,
-                "pivotal/shape: scalar F data must be a dictionary")
-    FM = Dict{
-        NTuple{6,String},
-        Dict{NTuple{4,Int},QQBarFieldElem}}()
-    for (key, value) in Ftab
-        (key isa Tuple && length(key) == 6 &&
-         all(x -> x isa String, key)) ||
-            return (:INPUT_INVALID,
-                    "pivotal/F_shape: every scalar F key must be a six-tuple of string labels")
-        value isa QQBarFieldElem ||
-            return (:INPUT_INVALID,
-                    "pivotal/exactness: every scalar F value must be an exact QQBar element")
-        FM[key] = Dict((1, 1, 1, 1) => value)
-    end
-    pivotal_character_system_v2(labels, unit, Nd, FM)
-end
-
 # ---- Exact balancing/ribbon refinement predicates (proposal implementation).
 #
 # These functions verify refinement coordinates RELATIVE TO supplied exact
@@ -2519,54 +2465,6 @@ function balancing_character_system_v2(labels, unit, Nd, RM)
             "equations" => equations))
 end
 
-"""Scalar multiplicity-free wrapper for `verify_balanced_refinement_v2`."""
-function verify_balanced_refinement(labels, unit, Nd, Rtab, theta)
-    any(n > 1 for n in values(Nd)) &&
-        return (:UNSUPPORTED,
-                "scalar balancing checker does not support fusion multiplicity N>1")
-    Rtab isa AbstractDict ||
-        return (:INPUT_INVALID,
-                "balancing/shape: scalar R data must be a dictionary")
-    RM = Dict{
-        Tuple{String,String,String},
-        Dict{Tuple{Int,Int},QQBarFieldElem}}()
-    for (key, value) in Rtab
-        (key isa Tuple && length(key) == 3 &&
-         all(x -> x isa String, key)) ||
-            return (:INPUT_INVALID,
-                    "balancing/R_shape: every scalar R key must be a triple of string labels")
-        value isa QQBarFieldElem ||
-            return (:INPUT_INVALID,
-                    "balancing/exactness: every scalar R value must be an exact QQBar element")
-        RM[key] = Dict((1, 1) => value)
-    end
-    _verify_balanced_refinement_blocks(labels, unit, Nd, RM, theta)
-end
-
-"""Scalar multiplicity-free balancing Laurent-character reconstruction."""
-function balancing_character_system(labels, unit, Nd, Rtab)
-    any(n > 1 for n in values(Nd)) &&
-        return (:UNSUPPORTED,
-                "scalar balancing system does not support fusion multiplicity N>1")
-    Rtab isa AbstractDict ||
-        return (:INPUT_INVALID,
-                "balancing/shape: scalar R data must be a dictionary")
-    RM = Dict{
-        Tuple{String,String,String},
-        Dict{Tuple{Int,Int},QQBarFieldElem}}()
-    for (key, value) in Rtab
-        (key isa Tuple && length(key) == 3 &&
-         all(x -> x isa String, key)) ||
-            return (:INPUT_INVALID,
-                    "balancing/R_shape: every scalar R key must be a triple of string labels")
-        value isa QQBarFieldElem ||
-            return (:INPUT_INVALID,
-                    "balancing/exactness: every scalar R value must be an exact QQBar element")
-        RM[key] = Dict((1, 1) => value)
-    end
-    balancing_character_system_v2(labels, unit, Nd, RM)
-end
-
 # ---- Exact balanced-to-Drinfeld-induced-pivotal lineage.
 #
 # scientific-ref: EGNO_Drinfeld_isomorphism@tensor_categories_2015_eq_8_30
@@ -2699,56 +2597,6 @@ function verify_balanced_pivotal_lineage_v2(
                 induced_pivotal[3]["quantum_dimensions"],
             "ribbon_failure_labels" =>
                 balanced[3]["ribbon_failure_labels"]))
-end
-
-"""Multiplicity-free wrapper for exact balanced-to-pivotal lineage replay."""
-function verify_balanced_pivotal_lineage(
-        labels, unit, Nd, Ftab, Rtab, theta)
-    any(n > 1 for n in values(Nd)) &&
-        return (
-            :UNSUPPORTED,
-            "scalar balanced-to-pivotal lineage does not support fusion multiplicity N>1")
-    Ftab isa AbstractDict ||
-        return (
-            :INPUT_INVALID,
-            "drinfeld/F_shape: scalar F data must be a dictionary")
-    Rtab isa AbstractDict ||
-        return (
-            :INPUT_INVALID,
-            "drinfeld/R_shape: scalar R data must be a dictionary")
-
-    FM = Dict{
-        NTuple{6,String},
-        Dict{NTuple{4,Int},QQBarFieldElem}}()
-    for (key, value) in Ftab
-        (key isa Tuple && length(key) == 6 &&
-         all(x -> x isa String, key)) ||
-            return (
-                :INPUT_INVALID,
-                "drinfeld/F_shape: every scalar F key must be a six-tuple of string labels")
-        value isa QQBarFieldElem ||
-            return (
-                :INPUT_INVALID,
-                "drinfeld/exactness: every scalar F value must be an exact QQBar element")
-        FM[key] = Dict((1, 1, 1, 1) => value)
-    end
-    RM = Dict{
-        Tuple{String,String,String},
-        Dict{Tuple{Int,Int},QQBarFieldElem}}()
-    for (key, value) in Rtab
-        (key isa Tuple && length(key) == 3 &&
-         all(x -> x isa String, key)) ||
-            return (
-                :INPUT_INVALID,
-                "drinfeld/R_shape: every scalar R key must be a triple of string labels")
-        value isa QQBarFieldElem ||
-            return (
-                :INPUT_INVALID,
-                "drinfeld/exactness: every scalar R value must be an exact QQBar element")
-        RM[key] = Dict((1, 1) => value)
-    end
-    verify_balanced_pivotal_lineage_v2(
-        labels, unit, Nd, FM, RM, theta)
 end
 
 function _normalize_refinement_label_action_group(
@@ -3053,52 +2901,6 @@ function verify_balanced_pivotal_action_equivariance_v2(
                 for index in eachindex(balanced_children)],
             "complete_action_lineage_witnesses" =>
                 action_edges))
-end
-
-"""Multiplicity-free wrapper for complete Drinfeld action-equivariance replay."""
-function verify_balanced_pivotal_action_equivariance(
-        labels, unit, Nd, Ftab, Rtab,
-        balanced_children, declared_actions)
-    any(n > 1 for n in values(Nd)) &&
-        return (
-            :UNSUPPORTED,
-            "scalar Drinfeld action-equivariance does not support fusion multiplicity N>1")
-    Ftab isa AbstractDict ||
-        return (
-            :INPUT_INVALID,
-            "refinement_action/F_shape: scalar F data must be a dictionary")
-    Rtab isa AbstractDict ||
-        return (
-            :INPUT_INVALID,
-            "refinement_action/R_shape: scalar R data must be a dictionary")
-
-    FM = Dict{
-        NTuple{6,String},
-        Dict{NTuple{4,Int},QQBarFieldElem}}()
-    for (key, value) in Ftab
-        (key isa Tuple && length(key) == 6 &&
-         all(x -> x isa String, key) &&
-         value isa QQBarFieldElem) ||
-            return (
-                :INPUT_INVALID,
-                "refinement_action/F_shape: every scalar F entry must be an exact value on a six-label key")
-        FM[key] = Dict((1, 1, 1, 1) => value)
-    end
-    RM = Dict{
-        Tuple{String,String,String},
-        Dict{Tuple{Int,Int},QQBarFieldElem}}()
-    for (key, value) in Rtab
-        (key isa Tuple && length(key) == 3 &&
-         all(x -> x isa String, key) &&
-         value isa QQBarFieldElem) ||
-            return (
-                :INPUT_INVALID,
-                "refinement_action/R_shape: every scalar R entry must be an exact value on a three-label key")
-        RM[key] = Dict((1, 1) => value)
-    end
-    verify_balanced_pivotal_action_equivariance_v2(
-        labels, unit, Nd, FM, RM,
-        balanced_children, declared_actions)
 end
 
 # ---- Exact compatible-unitary metric witness (proposal implementation).
@@ -3487,69 +3289,6 @@ function verify_compatible_unitary_witness_v2(
         labels, unit, Nd, FM, GM; RM = RM, progress = progress)
 end
 
-"""Multiplicity-free wrapper for `verify_compatible_unitary_witness_v2`."""
-function verify_compatible_unitary_witness(
-        labels, unit, Nd, Ftab, Gtab; Rtab = nothing, progress = nothing)
-    any(n > 1 for n in values(Nd)) &&
-        return (:UNSUPPORTED,
-                "scalar compatible-unitary checker does not support fusion multiplicity N>1")
-    Ftab isa AbstractDict ||
-        return (:INPUT_INVALID,
-                "unitarity/F_shape: scalar F data must be a dictionary")
-    Gtab isa AbstractDict ||
-        return (:INPUT_INVALID,
-                "unitarity/metric_shape: scalar Gram data must be a dictionary")
-    FM = Dict{
-        Tuple{String,String,String,String,String,String},
-        Dict{Tuple{Int,Int,Int,Int},QQBarFieldElem}}()
-    for (key, value) in Ftab
-        (key isa Tuple && length(key) == 6 &&
-         all(x -> x isa String, key)) ||
-            return (:INPUT_INVALID,
-                    "unitarity/F_shape: every scalar F key must be a six-tuple of string labels")
-        value isa QQBarFieldElem ||
-            return (:INPUT_INVALID,
-                    "unitarity/exactness: every scalar F value must be an exact QQBar element")
-        FM[key] = Dict((1, 1, 1, 1) => value)
-    end
-    GM = Dict{
-        Tuple{String,String,String},
-        MatElem}()
-    for (key, value) in Gtab
-        (key isa Tuple && length(key) == 3 &&
-         all(x -> x isa String, key)) ||
-            return (:INPUT_INVALID,
-                    "unitarity/metric_shape: every scalar Gram key must be a triple of string labels")
-        value isa QQBarFieldElem ||
-            return (:INPUT_INVALID,
-                    "unitarity/exactness: every scalar Gram value must be an exact QQBar element")
-        GM[key] = matrix(QQBAR, 1, 1, [value])
-    end
-    RM = if Rtab === nothing
-        nothing
-    else
-        Rtab isa AbstractDict ||
-            return (:INPUT_INVALID,
-                    "unitarity/R_shape: scalar R data must be a dictionary")
-        blocks = Dict{
-            Tuple{String,String,String},
-            Dict{Tuple{Int,Int},QQBarFieldElem}}()
-        for (key, value) in Rtab
-            (key isa Tuple && length(key) == 3 &&
-             all(x -> x isa String, key)) ||
-                return (:INPUT_INVALID,
-                        "unitarity/R_shape: every scalar R key must be a triple of string labels")
-            value isa QQBarFieldElem ||
-                return (:INPUT_INVALID,
-                        "unitarity/exactness: every scalar R value must be an exact QQBar element")
-            blocks[key] = Dict((1, 1) => value)
-        end
-        blocks
-    end
-    _verify_compatible_unitary_witness_blocks(
-        labels, unit, Nd, FM, GM; RM = RM, progress = progress)
-end
-
 function _classify_unitary_ribbon_child(
         lineage, parent_metric_check::Function)
     lineage[1] == :PROVED || return lineage
@@ -3676,17 +3415,6 @@ function verify_unitary_ribbon_child_v2(
         lineage,
         () -> verify_compatible_unitary_witness_v2(
             labels, unit, Nd, FM, GM; RM = RM))
-end
-
-"""Multiplicity-free wrapper for `verify_unitary_ribbon_child_v2`."""
-function verify_unitary_ribbon_child(
-        labels, unit, Nd, Ftab, Rtab, Gtab, theta)
-    lineage = verify_balanced_pivotal_lineage(
-        labels, unit, Nd, Ftab, Rtab, theta)
-    _classify_unitary_ribbon_child(
-        lineage,
-        () -> verify_compatible_unitary_witness(
-            labels, unit, Nd, Ftab, Gtab; Rtab = Rtab))
 end
 
 "Frobenius-Perron dimension of `a`: the largest real root of the fusion matrix N_a's charpoly."

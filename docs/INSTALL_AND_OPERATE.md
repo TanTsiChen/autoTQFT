@@ -574,6 +574,11 @@ lineage. Run its focused qualification with:
   --project="$JULIA_VERIFY_PROJECT" prototype/jl/scalar_refinements_test.jl
 ```
 
+Direct refinement predicates use `Verify`'s matrix `*_v2` entries, including
+one-dimensional blocks for scalar data and exact Gram matrices for metrics.
+The scalar consumer performs that lift once after complete parent verification;
+the eight old scalar predicate wrappers are no longer entrypoints.
+
 It does not write a category database or release child profiles. The retired
 scalar-refinement bundle writer/replayer is available with its original tests
 at Git revision `38cc20a6`; use that source for a specifically required old

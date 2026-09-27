@@ -1753,3 +1753,59 @@ purge, a larger low-rank campaign or a fresh native mathematics qualification.
 The outstanding owner-coordinated structural replacements, actual receiving
 and all-active documentation duties remain open; this focused retirement is
 not whole-P1-R closeout or new high-rank capability.
+
+## One refinement representation boundary — 2026-09-27
+
+Against `9bc4bb19`, eight scalar refinement entrypoints each reconstructed
+one-dimensional F/R blocks or Gram matrices, checked the same scalar packaging,
+then delegated to existing multiplicity-capable mathematics. Their sole
+production caller was `ScalarRefinements`; the other callers were three native
+control scripts. The selected replacement removes that repeated adaptation
+responsibility rather than adding a shared wrapper or compatibility alias.
+
+`ScalarRefinements` now lifts its completely verified scalar N/F/R parent once
+at intake, then directly calls the retained matrix `*_v2` predicates. Scalar
+F/R remain available to the scalar gauge/identity algorithms; their domain is
+not extended. Direct predicate callers supply exact blocks and Gram matrices.
+All **67 retained top-level `Verify` function bodies are byte-identical**;
+only the eight adapters and their exports are removed. This is not a new
+theorem, general matrix child quotient or compatible-metric existence solver.
+
+The controls call the actual retained predicates, using two small scalar-input
+builders in the existing untrusted matrix fixture module. No predicate wrapper
+is moved into tests. Every prior scientific assertion site remains; only the
+deleted scalar adapter's exclusive `N>1 → UNSUPPORTED` assertion is retired.
+Actual genuine-multiplicity controls remain required.
+
+| Complete affected native suite | Passing assertions | Process wall time |
+| --- | ---: | ---: |
+| Pivotal, balancing, Drinfeld and complete-block predicates | 92 | 13.125 s |
+| Complete character extraction, independent replay and stabilizer/lineage | 109 | 27.982 s |
+| Exact metric and unitary-ribbon witnesses | 77 | 19.566 s |
+| Complete scalar consumer and original mathematical results | 1,325 | 32.249 s |
+
+All **1,603 assertions pass in 92.922 s** of sequential Julia process time.
+They include Rep(A4) multiplicity two and GL(2) non-unitary gauge, the complete
+Cuntz identity metric, Yang–Lee/semion/Fibonacci conventions, malformed or
+missing coordinates, failed observation, positive-dimensional nonresults,
+rejected candidate metrics versus nonexistence, non-ribbon children, rank-one
+empty tables and all original Z3 parent/child identities, counts and lineage.
+The retained Z3 fixture is read byte-for-byte unchanged; no scientific fixture
+changes. This qualification is not a controlled speed comparison or full
+release gate.
+
+The test-inclusive net is **262 executable lines removed /zero files**:
+physical census **450 /213,636**, still **150 /93,636** above the unchanged
+ceilings. No source/environment copy, schema, data migration, model call or
+persistent run output was created. The creator-owned temporary test root was
+removed after success. Current architecture, operation, refinement and
+receiving guidance use the surviving boundary.
+Lifecycle, ledger, all 74 scientific-reference bindings, changed local links,
+20 privacy controls, the intended-file privacy scan and diff checks pass.
+
+End this finite contraction. Inspection of membership-search paths and old
+control filenames did not establish another redundant mathematical owner;
+those live proof obligations remain. A sufficient nonoverlapping whole-owner
+replacement plan is still theory's design duty, not replaced by this small
+cut or transferred to the receiver. `4d964adc` and later increments remain
+unreceived; scientific framework qualification and joint release are distinct.

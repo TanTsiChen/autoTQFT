@@ -40,9 +40,14 @@ function _verified_parent(document)
     fkeys, rkeys = GaugeClasses._scalar_parent_key_universe(labels, unit, Nd)
     all(haskey(F, k) for k in fkeys) && all(haskey(R, k) for k in rkeys) ||
         error("verified parent lacks explicit complete scalar F/R coordinates")
+    # Lift the completely checked scalar parent once. All refinement predicates
+    # use the same block representation as genuine-multiplicity parents; the
+    # scalar tables remain the inputs to the scalar gauge/identity algorithms.
     (; labels, unit, Nd, fkeys, rkeys,
        F=Dict{NTuple{6,String},Nemo.QQBarFieldElem}(k => F[k] for k in fkeys),
        R=Dict{NTuple{3,String},Nemo.QQBarFieldElem}(k => R[k] for k in rkeys),
+       FM=Dict(k => Dict((1,1,1,1) => F[k]) for k in fkeys),
+       RM=Dict(k => Dict((1,1) => R[k]) for k in rkeys),
        Nrows=[Any[a,b,c,BigInt(v)] for ((a,b,c),v) in sort!(collect(Nd); by=first) if v > 0])
 end
 
@@ -168,8 +173,8 @@ raises an error; it is neither an empty child set nor a nonexistence result.
 function scalar_refinements(document::AbstractDict)
     parent = _verified_parent(document)
     labels, unit, Nd, F, R = parent.labels, parent.unit, parent.Nd, parent.F, parent.R
-    pivotal_system = Verify.pivotal_character_system(labels, unit, Nd, F)
-    balancing_system = Verify.balancing_character_system(labels, unit, Nd, R)
+    pivotal_system = Verify.pivotal_character_system_v2(labels, unit, Nd, parent.FM)
+    balancing_system = Verify.balancing_character_system_v2(labels, unit, Nd, parent.RM)
     pivotal_system[1] == :PROVED && balancing_system[1] == :PROVED ||
         error("complete refinement character systems did not reconstruct")
     pivotal = _solve_complete_refinement(labels, pivotal_system[3]["equations"], "pivotal")
@@ -177,8 +182,9 @@ function scalar_refinements(document::AbstractDict)
     forgetful = GaugeClasses.classify_refinement_stabilizer_forgetful_map(
         F, R, parent.fkeys, parent.rkeys, labels, unit, Nd)
     get(forgetful, "certified", false) || error("parent-stabilizer inclusion did not certify")
-    action = Verify.verify_balanced_pivotal_action_equivariance(
-        labels, unit, Nd, F, R, balanced.solutions, forgetful["braided_stabilizer_label_actions"])
+    action = Verify.verify_balanced_pivotal_action_equivariance_v2(
+        labels, unit, Nd, parent.FM, parent.RM, balanced.solutions,
+        forgetful["braided_stabilizer_label_actions"])
     action[1] == :PROVED || error("complete Drinfeld action-equivariance replay failed")
     induced = action[3]["induced_pivotal_coordinates"]
     _assert_same_exact_child_set(pivotal.solutions, induced, labels)
@@ -186,8 +192,8 @@ function scalar_refinements(document::AbstractDict)
         F, R, parent.fkeys, parent.rkeys, labels, unit, Nd, balanced.solutions, induced,
         action[3]["raw_balanced_to_induced_pivotal_witnesses"])
     get(lineage, "certified", false) || error("refinement lineage did not descend to orbits")
-    pivotal_checks = [Verify.verify_pivotal_refinement(labels, unit, Nd, F, c) for c in induced]
-    balanced_checks = [Verify.verify_balanced_refinement(labels, unit, Nd, R, c) for c in balanced.solutions]
+    pivotal_checks = [Verify.verify_pivotal_refinement_v2(labels, unit, Nd, parent.FM, c) for c in induced]
+    balanced_checks = [Verify.verify_balanced_refinement_v2(labels, unit, Nd, parent.RM, c) for c in balanced.solutions]
     all(c -> c[1] == :PROVED, pivotal_checks) && all(c -> c[1] == :PROVED, balanced_checks) ||
         error("a refinement child failed exact replay")
     spherical = Bool[c[3]["spherical"] for c in pivotal_checks]

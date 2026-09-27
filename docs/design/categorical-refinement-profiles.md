@@ -8,7 +8,7 @@ and completion state are owned by the [roadmap](../ROADMAP.md).
 **Authority:** ADR 0017 fixes the semantic separations; ADR 0018 accepts the
 release quantifiers. This document owns their implementation design.
 
-Current-consumer review: 2026-09-25. The equations and finite-window completeness
+Current-consumer review: 2026-09-27. The equations and finite-window completeness
 requirements below remain scientific obligations; they do not assert that every
 research NF/NFR result already supplies every refinement. The current owners
 and open limits are separated from retired proposal protocols in the
@@ -431,9 +431,9 @@ unused, incomplete or redundant.
 
 | Capability | Current scope and limitation |
 | --- | --- |
-| Supplied pivotal, balanced and positive-metric predicates | Scalar/matrix kernels check complete blocks, including genuine multiplicity, in the specified conventions. They do not solve arbitrary existence problems. |
+| Supplied pivotal, balanced and positive-metric predicates | The matrix `*_v2` entries check complete blocks, including one-dimensional scalar blocks and genuine multiplicity, in the specified conventions. They do not solve arbitrary existence problems. |
 | Drinfeld lineage and unitary-ribbon theorem application | Direct predicates bind the supplied parent/metric/child data. A rejected metric is not a negative existential theorem, and local checks do not supply a released atomic child certificate. |
-| Complete scalar refinement sets | `scalar_refinements` takes one completely verified **scalar braided parent**, solves the full character systems and checks Smith/count, raw solutions, classification, parent-stabilizer quotient, child identity and lineage. It returns mathematical data without the old bundle writer/replayer. |
+| Complete scalar refinement sets | `scalar_refinements` takes one completely verified **scalar braided parent**, lifts F/R to blocks once, solves the full character systems and checks Smith/count, raw solutions, classification, parent-stabilizer quotient, child identity and lineage. It returns mathematical data without the old bundle writer/replayer. |
 | Matrix child identity, complete matrix child quotient and compatible-metric existence | Retained open obligations, not supplied by scalar completeness or a valid matrix parent. Selected pair witnesses do not replace the full parent-stabilizer problem. |
 
 The current
@@ -444,8 +444,14 @@ empty coordinate tables and complete empty character solution sets, and reject
 missing/repeated children and inconsistent lineage. The
 [metric controls](../../prototype/jl/unitary_witness_test.jl) include genuine
 multiplicity and non-unitary changes of vertex basis. These controls have
-their own qualified scopes; this documentation review does not rerun them or
-upgrade their assurance.
+their own qualified scopes; the
+[boundary qualification](../reports/p1r-release-target-review-2026-09-21.md#one-refinement-representation-boundary--2026-09-27)
+records their affected rerun, not a full release gate.
+
+The eight per-predicate scalar adapters are retired; direct callers supply
+exact F/R blocks and Gram matrices to the existing matrix entries. No adapter
+alias or data migration is needed. The scalar consumer still uses its original
+scalar gauge/identity algorithms; this does not extend their domain to matrices.
 
 The old Atlas primary-artifact/single-child/successor adapters and command
 drivers are retired (including `57eb58ef3` and `a491286d2`). Their July

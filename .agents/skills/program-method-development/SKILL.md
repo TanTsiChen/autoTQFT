@@ -55,9 +55,11 @@ qualification are separate claims; never self-approve them.
   and actual grant before selecting a high-rank/high-multiplicity workload.
 - Return a complete `spec@v3` directly, or use `autotqft_method_kit` for
   exact literals, keys and assembly. Every admissible nonunit F/R coordinate
-  is required, including zero entries and every multiplicity index. The kit
-  omits unit blocks; direct supplied data may record them explicitly and the
-  verifier checks their values. Normalized matrix unit blocks are Kronecker
+  is required, including zero entries and every multiplicity index. Assembly
+  preserves supplied entries; shared intake checks completeness and returns
+  missing-coordinate diagnostics. The optional coordinate generator omits
+  unit blocks, but supplied blocks are preserved for exact verification.
+  Normalized matrix unit blocks are Kronecker
   identities, not all-ones matrices. Forbidden coordinates remain invalid.
   Helpers neither fill missing data nor prove coherence.
 - For matrix proposals, read the applicable `describe.conventions` before

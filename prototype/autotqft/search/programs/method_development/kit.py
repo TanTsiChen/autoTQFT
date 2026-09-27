@@ -2,10 +2,9 @@
 
 The worker embeds this file's text into every method program as the module
 ``autotqft_method_kit``; nothing from the repository is importable there.
-The helpers only produce canonical exact literals and assemble a ``spec@v3``
-document. They decide nothing: every emitted presentation still crosses the
-qualified independent verification boundary. Coordinate completeness is a
-convenience check, not a coherence proof or a solution to missing data.
+The helpers produce exact literals, optionally enumerate coordinates, and
+assemble ``spec@v3`` data. Complete accounting belongs to the worker's shared
+intake; coherence belongs to the exact verifier. Neither is a helper verdict.
 """
 
 import math
@@ -127,39 +126,16 @@ def coordinate_universe(labels, unit, fusion, *, indexing="scalar@v1", braided=T
 
 
 def presentation(labels, unit, fusion, F, R=None, ring="generated", cat="generated", *, indexing="scalar@v1"):
-    """Assemble complete scalar/matrix spec@v3 data; R=None selects N/F only.
+    """Assemble supplied scalar/matrix data; R=None selects N/F only.
 
-    Keys must match coordinate_universe exactly. This convenience check grants
-    no category validity: every output still needs the independent verifier.
-    Unit-leg blocks are implicit identities and must not be supplied here.
+    Preserve all supplied entries, including explicit zero and unit entries.
+    Do not enumerate a second coordinate universe or hide malformed data:
+    the shared intake owns completeness diagnostics and the verifier owns
+    every mathematical predicate. This function grants neither claim.
     """
     labels = [str(label) for label in labels]
-    if len(set(labels)) != len(labels) or unit not in labels or any("|" in label for label in labels):
-        raise ValueError("labels must be distinct strings without '|' and contain the unit")
-    fusion = [[str(a), str(b), str(c), n] for a, b, c, n in fusion]
-    universe = coordinate_universe(labels, unit, fusion, indexing=indexing, braided=R is not None)
-    rows = []
-    seen = set()
-    for a, b, c, value in fusion:
-        if (a, b, c) in seen:
-            raise ValueError("fusion row repeated: %s" % ((a, b, c),))
-        if any(x not in labels for x in (a, b, c)):
-            raise ValueError("fusion row uses an unknown label")
-        seen.add((a, b, c))
-        if value:
-            rows.append([a, b, c, value])
-    R = {} if R is None else R
-    problems = []
-    for name, table, expected in (("F", F, universe["F"]), ("R", R, universe["R"])):
-        missing = sorted(set(expected) - set(table))
-        extra = sorted(set(table) - set(expected))
-        if missing:
-            problems.append("%s missing %d keys, e.g. %s" % (name, len(missing), missing[:6]))
-        if extra:
-            problems.append("%s has %d unexpected keys (unit legs and forbidden channels are implicit), e.g. %s" % (name, len(extra), extra[:6]))
-    if problems:
-        raise ValueError("; ".join(problems))
+    rows = [[str(a), str(b), str(c), n] for a, b, c, n in fusion]
     return {"schema": "spec@v3", "indexing": indexing, "ring": str(ring), "cat": str(cat),
             "labels": labels, "unit": unit, "N": rows,
-            "F": {key: F[key] for key in universe["F"]}, "R": {key: R[key] for key in universe["R"]},
-            "unrecognised": [], "multiplicity_free": all(row[3] <= 1 for row in rows)}
+            "F": dict(F), "R": {} if R is None else dict(R),
+            "unrecognised": [], "multiplicity_free": all(type(row[3]) is int and 0 <= row[3] <= 1 for row in rows)}

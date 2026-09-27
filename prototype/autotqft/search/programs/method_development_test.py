@@ -288,20 +288,45 @@ class MethodCoordinateKitTest(unittest.TestCase):
         from autotqft.evidence import category_contract
         for twisted in (False, True):
             spec = REPRESENTATIONS.alternating_four(twisted=twisted)
+            spec["F"].update({"1|3|3|3|3|3|1|1|1|1": {"rat": [1, 1]},
+                              "1|3|3|3|3|3|1|1|2|1": {"rat": [0, 1]}})
+            if not twisted:
+                spec["R"]["1|3|3|1|1"] = {"rat": [1, 1]}
             supplied = copy.deepcopy(spec)
-            actual = KIT.presentation(spec["labels"], spec["unit"], spec["N"], spec["F"],
-                spec["R"] if not twisted else None, ring=spec["ring"], cat=spec["cat"], indexing=spec["indexing"])
+            with patch.object(KIT, "coordinate_universe", side_effect=AssertionError("assembly enumerated coordinates")):
+                actual = KIT.presentation(spec["labels"], spec["unit"], spec["N"], spec["F"],
+                    spec["R"] if not twisted else None, ring=spec["ring"], cat=spec["cat"], indexing=spec["indexing"])
             self.assertEqual(actual, supplied)
             self.assertEqual(spec, supplied)
             category_contract.validate_complete_spec_v3(actual, braided=not twisted)
             self.assertTrue(any(value == {"rat": [0, 1]} for value in actual["F"].values()))
             incomplete = dict(spec["F"])
-            incomplete.pop(next(k for k, v in incomplete.items() if v == {"rat": [0, 1]}))
-            with self.assertRaisesRegex(ValueError, "F missing"):
-                KIT.presentation(spec["labels"], spec["unit"], spec["N"], incomplete,
-                    spec["R"] if not twisted else None, indexing=spec["indexing"])
+            missing = next(k for k, v in incomplete.items() if v == {"rat": [0, 1]} and "1" not in k.split("|")[:3])
+            incomplete.pop(missing)
+            proposed = KIT.presentation(spec["labels"], spec["unit"], spec["N"], incomplete,
+                spec["R"] if not twisted else None, indexing=spec["indexing"])
+            with self.assertRaises(category_contract.IncompletePresentation) as caught:
+                category_contract.validate_complete_spec_v3(proposed, braided=not twisted)
+            self.assertEqual(caught.exception.coordinate_diagnostics["F"]["missing_examples"], [missing])
         with self.assertRaisesRegex(ValueError, "scalar indexing"):
             KIT.coordinate_universe(spec["labels"], spec["unit"], spec["N"])
+
+    def test_assembly_preserves_invalid_and_explicit_zero_fusion_rows(self):
+        from autotqft.evidence import category_contract
+        for n in (0, False, -1, 0.0, "0"):
+            rows = [["1", "1", "1", n]]
+            spec = KIT.presentation(["1"], "1", rows, {}, {})
+            self.assertEqual(spec["N"], rows)
+            self.assertIs(type(spec["N"][0][3]), type(n))
+            if type(n) is int and n == 0:
+                category_contract.validate_complete_spec_v3(spec, braided=True)  # Shape, not C1 validity.
+            else:
+                with self.assertRaises(VERBS.jsonschema.ValidationError):
+                    category_contract.validate_complete_spec_v3(spec, braided=True)
+        duplicate = KIT.presentation(["1"], "1", [["1", "1", "1", 1]] * 2, {}, {})
+        self.assertEqual(len(duplicate["N"]), 2)
+        with self.assertRaises(VERBS.jsonschema.ValidationError):
+            category_contract.validate_complete_spec_v3(duplicate, braided=True)
 
     def test_fusion_only_coordinates_do_not_require_commutative_N(self):
         from itertools import permutations
@@ -458,6 +483,10 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
     def test_incomplete_feedback_covers_both_profiles_and_indexings(self):
         from autotqft.search.deligne_test import _z2
         from autotqft.search.deligne_test import MatrixDeligneTest
+        def source(spec, braided):
+            return ("from autotqft_method_kit import presentation\ndef construct(p):\n    s = " + repr(spec) +
+                    "\n    return presentation(s['labels'], s['unit'], s['N'], s['F'], " +
+                    ("s['R']" if braided else "None") + ", indexing=s['indexing'])")
         for original in (_z2(), MatrixDeligneTest._rational_control()):
             for owner in (VERBS.FUSION, VERBS.BRAIDED):
                 spec = copy.deepcopy(original)
@@ -470,11 +499,11 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
                 statement = dict(STATEMENT, output_profile=owner.PRESENTATION_PROFILE)
                 with self.subTest(indexing=spec["indexing"], profile=owner.PRESENTATION_PROFILE), tempfile.TemporaryDirectory() as root:
                     worker = WORKER.Worker(root, PROGRAM)
-                    _propose(worker, "def construct(p):\n    return {}", name="missing-channel", statement=statement)
-                    # Execution is a transport double; completeness and feedback
-                    # use real owners, with no mathematical-verdict substitute.
-                    with patch.object(VERBS.CONFINED, "isolated_python", return_value=(
-                            {"status": "completed", "exit_code": 0}, {"output-spec.json": json.dumps(spec).encode()})), \
+                    _propose(worker, source(spec, owner.braided), name="missing-channel", statement=statement)
+                    # Execute the actual helper and source; no mocked output or
+                    # mathematical verdict. Non-macOS uses the same test driver.
+                    with patch.object(VERBS.CONFINED, "isolated_python", wraps=(
+                            CONFINED.isolated_python if CONFINED_AVAILABLE else _unconfined_python_for_tests)), \
                             patch.object(BRIDGE, "run_real", side_effect=AssertionError("incomplete data reached verification")):
                         run = _call(worker, "run_method", {"name": "missing-channel", "slots": 1, "parameters": [{"n": 2}]})
                     row, = run["experiments"]
@@ -489,7 +518,8 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
                     self.assertEqual(feedback["experiments"][0]["coordinate_diagnostics"], row["coordinate_diagnostics"])
                     self.assertEqual(feedback["counts"], {"invalid_output": 1})
                     self.assertEqual(worker.ledger["validations"], [])
-                    self.assertEqual(json.loads((worker.run_root / row["path"] / "spec.json").read_bytes()), spec)
+                    emitted = json.loads((worker.run_root / row["path"] / "spec.json").read_bytes())
+                    self.assertEqual((emitted["N"], emitted["F"], emitted["R"]), (spec["N"], spec["F"], spec["R"]))
                     # Matching counts do not excuse an unsupported channel.
                     invalid = copy.deepcopy(original)
                     if not owner.braided:
@@ -498,8 +528,10 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
                     parts[4 if spec["indexing"] == "scalar@v1" else 6] = "x" if spec["indexing"] == "scalar@v1" else "3"
                     wrong = "|".join(parts)
                     invalid["F"][wrong] = invalid["F"].pop(missing)
-                    with patch.object(VERBS.CONFINED, "isolated_python", return_value=(
-                            {"status": "completed", "exit_code": 0}, {"output-spec.json": json.dumps(invalid).encode()})):
+                    _call(worker, "revise_method", {"name": "missing-channel", "python_source": source(invalid, owner.braided),
+                                                    "rationale": "Test a forbidden replacement, not a missing coordinate."})
+                    with patch.object(VERBS.CONFINED, "isolated_python", wraps=(
+                            CONFINED.isolated_python if CONFINED_AVAILABLE else _unconfined_python_for_tests)):
                         rejected = _call(worker, "run_method", {"name": "missing-channel", "slots": 1, "parameters": [{"n": 2}]})
                     row, = rejected["experiments"]
                     self.assertEqual((row["classification"], rejected["candidates"]), ("invalid_output", []))

@@ -2,7 +2,8 @@
 
 Follow-up scope: the subsequent approved
 [strict numerical-release goal](../ROADMAP.md#strict-numerical-release-acceptance)
-requires complete general research on each of the four Hu families and explicit
+requires fresh complete general research on the four Hu families and both
+gapped Ising controls at one clean common candidate, together with explicit
 runtime, precision and output-boundary acceptance. The local qualification
 below retains its original finite-method and representative-study scope; it
 is not acceptance of that stronger goal. In that original evidence set, the
@@ -33,6 +34,12 @@ only explaining omissions after a successful S/T calculation. Independent
 entropy evidence remains distinct from dimensions inferred from S. Actual
 geometry, state or method limitations remain legitimate; an untried feasible
 measurement or a generic finite-size caveat does not complete the requirement.
+In particular, the fresh toric episode must calculate and interpret actual
+entropy/TEE data; earlier method controls cannot replace that calculation.
+All promising candidates assess the declared comparison quantities, with
+physical applicability and useful finite precision distinguished from an
+asymptotic identification. The two conventional-order controls can justify
+stopping before expensive extraction from their actual screening evidence.
 
 This campaign is a release acceptance obligation, not a new per-commit test
 policy. Its immutable source and output roots stay separate from development.
@@ -40,9 +47,9 @@ The next independent focused questions are the treatment of finite entropy
 geometry in downstream comparison and conservative workspace estimation for
 the retained native-MPS variance calculation. These can use qualified existing
 states without waiting for new studies or supplying their results to them.
-Failures discovered during E2E become focused reproductions promptly. The six
-scientific endpoints and independent evaluation are still pending; no release
-claim is made here.
+Failures discovered during E2E become focused reproductions promptly. Two
+scientific endpoints now pass their independent finite-scope evaluation; the
+other four and final delivery remain pending. No release claim is made here.
 
 All six tasks are now prepared and launched on clean immutable `f8968e17`,
 reusing the existing qualified environment and one shared frozen checkout.
@@ -79,6 +86,56 @@ does not measure the actual variance contraction, which was not run. Charged
 block structure may permit a tighter justified estimate; do not replace the
 bound with a guessed factor or turn it into a physical rejection. That focused
 question remains distinct from the six autonomous acceptance results.
+
+The refined goal retains the numerical foundations, physical precision,
+runtime and downstream obligations and explicitly requires fresh entropy/TEE
+in the toric endpoint. Independent receiving now establishes:
+
+| Fresh study | Actual autonomous endpoint | Independent receiving |
+| --- | --- | --- |
+| Toric, 2129.68 s | Four solves, twenty measurement records and twelve comparisons. The agent resolves the four-state ground interval separately from a truncated excited multiplet, tests contractible versus winding local algebras, calculates two finite KP geometries, refines MES and extracts physical S/relative T with measured loop labels. It stops with microscopic-entropy, framing and finite-size scope explicit. | All nineteen computed measurements pass direct contractions; maximum discrepancy 8.58e-13. Independent stabilizer level counts and bit actions check every retained energy and selected vectors, with energy error at most 6.04e-13 and residual 6.23e-13. The microscopic circuits preserve the complete Hamiltonian and have the declared logical-cycle action modulo two. The original refused gate-coordinate request remains a nonresult. Public reopening retains 65 resources and leaves 100 original JSON files unchanged. |
+| Ordered Ising, 780.71 s | Five solves, eight measurements and four comparisons. The agent separates tunneling from the exterior gap across square/rectangular torus and open geometries, uses full projected local algebras and coherent branch contrasts, identifies conventional order and stops before misleading modular extraction. | All eight measurements pass direct contractions, maximum discrepancy 8.46e-14. Small complete spectra/spans agree; larger selected-vector residuals remain within 7.85e-12. Independent classical counting and binary64 Ritz evaluation verify its finite-pair min-max supplement, giving a conservative separation above 0.50065. This is neither an interval-certified full excited spectrum nor a thermodynamic theorem. Public reopening retains 51 resources and leaves 105 JSON files unchanged. |
+
+Both actual input sets and mounted roles match the common candidate, with no
+prior history or developer scientific steering. Their per-case acceptance
+does not qualify the still-open interacting-model or disordered-control
+endpoints. Finite KP values are not numerical thermodynamic TEE.
+
+During the same work unit, disk exhaustion interrupts the three interacting-
+model hosts and a disordered-control archive write. C preserves the latter as
+an implementation failure, not physical counterevidence. The three original
+research checkpoints reopen through the public reader with 71, 128 and 92
+resources. A boson comparison written before its failed ledger checkpoint is
+kept outside the active accounting, with its bytes and original path recorded;
+no ledger is manually repaired and the original failures remain available.
+Operational continuation uses each study's own checkpoint, identical task,
+unchanged candidate and original C connection. No model answer or next
+scientific step is supplied. These are interrupted cold-start studies, not
+uninterrupted runs or new tests seeded from another study.
+
+Storage recovery coalesces 25 identical completed-study state files and 22
+identical collected-job copies after full byte comparison. All original paths,
+scientific bytes and file protections remain; different protection modes and
+active jobs are excluded. Local manifests retain every coalesced path/hash.
+Post-cleanup public readers pass for both affected completed studies, retaining
+297 and 324 resources respectively. The manifests account for 42405563734
+coalesced logical bytes; this is storage reuse, not deleted scientific evidence.
+The shared environment and producing source remain in use; no other session's
+data or worktree is modified.
+
+The parallel charge-layout inquiry finds 330161540 possible complex entries
+at the largest 48-site variance intermediate, versus 1763704832 in the dense
+bound. This is a potential tightening, not a qualified process-peak estimate.
+A real retained 24-site, bond-92 native variance calculation checks all 287
+returned contractions against the charge-entry bound. It completes in 5.44 s
+with process peak 1066696704 bytes, below the unchanged 4242162870-byte dense
+estimate. Early observation probes used a mock that retained intermediate
+arguments; their roughly 3.66 GB peaks are instrumentation artifacts and are
+excluded. The corrected plain wrapper preserves native tensor lifetimes.
+Packing, metadata, centering and larger-state peak qualification are still
+required before replacing the production estimate. No new sweep, variance
+algorithm, production estimate reduction or large-state variance result is
+claimed.
 
 ### Adversarial screening qualification
 

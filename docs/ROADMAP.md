@@ -1287,14 +1287,25 @@ none of the historical rows below closes that requirement. Gapless adverse model
 deferred from this work unit. The gapped controls do not qualify gapless-phase
 recognition.
 
-| Benchmark | Required applicable scientific scope | Retained evidence; fresh common-head acceptance remains open |
+| Benchmark | Required applicable scientific scope | Retained evidence and current common-head acceptance |
 | --- | --- | --- |
-| Toric code | Low-energy/gap interpretation, MES, complete complex S and relative T, with qualified entropy/TEE method controls. | Original neutral-input complete ED episode and exposure are audited; no TEE call occurred in that episode. The later corrected general-role retained-state control independently qualifies autonomous finite KP selection/geometry correction alongside MES and S/relative T. Microscopic entropy combinations remain distinct from numerical thermodynamic TEE and from a new cold complete-research episode. |
+| Toric code | Actual entropy/TEE calculation and its region/scale interpretation, low-energy/gap evidence, MES, complete complex S and relative T in the fresh autonomous study. | The fresh `f8968e17` endpoint passes independent receiving of all nineteen computed measurements, including actual finite KP and S/relative T, plus independent spectral and microscopic-action checks. Earlier no-TEE and retained-state controls remain at their original scopes. Microscopic entropy combinations remain distinct from numerical thermodynamic TEE; see the P1 receiving report. |
 | Honeycomb hard-core boson | Interacting-state accuracy, MES, finite complex S/relative T and meaningful bond, geometry and entropy judgment. | Original complete general ED/DMRG study and exposure are audited. Its finite candidates and justified uncertainty are distinct from a converged large-bond or thermodynamic result. |
 | Checkerboard hard-core boson | Sector/candidate-space interpretation, MES, finite complex S and cross-size reasoning. | General follow-through now autonomously extracts all finite complex S branches, tests independent MES-search refinement and cut-width dependence, and chooses a scoped endpoint. All five new measurements pass independent receiving. Original sector/size limitations and the earlier developer stop remain explicit. No T is required without a qualified physical route. |
 | Honeycomb spinless fermion | Fermionic signs/sectors, state precision, MES and an applicable complex-S calculation with correct fermionic conventions. | The earlier general study produces finite MES/C3/S candidates checked by independent full ED/JW/graded Schmidt and physical-rotation calculations; it is developer-ended when superseded by the new campaign. Fresh common-head acceptance remains open. Raw translations/two-cut overlaps cannot fill a modular-data gap. No unqualified T is required. |
-| Gapped ordered Ising | Separate tunneling splitting from exterior gap; use non-vacuous local-subspace/order evidence to identify conventional degeneracy and justify scoped stopping. | Original cold and corrected retained-state controls pass independent receiving; neither is a fresh study under the final common instruction. |
+| Gapped ordered Ising | Separate tunneling splitting from exterior gap; use non-vacuous local-subspace/order evidence to identify conventional degeneracy and justify scoped stopping. | The fresh `f8968e17` endpoint passes independent spectra/span, full local-matrix and finite-pair checks, and supports conventional-order stopping. Original cold and retained-state controls remain references. |
 | Gapped disordered Ising | Assess finite uniqueness, gap and conventional polarization without inventing a TQFT or a bulk exclusion; avoid unnecessary expensive extraction. | Original cold and corrected retained-state controls pass independent receiving; fresh common-head acceptance remains open. |
+
+These rows name model-specific evaluator obligations, not researcher recipes or
+an exhaustive per-model measurement list. Every promising candidate must
+assess the same declared comparison quantities: topology-conditioned GSD,
+entropy/TEE-derived D, individual dimensions, complete complex S and applicable
+relative T/spins. Execute useful feasible routes, including independent entropy
+evidence; keep concrete state, region/scale, geometry and physical-operation
+limitations explicit. An S-derived D does not discharge an entropy obligation.
+Earlier contrary screening can justify stopping a conventional-order control
+without the expensive bundle. Never require a positive asymptotic TEE or force
+agreement with the evaluator's expected TQFT from unsuitable finite clusters.
 
 Execution and acceptance proceed in the following order, overlapping work when
 there is no actual scientific or resource dependency:

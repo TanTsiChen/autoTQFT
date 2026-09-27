@@ -111,6 +111,14 @@ event only for a changed decision or material result, not an unchanged clock
 tick. Preserve the full remaining backlog. An inconclusive or unfavorable
 matched model result can complete an experiment; advance knowledge without
 requiring an LLM advantage, novelty, unrestricted enumeration or a new framework.
+That endpoint does not by itself complete a research-capability release. Keep
+numerical correctness, physical applicability, autonomous decisions and the
+original acceptance obligations separate. Explicit uncertainty is not evidence
+that a feasible consequential next calculation was evaluated. Do not treat
+terminal jobs, checked contractions or a well-qualified limitation paragraph
+as substitutes for missing positive capability. Reopen a mistaken completion
+at its original scope and preserve the valid evidence; neither shrink the
+goal nor demand a thermodynamic proof as a reaction to the mistake.
 Changing priority does not move an agreed TODO past release. Retained
 pre-release obligations need completion evidence or an explicit user-approved
 scope change; a closed method comparison does not close unfinished capability,

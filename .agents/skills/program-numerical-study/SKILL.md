@@ -70,6 +70,12 @@ this default scientific order, using earlier retained work where qualified:
    mean a gapless bulk. Exact finite-size degeneracy is unnecessary; torus
    multiplicity requires the appropriate boundaries and sectors. Different
    aspect ratios of the same topology need not have different topological GSD.
+   Start from affordable small instances or qualified retained evidence, then
+   use each result to choose the next informative size or geometry. Track
+   filling, spectral domain, commensurability, aspect ratio and shortest
+   periodic length: fixed-width growth alone is not a two-dimensional limit.
+   Compare trends even when the data do not justify a scaling fit; declare
+   the physical assumptions of any fit rather than impose a universal form.
 3. Test the physical origin of a candidate multiplet before calling it
    topological. Use full projected local operators `P O P`, not just diagonal
    expectations, and relevant order/correlation evidence. Equal diagonal
@@ -101,13 +107,16 @@ premises and the information the next calculation can provide govern the work.
 After each result, distinguish support for deeper extraction, credible contrary
 evidence at the stated scope, and insufficient evidence. Contrary evidence may
 justify stopping this candidate without a compulsory TEE/MES/S/T calculation.
-For unresolved premises, choose a discriminating follow-up or an explicitly
-unresolved endpoint; do not equate a small system's absent multiplet with
-absence of intrinsic order. This order does not require a thermodynamic proof
-before useful finite measurements. Such a measurement may help resolve an
-earlier uncertainty. Unreliable selected states or a missing physical operation
-do prevent the corresponding interpretation. Keep numerical accuracy,
-conditional finite interpretation and a bulk-phase claim separate.
+For unresolved premises, compare the information and complete cost of useful
+follow-ups before selecting one or stopping with an unresolved assessment.
+A next calculation can materially reduce uncertainty without establishing a
+thermodynamic phase by itself. A list of future questions or a finite-size
+caveat does not establish that further work lacks value. Do not equate a small
+system's absent multiplet with absence of intrinsic order. Useful finite
+measurements may resolve an earlier uncertainty, while unreliable selected
+states or a missing physical operation prevent the corresponding
+interpretation. Keep numerical accuracy, conditional finite interpretation
+and a bulk-phase claim separate.
 
 ED and DMRG share these questions, not an identical execution sequence. A
 single DMRG state does not establish complete GSD; qualified cylinder entropy
@@ -249,10 +258,13 @@ and retains the weight outside them without expanding the full physical ket.
 Its estimate includes native tensors, coordinate-prefix batches and ED/SVD
 workspace; a small ED sector therefore remains useful for an MPS benchmark.
 
-`compare_sizes` and `compare_sectors` retain
-their ED spectral meaning. Begin method choices
-from affordable ED or compatible retained evidence where available; a larger
-DMRG state does not independently establish a phase.
+`compare_sizes` and `compare_sectors` retain their ED spectral meaning.
+Before relying on larger DMRG calculations, use a matched affordable ED/DMRG
+instance or compatible qualified calibration to check energies, the relevant
+state/span and selected observables. Reuse that calibration at its scope;
+each new size does not need another solver benchmark. Let observed bond and
+observable convergence inform the next MPS request and its cost. One larger
+DMRG state does not independently establish a phase or replace size trends.
 
 `analyze_correlations` is lightweight postprocessing of one saved `products`
 measurement; execute it directly without a separate resource allocation or
@@ -780,9 +792,12 @@ length coordinates, models, ranges and remainder bounds, no scaling fit is
 performed. The result is conditional on those assumptions and the actual
 spectral errors. Neither a fit nor finite gaps establish a bulk phase. `guide`
 and `analyze` do not repeatedly refit a stored assessment.
-Use an ordered `sector_analyses` list instead of `experiment_ids` to compare retained
-unions directly, including through `history/sNNNN/`. Each comparison supplies
-its physical instance and complete original union evidence.
+Use `experiment_ids` for individual spectra and an ordered `sector_analyses`
+list for retained unions, including through `history/sNNNN/`. Both lists can
+contribute distinct sizes to the same comparison: a smaller full-charge ED
+and a larger momentum union need no artificial wrappers or member anchors.
+Each source retains its physical instance and original spectral coverage;
+omitted momentum sectors do not become complete through this composition.
 
 For a restricted-sector fit, also declare `sector_sequence`: explain how its
 charges and labels vary with size (for example fixed filling or fixed particle

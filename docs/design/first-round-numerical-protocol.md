@@ -518,6 +518,25 @@ alone does not justify relaxing them. Assess support for intrinsic order and
 discrimination among relevant interpretations at the resolution actually
 achieved; do not demand a unique classification when the data cannot supply it.
 
+Size planning is sequential scientific reasoning, not a preset ladder or a
+requirement to finish every preflighted instance. Begin with affordable small
+ED or compatible retained evidence. Compare the physical spectral domain,
+filling, commensurability, boundary class, aspect ratio and shortest periodic
+length before interpreting a sequence; fixed-width growth alone does not
+establish a two-dimensional limit. Raw trends can be useful when there are too
+few controlled points for a justified fit. Before a DMRG extrapolation, use
+matched small ED/DMRG calibration or reuse a qualified compatible one, then
+let actual state and observable convergence inform the next request.
+
+An unresolved endpoint needs an assessment of useful next work and its complete
+cost. The next calculation need only materially reduce an important
+uncertainty, not settle the thermodynamic phase alone. Neither a list of future
+questions nor a generic finite-size limitation supplies that assessment.
+Conversely, supported conventional screening or an answered finite question
+can justify stopping. These are research judgments in the existing role;
+there is no fixed size ladder, mandatory fit, per-size benchmark, automatic
+phase verdict or additional execution gate.
+
 The existing handoff keeps three questions separate: numerical reliability,
 compatibility with a specified category/TQFT under stated conventions, and
 evidence that a Hamiltonian realizes a phase. Retain the measured values,
@@ -2793,6 +2812,11 @@ select a retained `sector_analysis`: selected columns are restored and aligned
 in their physical coordinates without another solve. `compare_sizes` accepts
 an ordered `sector_analyses` list of the original comparisons, without an
 additional member-experiment selection. Ordinary single-run series use `experiment_ids`.
+Both lists may contribute different physical sizes to one comparison, so a
+full fixed-charge spectrum and a later momentum union need no artificial
+single-source union wrappers. Duplicate instances remain invalid, and each
+source keeps its own sector coverage; combining sources does not supply
+uncomputed momenta or equalize different physical spectral domains.
 The same finite-size owner consumes the original union intervals and coverage;
 an anchor's individual momentum spectrum is not substituted for the union.
 Nonconsecutive q selections remain explicit missing assessments, not invented

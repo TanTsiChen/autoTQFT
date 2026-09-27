@@ -3360,21 +3360,21 @@ def compare_measurements(params, session):
        'sector_analyses': {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
        'sector_sequence': TEXT, "reason": TEXT}, ("reason",))
 def compare_sizes(params, session):
-    """Compare ordinary experiments, keeping distinct boundaries in separate series.
+    """Compare retained spectra, keeping distinct boundaries in separate series.
 
     A conditional fit selects one boundary family. A multi-geometry comparison
     retains all families without equating their low manifolds or fitting them
     together. Couplings and the microscopic definition must remain identical.
     """
     session.mutable()
-    sources, family, groups, identities, union_sources, union_selections = [], None, {}, set(), {}, {}
+    sources, family, groups, identities, union_sources, selections = [], None, {}, set(), [], []
     read = evidence_reader(session)
-    unions = params.get('sector_analyses')
-    if ('plans' in params) == (unions is not None):
-        raise ValueError('Select either experiments or sector_analyses directly, without duplicate anchors.')
-    keys = params.get('plans', unions)
-    for key in keys:
-        if unions is not None:
+    inputs = [(key, False) for key in params.get('plans', [])]
+    inputs.extend((key, True) for key in params.get('sector_analyses', []))
+    if not inputs:
+        raise ValueError('Select experiments, sector_analyses, or both at distinct instances.')
+    for key, union in inputs:
+        if union:
             ref, comparison, document, _, _ = _sector_comparison_source(key,
                 evidence_sources(session.ledger, session.history), read)
             request = {'method': 'sector_union', 'instance': document['instance'],
@@ -3393,19 +3393,20 @@ def compare_sizes(params, session):
         family = current
         identities.add((shape, boundary))
         group = groups.setdefault(boundary, {"document": document, "attempts": [], "schedule": []})
-        if unions is None:
+        if not union:
             sources.append(experiment_reference(key, {"resource": "plans/" + request['plan'] + "/request.json", **binding(encoded(request))}))
         group["schedule"].append({"instance": request["instance"], "size_role": request.get("size_role", "spectrum"),
                          "availability": request["availability"]})
-        if unions is not None:
+        if union:
             from autotqft.realization import conserved_sectors
             sources.append(ref)
-            union_sources[key] = ref
+            union_sources.append(ref)
             label = comparison['result'].get('charge_label')
-            union_selections[key] = {'charge_label': label, 'comparison': ref} if label is not None else None
+            selections.append({'plan': key, 'sector': {'charge_label': label, 'comparison': ref} if label is not None else None})
             group['attempts'].append({'plan': key, 'shape': list(shape), 'size_role': request.get('size_role', 'spectrum'),
                 'status': 'computed', 'screen': conserved_sectors.spectral_screen(comparison['result'])})
             continue
+        selections.append({'plan': key, 'sector': deepcopy(request.get('sector'))})
         run_record = selected.record
         if run_record:
             sources.append(experiment_reference(key, {k: run_record[k] for k in ("resource", "sha256", "byte_count")}))
@@ -3423,9 +3424,6 @@ def compare_sizes(params, session):
             group["attempts"].append({"plan": key, "shape": list(shape), "size_role": request.get("size_role", "spectrum"),
                              "status": run_record["status"], "screen": screen})
     declared = params.get("finite_size")
-    selections = [{'plan': key, 'sector': (deepcopy(union_selections[key]) if unions is not None else
-                                          deepcopy(experiment(session, key).request.get('sector')))}
-                  for key in keys]
     selected = [r['sector'] is not None for r in selections]
     if declared and any(selected):
         if not all(selected):
@@ -3452,7 +3450,7 @@ def compare_sizes(params, session):
     output = {"request": deepcopy(params), "sources": sources, "result": result,
               "input_bindings": deepcopy(session.ledger["input_bindings"])}
     if union_sources:
-        output['source_sector_analyses'] = list(union_sources.values())
+        output['source_sector_analyses'] = union_sources
     ref = session.store("size-analyses/f%04d.json" % (len(session.ledger.get("size_analyses", [])) + 1), encoded(output))
     session.ledger.setdefault("size_analyses", []).append(ref)
     return {**ref, "status": result["status"], "scaling_assessment": result["scaling_assessment"]}
@@ -3754,7 +3752,18 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                             raise ValueError('Size comparison changed its original sector union or physical input.')
                 else:
                     expected = [_sector_comparison_source(resource, known, read)[0] for resource in selected]
-                    if retained != expected or sources != expected or 'plans' in result['request']:
+                    ordinary = []
+                    for key in result['request'].get('plans', []):
+                        original = key.rsplit('/', 1)[-1]
+                        name = experiment_reference(key, {'resource': 'plans/'+original+'/request.json'})['resource']
+                        if name not in known:
+                            raise ValueError('Size comparison lost an original experiment.')
+                        ordinary.append(known[name])
+                        name = experiment_reference(key, {'resource': 'runs/'+original+'/record.json'})['resource']
+                        # A pending experiment may finish after this comparison.
+                        # Preserve the recorded evidence, not today's run set.
+                        ordinary.extend(ref for ref in sources if ref['resource'] == name)
+                    if retained != expected or sources != ordinary+expected:
                         raise ValueError('Size comparison changed its original sector unions.')
             if field == "measurements":
                 request, mes = _measurement_request(result['request'], known, read, historical=True)

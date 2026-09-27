@@ -1251,14 +1251,37 @@ No new C scheduler or partial-freezing interface was needed.
 
 #### Strict numerical release acceptance
 
-**Local acceptance, 2026-09-27:** all six fresh studies pass their declared
-finite screening or extraction/judgment scopes on clean common candidate
-`f8968e17`. The common gate and public consumers pass; all 93 scientific C jobs
-are collected and their reservations released. The
-[local closeout](reports/numerical-p1-autonomous-qualification-2026-09-26.md#first-release-local-closeout)
-records actual measurements, independent checks, operational interruptions,
-retained evidence and unresolved physics. This completes this numerical work
-unit; remote publication and whole-project release remain separate.
+**Acceptance reopened, 2026-09-27:** the completion judgment on `f8968e17`
+was incorrect and is withdrawn. The six studies, independent finite checks,
+common gate and public consumers remain evidence at their actual scopes;
+all 93 scientific jobs were collected. They do not jointly establish all
+approved research capabilities. The [correction](reports/numerical-p1-autonomous-qualification-2026-09-26.md#acceptance-correction)
+separates these results from open obligations. The first numerical release
+remains unqualified; this correction changes neither the scientific objective
+nor the original acceptance requirements below.
+
+The immediate execution order is:
+
+1. Correct current status, the original task and the requirement/evidence
+   assessment. Preserve original calculations and historical acceptance files;
+   withdraw their use as an overall release pass.
+2. Reproduce and repair the cross-size composition gap using the existing
+   source readers: full fixed-charge spectra and reconstructed momentum unions
+   must compare the same physical spectral domain. Qualify the repair with
+   small full-ED references and retained cases before new large solves.
+   This focused repair now passes 33 small-ED, analysis and reopening controls;
+   autonomous choice and interpretation of a size sequence remain in step 3.
+3. Focused general-agent tests must assess next-size/shape choice, useful
+   information, achieved state accuracy, ED/DMRG alternatives and stopping.
+   Another size need not settle a thermodynamic phase by itself. A list of
+   future questions or a generic finite-size caveat is not a stopping rationale.
+   Keep gap/splitting, entropy regions and modular-action geometry distinct;
+   require no fixed size ladder, universal scaling fit or target-specific recipe.
+4. Close the actual geometry/action and ED/MPS measurement gaps with focused
+   numerical and behavior controls, then perform the originally required
+   common-candidate autonomous receiving. Consequential behavior changes need
+   the six fresh studies; documentation corrections alone do not launch them.
+   Independent focused development continues during any long E2E.
 
 The approved follow-through began at local numerical delivery `7afc78d1`.
 Its finite-method and representative-study evidence remains a reference to
@@ -1291,11 +1314,11 @@ decisions. Qualify changes with focused real-agent measurement/interpretation
 tests before selecting another full E2E; a full study is needed for end-to-end
 planning claims, not every instruction adjustment. The current revised release
 criterion requires fresh common-head studies for all six cases; the table
-records their completed acceptance separately from historical controls.
+records their evidence, not an overall acceptance of the current candidate.
 Gapless adverse models are deferred from this work unit. The gapped controls
 do not qualify gapless-phase recognition.
 
-| Benchmark | Required applicable scientific scope | Retained evidence and current common-head acceptance |
+| Benchmark | Required applicable scientific scope | Retained common-head evidence; overall acceptance withdrawn |
 | --- | --- | --- |
 | Toric code | Actual entropy/TEE calculation and its region/scale interpretation, low-energy/gap evidence, MES, complete complex S and relative T in the fresh autonomous study. | The fresh `f8968e17` endpoint passes independent receiving of all nineteen computed measurements, including actual finite KP and S/relative T, plus independent spectral and microscopic-action checks. Earlier no-TEE and retained-state controls remain at their original scopes. Microscopic entropy combinations remain distinct from numerical thermodynamic TEE; see the P1 receiving report. |
 | Honeycomb hard-core boson | Interacting-state accuracy, MES, finite complex S/relative T and meaningful bond, geometry and entropy judgment. | The fresh `f8968e17` study completes twelve solves and thirty-three measurements. It benchmarks warm-refined MPS with ED, resolves four symmetry-related momentum families, measures finite KP regions and two C3/MES cuts, and retains every complex S/relative-T branch. All twenty-nine ED measurements check independently, as do both native comparison records. The finite semion-type hypothesis retains unresolved bulk TEE, vacuum/chirality and thermodynamic scope. |
@@ -1315,9 +1338,9 @@ Earlier contrary screening can justify stopping a conventional-order control
 without the expensive bundle. Never require a positive asymptotic TEE or force
 agreement with the evaluator's expected TQFT from unsuitable finite clusters.
 
-The completed work followed this execution and acceptance order, overlapping
-work without an actual scientific or resource dependency. These criteria
-document this release obligation, not a new requirement to repeat the campaign:
+The following execution and acceptance obligations remain in force, with the
+corrective priorities above applied first. Reuse qualified evidence at its
+actual scope; missing requirements cannot be closed by relabelling an endpoint:
 
 1. **Reconcile evidence and exposure.** Audit actual inputs, instructions and
    retained history, including names and indirect reference answers. Keep full

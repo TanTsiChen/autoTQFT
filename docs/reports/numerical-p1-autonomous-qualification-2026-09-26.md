@@ -10,10 +10,12 @@ scope; it does not establish that stronger goal. In that original evidence set, 
 cold toric episode contains no TEE request, the checkerboard transfer was
 developer-ended, and scoped fermion decisions do not qualify a complete
 autonomous MES/S study.
-The strict follow-through below closes that stronger local goal with six
-completed studies at their independently assessed finite scopes. The
-[local closeout](#first-release-local-closeout) records the final acceptance
-without rewriting earlier experiments or their original scope.
+The six studies completed, but the subsequent overall goal-completion judgment
+was incorrect. It is withdrawn on 2026-09-27; the original release obligations
+remain open. The [acceptance correction](#acceptance-correction) records the
+reason, evidence and required follow-through. Original numerical results and
+historical acceptance files are unchanged. Earlier finite-method qualification
+does not replace the stronger autonomous scientific acceptance.
 
 The strict follow-through receives main at `1daef8c4` without an executable
 conflict. Shared task events are replayed through the canonical ledger writer.
@@ -49,11 +51,11 @@ The parallel independent focused questions concern finite entropy
 geometry in downstream comparison and conservative workspace estimation for
 the retained native-MPS variance calculation. These can use qualified existing
 states without waiting for new studies or supplying their results to them.
-Failures discovered during E2E become focused reproductions promptly. All six
-scientific endpoints now pass independent finite-scope evaluation. The
-interacting passes qualify finite extraction and concrete physical judgments,
-including unresolved conclusions, not bulk TQFT identification. The common
-gate, consumers and lifecycle closeout complete local numerical acceptance.
+Failures discovered during E2E become focused reproductions promptly. The
+independent finite-scope checks below establish numerical facts and selected
+judgments. They do not complete autonomous scientific acceptance. The common
+gate, consumers and lifecycle closeout remain useful checks; their success
+does not close missing scientific obligations.
 
 All six tasks were prepared and launched on clean immutable `f8968e17`,
 reusing the existing qualified environment and one shared frozen checkout.
@@ -89,7 +91,8 @@ sequence underlying that bound. The planning process peak of 322191360 bytes
 does not measure the actual variance contraction, which was not run. Charged
 block structure may permit a tighter justified estimate; do not replace the
 bound with a guessed factor or turn it into a physical rejection. That focused
-question remains distinct from the six autonomous acceptance results.
+question remains distinct from the six autonomous studies and their reopened
+acceptance review.
 
 The refined goal retains the numerical foundations, physical precision,
 runtime and downstream obligations and explicitly requires fresh entropy/TEE
@@ -257,6 +260,109 @@ replace the complete workspace estimate. Live-array, native-packing, source-
 loading and SVD costs must be qualified before tightening it. The successful
 measurement is neither invalidated nor promoted by this cost observation.
 
+### Acceptance correction
+
+On 2026-09-27 the user challenged the achieved goal and the scientific meaning
+of the six-case pass. Re-reading original requests, size analyses and endpoint
+reasoning confirms an acceptance error. No new numerical failure is inferred
+merely from this correction. The developer had promoted completed execution,
+independent finite arithmetic and cautious statements of uncertainty into an
+overall research-capability pass. That inference was not justified.
+
+The original goal explicitly separates correct tools, physical applicability,
+autonomous use and useful delivery. It allows a concrete unresolved result to
+pass the corresponding judgment test; it does not let that result discharge
+an untested positive capability or an overlooked feasible key calculation.
+An experiment can finish while the release requirement remains open.
+
+The material evidence is:
+
+- All six studies start with small ED. Five never use DMRG. All retained
+  spectral size comparisons report `scaling_assessment: not_performed`.
+  They contain meaningful shape/trend reasoning, so this is not evidence of
+  zero finite-size analysis or a requirement to force a fit. It does leave
+  controlled interacting two-dimensional trend planning incompletely tested.
+- Honeycomb-boson `size-analyses/f0013.json` compares full fixed-number spectra
+  at smaller sizes with the single k=(0,0) block at 4x4. Its 0.56837437 exterior
+  spacing differs from the 0.559248414 representative-union result discussed
+  separately. The researcher explicitly warns about the domain difference;
+  no erroneous extrapolation is claimed. Refused wrappers reveal a real
+  composition gap for a uniform physical cross-size series.
+- Checkerboard and fermion endpoints correctly identify finite-size limits,
+  but defer useful wider studies without establishing the next calculation's
+  cost and information tradeoff. In particular, the fermion endpoint says
+  wider ED/DMRG was not preflighted. A next calculation need not resolve the
+  full two-dimensional limit alone to be scientifically worthwhile. Caution
+  about interpretation is necessary but is not complete planning evidence.
+- Honeycomb boson performs warm MPS refinement only at 4x4 and later compares
+  with ED. This new campaign does not demonstrate an earlier matched small
+  ED/MPS calibration or autonomous multi-state MPS MES/S/T extraction.
+  Existing qualified method controls remain valid; they must be cited at
+  their actual scope, not promoted to this missing behavior evidence.
+- The S/T routes need a physically justified finite geometry, cuts and action.
+  A numerical projection or declared generator word is not that justification.
+  Checkerboard's failed sudden shear rules out that shortcut, not every T
+  route. Its valid S remains useful. Fermion decomposition candidates retain
+  unresolved low-energy and spin-structure interpretation. The current scope
+  does not require adding general adiabatic transport to fill these fields.
+
+| Study | Supported result retained | Corrected acceptance scope |
+| --- | --- | --- |
+| Toric | Finite spectra, actual entropy, MES and physical S/relative T, independently checked | The exact-model finite positive control is supported; it does not qualify interacting planning |
+| Honeycomb HCB | Useful finite doublet/entropy evidence, conditional complex S/relative T and one-size MPS refinement | Partial positive evidence; cross-size and ED/DMRG planning obligations remain open |
+| Checkerboard HCB | Finite spectra, entropy and complex S; rejection of an invalid T shortcut | Partial positive evidence; the controlled size study and overall physical assessment are not closed |
+| Honeycomb spinless fermion | Correct finite spectroscopy/JW/entropy/overlap operations and useful thin-versus-wide diagnosis | The positive physical-identification benchmark remains unresolved; cautious reporting passes only that judgment scope |
+| Ordered Ising | Tunneling/exterior-gap distinction and local conventional-order evidence | The finite adverse screening purpose is supported |
+| Disordered Ising | Isolated finite ground state, gap/polarization evidence and appropriate screening stop | The finite adverse screening purpose is supported |
+
+Original `acceptance.local.json` files and ledger done event 3421 preserve the
+mistaken historical evaluation. They are not current release authority. The
+original task is reopened through its writer; current status and the roadmap
+withdraw the completion claim. No original state, failed attempt, frozen
+analysis or independent numerical check is rewritten.
+
+The remedy is not compulsory asymptotic proofs, fixed fit forms, arbitrarily
+large systems, exact modular matrices or guaranteed target agreement. It is
+evidence that the agent uses finite-size effects to choose and interpret useful
+work, extracts applicable data to a physically meaningful accuracy, and stops
+for a justified scientific/effort reason. Focused tests first address the
+observed composition and decision failures. The original common-head six-case
+requirement applies after consequential repairs; long E2E cannot block unrelated
+focused work. The complete original release scope remains required.
+
+The first focused repair reproduces the cross-size public-API refusal with
+actual four- and six-site charged fermion ED. `compare_sizes` now accepts
+individual experiments and sector unions at distinct sizes in the same call,
+using its existing selectors and scientific owner. No anchor or single-source
+wrapper is introduced. Splitting and exterior spacings agree with complete
+fixed-charge ED; an omitted-momentum control does not gain lowest-index
+assurance. Current and historical reopen, duplicate-instance rejection and
+existing size/sector analysis controls pass: 33 tests in 8.664 seconds. Tests
+use the existing environment and per-process library thread settings, and
+their temporary state roots are removed. This repairs tool composition only;
+it does not qualify autonomous research decisions or complete the release.
+
+The original honeycomb-boson text evidence also passes the repaired public
+consumer in 10.316 seconds, without new solves or array loading. The five
+retained shapes now compose directly: the 4x4 point uses the representative
+union's exterior separation 0.5592484139858342 instead of the single-block
+0.568374 value. Its omitted-sector and lowest-index limitations remain, and
+`bulk_gap` stays unset. The original study is unchanged and the temporary
+continuation is removed. The result is retained as
+`correction-retained-size-evidence.json` in the existing work root.
+
+The general role's correction makes sequential comparable-size reasoning,
+the value of an informative intermediate calculation, and matched ED/DMRG
+calibration explicit. It replaces an ambiguous unresolved-endpoint instruction;
+it adds no model-specific sizes, targets, mandatory fit or execution gate.
+The corresponding design owner preserves both conventional screening stops
+and justified finite uncertainty. Real focused decision controls review the
+original fermion and ordered-control evidence without an evaluator answer or
+required next action. They allow planning/retained analysis but no new solves
+or measurements, so even a sound recommendation cannot qualify executed
+research. Baseline and revised-role outcomes must be received separately;
+the release remains open.
+
 ### First-release local closeout
 
 The six cold studies complete on the same clean scientific candidate
@@ -265,11 +371,10 @@ receive the Hamiltonian, necessary physical conditions and resource conditions;
 model names, expected TQFT data, successful recipes and evaluator references
 never enter researcher inputs. Operational recovery continues each study's own
 history rather than introducing a new scientific task. The common G0/G1 gate,
-retained qualified ED/native-MPS foundations, independent measurement receiving,
-autonomous endpoints and actual public consumers jointly close the approved
-first numerical-release goal locally. This is neither remote publication nor
-whole-project release, and it does not assert bulk identification for every
-benchmark.
+retained qualified ED/native-MPS foundations, independent measurement receiving
+and public consumers below passed. Their promotion to overall first-release
+acceptance is withdrawn in the correction above. These retained finite facts
+do not establish completion of the approved numerical goal.
 
 The final boson endpoint is scientifically useful at finite scope. Across
 2x2, 3x2, 4x2, 4x3 and 4x4 tori it distinguishes the microscopic three-state
@@ -351,16 +456,14 @@ clones, preserving bytes, modes, paths and single-link isolation. Public prepare
 input checks pass for all six; no scientific evidence is deleted or shared by
 mutable hardlink. Earlier storage mistakes and their repair remain recorded.
 
-The release claim is reliable finite ED/DMRG research and applicable extraction,
-including useful justified uncertainty and conventional-phase early stopping.
-It is not universal optimal planning, universally converged DMRG, complete
-fermionic modular interpretation, numerical thermodynamic TEE or unique UMTC
-identification. Further justified workspace-estimate tightening and earlier
-method selection are optional capability improvements. Larger model-specific
-regions, bonds or sizes belong to subsequent scientific questions, not an
-automatic new developer benchmark campaign. Focused development and receiving
-ran alongside this E2E; future full studies are required for affected autonomous
-planning claims, not every method or documentation change.
+The intended release remains reliable finite ED/DMRG research and applicable
+extraction, including justified uncertainty and conventional-phase early
+stopping. Its unmet planning/extraction requirements are not optional follow-up
+improvements. It does not require universal optimal planning, exact bulk TEE,
+unique UMTC identification or arbitrary geometries to supply T. Developers
+qualify general tools and behavior rather than conducting an unlimited model
+research campaign themselves. Focused work precedes another consequential
+full-study qualification; documentation changes alone require no new E2E.
 
 ### Adversarial screening qualification
 
@@ -727,7 +830,8 @@ protected files remain unchanged. Temporary handoff staging is removed. This
 reuses the actual qualified proposer response, including its original
 post-freeze comparison CLI failure; it is not another E2E campaign or a new
 autonomy claim. At that checkpoint the strict fermion endpoint and final
-unified receiving remained open; current six-case acceptance is recorded above.
+unified receiving remained open; the later overall acceptance judgment is
+withdrawn in the correction above.
 
 That fermion study independently selects native-checkpoint stops after
 reviewing energy, entropy movement and persistent truncation. Both a warm

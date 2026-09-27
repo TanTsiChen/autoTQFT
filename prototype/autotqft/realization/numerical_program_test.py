@@ -2769,6 +2769,71 @@ class DirectExperimentTest(unittest.TestCase):
 
 
 class IndependentResearchTest(unittest.TestCase):
+    def test_size_series_combines_charge_spectrum_and_momentum_union(self):
+        from autotqft.realization.translation_sectors_test import periodic_model
+        from autotqft.realization import low_energy, matrix_free
+        from autotqft.realization.study_handoff import blind_history
+        document, _ = periodic_model('spinless_fermion', (4,), complex_hopping=True)
+        document['domains']['bond'] = {'members': ['a', 'b'], 'patterns': [{'id': 'neighbor', 'members': {
+            'a': {'offset': [0], 'basis': 'q'}, 'b': {'offset': [1], 'basis': 'q'}}}]}
+        self.source.write_bytes(numerical.encoded(document))
+        worker = self.worker(max_dimension=64, max_cells=6, max_runs=8, memory_bytes=2**30)
+        charges = lambda n: [{'kind': 'sum', 'local_values': [[0, 1]]*n}]
+        small = self.call(worker, 'create_experiment', shape=[4],
+            sector={'charges': charges(4), 'label': [2]}, reason='Complete the smaller half-filled spectrum.')['experiment_id']
+        self.assertEqual(self.call(worker, 'run', experiment_id=small)['status'], 'computed')
+        blocks = []
+        for k in range(6):
+            key = self.call(worker, 'create_experiment', shape=[6], sector={'charges': charges(6), 'label': [3],
+                'translation': {'axes': [0], 'momenta': [k]}}, reason='Resolve the larger spectrum in momentum blocks.')['experiment_id']
+            self.assertEqual(self.call(worker, 'run', experiment_id=key)['status'], 'computed')
+            blocks.append(key)
+        complete = self.call(worker, 'compare_sectors', experiment_ids=blocks, qs=[1, 3], charge_label=[3],
+            memory_bytes=2**30, reason='Account for every momentum at the larger size.')['resource']
+        partial = self.call(worker, 'compare_sectors', experiment_ids=blocks[:-1], qs=[1, 3], charge_label=[3],
+            memory_bytes=2**30, reason='Keep the missing-momentum control distinct.')['resource']
+        spectra = {}
+        for n, key in ((4, small), (6, blocks[0])):
+            reference = low_energy.solve_sector_dense(numerical.experiment(worker.numerical_session, key).document,
+                sector={'charges': charges(n), 'label': [n//2]}, memory_bytes=2**30)
+            spectra[n] = reference.energies
+        options = dict(qs=[1, 3], sector_sequence='Half filling with every momentum at each size.',
+                       reason='Compare one physical spectral domain despite different solver decompositions.')
+        with patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('Do not solve to compare spectra')), \
+             patch('numpy.load', side_effect=AssertionError('Spectral comparison needs no vectors')):
+            ref = self.call(worker, 'compare_sizes', experiment_ids=[small], sector_analyses=[complete], **options)
+            retained = json.loads(worker.numerical_session.resources[ref['resource']])
+            for series in retained['result']['series']:
+                self.assertEqual(len(series['points']), 2)
+                for point in series['points']:
+                    e, q = spectra[point['shape'][0]], series['q']
+                    self.assertAlmostEqual(point['splitting'], e[q-1]-e[0], places=11)
+                    self.assertAlmostEqual(point['exterior_gap'], e[q]-e[q-1], places=11)
+            self.assertEqual(retained['source_sector_analyses'][0]['resource'], complete)
+            self.assertEqual(retained['result']['scaling_assessment'], 'not_performed')
+            control = self.call(worker, 'compare_sizes', experiment_ids=[small], sector_analyses=[partial], **options)
+            incomplete = json.loads(worker.numerical_session.resources[control['resource']])['result']
+            for series in incomplete['series']:
+                for point in series['points']:
+                    if point['shape'] == [6]:
+                        self.assertFalse(point['gap_assessment'].get('lowest_indices_checked', False))
+            self.assertIsNone(incomplete['bulk_gap'])
+            reopened = self.freeze(worker)
+        session = worker.numerical_session
+        numerical.prepare_task(self.source, self.root/'mixed-size-input', session.policy,
+            history=blind_history(reopened, session.document), history_run=worker.run_root)
+        continued = Worker(self.root/'mixed-size-run', 'numerical-study', numerical_task=self.root/'mixed-size-input')
+        prefix = 'history/s0001/'
+        with patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('History reuses original spectra')):
+            ref = self.call(continued, 'compare_sizes', experiment_ids=[prefix+small],
+                sector_analyses=[prefix+complete], **options)
+            value = json.loads(continued.numerical_session.resources[ref['resource']])
+            self.assertEqual([p['shape'] for p in value['result']['series'][0]['points']], [[4], [6]])
+            with self.assertRaisesRegex((ValueError, WorkerRefused), 'distinct instances'):
+                self.call(continued, 'compare_sizes', experiment_ids=[prefix+blocks[0]],
+                    sector_analyses=[prefix+complete], **options)
+            self.freeze(continued)
+
     def test_joint_sector_size_analysis_reuses_global_prefixes_and_history(self):
         from autotqft.realization.translation_sectors_test import periodic_model
         from autotqft.realization import low_energy, matrix_free

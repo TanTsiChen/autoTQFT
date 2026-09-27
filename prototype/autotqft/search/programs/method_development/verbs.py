@@ -714,11 +714,12 @@ def _literal_bounds(spec, splitting_basis=None, coefficient_coordinates=None, ne
 
 def _output_bounds(spec, statement, splitting_basis=None, coefficient_coordinates=None, near_group_source=None, *,
                    max_literal_degree=MAX_LITERAL_DEGREE, max_literal_bits=MAX_LITERAL_BITS):
-    """Cheap declared resource and privacy bounds before complete validation.
+    """Cheap declared resource bounds before complete validation.
 
-    Cheap bounds (rank, table sizes, literal sizes, no local paths) come first
+    The complete output envelope has already passed the intake privacy check.
+    Cheap bounds (rank, table sizes, literal sizes) come first
     so that neither the coordinate enumeration nor the exact-literal algebra
-    runs on an oversized output and no personal path reaches a candidate.
+    runs on an oversized output.
     """
     labels = spec.get("labels")
     if (type(labels) is not list or not labels or any(type(label) is not str for label in labels) or
@@ -739,8 +740,6 @@ def _output_bounds(spec, statement, splitting_basis=None, coefficient_coordinate
                                max_literal_degree=max_literal_degree, max_literal_bits=max_literal_bits)
     if exceeded is not None:
         return "invalid_output", "presentation exceeds the exact-literal bounds: " + exceeded
-    if _mentions_home(spec):
-        return "invalid_output", "presentation carries a local filesystem path; nothing personal enters a candidate"
     return None, None
 
 

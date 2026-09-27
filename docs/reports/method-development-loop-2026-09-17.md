@@ -1707,3 +1707,65 @@ loading and the verifier-attestation deadline controls also pass. The earlier
 No scientific proof, original result, shared environment or other-owner source
 changed. Test-inclusive source grows another **65 lines**, to **450 /212,557**.
 Independent shared-consumer receiving is still due.
+
+## Assembly delegates complete admission — 2026-09-27
+
+Against `0cc95b51`, the generated-method helper repeated full coordinate
+enumeration/set comparison before the existing complete-input owner. It also
+refused explicitly supplied unit blocks that the canonical input permits.
+Real confined worker controls reproduce four missing-data cases (scalar/matrix,
+N/F and N/F/R) as `implementation_failure`, before useful coordinate feedback,
+and a complete multiplicity-two input fails on its valid unit entries.
+
+Source `ee24a578` removes that assembler-side admission responsibility.
+`presentation` only assembles supplied data, preserving zero N rows, explicit
+zero F/R, unit entries and malformed values for the owning boundary. The
+optional coordinate generator remains available when a method needs it.
+`category_contract.validate_complete_spec_v3` retains complete accounting and
+missing-coordinate diagnostics; the exact verifier still checks every required
+mathematical predicate and supplied unit value. No coherence test, independent
+implementation, receipt format, identity rule or original result is changed.
+New method versions use the current helper; recorded versions retain their
+actual program inputs, without a compatibility layer or source lock.
+
+The analogous intake review finds one further duplicate privacy scan: the
+entire output, including auxiliaries, is checked before unpacking, then the
+same spec was checked again inside resource bounds. The follow-through removes
+only the second traversal. Existing direct/auxiliary privacy, malformed output,
+resource and operational controls still pass; this is not relaxed privacy or
+scientific admission.
+
+Qualification:
+
+- **33 focused tests pass in 2.063 s**, including actual helper execution,
+  incomplete/forbidden coordinates, explicit units, invalid/zero/duplicate N,
+  shared completion and original-result reads. The two follow-through intake
+  controls pass in **4.059 s**. The missing-data control replaces mocked output
+  transport with actual generated helper/source execution on this host.
+- Original **D(A4), rank 14/max-2**, preserves every **497 N /62,317 F /539 R**
+  entry; the original **affine rank 11/max-9** preserves every
+  **131 N /12,520 F /190 R** entry through retained selection, confinement,
+  shared admission and candidate writing. Old/new complete-input-to-candidate
+  observations are **3.495/3.389 s** and **0.563/0.546 s**. These single paired
+  observations are not a general speedup claim. All **35 original files
+  /6,939,668 bytes** remain unchanged, with fresh large-category proof forbidden.
+- Actual multiplicity-two worker N/F and N/F/R inputs with explicit diagonal
+  and off-diagonal unit entries are `PROVED`. Wrong F and R unit entries are
+  `INPUT_INVALID` with `contract_rejection` feedback, never category
+  nonexistence. All four original receipts reopen; both positive complete
+  results preserve the supplied tables and unresolved identity.
+- The frozen consumer process takes **138.25 s**, maximum child RSS
+  **2,394,718,208 bytes**, zero swaps. No model, new-category, general completion,
+  full gate or independent receiving claim is made.
+
+`WORK/theory-method-assembly.0p0kOg` retains about **3.2 MiB** of drivers,
+compressed log, summary and four actual proof/feedback paths. The worker and
+watcher are closed; temporary large-input runs, the **92-MiB** source snapshot
+and empty scratch are removed. Actual source is recoverable at `ee24a578`;
+the selected environment is reused, not copied.
+
+The production implementation loses **25 lines**, while discriminating tests
+add **32**: the test-inclusive census is **450 /212,564**, not a physical
+contraction. Conclude this whole boundary replacement; it improves direct
+data flow and feedback but does not supply the still-missing sufficient whole
+P1-R plan. Do not turn its small timing difference into another tuning campaign.

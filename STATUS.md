@@ -52,6 +52,13 @@ also qualifies exact-decision failure handling and mathematical fibre replay
 without locking historical search counters. The packet retains each change's
 checks; there is no claim that one gate qualified all later commits.
 
+Method output now has [one complete-input admission owner](docs/reports/method-development-loop-2026-09-17.md#assembly-delegates-complete-admission--2026-09-27):
+the helper preserves supplied tables, including explicit unit entries, instead
+of rebuilding their coordinate universe. Actual high-multiplicity inputs,
+missing-coordinate feedback and native unit-value controls are qualified;
+this simplifies research flow without changing the verifier or proving a
+general speedup. Independent receiving remains due.
+
 The [bounded theory storage review](docs/reports/p1r-release-target-review-2026-09-21.md#bounded-theory-storage-producer-review--2026-09-27)
 finds no read-side writes in the selected complete D(A4) path. Actual task/role
 copies and category JSON formatting costs are returned to the full-chain S4
@@ -87,8 +94,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **450 executable sources /212,557 lines**, including tests,
-against **300 /120,000**. The outstanding **150-file /92,557-line** gap has no
+The current census is **450 executable sources /212,564 lines**, including tests,
+against **300 /120,000**. The outstanding **150-file /92,564-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.

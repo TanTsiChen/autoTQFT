@@ -1051,13 +1051,20 @@ retains its original sorted result. No memory or universal speedup claim is
 made. This unit adds no executable file or framework; controls and the bounded
 view add **110 net executable lines**, not a physical P1-R saving.
 
-The focused native control finished; source was unchanged while it ran and
-its test-owned temporary results were cleaned by their contexts. Current
-process inspection and the existing tmux socket are denied by the execution
-environment, so no new long gate was launched. The earlier full gate on
-`e07ab98a` does not qualify this change. Ordinary current-source qualification
-and actual receiving remain open. The skill validator also lacks its local
-PyYAML dependency; unchanged frontmatter and the small instruction delta were
-reviewed directly, without adding a project dependency or claiming that tool
-passed. Self-review closes the algorithm exploration here: no larger census,
-cache, model trial or further local tuning is implied.
+The focused native control finished with unchanged source; its test-owned
+temporary results were cleaned by their contexts. Once process/tmux access
+was restored, the ordinary G0/G1 gate ran on frozen `e21fdd25` and passed:
+**2,279.24 s**, maximum RSS **2,751,250,432 bytes**, zero swaps. It includes
+45 worker, 14 presented-input and 47 method-research tests and the complete
+development scientific kernel. The earlier `e07ab98a` gate is not substituted
+for this result. Actual receiving remains open.
+
+The skill validator subsequently passes using its own local dependency,
+without adding a project dependency. After the gate and the separate bounded
+seed-library probe finished using this same checkout, terminal/clean-source
+and open-handle checks allowed removal of the owned 92-MiB checkout, empty
+temporary directory and passive observer. `WORK/theory-structural-gate.XnO3K4`
+retains 104 KiB of compressed log, status and launchers; actual source remains
+recoverable at `e21fdd25`. No original proof, DB, environment or other-owner
+task changes. Self-review closes the algorithm exploration here: no larger
+census, cache, model trial or further local tuning is implied.

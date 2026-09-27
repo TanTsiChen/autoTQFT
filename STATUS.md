@@ -51,8 +51,9 @@ replaces eager subcategory traversal with one exact iterator shared by paged
 agent selection, complete structural evidence and factorization. The 117-input
 independent census, genuine-multiplicity controls and actual worker tests pass;
 first pages need not finish the whole census. This is conditional structure,
-not new category validity. Its current-source full gate and independent
-receiving remain open; the preceding gate is not transferred to this change.
+not new category validity. Its ordinary G0/G1 gate passes on frozen `e21fdd25`
+in **2,279.24 s**, maximum RSS **2,751,250,432 bytes**, zero swaps. Independent
+receiving remains open; this is sender qualification, not release acceptance.
 
 The [bounded theory review](docs/reports/theory-scientific-architecture-review-2026-09-25.md)
 found no new proof defect in its tested scope; it was not whole-repository
@@ -143,6 +144,13 @@ mathematics and original evidence are unchanged. Short contract/environment
 controls and the complete native atlas/main-slice/empty-locus consumer pass on
 `637cb3df` (275.64 s, 2,089,844,736-byte maximum RSS, zero swaps).
 See the [retirement scope](docs/reports/p1r-release-target-review-2026-09-21.md#standalone-witness-sweep-retirement--2026-09-27).
+
+The [bounded seed-optimizer replacement probe](docs/reports/p1r-release-target-review-2026-09-21.md#standard-library-seed-optimizer-replacement-probe--2026-09-27)
+rejects the tested standard-library alternative: it loses three of six native
+numerical survivors over thirteen selected inputs and doubles solver time.
+No production adapter or dependency is added; no exact category result or
+source saving is claimed. This candidate is closed, not an automatic tuning
+campaign or evidence that the outstanding whole-owner plan is sufficient.
 
 ### Receiving and shared baseline
 

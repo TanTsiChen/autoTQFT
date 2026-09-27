@@ -1342,3 +1342,62 @@ empty temporary directory and one passive observer are removed. Actual source
 is recoverable at `637cb3df`; `WORK/theory-witness-coverage.ZxBCZ7` retains
 the compressed log, exit status and launchers. No scientific database,
 environment or other owner's task is changed.
+
+## Standard-library seed-optimizer replacement probe — 2026-09-27
+
+**Do not adopt this replacement.** The current near-group phase refiner reaches
+the numerical target on 6/13 selected inputs, whereas the installed
+`mpmath 1.3.0` multidimensional `findroot` reaches it on only 3/13 and takes
+longer. No production source, exact checker or dependency changes.
+
+This tests a complete replaceable proposal responsibility, not a deletion of
+unique mathematical methods. The original [constrained-seed study](z14-constrained-seed-route-audit-2026-09-02.md)
+already showed that a faster linear-first route lost phase-route survivors.
+The new probe compares one Z5 control and every one of the twelve Z14
+base-branch orbit representatives (covering all 36 labelled bases), with the
+same selected phases and self-inverse sign. This is a finite numerical
+algorithm comparison, not exhaustive seed search or a category census.
+
+Both sides use 256-bit input approximations, a 72-bit maximum-complex-residual
+target, at most 80 iterations and 4,500 residual evaluations per input. The
+Python probe additionally has a 60-second per-input exploration bound; no
+case hits it. The complete complex residual denominator is 41 for Z5 and 239
+for each Z14 input. Before solving, every Python residual agrees with the
+frozen native calculation within `2^-210`; no equation is sampled or removed.
+The library's internal working-precision guard is its own implementation, not
+an assertion of algorithmic equivalence with the native damped optimizer.
+
+| Selected denominator | Native phase refiner | Library Newton refiner |
+| --- | ---: | ---: |
+| Z5 control | 1/1 numerical survivor | 1/1 |
+| Twelve Z14 representatives | 5/12 | 2/12 |
+| Total residual evaluations | 6,941 | 4,519 |
+| Total solver-section seconds | 24.935 | 50.580 |
+
+The library loses `z14-plus-14-p1-q27-c1`, `p1-q27-c2` and `p3-q25-c3`.
+These are numerical failures of this method/seed choice, not nonexistence
+claims. Its successful outputs are numerical approximations, not exact source
+solutions, complete F data or verified categories. Algebraic recognition and
+all exact source/category checks would still be required before adoption.
+
+The [library documentation](https://mpmath.org/doc/current/calculus/optimization.html)
+supports overdetermined systems but does not promise global convergence.
+The installed implementation uses a Newton/line-search route, whereas the
+current owner uses regularized damped least squares and separate structured
+parameterizations. Those are different search dynamics; a standard package's
+availability is not evidence of an adequate whole-responsibility replacement.
+Stop this candidate, rather than add a second adapter or automatically tune it.
+
+Actual modules are unchanged between frozen `e21fdd25` and `3161aacf`. The
+probe reused the structural gate's immutable checkout; no new source copy or
+environment was made. The native process, including branch preparation and
+export, took 37.23 s /1,054,130,176-byte maximum RSS; the Python process took
+50.77 s /39,026,688 bytes, both with zero swaps. These process scopes differ
+and are not a full pipeline speed comparison. Both fit the memory policy;
+lower Python RSS does not compensate for lost survivors and higher solver cost.
+
+`WORK/theory-seed-library.oIn0yK` retains the bounded drivers, compressed numeric
+inputs/log, terminal status and all thirteen result rows. Its worker and one
+observer are closed. Actual source remains recoverable in Git; original proofs
+and DBs are unchanged. No source saving, replacement qualification or whole
+P1-R closeout is claimed.

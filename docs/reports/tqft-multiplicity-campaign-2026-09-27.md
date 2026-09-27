@@ -428,3 +428,40 @@ in the opposite direction, under gauging and equivariantization. A
 multiplicity search built on the condensation web must therefore run it in
 reverse: start from a child and look for the gaugings that produce a
 multiplicity-bearing parent.
+
+## Session 15 (2026-09-28): defects from a parent, then gauging back
+
+Session 15 ran the condensation web upward. For a nondegenerate braided parent
+P with a full Tannakian Rep(G) and the regular algebra A = Fun(G), it splits all
+free modules and recouples balanced bases. That gives three categories: the
+full module category P_A, which is the G-crossed extension of the child; its
+neutral component P_A^0, the child itself; and, by equivariantization, P again.
+For cyclic G it implements the torsor twist F' = omega_k^{-1} F with
+omega_k(g,h,l) = zeta_n^{k g floor((h+l)/n)}. It realizes the adjusted
+re-gauging by stacking the cyclic cocycle double and condensing the diagonal
+Rep(C_n). All fourteen emitted categories PROVED.
+
+| Construction | Rank | Max multiplicity | F | Result |
+| --- | --- | --- | --- | --- |
+| Z3-crossed extension of D(V4) from D(A4) (the A4/V4 symmetry defects of the V4 toric code) | components 16, 1, 1 | 4 | 9,653 | Fusion-only PROVED for torsors 0, 1, 2 and a reversed-generator control |
+| Z2-crossed extension of the A1 level-3 bilayer from the rank-22 gauging (the permutation defects) | components 16, 4 | 2 | 51,379 | Fusion-only PROVED for torsors 0, 1 |
+| Reverse Z3 gauging with torsor 1 | 14 | 2 | 62,317 | PROVED; ribbon match to D^omega1(A4), identity permutation, Galois element 1 |
+| Reverse Z3 gauging with torsor 2 | 14 | 2 | 62,317 | PROVED; ribbon match to D^omega2(A4), identity permutation, Galois element 1 |
+| Reverse Z2 gauging with torsor 1 | 22 | 2 | 183,725 | PROVED; ribbon match to session 03's torsor 1, identity permutation, Galois element 1 |
+
+These are the campaign's first complete symmetry-defect presentations. The
+crossed interpretation rests on the stated theorem; the verifier checked the
+fusion category, not the crossed coherence. The reverse gaugings are the
+crossed-extension route that sessions 05 and 06 could not build directly. They
+reach the twisted A4 doubles and the other bilayer torsor from their untwisted
+partners by a construction that never solves a defect F-symbol from scratch.
+The pairwise matrix comparisons with the targets were unresolved at the
+300-second limit or not admitted, so the identifications rest on exact modular
+data.
+
+The multiplicity lesson from session 14 needs a correction. Local
+condensation lowers multiplicity, but the full module category keeps the
+non-local anyons, and it reaches multiplicity 4 from a multiplicity-2 parent.
+The reach audit finds the required Tannakian embedding with a nontrivial child
+in all three A4 doubles (Z3, extension rank 18) and in both bilayer gaugings
+(Z2, extension rank 20).

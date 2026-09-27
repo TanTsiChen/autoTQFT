@@ -7,14 +7,14 @@ const S = ScalarRefinements
 const G = S.GaugeClasses
 const I = S.ScalarIdentity
 const C = I.CanonicalIdentity
-const Q = S.Solve.QQBAR
+const Q = S.SpecIO.Exact.QQb
 
 ids(groups) = sort!([g["identity"]["id"] for g in groups])
 coordinates(children, labels) = [[S.Verify.Exact.serialize_qqbar(c[l]) for l in labels] for c in children]
 
 function compute(directory, name, labels, unit, N, F, R)
     path = joinpath(directory, name * ".json")
-    S.Solve.emit_spec(labels, unit, N, F, path; rtab=R, ring="refinement-control", cat=name)
+    S.SpecIO.emit_spec(labels, unit, N, F, path; rtab=R, ring="refinement-control", cat=name)
     scalar_refinements(path)
 end
 

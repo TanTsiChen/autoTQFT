@@ -9,15 +9,15 @@ revision; no writer, replay protocol or compatibility envelope lives here.
 """
 module ScalarRefinements
 
-include(joinpath(@__DIR__, "Solve.jl"))
+include(joinpath(@__DIR__, "Verify.jl"))
+include(joinpath(@__DIR__, "ExactIdeals.jl"))
 include(joinpath(@__DIR__, "GaugeClasses.jl"))
-include(joinpath(@__DIR__, "SpecIO.jl"))
+const SpecIO = Verify.SpecIO
 include(joinpath(@__DIR__, "ScalarIdentity.jl"))
 import Nemo
 
-export scalar_refinements
+export scalar_refinements, complete_character_system
 
-const Verify = Solve.Verify
 const CanonicalIdentity = ScalarIdentity.CanonicalIdentity
 
 _coordinate_key(child, labels) = CanonicalIdentity.canonical_json(
@@ -46,8 +46,35 @@ function _verified_parent(document)
        Nrows=[Any[a,b,c,BigInt(v)] for ((a,b,c),v) in sort!(collect(Nd); by=first) if v > 0])
 end
 
+"""Extract and independently check a complete finite labelled character set.
+
+This algebraic operation also serves multiplicity-bearing character equations;
+it does not supply the scalar parent's identity/lineage for a matrix category.
+"""
+function complete_character_system(labels, equations; progress=nothing)
+    A, constants, input_error = Verify.refinement_character_matrix(labels, equations)
+    input_error === nothing || return (
+        status=:INPUT_INVALID, solutions=Dict{String,Nemo.QQBarFieldElem}[],
+        evidence=Dict{String,Any}("detail"=>input_error[2]))
+    proposal = ExactIdeals.solve_character_system(A, constants; progress=progress)
+    solutions = [Dict(zip(labels, values)) for values in proposal.solutions]
+    proposal.status in (:SOLVED, :EMPTY) ||
+        return (status=proposal.status, solutions=solutions, evidence=proposal.evidence)
+    ExactIdeals.emit_progress(progress, "character_verification_start", 1, length(equations), 0, 0;
+                              candidate_count=length(solutions))
+    replay = Verify.verify_refinement_character_solution_list(labels, equations, solutions)
+    ExactIdeals.emit_progress(progress, "character_verification_returned", 1, length(equations), 0, 0;
+                              outcome=replay[1], candidate_count=length(solutions))
+    evidence = merge(proposal.evidence, Dict{String,Any}("replay"=>replay))
+    if replay[1] != :PROVED
+        evidence["detail"] = "extracted character points failed independent replay"
+    end
+    (status=replay[1] == :PROVED ? proposal.status : :UNRESOLVED,
+     solutions=solutions, evidence=evidence)
+end
+
 function _solve_complete_refinement(labels, equations, name)
-    result = Solve.solve_refinement_character_system(labels, equations)
+    result = complete_character_system(labels, equations)
     result.status in (:SOLVED, :EMPTY) ||
         error("$name refinement did not yield a finite complete set: $(result.status)")
     replay = get(result.evidence, "replay", nothing)

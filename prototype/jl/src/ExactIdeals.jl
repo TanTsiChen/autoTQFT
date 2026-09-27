@@ -1,6 +1,6 @@
 """Native exact-ideal proposals shared by scalar completion and matrix identity.
 
-Only polynomial point extraction and tracked basis construction live here.
+Polynomial/torus point extraction and tracked basis construction live here.
 Consumers compile their own equations and independently check all witnesses;
 this module assigns no categorical verdict, coverage or identity authority.
 SparsePoly remains the engine-free replay arithmetic, without this dependency.
@@ -13,7 +13,7 @@ import Singular, Nemo, Hecke
 const QQBAR = Nemo.QQBarField()
 const NATIVE_PROTOCOL_ENABLED = Ref(false)
 
-export solutions_from_gb, solutions_via_triang, lift_std_sparse
+export solutions_from_gb, solutions_via_triang, lift_std_sparse, solve_character_system
 
 """Emit verdict-inert exact-GB operational progress.
 
@@ -29,6 +29,86 @@ function emit_progress(progress, args...; details...)
         nothing
     end
     nothing
+end
+
+"""Propose every exact point of the torus system x^A = constants.
+
+The caller supplies a checked integer matrix and nonzero QQBar constants.
+Smith transformation and exact diagonal roots give candidate points, not a
+completeness verdict. Consumers must independently replay the original system,
+including empty proposals. Positive dimension or extraction failure is unresolved;
+there is no sampling, degree cutoff, or partial positive result.
+"""
+function solve_character_system(A::Nemo.ZZMatrix, constants; progress = nothing)
+    rows, variables = Nemo.nrows(A), Nemo.ncols(A)
+    length(constants) == rows && all(c -> c isa Nemo.QQBarFieldElem && !iszero(c), constants) ||
+        throw(ArgumentError("character matrix needs one nonzero exact constant per row"))
+    unresolved(detail; evidence...) = (
+        status=:UNRESOLVED, solutions=Vector{Nemo.QQBarFieldElem}[],
+        evidence=Dict{String,Any}("detail"=>detail, (string(k)=>v for (k,v) in evidence)...))
+    observe(event; details...) = emit_progress(
+        progress, event, 1, rows, 0, 0; variable_count=variables, details...)
+    observe("character_smith_start")
+    started = time_ns()
+    D, U, V = try
+        Nemo.snf_with_transform(A)
+    catch err
+        return unresolved("Smith transformation unavailable ($(nameof(typeof(err))))")
+    end
+    observe("character_smith_returned"; duration_nanoseconds=time_ns()-started)
+    U * A * V == D || return unresolved("Smith transformation failed its exact identity")
+    rank = Int(Nemo.rank(A))
+    transformed = [prod((constants[j]^BigInt(U[i,j]) for j in 1:rows
+                         if !iszero(U[i,j])); init=QQBAR(1)) for i in 1:rows]
+    if any(transformed[i] != 1 for i in (rank+1):rows)
+        return (status=:EMPTY, solutions=Vector{Nemo.QQBarFieldElem}[],
+                evidence=Dict{String,Any}("rank"=>rank, "dimension"=>-1, "point_count"=>BigInt(0)))
+    end
+    rank == variables || return unresolved(
+        "refinement character system is positive-dimensional";
+        rank=rank, dimension=variables-rank)
+
+    invariants = BigInt[]
+    root_lists = Vector{Vector{Nemo.QQBarFieldElem}}()
+    _, z = Nemo.polynomial_ring(QQBAR, "z")
+    observe("character_roots_start")
+    for i in 1:variables
+        diagonal = BigInt(D[i,i])
+        iszero(diagonal) && return unresolved("full-rank Smith form contains a zero diagonal")
+        constant = diagonal < 0 ? inv(transformed[i]) : transformed[i]
+        diagonal = abs(diagonal)
+        diagonal <= typemax(Int) || return unresolved(
+            "Smith invariant exceeds polynomial-exponent addressability")
+        degree = Int(diagonal)
+        roots_exact = try
+            unique(Nemo.roots(QQBAR, z^degree-constant))
+        catch err
+            return unresolved("exact diagonal root extraction failed ($(nameof(typeof(err))))")
+        end
+        length(roots_exact) == degree || return unresolved("exact diagonal root enumeration is incomplete")
+        sort!(roots_exact; lt=Nemo.is_less_root_order)
+        push!(invariants, diagonal)
+        push!(root_lists, roots_exact)
+        if i == variables || i % max(1, cld(variables,20)) == 0
+            observe("character_roots_progress"; processed_count=i, input_count=variables)
+        end
+    end
+    point_count = prod(invariants; init=BigInt(1))
+    point_count <= typemax(Int) || return unresolved(
+        "finite refinement set exceeds in-memory collection addressability"; point_count=point_count)
+    solutions = Vector{Nemo.QQBarFieldElem}[]
+    sizehint!(solutions, Int(point_count))
+    observe("character_points_start"; input_count=Int(point_count))
+    for (index, roots) in enumerate(Iterators.product(root_lists...))
+        push!(solutions, [prod((roots[k]^BigInt(V[j,k]) for k in 1:variables
+                               if !iszero(V[j,k])); init=QQBAR(1)) for j in 1:variables])
+        if index == point_count || index % max(1, cld(Int(point_count),20)) == 0
+            observe("character_points_progress"; processed_count=index, input_count=Int(point_count))
+        end
+    end
+    (status=:SOLVED, solutions=solutions,
+     evidence=Dict{String,Any}("rank"=>rank, "dimension"=>0,
+                              "smith_invariants"=>invariants, "point_count"=>point_count))
 end
 
 function _observed_triangular_decomposition(decompose, ideal, progress)

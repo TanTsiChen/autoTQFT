@@ -52,7 +52,6 @@ one existing pair/proof path, retaining producer-owned fresh validation and
 method-specific accounting. Thirteen bounded controls and the complete
 fixed-source NF/NFR consumer qualification pass. This is not a new matrix verifier,
 global identity or actual receiving.
-
 The [bounded theory scientific/architecture review](docs/reports/theory-scientific-architecture-review-2026-09-25.md)
 is closed. It covers the main mathematical responsibilities and targeted exact
 matrix, equivalence and physical-refinement controls; no new proof defect was
@@ -105,9 +104,13 @@ theory batches, PRs #87–#92, are now merged on main `a115350a`, exactly the
 reviewed `29ce19ac` tree; their [publication return](docs/reports/theory-incremental-receiving-2026-09-24.md#published-receiving-return--prs-8792)
 records the source/character/modular/stream/intake/documentation scope and the
 explicit-zero N repair. Later sender increments remain outside that cutoff.
-The local theory branch has not yet merged this new baseline: method-input,
-documentation and ledger overlaps need scoped reconciliation before the next
-development unit. This bounded closeout does not complete whole P1-A/P1-R.
+Local theory integration preserves the later method-input implementations and
+replays seven incoming ledger events through the existing writer. All 18
+overlapping files are reconciled; 27 focused input/method controls pass and the
+executable tree is unchanged from the qualified sender head `f429132a`.
+The combined-head ordinary gate remains to be run before this local baseline
+is declared closed. This does not receive the later sender changes downstream
+or complete whole P1-A/P1-R.
 
 The next [complete splitting-proof simplification](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-splitting-proof-without-duplicate-associator-work)
 is qualified locally at `43ebae84`: the checked complete basis/tree equations
@@ -363,17 +366,16 @@ qualified source-theorem consumer above is the later public proof extension.
 
 ## Current code state
 
-The received main baseline is `1daef8c4`; subsequent theory changes remain local.
-PRs #70–#72, #76–#81 and #82–#86 are closed at their recorded scopes;
-their old pending checks are not the current queue. Later theory-only
-contractions through `ab5a9a7b` and guidance through `447cbc15` have a subsequent
-[independent local return](docs/reports/theory-increment-receiving-2026-09-26.md),
-assembled at `6fb80af8`: 23 selected check groups and eight final-head checks
-pass at their reported scopes. The five original high-multiplicity public
-consumers and retired-scalar result retain all 43 original files. Partial
-Haagerup work is received as research, not a complete category. This closes
-those receiving requests, not remote publication or the newer declaration
-cleanup `c3ae0d7f`. See the [current receiver guide](docs/reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start).
+Main `a115350a` publishes PRs #87–#92, including implementation through
+`ab5a9a7b`, guidance through `447cbc15` and the explicit-zero N repair.
+Earlier PRs #70–#72, #76–#81 and #82–#86 remain closed at their recorded scopes;
+their old pending checks are not the current queue. The
+[independent receiving return](docs/reports/theory-increment-receiving-2026-09-26.md)
+records 23 selected check groups, eight final-head checks and five original
+high-multiplicity public consumers plus the retired-scalar result, preserving
+all 43 original files. Partial Haagerup work is received as research, not a
+complete category. The local baseline integration above does not deliver the
+newer sender changes. See the [current receiver guide](docs/reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start).
 
 The first-release matrix capabilities have substantial implementation,
 qualification and actual consumer evidence. This is not full P1-A/P1-R
@@ -412,8 +414,8 @@ retains every session's disposition, contributions, failures and open questions.
 
 ### Repository contraction and scientific evidence
 
-The current census is **454 executable sources /213,788 lines**, including tests,
-against **300 /120,000**. The outstanding **154-file /93,788-line** gap has no
+The current census is **454 executable sources /214,133 lines**, including tests,
+against **300 /120,000**. The outstanding **154-file /94,133-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.
@@ -439,8 +441,11 @@ Actual accepting commits, rather than sender tests, establish receiving.
 The [matrix/method batches](docs/reports/theory-high-multiplicity-receiving-2026-09-25.md)
 and [A–E quotient/comparison return](docs/reports/theory-incremental-receiving-2026-09-24.md#quotient-and-comparison-receiving-acknowledged-by-theory)
 are closed at their stated cutoffs and published through main `1daef8c4`.
-Later work needs its affected combined-source checks; it does not reopen all
-earlier gates.
+The [next independent receiving](docs/reports/theory-increment-receiving-2026-09-26.md)
+closes implementation through `ab5a9a7b` and guidance through `447cbc15`;
+PRs #87–#92 publish that scope and the explicit-zero correction on main
+`a115350a`. Later increments require affected combined-source checks and actual
+receiving; they do not reopen all earlier gates.
 
 The [incremental packet](docs/reports/theory-incremental-receiving-2026-09-24.md)
 separates later source contractions, scientific findings and shared-document
@@ -577,8 +582,10 @@ splitting/source evidence must satisfy its qualified proof premises. The
 passes method/native and public-category controls, retains scalar diagnostics
 and SP2 identity, and reopens the original retired-route result unchanged.
 Historical method reading is not current execution admission; adaptation uses
-an explicit new proposal, not a runtime alias. Independent receiving remains
-open for this local increment. The
+an explicit new proposal, not a runtime alias. Independent receiving is
+recorded in [batch E](docs/reports/theory-increment-receiving-2026-09-26.md#coherent-receiving-batches)
+and published through PR #91. Later method-input changes remain separately
+pending. The
 [research policy](docs/design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 and [method receiving](docs/reports/method-development-receiving-2026-09-17.md)
 retain the confinement, feedback, typed-nonresult and consumer boundaries.

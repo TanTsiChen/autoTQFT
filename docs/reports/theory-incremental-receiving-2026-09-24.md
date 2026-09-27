@@ -2360,3 +2360,27 @@ repeat the whole published qualification by default. The receiver-owned
 `6fb80af8` checkout and original DBs/proofs are untouched; no source branch
 was deleted or rewritten.
 No compute job or source copy was created for this closeout.
+
+## Local main return and remaining release work — 2026-09-26
+
+Receive published main `a115350a` into sender `f429132a`, without rewriting
+either history or modifying the receiver-owned checkout. The 18 file conflicts
+are resolved by responsibility: preserve the later complete-input diagnostics,
+launch-scoped literal bounds, single successful-output storage and retired
+scalar-only product route; receive the additional published correction report.
+The resulting executable tree equals the sender's tree. The published zero-N
+repair is already present on both sides; no accepted mathematics is reverted.
+
+Seven distinct incoming task events are replayed through `task_ledger.py`,
+preserving the local later closure of `T-SV-EXEC` and supersession of `AUD-9`.
+The ledger validates with 3,490 events, 286 tasks and 30 open tasks. Current
+status, roadmap and handover now distinguish published scope from later
+unreceived changes rather than repeating stale local-only publication status.
+
+Before the local integration commit, all 27 presented-input and method-admission
+controls pass in 1.044 s; lifecycle coverage, 73 scientific-reference bindings
+and diff checks pass. The full ordinary gate on the fixed combined source is
+the remaining baseline qualification, not a new category/model study or a
+whole P1-A/P1-R acceptance. Its result and temporary-source disposition are
+recorded below when complete. No completed DB, original proof, environment or
+other session's source is changed.

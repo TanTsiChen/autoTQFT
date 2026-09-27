@@ -178,3 +178,53 @@ implementation matches the qualified cutoff; temporary test staging and
 ended owned workers are released after final checks. Originals and the initial
 failed/interrupted launch records are retained. No authentication material or
 local provider/runtime settings enter the commits.
+
+## PR review correction: explicit zero N
+
+The earlier receiving checks did not cover zero-expanded N encodings. A later
+PR #89 review reproduces a valid semion presentation passing modular projection
+but failing characterization: the fingerprint consumer passed explicit zeros
+to the positive-sparse ring kernel. This is an encoding-boundary regression,
+not a failed category or a mathematical obstruction.
+
+Theory source `8b6020c5` is backported alone as `a75d6337` on #89, propagated
+through `8580dda2` on #90 and `4a6b1355` on #91, and included in this closeout.
+Other later theory development is not implicitly received. The same audit
+finds and repairs stored-row assumptions in the finite abelian group and
+near-group predicates and in the original-gauge D(A4) gauging parent binding.
+
+The existing category-contract owner checks every supplied N row, including
+zeros, before returning positive coefficients. Characterization already has
+fully checked input and only derives the sparse view. Duplicate or malformed
+zero rows still fail; required zero F/R coordinates remain required. The
+positive-sparse ring kernel, exact mathematical predicates, original category
+bytes and recorded evidence bindings are unchanged. No new schema, hash lock,
+compatibility wrapper or acceptance path is introduced.
+
+Qualified checks for this correction:
+
+- 15 focused group/near-group and real category-to-lattice reader controls
+  pass on the #89/#90 bases. On the #91 base, all 29 selected tests, including
+  complete scalar/matrix method intake, pass.
+- Full completeness semantics and schema controls pass: five complete
+  category characterization/projection comparisons under sparse, mixed,
+  dense and reversed N; 96 complete-coordinate oracles and 115 off-contract
+  controls. Missing or malformed data are not hidden by zero filtering.
+- The full native pre-push gates pass before publication of `a75d6337` and
+  `8580dda2`. Their actual durations are about 40 and 41 minutes, including
+  the complete worker/method modules, not merely the short focused tests.
+  Treat the unchanged whole gate as known-long for subsequent launches.
+- A post-publication control on actual #89 head `a75d6337` constructs real
+  Rep(A4), rank four with multiplicity two. Its 19-row and 64-row N encodings
+  both obtain complete native N/F/R proofs; public reads preserve all five
+  files of each result without launching computation. Proved-parent matrix
+  comparison returns `EQUIVALENT`. This establishes that finite pair, not
+  global identity, novelty, unitarity or a physical realization.
+
+These are theory-owner repair/review results, not a new independent reviewer
+approval or whole P1-A/P1-R closeout. Each subsequent outgoing head uses the
+native exact-head pre-push gate; its terminal result, not this report, determines
+publication success. Complete local logs and the small matrix review driver
+are retained at `WORK/theory-zero-n-publication-xXYsDGX5`. Two temporary source
+checkouts are reused across the four dependent heads and released after their
+workers/reviews finish; no original DB or environment copy is made.

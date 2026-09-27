@@ -62,7 +62,10 @@ exact-backend failure and retires unused duplicate zero-decision APIs. Complete
 number-field and semantic-consumer controls pass (8.05 s /6.85 s); this corrects
 failure/evidence semantics, not a demonstrated false category acceptance.
 Neither unit is whole-repository qualification or completion of the
-active-document review. The later [method-attempt repair](docs/reports/method-development-loop-2026-09-17.md#ledger-owned-method-attempts--2026-09-27)
+active-document review. [Complete-fibre replay](docs/reports/theory-scientific-architecture-review-2026-09-25.md#complete-fibre-replay-separates-search-telemetry--2026-09-27)
+now reproves the complete mapping claim without requiring identical historical
+search counters; complete fibre and six modular-consumer controls pass. The
+later [method-attempt repair](docs/reports/method-development-loop-2026-09-17.md#ledger-owned-method-attempts--2026-09-27)
 unifies input/outcome/reuse accounting in the existing worker ledger and retires
 duplicate per-experiment metadata writes. Typed preparation/ingestion failures,
 actual DSH slot/manifest accounting and complete native multiplicity-2 N/F
@@ -127,8 +130,8 @@ retains every session's disposition, contributions, failures and open questions.
 
 ### Repository contraction and scientific evidence
 
-The current census is **450 executable sources /213,841 lines**, including tests,
-against **300 /120,000**. The outstanding **150-file /93,841-line** gap has no
+The current census is **450 executable sources /213,898 lines**, including tests,
+against **300 /120,000**. The outstanding **150-file /93,898-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.

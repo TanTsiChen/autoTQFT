@@ -133,6 +133,30 @@ def check_original_modular_consumers():
                       PRODUCT.EXACT.ProductExactAlgebraicOperationalUnavailable("controlled undecidability")):
         _rejects(lambda: COMPARISON.compare(
             _subject(specs[a]), source, _subject(specs[b]), kernels[b]))
+
+    # Search statistics do not belong to the modular mathematical claim.
+    # Actually rerun both complete searches, changing only their telemetry;
+    # positive, empty-fibre and exact-mismatch results must replay unchanged.
+    primary = COMPARISON.FIBRE._complete_primary
+    independent = COMPARISON.FIBRE.INDEPENDENT._reconstruct
+
+    def counted(search):
+        def execute(*args, **kwargs):
+            result = search(*args, **kwargs)
+            result["enumerated_candidate_bijection_count"] += 7
+            return result
+        return execute
+
+    originals = CI.canonical_bytes([specs, kernels, results])
+    with patch.object(COMPARISON.FIBRE, "_complete_primary", side_effect=counted(primary)), \
+            patch.object(COMPARISON.FIBRE.INDEPENDENT, "_reconstruct", side_effect=counted(independent)):
+        for row in results:
+            a, b = row["left"], row["right"]
+            source = _source(kernels[a], {x: x for x in specs[a]["labels"]})
+            assert COMPARISON.replay_result(
+                row["result"], _subject(specs[a]), source,
+                _subject(specs[b]), kernels[b]) == row["result"]
+    assert CI.canonical_bytes([specs, kernels, results]) == originals
     return results
 
 

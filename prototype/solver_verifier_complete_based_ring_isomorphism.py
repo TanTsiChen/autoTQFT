@@ -32,6 +32,13 @@ def _reject(message: str) -> None:
     raise CompleteBasedRingIsomorphismRejected(message)
 
 
+def _fibre_claim(result):
+    """The checked mathematical result, not an algorithm's search telemetry."""
+    return {key: value for key, value in result.items() if key not in {
+        "enumerated_candidate_bijection_count",
+        "independent_enumerated_candidate_bijection_count"}}
+
+
 def _complete_primary(
         source: dict[str, Any], product: dict[str, Any], *,
         progress: Callable[[dict[str, Any]], Any] | None = None,
@@ -110,12 +117,7 @@ def enumerate_complete_fibre(
     # must agree exactly.  It is retained separately and grants no authority.
     primary_count = primary["enumerated_candidate_bijection_count"]
     independent_count = independent["enumerated_candidate_bijection_count"]
-    primary_projection = dict(primary)
-    independent_projection = dict(independent)
-    primary_projection.pop("enumerated_candidate_bijection_count")
-    independent_projection.pop("enumerated_candidate_bijection_count")
-    if CI.canonical_bytes(primary_projection) != CI.canonical_bytes(
-            independent_projection):
+    if _fibre_claim(primary) != _fibre_claim(independent):
         _reject("primary and independent complete based-ring fibres disagree")
     result = dict(primary)
     result["enumerated_candidate_bijection_count"] = primary_count
@@ -153,9 +155,14 @@ def validate_result(value: Any) -> dict[str, Any]:
 
 def replay_result(
         value: Any, source_subject: Any, product_subject: Any) -> dict[str, Any]:
-    """Freshly recompute the complete fibre before accepting stored bytes."""
+    """Reprove the complete fibre; retain, but do not reprove, search telemetry.
+
+    Both searches still run completely. Their implementation-specific candidate
+    counts need not reproduce a prior algorithm's counts. Input bindings, full
+    mappings, completeness and every authority boundary must agree exactly.
+    """
     result = validate_result(value)
     replayed = enumerate_complete_fibre(source_subject, product_subject)
-    if CI.canonical_bytes(result) != CI.canonical_bytes(replayed):
+    if _fibre_claim(result) != _fibre_claim(replayed):
         _reject("stored complete fibre differs from fresh two-path replay")
     return result

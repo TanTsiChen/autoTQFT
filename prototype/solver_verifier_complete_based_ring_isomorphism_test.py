@@ -291,6 +291,32 @@ def main():
     FIBRE.validate_result(omitted)
     _rejects(lambda: FIBRE.replay_result(omitted, z3, renamed))
 
+    # Complete replay proves the mathematical fibre, not the historical
+    # search algorithm's work count. Both telemetry fields stay validated
+    # and unchanged; this is not permission to ignore mappings or subjects.
+    counters = ("enumerated_candidate_bijection_count",
+                "independent_enumerated_candidate_bijection_count")
+    for fields in ((counters[0],), (counters[1],), counters):
+        recorded = copy.deepcopy(fibre)
+        for field in fields:
+            recorded[field] += 7
+        original = CI.canonical_bytes(recorded)
+        assert FIBRE.replay_result(recorded, z3, renamed) == recorded
+        assert CI.canonical_bytes(recorded) == original
+    for field in counters:
+        for value in (-1, True, "2"):
+            malformed = dict(fibre, **{field: value})
+            _rejects(lambda: FIBRE.replay_result(malformed, z3, renamed))
+    detached = dict(fibre, source_subject_sha256="0" * 64)
+    _rejects(lambda: FIBRE.replay_result(detached, z3, renamed))
+    with patch.object(INDEPENDENT, "_reconstruct", side_effect=TimeoutError("unavailable")):
+        try:
+            FIBRE.replay_result(recorded, z3, renamed)
+        except TimeoutError:
+            pass
+        else:
+            raise AssertionError("recorded fibre substituted for unavailable fresh evidence")
+
     print(
         "solver_verifier_complete_based_ring_isomorphism_test=PASS "
         "z3_maps=2 v4_maps=6 z4_v4_maps=0 no_category_authority")

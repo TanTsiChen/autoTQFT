@@ -246,3 +246,39 @@ new wrapper or new proof protocol is created. Production source contracts by
 zero files**. The current census is **452 /214,194**, not P1-R closure. Receive
 the shared owner through the existing packet and check affected nonresults on
 the combined source; this repair does not receive the pending method chain.
+
+## Complete-fibre replay separates search telemetry — 2026-09-27
+
+Against `ab62bb75`, a complete two-map ring-isomorphism result passed its
+shape/accounting validator but failed fresh replay when only its primary
+candidate-count field changed from two to three. Both counts are allowed by
+the contract: candidate counts describe an algorithm's work, not the size of
+the proved complete mapping fibre. This controlled reproduction establishes a
+replay-boundary defect; it does not establish that an original stored result
+has already encountered different counts or that category validity was wrong.
+
+One mathematical projection now serves both primary/independent agreement and
+persisted replay. Both complete algorithms still run. Only the two explicitly
+named search counters are excluded from mathematical equality; their shape and
+lower bounds remain validated, and the recorded result is returned unchanged.
+Exact subject bindings, the entire ordered mapping fibre, its cardinality,
+completeness and authority fields remain mandatory. No schema, compatibility
+reader, source lock or completed-data migration is added.
+
+The complete fibre controls pass in **1.12 s**, maximum RSS **110,706,688 bytes**,
+including 625 rank-three integer tensors, both telemetry fields, omitted maps,
+detached subjects, malformed counts and a failed fresh independent calculation.
+Six actual modular consumers (Fibonacci, Ising, toric code, semion and
+anti-semion comparisons) pass in **1.95 s**, **115,343,360 bytes**, including
+fresh replays with changed search telemetry, positive matches, empty fibres
+and exact mismatches. Both runs report zero swaps. Original inputs/results are
+unchanged. Adjacent modular results carry mathematical comparison counts, not
+search telemetry; their strict replay equality remains appropriate. Matrix
+trace replay already selects the mathematical witness fields; its 12 synthetic
+envelope controls pass, without rerunning or newly qualifying native mathematics.
+
+Lifecycle, ledger, diff and 20 privacy controls pass. No full gate, model run,
+new category, downstream receiving or whole-repository closure is claimed.
+There is no retained temporary checkout or output tree. The change adds **57
+executable lines, zero files**; the current census is **450 /213,898**. This is
+a finite correctness repair, not the still-missing whole-owner P1-R plan.

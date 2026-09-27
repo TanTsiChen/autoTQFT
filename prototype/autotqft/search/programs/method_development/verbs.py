@@ -65,8 +65,8 @@ _INPUT_FILES_SCHEMA = {
 # Experiment classifications written by run_method / apply_method. Only
 # `candidate_written` produces a candidate; the others are typed nonresults of
 # the experiment and never statements about a category. `ingestion_failure`
-# is the worker's own failure to read an output; it is retained like any other
-# attempt; neither failure nor success certifies an entire method.
+# is the worker's own failure to prepare or ingest an attempt. Neither failure
+# nor success certifies an entire method.
 EXPERIMENT_CLASSES = ("candidate_written", "research_report", "unsupported_input", "execution_unavailable", "resource_stop",
                       "implementation_failure", "invalid_output", "unsupported_output", "ingestion_failure")
 # Outcome classes feedback derives for a candidate from the shared validation
@@ -880,6 +880,7 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
             return
         candidate_ordinal = len(worker.ledger["candidates"]) + 1
         stem = "%04d" % candidate_ordinal
+        candidates_root.mkdir(parents=True, exist_ok=True)
         (candidates_root / (stem + "-parameter.json")).write_bytes(CI.canonical_bytes(parameter))
         envelope = CANDIDATE.build_parameter_candidate(
             os.fspath(candidates_root), stem + "-parameter.json", constructor.PARAMETER_SCHEMA,
@@ -906,23 +907,24 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
 
 
 def _execute(worker, *, name, version, provenance, statement, program_raw, directory, inputs, seconds,
-             ruleset, reuse_of, language, input_files, copied_inputs):
+             ruleset, reuse, language, input_files, copied_inputs):
     """Run one frozen version's exact program bytes on each input; retain every attempt with one class."""
     state = _state(worker)
     grant = _grant(worker)
     if language not in grant["backends"]:
         _refuse("invalid_request", "The launch grants no " + language + " method execution.")
-    if language == "julia":
-        copied_inputs.update({filename: (directory / filename).read_bytes() for filename in _JULIA_CODECS})
+    reuse_of = reuse["reuse_of"] if reuse is not None else None
     if input_files:
         provenance = {**provenance, "input_files": CI.copy_exact(input_files)}
     candidates_root = worker.run_root / "candidates"
-    candidates_root.mkdir(parents=True, exist_ok=True)
     experiments, written = [], []
-    for parameters_ in inputs:
-        ordinal = _next_ordinal(directory / "experiments")
+    # A recorded preparation failure may have no directory. Conversely, an
+    # interrupted older attempt may have a directory but no ledger entry.
+    first = max(_next_ordinal(directory / "experiments"), 1 + max((
+        row["experiment"] for row in state["experiments"]
+        if (row["name"], row["version"], row["reuse_of"]) == (name, version, reuse_of)), default=0))
+    for ordinal, parameters_ in enumerate(inputs, first):
         experiment_dir = directory / "experiments" / ("%04d" % ordinal)
-        experiment_dir.mkdir(parents=True)
         reference = "v%04d/%04d" % (version, ordinal)
         record = {"name": name, "version": version, "experiment": ordinal, "reference": reference,
                   "input": CI.loads_canonical_document(CI.canonical_bytes(parameters_)), "language": language,
@@ -931,8 +933,10 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
                   "path": os.fspath(experiment_dir.relative_to(worker.run_root)), "reuse_of": reuse_of}
         if input_files:
             record["input_files"] = CI.copy_exact(input_files)
-        _write_json(experiment_dir / "input.json", record["input"])
         try:
+            experiment_dir.mkdir(parents=True)
+            if language == "julia" and not all(key in copied_inputs for key in _JULIA_CODECS):
+                copied_inputs.update({key: (directory / key).read_bytes() for key in _JULIA_CODECS})
             problem = _in_domain(statement, parameters_)
             if problem is not None:
                 record.update(classification="unsupported_input", reason=problem)
@@ -983,14 +987,19 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
                                       _tail(files.get("stderr.txt", b""))))
                 else:
                     _ingest(worker, record, files, statement, provenance, ruleset, candidates_root, experiment_dir, written)
-        except Exception as exc:  # the worker's own failure to ingest an attempt is retained, never hidden
+        except Exception as exc:  # Preparation/ingestion failure is a nonresult, not missing history.
             record.update(classification="ingestion_failure",
-                          reason="the worker could not ingest this attempt: %s: %s" % (type(exc).__name__, _scrub(str(exc))[:200]))
+                          reason="the worker could not prepare or ingest this attempt: %s: %s" % (type(exc).__name__, _scrub(str(exc))[:200]))
         if record["classification"] not in EXPERIMENT_CLASSES:
             record.update(classification="ingestion_failure", reason="the attempt ended without a typed class")
-        _write_json(experiment_dir / "result.json", {"authority": AUTHORITY, **record})
+        # The ledger owns input, outcome and accounting together. Do not write
+        # a second input/result metadata copy beside the actual method outputs.
         state["experiments"].append(record)
         experiments.append(record)
+        if reuse is not None:
+            if reuse["inputs"] == 0:
+                state["reuses"].append(reuse)
+            reuse["inputs"] += 1
     return experiments, written
 
 
@@ -1030,7 +1039,7 @@ def run_method(params, worker, program):
         worker, name=method["name"], version=version["version"],
         provenance=_method_provenance(method["name"], version["version"], "generated-method"),
         statement=statement, program_raw=_version_program(directory, language),
-        directory=directory, inputs=inputs, seconds=seconds, ruleset=ruleset, reuse_of=None, language=language,
+        directory=directory, inputs=inputs, seconds=seconds, ruleset=ruleset, reuse=None, language=language,
         input_files=input_files, copied_inputs=copied_inputs)
     worker.checkpoint()
     return {"authority": AUTHORITY, "name": method["name"], "version": version["version"],
@@ -1457,15 +1466,13 @@ def apply_method(params, worker, program):
             _write_json(staged / "STATEMENT.json", statement)
         reuse = {"reuse_of": reuse_of, "method_root": root_name, "name": name,
                  "version": version, "language": language, "inputs": 0}
-        state["reuses"].append(reuse)
     ruleset = "%s:%s@v%d" % (RULESET_REUSED, name, version)
     experiments, written = _execute(
         worker, name=name, version=version,
         provenance=_method_provenance(name, version, "reused-generated-method", root_name),
         statement=statement, program_raw=program_raw, directory=directory, inputs=inputs,
-        seconds=seconds, ruleset=ruleset, reuse_of=reuse_of, language=language,
+        seconds=seconds, ruleset=ruleset, reuse=reuse, language=language,
         input_files=input_files, copied_inputs=copied_inputs)
-    reuse["inputs"] += len(experiments)
     worker.checkpoint()
     return {"authority": AUTHORITY, **reuse, "ruleset": ruleset,
             "slots_charged": len(experiments),

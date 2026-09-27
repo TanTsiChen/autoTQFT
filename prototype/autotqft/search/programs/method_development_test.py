@@ -738,7 +738,8 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
                     if stderr:
                         self.assertIn(stderr.decode(), row["reason"])
                     self.assertNotIn(os.path.expanduser("~"), row["reason"])
-                    retained = json.loads((Path(root) / row["path"] / "result.json").read_text())
+                    retained = json.loads((Path(root) / "worker/ledger.json").read_text())[
+                        "method_development"]["experiments"][-1]
                     self.assertEqual(retained["reason"], row["reason"])
                     feedback = _call(worker, "feedback", {"name": "cyclic-pointed"})
                     self.assertEqual(feedback["experiments"][-1]["reason"], row["reason"])
@@ -771,8 +772,7 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             self.assertIn("~/autotqft-test-missing-julia", row["execution"]["reason"])
             for view in (run, _call(worker, "feedback", {"name":"probe"}), worker.ledger):
                 self.assertNotIn(os.path.expanduser("~"), json.dumps(view))
-            for path in (Path(root)/row["path"]/"result.json", Path(root)/"worker"/"ledger.json"):
-                self.assertNotIn(os.path.expanduser("~"), path.read_text())
+            self.assertNotIn(os.path.expanduser("~"), (Path(root)/"worker"/"ledger.json").read_text())
             self.assertEqual(run["candidates"], [])
             self.assertEqual(worker.ledger["validations"], [])
 
@@ -1164,6 +1164,104 @@ def construct(p):
                     completed = sum(e["reuse_of"] == reuse["reuse_of"] for e in state["experiments"])
                     self.assertGreater(reuse["inputs"], 0)
                     self.assertEqual(reuse["inputs"], completed)
+
+    def test_partial_method_batches_keep_attempts_accounted_and_can_continue(self):
+        from autotqft.search.deligne_test import _z2
+
+        grant = {"backends": ["python", "julia"], "seconds": 10,
+                 "memory_bytes": 2 * 1024**3, "output_bytes": 1048576}
+        cases = [(stage, ordinal) for stage in ("directory", "report")
+                 for ordinal in (1, 2)] + [("metadata", 1), ("candidate", 2), ("native-codec", 1)]
+        for reused in (False, True):
+            for stage, failed_ordinal in cases:
+                with self.subTest(reused=reused, stage=stage, ordinal=failed_ordinal), \
+                        tempfile.TemporaryDirectory() as tmp, \
+                        patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps(grant)}):
+                    producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+                    statement = dict(STATEMENT)
+                    if stage != "candidate":
+                        statement.update(output_profile=VERBS.REPORT_PROFILE)
+                        statement.pop("max_rank")
+                    language = "julia" if stage == "native-codec" else "python"
+                    source = "construct(p) = Dict()" if language == "julia" else SOURCE_OK
+                    _call(producer, "propose_method", {"name": "probe", "statement": statement,
+                        language + "_source": source, "rationale": "Attempt-accounting control."})
+                    producer.checkpoint()
+                    originals = {p: p.read_bytes() for p in producer.run_root.rglob("*") if p.is_file()}
+                    worker = WORKER.Worker(Path(tmp) / "consumer", PROGRAM) if reused else producer
+                    verb = "apply_method" if reused else "run_method"
+                    inputs = [{"n": 2}] if (stage, failed_ordinal) == ("directory", 1) else [{"n": 2}, {"n": 3}]
+                    request = {"name": "probe", "slots": len(inputs), "parameters": inputs}
+                    if reused:
+                        request.update(method_root="producer", version=1)
+                    directory = worker.run_root / "method-experiments" / (
+                        "reused/producer/probe/v0001" if reused else "probe/v0001")
+                    failed = directory / "experiments" / ("%04d" % failed_ordinal)
+                    write_json, mkdir, read_bytes, write_bytes = VERBS._write_json, Path.mkdir, Path.read_bytes, Path.write_bytes
+
+                    def write(path, document):
+                        if path.name in ("input.json", "result.json"):
+                            raise OSError("redundant attempt metadata write")
+                        return write_json(path, document)
+
+                    def output_write(path, raw):
+                        if ((stage == "report" and path == failed / "report.json") or
+                                (stage == "candidate" and path == worker.run_root / "candidates/0002-candidate.json")):
+                            raise OSError("controlled output write failure")
+                        return write_bytes(path, raw)
+
+                    def make(path, *args, **kwargs):
+                        if stage == "directory" and path == failed:
+                            raise OSError("controlled attempt directory failure")
+                        return mkdir(path, *args, **kwargs)
+
+                    def read(path):
+                        if stage == "native-codec" and path == directory / "Exact.jl":
+                            raise OSError("controlled selected-codec read failure")
+                        return read_bytes(path)
+
+                    output = json.dumps(_z2()).encode() if stage == "candidate" else b'{"value":4}'
+                    executor = VERBS.JULIA if language == "julia" else CONFINED
+                    entry = "isolated_julia" if language == "julia" else "isolated_python"
+                    with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                            patch.object(executor, entry, return_value=(
+                                {"status": "completed", "exit_code": 0}, {"output-spec.json": output})):
+                        with patch.object(VERBS, "_write_json", side_effect=write), \
+                                patch.object(Path, "mkdir", make), patch.object(Path, "read_bytes", read), \
+                                patch.object(Path, "write_bytes", output_write), \
+                                patch.object(WORKER, "Worker", return_value=worker):
+                            reply = _serve(str(worker.run_root), PROGRAM, [
+                                {"id": 1, "method": PROGRAM + "." + verb, "params": request},
+                                {"id": 2, "method": "shutdown", "params": {}}])[1]
+                        count = len(inputs)
+                        self.assertEqual(reply["result"]["slots_charged"], count)
+                        saved = json.loads((worker.run_root / "worker/ledger.json").read_bytes())
+                        state = saved["method_development"]
+                        self.assertEqual(len(state["experiments"]), count)
+                        expected = "candidate_written" if stage == "candidate" else "research_report"
+                        for row in state["experiments"]:
+                            failed_attempt = (stage == "native-codec" or
+                                (stage in ("report", "directory", "candidate") and row["experiment"] == failed_ordinal))
+                            self.assertEqual(row["classification"], "ingestion_failure" if failed_attempt else expected)
+                            for obsolete in ("input.json", "result.json"):
+                                self.assertFalse((worker.run_root / row["path"] / obsolete).exists())
+                        self.assertEqual([r["inputs"] for r in state["reuses"]], [count] if reused else [])
+                        self.assertEqual({r["candidate_record_id"] for r in state["experiments"] if r["candidate_record_id"]},
+                                         {r["candidate_record_id"] for r in saved["candidates"]})
+                        # No resume, replay or historical source migration: the
+                        # next explicit input gets a fresh, nonaliased ordinal.
+                        continued = _call(worker, verb, dict(request, slots=1, parameters=[{"n": 2}]))
+                        self.assertEqual(continued["experiments"][0]["reference"], "v0001/%04d" % (count + 1))
+                        if reused:
+                            self.assertEqual(continued["inputs"], count + 1)
+                            self.assertTrue(all(p.read_bytes() == raw for p, raw in originals.items()))
+                        self.assertEqual(worker.ledger["validations"], [])
+                        feedback_request = {"name": "probe"}
+                        if reused:
+                            feedback_request.update(method_root="producer", version=1)
+                        with patch.object(subprocess, "Popen", side_effect=AssertionError("feedback executed")):
+                            feedback = _call(worker, "feedback", feedback_request)
+                        self.assertEqual(sum(feedback["counts"].values()), count + 1)
 
     def test_unreadable_reuse_inputs_leave_no_copy_and_can_retry(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -2265,7 +2363,8 @@ def construct(p):
                 row = _call(worker, "run_method", {"name": "narrow", "slots": 1, "parameters": [{"n": 2}]})["experiments"][0]
             self.assertEqual(row["classification"], "ingestion_failure")
             self.assertIn("RuntimeError", row["reason"])
-            self.assertTrue((Path(tmp) / "controls" / row["path"] / "result.json").is_file())
+            self.assertEqual(json.loads((worker.run_root / "worker/ledger.json").read_bytes())[
+                "method_development"]["experiments"][-1]["classification"], "ingestion_failure")
             self.assertTrue((worker.run_root / row["path"] / "spec.json").is_file())
             self.assertEqual(worker.ledger["candidates"], [])
             # An empty method_root means a method of this run (models fill optional fields).
@@ -2332,7 +2431,7 @@ def construct(p):
                     with self.subTest(verb=verb):
                         request = dict(selected, slots=1, parameters=[{"n": 2}])
                         first = _call(worker, verb, request)
-                        original = worker.run_root / first["experiments"][0]["path"] / "result.json"
+                        original = worker.run_root / first["experiments"][0]["path"] / "report.json"
                         original_bytes = original.read_bytes()
                         # Reserve a boundary ordinal without running thousands of experiments.
                         (original.parent.parent / "9998").mkdir()

@@ -1361,3 +1361,76 @@ coefficient-field optimization from this observation. No implementation,
 original evidence, execution grant, model study or receiving state changes.
 This closes the conditional cost-selection question at these inputs, not
 P1-A/P1-R; current delivery and whole-responsibility replacement retain priority.
+
+## Ledger-owned method attempts — 2026-09-27
+
+The complete attempt consumer on `10c47bdb` has a reproducible accounting
+defect: a two-input reuse that retains its first experiment but fails to write
+the second input leaves `reuses[].inputs=0` beside one recorded experiment.
+The real worker checkpoints that inconsistent state after a verb error. A
+separate baseline reproduction fails the second result-metadata write after
+candidate publication: two candidates remain beside only one experiment and
+zero reused inputs. These are research-accounting failures, not demonstrated
+false category proofs.
+
+The repair removes the redundant `input.json`/`result.json` metadata pair.
+Current feedback, prior-method reads, yield reports and DSH manifest assembly
+already consume the worker ledger, not these files. That existing owner now
+records input, typed outcome and reuse count together, for local and reused
+methods. Directory, selected-codec and output-ingestion failures return
+accounted `ingestion_failure` results through the ordinary tool protocol;
+the policy can charge their actual attempted inputs. Invalid requests before
+admission still create no experiment or reuse. One per-call ordinal scan uses
+both retained attempts and existing directories, avoiding aliasing after a
+failed directory creation without adding a resume service.
+
+Actual method/report output, failed supplied data, diagnostic streams, native
+dependency descriptions and complete category proofs remain with their
+existing owners. No schema, verification predicate, identity, hash lock or
+completed-DB format changes. Earlier sidecars need neither conversion nor
+deletion because maintained readers already select the original ledger.
+
+Qualification covers the actual worker request/error/checkpoint path, not just
+a counter helper. Fourteen table-driven controls cover local/reused methods,
+first/later directory or report-write failure, candidate-publication failure,
+native-codec read failure, removal of metadata writes, explicit retry, fresh
+ordinals, preserved producer files and read-only feedback. The old source
+cannot complete these controls; the new source passes all fourteen. The
+original direct two-input reproduction separately establishes the zero-count
+defect without a metadata-write veto.
+
+- 25 focused method/coordinate/publication/typed-failure/revision tests pass
+  in 5.493 s, including ordinary complete scalar verification.
+- 23 yield-report/browser-driver controls pass in 3.983 s.
+- Five selected policy and real DSH composition tests pass in 8.22 s. The
+  keyless scripted model reuses two actual reports: two ledger experiments,
+  two charged slots, `inputs=2`, a conforming final manifest, no redundant
+  metadata files and no category/proof claim. Missing-input and unreadable-
+  helper refusals still record zero admitted attempts. Other tests in those
+  files were not selected.
+- The real confined Julia method/revision/reuse control passes in 108.246 s
+  (108.57 s process wall, 1,807,728,640-byte maximum RSS, zero swaps). It
+  preserves the controlled failed method, two complete multiplicity-2 Rep(A4)
+  N/F verifications, original producer bytes, denied ungranted execution and
+  the native exact-polynomial research report. Each complete N/F proof still
+  checks all 123 nonunit F coordinates, 94 associator blocks and 1,846
+  pentagon entries, including 595 strict-unit identities. No NFR or high-rank
+  reconstruction was newly claimed by this selected control.
+
+The initial `pnpm exec` wrapper requested a dependency reinstall and refused
+before running a test. Direct invocation of the existing Vitest installation
+passed; no dependency purge, reinstall or environment replacement was made.
+All selected tests are terminal; their temporary results and the empty DSH
+scratch root are removed. No checkout or environment copy was created and no
+completed database or other owner's task was changed. Reproduction uses the
+committed tests and shared qualified environment; no full gate or model
+research campaign is implied.
+
+This ends the selected accounting/persistence responsibility repair; it does
+not establish whole P1-R contraction, downstream acceptance or M3 readiness.
+The executable census is 452 files /214,317 lines, a net **123-line increase**
+for the repaired boundary and its discriminating controls. Removing two
+redundant files per experiment is not a claim to close the repository's
+152-file /94,317-line gap. The independent AnyonWiki semantic parsers reviewed
+before this selection are retained; their already-closed projection cut is
+not repeated or re-counted.

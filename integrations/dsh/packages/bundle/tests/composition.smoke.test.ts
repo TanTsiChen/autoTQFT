@@ -90,7 +90,7 @@ describe('autotqft-run composition smoke (real dsh, real bundle, real worker, sc
     } finally { cleanup(run.runRoot) }
   }, SMOKE_TIMEOUT_MS)
 
-  it.each(['missing report', 'unreadable helper'])('completes a run after refused first method reuse without phantom accounting (%s)', (failure) => {
+  it.each(['missing report', 'unreadable helper', 'admitted reports'])('completes method reuse with exact attempt accounting (%s)', (failure) => {
     const producer = launch('method-reuse-source', 'mock-llm.patch.yml', [], undefined, false, {
       AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_MOCK_METHOD_PROPOSE: '1',
     })
@@ -104,18 +104,35 @@ describe('autotqft-run composition smoke (real dsh, real bundle, real worker, sc
         AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_METHOD_ROOTS: producer.runRoot,
         AUTOTQFT_MOCK_METHOD_REUSE: JSON.stringify({
           method_root: basename(producer.runRoot), name: 'scripted-research', version: 1,
-          slots: 1, parameters: [{}],
+          slots: failure === 'admitted reports' ? 2 : 1,
+          parameters: failure === 'admitted reports' ? [{}, {}] : [{}],
           ...failure === 'missing report' ? { input_files: { 'report.json': 'missing-result' } } : {},
         }),
       })
       expect(consumer.status, consumer.stderr).toBe(0)
       expect(consumer.workerAlive).toBe('')
       expect(consumer.manifest!.body.terminal.state).toBe('completed')
+      const worker = JSON.parse(readFileSync(join(consumer.runRoot, 'worker/ledger.json'), 'utf8'))
+      if (failure === 'admitted reports') {
+        expect(consumer.manifest!.body.method_development.reuses).toEqual([{
+          method_root: basename(producer.runRoot), name: 'scripted-research', version: 1, inputs: 2,
+        }])
+        expect(consumer.manifest!.body.method_development.experiment_count).toBe(2)
+        expect(consumer.manifest!.body.method_development.experiment_classes).toEqual({ research_report: 2 })
+        expect(consumer.manifest!.body.budget.proposal_slots_used).toBe(2)
+        expect(worker.errors).toEqual([])
+        for (const row of worker.method_development.experiments) {
+          expect(JSON.parse(readFileSync(join(consumer.runRoot, row.path, 'report.json'), 'utf8'))).toEqual({ untrusted: true })
+          for (const filename of ['input.json', 'result.json']) expect(existsSync(join(consumer.runRoot, row.path, filename))).toBe(false)
+        }
+        expect(worker.candidates).toEqual([])
+        expect(worker.validations).toEqual([])
+        return
+      }
       expect(consumer.manifest!.body.method_development.reuses).toEqual([])
       expect(consumer.manifest!.body.method_development.experiment_count).toBe(0)
       expect(consumer.manifest!.body.budget.proposal_slots_used).toBe(0)
       expect(existsSync(join(consumer.runRoot, 'method-experiments', 'reused'))).toBe(false)
-      const worker = JSON.parse(readFileSync(join(consumer.runRoot, 'worker/ledger.json'), 'utf8'))
       expect(worker.errors).toEqual([{
         method: 'method-development.apply_method', class: 'invalid_request',
         reason: failure === 'missing report'

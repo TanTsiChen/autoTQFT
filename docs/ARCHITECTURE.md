@@ -121,6 +121,13 @@ identity or wrong proof binding is refused, not treated as ordinary unavailable
 identity. The method feedback owner derives its mathematical counterexample
 only from the retained verifier outcome, not an exception message.
 
+The method execution owner records each input, typed outcome and reuse count
+together in the worker ledger. Per-experiment directories contain actual
+outputs and diagnostics, not a second input/result metadata protocol. Feedback,
+history and run summaries consume the ledger; a preparation/ingestion failure
+remains an accounted nonresult. Complete category proofs keep their separate
+exact-verification and immutable-evidence boundary.
+
 `evidence.category_contract` owns exact `spec@v3` shape and complete-coordinate
 accounting for `scalar@v1` and `multiplicity@v2`. Canonical algebraic roots,
 all admissible nonunit coordinates including zeros, and every supplied unit

@@ -267,6 +267,12 @@ diagnostic defaults. Complete matrix proofs survive unresolved identity;
 they do not count as distinct categories or prove the method's domain.
 Reuse selects untrusted source, kit and assumptions from an authorized root,
 copies them once per receiving run and uses the current small execution driver.
+The worker ledger owns each attempted input, typed outcome and reuse count in
+one transition. Experiment directories retain actual outputs and diagnostics,
+not duplicate input/result metadata. Preparation or ingestion failure is an
+accounted nonresult; it neither loses earlier attempts nor becomes a category
+refutation. Fresh explicit inputs use new ordinals, including after a failed
+attempt that could not create its directory. This is not attempt resume.
 The directory reads each authorized run's existing index once, not every
 source, statement or validation history. Its availability flag means only that
 the method was not explicitly withdrawn. The same owner exposes a selected

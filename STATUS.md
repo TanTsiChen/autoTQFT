@@ -62,7 +62,12 @@ exact-backend failure and retires unused duplicate zero-decision APIs. Complete
 number-field and semantic-consumer controls pass (8.05 s /6.85 s); this corrects
 failure/evidence semantics, not a demonstrated false category acceptance.
 Neither unit is whole-repository qualification or completion of the
-active-document review. Current allocation
+active-document review. The later [method-attempt repair](docs/reports/method-development-loop-2026-09-17.md#ledger-owned-method-attempts--2026-09-27)
+unifies input/outcome/reuse accounting in the existing worker ledger and retires
+duplicate per-experiment metadata writes. Typed preparation/ingestion failures,
+actual DSH slot/manifest accounting and complete native multiplicity-2 N/F
+revision/reuse controls pass. No verifier predicate or completed DB changes;
+independent receiving and whole P1-R remain open. Current allocation
 follows the [first-release evidence reconciliation](docs/reports/theory-incremental-receiving-2026-09-24.md#first-matrix-release-evidence-reconciliation--2026-09-26)
 and [execution order](docs/ROADMAP.md#sustained-execution-and-self-review).
 High-rank/genuine-multiplicity research capability remains first, with coupled
@@ -122,8 +127,8 @@ retains every session's disposition, contributions, failures and open questions.
 
 ### Repository contraction and scientific evidence
 
-The current census is **452 executable sources /214,194 lines**, including tests,
-against **300 /120,000**. The outstanding **152-file /94,194-line** gap has no
+The current census is **452 executable sources /214,317 lines**, including tests,
+against **300 /120,000**. The outstanding **152-file /94,317-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.

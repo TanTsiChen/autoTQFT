@@ -213,6 +213,27 @@ correlations and another finite KP region also passes; pure-column and
 projector-average connected correlations remain distinct. The remaining
 autonomous endpoint and final local delivery are still pending.
 
+The first 4x4 momentum block subsequently completes in 220.90 seconds, with
+sampled peak RSS 11120508928 bytes under the 26 GB request. Its two starts agree
+on four energies within 2.85e-13; q=2 span disagreement is 4.42e-10. Because
+that request fixes both initial and maximum counts at four, expansion evidence
+is absent rather than failed. The researcher then completes a 4-to-8 window
+comparison and submits three other inequivalent momentum representatives,
+keeping its explicit analytic rotation argument separate from computed sector
+coverage. No all-momentum GSD or bulk gap is inferred from the first block.
+
+The actual MPS/ED overlap takes 41.94 seconds through the existing direct
+measurement route. The bond-512 state has weights 0.9991506 and 0.9993264 in
+the first one and two returned ED states, respectively; one accurate trial is
+still not a complete candidate doublet. A parallel structural audit identifies
+overestimation in that measurement's 570160752329-byte advisory estimate:
+the largest binary-prefix bound counts 3430940672 complex entries, while the
+complete fixed-number coordinate set admits at most 360316730 at the retained
+bonds. This 0.82-second cardinality check does not measure process peak or
+replace the complete workspace estimate. Live-array, native-packing, source-
+loading and SVD costs must be qualified before tightening it. The successful
+measurement is neither invalidated nor promoted by this cost observation.
+
 ### Adversarial screening qualification
 
 The subsequent implementation makes the scientific order explicit in the

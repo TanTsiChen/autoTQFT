@@ -473,6 +473,10 @@ after the evidence owner's `reopen` accepted it; Boolean tokens in
 | source lifecycle and scientific ownership | `scripts/source_lifecycle_inventory.py --check` | G0 |
 | the whole surface with a real model | `e2e/dsh_e2e.py` | claim-scoped, outside the gate |
 
+The integration selector binds Python fixture and readback imports to its own
+checkout before running the suite. An environment reused from another session
+must not make these consumers silently test a different source revision.
+
 The version pin test reads `.agents/skills/deepseek-harness/references/pin.json`
 and checks the workspace's `@deepseek-ai/dsh-*` devDependencies, the
 launcher's install spec, the run surface's defaults, and, when

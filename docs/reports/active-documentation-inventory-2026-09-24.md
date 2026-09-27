@@ -237,11 +237,11 @@ pass or a requirement to change the file.
 
 | Document | Baseline lines | Disposition / review focus |
 | --- | ---: | --- |
-| [.agents/skills/deepseek-harness/SKILL.md](../../.agents/skills/deepseek-harness/SKILL.md) | 205 | [Method-authority correction](#historical-navigation-and-method-authority--2026-09-27): remove the obsolete worker-qualified-version premise; broader external-host/numerical claims still need their owner review. |
+| [.agents/skills/deepseek-harness/SKILL.md](../../.agents/skills/deepseek-harness/SKILL.md) | 205 | [Method-authority correction](#historical-navigation-and-method-authority--2026-09-27) and [actual host routing](#upstream-capabilities-versus-project-integration--2026-09-27); broader numerical claims still need their owner review. |
 | [.agents/skills/deepseek-harness/references/architecture.md](../../.agents/skills/deepseek-harness/references/architecture.md) | 125 | Check supported host boundaries against the selected external harness and local integration. |
 | [.agents/skills/deepseek-harness/references/cli-profiles-config.md](../../.agents/skills/deepseek-harness/references/cli-profiles-config.md) | 116 | Verify portable CLI/config examples without machine-local authentication details. |
-| [.agents/skills/deepseek-harness/references/extension-points.md](../../.agents/skills/deepseek-harness/references/extension-points.md) | 142 | Check real extension surfaces; no new framework from hypothetical extensibility. |
-| [.agents/skills/deepseek-harness/references/plugin-authoring.md](../../.agents/skills/deepseek-harness/references/plugin-authoring.md) | 125 | Check actual plugin schema and local program entrypoints. |
+| [.agents/skills/deepseek-harness/references/extension-points.md](../../.agents/skills/deepseek-harness/references/extension-points.md) | 142 | [Boundary corrected](#upstream-capabilities-versus-project-integration--2026-09-27): upstream options are not enabled project tools; remove nonexistent MCP command. |
+| [.agents/skills/deepseek-harness/references/plugin-authoring.md](../../.agents/skills/deepseek-harness/references/plugin-authoring.md) | 125 | [Current-source routing](#upstream-capabilities-versus-project-integration--2026-09-27): replace hypothetical project bundle/policy with actual owners; generic upstream mechanisms are not newly runtime-qualified. |
 | [.agents/skills/deepseek-harness/references/python-sdk.md](../../.agents/skills/deepseek-harness/references/python-sdk.md) | 100 | Verify selected SDK examples against the configured dependency. |
 | [.agents/skills/program-extension/SKILL.md](../../.agents/skills/program-extension/SKILL.md) | 53 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): finite Z2 x Z4 parameter scope, not arbitrary extensions. |
 | [.agents/skills/program-finite-symmetry/SKILL.md](../../.agents/skills/program-finite-symmetry/SKILL.md) | 132 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): advertised families, complete parameter denominator and common validation. |
@@ -1405,3 +1405,26 @@ inference. These are bounded public-contract controls, not fresh high-rank
 coherence, numerical-method or thermodynamic qualification. Scientific formulas
 and code blocks in the worked guide remain unchanged. Broader numerical/physical
 semantic review and combined all-active receiving remain open with their owners.
+
+## Upstream capabilities versus project integration — 2026-09-27
+
+The DSH references retained two runnable-looking examples for the nonexistent
+`autotqft_dsh.mcp_server`, plus an MCP policy example. The actual project bundle
+uses four native plugins and disables generic base tools; adding an MCP server
+to satisfy those examples would recreate a superseded integration. The authoring
+guide now points directly to the maintained manifest, patch, tools, worker and
+policy, and routes generic packaging to the pinned upstream tutorial. The
+extension reference separates upstream availability from project permission.
+No plugin, program, permission or numerical implementation changes.
+
+The optional external checkout is not assumed present. The declared upstream
+revision's safety and relevant package documentation were read directly; no new
+checkout was created. The main skill removes the stale present-tense publication
+claim about a newer tag and retains the selected version and reviewed-upgrade
+boundary. Historical pin observations remain historical.
+
+The skill validator, 15 local file targets, unchanged frontmatter and the four
+actual plugin exports pass focused checks. These establish navigation and the
+documented project boundary, not fresh runtime qualification of every upstream
+API or completion of other-owner semantic review. No executable-source saving,
+new scientific capability or receiving acceptance is claimed.

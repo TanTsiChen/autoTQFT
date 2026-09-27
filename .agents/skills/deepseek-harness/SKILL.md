@@ -10,7 +10,7 @@ developer preview with explicitly announced compatibility-breaking changes.
 It is a TypeScript/Node application on the Cordis plugin framework where every
 part of the product, including the model adapter, tool registry, session log,
 and agent loop, is a replaceable plugin. autoTQFT does not build a harness; it
-uses this one and contributes plugins, tools, skills, and hooks to it.
+uses this one through native plugins, program tools and skills.
 
 This skill records what was read from the pinned source checkout. The
 reference files are condensed from the repository documentation at that
@@ -28,11 +28,13 @@ the reference in the same change.
 | Node | `^22.19.0 || >=24.0.0`; pnpm `11.7.0` via Corepack |
 | Python SDK | `>=3.10`, `pydantic>=2.12,<3` |
 
-Machine-readable copy: [references/pin.json](references/pin.json). The
-source checkout lives outside the repository at the path named by
-`AUTOTQFT_DSH_CHECKOUT` in `.autotqft/env.local`; never commit that path.
-Newer tags exist (`dsh-v0.1.3-alpha.1` was one day later) and are not
-published to npm or PyPI; do not float. Bumping the pin is a reviewed change:
+Machine-readable copy: [references/pin.json](references/pin.json). Reuse an
+existing external source checkout when available; the optional local
+`AUTOTQFT_DSH_CHECKOUT` setting may name it. If unavailable, read the declared
+revision's upstream files directly; do not create a retained checkout merely
+to read documentation or mistake an unset path for the current repository.
+Keep machine-local paths out of commits. Do not float to another version.
+Bumping the pin is a reviewed change:
 re-read the diff of every reference source, update the references, and
 re-run the autoTQFT dsh integration checks.
 

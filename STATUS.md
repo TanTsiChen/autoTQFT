@@ -412,6 +412,10 @@ unresolved-judgment receiving: all eighteen and sixteen autonomous measurements
 check respectively, including actual entropy, MES and complete complex actions.
 This does not identify a bulk TQFT or supply unavailable physical T. The honeycomb
 boson endpoint and final delivery remain open.
+The common candidate passes ordinary G0/G1 in 2110.29 seconds with unchanged
+source and successful C collection. Its released resources admit the original
+waiting boson ED request; initialization progress is visible. Gate success
+does not complete that study's scientific acceptance.
 Historical episodes and focused measurement successes
 provide references, not substitutes. Applicable quantities require concrete
 measurement or a specific assessed limitation, including independent entropy

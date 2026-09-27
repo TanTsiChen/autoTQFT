@@ -201,10 +201,17 @@ question also reopens one complete verified witness and two four-branch
 comparisons. This qualifies the unchanged handoff behavior; it is not a new
 autonomous discovery or a category-identity claim.
 
-The ordinary G0/G1 gate is running on the same clean immutable `f8968e17`
-used by all six studies. Documentation-only receiving updates do not alter
-those running scientific instructions or numerical kernels. Gate completion,
-the remaining autonomous endpoint and final local delivery are still pending.
+The ordinary G0/G1 gate passes in 2110.29 seconds on the same clean immutable
+`f8968e17` used by all six studies. C collection succeeds, the computation and
+observer end, and the resource reservation is released; sampled peak RSS is
+3756408832 bytes. Documentation-only receiving updates do not alter the
+scientific instructions or numerical kernels. The original pending boson ED
+then dispatches without changing its request or requiring a new agent job:
+initial number-sector enumeration reports progress against all 10518300
+physical configurations. Independent receiving of new waiting-time bond
+correlations and another finite KP region also passes; pure-column and
+projector-average connected correlations remain distinct. The remaining
+autonomous endpoint and final local delivery are still pending.
 
 ### Adversarial screening qualification
 

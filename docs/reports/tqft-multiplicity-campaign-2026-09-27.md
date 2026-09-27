@@ -545,3 +545,32 @@ equivariantizing back gave the torsor-1 SU(3)_4/C gauging: rank 18,
 multiplicity 2, 378,963 F and 1,274 R, PROVED in 1,602 s. It is the first
 torsor-1 build of this gauging in the campaign. Its S and T match the
 regenerated torsor-1 orbifold data exactly, and c = 32/7 mod 8.
+
+## Session 18 (2026-09-28): near-group categories from Izumi data
+
+Session 18 completed the near-group family method. The method,
+`izumi-cuntz-family` v2, reconstructs the Cuntz endomorphism images from exact
+Izumi data. It evaluates every F coordinate as a right-tree adjoint times a
+left tree, and emits the complete multiplicity@v2 N/F. The junction channels of
+rho x rho -> rho are labelled by the group, and the triple block has dimension
+n+n^2. All seven retained Izumi solutions from session 17 became verified
+categories:
+
+| G | Solution | Rank | Max multiplicity | F | Result |
+| --- | --- | --- | --- | --- | --- |
+| Z2 | 0 and 1 | 3 | 2 | 66 | Both PROVED in 23 s; DISTINCT |
+| Z2 x Z2 | 0 | 5 | 4 | 698 | PROVED in 32 s |
+| Z3 | 0 and 1 | 4 | 3 | 263 | Both PROVED in 22 s; DISTINCT |
+| Z4 | 0 and 1 | 5 | 4 | 698 | Both PROVED in 33 s; DISTINCT |
+
+The Z3+3 near-group category had defeated generic pentagon search in sessions
+05, 11 and 13. Built from its Izumi data, it verifies in 22 s. Three emissions
+were refused before submission and repaired by correcting the Fourier and
+junction orientation, without changing the source data.
+
+The Z3+3 centre was decomposed exactly into 18 central simples, with 288
+half-braiding equations, 324 Hom spaces and a dimension-exhaustion check. Its
+exact modular data match the internally generated G2 level 3 x A2 level 1 data
+under an explicit permutation with Galois element 1. The complete centre N/F/R
+was not emitted: the recoupling execution hit the 2,400 s limit before writing
+a candidate. The modular-data match is not a braided-equivalence certificate.

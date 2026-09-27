@@ -465,3 +465,26 @@ non-local anyons, and it reaches multiplicity 4 from a multiplicity-2 parent.
 The reach audit finds the required Tannakian embedding with a nontrivial child
 in all three A4 doubles (Z3, extension rank 18) and in both bilayer gaugings
 (Z2, extension rank 20).
+
+## Session 13 (2026-09-28): a numerical-then-exact backend for the ring finder
+
+Session 13 gave session 11's ring-only finder a second backend. It solves the
+reduced system by damped Newton and Newton-CG at 220 digits, recognizes each
+coordinate in the number field by PSLQ, and then checks every pentagon and
+hexagon equation exactly. It fixed the multiplicity-3 basis with the Z3
+insertion operator and left the braid matrices as unknowns.
+
+| Ring | Unknowns | Result |
+| --- | --- | --- |
+| Rep(A4) ring, rank 4, multiplicity 2 | 138, 61, 3 | Two braided classes over Q(sqrt -3), each exactly checked internally; both PROVED; the pair compares DISTINCT; 0.47 s each |
+| Rep(A4) x Vec(Z2) ring, rank 8, multiplicity 2 | 1,256 to 3 | Two presentations over Q(sqrt -3), each passing all 29,536 pentagon and 2,848 hexagon entries internally; not submitted |
+| Near-group Z3+3, rank 4, multiplicity 3 | 263, 207, 66 | Zero accepted solutions after 56 starts in two charts and about 5,468 s; residuals stalled near 1 |
+| Neutral Fib^3 Z3 sector, rank 8, multiplicity 3 | 20,493 to 20,383 | Nine starts reached residuals below 10^-185 on a 1,144-variable block, but all failed PSLQ recognition in Q(zeta_15) and were discarded; about 3,904 s |
+
+The finder's verified reach is now rank 4 at multiplicity 2, plus exactly
+checked rank-8 multiplicity-2 product branches. It is not a general
+multiplicity-3 finder, and no failure here is a nonexistence result. The
+near-group system probably needs Izumi's own equations in the Cuntz
+parametrization, not a reduced pentagon system. For the cubic ring, the next
+step is to solve and recognize the untouched 19,239 variables, not to refine
+the block.

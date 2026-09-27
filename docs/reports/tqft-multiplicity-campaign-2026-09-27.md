@@ -394,3 +394,37 @@ multiplicities. The new proofs:
 
 Unfinished parts are exhaustive gauge quotients for repeated summands, the A4
 children, the second Ising torsor and the full crossmatch with session 08.
+
+## Session 14 (2026-09-28): the composed pipeline from cocycle to children
+
+Session 14 chained three new methods into one pipeline: cocycle, then twisted
+double by quasi-Hopf recoupling, then exact F/R-level algebras, then complete
+local-module children. It resolved every candidate object, built 21 proper
+children and proved 5 of them.
+
+| Seed | Candidate objects | Witnessed / obstructed / unresolved | Children built / proved | Max child multiplicity |
+| --- | --- | --- | --- | --- |
+| D(A4) | 57 | 15 / 42 / 0 | 7 / 3 | 1 |
+| D^omega1(A4) | 20 | 12 / 8 / 0 | 7 / 1 | 1 |
+| D^omega2(A4) | 20 | 12 / 8 / 0 | 7 / 1 | 1 |
+
+The proved children, each identified by an exact match to the
+Dijkgraaf-Pasquier-Roche S and T of a subgroup double, are:
+
+- **From D(A4).** The children are D(C2) at rank 4 with 27 F, D(C3) at rank 9
+  with 512 F, and D(V4) at rank 16 with 3,375 F.
+- **From the two twisted doubles.** The children are D^omega1(C3) and
+  D^omega2(C3), both at rank 9 with 512 F. The three rank-9 children compare
+  pairwise DISTINCT.
+
+The independent Lagrangian check counts module categories by subgroup: (1, 1,
+1, 2, 2) for (1, C2, C3, V4, A4) untwisted and (1, 1, 0, 2, 0) for either
+twist.
+
+The pipeline works end to end, but every child is pointed, while the parents
+have multiplicity 2. The measured structural lesson is that condensation moves
+down, to doubles of subquotients, and lowers multiplicity. Multiplicity grows
+in the opposite direction, under gauging and equivariantization. A
+multiplicity search built on the condensation web must therefore run it in
+reverse: start from a child and look for the gaugings that produce a
+multiplicity-bearing parent.

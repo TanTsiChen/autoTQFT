@@ -1235,9 +1235,60 @@ This is a concrete P0 correction and shared-boundary simplification, not a new
 category, speedup claim, general completion algorithm or whole P1-A/P1-R
 closeout. The source/test delta adds 150 lines, no files: **454 /214,133**;
 the unchanged whole-repository gap is **154 /94,133**. No new source snapshot,
-environment or retained data copy is created; disposable test roots clean up.
+environment or retained data copy was created during this initial local
+qualification; disposable test roots clean up.
 Lifecycle, 73 scientific-reference bindings and diff checks pass.
-Full G0/G1, fresh D(S4) coherence and independent receiving are not claimed.
-After review/publication coordination, return to the already selected
-high-multiplicity method-consumer question rather than opening another generic
-normalization framework or unrelated optimization.
+That qualification did not run full G0/G1, fresh D(S4) coherence or independent
+receiving. Publication and the subsequent review are recorded separately below.
+
+### Publication and post-push review
+
+The repair is backported without unrelated sender development. Ordinary
+fast-forward pushes preserve the existing PR history and dependency order:
+
+| PR | Published head | Native pre-push result | Gate and push elapsed |
+| --- | --- | --- | --- |
+| #89 | `a75d6337` | PASS | 40 min 02 s |
+| #90 | `8580dda2` | PASS | 41 min 00 s |
+| #91 | `4a6b1355` | PASS | 42 min 27 s |
+| #92 | `29ce19ac` | PASS | 42 min 08 s |
+
+All four remote heads are confirmed. #87/#88 need no repair and are unchanged;
+all six PRs remain open and their GitHub privacy checks pass. #92 additionally
+records the repair and qualification.
+The receiver-owned `6fb80af8` checkout is untouched. The local-only stale
+presented-input wording correction depends on later sender work and is not
+backported. The published repair's net executable change is +4 production and
++141 test lines, with no new file; this is a correctness repair, not P1-R
+contraction.
+
+The new theory-owner review follows supplied N through construction, complete
+verification, structural enrichment, characterization/identity and retained
+category-to-lattice reads. No new actionable defect is found within that scope:
+
+- On actual published #89, real Rep(A4), rank four/multiplicity two, obtains
+  complete native N/F/R proofs for both 19-row sparse and 64-row dense N.
+  Exact proved-parent matrix comparison and witness replay return
+  `EQUIVALENT`. Public reads preserve all five original files per result and
+  the complete supplied presentation, with subprocess execution forbidden.
+- On actual published #92, the 15 group/near-group and real retained-reader
+  controls pass in 0.167 s. Full completeness semantics pass for five complete
+  categories, including mixed/dense/reordered N. All 96 complete-coordinate
+  oracles and 115 off-contract controls pass. Invalid or duplicate zero rows,
+  changed nonzero coefficients and required zero F/R entries remain checked.
+- The final stack and exact outbound diffs preserve each receiving boundary;
+  there is no new hash lock, schema, compatibility path or category reminting.
+
+These are repair-owner review results, not a new independent approval, generic
+completion proof, novelty, physical qualification, fresh D(S4) proof or whole
+P1-A/P1-R closeout. Prior independent reviews apply to their recorded heads.
+Return to the selected high-multiplicity method-consumer question, not another
+generic normalization framework or unrelated optimization.
+
+All four gate/push jobs and the matrix review terminate successfully. Their
+passive watchers are closed. After clean-tree and open-file checks, the two
+92-MiB temporary source worktrees are removed; the exact sources remain
+recoverable in the published Git commits. `WORK/theory-zero-n-publication-xXYsDGX5`
+retains approximately 380 KiB of compressed logs, terminal statuses, launchers
+and the small matrix review driver. No original DB, proof, environment or
+other-owner worktree was changed.

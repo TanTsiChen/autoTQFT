@@ -21,12 +21,17 @@ pending paragraphs below as new work. Local receiving is not publication.
 
 The current committed sender implementation cutoff is `8b6020c5`. The
 [explicit-zero N repair](p1r-release-target-review-2026-09-21.md#explicit-zero-n-boundary-repair--2026-09-26)
-is qualified at that commit and separately integrated onto PR #89 as
-`a75d6337`; publication and the dependent PR updates are being checked, not yet
-claimed complete. Its affected consumer is optional complete-N
-group information: mixed/dense zero rows now preserve it through proof reads,
-task preparation and the actual worker. Check that affected path after
-integration; no original evidence conversion or large-category rerun is needed.
+is separately published on PR #89 as `a75d6337`, with dependent heads
+`8580dda2` (#90), `4a6b1355` (#91) and `29ce19ac` (#92). All four exact-head
+native pre-push gates pass; the actual remote commits are confirmed. The
+post-push review finds no new actionable issue within the affected chain;
+on #92, all 15 focused consumer tests, complete characterization semantics and
+96 coordinate/115 off-contract controls pass. Mixed/dense zero rows preserve
+optional complete-N group information through proof reads, task preparation
+and the actual worker. No original evidence conversion or large-category
+rerun is needed. These PRs remain open, not merged; the receiver-owned checkout
+at `6fb80af8` was not changed. Publication of this repair does not receive the
+other later sender increments listed below.
 The following are the
 actual pending responsibilities, grouped for review rather than independent
 cherry-pick instructions. Inspect dependencies and integrate in source order;

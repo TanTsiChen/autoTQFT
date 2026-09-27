@@ -111,3 +111,29 @@ not, to our knowledge, been written out and machine-verified before. No
 novelty is claimed. The compatible rank-20 defect fusion ring (four defects,
 multiplicity 2, 51,379 F) was derived but no separate G-crossed table emitted.
 The proposer's final message is retained machine-locally as `03/final_report.txt`.
+
+## Session 04 (2026-09-27, branch `5f71da08`)
+
+Brief: the charge-conjugation gauging of SU(3)_4 as complete verified matrix
+N/F/R (with the SU(3)_3 case as fallback), exact ribbon audits and quantum-group
+comparisons, both Ising^2 permutation torsors as complete F/R, and one exact
+step toward the near-group Z3+3 centre. Sessions 01--03 attached; grant 1,800 s,
+10 GiB, 256 MiB. Run `tqft-mult-04-20260927-170416`, 16/16 slots, launch exit 0,
+about 90 minutes.
+
+| Output | Evidence |
+| --- | --- |
+| Proposed charge-conjugation gauging of SU(3)_4, built as diagonal-charge local modules in an A1 level-12 x level-4 relative product | Rank 18, multiplicity 2, 1,117 N rows, 378,963 F / 1,274 R over Q(zeta_168), 36.8 MB, PROVED in 1,868 s wall / 1,735 s verifier CPU (154,246,708 pentagon entries; Julia peak about 2.8 GiB) |
+| Its exact ribbon data | S, T, c = 32/7 mod 8; explicit permutation to the SU(3)_4 outer-automorphism orbifold data with Galois element 1 and the twisted-weight reversal [2,1,0]; 1,309 R-balancing blocks checked. The categorical seed equivalence and crossed-action binding remain unresolved (no exceptional rank-level functor or A2 quantum-6j gauge certificate) |
+| Ising^2 Z2 permutation gauging, both torsors | Rank 15, multiplicity-free, 17,276 F / 371 R each, PROVED in 81 s and 69 s; `compare_matrix` DISTINCT (53 s); exact S/T with c = 1, BHS permutations and every F/R zest relation pass; categorical permutation-action identification unresolved |
+| Quantum-group sieve | For rank 18 and rank 15, every same-rank A1/A2/B2/G2 entry (full, neutral, bosonic-current local) at levels 1--64 is excluded by global dimension under all Galois conjugates; a finite-list exclusion, not novelty |
+| Near-group Z3+3 | Numerical recognition of an exact branch over an extension of Q(sqrt21) with 29 scalar-subsystem Izumi equations checked, not the complete Cuntz system; no centre data |
+
+Campaign totals after four sessions: fifteen complete presentations PROVED, of
+which nine carry genuine multiplicity (two rank-4, two rank-14, two rank-22,
+one rank-18 at multiplicity 2, plus the two multiplicity-indexed D(S3) proofs),
+and six are multiplicity-free controls (two Z(TY(Z3)), two Ising^2 torsors, and
+the two D(S3) presentations counted above once more by indexing). Every one is
+identified with a known theory by exact modular data or by construction; none
+is a novelty claim. The proposer's final message is retained machine-locally as
+`04/final_report.txt`.

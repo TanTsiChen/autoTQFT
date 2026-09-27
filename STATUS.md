@@ -27,7 +27,7 @@ remain baseline evidence, not acceptance of the expanded matrix release or M4.
 | Partial nonintegral research | The [Haagerup tensor study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#branched-induced-associator) has exact finite algebra/action/selected-associator results, not complete induced F/R or source coherence. Binary tensor maps and original-gauge target binding remain missing. The proved non-real reference is not unitarizable; the original numerical-source embedding fails the same necessary condition. The separate constructor embedding passing that condition proves neither coherence nor unitarity. Optional continuation is not a new release gate. |
 | Whole-repository closeout | [P1-R](#repository-contraction-and-scientific-evidence) still lacks a sufficient owner-coordinated replacement plan; later receiving, all-active documentation reconciliation and retained scoped obligations remain open. Completed local cuts, tests and audits do not close these duties. |
 
-The current implementation is `4d964adc`, following the receiving baseline
+The qualified method-research implementation is `4d964adc`, following the receiving baseline
 `198c0fca` recorded at `39a8d0e5`. Generated witness reports now feed the
 existing comparator without model transcription, and tool responses omit
 repeated gauge matrices while retaining the actual input on disk. The
@@ -45,6 +45,14 @@ receiving, new high-rank science or first-release acceptance.
 [Receiving and shared baseline](#receiving-and-shared-baseline) and the
 [current delivery packet](docs/reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start)
 identify actual accepting sources and remaining dependencies.
+
+The later [on-demand structural selection](docs/reports/bounded-structural-selection-2026-09-13.md#on-demand-subcategory-enumeration--2026-09-27)
+replaces eager subcategory traversal with one exact iterator shared by paged
+agent selection, complete structural evidence and factorization. The 117-input
+independent census, genuine-multiplicity controls and actual worker tests pass;
+first pages need not finish the whole census. This is conditional structure,
+not new category validity. Its current-source full gate and independent
+receiving remain open; the preceding gate is not transferred to this change.
 
 The [bounded theory review](docs/reports/theory-scientific-architecture-review-2026-09-25.md)
 found no new proof defect in its tested scope; it was not whole-repository
@@ -108,8 +116,8 @@ retains every session's disposition, contributions, failures and open questions.
 
 ### Repository contraction and scientific evidence
 
-The current census is **454 executable sources /214,295 lines**, including tests,
-against **300 /120,000**. The outstanding **154-file /94,295-line** gap has no
+The current census is **454 executable sources /214,405 lines**, including tests,
+against **300 /120,000**. The outstanding **154-file /94,405-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.

@@ -21,6 +21,12 @@ records the actual reviewed heads and merges. Do not rerun those closed batches
 or interpret historical pending paragraphs below as new work.
 
 The coherent sender source for the next receiving unit is `4d964adc`.
+Receiving coordination on 2026-09-27 confirms that this source is **not yet
+formally accepted**. This answers the receiving-status question; an accepting
+commit is due only after actual receiver qualification. Track this as an open
+integration dependency, not a reason to stop independent theory science or
+owned responsibility replacements. Other owners' replacement proposals remain
+a separate coordination item.
 It includes the preceding `39a8d0e5` delivery and the
 [generated-witness consumer](method-development-loop-2026-09-17.md#generated-exact-witnesses-through-the-existing-comparison--2026-09-26), plus the
 [full-chain startup repair](#full-chain-startup-repair-received--2026-09-26)
@@ -54,6 +60,7 @@ do not merge unrelated work or overwrite the receiver's owned changes.
 | Mathematical inputs and atomic method publication | `30b7e307`: [retained proof inputs](#retained-mathematical-method-inputs--2026-09-26); `7c57e174`: [publication before registration](#complete-method-input-publication-receiving--2026-09-26) | Authorized source-input reuse, malformed/failed writes, retry and manifest accounting |
 | Complete-coordinate and nonresult feedback | `c8180fc2`: [shared coordinate accounting](#complete-coordinate-feedback-receiving--2026-09-26); `b3f9f1f8`: [original exact-stage diagnostics](#recorded-nonresult-feedback-receiving--2026-09-26); `a4805a62`: typed input-regression expectation replacing the obsolete message lock | Missing matrix data, operational/nonresult diagnostics, explicit revision, authorized history and final accounting |
 | Program-produced comparison witnesses | `cab301b2`, `4d964adc`: [report-to-comparator input and shared response projection](method-development-loop-2026-09-17.md#generated-exact-witnesses-through-the-existing-comparison--2026-09-26) | Generated exact gauge, original complete parents, invalid witness/nonresult semantics, comparison/feedback/ledger views and unchanged proof reads; no new numerical or identity framework |
+| On-demand structural selection | Later local increment against `50aa6fc8`: [exact streamed subcategory selection](bounded-structural-selection-2026-09-13.md#on-demand-subcategory-enumeration--2026-09-27); focused qualification passes, ordinary current-source gate remains due | Public pages now use lectic parent-basis order and nullable total until exhaustion; complete structural evidence keeps its original order. Check actual worker/agent continuation without assuming a known count or treating view ordinals as category IDs. No DB migration, new proof protocol or lattice/numerical implementation change |
 | Current guidance | Associated documentation commits after `447cbc15`, including the current source/qualification records | Co-review complete NF/NFR, actual module/command ownership, selected independent assurance, research versus future product protocols and the unchanged whole-repository goal |
 
 Use the linked affected qualifications; do not repeat large-category proofs,

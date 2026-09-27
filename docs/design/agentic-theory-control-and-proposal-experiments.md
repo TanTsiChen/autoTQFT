@@ -388,7 +388,16 @@ restarting a saturated model question or assigning a larger method share.
 Selection keeps optional braiding arithmetic separate from fusion structure.
 If the diagnostic is unsupported, `stacking.list_retained` preserves proved
 roots, N-derived structure and stored self-braiding; `list_subcategories`
-still pages the complete selected fusion-subcategory domain. They mark
+still visits the complete selected fusion-subcategory domain on demand.
+The view uses lectic parent-basis order, not rank order. A page enumerates its
+prefix and one lookahead rather than first computing the whole lattice;
+`total_subcategory_count` is `null` until exhaustion. Follow `next_ordinal`;
+`complete_list` means the current response contains the entire list, not merely
+that this is the final page. View ordinals are not persistent category IDs.
+Complete structural-evidence consumers keep their complete rank/basis-sorted
+results through the same closure owner; category data and matrix bases are not
+reordered. No current-code lock, saved cursor or second enumeration algorithm
+is introduced. Optional arithmetic failures mark
 `braiding_transparency.status` as `not_computed`: omitted centers,
 centralizers and nondegeneracy are unknown, not empty or false. Malformed
 inputs and implementation errors remain errors.

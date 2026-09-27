@@ -258,6 +258,12 @@ An N/F factor selects N/F; braiding requires both braided factors. Explicit
 product subcategories need only materialize the whole selected child, not the
 ambient product, but still require full parent inputs and child verification.
 Selection order follows the parent labels; it does not reorder matrix bases.
+`identity.spine` owns one exact Next-Closure traversal for full subcategories.
+The agent's paged structural view consumes only a prefix plus lookahead, in
+lectic parent-basis order; its total remains unknown until exhaustion.
+Complete structural-evidence consumers sort the same full traversal in their
+established rank/basis order. Neither interface keeps another mathematical
+algorithm, cursor store or validity cache.
 All product proposals, scalar or matrix, materialize once and enter the
 existing `search.presented` NF/NFR boundary. The proposal records factor IDs,
 the selected pairs when present, deterministic construction origin and cost;

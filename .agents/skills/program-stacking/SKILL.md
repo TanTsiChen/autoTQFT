@@ -29,11 +29,13 @@ accounting.
    data in a retained basis, not a physical symmetry group/action certificate.
    For a complete subcategory-selection question, call
    `autotqft_stacking_list_subcategories` with one permitted `parent_id`.
-   It enumerates all embedded full fusion subcategories using exact closure,
-   then, for braided parents, computes centralizers and internal transparent
-   simples from one ambient double-braiding relation. N/F-only inputs expose
-   no braiding, transparency or nondegeneracy claim. Read `total_subcategory_count`,
-   `complete_list` and `next_ordinal`; pages do not restrict the denominator.
+   It visits exact closed simple sets on demand in lectic parent-basis order,
+   without first finishing the whole census. Follow `next_ordinal` until null;
+   `total_subcategory_count` is null until exhaustion. `complete_list` means the
+   response itself contains the entire list, not merely the last page. Ordinals
+   are view positions, not category IDs. For braided parents, one ambient
+   double-braiding relation supplies centralizers and internal transparent
+   simples. N/F-only inputs expose no braiding or nondegeneracy claim.
    A non-degenerate child has only the unit in its own transparent center;
    this is not a ribbon/modular TQFT certificate. Distinct embedded simple
    sets need not give different category identities. These selection data do

@@ -298,7 +298,15 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Pin:** AMS first edition (2015), DOI [10.1090/surv/205](https://doi.org/10.1090/surv/205).
 - **Locator:** Definition 4.11.1 and Corollary 4.11.4, printed page 80.
 - **Repository role:** motivates full subcategory selection by a set of simples containing the unit, duals and every tensor-product summand, with inherited associator and braiding.
-- **Applicability:** the constructor accepts only complete scalar N/F/R parents and explicitly checks the selected set and every child coordinate. The ordinary verifier still checks the complete child; no parent validity, physical symmetry action, ambient coverage or novelty follows from the citation. Completeness of generated-subring traversal uses the local monotone-closure argument, separately checked against exhaustive subsets.
+- **Applicability:** complete scalar or matrix N/F and N/F/R parents; the constructor explicitly checks the selected set and every child coordinate. The ordinary verifier still checks the complete child; no parent validity, physical symmetry action, ambient coverage or novelty follows from the citation. Unit/dual/product closure is locally extensive, monotone and idempotent; enumeration of its closed sets uses the separately bound Next-Closure algorithm and exhaustive-subset controls.
+
+### `Borchmann_NextClosure@arxiv_1111_3975v2_theorem_1`
+
+- **Source:** Daniel Borchmann, [*A Generalized Next-Closure Algorithm — Enumerating Semilattice Elements from a Generating Set*](https://arxiv.org/pdf/1111.3975v2).
+- **Pin:** arXiv:1111.3975v2.
+- **Locator:** Section 2, Theorem 1 and the closure-of-empty starting condition, pages 2–3. This section restates Ganter's original finite closure algorithm; the later semilattice generalization is not used.
+- **Repository role:** enumerate every unit/dual/tensor-closed simple set once in lectic parent-basis order, retaining only the current set and trial closure. Agent selection can stop after a requested page; complete structural-evidence consumers sort the same complete iterator in their established rank/basis order.
+- **Applicability:** a finite labelled based ring, separately verified as a category when interpreted as fusion subcategories. The local closure includes the unit and both tensor-product orientations and is extensive, monotone and idempotent. Exhaustive independent controls check the whole closure lattice, including noncommutative support and multiplicity. A page does not give total count before exhaustion, category validity, a category-equivalence quotient or novelty. Enumeration still has output-dependent total cost; no polynomial total-census bound is claimed.
 
 ### `EGNO_graded_group_double@tensor_categories_2015_examples_8_5_4_8_5_6`
 

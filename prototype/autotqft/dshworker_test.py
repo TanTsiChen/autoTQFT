@@ -787,7 +787,8 @@ class DshWorkerTest(unittest.TestCase):
             while start is not None:
                 page = worker.dispatch("stacking.list_subcategories", {
                     "parent_id": row["result_id"], "start_ordinal": start, "limit": 2})
-                self.assertEqual(page["total_subcategory_count"], 5)
+                self.assertEqual(page["total_subcategory_count"], None if page["next_ordinal"] else 5)
+                self.assertEqual(page["enumeration_order"], "lectic_parent_basis")
                 self.assertFalse(page["complete_list"])
                 self.assertEqual(page["returned_count"], len(page["subcategories"]))
                 all_rows.extend(page["subcategories"])
@@ -1094,7 +1095,7 @@ class DshWorkerTest(unittest.TestCase):
                     pages = [worker.dispatch("stacking.list_subcategories", {
                         "parent_id": row["result_id"], "start_ordinal": start, "limit": 1}) for start in (1, 2)]
                     self.assertEqual([page["next_ordinal"] for page in pages], [2, None])
-                    self.assertTrue(all(page["total_subcategory_count"] == 2 for page in pages))
+                    self.assertEqual([page["total_subcategory_count"] for page in pages], [None, 2])
                     self.assertTrue(all(page["returned_count"] == 1 and not page["complete_list"] for page in pages))
                     self.assertEqual([page["subcategories"][0]["simple_labels"] for page in pages],
                                      [[spec["unit"]], spec["labels"]])

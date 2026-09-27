@@ -497,8 +497,17 @@ product subcategory avoids ambient F/R construction, not child predicates.
 Fresh scalar products no longer use a separate delayed construction protocol;
 old completed results retain their recorded proof and source, without a
 constructor call or format rewrite on read.
-`list_subcategories` does not report braiding or nondegeneracy for N/F-only
-parents. Historical assertions or rank/N mappings are not verified categories.
+`list_subcategories` visits subcategories in lectic parent-basis order without
+first finishing the full census. Continue with `next_ordinal` until it is
+`null`; `total_subcategory_count` stays `null` until exhaustion. A terminal
+page need not have `complete_list=true`: that flag means the response itself
+contains the entire list. Changing only the page limit preserves the order;
+ordinals describe the current view, not category identities. Later pages
+revisit their prefix without saving a cursor or retaining the whole lattice.
+This removes the full-census prerequisite, not the output-dependent cost of
+enumerating every subcategory. The query does not report braiding or
+nondegeneracy for N/F-only parents. Historical assertions or rank/N mappings
+are not verified categories.
 Unreadable results remain operational nonresults, not category nonexistence or
 proof of novelty. None of these reads reconstructs original F/R or changes a DB.
 

@@ -77,6 +77,8 @@ class StackedScalarTest(unittest.TestCase):
             for ring in json.loads((root / "rings" / ("rings_rank%d.json" % rank)).read_bytes())["replay"]["rings"]:
                 cases.append(dict(labels=[str(i) for i in range(1, rank+1)], unit="1", N=ring["N"]))
         self.assertEqual(len(cases), 115)
+        from autotqft.completion import representations as REP
+        cases.append(REP.alternating_four())  # genuine multiplicity two
         permutations = list(itertools.permutations(range(3)))
         cases.append(dict(labels=[str(p) for p in permutations], unit=str((0, 1, 2)),
             N=[[str(p), str(q), str(tuple(p[q[i]] for i in range(3))), 1]
@@ -92,12 +94,52 @@ class StackedScalarTest(unittest.TestCase):
                 actual = FUSION.fusion_grading(dict(spec, F=None, R=None))
             self.assertEqual(actual["adjoint_simple_labels"], expected["adjoint_subring"])
             self.assertEqual(FUSION.full_fusion_subcategories(spec), expected["fusion_subrings"])
+            streamed = list(FUSION.iter_full_fusion_subcategories(spec))
+            self.assertEqual({tuple(row) for row in streamed}, {tuple(row) for row in expected["fusion_subrings"]})
+            self.assertEqual(len(streamed), len(expected["fusion_subrings"]))
+            self.assertEqual(streamed, sorted(streamed, key=lambda row: tuple(a in row for a in spec["labels"])))
             self.assertEqual(actual["universal_grading"], expected["universal_grading"])
             self.assertEqual(actual["universal_grading"]["components"][0]["basis_labels"], actual["adjoint_simple_labels"])
             self.assertIn("conditional", actual["scope"])
             self.assertEqual(spec, original)
         table = actual["universal_grading"]["multiplication_table"]
         self.assertTrue(any(table[i][j] != table[j][i] for i in range(6) for j in range(6)))
+
+    def test_subcategory_pages_do_not_require_complete_census(self):
+        # This N-only structural query is conditional on a proved parent; it
+        # does not claim that the truncated fixture below is a complete category.
+        labels = [str(i) for i in range(64)]
+        parent = {"labels": labels, "unit": "0",
+                  "N": [[str(a), str(b), str(a ^ b), 1] for a in range(64) for b in range(64)]}
+        with patch.object(FUSION, "fusion_subrings", side_effect=AssertionError("eager census")), \
+                patch.object(FUSION, "generated_subring", wraps=FUSION.generated_subring) as closure:
+            page = SUBCATEGORY.subcategory_structure(parent, braided=False, limit=2)
+        self.assertEqual(page["subcategories"], [
+            {"simple_labels": ["0"], "rank": 1}, {"simple_labels": ["0", "63"], "rank": 2}])
+        self.assertEqual(closure.call_count, 3)  # empty closure, second set, one lookahead
+        self.assertIsNone(page["total_subcategory_count"])
+        self.assertEqual(page["next_ordinal"], 3)
+        self.assertFalse(page["complete_list"])
+        self.assertEqual(page["enumeration_order"], "lectic_parent_basis")
+        self.assertNotIn("braiding_transparency", page)
+        small = _v4(0)
+        whole = SUBCATEGORY.subcategory_structure(small)
+        rows, start = [], 1
+        while start is not None:
+            part = SUBCATEGORY.subcategory_structure(small, start_ordinal=start, limit=2)
+            rows.extend(part["subcategories"])
+            start = part["next_ordinal"]
+            self.assertEqual(part["total_subcategory_count"], None if start else len(whole["subcategories"]))
+        self.assertEqual(rows, whole["subcategories"])
+        self.assertTrue(whole["complete_list"])
+        exhausted = SUBCATEGORY.subcategory_structure(small, start_ordinal=100, limit=2)
+        self.assertEqual(exhausted["subcategories"], [])
+        self.assertEqual(exhausted["total_subcategory_count"], len(rows))
+        self.assertIsNone(exhausted["next_ordinal"])
+        self.assertFalse(exhausted["complete_list"])
+        for params in ({"start_ordinal": 0}, {"start_ordinal": True}, {"limit": 0}, {"limit": True}):
+            with self.assertRaises(ValueError):
+                SUBCATEGORY.subcategory_structure(small, **params)
 
     def test_grading_distinguishes_invertibles_and_keeps_whole_adjoint_children(self):
         from autotqft.completion import representations as REP
@@ -280,7 +322,7 @@ class StackedScalarTest(unittest.TestCase):
                 except ValueError:
                     continue
                 expected.append((labels, FUSION.braiding_transparency(child)["transparent_simple_objects"]))
-            expected.sort(key=lambda row: (len(row[0]), tuple(parent["labels"].index(a) for a in row[0])))
+            expected.sort(key=lambda row: tuple(a in row[0] for a in parent["labels"]))
             self.assertEqual(view["total_subcategory_count"], len(expected))
             for row, (labels, center) in zip(view["subcategories"], expected, strict=True):
                 self.assertEqual(row["simple_labels"], labels)
@@ -302,7 +344,7 @@ class StackedScalarTest(unittest.TestCase):
         self.assertEqual(view["ambient_transparent_simple_labels"], ["A"])
         self_centralizing = [row["simple_labels"] for row in view["subcategories"]
                             if row["simple_labels"] == row["centralizer_simple_labels"]]
-        self.assertEqual(self_centralizing, [["A", "B", "C"], ["A", "B", "F"]])
+        self.assertEqual({tuple(row) for row in self_centralizing}, {("A", "B", "C"), ("A", "B", "F")})
         dimensions = dict(zip(parent["labels"], (1, 1, 2, 3, 3, 2, 2, 2)))
         dimension = lambda labels: sum(dimensions[a] ** 2 for a in labels)
         for row in view["subcategories"]:

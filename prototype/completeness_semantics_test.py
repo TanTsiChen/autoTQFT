@@ -172,7 +172,40 @@ def characterization_encoding_controls():
           flush=True)
 
 
+def factorization_stream_controls():
+    """A sufficient factor stops early; prime/unknown require the whole lattice."""
+    labels = ["1", "a", "b", "c"]
+    position = {a: i for i, a in enumerate(labels)}
+    Nc = lambda a, b, c: int(position[a] ^ position[b] == position[c])
+    dual = {a: a for a in labels}
+    # Exact unnormalized S for semion squared and toric code, respectively.
+    dot = lambda i, j: (i & j).bit_count() % 2
+    symplectic = lambda i, j: ((i & 1) * (j >> 1) + (i >> 1) * (j & 1)) % 2
+    original = CH.SPINE.iter_fusion_subrings
+    for pairing, zero_status, expected, count in ((dot, None, False, 3),
+                                                  (symplectic, None, True, 5),
+                                                  (dot, "unknown", None, 5)):
+        visited = []
+        def tracked(*args):
+            for subset in original(*args):
+                visited.append(subset)
+                yield subset
+        S = {(a, b): (-1) ** pairing(position[a], position[b]) for a in labels for b in labels}
+        exact_zero = CH.NF.zero_status
+        with patch.object(CH.SPINE, "fusion_subrings", side_effect=AssertionError("eager factor census")), \
+                patch.object(CH.SPINE, "iter_fusion_subrings", side_effect=tracked), \
+                patch.object(CH.NF, "zero_status", side_effect=lambda value: zero_status or exact_zero(value)):
+            result = CH._factorization(labels, "1", Nc, dual, S)
+        assert result["prime"] is expected, result
+        assert len(visited) == count, visited
+        if expected is False:
+            assert result["factor_labels"] == ["b"]
+        elif expected is None:
+            assert {tuple(row) for row in result["undecided_candidate_subcategories"]} == {("a",), ("b",), ("c",)}
+
+
 def main():
+    factorization_stream_controls()
     characterization_encoding_controls()
     # Resource stops leave a scientific obligation unresolved, even when a
     # historical campaign requests a bounded proposer before exact fallback.

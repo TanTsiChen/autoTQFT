@@ -1809,3 +1809,67 @@ those live proof obligations remain. A sufficient nonoverlapping whole-owner
 replacement plan is still theory's design duty, not replaced by this small
 cut or transferred to the receiver. `4d964adc` and later increments remain
 unreceived; scientific framework qualification and joint release are distinct.
+
+## Direct reviewed source interpretation — 2026-09-27
+
+Against `9025c030`, both AnyonWiki record readers executed a semantic-policy
+schema, Git object/diff/ancestry reconstruction and duplicate document binds
+at every session construction. The source universe already owned the selected
+snapshot, occurrence attachments and actual source-byte bindings. The reviewed
+source conventions need direct implementations, not another configurable
+runtime authority. Leaving this path in place was the concrete alternative;
+sharing a new semantic loader would keep the redundant responsibility.
+
+Both parsers now implement the reviewed T/F/absence, icon, scalar-coordinate
+and source-scope conventions directly. They still independently reconstruct
+the complete projection from bound raw bytes. This retires 21 top-level
+protocol/diagnostic functions across the readers, the unused 468-line schema
+and exclusive synthetic-history fixtures. Thirty-one retained top-level
+helper bodies are byte-identical. The original
+`sources/anyonwiki_native_claim_semantics_v1_candidate.json` is unchanged;
+its original Git-object replay remains available at the producing revision.
+It is research evidence, not a current reader option. No source-universe
+implementation, external data, category, stored result or public format changes.
+
+Qualification uses the actual pinned source, with no copied checkout or DB:
+
+- Stream all **2,745** complete old/new projections and both independent
+  outcomes: **353 rings, 989 listed categories, 993 archive occurrences and
+  410 ring-level modular-data rows**. Exact recursive values/types agree,
+  including **110,930,318 raw bytes**. The comparison takes **27.893 s**,
+  maximum RSS **470,122,496 bytes**, with no persistent output copy.
+- The unmodified full integration consumer reconstructs and independently
+  replays all **5,393 source items /2,745 occurrences**, then interprets,
+  checks and accounts every record. Its original **11,367 source assertions,
+  2,470 absences and 993 packaging entries** remain. **23.55 s process wall**
+  (**22.605 s harness wall**), maximum RSS **416,350,208 bytes**, zero swaps.
+- All **891 exact field/type mutations** still reject. Fresh source-only
+  sessions read every fixture channel with Git history and the unrelated
+  concept page absent, while subprocess launch is forbidden. Changed ring,
+  listed and aggregate source pages reject in both readers; missing source
+  remains operationally unavailable. Immutable-cache, restored-first-read,
+  derived-file independence, duplicate/unknown fields and malformed-token
+  controls remain. The complete source-universe fixture/replay suite passes.
+
+The same comparison observes session setup falling from **1.491 to 1.077 s**
+(primary) and **1.474 to 1.084 s** (independent); stream costs are effectively
+unchanged. This is one interleaved observation, not a broad performance claim.
+The main gain is removal of a redundant execution dependency and its code.
+Source negatives are not nonexistence proofs, blank is not false, decimal
+symbols are not exact algebraics, and ring S/T does not prove a category.
+
+Test-inclusive executable net: **906 lines removed /zero files**; the retired
+schema is additional non-executable deletion. Census **450 /212,730** remains
+**150 /92,730** above the unchanged ceilings. Temporary fixture/source-universe
+outputs were cleaned by their owners; no persistent experiment material was
+created. Affected architecture, operating and receiving guidance use the
+surviving path. No new model run, native mathematics campaign, full release
+gate, publication or independent receiving is claimed.
+
+Lifecycle coverage, all 74 scientific-reference bindings, task ledger, three
+changed local links/anchors, 20 privacy controls, the intended ten-file privacy
+scan and diff checks pass. No other owner's source or running task changed.
+
+End this complete protocol replacement. The sufficient whole-responsibility
+plan, active-document reconciliation and actual receiving remain open; the
+size reduction is not whole-P1-R completion or new high-rank capability.

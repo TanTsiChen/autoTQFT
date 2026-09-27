@@ -384,7 +384,11 @@ category mapping, external-error finding and union closure are different.
 AnyonWiki interpretation preserves original tokens and integer N without
 float coercion or duality inference. Source-local raw/parsed projections
 replace the retired field/item graph; primary and independent interpretations
-remain distinct. FP comparisons use the existing primary/native-independent
+remain distinct. The source universe owns record/byte binding; both parsers
+directly implement the reviewed source conventions. They do not replay Git
+history or a configurable semantic policy on every read. The original source
+interpretation evidence remains readable, not a current execution dependency.
+FP comparisons use the existing primary/native-independent
 owners. `db_numeric_categories` and `export_spec` supply finite-precision
 diagnostics/recognition, not exact source equality. `verify_batch.jl` still
 emits `verdicts@v1` through the exact classifier; that public external-input

@@ -520,8 +520,11 @@ are not verified categories.
 Unreadable results remain operational nonresults, not category nonexistence or
 proof of novelty. None of these reads reconstructs original F/R or changes a DB.
 
-The AnyonWiki native source-record check uses the same pinned source plus the
-recorded Git history objects needed for its table-semantics transitions:
+The AnyonWiki native source-record check uses the pinned source inventory and
+its bound record bytes. The reviewed table conventions are implemented directly
+in the two independent parsers; reading an existing inventory needs neither
+Git history nor a semantic-policy file. The historical interpretation record
+remains in `sources/anyonwiki_native_claim_semantics_v1_candidate.json`.
 
 ```sh
 "$AUTOTQFT_PYTHON" -B prototype/external_record_native_claim_profile_anyonwiki_test.py
@@ -532,10 +535,11 @@ The second command streams all 2,745 source occurrences through the primary
 and independent adapters, reporting completed record counts. Run it from a
 qualified frozen source with the shared environment and an independent output
 root. Scope external-source environment variables to those commands; ordinary
-source-blind category/identity checks must not inherit them. A shallow source
-capture can provide current table bytes but lack the history needed to
-establish their meaning; this is operational unavailability,
-not a source refutation. Current adapters exchange the original record and
+source-blind category/identity checks must not inherit them. This full harness
+also reconstructs the source universe, whose acquisition step still records
+the pinned source revision; that is separate from interpreting an existing
+inventory. Unavailable source bytes are operational failures, not source
+refutations. Current adapters exchange the original record and
 snapshot plus a single projection with raw bytes and parsed values, not a
 second raw-field/item graph. Its `source_assertion` is True, False or None:
 positive source claim, explicit source nonexistence claim, or absence.

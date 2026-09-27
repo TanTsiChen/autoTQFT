@@ -514,3 +514,34 @@ level 3 x A2 level 1 data, was generated independently: rank 18, multiplicity
 2, 274,643 F and 82,601,046 pentagon entries, within one validate call. The
 Izumi system is small in unknowns (n complex b variables) but has n^2+n moment
 equations, and the complete F count grows as n^4+7n^3+n^2-6n+2.
+
+## Session 16 (2026-09-28): defect grafting and a new torsor-1 gauging
+
+Session 16 generalized session 15's upward route in two directions.
+
+The first is defect grafting. It forms the equal-grade fiber product of two
+crossed extensions, with the product associator, crossed braiding and diagonal
+action, and then equivariantizes. The relative H^3 torsor classes add. Every
+pair among the Z2 defect extensions of the A1 level-3 bilayer, the Ising
+bilayer and SU(3)_4 is graftable, and the D(V4) defects graft with themselves
+over Z3. None fits the verifier:
+
+| Pair | Gauged rank, multiplicity | Gauged F | Gauged pentagon entries |
+| --- | --- | --- | --- |
+| Ising bilayer x Ising bilayer, Z2 | 72, 2 | 9,616,631 | 8.9 x 10^9 |
+| D(V4) defects x D(V4) defects, Z3 | 94, 6 | 21,410,397 | 3.8 x 10^10 |
+| A1 level-3 bilayer x Ising bilayer, Z2 | 114, 4 | 102,446,981 | 3.1 x 10^11 |
+
+The other four pairs cost more. Even the cheapest pair is about 60 times over
+the 150-million pentagon-entry target, so grafting is a correct construction
+whose outputs are beyond this verifier. The measured reason is that the fiber
+product multiplies ranks.
+
+The second is the torsor twist on a new parent. From the rank-18 SU(3)_4
+charge-conjugation gauging, the session built the charge-conjugation defects of
+SU(3)_4 as full modules. Both torsors PROVED as fusion categories, with
+components of rank 15 and 3 and 114,713 F each. Twisting to torsor 1 and
+equivariantizing back gave the torsor-1 SU(3)_4/C gauging: rank 18,
+multiplicity 2, 378,963 F and 1,274 R, PROVED in 1,602 s. It is the first
+torsor-1 build of this gauging in the campaign. Its S and T match the
+regenerated torsor-1 orbifold data exactly, and c = 32/7 mod 8.

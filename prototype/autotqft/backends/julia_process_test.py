@@ -60,13 +60,26 @@ def check_confined_manifest_provenance():
         (project / "Project.toml").write_text("[deps]\n")
         manifest = ('julia_version = "%s"\nmanifest_format = "2.0"\n[deps]\n' % recorded_version).encode()
         (project / "Manifest.toml").write_bytes(manifest)
-        code = b'open(joinpath(ENV["RESEARCH_OUTPUT"], "value.txt"), "w") do io; print(io, sum(big(1):big(10))); end'
+        # Downloads creates a private temporary file at load time, even when
+        # no network operation is requested. Ordinary installed-package use
+        # must work without granting network, child or host-write authority.
+        code = b'''using Downloads
+p, f = mktemp()
+write(f, "private working data"); close(f)
+@assert read(p, String) == "private working data"
+@assert dirname(p) == ENV["TMPDIR"] == ENV["HOME"]
+println(p)
+open(joinpath(ENV["RESEARCH_OUTPUT"], "value.txt"), "w") do io
+    print(io, sum(big(1):big(10)))
+end
+'''
         result, files = BACKEND.isolated_julia(code, {}, ["value.txt"], seconds=30,
             environment=dict(os.environ, JULIA_VERIFY_PROJECT=str(project), JULIA_SYSIMAGE=""))
         assert result["status"] == "completed", result
         assert files["output-value.txt"] == b"55"
         assert result["julia_version"] == runtime
         assert files["Manifest.toml"] == manifest
+        assert not Path(files["stdout.txt"].decode().strip()).exists()
         failed, _ = BACKEND.isolated_julia(b'error("incompatible method")', {}, ["value.txt"], seconds=30,
             environment=dict(os.environ, JULIA_VERIFY_PROJECT=str(project), JULIA_SYSIMAGE=""))
         assert failed["status"] != "completed", failed

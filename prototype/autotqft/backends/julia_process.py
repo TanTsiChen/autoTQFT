@@ -337,11 +337,10 @@ def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str],
         destination = root / "outputs"
         destination.mkdir()
         scratch = root / "scratch"
-        scratch.mkdir()
         # The actual binary lives in <runtime>/bin; grant its libraries, not
         # its enclosing home or a source checkout named by JULIA_VERIFY_PROJECT.
         runtime = executable.parent.parent
-        env = {"PATH": "/usr/bin:/bin", "HOME": str(scratch), "TMPDIR": str(scratch),
+        env = {"PATH": "/usr/bin:/bin",
                "RESEARCH_OUTPUT": str(destination), "JULIA_DEPOT_PATH": os.pathsep.join(map(str, [scratch, *depots])),
                "JULIA_LOAD_PATH": "@:@stdlib", "JULIA_PKG_OFFLINE": "true", "JULIA_PKG_PRECOMPILE_AUTO": "0",
                "JULIA_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}
@@ -349,7 +348,7 @@ def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str],
             "--compiled-modules=no", "--pkgimages=no", str(source / "main.jl"))
         execution, emitted = confined.run_confined(runtime_command,
             source=source, root=root, executables=[executable],
-            read_roots=[runtime, scratch, *[p / name for p in depots for name in ("packages", "artifacts")]],
+            read_roots=[runtime, *[p / name for p in depots for name in ("packages", "artifacts")]],
             env=env, outputs=outputs, seconds=seconds, memory_bytes=memory_bytes,
             output_bytes=output_bytes, started=started,
             observer=lambda event: emit("julia_" + event["phase"],

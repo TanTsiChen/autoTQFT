@@ -262,7 +262,10 @@ that backend. Source revisions, actual runtime outcomes and copied dependency
 descriptions stay within the existing method record; no child process, host
 checkout, DB or network access is added. The launch fixes backend/time/memory/
 output bounds; tools cannot increase them, and a later method-reuse session
-needs its own grant. The same grant can explicitly set exact-literal
+needs its own grant. Both runtimes share disposable private temporary storage
+within the existing output-byte budget; it is neither an extra retained output
+nor host write authority. The shared execution owner checks the sampled disk
+charge and removes the workspace on return. The same grant can explicitly set exact-literal
 degree/bit intake limits across the complete category and all auxiliary
 inputs; a fixed default is not a permanent high-rank capability ceiling.
 Canonical algebraic values, full coordinate accounting and verification

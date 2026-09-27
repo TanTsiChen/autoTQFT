@@ -2513,12 +2513,57 @@ def construct(p):
 class MethodDevelopmentConfinementTest(unittest.TestCase):
     """The confinement itself: only the real backend can show these."""
 
+    def test_private_temporary_files_are_disposable_not_extra_outputs(self):
+        source = b'''import json, os, tempfile
+from pathlib import Path
+scratch = Path(tempfile.mkdtemp())
+(scratch / "working").write_bytes(b"temporary calculation")
+assert scratch.parent == Path(os.environ["HOME"]) == Path(os.environ["TMPDIR"])
+denied = []
+for name, path in (("input", Path("input.txt")),
+                   ("output", Path(os.environ["RESEARCH_OUTPUT"]) / "unlisted.txt")):
+    try:
+        path.write_text("changed")
+    except PermissionError:
+        denied.append(name)
+link = scratch / "input-link"
+link.symlink_to(Path("input.txt").resolve())
+try:
+    link.write_text("changed through link")
+except PermissionError:
+    denied.append("linked-input")
+assert denied == ["input", "output", "linked-input"]
+assert Path("input.txt").read_text() == "immutable input"
+Path(os.environ["RESEARCH_OUTPUT"], "value.json").write_text(json.dumps(denied))
+print(scratch)
+'''
+        result, files = CONFINED.isolated_python(source, {"input.txt": b"immutable input"}, ["value.json"])
+        self.assertEqual(result["status"], "completed", (result, files.get("stderr.txt")))
+        self.assertEqual(json.loads(files["output-value.json"]), ["input", "output", "linked-input"])
+        self.assertGreaterEqual(result["peak_sampled_temporary_bytes"], 4096)
+        self.assertFalse(Path(files["stdout.txt"].decode().strip()).exists())
+        self.assertEqual([name for name in files if name.startswith("output-")], ["output-value.json"])
+
+    def test_private_temporary_storage_cannot_evade_the_output_budget(self):
+        source = b'''import os, tempfile
+from pathlib import Path
+root = Path(tempfile.gettempdir())
+for name in ("first", "second"):
+    (root / name).write_bytes(b"x" * 700_000)
+print(root)
+Path(os.environ["RESEARCH_OUTPUT"], "value.txt").write_text("not accepted")
+'''
+        result, files = CONFINED.isolated_python(source, {}, ["value.txt"], output_bytes=1024**2)
+        self.assertEqual(result["status"], "resource_limit", (result, files.get("stderr.txt")))
+        self.assertGreater(result["peak_sampled_temporary_bytes"], result["max_temporary_bytes"])
+        self.assertFalse(Path(files["stdout.txt"].decode().strip()).exists())
+
     @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_DEPOT_PATH'),
                          'Selected native runtime is required.')
     def test_native_exact_codec_reuses_selected_sources_without_host_writes(self):
         # A research constructor needs exact IO, not the verifier or a package
-        # manager. Keep the same confined permissions; no scratch-write grant
-        # should be necessary just to read and serialize algebraic numbers.
+        # manager. Selected arithmetic remains read-only; temporary package
+        # work does not grant writes to its installed source or host environment.
         root = Path(__file__).resolve().parents[3] / 'jl' / 'src'
         files = {name: (root / name).read_bytes() for name in ('SpecIO.jl', 'Exact.jl')}
         source = b'''include("SpecIO.jl")
@@ -2689,7 +2734,7 @@ end
             self.assertEqual(read['experiments'][0]['report'], {'status':'available','untrusted':True,'data':{'common_degree':2}})
 
     def test_generated_code_cannot_alter_trusted_validation_or_evidence(self):
-        """Writes outside the declared output file are denied; the run root and checkout stay unchanged."""
+        """Private scratch cannot reach trusted state; the run root and checkout stay unchanged."""
         with tempfile.TemporaryDirectory() as tmp:
             run_root = Path(tmp) / "escape"
             worker = WORKER.Worker(run_root, PROGRAM)

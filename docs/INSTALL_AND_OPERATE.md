@@ -1608,6 +1608,16 @@ exact codec perform assembly/arithmetic, not verification. No backend failure
 permits an unrestricted fallback. Select resources under the approximately
 32-GB time-first policy, considering concurrent work.
 
+Both languages have disposable private `HOME`/`TMPDIR` storage for ordinary
+installed-library work. It is not a result channel: only declared outputs are
+returned, and the private area is removed after success or failure. Its sampled
+disk charge shares the existing per-file output-byte ceiling (at least 4 KiB
+per entry); exceeding it is a resource stop, never a mathematical rejection.
+Inputs, installed packages and the host remain read-only. Selecting a Julia
+project selects its already installed packages; it does not permit installation,
+network access or child processes. Qualify a selected optional package through
+the actual confined method before relying on it.
+
 The worker bridge separately defaults to a 3,600,000-ms **per-request**
 deadline. For a selected longer call, use the existing `--dsh-patch <file>`
 startup overlay with the `autotqft-worker` row:

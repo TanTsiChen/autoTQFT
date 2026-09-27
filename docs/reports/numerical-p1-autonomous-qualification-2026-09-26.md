@@ -144,14 +144,58 @@ modular analysis until a complete larger manifold and bulk premises are
 qualified, although those are stronger claims than a conditional finite
 extraction. This endpoint therefore does not close the strict checkerboard
 acceptance item. Its useful physical findings are retained separately.
+Public receiving reopens 310 files with 322 original JSON files unchanged.
+Independent native local-operator application and overlaps reproduce all six
+complete complex projected density matrices to 2.4e-15; this is separate from
+the production MPO projection path. All actual jobs are collected.
 
 The general scientific-loop wording is revised to distinguish finite
 measurement accuracy, conditional interpretation and thermodynamic inference.
 It neither prescribes a quantity or model route nor excuses unreliable inputs
-or missing physical operations. A focused retained-evidence decision test
-precedes another general follow-through; no target, successful route or
-developer's preferred answer is supplied to either. Qualification of this
-behavior remains open.
+or missing physical operations. A focused retained-evidence decision test ends
+normally in 785.53 seconds with no solves or measurements, as required by its
+scope. It recognizes useful finite ED/MES/action observations and does not
+transfer larger-state inaccuracy to them. It nevertheless prioritizes larger
+state/manifold work over reuse of the retained finite action evidence. This
+qualifies the scope distinction, not actual work selection, executed extraction
+or a causal improvement from the wording change. Public receiving reopens 315
+files, preserves all five original JSON containers and resolves both report
+links to existing files.
+
+A subsequent general episode uses the same neutral research question and
+complete original study evidence on `1872c572`. The focused recommendation,
+developer's successful extraction and evaluator reference matrices are not
+inputs. All original hypotheses and unsuccessful attempts remain. Actual
+autonomous follow-through now completes in 794.87 seconds with no new solve,
+five measurements and two retained comparisons. The role independently selects
+the physically justified direct-S action before expanding system size. It
+retains every vacuum branch, then repeats the same-cut MES search with 64 new
+starts and tests a narrower strip as a separate physical-region question.
+The two persistent MES jobs take 5.70 and 5.48 seconds, with sampled peaks
+0.725 and 0.717 GB. No developer measurement or desired next action is supplied.
+
+The complete aligned action changes by at most 3.3e-11 under independent search;
+all four complex S branches agree within 1.1e-10. This is repeatability of the
+same finite calculation, not an absolute ground-space or thermodynamic error
+bound. Narrowing the strip changes the MES Gram defect from 0.050965 to
+0.090135 and the raw action unitarity defect from 0.085233 to 0.135462. The
+agent distinguishes those physical-cut effects from search uncertainty, keeps
+the conditional dimensions dependent on the same S, and chooses a scoped stop.
+It supports a finite four-channel topological hypothesis without claiming
+intrinsic order, universal S, T, TEE or a uniquely identified TQFT. The final
+analysis also corrects an inverse displacement cycle in one request's prose;
+the actual Cartesian permutation, Hamiltonian symmetry and measured direction
+were consistent throughout.
+
+Public receiving reopens 324 files with 331 original JSON files unchanged;
+all nine report links resolve. Independent source-local Schmidt calculations
+reproduce the eight new MES entropies to 4.0e-15. Independent physical Fock
+permutation and complete complex contractions reproduce all three actions;
+every vacuum branch agrees within 5.2e-16. All original spectral, local-order,
+large-state and finite-Gram limitations remain. This closes the checkerboard
+general finite-S follow-through item at its stated scope. It does not prove
+that the wording change alone caused the improved choice or guarantee the
+same decisions on every Hamiltonian.
 
 The fresh fermion study independently selects native-checkpoint stops after
 reviewing energy, entropy movement and persistent truncation. Both a warm
@@ -161,14 +205,27 @@ small-ED MES and geometry work. This supplies actual use of periodic review,
 safe stopping and independent work; it does not yet qualify the final study.
 
 Evidence is under `WORK/numerical-strict-release-12e85l9p`: original input audit,
-`case-002`, `category-question`, `direct-s-checker`, native-cost evidence and affected-consumer logs.
-The fermion study uses clean immutable `945e11e3`; the resumed checkerboard
-study and new ordinary gate use clean immutable `6179890e`. Documentation
-receiving uses a separate idle checkout. Original states and proof artifacts
+`case-002`, `case-004`, `decision-001`, `case-005`, `category-question`,
+`direct-s-checker`, native-cost evidence and affected-consumer logs. The latest
+complete research and independent checks are retained in `case-005/run-001`
+and `case-005/receiving.json`; `case-005-staging-cleanup.local.json` records
+the recoverable historical-copy and input-staging cleanup.
+The fermion study uses clean immutable `945e11e3`. The resumed checkerboard
+study and ordinary gate finish on `6179890e`; G0/G1 passes in 2375.50 seconds
+and C collection records all processes stopped, with sampled peak RSS 3.91 GB.
+After collection and a consumer-process check, the idle checkout is reused at
+`1872c572` for the general follow-through. Documentation receiving uses a
+separate idle checkout. Original states and proof artifacts
 remain available. The superseded checkerboard context's exact duplicate history
 tree is removed after full file-hash comparison with the active continuation;
 restoration from that retained copy is recorded before reopening the old
-context. Current task inputs and the active continuation remain intact.
+context. After the next worker initializes, three further duplicate ended-history
+and input-staging trees are removed only after checking every original byte
+against its retained history. Logical removed size is 64.07 GB; shared filesystem
+extents mean actual recovered capacity is about 20 GiB. Restore only the listed
+relative files before reopening an old context or recreating cold-launch frame
+staging. The current retained numerical history and all original observations
+remain available; the final report and receiving checks use them successfully.
 Background work and final delivery are still open; no remote publication is
 performed.
 

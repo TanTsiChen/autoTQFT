@@ -400,7 +400,10 @@ geometry uncertainty. Checkerboard now has an autonomous continuation endpoint,
 with original finite MES/C4 evidence and a new independently checked comparison
 of the two retained larger MPS. Direct-S interpretation passes actual retained
 Hu/C receiving with its raw matrix unchanged, all four finite branches and no
-invented T. Autonomous use of that newly exposed route remains to be qualified.
+invented T. A subsequent general episode now autonomously performs that
+extraction, independent MES-search refinement and a physical-cut stress test,
+then chooses a scoped endpoint. All five new measurements pass independent
+receiving; this closes the finite-S follow-through item, not a bulk-phase claim.
 The fresh fermion study now produces finite MES/C3/S candidates checked against
 independent full ED, JW signs, graded Schmidt contractions and the physical
 rotation. Spin/vacuum/framing interpretation and general-study acceptance remain
@@ -433,10 +436,19 @@ truncation. The nonzero 0.0415783 candidate-span leakage remains explicit.
 The old unstarted compression refinement is cancelled; the same-context agent
 continues on the qualified tool and independently reproduces this measurement.
 It reaches a normal endpoint in 892.30 seconds, but does not use the smaller
-retained finite-S route and defers it behind stronger bulk premises. This is
-an open research-decision acceptance item. The general loop now separates
-finite extraction from phase identification; actual decision qualification and
-the new ordinary gate remain open.
+retained finite-S route and defers it behind stronger bulk premises. That
+endpoint alone did not close research-decision acceptance. The general loop
+separates finite extraction from phase identification. A completed focused decision test
+recognizes useful finite evidence, but still places larger-state work ahead of
+its reuse; it does not qualify executed extraction. A new general follow-through
+uses the original question and complete original evidence without those focused
+recommendations or developer reference matrices. It completes in 794.87 seconds
+with no new solve, five measurements and two comparisons; it separates search
+repeatability from finite-region effects and chooses a supported stop. All
+324 public files reopen, with 331 original JSON files unchanged; independent
+contractions validate the new MES entropies, physical actions and every complex
+S branch. The ordinary G0/G1 gate on `6179890e` is collected successfully.
+The fermion endpoint and final unified receiving remain open.
 
 ### Agentic Theory Research Campaign (2026-09)
 

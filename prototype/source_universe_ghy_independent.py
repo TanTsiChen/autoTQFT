@@ -214,7 +214,7 @@ def replay(
     capture_root = os.path.realpath(capture_root)
     artifact_root = os.path.realpath(artifact_root)
     capture = CAPTURE.validate_capture(capture_root)
-    universe, _comparisons = SOURCE.load_source_universe(
+    universe, comparisons = SOURCE.load_source_universe(
         universe_path, artifact_root=artifact_root,
         source_registry=source_registry)
     if universe["body"]["universe_definition_id"] != (
@@ -345,10 +345,7 @@ def replay(
         invariant_mapping = mappings["exact_necessary_invariants"]
         if invariant_mapping["state"] != "AVAILABLE":
             raise ValueError("exactly parsed GHY record lacks its mapping")
-        artifact = invariant_mapping["artifact"]
-        profile = json.load(open(
-            os.path.join(artifact_root, artifact["file"]), encoding="utf-8"))
-        SOURCE.validate_exact_reference_invariants(profile)
+        profile = comparisons[invariant_mapping["mapping_id"]]
         profile_body = profile["body"]
         if not (
                 profile_body["source_id"] == "gannon_hoehn" and

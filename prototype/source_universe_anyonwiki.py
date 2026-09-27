@@ -22,7 +22,6 @@ import os
 import posixpath
 import re
 import subprocess
-import tempfile
 import unicodedata
 import zipfile
 
@@ -263,26 +262,7 @@ def _mapping_filename(record_id):
         record_id.encode("utf-8"))
 
 
-def _write_json(path, document):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as handle:
-        json.dump(document, handle, indent=1, sort_keys=True)
-        handle.write("\n")
-
-
-def _artifact_binding(artifact_root, relative):
-    raw = _read(os.path.join(artifact_root, relative))
-    return {
-        "file": relative,
-        "byte_length": len(raw),
-        "sha256": _sha256(raw),
-        "schema": SOURCE.INVARIANT_SCHEMA,
-        "artifact_layer": "validation_derived",
-        "source_assertion": False,
-    }
-
-
-def _comparison_mappings(record_id, rank, coefficients, artifact_root):
+def _comparison_mappings(record_id, rank, coefficients, artifacts):
     mapping_id = "%s:exact-invariants@v1" % record_id
     invariants = {
         "rank": rank,
@@ -304,13 +284,12 @@ def _comparison_mappings(record_id, rank, coefficients, artifact_root):
             "equivalence"),
     })
     relative = _mapping_filename(record_id)
-    _write_json(os.path.join(artifact_root, relative), profile)
     return sorted([
         {
             "mapping_id": mapping_id,
             "mapping_kind": "exact_necessary_invariants",
             "state": "AVAILABLE",
-            "artifact": _artifact_binding(artifact_root, relative),
+            "artifact": SOURCE.comparison_artifact(relative, profile, artifacts),
         },
         {
             "mapping_id": "%s:exact-presentation@v1" % record_id,
@@ -338,7 +317,7 @@ def _diagnostic(code, raw_paths):
 
 def _record(
         *, record_id, record_kind, source_locator, raw_paths, assertions,
-        diagnostics, parent_record_ids, rank, coefficients, artifact_root):
+        diagnostics, parent_record_ids, rank, coefficients, artifacts):
     return {
         "record_id": record_id,
         "record_kind": record_kind,
@@ -355,7 +334,7 @@ def _record(
         "parent_record_ids": sorted(parent_record_ids),
         "parse_state": "SOURCE_PRESENT_PARSED",
         "comparison_mappings": _comparison_mappings(
-            record_id, rank, coefficients, artifact_root),
+            record_id, rank, coefficients, artifacts),
     }
 
 
@@ -548,11 +527,11 @@ def check_snapshot(root, source_registry, contract_path=CONTRACT_PATH):
     return root, contract, expected_snapshot
 
 
-def generate(root, artifact_root, source_registry, contract_path=CONTRACT_PATH):
+def generate(root, source_registry, contract_path=CONTRACT_PATH):
     """Generate and validate the complete typed AnyonWiki source universe."""
     root, contract, expected_snapshot = check_snapshot(
         root, source_registry, contract_path)
-    artifact_root = os.path.realpath(artifact_root)
+    artifacts = {}
 
     source_paths = _source_paths(root, contract)
     source_path_set = set(source_paths)
@@ -614,7 +593,7 @@ def generate(root, artifact_root, source_registry, contract_path=CONTRACT_PATH):
             raw_paths=[ring_page, ring_detail_page] + core_paths,
             assertions=assertions,
             diagnostics=[], parent_record_ids=[], rank=rank,
-            coefficients=coefficients, artifact_root=artifact_root)
+            coefficients=coefficients, artifacts=artifacts)
         append_record(
             ring_record, [ring_page, ring_detail_page] + core_paths)
 
@@ -643,7 +622,7 @@ def generate(root, artifact_root, source_registry, contract_path=CONTRACT_PATH):
                         [smat_path, twist_path])],
                     parent_record_ids=[_ring_record_id(ring)],
                     rank=rank, coefficients=coefficients,
-                    artifact_root=artifact_root)
+                    artifacts=artifacts)
                 append_record(modular_record, raw_paths)
 
     archive_relative = contract["record_channels"][
@@ -694,7 +673,7 @@ def generate(root, artifact_root, source_registry, contract_path=CONTRACT_PATH):
             diagnostics=diagnostics,
             parent_record_ids=[_ring_record_id(ring)],
             rank=rank, coefficients=coefficients,
-            artifact_root=artifact_root)
+            artifacts=artifacts)
         append_record(listed_record, raw_paths)
 
     for entry in archive_projection:
@@ -733,7 +712,7 @@ def generate(root, artifact_root, source_registry, contract_path=CONTRACT_PATH):
             diagnostics=diagnostics,
             parent_record_ids=[_ring_record_id(ring)],
             rank=entry["rank"], coefficients=entry["coefficients"],
-            artifact_root=artifact_root)
+            artifacts=artifacts)
         append_record(archive_record, raw_paths)
 
     # Structconst files for rings with no listed category are still source
@@ -802,18 +781,7 @@ def generate(root, artifact_root, source_registry, contract_path=CONTRACT_PATH):
         "records": records,
     }
     return SOURCE.seal_source_universe(
-        body, artifact_root=artifact_root, source_registry=source_registry)
-
-
-def replay(document, *, root, artifact_root, source_registry,
-           contract_path=CONTRACT_PATH):
-    SOURCE.validate_source_universe(
-        document, artifact_root=artifact_root,
-        source_registry=source_registry)
-    with tempfile.TemporaryDirectory() as fresh_root:
-        reconstructed = generate(
-            root, fresh_root, source_registry, contract_path=contract_path)
-    return reconstructed == document
+        body, artifacts=artifacts, source_registry=source_registry), artifacts
 
 
 def _main():
@@ -824,24 +792,13 @@ def _main():
     parser.add_argument("--contract", default=CONTRACT_PATH)
     parser.add_argument(
         "--source-registry", default=SOURCE.SOURCE_REGISTRY_PATH)
-    parser.add_argument("--replay", action="store_true")
     args = parser.parse_args()
     source_registry = json.load(open(
         args.source_registry, encoding="utf-8"))
-    if args.replay:
-        document, _comparisons = SOURCE.load_source_universe(
-            args.output, artifact_root=args.artifact_root,
-            source_registry=source_registry)
-        if not replay(
-                document, root=args.root, artifact_root=args.artifact_root,
-                source_registry=source_registry,
-                contract_path=args.contract):
-            raise SystemExit("source_universe_anyonwiki=FAIL replay mismatch")
-    else:
-        document = generate(
-            args.root, args.artifact_root, source_registry,
-            contract_path=args.contract)
-        _write_json(args.output, document)
+    document, artifacts = generate(
+        args.root, source_registry, contract_path=args.contract)
+    SOURCE.save_source_universe(
+        args.output, document, artifacts, artifact_root=args.artifact_root)
     kinds = Counter(
         record["record_kind"] for record in document["body"]["records"])
     print(

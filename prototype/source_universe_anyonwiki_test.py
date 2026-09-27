@@ -173,12 +173,10 @@ def main():
         # Occurrence/exact-N intake must not invoke numeric candidate methods.
         with patch.object(ANYONWIKI.ANYONWIKI, "_parse_complex", side_effect=AssertionError("numeric S read")), \
                 patch.object(ANYONWIKI.ANYONWIKI, "_candidate_block", side_effect=AssertionError("rational recognition")):
-            universe = ANYONWIKI.generate(root, artifact_root, registry)
+            universe, artifacts = ANYONWIKI.generate(root, registry)
         universe_path = os.path.join(artifact_root, "source_universe.json")
-        _save(universe_path, universe)
-        assert ANYONWIKI.replay(
-            universe, root=root, artifact_root=artifact_root,
-            source_registry=registry)
+        ANYONWIKI.SOURCE.save_source_universe(
+            universe_path, universe, artifacts, artifact_root=artifact_root)
         summary = INDEPENDENT.replay(
             universe_path, root=root, artifact_root=artifact_root,
             source_registry=registry)
@@ -219,9 +217,7 @@ def main():
         changed_registry = copy.deepcopy(registry)
         changed_registry["sources"]["anyonwiki"][
             "public_membership_snapshot"]["sha256"] = "f" * 64
-        with tempfile.TemporaryDirectory() as rejected:
-            _must_fail(lambda: ANYONWIKI.generate(
-                root, rejected, changed_registry))
+        _must_fail(lambda: ANYONWIKI.generate(root, changed_registry))
 
     # Unsupported numeric tokens and a mathematically invalid N remain source
     # occurrences. Intake is neither numeric recognition nor category validity;
@@ -234,9 +230,9 @@ def main():
             ring = os.path.join(root, "data", "FusionRings", "FR_1_1_0_1")
             _write(os.path.join(ring, filename), raw)
             registry = _registry(root)
-            universe = ANYONWIKI.generate(root, artifacts, registry)
+            universe, values = ANYONWIKI.generate(root, registry)
             location = os.path.join(artifacts, "source_universe.json")
-            _save(location, universe)
+            ANYONWIKI.SOURCE.save_source_universe(location, universe, values, artifact_root=artifacts)
             replay = INDEPENDENT.replay(location, root=root,
                 artifact_root=artifacts, source_registry=registry)
             assert replay["source_record_count"] == 5
@@ -258,9 +254,7 @@ def main():
             "FR_1_1_0_1_structconst.txt")
         _write(struct_path, duplicate_support)
         duplicate_registry = _registry(root)
-        with tempfile.TemporaryDirectory() as rejected:
-            _must_fail_integrity(lambda: ANYONWIKI.generate(
-                root, rejected, duplicate_registry))
+        _must_fail_integrity(lambda: ANYONWIKI.generate(root, duplicate_registry))
         _must_fail_integrity(lambda: INDEPENDENT._expected_records(root))
 
     # The separately preserved aggregate occurrence channel has the same
@@ -269,9 +263,7 @@ def main():
         _fixture(root)
         _replace_aggregate_struct_with_duplicate(root)
         duplicate_registry = _registry(root)
-        with tempfile.TemporaryDirectory() as rejected:
-            _must_fail_integrity(lambda: ANYONWIKI.generate(
-                root, rejected, duplicate_registry))
+        _must_fail_integrity(lambda: ANYONWIKI.generate(root, duplicate_registry))
         _must_fail_integrity(lambda: INDEPENDENT._expected_records(root))
 
     # A complete record-page tree is not a bag of optional rendering files:
@@ -281,9 +273,7 @@ def main():
         _write(os.path.join(
             root, "pages", "FRPages", "FR_2_1_0_1.md"), b"# orphan\n")
         orphan_registry = _registry(root)
-        with tempfile.TemporaryDirectory() as rejected:
-            _must_fail(lambda: ANYONWIKI.generate(
-                root, rejected, orphan_registry))
+        _must_fail(lambda: ANYONWIKI.generate(root, orphan_registry))
         _must_fail(lambda: INDEPENDENT._expected_records(root))
 
     print(

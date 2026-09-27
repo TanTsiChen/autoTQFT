@@ -629,7 +629,7 @@ def _expected_records(root):
     return expected
 
 
-def _validate_record(record, expected, artifact_root):
+def _validate_record(record, expected, comparisons):
     direct = {
         "record_id": record["record_id"],
         "record_kind": record["record_kind"],
@@ -665,11 +665,7 @@ def _validate_record(record, expected, artifact_root):
     mapping = available[0]
     if mapping["mapping_id"] != "%s:exact-invariants@v1" % record["record_id"]:
         raise ValueError("independent AnyonWiki mapping identity differs")
-    relative = mapping["artifact"]["file"]
-    profile = CI.loads_source_json(
-        _read(os.path.join(artifact_root, relative)),
-        "independent AnyonWiki exact profile", allow_float=False)
-    SOURCE.validate_exact_reference_invariants(profile)
+    profile = comparisons[mapping["mapping_id"]]
     body = profile["body"]
     if (
             body["source_id"] != "anyonwiki" or
@@ -685,7 +681,7 @@ def replay(
         contract_path=DEFAULT_CONTRACT):
     root = _root(root)
     contract, contract_raw = _contract(contract_path)
-    document, _comparisons = SOURCE.load_source_universe(
+    document, comparisons = SOURCE.load_source_universe(
         universe_path, artifact_root=artifact_root,
         source_registry=source_registry)
     components, snapshot_sha = _snapshot(root, contract)
@@ -712,7 +708,7 @@ def replay(
     for record_id in sorted(expected_records):
         _validate_record(
             actual_records[record_id], expected_records[record_id],
-            artifact_root)
+            comparisons)
 
     expected_paths = _paths(root)
     attachments = {path: set() for path in expected_paths}

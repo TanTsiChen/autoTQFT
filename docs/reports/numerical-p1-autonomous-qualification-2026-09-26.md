@@ -5,9 +5,10 @@ Follow-up scope: the subsequent approved
 requires complete general research on each of the four Hu families and explicit
 runtime, precision and output-boundary acceptance. The local qualification
 below retains its original finite-method and representative-study scope; it
-is not acceptance of that stronger goal. In particular, the new toric episode
-contains no TEE request, the checkerboard transfer was developer-ended, and
-scoped fermion decisions do not qualify a complete autonomous MES/S study.
+is not acceptance of that stronger goal. In that original evidence set, the
+cold toric episode contains no TEE request, the checkerboard transfer was
+developer-ended, and scoped fermion decisions do not qualify a complete
+autonomous MES/S study.
 The strict follow-through below updates those open items without rewriting the
 earlier experiments or their original scope.
 
@@ -35,14 +36,57 @@ route, new tool, C restriction or automatic phase-classification schema is added
 The updated role passes nine existing host composition/isolation checks,
 including an actual scripted-host numerical execution, and the 22 numerical
 geometry controls pass in 5.37 seconds. These checks establish loading and
-numerical behavior, not autonomous scientific judgment. Focused real-agent
-controls use neutral developer-produced spectra and retained states, with the
-same question and no supplied phase verdict or measurement recipe. New
-measurements and interpretation are allowed; new solves are disabled for this
-specific test scope. This isolates the revised measurement/decision behavior
-without repeating a long full research E2E. Their results remain to be received.
-Gapless adversarial models are explicitly deferred; the current gapped cases
-do not qualify gapless-phase recognition.
+numerical behavior, not autonomous scientific judgment. Three corrected real
+agent controls subsequently complete on unchanged clean source `bda3a185`.
+They receive the same question and ordinary role, with neutral developer-produced
+2x2/3x3 torus spectra and states, no supplied phase verdict, model name or
+measurement recipe. All retained-state measurements and coefficient optimization
+are permitted; only new Hamiltonian eigensolves and DMRG runs are unavailable
+in this focused scope. They are fresh researcher contexts using retained
+numerical inputs, not cold complete-research E2Es.
+
+The first test question ambiguously prohibited variational optimization, which
+one researcher interpreted as also excluding MES. Its two completed negative
+episodes cannot qualify a free choice about MES; the unfinished positive test
+was developer-ended and its already completed C outputs were collected in a
+separate, explicitly developer-owned continuation. The corrected controls
+reuse only the neutral seed spectra, without those researcher interpretations.
+No active task or scientific result was rewritten.
+
+| Corrected focused control | Actual autonomous behavior | Receiving |
+| --- | --- | --- |
+| Ordered Ising, 411.68 s | Eight measurements and seven comparisons distinguish the tunneling doublet from its exterior gap, expose the non-scalar full local algebra and resolve the ordinary polarized branches. TEE/MES/S/T are declined for stated physical reasons, with coexistence and bulk limitations retained. | All eight measurements agree with independent direct contractions; maximum discrepancy 4.89e-15. |
+| Disordered Ising, 498.37 s | Four measurements and seven comparisons support a field-polarized interpretation, distinguish true ground correlations from excited-state/ensemble correlations, and justify stopping without inventing a trivial TQFT or a bulk exclusion. MES is permitted but not needed. | All four measurements agree; maximum discrepancy 4.00e-15. |
+| Retained Hu toric control, 1042.30 s | Seventeen measurements and eight comparisons proceed from counted q=4 and full local algebras to repeated MES searches, physical S/relative-T actions, flux-based cross-size correspondence and independently measured finite KP subtractions. All nine C measurement jobs are collected. | All seventeen measurements pass direct matrix/Schmidt checks, including complete microscopic Pauli-Hamiltonian conjugation and independent S/twist references; maximum discrepancy 5.40e-13. |
+
+The positive control also corrects its own geometry error. The first proposed
+KP disk produces state-dependent values 1.648665--1.939792 nats. The agent
+identifies a winding dual loop within one region and measures a full local
+algebra witness of scalar deviation about one. It retains and rejects that
+geometry for TEE interpretation. Subsequent non-winding four-edge star and
+plaquette partitions both give approximately ln(2) in all four ground columns.
+They remain microscopic fixed-point entropy combinations, not a numerical
+thermodynamic-gamma determination. D approximately two derived from S is kept
+separate from those entropy measurements. The physical modular circuits and
+all vacuum branches, including their convention ambiguity, remain explicit.
+
+All 29 new measurements pass independent receiving and all three analyses
+reopen through the public reader. The six seed spectra are separately checked:
+Ising against complete bit-Hamiltonian diagonalization and the positive control
+against exact stabilizer level counts and a separate bit action. The largest
+seed dimension is 262144; its indexed-energy error is below 3e-13 and action
+residual below 9.1e-10. These references stay outside researcher inputs.
+
+This qualifies the revised retained-state screening, applicable extraction and
+self-correction behavior at these scopes. It does not demonstrate a causal
+advantage from one prompt change, a new unified-head four-family E2E, general
+DMRG planning or asymptotic TEE. Gapless adversarial models are explicitly
+deferred; the current gapped cases do not qualify gapless-phase recognition.
+`WORK/numerical-strict-release-12e85l9p` retains the corrected cases, original
+neutral seed states, receiving scripts/results and the earlier invalid test's
+scope record. The existing environment and source checkout are reused; no new
+checkout or environment copy was made. Test jobs and passive watchers are
+closed, while the separate ongoing fermion study retains its own dependencies.
 
 The staged-screening audit adds two fresh general tasks for the square-lattice
 transverse-field Ising Hamiltonian, `H = -sum ZZ - h sum X`, with Pauli
@@ -128,8 +172,21 @@ attempt omitted the supplied coherent-state coefficients when checking one
 product measurement; correcting that evaluator error yields agreement without
 changing any scientific output. Both attempts are retained.
 
-The disordered episode remains running, including a resource-waiting additional
-geometry. Its final scientific acceptance has not yet been assigned.
+The original disordered cold episode also completes autonomously on
+`1872c572`, in 2112.56 seconds including temporary resource waiting. Nine solves,
+ten measurements and ten comparisons are retained and all submitted work is
+collected. It reaches 4x5 torus ED: the finite gap is 5.43182995, with strong
+transverse polarization, decreasing squared magnetization and no plausible
+near-ground multiplet. Small KP subtractions near zero are explicitly not
+converted into a quantum dimension. The agent supports a conventional
+paramagnetic interpretation and stops at finite scope, without claiming a bulk
+proof. The unchanged 4x5 request waits for resources and then executes in
+181.1 seconds; the wait is not a physical negative or a reason to change H.
+Independent receiving takes 11.90 seconds, reopens 91 resources, preserves
+181 JSON files and verifies all ten measurements, with maximum discrepancy
+1.23e-13. The small spectra/subspaces pass full references; larger residual
+checks do not independently certify their lowest-index ordering. This original
+cold study and the corrected focused controls remain distinct evidence.
 
 ### Retained four-family evidence
 

@@ -1263,8 +1263,11 @@ tasks test splitting versus exterior gap, the physical origin of multiplicity,
 non-vacuous local-subspace evidence and supported stopping before expensive
 topological extraction. Small complete spectra qualify the evaluator; only
 actual unprescribed behavior qualifies the agent. Keep this separate from
-positive-model coverage: autonomous assessment of applicable TEE remains open
-where a prior episode omitted it without evaluating a concrete region family.
+positive-model coverage: the corrected retained-state toric control now
+autonomously selects finite KP regions and corrects a winding-region error,
+with independent receiving of its actual measurements. This closes the named
+focused selection/audit control, not numerical thermodynamic TEE or a new
+complete research episode from H alone.
 No model-specific instruction or compulsory per-model measurement bundle is
 part of this qualification. The operative role now explicitly follows the
 spectral-quality, candidate-manifold, physical-origin and applicable-extraction
@@ -1277,7 +1280,7 @@ recognition.
 
 | Hu family | Required applicable scientific scope | Current strict acceptance |
 | --- | --- | --- |
-| Toric code | Low-energy/gap interpretation, MES, complete complex S and relative T, with qualified entropy/TEE method controls. | Original neutral-input complete ED episode and exposure are audited; no TEE call occurred in that episode. Reuse positive ED/native TEE controls without claiming autonomous selection of TEE. |
+| Toric code | Low-energy/gap interpretation, MES, complete complex S and relative T, with qualified entropy/TEE method controls. | Original neutral-input complete ED episode and exposure are audited; no TEE call occurred in that episode. The later corrected general-role retained-state control independently qualifies autonomous finite KP selection/geometry correction alongside MES and S/relative T. Microscopic entropy combinations remain distinct from numerical thermodynamic TEE and from a new cold complete-research episode. |
 | Honeycomb hard-core boson | Interacting-state accuracy, MES, finite complex S/relative T and meaningful bond, geometry and entropy judgment. | Original complete general ED/DMRG study and exposure are audited. Its finite candidates and justified uncertainty are distinct from a converged large-bond or thermodynamic result. |
 | Checkerboard hard-core boson | Sector/candidate-space interpretation, MES, finite complex S and cross-size reasoning. | General follow-through now autonomously extracts all finite complex S branches, tests independent MES-search refinement and cut-width dependence, and chooses a scoped endpoint. All five new measurements pass independent receiving. Original sector/size limitations and the earlier developer stop remain explicit. No T is required without a qualified physical route. |
 | Honeycomb spinless fermion | Fermionic signs/sectors, state precision, MES and an applicable complex-S calculation with correct fermionic conventions. | The fresh general study now produces finite MES/C3/S candidates checked by independent full ED/JW/graded Schmidt and physical-rotation calculations. The final research endpoint and interpretation remain open; raw translations/two-cut overlaps cannot fill a modular-data gap. No unqualified T is required. |

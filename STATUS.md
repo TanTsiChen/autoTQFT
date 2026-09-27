@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-26 (numerical scope; other lanes retain their recorded reviews).
+Reviewed: 2026-09-27 (numerical scope; other lanes retain their recorded reviews).
 This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
@@ -398,10 +398,15 @@ Independent full ED, adaptive low-energy, local-transition and finite-size
 checks pass. The ordered episode autonomously distinguishes symmetry breaking,
 tunneling splitting and the exterior gap and stops with justified scope;
 all twelve measurements pass independent receiving. The disordered episode
-remains under evaluation. This tests
-whether gap and conventional degeneracy are interpreted before costly
-topological extraction. It does not establish autonomous TEE selection on a
-topological candidate, which remains an explicit qualification gap.
+also completes and passes independent receiving of its ten measurements.
+The ordinary role now explicitly follows the staged scientific priorities.
+Three corrected focused agent controls on `bda3a185` pass with all 29 new
+measurements independently checked: both conventional-order controls justify
+stopping, while the retained Hu toric control selects MES, S/relative T and
+finite KP measurements, detects and corrects a winding-region error, and
+retains the entropy-scale limitation. These qualify retained-state judgment
+and extraction; they are not three new cold E2Es, general DMRG planning,
+thermodynamic TEE or gapless-phase qualification.
 The neutral toric episode performs six solves, thirteen measurements and a
 justified endpoint with independently checked complex S/relative T; it makes
 no TEE call. Honeycomb completes 23 solves and 73 measurements, including

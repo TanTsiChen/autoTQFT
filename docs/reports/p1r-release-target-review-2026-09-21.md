@@ -1983,3 +1983,74 @@ independent receiving or the still-required whole-responsibility plan.
 Lifecycle coverage, 74 scientific-reference bindings, task-ledger validation,
 the two new report links, 20 privacy controls, the five-file intended diff and
 the retained driver/summary privacy scans pass. No full gate is rerun.
+
+## Direct quantum-group construction data — 2026-09-27
+
+Source `896408d6`, against `0cc4c372`, retires the complete A1/SO(5) primary-output
+protocol. Its self-reported coverage counts, producer Boolean flags and exported
+root/q-factorial bookkeeping were copied or checked by the native driver,
+completion, proposal wrapper and independent checker. They supplied no separate
+mathematical authority. The successor returns complete `spec@v3` directly;
+completion owns one scalar completeness check and the selected fusion domain,
+while the ordinary exact verifier, scoped identity and evidence owners remain.
+The removed API has no compatibility wrapper or replacement schema.
+
+Python still owns parameters, process/error handling and evidence. The A1 and
+SO(5) exact native kernels remain distinct from their verifier. SO(5)'s full
+associativity and orthogonal-matrix guards remain; only their unused counters
+leave. Independent A1 qualification now takes `LEVEL SPEC.json`, derives its
+own standard root and every exact formula coordinate, and checks full N/F/R,
+monodromy, canonical twist, pentagons, hexagons and classification. Producer
+metadata is not an input to that proof. Neither the public level-1–4 selection
+nor general positive-integral-level construction is changed.
+
+The before/after SO(5) comparison preserves all **58 N /725 F /47 R** values
+and their canonical serialization. Direct A1/SO(5) intake and eight wrong-domain
+or missing-coordinate controls pass in **7.84 s**, peak RSS **576,126,976 bytes**.
+Five selected parameter/worker tests also pass, including malformed native
+output and operational constructor failures through the actual worker. No
+failure is promoted to a mathematical negative.
+
+The fixed source runs in one `tmux` worker with one observer and a reused
+qualified environment. Whole A1/SO(5) controls pass in **189.94 s**, peak RSS
+**2,157,019,136 bytes**: all four original complete A1 members and four crosspaths,
+independent formulas, twists, exact identities and L0 joins; four mathematical
+defects and twelve noncanonical coefficient controls; the level-five generation
+and source-environment controls; and complete SO(5) verification, identity,
+wrong-R rejection, missing-F refusal and retained reopening. All **33 original
+member/crosspath files** remain unchanged. Retired root/bookkeeping-field tests
+are not current scientific obligations; the actual root/gauge and complete
+formula checks are preserved.
+
+The real worker's missing-dependency failure and successful same-input retry
+pass in **5.94 s**, peak RSS **617,316,352 bytes**. The complete R4_005 A1-level-seven
+even-subcategory consumer passes in **67.55 s**, peak RSS **2,096,726,016 bytes**,
+with full **30 N /335 F /23 R**, independent C6, SP2 and no-regeneration/adverse
+controls. This is the existing selected R4 consumer, not a new rank-four census.
+The changed batch-identity consumer passes in **107.86 s**, peak RSS
+**2,152,710,144 bytes**, including selected/native/mixed coefficient fields,
+relabelled inputs, every repeated occurrence and malformed/deadline controls.
+The complete native progress consumer passes **42,898 assertions** in
+**52.79 s**, peak RSS **2,024,161,280 bytes**, including scalar/matrix unit and
+coefficient-coordinate premises. All measured runs report zero swaps.
+
+Read-only qualification uses the already-converted standard pointed and D(A4)
+records: **15 files /6,833,283 bytes** remain exact, with every byte of **29
+resources /2,746 pages** passed through actual category/task/lattice-worker
+consumers. Time is **4.04 s**, peak RSS **321,683,456 bytes**. Construction,
+subprocess creation and fresh verification are prohibited. The initial input
+selection encountered an older, already-retired storage format and stopped
+before consumption; no reader compatibility or new migration is introduced
+for this source-only replacement. Original historical quantum-group data are
+preserved, and their full mathematical values are checked separately above.
+
+The net change removes **189 executable lines**, zero files; census is
+**450 /212,383**, still **150 files /92,383 lines** above the unchanged ceilings.
+This is a whole protocol retirement, not the sufficient whole-repository plan
+or a measured universal speedup. No full gate, model study, new category,
+physical qualification, independent receiving or publication is claimed.
+The bounded comparison, original SO(5) input, drivers, compressed logs and
+terminal status remain in `WORK/theory-quantum-direct.pqq4Uj` (**160 KiB**).
+The successful worker and its observer have ended; the owned **92 MiB** source
+checkout and empty temporary directory are removed. Actual source remains
+recoverable at the named Git commit; no original DB or other-owner task changed.

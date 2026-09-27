@@ -81,8 +81,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **450 executable sources /212,572 lines**, including tests,
-against **300 /120,000**. The outstanding **150-file /92,572-line** gap has no
+The current census is **450 executable sources /212,383 lines**, including tests,
+against **300 /120,000**. The outstanding **150-file /92,383-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.
@@ -96,7 +96,8 @@ are not interchangeable; a large region is not evidence of redundancy.
 Qualified cuts include the complete normal-gauge constructor, scalar/refinement
 and set-claim protocols, modular projection/stream ownership, the orphaned
 witness sweep, the independent C6 request, the
-[single refinement representation boundary](docs/reports/p1r-release-target-review-2026-09-21.md#one-refinement-representation-boundary--2026-09-27), and
+[single refinement representation boundary](docs/reports/p1r-release-target-review-2026-09-21.md#one-refinement-representation-boundary--2026-09-27),
+[direct quantum-group construction data](docs/reports/p1r-release-target-review-2026-09-21.md#direct-quantum-group-construction-data--2026-09-27), and
 [direct reviewed source interpretation](docs/reports/p1r-release-target-review-2026-09-21.md#direct-reviewed-source-interpretation--2026-09-27). Their
 [replacement evidence](docs/reports/p1r-release-target-review-2026-09-21.md)
 and linked reports retain complete consumers, original reads and net counts;

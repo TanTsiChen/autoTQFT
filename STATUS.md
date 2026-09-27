@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | Parent-bound A4-in-S4 quotient gauging for original cyclic cocycle powers zero and one constructs and proves complete rank-21/multiplicity-two N/F/R through the public worker. It requires the complete original parent gauge and an explicit transposition section; other gauging inputs remain unsupported. Power one supplies projective graded splitting evidence, not ordinary representation metadata. Independent receiving is recorded at `58d6a885` /`2e9e1a27`; selected browser/CLI consumers are separately received at `61eedbe2`, not a real-model gauging study. Orbifold is unsupported and extension only covers its pointed Z2 x Z4 stratum; `T-DSH-P3` is not closed. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The nonpointed affine local-module study yields complete rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Independent fusion and adverse F/R checks, confined execution and actual public reads pass. Its independent receiving is published in PR #76; identity remains uncomputed. No general condensation, physical qualification or discovery is claimed. |
-| Whole-repository quality | The current tree has **454 executable sources /214,133 lines**, including tests. Qualified [whole-responsibility replacements](docs/reports/p1r-release-target-review-2026-09-21.md) include one complete product-proposal path and one generator-derived dihedral constructor. Necessary retained-input, method-publication and shared feedback repairs improve the actual research path; their additional controls do not constitute whole-repository physical contraction. The **154-file /94,133-line** gap still lacks a sufficient [owner-coordinated replacement plan](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26). Later actual receiving remains open. No ceiling is relaxed or necessary independent mathematics removed. |
+| Whole-repository quality | The current tree has **454 executable sources /214,173 lines**, including tests. Qualified [whole-responsibility replacements](docs/reports/p1r-release-target-review-2026-09-21.md) include one complete product-proposal path and one generator-derived dihedral constructor. Necessary retained-input, method-publication and shared feedback repairs improve the actual research path; their additional controls do not constitute whole-repository physical contraction. The **154-file /94,173-line** gap still lacks a sufficient [owner-coordinated replacement plan](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26). Later actual receiving remains open. No ceiling is relaxed or necessary independent mathematics removed. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -112,6 +112,17 @@ G0/G1 pass (2,462.30 s, peak RSS 2,476,572,672 bytes, no swaps). This closes
 local baseline receiving, not downstream acceptance of later sender changes
 or whole P1-A/P1-R. The [local return](docs/reports/theory-incremental-receiving-2026-09-24.md#local-main-return-and-remaining-release-work--2026-09-26)
 records qualification and disposal of the single temporary source checkout.
+
+The full-chain [category startup repair](docs/reports/theory-incremental-receiving-2026-09-24.md#full-chain-startup-repair-received--2026-09-26)
+`3b6c282e` is locally integrated at `50003c08`, with the test-source correction
+at `198c0fca`. A potentially heavy tool in the served catalogue no longer
+blocks small free-exploration calls or requires
+fictitious source metadata. Actual tmux/known-long requirements, permissions and
+scientific acceptance remain unchanged. All 79 selected integration tests pass
+(one optional PDF test skipped), as do 27 Python controls and read-only reopening
+of the two original real-model categories. The test entry now prevents Python
+readback from silently using another checkout. The temporary source is removed;
+this is not acceptance of later theory increments, a high-rank study or publication.
 
 The next [complete splitting-proof simplification](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-splitting-proof-without-duplicate-associator-work)
 is qualified locally at `43ebae84`: the checked complete basis/tree equations
@@ -415,8 +426,8 @@ retains every session's disposition, contributions, failures and open questions.
 
 ### Repository contraction and scientific evidence
 
-The current census is **454 executable sources /214,133 lines**, including tests,
-against **300 /120,000**. The outstanding **154-file /94,133-line** gap has no
+The current census is **454 executable sources /214,173 lines**, including tests,
+against **300 /120,000**. The outstanding **154-file /94,173-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.

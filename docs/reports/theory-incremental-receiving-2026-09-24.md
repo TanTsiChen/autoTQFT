@@ -20,7 +20,9 @@ owns accepting commits, scope and checks; the [publication return](#published-re
 records the actual reviewed heads and merges. Do not rerun those closed batches
 or interpret historical pending paragraphs below as new work.
 
-The current sender integration baseline is `74d92a2d`, receiving main
+The current sender integration baseline is `198c0fca`, including the
+[full-chain startup repair](#full-chain-startup-repair-received--2026-09-26)
+on `74d92a2d`, which receives main
 `a115350a` while preserving later implementation through `8b6020c5` and the
 related local test correction `a4805a62`. Its [local return](#local-main-return-and-remaining-release-work--2026-09-26)
 records combined-source qualification separately from downstream acceptance. The
@@ -2441,3 +2443,70 @@ whole-owner replacement plan and all-active semantic documentation review
 remain explicit release duties. No goal completion, numerical implementation,
 new model campaign, independent downstream acceptance or remote push follows
 from this planning refinement.
+
+## Full-chain startup repair received — 2026-09-26
+
+Receive only full-chain repair `3b6c282e` from the local branch ending at
+`09520769`, onto theory baseline `7ebce2fc`. The accepting implementation is
+`50003c08`, with the test-source correction at `198c0fca`; it does not merge the
+full-chain branch, its task state or unrelated lattice/numerical work.
+Later theory code and current reader guidance remain.
+
+The original accounted surface refuses any served catalogue containing a
+`heavy` program. Gauging therefore prevents all free exploration from starting,
+even for a small pointed input. A fresh scripted CLI run on the theory baseline
+reproduces exit 1 before proposal. The old schema independently rejects the
+sender's completed real-model manifest for its honest branch checkout and null
+snapshot reference. Neither failure concerns the mathematics of a candidate.
+
+The repair removes those two catalogue-to-execution implications, keeping
+`heavy` as workload information. Scientific construction/verification,
+confinement, method grants, policy denials, accounting and observed source facts
+are unchanged. The existing launcher still requires tmux unless a bounded probe
+explicitly opts out; known-long work still requires suitable frozen source and
+internal progress. No scheduler, new permission layer or source lock is added.
+The receiving review also corrects stale PRD/developer instructions, including
+an obsolete checkout-commit admission claim, and adds explicit source-observation
+and tmux regressions.
+
+Four actual-CLI controls, 13 policy controls and 27 Python worker/yield/allocation
+controls pass. Current public readers reopen both original real-model outputs,
+complete rank-3 Rep(D3) and generated Z3 N/F/R,
+without launching a backend or modifying any of the 48 original files. The old
+schema produces the two reproduced source-metadata errors; the repaired schema
+accepts the same manifest. This reuses the sender's actual model evidence,
+without another inference run or a new high-rank/novelty claim.
+
+The complete integration run on `50003c08` exposes a separate test-source
+defect: three Python fixture/readback subprocesses inherit an older checkout
+from the shared environment while the host/worker correctly uses the new one.
+They reject current receipt and method shapes through old code. Binding the
+whole suite to its own absolute Python source at `scripts/dsh_bundle_vitest.sh`
+fixes the responsible boundary once; no per-test adapter, compatibility path
+or mathematical change is needed. All three failed complete-category and
+matrix NF/NFR controls pass with that source selection in 60.60 s.
+
+On fixed receiving source `198c0fca`, the complete DSH integration selector
+passes **79 tests**, with **one optional graphical-PDF transport test skipped**
+because the reused environment lacks PyMuPDF. All 27 composition controls run,
+including complete matrix NF/NFR with uncomputed identity. Wall time is
+**139.45 s**, maximum RSS **1,957,314,560 bytes**, zero swaps. This rerun starts
+with the same ambient old Python path; the corrected selector supplies its own
+source. The earlier full G0/G1 pass remains evidence for `74d92a2d`, not a newly
+claimed full gate on this changed host/schema source. Lifecycle, 73 reference
+bindings, privacy and diff checks also pass.
+
+One tmux compute session and one passive progress window serve both sequential
+attempts. After exit 0 and clean/open-file checks, the 92-MiB source copy is
+removed and the observer closed. Source is recoverable from Git; the 132-KiB
+local record at `WORK/theory-fullchain-receiving.hINFvLEW` retains compressed
+initial/final logs, exit statuses, launcher and the startup reproduction.
+Original categories and other sessions' environments/checkouts are unchanged.
+The later full-chain `7157bf46` changes only that owner's task records and is
+not a further implementation repair or implicitly received scope.
+
+This is a concrete P0 usability repair of the existing research entrypoint,
+not replacement of the high-rank/genuine-multiplicity priority. The later sender
+research delta in the quick-start table, whole P1-R and joint M3 acceptance
+remain open. No remote publication or other session's source modification is
+part of this receiving unit.

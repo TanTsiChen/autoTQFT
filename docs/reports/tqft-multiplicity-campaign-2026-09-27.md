@@ -792,3 +792,28 @@ not reached. By the session's own assessment, Levin-Wen models,
 multiplicity-labelled string-nets and tube algebras are established. What it
 adds is an explicit exact model and certificate for a multiplicity-3 near-group,
 not a new phase.
+
+## Session 25 (2026-09-28): card drawing, deck B, inside a multiplicity space
+
+Run `tqft-mult-25-20260928-155955`, 16 of 16 slots, exit 0. The cards treated
+the m-dimensional junction space as a physical degree of freedom. No new method
+was established. Here SURVIVES means unresolved after a nontrivial test.
+
+| Card | Verdict | Case and reason |
+|---|---|---|
+| Full junction rotations | reduces | C3+3, m = 3: the unrestricted clock-and-shift commutant is scalar in the canonical chart |
+| Multiplicity torsion | reduces | electric 1+3 in D(A4): one algebra class, local modules D(C3) |
+| Majorana shadow | reduces conditionally | A4 doubles have no invertible fermion; a coherent bosonic return is gauging |
+| Semisimplification | reduces | level-3 sl3 tilting modules; the negligible quotient is a quantum-group construction |
+| Multiplicity TQFT | survives, unresolved | C3+2 control: junction R has eigenvalues +-i, but the four-dimensional block leaks with rank 2 |
+| Junction measurement | reduces | the symmetric multiplication direction completes to condensation; an arbitrary vector gives no coherent algebra |
+| Parity colouring | reduces conditionally | one odd path in Rep(A4) gives 12 parity violations; coherence needs gauging |
+| Logarithmic trace surgery | survives, unresolved | nondegenerate residue pairing, but no fusion completion |
+| Multi-edge RSOS | survives, unresolved | local Yang-Baxter test passes only as a standard Baxterization control |
+| CM ideal pinning | reduces | a nonprincipal ideal of Z[sqrt(-5)] becomes an ordinary basis change over C |
+| Sewing-sector extraction | survives, unresolved | rank-3 projector in a seven-dimensional block; on Aff(F8) (m = 6) adjacent projectors fail to commute by -1/18 |
+| Oriented-path flux | reduces | an invariant pointed bicharacter followed by C3 equivariantization |
+
+Two complete degenerate (non-modular) rank-4 braided presentations (123 F,
+15 R) PROVED and compare DISTINCT. They are not modular, and their global
+identity was not computed.

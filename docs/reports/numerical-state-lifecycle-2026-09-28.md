@@ -391,6 +391,72 @@ The increment has completed focused qualification. Publication and independent
 review are tracked separately; these storage controls do not qualify the
 six-model scientific release.
 
+## Dependency-preserving transition audit
+
+The independent review of `917edfd1` found that an unfinished checkpoint kept
+its pending job in the scientific ledger while export discarded the original
+execution location. A second export could then write into that job's frozen
+input. Earlier controls separately covered pending-job export/reopen and
+completed-result re-export. They did not continue operations from the exported
+pending checkpoint. Equal reopened scientific records therefore concealed a
+lost operational dependency; passing those controls did not close the lifecycle
+claim.
+
+Four actual C before/after probes cover prepared solves, completed but
+uncollected solves, prepared measurements, and completed but uncollected
+measurements. All four reproduced the defect on the published implementation:
+reopened records stayed equal, nested export succeeded, and the original C job
+subsequently rejected its frozen source/input inventory. After the correction,
+all four refuse before creating the destination and the original job remains
+readable with its complete frozen inventory.
+
+The implementation distinguishes responsibilities at the existing export
+boundary. Each uncollected job keeps its original absolute location in the
+existing storage map; its live source/input/work tree is not copied. Completed
+collections and retained code are copied into the archive, removing their
+original-pool dependency. Mixed checkpoints retain both correctly. A known
+pending location remains recorded even if the job is temporarily unavailable.
+If packaging has already lost that location, export refuses before making
+parent/staging directories and directs the caller to reconnect the original C
+execution. The existing reconnection restores the location without a new solve.
+No additional storage registry, hash envelope, scheduler or lifecycle module
+was introduced.
+
+The audit traced the complete supported numerical path:
+
+| Transition | Scientific or execution requirement | Checked behavior |
+| --- | --- | --- |
+| Prepare/submit/reconnect | Preserve the accepted C identity before results exist. | Existing connection attachment records the original owner; no replacement computation after continuation. |
+| Continue accepted research | Preserve states, errors and the current writer; do not mutate another invocation. | Existing complete-checkpoint, writer, interrupted-write and occupied-root controls passed. |
+| Export/re-export unfinished research | Preserve every remaining job dependency. | New dense ED, matrix-free ED and native MPS controls use three exports, temporarily remove/restore the producer, then resume and collect the same job from the exported checkpoint. |
+| Collect an exported mixed study | Check original measured states and retain nonresults as nonresults. | A collected solve plus an uncollected measurement survives repeated export and reconnects. Successful results equal direct measurements; cancelled measurement remains unavailable. |
+| Export completed evidence/select states | Remove dependence on the original pool only after retained results are independent. | All-state and results-only archives reopen/re-export after moving original jobs/pools away. History remeasurement on retained ED/MPS states reproduces the original entropy without another solve. |
+| History, MES/sector and MPS reuse | Preserve original state/basis bindings, conventions, quality and availability. | Existing portable-history, omitted/corrupt-state, MES/sector source, MPS warm-start and single-payload-read controls passed. |
+| Agent/consumer startup and derived output | Reject writes into scientific owners before creating workspace/home/staging. | New actual launcher control consumes a twice-exported pending checkpoint and rejects both invocation and home destinations in C input/source/work. Existing comparison/follow-up/loop/report controls passed. |
+
+Qualification results: **361 affected Python tests passed in 229.174 seconds** (229.811 seconds including driver startup). TypeScript compilation and **eight selected actual-host composition controls passed** (27.267 seconds of tests). The other 20 composition tests were not selected. The tested source stayed unchanged throughout the combined run.
+
+The first extended positive test run exposed an incorrect test expectation:
+direct `measure` returns its resource reference directly, whereas C collection
+returns it under `measurement`. Correcting the test caller required no runtime
+API change. The final controls exercise complete operations from the exported
+checkpoint, rather than comparing storage dictionaries alone.
+
+This work qualifies the selected storage transitions and their consumers. It
+does not establish the six-model autonomous scientific release, replace the
+numerical accuracy controls, or claim that unrelated host mutation is prevented.
+The audit found one shared production defect with the four reproduced execution
+forms above; no further actionable defect was identified in the other inspected
+transitions and selected controls. An unfinished checkpoint remains dependent on
+its original live execution until collection; it is not a migrated job.
+
+Temporary test studies, state payloads, generated JavaScript and the owned
+link to the reused dependency installation are cleaned after qualification.
+Small before/after probes, logs and the tested source diff stay with this work
+unit outside the checkout. Shared environments and other running campaigns are
+unchanged. Focused qualification is complete; publication and independent
+review are tracked separately.
+
 ## Work-unit retention
 
 - Evidence: committed executable controls and this report; focused run logs

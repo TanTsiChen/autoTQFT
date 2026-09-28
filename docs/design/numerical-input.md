@@ -919,6 +919,19 @@ existing checks and scientific accounting. The mutable C connection index may
 be reused from an earlier invocation, but remains outside scientific data and
 C job directories. Pending-job export preserves accepted research records; it
 does not relocate the job, its connection or its execution lifetime.
+The exported checkpoint retains each uncollected job's original location,
+including completed-but-uncollected and cancelled jobs. Repeated export and
+subsequent consumers preserve that dependency until collection is recorded.
+An unavailable execution does not prevent retaining its known location. If
+the location has been lost, reconnect the original C execution before export;
+refuse the export before creating any parent or staging directory. Collected
+results and their retained source become local to the exported archive, so they
+no longer require that job's original pool. A mixed research checkpoint therefore
+contains independent collected evidence alongside explicit live dependencies.
+Equality of reopened scientific records alone does not establish this execution
+property: qualification also exercises operations from exported checkpoints and
+verifies that original jobs remain usable and independent completed results
+remain usable after their original owners are unavailable.
 
 Continuation compares the complete accepted worker checkpoint, including failed
 requests, before restoring numerical evidence or transferring ownership. The

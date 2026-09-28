@@ -189,6 +189,64 @@ assert json.loads((r/'original-sha.json').read_text())=={str(p.relative_to(r)):h
     } finally { cleanup(root) }
   }, SMOKE_TIMEOUT_MS)
 
+  it('protects pending execution owners after repeated checkpoint export before launching a role', () => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-pending-export-'))
+    const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
+      { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
+    try {
+      const prepared = python(`
+from pathlib import Path
+import json, sys
+from unittest.mock import patch
+from autotqft.dshworker import Worker
+from autotqft.realization.observables_test import two_spins
+from autotqft.realization.numerical_program import prepare_task, encoded
+from autotqft.realization.numerical_execution import LocalExecution
+from autotqft.realization import numerical_jobs
+from autotqft.realization.study_handoff import export_numerical
+r=Path(sys.argv[1]); (r/'model.json').write_bytes(encoded(two_spins()))
+prepare_task(r/'model.json',r/'task',dict(max_dimension=16,max_cells=2,max_runs=2,quality_tolerance=1e-9))
+pool=LocalExecution.create(r/'pool',threads=2,memory_bytes=512*1024**2)
+numerical_jobs.prepare(r/'task',pool.root,r/'connection.json',threads=2,memory_bytes=512*1024**2)
+w=Worker(r/'original','numerical-study',numerical_task=r/'task',numerical_execution=r/'connection.json')
+p=w.dispatch('numerical-study.create_experiment',dict(reason='A pending execution keeps its original owner.'))
+with patch.object(LocalExecution,'submit',return_value=None):
+    job=w.dispatch('numerical-study.submit',dict(experiment_id=p['experiment_id']))['job']
+w.checkpoint(); w.close()
+for source,destination in ((r/'original',r/'first'),(r/'first',r/'second')):
+    export_numerical(source,destination,w.numerical_session.document,stage='research')
+(r/'job.json').write_text(json.dumps(job))
+`)
+      expect(prepared.status, prepared.stderr).toBe(0)
+      const job = JSON.parse(readFileSync(join(root, 'job.json'), 'utf8')) as string
+      for (const directory of ['input', 'source', 'work']) {
+        const owner = join(root, 'pool/jobs', job, directory)
+        for (const { run, home } of [
+          { run: join(owner, 'nested-role'), home: join(root, 'external-home') },
+          { run: join(root, 'external-role'), home: join(owner, 'nested-home') },
+        ]) {
+          const launched = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
+            '--numerical-task', join(root, 'task'), '--numerical-context', join(root, 'second'),
+            '--run-root', run, '--dsh-home', home, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
+            '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'],
+          { env: { ...process.env, AUTOTQFT_NUMERICAL_EXECUTION: undefined }, encoding: 'utf8',
+            timeout: SMOKE_TIMEOUT_MS - 10_000 })
+          expect(launched.status, launched.stderr).toBe(2)
+          expect(launched.stderr).toContain('outside all original numerical owners')
+          expect(existsSync(run)).toBe(false)
+          expect(existsSync(home)).toBe(false)
+        }
+      }
+      const checked = python(`
+from pathlib import Path
+import json, sys
+from autotqft.realization.numerical_execution import LocalExecution
+r=Path(sys.argv[1]); LocalExecution(r/'pool').prepared(json.loads((r/'job.json').read_text()),load_inputs=False)
+`)
+      expect(checked.status, checked.stderr).toBe(0)
+    } finally { cleanup(root) }
+  }, SMOKE_TIMEOUT_MS)
+
   it.each(['inline', 'job'])('measures frozen historical states in a fresh blind role with no new ED allocation (%s)', (mode) => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-historical-frames-'))
     const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],

@@ -772,6 +772,184 @@ class JobsTest(unittest.TestCase):
                 numerical.storage.input_owners(inputs/'task', calculation=True))
         self.pool.collect(submitted['job'])
 
+    def test_pending_solve_exports_continue_collect_and_become_independent(self):
+        from autotqft.realization.mps_test import document, OPTIONS
+        from autotqft.realization.study_handoff import export_numerical, study_history
+        for method in ('dense', 'matrix_free', 'dmrg'):
+            with self.subTest(method=method):
+                source = self.root/(method+'-transition-model.json')
+                source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2])))
+                task, receipt = self.root/(method+'-task'), self.root/(method+'-connection.json')
+                numerical.prepare_task(source, task, {**POLICY, 'max_cells': 4})
+                jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+                original = self.worker(method+'-original', task, receipt)
+                self.addCleanup(original.close)
+                options = {'method': method, 'reason': 'Preserve a pending calculation across exported checkpoints.'}
+                if method == 'dmrg':
+                    options['mps_options'] = OPTIONS
+                elif method == 'matrix_free':
+                    options['low_energy'] = {'dense_pilot_max_dimension': 1, 'initial_count': 2,
+                                            'max_count': 4, 'memory_bytes': 512*MIB}
+                key = self.checkpoint_call(original, 'create_experiment', **options)['experiment_id']
+                with patch.object(execution.LocalExecution, 'submit', return_value=None):
+                    submitted = self.checkpoint_call(original, 'submit', experiment_id=key)
+                job = submitted['job']
+                self.job_ids.append(job)
+                physical = original.numerical_session.document
+                first, second = self.root/(method+'-first'), self.root/(method+'-second')
+                export_numerical(original.run_root, first, physical, stage='research')
+                export_numerical(first, second, physical, stage='research')
+                producer = self.pool.root/'jobs'/job
+                prepared = self.pool.prepared(job, load_inputs=False)
+                for directory in ('input', 'source', 'work'):
+                    bad = producer/directory/'nested-export'
+                    with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                        export_numerical(second, bad, physical, stage='research')
+                    self.assertFalse(bad.exists())
+                self.assertEqual(self.pool.prepared(job, load_inputs=False), prepared)
+                # Absence of the live execution must not erase its known location.
+                unavailable = self.root/(method+'-temporarily-unavailable')
+                producer.rename(unavailable)
+                third = self.root/(method+'-third')
+                try:
+                    export_numerical(second, third, physical, stage='research')
+                    bad = producer/'input/new-parent/nested-export'
+                    with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                        export_numerical(third, bad, physical, stage='research')
+                    self.assertFalse(producer.exists())
+                finally:
+                    unavailable.rename(producer)
+                original.close()
+                continued = Worker(self.root/(method+'-continued'), 'numerical-study',
+                    numerical_task=task, numerical_context=third, numerical_execution=receipt)
+                self.addCleanup(continued.close)
+                launched = self.checkpoint_call(continued, 'submit', experiment_id=key)
+                self.assertEqual(launched['job'], job)
+                self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+                self.assertEqual(self.checkpoint_call(continued, 'collect', experiment_id=key)['status'], 'computed')
+                params = {'experiment_id': key, 'kind': 'entanglement', 'regions': [[0]],
+                          'reason': 'Measure the original state after checkpoint transport.'}
+                if method != 'dmrg':
+                    params['qs'] = [1]
+                measured = self.checkpoint_call(continued, 'measure', **params)
+                self.assertEqual(measured['status'], 'computed')
+                expected_measurement = self.measured(continued, measured)['result']
+                expected = self.finish(continued)
+                retained, omitted = self.root/(method+'-retained'), self.root/(method+'-omitted')
+                export_numerical(continued.run_root, retained, physical)
+                export_numerical(continued.run_root, omitted, physical, retain_states=[])
+                continued.close()
+                producer.rename(unavailable)
+                try:
+                    for archive in (retained, omitted):
+                        self.assertEqual(reopen_numerical(archive, physical), expected)
+                        copied = self.root/(archive.name+'-again')
+                        export_numerical(archive, copied, physical)
+                        self.assertEqual(reopen_numerical(copied, physical), expected)
+                    next_task = self.root/(method+'-history-task')
+                    numerical.prepare_task(source, next_task, {**POLICY, 'max_cells': 4},
+                        history=study_history(expected, physical), history_run=retained)
+                    receiver = self.worker(method+'-receiver', next_task)
+                    self.addCleanup(receiver.close)
+                    measured = self.checkpoint_call(receiver, 'measure', **{
+                        **params, 'experiment_id': 'history/s0001/'+key})
+                    self.assertEqual(measured['status'], 'computed')
+                    self.assertEqual(self.measured(receiver, measured)['result'], expected_measurement)
+                    self.assertEqual(self.finish(receiver)['attempts'], [])
+                finally:
+                    unavailable.rename(producer)
+
+    def test_pending_measurement_exports_preserve_mixed_studies_and_nonresults(self):
+        from autotqft.realization.study_handoff import export_numerical
+        for cancel in (False, True):
+            with self.subTest(cancel=cancel):
+                label = 'cancelled' if cancel else 'measured'
+                task, receipt, job = self.prepare(label, memory=512*MIB)
+                worker = self.worker(label+'-original', task, receipt)
+                self.addCleanup(worker.close)
+                self.checkpoint_call(worker, 'submit', experiment_id='p0001')
+                self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+                self.checkpoint_call(worker, 'collect', experiment_id='p0001')
+                request = {'experiment_id': 'p0001', 'kind': 'entanglement', 'regions': [[0]],
+                           'qs': [1], 'reason': 'Continue a measurement beside an already collected solve.'}
+                with patch.object(execution.LocalExecution, 'submit', return_value=None):
+                    pending = self.checkpoint_call(worker, 'submit', measurement=request)
+                job = pending['job']
+                self.job_ids.append(job)
+                if cancel:
+                    self.checkpoint_call(worker, 'control', job=job, action='cancel',
+                        observed_at=pending['last_observation']['observed_at'])
+                else:
+                    self.checkpoint_call(worker, 'submit', job=job)
+                self.done(job)
+                worker.checkpoint()
+                physical = worker.numerical_session.document
+                first, second = self.root/(label+'-first'), self.root/(label+'-second')
+                export_numerical(worker.run_root, first, physical, stage='research')
+                export_numerical(first, second, physical, stage='research')
+                bad = self.pool.root/'jobs'/job/'input/nested-export'
+                with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                    export_numerical(second, bad, physical, stage='research')
+                self.assertFalse(bad.exists())
+                self.pool.prepared(job, load_inputs=False)
+                worker.close()
+                continued = Worker(self.root/(label+'-continued'), 'numerical-study',
+                    numerical_task=task, numerical_context=second, numerical_execution=receipt)
+                self.addCleanup(continued.close)
+                result = self.checkpoint_call(continued, 'collect', job=job)
+                self.assertEqual(result['status'], 'unavailable' if cancel else 'computed')
+                if not cancel:
+                    direct = self.checkpoint_call(continued, 'measure', **request)
+                    self.assertEqual(self.measured(continued, result['measurement'])['result'],
+                                     self.measured(continued, direct)['result'])
+                expected = self.finish(continued)
+                archive = self.root/(label+'-complete')
+                export_numerical(continued.run_root, archive, physical)
+                continued.close()
+                retired = self.root/(label+'-retired-pool')
+                self.pool.root.rename(retired)
+                try:
+                    self.assertEqual(reopen_numerical(archive, physical), expected)
+                    copied = self.root/(label+'-complete-again')
+                    export_numerical(archive, copied, physical)
+                    self.assertEqual(reopen_numerical(copied, physical), expected)
+                finally:
+                    retired.rename(self.pool.root)
+
+    def test_missing_pending_location_can_reconnect_but_cannot_publish_an_unsafe_export(self):
+        from autotqft.realization.study_handoff import export_numerical
+        task, receipt, job = self.prepare(memory=512*MIB)
+        worker = self.worker('pending-original', task, receipt)
+        self.addCleanup(worker.close)
+        worker.checkpoint()
+        physical = worker.numerical_session.document
+        archive = self.root/'pending-archive'
+        export_numerical(worker.run_root, archive, physical, stage='research')
+        # Simulate the incomplete packaging produced by the previous exporter.
+        root = numerical.storage.study_root(archive)
+        locations = numerical.storage.locations(root)
+        locations.pop('jobs')
+        numerical.storage.write_json(root/'storage.json', locations)
+        bad = self.pool.root/'jobs'/job/'input/new-parent/export'
+        with self.assertRaisesRegex(ValueError, 'reconnect its original C execution'):
+            export_numerical(archive, bad, physical, stage='research')
+        self.assertFalse(bad.parent.exists())
+        self.pool.prepared(job, load_inputs=False)
+        worker.close()
+        continued = Worker(self.root/'reconnected', 'numerical-study', numerical_task=task,
+                           numerical_context=archive, numerical_execution=receipt)
+        self.addCleanup(continued.close)
+        continued.checkpoint()
+        recovered = self.root/'recovered'
+        export_numerical(continued.run_root, recovered, physical, stage='research')
+        with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+            export_numerical(recovered, bad, physical, stage='research')
+        self.assertFalse(bad.parent.exists())
+        self.checkpoint_call(continued, 'submit', experiment_id='p0001')
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(self.checkpoint_call(continued, 'collect', experiment_id='p0001')['status'], 'computed')
+        self.finish(continued)
+
     def historical_control(self, method, *, portable=False, text_only=False):
         """Unmeasured history: reading derived measurements must not mask storage defects."""
         from autotqft.realization.study_handoff import study_history

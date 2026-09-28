@@ -432,18 +432,30 @@ def export_numerical(run, output, physical, *, stage='analysis', retain_states=N
 
     None retains every available state; [] creates a results-only archive.
     Other selections use the existing experiment IDs, including historical IDs.
-    Original owners are never modified. Reopen the independent export before
-    retiring them, after their consumers and active jobs have finished.
+    Original owners are never modified. Collected results become independent;
+    unfinished jobs retain their original execution locations. Reopen the export
+    before retiring owners, after their consumers and active jobs have finished.
     """
     from autotqft.realization.resource_read import copy_file, checked_reader
     read_file = checked_reader()
     root, output = storage.study_root(run), Path(output).absolute()
+    ledger_path = Path(run)/'worker/ledger.json'
+    ledger = json.loads(read_file(ledger_path.parent, ledger_path.name))['numerical_study']
+    original_locations = storage.locations(root)
+    pending_owners = {}
+    for key, job in ledger.get('jobs', {}).items():
+        if not job.get('collection'):
+            location = original_locations.get('jobs', {}).get(key)
+            if not isinstance(location, str) or not location:
+                raise ValueError('An unfinished job lost its location; reconnect its original C execution before exporting.')
+            path = Path(location)
+            # A pending job may be temporarily unavailable. Retain its known
+            # location without copying its mutable execution or requiring output.
+            pending_owners[key] = str((path if path.is_absolute() else root/path).absolute())
     storage.require_external_output(output, storage.study_owners(run))
     if output.exists() or output.is_symlink():
         raise ValueError('Export to a fresh directory outside all original numerical owners.')
     study = reopen_numerical(run, physical, stage=stage, reader=read_file)
-    ledger_path = Path(run)/'worker/ledger.json'
-    ledger = json.loads(read_file(ledger_path.parent, ledger_path.name))['numerical_study']
     if retain_states is not None and any(not job.get('collection') for job in ledger.get('jobs', {}).values()):
         raise ValueError('Collect pending jobs before selecting states for retirement.')
     # Each public state has one source owner and one location in the export.
@@ -519,10 +531,10 @@ def export_numerical(run, output, physical, *, stage='analysis', retain_states=N
             # Source is small and scientifically useful. An independent result
             # should retain actual code, not just hashes pointing into a retired pool.
             source_snapshot = None
-            original_job = storage.locations(root).get('jobs', {}).get(key)
+            original_job = original_locations.get('jobs', {}).get(key)
             if original_job is not None:
                 source_snapshot = storage.locate(root, 'jobs', key, '')/'source'
-            elif key in storage.locations(root).get('sources', {}):
+            elif key in original_locations.get('sources', {}):
                 source_snapshot = storage.locate(root, 'sources', key, '')
             if source_snapshot is not None:
                 frozen_request = json.loads(request.read_bytes())
@@ -532,8 +544,10 @@ def export_numerical(run, output, physical, *, stage='analysis', retain_states=N
                 source_owners[key] = 'sources/'+key
         if history:
             storage.retain_frames(target, history, history_sources, retain_states=selected, reader=read_file)
-        if source_owners:
-            storage.write_json(target/'storage.json', {**storage.locations(target), 'sources': source_owners})
+        if source_owners or pending_owners:
+            storage.write_json(target/'storage.json', {**storage.locations(target),
+                **({'sources': source_owners} if source_owners else {}),
+                **({'jobs': pending_owners} if pending_owners else {})})
         declarations = {}
         for key, (_, owner, ref) in arrays.items():
             if key not in selected and not key.startswith('history/'):

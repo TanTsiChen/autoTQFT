@@ -874,6 +874,44 @@ claim that their original code was recovered. Direct in-process experiments
 still require their creator to retain recoverable actual source and environment
 information at work-unit closeout.
 
+An invocation directory is not necessarily the scientific data directory.
+Before creating a new task, invocation, execution connection, export, loop or
+derived report, resolve the selected study's actual data and referenced C,
+source and historical-frame owners. Independent outputs must remain outside
+those directories, including through path aliases. Check before creating
+parent/staging directories or acquiring a writer. Prepared numerical tasks
+similarly identify any externally retained frames; a resumed invocation uses
+its accepted study's locations rather than superseded task-frame locations.
+The agent launcher uses the same read-only invocation check before creating
+its workspace or DSH home; waiting for worker startup would already be too late.
+The shared storage owner resolves these locations without scanning state files;
+normal consumers still validate the original scientific bindings.
+Historical frame locations also protect their enclosing original invocation,
+independent archive and C job. A frame at `work/study/numerical` does not make
+its sibling directories writable: C binds the full output and frozen inputs.
+Resolve those containers from their existing checkpoint/job records along the
+selected path; do not propagate a second ownership manifest. This lookup uses
+directory metadata, not state scans. Output containment also compares existing
+filesystem identities so spelling aliases on a case-insensitive filesystem
+cannot bypass isolation. Distinct paths on a case-sensitive filesystem remain
+distinct.
+An ordinary request file does not own its whole parent directory: independent
+outputs may share that parent. Explicit input tasks, selected frame directories
+and registered C job trees do have directory ownership. Resolving a location
+does not require a pending execution to have produced a result; its accepted
+research records can still be exported if that execution becomes unavailable.
+Retained-evidence isolation is separate from execution within a C job: its
+frozen input and writable work directories have their existing separate roles.
+The stage still writes its own outputs and validates its selected inputs.
+
+A C job becomes a location dependency when accepted for submission or
+reconnection, including while prepared, queued, running or pending collection.
+Registering its location does not accept its output. Collection retains its
+existing checks and scientific accounting. The mutable C connection index may
+be reused from an earlier invocation, but remains outside scientific data and
+C job directories. Pending-job export preserves accepted research records; it
+does not relocate the job, its connection or its execution lifetime.
+
 Continuation compares the complete accepted worker checkpoint, including failed
 requests, before restoring numerical evidence or transferring ownership. The
 restored view must bind those same checkpoint bytes. A checkpoint containing no

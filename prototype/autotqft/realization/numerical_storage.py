@@ -178,6 +178,86 @@ def study_root(run):
     return root.absolute()
 
 
+def _enclosing_owners(path):
+    """Retained data also belong to any enclosing invocation/archive or C job.
+
+    A historical frame may be the only selected reference to its producer.
+    Recognize the existing container records along that path, without scanning
+    arrays or copying provenance into a second ownership registry. This is for
+    retained evidence, not a C stage's input-to-work execution boundary.
+    """
+    path = Path(path).resolve()
+    owners = {path}
+    for parent in (path, *path.parents):
+        if (parent/'worker/ledger.json').is_file():
+            owners.add(parent)
+        if ((parent/'request.json').is_file() and (parent/'source/driver.py').is_file()
+                and (parent/'input').is_dir() and (parent/'work').is_dir()):
+            owners.add(parent)
+    return owners
+
+
+def evidence_owners(root):
+    """Scientific data directories, including selected external evidence.
+
+    Locations select files; they do not replace their scientific bindings.
+    Nested legacy/portable evidence is already covered by the study root.
+    """
+    root = Path(root)
+    owners = {root}
+    locations_ = locations(root)
+    for kind in ('jobs', 'sources', 'frames'):
+        for value in set(locations_.get(kind, {}).values()):
+            path = Path(value)
+            path = path if path.is_absolute() else root/path
+            owners.update(_enclosing_owners(path) if kind == 'frames' else {path})
+    return owners
+
+
+def study_owners(run):
+    """A selected invocation plus the actual data it reads."""
+    return _enclosing_owners(run) | evidence_owners(study_root(run))
+
+
+def task_owners(task, *, frames=True):
+    """Input staging and any original frames selected by its host location map.
+
+    A continuation uses its accepted study's owners, not superseded task-frame
+    locations. This inspection reads small location metadata, never state bytes.
+    """
+    task = Path(task)
+    owners = {task}
+    if frames and ((task/'frames.json').exists() or (task/'frames.json').is_symlink()):
+        selected = json.loads(read_file(task, 'frames.json'))
+        if not isinstance(selected, dict) or any(not isinstance(p, str) for p in selected.values()):
+            raise ValueError('Invalid historical frame locations.')
+        for path in set(selected.values()):
+            owners.update(_enclosing_owners(path))
+    return owners
+
+
+def require_external_output(output, owners):
+    """Check write isolation before creating even staging or invocation folders.
+
+    Callers name the inputs they actually consume. Existing study writes belong
+    to its accepted writer; this check governs new independent outputs only.
+    """
+    output = Path(output).resolve()
+    owners = {Path(owner).resolve() for owner in owners}
+    if any(output.is_relative_to(owner) for owner in owners):
+        raise ValueError('Use an output outside all original numerical owners and inputs.')
+    # resolve() removes symlinks but need not normalize case on a case-insensitive
+    # filesystem. Compare existing filesystem identities without guessing an OS
+    # policy or rejecting distinct names on a case-sensitive filesystem.
+    identities = {(info.st_dev, info.st_ino) for owner in owners if owner.exists()
+                  for info in (owner.stat(),)}
+    for parent in (output, *output.parents):
+        if parent.exists():
+            info = parent.stat()
+            if (info.st_dev, info.st_ino) in identities:
+                raise ValueError('Use an output outside all original numerical owners and inputs.')
+
+
 def frame_root(root, key):
     if key in locations(root).get('frames', {}):
         return locate(root, 'frames', key, '')

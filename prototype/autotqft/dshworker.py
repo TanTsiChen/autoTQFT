@@ -67,7 +67,9 @@ class Worker:
         else:
             self.registry = PROGRAMS.registry()
         self.ledger = {"program": program, "candidates": [], "validations": [], "errors": []}
-        if self.run_root is not None:
+        # Numerical startup must check its actual input/evidence owners before
+        # creating an invocation directory; continuation may share another root.
+        if self.run_root is not None and program != "numerical-study":
             self.run_root.mkdir(parents=True, exist_ok=True)
         if program == "lattice-proposal":
             from autotqft.realization.lattice_program import Session

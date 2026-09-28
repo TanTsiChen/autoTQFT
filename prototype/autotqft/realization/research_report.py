@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 from urllib.parse import quote
 
-from autotqft.realization import study_handoff
+from autotqft.realization import numerical_storage, study_handoff
 from autotqft.realization.lattice_task import read_task
 
 
@@ -216,8 +216,8 @@ def write_loop_report(loop, output):
         record = json.loads(study_handoff.read_file(root, path.name))
         owners = [value for key, value in record['sources'].items()
                   if key.endswith('_run') or key == 'category_root']
-        if any(destination.is_relative_to(Path(owner).resolve()) for owner in owners):
-            raise ValueError('Write the derived report outside the original source evidence.')
+        owners.extend(numerical_storage.study_owners(record['sources']['numerical_run']))
+        numerical_storage.require_external_output(destination, owners)
         sections += ['## '+text(path.stem)+'\n', episode_report(record['sources'], base=destination.parent)]
         shown.add(Path(record['sources']['feedback_run']).resolve())
     if not rounds:

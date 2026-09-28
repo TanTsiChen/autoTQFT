@@ -662,6 +662,11 @@ def prepare_task(model_path, output, policy, *, history=None, history_run=None, 
     """Prepare the physical model and explicitly selected research inputs."""
     from autotqft.realization.resource_read import checked_reader
     read_file = checked_reader()
+    root = Path(output)
+    owners = storage.study_owners(history_run) if history_run is not None else set()
+    if root.resolve() == Path(model_path).resolve().parent:
+        raise ValueError("Prepare a fresh directory, separate from the source.")
+    storage.require_external_output(root, owners)
     validate_policy(policy)
     if research is not None:
         validate_research(research)
@@ -674,11 +679,6 @@ def prepare_task(model_path, output, policy, *, history=None, history_run=None, 
         previous = reopen_numerical(history_run, document, reader=read_file)
         if history != study_history(previous, document):
             raise ValueError("Retained frames require the complete original study history.")
-    root = Path(output)
-    if root.resolve() == Path(model_path).resolve().parent:
-        raise ValueError("Prepare a fresh directory, separate from the source.")
-    if history_run is not None and root.resolve().is_relative_to(Path(history_run).resolve()):
-        raise ValueError('Prepare a fresh directory outside the original numerical study.')
     with storage.directory(root) as root:
         root.mkdir(parents=True, exist_ok=False)
         files = {"model.json": encoded(document), "policy.json": encoded(policy)}
@@ -830,21 +830,39 @@ def task_inputs(task_root, *, check_frames=True, reader=None):
     return files
 
 
+def check_invocation_root(run_root, task_root, execution=None, context=None, *, extra_outputs=()):
+    """Shared host/worker preflight before either creates invocation files.
+
+    Only location metadata is needed. The worker performs the ordinary task,
+    checkpoint and scientific-byte checks when it actually consumes them.
+    """
+    if not run_root or not task_root:
+        raise ValueError("A fresh numerical run and prepared input are required.")
+    for relative in ('numerical', 'worker/ledger.json', 'worker/numerical-root.json'):
+        destination = Path(run_root)/relative
+        if destination.exists() or destination.is_symlink():
+            raise FileExistsError(destination)
+    owners = storage.task_owners(task_root, frames=context is None)
+    if context is not None:
+        owners.update(storage.study_owners(context))
+    if execution is not None:
+        from autotqft.realization.numerical_jobs import connection_owners
+        owners.update(connection_owners(execution))
+    for output in (run_root, *extra_outputs):
+        storage.require_external_output(output, owners)
+
+
 class Session:
     """Fresh, finite resource catalogue; outputs are append-only until freezing."""
 
     def __init__(self, run_root, task_root, execution=None, context=None):
         from autotqft.realization.resource_read import checked_reader
         read_file = checked_reader()
-        if not run_root or not task_root:
-            raise ValueError("A fresh numerical run and prepared input are required.")
         # A continuation shares scientific data, never another invocation's
         # ledger or context. Reject collisions before acquiring or writing it.
-        for relative in ('numerical', 'worker/ledger.json', 'worker/numerical-root.json'):
-            destination = Path(run_root)/relative
-            if destination.exists() or destination.is_symlink():
-                raise FileExistsError(destination)
+        check_invocation_root(run_root, task_root, execution=execution, context=context)
         inputs = task_inputs(task_root, check_frames=context is None, reader=read_file)
+        Path(run_root).mkdir(parents=True, exist_ok=True)
         self.document = load(Path(task_root) / "model.json")
         self.policy = json.loads(inputs["policy.json"])
         self.history = json.loads(inputs["history.json"]) if "history.json" in inputs else None
@@ -3904,6 +3922,7 @@ def execute():
     parser.add_argument("--output", required=True)
     args = parser.parse_args(sys.argv[2:])
     root = Path(args.output).resolve()
+    storage.require_external_output(root, {Path(args.task), Path(args.experiment_id)})
     if root.exists() or root.is_relative_to(Path(__file__).resolve().parents[3]):
         raise ValueError("Use a fresh output outside the source checkout.")
     from autotqft.dshworker import Worker
@@ -3930,10 +3949,12 @@ def execute_measurement():
     parser.add_argument('--output', required=True)
     args = parser.parse_args(sys.argv[2:])
     root, source = Path(args.output).resolve(), Path(args.measurement).resolve()
+    payload = json.loads(source.read_bytes())
+    owners = {source} | {source.parent/selected['directory'] for selected in payload['sources'].values()}
+    storage.require_external_output(root, owners)
     if root.exists() or root.is_relative_to(Path(__file__).resolve().parents[3]):
         raise ValueError('Use a fresh measurement output outside the source checkout.')
     root.mkdir()
-    payload = json.loads(source.read_bytes())
     # One detached calculation has no researcher, conversation or complete
     # historical catalogue. Its selected sources retain their original IDs.
     session = Session.__new__(Session)

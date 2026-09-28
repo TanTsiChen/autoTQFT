@@ -128,6 +128,63 @@ describe('autotqft-run composition smoke (real dsh, real bundle, real worker, sc
     }
   }, SMOKE_TIMEOUT_MS)
 
+  it('rejects historical owner destinations before creating the agent workspace or home', () => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-owner-isolation-'))
+    const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
+      { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
+    try {
+      const prepared = python(`
+from pathlib import Path
+import hashlib, json, sys
+from autotqft.dshworker import Worker
+from autotqft.realization.observables_test import two_spins
+from autotqft.realization.numerical_program import prepare_task, encoded
+from autotqft.realization.study_handoff import reopen_numerical, study_history
+r=Path(sys.argv[1]); (r/'model.json').write_bytes(encoded(two_spins()))
+policy=dict(max_dimension=16,max_cells=2,max_runs=2,quality_tolerance=1e-9)
+prepare_task(r/'model.json',r/'original-input',policy)
+a=Worker(r/'original','numerical-study',numerical_task=r/'original-input')
+p=a.dispatch('numerical-study.create_experiment',dict(reason='Original frame for actual host isolation.'))
+a.dispatch('numerical-study.run',dict(experiment_id=p['experiment_id'])); a.checkpoint(); a.close()
+b=Worker(r/'continued','numerical-study',numerical_task=r/'original-input',numerical_context=r/'original')
+b.dispatch('numerical-study.analyze',dict(observations='Original finite spectrum.',limitations='No phase.',next_questions='Further physical observations.')); b.checkpoint(); b.close()
+physical=b.numerical_session.document
+prepare_task(r/'model.json',r/'task',policy,
+    history=study_history(reopen_numerical(b.run_root,physical),physical),history_run=b.run_root)
+(r/'original-sha.json').write_text(json.dumps({str(p.relative_to(r)):hashlib.sha256(p.read_bytes()).hexdigest()
+    for owner in (r/'original',r/'continued') for p in owner.rglob('*') if p.is_file()}))
+`)
+      expect(prepared.status, prepared.stderr).toBe(0)
+      const owner = join(root, 'original/numerical/runs')
+      const destinations = [
+        { run: join(owner, 'nested-agent'), home: join(root, 'external-home') },
+        { run: join(root, 'external-agent'), home: join(owner, 'nested-home') },
+      ]
+      for (const { run, home } of destinations) {
+        const launched = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
+          '--numerical-task', join(root, 'task'), '--run-root', run, '--dsh-home', home,
+          '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
+          '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'],
+        { env: { ...process.env, AUTOTQFT_NUMERICAL_EXECUTION: undefined }, encoding: 'utf8',
+          timeout: SMOKE_TIMEOUT_MS - 10_000 })
+        expect(launched.status, launched.stderr).toBe(2)
+        expect(launched.stderr).toContain('outside all original numerical owners')
+        expect(existsSync(run)).toBe(false)
+        expect(existsSync(home)).toBe(false)
+      }
+      const checked = python(`
+from pathlib import Path
+import hashlib, json, sys
+from autotqft.realization.study_handoff import reopen_numerical
+r=Path(sys.argv[1]); study=reopen_numerical(r/'continued',json.loads((r/'task/model.json').read_bytes()))
+assert len(study['attempts'])==1
+assert json.loads((r/'original-sha.json').read_text())=={str(p.relative_to(r)):hashlib.sha256(p.read_bytes()).hexdigest()
+    for owner in (r/'original',r/'continued') for p in owner.rglob('*') if p.is_file()}
+`)
+      expect(checked.status, checked.stderr).toBe(0)
+    } finally { cleanup(root) }
+  }, SMOKE_TIMEOUT_MS)
+
   it.each(['inline', 'job'])('measures frozen historical states in a fresh blind role with no new ED allocation (%s)', (mode) => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-historical-frames-'))
     const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],

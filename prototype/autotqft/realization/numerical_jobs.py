@@ -133,7 +133,8 @@ def prepare(task, pool, output, *, threads=None, memory_bytes=None, wall_seconds
     from autotqft.realization.numerical_program import task_inputs, encoded, binding
     inputs = task_inputs(task, check_frames=False)
     output = Path(output)
-    if output.exists() or output.resolve().is_relative_to(Path(task).resolve()):
+    storage.require_external_output(output, storage.task_owners(task) | {Path(pool)/'jobs'})
+    if output.exists() or output.is_symlink():
         raise ValueError("Use a fresh local execution receipt outside the physical task.")
     executor = LocalExecution(pool)
     _validate_allocation(threads=threads, memory_bytes=memory_bytes, wall_seconds=wall_seconds,
@@ -149,6 +150,23 @@ def prepare(task, pool, output, *, threads=None, memory_bytes=None, wall_seconds
             "allocation": receipt["allocation"], "scope": "No experiment selected, prepared or submitted."}
 
 
+def connection_owners(receipt):
+    """C owns its job directories even before an output has been collected."""
+    from autotqft.realization.resource_read import read_file
+    path = Path(receipt)
+    config = json.loads(read_file(path.parent, path.name))
+    return {Path(config['pool'])/'jobs'}
+
+
+def _attach_job(session, job):
+    # A selected job is already a dependency while prepared, running or pending
+    # collection. Location does not grant a scientific result or a collection.
+    if not job.collected:
+        storage.register(session.root, 'jobs', job.key, job.pool.root/'jobs'/job.job)
+    session.jobs[job.key] = job
+    session.ledger['jobs'][job.key] = job.ledger
+
+
 def connect(session, receipt, inputs):
     """Reconnect submitted experiments by their original C identities."""
     from autotqft.realization.numerical_program import binding, install_experiment
@@ -158,6 +176,9 @@ def connect(session, receipt, inputs):
     if (set(config) != {"pool", "session_id", "input_bindings", "allocation", "jobs"} or
             config["input_bindings"] != {name: binding(raw) for name, raw in inputs.items()}):
         raise ValueError("Research execution configuration differs from this numerical task.")
+    # A connection is a mutable job index, possibly inside an older invocation.
+    # It must still remain separate from the scientific files it consumes.
+    storage.require_external_output(path, storage.evidence_owners(session.root) | {Path(config['pool'])/'jobs'})
     session.executor = {"path": path, "inputs": inputs, "config": config}
     restored = deepcopy(session.ledger.get("jobs", {}))
     if any(key not in config["jobs"] for key, job in restored.items() if not job.get("collection")):
@@ -174,8 +195,7 @@ def connect(session, receipt, inputs):
                 raise ValueError("The connection changed a continued experiment's identity.")
             job.ledger = restored[key]
             job.collected = bool(job.ledger.get("collection"))
-        session.jobs[key] = job
-        session.ledger["jobs"][key] = job.ledger
+        _attach_job(session, job)
 
 
 def submit_experiment(session, key, allocation):
@@ -297,8 +317,7 @@ def _submit(session, key, inputs, stages, estimate, allocation):
             temporary = path.with_suffix(path.suffix + '.pending')
             temporary.write_bytes(encoded(config))
             temporary.replace(path)
-    session.jobs[key] = job
-    session.ledger['jobs'][key] = job.ledger
+    _attach_job(session, job)
     return job.submit()
 
 
@@ -448,7 +467,6 @@ class StudyJob:
         if any(name in session.resources for name in texts):
             raise ValueError('Collection destinations already contain accepted evidence.')
         try:
-            storage.register(session.root, 'jobs', self.key, self.pool.root/'jobs'/self.job)
             for name, value in texts.items():
                 session.store(name, value)
         except BaseException:

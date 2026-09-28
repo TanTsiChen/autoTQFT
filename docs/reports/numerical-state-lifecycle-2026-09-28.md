@@ -158,6 +158,167 @@ between unsupplied history and lost registered files. A native MPS test also
 still assumed a copied historical directory; it now resolves the actual retained
 owner and executes the original overlap and variance checks.
 
+## Actual-owner isolation audit
+
+The independent review at `53fce56b` found a further real defect: preparation
+protected the selected invocation path, but a continued invocation could read
+its scientific data from another directory. A new task placed below that
+directory changed the completed study's inventory and made it unreadable.
+The earlier audit of read reuse did not qualify this combination of paths.
+
+Small public-API controls reproduced analogous failures before their repair:
+
+| Boundary | Reproduced consequence |
+| --- | --- |
+| History-task preparation in a shared study or original C result | The source study no longer reopens with its recorded accounting. |
+| New invocation or execution receipt within a historical C frame owner | Collection reopening rejects added original outputs. |
+| Reconnection from a C receipt into its original result directory | A fresh invocation is accepted but makes the earlier collected study unreadable. |
+| Export into a prepared, uncollected C job's input | Export succeeds; the original job then fails its frozen-input check. |
+
+These are evidence-integrity and execution failures. They can interrupt agent
+research or leave an apparent successful preparation/export whose source is
+no longer usable. The probes do not show changed eigenvalues, eigenvectors or
+topological observables, and operational failure is not a physical rejection.
+Ordinary external destinations remain valid. Tests use disposable originals;
+no retained scientific campaign is modified to reproduce a failure.
+
+The repaired responsibility is shared, rather than a separate path exception
+in each caller:
+
+1. `numerical_storage` resolves the actual scientific owners and checks a new
+   output before any directory creation. Tasks add their selected historical
+   frame locations; a continuation uses its accepted study's locations.
+2. Task preparation, invocation startup, C connection/stage entrypoints,
+   comparison/initial/follow-up handoffs, export and the numerical consumers
+   in loop/recovery/cohort/report preparation use this same check. This includes
+   higher-level parents, whose creation cannot wait for a child tool to refuse.
+   The actual agent launcher calls the worker's read-only preflight before
+   creating either its workspace or DSH home. Worker-only checks otherwise
+   leave a write-before-refusal gap in the real launch path.
+3. One job-attachment operation registers the existing C location as soon as
+   a request is accepted or reconnected. Pending jobs are dependencies too.
+   Collection alone validates and accepts scientific output. Already collected
+   independent exports retain their own owners when reconnecting.
+4. Mutable invocation/connection records and scientific data remain distinct.
+   A connection outside scientific directories can be reused from an older
+   invocation. New outputs cannot be placed in original state or C job trees.
+
+No new storage format, controller, global path registry, extra state copy or
+scientific decision rule is introduced. Location checks read small metadata;
+the previous one-payload-check controls remain applicable. This is a review of
+the numerical chain and its direct consumers, not an all-repository filesystem
+sandbox or proof that arbitrary external host writes cannot damage evidence.
+
+Full affected regression also caught an overly broad first version of the
+compute guard: a standalone MPS request file and its separate output may share
+a temporary parent. That arrangement does not modify an input. The correction
+protects the actual declared file/task/frame owners; it does not classify every
+input file's parent as an immutable tree. C's explicitly registered job trees
+remain protected. A lost pending execution can still have its accepted research
+records exported, without inventing results or relaxing collected-output checks.
+
+The added regression controls execute actual small ED and C jobs, reuse the
+original frame for entanglement, pass evidence through comparison and a real
+scripted research loop, and verify normal continuation and exports. They check
+that refused destinations do not exist and the original evidence still reopens.
+
+Qualification of this increment:
+
+- **354 affected Python tests passed in 220.600 seconds**: the five numerical
+  modules above and five direct worker controls. This includes six added
+  regression tests and actual dense/sparse ED, native MPS and C execution.
+- The five separately retained before/after probes now reject conflicting
+  outputs before writing; their original evidence remains readable.
+- The final extraction of the shared invocation check for the launcher passed
+  **18 affected Python controls in 11.855 seconds**, including the previous
+  error-only checkpoint, single-payload-check and native MPS entrypoint tests.
+  These are selected from the 354, not additional independent qualifications.
+- TypeScript compilation passed. **Six selected real-launch composition tests
+  passed in 21.916 seconds** using the real DSH host, Python worker and C backend
+  with a keyless scripted model. They cover workspace/home isolation, inline
+  and detached historical measurements, persistent experiment selection,
+  reconnection, and computation surviving agent disposal for dense/partial ED.
+  The other 20 composition tests were not selected.
+- Each run retained its tested source diff and confirmed that it was unchanged
+  during execution. The ordinary publication gate has not been rerun for this
+  uncommitted increment; the earlier clean-head gate is not its qualification.
+
+This bounded lifecycle qualification does not require a long model-driven
+scientific benchmark or establish the numerical scientific release.
+
+## Enclosing-container audit correction
+
+The subsequent independent review found a gap still present in the unpushed
+actual-owner repair: a history-only study records the frame directory but has
+no job of its own. Protecting that directory did not protect the containing C
+output. The previous 354-test result therefore did not establish closure of
+this class of failures. Its adverse destinations were inside the recorded
+owners, without the enclosing-container/sibling combination.
+
+Seven actual ED/C probes exercised the previous local repair:
+
+| Operation from history-only evidence | Previous outcome |
+| --- | --- |
+| Export beside the original `numerical/` directory | Accepted; original study reopening and C collection then failed. |
+| Export beside `study/` within C `work/` | Accepted; ordinary study reopening passed, but full C collection failed. |
+| Export into original C `source/` | Accepted; C rejected its changed frozen source inventory. |
+| Prepare a second historical task, or start a fresh invocation, beside the frame directory | Both accepted; original study reopening and C collection then failed. |
+| Create a connection in the same pool's original job | Already rejected; original evidence remained readable. |
+| Export beside a frame in an independent exported collection | Accepted; the exported producer became unreadable. |
+
+This distinction between the study reader and complete C accounting matters:
+passing one reader is not evidence that the whole execution remains reusable.
+The reproduced failures change storage accounting, not the computed energy or
+observable. They can still interrupt research, collection and handoff after an
+apparently successful operation. They cannot support a physical rejection.
+
+The shared owner resolution now recognizes enclosing invocation/archive and C
+containers from existing record locations along the selected evidence path.
+It does not add fields to scientific records or host maps, copy more states,
+scan payloads, or create a global directory registry. History-only references,
+further history preparation, worker/host startup, connections, export and the
+existing loop/report consumers use the same resolved boundaries. Numerical
+stages retain their ordinary input-to-work execution inside their own C job;
+mutable connection records outside scientific directories remain reusable.
+
+The audit also confirmed a filesystem alias gap: on a case-insensitive
+filesystem, two spellings can resolve to different path strings while naming
+the same directory. Containment now checks existing device/inode identities as
+well as resolved path containment. It does not impose case folding on other
+filesystems. The public preparation regression covers actual spelling aliases
+where the host supports them and retains the distinct-path case elsewhere.
+
+Final qualification of the combined local increment:
+
+- **356 affected Python tests passed in 231.950 seconds** (232.658 seconds with
+  driver startup), including the five numerical modules and five worker controls
+  above. New controls use actual dense ED, sparse ED and native MPS through C;
+  both original and independently exported producers remain readable after
+  refused writes. A different execution pool is used for the historical
+  connection control so the result does not rely on protecting only the new
+  connection's pool.
+- All seven before/after probes now refuse before writing and preserve both
+  original study reopening and original C collection. Two additional real
+  launcher probes reject a workspace beside an original frame and a DSH home
+  elsewhere in its C output before creating either destination.
+- TypeScript compilation and **six selected real-launch composition tests**
+  passed; the tests took 22.424 seconds. These retain real workers and C jobs
+  with a keyless scripted model. The other 20 composition tests were not selected.
+- Positive controls retain actual historical entanglement measurement after
+  independent export without another solve, native warm starts, normal stage
+  outputs, pending-job recovery, errors across continuation, explicit results-only
+  exports and one full payload-binding check per direct measurement. Missing or
+  corrupt registered evidence remains a failure, not a deliberate omission.
+- Tested source was unchanged during each run. Lifecycle, ledger, whitespace
+  and changed-file privacy checks pass. The combined increment remains local;
+  publication and its ordinary G0/G1 gate are separate outstanding steps.
+
+The reviewed chain covers actual numerical dependencies and their direct
+consumers. Low-level state writers operate in their already selected fresh
+calculation directories; this repair does not turn storage into a filesystem
+sandbox or change the physical reliability criteria. Six-model autonomous
+scientific-release qualification remains a separate obligation.
+
 ## Work-unit retention
 
 - Evidence: committed executable controls and this report; focused run logs

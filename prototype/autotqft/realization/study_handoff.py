@@ -438,14 +438,8 @@ def export_numerical(run, output, physical, *, stage='analysis', retain_states=N
     from autotqft.realization.resource_read import copy_file, checked_reader
     read_file = checked_reader()
     root, output = storage.study_root(run), Path(output).absolute()
-    owners = {root.resolve(), Path(run).resolve()}
-    # Referenced C outputs, sources and history are also original owners. A
-    # nested destination is not independent and can recursively copy itself.
-    for kind in ('jobs', 'sources', 'frames'):
-        for key in storage.locations(root).get(kind, {}):
-            owners.add(storage.locate(root, kind, key, '').resolve())
-    if (output.exists() or output.is_symlink() or
-            any(output.resolve().is_relative_to(owner) for owner in owners)):
+    storage.require_external_output(output, storage.study_owners(run))
+    if output.exists() or output.is_symlink():
         raise ValueError('Export to a fresh directory outside all original numerical owners.')
     study = reopen_numerical(run, physical, stage=stage, reader=read_file)
     ledger_path = Path(run)/'worker/ledger.json'
@@ -598,9 +592,8 @@ upstream numerical archive for a separately qualified reanalysis capability.
 def prepare_comparison_task(output, *, proposal_run, revision, category_root, numerical_run,
                             reviews=()):
     """Join one original proposal to one complete frozen numerical study."""
-    for source in (proposal_run, numerical_run, category_root):
-        if Path(output).resolve().is_relative_to(Path(source).resolve()):
-            raise ValueError("Prepare a fresh task outside the source evidence.")
+    storage.require_external_output(output, storage.study_owners(numerical_run) |
+                                    {Path(proposal_run), Path(category_root)})
     proposal = reopen_proposal(proposal_run, revision, category_root)
     numerical = reopen_numerical(numerical_run, proposal["physical"])
     files = {"category.json": ("category", proposal["inputs"]["category.json"]),
@@ -1097,9 +1090,10 @@ def prepare_initial_task(output, *, policy, proposal_run, revision, checks,
     from autotqft.realization import numerical_program
 
     research = numerical_research(research, target_blind=target_blind)
-    if any(Path(output).resolve().is_relative_to(Path(run).resolve()) for run in
-           (category_run, category_root, proposal_run, previous_numerical_run) if run is not None):
-        raise ValueError("Prepare initial inputs outside every source run.")
+    owners = {Path(run) for run in (category_run, category_root, proposal_run) if run is not None}
+    if previous_numerical_run is not None:
+        owners.update(storage.study_owners(previous_numerical_run))
+    storage.require_external_output(output, owners)
     category, proposal, reviews, _ = _candidate(category_run=category_run, validation=validation, category_root=category_root,
         proposal_run=proposal_run, revision=revision, checks=checks)
     route = {"episode": None, "category": category, "checks": reviews,
@@ -1206,9 +1200,11 @@ def prepare_followup_task(output, *, policy, successor_revision=None, successor_
     from autotqft.realization import numerical_program
 
     research = numerical_research(research, target_blind=target_blind)
-    for key in ("category_run", "category_root", "proposal_run", "numerical_run", "comparison_run", "feedback_run"):
-        if sources.get(key) is not None and Path(output).resolve().is_relative_to(Path(sources[key]).resolve()):
-            raise ValueError("Prepare follow-up inputs outside every source run.")
+    owners = {Path(sources[key]) for key in
+              ('category_run', 'category_root', 'proposal_run', 'comparison_run', 'feedback_run')
+              if sources.get(key) is not None}
+    owners.update(storage.study_owners(sources['numerical_run']))
+    storage.require_external_output(output, owners)
     episode, proposal, numerical, category_root = _episode(**sources)
     route = {"episode": episode, "task_created": False, "input_bindings": None,
              "selected_proposal": proposal["origin"], "prior_model_binding": episode["numerical"]["input_bindings"]["model.json"]}

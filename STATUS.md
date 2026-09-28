@@ -799,8 +799,9 @@ Complete public category outputs, optional N-derived construction context and
 separately checked physical interpretation reach the lattice proposer. The
 physical `lattice-model@v2` contract remains a lattice/Hamiltonian definition.
 The [full-chain storage correction](docs/reports/fullchain-storage-ownership-2026-09-28.md)
-binds each proposal to its existing complete category input, reuses exact
-construction resources and composes feedback before writing its final task.
+binds each proposal to its existing complete category input, keeps historical
+resources under stable content-derived names separate from current task slots,
+and composes feedback before writing its final task.
 Independent role snapshots and original evidence remain intact. This scope is
 separate from numerical ED/MPS state retention and introduces no new scientific
 acceptance or storage-management layer.

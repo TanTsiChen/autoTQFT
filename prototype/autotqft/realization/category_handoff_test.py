@@ -144,7 +144,8 @@ class CategoryHandoffTest(unittest.TestCase):
         (worker.run_root/'launch.json').write_text(json_text({'program': 'lattice-proposal', 'mode': 'run'}))
         with patch.object(subprocess, 'Popen', side_effect=AssertionError('Receiving starts no backend')):
             reopened = study_handoff.reopen_proposal(worker.run_root, 'r0001', root)
-            rows = {row['path']: row for row in operator_program.scan([root.parent, self.root])}
+            rows = {str(Path(row['path']).resolve()): row
+                    for row in operator_program.scan([root.parent, self.root])}
         expected = binding(reopened['inputs']['category.json'])['sha256']
         for path in (root, task, worker.run_root):
             self.assertEqual(rows[str(path.resolve())]['thread'], expected)

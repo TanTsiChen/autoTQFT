@@ -87,7 +87,7 @@ class ConstructionResearchTest(unittest.TestCase):
         with self.assertRaises(WorkerRefused):
             third.dispatch("numerical-study.describe", {})
 
-    def test_continuations_register_unchanged_material_once_and_keep_failed_research(self):
+    def test_continuations_keep_one_historical_copy_separate_from_current_inputs(self):
         import shutil
         raw = json_text({"fixture": "retained context only", "data": "x" * 131072}).encode()
         task = self.root / "large-input"
@@ -110,7 +110,9 @@ class ConstructionResearchTest(unittest.TestCase):
             prepare_construction_task(following, base_task=task, research_run=worker.run_root)
             manifest, inputs, _ = read_task(following)
             matches = [entry for entry in manifest["files"] if inputs[entry["name"]] == raw]
-            self.assertEqual([entry["name"] for entry in matches], ["reference.json"])
+            self.assertEqual(len(matches), 2)
+            self.assertIn("reference.json", [entry["name"] for entry in matches])
+            self.assertEqual(sum(entry["name"].startswith("history-") for entry in matches), 1)
             history = construction_research.read_history(manifest, {"inputs/" + k: v for k, v in inputs.items()})
             self.assertEqual(len(history), ordinal + 1)
             failed = [json.loads(value) for name, value in inputs.items()
@@ -136,7 +138,7 @@ class ConstructionResearchTest(unittest.TestCase):
         resumed = Worker(self.root / "portable-run", "lattice-proposal", moved)
         self.assertEqual(resumed.dispatch("lattice-proposal.recall", {})["total_matches"], 4)
 
-    def test_program_recall_does_not_require_a_duplicate_history_filename(self):
+    def test_program_recall_keeps_one_attempt_despite_a_matching_current_input(self):
         code = b"# retained_program: an unexecuted transport fixture\n"
         retained = self.worker.lattice_session.record_research("proposal_calculation", {
             "status": "unavailable", "code_binding": binding(code)}, {"code.txt": code})
@@ -150,13 +152,86 @@ class ConstructionResearchTest(unittest.TestCase):
         task = self.root / "program-import"
         prepare_construction_task(task, base_task=base, research_run=self.worker.run_root)
         manifest, inputs, _ = read_task(task)
-        self.assertEqual([e["name"] for e in manifest["files"] if inputs[e["name"]] == raw],
-                         ["existing-calculation.json"])
+        matches = [e["name"] for e in manifest["files"] if inputs[e["name"]] == raw]
+        self.assertEqual(len(matches), 2)
+        self.assertIn("existing-calculation.json", matches)
+        self.assertEqual(sum(name.startswith("history-") for name in matches), 1)
         successor = Worker(self.root / "program-successor", "lattice-proposal", task)
         found = successor.dispatch("lattice-proposal.recall", {"kind": "programs", "query": "retained_program"})
         self.assertEqual(found["total_matches"], 1)
         self.assertEqual(found["matches"][0]["code"]["sha256"], binding(code)["sha256"])
         self.assertEqual(found["matches"][0]["attempts"][0]["recorded_status"], "unavailable")
+
+    def test_history_survives_changes_to_current_target_brief_and_context(self):
+        original = {
+            'category.json': ('category', b'{"fixture":"original target, no scientific claim"}'),
+            'brief.md': ('brief', b'Original research question.'),
+            'stage-context.json': ('reference', b'{"round":1}'),
+        }
+        base = self.root/'context-input'
+        freeze_task(base, role='lattice_proposer', files=original)
+        source = Worker(self.root/'context-source', 'lattice-proposal', base)
+        self.record(source, sources=['inputs/' + name for name in original])
+        imported = self.root/'context-import'
+        prepare_construction_task(imported, base_task=source.run_root/'lattice/inputs',
+                                  research_run=source.run_root)
+        manifest, inputs, _ = read_task(imported)
+        files = {entry['name']: (entry['kind'], inputs[entry['name']]) for entry in manifest['files']}
+        changed = {
+            'category.json': ('category', b'{"fixture":"different target, no scientific claim"}'),
+            'brief.md': ('brief', b'A different research question.'),
+            'stage-context.json': ('reference', b'{"round":2}'),
+        }
+        files.update(changed)
+        task = self.root/'changed-context'
+        freeze_task(task, role='lattice_proposer', files=files)
+        successor = Worker(self.root/'context-successor', 'lattice-proposal', task)
+        retained = successor.dispatch('lattice-proposal.recall', {})['matches']
+        self.assertEqual(len(retained), 1)
+        dependencies = {ref['original_resource']: ref['resource']
+                        for ref in successor.lattice_session.principles[0]['dependencies']}
+        resources = successor.lattice_session.resources
+        for name, (_, raw) in original.items():
+            self.assertEqual(resources[dependencies['inputs/' + name]], raw)
+            self.assertEqual(resources['inputs/' + name], changed[name][1])
+            self.assertEqual((base/name).read_bytes(), raw)
+        corrupted = dict(resources)
+        corrupted[dependencies['inputs/stage-context.json']] = b'Changed historical evidence'
+        with self.assertRaisesRegex(ValueError, 'history bytes differ'):
+            construction_research.read_history(successor.lattice_session.manifest, corrupted)
+
+    def test_reimported_feedback_run_can_continue_with_a_new_guide(self):
+        self.request(self.worker)
+        first = research_loop.run_construction_research(self.root/'first-feedback',
+            research_run=self.worker.run_root, max_rounds=1, launch=self.research_launcher([]))
+        self.assertEqual(first['status'], 'no_check_requested', first)
+        original_run = Path(first['research_run'])
+        before = {p.relative_to(original_run): p.read_bytes() for p in original_run.rglob('*') if p.is_file()}
+        old_guide = (original_run/'lattice/inputs/construction-feedback.json').read_bytes()
+        task = self.root/'reimported-feedback'
+        prepare_construction_task(task, base_task=original_run/'lattice/inputs', research_run=original_run)
+        resumed = Worker(self.root/'resumed-feedback', 'lattice-proposal', task)
+        self.decide(resumed)
+        calls = []
+
+        def launch(program, task, run):
+            calls.append(program)
+            self.assertEqual(program, 'lattice-proposal')
+            worker = Worker(run, program, task)
+            resources = worker.lattice_session.resources
+            self.assertNotEqual(resources['inputs/construction-feedback.json'], old_guide)
+            self.assertIn(old_guide, resources.values())
+            self.assertEqual(len(worker.lattice_session.principles), 2)
+            self.decide(worker, 'pause')
+            return 0
+
+        continued = research_loop.run_construction_research(self.root/'continued-feedback',
+            research_run=resumed.run_root, max_rounds=1, launch=launch)
+        self.assertEqual(continued['status'], 'research_paused', continued)
+        self.assertEqual(calls, ['lattice-proposal'])
+        self.assertEqual(continued['rounds_completed'], 1)
+        self.assertEqual({p.relative_to(original_run): p.read_bytes()
+                          for p in original_run.rglob('*') if p.is_file()}, before)
 
     def test_collection_checks_all_sources_before_publishing_one_task(self):
         first = self.record(self.worker)
@@ -175,7 +250,7 @@ class ConstructionResearchTest(unittest.TestCase):
 
         def changed(files, **options):
             result = original(files, **options)
-            if options['research_run'] == second.run_root:
+            if Path(options['research_run']).resolve() == second.run_root.resolve():
                 ledger = second.run_root/'worker/ledger.json'
                 ledger.write_bytes(ledger.read_bytes() + b'\n')
             return result

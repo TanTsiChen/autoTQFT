@@ -155,7 +155,7 @@ def program_index(principles, resources):
             associated.setdefault(ref["sha256"], []).append(item)
     programs, seen = {}, set()
     for name, raw in resources.items():
-        if not name.endswith(".json") or not name.startswith(("research/", "inputs/")):
+        if not name.endswith(".json") or not name.startswith(("research/", "inputs/history-")):
             continue
         try:
             record = json.loads(raw)
@@ -362,8 +362,9 @@ def construction_inputs(files, *, research_run, principle=None, checks=()):
     The base may already contain independently selected histories. Append one
     selection with all its current checks, retaining those earlier selections.
     Include cited model/response records with their source, predecessor and
-    feedback dependencies. Identical bytes are copied once. Transcript, local
-    settings and unrelated later work are excluded. Original PDF references
+    feedback dependencies. Identical historical payloads share a content-derived
+    name; current task inputs retain separate names and lifetimes. Transcript,
+    local settings and unrelated later work are excluded. Original PDF references
     stay binary alongside extracted text; other binary research payloads retain
     their exact bytes as opaque .bin references.
 
@@ -423,26 +424,15 @@ def construction_inputs(files, *, research_run, principle=None, checks=()):
                   imported + [view(ref["resource"], materials)
                               for ref, record in zip(records[:stop], prefix_records)
                               if record.get("operation") == "construction_principle"])
-    names = {}
-    for name, (kind, raw) in files.items():
-        # Indices below may acquire new checks. Preserve their previous bytes
-        # separately; other exact inputs can serve the imported reference too.
-        if kind != "construction_history":
-            names.setdefault((binding(raw)["sha256"], len(raw), Path(name).suffix), name)
     refs = {}
     for name, raw in materials.items():
-        bound = binding(raw)
+        # Historical dependencies own content-derived names. Current task
+        # slots may be replaced in a later round, even when their bytes match.
         dest = reference_name(name, raw, prefix="history")
-        identity = (bound["sha256"], bound["byte_count"], Path(dest).suffix)
-        existing = names.get(identity)
-        if existing is None:
-            if dest in files:
-                raise ValueError("History input name collides with the base task.")
-            files[dest] = ("reference", raw)
-            names[identity] = dest
-        else:
-            dest = existing
-        refs[name] = {"resource": "inputs/" + dest, **bound}
+        if dest in files and files[dest] != ("reference", raw):
+            raise ValueError("History input name collides with the base task.")
+        files[dest] = ("reference", raw)
+        refs[name] = {"resource": "inputs/" + dest, **binding(raw)}
     indices = {json.loads(inputs[e["name"]])["principle"]["sha256"]:
                (e["name"], json.loads(inputs[e["name"]]))
                for e in manifest["files"] if e["kind"] == "construction_history"}

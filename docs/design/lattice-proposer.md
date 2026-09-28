@@ -102,11 +102,15 @@ Restoring a completed step checks the fresh output against its declared source
 owners and existing role outputs before any write or role launch. Read-only
 input composition does not replace this caller-owned placement check.
 
-Within a task, construction imports reuse an already registered payload with
-the same exact bytes and file representation. The original record bytes,
+Construction imports give historical material its existing content-derived
+`history-<sha256>.<representation>` name. Equal historical payloads reuse that
+name; a different payload cannot replace it. Current task inputs retain their
+own names even when their bytes equal a historical payload. A later round may
+replace its brief, target or routing guide without changing historical bindings.
+This boundary needs no list of mutable filenames. Original record bytes,
 version links, failed attempts and required checks remain available. Historical
-indices whose feedback changes keep their earlier bytes separately. Recall
-uses the registered resources, not a generated history-filename convention.
+indices whose feedback changes keep their earlier bytes separately. Program
+recall exposes each recorded attempt once despite matching current input bytes.
 No research result is dropped or ranked to reduce storage.
 
 A launched role keeps an independent snapshot of its permitted inputs. This

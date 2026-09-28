@@ -867,3 +867,43 @@ omega2 controls, and EQUIVALENT to each other. The observed recombination is
 therefore projection onto the recipient, not a torsor or zesting jump. A
 diagnostic correction: the nontrivial A4 twists needed relabelling to share a
 ring with the untwisted control, so no three-parent splice was assumed.
+
+## Session 28 (2026-09-28): card drawing, deck D, islands and laws
+
+Run `tqft-mult-28-20260928-162533`, 16 of 16 slots, exit 0. The brief stated
+the lesson of about 40 earlier cards: the known closure K is closed under
+composition and under every gapped operation tried. A card could survive only
+by reaching an island (a category outside the quantum-group and group closure)
+through a new mechanism, or by stating a new, testable law on fusion
+multiplicity. No island mechanism survived. One law survives provisionally.
+
+- **Quadratic budget: survives provisionally.** With M the maximum fusion
+  multiplicity, r the rank and D the global Frobenius-Perron dimension, the
+  guess is M^2 + M <= D - r + 2. There is no counterexample on the tested
+  controls, which include the channel-merging and fixed-point cases, five
+  torsor doubles, three resolved A1 local rings and freshly proved
+  presentations: 24 audit rows with repeats. On near-group rings G + m it is
+  equivalent to m <= 2|G|. Z3+6 satisfies it with the exact gap
+  12 sqrt(3) - 20 > 0. Neither its truth nor its novelty is established.
+- **Known route:** grafting (a binary electric-magnetic graft gives double
+  semion, the known C2 cocycle torsor; complete presentation PROVED); boundary
+  spectroscopy (C3+3 tube twists select G2_3 times a pointed rank-3 factor
+  among 26 tested matches, an inverse modular match); island orbifolds
+  (Grossman-Izumi-Snyder); Fourier-port bootstrap (needs Izumi's equations);
+  channel-merging identity (induction and Frobenius reciprocity).
+- **Refuted:** Pell ferry (Galois conjugation preserves N), Hecke spin pump
+  (cubing C3 twists destroys modularity), dimension passport (C4+4 and V4+4
+  differ in exponent), thermal-Hall compass (trivial anomaly on both sides),
+  collision-rank rigidity (Rep(H27)), rank crowding (C2+2 has M^2 = 4 > r = 3).
+
+The C3+3 category and its complex conjugate each PROVED as complete N/F and
+compare DISTINCT as fusion categories.
+
+A literature check after the session found that Evans-Gannon and Izumi prove
+m = |G| - 1 or |G| divides m, and that exact answers are known for C1, C2 and
+C3 (Ostrik, Larson) and for elementary abelian 2-groups (Schopieray,
+arXiv:2208.07319). Ostrik's lecture notes state that finiteness of near-group
+examples for a fixed group is open. The near-group case of the law would
+therefore bound an open quantity; it is a conjecture, not a result. Izumi's
+Theorem 12.17 (twisted crossed products giving m = 2^s |G/H|) is the natural
+place to look for a counterexample with s >= 2.

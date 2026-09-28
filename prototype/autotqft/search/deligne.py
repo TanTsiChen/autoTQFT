@@ -60,44 +60,53 @@ def _factor_spec(spec, where, *, braided=True):
 
 
 def _product_structure(left, right, simple_pairs):
-    """Exact shared selection boundary; no associator/braiding construction."""
-    l_unit, r_unit = left["unit"], right["unit"]
-    # Preserve the old simple labels, but never parse them to recover a pair.
-    # Delimiters in an input (in particular nested products) need an injective
-    # encoding; the reverse map below retains the exact original labels.
-    nested = any("*" in a for spec in (left, right) for a in spec["labels"])
-    pairs = {(a, b): CI.canonical_json([a, b]) if nested else a + "*" + b
-             for a in left["labels"] for b in right["labels"]}
-    components = {label: pair for pair, label in pairs.items()}
-    if len(components) != len(pairs):
-        _reject("product label encoding is not injective")
-    labels = list(components)
-    n1 = [row for row in left["N"] if row[3] > 0]
-    n2 = [row for row in right["N"] if row[3] > 0]
-    n = sorted(
-        [[pairs[a1, a2], pairs[b1, b2], pairs[c1, c2], m1 * m2] for a1, b1, c1, m1 in n1 for a2, b2, c2, m2 in n2])
-    unit = pairs[l_unit, r_unit]
-    restricted = False
-    if simple_pairs is not None:
+    """Complete fusion of the selection, without materializing ambient N."""
+    positions = [{a: i for i, a in enumerate(spec["labels"])} for spec in (left, right)]
+    unit_pair = (left["unit"], right["unit"])
+    if simple_pairs is None:
+        selected = list(product(left["labels"], right["labels"]))
+    else:
         if (not isinstance(simple_pairs, (list, tuple)) or not simple_pairs or
                 any(not isinstance(pair, (list, tuple)) or len(pair) != 2 or
                     any(type(a) is not str for a in pair) for pair in simple_pairs)):
             _reject("selected simples must be a nonempty list of label pairs")
-        selected_pairs = {tuple(pair) for pair in simple_pairs}
-        if len(selected_pairs) != len(simple_pairs) or not selected_pairs.issubset(pairs):
+        selected = {tuple(pair) for pair in simple_pairs}
+        if len(selected) != len(simple_pairs) or any(
+                a not in positions[0] or b not in positions[1] for a, b in selected):
             _reject("selected simple pairs repeat or name an unknown factor label")
-        selected = {pairs[pair] for pair in selected_pairs}
-        if unit not in selected:
+        if unit_pair not in selected:
             _reject("selected simple pairs omit the unit")
-        n = [row for row in n if row[0] in selected and row[1] in selected]
-        if any(c not in selected for a, b, c, m in n):
-            _reject("selected simple pairs are not tensor closed")
-        if any(sum(m for a, b, c, m in n if a == x and c == unit) != 1
-               for x in selected):
-            _reject("selected simple pairs are not dual closed")
-        restricted = len(selected) != len(labels)
-        labels = [label for label in labels if label in selected]
-    return labels, unit, n, components, restricted
+        selected = sorted(selected, key=lambda pair: (positions[0][pair[0]], positions[1][pair[1]]))
+    # Preserve factor order and the injective nested-product encoding. Only
+    # selected simples need names; names are never parsed back into pairs.
+    nested = any("*" in a for spec in (left, right) for a in spec["labels"])
+    pairs = {pair: CI.canonical_json(list(pair)) if nested else "*".join(pair) for pair in selected}
+    components = {label: pair for pair, label in pairs.items()}
+    if len(components) != len(pairs):
+        _reject("product label encoding is not injective")
+    fusion = []
+    for spec in (left, right):
+        table = {}
+        for a, b, c, m in spec["N"]:
+            if m > 0:
+                table.setdefault((a, b), []).append((c, m))
+        fusion.append(table)
+    n, duals = [], dict.fromkeys(selected, 0)
+    for a, b in product(selected, repeat=2):
+        # Every factor summand participates. An output outside the selection
+        # rejects closure; it is never filtered out to manufacture a category.
+        for (c1, m1), (c2, m2) in product(
+                fusion[0].get((a[0], b[0]), ()), fusion[1].get((a[1], b[1]), ())):
+            c = (c1, c2)
+            if c not in pairs:
+                _reject("selected simple pairs are not tensor closed")
+            n.append([pairs[a], pairs[b], pairs[c], m1*m2])
+            if c == unit_pair:
+                duals[a] += m1*m2
+    if simple_pairs is not None and any(value != 1 for value in duals.values()):
+        _reject("selected simple pairs are not dual closed")
+    return (list(components), pairs[unit_pair], sorted(n), components,
+            len(selected) != len(left["labels"])*len(right["labels"]))
 
 
 def product_spec(left, right, *, simple_pairs=None, braided=True):

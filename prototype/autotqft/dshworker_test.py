@@ -1301,17 +1301,19 @@ class DshWorkerTest(unittest.TestCase):
             pairs = [[identifiers[name], identifiers["z2"]] for name in ("nf", "nfr", "nfr")]
             candidates = worker.dispatch("stacking.propose", {"slots": 3, "pairs": pairs})["candidates"]
             self.assertEqual([row["outcome"] for row in candidates], ["proposed"] * 3)
-            candidates += worker.dispatch("stacking.propose", {"slots": 1, "product_subcategories": [{
-                "left_id": identifiers["nf"], "right_id": identifiers["z2"],
-                "simple_pairs": [[a, _z2()["unit"]] for a in source["labels"]]}]})["candidates"]
-            self.assertEqual(candidates[-1]["outcome"], "proposed")
+            candidates += worker.dispatch("stacking.propose", {"slots": 2, "product_subcategories": [{
+                "left_id": identifiers[name], "right_id": identifiers["z2"],
+                "simple_pairs": [[a, _z2()["unit"]] for a in source["labels"]]}
+                for name in ("nf", "nfr")]})["candidates"]
+            self.assertTrue(all(row["outcome"] == "proposed" for row in candidates[-2:]))
             candidates += worker.dispatch("stacking.propose", {"slots": 2, "pairs": [
                 [identifiers[name], identifiers["semion"]] for name in ("z2", "z2nf")]})["candidates"]
             self.assertTrue(all(row["proposal_cost"]["wall_seconds"] > 0 for row in candidates))
             parameters = [CI.loads_canonical_document((Path(root) / "candidates" /
                 (f"{row['ordinal']:04d}-parameter.json")).read_bytes()) for row in candidates]
             for parameter, braided, rank, multiplicity in zip(parameters,
-                    (False, True, True, False, True, False), (8, 8, 8, 4, 4, 4), (2, 2, 2, 2, 1, 1)):
+                    (False, True, True, False, True, True, False),
+                    (8, 8, 8, 4, 4, 4, 4), (2, 2, 2, 2, 2, 1, 1)):
                 constructor = PRESENTED.BRAIDED if braided else PRESENTED.FUSION
                 self.assertEqual(parameter["schema"], constructor.PARAMETER_SCHEMA)
                 self.assertEqual(parameter["body"]["method"]["origin"], "deterministic-construction")
@@ -1338,7 +1340,7 @@ class DshWorkerTest(unittest.TestCase):
                     patch.object(PRESENTED.BRAIDED, "construct", side_effect=AssertionError("read constructed proposal")), \
                     patch.object(PRESENTED.FUSION, "construct", side_effect=AssertionError("read constructed proposal")):
                 receiving = HANDOFF.inspect_category_run(root)
-                self.assertEqual(receiving["complete_category_input_ordinals"], [1, 2, 3, 4, 5, 6])
+                self.assertEqual(receiving["complete_category_input_ordinals"], [1, 2, 3, 4, 5, 6, 7])
                 ids = [row["candidate_record_id"] for row in candidates[1:3]]
                 partition = VALIDATE.read_matrix_partition(root, ids, "braided_fusion_category")
                 self.assertEqual(partition["status"], "COMPLETE")

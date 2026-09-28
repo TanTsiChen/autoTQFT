@@ -2798,3 +2798,20 @@ original comparison and parent evidence without a native process. The detailed
 qualification and storage closeout belong in the P1-R replacement report.
 Sender qualification is not an accepting commit, publication or whole P1-R/M3
 closeout. No numerical implementation change is part of this delivery.
+
+## Direct fusion of a selected product — 2026-09-28
+
+The theory increment over `d04f6e9f` replaces ambient-product construction
+followed by filtering with direct complete fusion of the selected simple pairs.
+Whole products and selections use the same owner. Every output summand is
+checked for closure; multiplicity, unit/dual, basis order and full F/R data
+remain unchanged. There is no new category/profile, schema, hash lock, method
+API or numerical implementation.
+
+The receiving consumer remains `stacking.propose(product_subcategories=...)`
+through ordinary presented-data validation and retained reads. Check complete
+matrix NF and NFR selections, unclosed selections and operational failures;
+preserve unknown identity and original parents. The existing P1-R report owns
+the complete construction comparison and actual worker qualification. This
+performance/algorithm increment is not a new category, fresh proof of the
+large timing controls, independent receiving or whole P1-R closure.

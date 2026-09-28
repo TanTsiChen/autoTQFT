@@ -128,8 +128,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **448 executable sources /212,323 lines**, including
-tests, against **300 /120,000**. The outstanding **148-file /92,323-line** gap has no
+The current census is **448 executable sources /212,351 lines**, including
+tests, against **300 /120,000**. The outstanding **148-file /92,351-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.
@@ -141,6 +141,13 @@ second-process transport retires. Complete NF/NFR worker, adverse/deadline,
 finite-partition and original rank-21/max-2 reads pass. The same two worker
 tests take 589.9 s against the earlier 725.9 s observation, not a universal
 performance claim. Original evidence is unchanged; receiving remains separate.
+
+The [selected-product fusion replacement](docs/reports/p1r-release-target-review-2026-09-21.md#direct-selected-product-fusion--2026-09-28)
+constructs complete selected fusion directly instead of allocating and filtering
+ambient N. Complete matrix NF/NFR worker, closure, failure and retained-read
+controls pass. Its rank-32/64 timings cover complete materialization, not fresh
+category verification. The algorithm adds 28 executable lines including tests;
+it improves construction growth, not the outstanding physical-contraction gap.
 
 The [whole-owner decision input](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26)
 records current owners, successor/predecessor, independent mathematics, consumer
@@ -209,6 +216,7 @@ they are not universal costs or timings for unqualified inputs.
 | Supplied rank-11/max-9 CG verification, including certificate preparation | 16.953 → 14.582 s | [Splitting study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md) |
 | Rank-21/max-2 power-one quotient; separate pair distinction | Proposal through final reads 407.353 s; whole process 409.10 s /7.29 GB. Pair distinction 56.50 s without gauge solving | [Construction report](docs/reports/fusion-closure-and-single-construction-2026-09-13.md) |
 | Rank-18/max-17 source-proof process | 695.98 → 433.11 s; RSS 11.72 → 18.33 GB | [Local field reuse](docs/reports/source-question-admission-audit-2026-09-11.md#one-local-field-embedding-owner) |
+| Rank-64 selected product, complete N/F/R materialization only | 28.012 → 21.768 s; process RSS 2.26 → 0.48 GB; every output coordinate unchanged | [Selected fusion](docs/reports/p1r-release-target-review-2026-09-21.md#direct-selected-product-fusion--2026-09-28) |
 
 The approximately 32-GB policy favors full-path time where safe, not memory
 reduction alone. Local kernel timings do not prove whole-path gains; successful,

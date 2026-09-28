@@ -437,6 +437,23 @@ class StackedScalarTest(unittest.TestCase):
                 accepted += 1
             self.assertEqual(accepted, 5)
 
+    def test_selected_fusion_never_builds_unselected_simple_pairs(self):
+        # Fusion-only arithmetic control: the diagonal C16 in C16 x C16.
+        # The existing complete-product controls separately cover all F/R.
+        labels = [str(i) for i in range(16)]
+        factor = dict(labels=labels, unit="0", N=[
+            [str(a), str(b), str((a+b) % 16), 1]
+            for a, b in itertools.product(range(16), repeat=2)])
+        factor["N"].append(["0", "0", "1", 0])
+        selected = [(a, a) for a in reversed(labels)]
+        objects, unit, rows, components, restricted = STACKED._product_structure(factor, factor, selected)
+        self.assertEqual(objects, [a+"*"+a for a in labels])
+        self.assertEqual(unit, "0*0")
+        self.assertTrue(restricted)
+        self.assertEqual(components, {a+"*"+a: (a, a) for a in labels})
+        self.assertEqual(rows, sorted([[a+"*"+a, b+"*"+b, c+"*"+c, m]
+                                      for a, b, c, m in factor["N"] if m]))
+
     def test_full_subcategory_refuses_partial_parents_unclosed_sets_and_tampering(self):
         parent = STACKED.product_spec(_z2(), _z2(semion=True))
         original = copy.deepcopy(parent)

@@ -180,6 +180,12 @@ solver requests, stratum/ruleset sidecars or a second spec archive. Needed old
 packaging is converted once at its producing revision with complete-value,
 proof-subject and consumer checks; original DBs are not rewritten.
 
+Whole and explicitly selected Deligne products share one fusion/materialization
+owner. It constructs only selected simple pairs and their complete fusion
+outputs; escaping summands reject the selection rather than being clipped.
+The existing presented-data path owns child verification and retention. There
+is no intermediate ambient product category or second selection protocol.
+
 Reopening checks recorded bytes, full proof/identity and required construction
 joins. It does not call today's constructor, re-prove coherence, reconstruct
 the parameter catalogue or compare an old result to today's source. Explicit

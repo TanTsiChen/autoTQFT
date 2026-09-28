@@ -2279,3 +2279,75 @@ it. Stop work on this comparison subproblem at the qualified complete consumer,
 rather than continuing into another local cache, logging or benchmark project.
 No full gate, independent receiving, remote publication or whole P1-R/M3
 closeout is claimed. Receiving instructions accompany the operating contract.
+
+## Direct selected-product fusion — 2026-09-28
+
+This unit over `d04f6e9f` replaces a scientific construction algorithm, not
+another C7 transport or model pilot. `stacking.propose(product_subcategories)`
+already selects a complete child, but its constructor first allocated the
+whole ambient product N and only then filtered it. The same fusion owner now
+indexes both factors, names only selected simples and visits all selected
+input pairs and all their factor summands. An escaping summand rejects closure;
+none is silently discarded. Multiplicities multiply, dual accounting and
+parent-basis order remain exact, and the existing F/R materializer and ordinary
+proof consumer are unchanged. No second algorithm, schema, hash lock, optional
+fast mode or inherited-validity rule is added.
+
+For a diagonal selection from two rank-r pointed factors, ambient fusion
+construction previously allocated r^4 rows to retain r^2. The replacement
+generates those r^2 rows directly; it does not alter the child's complete F/R
+denominator or verifier predicates. Two bounded complete-output comparisons
+against the preceding source preserve every coordinate:
+
+| Selection | Full child N /F /R | Materialization before → after | Process maximum RSS before → after |
+| --- | ---: | ---: | ---: |
+| rank 32 | 1,024 /29,791 /961 | 3.017 → 2.554 s | 241,303,552 → 141,836,288 bytes |
+| rank 64 | 4,096 /250,047 /3,969 | 28.012 → 21.768 s | 2,257,190,912 → 484,212,736 bytes |
+
+Rank-64 whole processes take **29.50 → 23.33 s**, both with zero swaps.
+The experiment compares complete materialization, not just fusion-loop time;
+its independent diagonal-coordinate projection checks every N/F/R value. It
+does not freshly verify the rank-32/64 categories, establish high-multiplicity
+speedups or promise a universal end-to-end verification gain. Genuine
+multiplicity is qualified separately through the ordinary worker below.
+
+Adjacent-owner review found that full-subcategory projection already filters
+before copying discarded F/R, and structural enumeration already visits
+requested pages. The double constructor's ambient character table also carries
+its retained indexing convention; this change does not alter that separate
+proposition or assume its complete computation is redundant. The selected
+alternative, replacing representation construction generally, still lacks a
+beneficial qualified substitute after the earlier library comparison.
+
+The complete affected Deligne/presented and actual-worker suite passes
+**52 tests /zero skips in 324.262 s** (**325.53 s** whole process,
+**2,384,478,208 bytes** maximum RSS, zero swaps). It preserves exhaustive small
+selection/adverse controls, every dense multiplicity-four Kronecker coordinate
+(an arithmetic control, not a category),
+exact algebraic/scalar/unit cases, and actual multiplicity-two NF/NFR products
+and selections. The worker now tests both NF and NFR selected children; all
+seven outputs obtain ordinary complete proofs and public reads. Original
+parent bytes remain unchanged, retained reading cannot launch a backend or
+constructor, duplicate comparison remains scoped, and malformed/operational
+slots remain accounted nonresults. This is sender qualification, not independent
+full-chain receiving or a new lattice-agent study.
+
+Four preliminary focused controls pass in **8.308 s**. Lifecycle controls,
+74 reference bindings, 20 privacy controls, scoped scans, ledger and diff checks
+pass. The workload reuses a completed immutable snapshot under
+`WORK/theory-selected-product.UMrVgS`; all three changed source files match the
+qualified copy. After terminal/process/open-file checks, compute and observer
+are closed and the reused **92-MiB** source moves recoverably to local trash.
+The source base/patch, compressed log, summaries, bounded reference and drivers
+retain about **156 KiB**; no original category, shared environment or other
+session's source is changed.
+
+The implementation replaces the ambient allocation/filtering algorithm in the
+existing owner; it adds **28 executable lines including controls /zero files**,
+giving **448 /212,351**. This is a scientific efficiency gain, not physical
+P1-R contraction. The **148 /92,351** gap still needs its sufficient whole-owner
+replacement plan. Conclude this selected-product unit; a larger repeated
+benchmark or another product-case optimization is not the next default task.
+Select the next useful high-multiplicity capability or whole-responsibility
+replacement from actual release gaps. Full gate, independent receiving,
+remote publication and whole P1-A/P1-R/M3 closeout remain unclaimed.

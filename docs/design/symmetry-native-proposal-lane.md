@@ -310,7 +310,14 @@ The shared Deligne product constructs complete scalar/matrix N/F or N/F/R in
 the lexicographic tensor-product Hom basis. Multiplicities multiply; F/R entries
 are products of the corresponding factor entries, with strict-unit identity
 blocks. An explicit tensor-closed simple-pair selection constructs only that
-complete full subcategory. These are the standard product-category operations
+complete full subcategory. Its fusion owner indexes the two factor tables and
+visits every selected input pair and every product of its factor summands.
+Any output outside the selection rejects closure; it is not dropped. This
+avoids constructing an ambient product table or naming its unselected simples,
+while preserving multiplicities, dual checks, parent-basis order and every
+selected F/R coordinate. Both complete factors remain checked, and the child
+still needs its own ordinary exact proof. These are the standard product-category
+operations
 of [EGNO, Section 4.6](https://math.mit.edu/~etingof/egnobookfinal.pdf), not a
 novelty argument or an exemption from the ordinary exact verifier.
 The proposal's deterministic-construction origin is distinct from its selector

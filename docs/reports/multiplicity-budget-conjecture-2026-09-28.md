@@ -50,7 +50,7 @@ The two forms are equivalent because $M^2+M-2=(M-1)(M+2)$. An integer-valued res
 - **The reduction (headline).** A ring-level violator is a *near-integral* fusion ring in the sense of Dong–Schopieray (arXiv:2407.15955, §3.1): an integral fusion ring $K$ extended by one self-dual $X$. Combining Theorem 3.9 with Dong–Schopieray Lemma 4.3 gives the following. MB is equivalent to the statement that every near-integral fusion category $\mathcal C(\mathcal D,\kappa)$ with irrational $\mathrm{FPdim}\,\mathcal C$ has $\kappa\in\{N,2N\}$, where $N=\mathrm{FPdim}\,\mathcal D$. The sharp form of the conjecture is therefore $\kappa\le2\,\mathrm{FPdim}(\mathcal D)$ (T3.19). This equivalence depends on Theorem 3.9, which is proved on paper and Lean-checked (`violation_structure`, §11.1), and on the cited Lemma 4.3.
 - **Classification of ring-level violators (Theorem 3.9; proved on paper and Lean-checked).** A fusion ring violates MB iff it is isomorphic to $R(K,M)$. Here $R(K,M)$ is the rank-one extension of an integral fusion ring $K$ by one self-dual $X$ with $Xc=cX=d_cX$ and $X^2=\sum_{c\in K}d_c\,c+MX$, and $M\ge3\,\mathrm{FPdim}(K)-\operatorname{rank}(K)+1$. MB is therefore equivalent to: *no fusion category categorifies such an $R(K,M)$.* A violator has exactly one simple object of non-integral dimension.
 - **Unconditional consequences.** MB holds for every fusion ring with $M\le2$. It holds for every ring whose maximum is attained at a triple that is not a self-dual $(X,X,X)$, and for every self-dual maximizer $X$ with $d_X\in\mathbb Z$. It holds for every integral and weakly integral fusion category. The following consequences go through T3.9: MB holds for every ring with $\mathrm{FPdim}(R)\in\mathbb Q$; for every tensor product of two fusion rings of rank $\ge2$ (so every Deligne product $\mathcal C\boxtimes\mathcal C'$ of two non-trivial categories); and for every fusion category with a non-trivial faithful grading (C3.10). The slack is $0$ exactly for pointed rings (P3.15).
-- **Odd-order near-groups (§4.4).** For $|G|$ odd and $k\ge3$ odd, no pseudo-unitary (indeed spherical) fusion category has the ring $R(G,k|G|)$ (Theorem 4.4, a short Frobenius–Schur/Galois argument; not refereed). Only even $k$ and even $|G|$ remain for near-groups.
+- **Odd-order near-groups (§4.4).** For $|G|$ odd and $k\ge3$ odd, no pseudo-unitary (indeed spherical) fusion category has the ring $R(G,k|G|)$ (Theorem 4.4, a short Frobenius–Schur/Galois argument; not refereed). Only even $k$ and even $|G|$ remain for near-groups. The same argument excludes every spherical categorification of an MB violator $R(K,M)$ with $\mathrm{FPdim}\,K$ and $M$ both odd (Corollary 4.5).
 - **Companion conjecture BG (§5, open).** BG conjectures that in a braided fusion category every self-dual $X\ne\mathbf 1$ with $N_{XX}^X=m\ge2$ has $d_X\ge m+1$. It holds for weakly integral categories and for equal-dimension braided categories, with equality on every braided near-group with $m\ge2$. For pseudo-unitary braided categories it holds whenever $m$ is even (Proposition 5.3, a braid-trace bound; checked in-house, not refereed). The ring-level implication "gap $\Rightarrow$ MB" (T5.1) is proved on paper and in Lean without `sorry`, so BG implies MB for braided categories (C5.2, on paper).
 - **Near-groups (proved at ring level).** $R(G,m)$ satisfies MB iff $m\le2|G|$, for every finite group $G$ and every $m\ge0$.
 - **Conditional on T3.9 and cited published theorems** (hypotheses of each cited theorem in §3.8 and §4.2). MB holds for all braided fusion categories, for all fusion categories with $M\le11$ or $M\in\{13,14\}$, and for all fusion categories of rank $\le4$ except possibly categorifications of $R(\mathrm{Rep}\,S_3,6j)$ with $j\ge3$. For $M\le15$, MB is equivalent to the non-categorifiability of $R(\mathbb Z_4,12)$ and $R(\mathbb Z_5,15)$.
@@ -75,7 +75,8 @@ The two forms are equivalent because $M^2+M-2=(M-1)(M+2)$. An integer-valued res
 | Every violator with $M\le15$ is a near-group $R(G,M)$ with $M\ge2\lvert G\rvert +1$ | proved | P3.13 |
 | Near-group threshold $m\le2\lvert G\rvert $ (ring level) | proved | T4.1 |
 | No pseudo-unitary (indeed spherical) categorification of $R(G,kn)$ for $\lvert G\rvert=n$ odd and $k\ge3$ odd | proved on paper (session 39; checked line by line in-house; not refereed) | T4.4 |
-| No pseudo-unitary categorification of $R(C_4,12)$, $R(C_4,16)$, $R(C_6,18)$, $R(C_5,20)$, $R(C_7,28)$ | proposed: inventory-based trace bounds (sessions 37, 39), not refereed | §4.3, §4.4 |
+| No spherical categorification of a rank-one extension $R(K,\kappa)$ with $N=\mathrm{FPdim}\,K$ and $\kappa$ both odd and $\kappa\ne N$; in particular, no spherical categorification of an MB violator with $N$ and $M$ odd | proved on paper (main workflow; uses NS Cor. 8.2(ii); algebraic core Lean-checked; not refereed) | C4.5 |
+| No spherical categorification of $R(C_4,12)$, $R(C_4,16)$, $R(C_5,20)$, $R(C_6,18)$, $R(C_7,28)$, $R(\mathrm{Rep}\,S_3,18)$, $R(C_2\times C_2,12)$ | proposed: inventory-free square-moment certificates (session 40; identities checked in-house; certificates not refereed), earlier inventory-based bounds (sessions 37, 39) | §4.4 |
 | Braided dimension gap BG: $d_X\ge N_{XX}^X+1$ for self-dual $X\ne\mathbf 1$ with $N_{XX}^X\ge2$ in braided categories | **conjectured (open)** | §5.1 |
 | BG for fusion categories without braiding | **refuted** ($\mathbb Z_3{+}6$) | §5.1 |
 | BG for weakly integral categories; for equal-dimension braided categories; equality on every braided near-group with $m\ge2$ | proved from cited theorems (Gelaki–Nikshych Thm 3.10; Schopieray 2208.07319 L2.6 and 2212.14009 Thm 1; Thornton Prop. 1.4, Thm 1.5) | §5.2 |
@@ -490,7 +491,7 @@ The remaining cases never violate. Integral near-integral categories have $\kapp
   - $M=14$ gives $n\in\{1,2\}$.
 
   *Reading note.* As printed, Schopieray Lemma 3.1 concludes "$\mathcal C$ is pseudounitary". Its proof cites Thornton's theorem, which gives pseudo-unitarity only up to Galois conjugation. Yang–Lee, a categorification of $R(1,1)$ that is not pseudo-unitary, shows that the literal reading needs this qualification. We use only the Galois-conjugate form, which is Thornton's and DS Lemma 4.1. This is a reading note, not an external-error claim. Ring-level categorifiability is invariant under Galois conjugation.
-- **(c) $M\le15$.** Under the same inputs, MB holds for all fusion categories with $M\le15$ iff neither $R(\mathbb Z_4,12)$ nor $R(\mathbb Z_5,15)$ is categorifiable. Theorem 4.4 (§4.4) excludes spherical categorifications of $R(\mathbb Z_5,15)$, so among spherical (e.g. pseudo-unitary) categories only $R(\mathbb Z_4,12)$ remains. $R(\mathbb Z_2^2,12)$ is excluded by Schopieray Thm 1.1, and $R(\mathbb Z_3,12)$ and $R(\mathbb Z_3,15)$ by Larson.
+- **(c) $M\le15$.** Under the same inputs, MB holds for all fusion categories with $M\le15$ iff neither $R(\mathbb Z_4,12)$ nor $R(\mathbb Z_5,15)$ is categorifiable. Theorem 4.4 (§4.4) excludes spherical categorifications of $R(\mathbb Z_5,15)$, so among spherical (e.g. pseudo-unitary) categories only $R(\mathbb Z_4,12)$ remains. Session 40 proposes an exclusion of that ring too; its certificate is not yet refereed (§4.4). $R(\mathbb Z_2^2,12)$ is excluded by Schopieray Thm 1.1, and $R(\mathbb Z_3,12)$ and $R(\mathbb Z_3,15)$ by Larson.
 - **(d) Rank $\le4$ (only partly established).** By C3.12, the rank-$\le4$ violators are $R(1,l\ge3)$, $R(\mathbb Z_2,m\ge5)$, $R(\mathbb Z_3,m\ge7)$ and $R(\mathrm{Rep}\,S_3,\kappa\ge16)$. The first three are excluded by T1–T3.
   - Rank $2$ uses Ostrik's rank-2 classification.
   - Rank $3$ uses T2 alone, since the only rank-3 violators are $R(\mathbb Z_2,m\ge5)$. No pivotal hypothesis is needed, and Ostrik's pivotal rank-3 classification (Thm 1.1) is not used.
@@ -658,6 +659,32 @@ $$A_j+dB_j=D\sum_g\nu_j(g),\qquad B_j+dC_j=D\,\nu_j(\rho).$$
 - **Validation.** On the real centres of $C_3{+}3$ and $C_5{+}5$, computed from Izumi's Cuntz data, session 38 found $\nu_2(\rho)=1=k$, as the elimination predicts. For $C_3{+}6$ it found $\nu_2(\rho)=1\ne k=2$, consistent with that centre's even twist exponent 12.
 - **Novelty.** Our literature scan (§8) did not find this argument, but it is short and uses standard tools; specialists may know it.
 
+**Corollary 4.5 (rank-one extensions; main-workflow generalization of Theorem 4.4; algebraic core Lean-checked; not refereed).** Let $\mathcal C$ be a spherical fusion category whose Grothendieck ring is a rank-one extension $R(K,\kappa)$ (§3). Here $K$ is an integral fusion ring with $N=\mathrm{FPdim}\,K$, $c\rho=\rho c=d_c\rho$ and $\rho^2=\sum_{c\in K}d_c\,c+\kappa\rho$. If $N$ and $\kappa$ are both odd, then $\nu_2(\rho)=\kappa/N$, and hence $\kappa=N$.
+
+The simples of $K$ span an integral fusion subcategory of odd dimension $N$. By Ng–Schauenburg (arXiv:math/0601012, Cor. 8.2(ii)), an integral spherical fusion category with a nontrivial self-dual simple has even dimension. So $\mathbf 1$ is the only self-dual simple in $K$, and $\sum_{c\in K}d_c\,\nu_2(c)=1$. Integral fusion categories are pseudo-unitary, and self-duality depends only on the ring, so this holds for any spherical structure on $\mathcal C$.
+
+*Proof.* Repeat the proof of Theorem 4.4 with $n$ replaced by $N$, $nk$ by $\kappa$ and $a_Z$ by $\sum_{c\in K}d_c[F(Z):c]$. Summing the Ng–Schauenburg formula with weights $d_c$ gives $A_j+dB_j=D\sum_cd_c\nu_j(c)$. The norm $DD'=N(4N+\kappa^2)$ is odd, and $\kappa^2+4N\equiv5\pmod8$. Elimination gives $B_1=B_2=\kappa$, $NC_1=\kappa d'$ and $NC_2=\kappa d$, so $N\nu_2(\rho)=\kappa$. $\square$
+
+The corollary does not use the Dong–Schopieray divisibility $N\mid\kappa$. For near-groups with $n$ odd it gives $m=n$ for every odd $m$, in agreement with Nikshych–Ostrik Thm A.6 (irrational near-groups have $n\mid m$). For the conjecture, it shows that **no spherical fusion category categorifies a violator $R(K,M)$ with $\mathrm{FPdim}\,K$ and $M$ both odd**, because a violator has $M\ge3N-\operatorname{rank}K+1>N$. What remains for rank-one extensions is even $N$, or even $\kappa$. The algebraic core is Lean-checked as `nearIntegral_indicator_core` and `nearIntegral_kappa_eq_of_indicator`.
+
+*The even-parity case: square moments* (session 40; identities checked in-house; certificates not refereed). Let $\mathcal C$ be spherical with ring $R(K,\kappa)$ and $\Delta=\kappa^2+4N$ not a square. Put $x=\dim\rho$, $x'=\kappa-x$ and $t_j=\sum_{c\in K}d_c\nu_j(c)$.
+
+Choose a Galois automorphism $\sigma_u$ ($\zeta\mapsto\zeta^u$) that exchanges $x$ and $x'$. Apply it to the aggregate equation at index $j$ and subtract the equation at index $uj$, using $\sigma_u(t_j)=t_{uj}$, which holds by the Galois symmetry of the integral subcategory. This gives, for every $j$ and with no parity assumption,
+$$B_j=\kappa\,t_j,\qquad A_j=2N\,t_j .$$
+The induced unit contains $V$ with $F(V)=\mathbf 1+k\rho$, where $k=\kappa/N\in\mathbb Z$. Complete the square with weights $w_Z=(b_Z-ka_Z/2)^2\ge0$ and remove the two twist-one summands $\mathbf 1,V$ of $I(\mathbf 1)$. Then
+$$P_j:=\sum_{Z\ne\mathbf 1,V}w_Z\theta_Z^j=(x-x')\bigl(\nu_j(\rho)-kt_j/2\bigr)-k^2/2,\qquad \sum_{Z\ne\mathbf 1,V}w_Z=W=2N+\tfrac{(N^2-1)k^2}{2}.$$
+In the odd case ($t_1=t_2=1$) this reproduces $\nu_2(\rho)=k$. In general it is a moment problem: nonnegative rational weights of total mass $W$ on roots of unity must realize the forced $P_1,P_2$.
+
+Session 40 found exact dual certificates, trace bounds valid for roots of unity of every conductor. Each shows that the mass needed exceeds $W$ for:
+- $R(C_5,20)$: $203>202$;
+- $R(C_7,28)$: $680>398$;
+- $R(C_4,12)$: $251/2>151/2$;
+- $R(C_4,16)$: $192>128$;
+- $R(C_6,18)$ and $R(\mathrm{Rep}\,S_3,18)$: $345/2>339/2$;
+- $R(C_2\times C_2,12)$: $443/2>151/2$.
+
+The controls $R(C_3,6)$ ($16\le22$), $R(C_2,2)$, Fibonacci and $R(C_n,n)$ for $n\le7$ survive. The known exclusions $R(C_3,12)$, $R(C_1,2)$ and $R(C_1,4)$ are recovered. The main workflow re-derived $B_j$, $A_j$, $P_j$ and $W$; the certificates were replayed only by a second implementation inside the session. **If the certificates are confirmed, $R(C_4,12)$ is excluded, and MB holds for all spherical fusion categories with $M\le15$ (T3.20(c)).** Some margins are a single unit, so an independent check of the certificates is the next step. Evidence: session 40, `method-experiments/square-moment-independent-audit/v0002/experiments/0002`.
+
 *Even $k$ and even $|G|$* (session 39, proposer-level, not checked in-house). A coupled quadratic-trace bound over all conductors gives proposed contradictions in every retained inventory branch for $R(C_3,12)$ (Larson-excluded, a consistency check), $R(C_5,20)$ (weighted root mass $203>202$), $R(C_7,28)$, $R(C_4,16)$ and $R(C_6,18)$ (both the full-$C_6$ and the 42 central-fermion branches). $R(C_3,6)$ survives, as it must, and $R(C_5,10)$ is unresolved. These rest on the inventory computations, which are not refereed. Evidence: session 39, `method-experiments/independent-moment-proof-audit/v0001/experiments/0003`.
 
 ## 5. Companion conjecture: the braided dimension gap
@@ -704,7 +731,7 @@ The bound on $E$ uses $d_Z>0$. Dividing by $d_X$ gives $d_X-m\ge|\theta_X-s\rho|
 
 A pseudo-unitary counterexample therefore needs odd $m\ge3$ and $|s|=1$. The bound is attained by $\mathrm{Rep}(A_4)$: $m=2$, $s=0$ (one copy of $X$ in $\mathrm{Sym}^2X$, one in $\Lambda^2X$), $d_X=3$. The positivity hypothesis is essential to the proof. The session's Fibonacci/Galois control shows that the trace identity with categorical dimensions does not survive substituting FP dimensions. Non-pseudo-unitary braided categories, and braided categories without a pivotal structure, are not covered. By the proof of T5.1, which uses only the maximizer, MB follows for pseudo-unitary braided categories whose maximal multiplicity $M$ is even. This is weaker than T3.20(a) but does not use Dong–Schopieray.
 
-*The remaining sector is not empty* (session 36). $\mathrm{Rep}(\mathbb F_q\rtimes\mathbb F_q^\times)$ for odd $q$ has $m=q-2$, $s=1$ and $d_X=q-1=m+1$, so odd $m$ with $|s|=1$ contains categories attaining BG with equality. Session 36 also gave a proposer-level argument, not re-derived here, that $m=3$ and $\theta_X=1$ force $d_X\ge4$.
+*The remaining sector is not empty* (session 36). $\mathrm{Rep}(\mathbb F_q\rtimes\mathbb F_q^\times)$ for odd $q$ has $m=q-2$, $s=1$ and $d_X=q-1=m+1$, so odd $m$ with $|s|=1$ contains categories attaining BG with equality. Session 36 also gave a proposer-level argument, not re-derived here, that $m=3$ and $\theta_X=1$ force $d_X\ge4$. Session 41 extended this for $m=3$ (proposer-level). $d_X\ge4$ holds whenever $[\mathbb Q(d_X):\mathbb Q]\le2$, or the generated rank is $\le6$, or $\theta_X^3=1$. A violation with $m=3$ would need the shape $X^2=\mathbf 1+3X+Y$ with $Y$ self-dual and $\varphi\le d_Y<3$, a dimension field of degree $\ge3$, generated rank $\ge7$ and $\theta_X^3\ne1$.
 
 *Galois form* (session 36; checked in-house). The positivity hypothesis can be weakened. For any ribbon fusion category and any field automorphism $\sigma$, applying $\sigma$ to the trace identity gives
 $$d_X(d_X-m)\ \ge\ |\sigma(q_X)|\,\bigl|\sigma(\theta_X)-s\,\sigma(\rho)\bigr| .$$
@@ -1163,7 +1190,7 @@ We have S2 $\Rightarrow$ RE $\Rightarrow$ MB. Known cases:
 
 ## 11. Lean formalization plan
 
-**File:** `prototype/lean_budget/MultiplicityBudget.lean` (1,384 lines) in the repository.
+**File:** `prototype/lean_budget/MultiplicityBudget.lean` (1,440 lines) in the repository.
 **Project:** `prototype/lean_budget/` (Lake project `multiplicity_budget`, with `lakefile.toml`, `lean-toolchain` and the pinned `lake-manifest.json`; build with `lake exe cache get && lake build`). It is separate from the Lean-core project `prototype/lean/`, which uses no Mathlib and pins a different toolchain. The scratch evidence cited below stays in the campaign's machine-local data directory `<data>/work/multiplicity-budget/`.
 **Toolchain:** `leanprover/lean4:v4.24.0` with Mathlib tag `v4.24.0` (commit `f897ebcf72cd16f89ab4577d0c826cd14afaafc7`).
 
@@ -1230,6 +1257,7 @@ The file contains no `sorry` and no `axiom` declarations. C3.10(1) and Theorem D
 | `violation_structure` | Theorem H forward direction (full $R(K,M)$ structure, threshold, irrationality of $d_X$ and $D$) | proved |
 | `budget_of_globalDim_rational`, `budget_of_weaklyIntegral` | C3.10(1), Theorem D | proved (from `violation_structure`) |
 | `nearGroup_indicator_core`, `nearGroup_k_eq_one_of_indicator` | algebraic core of Theorem 4.4 (steps 5–6); the indicator equations, the Galois automorphism and $\nu_2=\pm1$ are hypotheses | proved |
+| `nearIntegral_indicator_core`, `nearIntegral_kappa_eq_of_indicator` | algebraic core of Corollary 4.5: $N\nu_2(\rho)=\kappa$, hence $\kappa=N$ | proved |
 | `nearGroupDim`, `nearGroupGlobalDim`, `nearGroupDim_sq`, `nearGroupDim_pos` | near-group arithmetic | proved |
 | `nearGroup_core_iff`, `nearGroup_budget_iff`, `nearGroup_budget_iff_k` | $m\le2n$ (all $m\ge0$); $k\le2$ | proved |
 | `nearGroup_poly_iff`, `nearGroup_poly_false_k0` | operator's polynomial: equivalent for $k\ge1$, false at $k=0$ | proved |

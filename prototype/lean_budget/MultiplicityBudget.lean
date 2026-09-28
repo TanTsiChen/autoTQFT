@@ -53,8 +53,10 @@ the rank-2 ring `X^2 = 1 + 3X` violates it (`rank2Ring_budget_iff`).
    `rank2Ring_budget_iff : budget ↔ l ≤ 2`.
 7. Conditional consequences of `Conjecture` (`nearGroup_le_of_conjecture`, ...).
 8. The algebraic core of report Theorem 4.4 (odd-order near-groups with odd `k`):
-   `nearGroup_indicator_core` and `nearGroup_k_eq_one_of_indicator`. The categorical and
-   number-theoretic inputs (indicator formula, Cauchy theorem, `σ₂(d) = d'`) are hypotheses.
+   `nearGroup_indicator_core` and `nearGroup_k_eq_one_of_indicator`, and its generalization to
+   rank-one extensions (Corollary 4.5): `nearIntegral_indicator_core`,
+   `nearIntegral_kappa_eq_of_indicator`. The categorical and number-theoretic inputs
+   (indicator formula, Cauchy theorem, `σ₂(d) = d'`) are hypotheses.
 
 **Status.** Every declaration is proved; the file contains no `sorry`. This
 includes the full classification of violators `FPDim.violation_structure` (report
@@ -1380,5 +1382,59 @@ theorem nearGroup_k_eq_one_of_indicator {K : Type*} [Field K] [CharZero K] (σ :
     have : (k : K) + 1 = 0 := by rw [← h]; ring
     exact absurd this (by exact_mod_cast Nat.succ_ne_zero k)
 
+
+/-- **Algebraic core of Corollary 4.5** (rank-one extensions `R(K, κ)`). With `N = FPdim K`,
+`d, d'` the roots of `x^2 = N + κ x`, and the indicator equations for the centre's
+`K`-weight `a_Z = ∑_c d_c [F(Z):c]` and `ρ`-multiplicity `b_Z`, the Galois automorphism
+exchanging `d, d'` forces `N ν = κ`, i.e. `ν₂(ρ) = κ / N`. The hypothesis
+`A₂ + d B₂ = N + d^2` encodes `∑_{c ∈ K} d_c ν₂(c) = 1`. -/
+theorem nearIntegral_indicator_core {K : Type*} [Field K] (σ : K ≃+* K) (N κ : ℕ)
+    (d d' A₁ B₁ C₁ A₂ B₂ C₂ ν : K)
+    (hd : σ d = d') (hd' : σ d' = d)
+    (hsum : d + d' = κ) (hprod : d * d' = -N) (hne : d ≠ d')
+    (hD0 : (N : K) + d ^ 2 ≠ 0) (hd0 : d ≠ 0)
+    (hA : σ A₁ = A₂) (hB : σ B₁ = B₂) (hC : σ C₁ = C₂)
+    (e1 : A₁ + d * B₁ = N + d ^ 2) (e2 : A₂ + d * B₂ = N + d ^ 2)
+    (f1 : B₁ + d * C₁ = 0) (f2 : B₂ + d * C₂ = (N + d ^ 2) * ν) :
+    (N : K) * ν = κ := by
+  have e1' : A₂ + d' * B₂ = N + d' ^ 2 := by
+    have := congrArg σ e1
+    simpa [map_add, map_mul, map_pow, map_natCast, hA, hB, hd] using this
+  have hB2 : B₂ = κ := by
+    have hsub : d - d' ≠ 0 := sub_ne_zero.mpr hne
+    apply mul_left_cancel₀ hsub
+    linear_combination e2 - e1' + (d - d') * hsum
+  have hB1 : B₁ = κ := by
+    apply σ.injective
+    rw [hB, hB2, map_natCast]
+  have hC1 : (N : K) * C₁ = κ * d' := by
+    apply mul_left_cancel₀ hd0
+    linear_combination (N : K) * f1 - (N : K) * hB1 - (κ : K) * hprod
+  have hC2 : (N : K) * C₂ = κ * d := by
+    have := congrArg σ hC1
+    rwa [map_mul, map_mul, map_natCast, map_natCast, hC, hd'] at this
+  apply mul_left_cancel₀ hD0
+  linear_combination -(N : K) * f2 + (N : K) * hB2 + d * hC2
+
+/-- Corollary 4.5, algebraic form: with `ν = ±1` (self-dual `ρ`), `κ = N`. -/
+theorem nearIntegral_kappa_eq_of_indicator {K : Type*} [Field K] [CharZero K] (σ : K ≃+* K)
+    (N κ : ℕ) (d d' A₁ B₁ C₁ A₂ B₂ C₂ ν : K)
+    (hd : σ d = d') (hd' : σ d' = d)
+    (hsum : d + d' = κ) (hprod : d * d' = -N) (hne : d ≠ d')
+    (hD0 : (N : K) + d ^ 2 ≠ 0) (hd0 : d ≠ 0)
+    (hA : σ A₁ = A₂) (hB : σ B₁ = B₂) (hC : σ C₁ = C₂)
+    (e1 : A₁ + d * B₁ = N + d ^ 2) (e2 : A₂ + d * B₂ = N + d ^ 2)
+    (f1 : B₁ + d * C₁ = 0) (f2 : B₂ + d * C₂ = (N + d ^ 2) * ν)
+    (hν : ν = 1 ∨ ν = -1) : κ = N := by
+  have h := nearIntegral_indicator_core σ N κ d d' A₁ B₁ C₁ A₂ B₂ C₂ ν hd hd' hsum hprod hne
+    hD0 hd0 hA hB hC e1 e2 f1 f2
+  rcases hν with h1 | h1
+  · rw [h1, mul_one] at h; exact_mod_cast h.symm
+  · rw [h1] at h
+    have : (κ : K) + N = 0 := by rw [← h]; ring
+    have h0 : κ + N = 0 := by exact_mod_cast this
+    have hN : N = 0 := by omega
+    have hk : κ = 0 := by omega
+    rw [hN, hk]
 
 end AutoTQFT

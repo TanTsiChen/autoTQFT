@@ -32,7 +32,9 @@ deletion rule. Correct execution isolation takes precedence over space savings.
    default, selected experiment states with a list, or completed results with
    `[]`. It validates source evidence, omits unselected arrays before copying,
    reopens the independent destination, then publishes it. Original owners
-   remain untouched. This operation does not migrate pending jobs.
+   remain untouched. The destination must be outside all original owners,
+   including referenced C output and historical-state directories. This
+   operation does not migrate pending jobs.
 4. A small packaging record distinguishes deliberately omitted states from
    missing or corrupt retained states. Existing scientific bindings and IDs
    stay unchanged. Result analysis, comparison and feedback remain available;
@@ -53,7 +55,7 @@ or model-specific retention policy.
 
 ## Validation scope
 
-All 285 focused tests passed in 185.536 seconds:
+All 286 focused tests passed in 191.068 seconds:
 
 ```sh
 python -B -m unittest -f \
@@ -75,7 +77,8 @@ pass results-only evidence through comparison and proposer feedback. The
 category in the last transport control is a fixture; it does not qualify a
 physical phase or category theorem.
 
-Adverse controls include occupied invocation roots, process loss, stale
+Adverse controls include occupied invocation roots, nested export destinations
+(including path aliases and referenced owners), process loss, stale
 checkpoints, interrupted writes, corrupted or absent unmeasured historical
 states, copy corruption before publication, lost source snapshots and ordinary
 copy fallback. Collection still streams original arrays without deserializing
@@ -97,10 +100,14 @@ release complete. No long scientific E2E is started for this bounded change.
   remain in the creator's local work-unit output, outside the checkout.
 - Source/environment: the isolated PR commit and the qualified runtime above;
   machine-local activation and credentials are not repository configuration.
-- Validation and failures: the 285-test final focused run above passed.
+- Validation and failures: the 286-test final focused run above passed.
   Development exposed test instrumentation assumptions about host location
   reads; those controls now distinguish location resolution from scientific
   evidence, while retaining the single streamed-array check.
+  A subsequent public-API probe caught a destination inside a referenced C
+  owner reaching recursive copying. Publication was stopped before pushing;
+  the common owner-containment check and actual C/history regression now reject
+  it before writes. The fixed head requires a fresh ordinary publication gate.
 - Consumers: no existing scientific campaign or other session's owner is
   retired by this delivery. A receiver must name any ongoing state dependency.
 - Temporary material: each focused test owns and cleans its disposable studies,

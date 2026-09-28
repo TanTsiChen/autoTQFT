@@ -827,6 +827,11 @@ publishes an independent archive of the complete accepted scientific results:
 - `retain_states=[]` retains results without state arrays. All pending jobs
   must first be collected before making an explicit retention selection.
 
+The destination must be outside the study and every referenced original owner,
+including C outputs, source snapshots and historical frames. Check canonical
+paths before creating staging directories, so aliases cannot produce a nested
+export or recursive copying.
+
 The exporter validates the original results and supplied states before making
 the selection, copies retained arrays directly, and reopens the destination
 before publication. It never copies an omitted array merely to delete it.

@@ -434,8 +434,15 @@ def export_numerical(run, output, physical, *, stage='analysis', retain_states=N
     """
     from autotqft.realization.resource_read import copy_file
     root, output = storage.study_root(run), Path(output).absolute()
-    if output.exists() or output.is_symlink() or output.is_relative_to(root) or output.is_relative_to(Path(run).absolute()):
-        raise ValueError('Export to a fresh directory outside the original study.')
+    owners = {root.resolve(), Path(run).resolve()}
+    # Referenced C outputs, sources and history are also original owners. A
+    # nested destination is not independent and can recursively copy itself.
+    for kind in ('jobs', 'sources', 'frames'):
+        for key in storage.locations(root).get(kind, {}):
+            owners.add(storage.locate(root, kind, key, '').resolve())
+    if (output.exists() or output.is_symlink() or
+            any(output.resolve().is_relative_to(owner) for owner in owners)):
+        raise ValueError('Export to a fresh directory outside all original numerical owners.')
     study = reopen_numerical(run, physical, stage=stage)
     ledger_path = Path(run)/'worker/ledger.json'
     ledger = json.loads(read_file(ledger_path.parent, ledger_path.name))['numerical_study']

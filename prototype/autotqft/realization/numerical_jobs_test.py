@@ -240,6 +240,31 @@ class JobsTest(unittest.TestCase):
         self.assertEqual((occupied.run_root/'worker/ledger.json').read_bytes(), original)
         self.assertEqual(reopen_numerical(occupied.run_root, occupied.numerical_session.document), expected)
 
+    def test_export_cannot_nest_inside_referenced_original_owners(self):
+        from autotqft.realization.study_handoff import export_numerical
+        task, receipt, worker = self.solved_checkpoint()
+        expected = self.finish(worker)
+        physical = worker.numerical_session.document
+        original = numerical.experiment(worker.numerical_session, 'p0001').root.parent
+        job = numerical.storage.locate(worker.numerical_session.root, 'jobs', 'p0001', '')
+        alias = self.root/'original-output-alias'
+        alias.symlink_to(original, target_is_directory=True)
+        for owner in (worker.run_root, original, job/'source', alias):
+            with self.subTest(owner=owner.name), \
+                 patch('autotqft.realization.study_handoff.shutil.copytree', side_effect=AssertionError('Must reject before copying')), \
+                 self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                export_numerical(worker.run_root, owner/'nested-export', physical)
+            self.assertFalse((owner/'nested-export').exists())
+        self.assertEqual(reopen_numerical(worker.run_root, physical), expected)
+        _, _, _, history_worker, history = self.historical_control('dense')
+        expected = self.finish(history_worker)
+        physical = history_worker.numerical_session.document
+        original = numerical.storage.frame_sources(history_worker.numerical_session.root, history)['history/s0001/p0001']
+        with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+            export_numerical(history_worker.run_root, original/'nested-export', physical, retain_states=[])
+        self.assertFalse((original/'nested-export').exists())
+        self.assertEqual(reopen_numerical(history_worker.run_root, physical), expected)
+
     def historical_control(self, method, *, portable=False, text_only=False):
         """Unmeasured history: reading derived measurements must not mask storage defects."""
         from autotqft.realization.study_handoff import study_history

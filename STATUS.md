@@ -799,7 +799,7 @@ The [numerical result/state lifecycle](docs/reports/numerical-state-lifecycle-20
 now keeps one owner for unfinished research and exports complete scientific
 results with explicitly selected ED/MPS states. Occupied continuations and
 missing retained evidence are refused; results-only archives remain readable
-by comparison and feedback. All 285 affected dynamic controls pass, including
+by comparison and feedback. All 286 affected dynamic controls pass, including
 actual sparse ED, native MPS and C execution. This is the numerical-only
 replacement for closed, unmerged PR #95; independent receiving remains open.
 It does not complete autonomous benchmark qualification or the numerical

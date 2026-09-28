@@ -3158,6 +3158,9 @@ explicit list keeps the chosen current or historical experiment IDs. Use
 evidence, checks the independent archive and returns the retained/omitted IDs
 and omitted logical array bytes. That byte count is not measured reclaimed
 disk space. The original study and C pool are unchanged.
+Choose a destination outside all original owners, including referenced C jobs,
+source snapshots and historical state directories; aliases are resolved before
+this check. An archive inside an owner is not an independent retirement copy.
 
 Before retiring an original owner, collect its jobs, check whether measurements,
 warm starts or other sessions still need its states, and move those consumers

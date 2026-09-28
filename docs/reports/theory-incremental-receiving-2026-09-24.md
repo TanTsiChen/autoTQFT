@@ -13,6 +13,22 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
+### General coefficient-field owner delta — 2026-09-28
+
+The [whole-algorithm replacement](p1r-release-target-review-2026-09-21.md#one-general-coefficient-field-constructor--2026-09-28)
+over `6f50afdd` makes generic completion/comparison use the existing general
+relative-extension constructor after the cyclotomic preference misses. Receive
+`CoefficientFields.jl` and its affected controls together; the old primitive
+candidate search and exclusive controls retire. Optional checked arithmetic
+proposals, exact descriptor replay and complete equations remain. No category
+schema, numerical representation, DB migration or new model campaign is needed.
+
+Four native suites and both pre-change comparison-certificate reads pass,
+including the public noncyclotomic multiplicity-two pair and full F-to-R
+completion. The receiver checks its affected ordinary completion/comparison
+consumer and retained reads, then records the accepting source. No accepting
+commit, general speedup, new scientific class or remote publication is claimed.
+
 ### Method-record and stop-feedback delta — 2026-09-28
 
 The [record-owner replacement](method-development-loop-2026-09-17.md#one-method-record-owner-and-readable-stops--2026-09-28)

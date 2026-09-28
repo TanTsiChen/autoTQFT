@@ -222,7 +222,11 @@ not parallel acceptance frameworks:
 - Generic exact fusion and braiding equations in `Verify.jl`, including
   domain, explicit units, rigidity, F invertibility and both hexagons.
 - Optional checked coefficient fields change arithmetic only. Every faithful
-  embedding, actual value and required conjugate is checked.
+  embedding, actual value and required conjugate is checked. One general
+  relative-extension constructor also owns the fallback for scalar completion
+  and matrix comparison after their cyclotomic preference misses. Recorded
+  field descriptors rebuild their exact embeddings independently of that
+  producer choice; the separate primitive-candidate search has retired.
 - Complete splitting bases can discharge all pentagons through checked tree
   equations. Absent/false optional basis premises keep the generic route;
   backend failure is not a mathematical refutation or a safe fallback.

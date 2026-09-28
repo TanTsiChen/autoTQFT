@@ -152,8 +152,11 @@ Variables, per nonzero target fusion space `(a,b,c)` with `n = N_A^{ab}_c`
    implicit canonical identity);
 3. braided profile: `R_A-block · U^{ba}_c - U^{ab}_c · R_B^sigma-block = 0`;
 4. one variable `z` with the minimal polynomial of the exact coefficient
-   field generator (the released `coefficient_home` route: `cyclotomic@v1`
-   with its complete `embedded_primitive@v1` fallback). Every exact F/R value
+   field generator (`coefficient_home` prefers `cyclotomic@v1`, then uses
+   the general exact relative-extension constructor). The resulting simple
+   field descriptor still records its minimal polynomial and exact embedded
+   root; descriptor replay does not depend on the construction algorithm.
+   Every exact F/R value
    is mapped losslessly to a polynomial in `z`; the whole system lives in
    `QQ[z, U, V]`.
 

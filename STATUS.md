@@ -146,8 +146,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **448 executable sources /212,158 lines**, including
-tests, against **300 /120,000**. The outstanding **148-file /92,158-line** gap has no
+The current census is **448 executable sources /211,899 lines**, including
+tests, against **300 /120,000**. The outstanding **148-file /91,899-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R. Receiving PR #97 adds
@@ -156,6 +156,12 @@ matrix consumer avoids its additional 67-line parallel fixture. That avoided
 duplication is not a reduction from the preceding theory source.
 The method-record/stop repair adds a net 21 lines including its adverse controls;
 removing duplicate operational records is not physical source contraction.
+The [coefficient-field owner replacement](docs/reports/p1r-release-target-review-2026-09-21.md#one-general-coefficient-field-constructor--2026-09-28)
+retires the old primitive-candidate search in favour of the existing general
+relative-extension algorithm. Full F-to-R completion, matrix comparison and
+recorded-proof consumers pass; production loses 217 lines and the test-inclusive
+net contraction is 259 lines. This is an ownership simplification, not a proved
+general speedup, new category or whole-repository closeout.
 
 The [complete matrix-comparison operation](docs/reports/p1r-release-target-review-2026-09-21.md#one-complete-proved-parent-matrix-operation--2026-09-28)
 now owns runtime observation, decision and serialized-certificate replay in one

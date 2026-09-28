@@ -2477,3 +2477,71 @@ to local trash. No original DB, shared environment or other-owner source changes
 Conclude this unit; do not default to another R4 optimization or repeated model
 trial without a demonstrated release consumer. Useful high-rank/multiplicity
 research and whole-owner replacement/receiving remain the main work.
+
+## One general coefficient-field constructor — 2026-09-28
+
+Selected over further small metadata cuts or another known-case model trial:
+matrix verification already uses exact relative extensions, while generic
+completion/C7 retained a separate primitive-element candidate search. The
+bounded question was whether the existing constructor could own both, with
+complete consumers and recorded proofs preserved. Base: `6f50afdd`.
+
+Before production changes, one frozen source compared the old fallback with
+the entire relative-extension replacement, preserving cyclotomic preference,
+equations and inputs. The complete NF consumer uses rank-four/max-multiplicity-
+two A4 in a noncyclotomic cube-root gauge against its V4-twisted reference.
+Both routes verify the parents, exhaust both ring maps, return `DISTINCT` with
+two full-gauge unit-ideal certificates and replay their serialized results.
+Rational, nonintegral, degree-six and complex degree-twelve field/descriptor
+controls also pass. These are known controls, not new scientific classes.
+
+The whole cold processes, including field controls, take **36.55 /38.98 s**
+(old/replacement), maximum RSS **2,210,316,288 /2,064,449,536 bytes**, zero swaps.
+This does not establish a general speedup; different compilation/arithmetic
+paths also prevent interpreting the isolated pair times that way. It supports
+ownership simplification without a large observed whole-consumer regression.
+The probe's 600-second operational bound was not reached and has no mathematical
+meaning. No follow-up parameter search is scheduled by default.
+
+`coefficient_home` now uses the existing general relative construction after
+its cyclotomic preference misses. The separate `primitive_coefficient_home`
+producer and exclusive progress controls retire. Checked reduced/quadratic
+proposals remain distinct optional arithmetic shortcuts. `embedded_primitive`
+still describes a simple embedded field, not the retired search algorithm:
+minimal polynomial, selected root and exact coordinate reconstruction remain
+necessary scientific data. No schema, code lock, compatibility wrapper, DB
+conversion or Python/native control layer is added.
+
+| Complete control | Result /wall time | Maximum RSS |
+| --- | --- | --- |
+| Native `gate_test.jl`: exact fields, descriptor negatives, failed observers | PASS /49.27 s | 2,087,845,888 bytes |
+| `positive_completeness_test.jl`: F-to-R solving and complete witness replay | PASS /72.34 s | 3,198,435,328 bytes |
+| `verify_scalar_progress_test.jl`: actual nonintegral matrix field changes | PASS /51.71 s | 1,994,440,704 bytes |
+| `matrix_equivalence_parent_receipt_test.jl`: 190 controls, including the public noncyclotomic pair | PASS /93.78 s | 2,189,803,520 bytes |
+| Both pre-change serialized comparison certificates under the replacement | PASS /21.62 s | 1,317,879,808 bytes |
+
+All have zero swaps. The last row preserves all four selected input/result
+files byte-for-byte. The first three suites use `source.patch`; only the
+matrix test changes afterward in `source-final.patch`. Its first run exposed
+an earlier intentional enumeration poison interfering with the new replay,
+and a still-used test variable removed with the old control. Moving that
+process-global poison last and retaining the driver selector fixes the tests;
+the complete matrix suite and original reads then pass. The failed log/delta
+remain available. No mathematical acceptance check was disabled.
+Lifecycle coverage, 74 scientific references, 20 privacy self-tests, scoped
+privacy, task-ledger validation and diff checks also pass.
+
+Production loses **217 lines**, controls a net **42**, total **259 executable
+lines /zero files**. Census: **448 /211,899**. The remaining **148-file /91,899-
+line** whole-repository gap still lacks a sufficient owner-coordinated plan.
+This does not close M3, extend the category domain or replace actual receiving.
+The next allocation must address a real high-rank/multiplicity research or
+whole-owner gap, not automatically continue field tuning.
+
+`WORK/theory-coefficient-owner.kxGgfZ` retains bounded drivers, source deltas,
+comparison inputs/certificates and compressed success/failure logs. One existing
+92-MiB source and environment were reused; source stayed unchanged during each
+live run. Completed compute/observer close and the expanded source returns
+recoverably to its prior local-trash location. Original DBs, shared environments
+and other owners' worktrees are unchanged. No full G0/G1, new model campaign,
+remote publication or independent receiving is claimed.

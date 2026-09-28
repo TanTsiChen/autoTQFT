@@ -224,6 +224,205 @@ end
     end
 end
 
+@testset "matrix receipt-consuming C7" begin
+    mktempdir() do temporary
+        candidate_path = joinpath(temporary, "candidate.json")
+        reference_path = joinpath(temporary, "reference.json")
+        pair_path = joinpath(temporary, "pair.json")
+        twisted_path = joinpath(temporary, "twisted.json")
+        twisted_pair_path = joinpath(temporary, "twisted-pair.json")
+        cp(FIXTURE, candidate_path)
+        classification = JSON.parsefile(CLASSIFICATION_CERTIFICATE)
+        twisted_class = only([
+            row for row in classification["classes"]
+            if occursin("nontrivial", row["class_id"])])
+        write_json(twisted_path, twisted_class["representative_spec"])
+        reference = JSON.parsefile(FIXTURE)
+        reference["cat"] = "byte-distinct receipt-bound reference"
+        write_json(reference_path, reference)
+        pair = parent_pair(candidate_path, reference_path)
+        write_json(pair_path, pair)
+        twisted_pair = parent_pair(candidate_path, twisted_path)
+        write_json(twisted_pair_path, twisted_pair)
+
+        standalone_seconds = @elapsed standalone =
+            MatrixEquivalence.decide_pair(
+                candidate_path, reference_path, "fusion_category")
+        @test standalone["outcome"] == "EQUIVALENT"
+        @test standalone["proof_kind"] ==
+            "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"
+        standalone_distinct_seconds = @elapsed standalone_distinct =
+            MatrixEquivalence.decide_pair(
+                candidate_path, twisted_path, "fusion_category")
+        @test standalone_distinct["outcome"] == "DISTINCT"
+        @test standalone_distinct["proof_kind"] ==
+            "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION"
+
+        # A genuinely noncyclotomic matrix gauge reaches the public fallback,
+        # not a constructor injected by the test. Keep full parent verification,
+        # every ring map and serialized terminal replay in the same consumer.
+        ME = MatrixEquivalence
+        labels, unit, N, F, R = ME.Verify.load_spec_v2(FIXTURE)
+        gauge = Dict(space => Nemo.identity_matrix(ME.QQBAR, n) for (space,n) in N if n > 0)
+        gauge[("3", "3", "3")] = Nemo.matrix(ME.QQBAR,
+            [Nemo.root(ME.QQBAR(2),3) ME.QQBAR(1); ME.QQBAR(0) ME.QQBAR(1)])
+        changed_F, changed_R = MatrixPresentationFixtures.gauge_tables(labels,unit,N,F,R,gauge)
+        changed_path, changed_result = joinpath.(temporary, ("gauged.json", "gauged-result.json"))
+        write_json(changed_path, MatrixPresentationFixtures.exact_matrix_document(
+            JSON.parsefile(FIXTURE), changed_F, changed_R))
+        routes = String[]
+        changed = ME.decide_pair(changed_path, twisted_path, "fusion_category";
+            progress=(phase,kind,id,ordinal,count,state;message=nothing)->begin
+                phase=="COEFFICIENT_HOME_ROUTE" && state=="RETURNED" && push!(routes,id)
+            end)
+        @test "embedded-relative" in routes
+        @test changed["outcome"] == standalone_distinct["outcome"]
+        @test changed["proof_kind"] == standalone_distinct["proof_kind"]
+        @test length(changed["evidence"]["unit_ideal_certificates"]) == 2
+        write_json(changed_result, changed)
+        replay = MatrixEquivalencePersistedReplay.replay_serialized_pair(
+            changed_path, twisted_path, "fusion_category", changed_result
+        )
+        @test (replay["replay_state"], replay["detail"]) == ("EXACT_TERMINAL_REPLAY_VALID", "")
+
+        # Poison both endpoint-verification entrypoints after establishing the
+        # unchanged standalone oracle.  The parent-receipt route must still
+        # execute the complete pair proposition, proving it does not replay
+        # either endpoint's local predicates.
+        @eval MatrixEquivalence.Verify begin
+            function _verify_fusion_category_v2_loaded(_loaded)
+                error("receipt-consuming pair replayed fusion validity")
+            end
+            function _verify_braided_after_fusion_v2_loaded(_loaded)
+                error("receipt-consuming pair replayed braided validity")
+            end
+        end
+        receipt_seconds = @elapsed receipt_bound =
+            MatrixEquivalence.decide_proved_pair(
+                candidate_path, reference_path, "fusion_category", pair_path)
+        @test receipt_bound["outcome"] == standalone["outcome"]
+        @test receipt_bound["proof_kind"] == standalone["proof_kind"]
+        evidence = receipt_bound["evidence"]
+        @test evidence["proved_parent_receipt_mode"] === true
+        @test evidence["repeated_object_verification_skipped"] === true
+        @test evidence["global_quotient_claimed"] === false
+        @test evidence["parent_receipt_ids"] == [
+            "matrix-parent-receipt-a", "matrix-parent-receipt-b"]
+
+        receipt_distinct_seconds = @elapsed receipt_bound_distinct =
+            MatrixEquivalence.decide_proved_pair(
+                candidate_path, twisted_path, "fusion_category",
+                twisted_pair_path)
+        @test receipt_bound_distinct["outcome"] ==
+            standalone_distinct["outcome"]
+        @test receipt_bound_distinct["proof_kind"] ==
+            standalone_distinct["proof_kind"]
+        @test receipt_bound_distinct["evidence"][
+            "repeated_object_verification_skipped"] === true
+        @test length(receipt_bound_distinct["evidence"][
+            "unit_ideal_certificates"]) == 2
+
+        failed = MatrixEquivalence._decide_proved_pair(
+            candidate_path, twisted_path, "fusion_category", twisted_pair_path;
+            coefficient_home_constructor = (_values; progress = nothing) -> error(
+                "controlled coefficient conversion failure /private/control/field token=example-control\nprivate traceback"))
+        @test failed["outcome"] == "INDETERMINATE"
+        @test failed["proof_kind"] == "IMPLEMENTATION_FAILURE"
+        @test occursin("ErrorException: controlled coefficient conversion failure", failed["detail"])
+        @test !occursin("/private/", failed["detail"])
+        @test !occursin("example-control", failed["detail"])
+        @test !occursin("traceback", failed["detail"])
+        @test failed["subjects"] == receipt_bound_distinct["subjects"]
+        @test !haskey(failed["evidence"], "unit_ideal_certificates")
+        @test length(MatrixEquivalence.Verify.failure_detail(ErrorException("x"^1000))) < 360
+        malformed_path = joinpath(temporary, "malformed.json")
+        write(malformed_path, "{")
+        replay = MatrixEquivalencePersistedReplay.replay_pair_result(
+            malformed_path, reference_path, "fusion_category", receipt_bound_distinct)
+        @test replay["replay_state"] == "REPLAY_REJECTED"
+        @test occursin("SpecificationInputError", replay["detail"])
+        @test !occursin(temporary, replay["detail"])
+        @test isempty(replay["proof_replay"])
+
+        direct_with_injection = MatrixEquivalence._decide_proved_pair(
+            candidate_path, reference_path, "fusion_category", pair_path;
+            coefficient_home_constructor =
+                (_values; progress = nothing) ->
+                    error("direct witness unexpectedly built a field"))
+        @test direct_with_injection["outcome"] == "EQUIVALENT"
+        @test direct_with_injection["proof_kind"] ==
+            receipt_bound["proof_kind"]
+
+        experimental_output_path = mkdir(joinpath(temporary, "relative-pair"))
+        experimental_stdout_path = joinpath(
+            temporary, "relative-pair.stdout")
+        experimental_stderr_path = joinpath(
+            temporary, "relative-pair.stderr")
+        driver = joinpath(
+            @__DIR__, "matrix_equivalence_parent_receipt_driver.jl")
+        julia_command = Base.julia_cmd()
+        project_directory = dirname(Base.active_project())
+        expected_relative_route = MatrixEquivalence.CoefficientFields.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
+        command = `$julia_command --startup-file=no --history-file=no --project=$project_directory $driver $candidate_path $twisted_path fusion_category $twisted_pair_path $experimental_output_path $expected_relative_route`
+        process = open(experimental_stdout_path, "w") do stdout_handle
+            open(experimental_stderr_path, "w") do stderr_handle
+                run(pipeline(
+                    ignorestatus(command),
+                    stdout = stdout_handle,
+                    stderr = stderr_handle))
+            end
+        end
+        @test success(process)
+        if success(process)
+            experimental = JSON.parsefile(joinpath(experimental_output_path, "kernel.json"))
+            @test JSON.parsefile(joinpath(experimental_output_path, "runtime.json")) == ExactRuntimeProbe.observe_julia_runtime()
+            replay = JSON.parsefile(joinpath(experimental_output_path, "replay.json"))
+            @test replay["replay_state"] == "EXACT_TERMINAL_REPLAY_VALID"
+            @test replay["proof_replay"]["unit_fixing_based_ring_isomorphism_count_recomputed"] == 2
+            @test experimental["outcome"] ==
+                receipt_bound_distinct["outcome"]
+            @test experimental["proof_kind"] ==
+                receipt_bound_distinct["proof_kind"]
+            @test experimental["evidence"][
+                "nondefault_coefficient_home_experiment"] === true
+            @test experimental["evidence"][
+                "coefficient_home_construction_requested"] ==
+                expected_relative_route
+            @test experimental["evidence"][
+                "coefficient_home_construction_observed"] ==
+                expected_relative_route
+            @test experimental["evidence"][
+                "default_coefficient_home_route_changed"] === false
+            @test experimental["evidence"][
+                "scientific_process_runtime_attested"] === true
+            @test occursin(
+                "COEFFICIENT_HOME_RELATIVE_MERGE",
+                read(experimental_stderr_path, String))
+        end
+
+        forged = deepcopy(pair)
+        forged["body"]["members"][1]["subject"]["sha256"] =
+            repeat("0", 64)
+        forged_path = joinpath(temporary, "forged-pair.json")
+        write_json(forged_path, forged)
+        rejected = MatrixEquivalence.decide_proved_pair(
+            candidate_path, reference_path, "fusion_category", forged_path)
+        @test rejected["outcome"] == "INPUT_INVALID"
+        @test rejected["proof_kind"] ==
+            "PROVED_PARENT_PAIR_CONTRACT_FAILURE"
+
+        println(
+            "matrix parent-receipt differential: standalone=",
+            round(standalone_seconds; digits = 3), "s receipt-bound=",
+            round(receipt_seconds; digits = 3), "s; distinct standalone=",
+            round(standalone_distinct_seconds; digits = 3),
+            "s receipt-bound=",
+            round(receipt_distinct_seconds; digits = 3), "s")
+    end
+end
+
+# These sentinels intentionally replace methods in the separate replay module.
+# Run them last: ordinary negative-certificate replay still needs enumeration.
 @testset "supplied full matrix witnesses bypass search, not F/R or invertibility" begin
     ME = MatrixEquivalencePersistedReplay.MatrixEquivalence
     Q = Nemo.QQBarField()
@@ -326,195 +525,5 @@ end
                 @test result["proof_kind"] == "WITNESS_REPLAY_FAILED"
             end
         end
-    end
-end
-
-@testset "matrix receipt-consuming C7" begin
-    mktempdir() do temporary
-        candidate_path = joinpath(temporary, "candidate.json")
-        reference_path = joinpath(temporary, "reference.json")
-        pair_path = joinpath(temporary, "pair.json")
-        twisted_path = joinpath(temporary, "twisted.json")
-        twisted_pair_path = joinpath(temporary, "twisted-pair.json")
-        cp(FIXTURE, candidate_path)
-        classification = JSON.parsefile(CLASSIFICATION_CERTIFICATE)
-        twisted_class = only([
-            row for row in classification["classes"]
-            if occursin("nontrivial", row["class_id"])])
-        write_json(twisted_path, twisted_class["representative_spec"])
-        reference = JSON.parsefile(FIXTURE)
-        reference["cat"] = "byte-distinct receipt-bound reference"
-        write_json(reference_path, reference)
-        pair = parent_pair(candidate_path, reference_path)
-        write_json(pair_path, pair)
-        twisted_pair = parent_pair(candidate_path, twisted_path)
-        write_json(twisted_pair_path, twisted_pair)
-
-        standalone_seconds = @elapsed standalone =
-            MatrixEquivalence.decide_pair(
-                candidate_path, reference_path, "fusion_category")
-        @test standalone["outcome"] == "EQUIVALENT"
-        @test standalone["proof_kind"] ==
-            "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"
-        standalone_distinct_seconds = @elapsed standalone_distinct =
-            MatrixEquivalence.decide_pair(
-                candidate_path, twisted_path, "fusion_category")
-        @test standalone_distinct["outcome"] == "DISTINCT"
-        @test standalone_distinct["proof_kind"] ==
-            "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION"
-
-        # Poison both endpoint-verification entrypoints after establishing the
-        # unchanged standalone oracle.  The parent-receipt route must still
-        # execute the complete pair proposition, proving it does not replay
-        # either endpoint's local predicates.
-        @eval MatrixEquivalence.Verify begin
-            function _verify_fusion_category_v2_loaded(_loaded)
-                error("receipt-consuming pair replayed fusion validity")
-            end
-            function _verify_braided_after_fusion_v2_loaded(_loaded)
-                error("receipt-consuming pair replayed braided validity")
-            end
-        end
-        receipt_seconds = @elapsed receipt_bound =
-            MatrixEquivalence.decide_proved_pair(
-                candidate_path, reference_path, "fusion_category", pair_path)
-        @test receipt_bound["outcome"] == standalone["outcome"]
-        @test receipt_bound["proof_kind"] == standalone["proof_kind"]
-        evidence = receipt_bound["evidence"]
-        @test evidence["proved_parent_receipt_mode"] === true
-        @test evidence["repeated_object_verification_skipped"] === true
-        @test evidence["global_quotient_claimed"] === false
-        @test evidence["parent_receipt_ids"] == [
-            "matrix-parent-receipt-a", "matrix-parent-receipt-b"]
-
-        receipt_distinct_seconds = @elapsed receipt_bound_distinct =
-            MatrixEquivalence.decide_proved_pair(
-                candidate_path, twisted_path, "fusion_category",
-                twisted_pair_path)
-        @test receipt_bound_distinct["outcome"] ==
-            standalone_distinct["outcome"]
-        @test receipt_bound_distinct["proof_kind"] ==
-            standalone_distinct["proof_kind"]
-        @test receipt_bound_distinct["evidence"][
-            "repeated_object_verification_skipped"] === true
-        @test length(receipt_bound_distinct["evidence"][
-            "unit_ideal_certificates"]) == 2
-
-        failed = MatrixEquivalence._decide_proved_pair(
-            candidate_path, twisted_path, "fusion_category", twisted_pair_path;
-            coefficient_home_constructor = (_values; progress = nothing) -> error(
-                "controlled coefficient conversion failure /private/control/field token=example-control\nprivate traceback"))
-        @test failed["outcome"] == "INDETERMINATE"
-        @test failed["proof_kind"] == "IMPLEMENTATION_FAILURE"
-        @test occursin("ErrorException: controlled coefficient conversion failure", failed["detail"])
-        @test !occursin("/private/", failed["detail"])
-        @test !occursin("example-control", failed["detail"])
-        @test !occursin("traceback", failed["detail"])
-        @test failed["subjects"] == receipt_bound_distinct["subjects"]
-        @test !haskey(failed["evidence"], "unit_ideal_certificates")
-        @test length(MatrixEquivalence.Verify.failure_detail(ErrorException("x"^1000))) < 360
-        malformed_path = joinpath(temporary, "malformed.json")
-        write(malformed_path, "{")
-        replay = MatrixEquivalencePersistedReplay.replay_pair_result(
-            malformed_path, reference_path, "fusion_category", receipt_bound_distinct)
-        @test replay["replay_state"] == "REPLAY_REJECTED"
-        @test occursin("SpecificationInputError", replay["detail"])
-        @test !occursin(temporary, replay["detail"])
-        @test isempty(replay["proof_replay"])
-
-        relative_routes = String[]
-        relative_constructor = (values; progress = nothing) -> begin
-            home = MatrixEquivalence.CoefficientFields.relative_coefficient_home(
-                values; progress = progress)
-            push!(relative_routes, home.route)
-            home
-        end
-        relative_distinct = MatrixEquivalence._decide_proved_pair(
-            candidate_path, twisted_path, "fusion_category",
-            twisted_pair_path;
-            coefficient_home_constructor = relative_constructor)
-        expected_relative_route = MatrixEquivalence.CoefficientFields.
-            COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
-        @test relative_routes == [expected_relative_route]
-        @test relative_distinct["outcome"] ==
-            receipt_bound_distinct["outcome"]
-        @test relative_distinct["proof_kind"] ==
-            receipt_bound_distinct["proof_kind"]
-        @test length(relative_distinct["evidence"][
-            "unit_ideal_certificates"]) == 2
-
-        direct_with_injection = MatrixEquivalence._decide_proved_pair(
-            candidate_path, reference_path, "fusion_category", pair_path;
-            coefficient_home_constructor =
-                (_values; progress = nothing) ->
-                    error("direct witness unexpectedly built a field"))
-        @test direct_with_injection["outcome"] == "EQUIVALENT"
-        @test direct_with_injection["proof_kind"] ==
-            receipt_bound["proof_kind"]
-
-        experimental_output_path = mkdir(joinpath(temporary, "relative-pair"))
-        experimental_stdout_path = joinpath(
-            temporary, "relative-pair.stdout")
-        experimental_stderr_path = joinpath(
-            temporary, "relative-pair.stderr")
-        driver = joinpath(
-            @__DIR__, "matrix_equivalence_parent_receipt_driver.jl")
-        julia_command = Base.julia_cmd()
-        project_directory = dirname(Base.active_project())
-        command = `$julia_command --startup-file=no --history-file=no --project=$project_directory $driver $candidate_path $twisted_path fusion_category $twisted_pair_path $experimental_output_path $expected_relative_route`
-        process = open(experimental_stdout_path, "w") do stdout_handle
-            open(experimental_stderr_path, "w") do stderr_handle
-                run(pipeline(
-                    ignorestatus(command),
-                    stdout = stdout_handle,
-                    stderr = stderr_handle))
-            end
-        end
-        @test success(process)
-        if success(process)
-            experimental = JSON.parsefile(joinpath(experimental_output_path, "kernel.json"))
-            @test JSON.parsefile(joinpath(experimental_output_path, "runtime.json")) == ExactRuntimeProbe.observe_julia_runtime()
-            replay = JSON.parsefile(joinpath(experimental_output_path, "replay.json"))
-            @test replay["replay_state"] == "EXACT_TERMINAL_REPLAY_VALID"
-            @test replay["proof_replay"]["unit_fixing_based_ring_isomorphism_count_recomputed"] == 2
-            @test experimental["outcome"] ==
-                receipt_bound_distinct["outcome"]
-            @test experimental["proof_kind"] ==
-                receipt_bound_distinct["proof_kind"]
-            @test experimental["evidence"][
-                "nondefault_coefficient_home_experiment"] === true
-            @test experimental["evidence"][
-                "coefficient_home_construction_requested"] ==
-                expected_relative_route
-            @test experimental["evidence"][
-                "coefficient_home_construction_observed"] ==
-                expected_relative_route
-            @test experimental["evidence"][
-                "default_coefficient_home_route_changed"] === false
-            @test experimental["evidence"][
-                "scientific_process_runtime_attested"] === true
-            @test occursin(
-                "COEFFICIENT_HOME_RELATIVE_MERGE",
-                read(experimental_stderr_path, String))
-        end
-
-        forged = deepcopy(pair)
-        forged["body"]["members"][1]["subject"]["sha256"] =
-            repeat("0", 64)
-        forged_path = joinpath(temporary, "forged-pair.json")
-        write_json(forged_path, forged)
-        rejected = MatrixEquivalence.decide_proved_pair(
-            candidate_path, reference_path, "fusion_category", forged_path)
-        @test rejected["outcome"] == "INPUT_INVALID"
-        @test rejected["proof_kind"] ==
-            "PROVED_PARENT_PAIR_CONTRACT_FAILURE"
-
-        println(
-            "matrix parent-receipt differential: standalone=",
-            round(standalone_seconds; digits = 3), "s receipt-bound=",
-            round(receipt_seconds; digits = 3), "s; distinct standalone=",
-            round(standalone_distinct_seconds; digits = 3),
-            "s receipt-bound=",
-            round(receipt_distinct_seconds; digits = 3), "s")
     end
 end

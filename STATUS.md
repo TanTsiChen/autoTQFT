@@ -784,7 +784,10 @@ a pre-existing silent downgrade of missing historical states, and continuation
 that unnecessarily reads superseded task frames. The local repair unifies
 portable frame retention, records supplied-frame availability, validates copied
 historical bytes and leaves continuation/C connection with their actual inputs.
-Actual ED/MPS and C controls pass; final repair-head qualification is pending.
+On clean executable source `9bd9d7a6`, all 289 affected numerical/execution/
+handoff tests and the complete ordinary G0/G1 gate pass. Actual ED/MPS, C,
+independent export and continuation controls are included. The repair is local;
+remote receiving/publication remains separate.
 Earlier storage receiving does not establish complete independent export in
 these newly exposed cases or authorize further owner retirement.
 

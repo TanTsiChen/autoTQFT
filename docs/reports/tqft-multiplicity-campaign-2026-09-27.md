@@ -666,3 +666,30 @@ Verified presentations:
 | C2-SPT regauging | 8 | 1 | 2,623 | DISTINCT from D(S3) |
 
 All five passed their ribbon audits.
+
+## Session 22 (2026-09-28): near-group categories G + 2|G|, incomplete
+
+Run `tqft-mult-22-20260928-150909`, 16 of 16 slots, exit 0. The brief asked
+for Izumi's m = 2n near-group system to be derived from the Cuntz relations,
+checked against the controls, and then used on the open cases. The controls
+were Z3+6 (two conjugate categories exist) and the excluded Z2+4, Z4+8 and
+Z2xZ2+8. The open cases were Z5+10, Z6+12, Z7+14, Z8+16 and Z3xZ3+18.
+
+The outcome is incomplete. No category was reconstructed and no exclusion was
+proved. Even the Z3+6 control was not recovered, so every case, controls
+included, is UNRESOLVED. The session never derived the complete Izumi
+Section 10 system (the nontrivial flavour-character sectors, the Case I to III
+identification and the rho^2(T) constraints). It retained:
+
+- exact bicharacter and refinement enumeration for all nine groups;
+- period-three Fourier spectra;
+- trace, matrix-autocorrelation and rho^2(S_0) constraints derived from the
+  Cuntz relations, with exact word checks;
+- eight frontier Newton attempts at 240 digits, in which convergence of a
+  selected subsystem did not imply convergence of all retained equations.
+
+The trace and autocorrelation subsystem has exact witnesses even for the
+excluded controls, so on its own it cannot decide existence. The session's
+guess that a C* near-group G + 2|G| needs 3-torsion in G remains a conjecture
+that these runs did not strengthen. A successor needs the full Section 10
+system before it searches the frontier.

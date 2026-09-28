@@ -94,7 +94,9 @@ reports, but every new category crosses the same complete acceptance path.
 
 Python owns qualified rational, pointed-phase and common quadratic scalar
 verification/identity domains. Other domains, explicit identity deadlines and
-selected independent assurance retain native execution. The Julia scalar core is:
+selected independent assurance retain native execution. Python prepares the
+canonical N/source/Aut(N) context for every native identity and scalar-refinement
+call; Julia retains the exact F/R and refinement kernels. The Julia scalar core is:
 
 - `jl/scientific_local_verification_driver.jl` (selected scalar mode)
 - `jl/scalar_identity_driver.jl`

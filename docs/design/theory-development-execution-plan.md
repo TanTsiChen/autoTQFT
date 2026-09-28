@@ -142,12 +142,12 @@ combined candidate. Concrete high-rank/multiplicity scientific work remains
 eligible under the roadmap; it must not become a substitute for these finite
 release obligations or an automatic continuation of a completed case.
 
-The proposed Python primary-N cutover remains a [qualified feasibility
-study](../reports/p1r-release-target-review-2026-09-21.md#one-primary-n-context-feasibility--2026-09-28),
-not a required precursor to matrix research or a sufficient whole-P1-R plan.
-Select it only as a complete responsibility replacement with its actual
-deadline, refinement and independent consumers. No default scalar micro-cut,
-all-family implementation list or new audit registry follows from this plan.
+The [Python primary-N replacement](../reports/p1r-release-target-review-2026-09-21.md#one-primary-n-owner-across-identity-and-refinement--2026-09-28)
+unifies its singleton, batch and scalar-refinement consumers while preserving
+native exact F/R and independent qualification. Receive that responsibility
+change coherently; it is not a sufficient whole-P1-R plan or a prerequisite to
+matrix research. Do not turn it into another default scalar optimization queue,
+all-family implementation list or new audit registry.
 
 ## Scientific implementation audit
 

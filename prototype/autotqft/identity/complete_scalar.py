@@ -1,10 +1,11 @@
-"""Exact identity for one verified complete scalar fusion or braided category.
+"""Exact identities and refinements of complete scalar categories.
 
 The caller must already hold an ordinary exact PROVED verdict for the same
-frozen complete N/F or N/F/R bytes. This owner validates the exact input shape and
-identity binding, then computes the scalar SP2 orbit identity.  It does not
-re-prove pentagon or hexagon validity and grants no census, novelty, admission,
-release, writer, or product authority.
+frozen complete N/F or N/F/R bytes for an identity operation. This owner validates
+shape and binding, then computes the scalar SP2 orbit without re-proving
+coherence. The refinement operation additionally verifies its parent and all
+children. Neither operation grants census, novelty, admission, release, writer
+or product authority.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ import math
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -266,24 +268,36 @@ def _run_kernel(spec_raw, environment, *, fusion_only=False, spec):
         kernel = _python_kernel(spec, fusion_only=fusion_only, single_input=True)
         if kernel is not None:
             return kernel
+    return _run_single_native(spec_raw, environment,
+        profile="fusion_category" if fusion_only else "braided_fusion_category", budget=budget)
+
+
+def _run_single_native(spec_raw, environment, *, profile, budget):
     with tempfile.TemporaryDirectory(
             prefix="autotqft-causal-survivor-identity-") as temporary:
         path = os.path.join(temporary, "survivor.spec.json")
         with open(path, "xb") as handle:
             handle.write(spec_raw)
         return _run_native(
-            [path] + (["fusion_category"] if fusion_only else []), environment,
+            [path, profile], environment,
             budget=budget)
 
 
 def _run_native(arguments, environment, *, budget):
-    """One native transport for single and complete batched identity work."""
+    """One deadline for canonical N preparation and the native exact kernel.
+
+The Python child replaces itself with Julia, preserving its process group
+and the existing parent's deadline; there is no second supervisor or callback.
+"""
     deadline = None if budget is None else time.monotonic() + budget
     try:
         command = PROCESS.configured_julia_command(
             environment, JULIA_DRIVER, *arguments, repo=_REPO, deadline=deadline)
+        command = [sys.executable, "-B", "-m", "autotqft.identity.complete_scalar",
+                   "--prepare-native", CI.canonical_json({
+                       "arguments": arguments, "command": command})]
         completed = PROCESS.capture_process(
-            command, repo=_REPO, environment=environment, deadline=deadline,
+            command, repo=_PROTOTYPE, environment=environment, deadline=deadline,
             text=True, stderr=None)
     except (TypeError, ValueError) as exc:
         raise CompleteScalarIdentityUnavailable(
@@ -305,6 +319,61 @@ def _run_native(arguments, environment, *, budget):
         raise CompleteScalarIdentityDisagreement(
             "the exact survivor identity process emitted invalid JSON") from exc
     return kernel
+
+
+def _prepare_native(arguments, command):
+    """Private transport: prepare layouts from the staged specs, then exec Julia.
+
+No caller-supplied canonical context is accepted by the public identity API.
+The parent owns input validation, temporary files and process cancellation.
+"""
+    batched = arguments[0] == "--batch"
+
+    def context(path, index=1, total=1, unit_id="subject"):
+        def observe(state):
+            try:
+                event = dict(schema="scientific-operational-progress-event@v1-candidate",
+                    lane="sp2_identity_batch" if batched else "scalar_identity",
+                    context="BATCH_KERNEL" if batched else "ONE_COMPLETE_CATEGORY",
+                    phase="CANONICAL_ORBIT_CONTEXT", state=state,
+                    unit_kind="EXACT_N_GROUP", unit_id=unit_id,
+                    unit_ordinal=index, unit_count=total,
+                    scientific_authority=False, execution_authority=False,
+                    resume_authority=False, standalone_authority=False)
+                print("AUTOTQFT_PROGRESS " + CI.canonical_json(event), file=sys.stderr, flush=True)
+            except Exception:
+                pass
+        observe("STARTED")
+        try:
+            spec = CI.loads_exact_json(Path(path).read_text(encoding="utf-8"))
+            result = SPINE.canonical_based_ring_context(
+                spec["labels"], spec["unit"], [row for row in spec["N"] if row[3]])
+        except BaseException:
+            observe("FAILED")
+            raise
+        observe("RETURNED")
+        return result
+
+    if batched:
+        path = Path(arguments[1])
+        request = CI.loads_exact_json(path.read_text(encoding="utf-8"))
+        groups = request["n_groups"]
+        for index, group in enumerate(groups, 1):
+            group["layout"] = context(group["items"][0]["spec_path"],
+                                      index, len(groups), group["n_identity_id"])
+        prepared = path.with_name("prepared-request.json")
+        with prepared.open("xb") as stream:
+            stream.write(CI.canonical_bytes(request))
+        command = [os.fspath(prepared) if value == os.fspath(path) else value for value in command]
+    else:
+        path = Path(arguments[0]).with_name("canonical-layout.json")
+        with path.open("xb") as stream:
+            stream.write(CI.canonical_bytes(context(arguments[0])))
+        command = command + ["--canonical-layout", os.fspath(path)]
+    # -m starts at this owner's prototype root, independently of PYTHONPATH.
+    # Preserve the configured native command's original repository cwd.
+    os.chdir(_REPO)
+    os.execvpe(command[0], command, os.environ)
 
 
 def _labelled_n(spec):
@@ -774,6 +843,20 @@ def compute_complete_scalar_fusion_identity(spec_raw, environment=None):
     return _validate_fusion_subject(spec, subject)
 
 
+def compute_scalar_refinements(spec_raw, environment=None):
+    """Verify a complete scalar N/F/R parent and compute both finite child sets.
+
+Python owns complete canonical N preparation; native exact mathematics owns
+the parent checks, pivotal/balanced solutions, quotients and lineage. The
+returned ordinary exact data are not a category receipt or a database write.
+No caller-provided canonical layout or context is accepted.
+"""
+    clean = _identity_environment(environment)
+    budget = wall_budget_seconds(clean)
+    _validated_complete_spec(spec_raw)
+    return _run_single_native(spec_raw, clean, profile="scalar_refinements", budget=budget)
+
+
 def validate_complete_scalar_braided_identity_kernel(spec_raw, kernel):
     """Validate one stored SP2 kernel for an upstream-verified exact spec."""
     spec = _validated_complete_spec(spec_raw)
@@ -799,3 +882,10 @@ def compute_complete_scalar_braided_identity(
     kernel = compute_complete_scalar_braided_identity_kernel(
         spec_raw, environment, stage_observer=stage_observer)
     return kernel["semantic_subject"]
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] != "--prepare-native":
+        raise SystemExit("internal identity transport; use the public Python identity functions")
+    _request = CI.loads_exact_json(sys.argv[2])
+    _prepare_native(_request["arguments"], _request["command"])

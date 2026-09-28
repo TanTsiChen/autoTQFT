@@ -349,8 +349,11 @@ irrelevant and any omitted, repeated, extra, or table-absent coordinate
 rejects certification. It then recomputes the fusion and braided parent
 stabilizers, the forgetful inclusion, every raw-child action edge, and every
 orbit-lineage target. The verifier independently owns complete Smith counts
-and the Drinfeld formula. `ScalarRefinements.scalar_refinements` composes those
-proof surfaces after complete parent verification. Its direct return binds
+and the Drinfeld formula. The public
+`identity.complete_scalar.compute_scalar_refinements` prepares canonical N
+with `identity.spine`; the internal `ScalarRefinements.scalar_refinements`
+kernel composes those proof surfaces after complete parent verification.
+Its direct return binds
 complete exact F/R parent envelopes and child identities to the complete
 coordinate, classification, partition and lineage calculation. It neither
 writes a bundle nor mints a second identity for that calculation.

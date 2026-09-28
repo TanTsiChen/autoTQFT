@@ -26,9 +26,12 @@ worker. The modes retain different typed failure and parent-binding boundaries.
 The shared verification driver's scalar mode parses a complete scalar spec
 and checks the declared based-ring, pentagon and hexagon predicates through
 `ClosedScalar.jl`; the separate scalar driver is retired. `scalar_identity_driver.jl`
-computes the exact scalar SP2 identity for the same complete spec. The drivers,
-progress helper, and runtime probe expose verdict-inert observations; they do
-not change a scientific outcome.
+computes the exact scalar SP2 identity for the same complete spec, consuming
+the canonical N layout prepared by Python. Its refinement profile also performs
+complete parent and child checks; use the public Python refinement operation
+in the [operating guide](../../docs/INSTALL_AND_OPERATE.md), not a supplied layout.
+The drivers, progress helper, and runtime probe expose verdict-inert observations;
+they do not change a scientific outcome.
 
 The shared Python closed-object owner also selects the general fusion/braided
 and matrix kernel in `Verify.jl`. Both native kernels share `SpecIO.jl` for

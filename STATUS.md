@@ -166,8 +166,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **448 executable sources /212,251 lines**, including
-tests, against **300 /120,000**. The outstanding **148-file /92,251-line** gap has no
+The current census is **449 executable sources /211,907 lines**, including
+tests, against **300 /120,000**. The outstanding **149-file /91,907-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;
@@ -205,12 +205,14 @@ the test-inclusive net reduction is 74 lines. Complete consumer costs are
 essentially unchanged; this is not new high-rank capability or whole P1-R closure.
 The cyclic-twisted input increment adds three production and nineteen test lines,
 reusing existing owners; capability qualification is not physical contraction.
-The [primary N-context comparison](docs/reports/p1r-release-target-review-2026-09-21.md#one-primary-n-context-feasibility--2026-09-28)
-supports a single Python canonicalization boundary, but the complete production
-cutover is not implemented. Its adjacent native-deadline repair reuses the
-existing process owner; together with discriminating controls it adds 34 lines,
-not a contraction. The twisted S3 full-identity diagnostic remains unresolved,
-without invalidating its complete category or creating a release blocker.
+The [primary N-owner replacement](docs/reports/p1r-release-target-review-2026-09-21.md#one-primary-n-owner-across-identity-and-refinement--2026-09-28)
+unifies singleton, batch and scalar-refinement preparation under Python, with
+native exact F/R kernels and independent mathematical controls retained.
+Preparation and native execution share the existing process deadline; later
+Python result validation has no new whole-call timeout guarantee. The earlier
+twisted S3 full-identity diagnostic remains unresolved, without invalidating its
+complete category or becoming a release blocker. This is an ownership change,
+not a general speedup, new high-rank category or independent receiving.
 The [coefficient-field owner replacement](docs/reports/p1r-release-target-review-2026-09-21.md#one-general-coefficient-field-constructor--2026-09-28)
 retires the old primitive-candidate search in favour of the existing general
 relative-extension algorithm. Full F-to-R completion, matrix comparison and

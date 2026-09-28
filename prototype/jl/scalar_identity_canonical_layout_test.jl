@@ -1,8 +1,8 @@
 #!/usr/bin/env julia
 
-# Exactness of the pruned based-ring canonical layout.
+# Independent exactness checks of the production Python canonical layout.
 #
-# The pruned `_canonical_based_ring_layout` must return the same payload as
+# The production layout must return the same payload as
 # the exhaustive `_canonical_based_ring_layout_exhaustive` (the true
 # lexicographic minimum over the unit/duality layout space and the number of
 # relabelings attaining it), its `automorphism_order` must equal the order
@@ -14,6 +14,8 @@ include(joinpath(@__DIR__, "src", "ScalarIdentity.jl"))
 
 using .SpecIO
 using .ScalarIdentity
+include(joinpath(@__DIR__, "scalar_identity_test_layouts.jl"))
+const L = ScalarIdentityTestLayouts
 
 # Independent exhaustive reference, outside the ordinary identity kernel.
 function _exact_permutations(values::Vector{T}) where {T}
@@ -385,7 +387,7 @@ end
 
 function check_case(name, labels, unit, multiplicities)
     rows = fusion_rows(multiplicities)
-    pruned = ScalarIdentity._canonical_based_ring_layout(labels, unit, rows)
+    pruned = L.layout(labels, unit, rows)
     exhaustive = _canonical_based_ring_layout_exhaustive(
         labels, unit, rows)
     assert_payload_equal(name, pruned.payload, exhaustive.payload)
@@ -394,17 +396,6 @@ function check_case(name, labels, unit, multiplicities)
     pruned.payload["automorphism_order"] == length(automorphisms) || error(
         "$(name): automorphism_order $(pruned.payload["automorphism_order"])" *
         " != |Aut| $(length(automorphisms))")
-    # The automorphism group found by the layout search must be the same
-    # set as the one found by `_ring_automorphisms`.
-    domain = ScalarIdentity._based_ring_layout_domain(labels, unit, rows)
-    layout_automorphisms, _ =
-        ScalarIdentity._based_ring_layout_automorphisms(domain)
-    layout_set = Set(
-        Dict(domain.labels[l] => domain.labels[automorphism[l]]
-             for l in 1:domain.rank)
-        for automorphism in layout_automorphisms)
-    layout_set == Set(automorphisms) ||
-        error("$(name): automorphism groups differ")
     # canonical_to_source must be a minimizer: relabeling the source
     # through it reproduces the canonical rows.
     source_to_canonical = Dict(
@@ -426,7 +417,7 @@ function check_case(name, labels, unit, multiplicities)
     # Label-order independence of the canonical payload.
     for seed in (7, 91)
         shuffled = shuffled_presentation(labels, unit, multiplicities, seed)
-        shuffled_pruned = ScalarIdentity._canonical_based_ring_layout(
+        shuffled_pruned = L.layout(
             shuffled[1], shuffled[2], fusion_rows(shuffled[3]))
         assert_payload_equal(
             "$(name) shuffled $(seed)", shuffled_pruned.payload,
@@ -438,7 +429,7 @@ function check_case(name, labels, unit, multiplicities)
         "  $(name): rank=$(length(labels)) " *
         "pairs=$(pruned.payload["dual_pair_count"]) " *
         "aut=$(pruned.payload["automorphism_order"]) " *
-        "nodes=$(pruned.search_nodes) pruned==exhaustive")
+        "Python==exhaustive")
     pruned
 end
 
@@ -483,7 +474,7 @@ end
 # Rank 16: the group ring of Z2^4 (15 mutually tied self-dual labels).
 labels, unit, multiplicities = abelian_group_ring((2, 2, 2, 2))
 rows = fusion_rows(multiplicities)
-elapsed = @elapsed layout = ScalarIdentity._canonical_based_ring_layout(
+elapsed = @elapsed layout = L.layout(
     labels, unit, rows)
 layout.payload["rank"] == 16 || error("Z2^4: wrong rank")
 layout.payload["automorphism_order"] == 20160 ||
@@ -493,7 +484,7 @@ length(layout.payload["canonical_cell_vector"]) == 15^3 ||
     error("Z2^4: wrong cell-vector length")
 shuffled = shuffled_presentation(labels, unit, multiplicities, 2026)
 shuffled_elapsed = @elapsed shuffled_layout =
-    ScalarIdentity._canonical_based_ring_layout(
+    L.layout(
         shuffled[1], shuffled[2], fusion_rows(shuffled[3]))
 assert_payload_equal("Z2^4 shuffled", shuffled_layout.payload, layout.payload)
 shuffled_layout.canonical_automorphisms == layout.canonical_automorphisms ||
@@ -502,8 +493,7 @@ length(unique(layout.canonical_automorphisms)) == 20160 ||
     error("Z2^4: incomplete or duplicated canonical action")
 println(
     "  Z2^4: rank=16 aut=$(layout.payload["automorphism_order"]) " *
-    "nodes=$(layout.search_nodes) elapsed=$(round(elapsed; digits = 3))s " *
-    "shuffled_nodes=$(shuffled_layout.search_nodes) " *
+    "elapsed=$(round(elapsed; digits = 3))s " *
     "shuffled_elapsed=$(round(shuffled_elapsed; digits = 3))s")
 
 println(

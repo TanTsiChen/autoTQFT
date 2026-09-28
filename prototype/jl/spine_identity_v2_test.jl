@@ -5,6 +5,8 @@
 include(joinpath(@__DIR__, "src", "SpecIO.jl"))
 include(joinpath(@__DIR__, "src", "ScalarIdentity.jl"))
 using .ScalarIdentity
+include(joinpath(@__DIR__, "scalar_identity_test_layouts.jl"))
+const L = ScalarIdentityTestLayouts
 import JSON, Nemo
 
 function zzmatrix(rows)
@@ -118,14 +120,14 @@ f_signature = String(controls["canonical_f_orbit_signature"])
 joint_signature =
     String(controls["canonical_joint_fr_orbit_signature"])
 
-based_ring = ScalarIdentity._mint_based_ring_identity(
+based_ring = L.based_ring_identity(
     labels, unit, N)
 @assert based_ring["id"] == controls["expected"]["BR"]
 
 f = ScalarIdentity._mint_spine_identity(
     "F", based_ring; f_signature = f_signature)
 f_reordered = ScalarIdentity._mint_spine_identity(
-    "F", ScalarIdentity._mint_based_ring_identity(labels, unit, reverse(N));
+    "F", L.based_ring_identity(labels, unit, reverse(N));
     f_signature = f_signature)
 @assert f == f_reordered
 renamed_N = Any[]
@@ -138,7 +140,7 @@ for row in reverse(N)
     ])
 end
 f_renamed = ScalarIdentity._mint_spine_identity(
-    "F", ScalarIdentity._mint_based_ring_identity(["z", "1"], "1", renamed_N);
+    "F", L.based_ring_identity(["z", "1"], "1", renamed_N);
     f_signature = f_signature)
 @assert f == f_renamed
 @assert f["domain"] == "autotqft.spine.f@equivalence-v1"
@@ -163,7 +165,7 @@ z3_N = Any[
     Any["b", "a", "1", 1],
     Any["b", "b", "a", 1],
 ]
-z3 = ScalarIdentity._mint_based_ring_identity(
+z3 = L.based_ring_identity(
     ["1", "a", "b"], "1", z3_N)
 rename = Dict("1" => "1", "a" => "v", "b" => "u")
 z3_renamed_N = Any[]
@@ -175,7 +177,7 @@ for row in reverse(z3_N)
         row[4],
     ])
 end
-@assert ScalarIdentity._mint_based_ring_identity(
+@assert L.based_ring_identity(
     ["u", "1", "v"], "1", z3_renamed_N) == z3
 @assert z3["payload"]["automorphism_order"] == 2
 
@@ -211,9 +213,9 @@ for a in z3_labels[2:end], b in z3_labels[2:end]
     z3_R[(a, b, c)] =
         zeta3^(z3_exponent[a] * z3_exponent[b])
 end
-z3_context = ScalarIdentity._orbit_context(
+z3_context = L.orbit_context(
     z3_labels, "1", z3_N)
-z3_reordered_context = ScalarIdentity._orbit_context(
+z3_reordered_context = L.orbit_context(
     ["b", "1", "a"], "1", reverse(z3_N))
 @assert length(z3_context.automorphisms) == 2
 @assert z3_context.canonical_to_source !=
@@ -269,9 +271,9 @@ ising_R = Dict{NTuple{3,String},Nemo.QQBarFieldElem}(
     ("sigma", "psi", "sigma") => -zeta16^4,
     ("psi", "sigma", "sigma") => -zeta16^4,
 )
-context = ScalarIdentity._orbit_context(
+context = L.orbit_context(
     ising_labels, "1", ising_N)
-reordered_context = ScalarIdentity._orbit_context(
+reordered_context = L.orbit_context(
     ["psi", "1", "sigma"], "1", reverse(ising_N))
 ising_f_signature = ScalarIdentity._f_orbit_signature(ising_F, context).serialized
 ising_joint_signature = ScalarIdentity._joint_orbit_signature(
@@ -392,7 +394,7 @@ renamed_ising_R =
     Dict{NTuple{3,String},Nemo.QQBarFieldElem}(
         ntuple(index -> rename_ising[key[index]], 3) => value
         for (key, value) in ising_R)
-renamed_context = ScalarIdentity._orbit_context(
+renamed_context = L.orbit_context(
     ["p", "vac", "s"], "vac", renamed_ising_N)
 for signature in ((table, ctx) -> ScalarIdentity._f_orbit_signature(table, ctx).serialized,
                   ScalarIdentity._f_orbit_signature_reference)
@@ -403,8 +405,8 @@ for signature in ((ft, rt, ctx) -> ScalarIdentity._joint_orbit_signature(ft, rt,
     @assert signature(renamed_ising_F, renamed_ising_R, renamed_context) == ising_joint_signature
 end
 
-ising_based_ring = ScalarIdentity._mint_based_ring_identity(ising_labels, "1", ising_N)
-renamed_based_ring = ScalarIdentity._mint_based_ring_identity(["p", "vac", "s"], "vac", renamed_ising_N)
+ising_based_ring = L.based_ring_identity(ising_labels, "1", ising_N)
+renamed_based_ring = L.based_ring_identity(["p", "vac", "s"], "vac", renamed_ising_N)
 ising_f_identity = ScalarIdentity._mint_spine_identity(
     "F", ising_based_ring; f_signature = ising_f_signature)
 @assert ScalarIdentity._mint_spine_identity(
@@ -418,7 +420,7 @@ ising_r_identity = ScalarIdentity._mint_spine_identity(
         ising_r_identity
 
 large_coefficient = big(2)^100
-large_identity = ScalarIdentity._mint_based_ring_identity(
+large_identity = L.based_ring_identity(
     ["1", "x"], "1", Any[
         Any["1", "1", "1", 1],
         Any["1", "x", "x", 1],

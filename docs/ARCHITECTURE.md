@@ -280,12 +280,16 @@ native `ScalarIdentity`; there is no `identity.domains` loader, global domain
 table, registry digest or table-count gate. Identity equality includes the
 full mathematical payload, not only its hash.
 
-Native `ScalarIdentity` retains its selected N/Aut(N) kernel for native
-single/batch identities and the independently callable scalar-refinement
-consumer. The factorial exhaustive layout reference lives only in
-`scalar_identity_canonical_layout_test.jl`, alongside the independent
-automorphism oracle; ordinary calls neither load nor fall back to it.
-Python/native context agreement does not by itself replace those consumers.
+`identity.spine` is also the primary N owner for native single/batch identities
+and scalar refinement. `identity.complete_scalar` prepares each complete N
+context from the staged input, then replaces that child process with the native
+kernel. Preparation and Julia share one existing process-group deadline;
+there is no Julia-to-Python callback, second primary search or public unchecked
+context option. Native `ScalarIdentity` binds the complete source transport and
+owns exact gauge-character evaluation and parent/child identities. The factorial
+exhaustive layout reference and independent automorphism oracle remain in
+`scalar_identity_canonical_layout_test.jl`; ordinary calls never fall back to
+them. Its Python test adapter is not itself independent mathematical evidence.
 
 Matrix `presentation_pair` binds two complete positive parents and an explicit
 fusion or braided profile. It checks a supplied full label/basis witness or
@@ -409,12 +413,16 @@ leaf checks, independent Python based-ring checks and selected canonical-SAT/LRA
 reconstruction retain their distinct mathematical roles. A supported completed
 ring DB is not an attempt checkpoint or proof of category completion.
 SAT/LRAT normalization remains part of its independent evidence path; it does
-not supply a second current scalar-identity intake. `ScalarIdentity` builds its
-own checked layout context directly, without a proposal-to-Spine adapter.
+not supply a second current scalar-identity intake. `ScalarIdentity` consumes
+the Python owner's canonical layout, without a proposal-to-Spine adapter.
 [Rings and coverage](design/ring-pipeline.md) define their actual denominators;
 closed R4 work is not automatically restarted.
 
-`ScalarRefinements` retains complete pivotal/balancing equations,
+The public `identity.complete_scalar.compute_scalar_refinements` operation owns
+scalar refinement intake and canonical N preparation. Its selected native
+`ScalarRefinements`, `GaugeClasses` and `ExactIdeals` dependencies are maintained
+core mathematics for that operation; this does not qualify every possible use
+of those modules. `ScalarRefinements` retains complete pivotal/balancing equations,
 independent Smith/count, stabilizer and Drinfeld-lineage checks.
 Its verified scalar parent is lifted to blocks once; all refinement predicates
 use the same `Verify` matrix entries as genuine-multiplicity inputs. Scalar

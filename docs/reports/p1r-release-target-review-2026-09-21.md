@@ -3161,3 +3161,93 @@ consumer checks. The source is recoverable from Git `6e7ec398` plus the patch
 and the subsequent development commit. The shared environment and original
 scientific data are unchanged. Independent receiving and publication are not
 claimed.
+
+## One primary N owner across identity and refinement — 2026-09-28
+
+This whole-responsibility replacement over `ee4869ad` follows the earlier
+11-context/seven-kernel feasibility study. Python `identity.spine` now supplies
+canonical N, its source transport and every Aut(N) action to native singleton,
+batch and scalar-refinement consumers. The duplicate optimized native N
+search is removed. Exact native F/R character lattices, support strata,
+parent/child identities and refinement mathematics remain unchanged.
+
+The existing process owner launches a Python preparation child, which replaces
+itself with Julia. Both stages share one process group and deadline; no new
+supervisor, callback, persistent cache or public unchecked-layout option is
+introduced. The native consumer binds the supplied source map to the complete
+input N. Ordinary Python post-kernel structural/lattice validation remains
+outside that interruptible process boundary; this is not a stronger public
+whole-call timeout guarantee. A source-only reproduction caught reliance on
+inherited `PYTHONPATH`; the child now starts from its actual source package
+root and restores the native command's original repository working directory.
+
+`compute_scalar_refinements(spec_raw)` preserves a single public operation:
+the same Python N owner prepares its context, and `ScalarRefinements` performs
+complete parent verification, finite child solving and independent checks.
+It returns ordinary exact data, not a new receipt, bundle or persistence
+protocol. Its actual `ScalarRefinements`/`GaugeClasses`/`ExactIdeals` dependency
+closure is now classified live-core; this is not blanket qualification of
+every exported operation in those modules. The test-only context adapter is
+explicitly not an independent oracle. Native exhaustive layout, independent
+automorphism and SAT checks retain their separate mathematics.
+
+All six native suites pass, including **21 exhaustive layout comparisons**,
+the rank-16 **20,160**-element action and **1,325 refinement assertions**.
+The Python N owner also passes **89 exhaustive comparisons**, its independent
+tensor-group controls and full large-action checks. Original stored identities,
+complete refinement values, classifications, partitions, lineage and bytes
+remain unchanged. Public complete NF, zero-support/noncommutative, nine-input
+F batch, explicit-zero, relabelled/mixed-field and original-gauge consumers
+pass. The three remaining consumer groups take **211.78 s**, with peak RSS
+**2,172,354,560 bytes**. Final source-only admission, same-PID exec, deadline,
+complete refinement and actual native progress controls pass in **39.75 s**.
+The new preparation deadline control stalls N itself; cancellation is an
+unavailable identity, never a category refutation.
+
+The closing consumer trace also removes the production-only reconstructed
+`Nrows` field that the old native search needed. Its sole remaining test
+consumer now reads the original parent's N directly. All 1,325 native
+refinement assertions pass again in **30.54 s**; the public original-value/byte
+consumer passes again in **27.32 s**, both with zero swaps.
+
+The fixed public-boundary comparison reuses the original feasibility inputs:
+all **11 complete N contexts** and **seven complete NF/NFR identity kernels**
+agree, together with six fusion and three braided batch occurrences, including
+duplicates. Both source pullbacks preserve the complete N. The twisted S3
+input is N-only here; its former unresolved full identity is not retried.
+The complete comparison process takes **69.08 s before /71.76 s after**, with
+**818,593,792 /823,230,464-byte** maximum RSS and zero swaps. This single
+fixed-workload observation is about **4% slower**, consistent with added
+Python-process preparation; it is not a universal benchmark or speedup.
+The replacement is retained for coherent primary ownership and preserved
+usability, not as a performance advance.
+
+Earlier launcher, obsolete progress-expectation and text-decoding failures are
+retained with their corrected reruns. The broad scalar module was stopped
+after its complete NF/batch and seven phase cases, before the unrelated large
+S3 gauge study; it is **not** reported as a complete suite pass. The final
+source-only launch issue was reproduced before repair and separately rerun.
+Lifecycle and its self-test, 75 scientific-reference registrations, 20 privacy
+controls, all 120 active-document link surfaces and the scoped diff pass.
+No whole-head G0/G1, fresh high-rank category, widened refinement domain,
+physical qualification or independent receiving is claimed.
+
+The test-inclusive change is **one added source /344 fewer lines**, leaving
+**449 sources /211,907 lines**. This closes the selected responsibility
+replacement, not the joint **149-file /91,907-line** gap or whole P1-R.
+The alternative near-group braiding-obstruction study already has its
+theorem and executable controls; repeating it was not an unmet scientific
+question. Conclude this unit without a scalar micro-optimization follow-up.
+Select subsequent useful high-rank/genuine-multiplicity work against the
+remaining source-backed structural or receiver gaps; no new owner decision
+or acceptance has been supplied.
+
+Bounded logs, the before/after complete comparison outputs, drivers and the
+tested executable patch remain under `WORK/theory-primary-n.vWqPMrMo` (less
+than 1 MiB). The exact source is recoverable from `ee4869ad` plus `source.patch`.
+After confirming terminal success and no consumers, the owned 92 MiB expanded
+source and its compute/observer session were removed. The redundant intermediate
+comparison output was removed; its observations remain in the log, while the
+baseline and final complete outputs are retained. Original scientific data
+and the shared qualified environment are unchanged. No remote publication
+or independent receiver acceptance occurred.

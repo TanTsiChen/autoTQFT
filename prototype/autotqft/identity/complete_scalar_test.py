@@ -113,15 +113,20 @@ def check_cli_progress(spec, subject):
         path = Path(temporary) / "complete.spec.json"
         path.write_bytes(CI.canonical_bytes(spec))
         result = subprocess.run(
-            [os.environ["JULIA_BIN"], "--startup-file=no", "--history-file=no",
-             "--project=" + os.environ["JULIA_VERIFY_PROJECT"], IDENTITY.JULIA_DRIVER,
-             os.fspath(path), "fusion_category"], check=True, capture_output=True, text=True)
+            [sys.executable, "-B", "-c",
+             "import os,pathlib,sys; from autotqft.identity import complete_scalar as I; "
+             "from autotqft.evidence import exact_json as C; "
+             "env=dict(os.environ); env.pop('PYTHONPATH',None); "
+             "print(C.canonical_json(I.compute_complete_scalar_fusion_identity(pathlib.Path(sys.argv[1]).read_bytes(),env)))",
+             os.fspath(path)], env={**os.environ, "AUTOTQFT_IDENTITY_WALL_SECONDS": "60"},
+            check=True, capture_output=True, text=True)
     assert CI.loads_exact_json(result.stdout) == subject
     events = [CI.loads_exact_json(line[len("AUTOTQFT_PROGRESS "):])
               for line in result.stderr.splitlines() if line.startswith("AUTOTQFT_PROGRESS ")]
     phases = {event["phase"] for event in events}
     assert phases == {"EXACT_SPEC_VALUE_RECONSTRUCTION", "SCALAR_COORDINATE_UNIVERSE",
-                      "CANONICAL_ORBIT_CONTEXT", "F_CHARACTER_LATTICE", "SP2_ENVELOPE_MINT"}
+                      "CANONICAL_ORBIT_CONTEXT", "GAUGE_CHARACTER_CONTEXT",
+                      "F_CHARACTER_LATTICE", "SP2_ENVELOPE_MINT"}
     for phase in phases:
         rows = [event for event in events if event["phase"] == phase]
         assert rows[0]["state"] == "STARTED" and rows[-1]["state"] == "RETURNED"
@@ -166,6 +171,8 @@ def check_character_support():
 
 def main():
     check_configured_native_transport()
+    check_native_preparation_lifetime()
+    check_refinement_consumer()
     _check_shared_character_validation()
     check_character_support()
     cases = fusion_cases()
@@ -237,7 +244,10 @@ def check_configured_native_transport():
         assert began + 7 <= deadline <= time.monotonic() + 7
         select.assert_called_once_with(environment, IDENTITY.JULIA_DRIVER, "subject.json",
                                       repo=IDENTITY._REPO, deadline=deadline)
-        execute.assert_called_once_with(command, repo=IDENTITY._REPO, environment=environment,
+        prepared_command = [sys.executable, "-B", "-m", "autotqft.identity.complete_scalar",
+                            "--prepare-native", CI.canonical_json({
+                                "arguments": ["subject.json"], "command": command})]
+        execute.assert_called_once_with(prepared_command, repo=IDENTITY._PROTOTYPE, environment=environment,
                                        deadline=deadline, text=True, stderr=None)
     for failure in (ValueError("configuration"), OSError("launch"),
                     TimeoutError("expired during resolution"),
@@ -258,6 +268,74 @@ def check_configured_native_transport():
         rejects(lambda: IDENTITY._run_native([], environment, budget=0.1),
                 IDENTITY.CompleteScalarIdentityUnavailable)
     assert time.monotonic() - began < 2
+
+
+def check_native_preparation_lifetime():
+    """The actual N preparation and exec share one bounded process identity."""
+    capture = IDENTITY.PROCESS.capture_process
+    with tempfile.TemporaryDirectory(prefix="autotqft-n-owner-lifetime-") as temporary:
+        root = Path(temporary)
+        path, marker = root / "subject.json", root / "preparation-pid"
+        path.write_bytes(CI.canonical_bytes(fusion_cases()["z3-trivial"]))
+        command = [sys.executable, "-c", "import os,json; print(json.dumps({'pid':os.getpid(),'cwd':os.getcwd()}))"]
+        environment = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        for delay, budget in ((0, 10), (10, 2)):
+            program = (
+                "import os,sys,time; from pathlib import Path; "
+                "from autotqft.identity import complete_scalar as I; "
+                "original=I.SPINE.canonical_based_ring_context\n"
+                "def context(*args):\n"
+                " Path(sys.argv[2]).write_text(str(os.getpid()))\n"
+                " time.sleep(float(sys.argv[3]))\n"
+                " return original(*args)\n"
+                "I.SPINE.canonical_based_ring_context=context\n"
+                "request=I.CI.loads_exact_json(sys.argv[1])\n"
+                "I._prepare_native(request['arguments'],request['command'])\n")
+            def launch(prepared, **kwargs):
+                assert prepared[1:5] == ["-B", "-m", "autotqft.identity.complete_scalar", "--prepare-native"]
+                return capture([sys.executable, "-B", "-c", program, prepared[5],
+                                os.fspath(marker), str(delay)], **kwargs)
+            began = time.monotonic()
+            with patch.object(IDENTITY.PROCESS, "configured_julia_command", return_value=command), \
+                    patch.object(IDENTITY.PROCESS, "capture_process", side_effect=launch):
+                operation = lambda: IDENTITY._run_native(
+                    [os.fspath(path), "fusion_category"], environment, budget=budget)
+                if delay:
+                    rejects(operation, IDENTITY.CompleteScalarIdentityUnavailable)
+                    assert time.monotonic() - began < 5
+                    assert marker.is_file()  # The blocked stage was N, not interpreter startup.
+                else:
+                    result = operation()
+                    assert result["pid"] == int(marker.read_text())
+                    assert Path(result["cwd"]) == IDENTITY._REPO
+            marker.unlink()
+            (root / "canonical-layout.json").unlink()
+    print("N_PREPARATION_LIFETIME_PASS exec_same_pid=true deadline=true", flush=True)
+
+
+def check_refinement_consumer():
+    path = FIXTURES / "scalar_refinement_z3.artifact.proposal.json"
+    original_bytes = path.read_bytes()
+    original = CI.loads_exact_json(original_bytes.decode("utf-8"))
+    parent_raw = CI.canonical_bytes(original["parent_spec"])
+    result = IDENTITY.compute_scalar_refinements(parent_raw)
+    assert result["parents"] == {
+        level: original["parent_identities"][level]["canonical_identity"]
+        for level in ("fusion", "braided")}
+    for kind, property_name in (("pivotal", "spherical"), ("balanced", "ribbon")):
+        side, old = result[kind], original["raw_children"][kind]
+        assert [[row[label] for label in result["labels"]] for row in side["coordinates"]] == [
+            row["coordinates"] for row in old]
+        assert side["groups"] == original["quotient_children"][kind]
+        assert side[property_name] == [row[property_name] for row in old]
+        assert side["point_count"] == original["completeness_identity"]["payload"][kind]["raw_child_count"]
+        assert side["smith_invariants"] == original["completeness_identity"]["payload"][kind]["smith_invariants"]
+    assert path.read_bytes() == original_bytes
+    incomplete = copy.deepcopy(original["parent_spec"])
+    incomplete["F"].pop(next(iter(incomplete["F"])))
+    with patch.object(IDENTITY, "_run_native", side_effect=AssertionError("incomplete refinement launched")):
+        rejects(lambda: IDENTITY.compute_scalar_refinements(CI.canonical_bytes(incomplete)))
+    print("COMPLETE_REFINEMENT_CONSUMER_PASS original_values=true original_bytes=true", flush=True)
 
 
 def check_original_gauge_consumers():

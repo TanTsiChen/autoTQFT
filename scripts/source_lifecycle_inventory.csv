@@ -324,6 +324,7 @@ prototype/jl/scalar_identity_canonical_layout_test.jl,claim-scoped
 prototype/jl/scalar_identity_driver.jl,live-core
 prototype/jl/scalar_identity_signature_test.jl,claim-scoped
 prototype/jl/scalar_identity_test.jl,claim-scoped
+prototype/jl/scalar_identity_test_layouts.jl,claim-scoped
 prototype/jl/scalar_independent_c6_driver.jl,live-core
 prototype/jl/scalar_quotient_test.jl,claim-scoped
 prototype/jl/scalar_refinements_test.jl,claim-scoped
@@ -352,8 +353,8 @@ prototype/jl/src/CyclicNearGroupInvariantArtifact.jl,live-core
 prototype/jl/src/CyclicNearGroupInvariantTarget.jl,live-core
 prototype/jl/src/CyclicNearGroupSeedExactification.jl,claim-scoped
 prototype/jl/src/Exact.jl,live-core
-prototype/jl/src/ExactIdeals.jl,claim-scoped
-prototype/jl/src/GaugeClasses.jl,claim-scoped
+prototype/jl/src/ExactIdeals.jl,live-core
+prototype/jl/src/GaugeClasses.jl,live-core
 prototype/jl/src/MatrixEquivalence.jl,claim-scoped
 prototype/jl/src/MatrixEquivalencePersistedReplay.jl,claim-scoped
 prototype/jl/src/MatrixFusionScheme.jl,claim-scoped
@@ -365,7 +366,7 @@ prototype/jl/src/Presolve.jl,claim-scoped
 prototype/jl/src/PrunedRingSearch.jl,claim-scoped
 prototype/jl/src/RingSearch.jl,claim-scoped
 prototype/jl/src/ScalarIdentity.jl,live-core
-prototype/jl/src/ScalarRefinements.jl,claim-scoped
+prototype/jl/src/ScalarRefinements.jl,live-core
 prototype/jl/src/Solve.jl,claim-scoped
 prototype/jl/src/SparsePoly.jl,live-core
 prototype/jl/src/SpecIO.jl,live-core

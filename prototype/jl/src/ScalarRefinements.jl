@@ -1,6 +1,6 @@
 """Complete exact scalar refinements of one verified braided parent.
 
-This selected native consumer composes the existing character solver, exact
+This internal native consumer composes the existing character solver, exact
 checkers, parent-stabilizer quotient and canonical identities. Its return is
 mathematical data, not a persistent bundle, release or product authority.
 Multiplicity-matrix refinements and compatible-metric existence are outside
@@ -47,8 +47,7 @@ function _verified_parent(document)
        F=Dict{NTuple{6,String},Nemo.QQBarFieldElem}(k => F[k] for k in fkeys),
        R=Dict{NTuple{3,String},Nemo.QQBarFieldElem}(k => R[k] for k in rkeys),
        FM=Dict(k => Dict((1,1,1,1) => F[k]) for k in fkeys),
-       RM=Dict(k => Dict((1,1) => R[k]) for k in rkeys),
-       Nrows=[Any[a,b,c,BigInt(v)] for ((a,b,c),v) in sort!(collect(Nd); by=first) if v > 0])
+       RM=Dict(k => Dict((1,1) => R[k]) for k in rkeys))
 end
 
 """Extract and independently check a complete finite labelled character set.
@@ -161,7 +160,8 @@ function _check_lineage(lineage, balanced_groups, pivotal_groups)
     true
 end
 
-scalar_refinements(path::AbstractString) = scalar_refinements(Verify.load_spec_document(path))
+scalar_refinements(path::AbstractString, layout) =
+    scalar_refinements(Verify.load_spec_document(path), layout)
 
 """Fully check the parent, enumerate both finite child sets, and quotient.
 
@@ -170,7 +170,7 @@ after equality with the independently solved complete pivotal set is proved.
 All non-ribbon balanced children remain present. An unresolved solve/check
 raises an error; it is neither an empty child set nor a nonexistence result.
 """
-function scalar_refinements(document::AbstractDict)
+function scalar_refinements(document::AbstractDict, layout)
     parent = _verified_parent(document)
     labels, unit, Nd, F, R = parent.labels, parent.unit, parent.Nd, parent.F, parent.R
     pivotal_system = Verify.pivotal_character_system_v2(labels, unit, Nd, parent.FM)
@@ -198,7 +198,7 @@ function scalar_refinements(document::AbstractDict)
         error("a refinement child failed exact replay")
     spherical = Bool[c[3]["spherical"] for c in pivotal_checks]
     ribbon = Bool[c[3]["ribbon"] for c in balanced_checks]
-    parents = ScalarIdentity.refinement_identity_context(labels, unit, parent.Nrows, F, R)
+    parents = ScalarIdentity.refinement_identity_context(labels, unit, Nd, F, R, layout)
     pivotal_groups = _group_children(:pivotal, induced, [Dict("spherical" => x) for x in spherical],
         parents, length(forgetful["fusion_stabilizer_label_actions"]))
     balanced_groups = _group_children(:balanced, balanced.solutions, [Dict("ribbon" => x) for x in ribbon],

@@ -96,6 +96,19 @@ by a different source's gate.
 
 ### Scalar native deadline delta — 2026-09-28
 
+The subsequent [primary N-owner replacement](p1r-release-target-review-2026-09-21.md#one-primary-n-owner-across-identity-and-refinement--2026-09-28)
+over `ee4869ad` is an implementation increment, distinct from the feasibility
+study below. Receive Python `complete_scalar`, native `ScalarIdentity`, its
+driver and `ScalarRefinements` together, including their lifecycle declarations,
+qualified controls and operating instructions. Python computes the complete
+N/source/Aut(N) context for singleton, batch and refinement; native exact F/R
+and independent mathematics remain. The public Python refinement operation
+replaces direct context-free Julia intake without adding a data protocol.
+Check actual invocation, original parent/child identities and full batch
+occurrence accounting. No category conversion, new proof or large S3 gauge
+rerun is needed just to receive this implementation. Sender qualification is
+not independent receiving, full-source G0/G1 or a whole P1-R acceptance.
+
 The later [exhaustive N-layout reference relocation](p1r-release-target-review-2026-09-21.md#exhaustive-layout-reference-belongs-to-qualification--2026-09-28)
 over `6e7ec398` moves test-only mathematics from `ScalarIdentity.jl` into
 `scalar_identity_canonical_layout_test.jl`. Receive those two files together.
@@ -125,8 +138,8 @@ passed its earlier NF/phase/rational units but was stopped in an unchanged
 large gauge calculation; neither its entire suite nor G0/G1 was rerun to
 completion. See the linked report for exact scope and the stale-mock correction.
 
-The accompanying primary N-context study is feasibility evidence, **not a
-production replacement to receive**. Seven complete NF/NFR identities and 11 N
+The accompanying earlier primary N-context study was feasibility evidence,
+not the subsequent implementation replacement above. Seven complete NF/NFR identities and 11 N
 contexts agree; the twisted S3 full identity remains unresolved at its diagnostic
 limit. The study does not replace any category proof, widen scalar identity to
 matrix categories, or close whole P1-R.

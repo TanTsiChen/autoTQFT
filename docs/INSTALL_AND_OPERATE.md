@@ -571,11 +571,26 @@ or change another workflow's conservative resume boundary. Current selected
 Z14 work uses exact source completion and the public complete-category consumer
 below, not the obsolete mechanical trial.
 
-For an exact scalar braided `spec@v3`, the native
-`ScalarRefinements.scalar_refinements(path)` function first verifies complete
-N/F/R, then returns both complete child sets, Smith counts, classifications,
+For an exact scalar braided `spec@v3`, the public Python operation
+`autotqft.identity.complete_scalar.compute_scalar_refinements(spec_raw)` prepares
+the canonical N context and invokes complete native parent verification.
+It returns both complete child sets, Smith counts, classifications,
 full canonical parent/child identities, stabilizer quotients and Drinfeld
-lineage. Run its focused qualification with:
+lineage as exact data. For example, with the configured environment and
+`PYTHONPATH=prototype`:
+
+```python
+from pathlib import Path
+from autotqft.identity.complete_scalar import compute_scalar_refinements
+
+result = compute_scalar_refinements(Path("parent.spec.json").read_bytes())
+```
+
+The native function is an internal kernel receiving the qualified owner's
+canonical layout, not an alternate public context-admission path. Preparation
+and native execution share `AUTOTQFT_IDENTITY_WALL_SECONDS` when declared;
+ordinary identity's subsequent Python structural/lattice checks retain their
+documented separate boundary. Run the focused refinement qualification with:
 
 ```sh
 "$JULIA_BIN" --startup-file=no --history-file=no \

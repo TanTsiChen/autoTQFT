@@ -735,3 +735,60 @@ p-adically. On D^omega1(A4), two repaired complete presentations (62,317 F,
 109^8. Both PROVED and both compare EQUIVALENT to their regenerated controls.
 Novelty confidence is low: prior multiplicity-aware reconstruction in F-symbol
 solvers would remove it. No physical construction outside K was found.
+
+## Session 19 (2026-09-28): the centre of the Z3+3 near-group
+
+Run `tqft-mult-19-20260928-075309`, exit 0. For Z(Z3+3) the centre chain
+emitted a complete rank-18 presentation: centre maximum multiplicity 2 (the
+parent has 3), 274,643 F and 1,126 R. It took a 2,408 s build using
+quadratic-tower arithmetic, sparse Hom bases, cached binary projections and
+central-tree contractions. The owner validation request stopped at its 3,600 s
+limit with no verdict, so this presentation is emitted but not verified.
+Internal ribbon checks passed. The regenerated decomposition matches the
+generated S and T of G2_3 x A2_1 under the centre-to-product permutation
+[0,1,2,6,15,3,17,5,8,4,16,7,9,14,10,12,11,13] with Galois element 1. That is
+a modular-data match, not a proved braided equivalence.
+
+The rank-10 centres of the two Z2+2 solutions stopped before Hom and F assembly.
+The last profile spent 3,480 s solving half-braidings. The rank-28 Z(Z4+4)
+parent regeneration timed out. No timeout here establishes nonexistence.
+
+## Session 24 (2026-09-28): an exact string-net for the Z3+3 near-group
+
+Run `tqft-mult-24-20260928-152628`, 6 of 8 slots, exit 0. This was the first
+line-2 session: exactly solvable models for the high-multiplicity outputs, with
+no exact diagonalization and only exact arithmetic. It was allowed to give up
+and did not need to. It built a generalized Levin-Wen string-net with vertex
+multiplicity labels from the session-18 F of Z3+3. The reconstructed parent
+received an independent PROVED N/F receipt. The lattice checks below are exact
+research checks retained by the session, not owner certification.
+
+- **Sizes.** On the theta graph (2 vertices, 3 edges, 1 plaquette) on the
+  torus, the vertex-admissible space has dimension 27 with both multiplicity
+  indices (a padded register has dimension 576, and the two vertex projectors
+  of rank 63 have a common image of 27). The tube algebra has dimension 51 and
+  its centre has dimension 18.
+- **Plaquette algebra.** All 16 loop-fusion identities
+  B^s B^t = sum_u N_st^u B^u hold with zero residual (11,664 scalar entries),
+  and B^2 = B holds on 729 entries. The arithmetic has degree 8 for plaquettes
+  and degree 24 for splitting the excitations.
+- **Torus ground space.** trace(B) = rank(B) = 18, equal to the tube-centre
+  dimension (the Turaev-Viro invariant of the 3-torus under the stated
+  correspondence).
+- **Excitations.** There are 18 primitive central idempotents, checked
+  through 324 orthogonality products, 288 half-braiding equations and 324
+  Schur checks. Their dimensions and twists (exponents over 21) are: dimension
+  1 three times (0, 7, 7); d nine times (3, 6, 10, 10, 12, 13, 13, 19, 19);
+  1+d three times (0, 7, 7); and 2+d three times (0, 0, 14), where
+  d = (3 + sqrt(21))/2. Exact S-unitarity, S^2 = C, (S T^-1)^3 = C and both
+  Gauss sums pass.
+- **Hamiltonian.** A positive metric on tube states, 2,916 detailed-balance
+  entries and all projector commutators are checked. The gap is 1 from the
+  projector identities alone.
+
+The rank 18 and the 21st-root twists agree with session 19's independently
+emitted centre. The second target, an exactly solvable condensation wall, was
+not reached. By the session's own assessment, Levin-Wen models,
+multiplicity-labelled string-nets and tube algebras are established. What it
+adds is an explicit exact model and certificate for a multiplicity-3 near-group,
+not a new phase.

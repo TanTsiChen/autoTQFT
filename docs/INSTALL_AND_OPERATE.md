@@ -1017,6 +1017,28 @@ It proves only the fixed development gate at the checked tree. It does not run
 every claim-scoped experiment or mint a scientific milestone. Stronger G2--G6
 checks are selected explicitly by the claim being changed or released.
 
+To run the common checks plus the complete Worker and method-development
+regressions:
+
+```sh
+./scripts/prepush_suites.sh --theory-regressions
+```
+
+This expands the two mixed program modules; it does not run every theory
+constructor, completion/identity campaign or release qualification. The
+existing focused interface remains available after loading the environment:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m unittest -v autotqft.dshworker_test \
+  autotqft.search.programs.method_development_test
+```
+
+The same unittest interface accepts a class or individual test ID. Choose
+additional mathematical, numerical and real CLI/DSH controls from the changed
+proposition and consumers under the
+[selection rules](REPOSITORY_GOVERNANCE.md#gate-applicability-contract).
+Do not infer full theory or agent qualification from a common-gate pass.
+
 ### Lattice definition interpretation
 
 The v2 format and public functions are documented in the

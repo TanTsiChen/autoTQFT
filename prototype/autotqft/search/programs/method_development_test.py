@@ -1031,6 +1031,73 @@ def construct(p):
 
     @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
                          "exact native verifier is required; no scientific verdict")
+    def test_complete_matrix_public_handoff(self):
+        """A complete m=2 public control; the broader matrix battery stays intact."""
+        spec = REPRESENTATIONS.alternating_four()
+        self.assertEqual(max(row[3] for row in spec["N"]), 2)
+        statement = dict(STATEMENT, output_profile=VERBS.BRAIDED.PRESENTATION_PROFILE,
+            subject="Known complete Rep(A4) data with controlled F or R defects",
+            assumptions=["Use the original complete representation-category data and bases."],
+            theorem_dependencies=[], input_domain={
+                "description": "One positive and two zero-coordinate negatives; no search.",
+                "parameter_schema": {"type": "object", "properties": {
+                    "fault": {"type": "string", "enum": ["none", "F", "R"]}},
+                    "required": ["fault"], "additionalProperties": False}})
+        source = ("def construct(parameters):\n    spec = " + repr(spec) + "\n"
+                  "    field = parameters['fault']\n"
+                  "    if field != 'none':\n"
+                  "        spec[field] = {key: {'rat': [0, 1]} for key in spec[field]}\n"
+                  "    return spec\n")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            worker = WORKER.Worker(root / "run", PROGRAM)
+            _call(worker, "propose_method", {"name": "matrix-core", "statement": statement,
+                "python_source": source, "rationale": "Known complete public-boundary control."})
+            originals = {}
+            for fault, verdict in (("none", "PROVED"), ("F", "DISPROVED"), ("R", "DISPROVED")):
+                with self.subTest(fault=fault):
+                    run, validations = _run_and_validate(worker, "matrix-core", [{"fault": fault}])
+                    self.assertEqual(run["experiments"][0]["classification"], "candidate_written")
+                    validation, = validations
+                    self.assertEqual(validation["verification_outcome"], verdict)
+                    self.assertEqual(validation["verification_proved"], verdict == "PROVED")
+                    proof_root = worker.run_root / validation["complete_verification_root"]
+                    with patch.object(subprocess, "Popen",
+                                      side_effect=AssertionError("retained reading launched a backend")):
+                        opened = CLOSED.reopen_closed_execution(proof_root)
+                        self.assertEqual(opened.receipt["body"]["outcome"], verdict)
+                        row = _call(worker, "feedback", {"name": "matrix-core"})["experiments"][-1]
+                        self.assertEqual(row["outcome_class"],
+                            "complete_verified_identity_unresolved" if verdict == "PROVED"
+                            else "mathematical_counterexample")
+                        self.assertEqual(category_handoff.inspect_category_run(
+                            worker.run_root)["complete_category_input_ordinals"], [1])
+                        if verdict == "PROVED":
+                            exported = category_input.export_category_input(
+                                worker.run_root / validation["retained_root"])
+                            self.assertEqual(exported["complete_presentation"], spec)
+                            self.assertEqual(exported["identity_status"], "not_computed")
+                            originals = {p: p.read_bytes() for p in proof_root.iterdir() if p.is_file()}
+                            brief, task = root / "brief.md", root / "task"
+                            brief.write_text("Inspect the complete category; no physical phase is assumed.")
+                            ready = category_handoff.prepare_category_run_task(task,
+                                run_root=worker.run_root, validation=1, brief=brief,
+                                allow_uninterpreted=True)
+                            self.assertTrue(ready["task_created"])
+                            _, files, _ = lattice_task.read_task(task)
+                            lattice = WORKER.Worker(root / "lattice", "lattice-proposal", lattice_task=task)
+                            page = lattice.dispatch("lattice-proposal.read", {"resource": "inputs/category.json"})
+                            self.assertEqual(page["sha256"], lattice_task.binding(files["category.json"])["sha256"])
+                            self.assertEqual(page["byte_count"], len(files["category.json"]))
+                        else:
+                            self.assertIsNone(validation["retained_root"])
+                            self.assertEqual(row["diagnosis"]["outcome"], "DISPROVED")
+                            with self.assertRaisesRegex(ValueError, "positive proof"):
+                                category_input.export_category_input(proof_root)
+                    self.assertEqual({p: p.read_bytes() for p in originals}, originals)
+
+    @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
+                         "exact native verifier is required; no scientific verdict")
     def test_complete_matrix_worker_proofs_and_negative_feedback(self):
         """Known full m=2 controls exercise execution, intake, proof and feedback.
 

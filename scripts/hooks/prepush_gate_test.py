@@ -7,6 +7,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -202,10 +203,78 @@ def _check_installer_boundary():
         assert configured.returncode != 0
 
 
+def _check_explicit_suite_scope():
+    """Exercise the real shell selection; the recorders do not claim science."""
+    with tempfile.TemporaryDirectory(prefix="autotqft-suite-scope-") as root:
+        scripts = os.path.join(root, "scripts")
+        os.makedirs(scripts)
+        os.mkdir(os.path.join(root, "prototype"))
+        suite = os.path.join(scripts, "prepush_suites.sh")
+        shutil.copy2(os.path.join(_HERE, "..", "prepush_suites.sh"), suite)
+        for name in ("privacy_scan.sh", "test_privacy_scan.sh"):
+            path = os.path.join(scripts, name)
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("#!/bin/sh\nexit 0\n")
+            os.chmod(path, 0o700)
+        recorder = os.path.join(root, "record.py")
+        with open(recorder, "w", encoding="utf-8") as handle:
+            handle.write(
+                "import json,os,sys\n"
+                "with open(os.environ['SUITE_CALLS'],'a') as f: f.write(json.dumps(sys.argv[1:])+'\\n')\n"
+                "if os.environ.get('SUITE_FAIL') in sys.argv[1:]: sys.exit(19)\n")
+        executable = os.path.join(root, "interpreter")
+        with open(executable, "w", encoding="utf-8") as handle:
+            handle.write('#!/bin/sh\nexec "$SUITE_PYTHON" "$SUITE_RECORDER" "$@"\n')
+        os.chmod(executable, 0o700)
+        calls_path = os.path.join(root, "calls.jsonl")
+        env = dict(os.environ, AUTOTQFT_PYTHON=executable, JULIA_BIN=executable,
+                   JULIA_VERIFY_PROJECT="selected-project", SUITE_PYTHON=sys.executable,
+                   SUITE_RECORDER=recorder, SUITE_CALLS=calls_path)
+
+        def run(*args, fail=""):
+            with open(calls_path, "w", encoding="utf-8"):
+                pass
+            result = subprocess.run(["sh", suite, *args], cwd=root,
+                env=dict(env, SUITE_FAIL=fail), text=True, capture_output=True)
+            with open(calls_path, encoding="utf-8") as handle:
+                calls = [json.loads(line) for line in handle]
+            return result, calls
+
+        modules = ("autotqft.dshworker_test", "autotqft.search.programs.method_development_test")
+        def program_call(call):
+            return any(arg == module or arg.startswith(module + ".") for arg in call for module in modules)
+
+        ordinary, ordinary_calls = run()
+        expanded, expanded_calls = run("--theory-regressions")
+        assert ordinary.returncode == expanded.returncode == 0, (ordinary.stderr, expanded.stderr)
+        selected, = [call for call in ordinary_calls if program_call(call)]
+        complete, = [call for call in expanded_calls if program_call(call)]
+        assert "-m" in selected and "unittest" in selected
+        assert all(module not in selected for module in modules)
+        assert all(any(arg.startswith(module + ".") for arg in selected) for module in modules)
+        assert complete == ["-B", "-m", "unittest", "-v", *modules]
+        assert [c for c in ordinary_calls if not program_call(c)] == [
+            c for c in expanded_calls if not program_call(c)]
+        assert "DEVELOPMENT PUSH GATE PASS" in ordinary.stdout
+        assert "COMPLETE WORKER/METHOD REGRESSIONS PASS" in expanded.stdout
+        for args in (("--unknown",), ("--theory-regressions", "--unknown")):
+            result, calls = run(*args)
+            assert result.returncode == 2 and calls == []
+            assert "PASS" not in result.stdout
+        result, calls = run("--help")
+        assert result.returncode == 0 and calls == [] and "--theory-regressions" in result.stdout
+        for args, failing in (((), "fusion_rings_test.py"),
+                              (("--theory-regressions",), modules[1])):
+            result, calls = run(*args, fail=failing)
+            assert result.returncode == 19 and failing in calls[-1]
+            assert "PASS" not in result.stdout
+
+
 def main():
     module = _load_module()
     _check_native_exact_commit_boundary()
     _check_installer_boundary()
+    _check_explicit_suite_scope()
 
     with open(_SETTINGS_PATH, encoding="utf-8") as handle:
         settings = json.load(handle)
@@ -239,7 +308,7 @@ def main():
     print(
         "prepush_gate_test: exact native HEAD/worktree binding, native "
         "delegation and suite failure propagation, fail-closed hook "
-        "installation/missing-native handling, "
+        "installation/missing-native handling, explicit suite scope, "
         "no harness timeout or hosted scientific execution, and stash "
         "exclusion pass")
 

@@ -31,7 +31,7 @@ module MatrixEquivalencePersistedReplay
 include(joinpath(@__DIR__, "MatrixEquivalence.jl"))
 using .MatrixEquivalence
 
-export replay_pair_result
+export replay_pair_result, replay_serialized_pair
 
 const DualBasis = MatrixEquivalence.MatrixGaugeWitnessDualBasis
 const _TERMINAL_OUTCOMES = Set(["EQUIVALENT", "DISTINCT"])
@@ -495,6 +495,20 @@ function replay_pair_result(candidate_path, reference_path, profile, result;
         (error isa InterruptException || error isa OutOfMemoryError) && rethrow()
         rejected("matrix certificate reconstruction or replay failed; " *
                  MatrixEquivalence.Verify.failure_detail(error))
+    end
+end
+
+"Parse the actual serialized certificate before rebuilding and checking its mathematics."
+function replay_serialized_pair(candidate_path, reference_path, profile, result_path; progress = nothing)
+    try
+        result = MatrixEquivalence.Verify.SpecIO.parse_exact_json(read(result_path, String);
+            description = "matrix certificate JSON")
+        replay_pair_result(candidate_path, reference_path, profile, result; progress = progress)
+    catch error
+        (error isa InterruptException || error isa OutOfMemoryError) && rethrow()
+        Dict("replay_state" => "REPLAY_REJECTED", "proof_replay" => Dict{String,Any}(),
+             "detail" => "matrix certificate input could not be reconstructed; " *
+                         MatrixEquivalence.Verify.failure_detail(error))
     end
 end
 

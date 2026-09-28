@@ -121,6 +121,13 @@ identity or wrong proof binding is refused, not treated as ordinary unavailable
 identity. The method feedback owner derives its mathematical counterexample
 only from the retained verifier outcome, not an exception message.
 
+One matrix comparison owns complete parent-evidence resolution, one native
+runtime/decision/serialized-certificate invocation, and assembly of the existing
+pair/result/replay evidence. The worker retains the result; it does not launch
+a second certificate process or accept a bare terminal kernel as proof.
+Mathematical replay and original-result reads remain separate responsibilities,
+not separate process-authority layers.
+
 The method execution owner records each input, typed outcome and reuse count
 together in the worker ledger. Per-experiment directories contain actual
 outputs and diagnostics, not a second input/result metadata protocol. Feedback,

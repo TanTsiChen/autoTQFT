@@ -2771,3 +2771,30 @@ not replacement of the high-rank/genuine-multiplicity priority. The later sender
 research delta in the quick-start table, whole P1-R and joint M3 acceptance
 remain open. No remote publication or other session's source modification is
 part of this receiving unit.
+
+## One complete matrix-comparison operation — 2026-09-28
+
+The theory increment over `c4bfaf33` joins runtime observation, C7 decision and
+serialized-certificate replay in one native invocation. Python still resolves
+both complete original parent proofs, checks native subject/proposition and
+serialization joins, and constructs the existing retained replay receipt.
+The old replay-process driver and intermediate-execution intake retire; native
+mathematics, complete NF/NFR, supplied-witness checking, exhaustive negative
+denominators and original-result readers remain. Process separation was never
+algorithmic independence. No schema, code/version lock or database conversion
+is introduced.
+
+The actual agent verb and its stored comparison shape stay unchanged. The
+lower-level Python executor now requires `parent_artifacts` and returns the
+completed pair record as `execution["record"]`; callers must not use a terminal
+kernel without a completed replay record. Failed/timed-out replay retains an
+operational nonresult and available diagnostics, not pair acceptance. The
+updated operating guide owns the direct Python calling convention.
+
+Receive this as one responsibility replacement, not separate arbitrary source
+cuts. Check ordinary complete NF/NFR comparisons, supplied/report witnesses,
+replay failure and the total deadline through the actual method worker; reopen
+original comparison and parent evidence without a native process. The detailed
+qualification and storage closeout belong in the P1-R replacement report.
+Sender qualification is not an accepting commit, publication or whole P1-R/M3
+closeout. No numerical implementation change is part of this delivery.

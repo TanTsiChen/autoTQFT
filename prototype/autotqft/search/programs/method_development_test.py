@@ -1952,15 +1952,13 @@ def construct(parameters):
                 exhausted = _call(worker, "compare_matrix", dict(request, seconds=1e-9))
                 self.assertEqual(exhausted["outcome"], "unresolved")
                 self.assertEqual(exhausted["reason"], "TimeoutError")
-            # A real stalled attestation must stop before the algebra kernel;
-            # the worker retains an operational nonresult, not a pair verdict.
-            with patch.object(PAIR.RUNTIME.PROCESS, "configured_julia_command", return_value=[
-                    sys.executable, "-c", "import time; time.sleep(10)"]) as probe, \
-                    patch.object(PAIR, "_matrix_run_kernel", side_effect=AssertionError("kernel after expired probe")) as kernel:
+            # One real stalled native process, including runtime observation,
+            # remains bounded; no second preflight probe or algebra process.
+            with patch.object(PAIR.PROCESS.JuliaProcessRuntime, "command", return_value=[
+                    sys.executable, "-c", "import time; time.sleep(10)"]) as launch:
                 began = time.monotonic()
                 stopped = _call(worker, "compare_matrix", dict(request, seconds=1))
-            probe.assert_called_once()
-            kernel.assert_not_called()
+            launch.assert_called_once()
             self.assertLess(time.monotonic()-began, 3)
             self.assertEqual((stopped["outcome"], stopped["reason"], stopped["stage"]),
                              ("unresolved", "TimeoutExpired", "C7"))
@@ -1969,7 +1967,7 @@ def construct(parameters):
             self.assertNotIn("kernel_outcome", stopped)
             # A proved C7 result whose certificate stage fails is still not an
             # accepted pair. Retain that exact attempt for a later scoped review.
-            with patch.object(PAIR, "replay_matrix_pair_execution", side_effect=TimeoutError("controlled replay timeout")):
+            with patch.object(PAIR, "_assemble_matrix_replay", side_effect=TimeoutError("controlled replay timeout")):
                 failed = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[0],keys[2]]))
             self.assertEqual((failed["outcome"], failed["kernel_outcome"], failed["stage"]),
                              ("unresolved", "DISTINCT", "certificate_replay"))

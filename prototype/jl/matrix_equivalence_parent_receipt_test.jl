@@ -452,26 +452,16 @@ end
         @test direct_with_injection["proof_kind"] ==
             receipt_bound["proof_kind"]
 
-        runtime_path = joinpath(temporary, "runtime.json")
-        experimental_output_path = joinpath(
-            temporary, "relative-pair.json")
+        experimental_output_path = mkdir(joinpath(temporary, "relative-pair"))
         experimental_stdout_path = joinpath(
             temporary, "relative-pair.stdout")
         experimental_stderr_path = joinpath(
             temporary, "relative-pair.stderr")
-        write_json(
-            runtime_path,
-            Dict{String,Any}(
-                "schema" => "exact-runtime-attestation@v1",
-                "attestation_id" => "matrix-relative-control",
-                "observation_context" =>
-                    "candidate_equivalence_parent_receipt_process",
-                "body" => ExactRuntimeProbe.observe_julia_runtime()))
         driver = joinpath(
             @__DIR__, "matrix_equivalence_parent_receipt_driver.jl")
         julia_command = Base.julia_cmd()
         project_directory = dirname(Base.active_project())
-        command = `$julia_command --startup-file=no --history-file=no --project=$project_directory $driver $candidate_path $twisted_path fusion_category $runtime_path $experimental_output_path $twisted_pair_path $expected_relative_route`
+        command = `$julia_command --startup-file=no --history-file=no --project=$project_directory $driver $candidate_path $twisted_path fusion_category $twisted_pair_path $experimental_output_path $expected_relative_route`
         process = open(experimental_stdout_path, "w") do stdout_handle
             open(experimental_stderr_path, "w") do stderr_handle
                 run(pipeline(
@@ -482,7 +472,11 @@ end
         end
         @test success(process)
         if success(process)
-            experimental = JSON.parsefile(experimental_output_path)
+            experimental = JSON.parsefile(joinpath(experimental_output_path, "kernel.json"))
+            @test JSON.parsefile(joinpath(experimental_output_path, "runtime.json")) == ExactRuntimeProbe.observe_julia_runtime()
+            replay = JSON.parsefile(joinpath(experimental_output_path, "replay.json"))
+            @test replay["replay_state"] == "EXACT_TERMINAL_REPLAY_VALID"
+            @test replay["proof_replay"]["unit_fixing_based_ring_isomorphism_count_recomputed"] == 2
             @test experimental["outcome"] ==
                 receipt_bound_distinct["outcome"]
             @test experimental["proof_kind"] ==

@@ -2211,3 +2211,71 @@ universal speedup, new category, independent receiving or M3 closeout.
 Original archives remain unchanged and readable through their `verification`
 child. Their retired outer diagnostics use producing source `6e9abdb4`, not a
 current-code compatibility layer. Full G0/G1 is not rerun for this local unit.
+
+## One complete proved-parent matrix operation — 2026-09-28
+
+The selected consumer is an agent's complete NF/NFR comparison, not a new
+category case or another logging project. Over `c4bfaf33`, one native lifetime
+now observes its actual runtime, decides the pair and replays the serialized
+certificate. The Python owner resolves the complete original parent proofs
+before launch, checks private input/serialization joins, and assembles the
+existing pair/result/replay evidence. The worker only retains that outcome.
+Separate probe/replay launches, intermediate-execution intake and the obsolete
+replay CLI retire together. No schema, current-code lock, proof predicate or
+original-result format changes. Native mathematical replay remains complete;
+an extra interpreter process never provided algorithmic independence.
+
+Positive witnesses still require complete map/gauge/F/R checks. Negative
+unit-ideal proofs retain independent map enumeration and engine-free cofactor
+replay; their proposition compiler remains shared. A terminal decision with a
+failed/timed-out replay is diagnostic, not an accepted pair. A supplied artifact
+ID cannot silently overwrite different original evidence.
+
+Qualification is scoped by phase, not inferred from one successful command:
+
+- **189** native parent/field/witness assertions pass in **87.396 s** and
+  **100** serialized-certificate assertions in **43.571 s**. The latter test
+  now reparses saved certificates without its redundant per-case CLI process;
+  this test-suite timing is not a scientific-kernel speedup claim.
+- Complete public pair controls pass in **206.998 s**; actual finite partition
+  and **30** semantic negatives pass in **107.896 s**.
+- Worker qualification exposed a real failure-cause regression: a timeout's
+  missing output file became its implicit exception context. Raising the
+  original operational failure outside that read-error handler preserves the
+  cause; a new real 50-ms process control discriminates it. Related deferred
+  raises in completion, verification and evidence were inspected without a
+  matching new defect. The failed NF/NFR run remains recorded, not a pass.
+- The final complete worker comparison/revision retry passes **2 tests /zero
+  skips** in **589.922 s** (**591.32 s** whole process,
+  **2,118,844,416 bytes** maximum RSS, zero swaps). This includes NF/NFR,
+  report/supplied witnesses, failed witnesses, real timeout, failed replay,
+  selected partitions, cross-program comparisons and optional-coordinate
+  failure/revision. The same two tests previously took **725.91 s**: this
+  observation is about **19% shorter**, not a contemporaneous statistical
+  benchmark or a universal high-rank speedup. Internal decision/replay progress
+  and complete scientific denominators remain visible.
+- Original rank-21/max-multiplicity-2 pair and full parent proofs reopen with
+  backend launch forbidden in **5.931 s** (**7.64 s** whole process,
+  **1,529,561,088 bytes** maximum RSS, zero swaps). Each parent retains
+  **1,731 N /705,920 F /1,810 R** coordinates. All **32 original files /
+  301,706,317 bytes** remain unchanged and the original scoped `DISTINCT`
+  result survives; this is no new distinction or novelty claim.
+
+The **28** advertisement/presented-input tests pass in **1.747 s**; lifecycle
+controls, **74** reference bindings, **20** privacy controls and scoped scans
+pass. The work unit is `WORK/theory-pair-operation.IStRlE`, with source
+base/patches and separate initial, final and repair-retry evidence. The initial
+Python run was intentionally interrupted after its native qualification when
+the complete-parent dependency check was moved to the unified entry. Subsequent
+frozen work reuses the finished source storage; no active checkout is patched.
+After process/open-file checks, all owned compute/observer sessions are closed.
+The two 92-MiB source copies move recoverably to local trash; base/patches,
+compressed logs, summaries and small drivers retain **268 KiB** in the work
+unit. Original categories, pair evidence and shared environments are unchanged.
+The physical delta removes **one executable file /198 lines**, including tests,
+giving **448 files /212,323 lines**. The remaining **148 /92,323** gap still lacks
+a sufficient whole-owner replacement plan; this qualified cut does not solve
+it. Stop work on this comparison subproblem at the qualified complete consumer,
+rather than continuing into another local cache, logging or benchmark project.
+No full gate, independent receiving, remote publication or whole P1-R/M3
+closeout is claimed. Receiving instructions accompany the operating contract.

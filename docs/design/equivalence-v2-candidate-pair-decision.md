@@ -249,8 +249,8 @@ Galois action permutes embeddings without changing consistency).
 - **INDETERMINATE** — an unfinished basis or a nonunit ideal with no
   extractable witness. Operational interruptions likewise remain nonresults,
   never mathematical negatives. The public `seconds` budget covers runtime
-  observation, native decision and fresh certificate replay with the remaining
-  deadline passed to each subprocess; the worker records an unfinished
+  observation, native decision and serialized certificate replay in one bounded
+  native invocation; the worker records an unfinished
   comparison as `unresolved`. A budget does not truncate the equations or
   convert partial map coverage into `DISTINCT`.
 - **UNSUPPORTED / INPUT_INVALID** — capability and contract failures, as in
@@ -319,22 +319,26 @@ argument for each verdict, is
   C1--C5 validity. Reconstruction failure is nonterminal and cannot refute
   either proved parent or the pair proposition.
 - `prototype/jl/matrix_equivalence_parent_receipt_driver.jl` — dedicated
-  fresh-process driver for the proved-parent entry point. It carries pair
+  driver for the complete proved-parent operation. Its one native lifetime
+  observes the actual runtime, decides the pair, serializes the mathematical
+  result and reparses it for complete certificate replay. Input/output staging
+  and the total deadline have one Python owner. It carries pair
   authority only and explicitly grants no solution-family exhaustion,
   category identity, C8/global quotient, admission, writer or product
   authority.
 - `prototype/autotqft/identity/presentation_pair.py` — selects the two checked
   positive-receipt dependencies, freezes the exact
-  presentation pair and invokes the receipt-bound Julia process. Execution
-  returns the original pair, kernel and runtime references with their bytes
-  and the two subjects/parent receipts, not a generic C0/C7 receipt or per-call
-  source copies. The caller retains actual Git source/environment and runs
+  presentation pair, resolves both complete original parent proofs and invokes
+  the receipt-bound Julia process. Execution returns original pair, kernel and
+  runtime references plus the existing pair/result/replay record only when the
+  serialized proof has passed. Partial native evidence remains diagnostic;
+  replay failure or timeout cannot become acceptance. The caller retains the
+  original parent dependencies and actual Git source/environment and runs
   known-long work from an immutable qualified checkout. The standalone
   full-verification oracle remains. Old generic execution receipts use qualified
   `7d122cf1`; complete original data is not rewritten. Fresh-process execution
   and content binding are not implementation-independent assurance.
-- `prototype/jl/src/MatrixEquivalencePersistedReplay.jl` plus
-  `prototype/jl/matrix_equivalence_replay_driver.jl` — conditional exact C7
+- `prototype/jl/src/MatrixEquivalencePersistedReplay.jl` — conditional exact C7
   mathematics for the checked Python boundary, not a standalone category or
   saved-evidence reader. Both exact presentations are reconstructed once;
   the complete positive dual-label witness, independent searched ring-map
@@ -347,19 +351,15 @@ argument for each verdict, is
   coordinate loading, self-braiding traces, map enumeration, gauge checks and each negative
   certificate. The polynomial compiler and parent loader remain shared, so
   the negative compiler is not implementation-independent.
-- `replay_proved_pair` in the existing matrix executor — takes exact pair,
-  subject, result and positive-parent bytes, checks their common proposition,
-  launches that complete certificate kernel in a private input directory,
-  checks the staged bytes are unchanged, and assembles the existing
-  proved-parent replay receipt from the checked dependencies and returned
-  C7 facts. Native code cannot provide parent-validity or unrelated authority
-  fields. The existing complete receipt validator and exact pair/result join
-  check the result before retention. Original recorded readers, formats and
-  scientific assurance are unchanged; no current-code lock or new schema is
-  introduced. The second native receipt-production protocol, including its
-  standalone full-parent replay mode, is retired. Historical invocations can
-  use producing revision `25d79599`; completed data is not rewritten. The
-  standalone **decision** oracle and full C1--C5 qualification remain.
+- The same Python execution owner checks the unchanged private input copies,
+  the serialized mathematical result against the original decision, and the
+  returned complete C7 facts. It assembles the existing proved-parent replay
+  receipt; native code cannot provide parent-validity or unrelated authority
+  fields. The existing receipt validator and exact pair/result join run before
+  retention. Separate replay-process staging and intermediate-execution intake
+  are retired; their qualified producing source is `c4bfaf33`. Original
+  recorded readers, formats and mathematical assurance remain unchanged.
+  The standalone **decision** oracle and full C1--C5 qualification remain.
 - `prototype/jl/matrix_equivalence_parent_receipt_test.jl` and
   `prototype/autotqft/identity/presentation_pair_test.py` — focused
   differential, original-evidence and selected-partition controls. The Julia test poisons both
@@ -367,13 +367,16 @@ argument for each verdict, is
   requires the receipt-consuming route to return the same positive and
   negative proof kinds; this mechanically demonstrates that C1--C5 are not
   replayed while C7 still runs.
-- `prototype/jl/matrix_equivalence_persisted_replay_test.jl` — fresh-process
+- `prototype/jl/matrix_equivalence_persisted_replay_test.jl` — serialized-certificate
   battery for all native terminal proof kinds, exact route accounting,
   cross-profile rejection, equal-rank nonisomorphic ring exhaustion and
   complete multi-map unit-ideal coverage. Envelope, duplicate-key, byte-binding,
   parent/authority and staged-cleanup controls are at the actual Python
   receiving boundary in `presentation_pair_test.py`, alongside original-record
-  and real complete-parent consumers.
+  and real complete-parent consumers. Every certificate is reparsed and both
+  parents reconstructed; the actual single native lifetime is checked by the
+  parent-driver and worker integration controls. There is no claim of
+  algorithmic independence from an extra interpreter process.
 - `prototype/jl/matrix_equivalence_driver.jl` — a dedicated proposal driver
   (candidate, reference, profile, output).
   `autotqft.identity.presentation_pair` owns matrix pair execution and evidence

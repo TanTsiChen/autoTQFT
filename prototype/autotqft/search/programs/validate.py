@@ -543,20 +543,19 @@ def compare_matrix(params, worker, program):
                 "target_basis_gauge": witness["target_basis_gauge"]}
             entry["stage"] = "C7"
             worker.checkpoint()
-            execution = PAIR.execute_exact_matrix_presentation_pair(family, *family.member_ids, profile,
-                operational_timeout_seconds=remaining(), supplied_witness=supplied)
-            retain(execution[1])
-            entry["execution"] = execution[0]
-            kernel = CI.loads_canonical_document(artifacts[execution[0]["kernel"]["artifact_id"]])
+            execution, produced = PAIR.execute_exact_matrix_presentation_pair(family, *family.member_ids, profile,
+                parent_artifacts=artifacts, operational_timeout_seconds=remaining(), supplied_witness=supplied)
+            retain(produced)
+            entry["execution"] = {key: execution[key] for key in ("pair", "kernel", "runtime")}
+            kernel = CI.loads_canonical_document(artifacts[execution["kernel"]["artifact_id"]])
             entry["kernel_outcome"] = kernel["outcome"]
-            if kernel["outcome"] in {"EQUIVALENT", "DISTINCT"}:
-                entry["stage"] = "certificate_replay"
-                worker.checkpoint()
-                record, produced = PAIR.replay_matrix_pair_execution(execution, artifacts,
-                    julia_bin=os.environ.get("JULIA_BIN", ""), julia_project=os.environ.get("JULIA_VERIFY_PROJECT", ""),
-                    operational_timeout_seconds=remaining())
-                retain(produced)
-                entry.update(record=record, outcome=kernel["outcome"], proof_kind=kernel["proof_kind"], stage="complete")
+            if execution["record"] is not None:
+                entry.update(record=execution["record"], outcome=kernel["outcome"],
+                             proof_kind=kernel["proof_kind"], stage="complete")
+            elif "failure" in execution:
+                if kernel["outcome"] in {"EQUIVALENT", "DISTINCT"}:
+                    entry["stage"] = "certificate_replay"
+                entry["reason"] = execution["failure"]
             else:
                 entry.update(reason=kernel["proof_kind"], detail=kernel["detail"])
     except Exception as exc:  # no failure or budget stop refutes either category or the pair

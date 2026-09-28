@@ -309,7 +309,6 @@ prototype/jl/matrix_equivalence_driver.jl,claim-scoped
 prototype/jl/matrix_equivalence_parent_receipt_driver.jl,claim-scoped
 prototype/jl/matrix_equivalence_parent_receipt_test.jl,claim-scoped
 prototype/jl/matrix_equivalence_persisted_replay_test.jl,claim-scoped
-prototype/jl/matrix_equivalence_replay_driver.jl,claim-scoped
 prototype/jl/matrix_equivalence_test.jl,claim-scoped
 prototype/jl/matrix_fusion_scheme_test.jl,claim-scoped
 prototype/jl/matrix_hexagon_test.jl,claim-scoped

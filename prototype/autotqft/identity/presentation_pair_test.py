@@ -204,16 +204,17 @@ def _remint_pair(pair, mutation):
 def exercise_evidence_assembly(execution, resolved):
     """Original exact evidence is ordinary data, not an execution capability."""
     record, artifacts = execution
-    assert set(record) == {"pair", "kernel", "runtime"}
+    assert set(record) == {"pair", "kernel", "runtime", "record"} and record["record"] is not None
     pair = EXECUTOR.loads_exact_presentation_pair(artifacts[record["pair"]["artifact_id"]])
     options = {name: (record[key], artifacts[record[key]["artifact_id"]])
                for name, key in (("kernel_artifact", "kernel"), ("runtime", "runtime"))}
     rebuilt = EXECUTOR.assemble_pair_evidence(resolved, pair, **options)
-    assert rebuilt == execution
-    expected = [*record.values(), *[ref for member in pair["body"]["members"]
+    assert rebuilt[0] == {key: record[key] for key in ("pair", "kernel", "runtime")}
+    assert all(artifacts[key] == raw for key, raw in rebuilt[1].items())
+    expected = [*rebuilt[0].values(), *record["record"].values(), *[ref for member in pair["body"]["members"]
                                    for ref in (member["subject"], member["parent_receipt"])]]
     assert set(artifacts) == {ref["artifact_id"] for ref in expected}
-    assert len(artifacts) == 7
+    assert len(artifacts) == 9
     for reference in expected:
         assert REFERENCE.build(reference["artifact_id"], reference["artifact_schema"],
             artifacts[reference["artifact_id"]], media_type=reference["media_type"]) == reference
@@ -224,7 +225,7 @@ def exercise_evidence_assembly(execution, resolved):
                 "mismatched " + field + " bytes")
     copied = copy.deepcopy(execution)
     copied[0]["kernel"]["sha256"] = "0" * 64
-    assert rebuilt == execution and copied != execution
+    assert copied != execution
 
 
 def pair_contract_controls():
@@ -329,64 +330,42 @@ def pair_contract_controls():
 
 
 def _exercise_progress_transport():
-    observed = {}
-    original_run = EXECUTOR.subprocess.run
-
-    class Completed:
-        returncode = 7
-
+    observed = []
     def fake_run(argv, **kwargs):
-        observed["argv"] = tuple(argv)
-        observed["kwargs"] = dict(kwargs)
-        observed["staged"] = sorted(p.name for p in Path(kwargs["cwd"]).iterdir())
-        return Completed()
-
-    try:
-        EXECUTOR.subprocess.run = fake_run
-        kernel = EXECUTOR._matrix_run_kernel(
-            b"{}", b"{}", "fusion_category", {}, b"{}",
-            operational_timeout_seconds=17,
-            environment={
-                "JULIA_BIN": "/operational/fake-julia",
-                "JULIA_VERIFY_PROJECT": "/operational/fake-project",
-            })
-    finally:
-        EXECUTOR.subprocess.run = original_run
-
-    assert kernel["proof_kind"] == "RUNTIME_FAILURE"
-    assert observed["kwargs"]["stdout"] is EXECUTOR.subprocess.DEVNULL
-    assert observed["kwargs"]["stderr"] is None
-    assert observed["kwargs"]["check"] is False
-    assert 0 < observed["kwargs"]["timeout"] <= 17
-    assert observed["argv"][-1].endswith("proved-parent-pair.json")
-    assert observed["staged"] == ["candidate.spec.json", "proved-parent-pair.json", "reference.spec.json", "runtime.json"]
-    assert os.path.join(EXECUTOR._REPO, EXECUTOR._MATRIX_DRIVER) in observed["argv"]
-
-    try:
-        EXECUTOR.subprocess.run = fake_run
-        experimental = EXECUTOR._matrix_run_kernel(
-            b"{}", b"{}", "fusion_category", {}, b"{}",
-            environment={
-                "JULIA_BIN": "/operational/fake-julia",
-                "JULIA_VERIFY_PROJECT": "/operational/fake-project",
-            },
-            coefficient_home_experiment=(
-                EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT))
-    finally:
-        EXECUTOR.subprocess.run = original_run
-    assert experimental["proof_kind"] == "RUNTIME_FAILURE"
-    assert observed["argv"][-1] == (
-        EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT)
-    assert experimental["evidence"] == {
-        "nondefault_coefficient_home_experiment": True,
-        "coefficient_home_construction_requested":
-            EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT,
-        "coefficient_home_construction_observed": "NOT_REACHED",
-        "default_coefficient_home_route_changed": False,
-    }
+        observed.append((argv, kwargs, sorted(p.name for p in Path(kwargs["cwd"]).iterdir())))
+        return subprocess.CompletedProcess(argv, 7)
+    for experiment in (None, EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT):
+        with mock.patch.object(EXECUTOR.subprocess, "run", side_effect=fake_run):
+            rejects(lambda: EXECUTOR._matrix_run_kernel(b"{}", b"{}", "fusion_category", b"{}",
+                operational_timeout_seconds=17, coefficient_home_experiment=experiment,
+                environment={"JULIA_BIN": "/operational/fake-julia", "JULIA_VERIFY_PROJECT": "/operational/fake-project"}),
+                "failed native process without runtime/kernel output")
+        argv, kwargs, staged = observed[-1]
+        assert kwargs["stdout"] is subprocess.DEVNULL and kwargs["stderr"] is None
+        assert kwargs["check"] is False and 0 < kwargs["timeout"] <= 17
+        assert staged == ["candidate.spec.json", "output", "proved-parent-pair.json", "reference.spec.json"]
+        assert not Path(kwargs["cwd"]).exists()
+        assert os.path.join(EXECUTOR._REPO, EXECUTOR._MATRIX_DRIVER) in argv
+        if experiment:
+            assert argv[-1] == experiment
+    # A timed-out process normally leaves no output. The absent file is an
+    # effect of that interruption, not a replacement operational diagnosis.
+    with mock.patch.object(EXECUTOR.PROCESS.JuliaProcessRuntime, "command", return_value=[
+            sys.executable, "-c", "import time; time.sleep(1)"]):
+        try:
+            EXECUTOR._matrix_run_kernel(b"{}", b"{}", "fusion_category", b"{}",
+                operational_timeout_seconds=0.05,
+                environment={"JULIA_BIN":"unused", "JULIA_VERIFY_PROJECT":"unused"})
+        except subprocess.TimeoutExpired as exc:
+            assert exc.__context__ is None, "missing output hid the process timeout"
+        else:
+            raise AssertionError("stalled matrix process exceeded its declared timeout")
 
 
-def matrix_controls():
+@mock.patch.object(EXECUTOR, "_resolve_matrix_pair_parents")
+def matrix_controls(_parent_premise):
+    # Conditional C7 controls use synthetic positive receipts. Full original
+    # proof resolution is qualified by selected_partition/actual worker tests.
     _exercise_progress_transport()
 
     def execute_with_environment_controls(parents, *, inherited):
@@ -401,7 +380,7 @@ def matrix_controls():
                 mock.patch.object(EXECUTOR, "_matrix_run_kernel", wraps=EXECUTOR._matrix_run_kernel) as executed:
             result = EXECUTOR.execute_exact_matrix_presentation_pair(
                 parents, "a4-matrix-presentation-b", "a4-matrix-presentation-a",
-                "fusion_category", environment=None if inherited else poisoned)
+                "fusion_category", parent_artifacts={}, environment=None if inherited else poisoned)
         assert observed.call_count == executed.call_count == 1
         assert observed.call_args.args[0] == executed.call_args.kwargs["environment"] == expected
         assert not {"KB_DIR", "ANYONWIKI_DIR", "AUTOTQFT_C4_CANDIDATE_WINDOW"} & expected.keys()
@@ -472,6 +451,7 @@ def matrix_controls():
         "a4-matrix-presentation-a",
         "a4-matrix-presentation-b",
         "fusion_category",
+        parent_artifacts={},
         coefficient_home_experiment=(
             EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT))
     exercise_evidence_assembly(relative_execution, distinct_resolved)
@@ -537,6 +517,7 @@ def matrix_controls():
             "a4-matrix-presentation-a",
             "a4-matrix-presentation-b",
             "fusion_category",
+            parent_artifacts={},
             coefficient_home_experiment="unknown-route"),
         "an unregistered coefficient-home experiment")
 
@@ -547,7 +528,7 @@ def matrix_controls():
             fusion_resolved,
             "a4-matrix-presentation-a",
             "a4-matrix-presentation-b",
-            "braided_fusion_category"),
+            "braided_fusion_category", parent_artifacts={}),
         "fusion-only parents as braided parents")
 
     print(
@@ -587,13 +568,15 @@ def braided_parent_controls():
     profile = "braided-fusion-category-validity@v1"
     rejects(lambda: RECEIPT.SuppliedParents(profile, members), "disproved braided parent")
     resolved = RECEIPT.SuppliedParents(profile, members[:3])
+    parents = {key: proof.artifact_bytes(key) for proof in (parent, *children)
+               for key in proof.artifact_ids}
     for index, outcome, experiment in (
             (index, outcome, experiment)
             for index, outcome in ((1, "EQUIVALENT"), (2, "DISTINCT"))
             for experiment in (None, EXECUTOR.RELATIVE_COEFFICIENT_HOME_EXPERIMENT)):
         execution = EXECUTOR.execute_exact_matrix_presentation_pair(resolved,
             items[0][0]["artifact_id"], items[index][0]["artifact_id"], "braided_fusion_category",
-            coefficient_home_experiment=experiment)
+            parent_artifacts=parents, coefficient_home_experiment=experiment)
         exercise_evidence_assembly(execution, resolved)
         record, artifacts = execution
         pair_raw, kernel_raw = (artifacts[record[key]["artifact_id"]] for key in ("pair", "kernel"))
@@ -604,13 +587,9 @@ def braided_parent_controls():
             assert kernel["evidence"]["coefficient_home_construction_requested"] == experiment
             assert kernel["evidence"]["coefficient_home_construction_observed"] == "NOT_REACHED"
         keys = [row["subject"]["artifact_id"] for row in pair["body"]["members"]]
-        parents = {key: proof.artifact_bytes(key) for proof in (parent, *children)
-                   for key in proof.artifact_ids}
         if outcome == "DISTINCT":
             assert kernel["proof_kind"] == "EXACT_SELF_BRAIDING_TRACE_EXCLUSION"
-            execution_input_controls(execution, parents)
-        retained, evidence = EXECUTOR.replay_matrix_pair_execution(execution, parents,
-            julia_bin=os.environ["JULIA_BIN"], julia_project=os.environ["JULIA_VERIFY_PROJECT"])
+        retained, evidence = record["record"], {**parents, **artifacts}
         with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("retained pair ran a process")):
             opened = EXECUTOR.read_matrix_pair_evidence(retained, evidence)
             assert opened["replay"]["proof_replay"]["unit_fixing_based_ring_isomorphism_count_recomputed"] is None
@@ -625,12 +604,11 @@ def braided_parent_controls():
 
 
 def replay_boundary_controls():
-    """Synthetic receipt/transport controls; actual native mathematics is separate."""
+    """One native operation owns checked serialization, receipt assembly and failure."""
     subjects = (b'{"schema":"spec@v3","object":"a"}', b'{"schema":"spec@v3","object":"b"}')
-    _, family, parents = _family(*subjects, "fusion-category-validity@v1", schema="spec@v3")
+    _, family, _ = _family(*subjects, "fusion-category-validity@v1", schema="spec@v3")
     pair = EXECUTOR.build_exact_presentation_pair(family, *family.member_ids, "fusion_category")
     pair_raw = CI.canonical_bytes(pair)
-    parent_raws = tuple(CI.canonical_bytes(parent) for parent in parents)
     result = dict(schema=EXECUTOR.MATRIX_KERNEL_SCHEMA, ruleset=EXECUTOR.MATRIX_KERNEL_RULESET,
         claim_scope=EXECUTOR.MATRIX_KERNEL_SCOPE, categorical_profile="fusion_category",
         outcome="EQUIVALENT", proof_kind="EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH", detail="control",
@@ -639,93 +617,103 @@ def replay_boundary_controls():
         subjects=dict(schema="matrix-equivalence-subject-pair@proposal-v1", **{
             role: EXECUTOR._replay_binding(member["subject"], role)
             for role, member in zip(("candidate", "reference"), pair["body"]["members"])}))
-    result_raw = CI.canonical_bytes(result)
     native = dict(replay_state="EXACT_TERMINAL_REPLAY_VALID", detail="", proof_replay=dict(
         proof_replay_kind="DUAL_LABEL_BASIS_EXACT_MATRIX_GAUGE_WITNESS",
         unit_fixing_based_ring_isomorphism_count_recomputed=1, implementation_independent=False,
         witness_checker_ruleset="equivalence@v2-matrix-gauge-witness-dual-basis@proposal-v1"))
-    call = lambda raw=result_raw, values=subjects: EXECUTOR.replay_proved_pair(
-        pair_raw, values, raw, parent_raws, julia_bin="unused", julia_project="unused")
-    bad_inputs = []
-    for field, value in (("schema", "wrong"), ("ruleset", "wrong"), ("claim_scope", "wrong"),
-                         ("categorical_profile", "braided_fusion_category")):
-        bad_inputs.append(CI.canonical_bytes({**result, field:value}))
-    for outcome in ("INDETERMINATE", "UNSUPPORTED", "INPUT_INVALID"):
-        bad_inputs.append(CI.canonical_bytes({**result, "outcome":outcome, "proof_kind":"NO_PROOF"}))
-    changed = copy.deepcopy(result)
-    changed["subjects"]["candidate"]["sha256"] = "0"*64
-    bad_inputs.append(CI.canonical_bytes(changed))
-    # Each shadow precedes the original valid member: a last-wins JSON parser
-    # would erase it, including at the nested subject and gauge-map boundaries.
-    for needle, replacement in (
-            (b'"outcome":', b'"outcome":"SHADOW","outcome":'),
-            (b'"sha256":', b'"sha256":"SHADOW","sha256":'),
-            (b'"target_to_source_labels":{', b'"target_to_source_labels":{"x":"SHADOW",')):
-        assert needle in result_raw
-        bad_inputs.append(result_raw.replace(needle, replacement, 1))
-    with mock.patch.object(subprocess, "run", side_effect=AssertionError("bad input reached native replay")):
-        for raw in bad_inputs:
-            rejects(lambda: call(raw), "rebound, nonterminal or duplicate-key replay input")
-        rejects(lambda: call(values=(subjects[0], subjects[1]+b" ")), "replaced exact subject")
-
     staged = []
-    def returned_kernel(value, *, changed_input=False, returncode=0):
-        def run(command, **_kwargs):
+    def call(*, serialized=None, proof=native, changed_input=False, returncode=0, timeout=False, projection=result):
+        kernel = copy.deepcopy(projection)
+        kernel["evidence"].update(EXECUTOR.matrix_parent_evidence(pair))
+        def run(command, **kwargs):
             output = Path(command[-1])
             staged.append(output.parent)
-            assert {path.name for path in output.parent.iterdir()} == {"candidate.json", "reference.json", "result.json"}
-            output.write_bytes(CI.canonical_bytes(value))
+            assert sorted(p.name for p in output.parent.iterdir()) == [
+                "candidate.spec.json", "output", "proved-parent-pair.json", "reference.spec.json"]
+            for name, data in (("runtime", {}), ("kernel", kernel), ("replay", proof)):
+                (output/(name+".json")).write_bytes(CI.canonical_bytes(data))
+            (output/"result.json").write_bytes(CI.canonical_bytes(projection) if serialized is None else serialized)
             if changed_input:
-                path = output.parent/"candidate.json"
-                path.write_bytes(path.read_bytes()+b" ")
-            return subprocess.CompletedProcess(command, returncode, "")
-        return run
-    with mock.patch.object(subprocess, "run", side_effect=returned_kernel(native)):
-        actual = call()
-    receipt = actual["receipt"]
+                (output.parent/"candidate.spec.json").write_bytes(subjects[0]+b" ")
+            if timeout:
+                raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+            return subprocess.CompletedProcess(command, returncode)
+        with mock.patch.object(subprocess, "run", side_effect=run) as process, \
+                mock.patch.object(EXECUTOR, "_resolve_matrix_pair_parents"), \
+                mock.patch.object(EXECUTOR.RUNTIME, "observe", return_value=dict(
+                    attestation_id="runtime-control", schema=EXECUTOR.RUNTIME.SCHEMA)) as observation:
+            returned = EXECUTOR.execute_exact_matrix_presentation_pair(family, *family.member_ids,
+                "fusion_category", environment={"JULIA_BIN":"unused", "JULIA_VERIFY_PROJECT":"unused"},
+                parent_artifacts={}, operational_timeout_seconds=10)
+        assert process.call_count == observation.call_count == 1
+        assert observation.call_args.kwargs["native_observation"] == {}
+        return returned
+    execution, artifacts = call()
+    record = execution["record"]
+    receipt_raw = artifacts[record["replay"]["artifact_id"]]
+    receipt = EXECUTOR.loads_proved_parent_replay_receipt_artifact(receipt_raw)
     assert receipt["replayed_pair_outcome"] == result["outcome"]
-    assert receipt["replayed_pair_proof_kind"] == result["proof_kind"]
     assert all(value is False for value in receipt["authority"].values())
     assert receipt["bindings"]["proved_parent_pair"]["sha256"] == hashlib.sha256(pair_raw).hexdigest()
-    assert receipt["bindings"]["serialized_result"]["sha256"] == hashlib.sha256(result_raw).hexdigest()
+    assert receipt["bindings"]["serialized_result"]["sha256"] == hashlib.sha256(artifacts[record["result"]["artifact_id"]]).hexdigest()
     for role, raw in zip(("candidate", "reference"), subjects):
         assert receipt["bindings"][role]["sha256"] == hashlib.sha256(raw).hexdigest()
-    assert EXECUTOR.loads_proved_parent_replay_receipt_artifact(actual["replay_receipt_assignment"][1]) == receipt
     witness_only = copy.deepcopy(native)
     witness_only["proof_replay"]["unit_fixing_based_ring_isomorphism_count_recomputed"] = None
-    with mock.patch.object(subprocess, "run", side_effect=returned_kernel(witness_only)):
-        assert call()["receipt"]["proof_replay"]["unit_fixing_based_ring_isomorphism_count_recomputed"] is None
-    supplied_result = copy.deepcopy(result)
-    supplied_result["evidence"].update(witness_search_route="SUPPLIED_EXACT_WITNESS_REPLAY",
-                                       based_ring_isomorphism_count=None)
-    supplied_native = copy.deepcopy(witness_only)
-    supplied_native["proof_replay"]["supplied_witness_only"] = True
-    with mock.patch.object(subprocess, "run", side_effect=returned_kernel(supplied_native)):
-        assert call(CI.canonical_bytes(supplied_result))["receipt"]["proof_replay"]["supplied_witness_only"] is True
-        supplied_result["evidence"]["based_ring_isomorphism_count"] = 1
-        rejects(lambda: call(CI.canonical_bytes(supplied_result)), "contradictory supplied-witness accounting")
-    bad_kernels = [None, {**native, "replay_state":"REPLAY_REJECTED"}, {**native, "authority":True}]
+    assert call(proof=witness_only)[0]["record"]
+    supplied = copy.deepcopy(result)
+    supplied["evidence"].update(witness_search_route="SUPPLIED_EXACT_WITNESS_REPLAY", based_ring_isomorphism_count=None)
+    witness_only["proof_replay"]["supplied_witness_only"] = True
+    assert call(projection=supplied, proof=witness_only)[0]["record"]
+    supplied["evidence"]["based_ring_isomorphism_count"] = 1
+    assert call(projection=supplied, proof=witness_only)[0]["record"] is None
+    malformed = [None, {**native, "replay_state":"REPLAY_REJECTED"}, {**native, "authority":True}]
     for field, value in (("implementation_independent", True),
                          ("unit_fixing_based_ring_isomorphism_count_recomputed", True),
                          ("proved_parent_receipt_mode", True), ("proof_replay_kind", "UNPROVED")):
-        bad_kernels.append({**native, "proof_replay":{**native["proof_replay"], field:value}})
-    for kernel in bad_kernels:
-        with mock.patch.object(subprocess, "run", side_effect=returned_kernel(kernel)):
-            rejects(call, "unproved or overclaiming native return")
-    rejected = dict(replay_state="REPLAY_REJECTED", proof_replay={},
-                    detail="serialized target-basis gauge is malformed")
-    with mock.patch.object(subprocess, "run", side_effect=returned_kernel(rejected)):
-        try:
-            call()
-        except EXECUTOR.MatrixPairEquivalenceRejected as exc:
-            assert rejected["detail"] in str(exc), str(exc)
-        else:
-            raise AssertionError("failed native replay became a proved pair")
-    for options in (dict(changed_input=True), dict(returncode=1)):
-        with mock.patch.object(subprocess, "run", side_effect=returned_kernel(native, **options)):
-            rejects(call, "changed staged input or failed native process")
+        malformed.append({**native, "proof_replay":{**native["proof_replay"], field:value}})
+    for proof in malformed:
+        failed, retained = call(proof=proof)
+        assert failed["record"] is None and "MatrixPairEquivalenceRejected" in failed["failure"]
+        assert retained[failed["kernel"]["artifact_id"]]
+    rejected = dict(replay_state="REPLAY_REJECTED", proof_replay={}, detail="serialized target-basis gauge is malformed")
+    assert rejected["detail"] in call(proof=rejected)[0]["failure"]
+    raw = CI.canonical_bytes(result)
+    bad = [CI.canonical_bytes({**result, field:value}) for field, value in (
+        ("schema","wrong"), ("ruleset","wrong"), ("claim_scope","wrong"),
+        ("categorical_profile","braided_fusion_category"), ("outcome","INDETERMINATE"))]
+    for needle, replacement in ((b'"outcome":', b'"outcome":"SHADOW","outcome":'),
+                               (b'"sha256":', b'"sha256":"SHADOW","sha256":'),
+                               (b'"target_to_source_labels":{', b'"target_to_source_labels":{"x":"SHADOW",')):
+        bad.append(raw.replace(needle, replacement, 1))
+    for serialized in bad:
+        assert call(serialized=serialized)[0]["record"] is None
+    for options in (dict(returncode=1), dict(timeout=True)):
+        failed, retained = call(**options)
+        assert failed["record"] is None and failed["failure"]
+        assert retained[failed["kernel"]["artifact_id"]]
+    rejects(lambda: call(changed_input=True), "mutated staged input")
+    with mock.patch.object(subprocess, "run", side_effect=AssertionError("receipt-only parents reached native work")):
+        rejects(lambda: EXECUTOR.execute_exact_matrix_presentation_pair(family, *family.member_ids,
+            "fusion_category", parent_artifacts={}), "missing complete original parent evidence")
+    # Supplied subject IDs are not necessarily content-derived. A generated
+    # proof artifact must not silently replace a different original subject.
+    members = []
+    for index, member in enumerate(pair["body"]["members"]):
+        ref = dict(member["subject"])
+        if index == 0:
+            ref["artifact_id"] = record["result"]["artifact_id"]
+        members.append(dict(subject_reference=ref, subject_bytes=subjects[index],
+            receipt=_positive_receipt(ref, "collision-"+str(index), "fusion-category-validity@v1")))
+    family = RECEIPT.SuppliedParents("fusion-category-validity@v1", members)
+    pair = EXECUTOR.build_exact_presentation_pair(family, *family.member_ids, "fusion_category")
+    for role, member in zip(("candidate", "reference"), pair["body"]["members"]):
+        result["subjects"][role] = EXECUTOR._replay_binding(member["subject"], role)
+    conflicted, retained = call()
+    assert conflicted["record"] is None and "retained artifact bytes" in conflicted["failure"]
+    assert retained[record["result"]["artifact_id"]] == subjects[0]
     assert all(not path.exists() for path in staged)
-    print("MATRIX_REPLAY_BOUNDARY_PASS inputs=12 typed_map_counts=true staged_cleanup=all", flush=True)
+    print("MATRIX_REPLAY_BOUNDARY_PASS single_process=true partial_failure=retained staged_cleanup=all", flush=True)
 
 
 def _actual_pair(parents, indexes):
@@ -737,54 +725,24 @@ def _actual_pair(parents, indexes):
     keys = selected.member_ids
     assert EXECUTOR.build_exact_presentation_pair(resolved, *keys, "fusion_category") == (
         EXECUTOR.build_exact_presentation_pair(selected, *keys, "fusion_category"))
-    execution = EXECUTOR.execute_exact_matrix_presentation_pair(resolved, *keys, "fusion_category")
-    exercise_evidence_assembly(execution, selected)
-    for member in members:
-        if member["subject_reference"]["artifact_id"] not in keys:
-            assert member["subject_reference"]["artifact_id"] not in execution[1]
-            assert member["receipt"]["receipt_id"] not in execution[1]
     artifacts = {}
     for parent in parents:
         for key in parent.artifact_ids:
             raw = parent.artifact_bytes(key)
             assert artifacts.setdefault(key, raw) == raw
+    with mock.patch.object(OBJECT, "execute_closed_presentation", side_effect=AssertionError("C7 repeated C4")):
+        execution = EXECUTOR.execute_exact_matrix_presentation_pair(resolved, *keys, "fusion_category",
+            parent_artifacts=artifacts)
+    exercise_evidence_assembly(execution, selected)
+    for member in members:
+        if member["subject_reference"]["artifact_id"] not in keys:
+            assert member["subject_reference"]["artifact_id"] not in execution[1]
+            assert member["receipt"]["receipt_id"] not in execution[1]
     return execution, artifacts
 
 
-def execution_input_controls(execution, parent_artifacts):
-    """Changed execution data must fail before the native certificate replay."""
-    record, produced = execution
-    bad = [(None, "non-execution"), (({k:v for k,v in record.items() if k != "runtime"}, produced),
-                                   "missing runtime reference")]
-    for field in ("pair", "kernel", "runtime"):
-        changed = copy.deepcopy(record)
-        changed[field]["sha256"] = "0" * 64
-        bad.append(((changed, produced), "changed " + field + " reference"))
-    for field in ("kernel", "runtime"):
-        changed = copy.deepcopy(record)
-        changed[field]["artifact_schema"] = "unqualified-profile"
-        bad.append(((changed, produced), "wrong " + field + " profile"))
-    missing = dict(produced)
-    missing.pop(record["runtime"]["artifact_id"])
-    bad.append(((record, missing), "missing runtime bytes"))
-    key = next(iter(parent_artifacts))
-    bad.append(((record, {**produced, key:parent_artifacts[key] + b" "}), "conflicting parent bytes"))
-    kernel = CI.loads_canonical_document(produced[record["kernel"]["artifact_id"]])
-    for mutation in (
-            lambda k: k.update(outcome="INDETERMINATE", proof_kind="RUNTIME_FAILURE", evidence={}),
-            lambda k: k["subjects"]["candidate"].__setitem__("sha256", "0" * 64),
-            lambda k: k["evidence"].__setitem__("frozen_pair_id", "unrelated-pair")):
-        changed = copy.deepcopy(kernel)
-        mutation(changed)
-        ref, raw = EXECUTOR._matrix_kernel_reference(changed)
-        bad.append((({**record, "kernel":ref}, {**produced, ref["artifact_id"]:raw}),
-                    "nonterminal or differently bound kernel"))
-    with mock.patch.object(EXECUTOR, "replay_proved_pair",
-            side_effect=AssertionError("invalid execution reached native certificate replay")):
-        for changed, label in bad:
-            rejects(lambda: EXECUTOR.replay_matrix_pair_execution(changed, parent_artifacts,
-                julia_bin="unused", julia_project="unused"), label)
-    assert len(bad) == 12
+# There is no intermediate execution-input API to accept or replay. Tampered
+# native outputs are covered above; original recorded joins remain covered below.
 
 
 def _contradictory_parent(execution):
@@ -890,10 +848,7 @@ def selected_partition_controls():
         records, artifacts, original_results = [], {}, []
         for indexes in ((0,1),(0,2)):
             execution, raw = _actual_pair(parents, indexes)
-            execution_input_controls(execution, raw)
-            with mock.patch.object(OBJECT, "execute_closed_presentation", side_effect=AssertionError("C7 repeated C4")):
-                record, complete = EXECUTOR.replay_matrix_pair_execution(execution, raw,
-                    julia_bin=os.environ["JULIA_BIN"], julia_project=os.environ["JULIA_VERIFY_PROJECT"])
+            record, complete = execution[0]["record"], {**raw, **execution[1]}
             opened = EXECUTOR.read_matrix_pair_evidence(record, complete)
             assert opened["result"]["outcome"] == ("EQUIVALENT" if indexes == (0,1) else "DISTINCT")
             assert opened["result"]["proof_kind"] == ("EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"

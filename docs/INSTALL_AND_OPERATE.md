@@ -797,11 +797,16 @@ and verification commands above for a new source, and the closed-object reader
 for ordinary retained complete parent proofs.
 
 For a fresh matrix pair, build its proved-parent family with the existing family
-owner, call `autotqft.identity.presentation_pair.execute_exact_matrix_presentation_pair`,
-then call that owner's `replay_matrix_pair_execution(execution, parent_artifacts,
-julia_bin=..., julia_project=...)`. The parent artifact mapping contains complete
-original proof bytes, not only positive receipt metadata. The return is one
-`{pair, result, replay}` reference record and the required artifact-byte mapping.
+owner and call `autotqft.identity.presentation_pair.execute_exact_matrix_presentation_pair`
+with `parent_artifacts` containing complete original proof bytes, not only
+positive receipt metadata. The owner checks those dependencies before one native
+invocation observes its actual runtime, decides the pair and replays the
+serialized certificate. The return is `(execution, produced_bytes)`;
+`execution["record"]` is the existing `{pair, result, replay}` reference record
+only after full replay, otherwise null. `execution["failure"]`, when present,
+explains an operational/replay failure; a terminal decision alone is not an
+accepted pair. Combine produced bytes with the original parent evidence for
+retention. No second probe or replay invocation is needed.
 `read_matrix_pair_evidence(record, artifacts)` checks the full original joins
 without another native run or a current-code lock.
 

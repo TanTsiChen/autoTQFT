@@ -128,11 +128,19 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **449 executable sources /212,521 lines**, including
-tests, against **300 /120,000**. The outstanding **149-file /92,521-line** gap has no
+The current census is **448 executable sources /212,323 lines**, including
+tests, against **300 /120,000**. The outstanding **148-file /92,323-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.
+
+The [complete matrix-comparison operation](docs/reports/p1r-release-target-review-2026-09-21.md#one-complete-proved-parent-matrix-operation--2026-09-28)
+now owns runtime observation, decision and serialized-certificate replay in one
+native invocation. Full parent-proof and certificate checks remain; the old
+second-process transport retires. Complete NF/NFR worker, adverse/deadline,
+finite-partition and original rank-21/max-2 reads pass. The same two worker
+tests take 589.9 s against the earlier 725.9 s observation, not a universal
+performance claim. Original evidence is unchanged; receiving remains separate.
 
 The [whole-owner decision input](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26)
 records current owners, successor/predecessor, independent mathematics, consumer

@@ -2719,8 +2719,20 @@ Julia project and was correctly refused; the final launcher selects its own
 source project, as now stated in the operating instructions. No remote
 publication or downstream receiving is claimed.
 
-Allocation review: conclude this bounded-owner unit after its public-command
-and gate closeout. Do not follow it with higher-rank enumeration, SAT tuning
+The final clean local source is **`7674406a`**. Its actual public commands run,
+stop after one complete subtree, resume without rewriting that subtree, read
+status, freshly replay all four rank-three N outputs, compare the complete
+attempt and validate all original canon members. They pass in **21.15 s** with
+**478,101,504-byte** peak RSS and zero swaps; no entrypoint or source-cleanliness
+mock is used. This is a public bounded-N workflow, not category/F/R discovery.
+
+All compute processes have exited and the sole observer is closed. The reused
+expanded source returns recoverably to its prior local-trash location; actual
+source is also recoverable from the named Git commit. Retained drivers,
+comparisons, small test attempts and compressed logs occupy approximately
+664 KiB. No new permanent source/environment copy or original-DB rewrite remains.
+
+Allocation review: this bounded-owner unit is closed. Do not follow it with higher-rank enumeration, SAT tuning
 or the next R4 algebra case. Compare a useful unmet high-rank/genuine-
 multiplicity research consumer with the remaining whole-responsibility plan,
 while actual receiving proceeds independently. A repeated known-case model

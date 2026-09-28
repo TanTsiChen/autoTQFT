@@ -16,7 +16,7 @@ prerequisite for receiving a qualified increment.
 ### Single bounded-N producer delta — 2026-09-28
 
 The [whole-consumer replacement](p1r-release-target-review-2026-09-21.md#single-current-bounded-n-producer--2026-09-28)
-over `9fdcc73c` retains one incremental native producer and the existing Python
+in `7674406a` over `9fdcc73c` retains one incremental native producer and the existing Python
 run/recovery/replay/canon owner. Receive the native kernel, Python owner,
 affected controls, optional attempt-runtime schema field and operating
 instructions together. The old reference recursion and separate candidate
@@ -27,6 +27,8 @@ independent mathematical rejection before persistence, whole-subtree recovery,
 full replay, thread/observer controls, old v1 cross-attempt comparison and all
 original completed-canon bytes. No F/R/category, numerical representation,
 broader finite release, DB migration or new model study is claimed. The
+clean committed public command chain passes in 21.15 s, including interrupted
+whole-unit recovery and full fresh replay, with original DB bytes unchanged. The
 receiver checks its actual bounded-ring consumer and original reads, recording
 acceptance separately; sender qualification is not downstream receiving.
 

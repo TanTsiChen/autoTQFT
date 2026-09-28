@@ -52,7 +52,7 @@ also passes on that published tree: diagnosed optional-input failure, model
 revision, full proof and read-only task/worker receiving. It uses rank two
 with maximum multiplicity one, not a new high-multiplicity qualification.
 The original rank-15 campaign was not rerun.
-The local theory source through `750a7571` contains later qualified but not independently
+The local theory source through `7674406a` contains later qualified but not independently
 received theory work; this is not a whole-head scientific qualification.
 [Receiving](#receiving-and-shared-baseline) records the precise boundary.
 Current implementation includes complete matrix method inputs and retained

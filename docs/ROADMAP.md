@@ -82,6 +82,17 @@ verification or add another known-case model trial to fill a pending receiving
 interval. A demonstrated missing research capability or new scientific question
 can justify independent work meanwhile.
 
+The #93/#94 P0 repair is merged through PR #96. The
+[post-#96 delivery boundary](reports/theory-incremental-receiving-2026-09-24.md#post-96-delivery-batches)
+is prepared: receive the complete method-research chain, then independently
+separable responsibility replacements and the remaining shared guidance in
+dependency order. Required interface instructions travel with their code;
+this is not a reason to postpone all documentation until the last batch.
+The pending storage PR #95 stays a separate other-owner delivery. Receiving
+work does not block an independent useful high-rank/multiplicity question or
+theory-owned whole-responsibility replacement, and none of these batches
+closes the still-missing whole-repository replacement plan by itself.
+
 <a id="next-execution-sequence"></a>
 
 ### P0–P2 delivery sequence and acceptance

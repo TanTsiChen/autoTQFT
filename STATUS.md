@@ -34,8 +34,14 @@ the [roadmap](docs/ROADMAP.md#sustained-execution-and-self-review) owns next wor
 
 ## Current code state
 
-The shared published baseline is main `a115350a` (PRs #87–#92); the local
-branch contains later qualified but not independently received theory work.
+The shared published baseline is main `5ff726a2` (PR #96 after PRs #87–#92).
+PR #96 closes #93/#94: empty optional research selections are absent, and
+bounded native failure causes reach validation and method feedback without
+becoming mathematical refutations. Its reviewed head `1ce9d26b` passed ordinary
+G0/G1 and independent focused review; the merge has the same file tree and
+post-merge CI passes. The original rank-15 campaign was not rerun.
+The local source `4012156e` contains later qualified but not independently
+received theory work; this is not a whole-head scientific qualification.
 [Receiving](#receiving-and-shared-baseline) records the precise boundary.
 Current implementation includes complete matrix method inputs and retained
 reports, [recorded construction bases for method research](docs/reports/method-development-loop-2026-09-17.md#recorded-construction-bases-reach-method-research--2026-09-27),
@@ -69,8 +75,11 @@ independent receiving claim.
 The [bounded theory storage review](docs/reports/p1r-release-target-review-2026-09-21.md#bounded-theory-storage-producer-review--2026-09-27)
 finds no read-side writes in the selected complete D(A4) path. Actual task/role
 copies and category JSON formatting costs are returned to the full-chain S4
-owner; its local repair is not yet independently received here. Original data
-and theory executables are unchanged; this is not a whole-storage audit.
+owner. Its committed PR #95 head `436b7194` remains outside this theory
+delivery and is not independently received here. The
+[shared-file review boundary](docs/reports/theory-incremental-receiving-2026-09-24.md#shared-storage-repair-boundary)
+records the overlap and required consumer checks, not PR acceptance. Original
+data and theory executables are unchanged; this is not a whole-storage audit.
 
 Useful first-release capabilities exist, but whole P1-R, later receiving,
 all-active documentation reconciliation and retained scoped obligations remain
@@ -101,8 +110,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **450 executable sources /212,607 lines**, including tests,
-against **300 /120,000**. The outstanding **150-file /92,607-line** gap has no
+The census at `4012156e` is **450 executable sources /212,739 lines**, including
+tests, against **300 /120,000**. The outstanding **150-file /92,739-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.
@@ -138,7 +147,14 @@ high-multiplicity public consumers and the retired-scalar result retain all
 batches remain accepted at their recorded scopes; partial Haagerup research
 is not a complete category.
 
-**`4d964adc` and the later theory deltas are not independently received.**
+**`4d964adc` and the later theory deltas remain independently unreceived except
+for the separately published #93/#94 repair.** The post-#96 sender boundary is
+source `4012156e` against main `5ff726a2`: 209 changed paths, including code,
+controls, retired declarations, documentation and sender task history. The
+[three receiving batches](docs/reports/theory-incremental-receiving-2026-09-24.md#post-96-delivery-batches)
+separate complete method research, whole-responsibility replacements and
+remaining shared guidance. They are review boundaries, not independent
+cherry-pick lists or authority to merge the entire development branch.
 Local main merge `74d92a2d`, the startup repair received at `50003c08` and
 source-bound integration tests at `198c0fca` do not change that boundary.
 Ordinary G0/G1 passes on `e07ab98a` and the later structural-selection source
@@ -146,6 +162,9 @@ Ordinary G0/G1 passes on `e07ab98a` and the later structural-selection source
 [packet](docs/reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start).
 Sender tests and baseline synchronization are not accepting commits, release
 approval or grounds to rerun all earlier proofs.
+The full-chain extension recorded at `64e99a6e` tests source `7157bf46`, not
+these later deltas. Delivery-boundary preparation is complete; actual receiving,
+publication of those deltas and whole P1-A/P1-R remain open.
 
 Non-self-dual pointed physical interpretation is already received at its
 separate scope, not pending generic matrix qualification. Other sessions own

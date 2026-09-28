@@ -365,12 +365,16 @@ replaced without changing historical meaning.
 
 ### Avoid unjustified complexity
 
-Minimize the whole scientific chain and implementation, not the immediate
-patch. Add a mechanism only for a demonstrated scientific, execution or
-efficiency need that existing owners and ordinary inputs cannot serve. Repair
-analogous affected boundaries and remove the replaced responsibility in the
-same qualified change. Future database needs remain explicit, separately scoped
-work; their names do not justify speculative mechanisms in current research.
+Scientific capability, correctness, research usability and maintainability
+determine the implementation. Simplicity constrains how it is built; minimizing
+code, capabilities or human participation is not a scientific objective.
+Address analogous affected boundaries and the whole consumer chain rather than
+optimizing patch size. Necessary interfaces and abstractions may add code,
+including on first use. Retire only confirmed obsolete, duplicate or fully
+replaced responsibilities; neither existing-case tests nor a smaller census
+alone establishes that an interface or mathematical route is unnecessary.
+Future database needs remain explicit, separately scoped work; their names do
+not justify speculative mechanisms in current research.
 
 ### Do not trade scientific adequacy for cost
 

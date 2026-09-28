@@ -2019,3 +2019,54 @@ its prior local-trash location; duplicate baseline/S3 control outputs also
 move to trash. Original DBs and other-owner source are unchanged. Actual source
 is recoverable from `f802ef82` plus the patch and this increment's commit.
 No full gate, remote publication or whole P1-A/P1-R closeout is claimed.
+
+## Selected cyclic-twisted A4 braided distinction — 2026-09-28
+
+The two complete cyclic-inflation A4 outputs above, at powers one and two,
+are **braided inequivalent**. This is a pair-scoped result for the retained
+rank-14/max-multiplicity-2 N/F/R presentations, not a classification of the
+family, fusion inequivalence, literature novelty or physical qualification.
+Their original category records and unknown global-identity fields stay
+unchanged; the new evidence states the computed relation separately.
+
+The existing exact matrix comparator on `84c6377e` consumes both original
+complete verification receipts. It returns `DISTINCT` with
+`EXACT_SELF_BRAIDING_TRACE_EXCLUSION`, followed by successful native persisted
+replay. It does not repeat category verification, search ring maps or solve
+gauge equations. Under a braided equivalence, every self-channel R block
+changes by conjugation and channels are relabelled. The multiset of
+`(multiplicity, trace)` over all self-channels is therefore invariant; unequal
+counts rule out that equivalence, whereas equal counts would not establish it.
+
+The witness is the root with exact `real_imag_lex_exact@v1` index one of
+`x^6 + x^3 + 1`, on multiplicity-one self-channels. It occurs **zero times at
+power one and four times at power two**. A separate Python/SymPy count checks
+all thirty multiplicity-one self-channels in each original spec. It checks
+primitive irreducible polynomials and exact root indices, without approximate
+complex arithmetic or the producer's native algebraic-number/trace routines.
+All eight encountered exact literals satisfy those premises; the witness
+counts agree. The rational-one control has twelve occurrences in each. This
+is an independent check of the selected obstruction, not an independent full
+category verifier or a test of the multiplicity-two trace path.
+
+The original process took **22.66 s /1,847,115,776 peak RSS bytes**, with zero
+swaps. Those whole-process measurements include a subsequent diagnostic
+failure: after proof, replay and evidence reading succeeded, the study driver
+sent floating-point timings to the exact mathematical JSON encoder. The
+saved proof artifacts were intact. The diagnostic writer was corrected, and
+a separate process-free evidence read plus the independent count completed
+in 0.88 s; no native mathematics was rerun. The original nonzero process exit
+and its cause remain in the summary and log, rather than being relabelled a
+successful process. All 26 original category/proof files remain byte-identical.
+
+`WORK/theory-a4-pair.mcBj0kgJ` retains about 60 KiB: the five new pair/kernel/
+runtime/result/replay artifacts, their execution/index records, diagnostic
+summary, drivers and log. Original parents are reused from
+`WORK/theory-twisted-basis.NqYQpV/candidate/{a4-1,a4-2}` without permanent
+copies. Workers and the observer are closed. The 92 MiB expanded source was
+removed after consumer checks; its exact revision remains recoverable from
+Git. No production source, model allocation or release gate changes.
+
+This ends the selected scientific question. Do not automatically sweep more
+cocycles or escalate to algebraic gauge solving. Whole P1-R structural planning,
+pending receiving and release qualification remain separate open work.

@@ -33,6 +33,11 @@ self-approve results or change trusted acceptance; verifier changes need their
 own scientific qualification. Information-access and numerical-role boundaries
 still apply.
 
+Theory [P1-R improves research-supporting structure](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research).
+The development session and runtime research agents use the scientific owners
+below; clearer interfaces and needed abstractions are valid improvements even
+when they add code. This is not a change of research mode or responsibility.
+
 The maintained theory acceptance path within that research loop is:
 
 ```text
@@ -949,13 +954,14 @@ CLI uses the live backend telemetry owner. This cut does not establish
 complete enforcement for every operational script. Remaining boundary gaps are not
 permission for new live-to-claim dependencies.
 
-Classification is not a reason to retain or delete code. Each physical cut maps
-the whole affected responsibility, including dynamic includes, artifacts, gates,
-active processes and supported recorded-result reads; qualifies the retained
-scientific obligations; and removes the predecessor without a compatibility
-wrapper.
-Moving, relabelling, copying or compressing source is not physical contraction.
-Independent mathematics and required adverse controls remain.
+Classification is not a reason to retain or delete code. P1-R can reorganize
+modules, clarify interfaces or add necessary support without removing a source.
+When retirement is justified, map the affected responsibility, including dynamic
+includes, artifacts, gates, active processes and supported recorded-result
+reads; qualify the retained science before removing an obsolete or fully
+replaced predecessor. Independent mathematics, useful extension points and
+required adverse controls remain. Moving, relabelling or compressing source
+does not demonstrate a smaller implementation or improved research usability.
 
 Original databases, completed scientific bytes, dated reports, ADRs and ledger
 events keep their evidence boundaries. Producing commits can preserve obsolete
@@ -1299,5 +1305,7 @@ or fixed intake contract by compatibility.
     documented entrypoints, and ordinary code search and validation are not
     dominated by inactive chronological implementations.
 
-See [ADR 0053](decisions/0053-scientific-mainline-repository-contraction.md)
-for the contraction completion conditions.
+See the [P1-R roadmap](ROADMAP.md#p1-r--physical-repository-focus-and-usability)
+for current acceptance. [ADR 0053](decisions/0053-scientific-mainline-repository-contraction.md)
+records the original extraction/contraction decision, not a mandate to treat
+every later refactoring unit as a deletion.

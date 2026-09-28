@@ -20,6 +20,10 @@ main `c802a207`**, including the qualified later increments below. The earlier
 the complete current input. The dated entries retain each increment's actual
 qualification; they do not collectively assert a whole-head gate or acceptance.
 
+The [P1-R documentation clarification](#p1-r-documentation-clarification--2026-09-28)
+is a separate local documentation delta above `84c6377e`, not part of that
+committed source or an additional implementation batch.
+
 ### Scalar native deadline delta — 2026-09-28
 
 The [shared-boundary repair](p1r-release-target-review-2026-09-21.md#scalar-native-preparation-shares-its-deadline)
@@ -3029,3 +3033,33 @@ its #96 feedback E2E tests the published #96 tree, not this later delta. No
 new accepting commit is present in the inspected reports. Sender workers and
 observers are closed. Receiving, publication and whole P1-A/P1-R completion
 remain separate open states; independent useful theory work is not blocked.
+
+## P1-R documentation clarification — 2026-09-28
+
+This local documentation batch follows theory `84c6377e`. The
+[inventory record](active-documentation-inventory-2026-09-24.md#p1-r-scope-and-first-release-acceptance-clarification--2026-09-28)
+states its review and nonclaims. Use the eventual documentation diff/commit
+when receiving; the implementation HEAD alone does not contain these edits.
+
+Full-chain and numerical owners should review the shared
+[P1-R purpose](../../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research),
+[implementation rule](../../AGENTS.md#minimal-implementation-rule) and
+[release conditions](../ROADMAP.md#p1-r--physical-repository-focus-and-usability):
+necessary additions and first-use abstractions are allowed; retirement is
+conditional; scientific usefulness, maintainability and extensibility matter,
+not deletion quotas or less human participation. This refines existing P1-R,
+not research responsibilities, runtime permissions or release capabilities.
+
+Receive affected guidance through the existing owner agreement and record
+the accepting source and any concrete disagreement. No numerical algorithm,
+category byte, mathematical acceptance predicate or shared execution contract
+changes in this batch. It requires no fresh scientific computation solely for
+documentation receiving, grants no authority to modify another owner's work,
+and does not accept the separate implementation delta or complete P1-A/P1-R.
+
+The separate [A4 pair result](splitting-basis-pentagon-study-2026-09-21.md#selected-cyclic-twisted-a4-braided-distinction--2026-09-28)
+now proves the two retained cyclic-twisted outputs braided inequivalent using
+the existing comparison and replay owners. This adds scoped scientific
+evidence, not an implementation dependency or another receiving gate. The
+complete original category records, physical limits and global identity
+status remain unchanged; do not substitute this pair relation for novelty.

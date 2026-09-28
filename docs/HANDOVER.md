@@ -45,7 +45,10 @@ high-rank/multiplicity problems, including complete generators and isolated
 mathematical method research. Small finite-symmetry controls are not the final
 objective. Whole-repository P1-A/P1-R closeout remains the goal; one case study
 or theory-only cut is not completion. “Rapid” never weakens complete N/F or
-N/F/R verification and the declared identity scope.
+N/F/R verification and the declared identity scope. The roadmap's
+[question-led P1-A allocation](ROADMAP.md#p1-a-allocation-delivery-and-question-led-research)
+keeps scientific exploration concurrent with receiving qualified capabilities;
+it does not make a new category or every candidate family a release condition.
 
 The shared construction/result path retains complete scalar and matrix N/F
 or N/F/R through the same closed-object owner, preserving unknown identity.
@@ -125,6 +128,9 @@ batches, existing evidence, affected consumers and the receiver's response.
 The [development-allocation correction](reports/theory-incremental-receiving-2026-09-24.md#development-allocation-correction--2026-09-26)
 is a separate documentation handoff: shared decision semantics, not new runtime
 authority, mathematical qualification or acceptance of optional case results.
+The [P1-R documentation clarification](reports/theory-incremental-receiving-2026-09-24.md#p1-r-documentation-clarification--2026-09-28)
+likewise needs shared-guidance review, not a new scientific run. It changes no
+runtime permission, scientific predicate or release capability.
 Published matrix/method and quotient/comparison receiving is closed through
 main `1daef8c4` at the scopes in [Status](../STATUS.md#receiving-and-shared-baseline).
 The later [receiving return](reports/theory-increment-receiving-2026-09-26.md)
@@ -142,7 +148,7 @@ from transport.
 
 | Owner | Delivery or receiving obligation |
 | --- | --- |
-| Theory | Deliver qualified complete-data/method increments and the current minimality correction separately from numerical changes. Include actual consumers, exact scope, adverse controls and complete costs. Own the all-active documentation inventory and coordinated update; attribute original campaign research separately from later repairs/adoption. |
+| Theory | Deliver qualified complete-data/method increments and shared P1-R guidance separately from numerical changes. Include actual consumers, exact scope, adverse controls and complete costs. Own the all-active documentation inventory and coordinated update; attribute original campaign research separately from later repairs/adoption. |
 | Full-chain | Receive on an explicit combined head through category input, actual lattice-task preparation and worker reads. Preserve complete N/F versus N/F/R, bases/metrics, optional symmetry data and unresolved identity. Own shared-consumer integration and harness behavior; current experiments and defects belong in Status and the ledger. |
 | Numerical | Own numerical methods, execution and measurement/precision qualification. Jointly review duality, orientation, metric or modular conventions when the theory increment affects physical inputs or interpretation. Unchanged category storage or research-tool guidance does not require another numerical study. |
 
@@ -192,9 +198,11 @@ Start every change from the proposition it must establish. Name the exact
 subject, denominator, output, authority boundary, and focused test before
 adding framework.
 
-Minimize the whole scientific chain and its implementation, not the immediate
-patch. Trace an identified defect through its consumers and analogous boundaries;
-repair the shared responsibility and remove its replacement's predecessors.
+Improve the whole scientific chain's usability, clarity and adaptability, not
+patch size or deletion totals. Follow the [P1-R clarification](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research).
+Trace a defect through its consumers and analogous boundaries; repair the shared
+responsibility, adding or reorganizing support where needed. Retire predecessors
+only after their remaining responsibilities are obsolete or covered.
 Preserve correctness with:
 
 - one public owner per stage;

@@ -45,7 +45,9 @@ their respective rules.
   evidence. Procedures belong in runbooks.
 - Complexity must be owned by the requirement it serves. A future possibility
   alone does not justify absorbing adjacent responsibilities into the current
-  component.
+  component. Conversely, first-use mathematical or interface needs may justify
+  new structure. [P1-R](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)
+  improves usable scientific organization, not deletion totals.
 - Expensive mathematics belongs once at its causal proof boundary. A current
   view or writer consumes exact qualification/identity evidence and does not
   rerun solver, pentagon/hexagon, orbit, or pairwise-equivalence work merely to

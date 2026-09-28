@@ -56,8 +56,8 @@ with qualified tools, through whole-repository P1-A/P1-R closeout. Symmetry
 plus LLM category proposal targets useful high-rank/genuine-multiplicity
 exploration; a difficult example tests or improves that ability, not an
 obligation to solve every category problem. Low-rank demonstrations remain
-controls. Refactoring serves clear ownership and the minimum necessary logic
-and implementation, not endless wrapper cuts or counts alone. A case study
+controls. Refactoring serves clear ownership, usable tools and practical method
+extension, not a continuing shrinkage target or counts alone. A case study
 or local refactor does not close the whole release. Other-owner acceptance
 remains an obligation, not permission to edit another session's worktree.
 
@@ -69,6 +69,31 @@ leave other applicable research paths available. Human-operation instructions
 and approvals stay in that interface; autonomous scientific roles must not
 inherit them through shared skill discovery. Test the relevant existing paths
 with the new capability unavailable, as well as testing the new capability.
+
+### P1-R supports scientific research
+
+P1-R improves the organization, usability, maintainability and extensibility of
+the scientific implementation. It is not a deletion/ablation programme or a
+search for the smallest possible codebase. Scientific work determines needed
+capabilities; implementation quality determines how to support them. Clarify
+responsibilities, interfaces and data flow, and improve practical method and
+backend replacement. This may require adding, separating or reorganizing code.
+Remove confirmed redundancy or obsolete implementations when justified, not
+because deletion is an expected output of each work unit.
+
+This is a clarification of P1-R, not a new research direction or a transfer of
+responsibility from the development session to runtime agents. Support the
+current context-bearing research practice, including substantive research and
+human scientific discussion. Reduced human participation is not an independent
+success criterion. Existing information and verification boundaries remain.
+
+Judge refactoring by scientific correctness, actual research use, complete-path
+cost and ease of understanding and changing methods. Existing-case test passes
+alone do not establish that a removed research interface is unnecessary.
+Neither a simple diagram nor a file/line count proves completion. The
+[roadmap](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability) owns
+acceptance and the unchanged scale constraints; they are not deletion quotas.
+This clarification adds no task stream, runtime mechanism or release gate.
 
 ### Name proposal roles explicitly
 
@@ -129,6 +154,13 @@ capability or receiving. Useful existing methods need no new study per input.
 
 For theory, high-rank/genuine-multiplicity capability remains first after
 concrete P0 repairs; that priority is not an exemption for any chosen example.
+Distinguish mathematical existence/construction, classification/equivalence
+and executable complete exact data when selecting a question. A known family
+can expose a useful method gap; a larger or unimplemented example is not by
+itself a new mathematical problem. Follow the roadmap's
+[P1-A allocation](docs/ROADMAP.md#p1-a-allocation-delivery-and-question-led-research)
+to pursue concrete questions alongside delivery of qualified capabilities,
+without turning a research result or discovery into an extra release gate.
 P1-R accompanies science and retains its whole-repository acceptance, without
 a fixed alternating quota or refactor-first gate. Only an actual dependency
 justifies a preceding repair. Reconcile old TODOs against the current approved
@@ -561,9 +593,11 @@ solvers, measurements or research decisions. Freeze each submitted experiment
 and completed evidence while allowing subsequent decisions from the observed
 results. Retire a redundant intermediate step by moving its necessary behavior
 to an existing owner, with its actual consumers and retained evidence checked.
-Judge a repair by the simplicity of the resulting complete logic and
-implementation, not by the size of its patch. Remove duplicated responsibility
-when needed instead of preserving it behind another local exception.
+Judge a repair by the scientific usefulness, clarity and maintainability of
+the resulting complete chain, not by patch size or lines removed. Necessary
+abstractions and interfaces can make research easier even when they add code.
+Resolve duplicated responsibility when demonstrated, rather than preserving
+it behind another local exception or assuming every refactor must delete code.
 
 Overdesign can restrict or distract the scientific agents. Enforce physical
 semantics, access boundaries and evidence authority at the relevant interfaces;
@@ -705,10 +739,10 @@ selection or all uses of the native package. The
 [interacting study](docs/reports/numerical-autonomous-2d-qualification-2026-09-13.md)
 retains a concrete counterexample and its independent resolution.
 
-Logging, resume, schemas, receipts, adapters, and orchestration must be the
-smallest implementation that protects the actual proposition. Reuse an
-existing exact contract when it fits. Avoid framework-building before a real
-second use exposes a stable abstraction.
+Logging, resume, schemas, receipts, adapters and orchestration should clearly
+support their actual scientific or execution responsibility. Reuse an existing
+contract when it fits; a concrete first-use need can justify a new abstraction.
+Do not turn reuse counts or minimum code size into implementation gates.
 
 Closed-result validation must not silently rerun proposal mathematics. Retain
 the exact artifact bytes its existing inventory names, and validate their

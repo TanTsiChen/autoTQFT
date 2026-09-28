@@ -5,7 +5,7 @@ description: Review and replay exact scalar completeness or emptiness witnesses 
 
 # Exact witness replay
 
-Read [the witness contract](../../../../docs/design/replayable-witnesses.md)
+Read [the witness contract](../../../docs/design/replayable-witnesses.md)
 for the selected mathematical claim. The owner is
 `prototype/jl/src/Witness.jl` with `SparsePoly.jl`, not a second solver or
 a directory-scanning campaign protocol.

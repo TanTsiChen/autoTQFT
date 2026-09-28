@@ -33,8 +33,11 @@ constructor menu. Coordinate (bounded enumeration or symmetry construction)
 and method (deterministic, LLM, GAP, literature or human) remain separate.
 Neither proposal origin nor experimental code grants validity authority.
 
-Agents may develop authorized isolated methods, inspect useful failures and
-revise research through the existing program/data interfaces. Follow the
+The [P1-R task clarification](../../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)
+supports the present research mode through clear, adaptable implementation.
+It does not add a responsibility-transfer or deletion programme. Agents may
+develop authorized isolated methods, inspect useful failures and revise research
+through the existing program/data interfaces. Follow the
 [case-study policy](agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research);
 do not add a common memory system, optimizer agent, method-approval layer or
 second verifier merely to call this a research framework.
@@ -43,15 +46,35 @@ second verifier merely to call this a research framework.
 
 Use the [shared scientific-focus review](../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
 at complete units, before heavy/model launches and when cost or dependencies
-materially change. Record the missing capability, correctness or maintenance
-outcome; compare a concrete alternative; state the ending/reconsideration
-condition. Choose continue, conclude, defer or switch using the result.
+materially change. Apply the roadmap's
+[question-led P1-A allocation](../ROADMAP.md#p1-a-allocation-delivery-and-question-led-research):
+select a concrete scientific question, missing usable capability or whole-chain
+maintenance outcome, compare an actual alternative, and state the ending or
+reconsideration condition. Do not let a constructor-family list or an unfinished
+case select the next work unit automatically.
+
+For scientific work, identify what is unknown after checking the relevant
+literature and retained results. Distinguish an existence/construction theorem,
+classification up to the required equivalence, and affordable complete exact
+data. Start from an available complete parent or executable construction when
+that shortens the route; state missing premises rather than inheriting them
+from a family name. A larger rank or multiplicity is not itself a research
+question or a reason to continue a costly calculation.
 
 Reuse adequate method studies, independent controls and receiving evidence.
 A known-example demonstration, another optional-case intermediate or a local
 timing gain is not automatically a release gap. An actual scientific defect
 takes precedence. Do not weaken qualification to make a low-value optimization
 appear worthwhile.
+
+Use the existing input/program, feedback/revision and qualified verification
+owners for the selected study; add capability only for a demonstrated need.
+Retain complete categories, proved scoped structural/negative results and typed
+unresolved outcomes as different kinds of evidence. A failed search need not
+mean a failed framework: inspect whether it could express, execute, verify and
+explain the study. Reusable capability still requires actual consumer use.
+New discoveries are not release prerequisites, and receiving existing qualified
+work need not wait for the scientific question to be resolved.
 
 Independent work can proceed while a computation runs, unless its terminal
 output is a required input. Source consumed by that computation stays fixed.
@@ -67,16 +90,19 @@ actual consumers, dynamic bindings, mathematical independence and retained
 reads before replacing a responsibility. A lifecycle label, large file or
 unreferenced wrapper alone proves neither necessity nor redundancy.
 
-Keep Python control/evidence and justified native exact mathematics. Replace a
-whole responsibility with its simpler successor, qualify the affected path,
-and remove the predecessor and its exclusive controls in the same change.
-Do not add a compatibility wrapper, parallel protocol or generic backend for
-a single case. Necessary independent witnesses are not duplicate acceptance.
+Keep Python control/evidence and justified native exact mathematics. Address a
+whole affected responsibility and its consumers: clarify boundaries, reorganize
+code, improve interfaces or replace an implementation as the need warrants.
+Qualify the affected path and extension needs. Remove a predecessor and its
+exclusive controls only when obsolete or fully covered by the qualified
+successor; not every unit must retire code. Avoid duplicate protocols and
+speculative wrappers, but allow a useful first-use abstraction. Necessary
+independent witnesses are not duplicate acceptance.
 
 The [P1-R acceptance](../ROADMAP.md#p1-r--physical-repository-focus-and-usability)
-requires whole-chain scientific modularity, direct data flow, the simplest
-justified implementation and practical method/kernel replacement, demonstrated
-through preserved science and actual consumers. Package layout or the unchanged
+requires whole-chain scientific modularity, clear data flow, research usability,
+maintainability and practical method/kernel replacement, demonstrated through
+preserved science and actual consumers. Package layout or the unchanged
 test-inclusive 300-file /120,000-line ceilings cannot prove those properties.
 Counts are supporting constraints, not the definition of completion or a way
 to select safe deletions. Coordinate other owners' actual replacements and
@@ -211,6 +237,8 @@ Its intermediates are not a full category or a default engineering release gate.
 
 Apply the [time-first memory policy](../INSTALL_AND_OPERATE.md#memory-budget-and-host-safety)
 and [observability/lifetime rules](../../AGENTS.md#long-computations).
+Work may address a selected scientific question, concrete tool gap or structural
+need; a production consumer or predecessor to retire is not an entry condition.
 Inspect whole-path cost and potential benefit before implementation or a larger
 CAS/model run. Prefer structure, support, grading, exact fields, linear reduction,
 decomposition or sufficient certificates over tuning a negligible stage.

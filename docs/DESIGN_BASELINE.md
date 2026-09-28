@@ -34,8 +34,9 @@ The durable direction is summarized by the
   full declared N/F or N/F/R profile, with identity and novelty kept separate;
 - original scientific inputs, evidence and actual producing source remain
   recoverable without maintaining every old experiment protocol; and
-- architecture follows the simplest usable whole scientific chain, with
-  independently justified mathematical and operational responsibilities.
+- architecture supports a clear, usable and extensible scientific chain, with
+  justified mathematical and operational responsibilities; simplicity is not
+  an independent code- or capability-reduction objective.
 
 The numbered [decision records](decisions/) preserve accepted choices and
 supersession; [credibility grading](CREDIBILITY_GRADING.md) separates evidence
@@ -58,10 +59,12 @@ delivers an agent-facing high-rank/genuine-multiplicity research framework and
 qualified tools, not general category classification or guaranteed discovery.
 Complete supplied data need no missing-data solve. Experimental methods can
 evolve within their authorized area but cannot modify trusted acceptance or
-completed data. P1-R makes the actual proposal-to-evidence chain modular and
-minimal; neither a package layout nor a source-count target proves that work
-complete. Python/native cutovers retain their exact scope and independent
-mathematics rather than reproduce one implementation in another language.
+completed data. [P1-R](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)
+makes the actual proposal-to-evidence chain modular, maintainable and adaptable;
+needed interfaces or abstractions can add code. Neither a package layout nor a
+source-count target proves that work complete. Python/native cutovers retain
+their exact scope and independent mathematics rather than reproduce one
+implementation in another language.
 
 ## Foundation authority
 

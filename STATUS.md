@@ -22,13 +22,17 @@ remain baseline evidence, not acceptance of the expanded matrix release or M4.
 | Agent method research | Confined Python/Julia, complete scalar/matrix outputs, retained mathematical inputs, typed failure feedback, explicit revision and fresh verification use the same owners. The real fixed-N/F braiding study and generated affine study are known-case capabilities, not general completion or demonstrated model advantage. [Later input/feedback/comparison changes](docs/reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start) are locally qualified and await independent receiving. |
 | Mathematical reductions | Complete splitting/tree proofs and the finite-abelian near-group source theorem check their full sufficient premises and exact F binding. Checked coefficient coordinates preserve faithful embeddings. They do not authorize missing data, unchecked equations or inherited validity. [Full costs and qualifications](#measured-scientific-consumer-costs) remain workload-specific. |
 | Selected construction and algebra research | Original-parent A4-in-S4 quotient gauging covers cyclic powers zero and one, each complete rank 21/max-2 N/F/R. Supplied affine local-module data yield complete rank 7/max-3 N/F/R from the original generated rank 11/max-9 parent. [Construction evidence](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#nonzero-public-operation-qualification) and [local-module evidence](docs/reports/theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category) do not establish general gauging/condensation, identity or novelty. Orbifold remains unsupported; extension has only its selected pointed stratum. |
-| Scoped identity | SP2 covers its scalar domain; matrix pairs and selected finite partitions have their own proof domains. Exact self-braiding traces prove the two quotient outputs braided inequivalent, not fusion-inequivalent or new. Selected noncyclic near-group proofs form two classes; global identity can remain uncomputed. Complete positive categories remain usable without a novelty claim. |
+| Scoped identity | SP2 covers its scalar domain; matrix pairs and selected finite partitions have their own proof domains. Exact self-braiding traces distinguish the two quotient outputs and, separately, the [cyclic-twisted A4 powers 1/2](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#selected-cyclic-twisted-a4-braided-distinction--2026-09-28) as braided categories, not as fusion categories or new discoveries. Selected noncyclic near-group proofs form two classes; global identity can remain uncomputed. Complete positive categories remain usable without a novelty claim. |
 | Campaign assimilation | The [Agentic Theory Research Campaign (2026-09)](#agentic-theory-research-campaign-2026-09) has a disposition for every delivered session/version. All 15 S16 rank-22 subjects have complete validity and eight braided classes within that finite set; literature identity and novelty remain unresolved. Adopted mathematics and repaired matrix interfaces are distinguished from the original contribution. |
 | Partial nonintegral research | The [Haagerup tensor study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#branched-induced-associator) has exact finite algebra/action/selected-associator results, not complete induced F/R or source coherence. Binary tensor maps and original-gauge target binding remain missing. The proved non-real reference is not unitarizable; the original numerical-source embedding fails the same necessary condition. The separate constructor embedding passing that condition proves neither coherence nor unitarity. Optional continuation is not a new release gate. |
-| Whole-repository closeout | [P1-R](#repository-contraction-and-scientific-evidence) still lacks a sufficient owner-coordinated replacement plan; later receiving, all-active documentation reconciliation and retained scoped obligations remain open. Completed local cuts, tests and audits do not close these duties. |
+| Whole-repository closeout | [P1-R](#repository-contraction-and-scientific-evidence) still lacks a sufficient owner-coordinated refactoring plan for research usability, maintainability and extensibility; later receiving, all-active documentation reconciliation and retained scoped obligations remain open. Completed local cuts, tests and audits do not close these duties. |
 
 The [current delivery packet](docs/reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start)
 joins implementation deltas, their qualifications and pending consumer checks.
+The [P1-R documentation batch](docs/reports/active-documentation-inventory-2026-09-24.md#p1-r-scope-and-first-release-acceptance-clarification--2026-09-28)
+reconciles task purpose and release instructions across the active-document
+scope. This scoped consistency review is complete locally, not the wider
+scientific/consumer-semantic review, receiver acceptance or release readiness.
 Closed R4/model controls and optional-case subproblems are not a restart queue;
 the [roadmap](docs/ROADMAP.md#sustained-execution-and-self-review) owns next work.
 
@@ -149,9 +153,13 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 The current census is **447 executable sources /211,560 lines**, including
 tests, against **300 /120,000**. The outstanding **147-file /91,560-line** gap has no
-sufficient owner-coordinated replacement plan yet. The smaller running core and
-the physical whole repository are different measurements. Neither lifecycle
-labels nor this status contraction closes physical P1-R. Receiving PR #97 adds
+sufficient owner-coordinated refactoring plan yet. These are recorded scale
+constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
+also require research usability, maintainability and practical extension;
+necessary added structure can advance those properties without lowering counts.
+The smaller running core and the physical whole repository are different
+measurements. Neither lifecycle labels nor shorter status prose closes P1-R.
+Receiving PR #97 adds
 164 executable lines for shared test selection/controls; reusing the theory
 matrix consumer avoids its additional 67-line parallel fixture. That avoided
 duplication is not a reduction from the preceding theory source.
@@ -1248,14 +1256,16 @@ and subsequent construction replacement are published through PRs #68 and
 #70–#72 at their respective scopes. Current physical counts and the remaining
 whole-owner gap are [above](#repository-contraction-and-scientific-evidence).
 
-Each replacement must retain the complete scientific responsibility and
-affected consumers, then remove its predecessor/exclusive controls without
-aliases or a second workflow. Causal cohorts, matrix pairs/partitions, coverage/
-quotients and supported recorded-result readers are real consumers, not
-disposable claim-scoped code. The agreed [retirement boundary](PROJECT_CONTINUITY.md#retire-obsolete-experiments-without-perpetual-compatibility)
+P1-R addresses research usability, modularity and extension as well as confirmed
+redundancy. A replacement must retain the complete scientific responsibility
+and affected consumers; retire its predecessor/exclusive controls only after
+they are obsolete or covered, without preserving an unnecessary second workflow.
+Not every refactoring unit is a replacement or retirement. Causal cohorts,
+matrix pairs/partitions, coverage/quotients and supported recorded-result readers
+are real consumers, not disposable claim-scoped code. The agreed [retirement boundary](PROJECT_CONTINUITY.md#retire-obsolete-experiments-without-perpetual-compatibility)
 allows obsolete experiment protocols to retire without perpetual compatibility.
-Independent mathematics and needed original evidence remain. Document shortening,
-reclassification or moving files is not executable contraction; P1-R and
+Independent mathematics and needed original evidence remain. Document shortening
+or relabelling alone does not demonstrate improved scientific structure; P1-R and
 language-boundary work are not waiting for R4 completion.
 
 ## Nonclaims and known gaps

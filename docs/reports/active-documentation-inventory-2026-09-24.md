@@ -1625,3 +1625,40 @@ the three changed documents, lifecycle, ledger, diff and 20 privacy controls
 pass; they qualify only this documentation unit. Whole-owner
 replacement planning, the remaining active-document/other-owner review and
 actual receiving continue as open duties.
+
+## P1-R scope and first-release acceptance clarification — 2026-09-28
+
+The documentation delta above theory `84c6377e` reconciles the existing
+120-document active scope for P1-A/P1-R positioning and release instructions.
+It is a task clarification, not a new research direction, responsibility
+transfer or autonomous-agent deployment. Historical records and prior
+scientific evidence remain unchanged.
+
+The current owners now distinguish useful scientific structure from minimum
+code: necessary interfaces and abstractions may be added on first use, and
+retirement requires an obsolete, duplicate or fully covered responsibility.
+An existing example passing without a research interface does not establish
+that the interface is unnecessary. Mathematical/performance work may serve a
+selected scientific question, concrete tool gap or structural need, not only
+an existing production consumer or a predecessor replacement.
+
+The roadmap retains the declared release capabilities, scientific guarantees,
+P1-R structural conditions and approved scale constraints. Its existing work
+plan must identify finite observed gaps and resolution evidence; it is not an
+open-ended search for the smallest architecture. Release evidence must apply
+to the candidate source and its actual consumers. Current research practice,
+human scientific discussion and high-rank/genuine-multiplicity priority remain.
+
+Affected current guides/designs and checkpoint are updated in place. Runtime
+scientific instructions, mathematical domains and permissions are unchanged;
+the witness skill only receives a corrected relative documentation link.
+Generated examples, historical reports and ADRs are not rewritten to adopt
+development task policy. The existing ledger records the final link, reference,
+lifecycle, privacy and consistency checks for this documentation unit.
+
+This closes the scoped policy/readiness documentation batch, not the wider
+scientific/consumer-semantic review of every active document, independent
+receiving, implementation of the remaining P1-R plan or M3 readiness. The
+[receiving note](theory-incremental-receiving-2026-09-24.md#p1-r-documentation-clarification--2026-09-28)
+identifies the shared-guidance review without requiring new category proofs,
+model experiments or numerical studies.

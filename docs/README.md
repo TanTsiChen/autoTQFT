@@ -10,6 +10,7 @@ It is not a second status page.
 | What is true now? | [Project status](../STATUS.md) |
 | What happens next, and in what order? | [Roadmap](ROADMAP.md) |
 | What must the first theory research release actually deliver? | [Matrix research scope and acceptance](ROADMAP.md#first-matrix-research-release) |
+| What does P1-R improve, and how is it accepted? | [Research-supporting refactoring](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research) and [P1-R acceptance](ROADMAP.md#p1-r--physical-repository-focus-and-usability) |
 | Which modules own the live scientific path? | [Architecture](ARCHITECTURE.md) |
 | What scientific problem is the project solving? | [Science overview](SCIENCE_OVERVIEW.md) |
 | How is the repository installed and operated? | [Install and operate](INSTALL_AND_OPERATE.md) |

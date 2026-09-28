@@ -127,5 +127,5 @@ the physical DAG/CR-1 cluster are retired. The latter removal is recorded at
 `983573062`; earlier implementations and their controls remain recoverable
 from Git. They are not pending P1-R removals or current compatibility readers.
 Original categories and DBs were not rewritten. A later approved product
-increment must use the minimum implementation required by its actual consumers,
+increment must support its actual consumers with clear, adaptable implementation,
 not restore those frameworks to honor historical filenames or prototypes.

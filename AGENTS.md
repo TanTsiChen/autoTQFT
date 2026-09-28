@@ -128,8 +128,11 @@ by default. Refactor alongside the selected scientific work and in safe
 independent intervals; a preceding repair needs a concrete scientific dependency,
 not a fixed one-science/one-refactor rotation. Low-rank enumeration remains a
 control or a useful finite subproblem. Whole-repository P1-A/P1-R closeout
-remains the goal; a completed
-pilot or theory-only contraction is not a substitute. Follow the existing
+remains the goal; a completed pilot or theory-only contraction is not a
+substitute. Use the roadmap's
+[question-led P1-A allocation](docs/ROADMAP.md#p1-a-allocation-delivery-and-question-led-research),
+not automatic parameter growth or a requirement to implement every candidate
+family. Follow the existing
 [case-study policy](docs/design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 for isolated experimental code and selected backends. Planned access is not
 implemented permission: research agents cannot change trusted acceptance,
@@ -209,17 +212,18 @@ consumer cutover; it is not a gate on unrelated matrix research.
 
 ## Minimal implementation rule
 
-Across the repository, minimize the whole scientific logic chain and its
-implementation, not the size of the immediate patch. Add a mechanism only for
-a demonstrated scientific capability, correctness, execution or efficiency
-need that existing code and ordinary inputs cannot adequately serve. Remove
-the replaced responsibility in the same qualified change. Logging, resume,
-schemas, receipts, adapters and orchestration are not independent deliverables.
+Across the repository, scientific capability, correctness, practical research
+use and maintainability determine implementation choices. Simplicity is a
+quality of the resulting whole chain, not an independent objective to minimize
+code, features or human participation. Add or reorganize tools, interfaces and
+abstractions when they serve a concrete scientific or engineering need; such
+work may increase local code size. Logging, resume, schemas and orchestration
+serve these needs rather than define separate research objectives.
 
 When an issue is identified, first trace the affected end-to-end scientific
 chain and inspect other boundaries for the same or analogous cause. Then
-repair the shared responsibility and its consumers so the resulting chain is
-simplest; do not accumulate local exceptions or compatibility wrappers. Check
+repair the shared responsibility and its consumers for a clear, maintainable
+whole chain; do not accumulate local exceptions or compatibility wrappers. Check
 the affected whole path and analogous cases, without turning the repair into
 an unrelated all-repository audit or another permanent review mechanism.
 
@@ -228,11 +232,22 @@ and tools describe responsibilities, not mandatory software layers. Reusable
 source and scientific records do not imply a separate memory system. Research
 continuation, retrieval or method management needs its own concrete consumer;
 do not make an architectural demonstration a prerequisite to useful science.
+The [P1-R clarification](PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)
+supports current research practice and adaptable tools, not a responsibility
+transfer, deletion programme or independent autonomy target.
 
 Minimal does not mean opaque: a long exact call must expose meaningful internal
-progress before a real launch. Avoid framework-building until a real second use
-demonstrates a stable abstraction. Reuse existing contracts rather than
-creating near-duplicate schemas or authority envelopes.
+progress before a real launch. A concrete mathematical or interface requirement
+can justify an abstraction on its first use; a second use is useful evidence,
+not an admission gate. Reuse existing contracts when they fit, and evolve them
+when the supported scientific meaning requires it.
+
+Retire code only after establishing that its responsibility is obsolete,
+duplicated or covered by a qualified replacement. Retirement is not required
+in every refactoring unit. Preserve needed independent methods and research
+extension points; passing existing examples alone does not prove that a removed
+interface or mathematical route is unnecessary. Do not retain obsolete paths
+indefinitely once their remaining obligations are resolved.
 
 Scientific code quality is a correctness condition. A reviewer must be able to
 trace one candidate through completion, verification, identity, and evidence

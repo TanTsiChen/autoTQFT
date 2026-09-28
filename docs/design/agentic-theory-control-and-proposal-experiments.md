@@ -11,9 +11,12 @@ authority over scientific acceptance. Current capability is in
 
 Coupled theory development and scientific review remain in the context-bearing
 theory session under the [three-session agreement](../FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation).
-An LLM is one replaceable proposal method. The historical standalone S1/S2
-controls use the local zero-tool response contract. The current DSH search
-surface is a separately labelled tools-on method, including confined generated
+The [P1-R clarification](../../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)
+supports this mode through usable, adaptable tools; it is not a new research
+direction, a deletion objective or a responsibility transfer. An LLM is one
+replaceable proposal method. The historical standalone S1/S2 controls use the
+local zero-tool response contract. The current DSH search surface is a
+separately labelled tools-on method, including confined generated
 scalar/matrix constructions. The policy also permits scoped mathematical case
 studies, as defined below. Complete matrix intake and explicitly granted
 Python/Julia execution share the existing owners; their scientific usefulness
@@ -121,13 +124,25 @@ mandatory case or modifies trusted acceptance.
 
 The purpose is to construct and verify scientifically useful structured
 categories, especially at high rank or multiplicity, not to enlarge a global
-ring census. Begin with a named question, permitted inputs and code area,
-available exact backends, resources and expected evidence. A candidate that
-already has a suitable affordable method needs no compulsory optimization
-study. Related candidates should reuse qualified mathematics. A research system
-does not require a dedicated memory service or a prescribed method lifecycle.
-Use selected code and records directly when they help the actual question;
-do not require a cross-session learning demonstration before other research.
+ring census. Development selects questions under the
+[P1-A allocation](../ROADMAP.md#p1-a-allocation-delivery-and-question-led-research),
+not by requiring every candidate family or output mode to be tried. Distinguish
+a literature-open structural question from missing executable exact data for
+a known construction. Begin with the actual unknown, permitted inputs and code
+area, available exact backends, resources, applicable deterministic baseline
+and expected evidence. Open literature-informed research is valid; a blind or
+comparative claim needs its separately declared information boundary.
+
+A candidate with a suitable affordable method needs no compulsory optimization
+study. Related candidates should reuse qualified mathematics. Full tables,
+compact programs, mathematical reductions and revised ansatze are alternatives
+chosen for the question, not fixed model shares. A scoped obstruction or useful
+diagnosed nonresult can end the study. Only proved evidence supports its scoped
+negative claim; operational failures never become refutations. Neither a new
+category nor resolution of every research question is a release condition.
+Use existing code and records when useful; no dedicated
+memory service, prescribed method lifecycle or cross-session learning
+demonstration is required before other research.
 
 Within that authorization the category research agent may read allowed theory
 source and literature, write or patch experimental construction/completion code,

@@ -1825,3 +1825,61 @@ P1-R contraction. It centralizes existing failure formatting without
 claiming new mathematics, high-rank speedup, model advantage, a full gate or
 independent receiving. Whole P1-R and its unchanged physical ceilings remain
 open.
+
+## One method-record owner and readable stops — 2026-09-28
+
+Against `343c8f1f`, `VERSION.json` repeats the worker ledger's version and
+lineage record, while `diagnosis.json` repeats its recorded diagnosis and has
+no production reader. Proposal, revision, selected history, predecessor checks
+and reuse now use that existing ledger. Both sidecar writers retire. Source,
+helpers, per-version statements/rationale and actual experiment outputs remain;
+there is no new index, format, hash lock or historical-data conversion. Recorded
+diagnoses still come from the original verifier evidence, not method claims.
+
+The same consumer review finds that `CONCLUSION.md` contains a unique reasoned
+stop but `read_method` returns only its outcome/version. That file is not a
+duplicate. The reader now exposes `conclusion_rationale` and its optional
+unavailability separately, through the same note-reading path as the revision
+rationale. An older selected version still identifies the method's later stop
+with `at_version`; missing explanatory text cannot erase withdrawal or grant
+execution. Reading prior native research grants no native capability. No
+constructor, verifier predicate, proof receipt or mathematical result changes.
+
+The complete write/read review also reproduces premature stop registration:
+if writing the reason fails, the old order changes the in-memory method first,
+so the service's failure checkpoint persists an uncompleted stop and refuses
+retry. The writer now records the reason before changing ledger state, matching
+version publication's existing order. A failing-before/passing-after control
+checks the actual checkpoint and successful retry, without a new transaction
+framework or altered mathematical outcome.
+
+All **17** final admission/affected-reader tests pass in **1.070 s**. They
+cover own and foreign stops, earlier versions, missing notes, write failure,
+retry, non-execution and the unchanged execution restriction. All **seven**
+yield/accounting controls also pass. A read-only differential against the base
+covers **14 versions in eight original runs**: every prior returned field
+agrees, the two added note fields match the retained originals, and all
+**181 files /1,166,016 bytes** are unchanged with **zero backend launches**.
+The originals include the full-chain PR #96 actual-agent run and Python/Julia
+research histories. No old sidecar needs rewriting or deleting.
+
+The complete Worker/method regression passes **100 tests with no skips** in
+**1,865.649 s**; whole-process time is **1,866.83 s**, maximum RSS
+**2,375,499,776 bytes**, zero swaps. Its frozen source contains the metadata
+replacement, not the later stop-note reader/write-order changes; the final
+focused checks and historical differential above cover the latter. This is
+affected qualification, not a full G0/G1 or independent receiving claim.
+
+`WORK/theory-method-record-owner.ldeicU` retains compressed full regression,
+final focused results, the original-read driver/result and source patches.
+After all consumers exited, the reused **92-MiB** source moved recoverably to
+local trash; the passive observer and empty temporary directory are closed.
+The existing environment is reused. Lifecycle, 74 registered references,
+20 privacy controls and diff checks pass; no original run or proof is changed.
+
+The test-inclusive source delta is **+21 lines /zero files**, giving
+**448 /212,158**, not physical contraction. Production loses two lines and
+discriminating controls add 23. This concludes the selected
+record-ownership design, not the still-open whole P1-R plan, independent
+receiving, high-rank discovery or M3 qualification. Do not renew this unit as a
+general campaign to remove small metadata fields.

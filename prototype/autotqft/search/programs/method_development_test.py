@@ -677,8 +677,9 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             self.assertEqual((version_dir / "method.py.txt").read_text(), SOURCE_OK)
             self.assertEqual((version_dir / "kit.py.txt").read_text(), VERBS._KIT_SOURCE)
             self.assertFalse((version_dir / "program.py.txt").exists())
+            self.assertFalse((version_dir / "VERSION.json").exists())
             self.assertFalse(any("sha256" in key or key.endswith("_id")
-                                 for key in json.loads((version_dir / "VERSION.json").read_text())))
+                                 for key in worker.ledger["method_development"]["versions"][0]))
             _refused(self, worker, "propose_method", {"name": "m", "statement": STATEMENT, "python_source": SOURCE_OK, "rationale": "r"}, "invalid_request")
             _refused(self, worker, "revise_method", {"name": "m", "rationale": "nothing changed"}, "invalid_request")
             _refused(self, worker, "run_method", {"name": "m", "slots": 2, "parameters": [{"n": 2}]}, "invalid_request")
@@ -1057,6 +1058,8 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 receiver = WORKER.Worker(Path(tmp) / "next", PROGRAM)
                 read = _call(receiver, "read_method", selection)
                 self.assertEqual(read["concluded"]["outcome"], "withdrawn")
+                self.assertEqual(read["conclusion_rationale"], "Needs a different calculation.")
+                self.assertIsNone(read["conclusion_rationale_unavailable"])
                 self.assertEqual(set(read["helpers"]), {"SpecIO.jl", "Exact.jl"})
                 self.assertEqual(read["source"], "construct(p) = p")
                 _refused(self, receiver, "propose_method", {"name": "derived", "statement": STATEMENT,
@@ -2335,12 +2338,12 @@ def construct(p):
             run, validations = _run_and_validate(worker, "cyclic-pointed", [{"n": 2, "k": 1}])
             self.assertEqual(validations[0]["outcome"], "verifier_positive_identity_terminal")
             version_dir = Path(tmp) / "injected" / "method-experiments" / "cyclic-pointed"
-            self.assertTrue((version_dir / "v0001" / "experiments" / "0001" / "diagnosis.json").is_file())
+            self.assertFalse((version_dir / "v0001" / "experiments" / "0001" / "diagnosis.json").exists())
             self.assertFalse((version_dir / "v0001" / "QUALIFICATION.json").exists())
             self.assertFalse((version_dir / "v0002" / "QUALIFICATION.json").exists())
             # Version 1 stays readable and unchanged: history is not rewritten by the revision.
-            self.assertEqual(json.loads((version_dir / "v0001" / "VERSION.json").read_text())["version"], 1)
-            self.assertIn("addresses", json.loads((version_dir / "v0002" / "VERSION.json").read_text()))
+            self.assertEqual(_call(worker, "read_method", {"name": "cyclic-pointed", "version": 1})["source"], SOURCE_WRONG_ASSOCIATOR)
+            self.assertEqual(_call(worker, "read_method", {"name": "cyclic-pointed", "version": 2})["addresses"], ["v0001/0001"])
             # A fresh research context can learn from the recorded original negative
             # without recomputing it or silently importing the old method's validity.
             producer_root = Path(tmp) / "injected"
@@ -2615,9 +2618,18 @@ def construct(p):
         with tempfile.TemporaryDirectory() as tmp:
             worker = WORKER.Worker(Path(tmp) / "budget", PROGRAM)
             _propose(worker, SOURCE_RAISES)
+            self.assertIsNone(_call(worker, "read_method", {"name": "cyclic-pointed"})["conclusion_rationale"])
             _call(worker, "revise_method", {"name": "cyclic-pointed", "python_source": SOURCE_INCOMPLETE, "rationale": "try again"})
-            concluded = _call(worker, "conclude_method", {"name": "cyclic-pointed", "outcome": "unresolved",
-                                                           "rationale": "two versions failed to execute; the question stays open"})
+            stop = {"name": "cyclic-pointed", "outcome": "unresolved",
+                    "rationale": "two versions failed to execute; the question stays open"}
+            with patch.object(Path, "write_text", side_effect=OSError("stop note unavailable")):
+                with self.assertRaises(OSError):
+                    _call(worker, "conclude_method", stop)
+            worker.checkpoint()  # The service also checkpoints after a failed verb.
+            failed = json.loads((worker.run_root / "worker" / "ledger.json").read_text())["method_development"]
+            self.assertIsNone(failed["methods"][0]["concluded"])
+            self.assertEqual(failed["conclusions"], [])
+            concluded = _call(worker, "conclude_method", stop)
             self.assertEqual(concluded["outcome"], "unresolved")
             self.assertEqual(concluded["at_version"], 2)
             for verb, params in (("run_method", {"name": "cyclic-pointed", "slots": 1, "parameters": [{"n": 2}]}),
@@ -2628,8 +2640,19 @@ def construct(p):
             self.assertEqual(listed["concluded"]["outcome"], "unresolved")
             ledger = json.loads((worker.run_root / "worker" / "ledger.json").read_text())
             self.assertEqual(ledger["method_development"]["conclusions"][0]["outcome"], "unresolved")
-            self.assertEqual((worker.run_root / "method-experiments" / "cyclic-pointed" / "CONCLUSION.md").read_text(),
-                             "two versions failed to execute; the question stays open")
+            conclusion = worker.run_root / "method-experiments" / "cyclic-pointed" / "CONCLUSION.md"
+            reason = "two versions failed to execute; the question stays open"
+            self.assertEqual(conclusion.read_text(), reason)
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("reading a stop ran code")):
+                read = _call(worker, "read_method", {"name": "cyclic-pointed", "version": 1})
+            self.assertEqual(read["concluded"]["at_version"], 2)
+            self.assertEqual(read["conclusion_rationale"], reason)
+            self.assertIsNone(read["conclusion_rationale_unavailable"])
+            conclusion.unlink()  # Missing explanation cannot erase the recorded stop.
+            read = _call(worker, "read_method", {"name": "cyclic-pointed"})
+            self.assertEqual(read["concluded"]["outcome"], "unresolved")
+            self.assertIsNone(read["conclusion_rationale"])
+            self.assertIsNotNone(read["conclusion_rationale_unavailable"])
 
 
 @unittest.skipUnless(CONFINED_AVAILABLE, "the confined execution backend is unavailable on this platform")

@@ -113,6 +113,15 @@ all-active documentation reconciliation and retained scoped obligations remain
 open. Rebuilding the matrix verifier, repeating closed model studies or finishing
 an optional case is not a demonstrated dependency of those gaps.
 
+The [method-record ownership change](docs/reports/method-development-loop-2026-09-17.md#one-method-record-owner-and-readable-stops--2026-09-28)
+uses the existing ledger for versions, lineage and diagnoses instead of parallel
+sidecars. Selected research reads now expose the retained stop reason, and a
+failed reason write no longer leaves a falsely completed stop. The metadata
+replacement passes all 100 Worker/method regressions; the later reader/write
+changes pass 17 affected controls. Fourteen original version reads preserve
+all previous fields and 181 files without launching a backend. This is locally
+qualified agent feedback/ownership, not new mathematics or independent receiving.
+
 ### Agentic Theory Research Campaign (2026-09)
 
 The [named research node](docs/reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
@@ -137,14 +146,16 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **448 executable sources /212,137 lines**, including
-tests, against **300 /120,000**. The outstanding **148-file /92,137-line** gap has no
+The current census is **448 executable sources /212,158 lines**, including
+tests, against **300 /120,000**. The outstanding **148-file /92,158-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R. Receiving PR #97 adds
 164 executable lines for shared test selection/controls; reusing the theory
 matrix consumer avoids its additional 67-line parallel fixture. That avoided
 duplication is not a reduction from the preceding theory source.
+The method-record/stop repair adds a net 21 lines including its adverse controls;
+removing duplicate operational records is not physical source contraction.
 
 The [complete matrix-comparison operation](docs/reports/p1r-release-target-review-2026-09-21.md#one-complete-proved-parent-matrix-operation--2026-09-28)
 now owns runtime observation, decision and serialized-certificate replay in one

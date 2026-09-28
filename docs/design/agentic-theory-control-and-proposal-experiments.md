@@ -279,23 +279,27 @@ diagnostic defaults. Complete matrix proofs survive unresolved identity;
 they do not count as distinct categories or prove the method's domain.
 Reuse selects untrusted source, kit and assumptions from an authorized root,
 copies them once per receiving run and uses the current small execution driver.
-The worker ledger owns each attempted input, typed outcome and reuse count in
-one transition. Experiment directories retain actual outputs and diagnostics,
-not duplicate input/result metadata. Preparation or ingestion failure is an
+The worker ledger owns method versions/lineage, recorded failure diagnoses and
+each attempted input, typed outcome and reuse count. Prior-method inspection,
+lineage and reuse select versions from that same index. Version directories
+retain source/helpers, statements and rationale; experiment directories retain
+actual outputs and execution streams, not duplicate version/diagnosis or
+input/result metadata. Preparation or ingestion failure is an
 accounted nonresult; it neither loses earlier attempts nor becomes a category
 refutation. Fresh explicit inputs use new ordinals, including after a failed
 attempt that could not create its directory. This is not attempt resume.
 The directory reads each authorized run's existing index once, not every
 source, statement or validation history. Its availability flag means only that
 the method was not explicitly withdrawn. The same owner exposes a selected
-method's source, helper contents, rationale,
-lineage and recorded experiment/validation diagnostics through `read_method`;
-one research-report body can be selected explicitly. This read neither executes
+method's source, helper contents, rationale, lineage, recorded method-stop
+rationale and experiment/validation diagnostics through `read_method`; one
+research-report body can be selected explicitly. This read neither executes
 code nor reopens proofs or invents missing historical diagnostics. A fresh run
 may propose a local method with an explicit predecessor reference,
 source/statement and rationale. It uses current helpers and its own launch
 grant, inherits no prior outcomes or authority, and leaves the predecessor
-unchanged. An unavailable explanatory note is reported, not an execution veto.
+unchanged. An unavailable explanatory note is reported, not an execution veto;
+it never removes the recorded conclusion or its withdrawal restriction.
 The launch's run allocation and execution grants bound work; there are no
 additional method-count, version-count or per-version experiment quotas.
 Withdrawn methods remain inspectable research; a local derivative

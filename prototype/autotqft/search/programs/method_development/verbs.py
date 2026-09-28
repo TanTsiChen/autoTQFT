@@ -231,8 +231,8 @@ def _method(worker, name, *, must_exist=True):
     return None
 
 
-def _version_record(worker, name, version):
-    for record in _state(worker)["versions"]:
+def _version_record(ledger, name, version):
+    for record in (ledger.get("method_development") or {}).get("versions", []):
         if record["name"] == name and record["version"] == version:
             return record
     _refuse("invalid_request", "unknown version %s of method %s" % (version, name))
@@ -242,7 +242,7 @@ def _select_version(worker, method, params):
     version = params.get("version", method["latest_version"])
     if type(version) is not int or version < 1 or version > method["latest_version"]:
         _refuse("invalid_request", "version must be an integer from 1 to %d" % method["latest_version"])
-    return _version_record(worker, method["name"], version)
+    return _version_record(worker.ledger, method["name"], version)
 
 
 def _version_directory(worker, version):
@@ -438,7 +438,6 @@ def _write_version(worker, method, version, statement, source_raw, rationale, pr
                 (staged / filename).write_bytes((_JULIA_SOURCE / filename).read_bytes())
         (staged / "RATIONALE.md").write_text(rationale, encoding="utf-8")
         _write_json(staged / "STATEMENT.json", statement)
-        _write_json(staged / "VERSION.json", {"authority": AUTHORITY, **record})
     _state(worker)["versions"].append(record)
     method["latest_version"] = version
     method["statement"] = statement
@@ -532,10 +531,8 @@ def propose_method(params, worker, program):
             _refuse("invalid_request", "predecessor needs method_root, name and version")
         root = _authorized_method_root(worker, predecessor)
         try:
-            reference = "%s/%s/v%04d/VERSION.json" % (ROOT_DIRECTORY, predecessor["name"], predecessor["version"])
-            previous = _read_json(Path(CANDIDATE.resolve_file(root, reference)))
-            if previous.get("name") != predecessor["name"] or previous.get("version") != predecessor["version"]:
-                raise ValueError("predecessor record differs from the selected name/version")
+            ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
+            _version_record(ledger, predecessor["name"], predecessor["version"])
         except (OSError, ValueError, TypeError, KeyError) as exc:
             _refuse("invalid_request", "predecessor input unavailable: " + type(exc).__name__)
         predecessor = CI.copy_exact(predecessor)
@@ -567,7 +564,7 @@ def revise_method(params, worker, program):
     del program
     method = _method(worker, params.get("name"))
     _concluded(method)
-    latest = _version_record(worker, method["name"], method["latest_version"])
+    latest = _version_record(worker.ledger, method["name"], method["latest_version"])
     rationale = _text(params, "rationale", required=True)
     directory = _version_directory(worker, latest)
     previous_language = latest.get("language", "python")
@@ -1120,7 +1117,6 @@ def _diagnose(worker, record, validation):
         row.update(status="unavailable", reason=type(exc).__name__)
     row["cpu_seconds"] = round(time.process_time() - cpu0, 3)
     state["diagnoses"].append(row)
-    _write_json(worker.run_root / record["path"] / "diagnosis.json", {"authority": AUTHORITY, **row})
     return row
 
 
@@ -1243,8 +1239,8 @@ def conclude_method(params, worker, program):
         _refuse("invalid_request", "outcome must be withdrawn or unresolved")
     rationale = _text(params, "rationale", required=True)
     record = {"name": method["name"], "outcome": outcome, "at_version": method["latest_version"]}
-    method["concluded"] = record
     (_root(worker) / method["name"] / "CONCLUSION.md").write_text(rationale, encoding="utf-8")
+    method["concluded"] = record
     _state(worker)["conclusions"].append(record)
     worker.checkpoint()
     return {"authority": AUTHORITY, **record, "note": "a conclusion is an operational stop, not a mathematical statement"}
@@ -1283,16 +1279,13 @@ def _authorized_method_root(worker, selection):
     return roots[0]
 
 
-def _read_method(root, name, version):
+def _read_method(root, record):
     """Read recorded inputs; current execution admission belongs to the caller."""
-    relative = "%s/%s/v%04d/" % (ROOT_DIRECTORY, name, version)
+    relative = "%s/%s/v%04d/" % (ROOT_DIRECTORY, record["name"], record["version"])
 
     def read(filename):
         return EVIDENCE_FILES.read_regular(Path(CANDIDATE.resolve_file(root, relative + filename)))
 
-    record = json.loads(read("VERSION.json"))
-    if record.get("name") != name or record.get("version") != version:
-        raise ValueError("method record differs from the selected name/version")
     language = record.get("language", "python")
     if language not in ("python", "julia"):
         raise ValueError("unsupported method language")
@@ -1315,7 +1308,7 @@ def _read_method(root, name, version):
     "required": ["name"],
 })
 def read_method(params, worker, program):
-    """Read one method's source, helpers, rationale, lineage and recorded outcomes without execution or proof replay."""
+    """Read one method's source, helpers, rationale, lineage, stop reason and recorded outcomes without execution or proof replay."""
     del program
     name = params.get("name")
     root_name = _text(params, "method_root", required=False)
@@ -1328,22 +1321,27 @@ def read_method(params, worker, program):
         version = _select_version(worker, method, params)["version"]
         root, ledger = worker.run_root, worker.ledger
     try:
-        method = _read_method(root, name, version)
+        if ledger is None:
+            ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
+        method = _read_method(root, _version_record(ledger, name, version))
         source = method["source_raw"].decode("utf-8")
         helpers = ({"kit.py": method["kit_raw"].decode("utf-8")} if method["language"] == "python"
                    else {key: raw.decode("utf-8") for key, raw in method["codecs"].items()})
-        if ledger is None:
-            ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
     except (OSError, ValueError, TypeError, KeyError) as exc:
         _refuse("invalid_request", "method input unavailable: " + type(exc).__name__)
-    rationale, note_error = None, None
-    try:
-        note = "%s/%s/v%04d/RATIONALE.md" % (ROOT_DIRECTORY, name, version)
-        rationale = EVIDENCE_FILES.read_regular(Path(CANDIDATE.resolve_file(root, note))).decode("utf-8")
-    except (OSError, ValueError) as exc:
-        note_error = type(exc).__name__
     state = ledger.get("method_development") or {}
     original = next((m for m in state.get("methods", []) if m.get("name") == name), {})
+    notes = {}
+    for key, path in (
+            ("rationale", "%s/%s/v%04d/RATIONALE.md" % (ROOT_DIRECTORY, name, version)),
+            ("conclusion_rationale", "%s/%s/CONCLUSION.md" % (ROOT_DIRECTORY, name)
+             if original.get("concluded") else None)):
+        notes[key] = notes[key + "_unavailable"] = None
+        if path is not None:
+            try:
+                notes[key] = EVIDENCE_FILES.read_regular(Path(CANDIDATE.resolve_file(root, path))).decode("utf-8")
+            except (OSError, ValueError) as exc:
+                notes[key + "_unavailable"] = type(exc).__name__
     counts, experiments = {}, []
     validations = _validations_by_candidate(ledger.get("validations", []))
     for experiment in state.get("experiments", []):
@@ -1371,7 +1369,7 @@ def read_method(params, worker, program):
     return {"authority": AUTHORITY, "untrusted": True, "name": name, "version": version,
             "method_root": root_name,
             **{key: method[key] for key in ("language", "statement", "predecessor", "addresses")},
-            "rationale": rationale, "rationale_unavailable": note_error,
+            **notes,
             "concluded": original.get("concluded"), "historical_outcomes": counts, "experiments": experiments,
             "source": source, "helpers": helpers,
             "note": "Recorded research, not rechecked proof or method certification. Missing recorded diagnostics are not recomputed. "
@@ -1441,7 +1439,7 @@ def apply_method(params, worker, program):
         if (method.get("concluded") or {}).get("outcome") == "withdrawn":
             _refuse("invalid_request", "method explicitly withdrawn")
         if reuse is None:
-            method = _read_method(root, name, version)
+            method = _read_method(root, _version_record(ledger, name, version))
             language, statement = method["language"], _statement(method["statement"])
             source = _source(method["source_raw"].decode("utf-8"), language)
             program_raw = _program_text(source,

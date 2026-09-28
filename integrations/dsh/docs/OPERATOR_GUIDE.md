@@ -317,7 +317,7 @@ validation CPU, not model/provider cost or whole research latency.
   session/session.jsonl       the dsh session log (accounted runs); session/tool-ledger.json
   autotqft-dsh-run.json       the run manifest, written last (accounted runs only)
   web.json                    workspace registration (browser surface only)
-  method-experiments/         <name>/v000k/{VERSION.json, STATEMENT.json, method.py.txt or method.jl.txt, kit.py.txt (Python), RATIONALE.md, experiments/NNNN/}, <name>/CONCLUSION.md, reused/<root>/<name>/v000k/
+  method-experiments/         <name>/v000k/{STATEMENT.json, method.py.txt or method.jl.txt, kit.py.txt (Python), RATIONALE.md, experiments/NNNN/}, <name>/CONCLUSION.md, reused/<root>/<name>/v000k/
   workspace/                  the empty scratch workspace
   dsh-home/                   the per-run harness home (browser surface; accounted runs delete it unless --keep-home)
 ```
@@ -325,9 +325,13 @@ validation CPU, not model/provider cost or whole research latency.
 `worker/ledger.json` is the quickest place to see what happened: candidates
 with their outcomes, validations with stage, seconds, verifier CPU, and
 identity id, program proposals, and typed errors. It also owns method/version
-operational state and conclusions; no separate mutable method/index mirrors
-are written. Sources, statements and experiment evidence remain under
+operational state, lineage, recorded failure diagnoses and conclusions; no
+separate version/index/diagnosis metadata copies are written. Sources,
+statements and experiment evidence remain under
 `method-experiments/`; no qualification or source-hash lifecycle is produced.
+`read_method` also returns `conclusion_rationale` from a stopped method's
+existing `CONCLUSION.md`. Missing explanatory text is reported separately;
+the method's recorded stop and withdrawal restrictions remain in force.
 
 ## 5. The interactive end-to-end test
 

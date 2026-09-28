@@ -13,6 +13,24 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
+### Method-record and stop-feedback delta — 2026-09-28
+
+The [record-owner replacement](method-development-loop-2026-09-17.md#one-method-record-owner-and-readable-stops--2026-09-28)
+over `343c8f1f` keeps method versions/lineage and diagnoses in the existing
+worker ledger; duplicate `VERSION.json`/`diagnosis.json` writers retire.
+`read_method` additionally returns the retained `conclusion_rationale` and
+its unavailability, without executing code or overriding withdrawal. A failed
+stop-note write no longer checkpoints a completed stop. Receive these writer,
+reader and affected controls together, after the later method-research chain.
+Original ledgers already contain the selected version fields; no conversion,
+proof migration, new model campaign or numerical representation is needed.
+
+Sender qualification distinguishes 100 full metadata-replacement regressions
+from 17 final reader/write controls and unchanged original Python/Julia reads.
+The receiver checks its actual method index/read/reuse and yield consumers,
+including stopped research and failed writes, and records the accepting source.
+No downstream accepting commit or remote publication is yet claimed.
+
 ### Public test-owner baseline — 2026-09-28
 
 Theory locally receives published main `c802a207` / PR #97 over `74b8ad4c`;

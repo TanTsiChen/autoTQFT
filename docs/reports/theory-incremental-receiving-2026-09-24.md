@@ -89,6 +89,13 @@ by a different source's gate.
 
 ### Scalar native deadline delta — 2026-09-28
 
+The later [exhaustive N-layout reference relocation](p1r-release-target-review-2026-09-21.md#exhaustive-layout-reference-belongs-to-qualification--2026-09-28)
+over `6e7ec398` moves test-only mathematics from `ScalarIdentity.jl` into
+`scalar_identity_canonical_layout_test.jl`. Receive those two files together.
+The remaining production syntax tree, current native consumers and original
+refinement identities are unchanged and qualified. This is not the proposed
+Python primary-N cutover, a public interface change or a new data conversion.
+
 The later [worker-admission repair](p1r-release-target-review-2026-09-21.md#one-identity-budget-rule-before-worker-accounting--2026-09-28)
 over `a1c97c88` shares the identity owner's budget parser. Receive its worker
 call and identity-owner rename together: invalid configuration is refused before

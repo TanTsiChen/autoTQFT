@@ -3111,3 +3111,53 @@ on its own question-led merits. The alternative primary-N migration needs a
 real complete-consumer/deadline cutover, not another feasibility measurement.
 No full G0/G1, whole-head mathematical qualification, independent receiving,
 remote publication or whole P1-A/P1-R completion is claimed here.
+
+## Exhaustive layout reference belongs to qualification — 2026-09-28
+
+The next bounded owner review uses `6e7ec398`. Python/native N-context
+agreement does not close the public process boundary: native single/batch
+SP2 and independently callable `ScalarRefinements` still consume the native
+context. The earlier feasibility result is not upgraded to a replacement,
+and no unchecked-context option, callback or second runtime is introduced.
+
+The review does find one concrete ownership problem: the factorial exhaustive
+layout algorithm and its permutation helper live in production
+`ScalarIdentity.jl`, but their sole executable consumer is
+`scalar_identity_canonical_layout_test.jl`. Both functions move intact to
+that existing qualification owner. Only the schema constants receive explicit
+module qualification. No reference mathematics, input domain or independent
+automorphism check is removed; ordinary callers retain the pruned kernel and
+cannot accidentally call the exhaustive reference as a production fallback.
+
+A Julia syntax-tree comparison proves that every remaining production
+expression is unchanged, ignoring source line locations. A separate literal
+comparison verifies the complete moved reference after undoing only the
+constant qualification. The six complete native controls pass: canonical
+layout, scalar identity, signatures, SP2 identities, scalar refinements and
+canonical SAT. Coverage includes all **21 named exhaustive comparisons**, the
+rank-16 **20,160**-element full action, genuine-multiplicity N, noncommutative
+rings, zero support, label/gauge changes and all **1,325 refinement assertions**.
+The original Z3 fixture's parent/child identities, complete sets, counts,
+lineage and bytes remain unchanged.
+
+Public configured-runtime/deadline, explicit-zero NF/NFR and braided-batch
+controls also pass: selected/native/mixed and relabelled occurrences retain
+their complete outputs, duplicates, order and typed failures. The two frozen
+source files match the tested development files. All selected
+checks exit zero in **171 s** by terminal timestamps; no performance gain,
+full ordinary gate, large S3 gauge rerun or new category proof is claimed.
+
+Production loses 161 net lines and qualification gains 161: **zero net files
+or lines**, still **448 /212,185** including tests. This improves responsibility
+placement, not physical contraction or whole primary-N unification. The
+optional full cutover and sufficient joint P1-R plan remain open. This unit
+was chosen over automatically continuing the closed A2 metric/ribbon study;
+neither its scope nor its success supplies a new release gate.
+
+`WORK/theory-n-reference.jzUTROpr` retains **164 KiB** of launchers, terminal
+log, AST/reference comparison and the exact two-file source patch. Its worker
+and passive observer are closed; the 92 MiB expanded source is removed after
+consumer checks. The source is recoverable from Git `6e7ec398` plus the patch
+and the subsequent development commit. The shared environment and original
+scientific data are unchanged. Independent receiving and publication are not
+claimed.

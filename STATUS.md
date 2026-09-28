@@ -182,6 +182,9 @@ focused and real-source controls pass; the new controls add one file and the
 whole unit adds 205 lines. This is neither physical contraction nor blanket
 mathematical qualification. The joint scale plan remains unagreed; no additional
 owner proposal has been supplied.
+The [exhaustive native N-layout reference](docs/reports/p1r-release-target-review-2026-09-21.md#exhaustive-layout-reference-belongs-to-qualification--2026-09-28)
+now belongs to qualification rather than the ordinary identity kernel. Its
+mathematics and consumers are preserved; the test-inclusive census is unchanged.
 Receiving PR #97 adds
 164 executable lines for shared test selection/controls; reusing the theory
 matrix consumer avoids its additional 67-line parallel fixture. That avoided

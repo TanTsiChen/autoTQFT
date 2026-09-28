@@ -280,6 +280,13 @@ native `ScalarIdentity`; there is no `identity.domains` loader, global domain
 table, registry digest or table-count gate. Identity equality includes the
 full mathematical payload, not only its hash.
 
+Native `ScalarIdentity` retains its selected N/Aut(N) kernel for native
+single/batch identities and the independently callable scalar-refinement
+consumer. The factorial exhaustive layout reference lives only in
+`scalar_identity_canonical_layout_test.jl`, alongside the independent
+automorphism oracle; ordinary calls neither load nor fall back to it.
+Python/native context agreement does not by itself replace those consumers.
+
 Matrix `presentation_pair` binds two complete positive parents and an explicit
 fusion or braided profile. It checks a supplied full label/basis witness or
 uses bounded exact search and certificate replay. Witness failure is unresolved,

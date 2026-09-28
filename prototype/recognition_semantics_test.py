@@ -319,33 +319,17 @@ def main():
     assert "central_charge_exact" not in source_blob
     assert "quantum_dimensions_from_printed_s" not in source_blob
 
-    kac_derived = GKR._build_validation_derived(kac_source)
-    assert kac_derived["schema"] == "KacValidationDerived@v1"
-    assert kac_derived["artifact_layer"] == "validation_derived"
-    assert len(kac_derived["entries"]) == 2
-    assert [entry["source_record_id"] for entry in kac_derived["entries"]] == [
+    # Coincident source tokens retain distinct query occurrences; a former
+    # twist-fingerprint cache was never category identity.
+    assert [record["source_record_id"] for record in kac_source["records"]] == [
         "KAC:parameterized-nonproduction-query:A:1:1",
         "KAC:parameterized-nonproduction-query:A:1:2",
     ]
-    assert kac_derived["twist_fingerprint_coincidences"][0][
-        "source_record_ids"] == [
-            "KAC:parameterized-nonproduction-query:A:1:1",
-            "KAC:parameterized-nonproduction-query:A:1:2",
-        ]
-    compatible_decimal = GKR._printed_decimal_comparison(
-        "13.090909090909092", GKR.Fraction(144, 11))
-    assert compatible_decimal["status"] == (
-        "SOURCE_DECIMAL_NUMERICALLY_COMPATIBLE")
-    assert "error verdict" in compatible_decimal["claim_scope"]
-    incompatible_decimal = GKR._printed_decimal_comparison(
-        "13.3", GKR.Fraction(144, 11))
-    assert incompatible_decimal["status"] == (
-        "SOURCE_DERIVED_DISAGREEMENT_REQUIRES_REVIEW")
 
     leaked_source = json.loads(json.dumps(kac_source))
     leaked_source["records"][0]["central_charge_exact"] = "1"
     try:
-        GKR._validate_source_capture(leaked_source)
+        GKR.validate_source_capture(leaked_source)
     except ValueError as exc:
         assert "leaked" in str(exc)
     else:
@@ -380,41 +364,6 @@ def main():
     assert incomplete_source["capture_summary"]["capture_terminal"] is False
     assert incomplete_source["records"][0]["record_status"] == (
         GKR.KAC.SOURCE_CALL_FAILED)
-    incomplete_derived = GKR._build_validation_derived(incomplete_source)
-    assert incomplete_derived["entries"] == []
-    assert incomplete_derived["unresolved_source_records"] == [{
-        "source_record_id":
-            "KAC:parameterized-nonproduction-query:A:1:1",
-        "status": "SOURCE_METADATA_UNRESOLVED",
-        "field_states": {
-            "header": GKR.KAC.SOURCE_CALL_FAILED,
-            "display": GKR.KAC.SOURCE_CALL_FAILED,
-            "central_charge": GKR.KAC.SOURCE_CALL_FAILED,
-        },
-    }]
-
-    historical_kac = {
-        "schema": "KacReference@v0",
-        "entries": [{
-            "wzw": ["A", 1, 2],
-            "central_charge": 1.5,
-        }],
-    }
-    legacy_audit = GKR._audit_legacy_v0_document(historical_kac)
-    assert legacy_audit["historical_artifact_class"] == (
-        "MIXED_LAYER_NOT_SOURCE_CAPTURE")
-    assert legacy_audit["mutation_performed"] is False
-    assert legacy_audit["all_affine_formula_checks_agree"] is True
-    assert historical_kac["entries"][0]["central_charge"] == 1.5
-    wrong_kac = json.loads(json.dumps(historical_kac))
-    wrong_kac["entries"][0]["central_charge"] = 1.6
-    wrong_audit = GKR._audit_legacy_v0_document(wrong_kac)
-    assert wrong_audit["all_affine_formula_checks_agree"] is False
-    wrong_exact_kac = json.loads(json.dumps(historical_kac))
-    wrong_exact_kac["entries"][0]["central_charge"] = "15000000001/10000000000"
-    wrong_exact_audit = GKR._audit_legacy_v0_document(wrong_exact_kac)
-    assert wrong_exact_audit["all_affine_formula_checks_agree"] is False
-
     with mock.patch.object(
             GKR.KAC, "available",
             side_effect=AssertionError("--help invoked Kac")):

@@ -44,7 +44,6 @@ GANNONHOEHN_DIR
 KAC_ARCHIVE
 KAC_BIN
 KAC_SOURCE_CAPTURE
-KAC_VALIDATION_DERIVED
 ```
 
 `AUTOTQFT_EXTERNAL_DB_ROOT` is an optional convenience parent and is not a
@@ -57,13 +56,20 @@ source .autotqft/env.validation.local
 "$AUTOTQFT_PYTHON" scripts/check_environment.py external
 ```
 
-The check authenticates configured bytes and replays the validation-derived
-Kac artifact. Missing inputs produce an unavailable environment, not a source
-or category verdict. The source-byte check reads the existing registry: it
+The check authenticates configured source bytes. Missing inputs produce an
+unavailable environment, not a source or category verdict. The source-byte
+check reads the existing registry: it
 does not regenerate three source universes, compare recorded producer hashes
 with current code, or rewrite a completed source pin. Full occurrence/mapping
 replay and independent scientific checks remain separately available through
 the source-specific universe consumers.
+
+The Kac consumer derives its exact comparison fields directly from the pinned
+capture; it does not require a separately generated validation database.
+Original derived caches, decimal diagnostics and mixed-layer legacy records
+remain historical evidence with their producing Git revision, not live inputs
+or exact category proofs. Their old environment variable remains forbidden in
+blind production because it still reveals external information.
 
 ## Capture boundary
 
@@ -85,13 +91,11 @@ from the frozen capture; it is not an external-error verdict.
 ## Move a workspace without changing identity
 
 1. Copy the exact external bytes to the new data workspace.
-2. Set the six source paths for that machine.
+2. Set the five source paths for that machine.
 3. With the recorded pin and its retained contracts, run:
 
    ```sh
    "$AUTOTQFT_PYTHON" prototype/source_universe.py --check-sources
-   "$AUTOTQFT_PYTHON" prototype/gen_kac_reference.py --check-derived-v1 \
-     --source-input "$KAC_SOURCE_CAPTURE" --output "$KAC_VALIDATION_DERIVED"
    ```
 
 Do not run a write command to make migration pass. If bytes differ, create a

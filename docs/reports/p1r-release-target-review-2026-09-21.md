@@ -2351,3 +2351,63 @@ benchmark or another product-case optimization is not the next default task.
 Select the next useful high-multiplicity capability or whole-responsibility
 replacement from actual release gaps. Full gate, independent receiving,
 remote publication and whole P1-A/P1-R/M3 closeout remain unclaimed.
+
+## Direct Kac comparison intake — 2026-09-28
+
+Selected over another product/C7 optimization without a demonstrated consumer
+gap, this unit replaces the complete Kac comparison intake on `8ce7212c`.
+The old path authenticated the source capture, required a second generated
+`KacValidationDerived@v1` database, then extracted its exact weights and WZW
+central charge to build the actual comparison artifacts. Those exact values
+can be computed directly from the source tokens/coordinates; the independent
+parser already reconstructs them without the intermediate database.
+
+`source_universe_kac.generate(capture, registry)` now owns that direct
+projection, including field-level provenance, source-depth diagnostics and
+unresolved records. The capture writer is source-only. Retired responsibilities
+are the cached derivation generator/validator, three derived CLI actions,
+cache schema, required environment input/check subprocess and exclusive
+controls. The historical mixed-layer v0 audit CLI also retires: its 40-row
+audit passes before the cut, and the relocated exact formula preserves all
+40 observations. Its fixture remains unchanged. The old cache's printed-S
+ratios, decimal diagnostics and twist coincidences have no current comparison
+consumer; they remain readable historical evidence, with their writer/audit
+recoverable at `8ce7212c`, not exact source/category proofs. The independent
+transcript parser, exact comparison envelope and all original pins stay.
+The old cache environment variable still cannot enter a source-blind role.
+
+Complete qualification:
+
+- Before and after generation, the original universe and all **426** comparison
+  files agree **byte for byte**. Direct generation reads the capture once and
+  is tested with all writes and cache access forbidden. Independent replay
+  preserves **130 full-fusion /296 metadata-only** records. All **429** original
+  capture/cache/universe/mapping files remain unchanged.
+- The complete three-source consumer and independent replays pass with all
+  **3,848** occurrences in **73.954 s** (**74.96 s** whole process), maximum RSS
+  **564,494,336 bytes**, zero swaps. This is scoped integration, not category
+  validity, three-database reproduction or a new full release gate.
+- Four focused script suites pass. Controls retain source hashes/binary joins,
+  exact-field provenance, weight-count errors, unavailable-source failure and
+  every required-field nonparsed state without dropping query records. The
+  real five-input source authentication and the legacy-variable blind firewall
+  also pass. All remaining capture CLI actions and mismatch/unavailable returns
+  pass with a hermetic source fixture. No Kac program or new acquisition is run.
+
+The unit removes **429 executable lines /zero executable files**, plus one
+140-line schema: **448 /211,922**, leaving **148 /91,922** against the unchanged
+ceilings. It eliminates a whole stored workflow, not the independent mathematics.
+It does not establish a sufficient whole-repository replacement plan or M3
+completion. Lifecycle, reference, privacy, ledger and diff checks accompany
+local closeout; remote publication and actual receiving remain separate.
+
+Evidence is at `WORK/theory-kac-direct.DMJ7FZ`: bounded comparison driver,
+predecessor/current logs, exact source patch, source-intake and legacy audit
+observations. The complete integration reused a stopped 92-MiB source, with
+617 runtime/test paths checked against the development source before launch.
+After terminal/process/open-file checks, its compute/observer close, empty
+scratch is removed and the reused source moves recoverably to local trash.
+The small evidence root remains; no original DB, other session or environment
+is changed. Conclude this intake unit rather than automatically launching a
+new external census; useful high-rank/multiplicity capability and whole-owner
+replacement/receiving gaps continue to determine the next unit.

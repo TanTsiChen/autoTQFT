@@ -13,6 +13,23 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
+### Direct Kac intake delta — 2026-09-28
+
+The [Kac workflow replacement](p1r-release-target-review-2026-09-21.md#direct-kac-comparison-intake--2026-09-28)
+over `8ce7212c` is a source-informed external-comparison increment, not an
+additional blind category input. Receive its capture-only generator, direct
+comparison consumer, external environment/configuration and affected controls
+together. The intermediate derived-cache protocol and old mixed-layer audit
+CLI retire; original data and producing revisions remain available. No live
+category/task/worker or numerical representation changes. Check the actual
+external consumer without `KAC_VALIDATION_DERIVED`, original universe/mapping
+reads and source-blind exclusion of that legacy variable. Complete sender
+qualification covers all 426 Kac queries and the 3,848-occurrence three-source
+consumer, not external-source truth or product reproduction. No accepting
+commit or receiver integration is claimed yet.
+
+### Published baseline and pending source
+
 The bounded sender review closes at source **`4012156e`** on
 `refactor/theory-matrix-closeout-20260922`, against published main
 **`5ff726a2`**. The working tree was clean at that cutoff. This packet is the

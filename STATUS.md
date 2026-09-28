@@ -128,8 +128,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **448 executable sources /212,351 lines**, including
-tests, against **300 /120,000**. The outstanding **148-file /92,351-line** gap has no
+The current census is **448 executable sources /211,922 lines**, including
+tests, against **300 /120,000**. The outstanding **148-file /91,922-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.
@@ -148,6 +148,14 @@ ambient N. Complete matrix NF/NFR worker, closure, failure and retained-read
 controls pass. Its rank-32/64 timings cover complete materialization, not fresh
 category verification. The algorithm adds 28 executable lines including tests;
 it improves construction growth, not the outstanding physical-contraction gap.
+
+The [direct Kac comparison intake](docs/reports/p1r-release-target-review-2026-09-21.md#direct-kac-comparison-intake--2026-09-28)
+removes the separately generated validation-cache workflow. All 426 original
+comparison profiles and their universe remain byte-identical, with independent
+replay and the complete 3,848-record three-source consumer passing. Original
+captures, cached diagnostics and historical data are unchanged. This removes
+429 executable lines and one non-executable schema, not a source occurrence,
+scientific parser or category obligation; independent receiving remains due.
 
 The [whole-owner decision input](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26)
 records current owners, successor/predecessor, independent mathematics, consumer

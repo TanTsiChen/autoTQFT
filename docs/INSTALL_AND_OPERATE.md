@@ -447,7 +447,7 @@ Reexecuting a historical scope-bound aggregate uses its preserved producing
 source; no completed DB or original report is migrated or rewritten.
 
 For claim-selected source integration, set the local `ANYONWIKI_DIR`,
-`GANNONHOEHN_DIR`, `KAC_SOURCE_CAPTURE` and `KAC_VALIDATION_DERIVED` inputs to
+`GANNONHOEHN_DIR` and `KAC_SOURCE_CAPTURE` inputs to
 the pinned captures, then run:
 
 ```sh
@@ -466,8 +466,12 @@ to overwrite existing files. The redundant producer `--replay` option is
 retired; use `source_universe_anyonwiki_independent.py`,
 `source_universe_ghy_independent.py` or `source_universe_kac_independent.py`
 for independent source replay. Existing source-universe files, derived bytes
-and registry pins remain unchanged. Native source-claim readers take the source
-root and qualified inventory, not an artifact root; only consumers requiring
+and registry pins remain unchanged. Kac comparison extraction takes only
+`--capture`, `--artifact-root`, `--output` and the optional `--source-registry`;
+exact weights, fusion and WZW central charge come directly from the source
+tokens/coordinates with their distinct provenance. The old separate derived
+cache and its generation/check commands are retired. Native source-claim
+readers take the source root and qualified inventory, not an artifact root; only consumers requiring
 derived comparisons open those artifacts. Ordinary shape validation is not
 independent source authentication.
 

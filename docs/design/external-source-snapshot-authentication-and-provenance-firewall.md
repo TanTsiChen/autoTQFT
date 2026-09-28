@@ -131,6 +131,12 @@ establish:
 Those conclusions require their own exact propositions and independently
 replayed evidence.
 
+Semantic layers do not require separate stored workflows. The Kac adapter
+authenticates the original capture and directly builds its derived comparison
+fields with per-field provenance; a second parser independently reconstructs
+them from the transcripts. No intermediate validation-cache database is needed.
+Printed decimal S and central charge do not thereby become exact source data.
+
 ## 6. Mandatory one-fault controls
 
 At minimum, each applicable source adapter must cover:

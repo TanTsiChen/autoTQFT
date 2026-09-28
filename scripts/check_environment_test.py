@@ -123,12 +123,21 @@ with tempfile.TemporaryDirectory() as temporary:
     report = envcheck.Report(io.StringIO())
     with patch.object(envcheck, "_command", return_value=SimpleNamespace(returncode=0)) as command:
         envcheck.check_external_sources(report, environment)
-    assert report.ok and command.call_count == 2
-    snapshot_command, derivation_command = [call.args[0] for call in command.call_args_list]
+    assert report.ok and command.call_count == 1
+    snapshot_command = command.call_args.args[0]
     assert snapshot_command[1:] == [
         os.path.join(envcheck.REPO, "prototype", "source_universe.py"), "--check-sources"]
-    assert derivation_command[2:] == ["--check-derived-v1", "--source-input",
-        environment["KAC_SOURCE_CAPTURE"], "--output", environment["KAC_VALIDATION_DERIVED"]]
+    # Old caches are not required by external intake, but still disclose
+    # external information and remain forbidden in a source-blind environment.
+    environment["KAC_VALIDATION_DERIVED"] = "/missing/retired-cache.json"
+    with patch.object(envcheck, "_command", return_value=SimpleNamespace(returncode=0)):
+        envcheck.check_external_sources(report, environment)
+    assert report.ok
+    blind = envcheck.Report(io.StringIO())
+    envcheck.check_production_firewall(
+        blind, {"KAC_VALIDATION_DERIVED": environment["KAC_VALIDATION_DERIVED"]})
+    assert not blind.ok
+    del environment["KAC_VALIDATION_DERIVED"]
     for variable in environment:
         missing = envcheck.Report(io.StringIO())
         with patch.object(envcheck, "_command", side_effect=AssertionError("unavailable source launched")):

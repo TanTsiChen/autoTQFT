@@ -785,7 +785,7 @@ def check_source_snapshots(environment, source_registry, *, repo=REPO):
 
     This reads the selected, already-reviewed source registry. It neither
     creates a new acquisition identity nor requalifies its recorded science.
-    Source-universe generation, independent mapping replay and Kac derivation
+    Source-universe generation and independent mapping replay
     remain separate consumers of these same immutable inputs.
     """
     import source_universe_anyonwiki as ANYONWIKI
@@ -832,8 +832,7 @@ def check_source_snapshots(environment, source_registry, *, repo=REPO):
     for variable, digest in (
             ("KAC_ARCHIVE", kac["archive_sha256"]),
             ("KAC_BIN", kac["pristine_binary_sha256"]),
-            ("KAC_SOURCE_CAPTURE", kac["source_capture_snapshot"]["sha256"]),
-            ("KAC_VALIDATION_DERIVED", kac["validation_derived_snapshot"]["sha256"])):
+            ("KAC_SOURCE_CAPTURE", kac["source_capture_snapshot"]["sha256"])):
         if FILES.file_sha256(environment[variable]) != digest:
             raise ValueError(variable + " bytes differ from the recorded source pin")
     with zipfile.ZipFile(environment["KAC_ARCHIVE"]) as archive:

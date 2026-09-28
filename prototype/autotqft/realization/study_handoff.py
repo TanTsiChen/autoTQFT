@@ -61,8 +61,13 @@ def reopen_proposal(run, revision, category_root):
     category = json.loads(inputs["category.json"])
     current_category = export_category_input(category_root)
     uncomputed = check_category_input(category, current_category)
-    if (json_text(proposal["category_input"]) != json_text(category) or
-            proposal["research_input_binding"] != binding(raw_manifest)):
+    # Read the assertion in the recorded proposal without rewriting old archives.
+    category_ref = {"resource": "inputs/category.json", **binding(inputs["category.json"])}
+    category_matches = (proposal.get("category_resource") == category_ref
+                        if "category_resource" in proposal else "category_input" in proposal)
+    if "category_input" in proposal:
+        category_matches = category_matches and json_text(proposal["category_input"]) == json_text(category)
+    if not category_matches or proposal["research_input_binding"] != binding(raw_manifest):
         raise ValueError("Proposal target does not match the reopened category and task.")
     research = record.get("research", [])
     if not isinstance(research, list) or research != ledger.get("research", [])[:len(research)]:
@@ -520,12 +525,19 @@ checks. No numerical study, phase judgment or forced revision is requested.
 
 
 def prepare_check_feedback_task(output, *, proposal_run, revision, category_root, checks, resources=()):
-    """Join supplied independent checks to their exact retained proposal."""
-    if not checks:
-        raise ValueError("At least one independently produced check is required.")
+    """Freeze supplied independent checks with their exact retained proposal."""
     for source in (proposal_run, category_root):
         if Path(output).resolve().is_relative_to(Path(source).resolve()):
             raise ValueError("Prepare a fresh task outside the source evidence.")
+    files = check_feedback_inputs(proposal_run=proposal_run, revision=revision,
+        category_root=category_root, checks=checks, resources=resources)
+    return freeze_task(output, role="lattice_proposer", files=files)
+
+
+def check_feedback_inputs(*, proposal_run, revision, category_root, checks, resources=()):
+    """Join checked evidence as input values; the task writer owns publication."""
+    if not checks:
+        raise ValueError("At least one independently produced check is required.")
     proposal = reopen_proposal(proposal_run, revision, category_root)
     reports = []
     for path in checks:
@@ -562,7 +574,7 @@ def prepare_check_feedback_task(output, *, proposal_run, revision, category_root
     add("predecessor.json", "predecessor", json_text(parent).encode())
     for name, raw in resources:
         add(name, "reference", raw)
-    return freeze_task(output, role="lattice_proposer", files=files)
+    return files
 
 
 FEEDBACK_BRIEF = """# Respond to the frozen study and separate target-aware comparison
@@ -596,10 +608,15 @@ Both frozen analyses must be cited. A research decision is not a phase verdict.
 
 def prepare_feedback_task(output, *, comparison_run):
     """Freeze the same observations and a separate assessment for the proposer."""
-    reopened = reopen_comparison(comparison_run)
-    manifest, inputs, assessment = reopened["manifest"], reopened["inputs"], reopened["assessment_raw"]
     if Path(output).resolve().is_relative_to(Path(comparison_run).resolve()):
         raise ValueError("Prepare a fresh feedback task outside the comparison run.")
+    return freeze_task(output, role="lattice_proposer", files=feedback_inputs(comparison_run))
+
+
+def feedback_inputs(comparison_run):
+    """Compose original observations and target-aware assessment without writes."""
+    reopened = reopen_comparison(comparison_run)
+    manifest, inputs, assessment = reopened["manifest"], reopened["inputs"], reopened["assessment_raw"]
     files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
     # A previous construction guide is historical context at this new feedback
     # boundary. Preserve its exact bytes without presenting old obligations as
@@ -633,7 +650,7 @@ def prepare_feedback_task(output, *, comparison_run):
     for e in manifest["files"]:
         if e["kind"] == "research_policy" and files.get(e["name"]) != (e["kind"], inputs[e["name"]]):
             raise ValueError("A feedback resource would overwrite the research policy.")
-    return freeze_task(output, role="lattice_proposer", files=files)
+    return files
 
 
 def reopen_comparison(run):

@@ -76,7 +76,7 @@ The two forms are equivalent because $M^2+M-2=(M-1)(M+2)$. An integer-valued res
 | Near-group threshold $m\le2\lvert G\rvert $ (ring level) | proved | T4.1 |
 | No pseudo-unitary (indeed spherical) categorification of $R(G,kn)$ for $\lvert G\rvert=n$ odd and $k\ge3$ odd | proved on paper (session 39; checked line by line in-house; not refereed) | T4.4 |
 | No spherical categorification of a rank-one extension $R(K,\kappa)$ with $N=\mathrm{FPdim}\,K$ and $\kappa$ both odd and $\kappa\ne N$; in particular, no spherical categorification of an MB violator with $N$ and $M$ odd | proved on paper (main workflow; uses NS Cor. 8.2(ii); algebraic core Lean-checked; not refereed) | C4.5 |
-| No spherical categorification of $R(C_4,12)$, $R(C_4,16)$, $R(C_5,20)$, $R(C_6,18)$, $R(C_7,28)$, $R(\mathrm{Rep}\,S_3,18)$, $R(C_2\times C_2,12)$ | proposed: inventory-free square-moment certificates (session 40; identities checked in-house; certificates not refereed), earlier inventory-based bounds (sessions 37, 39) | §4.4 |
+| No spherical categorification of $R(C_4,12)$, $R(C_4,16)$, $R(C_5,20)$, $R(C_6,18)$, $R(C_7,28)$, $R(\mathrm{Rep}\,S_3,18)$, $R(C_2\times C_2,12)$ | proposed: inventory-free square-moment certificates (session 40), independently re-derived by session 42 (one certificate repaired) and by the main workflow (exact LP duals checked on all roots of unity of order $\le5000$); tail bound and specialist referee pending | §4.4 |
 | Braided dimension gap BG: $d_X\ge N_{XX}^X+1$ for self-dual $X\ne\mathbf 1$ with $N_{XX}^X\ge2$ in braided categories | **conjectured (open)** | §5.1 |
 | BG for fusion categories without braiding | **refuted** ($\mathbb Z_3{+}6$) | §5.1 |
 | BG for weakly integral categories; for equal-dimension braided categories; equality on every braided near-group with $m\ge2$ | proved from cited theorems (Gelaki–Nikshych Thm 3.10; Schopieray 2208.07319 L2.6 and 2212.14009 Thm 1; Thornton Prop. 1.4, Thm 1.5) | §5.2 |
@@ -106,6 +106,7 @@ The two forms are equivalent because $M^2+M-2=(M-1)(M+2)$. An integer-valued res
 | Sharper conjectures RE and S2 | conjectured (open) | §10.3 |
 | Physical "budget" interpretation | heuristic | §9 |
 | Lean: all ring-level declarations, including `violation_structure` | proved (Lean 4 + Mathlib, compiled, no `sorry`); `#print axioms` output recorded | §11.1 |
+| Lean: existence of the FP dimension for every fusion ring | proved (`FusionRingData.exists_fpDim`, via vendored Perron–Frobenius) | §11.5 |
 | Lean: `Conjecture` and its consequences | implications about an **opaque** (uninterpreted) predicate; no categorical content | §11.2 |
 
 ---
@@ -683,7 +684,26 @@ Session 40 found exact dual certificates, trace bounds valid for roots of unity 
 - $R(C_6,18)$ and $R(\mathrm{Rep}\,S_3,18)$: $345/2>339/2$;
 - $R(C_2\times C_2,12)$: $443/2>151/2$.
 
-The controls $R(C_3,6)$ ($16\le22$), $R(C_2,2)$, Fibonacci and $R(C_n,n)$ for $n\le7$ survive. The known exclusions $R(C_3,12)$, $R(C_1,2)$ and $R(C_1,4)$ are recovered. The main workflow re-derived $B_j$, $A_j$, $P_j$ and $W$; the certificates were replayed only by a second implementation inside the session. **If the certificates are confirmed, $R(C_4,12)$ is excluded, and MB holds for all spherical fusion categories with $M\le15$ (T3.20(c)).** Some margins are a single unit, so an independent check of the certificates is the next step. Evidence: session 40, `method-experiments/square-moment-independent-audit/v0002/experiments/0002`.
+The controls $R(C_3,6)$ ($16\le22$), $R(C_2,2)$, Fibonacci and $R(C_n,n)$ for $n\le7$ survive. The known exclusions $R(C_3,12)$, $R(C_1,2)$ and $R(C_1,4)$ are recovered. The main workflow re-derived $B_j$, $A_j$, $P_j$ and $W$.
+
+*Independent checks of the certificates.*
+- **Session 42 (adversarial referee).** Confirmed steps 1–4. Found that the $\mathbb Q(\sqrt{10})$ functional behind the $R(C_4,12)$ and $R(C_2\times C_2,12)$ bounds exceeds 1 at a primitive cube root of unity ($3/2$; checked by hand in-house). Repaired it, and re-derived every other certificate for all conductors.
+- **Main workflow (third implementation).** After averaging over $\mathbb Q(\sqrt s)$-Galois orbits, the moment problem for $j=1,2$ becomes an exact four-row linear program over orbits of roots of unity. It was solved over all orders $\le3400$, for both roots $x$, both signs of $\nu_2(\rho)$ and every admissible $t_2$. The dual functionals were then checked to be $\le1$ on every orbit of order $\le5000$ (script `lp_all_main_workflow_check.py` in the campaign scratch directory).
+
+| Ring | min mass (LP; dual value) | $W$ |
+|---|---|---|
+| $R(C_4,12)$, $R(C_2\times C_2,12)$ | $89$ | $151/2$ |
+| $R(C_4,16)$ | $134$ | $128$ |
+| $R(C_5,20)$ | $203$ | $202$ |
+| $R(C_6,18)$, $R(\mathrm{Rep}\,S_3,18)$ | $575/2$ | $339/2$ |
+| $R(C_7,28)$ | $1022$ | $398$ |
+| $R(C_3,12)$ (Larson) | $158$ | $70$ |
+| $R(C_1,2)$ (Ostrik) | $8$ | $2$ |
+| controls: Fibonacci, $R(C_3,3)$, $R(C_5,5)$, $R(C_3,6)$, $R(C_2,2)$ | $2,8,7,16,4$ | $2,10,22,22,11/2$ (all survive) |
+
+For $R(C_4,12)$ the weakest branch ($t_2=0$) needs 89. Session 42's figure of 121 is the $t_2=2$ branch. For Fibonacci the minimum equals $W$ exactly, as the real centre data require. A first run of the main-workflow LP had a bug: squaring moves an odd-order orbit by the character value at 2. That run "excluded" Fibonacci and $R(C_3,3)$; the controls caught it before anything was recorded.
+
+**What remains before these are theorems.** The dual bound must be proved beyond order 5000. Each feature is $O(1/\varphi(n))$, so this is a finite tail estimate, but it has not been written out for the largest certificates ($\sum|y|$ up to 337.5 for $R(C_7,28)$). The derivation also needs a specialist referee. **Conditional on that, $R(C_4,12)$ is excluded, and MB holds for all spherical fusion categories with $M\le15$ (T3.20(c)).** Evidence: session 40, `method-experiments/square-moment-independent-audit/v0002/experiments/0002`.
 
 *Even $k$ and even $|G|$* (session 39, proposer-level, not checked in-house). A coupled quadratic-trace bound over all conductors gives proposed contradictions in every retained inventory branch for $R(C_3,12)$ (Larson-excluded, a consistency check), $R(C_5,20)$ (weighted root mass $203>202$), $R(C_7,28)$, $R(C_4,16)$ and $R(C_6,18)$ (both the full-$C_6$ and the 42 central-fermion branches). $R(C_3,6)$ survives, as it must, and $R(C_5,10)$ is unresolved. These rest on the inventory computations, which are not refereed. Evidence: session 39, `method-experiments/independent-moment-proof-audit/v0001/experiments/0003`.
 
@@ -1190,13 +1210,15 @@ We have S2 $\Rightarrow$ RE $\Rightarrow$ MB. Known cases:
 
 ## 11. Lean formalization plan
 
-**File:** `prototype/lean_budget/MultiplicityBudget.lean` (1,440 lines) in the repository.
+**Files:** `prototype/lean_budget/MultiplicityBudget.lean` (1,443 lines), `FPDimExists.lean` (existence of the FP dimension) and `PerronFrobenius.lean` (vendored, see below) in the repository.
 **Project:** `prototype/lean_budget/` (Lake project `multiplicity_budget`, with `lakefile.toml`, `lean-toolchain` and the pinned `lake-manifest.json`; build with `lake exe cache get && lake build`). It is separate from the Lean-core project `prototype/lean/`, which uses no Mathlib and pins a different toolchain. The scratch evidence cited below stays in the campaign's machine-local data directory `<data>/work/multiplicity-budget/`.
-**Toolchain:** `leanprover/lean4:v4.24.0` with Mathlib tag `v4.24.0` (commit `f897ebcf72cd16f89ab4577d0c826cd14afaafc7`).
+**Toolchain:** `leanprover/lean4:v4.35.0-rc3` with Mathlib tag `v4.35.0-rc3` (commit `c55e6e786f49471c72fbddbec5415808896aec1e`), bumped on 2026-09-29 from `v4.24.0`; the only change the bump required was one `simp only` that had become a no-op. The project also requires LionSR/QICLean at `af43b1c6f147a4a717583c9e6f4049a1306ea34e` (the revision LionSR/TNLean pins), which brings its Brouwer dependency (LionSR/Brouwer, `Gametheory`).
+
+**Vendored code.** `PerronFrobenius.lean` is LionSR/TNLean's `TNLean/Algebra/NonnegativeMatrixSpectralRadius.lean` (Apache License 2.0, author Sirui Lu), unchanged apart from a provenance note; its licence is `PerronFrobenius.LICENSE`. It provides the weak Perron–Frobenius theorem `Matrix.exists_nonneg_mulVec_eq_spectralRadius_smul` and the uniqueness lemma `Matrix.exists_eq_smul_of_pos_of_mulVec_eq`, on top of QICLean's compact-convex fixed-point theorem.
 
 ### 11.1 Build status and axiom ledger
 
-The file **compiles**. It was built in a fresh Lake project. Mathlib v4.24.0 and its pinned dependencies were shallow-cloned and `lake-manifest.json` was written by hand. `lake exe cache get` found every Mathlib artifact in the local cache, so nothing was downloaded.
+The project **compiles** (`lake build`, 8,970 jobs, v4.35.0-rc3). Mathlib artifacts come from `lake exe cache get`; the QICLean fixed-point modules and their Brouwer dependency compile from source. The only warnings are Mathlib deprecation notices (`push_neg`, `if_pos`) and one style lint. The build notes below for v4.24.0 are historical.
 
 - **Build check.** Re-run after the proof of `violation_structure` was added (2026-09-28). `lake build` gives "Build completed successfully (7352 jobs)" in about 20 s. Its only warning is one `unnecessarySeqFocus` lint; there is no `declaration uses 'sorry'` warning. The earlier builds of this revision (`scratch/report-revise/lake_build_output.txt`) also reported that warning at `violation_structure`.
 - **Axiom audit.** Re-run after the proof was added, with `lake env lean ../scratch/lean/Axioms.lean`, which issues `#print axioms` for 54 declarations. The full output is in `scratch/report-revise/axioms_output_splice.txt`. The two braided-gap declarations of §5.4 were checked separately with the same result. Summary:
@@ -1210,7 +1232,7 @@ The file contains no `sorry` and no `axiom` declarations. C3.10(1) and Theorem D
 
 *How the last `sorry` was removed.* Two independent provers each wrote a complete proof of `violation_structure` in a separate file against the unchanged library, and two reviewers checked each file: compilation, `#print axioms`, statement identity (declaration types compared with `Expr` equality, plus `example : @violation_structure = @violation_structure_proof := rfl`) and a search for forbidden tokens. Both proofs passed. The shorter one (209 lines, including its helper lemmas) was spliced into the library below `rankOneExtension_budget_iff`, which it uses; the helpers were renamed with a `violation_` prefix. The library was then rebuilt and the axiom audit re-run.
 
-*What the axiom audit does not show.* `Categorifiable` is declared `opaque`. It is an uninterpreted constant, not an axiom, so `#print axioms` does not flag it. Nothing about it can be proved or refuted. Consequently `Conjecture`, `nearGroup_le_of_conjecture`, `rank2Ring_three_not_categorifiable` and `not_conjecture_of_nearGroup` are valid implications with **no categorical content**. They are the ring-level lemmas repackaged under a hypothesis that can be neither discharged nor contradicted inside Lean. `ConjectureFor` quantifies over all `F : FPDim R`. Since the pinned Mathlib has no Perron–Frobenius existence theorem (§11.5, item 2), the conjecture is vacuous for any ring whose `FPDim` type nobody has shown to be inhabited.
+*What the axiom audit does not show.* `Categorifiable` is declared `opaque`. It is an uninterpreted constant, not an axiom, so `#print axioms` does not flag it. Nothing about it can be proved or refuted. Consequently `Conjecture`, `nearGroup_le_of_conjecture`, `rank2Ring_three_not_categorifiable` and `not_conjecture_of_nearGroup` are valid implications with **no categorical content**. They are the ring-level lemmas repackaged under a hypothesis that can be neither discharged nor contradicted inside Lean. `ConjectureFor` quantifies over all `F : FPDim R`. Since 2026-09-29 this quantifier is not vacuous: `FusionRingData.exists_fpDim` proves `Nonempty (FPDim R)` for every fusion ring (§11.5, item 2), and `FPDim.d_eq_of_unique` shows the type has exactly one `d`.
 
 ### 11.2 Definitions
 
@@ -1223,7 +1245,7 @@ The file contains no `sorry` and no `axiom` declarations. C3.10(1) and Theorem D
 | `assoc` (with `∑`) | associativity | `Associativity` (with `sumBasis`, a fold; `BasedRingMirror.sumBasis_eq_sum` relates them) |
 | `frob_left`, `frob_right` | F1 $N_{ab}^c=N_{a^*c}^b$, F2 $N_{ab}^c=N_{cb^*}^a$ | `Frobenius` |
 | theorem `dual_anti_mult` | $N_{ab}^c=N_{b^*a^*}^{c^*}$, derived | `DualAntiMult`, an axiom field there |
-| `FPDim R`: `d`, `d_unit`, `pos`, `mul`, `d_dual` | FP dimension **as data**: a positive character. Existence (Perron–Frobenius) is not proved; uniqueness is (`d_eq_of_unique`) | none |
+| `FPDim R`: `d`, `d_unit`, `pos`, `mul`, `d_dual` | FP dimension: a positive character. Existence is proved (`FusionRingData.exists_fpDim`) and so is uniqueness (`d_eq_of_unique`) | none |
 | `FusionRingData.rank` | $r=\lvert \iota\rvert $ | none |
 | `FusionRingData.maxMult` | $M=\max_{a,b,c}N_{ab}^c$ over **all** triples, including the unit, so $M\ge1$ (`one_le_maxMult`) | none |
 | `FPDim.globalDim` | $\sum_id_i^2=\mathrm{FPdim}(R)$. **Not** the categorical (Müger) global dimension; a rename to `fpDim` or `globalFPDim` is recommended | none |
@@ -1304,7 +1326,7 @@ The Lean file contains a namespace `BasedRingMirror`, a copy of those definition
    - (H5) irrationality of $d_X$ and $D$, via Mathlib's `Irrational` API: a non-integral root of a monic integer quadratic is irrational.
 
    L3.14 (THM-A (A0): a non-scalar $Y\subset X^2$ gives $D-r\ge d^2+d-2$) is not formalized; the short proof does not need it. This step removed the last `sorryAx`.
-2. **`Nonempty (FPDim R)`, i.e. Perron–Frobenius existence.** The pinned Mathlib v4.24.0 has no Perron–Frobenius theorem. A `grep` of its sources finds only a TODO in `LinearAlgebra/RootSystem/GeckConstruction/Semisimple.lean`. Check newer Mathlib first. Without it, `∀ F : FPDim R` in `ConjectureFor` quantifies over a type not shown to be inhabited.
+2. **Done (2026-09-29): `Nonempty (FPDim R)`.** Mathlib (even v4.35.0-rc3) has no Perron–Frobenius theorem, so the weak theorem and the positive-matrix uniqueness lemma were vendored from LionSR/TNLean. `FPDimExists.lean` then proves `FusionRingData.exists_fpDim` in four steps. First, $A_{ce}=\sum_bN_{cb}^e$ is entrywise positive (associativity with pairing and unit). Second, weak PF gives an eigenvector $v\ge0$, $v\ne0$, and it is positive. Third, left multiplication commutes with $A$ (`fpMatrix_comm`), so uniqueness makes $v$ a common eigenvector, and normalizing at the unit gives multiplicativity. Fourth, duality invariance is uniqueness applied to $a\mapsto d_{a^*}$. `#print axioms` gives `[propext, Classical.choice, Quot.sound]`, including the whole vendored chain.
 3. **Collatz–Wielandt certificate lemmas.** Let $A=(N_{ab}^c)_{c,b}$ for fixed $a$. By reciprocity, $d$ is both a right eigenvector, $\sum_bN_{ab}^cd_b=d_ad_c$, and a left eigenvector, $\sum_cd_cN_{ab}^c=d_ad_b$, with eigenvalue $d_a$. Hence for any rational $v>0$:
    - $Av\ge\lambda v$ implies $d_a\ge\lambda$, by pairing with the positive left eigenvector $d$;
    - $Av\le\mu v$ implies $d_a\le\mu$.

@@ -3,8 +3,17 @@ defaultTargets = ["MultiplicityBudget"]
 
 [[require]]
 name = "mathlib"
-git = "https://github.com/leanprover-community/mathlib4"
-rev = "v4.24.0"
+scope = "leanprover-community"
+rev = "v4.35.0-rc3"
+
+# Perron–Frobenius: the weak PF theorem in `PerronFrobenius.lean` is ported from
+# LionSR/TNLean and uses the compact-convex fixed-point theorem of LionSR/QICLean
+# (Apache-2.0). The revision is the one TNLean pins.
+[[require]]
+name = "qiclean"
+git = "https://github.com/LionSR/QICLean.git"
+rev = "af43b1c6f147a4a717583c9e6f4049a1306ea34e"
 
 [[lean_lib]]
 name = "MultiplicityBudget"
+roots = ["MultiplicityBudget", "PerronFrobenius", "FPDimExists"]

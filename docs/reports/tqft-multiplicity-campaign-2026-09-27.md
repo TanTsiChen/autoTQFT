@@ -1522,6 +1522,60 @@ ribbon) category with a self-dual X, m = 3.
 
 Evidence: `method-experiments/aggregate-gap-final-ledger/v0001/experiments/0001`.
 
+## Session 42 (2026-09-29): referee of the square-moment obstruction
+
+Run `tqft-mult-42-20260929-052234`, 10 of 12 slots, exit 0. The brief asked
+for an adversarial referee of session 40's obstruction, using a fresh
+implementation.
+
+- **Steps 1-4 confirmed.**
+  1. The induced unit has two distinct multiplicity-one summands, 1 and V,
+     with F(V) = 1 + k rho, and k is an integer.
+  2. The spherical dimensions inherited on K are d_c. The integral
+     subcategory's centre makes t_j Galois-equivariant. Conjugation by a
+     quadratic automorphism extends to a common cyclotomic field, so the
+     argument does not need sigma_2.
+  3. Both removed summands have twist 1. The remaining weights are
+     nonnegative rational squares, even without pseudo-unitarity.
+  4. The session obtained (A_0, B_0, C_0) = (2N^2, N kappa, 2N + kappa^2)
+     independently, which gives the stated W.
+- **A flaw found and repaired.** The certificate over Q(sqrt10) used for
+  R(C4, 12) and R(C2 x C2, 12) is not bounded by 1 on every root of unity: it
+  takes the value 3/2 at a primitive cube root. The main workflow confirmed
+  this value by hand. A repaired functional still excludes both rings.
+- **Other certificates confirmed** for every conductor: R(C5, 20) at
+  203 > 202, where the other indicator branch needs 295, and R(C7, 28),
+  R(C4, 16), R(C6, 18), R(Rep S3, 18), R(C3, 12), R(C1, 2), R(C1, 4) and
+  R(C2, 4).
+- **Controls survive:** both Izumi R(C3, 6) solutions, Fibonacci and
+  Yang-Lee, R(C2, 2), R(C_n, n) for n = 3..7, R(C2 x C2, 4), and
+  Tambara-Yamagami for C2, C3, C5.
+
+Evidence: `method-experiments/referee-final-audit/v0001/experiments/0001`.
+
+## Main workflow (2026-09-29): LP check and FP-dimension existence in Lean
+
+- **Third check of the square-moment certificates.** After Galois-orbit
+  averaging, the moment problem is an exact four-row linear program. It was
+  solved over orders <= 3400, and the dual functionals were checked on every
+  orbit of order <= 5000.
+  - Minimum masses against W: R(C4, 12) and R(C2 x C2, 12) 89 > 151/2;
+    R(C4, 16) 134 > 128; R(C5, 20) 203 > 202; R(C6, 18) and R(Rep S3, 18)
+    575/2 > 339/2; R(C7, 28) 1022 > 398.
+  - The controls survive: Fibonacci exactly at W = 2, R(C3, 3), R(C5, 5),
+    R(C3, 6) and R(C2, 2).
+  - A first run mishandled how squaring moves odd-order orbits. It excluded
+    Fibonacci and R(C3, 3); the controls caught this and it was fixed.
+  - Remaining before these are theorems: a written tail bound beyond order
+    5000, and a specialist referee.
+- **Lean.** The project moved to Lean and Mathlib v4.35.0-rc3. The weak
+  Perron-Frobenius theorem and the positive-matrix uniqueness lemma were
+  vendored from LionSR/TNLean (Apache-2.0; they rest on LionSR/QICLean's
+  fixed-point theorem). `FusionRingData.exists_fpDim` now proves that every
+  fusion ring has an FP dimension, with axioms propext, Classical.choice and
+  Quot.sound only. The quantifier over FPDim in the Lean conjecture
+  statement is therefore no longer vacuous.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

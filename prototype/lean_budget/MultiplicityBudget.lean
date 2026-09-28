@@ -32,9 +32,11 @@ the rank-2 ring `X^2 = 1 + 3X` violates it (`rank2Ring_budget_iff`).
    (`FusionRingData.ofPresentation`, `FusionRingData.isBasedRing_toPresentation`,
    `ofPresentation_toPresentation`). Once both files live in one Lake project,
    delete the copy and `import BasedRing`.
-2. `FPDim R` -- FP dimension *as data* (positive, multiplicative, dual-invariant,
-   `d unit = 1`). This avoids proving Perron–Frobenius *existence*. *Uniqueness* is
-   proved (`FPDim.d_eq_of_unique`), so the budget does not depend on the choice.
+2. `FPDim R` -- FP dimension as a structure (positive, multiplicative, dual-invariant,
+   `d unit = 1`). *Existence* is proved for every fusion ring in `FPDimExists.lean`
+   (`FusionRingData.exists_fpDim`, via the Perron–Frobenius theorem in
+   `PerronFrobenius.lean`), and *uniqueness* here (`FPDim.d_eq_of_unique`), so the budget
+   concerns exactly one function.
 3. `FusionRingData.rank`, `FPDim.globalDim`, `FusionRingData.maxMult`, `FPDim.excess`.
 4. `MultiplicityBudget R F`, the opaque predicate `Categorifiable`, the parametric
    `ConjectureFor`, and `Conjecture`.
@@ -70,8 +72,9 @@ Conventions follow the campaign proof digest (tasks `ring-core`, `near-group`,
 `X ≠ unit`; Lemma G needs an integer `t`; the squared near-group polynomial form
 is equivalent to the budget only for `k ≥ 1` (`nearGroup_poly_false_k0`).
 
-Toolchain: Lean `v4.24.0`, Mathlib tag `v4.24.0` (the repository's Lean-core kernel
-pins `v4.32.0` without Mathlib; the definitions used here are stable across both).
+Toolchain: Lean `v4.35.0-rc3`, Mathlib tag `v4.35.0-rc3`, and LionSR/QICLean at the
+revision LionSR/TNLean pins (for the Perron–Frobenius file). The repository's Lean-core
+kernel pins `v4.32.0` without Mathlib; the mirrored definitions are stable across both.
 -/
 
 open Finset
@@ -141,8 +144,8 @@ end FusionRingData
 /-! ## 2. Frobenius–Perron dimension as data -/
 
 /-- An FP dimension function: a ring homomorphism `ℤ R → ℝ` positive on the basis,
-recorded on the basis. Existence is the Perron–Frobenius theorem (EGNO Prop. 3.3.6)
-and is *assumed* by taking `d` as data. `d_unit` follows from `mul` and `pos`, and
+recorded on the basis. Existence is the Perron–Frobenius theorem (EGNO Prop. 3.3.6),
+proved in `FPDimExists.lean` (`FusionRingData.exists_fpDim`). `d_unit` follows from `mul` and `pos`, and
 `d_dual` from uniqueness applied to `a ↦ d a*`; both are kept as fields for
 convenience. Uniqueness itself is proved below (`FPDim.d_eq_of_unique`). -/
 structure FPDim {ι : Type*} [Fintype ι] [DecidableEq ι] (R : FusionRingData ι) where
@@ -354,7 +357,7 @@ theorem selfdual_sq_ge {X : ι} (hX : R.dual X = X) (hXu : X ≠ R.unit) :
     1 + (R.N X X X : ℝ) * F.d X ≤ F.d X ^ 2 := by
   have h := pair_le_sum (f := fun c => (R.N X X c : ℝ) * F.d c) (fun i => F.term_nonneg X X i)
     (Ne.symm hXu)
-  simp only at h
+  try simp only at h
   rw [← F.mul X X, R.pairing, if_pos hX.symm, F.d_unit] at h
   push_cast at h
   nlinarith [h]

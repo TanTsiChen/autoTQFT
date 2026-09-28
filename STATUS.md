@@ -70,6 +70,12 @@ source and N/F; identity owns the source view and finite partition. Complete
 native, original high-multiplicity and actual worker controls pass without
 changing predicates or original data. Independent receiving remains due.
 
+[Matrix research controls](docs/reports/p1r-release-target-review-2026-09-21.md#matrix-research-assurance-responsibilities--2026-09-28)
+now separate ordinary genuine-multiplicity NF/NFR and coherence-sensitive
+counterexamples from optional coefficient/splitting/reuse qualification, using
+one shared test consumer. The old cases remain; this changes neither production
+acceptance nor gate selection and does not establish high-rank cost or model advantage.
+
 Method output now has [one complete-input admission owner](docs/reports/method-development-loop-2026-09-17.md#assembly-delegates-complete-admission--2026-09-27):
 the helper preserves supplied tables, including explicit unit entries, instead
 of rebuilding their coordinate universe. Actual high-multiplicity inputs,
@@ -122,9 +128,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-After the near-group ordinary-proof replacement, the census is **449 executable
-sources /212,442 lines**, including tests, against **300 /120,000**. The outstanding
-**149-file /92,442-line** gap has no
+The current census is **449 executable sources /212,472 lines**, including
+tests, against **300 /120,000**. The outstanding **149-file /92,472-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.

@@ -1462,10 +1462,42 @@ def construct(p):
     @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
                          "exact native verifier is required; no scientific verdict")
     def test_complete_matrix_worker_proofs_and_negative_feedback(self):
-        """Known full m=2 controls exercise execution, intake, proof and feedback.
+        """Ordinary complete m=2 NF/NFR, coherence failures and actual receiving.
 
-        A scripted method returns fixed known data, not a model discovery.
-        This replaces the lower-level duplicate matrix bridge vertical.
+        These controls require no optional coefficient/splitting certificate.
+        The bad blocks stay invertible, so rejection must reach coherence.
+        A scripted method supplies known data, not a model discovery.
+        """
+        nfr = REPRESENTATIONS.alternating_four()
+        nf = dict(nfr, R={})
+        broken_nf, broken_nfr = CI.copy_exact(nf), CI.copy_exact(nfr)
+        # In this recorded gauge F(3,3,3;1)=I_2 and R(3,3;3) is the
+        # two-dimensional exchange matrix. Scaling just these blocks by two
+        # keeps their determinants nonzero and preserves all unit blocks.
+        for spec, table, prefix in ((broken_nf, "F", "3|3|3|1|"),
+                                    (broken_nfr, "R", "3|3|3|")):
+            keys = [key for key in spec[table] if key.startswith(prefix)]
+            self.assertEqual(len(keys), 4)
+            block = [spec[table][key]["rat"] for key in keys]
+            self.assertTrue(all(q == 1 for p, q in block))
+            a, b, c, d = (p for p, q in block)
+            self.assertIn(a*d-b*c, (-1, 1))
+            for key in keys:
+                spec[table][key]["rat"][0] *= 2
+        self._check_matrix_method_cases([
+            ("fusion", VERBS.FUSION, nf, "PROVED", {}),
+            ("braided", VERBS.BRAIDED, nfr, "PROVED", {}),
+            ("wrong-associator", VERBS.FUSION, broken_nf, "DISPROVED", {}),
+            ("wrong-braiding", VERBS.BRAIDED, broken_nfr, "DISPROVED", {}),
+        ], expected_failures={"wrong-associator": "pentagon", "wrong-braiding": "matrix hexr"})
+
+    @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
+                         "exact native verifier is required; no scientific verdict")
+    def test_matrix_coefficient_splitting_inputs_and_reuse(self):
+        """Optional exact inputs, fallback, source binding and fresh method reuse.
+
+        Preserve the former compound test's entire six-case qualification.
+        This is separately selectable from the ordinary matrix research chain.
         """
         fixture = Path(__file__).resolve().parents[3] / "fixtures" / "a4_neargroup_classification_certificate.json"
         nf = CI.loads_exact_json(fixture.read_text())["classes"][0]["representative_spec"]
@@ -1496,47 +1528,42 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
         broken_nf, broken_nfr = CI.copy_exact(nf), CI.copy_exact(nfr)
         broken_nf["F"] = {key: {"rat": [0, 1]} for key in nf["F"]}
         broken_nfr["R"] = {key: {"rat": [0, 1]} for key in nfr["R"]}
-        for name, constructor, spec, verdict in (
-                ("fusion", VERBS.FUSION, nf, "PROVED"),
-                ("braided", VERBS.BRAIDED, nfr, "PROVED"),
-                ("zero-associator", VERBS.FUSION, broken_nf, "DISPROVED"),
-                ("zero-braiding", VERBS.BRAIDED, broken_nfr, "DISPROVED"),
-                ("splitting", VERBS.BRAIDED, split_spec, "PROVED"),
-                ("false-splitting", VERBS.BRAIDED, split_spec, "PROVED")):
+        self._check_matrix_method_cases([
+            ("fusion", VERBS.FUSION, nf, "PROVED", {"coefficient_coordinates": nf_coordinates}),
+            ("braided", VERBS.BRAIDED, nfr, "PROVED", {"coefficient_coordinates": nfr_coordinates}),
+            ("zero-associator", VERBS.FUSION, broken_nf, "DISPROVED", {}),
+            ("zero-braiding", VERBS.BRAIDED, broken_nfr, "DISPROVED", {}),
+            ("splitting", VERBS.BRAIDED, split_spec, "PROVED",
+             {"coefficient_coordinates": split_coordinates, "splitting_basis": splitting_basis}),
+            ("false-splitting", VERBS.BRAIDED, split_spec, "PROVED",
+             {"coefficient_coordinates": split_coordinates, "splitting_basis": {}}),
+        ], reuse=True)
+
+    def _check_matrix_method_cases(self, cases, *, reuse=False, expected_failures=None):
+        for name, constructor, spec, verdict, auxiliary in cases:
             with self.subTest(profile=name), tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as consumer:
                 self.assertGreater(max(row[3] for row in spec["N"]), 1)
                 worker = WORKER.Worker(tmp, PROGRAM)
                 statement = dict(STATEMENT, output_profile=constructor.PRESENTATION_PROFILE,
-                                 subject="Known complete matrix data with a controlled zero-coordinate fault",
+                                 subject="Known complete matrix data with controlled coordinate/coherence faults",
                                  assumptions=["Use the complete stored exact presentation and its gauge."],
                                  theorem_dependencies=[], intended_benefit="Qualify the complete matrix method consumer.")
                 field = "R" if constructor.braided else "F"
-                source = ("def construct(parameters):\n    spec = " + repr(spec) +
-                          "\n    if parameters.get('k') == -1:\n        spec['%s'] = {key: {'rat': [0, 1]} for key in spec['%s']}"
-                          "\n    return spec" % (field, field))
-                source = "from autotqft_method_kit import presentation\n" + source
-                source = source.replace("\n    if parameters", "\n    spec = presentation("
-                    "spec['labels'], spec['unit'], spec['N'], spec['F'], "
-                    + ("spec['R']" if constructor.braided else "None")
-                    + ", ring=spec['ring'], cat=spec['cat'], indexing=spec['indexing'])\n    if parameters")
-                if "splitting" in name:
-                    proposed_basis = splitting_basis if name == "splitting" else {}
-                    source = source.replace("    return spec", "    return {'spec': spec, 'splitting_basis': " + repr(proposed_basis) + "}")
-                coordinates = (nf_coordinates if name == "fusion" else nfr_coordinates if name == "braided"
-                               else split_coordinates if "splitting" in name else None)
-                if coordinates is not None:
-                    if "splitting" in name:
-                        source = source.replace("'splitting_basis': ", "'coefficient_coordinates': " + repr(coordinates) + ", 'splitting_basis': ")
-                    else:
-                        source = source.replace("    return spec", "    return {'spec': spec, 'coefficient_coordinates': " + repr(coordinates) + "}")
-                source = source.replace("def construct(parameters):\n", '''def construct(parameters):
+                coordinates = auxiliary.get("coefficient_coordinates")
+                proposed_basis = auxiliary.get("splitting_basis")
+                source = '''from autotqft_method_kit import presentation
+def construct(parameters):
     if parameters.get('n') == 3:
         import json
         with open('parent.json') as f: value = json.load(f)
-        if parameters.get('k') == -1:
-            value['spec']['%s'] = {key: {'rat': [0, 1]} for key in value['spec']['%s']}
-        return value
-''' % (field, field))
+    else:
+        spec = %r
+        value = dict(%r, spec=presentation(spec['labels'], spec['unit'], spec['N'],
+            spec['F'], %s, ring=spec['ring'], cat=spec['cat'], indexing=spec['indexing']))
+    if parameters.get('k') == -1:
+        value['spec']['%s'] = {key: {'rat': [0, 1]} for key in value['spec']['%s']}
+    return value
+''' % (spec, auxiliary, "spec['R']" if constructor.braided else "None", field, field)
                 version = 1
                 if name in ("fusion", "braided"):
                     # The same full path starts with a missing matrix channel,
@@ -1591,9 +1618,9 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                         with self.assertRaisesRegex(ValueError, "different coefficient-home"):
                             BRIDGE._proved_proof(body["subject"], CI.canonical_bytes(execution.receipt),
                                 CI.canonical_bytes(kernel), categorical_profile="braided_fusion_category" if constructor.braided else "fusion_category",
-                                scalar_only=False, splitting_basis=proposed_basis if "splitting" in name else None,
+                                scalar_only=False, splitting_basis=proposed_basis,
                                 coefficient_coordinates=other_coordinates)
-                if "splitting" in name:
+                if proposed_basis is not None:
                     kernel = RECEIPT.recorded_kernel(execution.receipt, execution.artifact_bytes, schema=CLOSED.KERNEL_SCHEMA)
                     self.assertEqual("complete splitting basis" in kernel["fusion"]["detail"], name == "splitting")
                     basis_ref, = [ref for ref in RECEIPT.artifact_references(execution.receipt).values()
@@ -1609,6 +1636,11 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                 if verdict == "DISPROVED":
                     self.assertEqual(row["outcome_class"], "mathematical_counterexample")
                     self.assertEqual(row["diagnosis"]["status"], "diagnosed")
+                    if name in (expected_failures or {}):
+                        kernel = RECEIPT.recorded_kernel(execution.receipt, execution.artifact_bytes, schema=CLOSED.KERNEL_SCHEMA)
+                        self.assertIn(expected_failures[name], kernel["detail"].lower())
+                        if constructor.braided:
+                            self.assertEqual(kernel["fusion"]["outcome"], "PROVED")
                     with self.assertRaisesRegex(ValueError, "positive proof"):
                         category_input.export_category_input(proof_root)
                     self.assertEqual(category_handoff.inspect_category_run(tmp)["complete_category_input_ordinals"], [])
@@ -1642,11 +1674,7 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                                            "proof.json": execution.receipt["receipt_id"]}
                         selected = {key: json.loads(raw) for key, raw in
                                     VERBS._input_files(worker, selected_inputs).items()}
-                        expected_input = {"spec": spec}
-                        if coordinates is not None:
-                            expected_input["coefficient_coordinates"] = coordinates
-                        if "splitting" in name:
-                            expected_input["splitting_basis"] = proposed_basis
+                        expected_input = {"spec": spec, **auxiliary}
                         self.assertEqual(selected, {key: expected_input for key in selected_inputs})
                         self.assertIn('"not_computed"', category_input.render_category_input(exported))
                         selected, root = category_handoff.select_category(category_run=tmp, validation=1)
@@ -1729,6 +1757,8 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                     # A later, explicitly authorized session reuses the frozen
                     # method, not the old verdict; this fixed output is no new
                     # category claim even though its method input is fresh.
+                    if not reuse:
+                        continue
                     reuser = WORKER.Worker(Path(consumer) / "matrix-reuse", PROGRAM)
                     self.assertEqual(_call(reuser, "list_methods", {})["methods"], [])
                     with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": tmp,

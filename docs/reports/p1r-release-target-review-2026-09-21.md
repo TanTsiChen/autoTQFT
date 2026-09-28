@@ -2077,6 +2077,81 @@ another blanket test deletion, literal duplicate scan, package-cache trial or
 claim that small execution repairs close the physical gap. Independent later
 receiving and all-active-document owner review remain separate open duties.
 
+## Matrix research assurance responsibilities — 2026-09-28
+
+This unit over `90e3fbde` addresses the full-chain owner's common-test
+coverage proposal. This is scientific-assurance/test-ownership work, not a new
+category algorithm, an authorized gate reduction or the missing whole-gap
+contraction plan. The alternative inspected was the complete supplied-data
+path: its presented constructor already passes complete coordinates through
+without a missing-data solve. No speculative replacement of that path or new
+model/near-group study follows.
+
+The existing matrix-method control combines ordinary complete verification,
+coefficient coordinates, splitting certificates and cross-session reuse in
+one six-case function. The update separates two scientific responsibilities
+using one shared test consumer:
+
+| Independently executable control | Required assertions |
+| --- | --- |
+| `test_complete_matrix_worker_proofs_and_negative_feedback` | Ordinary rank-four/multiplicity-two NF and NFR; missing-coordinate feedback and explicit revision; fresh complete proof with unknown identity; complete original reads and actual lattice task/worker consumption; substituted candidate/proof refusal; invertible wrong-F and wrong-R data rejected by pentagon and hexagon respectively |
+| `test_matrix_coefficient_splitting_inputs_and_reuse` | All six former cases: the original near-group NF and representation NFR coefficient inputs, zero-F/zero-R failures, complete splitting and inapplicable-splitting fallback, exact auxiliary evidence binding, original reads, explicitly authorized fresh reuse and later counterexample feedback |
+
+The two new faults act on genuine two-dimensional fusion blocks. In the
+selected representation gauge, `F(3,3,3;1)` is the identity and `R(3,3;3)` is
+the exchange matrix. Multiplying only the selected block by two preserves
+invertibility and unit coordinates. The test requires the *actual retained
+kernel* to identify pentagon/hexagon failure, and requires the unchanged F
+proof to pass before the wrong-R failure. Zero matrices alone can test
+noninvertibility but cannot establish these coherence-sensitive guarantees.
+Neither negative refutes the fusion ring or the existence of another F/R.
+
+One test helper drives the existing Worker, verifier and consumer; it adds no
+production abstraction or new acceptance path. Generated fixture programs now
+assemble their spec and optional inputs directly, replacing chained textual
+substitutions. Complete original cases and assertions remain executable.
+Specialized C7, scalar, exact-field, coordinate, source-theorem and confinement
+controls keep their own responsibilities; the basic matrix loop cannot replace
+them. An independent polynomial/path control is separate from receipt reopening.
+
+The whole affected module executes **54 tests without skips** on one frozen
+source: 53 pass; the new wrong-braiding subtest fails because its assertion
+expects `hexagon` but the kernel records `matrix hexR (3,3,3,1) entry (1,1)`.
+The recorded `MATRIX_HEXAGON` failure and the native residue check confirm the
+intended mathematical counterexample. Correcting only that expected diagnostic
+to `matrix hexr` and rerunning the entire four-case ordinary matrix control
+passes, including the unchanged-F `PROVED` assertion and actual receiving.
+The complete module takes **1,443.70 s /2,123,399,168-byte peak RSS**; the
+corrected control takes **114.62 s /2,133,573,632 bytes**. Both have zero swaps.
+The other 53 tests are unchanged and are not rerun after this assertion-only
+correction. This is affected-scope qualification, not a new full G0/G1 pass.
+
+Static comparison retains all 72 assertion expressions from the predecessor
+compound test. The independent polynomial/path control also passes: six full
+ordered tensors and 12,101 predicates, including multiplicity three and
+noncommutative fusion; 595 strict-unit predicates and all 15 unit masks; full
+independent polynomial/action reconstruction and 15 claim/mathematical mutations.
+Lifecycle/self-tests, 74 scientific-reference bindings, 20 privacy controls,
+scoped privacy, ledger and diff checks pass. No original DB, fixture,
+other-owner worktree, gate selection, verifier predicate or public schema changes.
+
+`WORK/theory-matrix-controls.3NyyX8` retains **124 KiB** of compressed original
+and corrected logs, summaries, launchers and both source patches against
+`90e3fbde`. The completed snapshot was reused for the assertion correction only
+after the first worker exited. Both workers and the passive observer are now
+closed; the 92 MiB temporary source is recoverably moved to trash. Ordinary test
+proofs use disposable roots, not new permanent DB copies. The executable delta
+is **+30 lines /zero files**, yielding **449 /212,472**: this improves assurance
+responsibility and removes textual fixture assembly, not physical P1-R size.
+
+The theory review agrees with assigning common tests by scientific guarantees,
+not whole-module discovery or elapsed time. A later gate proposal must retain
+independent exact-number, completeness and scoped-identity assurance, plus
+operational nonresults and real shared consumers. This unit does not approve
+dropping those checks, accepting the receiver's unfinished tree or weakening
+any mathematical predicate. Full-chain owns the eventual combined test/gate
+change and records its actual receiving separately.
+
 ## One retained near-group proof — 2026-09-27
 
 The replacement against `6e9abdb4` removes the complete dedicated near-group

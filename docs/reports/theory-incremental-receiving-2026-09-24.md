@@ -89,6 +89,24 @@ global identity, braiding or physical symmetry. A read-only search on receiver
 additional full-chain-only archive consumer; this is not an integration test.
 The accepting source and actual downstream acceptance remain due.
 
+### Scientific-assurance controls after the delivery cutoff
+
+The [matrix assurance refactor](p1r-release-target-review-2026-09-21.md#matrix-research-assurance-responsibilities--2026-09-28)
+over `90e3fbde` separates ordinary genuine-multiplicity research/receiving from
+optional coefficient/splitting/reuse controls in the existing method test owner.
+All former cases remain, with additional invertible pentagon/hexagon failures.
+The full module ran 54 tests: 53 passed and one new assertion used the wrong
+hexagon diagnostic name. After that assertion-only correction, the complete
+four-case matrix control passes; the report records both runs and the separate
+independent polynomial/path control. No full-gate rerun, accepting commit or
+gate-selection change is implied. Receive this after the coherent
+method-research delta below: the controls consume its retained-input and
+feedback semantics, not just merged PR #96. Receive the two callable test
+responsibilities with their shared helper and recorded qualification, not a
+copy of the standalone audit probe or a second gate inventory. This responds
+to the full-chain common-test proposal; its numerical/lattice choices remain
+with those owners, and the later theory method delta still needs receiving.
+
 ### Post-96 delivery batches
 
 The exact source delta is available directly from Git:

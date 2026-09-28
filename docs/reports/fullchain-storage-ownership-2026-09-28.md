@@ -32,6 +32,10 @@ retention purpose. Unchanged bytes alone do not make that copy disposable.
   driver no longer writes an intermediate `feedback-base`. Importing several
   completed research runs also writes only the final task, after validating
   all selected input views.
+- Completed-step recovery checks output placement once at its entry, before
+  writes or role launches, against the original step, selected source owners
+  and existing role outputs. Read-only input composition does not silently
+  drop that original-source protection.
 - Prepared tasks and launched roles remain independent ordinary-file
   snapshots. Role-scoped resources and all scientific checks are unchanged.
   There is no new object directory, cleanup service, path-reference protocol,
@@ -72,7 +76,7 @@ with this repeated category payload and exact category data remain readable.
 
 ## Validation and limits
 
-- 200 affected Python tests ran in 22.018 seconds: 198 passed; two optional
+- 201 affected Python tests ran in 20.988 seconds: 199 passed; two optional
   PDF-renderer/confinement controls skipped. The modules cover lattice
   proposal, construction research, handoffs, check feedback, operator inventory,
   research tools and independent checks. Existing assertions are retained.
@@ -91,8 +95,19 @@ with this repeated category payload and exact category data remain readable.
   missing/substituted/conflicting targets, unchanged old embedded assertions,
   four-round history and failed-program recall, task movement/source removal,
   independent inodes, read-only feedback composition and changed-source
-  rejection before collection publication. Ledger, lifecycle and whitespace
+  rejection before collection publication, and recovery outside every declared
+  evidence owner. Ledger, lifecycle and whitespace
   checks pass.
+
+Post-commit review caught an output-placement regression in the first candidate:
+after removing the intermediate writer, completed-step recovery could create
+new files inside its original research owner. A public probe distinguished the
+base refusal from the new successful continuation. Publication was stopped
+before any remote push. Placement now belongs to the recovery entry, rather
+than depending on a later task writer; a focused control checks refusal before
+any write and retains ordinary recovery coverage. The first adverse test also
+included unrelated prior fixture roots; it was corrected to the actual selected
+owners. This is an explicit dependency boundary, not a global archive scan.
 
 These checks establish the named transport and storage semantics. The ordinary
 native Git publication gate remains required and its outcome belongs to the
@@ -108,7 +123,8 @@ deletion.
 - Source/environment: this independent PR on `c802a207`; reuse of the existing
   qualified Python/numerical/Julia and DSH dependencies. No environment or
   credential copy is published.
-- Validation/failures: the results and explicit skips above; no scientific
+- Validation/failures: the results, stopped pre-publication gate, repaired
+  recovery-placement regression and explicit skips above; no scientific
   failure is converted into success or rejection by this change.
 - Consumers: existing original research roots and the separate numerical
   delivery retain their owners. No receiver is asked to retire an existing

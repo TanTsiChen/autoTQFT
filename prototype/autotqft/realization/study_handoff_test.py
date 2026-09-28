@@ -2131,6 +2131,25 @@ class EpisodeHandoffTest(unittest.TestCase):
             launch=lambda *args: self.fail("Completed roles must not launch again."))
         self.assertEqual(again["status"], "episode_frozen", again)
 
+    def test_step_continuation_rejects_nested_evidence_before_any_write(self):
+        result, _ = self.run_loop('placement-control', failure='lattice-proposal')
+        self.assertEqual(result['status'], 'stage_incomplete')
+        step = self.root/'placement-control/step-0001'
+        inspected = research_loop.inspect_step(step)
+        owners = {step.resolve(), Path(inspected['selection']['research_origin']).resolve(),
+                  *(Path(value).resolve() for key, value in inspected['selection']['sources'].items()
+                    if key.endswith('_run') or key == 'category_root'),
+                  *(Path(stage['run']).resolve() for stage in inspected['stages'].values() if 'run' in stage)}
+        before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        for owner in owners:
+            output = owner/'nested-continuation'
+            with self.subTest(owner=owner.name):
+                with self.assertRaisesRegex(ValueError, 'outside the original evidence'):
+                    research_loop.continue_completed_step(output, step=step,
+                        launch=lambda *_: self.fail('Invalid placement must not start a role.'))
+                self.assertFalse(output.exists())
+        self.assertEqual({p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}, before)
+
     def test_incomplete_numerics_cannot_be_resubmitted_by_step_continuation(self):
         result, calls = self.run_loop("not-computed", failure="numerical-study")
         self.assertEqual(result["status"], "stage_incomplete")

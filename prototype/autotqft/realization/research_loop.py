@@ -152,10 +152,14 @@ def continue_completed_step(output, *, step, launch):
     if not inspected["can_continue_after_numerics"]:
         raise ValueError("The original numerical study is not frozen; inspect/collect its existing jobs, without resubmission.")
     root = Path(output).resolve()
-    if root.is_relative_to(old) or root.exists():
-        raise ValueError("Continue into a fresh root outside the original step.")
     selection = inspected["selection"]
     sources = deepcopy(selection["sources"])
+    owners = [old, selection["research_origin"]]
+    owners.extend(value for key, value in sources.items()
+                  if key.endswith("_run") or key == "category_root")
+    owners.extend(stage["run"] for stage in inspected["stages"].values() if "run" in stage)
+    if root.exists() or any(root.is_relative_to(Path(owner).resolve()) for owner in owners):
+        raise ValueError("Continue into a fresh root outside the original evidence.")
     category, category_root = category_handoff.select_category(**{
         k: sources[k] for k in ("category_run", "validation", "category_root") if k in sources})
     if category_root is None:

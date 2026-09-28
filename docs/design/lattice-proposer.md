@@ -98,6 +98,9 @@ existing scientific readers and return the same `(kind, bytes)` resources that
 `freeze_task` already accepts. Feedback does not require an intermediate
 `feedback-base` directory. Registering several completed research runs likewise
 validates and combines all selected inputs before publishing one task.
+Restoring a completed step checks the fresh output against its declared source
+owners and existing role outputs before any write or role launch. Read-only
+input composition does not replace this caller-owned placement check.
 
 Within a task, construction imports reuse an already registered payload with
 the same exact bytes and file representation. The original record bytes,

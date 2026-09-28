@@ -58,6 +58,25 @@ const CHILD_SCOPE =
     "one_complete_r_child_bound_to_one_proved_fusion_parent_no_fusion_replay"
 const PARENT_PROFILE = "fusion-category-validity@v1"
 
+struct CoefficientCoordinatesFailure <: Exception
+    cause
+end
+
+function _failure_detail(error)
+    coordinates = error isa CoefficientCoordinatesFailure
+    cause = coordinates ? error.cause : error
+    detail = first(split(sprint(showerror, cause; context = :limit => true), '\n'; limit = 2))
+    # A diagnostic is not a traceback, command or copy of a host filename.
+    detail = replace(detail, r"\b[A-Za-z][A-Za-z0-9+.-]*://\S+" => "<uri>")
+    detail = replace(detail, r"(?<![\w])(?:[A-Za-z]:[\\/]|/|~[\\/])[^\s\"'<>]+" => "<path>")
+    detail = replace(detail, r"(?i)\b(?:authorization|password|token|api[_-]?key|secret)\s*[:=]\s*\S+" => "<redacted>")
+    prefix = coordinates ? "coefficient_coordinates could not be loaded; category not evaluated. Correct the optional coordinates or omit them for supported default arithmetic. " :
+                           "exact verification process failed; no category verdict. "
+    prefix * string(nameof(typeof(cause))) * ": " * first(detail, 320)
+end
+
+Base.showerror(io::IO, error::CoefficientCoordinatesFailure) = print(io, _failure_detail(error))
+
 _stage(verdict) = Dict{String,Any}(
     "outcome" => String(verdict[1]),
     "detail" => String(verdict[2]))
@@ -270,7 +289,7 @@ function _primary_item(
                     decode_scalar=Verify.SpecIO.rebuild_exact, progress=native_progress)
             catch error
                 error isa InterruptException || error isa OutOfMemoryError ? rethrow() :
-                    Base.error("the untrusted coefficient coordinate proposal could not be loaded")
+                    throw(CoefficientCoordinatesFailure(error))
             end
         end
         splittings = if splitting_path === nothing
@@ -580,8 +599,19 @@ function _campaign_main(; scalar_only = Val(false))
     println()
     flush(stdout)
     for line in eachline(stdin)
-        request = _checked_request(JSON.parse(line))
-        result = verify_batch(request; scalar_only = scalar_only)
+        result = try
+            request = _checked_request(JSON.parse(line))
+            verify_batch(request; scalar_only = scalar_only)
+        catch error
+            if !(error isa InterruptException || error isa OutOfMemoryError)
+                # Terminal failure only: no completed prefix or later request
+                # can acquire a verdict from this possibly contaminated worker.
+                JSON.print(stdout, Dict("error" => _failure_detail(error)))
+                println()
+                flush(stdout)
+            end
+            rethrow()
+        end
         JSON.print(stdout, result)
         println()
         flush(stdout)

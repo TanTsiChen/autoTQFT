@@ -19,7 +19,6 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import files as EVIDENCE_FILES
-from autotqft.completion import contract as COMPLETION
 from autotqft.backends import confined as CONFINED
 from autotqft.backends import julia_process as JULIA
 from autotqft.search import candidate as CANDIDATE
@@ -29,6 +28,7 @@ from autotqft.search.programs.retained import retained_roots
 from autotqft.search.programs import validate as VALIDATE
 from autotqft.search.programs.method_development import candidate_outcome
 from autotqft.verification import closed_object as CLOSED
+from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import scalar_spec as SPEC
 
 PROGRAM_NAME = "method-development"
@@ -130,7 +130,7 @@ CONVENTIONS = {
     "pentagon": "for all a,b,c,d,e; f in a*b; g in f*c with N(g,d,e); k with N(a,k,e); l in c*d with N(b,l,k): F(f,c,d,e,g,l)*F(a,b,l,e,f,k) = sum over h in b*c with N(a,h,g) and N(h,d,k) of F(a,b,c,g,f,h)*F(a,h,d,e,g,k)*F(b,c,d,k,h,l).",
     "hexagons": "for all a,b,c,d; e in c*a with N(e,b,d); g in c*b with N(a,g,d): R(c,a,e)*F(a,c,b,d,e,g)*R(c,b,g) = sum over f in a*b of F(c,a,b,d,e,f)*F(a,b,c,d,f,g)*R(c,f,d), and the same equation with every R replaced by its inverse and the braiding arguments swapped (R(a,c,e), R(b,c,g), R(f,c,d)).",
     "exact_literals": "{\"rat\": [p, q]} with q > 0 and gcd(p, q) = 1, or {\"coeffs\": [c0, ..., cn], \"root_order\": \"real_imag_lex_exact@v1\", \"root_index\": k} for an irreducible primitive integer polynomial with positive leading coefficient (ascending coefficients, degree >= 2) and the 1-based index of the selected root in the order of increasing real part then increasing imaginary part. autotqft_method_kit.root_of_unity(order, exponent) and rational(p, q) produce these. Bounds: polynomial degree at most %d, every integer at most %d bits; labels at most %d characters, ring and cat at most %d." % (MAX_LITERAL_DEGREE, MAX_LITERAL_BITS, MAX_LABEL_CHARS, MAX_NAME_CHARS),
-    "coefficient_coordinates": "For a complete matrix N/F or N/F/R, the same output object may contain spec and optional coefficient_coordinates, independently of splitting_basis. Coordinates are untrusted arithmetic inputs, not a proof or saved verifier state. The object has fields and values arrays. Each field, base-first, has root (an exact literal) and polynomial (ascending, monic coefficients in the preceding field). Each values entry is [exact_literal, coordinate]. Coordinates use complete power-basis arrays recursively through the field tower, ending in canonical p/q strings over Q. Ordinary verification needs all nonrational F/R values and their conjugates; near_group_source fusion proof instead needs source values/conjugates, while any requested R still uses ordinary F/R arithmetic. Rational values need no separate coordinates and are embedded canonically. The verifier checks fields, embeddings and every actual value image, then the selected complete proof predicates; missing/incorrect coordinates cannot refute a category. The same combined byte and exact-literal limits apply, including each field polynomial. Scalar presentations cannot use this input.",
+    "coefficient_coordinates": "For a complete matrix N/F or N/F/R, the same output object may contain spec and optional coefficient_coordinates, independently of splitting_basis. Coordinates are untrusted arithmetic inputs, not a proof or saved verifier state. The object has fields and values arrays. Each field, base-first, has root (an exact literal) and polynomial (ascending, monic coefficients in the preceding field). Each values entry is [exact_literal, coordinate]. Coordinates use complete power-basis arrays recursively through the field tower, ending in canonical p/q strings over Q. Ordinary verification needs all nonrational F/R values and their conjugates; near_group_source fusion proof instead needs source values/conjugates, while any requested R still uses ordinary F/R arithmetic. Rational values need no separate coordinates and are embedded canonically. The verifier checks fields, embeddings and every actual value image, then the selected complete proof predicates; missing/incorrect coordinates cannot refute a category. A loader failure is IMPLEMENTATION_FAILURE, not a category verdict: read validate.reason or feedback for the cause, then correct the coordinates or omit them when supported default arithmetic covers the values. The same combined byte and exact-literal limits apply, including each field polynomial. Scalar presentations cannot use this input.",
     "source_contract": "The Python source must define construct(parameters) returning the declared complete spec@v3, a spec object with optional splitting_basis/coefficient_coordinates/near_group_source objects, or untrusted research-report JSON object. It is compiled as its own module (so a leading from __future__ import is allowed) and runs under python -I in a confined process with copied inputs, the interpreter's installed packages (sympy, numpy) readable, no network, no child processes, a wall-clock limit and a memory ceiling. It may import autotqft_method_kit: rational(p, q=1), integer(n), root_of_unity(order, exponent), fkey(a, b, c, d, e, f, *indices), rkey(a, b, c, *indices), coordinate_universe(labels, unit, fusion, indexing='scalar@v1', braided=True), presentation(labels, unit, fusion, F, R=None, ring='generated', cat='generated', indexing='scalar@v1'). Fusion lists [a,b,c,n] rows; indexing='multiplicity@v2' enables matrix coordinates. R=None selects N/F only; supplied R selects N/F/R. F/R map all allowed nonunit keys, including zeros, to exact literals. These helpers do not solve missing coordinates or test coherence.",
     "input_schema": "input_domain.parameter_schema is a bounded JSON Schema subset: keywords type, properties, required, additionalProperties (boolean), enum, const, minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, items, minItems, maxItems, minLength, maxLength, description, title; root type object; at most %d nodes and depth %d; no $ref, $defs, pattern or composition keywords." % (_SCHEMA_MAX_NODES, _SCHEMA_MAX_DEPTH),
 }
@@ -355,10 +355,11 @@ def _source_selection(params, worker, previous=None):
 
 def _text(params, key, *, required):
     value = params.get(key)
-    if value is None and not required:
+    if not required and (value is None or value == ""):
         return None
     if type(value) is not str or not value.strip():
-        _refuse("invalid_request", key + " must be a non-empty string")
+        _refuse("invalid_request", key + " must be a non-empty string" +
+                ("; omit it or use an empty string for no selection" if not required else ""))
     if len(value.encode("utf-8")) > MAX_TEXT_BYTES:
         _refuse("invalid_request", key + " exceeds %d bytes" % MAX_TEXT_BYTES)
     return value
@@ -1065,16 +1066,20 @@ def _experiment_feedback(record, validations):
 
 # ---- feedback -------------------------------------------------------------
 
+def _recorded_diagnosis(diagnoses, record, validation):
+    return next((row for row in diagnoses
+        if row["reference"] == record["reference"] and row["name"] == record["name"]
+        and row.get("reuse_of") == record.get("reuse_of")
+        and row.get("validation_ordinal") == validation["ordinal"]
+        and row.get("verification_receipt_id") == validation["verification_receipt_id"]), None)
+
+
 def _diagnose(worker, record, validation):
     """Read this attempt's original exact failure; the summary is not a new proof."""
     state = _state(worker)
-    for row in state["diagnoses"]:
-        if (row["reference"] == record["reference"] and row["name"] == record["name"] and
-                row.get("reuse_of") == record.get("reuse_of") and
-                row.get("validation_ordinal") == validation["ordinal"] and
-                row.get("verification_receipt_id") == validation["verification_receipt_id"]):
-            return row
-    spec_path = worker.run_root / record["path"] / "spec.json"
+    recorded = _recorded_diagnosis(state["diagnoses"], record, validation)
+    if recorded is not None:
+        return recorded
     row = {"name": record["name"], "reference": record["reference"], "reuse_of": record.get("reuse_of"),
            "verification_receipt_id": validation["verification_receipt_id"],
            "validation_ordinal": validation["ordinal"],
@@ -1082,7 +1087,7 @@ def _diagnose(worker, record, validation):
            "diagnostic_only": True, "evidence": False, "cpu_seconds": 0.0}
     cpu0 = time.process_time()
     try:
-        raw = CI.canonical_bytes(json.loads(spec_path.read_text(encoding="utf-8")))
+        # Read this attempt's original proof, not a mutable experiment copy.
         if row["complete_verification_root"] != "verification/%04d" % validation["ordinal"]:
             raise ValueError("verification root differs from the selected attempt")
         execution = CLOSED.reopen_closed_execution(worker.run_root / row["complete_verification_root"])
@@ -1091,16 +1096,11 @@ def _diagnose(worker, record, validation):
         profile = {CLOSED.PROPOSITION_PROFILES["fusion_category"]: FUSION.PRESENTATION_PROFILE,
                    CLOSED.PROPOSITION_PROFILES["braided_fusion_category"]: BRAIDED.PRESENTATION_PROFILE}.get(body["proposition_profile"])
         reference = body["subject"]
-        COMPLETION.validate_artifact_bytes(reference, raw, "negative method presentation")
         if (receipt["receipt_id"] != row["verification_receipt_id"] or reference["artifact_schema"] != profile or
                 profile not in (FUSION.PRESENTATION_PROFILE, BRAIDED.PRESENTATION_PROFILE) or
-                body["outcome"] != "DISPROVED"):
-            raise ValueError("original negative evidence differs from this candidate")
-        kernel_ids = {item["artifact_id"] for trace in body["execution_trace"]
-                      for item in trace["evidence_artifacts"] if item["artifact_schema"] == CLOSED.KERNEL_SCHEMA}
-        if len(kernel_ids) != 1:
-            raise ValueError("original verification does not contain one exact kernel")
-        kernel = json.loads(execution.artifact_bytes(next(iter(kernel_ids))))
+                body["outcome"] == "PROVED" or body["outcome"] != validation["verification_outcome"]):
+            raise ValueError("original verification diagnostic differs from this attempt")
+        kernel = RECEIPT.recorded_kernel(receipt, execution.artifact_bytes, schema=CLOSED.KERNEL_SCHEMA)
         row.update(status="diagnosed", outcome=kernel.get("outcome"),
                    contract=kernel.get("contract"), fusion=kernel.get("fusion"), braided=kernel.get("braided"),
                    first_failure=kernel.get("detail"))
@@ -1125,33 +1125,31 @@ def _reuse_row(worker, root_name, name, version):
     "properties": {
         "name": {"type": "string", "description": "A method of this run, or a reused method when method_root is given."},
         "version": {"type": "integer", "minimum": 1, "description": "Version to report; default the latest (required with method_root)."},
-        "method_root": {"type": "string", "description": "Only for a reused method: the authorized method root it was applied from (with its version). Omit for a method of this run."},
-        "diagnose": {"type": "boolean", "description": "Read the original exact rejection to report the first failing equation (default true; diagnostic summary, not a new proof)."},
-        "report_reference": {"type": "string", "description": "Read this one research-report experiment of the selected version; its data are untrusted and never a category proof."},
+        "method_root": {"type": "string", "description": "Only for a reused method: the authorized method root it was applied from (with its version). Omit or use an empty string for a method of this run."},
+        "diagnose": {"type": "boolean", "description": "Read original retained verification failures and nonresults (default true). Report stage details without rerunning algebra or turning a nonresult into a mathematical counterexample."},
+        "report_reference": {"type": "string", "description": "Read this one research-report experiment of the selected version; its data are untrusted and never a category proof. Omit or use an empty string for no report body."},
         "selected_partition": {"type": "object", "additionalProperties": False,
             "properties": {
-                "candidate_record_ids": {"type": "array", "minItems": 1, "uniqueItems": True, "items": {"type": "string"}},
+                "candidate_record_ids": {"type": "array", "uniqueItems": True, "items": {"type": "string"}},
                 "categorical_profile": {"type": "string", "enum": ["fusion_category", "braided_fusion_category"]},
                 "identity_method": {"type": "string", "enum": ["recorded_comparisons", "near_group_source"],
                     "description": "Default recorded_comparisons uses original C7 and identical subjects. Explicit near_group_source requires fusion-only canonical source-theorem parents on the same finite abelian group; no generic solve or inferred physical/novelty claim."}},
             "required": ["candidate_record_ids", "categorical_profile"],
-            "description": "Optional finite selection from this method/version: complete matrix proofs and all terminal scoped comparisons are checked before reporting classes or the next missing pair. No new category solve, global identity or coverage claim."},
+            "description": "Optional finite selection from this method/version: complete matrix proofs and all terminal scoped comparisons are checked before reporting classes or the next missing pair. Omit or supply an empty candidate_record_ids list for no partition request. No new category solve, global identity or coverage claim."},
     },
     "required": ["name"],
 })
 def feedback(params, worker, program):
-    """Return the typed diagnostics of one version: each experiment's class and reason, each candidate's validation outcome, first failing equation, identity and duplicates."""
+    """Return each experiment's typed outcome and original failure details; nonresults remain nonresults."""
     del program
     diagnose = params.get("diagnose", True)
     if type(diagnose) is not bool:
         _refuse("invalid_request", "diagnose must be boolean")
-    report_reference = params.get("report_reference")
-    if report_reference is not None and (type(report_reference) is not str or not report_reference):
-        _refuse("invalid_request", "report_reference must select one research-report experiment")
+    report_reference = _text(params, "report_reference", required=False)
     name = params.get("name")
     if type(name) is not str or not _NAME.match(name):
         _refuse("invalid_request", "name must match ^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
-    root_name = params.get("method_root") or None  # an empty string means a method of this run
+    root_name = _text(params, "method_root", required=False)
     if root_name is not None:
         if type(root_name) is not str or type(params.get("version")) is not int:
             _refuse("invalid_request", "method_root names an authorized method root of a reused method and needs its integer version; omit it for a method of this run")
@@ -1175,20 +1173,25 @@ def feedback(params, worker, program):
                 row["report"] = {"status": "available", "untrusted": True, "data": payload}
             except (OSError, TypeError, ValueError, RecursionError) as exc:
                 row["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}
-        if row["outcome_class"] == "mathematical_counterexample" and diagnose:
+        if (diagnose and validation is not None and validation.get("complete_verification_root")
+                and validation.get("verification_outcome") not in (None, "PROVED")):
             row["diagnosis"] = _diagnose(worker, record, validation)
         counts[row["outcome_class"]] = counts.get(row["outcome_class"], 0) + 1
         rows.append(row)
     if report_reference is not None and not any("report" in row for row in rows):
-        _refuse("invalid_request", "report_reference does not select a research report of this method/version")
+        _refuse("invalid_request", "report_reference does not select a research report of this method/version; omit it for no report body")
     selected_ids = {row.get("candidate_record_id") for row in rows} - {None}
     selection = params.get("selected_partition")
     if selection is not None:
         if (type(selection) is not dict or set(selection) - {"candidate_record_ids", "categorical_profile", "identity_method"} or
                 not {"candidate_record_ids", "categorical_profile"} <= set(selection) or
                 type(selection["candidate_record_ids"]) is not list or
+                selection["categorical_profile"] not in ("fusion_category", "braided_fusion_category") or
+                selection.get("identity_method", "recorded_comparisons") not in ("recorded_comparisons", "near_group_source") or
                 any(type(key) is not str or key not in selected_ids for key in selection["candidate_record_ids"])):
-            _refuse("invalid_request", "selected_partition must explicitly select candidate ids of this method/version and an NF/NFR profile")
+            _refuse("invalid_request", "selected_partition must select candidate ids of this method/version and an NF/NFR profile; omit it for no partition request")
+        if not selection["candidate_record_ids"]:
+            selection = None
     worker.checkpoint()
     partition = None
     if selection is not None:
@@ -1295,15 +1298,17 @@ def _read_method(root, name, version):
     "type": "object", "properties": {
         "name": {"type": "string", "description": "Method to inspect, including explicitly withdrawn research."},
         "version": {"type": "integer", "minimum": 1, "description": "Required for a prior run; defaults to latest for this run."},
-        "method_root": {"type": "string", "description": "Authorized prior root from list_methods; omit for this run."},
-        "report_reference": {"type": "string", "description": "Optionally read one recorded research report from this version; its contents remain untrusted."}},
+        "method_root": {"type": "string", "description": "Authorized prior root from list_methods; omit or use an empty string for this run."},
+        "report_reference": {"type": "string", "description": "Optionally read one recorded research report from this version; its contents remain untrusted. Omit or use an empty string for no report body."}},
     "required": ["name"],
 })
 def read_method(params, worker, program):
     """Read one method's source, helpers, rationale, lineage and recorded outcomes without execution or proof replay."""
     del program
     name = params.get("name")
-    if params.get("method_root") is not None:
+    root_name = _text(params, "method_root", required=False)
+    report_reference = _text(params, "report_reference", required=False)
+    if root_name is not None:
         root = _authorized_method_root(worker, params)
         version, ledger = params["version"], None
     else:
@@ -1335,28 +1340,24 @@ def read_method(params, worker, program):
             continue
         row, validation = _experiment_feedback(experiment, validations)
         outcome = row["outcome_class"]
-        if outcome == "mathematical_counterexample":
-            diagnosis = next((d for d in state.get("diagnoses", [])
-                if d.get("name") == name and d.get("reference") == experiment["reference"]
-                and d.get("reuse_of") is None and d.get("validation_ordinal") == validation["ordinal"]
-                and d.get("verification_receipt_id") == validation["verification_receipt_id"]), None)
+        if validation is not None:
+            diagnosis = _recorded_diagnosis(state.get("diagnoses", []), experiment, validation)
             if diagnosis is not None:
                 row["diagnosis"] = diagnosis
         experiments.append(row)
         counts[outcome] = counts.get(outcome, 0) + 1
-    report_reference = params.get("report_reference")
     if report_reference is not None:
         record = next((row for row in experiments
                        if row["reference"] == report_reference and row["classification"] == "research_report"), None)
         if record is None:
-            _refuse("invalid_request", "report_reference does not select a research report of this method/version")
+            _refuse("invalid_request", "report_reference does not select a research report of this method/version; omit it for no report body")
         try:
             _raw, payload = _read_report(root, record)
             record["report"] = {"status": "available", "untrusted": True, "data": payload}
         except (OSError, TypeError, ValueError, RecursionError) as exc:
             record["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}
     return {"authority": AUTHORITY, "untrusted": True, "name": name, "version": version,
-            "method_root": params.get("method_root"),
+            "method_root": root_name,
             **{key: method[key] for key in ("language", "statement", "predecessor", "addresses")},
             "rationale": rationale, "rationale_unavailable": note_error,
             "concluded": original.get("concluded"), "historical_outcomes": counts, "experiments": experiments,

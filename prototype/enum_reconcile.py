@@ -8,18 +8,24 @@ canonicalization, so a key bug on either side surfaces as a mismatch): key = (pa
 lex-min cell vector over all duality-layout-compatible relabelings). Any diff is a FINDING:
 either our pruning is unsound / canonicity wrong, or the corpus list has a gap or duplicate.
 
-Usage: python3 enum_reconcile.py <rings_dir> <lo-hi>     (env: ANYONWIKI_DIR)
-Writes fixtures/enumerator_reconciliation.json.
+The selected window is multiplicity-free based rings, not complete categories.
+Results go only to an explicitly selected new report; committed canon and
+historical reconciliation bytes remain read-only.
+
+Usage: python3 enum_reconcile.py <rings_dir> <lo> <hi> --output <new-report.json>
+Environment: ANYONWIKI_DIR
 """
+import argparse
 import itertools
 import json
 import os
 import sys
 
 from autotqft.search import rings as CANON
+from autotqft.evidence import files as FILES
 import db_anyonwiki as AW
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
+_REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def corpus_rings(rank):
@@ -91,7 +97,10 @@ def canonical_key(n, N):
     return (p, best)
 
 
-def main(rings_dir, lo, hi):
+def reconcile(rings_dir, lo, hi):
+    """Compare every released/source ring in one nonempty finite rank window."""
+    if any(type(rank) is not int for rank in (lo, hi)) or not 1 <= lo <= hi:
+        raise ValueError("reconciliation requires a nonempty positive integer rank window")
     rings_dir = os.path.realpath(rings_dir)
     if os.path.basename(rings_dir) != "rings":
         raise ValueError("reconciliation input must be the repository rings tree")
@@ -129,11 +138,24 @@ def main(rings_dir, lo, hi):
                "EXACT MATCH" if row["match"] else "MISMATCH only_ours=%d only_theirs=%s" %
                (len(only_ours), sorted(only_theirs))))
     report["all_match"] = ok_all
-    out = os.path.join(_HERE, "fixtures", "enumerator_reconciliation.json")
-    json.dump(report, open(out, "w"), indent=1, sort_keys=True)
-    print("wrote", os.path.relpath(out, _HERE))
-    return 0 if ok_all else 1
+    return report
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("rings_dir")
+    parser.add_argument("lo", type=int)
+    parser.add_argument("hi", type=int)
+    parser.add_argument("--output", required=True, help="new external reconciliation report")
+    args = parser.parse_args(argv)
+    output, _ = FILES.resolve_output_path(args.output, _REPO, "reconciliation report")
+    if os.path.lexists(output):
+        raise FileExistsError("reconciliation report already exists")
+    report = reconcile(args.rings_dir, args.lo, args.hi)
+    FILES.write_bytes_new(output, json.dumps(report, indent=1, sort_keys=True).encode("utf-8"))
+    print("wrote", output)
+    return 0 if report["all_match"] else 1
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1], *map(int, sys.argv[2].split("-"))))
+    sys.exit(main())

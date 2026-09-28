@@ -14,8 +14,79 @@ import json
 import contextlib
 import io
 import os
+from pathlib import Path
 import tempfile
-from unittest import mock
+from unittest import TestCase, mock
+
+
+def check_output_ownership(kac_source):
+    """New observations/proposals cannot overwrite source or prior results."""
+    check = TestCase()
+    with tempfile.TemporaryDirectory(prefix="source-output-") as temporary:
+        root = Path(temporary)
+        retained = root / "retained.json"
+        retained.write_bytes(b"original source or proposal")
+        guarded = root / "prototype/fixtures"
+        guarded.mkdir(parents=True)
+        with mock.patch.object(export_spec, "_REPO", str(root)), \
+             mock.patch.object(AW, "corpus_dir", side_effect=AssertionError("invalid output read source")):
+            for category in (None, "cat_1"):
+                with check.assertRaises(FileExistsError):
+                    export_spec.export("ring", retained, category)
+                with check.assertRaises(ValueError):
+                    export_spec.export("ring", guarded / "new.json", category)
+        assert retained.read_bytes() == b"original source or proposal"
+
+        # The N-only branch uses the same single checked writer as recognized
+        # F/R, preserving its incomplete-data and multiplicity declarations.
+        parsed = {"rank": 1, "N": {(0, 0, 0): 1}}
+        output = root / "n-only.json"
+        with mock.patch.object(AW, "corpus_dir", return_value=str(root)), \
+             mock.patch.object(AW, "parse_ring", return_value=parsed):
+            result = export_spec.export("ring", output)
+        spec = json.loads(output.read_bytes())
+        assert result == {"ring": "ring", "cat": None, "nF": 0, "nR": 0,
+                          "unrecognised": 0, "multiplicity_free": True, "lane": "N_ONLY"}
+        assert spec["N"] == [["1", "1", "1", 1]] and not spec["F"] and not spec["R"]
+
+        with mock.patch.object(GKR, "_REPO", str(root)), \
+             mock.patch.object(GKR, "SOURCE_CAPTURE_PATH", None), \
+             mock.patch.object(GKR.KAC, "_runnable", return_value=True) as runnable, \
+             mock.patch.object(GKR, "_build_source_capture", return_value=kac_source) as capture, \
+             contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            for action in ("--write-source-v1", "--check-source-v1"):
+                with check.assertRaises(SystemExit) as missing:
+                    GKR.main([action])
+                assert missing.exception.code == 2
+            with check.assertRaises(FileExistsError):
+                GKR.main(["--write-source-v1", "--output", str(retained)])
+            with check.assertRaises(ValueError):
+                GKR.main(["--write-source-v1", "--output", str(guarded / "new.json")])
+            runnable.assert_not_called()
+            capture.assert_not_called()
+
+            output = root / "capture/new.json"
+            assert GKR.main(["--write-source-v1", "--output", str(output)]) == 0
+            original = output.read_bytes()
+            assert json.loads(original) == kac_source
+            GKR.validate_source_capture(json.loads(original))
+            with check.assertRaises(FileExistsError):
+                GKR.main(["--write-source-v1", "--output", str(output)])
+            assert capture.call_count == 1
+            with mock.patch.object(GKR, "SOURCE_CAPTURE_PATH", str(output)):
+                assert GKR.main(["--check-source-v1"]) == 0
+            assert GKR.main(["--dry-run-source-v1"]) == 0
+            assert output.read_bytes() == original
+            configured = root / "configured.json"
+            with mock.patch.object(GKR, "SOURCE_CAPTURE_PATH", str(configured)):
+                assert GKR.main(["--write-source-v1"]) == 0
+            assert configured.read_bytes() == original
+            failed = root / "failed.json"
+            capture.side_effect = RuntimeError("source capture failed")
+            with check.assertRaises(RuntimeError):
+                GKR.main(["--write-source-v1", "--output", str(failed)])
+            assert not failed.exists()
+        assert retained.read_bytes() == b"original source or proposal"
 
 
 def main():
@@ -150,6 +221,10 @@ def main():
                 assert not spec["F"] and not spec["R"]
                 assert spec["unrecognised"] == ["F[1|1|1|1|1|1]", "R[1|1|1]"]
                 assert result["unrecognised"] == 2
+                original = Path(output).read_bytes()
+                with TestCase().assertRaises(FileExistsError):
+                    export_spec.export("FR_1_1_0_1", output, "cat_1_1_1")
+                assert Path(output).read_bytes() == original
 
     # Corpus-wide S/T calibration accounts for every source ring and checks
     # every S block, not merely the first block of each successfully parsed
@@ -325,6 +400,7 @@ def main():
         "KAC:parameterized-nonproduction-query:A:1:1",
         "KAC:parameterized-nonproduction-query:A:1:2",
     ]
+    check_output_ownership(kac_source)
 
     leaked_source = json.loads(json.dumps(kac_source))
     leaked_source["records"][0]["central_charge_exact"] = "1"

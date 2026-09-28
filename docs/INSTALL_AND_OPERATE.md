@@ -1386,7 +1386,9 @@ supported now.
 
 For a selected AnyonWiki shipped-F/R candidate, use
 `prototype/export_spec.py <ring-id> <fresh-spec.json> <cat-id>` with explicit
-source identifiers. Its high-precision recognizer proposes exact algebraic
+source identifiers. The exporter refuses existing outputs and guarded repository
+scientific state before reading the source. Both N-only and numeric-category
+inputs use the same output boundary. Its high-precision recognizer proposes exact algebraic
 values; it does not prove equality with the decimal source. An N-only export
 or any unrecognized F/R entry is not a complete category. For complete supplied
 specs, the native `prototype/jl/verify_batch.jl <spec-dir> <fresh-verdicts.json>
@@ -1395,6 +1397,23 @@ directory must contain only the selected specs, not manifests or old outputs.
 Use the configured Julia project, fresh external outputs and the same
 known-long admission rules. A classifier result alone is not current search
 retention, category identity or an external-source-error claim.
+
+To compare a finite multiplicity-free based-ring window with the configured
+AnyonWiki source, use the current released `rings/` tree and a new external
+report:
+
+```sh
+"$AUTOTQFT_PYTHON" -B prototype/enum_reconcile.py rings 1 4 \
+  --output <fresh-external-report.json>
+```
+
+The tool checks the released canon and independently reconstructs the source's
+complete canonical keys. The rank interval must be nonempty, positive and
+covered by that canon. Source duplicates and both mismatch directions remain
+in the report; a mismatch returns exit 1. Invalid inputs and operational failures
+do not publish a successful comparison. It never rewrites the historical
+`prototype/fixtures/enumerator_reconciliation.json`. Matching N sets is not
+complete F/R reproduction or category equivalence.
 
 Current external work uses source-native occurrence accounting and the
 claim-selected exact modular-datum comparison. Numerical diagnostics share

@@ -14,24 +14,23 @@ Example:
 
 Kac is third-party software (NIKHEF). Its executable, archive and captured
 output stay in the external-data workspace unless redistribution is approved.
-Historical mixed-layer and validation-cache artifacts remain unchanged; their
+New captures require an explicit output or KAC_SOURCE_CAPTURE and never replace
+existing bytes. Historical mixed-layer and validation-cache artifacts remain unchanged; their
 retired writers and audits are recoverable from the producing Git revisions.
 """
 import argparse
 import hashlib
 import json
 import os
-import tempfile
 
 import kac_backend as KAC
+from autotqft.evidence import files as FILES
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(_HERE)
 QUERY_MANIFEST_PATH = os.path.join(
     _REPO, "sources", "kac_query_manifest_v2.json")
-SOURCE_CAPTURE_PATH = os.environ.get(
-    "KAC_SOURCE_CAPTURE",
-    os.path.join(_HERE, "fixtures", "kac_source_capture.json"))
+SOURCE_CAPTURE_PATH = os.environ.get("KAC_SOURCE_CAPTURE")
 
 
 def _sha_file(path):
@@ -445,25 +444,6 @@ def validate_source_capture(document):
     return True
 
 
-def _write_json_atomic(path, document):
-    directory = os.path.dirname(os.path.abspath(path))
-    os.makedirs(directory, exist_ok=True)
-    fd, temporary = tempfile.mkstemp(
-        prefix=".%s." % os.path.basename(path),
-        suffix=".json", dir=directory)
-    try:
-        with os.fdopen(fd, "w") as handle:
-            os.fchmod(handle.fileno(), 0o644)
-            json.dump(document, handle, indent=2, sort_keys=True)
-            handle.write("\n")
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(temporary, path)
-    finally:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
-
-
 def _compare(path, candidate, label):
     try:
         with open(path) as handle:
@@ -493,8 +473,14 @@ def main(argv=None):
         action.add_argument("--" + flag, action="store_true")
     parser.add_argument(
         "--output", default=SOURCE_CAPTURE_PATH,
-        help="source-capture output (outside the checkout)")
+        help="source-capture path; defaults to KAC_SOURCE_CAPTURE when configured")
     args = parser.parse_args(argv)
+    if not args.dry_run_source_v1 and not args.output:
+        parser.error("--output or KAC_SOURCE_CAPTURE is required for checking/writing a capture")
+    if args.write_source_v1:
+        output, _ = FILES.resolve_output_path(args.output, _REPO, "Kac source capture")
+        if os.path.lexists(output):
+            raise FileExistsError("Kac source capture already exists")
     if not KAC._runnable():
         print(
             "Kac not available. Set KAC_BIN to the pristine local "
@@ -517,7 +503,8 @@ def main(argv=None):
         return 0
     if args.check_source_v1:
         return _compare(args.output, document, "Kac source capture")
-    _write_json_atomic(args.output, document)
+    os.makedirs(os.path.dirname(output), exist_ok=True)
+    FILES.write_bytes_new(output, (json.dumps(document, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     print("wrote Kac source capture:", _summary(document))
     return 0
 

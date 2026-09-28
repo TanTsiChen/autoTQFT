@@ -2962,3 +2962,152 @@ whole physical gap. All temporary control roots are automatically cleaned;
 no original DB or proof changes. The [remaining structural units](../design/theory-development-execution-plan.md#remaining-structural-work-units)
 separate this completed repair from pending connected receiving, responsibility
 dispositions, joint scale decisions and actual release qualification.
+
+## Remaining mathematical responsibilities and reference output — 2026-09-28
+
+This finite disposition review uses `ce3dcbcc`, current source consumers and
+the preceding qualified replacement records. It covers **all 37 modules in
+`prototype/jl/src/` and all 79 then-current flat Python sources**. The new
+reconciliation control brings the latter to 80. Two flat lattice-contract
+files belong to full-chain, not this theory implementation unit. Direct and
+dynamic includes, Python imports, current commands, selected controls and
+historical-reader instructions were inspected; the census checks that each
+file belongs to exactly one group below. This is not a new runtime registry,
+an irreducibility proof, or a fresh scientific qualification of every module.
+
+### Native responsibility dispositions
+
+Names in this table are under `prototype/jl/src/`, with suffix `.jl`.
+All remain maintained at their stated live or selected mathematical scope;
+their current responsibility is not discharged merely by an existing complete
+category receipt.
+
+| Sources | Actual consumer and distinct duty |
+| --- | --- |
+| `Exact`, `SpecIO`, `CoefficientFields`, `SparsePoly`, `CanonicalIdentity` | Ordinary exact verification/identity, symbolic completion and retained-certificate replay consume exact values, embeddings, complete coordinates, polynomial arithmetic and canonical serialization. They are substrate, not five category-approval pipelines. |
+| `Verify`, `ClosedScalar` | `verification.closed_object`/`local_batch` select complete scalar/matrix predicates through the shared verification driver; necessary specialized scalar arithmetic remains distinct from matrix transport. |
+| `AtlasFIndependent`, `AtlasRIndependent` | The independent C6 driver reconstructs path/polynomial predicates, rather than reopening the ordinary verifier's answer. Its shared exact-value assumptions remain explicit. |
+| `A1WZW`, `OddMetaplecticSO5` | `completion.quantum_group` uses the one formula driver for declared exact constructions; formula output is still untrusted until ordinary complete verification. |
+| `CyclicNearGroupCuntzCategory`, `CyclicNearGroupInvariantArtifact`, `CyclicNearGroupInvariantTarget`, `CyclicNearGroupSeedExactification`, `CyclicNearGroupCorollary5Equivalence` | Complete near-group construction and source-theorem predicates serve the public completion/verification chain. Seed exactification remains a selected untrusted research method; Julia Corollary-5 execution is a selected independent control of the Python source identity, not a second ordinary archive. |
+| `PauliAlgebra` | `pauli_reference_driver.jl` supplies the selected independent exact operator-algebra check. Theory does not take over its full-chain/numerical consumers. |
+| `RingSearch`, `PrunedRingSearch` | `search.rings` consumes the single current incremental finite N search, preserving full leaves and subtree denominators. The earlier reference recursion/candidate protocol is already retired. |
+| `Solve`, `Presolve`, `Toric`, `ChildCharts`, `Witness`, `ExactIdeals` | Completion and `verification.scalar_coverage` consume full F/R equations, exact elimination/reconstruction, zero strata, chart coverage and independently replayed ideal/point-count witnesses. A complete example proves existence, not exhaustion. `Witness` separates untrusted emission from exact replay; shared equation builders limit its independence claim. |
+| `GaugeClasses`, `ScalarIdentity`, `CanonicalGaugeLattice`, `ScalarRefinements` | Family quotient, single-presentation SP2, exact integer character lattices and parent-bound pivotal/balancing/refinement lineage have different quantifiers. Current consumers include `identity.scalar_quotient`, `identity.complete_scalar` and the documented native refinement entry. Neither successful C7 nor one SP2 result replaces full family/refinement accounting. |
+| `MatrixEquivalence`, `MatrixEquivalencePersistedReplay`, `MatrixGaugeWitnessDualBasis` | `identity.presentation_pair` uses exact pair decisions, basis witnesses and persisted mathematical replay. Recorded-evidence reopening is a different operation, not another fresh decision. |
+| `MatrixFusionScheme` | Selected symbolic-equation controls/research reconstruct the complete matrix problem; already supplied data use ordinary verification without this missing-data solve. |
+| `Obstructions` | `obstructions.jl` independently checks the selected exact necessary conditions; passing them is not category existence. |
+| `BasedRingCanonicalSAT`, `BasedRingCanonicalLRAT`, `BasedRingCanonicalIntegration` | Selected SAT/LRAT construction, replay and coordinate normalization retain complete minimizer/canonical-N claims. Their normalization is not the retired proposal-to-Spine primary adapter. |
+
+The feasible Python primary-N replacement is still optional. Its native
+single/batch and refinement consumers need one actual interruptible cutover;
+the presence of two primary implementations alone does not qualify that
+replacement. This review does not add a callback, unchecked context option,
+second fallback, or new gate to unrelated matrix science.
+
+### Flat Python responsibility dispositions
+
+Patterns/names below are relative to `prototype/`. Each row includes its
+existing associated tests unless separately named. The 80-file current census
+is partitioned once; counts identify review coverage, not deletion allocations.
+
+| Group (files) | Current duty and disposition |
+| --- | --- |
+| `anyonwiki_*` (9) | Source-field inventory, FP comparisons and SL2 source semantics retain different source assertions and primary/independent mathematical checks. Keep; a parsed page or absent field is not a category theorem. |
+| `source_universe*` (11) | Current three-source occurrence accounting and independently reconstructed extraction feed `prepare_reference_inputs` and configured-source checks. Keep the source-local denominator, including ambiguous/missing/negative fields; no new selection envelope is needed. |
+| `external_record_native_claim_profile_anyonwiki*` (4) | Primary/independent source-native claim interpretation remains used by the current source-validation controls. Keep; source interpretation does not prove its assertion. |
+| `ghy_online_capture*`, `gen_kac_reference`, `kac_backend*` (5) | Explicit acquisition, transport and complete query/field-state capture remain current tools. Replace Kac's overwriting/default-fixture output below; retain its mathematical/source interpretation and private execution behavior. GHY already admits a fresh root. |
+| `db_anyonwiki`, `db_numeric_categories`, `export_spec`, `recognition_semantics_test`, `kac_peterson` (5) | Decimal recognition, exact-candidate proposal and separate Weyl/Verlinde numerical controls retain their limited authority. Consolidate export publication below; do not infer exact source equality or complete matrix data from recognition. |
+| `fusion_rings*`, `enum_reconcile*` (4) | The Python finite multiplicity-bound enumerator and independent exhaustive source-key reconciliation remain current controls alongside native N search. Repair empty-window and output behavior below without replacing the independent canonicalization. |
+| `based_ring_exact_structure*` (4) | Current adjoint/grading/subring derivation and independent source reconstruction are used by structural and cross-lane consumers. Keep; a based-ring identity does not establish these structural claims. |
+| `based_ring_canonical*` (4) | Independent canonical-SAT/LRAT proposal and proof controls remain selected assurance. Keep; tests without an external LRAT tool do not claim a new E3 proof. |
+| `solver_verifier_complete_based_ring_isomorphism*` (3) | Product-guided and separate fixed-order full-fibre searches serve exact comparison and R4 cross-lane controls. Keep both algorithmic roles, not just one matching fingerprint. |
+| `solver_verifier_exact_modular_datum_comparison*`, `solver_verifier_causal_product_modular_projection_independent`, `characterize` (5) | Complete modular projection, two-path exact comparison and scoped structural invariants remain current consumers. Matching modular data or a catalogue miss is not category equivalence or novelty. |
+| `fusion_realization*`, `a4_neargroup_certificate_test`, `category_l0_rank4_a1_level7_even_proposal_test` (4) | Constructive N witnesses, source certificates and complete cross-lane subcategory controls remain distinct from a public worker smoke test. Keep their selected scopes; do not restart the full R4 campaign. |
+| Current complete-pipeline controls (14) | `causal_discovery_positive_test`, `completeness_semantics_test`, `db_schema_test`, `exact_runtime_attestation_test`, `metamorphic_test`, `mult_control_test`, `negative_test`, `nocat_solver_contract_test`, `numberfield_test`, `solver_verifier_contract_test`, `solver_verifier_object_executor_test`, `solver_verifier_object_matrix_test`, `solver_verifier_scalar_quotient_progress_test`, `spec_v3_e2e_test` exercise maintained owners, exact negative/incomplete/operational scopes and actual consumers. No complete replacement for these responsibilities was established; their old filenames alone do not establish obsolescence. |
+| `obstructions*`, `trace_form_independent_test`, `rung0_differential` (4) | Selected necessary conditions, independent quotient trace-form arithmetic and Python/native input controls remain distinct assurance. Keep; shared inputs do not imply independent equation compilation. |
+| `gen_lean_cert*` (2) | Selected formal-source generation remains available through the documented Lean entry. Its `GENERATED/NOT_CHECKED` result is not proof and is not a new mandatory M3 theorem. |
+| `lattice_contracts*` (2) | The v1 lattice skeleton is explicitly separate from the current v2 interpreter in the full-chain design. Leave its disposition to that owner; theory does not infer deletion authority from its flat location or its old contract. |
+
+No further complete mathematical group is proved obsolete or fully replaced
+by this review. This ends the requested responsibility-disposition unit, not
+P1-R or the scale investigation. Prior retired source-universe aggregates,
+own-reference catalogues, fixed S1/S2 workflows and old archive protocols
+remain producing-revision duties; they are not restored to make old commands
+work on current main. Existing architecture/operating instructions identify
+their source/data requirements. No historical mathematical data are deleted.
+
+### One fresh-output boundary for reference work
+
+The source review identifies three concrete related defects, not removable
+mathematics:
+
+- `enum_reconcile.main` always overwrote the committed reconciliation fixture.
+  Its reversed interval `2..1` also executed no comparison and returned exit
+  zero with `all_match=true`; both behaviors were reproduced in a disposable
+  root, without touching the actual fixture.
+- `export_spec` separately validated/wrote the N-only and numeric F/R paths
+  using truncating writes. Both could replace an existing selected input or
+  earlier export.
+- `gen_kac_reference` defaulted to an ignored fixture path and used atomic
+  replacement even when the selected capture already existed. Atomic replacement
+  does not preserve the original observation.
+
+The resulting chain is source interpretation/comparison, complete result
+assembly, then one explicitly selected new-file write. `enum_reconcile.reconcile`
+returns its complete report; the CLI requires a positive nonempty covered
+interval and `--output`. Its schema, source duplicates and both mismatch
+directions are unchanged. The exporter has two data builders and one shape
+check/write/summary boundary. Kac retains explicit write/check/dry-run actions;
+check is read-only, dry-run needs no path, and write has no implicit fixture
+fallback. All three reuse `evidence.files.resolve_output_path` and
+`write_bytes_new`; existing output is refused before source work. The old Kac
+replacement writer and N-only export writer are removed, not retained behind
+aliases. There is no new hash, schema, migration layer or generic writer service.
+An interrupted new file is incomplete diagnostic material, not a valid capture
+or a basis for replacing the original.
+
+### Qualification, scope and next decision
+
+The six reconciliation controls pass, including exact matches, source duplicate
+occurrences, both mismatch directions, invalid/uncovered/empty intervals,
+existing and guarded outputs, missing output and source failure. Recognition
+controls pass with both N-only and actual recognized/unrecognized F/R paths;
+new output controls cover Kac explicit/configured destinations, no destination,
+existing/guarded state, read-only check, dry run and failure before publication.
+Kac backend controls and source-universe controls also pass, preserving the
+current independent/exact source-role boundaries. No real Kac acquisition was
+launched, and this is not a rerun of all external source integration.
+
+Two bounded actual-source before/after consumers compare against `ce3dcbcc`:
+
+1. The released rank 1--4 N canon and local AnyonWiki records yield identical
+   complete reports and counts **1/2/4/10**. All **89** observed original canon,
+   historical-report and selected source files remain byte-identical. Recorded
+   calls take 0.416 s before and 0.242 s after; these are regression timings,
+   not a performance claim or new category-coverage result.
+2. Three actual AnyonWiki exports have identical output bytes and return
+   metadata: `FR_2_1_0_1/cat_1_1_2` (8 F/4 R),
+   `FR_2_1_0_2/cat_1_1_1` (15 F/5 R), and `FR_1_1_0_1` (1 F/1 R).
+   All **70** observed source files remain unchanged. No fresh category proof
+   or exact equality to finite decimal source is inferred from that comparison.
+
+The two file sets may overlap and are not summed into a unique total. Temporary
+outputs are automatically removed; no checkout, source capture or DB copy is
+retained. The original source trees and completed data remain read-only.
+
+This unit adds **one executable source /205 test-inclusive lines**, giving
+**448 /212,185**. It improves actual reference-tool ownership and preserves
+necessary mathematics; it is not a physical contraction or a sufficient plan
+for the unchanged **300 /120,000** limits. Other owners have supplied no new
+joint-plan input at this boundary. Their pending decisions constrain only
+shared changes and the final scale/receiving claim.
+
+Self-review decision: **conclude this bounded responsibility review and repair**.
+Do not renew it as another census or pursue tiny scalar cuts to manufacture
+closure. Connected current-source matrix delivery and actual receiving remain
+open; any new structural replacement needs an actual covered responsibility
+and consumer, while substantive high-rank/multiplicity science remains eligible
+on its own question-led merits. The alternative primary-N migration needs a
+real complete-consumer/deadline cutover, not another feasibility measurement.
+No full G0/G1, whole-head mathematical qualification, independent receiving,
+remote publication or whole P1-A/P1-R completion is claimed here.

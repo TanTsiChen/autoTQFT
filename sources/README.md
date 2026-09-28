@@ -88,6 +88,16 @@ capture nonterminal and cannot remove a listed record. Reauthentication
 against a mutable website establishes only whether the live response differs
 from the frozen capture; it is not an external-error verdict.
 
+The local Kac capture entry is
+`prototype/gen_kac_reference.py --write-source-v1 --output <new-capture.json>`.
+`KAC_SOURCE_CAPTURE` may supply the selected path; there is no implicit fixture
+destination. Write mode refuses existing files and guarded repository state
+before invoking Kac. `--check-source-v1` compares a fresh observation with the
+selected existing capture without modifying it; `--dry-run-source-v1` needs no
+output. Both retain source observations, not category-validity authority.
+The new-file rule also applies to selected AnyonWiki exact-candidate exports
+and bounded ring-comparison reports; see the [operating commands](../docs/INSTALL_AND_OPERATE.md).
+
 ## Move a workspace without changing identity
 
 1. Copy the exact external bytes to the new data workspace.

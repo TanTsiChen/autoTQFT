@@ -159,8 +159,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **447 executable sources /211,980 lines**, including
-tests, against **300 /120,000**. The outstanding **147-file /91,980-line** gap has no
+The current census is **448 executable sources /212,185 lines**, including
+tests, against **300 /120,000**. The outstanding **148-file /92,185-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;
@@ -172,7 +172,15 @@ now separate concrete repairs, connected receiving, residual mathematical
 responsibilities and joint scale decisions. The first
 [admission repair](docs/reports/p1r-release-target-review-2026-09-21.md#one-identity-budget-rule-before-worker-accounting--2026-09-28)
 removes divergent worker/identity budget parsing; its necessary controls add
-49 lines, not a claimed contraction. The joint scale plan remains unagreed.
+49 lines, not a claimed contraction. The
+[residual responsibility review](docs/reports/p1r-release-target-review-2026-09-21.md#remaining-mathematical-responsibilities-and-reference-output--2026-09-28)
+is complete for its 37 native/80 flat-source scope, including two other-owner
+lattice controls. It preserves needed mathematics and repairs three reference
+output boundaries, including false empty-window reconciliation success. Its
+focused and real-source controls pass; the new controls add one file and the
+whole unit adds 205 lines. This is neither physical contraction nor blanket
+mathematical qualification. The joint scale plan remains unagreed; no additional
+owner proposal has been supplied.
 Receiving PR #97 adds
 164 executable lines for shared test selection/controls; reusing the theory
 matrix consumer avoids its additional 67-line parallel fixture. That avoided

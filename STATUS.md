@@ -236,9 +236,12 @@ batches remain accepted at their recorded scopes; partial Haagerup research
 is not a complete category.
 
 **`4d964adc` and the later theory deltas remain independently unreceived except
-for the separately published #93/#94 repair.** The post-#96 sender boundary is
-source `4012156e` against main `5ff726a2`: 209 changed paths, including code,
-controls, retired declarations, documentation and sender task history. The
+for the separately published #93/#94 repair.** The current
+[sender boundary](docs/reports/theory-incremental-receiving-2026-09-24.md#current-receiving-source--2026-09-28)
+is `cb0e911c` against recorded shared main `c802a207`: 245 changed paths,
+including code, controls, retired declarations, documentation and sender task
+history. The earlier `4012156e` cutoff remains a historical report, not the
+complete receiving input. The
 [three receiving batches](docs/reports/theory-incremental-receiving-2026-09-24.md#post-96-delivery-batches)
 separate complete method research, whole-responsibility replacements and
 remaining shared guidance. They are review boundaries, not independent

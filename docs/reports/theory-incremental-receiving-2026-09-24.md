@@ -13,6 +13,12 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
+Use the [current source and receiving order](#current-receiving-source--2026-09-28):
+**`cb0e911c` against recorded shared main `c802a207`**. The earlier
+`4012156e`/`5ff726a2` comparison below is a historical delivery cutoff, not
+the complete current input. The dated entries retain each increment's actual
+qualification; they do not collectively assert a whole-head gate or acceptance.
+
 ### Single bounded-N producer delta — 2026-09-28
 
 The [whole-consumer replacement](p1r-release-target-review-2026-09-21.md#single-current-bounded-n-producer--2026-09-28)
@@ -2909,3 +2915,70 @@ preserve unknown identity and original parents. The existing P1-R report owns
 the complete construction comparison and actual worker qualification. This
 performance/algorithm increment is not a new category, fresh proof of the
 large timing controls, independent receiving or whole P1-R closure.
+
+## Current receiving source — 2026-09-28
+
+The complete current sender source is **`cb0e911c`**, on
+`refactor/theory-matrix-closeout-20260922`. Recorded shared main **`c802a207`**
+is its ancestor. Both are available through existing Git history:
+
+```sh
+git diff --name-status c802a207 cb0e911c
+git diff --stat c802a207 cb0e911c
+```
+
+This is **245 changed paths, +14,056/-15,718 lines**, not a new transfer
+archive or an executable savings claim. Source, controls, removed declarations,
+instructions and sender task history are included. Do not transfer the sender's
+checkpoint or ledger wholesale. The original completed categories and proofs
+remain at their existing evidence roots; no replacement source checkout,
+environment or category copy is needed just to review this delta.
+
+Receive the existing three responsibility batches, now including the later
+increments, in the following dependency order:
+
+1. **One complete method-research consumer.** Include the complete input,
+   recorded mathematical input, confined execution, revision/reuse, ledger-owned
+   records and readable stops, ordinary near-group proof ownership, matrix
+   comparison/feedback and structural-selection changes together with their
+   dependencies. The actual matrix NF/NFR worker control is
+   `MethodDevelopmentLoopTest.test_complete_matrix_worker_proofs_and_negative_feedback`
+   in `autotqft.search.programs.method_development_test`; the optional arithmetic,
+   splitting and reuse control remains separately selectable. Check actual
+   category/task/worker use and original high-multiplicity reads. No new model
+   campaign or fresh proof of every original large category is needed solely
+   for receiving unchanged mathematics.
+2. **Other whole-responsibility replacements.** Review construction,
+   coefficient fields, independent C6, refinement/source intake, toric proof
+   reconstruction and bounded N production with their actual affected
+   consumers. The coefficient-field change also serves matrix comparison, so
+   it belongs with batch 1 if the receiver selects that current consumer.
+   These are responsibility boundaries, not independent cherry-pick ranges.
+3. **Remaining shared guidance and owner decisions.** Required instructions
+   accompany code in batches 1/2; reconcile the remaining current documents
+   with full-chain/numerical owners afterward. At the same boundary, return
+   concrete whole-responsibility P1-R successor/predecessor proposals and actual
+   net budgets. Merely acknowledging the source counts does not supply that plan.
+
+There is no numerical production implementation in this delta. Shared changes
+still require owner reconciliation: `dshworker.py` projects matrix comparison
+views, `category_input_test.py` follows the actual representation constructor,
+and the common gate selects the existing matrix research control. The inherited
+full-chain startup repair `3b6c282e` remains present in `run-surface.ts`; it is
+already in receiver `64e99a6e`, not a new theory contribution. The launcher
+comment describes reused methods as untrusted. Preserve the receiver's ongoing
+dirty work rather than applying the whole diff over it. Other-owner storage
+work remains a separate delivery.
+
+Qualification is reused at its real scopes: ordinary G0/G1 passed on the
+bounded-N unit's recorded frozen source; final ring/environment controls and
+the clean `7674406a` public run/recovery/replay/canon path passed afterward.
+The earlier method and mathematical replacements have their own complete
+consumer evidence above. This documentation update runs no new algebra or
+model experiment and makes no new whole-head assurance claim.
+
+The inspected full-chain source remains `64e99a6e` with owner-held dirty work;
+its #96 feedback E2E tests the published #96 tree, not this later delta. No
+new accepting commit is present in the inspected reports. Sender workers and
+observers are closed. Receiving, publication and whole P1-A/P1-R completion
+remain separate open states; independent useful theory work is not blocked.

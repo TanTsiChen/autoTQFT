@@ -2737,3 +2737,41 @@ or the next R4 algebra case. Compare a useful unmet high-rank/genuine-
 multiplicity research consumer with the remaining whole-responsibility plan,
 while actual receiving proceeds independently. A repeated known-case model
 trial and another tiny wrapper cut are not default successors.
+
+## Cofactor-producer alternative and allocation — 2026-09-28
+
+The read-only follow-through at `cb0e911c` considers replacing the custom
+bounded-membership discovery/lift routes with one library tracked lift. It
+does **not** qualify such a replacement. `Witness._bounded_exact_lift` already
+uses `ExactIdeals.lift_std_sparse`; its routes control the size and arithmetic
+of the input provenance, not duplicate implementations of that library call.
+The complete pressure evidence in the
+[witness contract](../design/replayable-witnesses.md#implementation-notes-what-actually-landed)
+already discriminates these choices: broad tracked provenance on
+`FR_3_1_0_3` exceeded 24 GB and the preceding route's time; broad modular
+compaction on `FR_4_1_2_4` took 205.3 s versus 127.0 s for tracked provenance.
+Neither an all-tracked nor an all-modular replacement follows from the current
+source. Independent full-identity, Laurent, zero-stratum and count replay
+remain different scientific responsibilities. No new algebra run, source cut,
+performance claim or projected saving is assigned to this inspection.
+
+The chosen finite unit instead corrects the actual receiving input: the
+[current packet](theory-incremental-receiving-2026-09-24.md#current-receiving-source--2026-09-28)
+joins the later completed units on `cb0e911c` against shared `c802a207`, with
+their coupled consumers and real qualification boundaries. This exposes
+usable high-multiplicity method work to receiving without inventing another
+known-case model trial or rewriting a necessary mathematical owner to meet a
+count. The inspected receiver remains `64e99a6e` with owner-held dirty work;
+its #96 E2E is not acceptance of these later increments. No other worktree is
+changed, and no new worker, source snapshot or scientific-data copy is created.
+
+The census remains **447 files /211,578 lines**. The current theory/shared
+Python, native owners/controls and flat scientific/reference regions total
+**288 /139,029**; the other regions total **159 /72,549**. If the latter were
+unchanged, theory would have to reach **141 /47,451**, a reduction of about
+two thirds of its current lines. These disjoint physical totals are a joint
+planning input, not deletion quotas, an impossibility proof or authority to
+relax the ceilings. The sufficient whole-responsibility plan is still missing;
+delivery preparation does not close it. Further implementation needs an
+actual successor and complete consumer qualification, while useful unmet
+high-rank/genuine-multiplicity research keeps its scientific priority.

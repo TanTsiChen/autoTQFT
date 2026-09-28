@@ -319,6 +319,78 @@ calculation directories; this repair does not turn storage into a filesystem
 sandbox or change the physical reliability criteria. Six-model autonomous
 scientific-release qualification remains a separate obligation.
 
+## Shared-root and frozen-input audit correction
+
+An independent review of `1e38262f` found that continuing invocation A into B
+protected B and `A/numerical`, but not the enclosing A directory. Actual dense
+ED reproduced a results-only export under `A/archive` that reopened correctly
+yet disappeared from its published location when A was moved away. Repeating
+with all states retained gave the same outcome. An external sibling archive
+survived and reopened unchanged. The defect concerns independent retention,
+not changed eigenvalues or observables.
+
+The analogous-boundary audit reproduced two additional paths on that head:
+
+- Preparing a task from the original `inputs/model.json`, without a history
+  argument, could write a new task into the original `runs/` inventory and make
+  the original study unreadable.
+- Both calculation entrypoints accepted fresh output directories within a
+  selected C job's frozen `input/` or `source/`. Four actual subprocess probes
+  returned successfully and then failed the original C inventory check.
+
+The shared input-owner resolver now handles physical definitions, actual shared
+roots and selected external dependencies consistently. Independent-output checks
+include their enclosing invocation/archive/C containers. Existing task, worker,
+launcher, export, comparison, follow-up, loop, recovery and report consumers use
+that shared resolution. It reads directory metadata, not state payloads, and
+adds no ownership registry or artifact format.
+
+Calculation and independent retention have different output responsibilities.
+A C calculation protects its frozen input/source trees while retaining its own
+writable `work/`, even when the execution pool is hosted inside an invocation.
+A first local implementation incorrectly inherited that outer invocation's
+protection into C work; a real hosted-pool execution control exposed this and
+the final resolver stops that calculation's enclosure at its C boundary.
+Mutable connection reuse outside scientific directories remains permitted.
+This does not authorize rewriting completed results or change C accounting.
+
+Validation on the unchanged combined implementation:
+
+- **358 affected Python tests passed in 217.972 seconds** (218.601 seconds
+  including driver startup), covering the five numerical modules and five
+  worker controls.
+- TypeScript compilation and **seven selected real-launch composition tests
+  passed**; the latter took 23.967 seconds. They exercise both historical and
+  continuation startup, workspace/home rejection before writes, historical
+  measurements inline and through C, reconnection and execution surviving agent
+  disposal. The other 20 composition tests were not selected.
+- The four before/after C subprocess probes now refuse before creating output
+  and preserve complete frozen input/source inventories. The model-only
+  preparation probe likewise preserves the original study after refusal.
+- Actual dense ED, sparse ED and native MPS controls continue through A to B to
+  C, reject exports nested inside A, and reopen/re-export external all-state
+  and results-only archives after A is moved away. Fresh historical measurements
+  consume the independent retained states without another solve.
+- Comparison, initial/follow-up preparation, loop/cohort, recovery and report
+  controls protect both the shared data directory and its enclosing invocation.
+  The hosted-C positive control computes and collects successfully without
+  changing its host's accepted scientific records. Existing mutable connection,
+  pending execution, warm-start and single-payload-check controls also pass.
+
+The first JavaScript build invocation requested dependency reinstallation;
+that request was declined. Calling the existing TypeScript and Vitest entrypoints
+completed qualification without reinstalling dependencies. Test studies and
+created build outputs were removed; small reproduction and validation logs
+remain with the work unit outside the checkout.
+
+The audit covers the selected numerical dependencies and their direct
+consumers. It is not a filesystem sandbox or a claim that unrelated host
+writes are prevented. Scientific result binding, double precision, solver
+selection, measurement criteria and model-blind research policy are unchanged.
+The increment has completed focused qualification. Publication and independent
+review are tracked separately; these storage controls do not qualify the
+six-model scientific release.
+
 ## Work-unit retention
 
 - Evidence: committed executable controls and this report; focused run logs

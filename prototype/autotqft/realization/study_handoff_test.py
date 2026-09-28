@@ -99,11 +99,12 @@ class StudyHandoffTest(unittest.TestCase):
         continued.checkpoint()
         physical = continued.numerical_session.document
         expected = handoff.reopen_numerical(continued.run_root, physical)
-        bad = storage.study_root(continued.run_root)/'runs/comparison-input'
-        with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
-            handoff.prepare_comparison_task(bad, proposal_run=self.root/'proposal', revision='r0001',
-                category_root=self.root/'category', numerical_run=continued.run_root)
-        self.assertFalse(bad.exists())
+        for parent in (initial.run_root, storage.study_root(continued.run_root)):
+            bad = parent/'runs/comparison-input'
+            with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                handoff.prepare_comparison_task(bad, proposal_run=self.root/'proposal', revision='r0001',
+                    category_root=self.root/'category', numerical_run=continued.run_root)
+            self.assertFalse(bad.exists())
         comparison = self.quantity_worker(numerical_run=continued.run_root)
         comparison.dispatch('target-comparison.assess', comparison_args(comparison))
         comparison.checkpoint()
@@ -1282,25 +1283,23 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.compare_and_respond('continued', 'continue')
         physical = continued.numerical_session.document
         expected = handoff.reopen_numerical(continued.run_root, physical)
-        bad = continued.numerical_session.root/'runs/nested-task'
         options = dict(policy=continued.numerical_session.policy,
             category_run=self.sources['category_run'], validation=1,
             proposal_run=self.sources['proposal_run'], revision=self.sources['revision'],
             checks=self.sources['checks'], previous_numerical_run=continued.run_root)
-        with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
-            handoff.prepare_initial_task(bad, **options)
-        self.assertFalse(bad.exists())
-        with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
-            self.prepare(name=bad)
-        self.assertFalse(bad.exists())
         request = {'sources': self.sources, 'policy': continued.numerical_session.policy, 'max_rounds': 1}
         launch = lambda *_: self.fail('Reject the root before launching a role.')
-        with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
-            research_loop.run_loop(bad, launch=launch, **request)
-        self.assertFalse(bad.exists())
-        with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
-            research_loop.run_cohort(bad, requests=[request], launch=launch)
-        self.assertFalse(bad.exists())
+        for parent in (initial.run_root, continued.numerical_session.root):
+            bad = parent/'runs/nested-task'
+            for operation in (
+                lambda: handoff.prepare_initial_task(bad, **options),
+                lambda: self.prepare(name=bad),
+                lambda: research_loop.run_loop(bad, launch=launch, **request),
+                lambda: research_loop.run_cohort(bad, requests=[request], launch=launch),
+            ):
+                with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                    operation()
+                self.assertFalse(bad.exists())
 
         # Actual completed-input routing creates a step referring to the shared
         # owner outside its own allocation. Recovery must protect that owner too.
@@ -1311,14 +1310,16 @@ class EpisodeHandoffTest(unittest.TestCase):
             initial=True, max_rounds=0, completed_numerical_run=continued.run_root,
             launch=self.loop_launcher(['stop'], [], initial=True))
         self.assertNotEqual(result['status'], 'stage_incomplete', result)
-        with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
-            research_loop.continue_completed_step(bad, step=allocation/'step-0000', launch=launch)
-        self.assertFalse(bad.exists())
         from autotqft.realization.research_report import write_loop_report
-        report = continued.numerical_session.root/'measurements/derived-report.md'
-        with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
-            write_loop_report(allocation, report)
-        self.assertFalse(report.exists())
+        for parent in (initial.run_root, continued.numerical_session.root):
+            bad = parent/'runs/nested-step'
+            with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                research_loop.continue_completed_step(bad, step=allocation/'step-0000', launch=launch)
+            self.assertFalse(bad.exists())
+            report = parent/'measurements/derived-report.md'
+            with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                write_loop_report(allocation, report)
+            self.assertFalse(report.exists())
         write_loop_report(allocation, self.root/'safe-shared-input-report.md')
         self.assertEqual(handoff.prepare_initial_task(self.root/'safe-initial-task', **options)['status'],
                          'numerical_input_ready')

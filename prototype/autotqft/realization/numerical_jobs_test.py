@@ -422,18 +422,19 @@ class JobsTest(unittest.TestCase):
         owner = continued.numerical_session.root
         self.assertEqual(owner, original.numerical_session.root)
         expected = reopen_numerical(continued.run_root, continued.numerical_session.document, stage='research')
-        bad = owner/'runs/nested-invocation'
-        with patch.object(numerical.storage, 'writer', side_effect=AssertionError('Reject before writer acquisition')), \
-             self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
-            Worker(bad, 'numerical-study', numerical_task=task, numerical_context=continued.run_root)
-        self.assertFalse(bad.exists())
+        for parent in (original.run_root, owner):
+            bad = parent/'runs/nested-invocation'
+            with patch.object(numerical.storage, 'writer', side_effect=AssertionError('Reject before writer acquisition')), \
+                 self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                Worker(bad, 'numerical-study', numerical_task=task, numerical_context=continued.run_root)
+            self.assertFalse(bad.exists())
         self.assertEqual(reopen_numerical(continued.run_root, continued.numerical_session.document,
                                          stage='research'), expected)
         expected = self.finish(continued)
         history = study_history(expected, continued.numerical_session.document)
         alias = self.root/'shared-data-alias'
         alias.symlink_to(owner, target_is_directory=True)
-        for parent in (continued.run_root, owner, alias):
+        for parent in (original.run_root, continued.run_root, owner, alias):
             with self.subTest(parent=parent.name):
                 bad = parent/'runs/nested-input'
                 with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
@@ -441,6 +442,13 @@ class JobsTest(unittest.TestCase):
                                            history_run=continued.run_root)
                 self.assertFalse(bad.exists())
                 self.assertEqual(reopen_numerical(continued.run_root, continued.numerical_session.document), expected)
+        # Reusing only the physical definition must preserve its producer too;
+        # a history parameter is not needed to know the enclosing owner.
+        for parent in (original.run_root, owner/'runs'):
+            bad = parent/'model-only-task'
+            with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                numerical.prepare_task(owner/'inputs/model.json', bad, POLICY)
+            self.assertFalse(bad.exists())
         # A separate task consumes the same original eigenbasis without copying it.
         next_task = self.root/'next-direct-input'
         numerical.prepare_task(self.source, next_task, POLICY, history=history, history_run=continued.run_root)
@@ -451,6 +459,66 @@ class JobsTest(unittest.TestCase):
         self.assertEqual(result['status'], 'computed')
         self.finish(next_worker)
         self.assertEqual(reopen_numerical(continued.run_root, continued.numerical_session.document), expected)
+
+    def test_shared_study_exports_survive_retirement_of_original_invocations(self):
+        from autotqft.realization.mps_test import document, OPTIONS
+        from autotqft.realization.study_handoff import export_numerical, study_history
+        policy = {**POLICY, 'max_cells': 4}
+        for method in ('dense', 'matrix_free', 'dmrg'):
+            with self.subTest(method=method):
+                source = self.root/(method+'-shared-model.json')
+                source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2])))
+                task = self.root/(method+'-shared-input')
+                numerical.prepare_task(source, task, policy)
+                original = self.worker(method+'-original', task)
+                self.addCleanup(original.close)
+                options = {'method': method, 'reason': 'Original state for independent continuation exports.'}
+                if method == 'dmrg':
+                    options['mps_options'] = OPTIONS
+                elif method == 'matrix_free':
+                    options['low_energy'] = {'dense_pilot_max_dimension': 1, 'initial_count': 2,
+                                            'max_count': 4, 'memory_bytes': 512*MIB}
+                key = self.checkpoint_call(original, 'create_experiment', **options)['experiment_id']
+                self.assertEqual(self.checkpoint_call(original, 'run', experiment_id=key)['status'], 'computed')
+                intermediate = self.branch(method+'-middle', task, None, original)
+                self.addCleanup(intermediate.close)
+                intermediate.checkpoint()
+                continued = self.branch(method+'-continued', task, None, intermediate)
+                self.addCleanup(continued.close)
+                physical = continued.numerical_session.document
+                expected = self.finish(continued)
+                archives = []
+                for retain, label in ((None, 'all'), ([], 'results')):
+                    bad = original.run_root/('nested-'+label)
+                    with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                        export_numerical(continued.run_root, bad, physical, retain_states=retain)
+                    self.assertFalse(bad.exists())
+                    archive = self.root/(method+'-independent-'+label)
+                    export_numerical(continued.run_root, archive, physical, retain_states=retain)
+                    archives.append(archive)
+                continued.close()
+                retired = self.root/(method+'-retired-original')
+                original.run_root.rename(retired)
+                try:
+                    for archive in archives:
+                        self.assertEqual(reopen_numerical(archive, physical), expected)
+                        copied = self.root/(archive.name+'-reexported')
+                        export_numerical(archive, copied, physical)
+                        self.assertEqual(reopen_numerical(copied, physical), expected)
+                    # The retained eigenbasis/MPS is usable without the producer.
+                    next_task = self.root/(method+'-independent-remeasurement')
+                    numerical.prepare_task(source, next_task, policy,
+                        history=study_history(expected, physical), history_run=archives[0])
+                    receiver = self.worker(method+'-independent-receiver', next_task)
+                    self.addCleanup(receiver.close)
+                    params = {'experiment_id': 'history/s0001/'+key, 'kind': 'entanglement',
+                              'regions': [[0]], 'reason': 'Measure the independent retained state.'}
+                    if method != 'dmrg':
+                        params['qs'] = [1]
+                    self.assertEqual(self.checkpoint_call(receiver, 'measure', **params)['status'], 'computed')
+                    self.assertEqual(self.finish(receiver)['attempts'], [])
+                finally:
+                    retired.rename(original.run_root)
 
     def test_history_preparation_startup_and_connection_protect_c_outputs(self):
         from autotqft.realization.study_handoff import study_history
@@ -603,12 +671,13 @@ class JobsTest(unittest.TestCase):
         self.addCleanup(worker.close)
         job = numerical.storage.locate(worker.numerical_session.root, 'jobs', 'p0001', '')
         source = job/'input'
-        bad = source/'task/nested-solve'
-        with patch('sys.argv', ['numerical', 'execute', '--task', str(source/'task'),
-                               '--plan', str(source/'experiment.json'), '--output', str(bad)]), \
-             self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
-            numerical.execute()
-        self.assertFalse(bad.exists())
+        for parent in (source/'task', source, job/'source'):
+            bad = parent/'nested-solve'
+            with patch('sys.argv', ['numerical', 'execute', '--task', str(source/'task'),
+                                   '--plan', str(source/'experiment.json'), '--output', str(bad)]), \
+                 self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                numerical.execute()
+            self.assertFalse(bad.exists())
         self.pool.prepared(job.name, load_inputs=False)  # Complete original input/source inventory.
         request = {'experiment_id': 'p0001', 'kind': 'entanglement', 'regions': [[0]],
                    'qs': [1], 'reason': 'Reuse an unchanged original frame after refused staging.'}
@@ -618,12 +687,13 @@ class JobsTest(unittest.TestCase):
         source = self.pool.root/'jobs'/launched['job']/'input'
         payload = json.loads((source/'measurement.json').read_bytes())
         selected = next(iter(payload['sources'].values()))
-        bad = source/selected['directory']/'nested-measurement'
-        with patch('sys.argv', ['numerical', 'execute-measurement', '--measurement',
-                               str(source/'measurement.json'), '--output', str(bad)]), \
-             self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
-            numerical.execute_measurement()
-        self.assertFalse(bad.exists())
+        for parent in (source/selected['directory'], source, source.parent/'source'):
+            bad = parent/'nested-measurement'
+            with patch('sys.argv', ['numerical', 'execute-measurement', '--measurement',
+                                   str(source/'measurement.json'), '--output', str(bad)]), \
+                 self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                numerical.execute_measurement()
+            self.assertFalse(bad.exists())
         self.pool.prepared(launched['job'], load_inputs=False)
         self.checkpoint_call(worker, 'submit', measurement=request)
         self.assertEqual(self.done(launched['job'])['last_observation']['state'], 'SUCCEEDED')
@@ -674,6 +744,33 @@ class JobsTest(unittest.TestCase):
         self.addCleanup(continued.close)
         self.assertEqual(continued.numerical_session.jobs['p0001'].job, job)
         self.finish(continued)
+
+    def test_c_work_remains_writable_inside_a_host_invocation(self):
+        task = self.root/'hosted-input'
+        numerical.prepare_task(self.source, task, POLICY)
+        host = self.worker('host-owner', task)
+        self.addCleanup(host.close)
+        host.checkpoint()
+        expected = reopen_numerical(host.run_root, host.numerical_session.document, stage='research')
+        self.pool = execution.LocalExecution.create(host.run_root/'execution-pool', threads=2, memory_bytes=512*MIB)
+        receipt = host.run_root/'connection.json'
+        jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+        worker = self.worker('hosted-research', task, receipt)
+        self.addCleanup(worker.close)
+        key = self.checkpoint_call(worker, 'create_experiment', method='dense',
+                                   reason='C owns its private work directory inside a host allocation.')['experiment_id']
+        submitted = self.checkpoint_call(worker, 'submit', experiment_id=key)
+        self.job_ids.append(submitted['job'])
+        self.assertEqual(self.done(submitted['job'])['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(self.checkpoint_call(worker, 'collect', experiment_id=key)['status'], 'computed')
+        self.finish(worker)
+        self.assertEqual(reopen_numerical(host.run_root, host.numerical_session.document, stage='research'), expected)
+        job = self.pool.root/'jobs'/submitted['job']
+        inputs = job/'INPUT'
+        if inputs.exists() and inputs.samefile(job/'input'):
+            numerical.storage.require_external_output(job/'work/another-calculation',
+                numerical.storage.input_owners(inputs/'task', calculation=True))
+        self.pool.collect(submitted['job'])
 
     def historical_control(self, method, *, portable=False, text_only=False):
         """Unmeasured history: reading derived measurements must not mask storage defects."""

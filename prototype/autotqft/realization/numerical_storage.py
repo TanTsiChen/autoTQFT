@@ -178,22 +178,33 @@ def study_root(run):
     return root.absolute()
 
 
-def _enclosing_owners(path):
-    """Retained data also belong to any enclosing invocation/archive or C job.
+def input_owners(*paths, calculation=False):
+    """Selected inputs and their existing invocation/archive or C containers.
 
-    A historical frame may be the only selected reference to its producer.
-    Recognize the existing container records along that path, without scanning
-    arrays or copying provenance into a second ownership registry. This is for
-    retained evidence, not a C stage's input-to-work execution boundary.
+    Resolve enclosures equally for a model, shared study or historical frame;
+    their locations need no new ownership record or state-payload scan. A C
+    calculation consumes frozen input/source directories and writes into work.
+    Consuming a retained C output instead protects its complete original job.
     """
-    path = Path(path).resolve()
-    owners = {path}
-    for parent in (path, *path.parents):
-        if (parent/'worker/ledger.json').is_file():
-            owners.add(parent)
-        if ((parent/'request.json').is_file() and (parent/'source/driver.py').is_file()
-                and (parent/'input').is_dir() and (parent/'work').is_dir()):
-            owners.add(parent)
+    owners = set()
+    for path in {Path(path).resolve() for path in paths}:
+        owners.add(path)
+        for parent in (path, *path.parents):
+            if (parent/'worker/ledger.json').is_file():
+                owners.add(parent)
+            if ((parent/'request.json').is_file() and (parent/'source/driver.py').is_file()
+                    and (parent/'input').is_dir() and (parent/'work').is_dir()):
+                frozen = {parent/'input', parent/'source'}
+                parts = path.relative_to(parent).parts
+                member = parent/parts[0] if parts else parent
+                # Filesystem identity also handles case aliases of input/source.
+                if calculation and member.exists() and any(member.samefile(p) for p in frozen):
+                    owners.update(frozen)
+                    # This job owns its writable work even when the executor
+                    # itself is hosted inside an invocation or allocation.
+                    break
+                else:
+                    owners.add(parent)
     return owners
 
 
@@ -210,13 +221,14 @@ def evidence_owners(root):
         for value in set(locations_.get(kind, {}).values()):
             path = Path(value)
             path = path if path.is_absolute() else root/path
-            owners.update(_enclosing_owners(path) if kind == 'frames' else {path})
+            owners.update(input_owners(path) if kind == 'frames' else {path})
     return owners
 
 
 def study_owners(run):
     """A selected invocation plus the actual data it reads."""
-    return _enclosing_owners(run) | evidence_owners(study_root(run))
+    root = study_root(run)
+    return input_owners(run, *evidence_owners(root))
 
 
 def task_owners(task, *, frames=True):
@@ -226,13 +238,13 @@ def task_owners(task, *, frames=True):
     locations. This inspection reads small location metadata, never state bytes.
     """
     task = Path(task)
-    owners = {task}
+    owners = input_owners(task, calculation=True)
     if frames and ((task/'frames.json').exists() or (task/'frames.json').is_symlink()):
         selected = json.loads(read_file(task, 'frames.json'))
         if not isinstance(selected, dict) or any(not isinstance(p, str) for p in selected.values()):
             raise ValueError('Invalid historical frame locations.')
         for path in set(selected.values()):
-            owners.update(_enclosing_owners(path))
+            owners.update(input_owners(path))
     return owners
 
 

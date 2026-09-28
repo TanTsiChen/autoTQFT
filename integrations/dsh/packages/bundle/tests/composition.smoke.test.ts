@@ -128,7 +128,7 @@ describe('autotqft-run composition smoke (real dsh, real bundle, real worker, sc
     }
   }, SMOKE_TIMEOUT_MS)
 
-  it('rejects historical owner destinations before creating the agent workspace or home', () => {
+  it.each(['history', 'continuation'])('rejects historical owner destinations before creating the agent workspace or home (%s)', (mode) => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-owner-isolation-'))
     const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
       { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
@@ -155,14 +155,18 @@ prepare_task(r/'model.json',r/'task',policy,
     for owner in (r/'original',r/'continued') for p in owner.rglob('*') if p.is_file()}))
 `)
       expect(prepared.status, prepared.stderr).toBe(0)
-      const owner = join(root, 'original/numerical/runs')
-      const destinations = [
-        { run: join(owner, 'nested-agent'), home: join(root, 'external-home') },
-        { run: join(root, 'external-agent'), home: join(owner, 'nested-home') },
-      ]
+      const destinations = ['original', 'original/numerical/runs'].flatMap((relative) => {
+        const owner = join(root, relative)
+        return [
+          { run: join(owner, 'nested-agent'), home: join(root, 'external-home') },
+          { run: join(root, 'external-agent'), home: join(owner, 'nested-home') },
+        ]
+      })
+      const task = join(root, mode === 'history' ? 'task' : 'original-input')
+      const context = mode === 'continuation' ? ['--numerical-context', join(root, 'continued')] : []
       for (const { run, home } of destinations) {
         const launched = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
-          '--numerical-task', join(root, 'task'), '--run-root', run, '--dsh-home', home,
+          '--numerical-task', task, ...context, '--run-root', run, '--dsh-home', home,
           '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
           '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'],
         { env: { ...process.env, AUTOTQFT_NUMERICAL_EXECUTION: undefined }, encoding: 'utf8',

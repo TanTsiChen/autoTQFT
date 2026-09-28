@@ -663,7 +663,9 @@ def prepare_task(model_path, output, policy, *, history=None, history_run=None, 
     from autotqft.realization.resource_read import checked_reader
     read_file = checked_reader()
     root = Path(output)
-    owners = storage.study_owners(history_run) if history_run is not None else set()
+    owners = storage.input_owners(model_path)
+    if history_run is not None:
+        owners.update(storage.study_owners(history_run))
     if root.resolve() == Path(model_path).resolve().parent:
         raise ValueError("Prepare a fresh directory, separate from the source.")
     storage.require_external_output(root, owners)
@@ -3922,7 +3924,7 @@ def execute():
     parser.add_argument("--output", required=True)
     args = parser.parse_args(sys.argv[2:])
     root = Path(args.output).resolve()
-    storage.require_external_output(root, {Path(args.task), Path(args.experiment_id)})
+    storage.require_external_output(root, storage.input_owners(args.task, args.experiment_id, calculation=True))
     if root.exists() or root.is_relative_to(Path(__file__).resolve().parents[3]):
         raise ValueError("Use a fresh output outside the source checkout.")
     from autotqft.dshworker import Worker
@@ -3950,7 +3952,8 @@ def execute_measurement():
     args = parser.parse_args(sys.argv[2:])
     root, source = Path(args.output).resolve(), Path(args.measurement).resolve()
     payload = json.loads(source.read_bytes())
-    owners = {source} | {source.parent/selected['directory'] for selected in payload['sources'].values()}
+    owners = storage.input_owners(source, *(source.parent/selected['directory']
+                                          for selected in payload['sources'].values()), calculation=True)
     storage.require_external_output(root, owners)
     if root.exists() or root.is_relative_to(Path(__file__).resolve().parents[3]):
         raise ValueError('Use a fresh measurement output outside the source checkout.')

@@ -886,6 +886,9 @@ The agent launcher uses the same read-only invocation check before creating
 its workspace or DSH home; waiting for worker startup would already be too late.
 The shared storage owner resolves these locations without scanning state files;
 normal consumers still validate the original scientific bindings.
+Resolve enclosures for every selected input, including the actual shared root
+of a continued study and a physical model read from an older study. A history
+argument is not required to protect the physical definition's original owner.
 Historical frame locations also protect their enclosing original invocation,
 independent archive and C job. A frame at `work/study/numerical` does not make
 its sibling directories writable: C binds the full output and frozen inputs.
@@ -903,6 +906,11 @@ research records can still be exported if that execution becomes unavailable.
 Retained-evidence isolation is separate from execution within a C job: its
 frozen input and writable work directories have their existing separate roles.
 The stage still writes its own outputs and validates its selected inputs.
+When a calculation consumes frozen C inputs, protect the complete `input/`
+and `source/` directories and retain that job's writable `work/`. Its execution
+boundary ends at that C job even when the pool is hosted inside an invocation;
+it must not inherit a blanket prohibition on its own work directory. Consuming
+retained C output for an independent task or export protects the entire producer.
 
 A C job becomes a location dependency when accepted for submission or
 reconnection, including while prepared, queued, running or pending collection.

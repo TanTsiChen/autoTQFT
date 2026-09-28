@@ -12,6 +12,8 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
+import shutil
+import tempfile
 
 import jsonschema
 
@@ -21,6 +23,7 @@ from autotqft.realization.lattice_task import (
     binding, definition_or_source_defects, freeze_task, json_text, read_proposal_check, read_task, REFERENCES)
 from autotqft.realization.numerical_input import prepare_numerical_input
 from autotqft.realization.resource_read import read_file
+from autotqft.realization import numerical_storage as storage
 
 
 def reopen_research(root, references):
@@ -82,6 +85,7 @@ def reopen_proposal(run, revision, category_root):
 def reopen_experiment_jobs(root, ledger, experiments, physical, files):
     """Join each collected experiment to its original complete C output."""
     from autotqft.realization.numerical_program import encoded, mps_input_references
+    from autotqft.realization.numerical_jobs import retained_task_bindings, measurement_stages
     owners = {}
     for key, job in ledger.get("jobs", {}).items():
         measurement = 'measurement_request' in job
@@ -93,18 +97,23 @@ def reopen_experiment_jobs(root, ledger, experiments, physical, files):
         provenance = json.loads(raw)
         if not {"execution_result_binding", "execution_request_binding"} <= set(provenance):
             raise ValueError("A collected experiment lost its original provenance.")
-        source = root / "executions" / key
-        result = json.loads(read_file(source, "execution-result.json", provenance["execution_result_binding"]))
-        request = json.loads(read_file(source, "execution-request.json", provenance["execution_request_binding"]))
+        succeeded = job['state'] == 'SUCCEEDED'
+        source, request_path, result_path, input_path = storage.collection(
+            root, key, measurement=measurement, succeeded=succeeded)
+        result = json.loads(read_file(result_path.parent, result_path.name, provenance['execution_result_binding']))
+        request = json.loads(read_file(request_path.parent, request_path.name, provenance['execution_request_binding']))
+        if key in storage.locations(root).get('sources', {}):
+            source_snapshot = storage.locate(root, 'sources', key, '')
+            storage.check_sources(source_snapshot, request)
         if (job["request"] != provenance["execution_request_binding"] or job["request"] != result["request"] or
                 job["collection"] != provenance["execution_result_binding"] or job["state"] != result["state"] or
                 request["job"] != job["job"]):
             raise ValueError("A numerical experiment changed its execution identity or outcome.")
-        expected_inputs = {"task/" + name: ref for name, ref in ledger["input_bindings"].items()}
+        task_bindings = retained_task_bindings(request, ledger['input_bindings'])
+        expected_inputs = dict(task_bindings)
         if measurement:
-            from autotqft.realization.numerical_jobs import MEASUREMENT_STAGES
-            payload = json.loads(read_file(source, 'measurement-input.json', provenance['measurement_input_binding']))
-            if (request['stages'] != MEASUREMENT_STAGES or payload['request'] != job['measurement_request'] or
+            payload = json.loads(read_file(input_path.parent, input_path.name, provenance['measurement_input_binding']))
+            if (not measurement_stages(request['stages']) or payload['request'] != job['measurement_request'] or
                     payload['ledger']['input_bindings'] != ledger['input_bindings']):
                 raise ValueError('A collected measurement changed its original request or context.')
             expected_inputs['measurement.json'] = provenance['measurement_input_binding']
@@ -132,6 +141,8 @@ def reopen_experiment_jobs(root, ledger, experiments, physical, files):
                             raise ValueError('A measurement archive changed its original files.')
                 expected_inputs.update({selected['directory']+'/'+name: ref for name, ref in selected['files'].items()})
         else:
+            if not {'task/model.json', 'task/policy.json'} <= task_bindings.keys():
+                raise ValueError('The solve lost its original physical inputs.')
             experiment_id = experiments[key]
             document = json.loads(read_file(root, experiment_id["model"]["resource"], experiment_id["model"]))
             expected_inputs["experiment.json"] = binding(encoded({"document": document, "request": experiment_id}))
@@ -140,20 +151,21 @@ def reopen_experiment_jobs(root, ledger, experiments, physical, files):
         if {name.removeprefix("input/"): ref for name, ref in request["files"].items() if name.startswith("input/")} != expected_inputs:
             raise ValueError("The job's original request differs from this experiment or research input.")
         succeeded = result["state"] == "SUCCEEDED"
-        output_root = source if succeeded else source / "work"
+        output_root = source
         prefix = 'measurement/' if measurement else 'study/'
         for name, ref in result["outputs"].items():
             if succeeded and not name.startswith(prefix):
                 raise ValueError("Unexpected successful numerical output.")
-            read_file(output_root, name.removeprefix(prefix) if succeeded else name, ref, check_only=True)
+            storage.check_output(output_root, name.removeprefix(prefix) if succeeded else name, ref)
         retained = set()
         for path in output_root.rglob("*"):
             if path.is_symlink() or not (path.is_file() or path.is_dir()):
                 raise ValueError("A collected experiment contains linked or special output.")
             name = path.relative_to(output_root).as_posix()
-            metadata = {"execution-result.json", "execution-request.json"} | ({'measurement-input.json'} if measurement else set())
+            metadata = {"execution-result.json", "execution-request.json", 'numerical/'+storage.STATE_RETENTION} | ({'measurement-input.json'} if measurement else set())
             if path.is_file() and (not succeeded or name not in metadata):
                 retained.add(prefix + name if succeeded else name)
+        retained.update(prefix+name if succeeded else name for name in storage.declared_output_omissions(output_root))
         if retained != set(result["outputs"]):
             raise ValueError("A collected experiment lost or added original outputs.")
         if measurement:
@@ -177,7 +189,7 @@ def reopen_experiment_jobs(root, ledger, experiments, physical, files):
             original = json.loads(read_file(source, "worker/ledger.json"))["numerical_study"]
             if (provenance["ledger_binding"] != reopened["ledger_binding"] or
                     provenance["completion_binding"] != reopened["computation"] or
-                    original["input_bindings"] != ledger["input_bindings"] or
+                    original['input_bindings'] != {k.removeprefix('task/'): v for k, v in task_bindings.items()} or
                     original["runs"] != [record] or len(original["plans"]) != 1 or
                     json.loads(reopened["files"][original["plans"][0]["resource"]]) != experiment_id):
                 raise ValueError("The analysis changed an original experiment or its attempt accounting.")
@@ -197,7 +209,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
     """
     if stage not in {"analysis", "computation", "research"}:
         raise ValueError("Unknown numerical reopening stage.")
-    root = Path(run) / "numerical"
+    root = storage.study_root(run)
     ledger_raw = read_file(run, "worker/ledger.json")
     worker = json.loads(ledger_raw)
     ledger = worker["numerical_study"]
@@ -235,7 +247,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
                 execution["request"] != result["request"] or execution["state"] != result["state"] or
                 execution["collection"] != provenance["execution_result_binding"]):
             raise ValueError("The analysis execution record differs from its collected result.")
-        operational_files = {"execution-result.json"}
+        operational_files = {"execution-result.json", "numerical/"+storage.STATE_RETENTION}
         # Older collections did not retain the request. Check their existing
         # bindings without inventing a separately verified historical job ID.
         if "execution_request_binding" in provenance:
@@ -249,7 +261,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         for name, ref in result["outputs"].items():
             if not name.startswith("study/"):
                 raise ValueError("Unexpected output in the fixed numerical study job.")
-            read_file(source_run, name.removeprefix("study/"), ref, check_only=True)
+            storage.check_output(source_run, name.removeprefix("study/"), ref)
         retained_names = set()
         for path in source_run.rglob("*"):
             if path.is_symlink() or not (path.is_file() or path.is_dir()):
@@ -257,6 +269,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
             name = path.relative_to(source_run).as_posix()
             if path.is_file() and name not in operational_files:
                 retained_names.add("study/" + name)
+        retained_names.update("study/"+name for name in storage.declared_output_omissions(source_run))
         if retained_names != set(result["outputs"]):
             raise ValueError("The copied computation differs from its complete collected inventory.")
         original = json.loads(read_file(source_run, "worker/ledger.json"))["numerical_study"]
@@ -268,7 +281,9 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         name = ref["resource"]
         if name.startswith('history/'):
             if name.endswith(('.npz', '.h5')):
-                read_file(root, name, ref, check_only=True)
+                _, study, relative = name.split('/', 2)
+                owner = storage.frame_root(root, 'history/'+study+'/'+relative.split('/')[1])
+                storage.check_array(owner, {**ref, "resource": relative})
                 return None
             raw = files.get(name)
             if raw is None or binding(raw) != {k: ref[k] for k in ('sha256', 'byte_count')}:
@@ -278,7 +293,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         if name.startswith("runs/"):
             owner = job_roots.get(name.split("/")[1], owner)
         if name.endswith((".npz", ".h5")):
-            read_file(owner, name, ref, check_only=True)
+            storage.check_array(owner, ref)
             raw_arrays.append(deepcopy(ref))
             return None
         raw = read_file(owner, name, ref)
@@ -380,27 +395,24 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         raise ValueError("Frozen analysis must bind every attempted run, in order.")
     from autotqft.realization.numerical_program import read_derived
     read_derived(analysis, ledger, read, ledger["input_bindings"], history=history)
-    for field, directory in (("measurements", "measurements"), ("size_analyses", "size-analyses"),
-                             ('sector_analyses', 'sector-analyses')):
-        path = root / directory
-        present = {directory + "/" + p.name for p in path.iterdir()} if path.exists() else set()
-        if present != {ref["resource"] for ref in ledger.get(field, [])}:
-            raise ValueError("A requested numerical observation or analysis is missing from its accounting.")
-    runs_root = data_root / "runs"
-    recorded_directories = ({p.name for p in runs_root.iterdir() if p.is_dir()} if runs_root.exists() else set()) | set(job_roots)
-    if recorded_directories != set(attempts):
-        raise ValueError("A numerical attempt directory is missing from the frozen accounting.")
-    if stage == "research":
-        directory = root / "plans"
-        present = {p.name for p in directory.iterdir()} if directory.exists() else set()
-        if present != set(experiments):
-            raise ValueError("Unfinished experiment files differ from their checkpoint accounting.")
-        jobs_directory = root / "jobs"
-        present = {p.stem for p in jobs_directory.iterdir()} if jobs_directory.exists() else set()
-        if present != {key for key, job in ledger.get("jobs", {}).items() if job.get("collection")}:
-            raise ValueError("Unfinished collection files differ from their checkpoint accounting.")
-        if (root / "analysis.json").exists() or (root / "computation.json").exists():
-            raise ValueError("Unfinished research has an uncheckpointed terminal result.")
+    # The ledger is the accepted view. Later invocations share these original
+    # files, and an interrupted write can leave an unaccepted output. Neither
+    # changes this checkpoint or makes an otherwise complete record unreadable.
+    if stage != 'research':
+        for field, directory in (('measurements', 'measurements'), ('size_analyses', 'size-analyses'),
+                                 ('sector_analyses', 'sector-analyses')):
+            path = root/directory
+            present = {directory+'/'+p.name for p in path.iterdir()} if path.exists() else set()
+            if present != {ref['resource'] for ref in ledger.get(field, [])}:
+                raise ValueError('A frozen numerical observation is missing from its accounting.')
+        path = data_root/'runs'
+        present = ({p.name for p in path.iterdir() if p.is_dir()} if path.exists() else set()) | set(job_roots)
+        if present != set(attempts):
+            raise ValueError('A numerical attempt directory is missing from the frozen accounting.')
+    local_arrays = {entry["arrays"]["resource"]: entry["arrays"] for entry in ledger["runs"] if entry.get("arrays")}
+    for name, ref in storage.omitted_arrays(data_root).items():
+        if name not in local_arrays or ref != {k: local_arrays[name][k] for k in ("sha256", "byte_count")}:
+            raise ValueError("State retention refers to an unrecorded array.")
     return {"files": files, "raw_arrays": raw_arrays, "ledger_binding": binding(ledger_raw),
             "input_bindings": ledger["input_bindings"], "plans": ledger["plans"], "analysis": ledger["analysis"],
             "runs": refs, "attempts": [{"plan": r["plan"], "status": r["status"]} for r in ledger["runs"]],
@@ -410,6 +422,135 @@ def reopen_numerical(run, physical, *, stage="analysis"):
             **({"computation": ledger["computation"]} if stage == "computation" else {}),
             **{key: deepcopy(ledger[key]) for key in ("measurements", "size_analyses", "sector_analyses", "jobs") if key in ledger},
             **({"source_computation": source_ref} if source_ref else {})}
+
+
+def export_numerical(run, output, physical, *, stage='analysis', retain_states=None):
+    """Export complete scientific records and an explicit selection of state payloads.
+
+    None retains every available state; [] creates a results-only archive.
+    Other selections use the existing experiment IDs, including historical IDs.
+    Original owners are never modified. Reopen the independent export before
+    retiring them, after their consumers and active jobs have finished.
+    """
+    from autotqft.realization.resource_read import copy_file
+    root, output = storage.study_root(run), Path(output).absolute()
+    owners = {root.resolve(), Path(run).resolve()}
+    # Referenced C outputs, sources and history are also original owners. A
+    # nested destination is not independent and can recursively copy itself.
+    for kind in ('jobs', 'sources', 'frames'):
+        for key in storage.locations(root).get(kind, {}):
+            owners.add(storage.locate(root, kind, key, '').resolve())
+    if (output.exists() or output.is_symlink() or
+            any(output.resolve().is_relative_to(owner) for owner in owners)):
+        raise ValueError('Export to a fresh directory outside all original numerical owners.')
+    study = reopen_numerical(run, physical, stage=stage)
+    ledger_path = Path(run)/'worker/ledger.json'
+    ledger = json.loads(read_file(ledger_path.parent, ledger_path.name))['numerical_study']
+    if retain_states is not None and any(not job.get('collection') for job in ledger.get('jobs', {}).values()):
+        raise ValueError('Collect pending jobs before selecting states for retirement.')
+    # Each public state has one source owner and one location in the export.
+    arrays = {}
+    for ref in study['raw_arrays']:
+        key = ref['resource'].split('/')[1]
+        if study.get('source_computation'):
+            owner, target = root/'computation/numerical', Path('numerical/computation/numerical')
+        elif ledger.get('jobs', {}).get(key, {}).get('collection'):
+            owner = storage.collection(root, key)[0]/'numerical'
+            target = Path('numerical/executions')/key/'numerical'
+        else:
+            owner, target = root, Path('numerical')
+        arrays[key] = (owner, target, ref)
+    history = json.loads(study['files']['inputs/history.json']) if 'inputs/history.json' in study['files'] else None
+    history_sources = storage.frame_sources(root, history) if history else {}
+    if history:
+        for key, refs in storage.frame_references(history).items():
+            if key in history_sources:
+                if len(refs) != 1:
+                    raise ValueError('Expected one state archive per historical experiment.')
+                arrays[key] = (history_sources[key], Path('numerical/history')/key.split('/')[1], refs[0])
+    available = {key for key, (owner, _, ref) in arrays.items() if storage.check_array(owner, ref)}
+    if retain_states is None:
+        selected = available
+    else:
+        if (not isinstance(retain_states, (list, tuple, set)) or
+                any(not isinstance(key, str) for key in retain_states) or
+                len(set(retain_states)) != len(retain_states)):
+            raise ValueError('Select unique experiment IDs for state retention.')
+        selected = set(retain_states)
+        if not selected <= available:
+            raise ValueError('Requested retained states are unavailable: '+', '.join(sorted(selected-available)))
+    omitted = {target/ref['resource']: ref for key, (_, target, ref) in arrays.items() if key not in selected}
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='.numerical-export-', dir=output.parent) as temporary:
+        destination = Path(temporary)/'study'
+        target = destination/'numerical'
+        target.mkdir(parents=True)
+
+        def retain(source, path):
+            path = Path(path)
+            relative = path.relative_to(destination)
+            # Do not copy large arrays merely to delete them afterward.
+            if relative in omitted or path.name == storage.STATE_RETENTION:
+                return str(path)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            copy_file(source, path)
+            return str(path)
+
+        retain(ledger_path, destination/'worker/ledger.json')
+        for name in study['files']:
+            if not name.startswith('history/') and (root/name).is_file():
+                retain(root/name, target/name)
+        for ref in study['raw_arrays']:
+            if (root/ref['resource']).is_file():
+                retain(root/ref['resource'], target/ref['resource'])
+        if study.get('source_computation'):
+            shutil.copytree(root/'computation', target/'computation', copy_function=retain)
+        source_owners = {}
+        for key, job in ledger.get('jobs', {}).items():
+            if not job.get('collection'):
+                continue
+            measurement, succeeded = 'measurement_request' in job, job['state'] == 'SUCCEEDED'
+            source, request, result, inputs = storage.collection(root, key, measurement=measurement, succeeded=succeeded)
+            owner = target/'executions'/key
+            shutil.copytree(source, owner if succeeded else owner/'work', copy_function=retain)
+            for original, name in ((request, 'execution-request.json'), (result, 'execution-result.json')):
+                if not (owner/name).exists():
+                    retain(original, owner/name)
+            if measurement and not (owner/'measurement-input.json').exists():
+                retain(inputs, owner/'measurement-input.json')
+            # Source is small and scientifically useful. An independent result
+            # should retain actual code, not just hashes pointing into a retired pool.
+            source_snapshot = None
+            original_job = storage.locations(root).get('jobs', {}).get(key)
+            if original_job is not None:
+                source_snapshot = storage.locate(root, 'jobs', key, '')/'source'
+            elif key in storage.locations(root).get('sources', {}):
+                source_snapshot = storage.locate(root, 'sources', key, '')
+            if source_snapshot is not None:
+                frozen_request = json.loads(request.read_bytes())
+                storage.check_sources(source_snapshot, frozen_request)
+                shutil.copytree(source_snapshot, target/'sources'/key, copy_function=copy_file)
+                storage.check_sources(target/'sources'/key, frozen_request)
+                source_owners[key] = 'sources/'+key
+        if history:
+            storage.retain_frames(target, history, history_sources, retain_states=selected)
+        if source_owners:
+            storage.write_json(target/'storage.json', {**storage.locations(target), 'sources': source_owners})
+        declarations = {}
+        for key, (_, owner, ref) in arrays.items():
+            if key not in selected and not key.startswith('history/'):
+                declarations.setdefault(owner, {})[ref['resource']] = {k: ref[k] for k in ('sha256', 'byte_count')}
+        for owner, refs in declarations.items():
+            storage.write_json(destination/owner/storage.STATE_RETENTION, {'omitted_arrays': refs})
+        checked = reopen_numerical(destination, physical, stage=stage)
+        if checked != study:
+            raise ValueError('The exported study changed its accepted scientific results.')
+        if output.exists() or output.is_symlink():
+            raise FileExistsError(output)
+        destination.rename(output)
+    return {'ledger_binding': study['ledger_binding'], 'output': str(output),
+            'retained_states': sorted(selected), 'omitted_states': sorted(set(arrays)-selected),
+            'omitted_state_bytes': sum(ref['byte_count'] for key, (_, _, ref) in arrays.items() if key not in selected)}
 
 
 COMPARISON_BRIEF = """# Compare a frozen finite numerical study with its proposed target
@@ -964,7 +1105,7 @@ def prepare_initial_task(output, *, policy, proposal_run, revision, checks,
     model = Path(proposal_run) / "lattice/revisions" / revision / "model.json"
     history = None
     if previous_numerical_run is not None:
-        old_physical = json.loads(read_file(Path(previous_numerical_run) / "numerical", "inputs/model.json"))
+        old_physical = json.loads(read_file(storage.study_root(previous_numerical_run), 'inputs/model.json'))
         numerical = reopen_numerical(previous_numerical_run, old_physical)
         history = (blind_history if target_blind else study_history)(numerical, proposal["physical"])
         route["previous_numerical_binding"] = numerical["ledger_binding"]
@@ -1108,7 +1249,7 @@ def reopen_followup(preparation, numerical_run):
     """Check that a prepared initial/continuing transition reached a frozen study."""
     if preparation.get("status") != "numerical_input_ready" or not preparation.get("task_created"):
         raise ValueError("This research decision did not create a numerical task.")
-    raw = read_file(Path(numerical_run) / "numerical", "inputs/model.json",
+    raw = read_file(storage.study_root(numerical_run), "inputs/model.json",
                     preparation["input_bindings"]["model.json"])
     study = reopen_numerical(numerical_run, json.loads(raw))
     supplied = {k: v for k, v in study["input_bindings"].items() if k != "first-round.json"}

@@ -81,6 +81,26 @@ def comparison_args(worker=None):
 
 
 class StudyHandoffTest(unittest.TestCase):
+    def test_results_only_numerical_archive_reaches_comparison_and_feedback(self):
+        physical = self.numerical.numerical_session.document
+        expected = handoff.reopen_numerical(self.numerical.run_root, physical)
+        archive = self.root/'numerical-results'
+        handoff.export_numerical(self.numerical.run_root, archive, physical, retain_states=[])
+        self.assertFalse(list(archive.rglob('*.npz')) + list(archive.rglob('*.h5')))
+        self.numerical.close()
+        hidden = self.root/'original-not-at-its-old-location'
+        self.numerical.run_root.rename(hidden)
+        comparison = self.quantity_worker(numerical_run=archive)
+        comparison.dispatch('target-comparison.assess', comparison_args(comparison))
+        comparison.checkpoint()
+        handoff.reopen_comparison(comparison.run_root)
+        handoff.prepare_feedback_task(self.root/'results-feedback', comparison_run=comparison.run_root)
+        author = Worker(self.root/'results-author', 'lattice-proposal', lattice_task=self.root/'results-feedback')
+        self.addCleanup(author.close)
+        guidance = author.dispatch('lattice-proposal.describe', {})['response_guidance']
+        self.assertIn('inputs/comparison.json', guidance['previous']['feedback_resources'])
+        self.assertEqual(handoff.reopen_numerical(archive, physical), expected)
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

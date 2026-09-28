@@ -806,6 +806,90 @@ Use isolated fault injection, not changes to the user's
 network or accounts. Mock lifecycle tests do not qualify a real scheduler;
 exercise the selected backend before any long numerical launch.
 
+## Numerical result and state lifecycle
+
+Scientific result records and reusable state payloads have different lifetimes.
+Retain the physical model, geometry/basis/JW conventions, selected parameters,
+energies, numerical quality and spectral-coverage evidence, measurements,
+analysis and negative outcomes needed to support the scientific conclusion.
+An ED eigenvector archive or native MPS remains useful for new measurements,
+state/subspace comparisons, solver initial states and independent rechecks.
+Its retention depends on those uses, observed recomputation cost and storage
+size. Neither fast computation nor a large file alone decides disposal. There
+is no automatic age, walltime, size or memory-estimate deletion rule.
+
+`study_handoff.export_numerical(run, output, physical, stage=..., retain_states=...)`
+publishes an independent archive of the complete accepted scientific results:
+
+- `retain_states=None` retains every currently available state.
+- A list of existing experiment IDs retains those states. Historical IDs such
+  as `history/s0001/p0001` use the same selection rule.
+- `retain_states=[]` retains results without state arrays. All pending jobs
+  must first be collected before making an explicit retention selection.
+
+The destination must be outside the study and every referenced original owner,
+including C outputs, source snapshots and historical frames. Check canonical
+paths before creating staging directories, so aliases cannot produce a nested
+export or recursive copying.
+
+The exporter validates the original results and supplied states before making
+the selection, copies retained arrays directly, and reopens the destination
+before publication. It never copies an omitted array merely to delete it.
+Missing or corrupt supplied states are errors even when the requested output
+is results-only. Re-exporting an already valid results-only archive preserves
+its explicit omissions; requesting an absent state cannot recreate it.
+
+The small `state-retention.json` records intentional packaging omissions with
+the original array bindings. It changes no experiment, measurement or scientific
+claim. A missing retained payload remains evidence loss. Results-only readers
+check the complete records and declared omissions; an operation requiring a
+state refuses if that state was not retained. `describe` exposes current and
+historical frame availability. New measurements and MPS warm starts still use
+the ordinary bound state readers, never a substitute reconstructed from a
+summary. Re-solving a degenerate Hamiltonian may choose a different eigenbasis:
+old MES coefficients cannot simply be applied to that new frame.
+
+The original owners remain untouched by export. After receiving the independent
+archive, the creator may retire an old working owner only when its active jobs
+and other consumers have finished or moved to an appropriate independent copy.
+Export is not automatic cleanup authorization. In particular, a pending C job
+still requires its original connection and pool. Archiving its accepted study
+records does not migrate the execution. A completed results-only archive can
+supply history for further spectral/measurement analysis or new experiments;
+it cannot supply omitted state payloads. Completed scientific records remain
+immutable.
+
+Ordinary research continuation keeps one study owner and a fresh invocation
+checkpoint, rather than copying the numerical tree. A process-held writer lock
+prevents concurrent mutation; occupied invocation roots and stale checkpoints
+are rejected before handover. Writes publish atomically. Unaccepted interrupted
+writes stay separate from accepted evidence for scoped diagnosis. A calculation
+receives its selected scientific dependencies, not the whole observation
+catalogue. C collection validates original output before retaining its location.
+An independent export removes that location dependency for collected results.
+It also retains available original C source snapshots and checks them against
+the existing execution request. Registered source snapshots cannot disappear
+silently. Older archives containing only source bindings do not acquire a
+claim that their original code was recovered. Direct in-process experiments
+still require their creator to retain recoverable actual source and environment
+information at work-unit closeout.
+
+Scientific correctness determines required execution isolation. Numerical jobs
+retain independent source/input snapshots and private writable outputs; agent
+invocations retain separate contexts. Compatible, stable dependency installations
+may be shared. Create an independent runtime when correctness requires it,
+regardless of disk savings. Private filesystem clones may reduce duplicate
+storage; ordinary copies are the fallback. Neither hardlinks nor reduced
+precision replace isolation. All physical numerical arrays remain `float64` or
+`complex128` as required by the represented action.
+
+Large state arrays and scientific JSON payloads deserve size/lifetime review;
+small source, binding and diagnostic records should not be sacrificed to save
+negligible space. Required states for convergence, finite-size comparison or
+future measurements are distinct from duplicate transport copies. This boundary
+adds no global garbage collector, retention scheduler, scientific stopping rule
+or category/lattice-proposer storage policy.
+
 ## Separate numerical session
 
 [`numerical_program`](../../prototype/autotqft/realization/numerical_program.py)

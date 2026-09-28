@@ -78,6 +78,13 @@ class Worker:
             self.numerical_session = Session(self.run_root, numerical_task, execution=numerical_execution,
                                              context=numerical_context)
             self.ledger["numerical_study"] = self.numerical_session.ledger
+            # Commit writer handover before accepting any new research request.
+            # Subsequent checkpoints atomically replace this one ledger file.
+            try:
+                self.checkpoint()
+            except BaseException:
+                self.close()
+                raise
         if program == "proposal-check":
             from autotqft.realization.proposal_check_program import Session
             self.check_session = Session(self.run_root, check_task)
@@ -150,12 +157,24 @@ class Worker:
         """Write the on-disk ledger after every request; the manifest falls back to it."""
         if self.run_root is None:
             return
+        if self.program == 'numerical-study':
+            from autotqft.realization import numerical_storage as storage
+            session = self.numerical_session
+            if session._writer.closed:
+                raise ValueError('The numerical writer has been released.')
+            storage.checkpoint(session.root, self.run_root,
+                (json.dumps({"authority": AUTHORITY, **self.ledger}, sort_keys=True, indent=1)+'\n').encode('utf-8'))
+            return
         directory = self.run_root / "worker"
         directory.mkdir(parents=True, exist_ok=True)
         staged = directory / "ledger.json.tmp"
         staged.write_text(json.dumps({"authority": AUTHORITY, **self.ledger}, sort_keys=True, indent=1) + "\n",
                           encoding="utf-8")
         os.replace(staged, directory / "ledger.json")
+
+    def close(self):
+        if self.program == 'numerical-study':
+            self.numerical_session.close()
 
     def validate_run_manifest(self, params):
         """Check a run manifest against the committed `autotqft-dsh-run@v1` contract before it is written.
@@ -257,6 +276,7 @@ def serve(stdin=sys.stdin, stdout=sys.stdout):
             continue
         if method == "shutdown":
             worker.checkpoint()
+            worker.close()
             _emit(stdout, {"jsonrpc": "2.0", "id": request_id, "result": {"ok": True}})
             return 0
         try:
@@ -278,6 +298,7 @@ def serve(stdin=sys.stdin, stdout=sys.stdout):
         worker.checkpoint()
         _emit(stdout, reply)
     worker.checkpoint()
+    worker.close()
     return 0
 
 

@@ -1598,20 +1598,20 @@ class NumericalProgramTest(unittest.TestCase):
         root = self.root / "input"
         (root / "category.json").write_text("{}")
         with self.assertRaisesRegex(ValueError, "only"):
-            numerical.Session(self.root / "run", root)
+            numerical.Session(self.root / "invalid-input-run", root)
         (root / "category.json").unlink()
         (root / "model.json").unlink()
         (root / "model.json").symlink_to(self.source)
         with self.assertRaisesRegex(ValueError, "regular"):
-            numerical.Session(self.root / "run", root)
+            numerical.Session(self.root / "invalid-input-run", root)
         (root / "model.json").unlink()
         (root / "model.json").hardlink_to(self.source)
         with self.assertRaisesRegex(ValueError, "regular"):
-            numerical.Session(self.root / "run", root)
+            numerical.Session(self.root / "invalid-input-run", root)
         (root / "model.json").unlink()
         (root / "model.json").write_bytes(self.source.read_bytes())
         with self.assertRaisesRegex(ValueError, "physical-only"):
-            numerical.Session(self.root / "run", root)
+            numerical.Session(self.root / "invalid-input-run", root)
 
     def test_observation_allocation_excludes_the_unused_dense_hamiltonian(self):
         import zipfile
@@ -1651,7 +1651,8 @@ class NumericalProgramTest(unittest.TestCase):
         self.worker.checkpoint()
         original = self.worker
         original_files = {str(p.relative_to(original.run_root)): hashlib.sha256(p.read_bytes()).hexdigest()
-                          for p in original.run_root.rglob("*") if p.is_file()}
+                          for p in original.run_root.rglob("*") if p.is_file() and p.name != 'storage.json'}
+        original.close()
         with patch.object(dense, "solve", side_effect=AssertionError("No solve on restoration")), \
              patch.object(low_energy, "solve_iterative", side_effect=AssertionError("No solve on restoration")):
             self.worker = Worker(self.root / "continued", "numerical-study", numerical_task=self.root / "input",
@@ -1671,30 +1672,44 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertEqual(len(reopened["runs"]), 2)
         self.assertEqual(len(reopened["measurements"]), 2)
         self.assertEqual(len(reopened["size_analyses"]), 1)
-        self.assertEqual(original_files, {str(p.relative_to(original.run_root)): hashlib.sha256(p.read_bytes()).hexdigest()
-                                         for p in original.run_root.rglob("*") if p.is_file()})
+        self.assertEqual(original_files, {name: hashlib.sha256((original.run_root/name).read_bytes()).hexdigest()
+                                         for name in original_files})
+        self.assertEqual(session.root, original.numerical_session.root)
+        self.assertFalse((self.worker.run_root/'numerical').exists())
+        self.assertEqual(len(reopen_numerical(original.run_root, session.document, stage='research')['runs']), 1)
 
-    def test_context_refuses_changed_policy_or_uncheckpointed_work(self):
+    def test_context_refuses_changed_policy_and_recovers_uncheckpointed_writes(self):
         experiment_id = self.call("create_experiment", shape=[1, 1], reason="Retained initial choice.")
         self.worker.checkpoint()
         numerical.prepare_task(self.source, self.root / "changed-input", {**POLICY, "max_runs": 4})
-        with self.assertRaisesRegex(ValueError, "original physical task"):
-            Worker(self.root / "changed", "numerical-study", numerical_task=self.root / "changed-input",
-                   numerical_context=self.worker.run_root)
         self.call("run", experiment_id=experiment_id["experiment_id"])
-        # Simulate loss before this synchronous result's ledger checkpoint.
-        with self.assertRaisesRegex(ValueError, "attempt directory"):
+        with self.assertRaisesRegex(ValueError, "active writer"):
             Worker(self.root / "incomplete", "numerical-study", numerical_task=self.root / "input",
                    numerical_context=self.worker.run_root)
+        # Simulate process loss before this synchronous result's checkpoint.
+        previous = self.worker.run_root
+        self.worker.close()
+        with self.assertRaisesRegex(ValueError, "original physical task"):
+            Worker(self.root / "changed", "numerical-study", numerical_task=self.root / "changed-input",
+                   numerical_context=previous)
+        self.worker = Worker(self.root/'recovered', 'numerical-study', numerical_task=self.root/'input',
+                             numerical_context=previous)
+        self.assertEqual(self.worker.numerical_session.runs, {})
+        self.call('run', experiment_id=experiment_id['experiment_id'])
         self.worker.checkpoint()
         self.call("measure", experiment_id=experiment_id["experiment_id"], kind="local", qs=[1], factor_indices=[0], pairs=[],
                   memory_bytes=2**29, reason="Observation interrupted before checkpoint.")
-        with self.assertRaisesRegex(ValueError, "observation or analysis is missing"):
-            Worker(self.root / "incomplete-observation", "numerical-study", numerical_task=self.root / "input",
-                   numerical_context=self.worker.run_root)
+        previous = self.worker.run_root
+        self.worker.close()
+        self.worker = Worker(self.root/'recovered-observation', 'numerical-study', numerical_task=self.root/'input',
+                             numerical_context=previous)
+        self.assertEqual(self.worker.numerical_session.ledger.get('measurements', []), [])
+        self.call('measure', experiment_id=experiment_id['experiment_id'], kind='local', qs=[1], factor_indices=[0], pairs=[],
+                  reason='Repeat the unaccepted measurement, retaining the interrupted output for review.')
         self.worker.checkpoint()
         self.call("analyze", observations="Frozen evidence.", limitations="Finite instance.", next_questions="Fresh blind history.")
         self.worker.checkpoint()
+        self.worker.close()
         with self.assertRaisesRegex(ValueError, "unfinished research"):
             Worker(self.root / "frozen", "numerical-study", numerical_task=self.root / "input",
                    numerical_context=self.worker.run_root)
@@ -1720,7 +1735,7 @@ class NumericalProgramTest(unittest.TestCase):
         original = turn("errors-original", [("read", {"resource": "unprovided"}),
             ("create_experiment", {"shape": [1, 1], "reason": "Retain one finite experiment."})])
         before = {p.relative_to(original): hashlib.sha256(p.read_bytes()).hexdigest()
-                  for p in original.rglob("*") if p.is_file()}
+                  for p in original.rglob("*") if p.is_file() and p.name != 'storage.json'}
         physical = self.worker.numerical_session.document
         initial = reopen_numerical(original, physical, stage="research")["request_errors"]
         self.assertEqual(len(initial), 1)
@@ -1735,8 +1750,7 @@ class NumericalProgramTest(unittest.TestCase):
                          "limitations": "No bulk conclusion.", "next_questions": "Other sizes."})], continued)
         self.assertEqual(reopen_numerical(final, physical)["request_errors"], inherited)
         self.assertEqual(json.loads((final / "worker/ledger.json").read_bytes())["errors"], [])
-        self.assertEqual(before, {p.relative_to(original): hashlib.sha256(p.read_bytes()).hexdigest()
-                                 for p in original.rglob("*") if p.is_file()})
+        self.assertEqual(before, {name: hashlib.sha256((original/name).read_bytes()).hexdigest() for name in before})
 
     def test_large_read_remains_complete_through_explicit_pages(self):
         content = "\x01" * (numerical.PAGE_CHARACTERS + 10)
@@ -1764,6 +1778,7 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertEqual((budget['committed_runs'], budget['remaining_runs'], budget['preflight_nonresults']), (0, 1, 3))
         self.worker.checkpoint()
         previous = self.worker.run_root
+        self.worker.close()
         self.worker = Worker(self.root / 'replanned-run', 'numerical-study', numerical_task=task,
                              numerical_context=previous)
         self.assertEqual(self.call('guide')['experiment_budget'], budget)
@@ -3001,13 +3016,11 @@ class HistoricalFrameTest(unittest.TestCase):
         next_worker = self.followup('tamper')
         self.measure(next_worker)
         self.freeze(next_worker)
-        array = next_worker.numerical_session.root/'history/s0001/runs/p0001/arrays.npz'
+        array = numerical.retained_path(next_worker.numerical_session, 'history/s0001/p0001')/'runs/p0001/arrays.npz'
         raw = array.read_bytes()
         array.write_bytes(raw[:-1]+bytes([raw[-1]^1]))
         with self.assertRaises(ValueError):
             reopen_numerical(next_worker.run_root, next_worker.numerical_session.document)
-        prepared = self.root/'tamper-input/frames/s0001/runs/p0001/arrays.npz'
-        prepared.write_bytes(array.read_bytes())
         with self.assertRaises(ValueError):
             numerical.task_inputs(self.root/'tamper-input')
 
@@ -3023,7 +3036,10 @@ class HistoricalFrameTest(unittest.TestCase):
         next_worker = self.followup('inventory')
         with self.assertRaises(WorkerRefused):
             self.measure(next_worker, experiment_id='history/s0002/p0001')
-        (self.root/'inventory-input/frames/unbound.json').write_text('{"target":4}')
+        references = self.root/'inventory-input/frames.json'
+        value = json.loads(references.read_bytes())
+        value['unbound'] = str(self.root)
+        references.write_bytes(numerical.encoded(value))
         with self.assertRaisesRegex(ValueError, 'outside the bound'):
             numerical.task_inputs(self.root/'inventory-input')
 

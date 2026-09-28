@@ -6,8 +6,52 @@ never follows paths. No category dependency, summary or scientific judgment.
 
 import hashlib
 import json
+import os
+import shutil
+import sys
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
+
+
+def _clone_file(source, destination):
+    """Try a private filesystem clone; never substitute a hard or symbolic link."""
+    if sys.platform != "darwin":
+        return False
+    import ctypes
+    clone = ctypes.CDLL(None).fclonefileat
+    clone.argtypes = (ctypes.c_int, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint32)
+    clone.restype = ctypes.c_int
+    try:
+        fd = os.open(source, os.O_RDONLY | os.O_NOFOLLOW)
+    except OSError:
+        return False
+    try:
+        # AT_FDCWD is ignored for the absolute destination. The source fd avoids
+        # following a subsequently replaced final path component.
+        return clone(fd, -2, os.fsencode(destination.absolute()), 0) == 0
+    finally:
+        os.close(fd)
+
+
+
+def copy_file(source, destination):
+    """Independently retain a regular file at a boundary requiring isolation.
+
+    A filesystem clone shares storage, not writable inodes. Ordinary files are
+    the fallback. Consumers keep their normal byte-binding checks in both cases.
+    """
+    source, destination = Path(source), Path(destination)
+    if source.is_symlink() or not source.is_file() or source.stat().st_nlink != 1:
+        raise ValueError('Retained inputs must be private regular files.')
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(destination)
+    if not _clone_file(source, destination):
+        with source.open('rb') as origin, destination.open('xb') as output:
+            shutil.copyfileobj(origin, output, length=2**20)
+            output.flush()
+            os.fsync(output.fileno())
+    return destination
+
 
 
 JSON_SELECTION = {"type": "array", "items": {"oneOf": [

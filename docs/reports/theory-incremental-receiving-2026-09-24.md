@@ -141,15 +141,17 @@ qualification covers all 426 Kac queries and the 3,848-occurrence three-source
 consumer, not external-source truth or product reproduction. No accepting
 commit or receiver integration is claimed yet.
 
-### Published baseline and pending source
+### Historical baseline and delivery snapshot
 
-The bounded sender review closes at source **`4012156e`** on
+The bounded sender review closed at source **`4012156e`** on
 `refactor/theory-matrix-closeout-20260922`, against published main
-**`5ff726a2`**. The working tree was clean at that cutoff. This packet is the
-delivery boundary, not a request to merge the development branch or a claim
-that its combined head has passed every scientific suite.
+**`5ff726a2`**. The working tree was clean at that cutoff. This section preserves
+that delivery boundary and the then-recorded receiving states, not a request to
+merge the development branch or a claim that its combined head passed every
+scientific suite. Use the [receiver quick start](#receiver-quick-start)
+for the current source, receiving order and integration state.
 
-| Scope | Actual state |
+| Scope | Historical receiving state |
 | --- | --- |
 | Implementation through `ab5a9a7b`, guidance through `447cbc15`, and the explicit-zero N correction | Independently received and published through PRs #87–#92 on `a115350a`; see the [receiver report](theory-increment-receiving-2026-09-26.md) and [publication return](#published-receiving-return--prs-8792). Closed, not a new receiving queue. |
 | Empty optional selections and actionable native failures, #93/#94 | PR #96 is merged as `5ff726a2`; both issues are closed. Its `1ce9d26b` tree passed complete ordinary G0/G1 and [independent focused review](https://github.com/TanTsiChen/autoTQFT/pull/96#issuecomment-5862349226), and the merge tree is identical. Post-merge CI passes. The original rank-15 campaign was not rerun. |
@@ -3040,10 +3042,12 @@ remain separate open states; independent useful theory work is not blocked.
 
 ## P1-R documentation clarification — 2026-09-28
 
-This local documentation batch follows theory `84c6377e`. The
+The documentation clarification is committed at **`0d3c75e1`** above theory
+`84c6377e` and is included in the current theory source. Review that commit's
+documentation delta, not just its implementation parent. The
 [inventory record](active-documentation-inventory-2026-09-24.md#p1-r-scope-and-first-release-acceptance-clarification--2026-09-28)
-states its review and nonclaims. Use the eventual documentation diff/commit
-when receiving; the implementation HEAD alone does not contain these edits.
+states the completed local review and its nonclaims. Later documentation-only
+receiving-state corrections do not add an implementation batch.
 
 Full-chain and numerical owners should review the shared
 [P1-R purpose](../../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research),

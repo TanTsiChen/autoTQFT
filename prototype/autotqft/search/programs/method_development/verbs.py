@@ -355,10 +355,11 @@ def _source_selection(params, worker, previous=None):
 
 def _text(params, key, *, required):
     value = params.get(key)
-    if value is None and not required:
+    if not required and (value is None or value == ""):
         return None
     if type(value) is not str or not value.strip():
-        _refuse("invalid_request", key + " must be a non-empty string")
+        _refuse("invalid_request", key + " must be a non-empty string" +
+                ("; omit it or use an empty string for no selection" if not required else ""))
     if len(value.encode("utf-8")) > MAX_TEXT_BYTES:
         _refuse("invalid_request", key + " exceeds %d bytes" % MAX_TEXT_BYTES)
     return value
@@ -1125,17 +1126,17 @@ def _reuse_row(worker, root_name, name, version):
     "properties": {
         "name": {"type": "string", "description": "A method of this run, or a reused method when method_root is given."},
         "version": {"type": "integer", "minimum": 1, "description": "Version to report; default the latest (required with method_root)."},
-        "method_root": {"type": "string", "description": "Only for a reused method: the authorized method root it was applied from (with its version). Omit for a method of this run."},
+        "method_root": {"type": "string", "description": "Only for a reused method: the authorized method root it was applied from (with its version). Omit or use an empty string for a method of this run."},
         "diagnose": {"type": "boolean", "description": "Read the original exact rejection to report the first failing equation (default true; diagnostic summary, not a new proof)."},
-        "report_reference": {"type": "string", "description": "Read this one research-report experiment of the selected version; its data are untrusted and never a category proof."},
+        "report_reference": {"type": "string", "description": "Read this one research-report experiment of the selected version; its data are untrusted and never a category proof. Omit or use an empty string for no report body."},
         "selected_partition": {"type": "object", "additionalProperties": False,
             "properties": {
-                "candidate_record_ids": {"type": "array", "minItems": 1, "uniqueItems": True, "items": {"type": "string"}},
+                "candidate_record_ids": {"type": "array", "uniqueItems": True, "items": {"type": "string"}},
                 "categorical_profile": {"type": "string", "enum": ["fusion_category", "braided_fusion_category"]},
                 "identity_method": {"type": "string", "enum": ["recorded_comparisons", "near_group_source"],
                     "description": "Default recorded_comparisons uses original C7 and identical subjects. Explicit near_group_source requires fusion-only canonical source-theorem parents on the same finite abelian group; no generic solve or inferred physical/novelty claim."}},
             "required": ["candidate_record_ids", "categorical_profile"],
-            "description": "Optional finite selection from this method/version: complete matrix proofs and all terminal scoped comparisons are checked before reporting classes or the next missing pair. No new category solve, global identity or coverage claim."},
+            "description": "Optional finite selection from this method/version: complete matrix proofs and all terminal scoped comparisons are checked before reporting classes or the next missing pair. Omit or supply an empty candidate_record_ids list for no partition request. No new category solve, global identity or coverage claim."},
     },
     "required": ["name"],
 })
@@ -1145,13 +1146,11 @@ def feedback(params, worker, program):
     diagnose = params.get("diagnose", True)
     if type(diagnose) is not bool:
         _refuse("invalid_request", "diagnose must be boolean")
-    report_reference = params.get("report_reference")
-    if report_reference is not None and (type(report_reference) is not str or not report_reference):
-        _refuse("invalid_request", "report_reference must select one research-report experiment")
+    report_reference = _text(params, "report_reference", required=False)
     name = params.get("name")
     if type(name) is not str or not _NAME.match(name):
         _refuse("invalid_request", "name must match ^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
-    root_name = params.get("method_root") or None  # an empty string means a method of this run
+    root_name = _text(params, "method_root", required=False)
     if root_name is not None:
         if type(root_name) is not str or type(params.get("version")) is not int:
             _refuse("invalid_request", "method_root names an authorized method root of a reused method and needs its integer version; omit it for a method of this run")
@@ -1180,15 +1179,19 @@ def feedback(params, worker, program):
         counts[row["outcome_class"]] = counts.get(row["outcome_class"], 0) + 1
         rows.append(row)
     if report_reference is not None and not any("report" in row for row in rows):
-        _refuse("invalid_request", "report_reference does not select a research report of this method/version")
+        _refuse("invalid_request", "report_reference does not select a research report of this method/version; omit it for no report body")
     selected_ids = {row.get("candidate_record_id") for row in rows} - {None}
     selection = params.get("selected_partition")
     if selection is not None:
         if (type(selection) is not dict or set(selection) - {"candidate_record_ids", "categorical_profile", "identity_method"} or
                 not {"candidate_record_ids", "categorical_profile"} <= set(selection) or
                 type(selection["candidate_record_ids"]) is not list or
+                selection["categorical_profile"] not in ("fusion_category", "braided_fusion_category") or
+                selection.get("identity_method", "recorded_comparisons") not in ("recorded_comparisons", "near_group_source") or
                 any(type(key) is not str or key not in selected_ids for key in selection["candidate_record_ids"])):
-            _refuse("invalid_request", "selected_partition must explicitly select candidate ids of this method/version and an NF/NFR profile")
+            _refuse("invalid_request", "selected_partition must select candidate ids of this method/version and an NF/NFR profile; omit it for no partition request")
+        if not selection["candidate_record_ids"]:
+            selection = None
     worker.checkpoint()
     partition = None
     if selection is not None:
@@ -1295,15 +1298,17 @@ def _read_method(root, name, version):
     "type": "object", "properties": {
         "name": {"type": "string", "description": "Method to inspect, including explicitly withdrawn research."},
         "version": {"type": "integer", "minimum": 1, "description": "Required for a prior run; defaults to latest for this run."},
-        "method_root": {"type": "string", "description": "Authorized prior root from list_methods; omit for this run."},
-        "report_reference": {"type": "string", "description": "Optionally read one recorded research report from this version; its contents remain untrusted."}},
+        "method_root": {"type": "string", "description": "Authorized prior root from list_methods; omit or use an empty string for this run."},
+        "report_reference": {"type": "string", "description": "Optionally read one recorded research report from this version; its contents remain untrusted. Omit or use an empty string for no report body."}},
     "required": ["name"],
 })
 def read_method(params, worker, program):
     """Read one method's source, helpers, rationale, lineage and recorded outcomes without execution or proof replay."""
     del program
     name = params.get("name")
-    if params.get("method_root") is not None:
+    root_name = _text(params, "method_root", required=False)
+    report_reference = _text(params, "report_reference", required=False)
+    if root_name is not None:
         root = _authorized_method_root(worker, params)
         version, ledger = params["version"], None
     else:
@@ -1344,19 +1349,18 @@ def read_method(params, worker, program):
                 row["diagnosis"] = diagnosis
         experiments.append(row)
         counts[outcome] = counts.get(outcome, 0) + 1
-    report_reference = params.get("report_reference")
     if report_reference is not None:
         record = next((row for row in experiments
                        if row["reference"] == report_reference and row["classification"] == "research_report"), None)
         if record is None:
-            _refuse("invalid_request", "report_reference does not select a research report of this method/version")
+            _refuse("invalid_request", "report_reference does not select a research report of this method/version; omit it for no report body")
         try:
             _raw, payload = _read_report(root, record)
             record["report"] = {"status": "available", "untrusted": True, "data": payload}
         except (OSError, TypeError, ValueError, RecursionError) as exc:
             record["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}
     return {"authority": AUTHORITY, "untrusted": True, "name": name, "version": version,
-            "method_root": params.get("method_root"),
+            "method_root": root_name,
             **{key: method[key] for key in ("language", "statement", "predecessor", "addresses")},
             "rationale": rationale, "rationale_unavailable": note_error,
             "concluded": original.get("concluded"), "historical_outcomes": counts, "experiments": experiments,

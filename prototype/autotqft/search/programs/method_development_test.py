@@ -978,6 +978,32 @@ def construct(p):
                 self.assertGreater(data["seconds"], 0)
                 self.assertEqual(data["claimed_verdict"], "PROVED")  # Still untrusted; no promoted field.
                 self.assertEqual(worker.ledger["validations"], [])
+                empty_partition = {"candidate_record_ids": [], "categorical_profile": "fusion_category",
+                                   "identity_method": "recorded_comparisons"}
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("reading launched a process")), \
+                        patch.object(VALIDATE, "read_matrix_partition", side_effect=AssertionError("empty selection requested proof")):
+                    for verb in ("feedback", "read_method"):
+                        for reference in ("", row["reference"]):
+                            selected = dict(request, method_root="", report_reference=reference)
+                            if verb == "feedback":
+                                selected["selected_partition"] = empty_partition
+                            VERBS.jsonschema.validate(selected, getattr(VERBS, verb).parameters)
+                            view = _call(worker, verb, selected)
+                            self.assertEqual("report" in view["experiments"][0], bool(reference))
+                            if reference:
+                                self.assertEqual(view["experiments"][0]["report"]["data"], data)
+                            if verb == "feedback":
+                                self.assertIsNone(view["selected_partition"])
+                            else:
+                                self.assertIsNone(view["method_root"])
+                        for key in ("method_root", "report_reference"):
+                            for invalid in (False, 0, [], {}, "/"):
+                                _refused(self, worker, verb, dict(request, **{key: invalid}), "invalid_request")
+                    for invalid in ({}, dict(empty_partition, candidate_record_ids=False),
+                                    dict(empty_partition, categorical_profile="wrong"),
+                                    dict(empty_partition, identity_method="wrong"),
+                                    dict(empty_partition, candidate_record_ids=["unowned"])):
+                        _refused(self, worker, "feedback", dict(request, selected_partition=invalid), "invalid_request")
                 _refused(self, worker, "feedback", dict(request, report_reference="v0001/0099"), "invalid_request")
                 path = Path(tmp) / row["path"] / "report.json"
                 original = path.read_bytes()

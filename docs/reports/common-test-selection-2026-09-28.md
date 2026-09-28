@@ -112,3 +112,28 @@ Per-run logs and actual qualification outcomes accompany the PR. No test-count,
 elapsed-time or peak-memory target substitutes for scientific coverage. The
 change introduces no scheduler, cached gate bypass, path selector, environment
 downgrade, historical-data conversion or new test framework.
+
+### Executed receiving checks
+
+Implementation commit `2e7f2b51` passed the following checks in the qualified
+Python/Julia environment:
+
+| Check | Result |
+| --- | --- |
+| Selected nonnative public controls | 57 passed, no skips; repeated successfully from the gate's `prototype` working directory with its import path. |
+| Selected native controls | 4 passed, no skips, 130.773 unittest seconds; includes the new complete multiplicity-two handoff. |
+| Complete Worker and method modules | 84 passed, no skips, 1800.089 unittest seconds. This includes all original tests and the added public control. |
+| Actual CLI/DSH receiving | TypeScript build and 7 selected scripted-model controls passed; 19 other cases were not selected. Covers accounting, lattice authoring, blind numerical execution, sector unions, historical states and operator advertisement. |
+| Selection and preservation | Shell syntax, native-hook/scope controls, lifecycle inventory and diff checks passed. All 43 pre-existing method/class-fixture syntax trees match the base; the Worker file and Julia kernel are unchanged. |
+
+These scopes overlap; their counts must not be added into a unique-test total.
+The closeout update adds only this record and writer-owned task records. The
+ordinary native-hook result is recorded on the PR for its final pushed head.
+No actual-model research or full release qualification is claimed.
+
+At closeout the separate theory worktree had advanced to `92d67539`, including
+its own matrix-assurance split. That unmerged increment and its mathematical
+changes are not received by this PR. Its later integration must review the
+common matrix selection against the newly separated tests while preserving
+their stronger controls and avoiding redundant public paths. The full-module
+option discovers the tests in whichever reviewed source is being checked.

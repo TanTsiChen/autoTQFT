@@ -986,3 +986,55 @@ Together with session 24, the campaign now has exact multiplicity string-nets at
 m = 2, 3 and 4. Multiplicity-aware Levin-Wen models, tube algebras and
 bimodule walls are established theory. What is new is the explicit exact
 instances.
+
+## Session 30 (2026-09-28): stress test of the multiplicity budget conjecture
+
+Run `tqft-mult-30-20260928-170255`, 12 of 12 slots, exit 0. The session tested
+the session-28 law M^2 + M <= D - r + 2 (M the maximum fusion multiplicity, D
+the global Frobenius-Perron dimension, r the rank). It found no categorical
+counterexample. The conjecture remains unresolved.
+
+- **Known families.** 302 parameter cases passed; overlapping families are not
+  deduplicated. The format is count and minimum slack D - r + 2 - M^2 - M.
+  Pointed members give slack 0, because the law is an equality exactly for
+  pointed categories (M = 1 and D = r).
+
+  | Family | Cases | Minimum slack |
+  |---|---|---|
+  | SU(2)_k | 60 | 0 |
+  | SU(3)_k | 20 | 0 |
+  | SU(4)_k | 8 | 0 |
+  | Sp(4)_k | 10 | 1 |
+  | G2_k | 10 | (1 + sqrt(5))/2 |
+  | Rep(dihedral) | 58 | 3 |
+  | Rep(generalized dihedral) | 25 | 0 |
+  | Rep(prime Frobenius) | 18 | 3 |
+  | Rep(AGL(1,q)) | 18 | 0 |
+  | Rep(extraspecial) | 12 | 3 |
+  | Rep(symmetric) | 7 | 0 |
+  | Rep(alternating) | 5 | 0 |
+  | Rep(SL(2,q)), Rep(PSL(2,q)), q = 2, 3, 4, 5, 7 | 5 each | 3 |
+  | Drinfeld doubles | 11 | 0 (non-pointed minimum 28) |
+  | Tambara-Yamagami | 25 | 0 (non-pointed minimum 1) |
+  | Classified near-groups | 5 | 12 sqrt(3) - 20 |
+
+  GAP was unavailable, so the group characters came from generated class
+  algebras.
+- **Known criteria do not imply it.** The code re-derived law <=> m <= 2n on
+  near-group rings; at m = 2n the slack decreases towards 3/4 as n grows. For
+  n >= 2, every ring with k >= 3 passes the implemented formal-codegree,
+  divisibility, d-number and pseudo-unitary tests, unitary Schur positivity,
+  and Frobenius-Schur/Cauchy prime compatibility. That is 3,780 rings over 30
+  groups. After the known classifications, 24 group families remain open, and
+  Schopieray's C7 levels m = 42, 70, 672, 10710 and 49210 survive. The
+  conjecture predicts all of these are not categorifiable. The full
+  Frobenius-Schur indicators and Schopieray's arithmetic eliminations were not
+  reproduced.
+- **Proof status.** The session re-derived the reduction to a single dominant
+  self-dual rho with maximal triple (rho, rho, rho). For generalized
+  near-groups it derived the slack t(d^2 - 1) + 2 - M^2 - M, which gives the law
+  whenever t >= 2; 90 generalized tensor rings and 144 G-quadratic rings pass.
+  Under pseudo-unitarity, moments of the centre recover k <= 1 for n = 1, 2 but
+  give no bound for n >= 3. All five C7 targets admit positive two-moment
+  root-of-unity measures, so moments alone cannot exclude them. The full law
+  remains open.

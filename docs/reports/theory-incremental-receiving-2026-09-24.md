@@ -15,14 +15,15 @@ prerequisite for receiving a qualified increment.
 
 Use the [current source and receiving order](#current-receiving-source--2026-09-28):
 resolve **`refactor/theory-matrix-closeout-20260922` HEAD against recorded shared
-main `c802a207`**, including the qualified later increments below. The earlier
+main `5013dbf9`**, received locally at `14554e29`, including the qualified later
+increments below. The earlier
 `4012156e`/`5ff726a2` comparison below is a historical delivery cutoff, not
 the complete current input. The dated entries retain each increment's actual
 qualification; they do not collectively assert a whole-head gate or acceptance.
 
 The [P1-R documentation clarification](#p1-r-documentation-clarification--2026-09-28)
-is a separate local documentation delta above `84c6377e`, not part of that
-committed source or an additional implementation batch.
+is committed at `0d3c75e1` above `84c6377e`, not an additional implementation
+batch or runtime capability.
 
 ### Scalar native deadline delta — 2026-09-28
 
@@ -2948,16 +2949,17 @@ large timing controls, independent receiving or whole P1-R closure.
 ## Current receiving source — 2026-09-28
 
 The sender branch is `refactor/theory-matrix-closeout-20260922`, with recorded
-shared main **`c802a207`** as its ancestor. It includes the prepared
+shared main **`5013dbf9`**, received at **`14554e29`**, as its ancestor. It includes the prepared
 **`cb0e911c`** boundary, documentation at `cc59c13a`, generic-root replacement
 `f802ef82`, the cyclic-twisted graded-basis consumer `c8ce7f29`, and the scalar
-native-deadline repair described above. Inspect the
+native-deadline repair, documentation clarification `0d3c75e1` and combined
+storage/confinement consumer qualification described above. Inspect the
 actual theory head and record its resolved commit when receiving:
 
 ```sh
 git rev-parse HEAD
-git diff --name-status c802a207 HEAD
-git diff --stat c802a207 HEAD
+git diff --name-status 5013dbf9 HEAD
+git diff --stat 5013dbf9 HEAD
 ```
 
 No new transfer archive is needed. Source, controls, removed declarations,
@@ -2989,8 +2991,10 @@ increments, in the following dependency order:
 3. **Remaining shared guidance and owner decisions.** Required instructions
    accompany code in batches 1/2; reconcile the remaining current documents
    with full-chain/numerical owners afterward. At the same boundary, return
-   concrete whole-responsibility P1-R successor/predecessor proposals and actual
-   net budgets. Merely acknowledging the source counts does not supply that plan.
+   concrete P1-R structural gaps with their owners, affected consumers,
+   proposed improvements and resolution evidence. Preserve the approved scale
+   constraints and report actual effects, without imposing a deletion quota
+   on each work unit. Merely acknowledging source counts does not supply the plan.
 
 There is no numerical production implementation in this delta. Shared changes
 still require owner reconciliation: `dshworker.py` projects matrix comparison
@@ -2999,8 +3003,8 @@ and the common gate selects the existing matrix research control. The inherited
 full-chain startup repair `3b6c282e` remains present in `run-surface.ts`; it is
 already in receiver `64e99a6e`, not a new theory contribution. The launcher
 comment describes reused methods as untrusted. Preserve the receiver's ongoing
-dirty work rather than applying the whole diff over it. Other-owner storage
-work remains a separate delivery.
+dirty work rather than applying the whole diff over it. Main #99 is now part
+of this shared baseline; numerical lifecycle work remains a separate delivery.
 
 Qualification is reused at its real scopes: ordinary G0/G1 passed on the
 bounded-N unit's recorded frozen source; final ring/environment controls and
@@ -3063,3 +3067,60 @@ the existing comparison and replay owners. This adds scoped scientific
 evidence, not an implementation dependency or another receiving gate. The
 complete original category records, physical limits and global identity
 status remain unchanged; do not substitute this pair relation for novelty.
+
+## Theory receives main #99 — 2026-09-28
+
+Local merge **`14554e29`** receives published main **`5013dbf9`** into theory
+`0d3c75e1`, preserving the later theory owners and current P1-A/P1-R guidance.
+PR #95 is closed without a merge; #99 is its separately prepared full-chain
+storage delivery, not acceptance of the separate numerical lifecycle work.
+The only merge conflict was the append-only ledger: all 3,622 theory events
+remain unchanged, and the five incoming events retain their fields through
+the existing writer at sequences 3,623–3,627. No other worktree was modified.
+
+The first combined nine-module run exposed one stale shared-consumer test.
+Theory's existing `cc15852b` gives confined programs bounded, disposable
+private HOME/TMPDIR; the old lattice research assertion required HOME to be
+absent and stopped before exercising host-access denials. The corrected test
+checks the invocation-private directory, allowed scratch writing and cleanup,
+absent credentials, and denied external reads/writes, network, fork and parent
+signalling. Production confinement and its permissions are unchanged.
+A same-cause search found one other HOME-absence assertion, in the separate
+numerical executor: its clean-environment contract is different, its selected
+test passes unchanged, and it is not migrated to research scratch semantics.
+
+The final frozen merge tree runs all nine affected category, proposal,
+research, operator and handoff modules: **270 tests, 267 passed /three skipped**,
+98.802 s of test time, **99.93 s whole process /1,782,661,120 peak RSS bytes**.
+The skips are two optional PDF controls and one optional MPS control; no
+confinement control is skipped. Four focused research controls pass in
+0.236 s, covering the corrected denial test, disposable scratch, scratch
+resource limits and refusal of writes to trusted code/evidence. The separate
+numerical environment/lifetime control passes in 1.461 s. The initial failed
+run is retained and is not counted as a passing qualification.
+
+Both original cyclic-twisted A4 parents also traverse the actual new public
+path without a backend or constructor: complete category export, task,
+worker basis read, two proposal revisions and proposal reopening. Each keeps
+all **497 N /62,317 F /539 R**, the exact graded associator, unknown global
+identity and unsupported physical interpretation. The 9,681,179-byte category
+is retained in the task; each proposal is 3,745 bytes and binds that input
+instead of embedding it again. A different complete category and a corrupted
+reference are both rejected. All 26 original category/proof files remain
+byte-identical. This takes 12.91 s whole process /485,228,544 peak RSS bytes.
+It uses the same production bytes as the final merge; the intervening change
+only repairs the test assertion. No fresh category proof, model experiment,
+novelty or lattice realization is claimed.
+
+Evidence stays in `WORK/theory-main99-receiving.eTgTnzpk`: compact logs,
+the original-parent consumer driver, summary and launcher. Disposable tasks
+clean up on exit. The frozen source is recoverable from `14554e29`; after
+worker/reader closure the expanded copy is removed. The source census is
+**447 files /211,931 lines**. Reference, lifecycle, ledger, privacy and diff
+checks accompany this affected receiving, not a complete G0/G1 or M3 gate.
+
+This is theory receiving the full-chain baseline. It does **not** mean that
+full-chain has received `4d964adc` and later theory changes. That reverse
+receiving and the finite owner-coordinated P1-R plan remain open. The scalar
+primary-N unification remains a qualified feasibility study, not a current
+high-multiplicity verification gap or an automatic next implementation.

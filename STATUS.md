@@ -38,8 +38,15 @@ the [roadmap](docs/ROADMAP.md#sustained-execution-and-self-review) owns next wor
 
 ## Current code state
 
-The shared published baseline is main `c802a207` (PR #97 after PR #96).
-Its [common scientific test selection](docs/reports/common-test-selection-2026-09-28.md#theory-receiving-on-the-later-refactoring-base)
+The shared published baseline is main `5013dbf9` (PR #99 after PR #97).
+Theory receives it locally at **`14554e29`**, preserving its later implementation.
+The [receiving record](docs/reports/theory-incremental-receiving-2026-09-24.md#theory-receives-main-99--2026-09-28)
+covers 267 passing affected controls, three optional skips and two original
+complete rank-14/max-2 category consumers. A stale confinement assertion now
+checks disposable private HOME/TMPDIR rather than prohibiting HOME entirely;
+host access and credential isolation remain unchanged. No full G0/G1 or
+reverse acceptance of the later theory delivery is claimed.
+The preceding `c802a207` [common scientific test selection](docs/reports/common-test-selection-2026-09-28.md#theory-receiving-on-the-later-refactoring-base)
 is received locally with the later theory implementation preserved. The common
 matrix entry uses the existing complete NF/NFR coherence/feedback/lattice
 consumer; no second matrix handoff fixture is retained. All 61 selected public
@@ -107,11 +114,12 @@ independent receiving claim.
 The [bounded theory storage review](docs/reports/p1r-release-target-review-2026-09-21.md#bounded-theory-storage-producer-review--2026-09-27)
 finds no read-side writes in the selected complete D(A4) path. Actual task/role
 copies and category JSON formatting costs are returned to the full-chain S4
-owner. Its committed PR #95 head `436b7194` remains outside this theory
-delivery and is not independently received here. The
-[shared-file review boundary](docs/reports/theory-incremental-receiving-2026-09-24.md#shared-storage-repair-boundary)
-records the overlap and required consumer checks, not PR acceptance. Original
-data and theory executables are unchanged; this is not a whole-storage audit.
+owner. PR #95 was closed without merging; the separately prepared PR #99 is
+now received at the scope above. This does not adopt every earlier #95 change
+or the separate numerical lifecycle work. The
+[earlier shared-file review](docs/reports/theory-incremental-receiving-2026-09-24.md#shared-storage-repair-boundary)
+remains historical context, not a pending #95 merge. Original scientific data
+are unchanged; this is not a whole-storage audit.
 
 Useful first-release capabilities exist, but whole P1-R, later receiving,
 all-active documentation reconciliation and retained scoped obligations remain
@@ -151,8 +159,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **447 executable sources /211,560 lines**, including
-tests, against **300 /120,000**. The outstanding **147-file /91,560-line** gap has no
+The current census is **447 executable sources /211,931 lines**, including
+tests, against **300 /120,000**. The outstanding **147-file /91,931-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;
@@ -261,9 +269,9 @@ is not a complete category.
 **`4d964adc` and the later theory deltas remain independently unreceived except
 for the separately published #93/#94 repair.** The current
 [sender boundary](docs/reports/theory-incremental-receiving-2026-09-24.md#current-receiving-source--2026-09-28)
-is `cb0e911c` against recorded shared main `c802a207`: 245 changed paths,
-including code, controls, retired declarations, documentation and sender task
-history. The earlier `4012156e` cutoff remains a historical report, not the
+is theory `14554e29` against recorded shared main `5013dbf9`, including code,
+controls, retired declarations, documentation and sender task history. The
+earlier `4012156e` and `cb0e911c` cutoffs remain historical reports, not the
 complete receiving input. The
 [three receiving batches](docs/reports/theory-incremental-receiving-2026-09-24.md#post-96-delivery-batches)
 separate complete method research, whole-responsibility replacements and

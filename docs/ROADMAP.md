@@ -90,7 +90,8 @@ is prepared: receive the complete method-research chain, then independently
 separable responsibility replacements and the remaining shared guidance in
 dependency order. Required interface instructions travel with their code;
 this is not a reason to postpone all documentation until the last batch.
-The pending storage PR #95 stays a separate other-owner delivery. Receiving
+The published storage PR #99 is [received locally by theory](reports/theory-incremental-receiving-2026-09-24.md#theory-receives-main-99--2026-09-28);
+it does not accept the later theory delivery in the other direction. Receiving
 work does not block an independent useful high-rank/multiplicity question or
 theory-owned structural improvement, and none of these batches
 closes the still-missing whole-repository refactoring plan by itself.

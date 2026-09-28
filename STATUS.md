@@ -52,7 +52,7 @@ also passes on that published tree: diagnosed optional-input failure, model
 revision, full proof and read-only task/worker receiving. It uses rank two
 with maximum multiplicity one, not a new high-multiplicity qualification.
 The original rank-15 campaign was not rerun.
-The local theory source through `74b8ad4c` contains later qualified but not independently
+The local theory source through `750a7571` contains later qualified but not independently
 received theory work; this is not a whole-head scientific qualification.
 [Receiving](#receiving-and-shared-baseline) records the precise boundary.
 Current implementation includes complete matrix method inputs and retained
@@ -162,6 +162,13 @@ relative-extension algorithm. Full F-to-R completion, matrix comparison and
 recorded-proof consumers pass; production loses 217 lines and the test-inclusive
 net contraction is 259 lines. This is an ownership simplification, not a proved
 general speedup, new category or whole-repository closeout.
+
+The [bounded N-producer comparison](docs/reports/p1r-release-target-review-2026-09-21.md#bounded-n-producer-replacement-feasibility--2026-09-28)
+finds full agreement of the existing rank-1--7 N window with a standard SAT
+prototype. The existing incremental kernel is faster in the measured operation;
+no new production profile or source retirement is qualified. This supplies a
+concrete whole-producer replacement alternative, not new categories, F/R
+coverage or the sufficient whole-repository contraction plan.
 
 The [complete matrix-comparison operation](docs/reports/p1r-release-target-review-2026-09-21.md#one-complete-proved-parent-matrix-operation--2026-09-28)
 now owns runtime observation, decision and serialized-certificate replay in one

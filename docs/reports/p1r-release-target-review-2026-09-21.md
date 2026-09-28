@@ -2545,3 +2545,89 @@ live run. Completed compute/observer close and the expanded source returns
 recoverably to its prior local-trash location. Original DBs, shared environments
 and other owners' worktrees are unchanged. No full G0/G1, new model campaign,
 remote publication or independent receiving is claimed.
+
+## Bounded N-producer replacement feasibility — 2026-09-28
+
+At `750a7571`, the selected question is whether a standard SAT library can
+replace a whole project-owned bounded N-search kernel. This is P1-R method
+replacement research, not the high-rank/multiplicity discovery objective or
+a new release prerequisite. No F/R solve, model campaign or larger ring window
+is started. Earlier TensorCategories and scalar-format studies are reused,
+not repeated; their existing limitations still apply.
+
+The external 140-line prototype uses the installed PySAT 1.9.dev7/CaDiCaL 195
+with Python 3.12.13. It fixes unit/dual entries, imposes every Frobenius relation,
+encodes Boolean products and every associativity equality with exact cardinality
+constraints, and imposes the lexicographic minimum under the full duality
+stabilizer. Model blocking concerns N variables only, not auxiliary choices.
+All canonical duality types are exhausted. A final UNSAT result after blocking
+every produced N table ends each layout; an interrupted or budget-limited solve
+is not exhaustion.
+No commutativity premise, sample, hidden rank bound or omitted equation is used
+inside the declared window. Native kernels use Julia 1.12.6 and their unchanged
+source at the named commit.
+
+All **115** complete rank-1--7 N tensors, dualities and automorphism orders
+agree among the SAT output, a fresh incremental native run and the existing
+canonical records: **1/2/4/10/16/39/43**. This is full-record equality, not just
+agreement of counts. Each SAT output also passes the independent dense
+left-regular based-ring checker. A fixed noncommutative S3 group ring is SAT;
+adding a self-dual diagonal coefficient while retaining units, duality and
+Frobenius produces both UNSAT and an independent exact associativity
+counterexample. This fixed rank-six check is not a rank-six category proof.
+
+| Measured operation | Result and cost |
+| --- | --- |
+| SAT complete N window, direct equation/canonical checks and original-canon comparison | PASS; 24.27 s process /921,993,216-byte peak RSS; 23.10 s measured inner operation |
+| Existing incremental native kernel, complete N window and serialization | PASS; 16.36 s process /359,104,512-byte peak RSS |
+| Reference plus incremental native comparison | Exact equality through rank six; the reference self-dual rank-seven tree remains unfinished at the explicit 180 s experimental limit; no complete-window result |
+| Fixed S3 positive and nonassociative negative | PASS; 0.11 s process /72,122,368-byte peak RSS |
+| Complete original-canon consumer, with backend launch forbidden | PASS; 0.456 s; all nine original JSON files /183,238 bytes unchanged |
+
+All completed runs have zero swaps. The native producer timing does not include
+the separate Python original-canon consumer, so these are not identical full
+release-pipeline benchmarks. Even the directly reported layout timings do not
+show the SAT prototype beating the incremental kernel. The first native
+launcher stopped before computation because it used an unset executable
+variable; it was corrected to use the existing configured Julia selection.
+The later reference timeout is retained as an operational nonresult, not a
+negative mathematical verdict or a reason to restart a longer calculation.
+
+### Replacement decision and remaining qualification
+
+Do **not** add this prototype as a third production profile or claim a general
+speedup. Its independent formulation provides new complete finite-window
+qualification evidence and a concrete alternative, but not a qualified current
+producer replacement. The source-backed boundary is:
+
+| Responsibility | Actual predecessor and successor obligation |
+| --- | --- |
+| Integer search, partition and canonical leaves | `Enumerate.jl` (367 lines), `PrunedRingSearch.jl` (424) and `RingSearch.jl` (181) currently split the reference/incremental routes. Prefer one qualified current producer, using the existing faster kernel unless a complete standard-library successor demonstrates better whole-path value. This probe does not authorize deleting all three files. |
+| Campaign, recovery, fresh replay and completed reads | `search/rings.py` (1,520 lines) remains the owning boundary. Remove retired profile/protocol handling only with its consumer cutover; keep complete finite partitions, whole-unit conservative recovery, typed nonresults and unchanged original DB reads. Do not translate SAT statistics into recursive-node counters or make operational counter equality a mathematical theorem. |
+| Scientific assurance | `pruned_ring_search_test.jl` (198 lines) and `search/rings_test.py` (675) contain both exclusive implementation controls and necessary complete/adverse/recovery/reader guarantees. Review those propositions separately; the 115-table comparison does not replace all of them. |
+| Larger multiplicity | The separate 244-line `fusion_rings.py` owner has a genuinely broader bounded-N domain. It is not replaced by this Boolean prototype and is not booked as a deletion. High-rank complete matrix F/R capabilities are unaffected. |
+
+The six-file **3,365-line** current region is an inspection boundary, **not a
+net saving**. The next finite implementation decision is a single current
+bounded-N producer across run, whole-unit recovery, fresh replay and the
+existing release/canon consumer, with explicit retirement of its predecessor
+and exclusive controls. Compare the existing incremental kernel with the SAT
+alternative on that entire consumer before choosing; preserve mathematical
+coverage, meaningful progress and original reads. No automatic higher-rank
+enumeration, SAT tuning, new proof framework or F/R campaign follows.
+
+Current production source and the **448 /211,899** census are unchanged. This
+does not supply the still-missing sufficient whole-repository replacement plan,
+close P1-A/P1-R or change their priority. A newly demonstrated useful high-rank/
+genuine-multiplicity consumer remains the highest scientific priority after P0;
+receiving proceeds independently. No full gate, public contract change,
+independent receiving or remote publication is claimed.
+
+`WORK/theory-ring-sat.nExG8y` retains the small prototype, complete output
+comparisons, adverse evidence, launchers and success/timeout logs. Only the two
+needed native source files were extracted; no full checkout, environment or
+DB copy was created. The completed two-file extraction is removed after exact
+source comparison and is recoverable with `git archive` at
+`750a7571`, and the original canonical JSON remains untouched. All experimental
+compute processes have exited; their sole progress observer is closed at unit
+closeout. The remaining bounded evidence occupies approximately 240 KiB.

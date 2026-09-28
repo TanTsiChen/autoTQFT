@@ -3511,3 +3511,131 @@ solver, automatic family sweep or ribbon continuation is not justified by this
 success. Next compare an actual remaining research-tool or structural gap with
 available scientific questions; whole P1-R and downstream receiving remain
 open, without turning this optional case into a new M3 gate.
+
+## Original A2 ribbon and nondegeneracy — 2026-09-28
+
+On `e9e8ea88`, the finite question is whether the retained nonintegral rank-7 /
+maximum-multiplicity-2 A2 level-5 neutral parent supports explicit compatible
+ribbon data and nondegenerate braiding **on its original exact presentation**.
+Known WZW existence is not an open classification or discovery claim here.
+The useful gap is an executable join from these complete matrix coordinates
+to their additional TQFT properties. Further scalar-primary optimization was
+the compared alternative: after the ownership replacement it had no selected
+whole-path performance need. This study is not an automatic consequence of the
+preceding metric success, a new family implementation or an M3 prerequisite.
+
+The original complete N/F/R receipt is reopened with process creation
+forbidden; its subject is byte-identical to the original `spec.json`.
+The saved 133 Gram matrices are read, not regenerated. The proposal uses
+the SU(3) formula in [Coquereaux--Schieber, section 4.1, printed p.13](https://arxiv.org/pdf/hep-th/0203242),
+dividing their diagonal T by its unit entry to remove the common framing phase:
+
+`theta(a,b) = exp(2*pi*i*(a*a+b*b+a*b+3*a+3*b)/(3*(k+3)))`, with `k=5`.
+
+Literature coordinates are only a proposal. The unchanged
+`Verify.verify_unitary_ribbon_child_v2` checks the complete matrix balancing
+equations, dual-compatible twists, Drinfeld-induced pivotal coordinates and
+positive quantum dimensions, together with the saved metric's exact F/R
+isometries. All **1,635 associator blocks** and **133 braiding blocks** pass.
+The result is **PROVED** relative to the supplied parent. Joined with the
+separate complete category proof, positivity identifies this ribbon child as
+the unitary one by [Galindo, Proposition 3.4 and Theorem 3.5](https://arxiv.org/pdf/1209.2022v3).
+No approximate fit, changed gauge or fresh N/F/R proof is involved.
+<!-- scientific-ref:Galindo_unitary_braiding_and_ribbon@arxiv_1209_2022v3 -->
+
+The exact values, in the original labels, are:
+
+| Labels | Positive quantum dimension | Twist |
+| --- | --- | --- |
+| `(0,0)` | `1` | `1` |
+| `(0,3)`, `(3,0)` | `2+sqrt(2)` | `-i` |
+| `(1,1)` | `2+2*sqrt(2)` | `exp(3*pi*i/4)` |
+| `(1,4)`, `(4,1)` | `1+sqrt(2)` | `-1` |
+| `(2,2)` | `3+2*sqrt(2)` | `1` |
+
+Direct exact products check **133 double-braiding blocks /148 entries**,
+including the canonical units; the only transparent simple is `(0,0)`.
+This is a full matrix identity test, not a trace-only degeneracy test.
+Together with the verified unitary ribbon data it establishes a nondegenerate
+unitary ribbon category on this presentation, hence a unitary modular category
+at this mathematical scope; see Galindo Remark 3.6. It is not a lattice
+realization or activation of the project's public physical profile.
+
+The finite driver also retains all 49 exact S entries and all seven twists.
+It follows the existing scalar owner's oriented convention
+`S[a,b] = trace(double_braiding(dual(a),b))/D` with positive total dimension D.
+The matrix trace agrees entrywise with the independent balancing expression;
+the seven self-braiding trace formulas recover the proposed twists. All 49
+fusion-dimension equations, S symmetry, `S*S=C`, `S*S_dagger=I`,
+`(S*T)^3=anomaly*C`, the Gauss norm and **343 Verlinde equations** pass.
+The exact values are `D^2=16*(3+2*sqrt(2))`, `D=4*(1+sqrt(2))`,
+`anomaly=exp(-pi*i/4)` and `c mod 8=7` in that convention.
+
+A separate Python/SymPy calculation in `Q(sqrt(2),i)` reads the saved values
+and rechecks the modular relations, all 49 dimension and all 343 Verlinde
+equations. A corrupted S entry fails `S*S=C`. This is independent arithmetic
+for those finite identities, **not** an independent complete N/F/R or ribbon
+verifier. The unchanged native predicates retain the preceding 77-control
+qualification; that suite and ordinary G0/G1 are not rerun for this
+research-record-only change.
+
+Adverse original-parent tests distinguish the relevant claims:
+
+- changing the `(1,1)` twist sign fails the balancing equation on
+  `(0,3),(1,1)->(0,3)`, rejecting that proposed child;
+- an omitted twist is `INPUT_INVALID`, not a category nonexistence result;
+- the positive but incompatible `diag(2,1)` Gram matrix on the true
+  two-dimensional `(1,1),(1,1)->(1,1)` channel leaves compatible unitarity
+  `UNRESOLVED`, with `rejected_candidate_metric_only` scope.
+
+### Public consumer boundary and actual cost
+
+The native study's complete positive output is retained before its first
+Python driver makes an incorrect extra assumption: the optional lightweight
+matrix query is not defined on the entire original R alphabet. Its selected
+local exact fields reject an unsupported degree-eight polynomial. This is a
+typed capability limit, not an invalid category or a false native result.
+The actual public subcategory reader preserves the two full fusion
+subcategories (the unit and the whole parent), returns transparency as
+`not_computed`, and invents no center or nondegeneracy field.
+
+The corrected read-only join consumes the already complete native output;
+it does not rerun that mathematics. Actual category export, task preparation
+and worker reading preserve every original N/F/R coordinate. The task carries
+**1,939,755 category bytes**; identity stays `not_computed` and the selected
+public physical interpretation stays `unsupported`. Process creation and
+fresh category verification are forbidden throughout these consumer checks.
+All **32 observed original/input files** remain unchanged, including the
+parent/spec/proof, saved metric and native ribbon output. These are sender-side
+consumer controls, not an independent receiving commit. The two existing
+ordered-matrix/unsupported-field regression controls also pass.
+
+The first whole process takes **17.85 s**, maximum RSS **1,691,385,856 bytes**,
+zero swaps. Its exit is **1 after the complete native result**, solely at the
+unsupported optional query; it is not reported as a successful whole driver.
+The positive native ribbon check takes 1.927 s, excluding startup and loading.
+The successful independent/read/consumer process takes **8.30 s**, maximum RSS
+**144,375,808 bytes**, zero swaps. Two earlier independent-read attempts fail
+at a SymPy expression-wrapper conjugation before any acceptance; the corrected
+finite driver conjugates the explicit field generator and evaluates exact
+coefficient vectors. Both failures are retained. No production arithmetic
+fallback, new public protocol or repeated category computation is introduced.
+
+`WORK/theory-a2-ribbon.wHUwTSFa` retains `ribbon-result.json`, the joined
+`result.json`, finite drivers, the successful read log and initial failure
+logs. The parent remains in `WORK/theory-a2-algebra.z4DQsJ`; the metric remains
+in `WORK/theory-a2-unitarity.m6uP9l/metric-result.json`. Neither is copied or
+rewritten. The exact implementation is recoverable from Git `e9e8ea88`.
+Temporary consumer inputs are removed on exit. The completed compute and
+passive observer are closed, and their expanded source is removed after the
+last consumer check; the shared qualified environment is retained.
+
+The scientific question is closed with explicit compatible ribbon coordinates
+and nondegenerate modular data for a **known** genuine-multiplicity category.
+No new category, generic ribbon solver, matrix physical-profile support,
+LLM advantage or receiver acceptance is claimed. This result does not justify
+an automatic coefficient-field extension, next parameter or another refinement
+case. Next prioritize the existing connected delivery and combined-source
+release qualification against a demonstrated new research/tool question;
+whole P1-R still needs its owner-coordinated structural plan. Do not fill that
+coordination interval by inventing additional mandatory science.

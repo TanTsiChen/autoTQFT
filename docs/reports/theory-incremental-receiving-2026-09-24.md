@@ -47,6 +47,21 @@ receipt and public physical profile remain unchanged; this is not a new
 implementation batch, receiver acceptance or a prerequisite for receiving the
 qualified implementation below.
 
+The subsequent [original-gauge A2 ribbon/nondegeneracy study](theory-search-campaign-review-2026-09-22.md#original-a2-ribbon-and-nondegeneracy--2026-09-28)
+uses `e9e8ea88` without changing production code or the original N/F/R receipt.
+Existing matrix predicates verify the supplied ribbon coordinates and saved
+metric; complete double braiding and exact modular checks supply a scoped
+unitary-modular research result. Complete category export, task preparation and
+actual worker reads preserve the original data, with process creation and
+reverification forbidden. The optional lightweight double-braiding query
+remains uncomputed for these coefficients; the public physical profile remains
+unsupported. Do not promote either public status from this report alone.
+The receiver can inspect `WORK/theory-a2-ribbon.wHUwTSFa/result.json` and its
+drivers, together with the original parent and metric locations named in the
+report. This is an additional scientific result, not a new implementation
+batch, independent receiving, lattice claim or prerequisite for receiving the
+existing qualified changes.
+
 ### Reference-output delta and current qualification — 2026-09-28
 
 The [bounded responsibility review and repair](p1r-release-target-review-2026-09-21.md#remaining-mathematical-responsibilities-and-reference-output--2026-09-28)

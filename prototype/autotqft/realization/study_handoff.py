@@ -468,16 +468,7 @@ def export_numerical(run, output, physical, *, stage='analysis'):
                 retain(inputs, owner/'measurement-input.json')
         if 'inputs/history.json' in study['files']:
             history = json.loads(study['files']['inputs/history.json'])
-            for ordinal, entry in enumerate(history['studies'], 1):
-                prefix = 'history/s%04d/' % ordinal
-                for ref in entry['raw_arrays']:
-                    original = storage.frame_root(root, prefix+ref['resource'].split('/')[1])/ref['resource']
-                    if original.exists():
-                        retain(original, target/prefix/ref['resource'])
-                for name, text in entry['files'].items():
-                    path = target/prefix/name
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_text(text, encoding='utf-8')
+            storage.retain_frames(target, history, storage.frame_sources(root, history))
         checked = reopen_numerical(destination, physical, stage=stage)
         if checked != study:
             raise ValueError('The exported study changed its accepted scientific view.')

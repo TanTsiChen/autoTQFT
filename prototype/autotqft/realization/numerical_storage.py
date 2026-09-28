@@ -62,7 +62,8 @@ def locations(root):
 
 def locate(root, kind, key, default):
     """Resolve an existing host-selected owner without following filesystem links."""
-    path = Path(locations(root).get(kind, {}).get(key, default)).absolute()
+    path = Path(locations(root).get(kind, {}).get(key, default))
+    path = (path if path.is_absolute() else Path(root)/path).absolute()
     if path.is_symlink() or not path.is_dir():
         raise ValueError('The original numerical artifact owner is missing or linked.')
     return path
@@ -86,6 +87,65 @@ def frame_root(root, key):
     if key in locations(root).get('frames', {}):
         return locate(root, 'frames', key, '')
     return Path(root)/key.rsplit('/', 1)[0]
+
+
+def frame_references(history):
+    """Original array inventory, grouped by its existing historical experiment ID."""
+    result = {}
+    for ordinal, study in enumerate(history['studies'], 1):
+        for ref in study['raw_arrays']:
+            key = 'history/s%04d/' % ordinal + ref['resource'].split('/')[1]
+            result.setdefault(key, []).append(ref)
+    return result
+
+
+def frame_sources(root, history, *, directory='history'):
+    """Resolve supplied frames without interpreting a missing registered file as omission.
+
+    Portable task inputs and earlier independent archives select files in their
+    local directory. Once accepted, the location map records that selection,
+    including an empty map for explicitly text-only history.
+    """
+    references = frame_references(history)
+    owners = locations(root).get('frames') if directory == 'history' else None
+    if owners is None:
+        owners = {key: directory+'/'+key.split('/')[1] for key, refs in references.items()
+                  if any((Path(root)/directory/key.split('/')[1]/ref['resource']).is_file()
+                         for ref in refs)}
+    if not isinstance(owners, dict) or set(owners) - set(references):
+        raise ValueError('A retained frame is outside the bound original history.')
+    return {key: (Path(owner) if Path(owner).is_absolute() else Path(root)/owner)
+            for key, owner in owners.items()}
+
+
+def retain_frames(root, history, sources):
+    """Copy selected complete frames and their bound metadata into an independent owner.
+
+    Validate the destination bytes, not just the source reference or a text-only
+    reopened view. Reuse this boundary for portable intake and explicit export.
+    """
+    from autotqft.realization.resource_read import copy_file
+    references = frame_references(history)
+    owners = {}
+    for key, source in sources.items():
+        _, study_id, experiment_id = key.split('/')
+        prefix = 'history/'+study_id
+        target = Path(root)/prefix
+        for ref in references[key]:
+            path = target/ref['resource']
+            path.parent.mkdir(parents=True, exist_ok=True)
+            copy_file(source/ref['resource'], path)
+            read_file(target, ref['resource'], ref, check_only=True)
+        study = history['studies'][int(study_id[1:])-1]
+        for name, text in study['files'].items():
+            if name.startswith('runs/'+experiment_id+'/'):
+                path = target/name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding='utf-8')
+        owners[key] = prefix  # Relative locations survive moving an independent archive.
+    current = locations(root)
+    current['frames'] = owners
+    write_json(Path(root)/'storage.json', current)
 
 
 def collection(root, key, *, measurement=False, succeeded=True):

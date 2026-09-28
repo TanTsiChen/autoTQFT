@@ -778,6 +778,16 @@ scopes are not a deduplicated internal DB.
 
 ## Full-chain and numerical connection
 
+The [numerical history audit](docs/reports/numerical-history-storage-audit-2026-09-28.md)
+reproduces PR #95's portable-frame metadata and unmeasured-export defects,
+a pre-existing silent downgrade of missing historical states, and continuation
+that unnecessarily reads superseded task frames. The local repair unifies
+portable frame retention, records supplied-frame availability, validates copied
+historical bytes and leaves continuation/C connection with their actual inputs.
+Actual ED/MPS and C controls pass; final repair-head qualification is pending.
+Earlier storage receiving does not establish complete independent export in
+these newly exposed cases or authorize further owner retirement.
+
 The [storage producer review](docs/reports/storage-producer-review-handoff-2026-09-27.md)
 confirms whole-catalogue measurement inputs, complete-history continuation
 copies and repeated full-chain evidence materialization. A four-dimensional

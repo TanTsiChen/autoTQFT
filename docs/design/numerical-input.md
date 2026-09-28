@@ -860,6 +860,17 @@ records acceptance in the study; it does not copy the output tree or repeat the
 measurement-input catalogue. Historical frame preparation likewise retains
 checked references to original state owners; accepted studies do not depend on
 disposable input staging. Text-only history retains its explicit limitations.
+Accepted histories record which original frames were supplied in the existing
+local location map, including an empty selection. Missing supplied files are
+evidence loss, not a new text-only selection. Independent frames keep the bound
+run metadata needed by ED/MPS readers alongside their arrays; the complete
+historical text catalogue still lives in `inputs/history.json`. This does not
+duplicate unrelated measurements or add scientific identities.
+Initial intake validates the optional task frame payloads. Continuation uses
+the frames already owned by its accepted study and checks the original task's
+model/research bindings without reopening obsolete frame staging. Creating or
+previewing a C connection consumes those text inputs only; each selected job
+validates its actual state dependencies at preparation and collection.
 
 A C input snapshot has a different lifetime and must remain independent of
 changes to, or removal of, its submitting source. At that boundary, regular
@@ -873,12 +884,19 @@ directory totals must not be reported as exclusive physical usage.
 
 `study_handoff.export_numerical(run, output, physical, stage=...)` materializes
 one selected accepted view and its scientific dependencies for independent
-transfer or deliberate branching. It checks the public reopened result before
-publishing the destination. Local continuation uses references; an exported
+transfer or deliberate branching. It checks copied historical arrays against
+their original bindings, including unmeasured frames, then checks the public
+reopened result before publishing the destination. Missing or changed supplied
+arrays leave no published export. Intentionally text-only inputs remain valid;
+raw-array references alone do not mean that their payloads were supplied.
+Local continuation uses references; an exported
 archive uses independent regular files and remains readable after the original
 owners are unavailable. A consumer must explicitly retire its dependency before
 the creator removes a referenced owner. Completed private C metadata is retained
 for provenance, not exposed as a numerical agent resource or published wholesale.
+A research-stage branch can still contain pending C jobs. Export transfers its
+accepted evidence, not those executions: resuming pending jobs requires the
+original C connection and pool. Such a branch does not retire that dependency.
 
 Existing startup and periodic C inspection include free bytes on the actual
 output filesystem. This is a shared-space observation, not a quota, prediction,
@@ -970,7 +988,10 @@ partial-spectrum archives retain their bound readers. Local history reuse does
 not copy arrays, assemble a Hamiltonian, or repeat a solve; use the explicit
 [storage export](#explicit-export-and-review) when an independent archive is needed.
 
-`describe.history` lists computed frames and whether their states were supplied.
+`describe.history` lists computed frames and their current file availability.
+When unavailable it distinguishes `states_not_supplied` from
+`supplied_state_files_missing`; presence is not a replacement for the byte and
+scientific checks performed when consuming a state.
 The existing `measure`, `compare_sizes` and `compare_sectors` tools accept
 `history/s0001/p0001` alongside current `p0001` identifiers. A historical ID
 denotes the original experiment, basis, sector, precision and coverage. Measurements

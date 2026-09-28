@@ -82,7 +82,7 @@ def preview(task, pool, *, threads=None, memory_bytes, wall_seconds=None, review
     Report unavailable allocations without silently reducing threads or memory.
     """
     from autotqft.realization.numerical_program import task_inputs, method_request
-    inputs = task_inputs(task)
+    inputs = task_inputs(task, check_frames=False)
     report = _allocation(inputs, pool, threads=threads, memory_bytes=memory_bytes,
                          wall_seconds=wall_seconds, review_after_seconds=review_after_seconds)
     preflight = method_request(json.loads(inputs['model.json']), report['policy'])
@@ -131,7 +131,7 @@ def prepare(task, pool, output, *, threads=None, memory_bytes=None, wall_seconds
     Current pool/host capacity is observed when previewing or admitting work.
     """
     from autotqft.realization.numerical_program import task_inputs, encoded, binding
-    inputs = task_inputs(task)
+    inputs = task_inputs(task, check_frames=False)
     output = Path(output)
     if output.exists() or output.resolve().is_relative_to(Path(task).resolve()):
         raise ValueError("Use a fresh local execution receipt outside the physical task.")

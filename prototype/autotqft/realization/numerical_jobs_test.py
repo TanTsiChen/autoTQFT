@@ -42,6 +42,207 @@ def blind_history(study, physical):
 
 
 class JobsTest(unittest.TestCase):
+    def historical_control(self, method, *, portable=False, text_only=False):
+        """Unmeasured history: reading derived measurements must not mask storage defects."""
+        from autotqft.realization.study_handoff import study_history
+        from autotqft.realization.mps_test import document, OPTIONS
+        name = method + ('-portable' if portable else '-text' if text_only else '-reference')
+        policy = {**POLICY, 'max_cells': 4}
+        source = self.root/(name+'-model.json')
+        source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2])))
+        task = self.root/(name+'-original-task')
+        numerical.prepare_task(source, task, policy)
+        original = self.worker(name+'-original', task)
+        self.addCleanup(original.close)
+        options = {'method': method, 'reason': 'Small retained-state storage control; no phase inference.'}
+        if method == 'dmrg':
+            options['mps_options'] = OPTIONS
+        elif method == 'matrix_free':
+            options['low_energy'] = {'dense_pilot_max_dimension': 1, 'initial_count': 2,
+                                    'max_count': 4, 'memory_bytes': 512*MIB}
+        key = self.checkpoint_call(original, 'create_experiment', **options)['experiment_id']
+        self.assertEqual(self.checkpoint_call(original, 'run', experiment_id=key)['status'], 'computed')
+        study = self.finish(original)
+        physical = original.numerical_session.document
+        history = study_history(study, physical)
+        task = self.root/(name+'-history-task')
+        numerical.prepare_task(source, task, policy, history=history,
+                               history_run=None if portable or text_only else original.run_root)
+        if portable:
+            for ref in history['studies'][0]['raw_arrays']:
+                destination = task/'frames/s0001'/ref['resource']
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(original.numerical_session.root/ref['resource'], destination)
+        receipt = self.root/(name+'-execution.json')
+        jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+        worker = self.worker(name+'-history', task, receipt)
+        self.addCleanup(worker.close)
+        return source, task, receipt, worker, history
+
+    def test_portable_history_reuses_dense_sparse_and_native_states(self):
+        from autotqft.realization.mps_test import OPTIONS
+        for method in ('dense', 'matrix_free', 'dmrg'):
+            with self.subTest(method=method):
+                _, task, receipt, worker, _ = self.historical_control(method, portable=True)
+                # Input staging has no lifetime authority after acceptance.
+                shutil.rmtree(task/'frames')
+                request = {'experiment_id': 'history/s0001/p0001', 'kind': 'entanglement',
+                           'regions': [[0]], 'reason': 'Measure the supplied independent state.'}
+                if method != 'dmrg':
+                    request['qs'] = [1]
+                direct = self.checkpoint_call(worker, 'measure', **request)
+                self.assertEqual(direct['status'], 'computed')
+                launched = self.launch_measurement(worker, request)
+                collected = self.checkpoint_call(worker, 'collect', job=launched['job'])
+                self.assertEqual(self.measured(worker, direct)['result'],
+                                 self.measured(worker, collected['measurement'])['result'])
+                if method == 'dmrg':
+                    refined = self.checkpoint_call(worker, 'create_experiment', method='dmrg',
+                        initial_experiment_id='history/s0001/p0001', mps_options=OPTIONS,
+                        reason='Reuse the retained MPS rather than restarting from a product state.')
+                    submitted = self.checkpoint_call(worker, 'submit', experiment_id=refined['experiment_id'])
+                    self.job_ids.append(submitted['job'])
+                    self.assertEqual(self.done(submitted['job'])['last_observation']['state'], 'SUCCEEDED')
+                    self.assertEqual(self.checkpoint_call(worker, 'collect', job=submitted['job'])['status'], 'computed')
+                self.assert_reopen(worker)
+
+    def test_unmeasured_history_loss_is_not_a_text_only_export_or_handoff(self):
+        from autotqft.realization.study_handoff import export_numerical, study_history
+        for method in ('dense', 'matrix_free', 'dmrg'):
+            for portable in (False, True):
+                with self.subTest(method=method, portable=portable):
+                    source, _, _, worker, history = self.historical_control(method, portable=portable)
+                    study = self.finish(worker)
+                    physical = worker.numerical_session.document
+                    ref = history['studies'][0]['raw_arrays'][0]
+                    path = numerical.retained_path(worker.numerical_session, 'history/s0001/p0001')/ref['resource']
+                    raw = path.read_bytes()
+                    for failure in ('missing', 'corrupt'):
+                        with self.subTest(failure=failure):
+                            if failure == 'missing':
+                                path.unlink()
+                            else:
+                                path.write_bytes(raw[:-1]+bytes([raw[-1]^1]))
+                            destination = self.root/(method+str(portable)+failure+'-export')
+                            next_task = destination.with_name(destination.name+'-task')
+                            try:
+                                if failure == 'missing':
+                                    frame = worker.dispatch('numerical-study.describe', {})['history'][0]['frames'][0]
+                                    self.assertFalse(frame['states_available'])
+                                    self.assertEqual(frame['unavailable_reason'], 'supplied_state_files_missing')
+                                with self.assertRaises(ValueError):
+                                    export_numerical(worker.run_root, destination, physical)
+                                self.assertFalse(destination.exists())
+                                self.assertFalse(list(self.root.glob('.numerical-export-*')))
+                                with self.assertRaises(ValueError):
+                                    numerical.prepare_task(source, next_task, {**POLICY, 'max_cells': 4},
+                                        history=study_history(study, physical), history_run=worker.run_root)
+                                self.assertFalse(next_task.exists())
+                            finally:
+                                path.write_bytes(raw)
+
+    def test_unmeasured_history_export_is_independent_and_keeps_availability(self):
+        from autotqft.realization.study_handoff import export_numerical, study_history
+        for method in ('dense', 'matrix_free', 'dmrg'):
+            for text_only in (False, True):
+                with self.subTest(method=method, text_only=text_only):
+                    source, _, _, worker, history = self.historical_control(method, text_only=text_only)
+                    study = self.finish(worker)
+                    physical = worker.numerical_session.document
+                    exported = self.root/(method+str(text_only)+'-exported')
+                    export_numerical(worker.run_root, exported, physical)
+                    self.assertEqual(reopen_numerical(exported, physical), study)
+                    # The archive must survive relocation and loss of every original state owner.
+                    moved = exported.with_name(exported.name+'-moved')
+                    exported.rename(moved)
+                    for ref in history['studies'][0]['raw_arrays']:
+                        path = numerical.retained_path(worker.numerical_session, 'history/s0001/p0001')/ref['resource']
+                        if path.exists():
+                            path.unlink()
+                    task = self.root/(method+str(text_only)+'-exported-task')
+                    numerical.prepare_task(source, task, {**POLICY, 'max_cells': 4},
+                        history=study_history(study, physical), history_run=moved)
+                    consumer = self.worker(method+str(text_only)+'-consumer', task)
+                    self.addCleanup(consumer.close)
+                    frame = self.checkpoint_call(consumer, 'describe')['history'][0]['frames'][0]
+                    self.assertEqual(frame['states_available'], not text_only)
+                    if text_only:
+                        self.assertEqual(frame['unavailable_reason'], 'states_not_supplied')
+                    if not text_only:
+                        params = {} if method == 'dmrg' else {'qs': [1]}
+                        result = self.checkpoint_call(consumer, 'measure', experiment_id='history/s0001/p0001',
+                            kind='entanglement', regions=[[0]], reason='Reuse the relocated export.', **params)
+                        self.assertEqual(result['status'], 'computed')
+
+    def test_export_validates_copied_historical_bytes_before_publication(self):
+        from autotqft.realization import resource_read
+        from autotqft.realization.study_handoff import export_numerical
+        _, _, _, worker, _ = self.historical_control('dense')
+        self.finish(worker)
+        copy = resource_read.copy_file
+        def damaged_copy(source, target):
+            copy(source, target)
+            if Path(target).suffix == '.npz':
+                raw = Path(target).read_bytes()
+                Path(target).write_bytes(raw[:-1]+bytes([raw[-1]^1]))
+        output = self.root/'damaged-export'
+        with patch.object(resource_read, 'copy_file', side_effect=damaged_copy), self.assertRaises(ValueError):
+            export_numerical(worker.run_root, output, worker.numerical_session.document)
+        self.assertFalse(output.exists())
+
+    def test_portable_history_can_select_one_native_state_without_its_sibling(self):
+        from autotqft.realization.study_handoff import export_numerical, study_history
+        from autotqft.realization import resource_read
+        _, _, original, _, _ = self.mes_checkpoint(native=True)
+        history = study_history(self.finish(original), original.numerical_session.document)
+        task = self.root/'selected-native-task'
+        numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 4}, history=history)
+        reference = history['studies'][0]['raw_arrays'][0]
+        path = task/'frames/s0001'/reference['resource']
+        path.parent.mkdir(parents=True)
+        shutil.copyfile(original.numerical_session.root/reference['resource'], path)
+        # An ordinary-copy filesystem must preserve the same scientific behavior.
+        with patch.object(resource_read, '_clone_file', return_value=False):
+            worker = self.worker('selected-native', task)
+            self.addCleanup(worker.close)
+            frames = worker.dispatch('numerical-study.describe', {})['history'][0]['frames']
+            self.assertEqual([row['states_available'] for row in frames], [True, False])
+            result = self.checkpoint_call(worker, 'measure', experiment_id=frames[0]['experiment_id'],
+                kind='entanglement', regions=[[0]], reason='Only the selected native state is supplied.')
+            self.assertEqual(result['status'], 'computed')
+            expected = self.finish(worker)
+            output = self.root/'selected-native-export'
+            export_numerical(worker.run_root, output, worker.numerical_session.document)
+            self.assertEqual(reopen_numerical(output, worker.numerical_session.document), expected)
+            self.assertEqual(len(list(output.rglob('state.h5'))), 1)
+
+    def test_exported_continuation_does_not_reopen_superseded_task_frames(self):
+        from autotqft.realization.study_handoff import export_numerical
+        for method in ('dense', 'dmrg'):
+            with self.subTest(method=method):
+                _, task, _, worker, history = self.historical_control(method)
+                worker.checkpoint()
+                physical = worker.numerical_session.document
+                exported = self.root/(method+'-continuation-export')
+                export_numerical(worker.run_root, exported, physical, stage='research')
+                worker.close()
+                ref = history['studies'][0]['raw_arrays'][0]
+                (numerical.retained_path(worker.numerical_session, 'history/s0001/p0001')/ref['resource']).unlink()
+                # A new intake still requires its supplied frames. A continuation
+                # and its C connection use the accepted owner's frames instead.
+                with self.assertRaises(ValueError):
+                    numerical.task_inputs(task)
+                self.assertEqual(jobs.preview(task, self.pool.root, memory_bytes=512*MIB)['status'], 'planned')
+                receipt = self.root/(method+'-new-connection.json')
+                jobs.prepare(task, self.pool.root, receipt, memory_bytes=512*MIB)
+                continued = Worker(self.root/(method+'-export-continuation'), 'numerical-study',
+                    numerical_task=task, numerical_context=exported, numerical_execution=receipt)
+                self.addCleanup(continued.close)
+                params = {} if method == 'dmrg' else {'qs': [1]}
+                result = self.checkpoint_call(continued, 'measure', experiment_id='history/s0001/p0001',
+                    kind='entanglement', regions=[[0]], reason='Use the independently retained state.', **params)
+                self.assertEqual(result['status'], 'computed')
+
     def test_task_preparation_failure_leaves_no_partial_input(self):
         task = self.root/'atomic-task'
         write = Path.write_bytes

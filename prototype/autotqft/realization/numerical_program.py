@@ -689,19 +689,21 @@ def prepare_task(model_path, output, policy, *, history=None, history_run=None, 
         if previous is not None:
             from autotqft.realization.resource_read import read_file
             source = storage.study_root(history_run)
+            inherited = storage.frame_sources(source, history)
             frames = {}
             for ordinal, study in enumerate(history['studies'], 1):
                 for ref in study['raw_arrays']:
                     experiment_id = ref['resource'].split('/')[1]
                     key = 'history/s%04d/' % ordinal + experiment_id
-                    owner = storage.frame_root(source, key)
                     if ordinal == len(history['studies']):
                         owner = (source / 'computation/numerical' if previous.get('source_computation') else
                                  storage.collection(source, experiment_id)[0] / 'numerical' if previous.get('jobs', {}).get(experiment_id, {}).get('collection') else source)
-                    elif not (owner / ref['resource']).exists():
-                        # Older text-only studies may not retain their ancestors'
-                        # arrays. Availability is explicit, never a fresh solve.
+                    elif key not in inherited:
+                        # Omitted states remain text-only. A supplied state that
+                        # later goes missing must fail its bound read below.
                         continue
+                    else:
+                        owner = inherited[key]
                     read_file(owner, ref['resource'], ref, check_only=True)
                     frames[key] = str(owner.absolute())
             storage.write_json(root/'frames.json', frames)
@@ -767,8 +769,12 @@ def verb(properties=None, required=()):
     return decorate
 
 
-def task_inputs(task_root):
-    """Read the physical model and explicitly supplied research context."""
+def task_inputs(task_root, *, check_frames=True):
+    """Read model/research inputs; validate frame payloads only when accepting them.
+
+    Continuation already owns its frames. C connection/planning also consumes
+    only these text inputs, not the optional initial-state staging locations.
+    """
     task = Path(task_root)
     names = {"model.json", "policy.json"}
     if (task / "history.json").exists() or (task / "history.json").is_symlink():
@@ -796,20 +802,16 @@ def task_inputs(task_root):
     if "history.json" in files:
         history = json.loads(files["history.json"])
         validate_history(history, document)
-        if 'frames.json' in present:
+        if check_frames and 'frames.json' in present:
             from autotqft.realization.resource_read import read_file
             frames = json.loads(read_file(task, 'frames.json'))
-            expected = {}
-            for ordinal, study in enumerate(history['studies'], 1):
-                for ref in study['raw_arrays']:
-                    key = 'history/s%04d/' % ordinal + ref['resource'].split('/')[1]
-                    expected.setdefault(key, []).append(ref)
+            expected = storage.frame_references(history)
             if not isinstance(frames, dict) or set(frames) - set(expected):
                 raise ValueError('A retained frame is outside the bound original history.')
             for key, owner in frames.items():
                 for ref in expected[key]:
                     read_file(owner, ref['resource'], ref, check_only=True)
-        if 'frames' in present:
+        if check_frames and 'frames' in present:
             from autotqft.realization.resource_read import read_file
             if (task / 'frames').is_symlink() or not (task / 'frames').is_dir():
                 raise ValueError('Historical frames must be a private directory.')
@@ -832,7 +834,7 @@ class Session:
     def __init__(self, run_root, task_root, execution=None, context=None):
         if not run_root or not task_root:
             raise ValueError("A fresh numerical run and prepared input are required.")
-        inputs = task_inputs(task_root)
+        inputs = task_inputs(task_root, check_frames=context is None)
         self.document = load(Path(task_root) / "model.json")
         self.policy = json.loads(inputs["policy.json"])
         self.history = json.loads(inputs["history.json"]) if "history.json" in inputs else None
@@ -880,11 +882,12 @@ class Session:
             for ordinal, study in enumerate(self.history["studies"], 1):
                 for name, text in study["files"].items():
                     self.resources["history/s%04d/" % ordinal + name] = text.encode()
-            if restored is None and (Path(task_root) / 'frames').exists():
-                from autotqft.realization.resource_read import copy_file
-                shutil.copytree(Path(task_root) / 'frames', self.root / 'history', copy_function=copy_file)
-            if restored is None and (Path(task_root)/'frames.json').exists():
-                storage.write_json(self.root/'storage.json', {'frames': json.loads((Path(task_root)/'frames.json').read_bytes())})
+            if restored is None:
+                if (Path(task_root)/'frames.json').exists():
+                    storage.write_json(self.root/'storage.json', {'frames': json.loads((Path(task_root)/'frames.json').read_bytes())})
+                else:
+                    sources = storage.frame_sources(task_root, self.history, directory='frames')
+                    storage.retain_frames(self.root, self.history, sources)
         if restored is not None:
             self.resources.update(restored["files"])
             self.ledger = deepcopy(prior)
@@ -981,6 +984,16 @@ class Session:
 def describe(params, session):
     """List physical inputs, numerical policy, resources and selected capabilities."""
     research = json.loads(session.resources.get('inputs/research.json', b'null'))
+    frames = {}
+    if session.history:
+        references = storage.frame_references(session.history)
+        sources = storage.frame_sources(session.root, session.history)
+        for key, refs in references.items():
+            supplied = key in sources
+            available = supplied and all((sources[key]/ref['resource']).is_file() for ref in refs)
+            frames[key] = {'states_available': available,
+                **({} if available else {'unavailable_reason':
+                   'supplied_state_files_missing' if supplied else 'states_not_supplied'})}
     return {"role": "numerical", "policy": deepcopy(session.policy),
             "experiment_budget": session.experiment_budget(),
             "research": research_context(session.ledger['input_bindings'], session.history, research=research),
@@ -1005,9 +1018,8 @@ def describe(params, session):
                          "analysis_resource": "history/s%04d/" % ordinal + study["analysis"]["resource"],
                          "attempts": deepcopy(study["attempts"]),
                          "frames": [{"plan": "history/s%04d/" % ordinal + row['plan'],
-                                     "states_available": any((storage.frame_root(session.root,
-                                         'history/s%04d/' % ordinal + row['plan']) / ('runs/'+row['plan']+'/'+name)).is_file()
-                                         for name in ('arrays.npz', 'low-energy/states.npz', 'state.h5'))}
+                                     **frames.get('history/s%04d/' % ordinal + row['plan'],
+                                         {'states_available': False, 'unavailable_reason': 'states_not_supplied'})}
                                     for row in study['attempts'] if row['status'] == 'computed']}
                         for ordinal, study in enumerate(session.history["studies"] if session.history else [], 1)],
             "jobs": deepcopy(session.ledger.get("jobs", {})),

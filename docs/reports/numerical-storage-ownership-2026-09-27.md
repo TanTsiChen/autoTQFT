@@ -1,5 +1,10 @@
 # Numerical storage ownership and producer repair
 
+The subsequent [history-storage audit](numerical-history-storage-audit-2026-09-28.md)
+reproduces gaps in portable intake, unmeasured export and ownership transfer
+that the qualification below did not cover. Its repair and validation supersede
+the broader independence inference; the earlier measured scopes remain valid.
+
 The repair removes redundant archive generation at its producers. One local
 study retains its original scientific files across agent invocations; numerical
 jobs receive their selected dependencies; collection refers to validated

@@ -941,3 +941,48 @@ n = 3, generated Weyl data pass the extension and dimension tests for
 A = 1 + V(1,1) in G2_3: dim A = d + 2, local modules of dimension 3, and
 c(G2_3) = c(E6_1) = 6. The guess in its literal pointed-product form is
 disfavoured for n >= 4. Condensation-based Lie constructions remain open.
+
+## Session 29 (2026-09-28): exact string-nets for Z2+2 and Z4+4, and a wall
+
+Run `tqft-mult-29-20260928-165219`, 8 of 8 slots, exit 0. This was the second
+moderate line-2 trial. Everything was exact, with no diagonalization and no
+numerical spectra. The results are checks passed in untrusted research code,
+not independent acceptance.
+
+- **Z2+2 (half E6, multiplicity 2): complete.**
+  - Sizes: 14 admissible theta states and a tube algebra of dimension 24.
+  - Plaquette algebra: 1,764 entry identities; B^2 = B on 196 entries;
+    trace B = 10 = dim Z(Tube).
+  - Excitations: 10 primitive central idempotents, 90 half-braiding equations,
+    exact S-unitarity, and both Gauss sums equal to 6 + 2 sqrt(3).
+  - Gap 1 on the theta patch.
+  - With d = 1 + sqrt(3) and twists exp(2 pi i k/12), the anyons are:
+    dimension 1 twice (k = 0, 6); d five times (3, 4, 7, 7, 10); 1 + d twice
+    (0, 6); and 2 + d once (0).
+  - These match the reverse of the diagonal-Z2 condensation of
+    SU(2)_10 x Spin(5)_1^rev. That is a Lie-theoretic relation at the level of
+    dimensions and twists, not a proved equivalence.
+- **Restriction wall between the Z3+3 string-net and D(Z3): partial.**
+  - The bulk theta spaces have dimensions 27 and 9, and the open mixed patch
+    has 63 admissible states.
+  - Mixed checks: 999 pentagon entries, 81 unitarity entries and 2,304
+    vertex-commutation checks.
+  - The defect tube has dimension 12, with 12 primitive wall excitations,
+    matching the bimodule count 4 x 3. Their dimensions are 1 (nine times) and
+    (3 + sqrt(21))/2 (three times).
+  - Vacuum tunnelling sends A_g and B_g to (g, g) and C_{g,h} to
+    (g, h) + (h, g). The nine anyons that contain only X have no channel.
+  - The session gave up on the closed wall plaquette operators: the wall
+    plaquettes, the overlapping commutators and the wall gap were not reached.
+    That is not a nonexistence result.
+- **Z4+4 (multiplicity 4): partial.**
+  - Sizes: 44 admissible theta states and a tube algebra of dimension 88.
+  - 48,400 plaquette entry identities; B^2 = B on 1,936 entries.
+  - trace B = 28, matching the rank of the centre from session 27.
+  - Gap 1.
+  - The anyon idempotents and ribbon data were not reached.
+
+Together with session 24, the campaign now has exact multiplicity string-nets at
+m = 2, 3 and 4. Multiplicity-aware Levin-Wen models, tube algebras and
+bimodule walls are established theory. What is new is the explicit exact
+instances.

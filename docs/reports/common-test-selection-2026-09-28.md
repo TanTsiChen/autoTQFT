@@ -186,3 +186,41 @@ and release qualification are not rerun or claimed. The census becomes
 physical contraction. Pending theory receiving and the whole-responsibility
 replacement plan remain open; no new framework or mathematical predicate is
 introduced by this synchronization.
+
+### Theory semantic review of the coverage proposal
+
+The full-chain working draft `common-test-coverage-plan-2026-09-28.md` is
+reviewed read-only against theory source **`cb964840`**. Its baseline is
+`5ff726a2`; the draft describes proposed responsibilities, not a new accepted
+selection. The principles agree with the current theory chain: select complete
+scientific propositions and real consumers, preserve independent mathematics,
+and distinguish a failed presentation from unavailable computation. Its
+whole-module default is historical: the published selection and the theory
+receiving above already address that organizational issue. This review does
+not reopen the gate design or authorize further exclusions.
+
+The current shared method control checks complete genuine-multiplicity-two
+NF and NFR, missing-coordinate feedback and revision, exact retained subjects,
+unknown identity, and actual category/task/worker reads. Its altered F and R
+blocks remain invertible and preserve units; the asserted failures are the
+pentagon and matrix hexagon, not merely shape or singularity. Optional
+coefficient/splitting/reuse cases remain a separate scientific obligation.
+
+The independent matrix-polynomial controls still compare the production path
+join with complete Cartesian equations, including noncommutative fusion and
+multiplicity three, unit positions and relabelling. They are not replaced by
+the integrated method control. The fixed native kernel retains equivalence,
+based-ring and completeness assertions, including the new fusion-stabilizer
+counterexample. Complete validity does not discharge any of those identity
+or completeness claims. Runtime failures remain nonresults; unavailable
+optional interpretation does not erase a complete category or excuse changed
+required evidence.
+
+No actionable theory coverage gap was found in this bounded comparison.
+No executable selection, assertion, tolerance, scientific predicate or
+other-owner file is changed. The [combined-source qualification](theory-incremental-receiving-2026-09-24.md#combined-source-m3-qualification--2026-09-28)
+records actual execution separately. The review does not qualify every
+specialized experiment, live-model research, numerical method, independent
+receiving or the whole release. Full-chain can reconcile its older draft with
+this implemented source and the recorded receiving boundary, without creating
+another coverage inventory or duplicating the matrix consumer.

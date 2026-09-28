@@ -45,8 +45,9 @@ The [receiving record](docs/reports/theory-incremental-receiving-2026-09-24.md#t
 covers 267 passing affected controls, three optional skips and two original
 complete rank-14/max-2 category consumers. A stale confinement assertion now
 checks disposable private HOME/TMPDIR rather than prohibiting HOME entirely;
-host access and credential isolation remain unchanged. No full G0/G1 or
-reverse acceptance of the later theory delivery is claimed.
+host access and credential isolation remain unchanged. That affected receiving
+run did not run full G0/G1; the later combined-source qualification is recorded
+below. Neither result supplies reverse acceptance of the later theory delivery.
 The preceding `c802a207` [common scientific test selection](docs/reports/common-test-selection-2026-09-28.md#theory-receiving-on-the-later-refactoring-base)
 is received locally with the later theory implementation preserved. The common
 matrix entry uses the existing complete NF/NFR coherence/feedback/lattice
@@ -295,7 +296,7 @@ is not a complete category.
 **`4d964adc` and the later theory deltas remain independently unreceived except
 for the separately published #93/#94 repair.** The current
 [sender boundary](docs/reports/theory-incremental-receiving-2026-09-24.md#current-receiving-source--2026-09-28)
-is theory `cdb17a54` against recorded shared main `5013dbf9`, received at
+is theory `cb964840` against recorded shared main `5013dbf9`, received at
 `14554e29`, including code,
 controls, retired declarations, documentation and sender task history. The
 earlier `4012156e` and `cb0e911c` cutoffs remain historical reports, not the
@@ -309,16 +310,23 @@ source-bound integration tests at `198c0fca` do not change that boundary.
 Ordinary G0/G1 passes on `e07ab98a` and the later structural-selection source
 `e21fdd25`; subsequent focused qualifications are listed separately in the
 [packet](docs/reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start).
-Combined ordinary G0/G1 passes on frozen `cdb17a54`: 843.19 s, exit 0,
-recorded maximum RSS 3,036,332,032 bytes, zero swaps; see the
-[current qualification entry](docs/reports/theory-incremental-receiving-2026-09-24.md#reference-output-delta-and-current-qualification--2026-09-28).
-The worker and observer are closed, compact logs are retained and the 92 MiB
+Combined ordinary G0/G1 passes on frozen `cb964840`: 800.96 s, exit 0,
+recorded maximum RSS 3,030,384,640 bytes, zero swaps; see the
+[current qualification entry](docs/reports/theory-incremental-receiving-2026-09-24.md#combined-source-m3-qualification--2026-09-28).
+This includes the subsequent primary-N/refinement replacement and corrected
+stabilizer premise, unlike the earlier recorded `cdb17a54` pass. The worker
+and observer are closed, compact logs are retained and the approximately 93 MiB
 temporary source has been removed with its producing commit still reachable.
 Sender tests and baseline synchronization are not accepting commits, release
 approval or grounds to rerun all earlier proofs.
 The full-chain extension recorded at `64e99a6e` tests source `7157bf46`, not
 these later deltas. Delivery-boundary preparation is complete; actual receiving,
-publication of those deltas and whole P1-A/P1-R remain open.
+publication of those deltas and whole P1-A/P1-R remain open. The
+[theory review of the common-coverage draft](docs/reports/common-test-selection-2026-09-28.md#theory-semantic-review-of-the-coverage-proposal)
+finds its principles aligned with the implemented selection; its older
+whole-module baseline is not another pending gate redesign. Independent
+matrix equations, coherence-sensitive negatives, equivalence and completeness
+remain distinct coverage, not replaced by one successful category consumer.
 
 Non-self-dual pointed physical interpretation is already received at its
 separate scope, not pending generic matrix qualification. Other sessions own

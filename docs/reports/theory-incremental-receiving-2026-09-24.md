@@ -109,6 +109,45 @@ module description. That module's executable AST is unchanged and its focused
 backend controls pass; no further production implementation is being qualified
 by a different source's gate.
 
+### Combined-source M3 qualification — 2026-09-28
+
+The unchanged ordinary **G0/G1 passes on frozen `cb964840`**, after the
+primary-N/refinement ownership replacement and fusion-stabilizer correction.
+The earlier `cdb17a54` result above remains qualification of that earlier
+source, not the later implementation. Command: `scripts/prepush_suites.sh`,
+without `--theory-regressions`, with the reused qualified environment and
+one thread per numerical library. Whole process: **800.96 s**, exit **0**,
+maximum RSS **3,030,384,640 bytes**, zero swaps. This timing is qualification
+cost, not a controlled performance comparison with the earlier run.
+
+All **32** selected Worker/method controls pass in **138.124 s** and all
+**29** shared category/physical/numerical joins in **11.127 s**, without
+skips. The remaining fixed mathematical/interface suites and native kernel
+also pass: independent matrix equations, typed solver/verifier and evidence
+boundaries, scalar identity, exact values, native matrix equivalence,
+based-ring predicates and completeness controls.
+The [semantic review of the older coverage proposal](common-test-selection-2026-09-28.md#theory-semantic-review-of-the-coverage-proposal)
+preserves these distinct mathematical responsibilities; no executable
+selection or production code is changed for this run.
+
+Retained evidence is
+`WORK/theory-m3-qualification.FyI1HOxr/{gate.log,exit-code,run.sh}`, about
+**652 KiB**. After terminal exit, clean-source and open-file checks, the worker
+and passive observer are closed and the approximately **93 MiB** detached
+worktree and its local environment wrapper are removed. Source is recoverable
+from `cb964840`; the reused environment and original scientific data remain.
+Only receiving/status, the bounded coverage review and task records change
+at closeout. Active-document links, lifecycle, scientific-reference bindings,
+ledger, privacy and diff checks pass.
+
+This qualifies the combined ordinary development path, not every specialized
+theory suite, a new live-model study, fresh proof of all original high-rank
+categories, independent receiving or M3 readiness. Keep the original selected
+scientific evidence at its own scope; actual receiving, the sufficient joint
+P1-R plan and final release-candidate reconciliation remain open. Conclude this
+unit rather than automatically extend the completed A2 study or repeat another
+known-case model campaign.
+
 ### Scalar native deadline delta — 2026-09-28
 
 The subsequent [primary N-owner replacement](p1r-release-target-review-2026-09-21.md#one-primary-n-owner-across-identity-and-refinement--2026-09-28)
@@ -137,7 +176,7 @@ call and identity-owner rename together: invalid configuration is refused before
 attempt mutation, without a new schema or a category verdict. Its focused and
 complete retry/task-reader controls do not constitute independent receiving.
 
-The [shared-boundary repair](p1r-release-target-review-2026-09-21.md#scalar-native-preparation-shares-its-deadline)
+The [shared-boundary repair](p1r-release-target-review-2026-09-21.md#scalar-native-preparation-shares-its-deadline--2026-09-28)
 over `c8ce7f29` makes scalar singleton/batch runtime resolution and native
 execution consume one deadline through the existing process-group capture
 owner. Receive `identity/complete_scalar.py`, `backends/julia_process.py` and
@@ -3066,8 +3105,11 @@ shared main **`5013dbf9`**, received at **`14554e29`**, as its ancestor. It incl
 `f802ef82`, the cyclic-twisted graded-basis consumer `c8ce7f29`, and the scalar
 native-deadline repair, documentation clarification `0d3c75e1` and combined
 storage/confinement consumer qualification described above. Current source
-**`cdb17a54`** additionally includes the worker-admission repair and fresh
-reference-output boundary. Inspect the
+**`cb964840`** also includes the worker-admission and fresh-reference-output
+repairs, the corrected fusion-stabilizer premise, qualification-only exhaustive
+N reference, and [single primary N owner across identity and refinement](p1r-release-target-review-2026-09-21.md#one-primary-n-owner-across-identity-and-refinement--2026-09-28).
+The A2 metric/ribbon studies add scoped evidence, not another production
+implementation or receiving prerequisite. Inspect the
 actual theory head and record its resolved commit when receiving:
 
 ```sh
@@ -3097,9 +3139,12 @@ increments, in the following dependency order:
    campaign or fresh proof of every original large category is needed solely
    for receiving unchanged mathematics.
 2. **Other whole-responsibility replacements.** Review construction,
-   coefficient fields, exact root ordering, independent C6, refinement/source
-   intake, toric proof reconstruction and bounded N production with their actual affected
-   consumers. The coefficient-field change also serves matrix comparison, so
+   coefficient fields, exact root ordering, independent C6, primary N context
+   and scalar refinement/source intake, toric proof reconstruction and bounded
+   N production with their actual affected consumers. The primary-N Python
+   preparation/native execution and both identity/refinement consumers form
+   one change; retain the independent exhaustive/group/SAT controls. The
+   coefficient-field change also serves matrix comparison, so
    it belongs with batch 1 if the receiver selects that current consumer.
    These are responsibility boundaries, not independent cherry-pick ranges.
 3. **Remaining shared guidance and owner decisions.** Required instructions
@@ -3130,7 +3175,8 @@ number-field tests, and 30 physical-interpretation controls. It removes the
 parallel collision/order branches without changing canonical root indices or
 literal syntax. Receive the shared exact owner and its controls together;
 check affected complete-input and physical-interpretation reads. The combined
-current-source G0/G1 result is recorded above; the separate focused checks do
+[current-source G0/G1 result](#combined-source-m3-qualification--2026-09-28)
+is recorded above; the separate focused checks do
 not imply additional qualification. No original data conversion or new model
 experiment is claimed.
 
@@ -3154,6 +3200,19 @@ new accepting commit is present in the inspected reports. Earlier scientific
 workers and observers and the current development gate are closed; the gate's
 terminal result is recorded above. Receiving, publication and whole P1-A/P1-R
 completion remain separate open states; independent useful theory work is not blocked.
+
+At this cutoff, the remaining M3 closeout is not a missing generic matrix
+verifier or a requirement for another known-family/model pilot. The recorded
+complete high-multiplicity, method, scoped-identity and original-read evidence
+supports the declared capabilities at its actual scopes. The receiving owner
+still needs to accept the later coherent implementation and check its actual
+consumers. Whole P1-R still needs the sufficient joint structural plan and
+its execution: **449 executable sources /211,907 lines** remains above the
+unchanged **300 /120,000** conditions. No qualified plan covers that full gap,
+and necessary mathematics cannot be removed to manufacture compliance. The
+combined release candidate also needs the affected scientific/consumer and
+active-document reconciliation with its owners. These are existing release
+obligations, not new gates or authority for theory to take over other worktrees.
 
 ## P1-R documentation clarification — 2026-09-28
 

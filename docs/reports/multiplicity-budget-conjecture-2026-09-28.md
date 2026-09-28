@@ -1,6 +1,6 @@
 # The multiplicity budget conjecture for fusion categories
 
-*Draft, 2026-09-28, revised the same day after two referee passes. autoTQFT multiplicity campaign. The conjecture itself is open. This document separates proved ring-level results, results that depend on cited published theorems, computer evidence, and heuristics. "Proved" without qualification means a complete written proof in this report; whether it is also machine-checked in Lean is stated separately (§1.6, §11). The "Status of each claim" table is §1.6.*
+*Draft, 2026-09-28, revised the same day after two referee passes and updated with campaign sessions 33–35 and the completed Lean proof. autoTQFT multiplicity campaign. The conjecture itself is open. This document separates proved ring-level results, results that depend on cited published theorems, computer evidence, and heuristics. "Proved" without qualification means a complete written proof in this report; whether it is also machine-checked in Lean is stated separately (§1.6, §11). The "Status of each claim" table is §1.6.*
 
 ---
 
@@ -50,7 +50,7 @@ The two forms are equivalent because $M^2+M-2=(M-1)(M+2)$. An integer-valued res
 - **The reduction (headline).** A ring-level violator is a *near-integral* fusion ring in the sense of Dong–Schopieray (arXiv:2407.15955, §3.1): an integral fusion ring $K$ extended by one self-dual $X$. Combining Theorem 3.9 with Dong–Schopieray Lemma 4.3 gives the following. MB is equivalent to the statement that every near-integral fusion category $\mathcal C(\mathcal D,\kappa)$ with irrational $\mathrm{FPdim}\,\mathcal C$ has $\kappa\in\{N,2N\}$, where $N=\mathrm{FPdim}\,\mathcal D$. The sharp form of the conjecture is therefore $\kappa\le2\,\mathrm{FPdim}(\mathcal D)$ (T3.19). This equivalence depends on Theorem 3.9, which is proved on paper and Lean-checked (`violation_structure`, §11.1), and on the cited Lemma 4.3.
 - **Classification of ring-level violators (Theorem 3.9; proved on paper and Lean-checked).** A fusion ring violates MB iff it is isomorphic to $R(K,M)$. Here $R(K,M)$ is the rank-one extension of an integral fusion ring $K$ by one self-dual $X$ with $Xc=cX=d_cX$ and $X^2=\sum_{c\in K}d_c\,c+MX$, and $M\ge3\,\mathrm{FPdim}(K)-\operatorname{rank}(K)+1$. MB is therefore equivalent to: *no fusion category categorifies such an $R(K,M)$.* A violator has exactly one simple object of non-integral dimension.
 - **Unconditional consequences.** MB holds for every fusion ring with $M\le2$. It holds for every ring whose maximum is attained at a triple that is not a self-dual $(X,X,X)$, and for every self-dual maximizer $X$ with $d_X\in\mathbb Z$. It holds for every integral and weakly integral fusion category. The following consequences go through T3.9: MB holds for every ring with $\mathrm{FPdim}(R)\in\mathbb Q$; for every tensor product of two fusion rings of rank $\ge2$ (so every Deligne product $\mathcal C\boxtimes\mathcal C'$ of two non-trivial categories); and for every fusion category with a non-trivial faithful grading (C3.10). The slack is $0$ exactly for pointed rings (P3.15).
-- **Companion conjecture BG (§5, open).** BG conjectures that in a braided fusion category every self-dual $X\ne\mathbf 1$ with $N_{XX}^X=m\ge2$ has $d_X\ge m+1$. It holds for weakly integral categories and for equal-dimension braided categories, with equality on every braided near-group with $m\ge2$. The ring-level implication "gap $\Rightarrow$ MB" (T5.1) is proved on paper and in Lean without `sorry`, so BG implies MB for braided categories (C5.2, on paper).
+- **Companion conjecture BG (§5, open).** BG conjectures that in a braided fusion category every self-dual $X\ne\mathbf 1$ with $N_{XX}^X=m\ge2$ has $d_X\ge m+1$. It holds for weakly integral categories and for equal-dimension braided categories, with equality on every braided near-group with $m\ge2$. For pseudo-unitary braided categories it holds whenever $m$ is even (Proposition 5.3, a braid-trace bound; checked in-house, not refereed). The ring-level implication "gap $\Rightarrow$ MB" (T5.1) is proved on paper and in Lean without `sorry`, so BG implies MB for braided categories (C5.2, on paper).
 - **Near-groups (proved at ring level).** $R(G,m)$ satisfies MB iff $m\le2|G|$, for every finite group $G$ and every $m\ge0$.
 - **Conditional on T3.9 and cited published theorems** (hypotheses of each cited theorem in §3.8 and §4.2). MB holds for all braided fusion categories, for all fusion categories with $M\le11$ or $M\in\{13,14\}$, and for all fusion categories of rank $\le4$ except possibly categorifications of $R(\mathrm{Rep}\,S_3,6j)$ with $j\ge3$. For $M\le15$, MB is equivalent to the non-categorifiability of $R(\mathbb Z_4,12)$ and $R(\mathbb Z_5,15)$.
 - **Evidence, and its limits.** Four independent hunts, plus the parallel session tqft-mult-30, found no categorified violation. They covered near-group/quadratic families, quantum-group categories and their module categories, the AnyonWiki and Vercleyen–Slingerland ring databases, and exhaustive small-rank enumeration. By the ring-level theorems, almost every checked known construction passes *automatically* (§6.0). The substantive evidence is narrower: the violating families at small $|G|$ are excluded by published classifications, and no construction with $\kappa\ge3N$ is known. The tightest known non-pointed categorified case is $\mathbb Z_3{+}6$, with $\sigma=12\sqrt3-20\approx0.785$.
@@ -76,6 +76,8 @@ The two forms are equivalent because $M^2+M-2=(M-1)(M+2)$. An integer-valued res
 | Braided dimension gap BG: $d_X\ge N_{XX}^X+1$ for self-dual $X\ne\mathbf 1$ with $N_{XX}^X\ge2$ in braided categories | **conjectured (open)** | §5.1 |
 | BG for fusion categories without braiding | **refuted** ($\mathbb Z_3{+}6$) | §5.1 |
 | BG for weakly integral categories; for equal-dimension braided categories; equality on every braided near-group with $m\ge2$ | proved from cited theorems (Gelaki–Nikshych Thm 3.10; Schopieray 2208.07319 L2.6 and 2212.14009 Thm 1; Thornton Prop. 1.4, Thm 1.5) | §5.2 |
+| BG for pseudo-unitary braided categories when $m$ is even, or more generally when the self-channel braid signature has $\lvert s\rvert\ne1$ | proved on paper (session 34; proof checked in-house, not refereed) | P5.3 |
+| BG for generated rank $\le6$ and $m\le5$ | 27 candidate rings, all excluded as braided using cited theorems; proposer-level calculation | §5.3 |
 | No BG failure: 136 self-channels (session 31) and an independent referee scan of quantum-group categories, their condensations and the Haagerup–Izumi centres | checked on examples | §5.3 |
 | Gap condition $\Rightarrow$ MB (ring level) | proved (paper and Lean, `sorry`-free) | T5.1 |
 | BG $\Rightarrow$ MB for braided categories | proved on paper (T5.1 applied to $K_0(\mathcal C)$); its Lean form is over the opaque `BraidedCategorifiable` (§11.1) | C5.2 |
@@ -594,7 +596,7 @@ Under MB, no near-group category $R(G,kn)$ with $k\ge3$ exists. Suppose $m\ge n$
 | 3 | $C_3$ | excluded | Larson Thm 4.11 ($e\in\{0,2,3,6\}$), via the Galois bridge |
 | 4 | $C_4$ | **open** for every $k\ge3$: $R(C_4,12)$, $\sigma=24\sqrt{10}-79$; $R(C_4,16)$; … | no known obstruction. Izumi Thm 10.22 covers only $k=2$, C\*. Schopieray Prop 4.4–4.5 need prime order $p\equiv3\bmod4$. |
 | 4 | $C_2^2$ | excluded | Schopieray Thm 1.1 (only $\ell\in\{0,4\}$) |
-| 5 | $C_5$ | **open** for every $k\ge3$: $R(C_5,15)$, $\sigma=(105\sqrt5-243)/2$; … | $5\equiv1\bmod4$, so Schopieray Prop 4.4–4.5 do not apply |
+| 5 | $C_5$ | **open** for every $k\ge3$: $R(C_5,15)$, $\sigma=(105\sqrt5-243)/2$; … | $5\equiv1\bmod4$, so Schopieray Prop 4.4–4.5 do not apply. A proposed pseudo-unitary exclusion of $R(C_5,15)$ is under review (below). |
 | 6 | $C_6$ | **open** for every $k\ge3$: $R(C_6,18)$, $\sigma=18\sqrt{87}-173$; … | none known |
 | 6 | $S_3$ | excluded | non-abelian: NO Thm A.6 |
 | 7 | $C_7$ | odd $k\ge3$ excluded; even $k$ **open** on a sparse infinite set | Odd $k$: Schopieray Prop 4.4. Even $k$: Prop 4.5 excludes all except those with $\varphi(x)/\sqrt x$ small, e.g. $k\in\{6,10,62,78,96,1530,1858,7030,24384\}$ below $4\cdot10^4$ (our recomputation; Schopieray lists $6,10,96,1530,7030,24384,388614$ below $2\cdot10^6$). The admissible $x$ lie in a finite set, and each $x$ recurs along Pell-type families, so the open set is infinite. |
@@ -602,6 +604,15 @@ Under MB, no near-group category $R(G,kn)$ with $k\ge3$ exists. Suppose $m\ge n$
 | 8 | $C_4\times C_2$ | **open** | none known |
 | 8 | $C_2^3$ | excluded | Schopieray Thm 1.1 (only $\ell=0$) |
 | 8 | $D_8$, $Q_8$ | excluded | non-abelian: NO Thm A.6 |
+
+*A proposed pseudo-unitary exclusion of $R(C_5,15)$* (campaign sessions 33 and 35; not accepted). Session 33 argued that no pseudo-unitary fusion category has the ring $R(C_5,15)$. Here $d=(15+7\sqrt5)/2$ and $\operatorname{Norm}(D)=1225=5^2\cdot7^2$. The argument has four steps:
+
+1. Induction to the centre, Galois symmetry and integrality force five central invertibles.
+2. A symmetric (hence Tannakian) central $C_5$ would descend to a simple of dimension $d/5$, of norm $-1/5$.
+3. Otherwise the nondegenerate $C_5$ factors off, leaving 20 twists. The first two Frobenius–Schur indicator identities force the rational moments $(R_1,R_2)\in\{(-15,13),(-15,-1),(6,-22),(6,-8)\}$.
+4. By the spherical Cauchy theorem the twist orders involve only the primes 5 and 7. Such roots of unity have normalized trace $\mu(e)/\varphi(e)\ge-1/4$, so each moment is $\ge-5$, a contradiction.
+
+Session 35 audited the argument adversarially. The same chain, run on categorified controls ($R(C_3,6)$, $R(C_5,5)$, $R(C_4,4)$, $R(C_3,3)$, $R(C_2,2)$ and Tambara–Yamagami), excludes none of them. Every step was re-derived with exact arithmetic, and no failing step was found. The primary-text hypotheses of the cited categorical theorems (induced unit, Galois action on $T$, indicators, descent, spherical Cauchy) have **not** been verified. So $R(C_5,15)$ stays **open** in the table above. If the argument is confirmed, it would be the first exclusion of a $k=3$ near-group for a prime $p\equiv1\bmod4$, in the pseudo-unitary case. Evidence: session 33, `method-experiments/obstruction-adversarial-replay/v0001/experiments/0003`; session 35, `method-experiments/c5-adversarial-audit/v0001/experiments/0001`.
 
 The tqft-mult-30 ledger (`budget-near-obstructions`) reaches the same list of remaining groups for $|G|\le8$: $C_4,C_5,C_2\times C_3,C_7,C_8,C_4\times C_2$. Beyond these near-groups, the non-pointed $\mathcal D$ with $\kappa=3N$ are also open predictions. The first are $R(\mathrm{Rep}\,S_3,18)$ (T3.20(d)), $R(K(\mathrm{Rep}\,D_4),24)$, which is shared by $\mathrm{Rep}\,D_4$, $\mathrm{Rep}\,Q_8$ and Kac–Paljutkin, and $R(K(\mathrm{Rep}\,D_5),30)$ (§7).
 
@@ -634,7 +645,24 @@ A violation needs a non-integral $d_X\in(m,m+1)$ with few and small other consti
 3. **Equal dimensions.** Suppose all non-invertible simples have one dimension $d$. If $d\in\mathbb Z$ or $d^2\in\mathbb Z$ the category is weakly integral (case 1). Otherwise Schopieray (arXiv:2208.07319, Lemma 2.6, a ring-level result) shows it is a generalized near-group with $\mathrm{FPdim}\notin\mathbb Z$. Schopieray, *Irrational braided generalized near-groups* (Canad. Math. Bull. 2023, arXiv:2212.14009, Thm 1), then gives $\mathcal C\simeq\mathcal C_{\mathrm{ad}}\boxtimes\mathcal P$ with $\mathcal P$ braided pointed and $\mathcal C_{\mathrm{ad}}$ of type $\mathcal C(\mathfrak{sl}_2,5,q)_{\mathrm{ad}}$ (Fibonacci/Yang–Lee) or $\mathcal C(\mathfrak{sl}_2,8,q)_{\mathrm{ad}}$ ($SU(2)_6$ even part, $d=1+\sqrt2$). There every self-dual simple has $N_{XX}^X\le1$, and $X\boxtimes g$ lies in its own square only for $g=\mathbf 1$. So BG holds vacuously. The session-31 report reached the same reduction and is now only corroboration.
 4. **Small rank.** Ostrik's rank-2 theorem (arXiv:math/0203255, Lemma 2.3 and Thm 2.1) excludes $X^2=\mathbf 1+nX$ for $n\ge2$ in every fusion category. Its proof uses the braid-eigenvalue method of §5.6, and it settles BG's extreme configuration $h=1$, $R_X=0$. Ostrik's pre-modular rank-3 classification (arXiv:math/0503564, Thm 3.5) shows every rank-3 ribbon category has $N_{XX}^X\le1$; the Remark there notes that the $\mathbb Z_2{+}2$ category ($m=2$, $d=1+\sqrt3<3$) admits no ribbon structure. Bruillard's rank-4 premodular analysis (arXiv:1204.4836, Prop. 4.5 and Thm 4.11) contains a case with Müger centre $\mathrm{Rep}(\mathbb Z/3)$ forcing $N_{33}^3=2$ and $d_3=3$, again equality.
 
-The open content of BG is therefore **braided categories that are not weakly integral and not generalized near-groups; for ribbon categories, of rank at least 4**.
+5. **Pseudo-unitary braided categories with even $m$** (campaign session 34, run `tqft-mult-34-20260928-224720`; the proof below was checked in the main workflow but has not been refereed).
+
+> **Proposition 5.3 (braid-trace bound).** Let $\mathcal C$ be a braided fusion category with a ribbon structure whose categorical dimensions equal the FP dimensions, for example the canonical ribbon structure of a pseudo-unitary braided category. Let $X\ne\mathbf 1$ be self-dual with $m=N_{XX}^X\ge2$. On $\mathrm{Hom}(X,X\otimes X)$ the braiding $c_{X,X}$ has eigenvalues $\pm\rho$ with $\rho^2=\theta_X^{-1}$, of multiplicities $m_\pm$. Put $s=m_+-m_-$. Then
+> $$d_X\;\ge\;m+\bigl|\,|s|-1\,\bigr| .$$
+
+*Proof.* On each channel $\mathrm{Hom}(Z,X\otimes X)$ balancing gives $c_{X,X}^2=\theta_Z\theta_X^{-2}$, so $c_{X,X}$ is diagonalizable there with eigenvalues $\pm\theta_Z^{1/2}\theta_X^{-1}$. These have modulus $1$, because the twists of a ribbon fusion category are roots of unity. Take the categorical trace of $c_{X,X}$ over $X\otimes X$ channel by channel:
+$$\theta_X\,d_X=\operatorname{tr}(c_{X,X})=\sum_Z d_Z\operatorname{Tr}\bigl(c_{X,X}|_{\mathrm{Hom}(Z,X\otimes X)}\bigr)=s\rho\,d_X+E,\qquad |E|\le\sum_{Z\ne X}N_{XX}^Z d_Z=d_X(d_X-m).$$
+The bound on $E$ uses $d_Z>0$. Dividing by $d_X$ gives $d_X-m\ge|\theta_X-s\rho|\ge\bigl||s|-1\bigr|$. $\square$
+
+*Consequences* (same hypotheses):
+- if $m$ is even then $s$ is even, so BG holds;
+- a scalar self-channel braid ($m_-=0$ or $m_+=0$) gives $d_X\ge2m-1$;
+- $|s|\ge3$ gives $d_X\ge m+2$, which is the side question of §5.3 in that sector;
+- for $|s|=1$, $|\theta_X-s\rho|=|w\mp1|$ with $w^2=\theta_X^3$, so BG also holds when $\theta_X^3=-1$ or $\theta_X^3$ is a primitive cube root of unity.
+
+A pseudo-unitary counterexample therefore needs odd $m\ge3$ and $|s|=1$. The bound is attained by $\mathrm{Rep}(A_4)$: $m=2$, $s=0$ (one copy of $X$ in $\mathrm{Sym}^2X$, one in $\Lambda^2X$), $d_X=3$. The positivity hypothesis is essential to the proof. The session's Fibonacci/Galois control shows that the trace identity with categorical dimensions does not survive substituting FP dimensions. Non-pseudo-unitary braided categories, and braided categories without a pivotal structure, are not covered. By the proof of T5.1, which uses only the maximizer, MB follows for pseudo-unitary braided categories whose maximal multiplicity $M$ is even. This is weaker than T3.20(a) but does not use Dong–Schopieray.
+
+The open content of BG is therefore **braided categories that are not weakly integral and not generalized near-groups; for ribbon categories, of rank at least 4; for pseudo-unitary braided categories, odd $m\ge3$ with $|s|=1$**.
 
 ### 5.3 Evidence
 
@@ -646,6 +674,8 @@ Session 31 (run `tqft-mult-31-20260928-174926`) scanned 136 self-channels with $
 - the centre of the Haagerup–Izumi categories from the Evans–Gannon $S$-matrix ($\nu=3,5,7,9$, all $\omega$). Its four self-dual simples with $m=2$ have $d=(13+3\sqrt{13})/2$ and slack $(7+3\sqrt{13})/2\approx8.908$.
 
 No failure was found. These are research checks, not a census.
+
+*Small-rank census (session 34).* For generated rank $\le6$ and $m=2,\dots,5$, two independently organized exact integer enumerations agree on 78 necessary generator graphs. Completing them gives 27 marked commutative based-ring cases in the failure region $h+R_X<m+1$. All 27 are excluded as braided, using cited theorems: 16 near-groups by Thornton; seven by a non-abelian FP splitting field (five $D_4$, two $S_5$); and four by a central $C_2$ de-equivariantization to a near-group that Thornton forbids. Formal-codegree tests give overlapping exclusions. One rank-6 ring has $m=3$ and $h+R_X=(5+\sqrt5)/2$; its FP field is not cyclotomic. These are proposer-level calculations, not owner-certified proofs, and nothing is claimed for $m\ge6$ or generated rank $\ge7$. Evidence: session 34, `method-experiments/braided-gap-final-proof-audit/v0001/experiments/0001`.
 
 | case | $m$ | $d_X$ | slack $d_X-(m+1)$ |
 |---|---|---|---|
@@ -677,11 +707,11 @@ Searches on 2026-09-28 by several independent agents found no statement of BG or
 - Schopieray's generalized near-group results (arXiv:2208.07319 Lemma 2.6; arXiv:2212.14009 Thm 1) and Dong–Schopieray (arXiv:2407.15955, Prop. 4.10);
 - Barter–Jones–Tucker (arXiv:1611.00071, §4.3), whose table shows that for $x_6$ in the centre of Haagerup both copies of $x_6\subset x_6\otimes x_6$ lie in one braid eigenspace, with multiplicities $(2,0)$.
 
-The searches were not exhaustive. Specialists should be consulted before any priority claim.
+The searches were not exhaustive. Specialists should be consulted before any priority claim. Proposition 5.3 was not searched for separately. It is an elementary use of the braid-eigenvalue method of Ostrik's Lemma 2.3 and may be known to specialists.
 
 ### 5.6 Proof strategies and tests
 
-- **Braid eigenvalues (ribbon case).** In a ribbon category, balancing gives that precomposition with $(c_{X,X})^2$ acts on $\mathrm{Hom}(X\otimes X,X)$ by $\theta_X^{-1}$. So $c_{X,X}$ is diagonalizable there, with eigenvalues $\pm\theta_X^{-1/2}$, and the $m$-dimensional space splits into at most two eigenspaces; one may be zero (Barter–Jones–Tucker, above). Ostrik's rank-2 argument (Lemma 2.3) is this method. Extending it to bound $h+R_X$ from below is the natural route. It covers pivotal braided categories, for example pseudo-unitary ones and their Galois conjugates. Braided fusion categories with no known pivotal structure need a separate argument.
+- **Braid eigenvalues (ribbon case).** In a ribbon category, balancing gives that precomposition with $(c_{X,X})^2$ acts on $\mathrm{Hom}(X\otimes X,X)$ by $\theta_X^{-1}$. So $c_{X,X}$ is diagonalizable there, with eigenvalues $\pm\theta_X^{-1/2}$, and the $m$-dimensional space splits into at most two eigenspaces; one may be zero (Barter–Jones–Tucker, above). Ostrik's rank-2 argument (Lemma 2.3) is this method. Proposition 5.3 carries this out for the trace of $c_{X,X}$ with positive dimensions. What remains in the pseudo-unitary case is odd $m$ with $|s|=1$; mixed-channel hexagons, pivotal rotation (indicator) constraints and Galois symmetry are the next tools. Galois conjugates, where some dimensions are negative, need a separate argument. Braided fusion categories with no known pivotal structure need a separate argument.
 - **Modular categories.** Use the Verlinde formula and Galois symmetry of $S$ to constrain configurations with $h+R_X\le m$.
 - **Remaining tests.** The non-homogeneous rank $\ge4$ regime with $d_X\in(m,m+1)$, and the centres of extended Haagerup and Asaeda–Haagerup, which were not computed.
 
@@ -1046,7 +1076,7 @@ $\mathbb Z_3{+}6$ saturates the sharper local form RE/S2 (§10.3), where the non
 - A stretched Haagerup–Izumi category with multiplicity $r\ge3$. Via Izumi Thm 12.9 and GSY Remark 6.4 it would yield a near-group of type $(E,r|E|)$.
 - A solution, for $m=k|G|$ with $k\ge3$, of Izumi's Cuntz-algebra data classifying C\* near-groups with irrational $d$. These are the conditions of his Lemma 7.4 and Eq. (8.5)–(8.14) (Thm 8.6). §9 of his paper shows (8.14) is equivalent to (8.24).
 
-1. **$R(\mathbb Z_4,12)$ and $R(\mathbb Z_5,15)$.** Excluding both would prove MB for all $M\le15$ (T3.20(c)). The next targets are $R(\mathbb Z_4,16)$ and $R(\mathbb Z_6,18)$. Also needed is a review of DCW Lemma 6.1 for $\kappa=6j$, which settles $R(\mathrm{Rep}\,S_3,18)$, the first non-pointed case, and rank $\le4$.
+1. **$R(\mathbb Z_4,12)$ and $R(\mathbb Z_5,15)$.** Excluding both would prove MB for all $M\le15$ (T3.20(c)). A proposed pseudo-unitary exclusion of $R(\mathbb Z_5,15)$ awaits verification of its cited premises (§4.3). The next targets are $R(\mathbb Z_4,16)$ and $R(\mathbb Z_6,18)$. Also needed is a review of DCW Lemma 6.1 for $\kappa=6j$, which settles $R(\mathrm{Rep}\,S_3,18)$, the first non-pointed case, and rank $\le4$.
 2. **$R(C_7,14)$** (the Grossman–Izumi $\Gamma=\mathbb Z_7$ candidate). MB allows it, and its slack $28\sqrt{14}-104$ would be the smallest known. Either construct it or exclude it. This requires resolving the $k=2$ step in Schopieray's Ex. 4.6.
 3. **Izumi's machinery at ratio 3.** Show that the Cuntz-algebra equations for $m=3|G|$ have no solutions, or that the Thm 12.17 hypotheses fail for $s\ge2$. A solution of either would refute MB.
 4. **Infimum of $\sigma$ over non-pointed categorifiable rings.** The candidates include $12\sqrt3-20$ and the slack of any categorified extremal extension (e.g. $10\sqrt{30}-54$, $28\sqrt{14}-104$, or values tending to $3/4$). The infimum is $12\sqrt3-20$ iff no extremal extension with $(\kappa/d)^2>21-12\sqrt3$ is categorifiable.

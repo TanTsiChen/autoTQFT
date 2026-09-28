@@ -87,6 +87,190 @@ class ConstructionResearchTest(unittest.TestCase):
         with self.assertRaises(WorkerRefused):
             third.dispatch("numerical-study.describe", {})
 
+    def test_continuations_keep_one_historical_copy_separate_from_current_inputs(self):
+        import shutil
+        raw = json_text({"fixture": "retained context only", "data": "x" * 131072}).encode()
+        task = self.root / "large-input"
+        freeze_task(task, role="lattice_proposer", files={
+            "category.json": ("category", b'{"fixture":"not scientific category evidence"}'),
+            "brief.md": ("brief", b"Preserve all supplied research without repeating its payload."),
+            "reference.json": ("reference", raw)})
+        original = self.root / "large-input/reference.json"
+        sessions = []
+        for ordinal in range(4):
+            worker = Worker(self.root / ("continuation-%d" % ordinal), "lattice-proposal", task)
+            self.record(worker, title="Transport version %d" % ordinal, sources=["inputs/reference.json"])
+            code = b"# Unexecuted storage control.\n"
+            worker.lattice_session.record_research("proposal_calculation", {
+                "status": "unavailable", "code_binding": binding(code),
+                "reason": "Storage control; no executed scientific calculation."}, {"code.txt": code})
+            worker.checkpoint()
+            sessions.append(worker)
+            following = self.root / ("continuation-task-%d" % ordinal)
+            prepare_construction_task(following, base_task=task, research_run=worker.run_root)
+            manifest, inputs, _ = read_task(following)
+            matches = [entry for entry in manifest["files"] if inputs[entry["name"]] == raw]
+            self.assertEqual(len(matches), 2)
+            self.assertIn("reference.json", [entry["name"] for entry in matches])
+            self.assertEqual(sum(entry["name"].startswith("history-") for entry in matches), 1)
+            history = construction_research.read_history(manifest, {"inputs/" + k: v for k, v in inputs.items()})
+            self.assertEqual(len(history), ordinal + 1)
+            failed = [json.loads(value) for name, value in inputs.items()
+                      if name.startswith("history-") and name.endswith(".json") and
+                      json.loads(value).get("operation") == "proposal_calculation"]
+            # Identical failures may share bytes, but every original run ledger
+            # and every distinct construction-principle version stay available.
+            self.assertTrue(failed)
+            self.assertTrue(all(record["status"] == "unavailable" for record in failed))
+            task = following
+        paths = [original, task / "reference.json"] + [w.lattice_session.root / "inputs/reference.json" for w in sessions]
+        self.assertEqual(len({p.stat().st_ino for p in paths}), len(paths))
+        self.assertTrue(all(p.stat().st_nlink == 1 for p in paths))
+        self.assertEqual(original.read_bytes(), raw)
+        shutil.rmtree(self.root / "large-input")
+        for worker in sessions:
+            shutil.rmtree(worker.run_root)
+        moved = self.root / "portable-task"
+        task.rename(moved)
+        # No surviving source path, task-relative alias or hidden cache is needed.
+        _, inputs, _ = read_task(moved)
+        self.assertEqual(inputs["reference.json"], raw)
+        resumed = Worker(self.root / "portable-run", "lattice-proposal", moved)
+        self.assertEqual(resumed.dispatch("lattice-proposal.recall", {})["total_matches"], 4)
+
+    def test_program_recall_keeps_one_attempt_despite_a_matching_current_input(self):
+        code = b"# retained_program: an unexecuted transport fixture\n"
+        retained = self.worker.lattice_session.record_research("proposal_calculation", {
+            "status": "unavailable", "code_binding": binding(code)}, {"code.txt": code})
+        self.record(self.worker, sources=[retained["resource"]])
+        files = {e["name"]: (e["kind"], self.worker.lattice_session.resources["inputs/" + e["name"]])
+                 for e in self.worker.lattice_session.manifest["files"]}
+        raw = self.worker.lattice_session.resources[retained["resource"]]
+        files["existing-calculation.json"] = ("reference", raw)
+        base = self.root / "program-base"
+        freeze_task(base, role="lattice_proposer", files=files)
+        task = self.root / "program-import"
+        prepare_construction_task(task, base_task=base, research_run=self.worker.run_root)
+        manifest, inputs, _ = read_task(task)
+        matches = [e["name"] for e in manifest["files"] if inputs[e["name"]] == raw]
+        self.assertEqual(len(matches), 2)
+        self.assertIn("existing-calculation.json", matches)
+        self.assertEqual(sum(name.startswith("history-") for name in matches), 1)
+        successor = Worker(self.root / "program-successor", "lattice-proposal", task)
+        found = successor.dispatch("lattice-proposal.recall", {"kind": "programs", "query": "retained_program"})
+        self.assertEqual(found["total_matches"], 1)
+        self.assertEqual(found["matches"][0]["code"]["sha256"], binding(code)["sha256"])
+        self.assertEqual(found["matches"][0]["attempts"][0]["recorded_status"], "unavailable")
+
+    def test_history_survives_changes_to_current_target_brief_and_context(self):
+        original = {
+            'category.json': ('category', b'{"fixture":"original target, no scientific claim"}'),
+            'brief.md': ('brief', b'Original research question.'),
+            'stage-context.json': ('reference', b'{"round":1}'),
+        }
+        base = self.root/'context-input'
+        freeze_task(base, role='lattice_proposer', files=original)
+        source = Worker(self.root/'context-source', 'lattice-proposal', base)
+        self.record(source, sources=['inputs/' + name for name in original])
+        imported = self.root/'context-import'
+        prepare_construction_task(imported, base_task=source.run_root/'lattice/inputs',
+                                  research_run=source.run_root)
+        manifest, inputs, _ = read_task(imported)
+        files = {entry['name']: (entry['kind'], inputs[entry['name']]) for entry in manifest['files']}
+        changed = {
+            'category.json': ('category', b'{"fixture":"different target, no scientific claim"}'),
+            'brief.md': ('brief', b'A different research question.'),
+            'stage-context.json': ('reference', b'{"round":2}'),
+        }
+        files.update(changed)
+        task = self.root/'changed-context'
+        freeze_task(task, role='lattice_proposer', files=files)
+        successor = Worker(self.root/'context-successor', 'lattice-proposal', task)
+        retained = successor.dispatch('lattice-proposal.recall', {})['matches']
+        self.assertEqual(len(retained), 1)
+        dependencies = {ref['original_resource']: ref['resource']
+                        for ref in successor.lattice_session.principles[0]['dependencies']}
+        resources = successor.lattice_session.resources
+        for name, (_, raw) in original.items():
+            self.assertEqual(resources[dependencies['inputs/' + name]], raw)
+            self.assertEqual(resources['inputs/' + name], changed[name][1])
+            self.assertEqual((base/name).read_bytes(), raw)
+        corrupted = dict(resources)
+        corrupted[dependencies['inputs/stage-context.json']] = b'Changed historical evidence'
+        with self.assertRaisesRegex(ValueError, 'history bytes differ'):
+            construction_research.read_history(successor.lattice_session.manifest, corrupted)
+
+    def test_reimported_feedback_run_can_continue_with_a_new_guide(self):
+        self.request(self.worker)
+        first = research_loop.run_construction_research(self.root/'first-feedback',
+            research_run=self.worker.run_root, max_rounds=1, launch=self.research_launcher([]))
+        self.assertEqual(first['status'], 'no_check_requested', first)
+        original_run = Path(first['research_run'])
+        before = {p.relative_to(original_run): p.read_bytes() for p in original_run.rglob('*') if p.is_file()}
+        old_guide = (original_run/'lattice/inputs/construction-feedback.json').read_bytes()
+        task = self.root/'reimported-feedback'
+        prepare_construction_task(task, base_task=original_run/'lattice/inputs', research_run=original_run)
+        resumed = Worker(self.root/'resumed-feedback', 'lattice-proposal', task)
+        self.decide(resumed)
+        calls = []
+
+        def launch(program, task, run):
+            calls.append(program)
+            self.assertEqual(program, 'lattice-proposal')
+            worker = Worker(run, program, task)
+            resources = worker.lattice_session.resources
+            self.assertNotEqual(resources['inputs/construction-feedback.json'], old_guide)
+            self.assertIn(old_guide, resources.values())
+            self.assertEqual(len(worker.lattice_session.principles), 2)
+            self.decide(worker, 'pause')
+            return 0
+
+        continued = research_loop.run_construction_research(self.root/'continued-feedback',
+            research_run=resumed.run_root, max_rounds=1, launch=launch)
+        self.assertEqual(continued['status'], 'research_paused', continued)
+        self.assertEqual(calls, ['lattice-proposal'])
+        self.assertEqual(continued['rounds_completed'], 1)
+        self.assertEqual({p.relative_to(original_run): p.read_bytes()
+                          for p in original_run.rglob('*') if p.is_file()}, before)
+
+    def test_collection_checks_all_sources_before_publishing_one_task(self):
+        first = self.record(self.worker)
+        self.worker.dispatch('lattice-proposal.research_decision', {
+            'decision': 'pause', 'reason': 'Complete this transport-only record.',
+            'sources': [first['resource']]})
+        self.worker.checkpoint()
+        second = Worker(self.root/'second', 'lattice-proposal', self.task)
+        record = self.record(second, title='Another retained research input')
+        second.dispatch('lattice-proposal.research_decision', {
+            'decision': 'pause', 'reason': 'Keep an independent research record.',
+            'sources': [record['resource']]})
+        second.checkpoint()
+        runs = [self.worker.run_root, second.run_root]
+        original = construction_research.construction_inputs
+
+        def changed(files, **options):
+            result = original(files, **options)
+            if Path(options['research_run']).resolve() == second.run_root.resolve():
+                ledger = second.run_root/'worker/ledger.json'
+                ledger.write_bytes(ledger.read_bytes() + b'\n')
+            return result
+
+        destination = self.root/'changed-collection'
+        with patch.object(construction_research, 'construction_inputs', side_effect=changed):
+            with self.assertRaisesRegex(ValueError, 'changed during collection'):
+                construction_research.prepare_research_collection(destination,
+                    base_task=self.task, research_runs=runs)
+        self.assertFalse(destination.exists())
+        with patch.object(construction_research, 'freeze_task', wraps=freeze_task) as publish:
+            construction_research.prepare_research_collection(destination,
+                base_task=self.task, research_runs=runs)
+        self.assertEqual(publish.call_count, 1)
+        received = Worker(self.root/'received', 'lattice-proposal', destination)
+        self.assertEqual(received.dispatch('lattice-proposal.recall', {})['total_matches'], 2)
+        with self.assertRaisesRegex(ValueError, 'outside'):
+            construction_research.prepare_research_collection(self.task/'nested',
+                base_task=self.task, research_runs=runs)
+
     def test_research_only_report_preserves_scoped_nonresult_and_check(self):
         from autotqft.realization import research_report
         first = self.record(self.worker)

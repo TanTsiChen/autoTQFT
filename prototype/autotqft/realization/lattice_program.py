@@ -571,7 +571,9 @@ def propose(params, session):
                                     assembly_notes=params["assembly_notes"])
         if proposal["model"]["format"] != "lattice-model@v2":
             raise ValueError("This program authors lattice-model@v2.")
-        proposal["category_input"] = json.loads(session.resources["inputs/category.json"])
+        # The task owns the complete target once; revisions bind that exact input.
+        del proposal["category_input"]
+        proposal["category_resource"] = construction_research.reference("inputs/category.json", session.resources)
         proposal["research_input_binding"] = deepcopy(session.ledger["input_binding"])
         session._store(prefix + "proposal.json", json_text(proposal).encode("utf-8"))
         session._store(prefix + "model.md", proposal["model"]["readable_definition"].encode("utf-8"))

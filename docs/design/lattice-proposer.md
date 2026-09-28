@@ -82,6 +82,55 @@ physical interpretation for each field or use every supplied lineage. Unknown
 uses remain discoverable. Assess usefulness from concrete construction work and
 checked transfer, not resource-read counts or a required relevance score.
 
+### Storage ownership and task preparation
+
+The retained category archive owns its exact proof. A prepared lattice task
+owns a complete, checked category view and the explicitly supplied research
+resources. A proposal revision owns its physical model, source formula and
+reasoning, and binds `inputs/category.json` through `category_resource` instead
+of embedding that complete category again. The binding includes the resource
+name, SHA-256 and byte count; the existing input-manifest binding and original
+category reader still check the scientific join. Reading an earlier embedded
+target checks its recorded value without rewriting the original proposal.
+Category serialization and operator thread identity are unchanged.
+
+Task preparation composes input values before writing its final snapshot.
+`construction_inputs`, `check_feedback_inputs` and `feedback_inputs` use the
+existing scientific readers and return the same `(kind, bytes)` resources that
+`freeze_task` already accepts. Feedback does not require an intermediate
+`feedback-base` directory. Registering several completed research runs likewise
+validates and combines all selected inputs before publishing one task.
+Restoring a completed step checks the fresh output against its declared source
+owners and existing role outputs before any write or role launch. Read-only
+input composition does not replace this caller-owned placement check.
+
+Construction imports give historical material its existing content-derived
+`history-<sha256>.<representation>` name. Equal historical payloads reuse that
+name; a different payload cannot replace it. Current task inputs retain their
+own names even when their bytes equal a historical payload. A later round may
+replace its brief, target or routing guide without changing historical bindings.
+This boundary needs no list of mutable filenames. Original record bytes,
+version links, failed attempts and required checks remain available. Historical
+indices whose feedback changes keep their earlier bytes separately. Program
+recall exposes each recorded attempt once despite matching current input bytes.
+No research result is dropped or ranked to reduce storage.
+
+A launched role keeps an independent snapshot of its permitted inputs. This
+copy provides a stable execution context and allows its task to move or become
+unavailable. Ordinary files and current readers remain sufficient: there is no
+shared object service, external-path resolver, filesystem-clone requirement or
+global garbage collector. Source-task cleanup requires checking the remaining
+driver and receiver dependencies; this design does not authorize deleting them
+automatically. The creator follows the existing
+[work-unit storage lifecycle](../INSTALL_AND_OPERATE.md#close-completed-work-without-retaining-every-working-copy).
+
+Numerical results, ED/MPS states and their selected retention/export remain
+owned by the numerical contract. Full-chain comparison and feedback consume
+the original results, scientific bindings and stated availability. They do not
+create an alternative state lifecycle or treat unavailable remeasurement as
+physical rejection. These storage changes leave role exposure and scientific
+acceptance unchanged.
+
 ## The LLM research loop
 
 The lattice proposer is one role in the

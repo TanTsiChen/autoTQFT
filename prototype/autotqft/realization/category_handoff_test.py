@@ -126,6 +126,35 @@ class CategoryHandoffTest(unittest.TestCase):
         self.assertEqual({p.relative_to(self.category_run): p.read_bytes() for p in self.category_run.rglob("*") if p.is_file()},
                          self.source_bytes)
 
+    def test_real_category_target_reference_and_operator_thread_remain_joined(self):
+        from autotqft.realization import operator_program, study_handoff
+        from autotqft.realization.lattice_task import json_text, binding
+        root = self.category_run/'validations/0001'
+        task = self.output('reference-task')
+        lattice_task.prepare_lattice_task(task, category_root=root, brief=self.brief)
+        worker = Worker(self.output('reference-run'), 'lattice-proposal', task)
+        repo = Path(__file__).resolve().parents[3]
+        model = (repo/'harness/contracts/examples/lattice-v2/binary-cell.json').read_text()
+        worker.dispatch('lattice-proposal.write', {'name': 'model.json', 'text': model})
+        worker.dispatch('lattice-proposal.write', {'name': 'source.md',
+            'text': 'Density-model transport control, not a realization claim.'})
+        worker.dispatch('lattice-proposal.propose', {'model': 'model.json', 'source': 'source.md',
+            'assembly_notes': ['Check category and model transport, not the phase.']})
+        worker.checkpoint()
+        (worker.run_root/'launch.json').write_text(json_text({'program': 'lattice-proposal', 'mode': 'run'}))
+        with patch.object(subprocess, 'Popen', side_effect=AssertionError('Receiving starts no backend')):
+            reopened = study_handoff.reopen_proposal(worker.run_root, 'r0001', root)
+            rows = {str(Path(row['path']).resolve()): row
+                    for row in operator_program.scan([root.parent, self.root])}
+        expected = binding(reopened['inputs']['category.json'])['sha256']
+        for path in (root, task, worker.run_root):
+            self.assertEqual(rows[str(path.resolve())]['thread'], expected)
+        proposal = json.loads(reopened['files']['proposal.json'])
+        self.assertEqual(proposal['category_resource']['sha256'], expected)
+        self.assertNotIn('category_input', proposal)
+        self.assertEqual({p.relative_to(self.category_run): p.read_bytes()
+                          for p in self.category_run.rglob('*') if p.is_file()}, self.source_bytes)
+
     def test_duplicate_is_still_a_usable_known_target(self):
         summary = category_handoff.prepare_category_run_task(
             self.output("duplicate"), run_root=self.category_run, validation=2, brief=self.brief)

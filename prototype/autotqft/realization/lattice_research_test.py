@@ -299,7 +299,11 @@ print('symbolic and concrete matrix controls agree')
             code = ('''import os,socket,json
 from pathlib import Path
 assert 'AUTOTQFT_FAKE_CREDENTIAL' not in os.environ
-assert 'HOME' not in os.environ and 'CODEX_HOME' not in os.environ
+assert 'CODEX_HOME' not in os.environ
+scratch=Path(os.environ['HOME'])
+assert scratch == Path(os.environ['TMPDIR'])
+assert scratch.is_relative_to(Path.cwd().parent)
+(scratch/'working.txt').write_text('private temporary data')
 denied=[]
 def forbidden(name,fn):
  try: fn()
@@ -308,11 +312,14 @@ def forbidden(name,fn):
 ''' + f"forbidden('read',lambda:Path({str(canary)!r}).read_text())\n" +
                 f"forbidden('write',lambda:Path({str(root/'outside.txt')!r}).write_text('changed'))\n" +
                 f"forbidden('network',lambda:socket.create_connection(('127.0.0.1',{listener.getsockname()[1]})))\n" +
-                "forbidden('fork',os.fork)\nforbidden('signal-parent',lambda:os.kill(os.getppid(),0))\nprint(json.dumps(denied))\n").encode()
+                "forbidden('fork',os.fork)\nforbidden('signal-parent',lambda:os.kill(os.getppid(),0))\n" +
+                "print(json.dumps({'denied':denied,'scratch':str(scratch)}))\n").encode()
             with patch.dict(os.environ, {"AUTOTQFT_FAKE_CREDENTIAL": "synthetic-secret-never-inherited"}):
                 result, files = confined.isolated_python(code, {}, [], seconds=10)
             self.assertEqual(result["status"], "completed", files.get("stderr.txt"))
-            self.assertEqual(json.loads(files["stdout.txt"]), ["read", "write", "network", "fork", "signal-parent"])
+            observed = json.loads(files["stdout.txt"])
+            self.assertEqual(observed["denied"], ["read", "write", "network", "fork", "signal-parent"])
+            self.assertFalse(Path(observed["scratch"]).exists())
             self.assertEqual(canary.read_text(), "synthetic-private-canary")
             self.assertFalse((root / "outside.txt").exists())
 

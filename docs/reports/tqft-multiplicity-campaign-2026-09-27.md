@@ -1077,3 +1077,49 @@ number of invertibles, and slack is the right side minus the left side.
   d^2 = h + K d with D = g + (g/h) d^2.
 - **Not new:** (R^{XX}_c)^2 = (theta_c/theta_X^2) I (Turaev ribbon balancing),
   and |nu_3(X)| <= dim Hom(1, X^3) (Ng-Schauenburg).
+
+## Session 32 (2026-09-28): the half-E6 multiplicity-qubit model in closed form
+
+Run `tqft-mult-32-20260928-202032`, 8 of 8 slots, exit 0. This was the third
+moderate line-2 trial, exact only. The user asked for a beautiful, simple
+exact model with genuine fusion multiplicity.
+
+- **Closed-form F.** The session gauge-fixed the Z2+2 (half E6) F-symbols to a
+  compact table with 18 distinct values, down from 20. The table lies over
+  Q(t, i), where t = sqrt(1 + sqrt(3)) (degree 8); smaller fields are
+  unproved. Pentagon (872 entries) and unitarity (41 blocks) were replayed
+  exactly. The complete N/F PROVED independently (`verification/0001`); its
+  identity was not computed. In the notation below, d = 1 + sqrt(3),
+  r = 1/d, u = 1/t, a = (1 - i)(1 - i sqrt(3))/4, q = (1 + i)/2 and
+  b = -u conj(a).
+  - The nontrivial blocks are F^{gXg}_X = F^{XgX}_g = -1,
+    F^{gXX}_X = diag(1, -1), F^{XgX}_X = [[0, i], [-i, 0]],
+    F^{XXg}_X = [[0, 1], [1, 0]], F^{XXX}_1 = a [[1, 1], [-i, i]],
+    F^{XXX}_g = a [[1, 1], [i, -i]], and a 6 x 6 block F^{XXX}_X.
+- **The model.** On the honeycomb, every edge is a qutrit {1, g, X}, and every
+  vertex where three X edges meet carries a multiplicity qubit.
+  H = - sum_v A_v - sum_p B_p with B_p = (I + B_p^g + d B_p^X)/D and
+  D = 6 + 2 sqrt(3).
+  - The 1, g sector acts like a toric code.
+  - X loops genuinely mix the multiplicity qubit.
+  - One hexagon with all external colours has 11,232 admissible states and
+    359,200 nonzero B entries.
+- **Patch certificates.**
+  - Six vertices: 9 loop identities.
+  - Two adjacent hexagons (192 states): idempotence and commutation on 36,864
+    entries each, and 20 vertex-face pairs.
+  - The joint projector sectors have dimensions 2, 18, 18 and 154, giving a
+    face-penalty gap of 1 without diagonalization.
+- **Ribbon operators.** Crossing tensors come from tube projectors (p_d = P_9
+  and p_{1+d} = ((1 + d)/d)(1 - E_g) P_6). There are 480 local pull-through
+  entries, and the twists i and -1 are reproduced exactly. Full endpoint
+  creation and multi-face commutators were not reached.
+- **Multiplicity-filter wall.** Two closed hexagons next to the wall (45
+  states) pass idempotence and mixed commutation (2,025 entries each), with
+  sectors 1, 2, 14 and 28 and gap 1. The three-face wall-bulk certificate was
+  not reached.
+
+The session gave up on the remaining ribbon and wall certificates and on a
+smaller field at the slot limit. By its own assessment, multiplicity Levin-Wen
+models, the Hagge-Hong half-E6 F-symbols and ribbon operators are known. What
+is new is the derived compact gauge and the explicit exact patch calculations.

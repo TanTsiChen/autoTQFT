@@ -19,7 +19,6 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import files as EVIDENCE_FILES
-from autotqft.completion import contract as COMPLETION
 from autotqft.backends import confined as CONFINED
 from autotqft.backends import julia_process as JULIA
 from autotqft.search import candidate as CANDIDATE

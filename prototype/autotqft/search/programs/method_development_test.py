@@ -1425,7 +1425,10 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                 self.assertIsNotNone(incomplete["next_pair"])
                 self.assertEqual(incomplete["identical_presentation_groups"], [sorted((keys[0],keys[3]))])
                 self.assertEqual(incomplete["terminal_comparison_ordinals"], [])
-                for selected in ({}, dict(selection, candidate_record_ids=[]),
+                empty = _call(worker, "feedback", dict(feedback_request,
+                    selected_partition=dict(selection, candidate_record_ids=[])))
+                self.assertIsNone(empty["selected_partition"])
+                for selected in ({},
                                  dict(selection, candidate_record_ids=keys[:1]*2),
                                  dict(selection, candidate_record_ids=["not-this-version"]),
                                  dict(selection, categorical_profile="ribbon_category"),

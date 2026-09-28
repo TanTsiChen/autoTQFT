@@ -400,7 +400,10 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertEqual(ledger["validations"], [])
         self.assertEqual(len(ledger["lattice_proposal"]["responses"]), 2)
         proposal = json.loads(self.call("read", resource="revisions/r0002/proposal.json", characters=100000)["text"])
-        self.assertEqual(proposal["category_input"], {"fixture": "transport only"})
+        self.assertNotIn("category_input", proposal)
+        category = self.worker.lattice_session.resources["inputs/category.json"]
+        self.assertEqual(proposal["category_resource"],
+                         {"resource": "inputs/category.json", **lattice_task.binding(category)})
         self.assertEqual(proposal["assembly"]["source_fidelity"], "requires_separate_conformance_or_review")
         # The definition still passes through the existing physical-only
         # numerical input, with exact action unchanged; no solver is called.
@@ -408,6 +411,29 @@ class LatticeProgramTest(unittest.TestCase):
         consumer = interpret(prepare_numerical_input(load(EXAMPLE)))
         for state in source_model.full_basis():
             self.assertEqual(source_model.column(state), consumer.column(state))
+
+    def test_revisions_reference_complete_category_without_repeating_its_payload(self):
+        category = lattice_task.json_text({'fixture': 'transport-only category',
+            'data': ['retained exact input '*4096, 2**70+1]}).encode()
+        task = self.root/'large-category-input'
+        lattice_task.freeze_task(task, role='lattice_proposer', files={
+            'category.json': ('category', category), 'brief.md': ('brief', b'Transport control.')})
+        worker = Worker(self.root/'large-category-run', 'lattice-proposal', task)
+        worker.dispatch('lattice-proposal.write', {'name': 'model.json', 'text': EXAMPLE.read_text()})
+        worker.dispatch('lattice-proposal.write', {'name': 'source.md', 'text': 'A formula transport control.'})
+        for i in range(3):
+            result = worker.dispatch('lattice-proposal.propose', {'model': 'model.json',
+                'source': 'source.md', 'assembly_notes': ['Retain this scoped revision.']})
+            raw = worker.lattice_session.resources['revisions/'+result['revision']+'/proposal.json']
+            proposal = json.loads(raw)
+            self.assertNotIn('category_input', proposal)
+            self.assertEqual(proposal['category_resource'],
+                {'resource': 'inputs/category.json', **lattice_task.binding(category)})
+            self.assertLess(len(raw), len(category)//4)
+        page = worker.dispatch('lattice-proposal.read', {'resource': 'inputs/category.json',
+            'json_path': ['data', 1]})
+        self.assertEqual(json.loads(page['text']), 2**70+1)
+        self.assertEqual((task/'category.json').read_bytes(), category)
 
     def test_generated_model_can_be_checked_and_submitted_without_retyping(self):
         raw = EXAMPLE.read_bytes()

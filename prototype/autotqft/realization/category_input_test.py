@@ -1026,7 +1026,9 @@ class CategoryInputTest(unittest.TestCase):
         del legacy["read_boundary"]["construction"]
         model = (Path(__file__).resolve().parents[3] /
                  "harness/contracts/examples/lattice-v2/binary-cell.json").read_text()
-        for name, data in (("current", current), ("historical-view", legacy)):
+        for (view, data), representation in product(
+                (("current", current), ("historical-view", legacy)), ("reference", "embedded")):
+            name = view + "-" + representation
             task, run = self.parent / (name + "-task"), self.parent / (name + "-run")
             lattice_task.freeze_task(task, role="lattice_proposer", files={
                 "category.json": ("category", lattice_task.json_text(data).encode()),
@@ -1037,6 +1039,14 @@ class CategoryInputTest(unittest.TestCase):
             author.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
                             "assembly_notes": ["Historical-view transport only."]})
             author.checkpoint()
+            proposal_path = run / "lattice/revisions/r0001/proposal.json"
+            if representation == "embedded":
+                # Build the earlier representation explicitly; fresh proposals
+                # use references and cannot stand in for a historical fixture.
+                embedded = json.loads(proposal_path.read_bytes())
+                del embedded["category_resource"]
+                embedded["category_input"] = copy.deepcopy(data)
+                proposal_path.write_text(lattice_task.json_text(embedded))
             before = {str(p.relative_to(run)): p.read_bytes() for p in run.rglob("*") if p.is_file()}
             with patch.object(subprocess, "Popen", side_effect=AssertionError("native reopen")):
                 reopened = study_handoff.reopen_proposal(run, "r0001", case["root"])
@@ -1057,9 +1067,11 @@ class CategoryInputTest(unittest.TestCase):
             with patch.object(study_handoff, "export_category_input", return_value=wrong), \
                     self.assertRaisesRegex(ValueError, "target"):
                 study_handoff.reopen_proposal(run, "r0001", case["root"])
-            proposal_path = run / "lattice/revisions/r0001/proposal.json"
             changed = json.loads(proposal_path.read_bytes())
-            changed["category_input"]["complete_presentation"]["N"][0][3] = True
+            if representation == "embedded":
+                changed["category_input"]["complete_presentation"]["N"][0][3] = True
+            else:
+                changed["category_resource"]["sha256"] = "0" * 64
             proposal_path.write_text(lattice_task.json_text(changed))
             with self.assertRaisesRegex(ValueError, "target"):
                 study_handoff.reopen_proposal(run, "r0001", case["root"])

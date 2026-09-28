@@ -98,6 +98,65 @@ class StudyHandoffTest(unittest.TestCase):
         return {str(p.relative_to(self.root)): p.read_bytes() for name in ("proposal", "numerical")
                 for p in (self.root / name).rglob('*') if p.is_file()}
 
+    def test_proposal_category_reference_and_recorded_embedded_target(self):
+        path = self.root/'proposal/lattice/revisions/r0001/proposal.json'
+        original = path.read_bytes()
+        proposal = json.loads(original)
+        category = (self.root/'proposal/lattice/inputs/category.json').read_bytes()
+        self.assertNotIn('category_input', proposal)
+        self.assertEqual(proposal['category_resource'],
+            {'resource': 'inputs/category.json', **binding(category)})
+
+        def reopen():
+            return handoff.reopen_proposal(self.root/'proposal', 'r0001', self.root/'category')
+
+        self.assertEqual(reopen()['inputs']['category.json'], category)
+        for field, value in [('resource', 'inputs/other.json'), ('sha256', '0'*64),
+                             ('byte_count', len(category)+1)]:
+            with self.subTest(field=field):
+                changed = deepcopy(proposal)
+                changed['category_resource'][field] = value
+                path.write_text(json_text(changed))
+                with self.assertRaisesRegex(ValueError, 'target does not match'):
+                    reopen()
+        legacy = deepcopy(proposal)
+        del legacy['category_resource']
+        path.write_text(json_text(legacy))
+        with self.assertRaisesRegex(ValueError, 'target does not match'):
+            reopen()
+        legacy['category_input'] = CATEGORY
+        path.write_text(json_text(legacy))
+        before = path.read_bytes()
+        self.assertEqual(reopen()['inputs']['category.json'], category)
+        self.assertEqual(path.read_bytes(), before)
+        for document in (legacy, proposal):
+            changed = {**document, 'category_input': {'different': 'target'}}
+            path.write_text(json_text(changed))
+            with self.assertRaisesRegex(ValueError, 'target does not match'):
+                reopen()
+        path.write_bytes(original)
+
+    def test_feedback_composition_writes_only_the_final_task(self):
+        self.prepare()
+        comparison = Worker(self.root/'comparison', 'target-comparison',
+                            comparison_task=self.root/'comparison-input')
+        comparison.dispatch('target-comparison.assess', comparison_args(comparison))
+        comparison.checkpoint()
+        before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        from autotqft.realization.construction_research import construction_inputs
+        files = construction_inputs(handoff.feedback_inputs(comparison.run_root),
+                                    research_run=self.root/'proposal')
+        self.assertEqual({p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}, before)
+        freeze_task(self.root/'final-input', role='lattice_proposer', files=files)
+        feedback = Worker(self.root/'feedback', 'lattice-proposal', self.root/'final-input')
+        previous = feedback.lattice_session.predecessor
+        self.assertEqual(previous['feedback_stage'], 'numerical_comparison')
+        feedback.dispatch('lattice-proposal.respond', {'revision': 'previous', 'decision': 'continue',
+            'reason': 'The limited finite evidence needs another study.',
+            'feedback_resources': previous['required_feedback']})
+        feedback.checkpoint()
+        self.assertEqual(handoff.reopen_lattice_run(feedback.run_root)['responses'][-1]['decision'], 'continue')
+
     def quantity_worker(self, numerical_run=None):
         from autotqft.realization.tqft_interpretation import derive_pointed
         from autotqft.realization.tqft_interpretation_test import presentation
@@ -1850,6 +1909,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         prior = self.root / "loop/step-0002/feedback-input"
         self.assertIn(b"PRIOR_LATTICE_RESEARCH_CANARY", b"\n".join(p.read_bytes() for p in prior.iterdir()))
         self.assertEqual(len(list((self.root / "loop").glob("round-*.json"))), 3)
+        self.assertEqual(list((self.root / "loop").rglob('feedback-base')), [])
         self.assertEqual({p: p.read_bytes() for p in before}, before)
 
     def test_cohort_runs_declared_requests_and_retains_every_episode(self):
@@ -2070,6 +2130,25 @@ class EpisodeHandoffTest(unittest.TestCase):
         again = research_loop.continue_completed_step(self.root / "fourth", step=self.root / "third",
             launch=lambda *args: self.fail("Completed roles must not launch again."))
         self.assertEqual(again["status"], "episode_frozen", again)
+
+    def test_step_continuation_rejects_nested_evidence_before_any_write(self):
+        result, _ = self.run_loop('placement-control', failure='lattice-proposal')
+        self.assertEqual(result['status'], 'stage_incomplete')
+        step = self.root/'placement-control/step-0001'
+        inspected = research_loop.inspect_step(step)
+        owners = {step.resolve(), Path(inspected['selection']['research_origin']).resolve(),
+                  *(Path(value).resolve() for key, value in inspected['selection']['sources'].items()
+                    if key.endswith('_run') or key == 'category_root'),
+                  *(Path(stage['run']).resolve() for stage in inspected['stages'].values() if 'run' in stage)}
+        before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        for owner in owners:
+            output = owner/'nested-continuation'
+            with self.subTest(owner=owner.name):
+                with self.assertRaisesRegex(ValueError, 'outside the original evidence'):
+                    research_loop.continue_completed_step(output, step=step,
+                        launch=lambda *_: self.fail('Invalid placement must not start a role.'))
+                self.assertFalse(output.exists())
+        self.assertEqual({p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}, before)
 
     def test_incomplete_numerics_cannot_be_resubmitted_by_step_continuation(self):
         result, calls = self.run_loop("not-computed", failure="numerical-study")

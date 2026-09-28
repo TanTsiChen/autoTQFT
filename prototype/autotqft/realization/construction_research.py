@@ -11,7 +11,6 @@ import argparse
 import json
 from pathlib import Path
 import re
-import tempfile
 
 from autotqft.realization.lattice_task import binding, freeze_task, json_text, read_scoped_check, read_task, reference_name
 
@@ -225,7 +224,8 @@ def prepare_research_collection(output, *, base_task, research_runs):
     if not runs or len(set(runs)) != len(runs):
         raise ValueError("Register a nonempty collection of distinct completed lattice runs.")
     destination = Path(output).resolve()
-    if destination.exists() or any(destination.is_relative_to(run) for run in runs):
+    if (destination.exists() or destination.is_relative_to(Path(base_task).resolve()) or
+            any(destination.is_relative_to(run) for run in runs)):
         raise ValueError("Prepare a fresh research collection outside its original runs.")
     snapshots = []
     for run in runs:
@@ -238,16 +238,13 @@ def prepare_research_collection(output, *, base_task, research_runs):
             if terminal.get("state") != "completed" or terminal.get("written_last") is not True:
                 raise ValueError("A registered DSH research run must have its completed terminal.")
         snapshots.append((run / "worker/ledger.json").read_bytes())
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="research-collection-", dir=destination.parent) as temporary:
-        current = base_task
-        for ordinal, run in enumerate(runs):
-            selected = destination if ordinal == len(runs)-1 else Path(temporary) / str(ordinal)
-            manifest = prepare_construction_task(selected, base_task=current, research_run=run)
-            if (run / "worker/ledger.json").read_bytes() != snapshots[ordinal]:
-                raise ValueError("Registered research changed during collection preparation.")
-            current = selected
-    return manifest
+    manifest, inputs, _ = read_task(base_task)
+    files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+    for run, snapshot in zip(runs, snapshots):
+        files = construction_inputs(files, research_run=run)
+        if (run / "worker/ledger.json").read_bytes() != snapshot:
+            raise ValueError("Registered research changed during collection preparation.")
+    return freeze_task(output, role="lattice_proposer", files=files)
 
 
 def current_feedback(principles, resources):
@@ -348,14 +345,26 @@ def reopen_sources(root, ledger, materials, records, references=()):
 
 
 def prepare_construction_task(output, *, base_task, research_run, principle=None, checks=()):
-    """Import a selected prefix, or all recorded principles, into a fresh task.
+    """Prepare one independent task from its checked base and selected history."""
+    for source in (base_task, research_run):
+        if Path(output).resolve().is_relative_to(Path(source).resolve()):
+            raise ValueError("Prepare construction inputs outside the source evidence.")
+    manifest, inputs, _ = read_task(base_task)
+    files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+    files = construction_inputs(files, research_run=research_run, principle=principle, checks=checks)
+    return freeze_task(output, role="lattice_proposer", files=files)
+
+
+def construction_inputs(files, *, research_run, principle=None, checks=()):
+    """Compose a selected prefix, or all recorded principles, without writing.
 
     Keep the full frozen input context and all research up to this principle.
     The base may already contain independently selected histories. Append one
     selection with all its current checks, retaining those earlier selections.
     Include cited model/response records with their source, predecessor and
-    feedback dependencies. Identical bytes are copied once. Transcript, local
-    settings and unrelated later work are excluded. Original PDF references
+    feedback dependencies. Identical historical payloads share a content-derived
+    name; current task inputs retain separate names and lifetimes. Transcript,
+    local settings and unrelated later work are excluded. Original PDF references
     stay binary alongside extracted text; other binary research payloads retain
     their exact bytes as opaque .bin references.
 
@@ -370,12 +379,13 @@ def prepare_construction_task(output, *, base_task, research_run, principle=None
     # Reuse the public retained-artifact reader; it never follows supplied links.
     from autotqft.realization.study_handoff import read_file
 
-    for source in (base_task, research_run):
-        if Path(output).resolve().is_relative_to(Path(source).resolve()):
-            raise ValueError("Prepare construction inputs outside the source evidence.")
     if principle is not None and not re.fullmatch(r"research/[0-9]+/record.json", principle):
         raise ValueError("Select a principle recorded by this session.")
-    manifest, inputs, _ = read_task(base_task)
+    # Compose values before the final task writer. No intermediate snapshot or
+    # dependency on a previous task directory is introduced by this operation.
+    files = dict(files)
+    manifest = {"files": [{"name": name, "kind": kind} for name, (kind, _) in files.items()]}
+    inputs = {name: raw for name, (_, raw) in files.items()}
     read_history(manifest, {"inputs/" + name: raw for name, raw in inputs.items()})
     root = Path(research_run) / "lattice"
     old_manifest, old_inputs, raw_manifest = read_task(root / "inputs")
@@ -414,9 +424,10 @@ def prepare_construction_task(output, *, base_task, research_run, principle=None
                   imported + [view(ref["resource"], materials)
                               for ref, record in zip(records[:stop], prefix_records)
                               if record.get("operation") == "construction_principle"])
-    files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
     refs = {}
     for name, raw in materials.items():
+        # Historical dependencies own content-derived names. Current task
+        # slots may be replaced in a later round, even when their bytes match.
         dest = reference_name(name, raw, prefix="history")
         if dest in files and files[dest] != ("reference", raw):
             raise ValueError("History input name collides with the base task.")
@@ -469,7 +480,7 @@ def prepare_construction_task(output, *, base_task, research_run, principle=None
     # a second selection cannot expose a checkless duplicate of a checked version.
     read_history({"files": [{"name": name, "kind": kind} for name, (kind, _) in files.items()]},
                  {"inputs/" + name: raw for name, (_, raw) in files.items()})
-    return freeze_task(output, role="lattice_proposer", files=files)
+    return files
 
 
 def main():

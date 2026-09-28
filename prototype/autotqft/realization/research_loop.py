@@ -152,10 +152,14 @@ def continue_completed_step(output, *, step, launch):
     if not inspected["can_continue_after_numerics"]:
         raise ValueError("The original numerical study is not frozen; inspect/collect its existing jobs, without resubmission.")
     root = Path(output).resolve()
-    if root.is_relative_to(old) or root.exists():
-        raise ValueError("Continue into a fresh root outside the original step.")
     selection = inspected["selection"]
     sources = deepcopy(selection["sources"])
+    owners = [old, selection["research_origin"]]
+    owners.extend(value for key, value in sources.items()
+                  if key.endswith("_run") or key == "category_root")
+    owners.extend(stage["run"] for stage in inspected["stages"].values() if "run" in stage)
+    if root.exists() or any(root.is_relative_to(Path(owner).resolve()) for owner in owners):
+        raise ValueError("Continue into a fresh root outside the original evidence.")
     category, category_root = category_handoff.select_category(**{
         k: sources[k] for k in ("category_run", "validation", "category_root") if k in sources})
     if category_root is None:
@@ -179,9 +183,9 @@ def continue_completed_step(output, *, step, launch):
                     numerical_run=sources["numerical_run"], reviews=sources["checks"])
                 role, directory = "target_comparison", "comparison"
             else:
-                base = root / "feedback-base"
-                study_handoff.prepare_feedback_task(base, comparison_run=sources["comparison_run"])
-                construction_research.prepare_construction_task(task, base_task=base, research_run=selection["research_origin"])
+                files = study_handoff.feedback_inputs(sources["comparison_run"])
+                files = construction_research.construction_inputs(files, research_run=selection["research_origin"])
+                freeze_task(task, role="lattice_proposer", files=files)
                 role, directory = "lattice_proposer", "lattice"
             previous = inspected["stages"][program]
             reused = previous["status"] == "frozen"
@@ -332,9 +336,9 @@ def run_construction_research(output, *, research_run, max_rounds, launch):
                                 if intent is not None else None,
                 "remaining_rounds": max_rounds - completed - 1,
                 "scope": "This round only. The continuation, when present, records the lattice proposer's own research intent. Retain a principle response to each listed check subject; historical feedback is context, not another unanswered request. Further scientific choices belong to the lattice proposer. No numerical or phase authority."}).encode())
-            base, task, next_run = directory / "feedback-base", directory / "feedback-input", directory / "feedback-run"
-            freeze_task(base, role="lattice_proposer", files=files)
-            construction_research.prepare_construction_task(task, base_task=base, research_run=run, checks=reports)
+            task, next_run = directory / "feedback-input", directory / "feedback-run"
+            files = construction_research.construction_inputs(files, research_run=run, checks=reports)
+            freeze_task(task, role="lattice_proposer", files=files)
             stage = "lattice-proposal"
             store(str(directory.relative_to(root) / "feedback-request.json"),
                   {"task": str(task), "run": str(next_run), "required_responses": required})
@@ -443,10 +447,11 @@ def run_candidate_checks(output, *, category_root, proposal_run, revision, max_r
             store(str(directory.relative_to(root) / "check-result.json"), checked)
             stage = "prepare_check_feedback"
             resources = _check_resources(run, checked)
-            base, task, run = directory / "feedback-base", directory / "feedback-input", directory / "feedback-run"
-            study_handoff.prepare_check_feedback_task(base, category_root=category_root,
+            task, run = directory / "feedback-input", directory / "feedback-run"
+            files = study_handoff.check_feedback_inputs(category_root=category_root,
                 resources=resources.items(), **selected)
-            construction_research.prepare_construction_task(task, base_task=base, research_run=selected["proposal_run"])
+            files = construction_research.construction_inputs(files, research_run=selected["proposal_run"])
+            freeze_task(task, role="lattice_proposer", files=files)
             stage = "lattice-proposal"
             store(str(directory.relative_to(root) / "lattice-proposal.json"), {"task": str(task), "run": str(run)})
             code = launch(stage, task, run)
@@ -814,10 +819,9 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                     selected["comparison_run"] = run
                 else:
                     task, run = directory / "feedback-input", directory / "feedback-run"
-                    base = directory / "feedback-base"
-                    study_handoff.prepare_feedback_task(base, comparison_run=selected["comparison_run"])
-                    construction_research.prepare_construction_task(task, base_task=base,
-                        research_run=research_origin)
+                    files = study_handoff.feedback_inputs(selected["comparison_run"])
+                    files = construction_research.construction_inputs(files, research_run=research_origin)
+                    freeze_task(task, role="lattice_proposer", files=files)
                     selected["feedback_run"] = run
                 # Record the requested stage before any external process starts.
                 store(str(directory.relative_to(root) / (program + ".json")),

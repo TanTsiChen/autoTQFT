@@ -1,0 +1,108 @@
+# Numerical result and state lifecycle
+
+Date: 2026-09-28. Base: `5ff726a2`. Scope: numerical study continuation,
+calculation inputs, collected ED/MPS evidence and independent exports.
+
+## Decision and boundary
+
+PR #95 was closed without merging. This delivery replaces only its numerical
+responsibility; category/proposer storage, operator thread identity and shared
+category serialization belong to a separate full-chain review. Qualified
+numerical continuation and selected-input controls from that work are reused,
+with the lifecycle decision made explicit at the existing export boundary.
+
+Scientific results and raw states have different lifetimes. Keep the physical
+definition, geometry/basis conventions, parameters, energies, quality/coverage,
+measurements, analyses and negative outcomes. Keep raw ED/MPS states when
+further measurements, comparisons, initialization or rechecks need them.
+Observed solve cost and size inform that decision; neither is an automatic
+deletion rule. Correct execution isolation takes precedence over space savings.
+
+## Resulting implementation
+
+1. An unfinished study has one scientific owner and one live writer. Each
+   continuation uses a fresh invocation/checkpoint; it does not copy all prior
+   states. Occupied invocation directories and stale handovers are rejected.
+   Completed studies remain frozen and enter later work as history.
+2. Solves receive the physical definition and numerical policy. Detached
+   measurements receive their selected original states and derived evidence,
+   without the complete research catalogue. Collected C output remains at its
+   original owner until independently exported.
+3. `export_numerical(..., retain_states=...)` keeps all available states by
+   default, selected experiment states with a list, or completed results with
+   `[]`. It validates source evidence, omits unselected arrays before copying,
+   reopens the independent destination, then publishes it. Original owners
+   remain untouched. This operation does not migrate pending jobs.
+4. A small packaging record distinguishes deliberately omitted states from
+   missing or corrupt retained states. Existing scientific bindings and IDs
+   stay unchanged. Result analysis, comparison and feedback remain available;
+   remeasurement or warm starts require the original selected states. A fresh
+   eigensolve cannot silently substitute for an old MES basis.
+5. Available original C source snapshots travel with exported collections and
+   remain checked against the original request. Older source bindings alone
+   are not described as recovered code. Direct in-process work still needs
+   creator-retained source and runtime information at closeout.
+6. Required source/input/output isolation remains independent. Private file
+   clones can share filesystem blocks; ordinary copies are the fallback.
+   Writable inodes are not shared and numerical precision is unchanged.
+
+`numerical_storage` owns location resolution, atomic publication and the writer
+lock. Existing research, execution and handoff owners consume those functions;
+there is no global garbage collector, new scheduler, scientific stopping rule
+or model-specific retention policy.
+
+## Validation scope
+
+All 285 focused tests passed in 185.536 seconds:
+
+```sh
+python -B -m unittest -f \
+  autotqft.realization.numerical_jobs_test \
+  autotqft.realization.numerical_program_test \
+  autotqft.realization.study_handoff_test \
+  autotqft.realization.numerical_execution_test
+```
+
+The lifecycle inventory, task ledger and whitespace checks also pass. The
+ordinary repository G0/G1 push gate remains required; its publication outcome
+is recorded on the PR rather than claiming an unexecuted gate here.
+
+The focused suite exercises actual tiny dense ED, standard sparse low-energy
+solves, native finite MPS and the persistent local C backend. Controls remove
+disposable original owners after export, remeasure selected retained frames,
+reuse MPS initial states, reopen completed finite TEE/MES/action results, and
+pass results-only evidence through comparison and proposer feedback. The
+category in the last transport control is a fixture; it does not qualify a
+physical phase or category theorem.
+
+Adverse controls include occupied invocation roots, process loss, stale
+checkpoints, interrupted writes, corrupted or absent unmeasured historical
+states, copy corruption before publication, lost source snapshots and ordinary
+copy fallback. Collection still streams original arrays without deserializing
+them and checks each selected scientific file once per collection operation.
+Repeated reads of the small host location map are not extra state reads.
+
+The numerical runtime uses Python 3.12.13, NumPy 2.5.1, SciPy 1.18.0,
+TeNPy 1.1.1, h5py 3.16.0, petsc4py 3.25.4 and slepc4py 3.25.1,
+with two configured threads per focused job. Existing compatible dependencies
+are reused; source and output ownership remain separate.
+
+This is a storage/execution qualification. It does not qualify autonomous
+extraction on the six release benchmark models or declare the numerical first
+release complete. No long scientific E2E is started for this bounded change.
+
+## Work-unit retention
+
+- Evidence: committed executable controls and this report; focused run logs
+  remain in the creator's local work-unit output, outside the checkout.
+- Source/environment: the isolated PR commit and the qualified runtime above;
+  machine-local activation and credentials are not repository configuration.
+- Validation and failures: the 285-test final focused run above passed.
+  Development exposed test instrumentation assumptions about host location
+  reads; those controls now distinguish location resolution from scientific
+  evidence, while retaining the single streamed-array check.
+- Consumers: no existing scientific campaign or other session's owner is
+  retired by this delivery. A receiver must name any ongoing state dependency.
+- Temporary material: each focused test owns and cleans its disposable studies,
+  input staging and C jobs, including failure paths. No bulk historical cleanup
+  or numerical-state deletion is performed by this PR.

@@ -609,3 +609,60 @@ reduction is at the level of the operation, not merely of its outputs:
 
 Compactification with an action twist, and the Walker-Wang defect
 compactification, remain undecided rather than new.
+
+## Session 21 (2026-09-28): TQFT flow
+
+Run `tqft-mult-21-20260928-144526`, 16 of 16 slots, exit 0. The session tested
+the user's TQFT-flow program. It glues a time direction to a topological
+order, so evolution is a walk on a graph whose vertices are modular categories
+and whose edges are gapped interfaces (condensations and their inverse
+gaugings). It tested four guesses, with five complete N/F/R proofs, ten
+research reports and one report-size implementation failure.
+
+The edge ledger has 8 vertices and 5 distinct downward edges. D(A4) and its
+C3-inflated twist both condense A = 1 + chi + chi^2 to a common rank-16 child
+(global dimension 144 to 16, maximum multiplicity 2 to 1, 3,375 F). D(S3) and
+its C2-SPT regauging both condense A = 1 + sgn to a common rank-9 child (36 to
+9). Reversed A1 level 16 condenses A = 1 + 16 to a rank-6 child with maximum
+multiplicity 2 (5,525 F).
+
+- **G1 (fixed points): refuted in its "fixed-point resolution only" form.**
+  The proved rank-6 child has N_{[4],[6]}^{[6]} = 2, and it receives the two
+  parent channels 6 and 10. All three objects have trivial stabilizers. New
+  multiplicity can therefore come from two parent channels merging, not only
+  from resolving a fixed point. Global dimension decreased in every computed
+  case. The simple-current multiplicity bound held in these cases, but its
+  general form is open.
+- **G2 (holonomy): open.** Explicit symmetry functors were computed with their
+  channel tensorators:
+  - D(S3): std <-> c0, with 2,600 transport equations.
+  - Ising^2: the layer swap.
+  - Fib^3: the cyclic permutation.
+  - D(C3): inversion.
+  - D(V4): an order-three flux permutation.
+
+  All five are visible. No loop of invertible walls of length at most 4 was
+  constructed. A condensation round trip is not automatically an
+  autoequivalence: the sign-charge round trip sends the unit to 1 + sgn.
+- **G3 (invisible symmetries): open.** For D(A4) and its twist, the exact
+  diagonal-sign ansatz has 493 variables and nullity 13, and all 2^13
+  solutions are trivialized by explicit natural isomorphisms. This does not
+  exclude invisible symmetries that are not diagonal. The rank-22 and
+  near-group centres were not searched.
+- **G4 (flow-time compactification): open, with a smaller gauging.** The
+  C2-SPT gauging of inversion on D(C3) PROVED and is DISTINCT from D(S3). Its
+  transposition twists change from +-1 to +-i, so it is not an isotope. The
+  gauging of Fib^3 by its cyclic permutation is still missing the sewing of the
+  nonneutral defects.
+
+Verified presentations:
+
+| Category | Rank | Max mult | F entries | Comparison |
+|---|---|---|---|---|
+| D(A4) | 14 | 2 | 62,317 | none |
+| Twisted D(A4) | 14 | 2 | 62,317 | none |
+| Reversed A1_16 local child | 6 | 2 | 5,525 | none |
+| D(S3) | 8 | 1 | 2,623 | control |
+| C2-SPT regauging | 8 | 1 | 2,623 | DISTINCT from D(S3) |
+
+All five passed their ribbon audits.

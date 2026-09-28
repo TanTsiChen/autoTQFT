@@ -90,6 +90,12 @@ source and N/F; identity owns the source view and finite partition. Complete
 native, original high-multiplicity and actual worker controls pass without
 changing predicates or original data. Independent receiving remains due.
 
+The [fusion-stabilizer dependency correction](docs/reports/theory-scientific-architecture-review-2026-09-25.md#fusion-stabilizer-dependency-correction--2026-09-28)
+replaces an overbroad full-stabilizer assertion with the explicit coboundary
+subgroup actually needed by search. A complete exact V4 counterexample and
+native pair/replay controls pass; no executable predicate or original proof
+changes, and no current verdict defect was reproduced.
+
 [Matrix research controls](docs/reports/p1r-release-target-review-2026-09-21.md#matrix-research-assurance-responsibilities--2026-09-28)
 now separate ordinary genuine-multiplicity NF/NFR and coherence-sensitive
 counterexamples from optional coefficient/splitting/reuse qualification, using
@@ -160,8 +166,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **448 executable sources /212,185 lines**, including
-tests, against **300 /120,000**. The outstanding **148-file /92,185-line** gap has no
+The current census is **448 executable sources /212,251 lines**, including
+tests, against **300 /120,000**. The outstanding **148-file /92,251-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;

@@ -25,6 +25,13 @@ The [P1-R documentation clarification](#p1-r-documentation-clarification--2026-0
 is committed at `0d3c75e1` above `84c6377e`, not an additional implementation
 batch or runtime capability.
 
+The [fusion-stabilizer dependency correction](theory-scientific-architecture-review-2026-09-25.md#fusion-stabilizer-dependency-correction--2026-09-28)
+over `36f8a046` changes current mathematical guidance and adds a complete exact
+counterexample to the existing native matrix test. The full pair/replay suites
+pass. Production changes are docstrings only: no category data conversion,
+new runtime check, schema or predicate is introduced. Receive the corrected
+reference/design scope with its regression; historical evidence is unchanged.
+
 The subsequent [noninvertible electric-algebra study](theory-search-campaign-review-2026-09-22.md#noninvertible-electric-algebra-and-twisted-descendants--2026-09-28)
 uses source `03622f97` without production-code changes: two complete rank-9 N/F/R
 children pass actual task/worker reads and exact braided comparison. Its

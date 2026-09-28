@@ -613,9 +613,11 @@ gauge-fixed ideal. That argument does not automatically extend to general
 matrix gauge orbits. The raw solution space can have positive-dimensional
 orbits, including in multiplicity-free cases; it is not necessarily
 positive-dimensional for every N. Orbit dimension depends on the stabilizer.
-For valid characteristic-zero fusion systems, the cited rigidity and
-closed-orbit results give a finite geometric quotient, not a computed
-exhaustion certificate. Candidate routes for a selected global coverage
+For valid characteristic-zero fusion systems, rigidity gives finitely many
+equivalence classes; the geometric-quotient result additionally needs its
+closed-orbit premises. Neither provides a computed exhaustion certificate.
+Do not infer the entire stabilizer from infinitesimal rigidity or identify it
+with scalar coboundaries. Candidate routes for a selected global coverage
 claim, not gates on candidate-local D3.3 research:
 
 1. **Slice + stabilizer accounting**: fix a partial gauge (echelon form per hom space)
@@ -632,10 +634,9 @@ claim, not gates on candidate-local D3.3 research:
    not that no other orbit was missed. It must be paired with a global algebraic
    degree, quotient, or exhaustive-cover certificate.
 
-**Semantic ruling (2026-07-27):** the terminal object is the geometric quotient
+The terminal object for a D3.4 global-coverage claim is the geometric quotient
 `Spec(O(X(R,B))^G)`, following Hagge--Titsworth's arbitrary-multiplicity
-fusion-scheme theorem and its closed-orbit premise from
-Davidovich--Hagge--Wang. Ocneanu rigidity supplies finiteness, not the missing
+fusion-scheme theorem under its stated hypotheses. Ocneanu rigidity supplies finiteness, not the missing
 computational certificate. The theorem does not select one production
 algorithm: complete invariant algebra, certified localized orbit-component
 decomposition, and an exhaustive slice atlas with complete polynomial orbit
@@ -643,8 +644,15 @@ decision may enter the Rep(A4) mini-trial as mechanically equivalent quotient
 presentations. A finite trace-word set is terminal only if a checked theorem
 proves that it generates or separates on the complete localized solution
 scheme. The theorem audit, proof obligations, and exact Rep(A4) acceptance bar
-are recorded in
+are recorded in the historical
 `docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md`.
+Its identification of the full fusion stabilizer with the scalar-coboundary
+subgroup is not an accepted premise: a complete V4 two-cocycle control in
+`matrix_equivalence_test.jl` disproves that identification. The implemented
+[pair procedure](equivalence-v2-candidate-pair-decision.md#2-the-decision-semantics)
+uses the full gauge equations and only the elementary coboundary subgroup
+for positive search. It does not depend on the disputed identification or
+close the general quotient's remaining proof obligations.
 
 Scientific bindings belong to this quotient research obligation, not an
 artifact's self-declared certification flags:
@@ -652,7 +660,8 @@ artifact's self-declared certification flags:
 - scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1 —
   Theorem 1.5, the geometric quotient under its stated hypotheses.
 - scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1 —
-  Section 4.1, the stabilizer statement on the valid fusion-system locus.
+  Section 4.1, the explicit gauge and relabelling action only, not a complete
+  stabilizer formula.
 - scientific-ref: ENO_Ocneanu_rigidity_fixed_fusion_rules@arxiv_math_0203060v11 —
   Theorem 2.28, finiteness for fixed fusion rules, not a computed quotient.
 

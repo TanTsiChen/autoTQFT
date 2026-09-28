@@ -387,3 +387,66 @@ protocol remains a possible whole-responsibility replacement, not a qualified
 deletion; current coordinate/context and historical-read obligations must first
 be preserved through its successor. End this bounded repair rather than repeat
 the already qualified native algebra or another known-case model trial.
+
+## Fusion stabilizer dependency correction — 2026-09-28
+
+At `36f8a046`, the current bibliography, matrix search rationale and D3.4
+design overstate a mathematical dependency: they identify the full fusion
+stabilizer with scalar coboundaries. Review uses the actual
+[DHW v1 Section 4.1](https://arxiv.org/pdf/1305.2229v1), printed pages 46--48,
+and [Hagge--Titsworth v1](https://arxiv.org/pdf/1509.03275v1), Lemma 3.3 and
+Theorem 1.5. The correction below neither rejects the broader quotient theorem
+nor makes general quotient research a new M3 gate.
+
+The stronger identification fails on a complete finite control. On V4 with
+coordinates in `{0,1}^2`, take the existing complete associator
+`F(x,y,z)=(-1)^(x_1 y_1 z_1)` and `alpha(x,y)=(-1)^(x_1 y_2)`.
+Independent integer enumeration checks all 64 normalized two-cocycle
+equalities. The complete native category and dual-basis gauge checkers verify
+that alpha fixes F. Yet alpha(a,b)=-1 and alpha(b,a)=1 on the two basis
+elements. Every scalar coboundary on this abelian group is symmetric, since
+its denominator depends only on x+y. Thus this verified F-fixing gauge is not
+a coboundary. This is a counterexample to the repository's imported premise,
+not a new category or classification result.
+
+The 12 added regression assertions also verify the complete braiding
+`R(x,y)=i^(x_1 y_1)`: alpha fails to fix that R, while the fully transformed
+N/F/R and its gauge witness pass. An explicit scalar coboundary fixes both
+F and R; a broken gauge fails the F equation. These controls join the existing
+V4 test, without a new checker or fixture protocol. Fusion and braided
+stabilizers differ; infinitesimal rigidity cannot discard finite components.
+
+The complete affected dependency trace finds no reproduced verdict defect:
+
+| Consumer | Actual required proposition |
+| --- | --- |
+| Matrix witness search | The explicit coboundary subgroup fixes F/R by cancellation of the tree and R prefactors. Its anchors need not exhaust the stabilizer or guarantee a witness; misses stay unresolved. |
+| Full matrix pair decision and persisted replay | Complete ring maps, determinant-inverted full gauge equations and exact witness/cofactor replay. Negative systems include unit blocks and no positive-search anchors. |
+| Dual-basis positive witness and unit normalization | Complete supplied equations and the explicit coboundary subgroup, respectively; no full-stabilizer formula. |
+| Scalar identity, independent replay and covered-family quotient | Full support-stratified character lattices and Aut(N), not a coboundary-only quotient. Refinement stabilizers are computed label subgroups of the actual parent orbit. |
+| Independent matrix polynomials and historical A4 fixture | Current consumers select equations, paths and GL factors, not the fixture's unverified theorem-binding metadata. Original bytes are preserved. |
+
+Current references, pair/D3.4 designs and search docstrings now state the
+needed subgroup containment instead of the stronger equality. The pentagon
+transcription's existing reference gains its equation (26) locator. Stable
+reference identifiers, historical reports and original proposal artifacts stay
+unchanged; the current design explicitly corrects their stronger reading.
+No mathematical executable body, acceptance predicate, schema, permission or
+scientific data changes. This simplifies a proof dependency without removing
+capability or adding a runtime check.
+
+Both complete native suites pass on frozen `36f8a046` plus the regression:
+matrix pair **39.41 s /2,144,075,776-byte peak RSS**; persisted certificate
+replay **38.12 s /2,235,400,192-byte peak RSS**, both zero swaps. Existing
+genuine-multiplicity, non-diagonal gauge, relabelling, exact-negative and replay
+controls remain intact. Production changes are docstrings only; the tested
+regression matches development source. No full G0/G1, performance gain,
+independent receiving or all-reference scientific approval is claimed.
+
+`WORK/theory-stabilizer.Z2Fkjr13` retains **72 KiB**: launcher, log, exit code
+and exact test patch. Its worker/passive observer are closed; the clean 92 MiB
+source and empty temporary directory are removed after consumer checks.
+Git `36f8a046` plus the patch recovers the tested source. The test-inclusive
+census is **448 /212,251**, adding 63 regression and three net docstring lines.
+This closes the concrete dependency correction, not the joint P1-R plan,
+pending receiving, all-active semantic review or whole M3.

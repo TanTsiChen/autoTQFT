@@ -31,8 +31,9 @@ non-claims:
   Of the audit report's Section 4 "Required exact construction" items,
   none is claimed closed by this lane: items 4–9 stay open, item 2 (the
   strict-unit-to-full-G convention bridge) is deliberately BYPASSED here
-  rather than proved (Section 2 below), and item 3's stabilizer statement
-  is used only to steer the proposer. The ADR 0016 D6 re-key is untouched.
+  rather than proved (Section 2 below). Item 3's full-stabilizer statement is
+  not imported: the search needs only the explicit scalar-coboundary subgroup.
+  The ADR 0016 D6 re-key is untouched.
 - NO matrix solver claim (D3.3 stays open).
 - NO product rule release: every emitted matrix artifact carries a `@proposal`
   ruleset tag. Complete scalar SP2 identity rejects matrix coordinates; a
@@ -108,9 +109,20 @@ isomorphism `sigma: labels(A) -> labels(B)` and a full gauge
   fusion data; relabelling by the finite based-ring group completes it)
 - scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
   (its simultaneous F/R gauge action and based-ring-relabelled orbit
-  description support the braided terminal semantics; its distinct
-  scalar-coboundary stabilizer result is used ONLY to motivate proposer
-  witness-search slicing, never for soundness of a verdict)
+  description support the braided terminal semantics, not a claim that
+  scalar coboundaries exhaust the stabilizer)
+
+The search anchors use only the explicit subgroup
+`U^{ab}_c = zeta(a) zeta(b) / zeta(c) I`. Both triple-tree prefactors are
+`zeta(a) zeta(b) zeta(c) / zeta(d)`, and the two R prefactors agree, so
+these gauges fix every F/R table in this convention. This local cancellation
+does not identify the full stabilizer. In particular, on V4 the normalized
+two-cocycle `alpha(x,y)=(-1)^(x_1 y_2)` fixes F but is not a coboundary:
+it is nonsymmetric whereas every scalar coboundary on this abelian group is
+symmetric. Its effect on R is a separate equation. The complete native V4
+control exercises these distinctions. Neither the full-gauge decision nor
+its replay assumes a stabilizer dimension, component count or exhaustive
+anchor slice; failed witness proposal remains unresolved.
 
 Every persisted map has the explicit direction
 `candidate_target_labels_to_reference_source_labels`. The separate exact

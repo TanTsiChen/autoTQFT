@@ -38,7 +38,9 @@ qualification are separate claims; never self-approve them.
 5. Call `autotqft_method_development_feedback` with `name` to read all
    experiments, failures, candidate outcomes, identities and costs. Select
    `report_reference` to read one report; default feedback does not load every
-   report body. Use evidence to continue, compare, revise or stop.
+   report body. Empty optional `method_root`/`report_reference` strings mean
+   absent; an empty `selected_partition.candidate_record_ids` selects no
+   partition. Use evidence to continue, compare, revise or stop.
 6. `autotqft_method_development_revise_method` freezes corrected source or a
    narrowed statement, with a rationale and addressed experiment references.
    Source language can change only if both languages were granted.
@@ -67,6 +69,11 @@ qualification are separate claims; never self-approve them.
   premises. Splitting-basis and near-group-source proofs have different
   domains/failure behavior and cannot be combined. Exact source/gauge binding,
   complete predicates and requested R checks remain with the verifier.
+  If optional coefficient coordinates fail to load, `validate.reason` and
+  `feedback` carry the retained failure detail: the category was not evaluated.
+  Correct those coordinates or omit them when default arithmetic supports the
+  supplied exact values. A native failure ends that verifier process; the
+  diagnosis is read from its retained nonresult, not a new algebra run.
 - For analysis rather than category data, choose `untrusted-research-report`,
   omit `max_rank` and return a bounded JSON object. Finite numbers are allowed;
   assertions remain untrusted. Do not fabricate a category to carry a report.

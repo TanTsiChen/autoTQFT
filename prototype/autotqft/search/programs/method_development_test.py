@@ -1287,25 +1287,85 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
 
     @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
                          "exact native verifier is required; no scientific verdict")
-    def test_wrong_coordinate_image_is_a_nonresult_not_a_category_refutation(self):
+    def test_coordinate_failures_reach_feedback_without_refuting_the_category(self):
         source = SOURCE_OK.replace("    return presentation(", "    spec = presentation(") + '''
     spec['indexing'] = 'multiplicity@v2'
     spec['F'] = {key + '|1|1|1|1': value for key, value in spec['F'].items()}
     spec['R'] = {key + '|1|1': value for key, value in spec['R'].items()}
-    return {'spec': spec, 'coefficient_coordinates': {'fields': [], 'values': [[{'rat': [1, 1]}, '0/1']]}}
+    return {'spec': spec, 'coefficient_coordinates': parameters['coordinates']} if 'coordinates' in parameters else spec
 '''
+        statement = CI.copy_exact(STATEMENT)
+        statement["input_domain"]["parameter_schema"]["additionalProperties"] = True
         with tempfile.TemporaryDirectory() as tmp:
             worker = WORKER.Worker(tmp, PROGRAM)
             _propose(worker, source, name="wrong-coordinates",
-                     statement=dict(STATEMENT, output_profile=VERBS.BRAIDED.PRESENTATION_PROFILE))
-            run, validations = _run_and_validate(worker, "wrong-coordinates", [{"n": 2}])
-            self.assertEqual(run["experiments"][0]["classification"], "candidate_written", run["experiments"])
-            validation, = validations
-            self.assertEqual(validation["verification_outcome"], "IMPLEMENTATION_FAILURE")
-            self.assertEqual(validation["outcome"], "unresolved")
-            self.assertFalse(validation["verification_proved"])
-            self.assertIsNone(validation["retained_root"])
+                     statement=statement)
+            for coordinates, detail in (
+                    ({"fields": [], "values": [[{"rat": [1, 1]}, "0/1"]]}, "matrix coefficient image is not exact"),
+                    ({"fields": [{"root": {"rat": [1, 1]}, "polynomial": ["-1/1"]}],
+                      "values": []}, "positive-degree polynomial")):
+                with self.subTest(coordinates=coordinates):
+                    run, validations = _run_and_validate(worker, "wrong-coordinates", [{"n": 2, "coordinates": coordinates}])
+                    self.assertEqual(run["experiments"][0]["classification"], "candidate_written", run["experiments"])
+                    validation, = validations
+                    self.assertEqual(validation["verification_outcome"], "IMPLEMENTATION_FAILURE")
+                    self.assertEqual(validation["outcome"], "unresolved")
+                    self.assertFalse(validation["verification_proved"])
+                    self.assertIsNone(validation["retained_root"])
+                    self.assertIn(detail, validation["reason"])
+                    with patch.object(subprocess, "Popen", side_effect=AssertionError("diagnosis reran algebra")):
+                        feedback = _call(worker, "feedback", {"name": "wrong-coordinates"})
+                        diagnosis = feedback["experiments"][-1]["diagnosis"]
+                        self.assertEqual(diagnosis["outcome"], "IMPLEMENTATION_FAILURE")
+                        self.assertEqual(validation["reason"], "IMPLEMENTATION_FAILURE: " + diagnosis["first_failure"])
+                        if coordinates["fields"]:
+                            self.assertIn("category not evaluated", diagnosis["first_failure"])
+                            self.assertIn("Correct the optional coordinates or omit", diagnosis["first_failure"])
+                        read = _call(worker, "read_method", {"name": "wrong-coordinates"})
+                        self.assertEqual(read["experiments"][-1]["diagnosis"], diagnosis)
             self.assertEqual(category_handoff.inspect_category_run(tmp)["complete_category_input_ordinals"], [])
+            original = {p.relative_to(worker.run_root): p.read_bytes()
+                        for p in (worker.run_root / "verification").rglob("*") if p.is_file()}
+            # The same complete category without optional arithmetic succeeds;
+            # neither failed proposal is a refutation or an accepted category.
+            _, revised = _run_and_validate(worker, "wrong-coordinates", [{"n": 2}])
+            self.assertEqual(revised[0]["verification_outcome"], "PROVED")
+            self.assertEqual({p: (worker.run_root / p).read_bytes() for p in original}, original)
+
+    def test_recorded_nonresults_reach_feedback_and_method_reads(self):
+        """Injected kernel outcomes test transport, not mathematical conclusions."""
+        for outcome in ("INPUT_INVALID", "INPUT_INCOMPLETE", "UNRESOLVED",
+                        "UNSUPPORTED", "IMPLEMENTATION_FAILURE"):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as tmp:
+                worker = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+                _propose(worker, SOURCE_OK)
+                detail = "controlled exact-stage diagnostic: " + outcome
+                stage = {"outcome": outcome, "detail": detail}
+                with patch.object(CLOSED.SCALAR, "check_stages", return_value=(stage, None)):
+                    _, validations = _run_and_validate(worker, "cyclic-pointed", [{"n": 2}])
+                validation, = validations
+                self.assertEqual(validation["verification_outcome"], outcome)
+                self.assertEqual(validation["reason"], outcome + ": " + detail)
+                self.assertFalse(validation["verification_proved"])
+                original = {p.relative_to(worker.run_root): p.read_bytes()
+                            for p in (worker.run_root / "verification").rglob("*") if p.is_file()}
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("diagnosis ran a process")):
+                    without = _call(worker, "feedback", {"name": "cyclic-pointed", "diagnose": False})
+                    self.assertNotIn("diagnosis", without["experiments"][0])
+                    feedback = _call(worker, "feedback", {"name": "cyclic-pointed"})
+                    row, = feedback["experiments"]
+                    self.assertNotEqual(row["outcome_class"], "mathematical_counterexample")
+                    self.assertEqual(row["diagnosis"]["status"], "diagnosed")
+                    self.assertEqual(row["diagnosis"]["outcome"], outcome)
+                    self.assertEqual(row["diagnosis"]["first_failure"], detail)
+                    self.assertFalse(row["diagnosis"]["evidence"])
+                    reader = WORKER.Worker(Path(tmp) / "reader", PROGRAM)
+                    with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(worker.run_root)}):
+                        read = _call(reader, "read_method", {"name": "cyclic-pointed",
+                            "version": 1, "method_root": "producer"})
+                    self.assertEqual(read["experiments"][0]["diagnosis"], row["diagnosis"])
+                    self.assertEqual(read["historical_outcomes"], feedback["counts"])
+                self.assertEqual({p: (worker.run_root / p).read_bytes() for p in original}, original)
 
     @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
                          "exact native C7 and verifier are required; no scientific verdict")

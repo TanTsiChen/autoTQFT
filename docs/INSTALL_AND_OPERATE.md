@@ -1487,7 +1487,13 @@ Coefficient coordinates use the same exact `fields`/`values` document as
 `--coefficient-coordinates` above; `method-development.describe` explains its
 power-basis format. Fields, embeddings and original value images are checked,
 then the selected complete proof predicates; malformed coordinates yield a
-nonresult, not a category refutation. `near_group_source` uses the explicit
+nonresult, not a category refutation. A loader failure retains a bounded cause
+class/message in the kernel detail, `validate.reason` and method feedback,
+without host paths or a traceback. It states that the category was not evaluated:
+correct the optional coordinates, or omit them when default arithmetic supports
+the exact values. Unexpected native failures terminate that verifier process;
+no later request or completed batch prefix is accepted from it.
+`near_group_source` uses the explicit
 finite-abelian source theorem described above, including complete source/F
 checks and no generic fallback. Every auxiliary input is retained and bound to the
 actual proof. This is an explicit method choice, not automatic inference or
@@ -1501,7 +1507,12 @@ finite JSON numbers are allowed. `run_method` reports `research_report` and
 its byte count, with no candidate or verification verdict. Read a single
 body with `feedback` using its `name`, optional `version`, and
 `report_reference` from the experiment record. Default feedback returns only
-metadata. The returned body is explicitly untrusted, including any apparent
+metadata. In `feedback` and `read_method`, omitted or empty optional
+`method_root`/`report_reference` strings mean this run/no report body. In
+`feedback`, an empty `selected_partition.candidate_record_ids` means no selected
+partition; supplied profile/method names must still be valid. Nonempty roots,
+reports and partition members must belong to their authorized selection.
+The returned body is explicitly untrusted, including any apparent
 verdict it contains; malformed, private, non-finite, oversized or unavailable
 output is not a mathematical negative. Report-only methods use the same
 authorized reuse mechanism as construction methods; neither is certified by
@@ -1590,8 +1601,9 @@ Do not infer new commands, native access or trusted-verifier write authority
 from the roadmap. Existing credentials and environments remain unchanged.
 Validation reports `verification_outcome`, `verification_receipt_id` and
 `complete_verification_root` only from the fresh attempt's reopened execution.
-Method feedback's optional `diagnose` reads its original first failure; it
-does not rerun verification. Human-readable rejection text cannot substitute
+Method feedback's optional `diagnose` reads original retained failures and
+nonresults; `read_method` returns those recorded diagnostics. Neither reruns
+verification. Human-readable rejection text cannot substitute
 for bound negative evidence. Older experiments lacking that evidence remain
 readable on their producing revision, without invented attachments or a new run.
 The method-yield report uses the same typed outcome classifier as feedback;

@@ -1038,3 +1038,42 @@ counterexample. The conjecture remains unresolved.
   give no bound for n >= 3. All five C7 targets admit positive two-moment
   root-of-unity measures, so moments alone cannot exclude them. The full law
   remains open.
+
+## Session 31 (2026-09-28): card drawing, deck E, laws
+
+Run `tqft-mult-31-20260928-174926`, 16 of 16 slots, exit 0. Each card was a
+conjectural law. The corpus had 66 regenerated rings, 56 of them eligible for
+braiding, which is only partial campaign coverage. Here m = N_XX^X, g is the
+number of invertibles, and slack is the right side minus the left side.
+
+- **Survives: the braided dimension gap.** For a self-dual simple X with
+  m >= 2 in a braided fusion category, d_X >= m + 1.
+  - Frobenius reciprocity alone gives only d_X >= m. The fusion-only Z3+6
+    near-group, with d = 3 + 2 sqrt(3) < 7, shows that braiding is needed.
+  - Writing X^2 = sum_{u in H} u + m X + sum_Y n_Y Y with h = |H| and
+    R = sum_Y n_Y d_Y, the condition is equivalent to h + R >= m + 1.
+    Only non-integral m < d < m + 1 with h <= m and R < m + 1 - h can
+    violate it.
+  - Cases where the non-invertibles share one dimension reduce to braided
+    near-groups, which Thornton and Siehler have classified. The possible new
+    content is non-homogeneous rank >= 4.
+  - An expanded scan of 136 self-channels, 119 of them non-integral, found no
+    failure. Slack 0 occurs for Rep(A4), the SU(3)_3 adjoint and dimension-3
+    labels in three A4 torsor doubles. The smallest positive slack is
+    delta = sin(5 pi/14)/sin(pi/14) - 3 (the SU(3)_4 adjoint and the SU(2)_12
+    local [4]). A side conjecture, non-integral d >= m + 2, also survives with
+    minimum slack delta - 1.
+  - The literature check drew only on the model's own knowledge.
+- **Refuted, each with a counterexample:**
+  - m <= g: the SU(2)_12 local category.
+  - |n_+ - n_-| <= 1 (normalized braiding imbalance): Rep(A5).
+  - M(Z(C)) <= M(C): Vec_A4 -> D(A4).
+  - M(Z(C)) >= M(C): C3+3 -> Z(C3+3).
+  - M_child <= M_parent: the SU(2)_16 condensation.
+  - m <= the degree of Q(d_X): Rep(A4).
+  - M <= phi(ord T): D(A4) x D(A4).
+- **Proved at ring level:** the free-orbit induction bound
+  N_child = sum_h N_ab^{hc} <= |H| M_parent, and the transitive-orbit identity
+  d^2 = h + K d with D = g + (g/h) d^2.
+- **Not new:** (R^{XX}_c)^2 = (theta_c/theta_X^2) I (Turaev ribbon balancing),
+  and |nu_3(X)| <= dim Hom(1, X^3) (Ng-Schauenburg).

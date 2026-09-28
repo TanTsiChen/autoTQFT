@@ -3444,3 +3444,70 @@ add a general condensation capability or a new M3 requirement. The next
 structural obligation is the finite source-backed P1-R plan and actual receiving,
 not an automatic A4/cocycle sweep. Full-chain acceptance of later theory
 increments and whole P1-A/P1-R closeout remain separate and open.
+
+## Complete positive metric for the nonintegral A2 parent — 2026-09-28
+
+On source `9e138519`, the selected question is whether the retained A2 level-5
+triality-neutral parent admits a compatible positive Hermitian metric in its
+**stored F/R gauge**. It has rank 7, maximum multiplicity 2 and complete
+133 N /9,360 F /148 R entries. Its existing exact category proof is reopened,
+not recomputed; process creation is forbidden during that read and the proof's
+subject bytes agree exactly with the supplied `spec.json`. This is subsequent
+nonintegral/multiplicity research, not a new result attributed to the original
+Agentic Theory Research Campaign.
+
+The proposed Gram matrix is the identity in every nonzero fusion space,
+including unit channels. The existing
+`Verify.verify_compatible_unitary_witness_v2` checks all **133 metric blocks /
+148 entries**, positivity, Hermitian symmetry and canonical units, followed by
+all **1,635 associator blocks** and **133 braiding blocks**. In the recorded
+coordinate convention it checks `F† H_L F = H_R` and
+`R† G_ab^c R = G_ba^c`, using exact algebraic numbers and standard complex
+conjugation. The result is **PROVED**. No missing-data solve, gauge replacement,
+numerical tolerance or sampled equation set is used.
+
+Joined with the separately complete parent, this is a compatible-unitarity
+witness. The mathematical implication is the unitary-basis criterion in
+[Galindo, Remark 2.2(2)](https://arxiv.org/pdf/1209.2022v3), which points to
+Yamagami's polygonal presentation criterion. A known construction's expected
+unitarity is not used as acceptance of the stored coordinates.
+<!-- scientific-ref:Galindo_unitary_braiding_and_ribbon@arxiv_1209_2022v3 -->
+
+On the genuine two-dimensional `(1,1),(1,1)->(1,1)` channel, replacing the
+metric by `diag(-1,1)` fails positivity; an asymmetric off-diagonal entry fails
+Hermitian symmetry; a missing block is `INPUT_INCOMPLETE`; and the positive
+matrix `diag(2,1)` fails an associator isometry. These reject the proposed
+metric, not the existence of some other metric. All **77 existing** scalar,
+complex-gauge, Rep(A4)/GL2 and Cuntz metric controls also pass. Those controls
+qualify the unchanged checker at their scopes; they are not a second complete
+verifier for this A2 input.
+
+The whole original study, including existing controls, takes **33.62 s** with
+**1,658,290,176 bytes** maximum RSS and zero swaps. The positive metric check
+itself takes 3.161 s; this is not the whole-path time or a speedup over complete
+NF/R verification. Reopening the **saved 133 Gram blocks**, rather than
+regenerating identity matrices, passes the same full finite checks in
+**13.64 s** process time /**1,654,571,008 bytes** maximum RSS, zero swaps.
+This replay establishes persistence, not algorithmic independence. Progress
+exposes the metric, associator and braiding denominators. All 30 original
+parent/spec/proof files are unchanged in the original study.
+
+`WORK/theory-a2-unitarity.m6uP9l` retains the complete metric, parent receipt
+and subject references, exact drivers, adverse results and both terminal logs.
+The completed worker and passive observer are closed; after consumer checks,
+the clean 92 MiB source checkout and temporary environment wrapper are removed.
+Source remains recoverable from Git `9e138519`; the shared qualified environment
+is unchanged. The retained study occupies 104 KiB.
+The original complete parent remains solely in `WORK/theory-a2-algebra.z4DQsJ`;
+it is not copied or rewritten. This result changes no production executable,
+schema, original category receipt, public physical profile or runtime consumer.
+It is not a generic metric solver, new category, complete ribbon/modular data
+delivery, lattice realization, LLM trial or independent receiver acceptance.
+
+The finite question is closed. The direct witness supplied a new applicable
+property of existing genuine-multiplicity data with little work; an additional
+primary-N timing study would not have answered it. A generic unitarization
+solver, automatic family sweep or ribbon continuation is not justified by this
+success. Next compare an actual remaining research-tool or structural gap with
+available scientific questions; whole P1-R and downstream receiving remain
+open, without turning this optional case into a new M3 gate.

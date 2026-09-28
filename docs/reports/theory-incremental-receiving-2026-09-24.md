@@ -32,6 +32,14 @@ report and retained outputs are additional research evidence, not another
 implementation batch, generic condensation interface or receiving prerequisite.
 Sender-side consumer checks do not record independent full-chain acceptance.
 
+The later [A2 compatible-metric study](theory-search-campaign-review-2026-09-22.md#complete-positive-metric-for-the-nonintegral-a2-parent--2026-09-28)
+on `9e138519` also adds research evidence without production-code changes.
+A complete positive metric in the retained rank-7/max-2 parent's original F/R
+gauge passes exact checks and saved-witness replay. The original category
+receipt and public physical profile remain unchanged; this is not a new
+implementation batch, receiver acceptance or a prerequisite for receiving the
+qualified implementation below.
+
 ### Reference-output delta and current qualification — 2026-09-28
 
 The [bounded responsibility review and repair](p1r-release-target-review-2026-09-21.md#remaining-mathematical-responsibilities-and-reference-output--2026-09-28)

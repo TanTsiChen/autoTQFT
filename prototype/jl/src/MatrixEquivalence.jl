@@ -2074,6 +2074,7 @@ function decide_pair(
                 "IMPLEMENTATION_FAILURE",
                 "the candidate-pair exact decision did not close")
         end
+        result["detail"] *= "; " * Verify.failure_detail(error)
         subject_binding === nothing ||
             (result["subjects"] = subject_binding)
         result
@@ -2162,6 +2163,7 @@ function _decide_proved_pair(
                 "IMPLEMENTATION_FAILURE",
                 "the proved-parent candidate-pair decision did not close")
         end
+        result["detail"] *= "; " * Verify.failure_detail(error)
         subject_binding === nothing ||
             (result["subjects"] = subject_binding)
         parent_pair_binding === nothing ||

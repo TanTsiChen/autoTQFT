@@ -400,6 +400,28 @@ end
         @test length(receipt_bound_distinct["evidence"][
             "unit_ideal_certificates"]) == 2
 
+        failed = MatrixEquivalence._decide_proved_pair(
+            candidate_path, twisted_path, "fusion_category", twisted_pair_path;
+            coefficient_home_constructor = (_values; progress = nothing) -> error(
+                "controlled coefficient conversion failure /private/control/field token=example-control\nprivate traceback"))
+        @test failed["outcome"] == "INDETERMINATE"
+        @test failed["proof_kind"] == "IMPLEMENTATION_FAILURE"
+        @test occursin("ErrorException: controlled coefficient conversion failure", failed["detail"])
+        @test !occursin("/private/", failed["detail"])
+        @test !occursin("example-control", failed["detail"])
+        @test !occursin("traceback", failed["detail"])
+        @test failed["subjects"] == receipt_bound_distinct["subjects"]
+        @test !haskey(failed["evidence"], "unit_ideal_certificates")
+        @test length(MatrixEquivalence.Verify.failure_detail(ErrorException("x"^1000))) < 360
+        malformed_path = joinpath(temporary, "malformed.json")
+        write(malformed_path, "{")
+        replay = MatrixEquivalencePersistedReplay.replay_pair_result(
+            malformed_path, reference_path, "fusion_category", receipt_bound_distinct)
+        @test replay["replay_state"] == "REPLAY_REJECTED"
+        @test occursin("SpecificationInputError", replay["detail"])
+        @test !occursin(temporary, replay["detail"])
+        @test isempty(replay["proof_replay"])
+
         relative_routes = String[]
         relative_constructor = (values; progress = nothing) -> begin
             home = MatrixEquivalence.CoefficientFields.relative_coefficient_home(

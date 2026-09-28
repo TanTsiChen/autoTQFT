@@ -28,7 +28,8 @@ function main()
     catch error
         (error isa InterruptException || error isa OutOfMemoryError) && rethrow()
         Dict("replay_state" => "REPLAY_REJECTED",
-             "detail" => "matrix certificate input could not be reconstructed",
+             "detail" => "matrix certificate input could not be reconstructed; " *
+                         ME.Verify.failure_detail(error),
              "proof_replay" => Dict{String,Any}())
     end
     open(output_path, "w") do handle

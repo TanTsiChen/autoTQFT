@@ -427,11 +427,12 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             for caller in (PROGRAM, "stacking"):
                 for state in ("complete_verified_identity_unresolved", "terminal_complete_verified_identity"):
                     with patch.object(VALIDATE, "candidate_outcome", return_value=(state, {"ordinal": 1})), \
-                            patch.object(VALIDATE, "_matrix_parent", side_effect=ValueError("missing original proof")) as parent, \
+                            patch.object(VALIDATE, "_matrix_parent", side_effect=PAIR.MatrixPairEquivalenceRejected("missing original proof")) as parent, \
                             patch.object(PAIR, "execute_exact_matrix_presentation_pair", side_effect=AssertionError("unproved pair")):
                         result = worker.dispatch(caller + ".compare_matrix", request)
                     parent.assert_called_once()
                     self.assertEqual((result["outcome"], result["stage"]), ("unresolved", "parents"))
+                    self.assertIn("missing original proof", result["reason"])
                     self.assertIsNone(result["record"])
                     self.assertEqual(result["artifacts"], {})
                 with self.assertRaises(WORKER.WorkerRefused):
@@ -1974,6 +1975,7 @@ def construct(parameters):
                              ("unresolved", "DISTINCT", "certificate_replay"))
             self.assertIsNone(failed["record"])
             self.assertEqual(len(failed["artifacts"]), 3)
+            self.assertEqual(failed["reason"], "TimeoutError")
             witness = {"target_candidate_record_id": keys[1],
                 "target_to_source_labels": {label:label for label in base["labels"]},
                 "target_basis_gauge": {"|".join((a,b,c)):
@@ -2029,6 +2031,10 @@ def construct(p):
                 supplied_witness=reports[1]["path"] if braided else wrong))
             self.assertEqual(rejected["outcome"], "unresolved", rejected)
             self.assertEqual(rejected["kernel_outcome"], "INDETERMINATE")
+            kernel = CI.loads_canonical_document((Path(tmp) / rejected["artifacts"][
+                rejected["execution"]["kernel"]["artifact_id"]]).read_bytes())
+            self.assertEqual(rejected["detail"], kernel["detail"])
+            self.assertTrue(rejected["detail"])
             self.assertNotIn("supplied_witness", rejected)
             self.assertEqual(worker.ledger["matrix_comparisons"][rejected["ordinal"] - 1]["supplied_witness"], wrong)
             identical = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[1]]*2, supplied_witness=witness))
@@ -2036,6 +2042,8 @@ def construct(p):
             feedback = _call(worker, "feedback", {"name":"matrix-pair"})
             self.assertEqual(len(feedback["matrix_comparisons"]), 9)
             self.assertTrue(all("supplied_witness" not in row for row in feedback["matrix_comparisons"]))
+            self.assertEqual(feedback["matrix_comparisons"][failed["ordinal"] - 1]["reason"], failed["reason"])
+            self.assertEqual(feedback["matrix_comparisons"][rejected["ordinal"] - 1]["detail"], rejected["detail"])
             self.assertIsNone(feedback["selected_partition"])
             self.assertEqual(feedback["counts"], {"complete_verified_identity_unresolved":4, "invalid_output":1})
             with patch.object(subprocess, "Popen", side_effect=AssertionError("partition ran algebra")), \

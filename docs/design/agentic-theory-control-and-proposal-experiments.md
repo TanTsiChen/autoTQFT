@@ -216,6 +216,10 @@ new proof formats or arbitrary filesystem access. The report is not a verdict:
 both complete parent proofs and every witness equation are checked at the
 requested NF/NFR scope. A failed witness is unresolved, not inequivalence.
 Later proof reading uses retained comparison evidence, not a mutable report.
+Nonterminal comparisons retain the native reason and diagnostic detail;
+certificate-replay failures preserve their explanation through worker feedback.
+Operational causes are bounded and omit host paths, credentials and tracebacks.
+These explanations guide revision, not validity or inequivalence decisions.
 
 An ansatz used to find a witness may deliberately restrict the search. It need
 not exhaust the original solution space. Claiming nonexistence, exhaustive

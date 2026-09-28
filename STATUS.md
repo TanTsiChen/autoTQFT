@@ -50,7 +50,7 @@ received theory work; this is not a whole-head scientific qualification.
 [Receiving](#receiving-and-shared-baseline) records the precise boundary.
 Current implementation includes complete matrix method inputs and retained
 reports, [recorded construction bases for method research](docs/reports/method-development-loop-2026-09-17.md#recorded-construction-bases-reach-method-research--2026-09-27),
-typed revision/reuse feedback, on-demand structural selection,
+typed revision/reuse feedback, [matrix-comparison failure causes](docs/reports/method-development-loop-2026-09-17.md#matrix-comparison-failure-feedback--2026-09-28), on-demand structural selection,
 compact exact ring automorphisms and a single independent C6 request.
 The [direct confined-GAP consumer](docs/reports/method-development-loop-2026-09-17.md#direct-gap-research-through-the-existing-confined-method--2026-09-27)
 now obtains exact group modules inside the research method and reaches complete
@@ -128,8 +128,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **449 executable sources /212,472 lines**, including
-tests, against **300 /120,000**. The outstanding **149-file /92,472-line** gap has no
+The current census is **449 executable sources /212,521 lines**, including
+tests, against **300 /120,000**. The outstanding **149-file /92,521-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.

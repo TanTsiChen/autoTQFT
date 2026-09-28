@@ -105,7 +105,8 @@ function main()
             "categorical_profile" => profile,
             "proof_kind" => "IMPLEMENTATION_FAILURE",
             "detail" =>
-                "the receipt-consuming matrix process did not close",
+                "the receipt-consuming matrix process did not close; " *
+                MatrixEquivalence.Verify.failure_detail(error),
             "evidence" => Dict{String,Any}())
     end
     if coefficient_home_request !== nothing

@@ -89,6 +89,17 @@ global identity, braiding or physical symmetry. A read-only search on receiver
 additional full-chain-only archive consumer; this is not an integration test.
 The accepting source and actual downstream acceptance remain due.
 
+### Comparison failure feedback after the delivery cutoff
+
+The [comparison feedback repair](method-development-loop-2026-09-17.md#matrix-comparison-failure-feedback--2026-09-28)
+over `92d67539` carries native nonterminal/replay causes through the existing
+pair owner, attempt ledger and method feedback. Receive these consumers with
+the shared native bounded formatter; do not copy a second error protocol or
+treat diagnostic text as an inequivalence verdict. Complete NF/NFR predicates,
+timeouts, scoped partition evidence and original-result semantics are unchanged.
+The linked report owns qualification; no full-chain accepting commit is yet
+recorded for this delta.
+
 ### Scientific-assurance controls after the delivery cutoff
 
 The [matrix assurance refactor](p1r-release-target-review-2026-09-21.md#matrix-research-assurance-responsibilities--2026-09-28)

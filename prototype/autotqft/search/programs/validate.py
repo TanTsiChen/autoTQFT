@@ -82,7 +82,7 @@ def classify(exc):
     return "unresolved", reason
 
 
-_OWNER_PREFIXES = ("ParameterRejected", "FiniteSymmetry", "CompleteScalar", "ClosedScalar", "ClosedObject", "ExactBackend")
+_OWNER_PREFIXES = ("ParameterRejected", "FiniteSymmetry", "CompleteScalar", "ClosedScalar", "ClosedObject", "ExactBackend", "MatrixPairEquivalence")
 
 
 def _reason(chain):
@@ -92,7 +92,7 @@ def _reason(chain):
     if typed:
         owner = typed[-1]
         tail = "" if owner is innermost else " (%s)" % type(innermost).__name__
-        return "%s: %s%s" % (type(owner).__name__, str(owner)[:160], tail)
+        return "%s: %s%s" % (type(owner).__name__, str(owner).split("\n", 1)[0][:512], tail)
     return type(innermost).__name__
 
 
@@ -558,9 +558,9 @@ def compare_matrix(params, worker, program):
                 retain(produced)
                 entry.update(record=record, outcome=kernel["outcome"], proof_kind=kernel["proof_kind"], stage="complete")
             else:
-                entry["reason"] = kernel["proof_kind"]
+                entry.update(reason=kernel["proof_kind"], detail=kernel["detail"])
     except Exception as exc:  # no failure or budget stop refutes either category or the pair
-        entry.update(outcome="unresolved", reason=type(exc).__name__)
+        entry.update(outcome="unresolved", reason=_reason(_chain(exc)))
     finally:
         entry.update(seconds=round(time.monotonic()-started, 6), cpu_seconds=round(time.process_time()-cpu0, 6),
                      native_cpu_seconds=round(_children_cpu_seconds()-native0, 6))

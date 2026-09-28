@@ -712,6 +712,15 @@ def replay_boundary_controls():
     for kernel in bad_kernels:
         with mock.patch.object(subprocess, "run", side_effect=returned_kernel(kernel)):
             rejects(call, "unproved or overclaiming native return")
+    rejected = dict(replay_state="REPLAY_REJECTED", proof_replay={},
+                    detail="serialized target-basis gauge is malformed")
+    with mock.patch.object(subprocess, "run", side_effect=returned_kernel(rejected)):
+        try:
+            call()
+        except EXECUTOR.MatrixPairEquivalenceRejected as exc:
+            assert rejected["detail"] in str(exc), str(exc)
+        else:
+            raise AssertionError("failed native replay became a proved pair")
     for options in (dict(changed_input=True), dict(returncode=1)):
         with mock.patch.object(subprocess, "run", side_effect=returned_kernel(native, **options)):
             rejects(call, "changed staged input or failed native process")

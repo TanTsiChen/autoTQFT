@@ -493,7 +493,8 @@ function replay_pair_result(candidate_path, reference_path, profile, result;
             "detail" => "", "proof_replay" => proof)
     catch error
         (error isa InterruptException || error isa OutOfMemoryError) && rethrow()
-        rejected("matrix certificate reconstruction or replay failed")
+        rejected("matrix certificate reconstruction or replay failed; " *
+                 MatrixEquivalence.Verify.failure_detail(error))
     end
 end
 

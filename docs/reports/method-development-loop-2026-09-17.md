@@ -1769,3 +1769,59 @@ add **32**: the test-inclusive census is **450 /212,564**, not a physical
 contraction. Conclude this whole boundary replacement; it improves direct
 data flow and feedback but does not supply the still-missing sufficient whole
 P1-R plan. Do not turn its small timing difference into another tuning campaign.
+
+## Matrix-comparison failure feedback — 2026-09-28
+
+Against `92d67539`, a native `REPLAY_REJECTED` explanation such as
+`serialized target-basis gauge is malformed` reproducibly becomes only
+`native matrix certificate did not replay completely` at the Python boundary.
+The method worker then discards the remaining typed explanation as well.
+Nonterminal decision kernels similarly lose their `detail` in feedback;
+native exception catches retain a generic stage but drop the cause. These
+are research-revision defects, not demonstrated false mathematical verdicts.
+
+The repair follows the existing native decision/replay, pair evidence and
+worker owners. One bounded native cause formatter, moved from the primary
+verification driver, serves verification and comparison. Decision/replay
+failures retain their cause; Python distinguishes malformed output from a
+well-formed failed replay; the worker preserves the native diagnostic and
+uses its existing owner-typed exception projection. Method feedback and the
+ledger view consume that same row. No new result format, logging service,
+hash/version lock or acceptance route is introduced.
+
+Timeouts, capability/implementation failures and failed supplied witnesses
+remain nonresults. Neither a failed certificate nor an unreadable parent
+refutes either category or establishes inequivalence. Interrupt/OOM propagation,
+explicit total deadlines, live native progress and complete mathematical
+predicates are unchanged. Foreign Python exceptions still contribute only
+their type; native causes omit paths, credential assignments and tracebacks.
+
+The targeted replay assertion fails before and passes after the repair.
+All **28** advertisement/presented-input Python tests pass in **1.820 s**.
+Read-only current-format D(A4), rank **14 /maximum multiplicity 2**, retains all
+**497 N /62,317 F /539 R** entries, complete N/F/R and unknown identity with
+backend launch forbidden. Its **seven files /5,557,339 bytes** are unchanged;
+the read takes **0.880 s**.
+
+Frozen qualification passes **186** native parent/field/witness assertions
+in **90.39 s** and **100** persisted-certificate assertions in **268.03 s**.
+The actual worker's complete N/F and N/F/R pair comparisons, supplied-witness
+failures, exact selected partitions, timeout controls, original-proof reads
+and optional-coordinate failure/revision controls pass in **725.91 s**
+(two tests, no skips). The whole process takes **1,085.67 s**, maximum RSS
+**2,110,816,256 bytes**, zero swaps. The primary verifier's shared-exception
+poisoning and bounded diagnostic controls also pass after formatter relocation.
+An initial launcher-only argument error is corrected before native work; its
+short failure record is retained, not counted as scientific qualification.
+
+`WORK/theory-pair-feedback.93BCa5` retains compressed logs, summaries, small
+drivers and the exact source base/patch. The compute and passive watcher are
+closed; the **92-MiB** temporary source is moved recoverably to local trash.
+The existing environment is reused. Lifecycle, 74 registered references,
+20 privacy controls, the scoped privacy scan and diff checks pass.
+
+The test-inclusive source delta is **+49 lines /zero files**, not a physical
+P1-R contraction. It centralizes existing failure formatting without
+claiming new mathematics, high-rank speedup, model advantage, a full gate or
+independent receiving. Whole P1-R and its unchanged physical ceilings remain
+open.

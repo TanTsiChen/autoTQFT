@@ -842,9 +842,10 @@ def replay_proved_pair(pair_raw, subject_raws, result_raw, parent_receipt_raws, 
         except OSError as exc:
             raise MatrixPairEquivalenceUnavailable("native matrix replay emitted no kernel") from exc
     if (not isinstance(kernel, dict) or set(kernel) != {"replay_state", "detail", "proof_replay"} or
-            kernel["replay_state"] != "EXACT_TERMINAL_REPLAY_VALID" or
             not isinstance(kernel["detail"], str) or not isinstance(kernel["proof_replay"], dict)):
-        raise MatrixPairEquivalenceRejected("native matrix certificate did not replay completely")
+        raise MatrixPairEquivalenceRejected("native matrix replay returned a malformed kernel")
+    if kernel["replay_state"] != "EXACT_TERMINAL_REPLAY_VALID":
+        raise MatrixPairEquivalenceRejected("native matrix certificate did not replay completely: " + kernel["detail"])
     # Parent validity and portable receipt construction belong to this checked
     # boundary. The native result supplies only the complete C7 proof facts.
     parent_proof = {"proved_parent_receipt_mode": True, "repeated_object_verification_skipped": True,

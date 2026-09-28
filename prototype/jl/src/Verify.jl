@@ -43,6 +43,15 @@ const UNITARY_RIBBON_IDENTIFICATION_PROFILE =
     "galindo-3.2-3.4-3.5__positive-dimension-child-identification@v1"
 _is_json_number(x) = x isa Real && !(x isa Bool) && isfinite(x)
 
+"A bounded operational cause for retained feedback, not a traceback or verdict."
+function failure_detail(error)
+    detail = first(split(sprint(showerror, error; context = :limit => true), '\n'; limit = 2))
+    detail = replace(detail, r"\b[A-Za-z][A-Za-z0-9+.-]*://\S+" => "<uri>")
+    detail = replace(detail, r"(?<![\w])(?:[A-Za-z]:[\\/]|/|~[\\/])[^\s\"'<>]+" => "<path>")
+    detail = replace(detail, r"(?i)\b(?:authorization|password|token|api[_-]?key|secret)\s*[:=]\s*\S+" => "<redacted>")
+    string(nameof(typeof(error))) * ": " * first(detail, 320)
+end
+
 """Canonical JSON rational syntax used for exact phase invariants."""
 function _rational_string(q)
     p, d = numerator(q), denominator(q)

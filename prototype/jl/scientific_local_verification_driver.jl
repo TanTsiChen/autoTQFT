@@ -65,14 +65,9 @@ end
 function _failure_detail(error)
     coordinates = error isa CoefficientCoordinatesFailure
     cause = coordinates ? error.cause : error
-    detail = first(split(sprint(showerror, cause; context = :limit => true), '\n'; limit = 2))
-    # A diagnostic is not a traceback, command or copy of a host filename.
-    detail = replace(detail, r"\b[A-Za-z][A-Za-z0-9+.-]*://\S+" => "<uri>")
-    detail = replace(detail, r"(?<![\w])(?:[A-Za-z]:[\\/]|/|~[\\/])[^\s\"'<>]+" => "<path>")
-    detail = replace(detail, r"(?i)\b(?:authorization|password|token|api[_-]?key|secret)\s*[:=]\s*\S+" => "<redacted>")
     prefix = coordinates ? "coefficient_coordinates could not be loaded; category not evaluated. Correct the optional coordinates or omit them for supported default arithmetic. " :
                            "exact verification process failed; no category verdict. "
-    prefix * string(nameof(typeof(cause))) * ": " * first(detail, 320)
+    prefix * Verify.failure_detail(cause)
 end
 
 Base.showerror(io::IO, error::CoefficientCoordinatesFailure) = print(io, _failure_detail(error))

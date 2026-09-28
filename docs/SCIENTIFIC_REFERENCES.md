@@ -604,6 +604,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** defines the logical LRAT evidence language used by the proposal-v2 based-ring minimality and complete-minimizer refutations. The admitted subset is ASCII LRAT with positive RUP antecedents only; negative RAT antecedents are rejected.
 - **Applicability:** the LRAT trace has meaning only relative to the complete independently reconstructed CNF and exact original clause-ID order. A producer return code, source identity, executable digest, malformed trace, missing trace, or resource failure has no verdict authority.
 
+### `Evans_Gannon_electric_local_modules@arxiv_1804_11145v1`
+
+- **Source:** David E. Evans and Terry Gannon, [*Reconstruction and Local Extensions for Twisted Group Doubles, and Permutation Orbifolds*](https://arxiv.org/pdf/1804.11145v1).
+- **Pin:** arXiv:1804.11145v1, 30 April 2018.
+- **Locator:** Section 4.1, pp. 23–24, the electric function algebra on G/K and the local-module identification; section 4.4 restates this case.
+- **Repository role:** supplies the subgroup-restriction interpretation for the selected noninvertible electric algebra in the two cyclic-twisted D(A4) research parents.
+- **Applicability:** the selected subgroup is C3, with electric algebra Ind(C3 to A4, 1)=1+3 and restricted cocycle. Recorded original-gauge algebra/module computations and complete ordinary N/F/R verification remain independent obligations. This is not a novelty, unrestricted condensation, literature-gauge witness or physical-qualification claim.
+
 ### `Pollitt_Fleury_Biere_CaDiCaL_LRAT@doi_10.4230_LIPIcs_SAT_2023_21`
 
 - **Source:** Florian Pollitt, Mathias Fleury, and Armin Biere, [*Faster LRAT Checking Than Solving with CaDiCaL*](https://doi.org/10.4230/LIPIcs.SAT.2023.21), SAT 2023, LIPIcs 271, Article 21, 1--12.

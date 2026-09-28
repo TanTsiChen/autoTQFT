@@ -3352,3 +3352,95 @@ or address genuine multiplicity. The next scientific unit returns to that
 unresolved multiplicity bottleneck; neither another rank-22 census nor a new
 identity framework is justified. P1-R's whole physical gap and actual downstream
 receiving remain open.
+
+## Noninvertible electric algebra and twisted descendants — 2026-09-28
+
+On source `03622f97`, the selected question is whether the two complete
+cyclic-twisted D(A4) parents remain braided-distinct after taking local modules
+of the electric algebra `0:1 + 0:3`. Each original parent has rank 14, maximum
+multiplicity 2 and complete 497 N /62,317 F /539 R entries. Unlike the earlier
+sum of invertible electric objects, this algebra uses both `3 tensor 3 -> 3`
+channels. This is subsequent method assimilation, not a result attributed
+retroactively to the original Agentic Theory Research Campaign.
+
+The mathematical lead is the function algebra on A4/C3. Evans and Gannon,
+[*Reconstruction and Local Extensions for Twisted Group Doubles, and
+Permutation Orbifolds*, arXiv:1804.11145v1, section 4.1, pp. 23–24](https://arxiv.org/pdf/1804.11145v1),
+identify the electric function algebra on G/K and its local modules with the
+double of K carrying the restricted cocycle. Here K=C3 need not be normal.
+This supplies a known-construction expectation, not executable acceptance or
+novelty. No explicit equivalence witness to a separate literature presentation
+is claimed. <!-- scientific-ref:Evans_Gannon_electric_local_modules@arxiv_1804_11145v1 -->
+
+`prepare.jl` transports pointwise multiplication and its bimodule section on
+four functions through the **recorded original fusion bases**. The basis
+matrix has rows `(1,1,1,1)`, `(1,1,-1,-1)`, `(1,-1,1,-1)`,
+`(1,-1,-1,1)`. All eight relevant binary channels, including vanishing images
+outside the algebra, are checked. In the original gauge the six multiplication
+coordinates are `(1,1,1,3,1,1)` in channel order
+`11->1, 13->3, 31->3, 33->1, 33->3[1], 33->3[2]`; the six section coordinates
+are all `1/4`, and the unit is `1`. Full algebra equations pass in both parents.
+Setting only the second `33->3` coefficient to zero fails the algebra check.
+
+The existing confined Julia local-module method is reused unchanged through
+`method-development`; no production executable, constructor family, verifier
+or result protocol is added. It checks the supplied algebra, all fourteen free
+modules, local summands, exact splitting, every relative product and the full
+descended associator/braiding. Preflight finds at most twelve endomorphism
+variables and a largest module-associativity block of 48. The adverse input
+returns `implementation_failure` with no candidate: an experimental method
+failure is not a mathematical nonexistence result. Corrected inputs produce:
+
+| Original twist | Complete child | Method wall time | Fresh exact verification | Actual task/worker read |
+| --- | --- | --- | --- | --- |
+| Power 1 | rank 9, multiplicity 1; 81 N /729 F /81 R | 28.213 s | 30.386 s, PROVED | 0.082 s |
+| Power 2 | rank 9, multiplicity 1; 81 N /729 F /81 R | 28.681 s | 30.864 s, PROVED | 0.036 s |
+
+Unit coordinates are included. Each complete public result passes category
+input export, real task preparation and worker reading without a new backend;
+identity initially remains uncomputed. An independent Python/SymPy finite-data
+check tests all 81 products for each of the six generators of order nine,
+establishing the based group C9 in both outputs. It also checks all nine exact
+self-braiding entries. The nonrational values have irreducible polynomial
+`x^6+x^3+1`: power 1 uses exact root indices `{2,3,6}`, power 2 `{1,4,5}`,
+each twice, with three entries equal to one in either case. These are exact
+declared root indices, not numerical root matching.
+
+The public C7 comparison returns `DISTINCT` by
+`EXACT_SELF_BRAIDING_TRACE_EXCLUSION` and passes native persisted replay in
+19.161 s; its selected root occurs zero versus twice. No category proof is
+repeated. A subsequent public recorded-pair read passes with subprocess and
+fresh-verification calls forbidden (0.070 s). This proves braided distinction
+for the two outputs, not fusion inequivalence, global classification, novelty,
+unitarity or physical qualification. The independent finite check is not a
+second complete category verifier. This scripted study is not an LLM trial or
+evidence of model advantage.
+
+The two method calls peak near 1.02 GB sampled RSS; the largest complete proof
+process reaches 2.40 GB, with zero swaps. Internal progress reports free
+modules, 81 products and 729 associators. The selected 180-second method and
+120-second comparison allowances are operational, not category-rank limits.
+One setup used the wrong retained-root level; after the first positive proof,
+the private driver also attempted to read the intentionally removed transient
+`experiment/spec.json`, then used an incorrect ledger field in its first
+continuation. These driver failures are retained. The first complete proof
+was reopened, not recomputed; the public retained reader is the correct input
+owner, and no compatibility path was restored.
+
+`WORK/theory-coset-local.hx2Keg9L` retains 2.3 MiB: exact algebra inputs,
+derivation/drivers, compressed failure/progress logs, summaries and the single
+`public-method/` result tree. Its `validations/0001` and `0002`, original
+`verification/` proofs, method source, worker ledger and `matrix-comparisons/0001`
+are retained together. All 26 original parent files are unchanged; comparison
+also preserves all 24 child proof/result files. The completed worker/observer
+are closed. The 92 MiB expanded checkout is removed after consumer checks;
+source remains recoverable from Git `03622f97`. The redundant failed-setup
+method copy is removed only after byte comparison with the retained copy.
+Existing parent and method-environment roots are reused, not copied or removed.
+
+The selected question is closed. It demonstrates another useful operation on
+genuine-multiplicity input through the existing research chain; it does not
+add a general condensation capability or a new M3 requirement. The next
+structural obligation is the finite source-backed P1-R plan and actual receiving,
+not an automatic A4/cocycle sweep. Full-chain acceptance of later theory
+increments and whole P1-A/P1-R closeout remain separate and open.

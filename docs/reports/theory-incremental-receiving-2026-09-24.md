@@ -25,6 +25,13 @@ The [P1-R documentation clarification](#p1-r-documentation-clarification--2026-0
 is committed at `0d3c75e1` above `84c6377e`, not an additional implementation
 batch or runtime capability.
 
+The subsequent [noninvertible electric-algebra study](theory-search-campaign-review-2026-09-22.md#noninvertible-electric-algebra-and-twisted-descendants--2026-09-28)
+uses source `03622f97` without production-code changes: two complete rank-9 N/F/R
+children pass actual task/worker reads and exact braided comparison. Its
+report and retained outputs are additional research evidence, not another
+implementation batch, generic condensation interface or receiving prerequisite.
+Sender-side consumer checks do not record independent full-chain acceptance.
+
 ### Scalar native deadline delta — 2026-09-28
 
 The [shared-boundary repair](p1r-release-target-review-2026-09-21.md#scalar-native-preparation-shares-its-deadline)

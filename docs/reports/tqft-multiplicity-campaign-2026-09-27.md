@@ -1123,3 +1123,28 @@ The session gave up on the remaining ribbon and wall certificates and on a
 smaller field at the slot limit. By its own assessment, multiplicity Levin-Wen
 models, the Hagge-Hong half-E6 F-symbols and ribbon operators are known. What
 is new is the derived compact gauge and the explicit exact patch calculations.
+
+## The multiplicity budget conjecture (2026-09-28)
+
+Sessions 28, 30 and 31 produced two conjectural laws, now written up in
+[the multiplicity budget conjecture report](multiplicity-budget-conjecture-2026-09-28.md),
+with a Lean 4 + Mathlib formalization in `prototype/lean_budget/`.
+
+- **Multiplicity budget (MB).** Every fusion category has
+  M^2 + M <= FPdim - rank + 2. It is proved for weakly integral rings and for
+  M <= 2. On near-group rings it is equivalent to m <= 2|G|. Equality holds
+  exactly for pointed categories. The possible violators are classified (on
+  paper) as rank-one extensions of integral rings, so MB is equivalent to
+  kappa <= 2 FPdim(D) for near-integral categories, which Z3+6 attains. No known
+  category violates it.
+- **Braided dimension gap (BG).** In a braided fusion category, a self-dual X
+  with N_XX^X = m >= 2 has d_X >= m + 1. It holds for weakly integral and
+  equal-dimension braided categories, with equality on every braided
+  near-group. No counterexample was found in scans of quantum-group
+  categories. BG implies MB for braided categories; the ring-level step is
+  Lean-checked without `sorry`.
+
+The report was built by a workflow: proofs with adversarial referees, four
+counterexample hunts, literature agents, a Lean agent, and critics. A separate
+referee pass covered the BG section. Both statements are open conjectures, and
+their novelty rests on searches, not on a specialist review.

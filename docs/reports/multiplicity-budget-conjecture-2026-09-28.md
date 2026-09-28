@@ -1,0 +1,1282 @@
+# The multiplicity budget conjecture for fusion categories
+
+*Draft, 2026-09-28, revised the same day after two referee passes. autoTQFT multiplicity campaign. The conjecture itself is open. This document separates proved ring-level results, results that depend on cited published theorems, computer evidence, and heuristics. "Proved" without qualification means a complete written proof in this report; whether it is also machine-checked in Lean is stated separately (§1.6, §11). The "Status of each claim" table is §1.6.*
+
+---
+
+## 1. Statement
+
+### 1.1 Fusion rings
+
+A **fusion ring** $R$ of rank $r$ has a $\mathbb Z$-basis $\{x_0=1,x_1,\dots,x_{r-1}\}$ with structure constants $x_ax_b=\sum_c N_{ab}^c x_c$, $N_{ab}^c\in\mathbb Z_{\ge0}$, satisfying the following.
+
+- **Associativity.** $\sum_e N_{ab}^eN_{ec}^d=\sum_e N_{bc}^eN_{ae}^d$.
+- **Unit.** $N_{0a}^b=N_{a0}^b=\delta_{ab}$.
+- **Duality.** An involution $a\mapsto a^*$ on indices with $0^*=0$ and $N_{ab}^0=\delta_{b,a^*}$.
+- **Frobenius reciprocity.** (F1) $N_{ab}^c=N_{a^*c}^b$ and (F2) $N_{ab}^c=N_{cb^*}^a$.
+
+Commutativity is not assumed. From these, $N_{ab}^c=N_{b^*a^*}^{c^*}$ (Lemma 3.1).
+
+The **Frobenius–Perron (FP) dimension** $d:R\to\mathbb R$ is the unique ring homomorphism that is positive on the basis. Existence is Perron–Frobenius (EGNO Prop. 3.3.6); uniqueness is proved in Lemma 3.1. Write $d_a=d(x_a)$; then $d_a=d_{a^*}\ge1$. A basis element is **invertible** (group-like) if $x_ax_{a^*}=1$, equivalently $d_a=1$. This is not the ring-theoretic notion: in the Fibonacci ring $\tau^{-1}=\tau-1$.
+
+### 1.2 Invariants
+
+$$r=\operatorname{rank}R,\qquad D:=\mathrm{FPdim}(R)=\sum_i d_i^2\ \ (\text{the global FP dimension, not its square root}),\qquad M:=\max_{a,b,c}N_{ab}^c .$$
+
+Since $N_{00}^0=1$ we have $M\ge1$. Two derived quantities are used throughout:
+
+- the **non-abelian excess** $E:=D-r=\sum_i(d_i^2-1)$, where $a$ and $a^*$ are counted separately;
+- the **slack** $\sigma(R):=D-r+2-M^2-M$.
+
+### 1.3 The conjecture
+
+> **Multiplicity budget conjecture (MB).** For every fusion category $\mathcal C$ over $\mathbb C$, with Grothendieck ring $R=K_0(\mathcal C)$,
+> $$M^2+M\;\le\;D-r+2,$$
+> equivalently
+> $$\sum_i\bigl(d_i^2-1\bigr)\;\ge\;(M-1)(M+2),$$
+> equivalently $\sigma(R)\ge0$.
+
+The two forms are equivalent because $M^2+M-2=(M-1)(M+2)$. An integer-valued restatement is $M\le\bigl\lfloor(\sqrt{4(D-r)+9}-1)/2\bigr\rfloor$.
+
+### 1.4 Scope
+
+1. **Ring level versus categorified.** MB is **false for fusion rings**: the rank-2 ring $X^2=1+3X$ has $\sigma=(3\sqrt{13}-11)/2<0$. MB is therefore a statement about categorifiability. It says that certain fusion rings admit no fusion category. Theorem 3.9 below identifies exactly which rings MB forbids.
+2. **FP dimensions, not categorical dimensions.** $D$ is always $\mathrm{FPdim}(\mathcal C)=\sum_i\mathrm{FPdim}(X_i)^2$. It is **not** the categorical (Müger) global dimension $\dim\mathcal C=\sum_i|X_i|^2$. The Lean name `globalDim` (§11.2) also means $\mathrm{FPdim}$. Replacing $D$ by the categorical global dimension gives a false statement. For Yang–Lee (a Galois conjugate of Fibonacci), $\dim-r+2-M^2-M=(1-\sqrt5)/2<0$. For the Galois conjugate of $\mathbb Z_3{+}6$ (global dimension $24-12\sqrt3$) the value is $-20-12\sqrt3$. In the pseudo-unitary case the two notions coincide.
+3. **Morita non-invariance.** $D$ is a Morita invariant, but $r$ and $M$ are not. For example $\mathrm{Vec}_G$ has $\sigma=0$, while $\mathrm{Rep}(G)$ has $\sigma>0$ for non-abelian $G$.
+4. **Ground field.** MB is claimed only for fusion categories over $\mathbb C$ (equivalently, over an algebraically closed field of characteristic $0$). We make no claim in positive characteristic and did not examine it. Gannon–Schopieray–Yadav (arXiv:2609.25185, §1.4 and App. B) construct Haagerup–Izumi and near-group categories over algebraically closed fields of arbitrary characteristic. Their Remark 6.4 notes that the multiplicity "need not be invertible in $k$".
+
+### 1.5 Summary of the main results
+
+- **The reduction (headline).** A ring-level violator is a *near-integral* fusion ring in the sense of Dong–Schopieray (arXiv:2407.15955, §3.1): an integral fusion ring $K$ extended by one self-dual $X$. Combining Theorem 3.9 with Dong–Schopieray Lemma 4.3 gives the following. MB is equivalent to the statement that every near-integral fusion category $\mathcal C(\mathcal D,\kappa)$ with irrational $\mathrm{FPdim}\,\mathcal C$ has $\kappa\in\{N,2N\}$, where $N=\mathrm{FPdim}\,\mathcal D$. The sharp form of the conjecture is therefore $\kappa\le2\,\mathrm{FPdim}(\mathcal D)$ (T3.19). This equivalence depends on Theorem 3.9, which is proved on paper but whose forward direction is `sorry` in Lean, and on the cited Lemma 4.3.
+- **Classification of ring-level violators (Theorem 3.9; paper proof; Lean forward direction `sorry`).** A fusion ring violates MB iff it is isomorphic to $R(K,M)$. Here $R(K,M)$ is the rank-one extension of an integral fusion ring $K$ by one self-dual $X$ with $Xc=cX=d_cX$ and $X^2=\sum_{c\in K}d_c\,c+MX$, and $M\ge3\,\mathrm{FPdim}(K)-\operatorname{rank}(K)+1$. MB is therefore equivalent to: *no fusion category categorifies such an $R(K,M)$.* A violator has exactly one simple object of non-integral dimension.
+- **Unconditional consequences.** MB holds for every fusion ring with $M\le2$. It holds for every ring whose maximum is attained at a triple that is not a self-dual $(X,X,X)$, and for every self-dual maximizer $X$ with $d_X\in\mathbb Z$. It holds for every integral and weakly integral fusion category. The following consequences go through T3.9: MB holds for every ring with $\mathrm{FPdim}(R)\in\mathbb Q$; for every tensor product of two fusion rings of rank $\ge2$ (so every Deligne product $\mathcal C\boxtimes\mathcal C'$ of two non-trivial categories); and for every fusion category with a non-trivial faithful grading (C3.10). The slack is $0$ exactly for pointed rings (P3.15).
+- **Companion conjecture BG (§5, open).** BG conjectures that in a braided fusion category every self-dual $X\ne\mathbf 1$ with $N_{XX}^X=m\ge2$ has $d_X\ge m+1$. It holds for weakly integral categories and for equal-dimension braided categories, with equality on every braided near-group with $m\ge2$. The ring-level implication "gap $\Rightarrow$ MB" (T5.1) is proved on paper and in Lean without `sorry`, so BG implies MB for braided categories (C5.2, on paper).
+- **Near-groups (proved at ring level).** $R(G,m)$ satisfies MB iff $m\le2|G|$, for every finite group $G$ and every $m\ge0$.
+- **Conditional on T3.9 and cited published theorems** (hypotheses of each cited theorem in §3.8 and §4.2). MB holds for all braided fusion categories, for all fusion categories with $M\le11$ or $M\in\{13,14\}$, and for all fusion categories of rank $\le4$ except possibly categorifications of $R(\mathrm{Rep}\,S_3,6j)$ with $j\ge3$. For $M\le15$, MB is equivalent to the non-categorifiability of $R(\mathbb Z_4,12)$ and $R(\mathbb Z_5,15)$.
+- **Evidence, and its limits.** Four independent hunts, plus the parallel session tqft-mult-30, found no categorified violation. They covered near-group/quadratic families, quantum-group categories and their module categories, the AnyonWiki and Vercleyen–Slingerland ring databases, and exhaustive small-rank enumeration. By the ring-level theorems, almost every checked known construction passes *automatically* (§6.0). The substantive evidence is narrower: the violating families at small $|G|$ are excluded by published classifications, and no construction with $\kappa\ge3N$ is known. The tightest known non-pointed categorified case is $\mathbb Z_3{+}6$, with $\sigma=12\sqrt3-20\approx0.785$.
+
+### 1.6 Status of each claim
+
+| Claim | Status | Where |
+|---|---|---|
+| MB for all fusion categories over $\mathbb C$ | **conjectured (open)** | §1.3 |
+| MB as a statement about all fusion rings | **refuted** ($X^2=1+3X$) | §1.4 |
+| Basic lemmas; multiplicity forces dimension ($X\neq1$ in the self-dual part) | proved; Lean-checked | L3.1, L3.2 |
+| MB for rings with $M\le2$; for rings where some maximizing triple is not a self-dual $(X,X,X)$ | proved; Lean-checked | T3.3, T3.4 |
+| MB when the self-dual maximizer has $d_X\in\mathbb Z$ (in particular for integral rings) | proved; Lean-checked (`excess_ge_of_integral_selfdual`, `budget_of_integral`) | T3.6 |
+| MB for weakly integral rings | proved on paper via P3.5 (independent of T3.9); the Lean version `budget_of_weaklyIntegral` goes through `violation_structure` and is therefore `sorry`-dependent | P3.5, T3.6 |
+| MB for rings with $D\in\mathbb Q$; for tensor products of rings of rank $\ge2$; for non-trivially graded categories | proved on paper via T3.9; Lean `budget_of_globalDim_rational` is `sorry`-dependent; the other two are not formalized | C3.10 |
+| Exact slack identity in the self-dual case | proved; Lean-checked | T3.7 |
+| $R(K,M)$ is a fusion ring; threshold $N_{XX}^X\le3\kappa-r_K$ | proved; Lean-checked for the threshold (`rankOneExtension_budget_iff`) | L3.8 |
+| Classification of all ring-level violators | proved on paper (referee-checked); **Lean forward direction `violation_structure` is `sorry`**; float pre-screen of 24,465 enumerated rings finds no exception (§3.4) | T3.9 |
+| $\sigma=0$ iff the ring is pointed (every fusion ring) | proved on paper (uses the structure argument of T3.9); not formalized | P3.15(b) |
+| Integral rank-3 rings are $\mathbb Z[\mathbb Z_3]$, $K(\mathrm{Rep}\,S_3)$; complete violator list at rank $\le4$ | proved | L3.11, C3.12 |
+| Every violator with $M\le15$ is a near-group $R(G,M)$ with $M\ge2\lvert G\rvert +1$ | proved | P3.13 |
+| Near-group threshold $m\le2\lvert G\rvert $ (ring level) | proved | T4.1 |
+| Braided dimension gap BG: $d_X\ge N_{XX}^X+1$ for self-dual $X\ne\mathbf 1$ with $N_{XX}^X\ge2$ in braided categories | **conjectured (open)** | §5.1 |
+| BG for fusion categories without braiding | **refuted** ($\mathbb Z_3{+}6$) | §5.1 |
+| BG for weakly integral categories; for equal-dimension braided categories; equality on every braided near-group with $m\ge2$ | proved from cited theorems (Gelaki–Nikshych Thm 3.10; Schopieray 2208.07319 L2.6 and 2212.14009 Thm 1; Thornton Prop. 1.4, Thm 1.5) | §5.2 |
+| No BG failure: 136 self-channels (session 31) and an independent referee scan of quantum-group categories, their condensations and the Haagerup–Izumi centres | checked on examples | §5.3 |
+| Gap condition $\Rightarrow$ MB (ring level) | proved (paper and Lean, `sorry`-free) | T5.1 |
+| BG $\Rightarrow$ MB for braided categories | proved on paper (T5.1 applied to $K_0(\mathcal C)$); its Lean form is over the opaque `BraidedCategorifiable` (§11.1) | C5.2 |
+| Operator's polynomial form of the near-group threshold | proved for integer $k\ge1$; **refuted at $k=0$** | §4.1 |
+| Non-pointed sharpening "$\sigma>3/4$" is equivalent to MB on subring-closed classes | proved | T3.16 |
+| In a categorification of $R(K,M)$, $K$ spans $\mathrm{Rep}(H)$ | proved modulo cited standard theorems | P3.18 |
+| MB $\iff$ $\kappa\le2\,\mathrm{FPdim}(\mathcal D)$ for near-integral categories | proved, conditional on T3.9 (paper proof) and Dong–Schopieray Lemma 4.3 | T3.19 |
+| MB for braided fusion categories | proved, conditional on T3.9 (paper proof) and Dong–Schopieray Lemma 4.1, Prop 3.3, Prop 4.10 | T3.20(a) |
+| MB for $M\le11$ and $M\in\{13,14\}$ | proved, conditional on Ostrik, Larson, Nikshych–Ostrik and Galois bridges | T3.20(b) |
+| MB for rank $\le4$ | **not established**: open for $R(\mathrm{Rep}\,S_3,6j)$, $j\ge3$ | T3.20(d) |
+| No categorified violation in the four hunts and in tqft-mult-30 | checked on examples; most checked cases pass automatically by the ring-level theorems | §6.0, §6 |
+| Session-28 audit: "no counterexample on 24 rows" | true, but every row passes by a ring-level theorem; at most 19 distinct rings; only 3 rows are actual $N$ of PROVED presentations | §6.1 |
+| $\mathbb Z_3{+}6$ is the tightest known categorified non-pointed ring | checked on examples (literature-scoped) | §6.3 |
+| Near-group corollaries (finiteness per $G$, Schopieray comparison, Izumi 12.17) | implications proved, **conditional on MB** | §4.2 |
+| Status of every $(G,k\ge3)$ with $\lvert G\rvert \le8$ | literature-scoped table | §4.3 |
+| "Irrational $d$ $\Rightarrow m\in\{\lvert G\rvert ,2\lvert G\rvert \}$" without $m\ge1$ | **refuted** (Tambara–Yamagami) | §4.2 |
+| "MB predicts $C_7$ levels $\{0,6,7\}$" | **refuted as stated**; corrected to $\subseteq\{0,6,7,14\}$ (the level $14$ is not excluded by Schopieray's printed Prop. 4.5; see §4.2) | §4.2 |
+| Slack formula for $R(K,M)$ when $N_{XX}^X$ is not the global maximum | **refuted** (counterexample) | L3.8 |
+| Lemma G ("iff") for real $t$ | **refuted**; true for integer $t\ge1$ | §4.1 |
+| Sharpenings "$\sigma\ge1$", "$d_X\ge M+\tfrac12$", "$m\le\lvert G\rvert $", "$N_{XX}^X\le2\#\text{invertibles}$" | **refuted** ($\mathbb Z_3{+}6$; $PSU(3)_7$) | §10.3 |
+| Sharper conjectures RE and S2 | conjectured (open) | §10.3 |
+| Physical "budget" interpretation | heuristic | §9 |
+| Lean: all ring-level declarations except `violation_structure` and its two dependants | proved (Lean 4 + Mathlib, compiled); `#print axioms` output recorded | §11.1 |
+| Lean: `Conjecture` and its consequences | implications about an **opaque** (uninterpreted) predicate; no categorical content | §11.2 |
+
+---
+
+## 2. Origin
+
+The inequality came out of the autoTQFT multiplicity campaign. Campaign session **tqft-mult-28** (run root `tqft-mult-28-20260928-162533`) was a *card-drawing* session: deck D, "islands and laws". In it a `gpt-6-astra` agent is asked to propose new ways to find or construct TQFTs, together with candidate laws. The quadratic multiplicity budget was the only candidate law still standing at the end of that session. The session's own conclusion ranked it "as the sole provisional survivor, not a proved or literature-new law".
+
+The session-28 final audit is `method-experiments/budget-campaign-audit`. It evaluated **24 audit rows** in exact arithmetic. The rows carry different authority, and the audit labels each group:
+
+- **13 first-pass rows**, labelled "untrusted generated ring report, not upgraded by being read", each with scope "exact ring/dimension audit; category premise separate". They are: $C_1{+}1$ (Fibonacci), $C_2{+}2$, $C_3{+}3$, $C_4{+}4$, $V_4{+}4$, $\mathrm{TY}(C_2)$, $\mathrm{TY}(C_3)$, $\mathrm{TY}(C_4)$, the Ising ring, $\mathrm{Rep}(H_{27})$ (the Heisenberg group of order 27), the affine near-groups $\mathbb Z_2{+}1$ and $\mathbb Z_3{+}2$, and the toric-code/double-semion ring.
+- **11 new rows.**
+  - Five regenerated exact twisted Drinfeld-double rings, scoped "regenerated exact DPR ring; not a fresh NFR proof". They are $D^{\omega}(S_3)$ for the two cocycle classes inflated from $S_3\to C_2$, and $D^\omega(A_4)$ for the three classes inflated from $A_4\to C_3$.
+  - Three fixed-point-resolved local categories of $SU(2)_4$, $SU(2)_8$ and $SU(2)_{16}$, scoped "exact regenerated modular/fusion data; not a fresh NFR proof". $SU(2)_{16}$ exhibits multiplicity 2 on the free orbit $\{6,10\}$.
+  - Only **three** rows are "actual N of a selected complete proved presentation of this run": a pointed graft and two Galois-conjugate $\mathbb Z_3{+}3$ presentations. The two $\mathbb Z_3{+}3$ presentations share one fusion ring. The companion experiment `budget-near-group-controls` gave both PROVED verification receipts and found them DISTINCT as fusion categories.
+
+A separate $\mathbb Z_3{+}6$ check was also run. No row violated the inequality (§6.1). The audit also recorded the near-group reformulation $m\le2|G|$ and marked the literature checks as pending. This report carries them out in §8.
+
+The audit states its own coverage limits. Its report says: "This is not an audit of every verified seed in sessions 01..27." Its conclusion says: "this is not the requested all-campaign verified-seed audit; unavailable permutation-gauging and other descendants remain gaps." Section 6.1 shows that every row passes by a ring-level theorem, so the rows do not test MB beyond those theorems.
+
+**This is a conjecture.** Nothing below proves MB for all fusion categories. The parallel session **tqft-mult-30** (run root `tqft-mult-30-20260928-170255`) has since reported. Its experiments `budget-final-audit`, `budget-group-rings`, `budget-quantum-rings`, `budget-near-obstructions`, `budget-centre-reductions` and `budget-root-moments` are summarized in §6.4 and §7. Their own labels are "untrusted research report" and "overlaps are not distinct categories". Their results are used here only as corroborating computation.
+
+---
+
+## 3. Unconditional results (with full proofs)
+
+Throughout, $R$ is a fusion ring as in §1.1 and $E=D-r$. Every result in this section is **ring-level** unless it is marked as categorical. The operator's facts (1)–(5) are re-derived and corrected along the way:
+
+- (1) is Lemma 3.2.
+- (2) is Theorems 3.3–3.4, with two corrections. The hypothesis is that *some* maximizing triple has two distinct entries or is $(X,X,X)$ with $X\ne X^*$. The self-dual case needs $X\neq1$, which is automatic when $M\ge2$ (Lean hypothesis `hXu`). The operator's "all other maxima of that shape" is too weak: in a violator the maximizing triple is *unique* (T3.4). A second self-dual $Y\ne X$ with $N_{YY}^Y=M$ would trigger the pair bound. A violator also needs $d_X\notin\mathbb Z$.
+- (3) is Theorem 3.6. Its proof needs only $d_X\in\mathbb Z$ for the self-dual maximizer, not integrality of the whole ring (Lean `excess_ge_of_integral_selfdual`).
+- (4) is Theorem 4.1. The polynomial form holds only for integer $k\ge1$, while "budget $\iff m\le2|G|$" holds for every $m\ge0$.
+- (5) is the rank-2 case of Theorem 3.9.
+
+### 3.1 Basic lemmas
+
+**Lemma 3.1.**
+(i) $N_{b^*a^*}^{c^*}=N_{ab}^c$, so $x\mapsto x^*$ is an anti-automorphism.
+(ii) A ring homomorphism $R\to\mathbb R$ that is positive on the basis is unique, and $d_{a^*}=d_a$.
+(iii) $d_a\ge1$, with $d_a=1$ iff $x_ax_{a^*}=1$. If $x_a$ is not invertible, then $d_a^2\ge2$.
+(iv) If $x_g$ is invertible, then $x_gx_{g^*}=x_{g^*}x_g=1$, and $x_ax_g$ and $x_gx_a$ are basis elements of dimension $d_a$.
+(v) $N_{ab}^c\,d_c\le d_ad_b$.
+
+*Proof.*
+(i) Apply F1, then F2, then F1:
+$$N_{b^*a^*}^{c^*}=N_{bc^*}^{a^*}=N_{a^*c}^{b}=N_{ab}^c.$$
+
+(ii) Let $Z=\sum_ix_i$ and $(L_Z)_{kj}=\sum_iN_{ij}^k$. By F2, $(L_Z)_{kj}$ is the sum of the coefficients of $x_kx_{j^*}$. This sum is $\ge1$: $x_kx_{j^*}x_j$ contains $x_k$, and since all coefficients are nonnegative nothing cancels. So $L_Z$ is entrywise positive. A positive character $\chi$ gives a positive eigenvector $(\chi(x_k))_k$ of $L_Z^T$. By Perron's theorem such vectors form a single ray, and $\chi(1)=1$ fixes the scale. Finally, $a\mapsto d_{a^*}$ is again a positive character by (i), so it equals $d$.
+
+(iii) We have $d_a^2=d_ad_{a^*}=\sum_cN_{aa^*}^cd_c=1+\sum_{c\ne0}N_{aa^*}^cd_c$. This is $\ge1$, with equality iff $x_ax_{a^*}=1$. Otherwise some $c\neq0$ occurs, and $d_a^2\ge1+d_c\ge2$.
+
+(iv) $x_{g^*}x_g$ contains $1$ exactly once and has dimension $d_g^2=1$, so $x_{g^*}x_g=1$. Applying the same argument to $g^*$ (note $d_{g^*}=1$) gives $x_gx_{g^*}=1$. Now let $y=x_ax_g=\sum c_ix_i$. The coefficient of $1$ in $yy^*=x_ax_gx_{g^*}x_{a^*}=x_ax_{a^*}$ is both $\sum c_i^2$ and $1$. So $y$ is a single basis element.
+
+(v) $d_ad_b=\sum_eN_{ab}^ed_e\ge N_{ab}^cd_c$. ∎
+
+**Lemma 3.2 (multiplicity forces dimension).** If $N_{ab}^c=m\ge1$, then $d_a,d_b,d_c\ge m$. Consequently every element of a maximizing triple has dimension $\ge M$, and for $M\ge2$ none of them is $x_0$.
+
+*Self-dual refinement.* Suppose $X=X^*$, $X\neq x_0$ (automatic when $m\ge2$), and $N_{XX}^X=m\ge1$. Write $X^2=1+mX+S$ with $S\ge0$ supported off $\{1,X\}$, and set $s=d(S)$. Then
+$$d_X=\frac{m+\sqrt{m^2+4+4s}}{2}>m,\qquad d_X-m=\frac{1+s}{d_X}.$$
+
+*Proof.*
+- By L3.1(v), $d_ad_b\ge md_c$.
+- F1 gives $N_{a^*c}^b=m$, so $d_ad_c\ge md_b$.
+- F2 gives $N_{cb^*}^a=m$, so $d_cd_b\ge md_a$.
+
+Multiplying these inequalities in pairs gives the three bounds. In the self-dual case, $N_{XX}^0=1$ and $X\neq x_0$ keep the $1$ and $X$ terms distinct. Applying $d$ to $X^2=1+mX+S$ gives $d^2=1+md+s$.
+
+The hypothesis $X\ne x_0$ is necessary. For $X=x_0$ we have $m=1$ and $x_0^2=x_0$, which cannot be written as $1+X+S$ with $S\ge0$. ∎
+
+### 3.2 The easy cases
+
+**Theorem 3.3 (A).** Every fusion ring with $M\le2$ satisfies MB.
+
+*Proof.* Each term $d_a^2-1$ of $E$ is $\ge0$.
+
+- If $M=1$, the right-hand side is $0$.
+- If $M=2$ and a maximizing triple contains two distinct basis elements, or is $(X,X,X)$ with $X\neq X^*$ (use $X$ and $X^*$), then two distinct terms are each $\ge3$, so $E\ge6>4$.
+- Otherwise $X=X^*$ and $d^2\ge1+2d$, so $d\ge1+\sqrt2$ and $E\ge d^2-1\ge2+2\sqrt2>4$. ∎
+
+**Theorem 3.4 (B).** Suppose some maximizing triple involves two distinct basis elements, or equals $(X,X,X)$ with $X\neq X^*$. Then
+$$E\ge2(M^2-1)=(M-1)(M+2)+M(M-1).$$
+Hence a violation requires $M\ge3$, and every maximizing triple must be $(X,X,X)$ for one self-dual $X$. In particular the maximizer is unique.
+
+*Proof.* Take distinct $u\neq v$ in the triple, or $u=X$ and $v=X^*$. By L3.2 both have $d\ge M$, so $E\ge2(M^2-1)$. If two different self-dual elements $X\neq Y$ both attained $M$, then $X,Y$ would be such a pair, so the maximizer is unique. ∎
+
+**Proposition 3.5 (W: weakly integral self-multiplicity).** Suppose all $d_i^2\in\mathbb Z$. If $N_{XX}^X\ge1$ for some basis element $X$ (self-dual or not), then $d_X\in\mathbb Z$.
+
+*Proof.* Let $F=\mathbb Q(\sqrt{d_0^2},\dots,\sqrt{d_{r-1}^2})$. It is Galois over $\mathbb Q$. Suppose $q=d_X^2$ is not a square. Then some $\sigma\in\mathrm{Gal}(F/\mathbb Q)$ has $\sigma(d_X)=-d_X$. The map $\chi=\sigma\circ d$ is a ring homomorphism with $|\chi(x_i)|=d_i$.
+
+Write $X^2=\varepsilon\cdot1+mX+S'$, where $\varepsilon=N_{XX}^0$ and $S'$ is supported off $\{1,X\}$ (for $X\neq x_0$). Applying $d$ and $\chi$ to this equation:
+- $\chi(S')=d^2-\varepsilon+md$;
+- $|\chi(S')|\le d(S')=d^2-\varepsilon-md$.
+
+Together these give $2md\le0$, a contradiction. ∎
+
+**Theorem 3.6 (C/D: integral and weakly integral rings).** If all $d_i^2\in\mathbb Z$, and in particular if all $d_i\in\mathbb Z$, then MB holds. Corollary 3.10(1) below generalises this to $D\in\mathbb Q$.
+
+*Proof.* By Theorems A and B we may assume $M\ge3$ with the maximum at a self-dual $(X,X,X)$. By P3.5, $d_X\in\mathbb Z$. By L3.2, $d_X>M$, so $d_X\ge M+1$. Then
+$$E\ge d_X^2-1\ge M^2+2M=(M-1)(M+2)+(M+2).\ ∎$$
+
+*Remark (only $d_X$ needs to be integral).* After P3.5 has produced $d_X\in\mathbb Z$, the proof uses nothing else about the other dimensions. So MB holds whenever the self-dual maximizer $X\neq1$ has $d_X\in\mathbb Z$, whatever the other dimensions are. This is exactly the Lean lemma `excess_ge_of_integral_selfdual`, and it is the correct form of the operator's fact (3).
+
+Theorem 3.6 covers Rep of semisimple Hopf algebras, group-theoretical categories, Drinfeld doubles of groups, and every fusion category with $\mathrm{FPdim}(\mathcal C)\in\mathbb Z$. For categories, "weakly integral" means $\mathrm{FPdim}\in\mathbb Z$, which by ENO is equivalent to $d_i^2\in\mathbb Z$. At ring level, C3.10(1) covers $D\in\mathbb Q$ directly. A second route for categories goes through the Gelaki–Nikshych grading (Thm 3.10 of arXiv:math/0610726): $N_{XX}^X\ge1$ puts $X$ in degree $0$, so $d_X\in\mathbb Z$.
+
+### 3.3 The exact slack identity
+
+**Theorem 3.7 (G).** Let $X=X^*\neq x_0$ with $N_{XX}^X=m\ge1$. Write $X^2=1+mX+S$, $s=d(S)$, $d=d_X$, and $T=\sum_{a\notin\{0,X\}}(d_a^2-1)$. Then
+$$E-(m-1)(m+2)\;=\;s+T+m(d-m)-(m-2)\;=\;2s+T+3-m-(d-m)^2,\qquad d-m=\frac{1+s}{d}\in(0,\infty).$$
+Consequently:
+
+- **(i)** If $m\le2s+T+2$, then $E>(m-1)(m+2)$.
+- **(ii)** If $m\ge2s+T+3$, then $E<(m-1)(m+2)$.
+- **(iii)** In between, the sign is decided by $((1+s)/d)^2\le2s+T+3-m$.
+
+When $m=M$ is the global maximum, this decides MB exactly. A violation needs $M\ge3$, $2s+T<M-2$, and
+$$\frac{M+\sqrt{M^2+4}}{2}\le d_X<\sqrt{M^2+M-1}.$$
+This window is non-empty iff $M\ge3$. At $M=3$ it is $[3.3028,\,3.3166)$, which contains $d=(3+\sqrt{13})/2$ of $X^2=1+3X$.
+
+*Proof.* We have $E=(d^2-1)+T$ and $d^2=1+s+md$, which gives the first form. Next, $m(d-m)=d(d-m)-(d-m)^2=1+s-(d-m)^2$, which gives the second.
+
+For (i): if $d\ge m+1$, then $E\ge d^2-1\ge m^2+2m$. Otherwise $0<d-m<1$ and the slack exceeds $2s+T+2-m\ge0$.
+
+For (ii): the slack is at most $-(d-m)^2<0$.
+
+For the window: $d^2-1\le E<M^2+M-2$ gives $d<\sqrt{M^2+M-1}$. Note that $\sqrt{M^2+M-1}<M+1$, so the bound $d<M+1$ is redundant. Also $s\ge0$ gives the lower bound. The window is non-empty iff $M\sqrt{M^2+4}<M^2+2M-4$, i.e. $M^3-2M^2-4M+4>0$. This fails at $M=1$ (right side negative) and at $M=2$. At $M=3+t$ the cubic is $t^3+7t^2+11t+1>0$. ∎
+
+### 3.4 Rank-one extensions and the classification of violators
+
+**Lemma 3.8 (K: the rings $R(K,M)$).** Let $K$ be an integral fusion ring. Write $\kappa=\mathrm{FPdim}K$, $r_K=\operatorname{rank}K$, and $e_K=\kappa-r_K=\sum_{c\in K}(d_c^2-1)$. For $M\in\mathbb Z_{\ge0}$, define $R(K,M)=\mathbb ZK\oplus\mathbb ZX$ by:
+
+- the product of $K$ is kept;
+- $Xc=cX=d_cX$ for $c\in K$;
+- $X^2=\sum_{c\in K}d_c\,c+MX$ and $X^*=X$.
+
+Then:
+
+1. $R(K,M)$ is a fusion ring of rank $r_K+1$. Its FP dimension extends $d|_K$ by $d_X=(M+\sqrt{M^2+4\kappa})/2$.
+2. Every structure constant other than $N_{XX}^X$ is $\le\kappa$. More precisely, it is at most $\max_{c\in K}d_c\le\sqrt\kappa$.
+3. For every $M\ge0$,
+$$D-r+2-M^2-M\;=\;(3\kappa-r_K+1-M)-\kappa^2/d_X^2 .$$
+This equals the slack $\sigma$ exactly when $N_{XX}^X=M$ is the global maximum. That happens iff $M\ge\max_{c}d_c$, in particular whenever $M>\kappa$ or $K$ is pointed.
+4. In all cases, $R(K,M)$ satisfies MB iff $M\le3\kappa-r_K$.
+
+For $K=\mathbb Z[G]$ ($G$ any finite group) this is the near-group ring $R(G,M)$. For $K=\mathbb Z$ it is the rank-2 ring $X^2=1+MX$.
+
+*Proof.* Let $R_K=\sum_cd_cc$. Reciprocity in $K$ gives $R_Ka=aR_K=d_aR_K$, and $R_KX=XR_K=\kappa X$. Associativity on basis triples:
+
+- $K^3$: inherited from $K$.
+- Triples with one $X$: both sides equal $d_ad_bX$.
+- $(a,X,X)$: $(aX)X=d_aX^2=a(X^2)$, because $aR_K=d_aR_K$. The cases $(X,X,a)$ and $(X,a,X)$ are symmetric.
+- $(X,X,X)$: $X^2\cdot X=\kappa X+MX^2=X\cdot X^2$.
+
+The nonzero constants involving $X$ are $N_{Xc}^X=N_{cX}^X=N_{XX}^c=d_c$ and $N_{XX}^X=M$. This set is carried to itself, with equal values, by the involutions $(a,b,c)\mapsto(a^*,c,b)$ and $(a,b,c)\mapsto(c,b^*,a)$. So F1 and F2 hold, and $N_{XX}^0=1=\delta_{X,X^*}$. The map $c\mapsto d_c$, $X\mapsto\delta$ is multiplicative when $\delta^2=\kappa+M\delta$ and is positive, so it is FPdim by L3.1(ii). The bound in (2) follows from L3.2 and from $N_{XX}^c=d_c$.
+
+For (3), substitute $d^2=\kappa+Md$: then $E=(d^2-1)+e_K$, and $\kappa-M\kappa/d=\kappa^2/d^2$. This substitution is valid for $M=0$ as well.
+
+For (4) with $M=M(R)$: if $M\le3\kappa-r_K$, the slack is positive. Indeed, if $d\ge\kappa$ then the slack is $\ge1-\kappa^2/d^2\ge0$, with equality impossible. If $d<\kappa$ then $\kappa^2/d^2<\kappa$ and the slack exceeds $e_K+\kappa+1-M>0$. If instead $M\ge3\kappa-r_K+1\ge2\kappa+1$, then $d>M>\kappa$, so $\kappa^2/d^2\in(0,1)$ and the slack is $<0$.
+
+If $M<M(R)$, the global maximum is some $d_c$, attained at the two-distinct triple $(X,c,X)$ or inside the integral ring $K$. So MB holds by T3.4/T3.6, and $M<\sqrt\kappa\le3\kappa-r_K$. ∎
+
+*Referee correction (counterexample to the unrestricted slack formula).* Take $K=K(\mathrm{Rep}\,S_3)=\{1,s,\rho\}$ and $X^2=1+s+2\rho+X$, so $d_X=3$. Associativity and reciprocity were checked exhaustively. Here $M(R)=N_{X\rho}^X=2$, so the true slack is $15-4+2-6=7$, whereas the formula of (3) with $M=1$ gives $11$. The equivalence in (4) is unaffected. The Lean theorem `rankOneExtension_budget_iff` states (4) in this general form.
+
+**Theorem 3.9 (H: classification of violators).** A fusion ring violates MB iff it is isomorphic to $R(K,M)$ for an integral fusion ring $K$ and some $M\ge3\kappa-r_K+1$. In a violator:
+
+- $M\ge2\kappa+1\ge3$, and $X$ is the unique maximizer, via $(X,X,X)$;
+- $X$ is the only basis element of non-integral dimension, and $d_X=(M+\sqrt{M^2+4\kappa})/2$ is a quadratic irrational;
+- $D=2\kappa+Md_X$ is irrational;
+- $X$ absorbs $K$ ($Xc=cX=d_cX$), and $X^2=\sum_{c\in K}d_cc+MX$.
+
+*Status.* This is a complete written proof, re-derived independently by the referees. It is **not machine-checked**: the Lean forward direction `violation_structure` is `sorry`, and so are its two dependants `budget_of_globalDim_rational` and `budget_of_weaklyIntegral` (§11.1). The backward direction is Lemma 3.8(4), which is Lean-checked as `rankOneExtension_budget_iff`. The proved part `violation_selfdual_maximizer` is also Lean-checked: a unique self-dual maximizer, $M\ge3$, and $d_X\notin\mathbb Z$.
+
+*Relation to near-integral rings.* The rings $R(K,M)$ are exactly the *near-integral fusion rings* $R(S,\kappa)$ of Dong–Schopieray (arXiv:2407.15955, §3.1). Those are fusion rings with a proper fusion subring $S$ of rank $r-1$. DS show that the extra element $\rho$ is self-dual and absorbs $S$ ($c_{\rho x}^{\rho}=\mathrm{FPdim}(x)$), that $S$ is integral, and that the only free parameter is $\kappa=c_{\rho\rho}^{\rho}$. Theorem 3.9 therefore says: *a violator is a near-integral ring with $\kappa\ge3N-\operatorname{rank}S+1$, where $N=\mathrm{FPdim}\,S$.*
+
+*Strengthening.* Any fusion ring containing a self-dual $X\neq1$ with $T<N_{XX}^X-2$ is already of the form $R(K,N_{XX}^X)$. Here $T$ is as in T3.7. The global maximum is not assumed.
+
+*Proof.*
+($\Leftarrow$) This is Lemma 3.8(4).
+
+($\Rightarrow$) Suppose $R$ violates MB. By T3.3–3.4, $M\ge3$ and there is a unique self-dual maximizer $X\ne1$ with $N_{XX}^X=M$. Write $d=d_X$, so $d>M$ by L3.2. Let $B$ be the basis and $K:=B\setminus\{X\}$.
+
+- *Step 0.* By T3.7, $s+T+M(d-M)<M-2$. Hence
+$$T<M-2-s-M(d-M)<M-2<d-1 .$$
+Steps 1–3 use only $T<M-2$ and $d>M$, which gives the strengthening.
+- *Step 1 ($K$ is closed).* $K$ is closed under $*$ because $X=X^*$. Suppose $N_{ab}^X\ge1$ with $a,b\in K$. Then $a,b\neq1$, since otherwise $x_ax_b\in K$. By L3.1(v), $d_ad_b\ge d$.
+  - If $a=b$, then $T\ge d_a^2-1\ge d-1$.
+  - If $a\ne b$, then $T\ge d_a^2+d_b^2-2\ge2d_ad_b-2\ge2d-2\ge d-1$ by AM–GM.
+
+  Either way this contradicts Step 0. So $K$ is closed under products and is a fusion subring.
+- *Step 2 ($X$ absorbs $K$).* For $c,e\in K$, F2 gives $N_{Xc}^e=N_{ec^*}^X=0$ by Step 1. Hence $Xc=N_{Xc}^X\,X$. By F1, $N_{Xc}^X=N_{X^*X}^c=N_{XX}^c$. Applying $d$ gives $d\,d_c=N_{XX}^c\,d$, so $d_c=N_{XX}^c\in\mathbb Z_{\ge1}$. Then $cX=(Xc^*)^*=d_cX$ by L3.1(i).
+- *Step 3 (structure).* $K$ is an integral fusion subring, and $X^2=\sum_{c\in K}N_{XX}^c\,c+MX=\sum_{c\in K}d_c\,c+MX$. So $R=R(K,M)$ as defined in L3.8.
+- *Step 4 (threshold).* Now $s=\kappa-1$ and $T=\kappa-r_K$ are integers. By T3.7(i), $M\le2s+T+2=3\kappa-r_K$ would give MB. Hence $M\ge3\kappa-r_K+1\ge2\kappa+1$, using $r_K\le\kappa$. Equivalently, apply Lemma G with $t=\kappa$ and $u=2\kappa-r_K$.
+
+*Irrationality.* If $d\in\mathbb Z$, then $d(d-M)=\kappa$ with $d-M\ge1$, so $d\le\kappa<M$, a contradiction. So $d$ is a root of $x^2-Mx-\kappa$ that is not an integer, hence irrational. Therefore $D=\kappa+d^2=2\kappa+Md$ is irrational. ∎
+
+The campaign digest's original route (TH Steps 1–5) splits $B\setminus\{X\}$ into invertibles and non-invertibles and reaches the same structure. The route above, suggested by a referee, is shorter and is the one to formalize (§11.5).
+
+*Finite checks (float pre-screens and exact re-verification).* Two independent finite checks support Theorem 3.9. Neither replaces the proof.
+
+- **Referee pre-screen** (`referee-report/thmH_test.py`). It covers 24,465 rings in the exhaustive small-rank files `r3sd_L30`, `r3p_L30`, `r4sd_L17`, `r4pair_L20`, `r5sd_L4`, `r5p1_L4` and `r5p2_L5`. These are ranks 3–5, each with its stated multiplicity bound $L$ and duality pattern. Float FP dimensions were used. The check found 83 rings with slack $\le10^{-7}$. Five of them have $M=1$ and slack exactly $0$ (pointed). The other 78 are strict violators, and all 78 have the rank-one-extension shape of Theorem 3.9.
+- **Hunter exact re-verification** (`hunter-cx/enum_exact.json`; scope in `hunter-cx/log_r234.txt` and `hunter-cx/log_r5.txt`). The enumerator imposes only unit, reciprocity and associativity. It covers ranks 2–4 for $M=3..16$ and rank 5 for $M=3..8$, all with $N_{XX}^X=M$ for a self-dual $X$. It printed 47 distinct rings below its float cut. Each was re-verified exactly: axioms, certified FP dimensions, and the exact sign of the slack. Of these, **37 are exact violators**: 14 at rank 2, 12 at rank 3 and 11 at rank 4. The other **10 are non-violating near misses**. All 47 are near-integral. There is no rank-5 violator for $M\le8$, in agreement with C3.12.
+
+**Corollary 3.10.** MB holds for every fusion ring such that one of the following holds:
+
+1. $\mathrm{FPdim}(R)\in\mathbb Q$ (for instance all $d_i^2\in\mathbb Z$);
+2. the number of basis elements of non-integral dimension is not $1$;
+3. no basis element $X$ satisfies $Xc=cX=d_cX$ for all $c\neq X$;
+4. $R\cong R_1\otimes R_2$ is a tensor product of two fusion rings of rank $\ge2$. Categorically, MB holds for every Deligne product $\mathcal C_1\boxtimes\mathcal C_2$ of two fusion categories of rank $\ge2$;
+5. *(categorical)* $R=K_0(\mathcal C)$ for a fusion category $\mathcal C$ with a faithful grading by a group of order $\ge2$.
+
+In particular MB holds for every single-orbit "quadratic" ring with orbit size $\ge2$. It holds for every $m$-fold Haagerup–Izumi ring over a group of order $\ge2$ with $m\ge1$, already by T3.4, since the maximum is attained at a triple with two distinct entries. It holds for every fusion category that is a non-trivial graded extension of another.
+
+*Proof.* (1)–(3) restate T3.9: a violator has irrational $D$, exactly one non-integral basis element, and an absorbing $X$.
+
+(4) Suppose $R_1\otimes R_2$ violates MB. By T3.9 exactly one basis element $x\otimes y$ has non-integral dimension $d_xd_y$. Recall that a basis dimension is an algebraic integer, so it is non-integral iff it is irrational.
+
+- If $x\neq1$ and $y\neq1$, then $x\otimes1$ and $1\otimes y$ are other basis elements. They must have integral dimensions $d_x$ and $d_y$, and then $d_xd_y\in\mathbb Z$, a contradiction.
+- If $y=1$, then $d_x\notin\mathbb Q$. Pick a basis element $y'\neq1$ of $R_2$, which exists because $\operatorname{rank}R_2\ge2$. If $d_{y'}\notin\mathbb Q$, then $1\otimes y'$ is a second non-integral element. If $d_{y'}\in\mathbb Z$, then $d_xd_{y'}\notin\mathbb Q$ and $x\otimes y'$ is a second non-integral element. Either way uniqueness fails.
+- The case $x=1$ is symmetric.
+
+(5) In a faithful $G$-grading all components have the same FP dimension, $\mathrm{FPdim}(\mathcal C_g)=\mathrm{FPdim}(\mathcal C)/|G|$ (EGNO Prop. 4.14.6; number not re-verified). If $\mathrm{FPdim}(\mathcal C)$ is rational, use (1). Otherwise every component has irrational FP dimension and so contains a simple object of non-integral dimension. That gives at least $|G|\ge2$ non-integral simples, and (2) applies. ∎
+
+*Consequence.* A counterexample to MB has exactly one non-integral simple object and trivial universal grading group. It is not a Deligne product of two non-trivial factors, and it is not a non-trivial graded extension. Deligne products and graded extensions with several non-integral simples cannot violate MB.
+
+*Remark (Morita duals of $\mathbb Z_3{+}6$).* Every fusion ring with $D=24+12\sqrt3$ satisfies MB. This covers every Morita dual of $\mathbb Z_3{+}6$, published or not, since $D$ is Morita invariant.
+
+*Proof of the remark.* A violator has $D=2\kappa+\tfrac{M^2}{2}+\tfrac M2\sqrt{M^2+4\kappa}$ with $\sqrt{M^2+4\kappa}\notin\mathbb Q$. Matching $D=24+12\sqrt3$ requires $M$ even, $M\le6$, and $M^2(M^2+4\kappa)=1728$.
+
+- $M=6$ gives $\kappa=3$, but that is $\mathbb Z_3{+}6$ itself, which is below the threshold $7$.
+- $M=4$ gives $\kappa=23$ and rational part $54\neq24$.
+- $M=2$ gives $\kappa=107$ and rational part $216\neq24$; in any case $M\le2$ never violates.
+
+So no violator has this $D$.
+
+**Lemma 3.11 (integral rings of rank 3).** The integral fusion rings of rank $3$ are exactly $\mathbb Z[\mathbb Z_3]$ and $K(\mathrm{Rep}\,S_3)$, where $K(\mathrm{Rep}\,S_3)$ has $Y^2=1+g+Y$. The only integral ring of rank $2$ is $\mathbb Z[\mathbb Z_2]$.
+
+*Proof.* **Rank 2.** $X^2=1+lX$ with $d\in\mathbb Z$ forces $d\mid1$, so $l=0$.
+
+**Rank 3**, with basis $\{1,a,b\}$. Split by the number of nontrivial invertibles.
+
+- *Two nontrivial invertibles.* The ring is $\mathbb Z_3$.
+- *Exactly one, $g$.* Then $g^*=g$, the other element $Y$ is self-dual, and $gY=Y$. Also $N_{YY}^g=N_{Yg}^Y=1$. So $d^2=2+ld$, which forces $d\mid2$, hence $d=2$, $l=1$, and the ring is $K(\mathrm{Rep}\,S_3)$.
+- *None, with $Y^*=Z$.* $YY^*=1+p(Y+Z)$ is self-dual, so $d^2=1+2pd$ and $d\mid1$, which is impossible.
+- *None, with $Y,Z$ self-dual* of integral dimensions $y,z\ge2$. Write $Y^2=1+aY+bZ$, $YZ=bY+cZ$, $Z^2=1+cY+eZ$.
+  - $y^2=1+ay+bz$ gives $\gcd(y,z)=1$.
+  - $yz=by+cz$ gives $y\mid c$ and $z\mid b$.
+  - $b=0$ forces $y\mid1$, and $c=0$ forces $z\mid1$.
+  - Otherwise $yz\ge2yz$.
+
+  Every sub-case is contradictory. ∎
+
+**Corollary 3.12 (complete violator lists at small rank).** The fusion rings of rank $\le4$ that violate MB are exactly:
+
+| rank | violators |
+|---|---|
+| 2 | $R(1,l)$, $l\ge3$ |
+| 3 | $R(\mathbb Z_2,m)$, $m\ge5$ |
+| 4 | $R(\mathbb Z_3,m)$, $m\ge7$; and $R(\mathrm{Rep}\,S_3,m)$, $m\ge16$ |
+
+The $\mathrm{Rep}\,S_3$ family has $X^2=1+s+2\rho+mX$, $sX=X$, $\rho X=2X$. At rank 5 every violator has $M\ge9$, because $3\kappa-r_K+1\ge2r_K+1=9$.
+
+**Proposition 3.13 (small $M$).** A non-pointed integral fusion ring $A$ has $\mathrm{FPdim}A\ge6$ and $3\,\mathrm{FPdim}A-\operatorname{rank}A\ge15$, with equality iff $A=K(\mathrm{Rep}\,S_3)$. Consequently every violating ring with $M\le15$ is a near-group $R(G,M)$ with $M\ge2|G|+1$. For each $M$ the violators with maximum $M$ are $R(A,M)$ with $A$ integral and $3\,\mathrm{FPdim}A-\operatorname{rank}A\le M-1$. There are finitely many such $A$, because $\operatorname{rank}A\le\mathrm{FPdim}A$ and every multiplicity is $\le\sqrt{\mathrm{FPdim}A}$.
+
+*Proof.* Take $Y\in A$ with $d_Y=e\ge2$.
+
+- If $e\ge3$, then $\mathrm{FPdim}\ge10$.
+- If $e=2$ and $Y\ne Y^*$, then $\mathrm{FPdim}\ge9$.
+- If $e=2$ and $Y=Y^*$, then $Y^2=1+(\text{dimension }3)$. The dimension-3 part is either a single element of dimension 3 ($\mathrm{FPdim}\ge14$) or contains an invertible $g\neq1$ ($\mathrm{FPdim}\ge6$).
+
+Equality forces $\{1,g,Y\}$ with $Y^2=1+g+Y$. Finally, $3N-r=2N+(N-r)\ge12+3$. ∎
+
+### 3.5 Near-equality structure
+
+**Lemma 3.14 (A0: non-scalar constituents are expensive).** Let $X=X^*$ with $N_{XX}^X=M$, $d=d_X$, and let $Y\neq X$ be a non-invertible basis element with $N_{XX}^Y\ge1$ and $XY\neq d_YX$. Then $E\ge d^2+d-2$, and
+$$\sigma\ge(d-M)(d+M+1)=F\bigl(1+\tfrac{M+1}{d}\bigr)>F\ge1+\sqrt2,\qquad F:=d^2-Md.$$
+
+*Proof.* Let $y=d_Y$. By reciprocity $N_{XY}^X=N_{XX}^Y$. Since $XY\neq yX$, some $W\neq X$ has $N_{XY}^W\ge1$. By F2, $N_{XY}^W=N_{WY^*}^X$, so $d_Wy\ge d$. Also $W\neq1$, because $Y\neq X^*$.
+
+- If $W\ne Y$: $E\ge(d^2-1)+(y^2-1)+(d^2/y^2-1)\ge d^2+2d-3$ by AM–GM. This also covers invertible $W$, since then $y\ge d$.
+- If $W=Y$: $y^2\ge d$ and $E\ge d^2+d-2$.
+
+Finally $F=d(d-M)=d(X^2-MX)\ge1+y\ge1+\sqrt2$. ∎
+
+**Proposition 3.15 (the $M=1$ floor; equality).**
+(a) A non-pointed ring has $\sigma\ge1$ when $M=1$, with equality iff $R$ is the Ising fusion ring. Every pointed ring has $\sigma=0$.
+(b) For every fusion ring, $\sigma(R)=0$ iff $R$ is pointed. Equivalently, the budget is attained with equality exactly when $M=1$ and $D=r$. This holds unconditionally, with no categorification assumed.
+
+*Proof.* (a) When $M=1$, $\sigma=E$, and each non-invertible element contributes $d^2-1\ge1$ (L3.1(iii)). Equality means there is a single non-invertible $X$ with $d^2=2$. Every invertible $g$ fixes $X$, so $|G|\le d^2=2$, and $XX^*=1+g$. That is the Ising ring.
+
+(b) Let $R$ be non-pointed. We show $\sigma\neq0$.
+
+- If $M=1$, then $\sigma\ge1$ by (a).
+- If $M\ge2$ and some maximizing triple has two distinct entries or is $(X,X,X)$ with $X\ne X^*$, then $\sigma\ge M^2-M\ge2$ (T3.4).
+- If $M=2$ at a self-dual $(X,X,X)$, then $\sigma=E-4>0$ (T3.3).
+
+Otherwise $M\ge3$ at a self-dual $X\ne1$. Suppose $\sigma=0$. By T3.7, $s+T+M(d-M)=M-2$, so $T<M-2$. The strengthening of T3.9 then gives $R=R(K,M)$ with $N_{XX}^X=M$ the global maximum, and Lemma 3.8(3) gives $\sigma=j-(d-M)^2$ with $j=3\kappa-r_K+1-M\in\mathbb Z$.
+
+- If $d\notin\mathbb Z$, then $d$ is irrational and $(d-M)^2=\kappa+M^2-Md$ is irrational. So $\sigma\neq0$.
+- If $d\in\mathbb Z$, put $t=d-M\ge1$, so $\kappa=dt$. Since $r_K\le\kappa$,
+$$j\ge2\kappa+1-M=2tM+2t^2+1-M\ge M+2t^2+1,$$
+so $\sigma=j-t^2\ge M+t^2+1>0$.
+
+Either way $\sigma\ne0$. ∎
+
+*Check.* In the referee pre-screen of 24,465 enumerated rings (§3.4), the only rings with slack within $10^{-7}$ of $0$ are five pointed rings with slack exactly $0$.
+
+**Theorem 3.16 (gap equivalence).** Let $\mathcal P$ be a class of fusion rings closed under fusion subrings, for example the categorifiable rings. Then MB holds on $\mathcal P$ iff every non-pointed ring in $\mathcal P$ has $\sigma>3/4$. The constant $3/4$ is optimal for the hereditary ring class. The rings $R(\mathbb Z_n,2n)$ have proper subrings that are group rings, and their slack
+$$\sigma=2n\sqrt{n^2+n}-2n^2-n+1=1-\frac{1}{(1+\sqrt{1+1/n})^2}$$
+decreases strictly to $3/4$. The first values are $2\sqrt2-2,\ 4\sqrt6-9,\ 12\sqrt3-20,\ 16\sqrt5-35,\ 10\sqrt{30}-54,\ 12\sqrt{42}-77,\ 28\sqrt{14}-104,\dots$
+
+*Proof.* Pointed rings have $\sigma=0$. For a non-pointed ring there are four cases.
+
+- $M=1$: then $\sigma\ge1$.
+- Two-distinct maximizer: $\sigma\ge M^2-M\ge2$.
+- A non-scalar constituent: $\sigma>1+\sqrt2$ by L3.14.
+- Otherwise $R$ contains $S=K\cup\{X\}$ with $M(S)=M(R)$ and $\sigma(R)\ge\sigma(S)$. Since $S\in\mathcal P$ satisfies MB, $\sigma(S)=j-(\kappa/d)^2$ with $j=3\kappa-r_K+1-M\ge1$.
+  - If $j\ge2$: $\sigma>1$ when $d\ge\kappa$, and $\sigma>2$ when $d<\kappa$.
+  - If $j=1$: $M\ge2\kappa$, $d>2\kappa$, and $\sigma\in(3/4,1)$. ∎
+
+So the only non-pointed rings in a hereditary MB-class with $\sigma<1$ are the extremal extensions $M=3\kappa-r_K$. For pointed $K$ these are $R(G,2|G|)$.
+
+*Calibration and sharpness of the quadratic.* The following facts summarize §3.5 and §3.8.
+
+1. **Equality** holds exactly on pointed rings (P3.15(b)), for instance the toric-code row of §6.1, whose gap is $0$.
+2. **Non-pointed infimum.** In any subring-closed class satisfying MB, a non-pointed ring has $\sigma>3/4$ (T3.16). The bound $3/4$ is the limit of the $k=2$ near-group slack $1-1/(1+\sqrt{1+1/n})^2\in(3/4,1)$ and is never attained. At $M=2$ the ring-level minimum is $2\sqrt2-2$, at $R(1,2)$. Over *categorifiable* rings the infimum is unknown. If MB holds, it lies in $[3/4,\,12\sqrt3-20]$. Assuming MB and Dong–Schopieray Lemma 4.3, a non-pointed categorifiable ring with $\sigma<1$ is a $k=2$ near-group ring $R(G,2|G|)$: a non-pointed $\mathcal D$ with $\kappa=2N$ has $j=N-\operatorname{rank}\mathcal D+1\ge2$. So the infimum equals $3/4$ iff $k=2$ near-group categories exist for arbitrarily large $|G|$.
+3. **The quadratic is not sharp for non-pointed $K$.** At ring level the threshold is $\kappa\le3N-\operatorname{rank}K$. For non-pointed $K$ this exceeds $2N$. Dong–Schopieray Lemma 4.3 forces $N\mid\kappa$ in every irrational categorification, and then $\kappa\le3N-\operatorname{rank}K$ is equivalent to $\kappa\le2N$ (T3.19). So the ring-level window $2N<\kappa\le3N-\operatorname{rank}K$ is never realized, and the sharp categorical statement is **$\kappa\le2\,\mathrm{FPdim}(\mathcal D)$**.
+4. **Origin of the constants.** The quadratic was proposed by card drawing in session 28 and kept because it survived the audit rows. We have no record of a derivation, and we make no uniqueness claim. In hindsight it has two properties. On near-group rings it reproduces the threshold $m\le2|G|$ exactly, for every $m\ge0$ (T4.1). It holds with equality exactly on pointed rings (P3.15(b)).
+
+### 3.6 Equivalent forms
+
+**Proposition 3.17.** MB is equivalent to each of the following.
+
+- **(F1)** $\sum_i(d_i^2-1)\ge(M-1)(M+2)$.
+- **(F3)** $(2M+1)^2\le4(D-r)+9$.
+- **(F4)** $\sum_{i\text{ non-invertible}}(d_i^2-1)\ge(M-1)(M+2)$. Invertibles contribute $0$, so $D-r=0$ iff $R$ is pointed.
+- **(F5)** $N_{ab}^c(N_{ab}^c+1)\le D-r+2$ for all $a,b,c$. This form is convenient for formalization, since no maximum is needed.
+- **(F6, trace form)** $D-r=\sum_{c\neq1}d_c\operatorname{tr}(N_c)$, where $\operatorname{tr}(N_c)=\sum_iN_{ci}^i$. Consequently the purely integer certificate $\sum_{c\ne1}\operatorname{tr}(N_c)\ge M^2+M-2$ implies MB.
+- **(F7, Drinfeld centre; categorical)** Let $L=I(\mathbf1)=\bigoplus_Yn_YY\in\mathcal Z(\mathcal C)$. Then $D=\mathrm{FPdim}L=\sqrt{\mathrm{FPdim}\,\mathcal Z(\mathcal C)}$ and $r=\sum_Yn_Y^2$, so
+$$D-r=\sum_Yn_Y(d_Y-n_Y)\ge0,$$
+and MB reads $\sum_Yn_Y(d_Y-n_Y)\ge(M-1)(M+2)$.
+- **(F8, Morita form; categorical)** MB holds for every category Morita equivalent to $\mathcal C$ iff, for every Lagrangian algebra $L'\subset\mathcal Z(\mathcal C)$,
+$$M(\mathcal Z(\mathcal C)_{L'})^2+M(\mathcal Z(\mathcal C)_{L'})+\dim\mathrm{End}(L')\le\sqrt{\mathrm{FPdim}\,\mathcal Z(\mathcal C)}+2 .$$
+- **(F9, modular $\mathcal C$)** $D=Z_{RT}(S^3)^{-2}$ and $r=\dim V(T^2)$, so MB reads $M^2+M-2\le Z_{RT}(S^3)^{-2}-\dim V(T^2)$.
+
+Every fusion ring satisfies $D-r\ge M^2-1$, i.e. $M^2\le D-r+1$ (by L3.2). This ring-level bound is implicit in Liu–Palcoux–Wu Prop. 8.1(iii); we did not find it stated. MB asks for exactly $M-1$ more units of excess. The ring $X^2=1+3X$ shows that this extra requirement needs categorical input.
+
+*Proof.*
+- F1, F3, F4 and F5 are algebra.
+- F6: $d_i^2-1=\sum_{c\neq1}N_{ii^*}^cd_c$, and $N_{ii^*}^c=N_{ci}^i$ by F2.
+- F7: $F(I(\mathbf1))=\bigoplus_iX_iX_i^*$ (ENO 2005 Prop. 5.4, as quoted in Schopieray eq. (19)), together with $\mathrm{FPdim}\,\mathcal Z(\mathcal C)=\mathrm{FPdim}(\mathcal C)^2$ (EGNO Thm 7.16.6) and adjunction.
+- F8: indecomposable module categories correspond to Lagrangian algebras (Davydov–Müger–Nikshych–Ostrik).
+- F9: the Reshetikhin–Turaev normalization $Z(S^3)=D^{-1/2}$. ∎
+
+### 3.7 Categorical remark
+
+**Proposition 3.18.** Suppose a fusion category $\mathcal C$ over $\mathbb C$ has $K_0(\mathcal C)=R(K,M)$ for some $M\ge0$. Then the fusion subcategory $\mathcal K$ spanned by $K$ admits a fiber functor, so $\mathcal K\simeq\mathrm{Rep}(H)$ for a semisimple Hopf algebra $H$ with $\dim H=\kappa$. For $K=\mathbb Z[G]$ the associator of $\mathrm{Vec}_G^\omega$ is cohomologically trivial. This includes the Tambara–Yamagami case $M=0$.
+
+*Proof.* The multiples of $X$ form a left $\mathcal K$-module category with one simple object, because $V\otimes X\cong X^{\oplus\dim V}$. A rank-one module category is a tensor functor $\mathcal K\to\mathrm{End}(\mathrm{Vec})=\mathrm{Vec}$, i.e. a fiber functor. Hopf-algebra reconstruction then applies (EGNO Thm 5.3.12; the theorem number was not re-verified by the referees). The proof relies only on these two cited standard facts. ∎
+
+### 3.8 Categorical consequences (conditional on cited theorems)
+
+Let $\mathcal C(\mathcal D,\kappa)$ denote a **near-integral** fusion category in the sense of Dong–Schopieray (arXiv:2407.15955). This is the same as the MR categories of Dong–Chen–Wang (arXiv:2109.08787). Such a category has a fusion subcategory $\mathcal D$ of rank $\operatorname{rank}\mathcal C-1$. By §3.4 its ring is $R(K,\kappa)$ with $K=K_0(\mathcal D)$ integral.
+
+**Theorem 3.19 (reduction to near-integral categories).** Assume Theorem 3.9 (paper proof; not machine-checked) and Dong–Schopieray Lemma 4.3: if $\mathrm{FPdim}\,\mathcal C$ is irrational, then $\mathrm{FPdim}\,\mathcal D\mid\kappa$. DS prove Lemma 4.3 for every near-integral fusion category; its proof uses the canonical spherical structure of DS Lemma 4.1, which rests on Dong–Chen–Wang Thm 4.5. Then MB for all fusion categories over $\mathbb C$ is equivalent to
+$$\kappa\le2\,\mathrm{FPdim}(\mathcal D)\quad\text{for every near-integral fusion category }\mathcal C(\mathcal D,\kappa).$$
+Equivalently: whenever $\mathrm{FPdim}\,\mathcal C$ is irrational, $\kappa/\mathrm{FPdim}\,\mathcal D\in\{1,2\}$.
+
+*Proof.* A violator is near-integral with irrational $D$ (T3.9), so DS 4.3 gives $\kappa=kN$ with $N=\mathrm{FPdim}\,\mathcal D$. Now $kN\ge3N-r_{\mathcal D}+1$ iff $k\ge3$, because $r_{\mathcal D}\le N$.
+
+The remaining cases never violate. Integral near-integral categories have $\kappa<N$. The case $\kappa=0$ with $d_X=\sqrt N$, which has $\mathrm{FPdim}=2N$ rational and includes Ising, has $\kappa\le2N$. ∎
+
+**Theorem 3.20 (conditional theorems).** Each item is stated with its inputs.
+
+- **(a) Braided categories.** *Inputs:* T3.9; DS Lemma 4.1 (near-integral categories are spherical and Galois conjugate to pseudo-unitary ones); DS Prop 3.3; DS Prop 4.10: "Let $\mathcal C$ be a braided near-integral fusion category. If $\dim(\mathcal C)\notin\mathbb Z$, then $\mathcal C\simeq\mathcal C(A_1,5,q)_{\mathrm{ad}}$", the Fibonacci/Yang–Lee type with $M=1$. *Conclusion:* every braided fusion category satisfies MB. *Proof:* a braided violator is near-integral with $\dim(\mathcal C)=2N+\kappa d_\pm\notin\mathbb Z$, so it is $\mathcal C(A_1,5,q)_{\mathrm{ad}}$, which has $\kappa=1<3N$. *Consequence for the evidence:* checks of braided categories, for example quantum-group categories $\mathcal C(\mathfrak g,k)$, their fusion subcategories and modular data, carry no evidential weight for MB beyond this conditional theorem (§6.0).
+- **(b) $M\le11$ or $M\in\{13,14\}$.** *Inputs:*
+  - (T1) Ostrik 2003: $R(1,l)$ is categorifiable iff $l\le1$.
+  - (T2) Ostrik, arXiv:1309.4822, Thm 4.1: "Assume that the based ring $K(1,0,m,0)$ is categorifiable. Then $m\le2$." This is $R(\mathbb Z_2,m)$. The theorem has **no pivotal hypothesis**; only the paper's main Theorem 1.1 assumes a pivotal structure. Its proof passes to a pseudo-unitary Galois conjugate using Thornton's theorem that every near-group category is Galois conjugate to a pseudo-unitary one ([T, Thm 1.3] in Ostrik; Thornton's thesis, Thm III.2.6).
+  - (T3) Larson, arXiv:1401.1879, Thm 4.11: "Assume the based ring $K_1(e)$ is categorifiable. Then $e=0,2,3,6$." This is $R(\mathbb Z_3,e)$. The statement concerns any categorification. Its §4 identifies $\dim$ with $\mathrm{FPdim}$, i.e. it works with a pseudo-unitary categorification, which is justified by the same Galois bridge (Thornton; DS Lemma 4.1). Larson's Thm 1.1, the rank-4 non-self-dual classification, covers **pseudo-unitary** categories only. It is not used here and must not be cited as an unconditional classification.
+  - (T4) Nikshych–Ostrik (appendix to arXiv:1309.4822) Thm A.6: "Assume that the ring $K(G,n)$ is categorifiable and $\dim(X)=d_+$ is irrational. Then (i) $n$ is divisible by $|G|$; (ii) the group $G$ is abelian." This holds with no C\* hypothesis; see also Schopieray Prop 3.3 and DS Lemma 4.3. The C\* versions are Izumi Thm 1.1 and Evans–Gannon Thm 2(a); the latter also assumes $H^2(G;\mathbb T)=1$. For $0<m<|G|$ see NO Thm A.14.
+
+  *Proof:* by P3.13 a violator with $M\le15$ is a near-group $R(G,M)$ with $M\ge2n+1$. Then $n\mid M$ and $n\le M/3$.
+  - $M\le11$ gives $n\le3$, excluded by T1–T3.
+  - $M=13$ gives $n=1$.
+  - $M=14$ gives $n\in\{1,2\}$.
+
+  *Reading note.* As printed, Schopieray Lemma 3.1 concludes "$\mathcal C$ is pseudounitary". Its proof cites Thornton's theorem, which gives pseudo-unitarity only up to Galois conjugation. Yang–Lee, a categorification of $R(1,1)$ that is not pseudo-unitary, shows that the literal reading needs this qualification. We use only the Galois-conjugate form, which is Thornton's and DS Lemma 4.1. This is a reading note, not an external-error claim. Ring-level categorifiability is invariant under Galois conjugation.
+- **(c) $M\le15$.** Under the same inputs, MB holds for all fusion categories with $M\le15$ iff neither $R(\mathbb Z_4,12)$ nor $R(\mathbb Z_5,15)$ is categorifiable. $R(\mathbb Z_2^2,12)$ is excluded by Schopieray Thm 1.1, and $R(\mathbb Z_3,12)$ and $R(\mathbb Z_3,15)$ by Larson.
+- **(d) Rank $\le4$ (only partly established).** By C3.12, the rank-$\le4$ violators are $R(1,l\ge3)$, $R(\mathbb Z_2,m\ge5)$, $R(\mathbb Z_3,m\ge7)$ and $R(\mathrm{Rep}\,S_3,\kappa\ge16)$. The first three are excluded by T1–T3.
+  - Rank $2$ uses Ostrik's rank-2 classification.
+  - Rank $3$ uses T2 alone, since the only rank-3 violators are $R(\mathbb Z_2,m\ge5)$. No pivotal hypothesis is needed, and Ostrik's pivotal rank-3 classification (Thm 1.1) is not used.
+  - At rank $4$, $R(\mathbb Z_3,m\ge7)$ is excluded by Larson Thm 4.11.
+
+  For the fourth family, $R(\mathrm{Rep}\,S_3,\kappa\ge16)$, DS Lemma 4.3 forces $6\mid\kappa$, leaving $\kappa=6j$ with $j\ge3$. The first case is $R(\mathrm{Rep}\,S_3,18)$, with $\sigma=18\sqrt{87}-170<0$.
+
+  Dong–Chen–Wang Lemma 6.1 states that this ring is not categorifiable for any $\kappa$. However, a referee and, independently, one hunter could not reproduce one step of its printed irrational-case argument. At eq. (6.5), recomputation gives the coefficient $12b_1$ where the PDF shows $2b_1$. With $12b_1$ the counting system has the nonnegative solution $F(A_-)=1+jZ$, $F(B)=1+X+Y+2jZ$, $F(E)=1+2X+Y+3jZ$ for every $\kappa=6j$ (script `scratch/referee-ng/dcw61.py`).
+
+  Following our refutation discipline this is recorded as an **unresolved discrepancy**. An our-side reading error is not excluded, the published journal version was not checked, and no external-error claim is made. The hunter also derived a "local pseudo-unitary induction test" (`scratch/hunter-cx/lpit.py`) that would exclude every irrational $R(\mathrm{Rep}\,S_3,\kappa)$. That derivation is **unreviewed**.
+
+  *Status:* MB holds for all fusion categories of rank $\le4$, except possibly categorifications of $R(\mathrm{Rep}\,S_3,6j)$ with $j\ge3$.
+- **(e) Weakly integral categories.** Every fusion category with $\mathrm{FPdim}\,\mathcal C\in\mathbb Z$ satisfies MB. This is unconditional. By ENO all $d_i^2\in\mathbb Z$, and then T3.6 applies via P3.5, independently of T3.9. C3.10(1) gives it again via T3.9.
+
+---
+
+## 4. Near-groups
+
+### 4.1 The exact threshold
+
+The near-group ring $R(G,m)$ has basis $G\sqcup\{X\}$, with $gX=Xg=X$ and $X^2=\sum_gg+mX$. Here $n=|G|$, $r=n+1$, $M=\max(1,m)$, $d=(m+\sqrt{m^2+4n})/2$ and $D=2n+md$.
+
+**Theorem 4.1.** For every finite group $G$ (abelian or not) and every integer $m\ge0$,
+$$R(G,m)\text{ satisfies MB}\iff m\le2|G| .$$
+For $m\ge1$ the exact slack is
+$$\sigma=n+1-m+\frac{mn}{d}=2n+1-m-\Bigl(\frac nd\Bigr)^2=2n+1-m-d'^2,\qquad d'=\frac{m-\sqrt{m^2+4n}}2=-\frac nd .$$
+For $m=0$ (Tambara–Yamagami) we have $M=1$ and $\sigma=n-1$. The slack falls into these ranges:
+
+| range of $m$ | slack $\sigma$ |
+|---|---|
+| $1\le m\le n$ | $\sigma>n+1-m\ge1$ |
+| $n<m\le2n$ | $\sigma\in(2n-m,\,2n+1-m)$ |
+| $m=kn$, $k=1$ | $\sigma\in(n,n+1)$ |
+| $m=2n$ | $\sigma=1-1/(1+\sqrt{1+1/n})^2\in(3/4,\,2\sqrt2-2]$ |
+| $m\ge2n+1$ | $\sigma<2n+1-m\le0$ |
+
+*Proof.* This is Lemma 3.8 with $K=\mathbb Z[G]$ and $\kappa=r_K=n$, so the threshold is $3n-n=2n$. The slack forms follow from $d-m=n/d$. The Lean theorem `nearGroupRing_budget_iff` proves the theorem for an arbitrary finite group. ∎
+
+The equivalence holds for **every** $m\ge1$, not only for multiples $m=kn$. It is also Lemma G below with $N=m$ and $t=u=n$: the budget reads $m^2+m-1-n\le md$. The referee script `referee-report/indep_check.py` confirms it by exact signs (minimal polynomial plus root isolation) for all $1\le n\le30$ and $2\le m\le3n+2$, with no mismatch.
+
+*Real $m$.* The budget $m^2+m\le n+md+1$ holds exactly on $[0,m^*(n)]$. Here $m^*(n)\in(2n,2n+1)$ is the largest root of
+$$P_n(m)=m^3-2nm^2-2(n+1)m+(n+1)^2=m^2(m-2n-1)+(m-n-1)^2,$$
+and $m^*(n)=2n+\tfrac34+O(1/n)$. Also, $n\ge m^2+m-1-m\sqrt{m^2+m-1}$ is an equivalent closed form for $m\ge1$.
+
+*The operator's polynomial form (correction to fact (4)).* For $m=kn$, the inequality
+$$4k^2n^3(k-2)\le8kn^2+8kn-4n^2-8n-4=4(n+1)\bigl((2k-1)n-1\bigr)$$
+is identically the squared form $(m^2+2m-2n-2)^2\le m^2(m^2+4n)$. The squaring is an equivalence only where $m^2+2m-2n-2\ge0$, or more generally for real $m\ge\rho_n$, the middle root of $P_n$, with $0<\rho_n<(n+1)/2$. Hence:
+
+- for **integer $k\ge1$** the polynomial form is equivalent to MB and to $k\le2$ (Lean: `nearGroup_poly_iff`);
+- at **$k=0$** (Tambara–Yamagami) we have $M=\max(m,1)=1\neq m$. The polynomial form reads $0\le-4(n+1)^2$, which is false, while MB holds with slack $n-1$ (Lean: `nearGroup_poly_false_k0`). So the operator's "EXACTLY $k\le2$ for every $n\ge1$" needs the hypothesis $k\ge1$.
+
+*Sign before squaring.* Unsquared, the budget reads $m\sqrt{m^2+4n}\ge m^2+2m-2n-2$. With $m=kn$ the right side is $k^2n^2+2kn-2n-2$. For integers $k,n\ge1$ this is negative only at $(k,n)=(1,1)$: for $k=1$ it is $n^2-2\ge2$ when $n\ge2$, and for $k\ge2$ it is $\ge4n^2+2n-2>0$. At $(1,1)$ both forms hold. The budget slack there is $\varphi=(1+\sqrt5)/2$, and the polynomial form reads $-4\le0$. The polynomial identity
+$$(m^2+2m-2n-2)^2-m^2(m^2+4n)\Big|_{m=kn}=4k^2n^3(k-2)-\bigl(8kn^2+8kn-4n^2-8n-4\bigr)$$
+was verified symbolically (`referee-report/indep_check.py`). The sign facts are checked in `report-revise/revision_checks.py`.
+
+*Lemma G (used for general $K$).* Let $t\ge1$ be an **integer**, $u\ge0$ and $N\ge1$ integers, and $d=(N+\sqrt{N^2+4t})/2$. Then $N^2+N-1-u\le Nd\iff N\le t+u$ (Lean: `lemmaG`).
+
+The integrality of $t$ is necessary. For $(t,u,N)=(3/2,0,2)$ the left inequality holds with margin $\sqrt{10}-3>0$, although $N>t+u$.
+
+### 4.2 Corollaries, conditional on MB
+
+Assume MB. Then:
+
+1. **Level bound.** Every near-group category has $m\le2|G|$. With Nikshych–Ostrik Thm A.6 / DS Lemma 4.3 (Izumi Thm 1.1 in the C\* case), a near-group category with $m\ge1$ and irrational $d$ has $G$ abelian and $m\in\{|G|,2|G|\}$. Irrational $d$ with $m\ge1$ is the same as irrational $\mathrm{FPdim}\,\mathcal C$. Integral $d$ forces $m<d\le n$, since $n=d(d-m)$.
+
+   The case $m=0$ (Tambara–Yamagami, $d=\sqrt n$) is unrestricted. The original draft's statement "irrational $d\Rightarrow m\in\{|G|,2|G|\}$" is **false** without $m\ge1$: Ising is a counterexample. The allowed levels are therefore $\subseteq\{0,\dots,n-1\}\cup\{n,2n\}$.
+2. **Finiteness per group.** For fixed $G$ at most $n+2$ near-group rings are categorifiable. By Ocneanu rigidity there are then finitely many near-group categories with invertibles $G$. The primary statement that this is open is Schopieray (arXiv:2208.07319, §1): "one must also demonstrate that for a fixed finite abelian group $G$, there exists an upper bound on the levels $\ell$ such that $R(G,\ell)$ is categorifiable". The same section says the level question "has been completely answered only for" $C_1,C_2,C_3$, and his Thm 1.1 adds $C_2^m$. The finiteness is also expected in Evans–Gannon (§3.3: "until we can bound $n'$ given a $G$, it seems to be nontrivial to classify…"; §4.3: "It is certainly expected that only finitely many $n'$ will work for a given $n$"). It is expected in Ng–Rowell–Wen App. A, and Edie-Michell–Izumi–Penneys describe it as "not known" for $G$-quadratic categories. Ostrik's SLMath lecture notes say "it's open whether there are a finite number of examples for a fixed $n$ as a function of $\#G$". Those notes are a note-taker's transcription, and the same paragraph misstates Evans–Gannon, omitting the extra-special case and the C\*/$H^2$ hypotheses. We therefore cite them only as secondary.
+3. **Comparison with Schopieray Conj. 4.7**: "If the near-group fusion ring $R(C_p,\ell)$ is categorifiable, then $\ell<p^2$". The conjecture concerns only cyclic groups of **prime** order. MB gives $\ell\le2p$, and $2p<p^2$ iff $p\ge3$. So, literally, MB is stronger for every prime $p\ge3$ and **weaker** at $p=2$, where it allows $\ell=4$ while Conj. 4.7 forbids it. The $p=2$ case is moot because $C_2$ is classified (Ostrik: $\ell\le2$). Now combine both with the known restrictions for $m\ge1$: $\ell\in\{p-1\}\cup p\mathbb Z_{\ge1}$ (NO Thm A.6 and A.14). At $p=3$ both then give $\{0,2,3,6\}$, which is Larson's theorem. MB is strictly stronger exactly for $p\ge5$: for example $p=5$ gives $\{0,4,5,10\}$ against $\{0,4,5,10,15,20\}$.
+4. **$C_7$.** MB excludes every level $7k$ with $k\ge3$. Schopieray's Prop. 4.4 already excludes odd $k\ge3$ for $p\equiv3\bmod4$. His Ex. 4.6 says of $k=1,6,10,96,1530,7030,24384,388614$: "these eight are the only possible levels with $k<2\cdot10^6$". The bound is on $k$, not on the level $m=7k$, and the list is exactly these eight. The level $k=1$ is realized: Evans–Gannon Prop. 6 gives 2 C\* systems for $\mathbb Z_7$, verifying their Conjecture 1 for $n\le13$. So seven of the eight are undecided by the paper, and MB excludes all seven.
+
+   MB allows $k=2$, i.e. $R(C_7,14)$ with $\sigma=28\sqrt{14}-104\approx0.766$. Ex. 4.6 omits $k=2$ via the assertion "$2,3,5,13\nmid x$". But for $k=2m$ with $m$ odd, $7m^2+1\equiv0\bmod8$. At $k=2$ ($m=1$) we get $7k^2+4=32$, whose square-free part is $x=2$. Then $\varphi(2)^2/2=1/2\le128/9$, so the printed Prop. 4.5 inequality holds. Our exact re-evaluation of the printed bound (`scratch/referee-logic-forms/c7.py`; `scratch/schop_ex46_check.py`; `scratch/report-revise/revision_checks.py`, item 6) leaves the even levels $k\in\{2,6,10,62,78,96,1530,1858,7030,24384\}$ below $4\times10^4$. The four levels $k=2,62,78,1858$ have $2\mid x$ and are not excluded by the printed argument. This is **flagged for human review**. It is our recomputation of the paper's displayed bound, not an external-error claim.
+
+   The MB prediction for $C_7$ is therefore: levels $\subseteq\{0,6,7,14\}$, all realized except possibly $14$. Here $6=|G|-1$ is realized by $\mathrm{Rep}\,\mathrm{AGL}(1,8)$ and $7$ by Evans–Gannon. It is **not** $\{0,6,7\}$. A referee proposed $\{0,6,7\}$ from the eight-value list, but that list inherits the "$2\nmid x$" step. The level $14$ is Grossman–Izumi's $\Gamma=\mathbb Z_7$ candidate (item 8).
+5. **Izumi Thm 12.17 (twisted de-equivariantization).** *Input:* a C\* near-group for $G$ with $m=|G|$, a subgroup $H\cong\mathbb Z_2^{2s}$ on which the bicharacter restricts non-degenerately, and a 2-cocycle $\omega$ with $\omega(h,k)\omega(k,h)=\langle h,k\rangle$. *Output:* a C\* near-group for $G/H$ with $m=2^s|G/H|$. Under MB, **these hypotheses are never satisfied with $s\ge2$**: $s=2$ would give $k=4$. The case $s=1$ produces $\mathbb Z_3{+}6$ from $\mathbb Z_2^2\times\mathbb Z_3{+}12$ (Ex. 12.18), exactly at the boundary $k=2$. Pure $\mathbb Z_2^4$ is already excluded by Schopieray Thm 1.1. Izumi notes that the argument "makes sense for the case of $m>|G|$ under a mild assumption". MB predicts that no such extension reaches ratio $\ge3$.
+6. **Stretched Haagerup–Izumi categories.** By Izumi Thm 12.9 and Gannon–Schopieray–Yadav Remark 6.4 (under that section's field and group hypotheses), a stretched HI category with $\rho^2\cong1\oplus r\bigoplus_g\alpha_g\rho$ yields a near-group of type $(E,r|E|)$. GSY add that this "does not assert that an arbitrary near-group category of type $(E,r|E|)$ admits such a de-equivariantization". MB predicts that no stretched HI category exists with $r\ge3$. This is a genuinely categorical prediction. The stretched HI *ring* satisfies MB for every $r$, by T3.4: its maximum $r$ is attained at the two-distinct triple $(\rho,\rho,\alpha_g\rho)$ with $g\neq e$.
+7. **Consistency with the known classifications, with their hypotheses.**
+   - $C_1$: $\{0,1\}$. Ostrik 2003; any categorification.
+   - $C_2$: $\{0,1,2\}$. Ostrik, arXiv:1309.4822 Thm 4.1; any categorification.
+   - $C_3$: $\{0,2,3,6\}$. Larson Thm 4.11, via the Galois bridge; any categorification.
+   - Elementary abelian 2-groups (Schopieray Thm 1.1; any categorification): $0$; $C_2$ with $1$ or $2$; $C_2^2$ with $4$.
+   - Non-abelian $G$: $m<|G|$ (NO Thm A.6; any categorification). For unitary categorifications only extra-special 2-groups with $m=2^a$ occur (Izumi Thm 1.1(2); Schopieray §1 citing [18, Thm 6.1]).
+   - Izumi's exclusions: Thm 10.22 ($\mathbb Z_4{+}8$) and Thm 10.24 ($\mathbb Z_2^2{+}8$), both **C\* only**. Izumi Thm 10.19 (exactly two C\* categories $\mathbb Z_3{+}6$) is also C\* only. Evans–Gannon's results are C\*, and Thm 2 also assumes $H^2(G;\mathbb T)=1$.
+   - Every construction with $m\ge|G|$ has $k=m/|G|\in\{1,2\}$. Examples: Evans–Gannon $|G|\le13$, Izumi Ex. 12.15/12.18, Yu–Zhang $\mathbb Z_4\times\mathbb Z_4{+}16$, Gannon–Schopieray–Yadav $(\mathbb Z/N)^2{+}N^2$ for odd $N$, and the unique known $k=2$ example $\mathbb Z_3{+}6$.
+
+   *What these exclusions do and do not show.* The exclusions of $\mathbb Z_2{+}4$ (Ostrik), $\mathbb Z_4{+}8$ (Izumi, C\*) and $\mathbb Z_2^2{+}8$ (Izumi, C\*; Schopieray in general) are all at $k=2$. MB **allows** them, with slacks $4\sqrt6-9$, $16\sqrt5-35$ and $16\sqrt5-35$, all $>0$. They neither confirm nor test MB. They show that $k\le2$ is not sufficient for existence. Only the $k\ge3$ exclusions (for $C_1,C_2,C_3,C_2^m$ and $C_p$ with $p\equiv3\bmod4$ at odd $k$) are consistent *predictions* of MB, and each was proved independently of it.
+
+   *Extending the unitary-only results.* DS Lemma 4.1 makes every near-integral category Galois conjugate to a **pseudo-unitary** one. This extends pseudo-unitary results, such as Larson's, to all categories. It does **not** extend C\*-only results, such as Izumi's Theorems 10.19, 10.22 and 10.24 and Evans–Gannon, unless pseudo-unitary categorifications of these rings are known to be unitarizable. We do not know such a result for near-groups, so the non-unitary cases of $\mathbb Z_4{+}8$ remain open (§6.5).
+8. **Grossman–Izumi Conj. 7.6.** It states: "The modular data of the Drinfeld center of a near-group category with a finite abelian group $A$ with multiplicity $2|A|$ is given by $(S^{(\Gamma,q_2)}\otimes S',T^{(\Gamma,q_2)}\otimes T')$ with $\Gamma=A$." Their introduction adds: "We conjecture that examples of this family can be realized by Drinfeld centers of near-group categories with multiplicity twice the order of the group." Their §8.1 lists admissible $\Gamma$, among them $\mathbb Z_3$ (realized by $\mathbb Z_3{+}6$), $\mathbb Z_7$, $\mathbb Z_{11}$, $\mathbb Z_{15}$, $\mathbb Z_{19}$, $\mathbb Z_{27}$, $\mathbb Z_{47}$, $\mathbb Z_{111}$; all have $|\Gamma|\equiv3\bmod4$. Realizations would sit exactly on the MB boundary, with $\sigma\in(3/4,1)$. They are allowed by MB. This is a conjecture about specific examples, not an existence claim for every $A$.
+
+*Literature corrections to the operator's notes (verified against the local arXiv text extracts in `scratch/lit/`):*
+
+- "Thm 10.24 excludes $\mathbb Z_2{+}4$, $\mathbb Z_4{+}8$, $\mathbb Z_2\times\mathbb Z_2{+}8$" is a wrong citation. Izumi Thm 10.24 excludes only C\* $\mathbb Z_2\times\mathbb Z_2{+}8$. $\mathbb Z_4{+}8$ is Thm 10.22 (C\*). $\mathbb Z_2{+}4$ is Ostrik's theorem (arXiv:1309.4822 Thm 4.1, $m\le2$, no pivotal hypothesis); Izumi §11.5 gives an illustrative proof of this special case. The non-unitary $\mathbb Z_2\times\mathbb Z_2{+}8$ case is covered by Schopieray Thm 1.1. All three are $k=2$ cases allowed by MB (item 7).
+- Izumi Thm 1.1 is stated for **C\*** near-group categories with $m\neq0$. It has a second rational case: $G$ an extra-special 2-group of order $2^{2a+1}$ with $m=2^a$, with exactly three C\* categories for each such group. The local text extraction prints this as "$m = 2a$" because the superscript is lost. $m=2^a$ is forced: $d$ must be rational, and $m^2+2^{2a+3}$ is a square for $m=2^a$ but not for $m=2a$ when $a\ge3$ (`report-revise/revision_checks.py`, item 1). The smallest case, $D_8{+}2$, is group-theoretical, coming from $S_4$ (Nikshych–Ostrik Ex. A.1(iv)). All these rings satisfy MB, with $\sigma=3\cdot4^a-2^a+1$.
+- Evans–Gannon Thm 2(a) assumes C\* and $H^2(G;\mathbb T)=1$. The general, non-C\* irrational statement ($|G|\mid m$ and $G$ abelian) is Nikshych–Ostrik Thm A.6, in the appendix of arXiv:1309.4822; see also Schopieray Prop 3.3 and DS Lemma 4.3. The case $0<m<|G|$ is Nikshych–Ostrik Thm A.14.
+- Evans–Gannon Conjecture 1 asserts "at least 2 inequivalent subfactors with principal graph $2^n1$ whose principal even sectors satisfy the near-group fusions of type $G+n$" for $G=\mathbb Z_n$. It *implies* "$R(C_n,n)$ categorifiable" but is stronger than it. It is verified for $n\le13$.
+- Larson Thm 4.11 is the "only if" direction. The "iff" uses the known constructions.
+- For $C_7$, Schopieray's Ex. 4.6 bound is $k<2\cdot10^6$; the list has exactly eight values and no "…"; $k=1$ is realized (item 4).
+
+### 4.3 Status of $(G,k\ge3)$ for $|G|\le8$
+
+Under MB, no near-group category $R(G,kn)$ with $k\ge3$ exists. Suppose $m\ge n$ and $m\ge1$. Then $d$ is irrational, since $d\in\mathbb Z$ forces $m<d\le n$ (DS Lemma 3.2). NO Thm A.6 then requires $G$ abelian and $n\mid m$. So these are the only cases to decide. Each entry below is a statement about **all** fusion categories over $\mathbb C$ unless a hypothesis is named. Slacks for $k=3$ are in `report-revise/revision_checks.py`, item 2, and all are negative.
+
+| $\lvert G\rvert $ | $G$ | $k\ge3$ status | reason |
+|---|---|---|---|
+| 1 | $C_1$ | excluded | Ostrik rank 2 ($l\le1$). The PU inequality also fails for every $k\ge3$ (tqft-mult-30). |
+| 2 | $C_2$ | excluded | Ostrik arXiv:1309.4822 Thm 4.1 ($m\le2$) |
+| 3 | $C_3$ | excluded | Larson Thm 4.11 ($e\in\{0,2,3,6\}$), via the Galois bridge |
+| 4 | $C_4$ | **open** for every $k\ge3$: $R(C_4,12)$, $\sigma=24\sqrt{10}-79$; $R(C_4,16)$; … | no known obstruction. Izumi Thm 10.22 covers only $k=2$, C\*. Schopieray Prop 4.4–4.5 need prime order $p\equiv3\bmod4$. |
+| 4 | $C_2^2$ | excluded | Schopieray Thm 1.1 (only $\ell\in\{0,4\}$) |
+| 5 | $C_5$ | **open** for every $k\ge3$: $R(C_5,15)$, $\sigma=(105\sqrt5-243)/2$; … | $5\equiv1\bmod4$, so Schopieray Prop 4.4–4.5 do not apply |
+| 6 | $C_6$ | **open** for every $k\ge3$: $R(C_6,18)$, $\sigma=18\sqrt{87}-173$; … | none known |
+| 6 | $S_3$ | excluded | non-abelian: NO Thm A.6 |
+| 7 | $C_7$ | odd $k\ge3$ excluded; even $k$ **open** on a sparse infinite set | Odd $k$: Schopieray Prop 4.4. Even $k$: Prop 4.5 excludes all except those with $\varphi(x)/\sqrt x$ small, e.g. $k\in\{6,10,62,78,96,1530,1858,7030,24384\}$ below $4\cdot10^4$ (our recomputation; Schopieray lists $6,10,96,1530,7030,24384,388614$ below $2\cdot10^6$). The admissible $x$ lie in a finite set, and each $x$ recurs along Pell-type families, so the open set is infinite. |
+| 8 | $C_8$ | **open** | none known |
+| 8 | $C_4\times C_2$ | **open** | none known |
+| 8 | $C_2^3$ | excluded | Schopieray Thm 1.1 (only $\ell=0$) |
+| 8 | $D_8$, $Q_8$ | excluded | non-abelian: NO Thm A.6 |
+
+The tqft-mult-30 ledger (`budget-near-obstructions`) reaches the same list of remaining groups for $|G|\le8$: $C_4,C_5,C_2\times C_3,C_7,C_8,C_4\times C_2$. Beyond these near-groups, the non-pointed $\mathcal D$ with $\kappa=3N$ are also open predictions. The first are $R(\mathrm{Rep}\,S_3,18)$ (T3.20(d)), $R(K(\mathrm{Rep}\,D_4),24)$, which is shared by $\mathrm{Rep}\,D_4$, $\mathrm{Rep}\,Q_8$ and Kac–Paljutkin, and $R(K(\mathrm{Rep}\,D_5),30)$ (§7).
+
+---
+
+## 5. Companion conjecture: the braided dimension gap
+
+### 5.1 Statement
+
+> **Braided dimension gap conjecture (BG).** Let $\mathcal C$ be a braided fusion category over $\mathbb C$ and let $X\ne\mathbf 1$ be a self-dual simple object with self-multiplicity $m:=N_{XX}^X\ge2$. Then
+> $$d_X\;\ge\;m+1 .$$
+
+At ring level only $d_X>m$ holds: $d_X^2\ge1+m\,d_X$ because $X^2\ni\mathbf 1$ once and $X$ with multiplicity $m$ (compare $N_{ab}^c\le\min(d_a,d_b,d_c)$, Liu–Palcoux–Wu Prop. 8.1(3) and Etingof–Nikshych–Ostrik arXiv:2102.13239 Prop. 2.1(iii)). BG was drawn as a card in campaign session 31 (deck E, "laws"). It is open.
+
+Both hypotheses are needed.
+
+- **Braiding.** The near-group $\mathbb Z_3{+}6$ is a fusion category with $m=6$ and $d_X=3+2\sqrt3<7$. It admits no braiding: by Thornton (arXiv:1102.4640, Prop. 1.4 and Thm 1.5), a braided near-group with $|G|\ge2$ has $m\le|G|-1$.
+- **$m\ge2$.** Fibonacci and Yang–Lee have $m=1$ and $d=(1+\sqrt5)/2<2$.
+
+As with MB, $d_X$ is the FP dimension, so Galois conjugates share the statement.
+
+**Equivalent local form.** Write $X^2=\sum_{u\in H}u+mX+\sum_Y n_YY$, where $H$ is the set of invertible constituents (each of multiplicity one, since $N_{XX}^u=N_{Xu}^X$ and $Xu$ is simple), $h=|H|\ge1$, and $R_X:=\sum_Yn_Yd_Y$ runs over the non-invertible constituents $Y\ne X$. Then $d_X^2=m\,d_X+h+R_X$. The function $t\mapsto t^2-mt$ is increasing on $(m/2,\infty)$, which contains $d_X$ and $m+1$, and equals $m+1$ at $t=m+1$. Hence
+$$d_X\ge m+1\iff h+R_X\ge m+1 .$$
+A violation needs a non-integral $d_X\in(m,m+1)$ with few and small other constituents: $h\le m$ and $R_X<m+1-h$.
+
+### 5.2 Known cases
+
+1. **Weakly integral categories (braided or not).** By Gelaki–Nikshych (arXiv:math/0610726, Thm 3.10) a based ring with $\mathrm{FPdim}\in\mathbb Z$ has a faithful grading by an elementary abelian 2-group whose trivial component $R(1)$ has integer dimensions, and its proof shows $R_{\mathrm{ad}}\subset R(1)$. Since $X\subset X\otimes X$, $X$ lies in $R(1)$, so $d_X\in\mathbb Z$, and $d_X>m$ gives $d_X\ge m+1$.
+2. **Braided near-groups: equality.** Thornton (arXiv:1102.4640, Prop. 1.4 and Thm 1.5; thesis Prop. III.3.5 and Thm III.4.6) classifies braided near-group categories with $m\ge1$; Siehler (arXiv:math/0011037, Thm 1.2) treats $m=0$. Every braided near-group with $m\ge2$ has $m=|G|-1$ and $d_X=|G|=m+1$. These are the unique non-symmetric category with fusion rule $(\mathbb Z/3,2)$ ($m=2$, $d=3$, the fusion rules of $\mathrm{Rep}(A_4)$) and the symmetric $\mathrm{Rep}(\mathbb F_q\rtimes\mathbb F_q^\times)$ for prime powers $q\ge4$ ($m=q-2$, $d=q-1$). BG holds with equality on every braided near-group with $m\ge2$.
+3. **Equal dimensions.** Suppose all non-invertible simples have one dimension $d$. If $d\in\mathbb Z$ or $d^2\in\mathbb Z$ the category is weakly integral (case 1). Otherwise Schopieray (arXiv:2208.07319, Lemma 2.6, a ring-level result) shows it is a generalized near-group with $\mathrm{FPdim}\notin\mathbb Z$. Schopieray, *Irrational braided generalized near-groups* (Canad. Math. Bull. 2023, arXiv:2212.14009, Thm 1), then gives $\mathcal C\simeq\mathcal C_{\mathrm{ad}}\boxtimes\mathcal P$ with $\mathcal P$ braided pointed and $\mathcal C_{\mathrm{ad}}$ of type $\mathcal C(\mathfrak{sl}_2,5,q)_{\mathrm{ad}}$ (Fibonacci/Yang–Lee) or $\mathcal C(\mathfrak{sl}_2,8,q)_{\mathrm{ad}}$ ($SU(2)_6$ even part, $d=1+\sqrt2$). There every self-dual simple has $N_{XX}^X\le1$, and $X\boxtimes g$ lies in its own square only for $g=\mathbf 1$. So BG holds vacuously. The session-31 report reached the same reduction and is now only corroboration.
+4. **Small rank.** Ostrik's rank-2 theorem (arXiv:math/0203255, Lemma 2.3 and Thm 2.1) excludes $X^2=\mathbf 1+nX$ for $n\ge2$ in every fusion category. Its proof uses the braid-eigenvalue method of §5.6, and it settles BG's extreme configuration $h=1$, $R_X=0$. Ostrik's pre-modular rank-3 classification (arXiv:math/0503564, Thm 3.5) shows every rank-3 ribbon category has $N_{XX}^X\le1$; the Remark there notes that the $\mathbb Z_2{+}2$ category ($m=2$, $d=1+\sqrt3<3$) admits no ribbon structure. Bruillard's rank-4 premodular analysis (arXiv:1204.4836, Prop. 4.5 and Thm 4.11) contains a case with Müger centre $\mathrm{Rep}(\mathbb Z/3)$ forcing $N_{33}^3=2$ and $d_3=3$, again equality.
+
+The open content of BG is therefore **braided categories that are not weakly integral and not generalized near-groups; for ribbon categories, of rank at least 4**.
+
+### 5.3 Evidence
+
+Session 31 (run `tqft-mult-31-20260928-174926`) scanned 136 self-channels with $N_{XX}^X\ge2$, 119 of them non-integral, and found no failure. An independent referee then ran its own Freudenthal/Kac–Walton implementation, cross-checked against the hunt data, over:
+
+- standard $\mathcal C(\mathfrak g,k)$: $A_1$ to $k=40$, $A_2$ to 21, $A_3$ to 12, $A_4$ to 7, $A_5$ to 5, $A_6$ to 4, $A_7,A_8$ to 3; $B_3$ to 7, $B_4$ to 4, $B_5,B_6$ to 3, $B_7$ to 2; $C_2$ to 12, $C_3$ to 7, $C_4$ to 4, $C_5$ to 3, $C_6$ to 2; $D_4$ to 6, $D_5$ to 5, $D_6,D_7$ to 3, $D_8$ to 2; $G_2$ to 14; $F_4$ to 5; $E_6$ to 4; $E_7,E_8$ to 3;
+- non-unitary short-root categories $\mathcal C(\mathfrak g,l)$ with lacing $\nmid l$, using FP dimensions ($B_2$ to $l=35$, $B_3,C_3,F_4$ to 21, $B_4$ to 17, $C_4$ to 15, $G_2$ to 29), minimum slack $2.411$;
+- de-equivariantizations by every bosonic simple-current subgroup with at most three generators, with every low-slack fixed point resolved individually;
+- the centre of the Haagerup–Izumi categories from the Evans–Gannon $S$-matrix ($\nu=3,5,7,9$, all $\omega$). Its four self-dual simples with $m=2$ have $d=(13+3\sqrt{13})/2$ and slack $(7+3\sqrt{13})/2\approx8.908$.
+
+No failure was found. These are research checks, not a census.
+
+| case | $m$ | $d_X$ | slack $d_X-(m+1)$ |
+|---|---|---|---|
+| $\mathrm{Rep}(A_4)$; $SU(3)_3$ adjoint; dimension-3 labels in the $A_4$ torsor doubles | 2 | 3 | 0 |
+| $SU(3)_4$ adjoint $=PSU(3)_4$; $SU(4)_3$ adjoint; local $[4]$ of $SU(2)_{12}/\mathbb Z_2$ | 2 | $\sin(5\pi/14)/\sin(\pi/14)\approx4.049$ | $\delta\approx1.0489$ (smallest positive) |
+| $SU(3)_5$ adjoint | 2 | $2+2\sqrt2$ | $2\sqrt2-1$ |
+| centre of Haagerup, $x_6$ | 2 | $(13+3\sqrt{13})/2$ | $(7+3\sqrt{13})/2$ |
+
+Here $\delta$ is the unique positive root of $x^3+6x^2+5x-13$ (Sturm-isolated in $(1.04,1.05)$), and $d=[2]_7[4]_7$ is the largest root of $x^3-3x^2-4x-1$. Slack 0 occurs only at integral $d=3$. On this corpus the sharper side statement "non-integral $d_X\Rightarrow d_X\ge m+2$" also survives, with minimum slack $\delta-1\approx0.049$. It is recorded as a question, not a conjecture.
+
+### 5.4 Relation to MB
+
+> **Theorem 5.1 (ring level; proved on paper and in Lean, `FPDim.budget_of_dimensionGap`, `sorry`-free, axioms `[propext, Classical.choice, Quot.sound]`).** If a fusion ring satisfies the dimension-gap condition for every self-dual $X\ne\mathbf 1$ with $N_{XX}^X\ge2$, it satisfies MB.
+
+*Proof.* Suppose MB fails. By Theorems A–C (`violation_selfdual_maximizer`) the maximum $M\ge3$ is attained only at $(X,X,X)$ for one self-dual $X\ne\mathbf 1$. The gap gives $d_X\ge M+1$, so $E\ge d_X^2-1\ge(M+1)^2-1=M^2+2M>(M-1)(M+2)$, which contradicts the violation. $\square$
+
+**Corollary 5.2 (proved on paper: T5.1 applied to $K_0(\mathcal C)$).** BG implies MB for every braided fusion category. Its Lean form `budget_braided_of_gapConjecture` is `sorry`-free but is stated over the opaque `BraidedCategorifiable`, so it has no categorical content in the sense of §11.1.
+
+MB for braided categories is also obtained in Theorem 3.20(a), conditional on T3.9 and Dong–Schopieray. BG is a different and stronger kind of statement: it is local, constraining every self-dual $X$ with $m\ge2$ and not only a dominant one. The fusion category $\mathbb Z_3{+}6$ satisfies MB ($\sigma=12\sqrt3-20>0$) but fails the gap condition, so the gap condition is strictly stronger than MB at ring level. Whether it is strictly stronger among *braided* categories is open.
+
+### 5.5 Literature and novelty
+
+Searches on 2026-09-28 by several independent agents found no statement of BG or an equivalent inequality. The closest published results are:
+
+- the ring-level bound $N_{ab}^c\le\min(d_a,d_b,d_c)$ (Liu–Palcoux–Wu; Etingof–Nikshych–Ostrik);
+- Ostrik's rank-2 theorem and its braid-eigenvalue method, and Ostrik's pre-modular rank-3 classification;
+- Bruillard's rank-4 premodular analysis;
+- Thornton's braided near-group classification (Siehler for $m=0$);
+- Schopieray's generalized near-group results (arXiv:2208.07319 Lemma 2.6; arXiv:2212.14009 Thm 1) and Dong–Schopieray (arXiv:2407.15955, Prop. 4.10);
+- Barter–Jones–Tucker (arXiv:1611.00071, §4.3), whose table shows that for $x_6$ in the centre of Haagerup both copies of $x_6\subset x_6\otimes x_6$ lie in one braid eigenspace, with multiplicities $(2,0)$.
+
+The searches were not exhaustive. Specialists should be consulted before any priority claim.
+
+### 5.6 Proof strategies and tests
+
+- **Braid eigenvalues (ribbon case).** In a ribbon category, balancing gives that precomposition with $(c_{X,X})^2$ acts on $\mathrm{Hom}(X\otimes X,X)$ by $\theta_X^{-1}$. So $c_{X,X}$ is diagonalizable there, with eigenvalues $\pm\theta_X^{-1/2}$, and the $m$-dimensional space splits into at most two eigenspaces; one may be zero (Barter–Jones–Tucker, above). Ostrik's rank-2 argument (Lemma 2.3) is this method. Extending it to bound $h+R_X$ from below is the natural route. It covers pivotal braided categories, for example pseudo-unitary ones and their Galois conjugates. Braided fusion categories with no known pivotal structure need a separate argument.
+- **Modular categories.** Use the Verlinde formula and Galois symmetry of $S$ to constrain configurations with $h+R_X\le m$.
+- **Remaining tests.** The non-homogeneous rank $\ge4$ regime with $d_X\in(m,m+1)$, and the centres of extended Haagerup and Asaeda–Haagerup, which were not computed.
+
+## 6. Evidence
+
+*Reproducibility.* Every slack value in this section was recomputed in exact arithmetic. The methods are:
+
+- `scratch/report-check/slack_table.py` covers all 49 quoted rows. Signs of $p+q\sqrt c$ are decided by comparing $p^2$ with $q^2c$. Cubic and quartic cases use sympy exact real-root isolation (`real_roots`). The script reports 49 of 49 rows matching, the $k=2$ family closed form for $n\le12$, and the cubic/quartic roots.
+- `scratch/referee-report/indep_check.py` is an independent referee re-check. It decides signs from minimal polynomials with exact root isolation. For example: $12\sqrt3-20$ has minimal polynomial $x^2+40x-32$; $2\sqrt3-1$ has $x^2+2x-11$; $(3\sqrt{21}-7)/2$ has $x^2+7x-35$; $(3\sqrt{13}-11)/2$ has $x^2+11x+1$.
+- `scratch/hunter-cx/exactlib.py` (used by `process_enum.py` and `criteria.py`) and `scratch/nearquad/audit.py` use exact quadratic-field arithmetic and Sturm counts. For the cubic field of extended Haagerup they use rational interval arithmetic.
+- `scratch/report-revise/revision_checks.py` checks the values introduced in this revision.
+
+Outputs of the re-runs made for this revision are in `scratch/report-revise/*_output.txt`.
+
+### 6.0 What the evidence can and cannot show
+
+By the ring-level theorems, a categorified ring can refute MB only if it is a near-integral ring $R(K,M)$ with $M\ge3\kappa-r_K+1$ (T3.9). With DS Lemma 4.3 this means $\kappa=kN$ with $k\ge3$. Every other checked case passes **automatically**, and its "no violation" carries no evidential weight beyond the theorems. That covers every ring with $M\le2$ (T3.3), with a two-distinct maximizer (T3.4), with an integral self-dual maximizer (T3.6), with several non-integral simples or rational $D$ (C3.10), and every near-group with $m\le2|G|$ (T4.1). The same holds, conditionally on DS Prop 4.10, for every braided category (T3.20(a)). In particular:
+
+- Quantum-group categories $\mathcal C(\mathfrak g,k)$ and their fusion subcategories are braided. This covers the Lie-type hunt's 156 (type, level) pairs and 624 subcategories, and tqft-mult-30's 108 WZW levels. Among the Lie-type data only the 69 module categories $\mathcal C_A$, which are in general not braided, can carry weight, and only through their near-integral subcategories. One of these is the $\mathbb Z_3{+}6$ inside $\mathcal C_A$ for $SU(3)_9\subset(E_6)_1$.
+- The following are all automatic: $\mathrm{Rep}(G)$, twisted doubles and Tambara–Yamagami rings (tqft-mult-30: 153, 11 and 25 cases), and generalized near-groups with $\ge2$ non-invertibles (tqft-mult-30: 90 tensor-generalized and 144 $G$-quadratic based rings).
+- Every row of the session-28 audit is automatic (§6.1).
+
+The substantive evidence is therefore:
+
+1. the published classifications that exclude the violating near-integral families at small $|G|$ (§4.2 item 7, §4.3, §7); and
+2. the absence of any known construction with $\kappa\ge3N$. All known constructions with $m\ge|G|$ have $k\in\{1,2\}$.
+
+Both are literature-scoped.
+
+### 6.1 The session-28 audit rows
+
+Provenance codes:
+
+- **G** means "untrusted generated ring report" (first pass, not upgraded by being read).
+- **R** means regenerated exact ring or modular data from a standard construction, not a fresh N/F proof.
+- **P** means actual $N$ of a complete presentation with a PROVED verification receipt in session 28.
+
+The column "passes by" names the ring-level theorem that makes the row automatic.
+
+| # | seed | prov. | $r$ | $M$ | $D$ | $\sigma$ (exact) | passes by |
+|---|---|---|---|---|---|---|---|
+| 1 | $C_1{+}1$ (Fibonacci) | G | 2 | 1 | $\tfrac{5+\sqrt5}2$ | $\tfrac{1+\sqrt5}2$ | T3.3 ($M=1$) |
+| 2 | $C_2{+}2$ | G | 3 | 2 | $6+2\sqrt3$ | $2\sqrt3-1$ | T3.3 ($M=2$) |
+| 3 | $C_3{+}3$ | G | 4 | 3 | $\tfrac{21+3\sqrt{21}}2$ | $\tfrac{3\sqrt{21}-7}2$ | T4.1 ($m=n\le2n$) |
+| 4, 5 | $C_4{+}4$, $V_4{+}4$ | G | 5 | 4 | $16+8\sqrt2$ | $8\sqrt2-7$ | T4.1 |
+| 6–8 | $\mathrm{TY}(C_2),\mathrm{TY}(C_3),\mathrm{TY}(C_4)$ | G | 3, 4, 5 | 1 | 4, 6, 8 | 1, 2, 3 | T3.3 |
+| 9 | Ising ring (same ring as row 6) | G | 3 | 1 | 4 | 1 | T3.3 |
+| 10 | $\mathrm{Rep}(H_{27})$ | G | 11 | 3 | 27 | 6 | T3.4 (maximum at $(X,X,X^*)$, $X\ne X^*$) and T3.6 |
+| 11, 12 | affine $\mathbb Z_2{+}1$, $\mathbb Z_3{+}2$ | G | 3, 4 | 1, 2 | 6, 12 | 3, 4 | T3.3 |
+| 13 | toric code / double semion ring | G | 4 | 1 | 4 | 0 | T3.3 (pointed) |
+| 14, 15 | $D^{\omega}(S_3)$, two classes (same ring) | R | 8 | 1 | 36 | 28 | T3.3 |
+| 16–18 | $D^{\omega}(A_4)$, three classes (rows 17, 18 same ring) | R | 14 | 2 | 144 | 126 | T3.3 |
+| 19 | $SU(2)_4$ local ($\cong$ pointed $\mathbb Z_3$) | R | 3 | 1 | 3 | 0 | T3.3 |
+| 20 | $SU(2)_8$ local | R | 4 | 1 | $10/(8\sin^2\tfrac\pi{10})$, certified $\ge5$ | $\ge1$ (certified) | T3.3 |
+| 21 | $SU(2)_{16}$ local | R | 6 | 2 | $18/(8\sin^2\tfrac\pi{18})$, certified $\ge18+9\sqrt3$ | $>0$ (certified; threshold 10) | T3.3 |
+| 22 | pointed graft | P | 4 | 1 | 4 | 0 | T3.3 (pointed) |
+| 23, 24 | $\mathbb Z_3{+}3$ and its Galois conjugate (same ring as row 3) | P | 4 | 3 | $\tfrac{21+3\sqrt{21}}2$ | $\tfrac{3\sqrt{21}-7}2$ | T4.1 |
+
+*Stratification.*
+
+- **Automatic by the ring-level theorems.** All 24 rows. Eighteen pass by T3.3 ($M\le2$), one by T3.4/T3.6 (row 10), and five by T4.1 (rows 3–5, 23, 24).
+- **Beyond the operator's facts (1)–(3).** Only the five T4.1 rows go beyond them. They are three distinct rings, $C_3{+}3$ ($M=3$), $C_4{+}4$ and $V_4{+}4$ ($M=4$), and all are near-groups with $k=1$.
+- **Near-integral with irrational FP dimension.** Seven rows, five distinct rings: $C_1{+}1$, $C_2{+}2$, $C_3{+}3$, $C_4{+}4$, $V_4{+}4$. All have $k\le2$ and so lie below the MB threshold at ring level.
+- **Actual $N$ of PROVED presentations.** Three rows: the pointed graft and the two $\mathbb Z_3{+}3$ presentations, which share one ring.
+
+*Duplicates.* There are at most **19 distinct rings** among the 24 rows, and 18 if the pointed graft is $\mathbb Z_2^2$. The graft's input file is not retained in the run root, so its group is not recorded here. The duplicates are:
+
+- TY($C_2$) and the Ising ring;
+- $D^0(S_3)$ and $D^1(S_3)$;
+- $D^1(A_4)$ and $D^2(A_4)$;
+- the three $\mathbb Z_3{+}3$ rows.
+
+We verified these by regenerating the double rings with the session's own code and testing ring isomorphism exhaustively (`scratch/report-revise/dup_check.py`). $D^0(A_4)$ is **not** isomorphic to $D^1(A_4)$ as a fusion ring. Their multisets of fusion-matrix characteristic polynomials differ: $\omega\neq0$ has eigenvalue factor $x^6+x^3+1$, i.e. primitive 9th roots of unity (`dup_check3.py`). A referee's count of "at most 18" assumed that all three $A_4$ rows coincide, which is incorrect.
+
+*What the audit claims.* The session-28 audit found no counterexample on 24 rows. That is true, but it is not evidence beyond the ring-level theorems. In the audit's own words it is "not an audit of every verified seed in sessions 01..27" and "not the requested all-campaign verified-seed audit". Its gaps are permutation-gauging descendants and the incomplete complete-presentation manifest.
+
+### 6.2 Exact slacks of categorified families
+
+Here "categorified" means a construction exists in the cited literature. Source codes:
+
+- **S**: a standard construction whose fusion rules were recomputed by campaign code, via Verlinde/Kac–Walton or character tables.
+- **L**: existence and fusion rules checked in this revision against the local text extract of the cited paper. For near-groups the ring is determined by $(G,m)$.
+- **H**: fusion rules re-encoded by a hunt from the cited paper's tables and not re-checked against the extract in this revision.
+- **P**: actual $N$ of a PROVED in-campaign presentation.
+
+No row other than $\mathbb Z_3{+}3$ comes from a PROVED N/F receipt.
+
+| category / family | $r$ | $M$ | $D$ | $\sigma$ exact | $\approx$ | source |
+|---|---|---|---|---|---|---|
+| any pointed $\mathrm{Vec}_G^\omega$ | $\lvert G\rvert $ | 1 | $\lvert G\rvert $ | $0$ | 0 | S |
+| $\mathbb Z_3{+}6$ (Izumi Thm 10.19; Liu–Snyder) | 4 | 6 | $24+12\sqrt3$ | $12\sqrt3-20$ | 0.7846 | L: Izumi Thm 10.19 (C\*) |
+| Ising / $\mathrm{TY}(\mathbb Z_2)$ / $SU(2)_2$ | 3 | 1 | 4 | $1$ | 1 | S |
+| $\mathrm{TY}(A)$, $\lvert A\rvert =n$ | $n+1$ | 1 | $2n$ | $n-1$ | | S |
+| Fibonacci / Yang–Lee ring | 2 | 1 | $\tfrac{5+\sqrt5}2$ | $\tfrac{1+\sqrt5}2$ | 1.618 | S |
+| half-$E_6$ $=\mathbb Z_2{+}2$ | 3 | 2 | $6+2\sqrt3$ | $2\sqrt3-1$ | 2.464 | S |
+| $\mathrm{Rep}(S_3)=\mathbb Z_2{+}1$ | 3 | 1 | 6 | $3$ | | S |
+| $\mathbb Z_3{+}3$ (Izumi; Evans–Gannon; in-campaign PROVED) | 4 | 3 | $\tfrac{21+3\sqrt{21}}2$ | $\tfrac{3\sqrt{21}-7}2$ | 3.374 | P + L (EG Prop 6) |
+| $\mathrm{Rep}(A_4)=\mathbb Z_3{+}2$ | 4 | 2 | 12 | $4$ | | S |
+| $\mathbb Z_4{+}4$, $\mathbb Z_2^2{+}4$ | 5 | 4 | $16+8\sqrt2$ | $8\sqrt2-7$ | 4.314 | L: EG Prop 6 (C\*) |
+| $\mathbb Z_5{+}5$ | 6 | 5 | $\tfrac{45+15\sqrt5}2$ | $\tfrac{15\sqrt5-23}2$ | 5.271 | L: EG Prop 6 |
+| $\mathbb Z_7{+}7$ | 8 | 7 | $\tfrac{77+7\sqrt{77}}2$ | $\tfrac{7\sqrt{77}-47}2$ | 7.212 | L: EG Prop 6 |
+| $\mathbb Z_n{+}n$ (general) | $n+1$ | $n$ | | $1+\tfrac{n\sqrt{n^2+4n}-n^2}{2}$ | | formula; existence L for $n\le13$ (EG), otherwise per the cited constructions |
+| $\mathbb Z_2^2\times\mathbb Z_3{+}12$ (Izumi Ex. 12.18) | 13 | 12 | $96+48\sqrt3$ | $48\sqrt3-71$ | 12.14 | L: Izumi Ex. 12.18 (C\*) |
+| $\mathrm{Rep}\,\mathrm{AGL}(1,q)=R(\mathbb F_q^\times,q-2)$ | $q$ | $q-2$ | $q(q-1)$ | $q$ | | S (NO Ex. A.1(i)) |
+| extra-special $2^{1+2a}{+}2^a$ (Izumi Thm 1.1(2)) | $2^{2a+1}+1$ | $2^a$ | $3\cdot2^{2a+1}$ | $3\cdot4^a-2^a+1$ | ($a{=}1$: $D=24$, $\sigma=11$) | L: Izumi Thm 1.1(2) (C\*) |
+| $SU(2)_3$, $SU(2)_4$, $SU(2)_6$ | 4, 5, 7 | 1 | $5+\sqrt5$, 12, $16+8\sqrt2$ | $1+\sqrt5$, $7$, $9+8\sqrt2$ | | S (Verlinde) |
+| Haagerup $\mathcal H_1$ / $\mathcal H_3$ | 4 / 6 | 2 / 1 | $\tfrac{39+9\sqrt{13}}2$ | $\tfrac{23+9\sqrt{13}}2$ / $\tfrac{27+9\sqrt{13}}2$ | | H: GS 1102.2631 |
+| Asaeda–Haagerup $AH_1$ | 6 | 6 | $136+32\sqrt{17}$ | $90+32\sqrt{17}$ | | H: GIS tables |
+| extended Haagerup $EH_3$ | 8 | 7 | $125t^2-450t+145$ | $125t^2-450t+83$ | 508.25 | H: EH1 re-encoded; EH3's $M$ read from GMPPS tables |
+| $SU(3)_3$ | 10 | 2 | 36 | 22 | | S (Kac–Walton) |
+| $SU(3)_4$ / $PSU(3)_4$ | | 2 | | root of $x^3-69x^2-1500x-5993$ / $x^3-15x^2-268x-811$ | 87.03 / 26.34 | S (Kac–Walton) |
+| $SU(3)_5$ / $PSU(3)_5$ | 21 / 7 | 2 | $144+96\sqrt2$ / $48+32\sqrt2$ | $119+96\sqrt2$ / $37+32\sqrt2$ | | S (Kac–Walton) |
+| $SU(3)_6$ | | 3 | | root of $x^3-615x^2-11706x-33337$ | 633.56 | S (Kac–Walton) |
+| $PSU(3)_7$ | 12 | 3 | $250+110\sqrt5$ | $228+110\sqrt5$ | | S (Kac–Walton) |
+| $E_8$ quantum subgroup of $SU(2)_{28}$, even part | 4 | 3 | root of $x^4-45x^3+375x^2-1125x+1125$ | $D-14$ | 21.24 | H: Kirillov–Ostrik |
+| Yu's $\mathbb Z_2$-extension of $\mathbb Z_3{+}6$ | 8 | 6 | $48+24\sqrt3$ | $24\sqrt3$ | | L: Yu 2312.12195 Thm 3.8 |
+| $\mathbb Z_3$-graded extension of $\mathbb Z_3{+}6$ (Yu; $C_A$ for $SU(3)_9\subset(E_6)_1$) | 12 | 6 | $72+36\sqrt3$ | $20+36\sqrt3$ | | L: Yu Thm 3.10 (rank); $M=6$ from the $\mathbb Z_3{+}6$ part |
+| $\mathcal Z(\mathbb Z_3{+}6)$ | 27 | 5 | $1008+576\sqrt3$ | $953+576\sqrt3$ | | L: Yu Thm 3.6, Lemma 3.1, Prop 3.2 |
+| $\mathrm{Rep}(3^{1+2})$ | 11 | 3 | 27 | 6 (attains $M^2-M$ of T3.4) | | S |
+| $\mathrm{Rep}(A_5)$ | 5 | 2 | 60 | 51 | | S |
+| $K(\mathrm{Rep}\,PSU(3,2))=R(K(\mathrm{Rep}\,Q_8),7)$ | 6 | 7 | 72 | 12 (integral) | | S |
+| $\mathrm{Vec}(\mathbb Z_2)\boxtimes$ half-$E_6$ | 6 | 2 | $12+4\sqrt3$ | $2+4\sqrt3$ | | S |
+
+For $EH_3$, $t$ is the largest root of $t^3-8t^2+17t-5$. The sign was certified by rational interval arithmetic in `scratch/nearquad/audit.py`. `slack_table.py` prints only a float for this row.
+
+*Sources for the $\mathbb Z_3{+}6$ extension and centre rows* (checked in `scratch/lit/2312.12195.txt`):
+
+- **$\mathbb Z_2$-extension.** Yu's Thm 3.8 gives a faithful $\mathbb Z_2$-extension of rank $8$ with $X\otimes X=I\oplus g\oplus g^2\oplus6X$, so $M=6$. Its $\mathrm{FPdim}$ is $2(24+12\sqrt3)$.
+- **Centre.** Yu identifies $\mathcal Z(\mathbb Z_3{+}6)\simeq\mathcal C(\mathbb Z_3,\eta)\boxtimes\mathcal C(\mathfrak{sl}_3,9)^0_{\mathbb Z_3}$. The second factor has $9$ simple objects (Lemma 3.1), so the rank is $27$. Prop. 3.2 gives $Y_4\otimes Y_4=I\oplus2f_1\oplus5f_2\oplus2f_3$ with $f_2=Y_4\oplus Y_5$, so $M=5$. The centre's slack is robust: with $r=27$ it stays $\ge0$ for every $M\le44$ and first turns negative at $M=45$ (`report-revise/revision_checks.py`, item 3).
+
+Scope notes on the table:
+
+- Near-groups with $m=n-1$ are categorified only for $G=\mathbb F_q^\times$ (Izumi Thm 1.1(1); Etingof–Gelaki–Ostrik Cor. 7.4, as quoted by Izumi). For example, $R(C_5,4)$ is not categorifiable. The value $n+1$ is correct as ring arithmetic.
+- The Galois-conjugate *categorical* dimensions give negative values (§1.4) and are not counterexamples.
+
+### 6.3 Tightest cases
+
+In order of increasing slack:
+
+1. **Pointed categories ($\sigma=0$).** Equality holds for every pointed ring and only for pointed rings (P3.15(b)). This is structural.
+2. **$\mathbb Z_3{+}6$ ($\sigma=12\sqrt3-20$).** This is the only known categorified non-pointed ring with $\sigma<1$ and the only known $k=2$ near-group category. By C3.10, all its Morita duals also satisfy MB.
+3. **Ising ($1$), Fibonacci ($1.618$), $\mathrm{TY}(\mathbb Z_3)$ ($2$), half-$E_6$ ($2.464$), $\mathrm{Rep}\,S_3$ ($3$), $\mathbb Z_3{+}3$ ($3.374$).** This last is the smallest value at $M=3$.
+
+The $M=2$ ring-level minimum is $2\sqrt2-2$, at $R(1,2)$, which is not categorifiable (Ostrik). Every categorifiable ring with $M=2$ has $\sigma\ge2$. This follows from the case analysis in the proof of T3.16 together with Ostrik's exclusion of $R(1,2)$, which is also excluded as a fusion subring. For example, half-$E_6$ has $\sigma=2\sqrt3-1\approx2.464$.
+
+### 6.4 Coverage of the hunts
+
+Four independent hunts in this campaign searched for a categorified violation, and so did the parallel session tqft-mult-30. All reported **no violation**. §6.0 explains which of these checks carry evidential weight. Overlapping cases across rows are not distinct categories.
+
+| hunt | what was covered | method | result |
+|---|---|---|---|
+| near-group / quadratic | every published categorification in: TY; $m=n-1$ (including EGO exotic); $m=n$ (Evans–Gannon $\lvert G\rvert \le13$, Izumi, Yu–Zhang, GSY, Budinski $\mathbb Z_N$, $N\le30$); $m=2n$ ($\mathbb Z_3{+}6$); extra-special; EMIP $\mathbb Z_2$-quadratic; Meng–Yu $\mathbb Z_2^2$-quadratic rank 6; Haagerup–Izumi and generalized Haagerup and their duals; $2^G_l1$ subfactor even parts; $EH_1$–$EH_4$; $AH_1$–$AH_6$; graded extensions and equivariantizations of $\mathbb Z_3{+}6$; generalized near-groups (Thornton, Yu, Schopieray braided irrational) | 53 rings re-encoded with exact associativity, reciprocity and FP checks; rational interval arithmetic | 0 violations; tightest $\mathbb Z_3{+}6$ |
+| Lie type | $C(\mathfrak g,k)$ for 156 (type, level) pairs: $\mathfrak{sl}_2$ $k\le60$, $\mathfrak{sl}_3$ $k\le21$, $\mathfrak{sl}_4$ $k\le8$, $\mathfrak{sp}_4$ $k\le12$, $\mathfrak g_2$ $k\le10$, plus other types at low level; all 624 fusion subcategories; 69 connected étale algebras (every bosonic simple-current subgroup plus 19 conformal embeddings) with the module categories $C_A$ | Kac–Walton fusion; exact PF bounds by integer Rayleigh/Collatz–Wielandt quotients and Sturm counts | 0 violations; tightest $\mathbb Z_3{+}6$ as the triality-zero part of $C_A$ for $SU(3)_9\subset(E_6)_1$ (consistent with Liu's $E_9$ remark, arXiv:1507.06030). The braided part is automatic given T3.20(a). |
+| rank databases | AnyonWiki fusion-ring database (25,332 rings, rank $\le10$); raw Vercleyen–Slingerland list (28,451 entries); ~46 published near-groups; EMIP, Meng–Yu, Larson, Ostrik lists; Alekseyev–Bruns–Palcoux–Petrov integral modular data; Schopieray greedy rings; multiplicity-free categorified flags | float pre-screen, then exact Perron-root sign decisions (Sturm counts) for every row with float slack $<3$ | 53 distinct violating **rings**, all of the form predicted by T3.9; 51 excluded by published theorems, 2 open ($R(\mathbb Z_4,12)$, $R(\mathbb Z_4,16)$); no categorified violator |
+| extremal self-multiplicity | independent C enumerator imposing only unit, reciprocity and associativity: ranks 2–4 for $M=3..16$, rank 5 for $M=3..8$ (all duality patterns with $X$ self-dual; about $1.4\times10^{10}$ nodes at $M=8$) | floats only as a pre-screen at $\sigma<2$; every candidate re-verified exactly | 47 rings below the float cut, all re-verified exactly and all near-integral; 37 exact violators, namely $R(1,3..16)$, $R(\mathbb Z_2,5..16)$, $R(\mathbb Z_3,7..16)$ and $R(\mathrm{Rep}\,S_3,16)$, all non-categorifiable by published theorems (Ostrik rank 2; Ostrik Thm 4.1; Larson Thm 4.11; DS Lemma 4.3 for $R(\mathrm{Rep}\,S_3,16)$, since $6\nmid16$); no rank-5 violator for $M\le8$ (`hunter-cx/enum_exact.json`) |
+| tqft-mult-30 (parallel session; untrusted research reports) | 302 overlapping known-construction cases (108 WZW levels: 60 of $A_1$, 20 of $A_2$, 8 of $A_3$, 10 of $C_2$, 10 of $G_2$; 153 $\mathrm{Rep}(G)$ parameter cases including $SL_2/PSL_2(q)$, $q\le7$; 11 doubles; 25 TY rings; near-group controls); 234 generalized based rings (144 $G$-quadratic, 90 tensor-generalized); a 3,780-ring near-group sweep over 30 groups, $3\le k\le128$; five $C_7$ targets $k\in\{6,10,96,1530,7030\}$ | exact generated-ring checks; symbolic all-$k$ criteria; independent 116,544-triple Fourier/Casimir replay | no negative slack on known constructions; minimum slack $0$ (pointed), $1$ for $C_2$ levels, $\varphi$ for $G_2$; the weak criteria leave every $n\ge2$, $k\ge3$ open (§7) |
+
+The ring-level proofs were also checked by exhaustive exact enumerations with **0 classification mismatches**:
+
+- rank 2 with multiplicities $\le40$;
+- rank 3 with multiplicities $\le30$ (self-dual) and $\le16$ (independent referee code);
+- rank 4 with $B\le11$ (1,036 rings), self-dual with $\le17$ (18,823 rings), and one dual pair with $\le20$;
+- rank 5 in small windows;
+- the $(\kappa,r_K,M)$ integer grid (459,000 cases), plus 108 concrete $R(K,M)$ rings.
+
+*Caveats.*
+
+- In the Lie-type hunt, the fixed-point block-factorization decisions used double-precision midpoints of rational enclosures (width $<10^{-9}$, tolerance $10^{-6}$). They are not exact certificates.
+- Morita duals of $\mathbb Z_n{+}n$ for $n\ge9$ are not classified. The near-group hunt's "dimension-class" argument, which excludes violators at a given $D$, is unreviewed and leaves residual windows there.
+- Several 2026 sources (GSY arXiv:2609.25185, Huang arXiv:2609.15986, Radchenko–Wheeler arXiv:2609.21892, Meng–Yu arXiv:2608.06064) are unrefereed preprints. Budinski's $\mathbb Z_N{+}N$ list is a numerical MSc thesis. None of these affects the conclusion, since every $m=|G|$ near-group has $\sigma>0$.
+- Type-II module categories, Morita-dual bimodule categories, non-unitary Galois conjugates of quantum groups, and higher levels are not covered by the Lie-type hunt.
+
+### 6.5 Near misses
+
+**Non-violating but not categorified or open.** These are the near misses on the positive side:
+
+| ring | $\sigma$ | status |
+|---|---|---|
+| $R(C_7,14)$ | $28\sqrt{14}-104\approx0.7664$ | open (see §4.2); below $\mathbb Z_3{+}6$ |
+| $R(C_5,10)$ | $10\sqrt{30}-54\approx0.7723$ | open |
+| $R(C_4,8)$ | $16\sqrt5-35\approx0.7771$ | no C\* categorification (Izumi Thm 10.22); non-unitary not excluded |
+| $R(C_2^2,8)$ | $16\sqrt5-35$ | excluded (Schopieray Thm 1.1) |
+| $R(C_2,4)$ | $4\sqrt6-9\approx0.798$ | excluded (Ostrik) |
+| $R(1,2)$ | $2\sqrt2-2\approx0.828$ | excluded (Ostrik) |
+| $R(\mathrm{Rep}\,S_3,15)$ | $\tfrac{15\sqrt{249}-235}2\approx0.848$ | excluded ($6\nmid15$, DS 4.3) |
+
+**Violators closest to zero.** None is categorifiable:
+
+| ring | $\sigma$ | excluded by |
+|---|---|---|
+| $R(1,3)$ | $\tfrac{3\sqrt{13}-11}2\approx-0.092$ | Ostrik |
+| $R(\mathrm{Rep}\,S_3,16)$ | $16\sqrt{70}-134\approx-0.134$ | $6\nmid16$ |
+| $R(\mathbb Z_2,5)$ | $\tfrac{5\sqrt{33}-29}2\approx-0.139$ | Ostrik |
+| $R(\mathbb Z_3,7)$ | $\tfrac{7\sqrt{61}-55}2\approx-0.164$ | Larson |
+| $R(\mathbb Z_4,9)$ | $\tfrac{9\sqrt{97}-89}2\approx-0.180$ | $4\nmid9$ |
+
+**Conclusion of §6: no categorified violation was found.** In every family searched, the conjecture survives. The margin at $\mathbb Z_3{+}6$ is $12\sqrt3-20$.
+
+---
+
+## 7. Violating rings: predictions, and which known criteria exclude them
+
+By Theorem 3.9, the MB-violating rings are exactly the $R(K,M)$ with $M\ge3\kappa-r_K+1$. MB predicts that none of them is categorifiable.
+
+| violating family | excluded by | status |
+|---|---|---|
+| $R(1,l)$, $l\ge3$ | Ostrik 2003 (rank 2) | excluded |
+| $R(\mathbb Z_2,m)$, $m\ge5$ | Ostrik arXiv:1309.4822 Thm 4.1 (no pivotal hypothesis; proof uses Thornton's Galois bridge) | excluded |
+| $R(\mathbb Z_3,m)$, $m\ge7$ | Larson Thm 4.11 (+ DS 4.1) | excluded |
+| $R(\mathbb Z_2^r,l)$, $l\ge2^{r+1}+1$ | Schopieray Thm 1.1 | excluded |
+| $R(G,m)$, $G$ non-abelian, $m\ge2n+1$ | Nikshych–Ostrik A.6 (irrational $\Rightarrow$ abelian); integral $d$ forces $m<n$ | excluded |
+| $R(G,m)$ or $R(K,\kappa)$ with $\mathrm{FPdim}K\nmid\kappa$ | Nikshych–Ostrik A.6 / Schopieray Prop 3.3 / DS Lemma 4.3 | excluded |
+| $R(C_p,kp)$, $p\equiv3\bmod4$, $k\neq1$ odd (e.g. $R(C_3,9)$, $R(C_7,21)$) | Schopieray Prop 4.4 | excluded |
+| $R(C_7,7k)$, $k$ even, outside the Prop. 4.5 survivors | Schopieray Prop 4.5 / Ex. 4.6 | excluded per the paper (but see §4.2: $k=2,62,78,1858$ also pass the printed bound; $k=2$ is allowed by MB anyway) |
+| $R(\mathrm{Rep}\,S_3,6j)$, $j\ge3$ | DCW Lemma 6.1 as stated | **printed argument questioned** (§3.8(d)); hunter's unreviewed local test would exclude |
+| $R(\mathrm{Rep}\,D_5,\kappa\ge27)$, $R(\mathrm{Rep}\,A_4,\kappa\ge33)$ (rank 5) | $N\mid\kappa$ plus the unreviewed local test | not established by published results |
+| $R(\mathbb Z_4,4k)$, $k\ge3$: $R(\mathbb Z_4,12)$ ($\sigma=24\sqrt{10}-79$), $R(\mathbb Z_4,16)$ ($32\sqrt{17}-139$), … | nothing found | **open: prediction** (the only open family at rank $\le5$ modulo the above) |
+| $R(\mathbb Z_5,5k)$, $k\ge3$: $R(\mathbb Z_5,15)$ ($\tfrac{105\sqrt5-243}2$) | nothing found (Prop 4.4 needs $p\equiv3\bmod4$) | **open: prediction** |
+| $R(\mathbb Z_6,6k)$, $R(K(\mathrm{Rep}\,D_4),8k)$ (shared by $\mathrm{Rep}\,D_4$, $\mathrm{Rep}\,Q_8$, Kac–Paljutkin), $R(K(\mathrm{Rep}\,\mathrm{AGL}(1,5)),20k)$, $k\ge3$ | nothing found | **open: predictions** |
+| Izumi Thm 12.17 outputs with $s\ge2$; stretched HI with $r\ge3$ | nothing found | **predicted non-existent** |
+
+**How MB relates to general categorification criteria.** These were tested on the violating families.
+
+- **Ostrik's pseudo-unitary inequality** (arXiv:1804.08761 Thm 3.1.1; Ostrik rank 3 Thm 2.21) is *logically independent* of MB on rings. $R(C_2,6)$, $R(C_3,9)$, $R(C_4,12)$ and $R(C_3,12)$ satisfy it but violate MB. $R(1,2)$ fails it but satisfies MB (`scratch/litcheck/exact_sign.py`). On near-groups with $m=kn$ it fails for $n=1$ and every $k\ge3$, so it excludes $R(1,l\ge3)$. For $n\ge2$ it never excludes any $k$: the left side is below $1/n\le1/2$ and the right side is above $1/2$ (tqft-mult-30, `budget-near-obstructions`, symbolic).
+- **The formal-codegree test** is, in the irrational near-integral case, equivalent to $N\mid\kappa^2$ (hunter computation). It excludes $R(\mathbb Z_2,\text{odd})$, $R(\mathbb Z_3,7)$, $R(\mathbb Z_3,8)$ and $R(\mathbb Z_4,\text{odd})$, but no case with $N\mid\kappa$.
+- **The Liu–Palcoux–Wu Schur product criterion** never excludes $R(S,\kappa)$ when $S$ passes it. For near-groups the only nontrivial triple gives $n-d_-^4/n\ge0$. It passes every rank-2 ring $X^2=1+lX$.
+- **Lim's Minkowski criterion** (arXiv:2601.13490) excludes 0 of 17 rank-2 rings, so it does not recover Ostrik's rank-2 theorem.
+- **Integer certificate.** The trace form (F6) gives an integer-only sufficient certificate for MB. Every $SU(3)_k$ and $PSU(3)_k$ with $k\le21$ passes it.
+
+**Summary table of weak criteria on the violating near-groups $R(G,kn)$, $k\ge3$.** Sources: `scratch/hunter-cx/criteria.json`, 46 exact rows with $n\le13$, and tqft-mult-30 `budget-near-obstructions`. The latter consists of a 3,780-ring sweep over 30 groups with $3\le k\le128$, symbolic all-$k$ formulas, and an independent 116,544-triple Fourier/Casimir replay.
+
+| criterion | source | verdict on $R(G,kn)$, $G$ abelian, $k\ge3$ |
+|---|---|---|
+| $n\mid m$ and $G$ abelian (irrational case) | NO Thm A.6 | passes by construction; excludes all $m\not\equiv0\bmod n$ |
+| formal codegree / $d$-number ($n\mid m^2$) | Ostrik | passes |
+| Schur product positivity (unitary) | LPW 1910.12059 | passes for every $n\ge1$ and every $m\ge0$ |
+| pseudo-unitary inequality | Ostrik 1804.08761; 1309.4822 Thm 2.21 | fails for $n=1$; passes for all $n\ge2$ |
+| FS prime/conductor shadow | tqft-mult-30 | passes for $n\ge2$ |
+| local PU induction test at $\rho$ (hunter; **unreviewed**) | `hunter-cx/lpit.py` | fails for $n=1$; passes for $n\ge2$ with $G$ pointed |
+
+In tqft-mult-30's words: "For every $n\ge2$ and every integer $k\ge3$, formal integrality, d-number, PU inequality, Schur positivity and the stated FS-prime shadow pass. This does not mean all known categorification obstructions pass." Actual Frobenius–Schur exponents, higher indicators, the full centre induction with compatible twists, and Schopieray's number theory for all cyclic prime levels were **not** reproduced.
+
+**What existing theorems already exclude, for $k\ge3$:**
+
+- $n=1$: Ostrik rank 2; also the PU inequality.
+- $C_2$, $C_3$ and $C_2^m$: the classifications of Ostrik, Larson and Schopieray.
+- Every non-abelian $G$: NO Thm A.6.
+- Odd $k>1$ for $C_p$ with $p\equiv3\bmod4$: Schopieray Prop 4.4.
+- Even $k$ for $C_p$ with $p\equiv3\bmod4$, outside the Prop. 4.5 survivors.
+
+For $|G|\le8$ the remaining open groups are $C_4$, $C_5$, $C_6$, $C_7$ (a sparse set), $C_8$ and $C_4\times C_2$ (§4.3).
+
+So MB is not a consequence of any general criterion we tested. On the violating families, its content matches the family-specific classifications: Ostrik, Larson, Schopieray, and Izumi in the C\* case.
+
+---
+
+## 8. Relation to the literature and novelty
+
+**Prior multiplicity bounds are ring-level or family-specific.** The relevant statements, quoted from the sources:
+
+- **Liu–Palcoux–Wu** (arXiv:1910.12059, Prop. 8.1): "(3) $N_{j,k}^l\le\min\{d(x_j),d(x_k),d(x_l)\}$". This holds for every fusion ring and is the operator's fact (1). It implies $M^2\le D-r+1$ (our derivation).
+- **Etingof–Nikshych–Ostrik** (arXiv:2102.13239, Prop. 2.1): "(iii) $N_{ij}^m\le\min(d_i,d_j,d_m)$".
+- **Bruillard–Ng–Rowell–Wang** (arXiv:1310.7050, Lemma 3.14): "$\|N_a\|_{\max}\le\mathrm{FPdim}(V_a)\le n\|N_a\|_{\max}$".
+- **Ostrik** (arXiv:math/0203255): "the fusion rings $K_n$, $n\ge2$ admit no categorification". In rank 2 this implies MB.
+- **Ostrik** (arXiv:1309.4822): Thm 1.1 (rank 3 **with a pivotal structure**, all with $M\le2$); Thm 4.1, with no pivotal hypothesis: "Assume that the based ring $K(1,0,m,0)$ is categorifiable. Then $m\le2$." Thm 5.8: a non-spherical rank-3 categorification needs $k>100{,}000$. Appendix with Nikshych: Thm A.6 (irrational $\Rightarrow$ $|G|\mid m$ and $G$ abelian) and Thm A.14 ($0<m<|G|-1$ $\Rightarrow$ $G$ non-abelian; $m=|G|-1$ $\Rightarrow$ $G$ cyclic).
+- **Larson** (arXiv:1401.1879, Thm 4.11): "Assume the based ring $K_1(e)$ is categorifiable. Then $e=0,2,3,6$." Her Thm 1.1, the rank-4 classification, is for pseudo-unitary categories only.
+- **Schopieray** (arXiv:2208.07319): Thm 1.1 (elementary abelian 2-groups). Conj. 4.7, for **prime** $p$: "If the near-group fusion ring $R(C_p,\ell)$ is categorifiable, then $\ell<p^2$." A second conjecture in §1, the "$M_A$ conjecture": "for each finite abelian group $A$, there exists $M_A\in\mathbb Z_{\ge1}$ such that $R(A^m,\ell)$ is categorifiable if and only if $\ell=0$ for all $m\ge M_A$". MB does **not** imply the $M_A$ conjecture: it bounds $\ell\le2|A|^m$ but does not force $\ell=0$. §1 also states the finiteness-per-$G$ problem (§4.2 item 2).
+- **Evans–Gannon** (arXiv:1208.1500):
+  - "We do not yet feel confident speculating on systems with $n'>n$".
+  - "until we can bound $n'$ given a $G$, it seems to be nontrivial to classify all near-group C\*-categories whose group-like objects form a given group $G$" (§3.3).
+  - "It is certainly expected that only finitely many $n'$ will work for a given $n$" (§4.3).
+- **Izumi** (arXiv:1512.04288, §11): "The author's experience tells that there are only finitely many solutions for Eq(8.15)–(8.23)" (the $m=2n$ equations). Thm 10.19: "There exist exactly two C\* near-group categories for $\mathbb Z_3$ with $m=6$".
+- **Grossman–Izumi** (arXiv:1906.07397): "We conjecture that examples of this family can be realized by Drinfeld centers of near-group categories with multiplicity twice the order of the group" (introduction). Their Conj. 7.6 gives the form of the centre's modular data for any near-group $A{+}2|A|$. This is a family of conjectural $k=2$ examples, for admissible $A$ listed in their §8.1, not a claim for every $A$.
+- **Ng–Rowell–Wen** (arXiv:2308.09670, App. A): "there should be no near-group categories of type $G+m$ for $m$ above some bound".
+- **Edie-Michell–Izumi–Penneys** (arXiv:2108.01564): "for a fixed group $G$ beyond the trivial group, rank-finiteness is not known for $G$-quadratic fusion categories".
+- **Ostrik**, SLMath lecture notes (note-taker's text; secondary): "for $n=2\#G$, there's a single example with $G=\mathbb Z/3$. In general, it's open whether there are a finite number of examples for a fixed $n$ as a function of $\#G$". The wording is ambiguous. The same paragraph omits the extra-special case of Evans–Gannon/Izumi, and "a single example" counts two complex-conjugate categories as one (Izumi Thm 10.19). The primary source for the open problem is Schopieray §1.
+- **Meng–Yu** (arXiv:2608.06064, Aug 2026 preprint) and **Gannon–Schopieray–Yadav** (arXiv:2609.25185, Sep 2026 preprint). Meng–Yu classify the rank-6 $\mathbb Z_2^2$-quadratic fusion rings with multiplicity parameters $m+n<38$. In their Remark 1.2 they say they "believe that the Grothendieck ring of any $\mathbb Z/2\mathbb Z\times\mathbb Z/2\mathbb Z$-quadratic fusion category of rank 6 must be one of the above 9 fusion rings". Those rings have two non-invertible simples of equal dimension, so MB holds for them automatically: by C3.10(2) if the dimension is non-integral, and by T3.6 otherwise. GSY construct HI categories for every odd $N$ and near-groups $((\mathbb Z/N)^2,N^2)$, which have $k=1$, and relate stretched HI and near-group rules (Remark 6.4). Neither states a bound of MB's type.
+- **Dong–Schopieray** (arXiv:2407.15955) and **Dong–Chen–Wang** (arXiv:2109.08787) study near-integral/MR categories. They prove sphericality (DCW Thm 4.5), $N\mid\kappa$ in the irrational case (DS Lemma 4.3), and the braided classification (DS Prop 4.10). As far as we read, **neither states any bound on $\kappa/\mathrm{FPdim}(\mathcal D)$**.
+
+**Novelty assessment. Conclusion: to our search depth, MB is new.** Where we searched:
+
+- the papers above;
+- Ostrik's global-dimension paper, the ENO note on LPW, HLPW (abstract only), Gelaki–Nikshych;
+- the 2025–2026 preprints listed in §12, the AIM problem list, and the Palcoux fusion-ring pages;
+- targeted web and MathOverflow searches.
+
+*Search record.* The earlier agents' web queries and dates were not logged, so they cannot be reproduced exactly. For this revision we ran the following searches on **2026-09-28**, with a US web-search tool:
+
+1. "Budinski thesis near-group fusion categories Z_N + N 2021"
+2. "Thornton thesis "generalized near-group categories" University of Oregon 2012"
+3. "near-group fusion category upper bound multiplicity m in terms of |G| "near-group" level bound categorifiable"
+4. ""Exotic fusion categories and their modular data" Budinski University of Alberta ERA"
+5. "fusion category maximal fusion multiplicity bounded by Frobenius-Perron dimension minus rank inequality "N_{ij}^k" categorification criterion"
+
+None returned a statement of MB, of $m\le2|G|$ as a theorem or conjecture, or of a multiplicity bound in terms of $D-r$ needing categorical input.
+
+- **Thornton's 2012 PhD thesis** (University of Oregon, Scholars' Bank) was obtained and text-extracted to `scratch/lit/thornton_thesis_2012.txt`. A keyword search for "bound", "multiplicit" and "finitely many" found no level bound. Its Thm III.2.6 states that "Any near-group category is spherical, moreover it is $\phi$-pseudounitary for a suitable choice of $\phi$". This is the Galois bridge used in T3.20.
+- **Budinski's 2021 MSc thesis** (University of Alberta, "Exotic Fusion Categories and Their Modular Data") was **not obtained**. The searches found only citations: Yu–Zhang 2412.20763, Ng–Rowell–Wen 2308.09670 and Schopieray 2208.07319, where Schopieray lists it as a PhD thesis. It remains unchecked.
+- The searches surfaced three items that were **not read**: arXiv:2509.06320 (Casimir number and formal codegrees of HI rings), arXiv:2507.07023 (integral Grothendieck rings up to rank 5) and arXiv:2609.23559 (strictly weakly integral rank 6). The last two concern integral or weakly integral rings, where MB is a theorem (T3.6).
+
+We found **no prior statement** of $M^2+M\le D-r+2$, of $\sum(d_i^2-1)\ge(M-1)(M+2)$, or of any bound on the maximal multiplicity in terms of $D-r$ that needs categorical input.
+
+What MB does, relative to that literature:
+
+1. It sharpens the ring-level consequence $M^2\le D-r+1$ of LPW Prop. 8.1(iii) by $M-1$.
+2. On near-groups it is equivalent to $m\le2|G|$, for every $m\ge0$. Literally it is stronger than Schopieray's Conjecture 4.7 ($\ell<p^2$, prime cyclic groups only) for $p\ge3$ and weaker at $p=2$. After the known restriction $\ell\in\{0,p-1\}\cup p\mathbb Z$ it is strictly stronger exactly for $p\ge5$, and it coincides with the known answer at $p=3$ (§4.2 item 3). It covers all finite groups, not only prime cyclic ones. It answers, conjecturally, the bound Evans–Gannon left open. It is tight at $\mathbb Z_3{+}6$ and at Grossman–Izumi's conjectured $A{+}2|A|$ examples. It does not imply Schopieray's $M_A$ conjecture.
+3. Via T3.19, it is equivalent to $\kappa\le2\,\mathrm{FPdim}\,\mathcal D$ for near-integral categories. That class, and $N\mid\kappa$, are due to Dong–Chen–Wang and Dong–Schopieray. The bound is not in their papers.
+
+The ring-level classification (T3.9) was found independently by three agents. Its constituent tools are elementary, and a close relative may exist in the literature on near-integral rings that we did not find. We claim novelty only as "not found".
+
+What is **not** new:
+
+- the family-specific classifications that imply MB on their families: rank 2; $\mathbb Z_2$ (Ostrik Thm 4.1, no pivotal hypothesis); $\mathbb Z_3$; elementary abelian 2-groups; non-abelian near-groups; pseudo-unitary $\mathbb Z_2$-quadratic;
+- the weakly integral case, which also follows from Gelaki–Nikshych Thm 3.10;
+- the realization of $\mathbb Z_3{+}6$ inside $SU(3)_9$ (Liu arXiv:1507.06030; Yu arXiv:2312.12195).
+
+*Literature access.* Most citations were checked against local text extracts of the arXiv versions (`scratch/*.txt`, `scratch/lit/`). Ostrik's and Larson's theorems were read by the literature agent. Some other agents used them as quoted by Schopieray. EGNO theorem numbers were not re-verified.
+
+---
+
+## 9. Physical interpretation (heuristic)
+
+> **This section is heuristic.** No physical principle is known to imply MB, and the rewriting below is not an explanation.
+
+For a pseudo-unitary $\mathcal C$ (FP dimension = quantum dimension) we have the following dictionary.
+
+- $N_{ab}^c=\dim V_{ab}^c$ is a fusion-vertex degeneracy. For modular $\mathcal C$ it is the ground-state degeneracy of the Reshetikhin–Turaev TQFT on a sphere with punctures $a,b,c^*$. For spherical $\mathcal C$ it is the string-net vertex degeneracy, equivalently the degeneracy of excitations on the canonical gapped boundary of the Levin–Wen model with topological order $\mathcal Z(\mathcal C)$.
+- $D=\sum d_i^2$ is the total quantum dimension of the doubled phase $\mathcal Z(\mathcal C)$. Its topological entanglement entropy is $\gamma_{\mathcal Z}=\log D$. For a chiral modular $\mathcal C$ read as its own anyon theory, $\gamma_{\mathcal C}=\log\sqrt D$.
+- $r$ is the number of anyon types when $\mathcal C$ is modular. In general $r=\dim\mathrm{End}\,I(\mathbf1)$, the ground-state degeneracy of an annulus with two canonical boundaries.
+- $D-r=\sum(d_i^2-1)$ vanishes iff every simple object of $\mathcal C$ is invertible. When $\mathcal C$ is modular, that means iff every anyon of $\mathcal C$ is abelian. For non-modular $\mathcal C$ this is not a statement about $\mathcal Z(\mathcal C)$: $\mathrm{Vec}_{S_3}$ has $D-r=0$, while $\mathcal Z(\mathrm{Vec}_{S_3})$ has non-abelian anyons.
+
+In these terms MB reads
+$$M^2+M+r-2\le e^{\gamma_{\mathcal Z}}\qquad\bigl(=e^{2\gamma_{\mathcal C}}\text{ for chiral modular }\mathcal C\bigr).$$
+
+*The budget picture.* A fusion channel of degeneracy $N$ has to be "paid for" in quantum dimension: every participant has $d\ge N$, and this part is proved. If two distinct anyons share the payment, the quadratic budget is automatically met (T3.4). The only dangerous configuration (T3.9) is a self-conjugate anyon $X$ with an $M$-fold self-channel $X\times X\to X$ that absorbs an entire sub-theory $\mathcal K$: $Z\times X=d_ZX$ and $X\times X=(\text{regular object of }\mathcal K)+MX$. For such an $X$, MB says $M\le3\dim\mathcal K-\operatorname{rank}\mathcal K$, which is $M\le2|\mathcal K|$ for abelian $\mathcal K$. Informally, *a highly degenerate self-fusion must be backed by a large absorbed sub-theory.*
+
+$\mathbb Z_3{+}6$ saturates the sharper local form RE/S2 (§10.3), where the non-$X$ part of $X\otimes X$ has dimension $3=M/2$. For near-groups the slack $2n+1-m-d'^2$ is controlled by the dimension $d'=-n/d$ of $X$ in the Galois-conjugate, non-unitary theory.
+
+*Caveats.*
+
+1. MB concerns fusion rules only, and braiding plays no role. Violating fusion rings exist, so any proof must use the pentagon equations or deeper structure.
+2. MB is false with categorical dimensions for non-unitary conjugates (§1.4).
+3. The evidence is finite (§6).
+4. MB is not Morita invariant: $\mathrm{Vec}_G$ sits at equality while $\mathrm{Rep}(G)$ for non-abelian $G$ has positive slack, for the same bulk $\mathcal Z(\mathcal C)$. The Morita-invariant version is the Lagrangian-algebra form F8.
+
+---
+
+## 10. Open problems and proof strategies
+
+### 10.1 Concrete decision targets
+
+**Explicit ways MB could be falsified.** Any one of the following would refute MB. By T3.9 and DS 4.3 these are the only kinds of counterexample.
+
+- A near-integral fusion category $\mathcal C(\mathcal D,kN)$ with $k\ge3$. The smallest open instances are:
+  - $R(C_4,12)$, $R(C_5,15)$, $R(C_6,18)$, $R(C_4,16)$;
+  - $R(\mathrm{Rep}\,S_3,18)$, where $\mathcal D=\mathrm{Rep}\,S_3$ and $\kappa=3N$;
+  - $R(C_8,24)$ and $R(C_4\times C_2,24)$;
+  - $R(C_7,42)$ and $R(C_7,70)$, the smallest $C_7$ levels left by Schopieray's Prop. 4.5, i.e. tqft-mult-30's "open $C_7{+}42$ target".
+
+  The full table for $|G|\le8$ is in §4.3.
+- A C\* near-group for $G$ with $m=|G|$ satisfying the hypotheses of Izumi Thm 12.17 with $s\ge2$. This would yield ratio $2^s\ge4$.
+- A stretched Haagerup–Izumi category with multiplicity $r\ge3$. Via Izumi Thm 12.9 and GSY Remark 6.4 it would yield a near-group of type $(E,r|E|)$.
+- A solution, for $m=k|G|$ with $k\ge3$, of Izumi's Cuntz-algebra data classifying C\* near-groups with irrational $d$. These are the conditions of his Lemma 7.4 and Eq. (8.5)–(8.14) (Thm 8.6). §9 of his paper shows (8.14) is equivalent to (8.24).
+
+1. **$R(\mathbb Z_4,12)$ and $R(\mathbb Z_5,15)$.** Excluding both would prove MB for all $M\le15$ (T3.20(c)). The next targets are $R(\mathbb Z_4,16)$ and $R(\mathbb Z_6,18)$. Also needed is a review of DCW Lemma 6.1 for $\kappa=6j$, which settles $R(\mathrm{Rep}\,S_3,18)$, the first non-pointed case, and rank $\le4$.
+2. **$R(C_7,14)$** (the Grossman–Izumi $\Gamma=\mathbb Z_7$ candidate). MB allows it, and its slack $28\sqrt{14}-104$ would be the smallest known. Either construct it or exclude it. This requires resolving the $k=2$ step in Schopieray's Ex. 4.6.
+3. **Izumi's machinery at ratio 3.** Show that the Cuntz-algebra equations for $m=3|G|$ have no solutions, or that the Thm 12.17 hypotheses fail for $s\ge2$. A solution of either would refute MB.
+4. **Infimum of $\sigma$ over non-pointed categorifiable rings.** The candidates include $12\sqrt3-20$ and the slack of any categorified extremal extension (e.g. $10\sqrt{30}-54$, $28\sqrt{14}-104$, or values tending to $3/4$). The infimum is $12\sqrt3-20$ iff no extremal extension with $(\kappa/d)^2>21-12\sqrt3$ is categorifiable.
+5. **Other open near-group groups at $|G|\le8$** (§4.3): $C_6$, $C_8$, $C_4\times C_2$, and the sparse even-$k$ set for $C_7$. MB says nothing new about non-pivotal rank-3 categories (Ostrik Thm 5.8). By C3.12 every rank-3 ring other than $R(\mathbb Z_2,m\ge5)$ satisfies MB at ring level, and $R(\mathbb Z_2,m\ge5)$ is already excluded by Ostrik Thm 4.1.
+
+### 10.2 Proof strategies
+
+1. **Reduce to near-integral categories.** This is done on paper: T3.9 and T3.19. The Lean forward direction is pending (§11.5). What remains is $k=\kappa/N\le2$, given $N\mid\kappa$.
+2. **Centre and induction.** For $\mathcal C(\mathcal D,kN)$ with irrational $d$, Ostrik's Thm 2.13 forces $F(A_-)=1+kX$. The local inequalities from the proof of Ostrik's Thm 2.21 constrain the $P_\phi$ parts. The hunter's local test (`scratch/hunter-cx/lpit_general.py`) turns this into an exclusion criterion for many non-pointed $\mathcal D$, but it is inconclusive for pointed $\mathcal D$. **This test needs expert review** before any use.
+3. **Modular-data route.** Grossman–Izumi constructed potential modular data for near-group centres at ratio 2, with integrality conditions (their Thm 7.4). A classification of admissible potential modular data at ratio $k\ge3$ would be strong evidence. It would be a proof only if combined with a theorem that the centre must lie in such a family.
+4. **Galois/number theory.** Schopieray's Prop 4.4–4.5 exclude most levels for $p\equiv3\bmod4$. Extending them to $p\equiv1\bmod4$ and to composite $|G|$ would attack the $\mathbb Z_4$ and $\mathbb Z_5$ cases.
+5. **Lagrangian form (F7/F8).** Prove $\sum_Yn_Y(d_Y-n_Y)\ge(M-1)(M+2)$ directly in $\mathcal Z(\mathcal C)$, using the decomposition of $I(\mathbf1)$ and the fact that $X$ absorbs $\mathcal K$.
+
+### 10.3 Sharper conjectures and refuted sharpenings
+
+**Candidate sharpenings (open).**
+
+- **(RE)** If $X^2=MX+\mathrm{reg}(K)$ with $X$ absorbing $K$, then $M\le2\,\mathrm{FPdim}(K)$. For pointed $K$ this coincides with MB. For non-pointed $K$ it is strictly stronger.
+- **(S2, local)** For every non-invertible simple $X$, write $M_X=N_{XX^*}^X$ and $R_X=XX^*-M_XX$. Then $M_X\le2\,\mathrm{FPdim}(R_X)$.
+
+We have S2 $\Rightarrow$ RE $\Rightarrow$ MB. Known cases:
+
+- S2 holds in every ring with $M_X\le2$, in every integral ring, and in every fusion category with $M_X\le4$ (by Ostrik).
+- S2 is certified for all $SU(3)_k$ and $PSU(3)_k$ with $k\le21$.
+- $\mathbb Z_3{+}6$ attains equality in both RE and S2.
+- The first open S2 cases are $X=X^*$ with $R_X=1+Y$, where $d_Y=\sqrt2$ ($M_X=5$) or $d_Y=2\cos(\pi/q)\in(1,2)$ ($M_X=6$). The shapes $R_X=1+g$ are closed by Ostrik's rank-3 theorem.
+
+**Refuted sharpenings.**
+
+- "$N_{XX}^X\le2\cdot\#\text{invertibles}$" is refuted by $PSU(3)_7$, which has $N_{(2,2)(2,2)}^{(2,2)}=3$ and one invertible. The stabilizer version is refuted by both $SU(3)_7$ and $PSU(3)_7$.
+- "$d_X\ge M+\tfrac12$" for a non-invertible maximizer is refuted by $\mathbb Z_3{+}6$: $d-M=2\sqrt3-3<\tfrac12$.
+- "$\sigma\ge1$ for non-pointed categorified" is refuted by $\mathbb Z_3{+}6$.
+- "$m\le|G|$ for near-groups" is refuted by $\mathbb Z_3{+}6$.
+
+---
+
+## 11. Lean formalization plan
+
+**File:** `prototype/lean_budget/MultiplicityBudget.lean` (1,142 lines) in the repository.
+**Project:** `prototype/lean_budget/` (Lake project `multiplicity_budget`, with `lakefile.toml`, `lean-toolchain` and the pinned `lake-manifest.json`; build with `lake exe cache get && lake build`). It is separate from the Lean-core project `prototype/lean/`, which uses no Mathlib and pins a different toolchain. The scratch evidence cited below stays in the campaign's machine-local data directory `<data>/work/multiplicity-budget/`.
+**Toolchain:** `leanprover/lean4:v4.24.0` with Mathlib tag `v4.24.0` (commit `f897ebcf72cd16f89ab4577d0c826cd14afaafc7`).
+
+### 11.1 Build status and axiom ledger
+
+The file **compiles**. It was built in a fresh Lake project. Mathlib v4.24.0 and its pinned dependencies were shallow-cloned and `lake-manifest.json` was written by hand. `lake exe cache get` found every Mathlib artifact in the local cache, so nothing was downloaded.
+
+- **Build check.** Re-run for this revision; the output is in `scratch/report-revise/lake_build_output.txt`. `lake build` gives "Build completed successfully (7352 jobs)". It emits two warnings: `MultiplicityBudget.lean:571:8: declaration uses 'sorry'` at `violation_structure`, and one `unnecessarySeqFocus` lint. After the braided-gap additions (§5.4) the build was re-run (35 s) with the same two warnings, and `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for `FPDim.budget_of_dimensionGap` and `budget_braided_of_gapConjecture`.
+- **Axiom audit.** Re-run for this revision with `lake env lean ../scratch/lean/Axioms.lean`, which issues `#print axioms` for 54 declarations. The full output is in `scratch/report-revise/axioms_output.txt`. Summary:
+
+| axioms reported by `#print axioms` | declarations |
+|---|---|
+| `[propext, Quot.sound]` | `FusionRingData.dual_anti_mult` |
+| `[propext, Classical.choice, Quot.sound]` | the other 50 declarations in `Axioms.lean`, including `budget_of_integral`, `selfdual_slack_identity`, `violation_selfdual_maximizer`, `rankOneExtension_budget_iff`, `lemmaG`, `nearGroupRing_budget_iff`, `rank2Ring_three_violates`, the bridge declarations, and the three `Conjecture` consequences |
+| `[propext, sorryAx, Classical.choice, Quot.sound]` | `FPDim.violation_structure`, `FPDim.budget_of_globalDim_rational`, `FPDim.budget_of_weaklyIntegral` |
+
+Exactly one `sorry` exists, in `violation_structure`. The other two entries inherit `sorryAx` from it. So C3.10(1) and Theorem D are **not machine-checked**, although they have complete paper proofs (T3.9; P3.5 for the weakly integral case). No `axiom` declarations are used.
+
+*What the axiom audit does not show.* `Categorifiable` is declared `opaque`. It is an uninterpreted constant, not an axiom, so `#print axioms` does not flag it. Nothing about it can be proved or refuted. Consequently `Conjecture`, `nearGroup_le_of_conjecture`, `rank2Ring_three_not_categorifiable` and `not_conjecture_of_nearGroup` are valid implications with **no categorical content**. They are the ring-level lemmas repackaged under a hypothesis that can be neither discharged nor contradicted inside Lean. `ConjectureFor` quantifies over all `F : FPDim R`. Since the pinned Mathlib has no Perron–Frobenius existence theorem (§11.5, item 2), the conjecture is vacuous for any ring whose `FPDim` type nobody has shown to be inhabited.
+
+### 11.2 Definitions
+
+| Lean (`MultiplicityBudget.lean`) | meaning | kernel `prototype/lean/BasedRing.lean` |
+|---|---|---|
+| `FusionRingData ι`: `N`, `unit`, `dual` | structure constants $N_{ab}^c\in\mathbb N$, unit, duality on a `Fintype` basis `ι` | `Presentation n` on `Fin n` |
+| `unit_left`, `unit_right` | $N_{1a}^b=N_{a1}^b=\delta_{ab}$ | `UnitAxiom` |
+| `dual_unit`, `dual_dual` | $1^*=1$, $a^{**}=a$ | `DualInvolution` |
+| `pairing` | $N_{ab}^1=\delta_{b,a^*}$ | `Pairing` |
+| `assoc` (with `∑`) | associativity | `Associativity` (with `sumBasis`, a fold; `BasedRingMirror.sumBasis_eq_sum` relates them) |
+| `frob_left`, `frob_right` | F1 $N_{ab}^c=N_{a^*c}^b$, F2 $N_{ab}^c=N_{cb^*}^a$ | `Frobenius` |
+| theorem `dual_anti_mult` | $N_{ab}^c=N_{b^*a^*}^{c^*}$, derived | `DualAntiMult`, an axiom field there |
+| `FPDim R`: `d`, `d_unit`, `pos`, `mul`, `d_dual` | FP dimension **as data**: a positive character. Existence (Perron–Frobenius) is not proved; uniqueness is (`d_eq_of_unique`) | none |
+| `FusionRingData.rank` | $r=\lvert \iota\rvert $ | none |
+| `FusionRingData.maxMult` | $M=\max_{a,b,c}N_{ab}^c$ over **all** triples, including the unit, so $M\ge1$ (`one_le_maxMult`) | none |
+| `FPDim.globalDim` | $\sum_id_i^2=\mathrm{FPdim}(R)$. **Not** the categorical (Müger) global dimension; a rename to `fpDim` or `globalFPDim` is recommended | none |
+| `FPDim.excess` | $E=\sum_i(d_i^2-1)=D-r$ | none |
+| `MultiplicityBudget R F` | `(maxMult:ℝ)^2 + maxMult ≤ globalDim − rank + 2` | none |
+| `Categorifiable` | **opaque** `Prop` (§11.1) | none |
+| `ConjectureFor Cat`, `Conjecture` | "every `Cat`-ring satisfies the budget for every `F : FPDim R`" | none |
+
+`FusionRingData` does not assume commutativity. The field correspondence is also documented in the Lean file's docstring.
+
+### 11.3 Declarations
+
+| declaration | content | status |
+|---|---|---|
+| `FusionRingData.dual_anti_mult` | $N_{ab}^c=N_{b^*a^*}^{c^*}$ | proved |
+| `exists_maxMult`, `le_maxMult`, `one_le_maxMult` | basic facts about $M$ | proved |
+| `FPDim.one_le_dim`, `N_mul_le`, `mult_le_dim`, `maxMult_le_dim` | L3.1(iii),(v); L3.2 | proved |
+| `FPDim.d_eq_of_unique` | uniqueness of FP dimension | proved |
+| `budget_iff_excess`, `excess_ge_of_pair`, `budget_of_pair` | F1 form; pair bound | proved |
+| `budget_of_distinct_triple` | Theorem B | proved |
+| `selfdual_sq_ge`, `budget_of_selfdual_case` | self-dual reduction (hypothesis `hXu : X ≠ unit`) | proved |
+| `budget_of_maxMult_le_two` | Theorem A | proved |
+| `excess_ge_of_integral_selfdual` | operator fact (3), needing only $d_X\in\mathbb Z$ | proved |
+| `budget_of_integral` | Theorem C | proved |
+| `selfdual_slack_identity` | Theorem G identity | proved |
+| `rowSum_mul`, `rowSum_pos` | Perron ingredients | proved |
+| `lemmaG` | Lemma G (integer $t$) | proved |
+| `violation_selfdual_maximizer` | proved part of Theorem H: unique self-dual maximizer, $M\ge3$, $d_X\notin\mathbb Z$ | proved |
+| `rankOneExtension_budget_iff` | budget $\iff N_{XX}^X\le3\kappa-r_K$ (no maximality or absorption assumed) | proved |
+| `violation_structure` | Theorem H forward direction (full $R(K,M)$ structure, threshold, irrationality of $d_X$ and $D$) | **sorry** |
+| `budget_of_globalDim_rational`, `budget_of_weaklyIntegral` | C3.10(1), Theorem D | proved from `violation_structure`, hence **sorry-dependent** |
+| `nearGroupDim`, `nearGroupGlobalDim`, `nearGroupDim_sq`, `nearGroupDim_pos` | near-group arithmetic | proved |
+| `nearGroup_core_iff`, `nearGroup_budget_iff`, `nearGroup_budget_iff_k` | $m\le2n$ (all $m\ge0$); $k\le2$ | proved |
+| `nearGroup_poly_iff`, `nearGroup_poly_false_k0` | operator's polynomial: equivalent for $k\ge1$, false at $k=0$ | proved |
+| `rank2_budget_iff`, `slack_Z3_plus_6` | $l\le2$; $\sigma(\mathbb Z_3{+}6)=12\sqrt3-20>0$ | proved |
+| `nearGroupRing G m`, `nearGroupFP` | $R(G,m)$ for any finite group as `FusionRingData`, all axioms proved; its FP dimension | proved |
+| `nearGroupRing_rank`, `nearGroupRing_maxMult`, `nearGroupFP_globalDim` | $r=n+1$, $M=\max(1,m)$, $D$ | proved |
+| `nearGroupRing_budget_iff` | budget $\iff m\le2\lvert G\rvert $ | proved |
+| `rank2Ring_budget_iff`, `rank2Ring_three_violates` | $R(1,l)$: $\iff l\le2$; $l=3$ violates | proved |
+| `nearGroupRing_Z3_6_budget`, `nearGroupRing_C4_12_violates` | concrete instances | proved |
+| `FPDim.DimensionGap` | ring-level gap predicate: $d_X\ge N_{XX}^X+1$ for self-dual $X\ne\mathbf 1$ with $N_{XX}^X\ge2$ | definition |
+| `FPDim.budget_of_dimensionGap` | Theorem 5.1: gap condition $\Rightarrow$ MB | proved |
+| `BraidedCategorifiable`, `BraidedGapConjecture` | opaque braided predicate; the conjecture BG | definition (opaque; the §11.1 caveat applies) |
+| `budget_braided_of_gapConjecture` | Corollary 5.2: BG $\Rightarrow$ MB for braided categories | proved; content-free in the sense of §11.1 until `BraidedCategorifiable` is defined |
+| `nearGroup_le_of_conjecture`, `rank2Ring_three_not_categorifiable`, `not_conjecture_of_nearGroup` | consequences of `Conjecture` | proved, but content-free (§11.1) |
+| `FusionRingData.ofPresentation`, `toPresentation`, `isBasedRing_toPresentation`, `ofPresentation_toPresentation`, `BasedRingMirror.sumBasis_eq_sum` | bridge to the repository kernel | proved |
+
+### 11.4 Bridge to `prototype/lean/BasedRing.lean`
+
+The repository kernel `BasedRing.lean` is Lean `v4.32.0`, core-only with no Mathlib. It defines `Presentation n` together with the Props `UnitAxiom`, `DualInvolution`, `Pairing`, `Associativity` (via `sumBasis`), `DualAntiMult`, `Frobenius`, `Axioms` and `IsBasedRing`. A decision procedure `checkAll_iff` makes generated `by decide` certificates imply `IsBasedRing`.
+
+The Lean file contains a namespace `BasedRingMirror`, a copy of those definitions. For this revision we compared the definition bodies against the kernel file as it stands at its last commit touching it (`dff3fc87`). They are textually identical, including `sumBasis := (List.ofFn f).foldl (· + ·) 0`; only doc comments differ. The bridge consists of:
+
+- `ofPresentation : IsBasedRing P → FusionRingData (Fin n)`;
+- `isBasedRing_toPresentation`, which shows every `FusionRingData (Fin n)` satisfies `IsBasedRing`, including the derived `DualAntiMult`;
+- a definitional round trip (`rfl`).
+
+**Scope and gaps.**
+
+- The bridge covers only index types `Fin n`. General `Fintype ι` rings need an explicit equivalence `ι ≃ Fin n`.
+- **No end-to-end example exists yet.** The missing chain is $\texttt{checkAll }P=\texttt{true}\Rightarrow\texttt{ofPresentation}\Rightarrow$ a budget certificate for one store ring, for example $\mathbb Z_3{+}3$. It needs either an `FPDim` witness for $P$ (exact $d$ in $\mathbb Q(\sqrt{21})$) or the integer trace certificate of §11.5, item 4.
+- The copy can drift. Until the files share a Lake project, either unify toolchains, or add a check (script or CI) that the `BasedRingMirror` bodies still equal `prototype/lean/BasedRing.lean`.
+- **Location.** The canonical copy of `MultiplicityBudget.lean` currently sits outside every git repository, in the campaign data directory. Where it should live, for example next to `prototype/lean/` after review, is a decision for the repository owners. It is not made here. No git repository was modified in producing this formalization or this revision.
+
+**Integration step.** Put both files in one Lake project on a common toolchain. That requires a Mathlib compatible with `v4.32.0` and possibly small lemma renames. Then delete `BasedRingMirror` and `import BasedRing`.
+
+### 11.5 Ordered lemma plan
+
+1. **Split Theorem H into named step lemmas and prove `violation_structure`.** Follow the short proof of §3.4:
+   - (H0) a violation gives $T<M-2$ (from `selfdual_slack_identity`);
+   - (H1) $K=B\setminus\{X\}$ is closed: $N_{ab}^X\ge1$ with $a,b\in K$ forces $T\ge d-1$;
+   - (H2) $Xc=N_{XX}^c\,X$ and $cX=N_{XX}^c\,X$ for $c\in K$ (reciprocity);
+   - (H3) $d_c=N_{XX}^c\in\mathbb N$, so $K$ is integral;
+   - (H4) the threshold via `rankOneExtension_budget_iff`/`lemmaG`;
+   - (H5) irrationality of $d_X$ and $D$, via Mathlib's `Irrational` API: a non-integral root of a monic integer quadratic is irrational.
+
+   Optionally add L3.14 (THM-A (A0): a non-scalar $Y\subset X^2$ gives $D-r\ge d^2+d-2$) as a separate lemma. The short proof does not need it. This removes all `sorryAx`.
+2. **`Nonempty (FPDim R)`, i.e. Perron–Frobenius existence.** The pinned Mathlib v4.24.0 has no Perron–Frobenius theorem. A `grep` of its sources finds only a TODO in `LinearAlgebra/RootSystem/GeckConstruction/Semisimple.lean`. Check newer Mathlib first. Without it, `∀ F : FPDim R` in `ConjectureFor` quantifies over a type not shown to be inhabited.
+3. **Collatz–Wielandt certificate lemmas.** Let $A=(N_{ab}^c)_{c,b}$ for fixed $a$. By reciprocity, $d$ is both a right eigenvector, $\sum_bN_{ab}^cd_b=d_ad_c$, and a left eigenvector, $\sum_cd_cN_{ab}^c=d_ad_b$, with eigenvalue $d_a$. Hence for any rational $v>0$:
+   - $Av\ge\lambda v$ implies $d_a\ge\lambda$, by pairing with the positive left eigenvector $d$;
+   - $Av\le\mu v$ implies $d_a\le\mu$.
+
+   This needs no irreducibility and makes per-ring budget and violation checks decidable over $\mathbb Q$.
+4. **`budget_of_trace_certificate` (F6).** $\sum_{c\neq1}\operatorname{tr}N_c\ge M^2+M-2\Rightarrow$ MB. With the kernel bridge this gives `by decide` budget checks for kernel-certified presentations, with no FP data.
+5. **A near-integral ring API** mirroring Dong–Schopieray Prop 3.3/3.4 (the two characters $\chi_\pm$; induced representations) and Thm 3.6. Include C3.10(2)–(4) (one non-integral element; tensor products).
+6. **A direct Galois proof of P3.5 (PW)**, via multiquadratic fields in Mathlib. This gives `budget_of_weaklyIntegral` independently of item 1.
+7. **Small-rank lists.** L3.11, C3.12, L3.14, P3.15(b), T3.16.
+8. **Replace `opaque Categorifiable`** by a concrete predicate: skeletal $N$ plus F-symbols over $\mathbb C$ satisfying the pentagon, triangle normalization and rigidity. This matches the autoTQFT N/F verifier's data. Prove invariance under based-ring isomorphism and closure under fusion subrings. Carry external theorems as **named hypotheses** (structure fields or explicit arguments), not as `axiom`: Ostrik rank 2, Ostrik arXiv:1309.4822 Thm 4.1, Larson Thm 4.11, Nikshych–Ostrik Thm A.6, Dong–Schopieray Lemmas 4.1 and 4.3 and Prop 4.10, and Izumi (C\* only). Then derive T3.19 and T3.20 as conditional theorems.
+
+---
+
+## 12. References
+
+URLs are given as supplied in the source material. Entries marked "no URL" were cited in that material without a link.
+
+1. P. Etingof, D. Nikshych, V. Ostrik, *On fusion categories*, Ann. of Math. 162 (2005) 581–642. https://arxiv.org/abs/math/0203060
+2. P. Etingof, S. Gelaki, D. Nikshych, V. Ostrik, *Tensor categories* (EGNO), AMS. Cited: Prop. 3.3.6, Prop. 4.14.6 (components of a faithful grading have equal FP dimension), Thm 5.3.12, Thm 7.16.6, Thm 9.1.4. No URL; theorem numbers not re-verified.
+3. V. Ostrik, *Fusion categories of rank 2*, Math. Res. Lett. 10 (2003) 177–183. https://arxiv.org/abs/math/0203255
+4. V. Ostrik, *Pivotal fusion categories of rank 3*, with Appendix by D. Nikshych and V. Ostrik, Mosc. Math. J. 15 (2015) 373–396. https://arxiv.org/abs/1309.4822
+5. V. Ostrik, *Remarks on global dimensions of fusion categories*. https://arxiv.org/abs/1804.08761
+6. V. Ostrik, *Introduction to fusion categories, II*, SLMath workshop lecture notes (note-taker's transcription). https://legacy.slmath.org/workshops/906/schedules/27876/documents/50401/assets/88332 Secondary source only (§4.2 item 2); the primary statement of the finiteness problem is ref. 8, §1.
+7. H. K. Larson, *Pseudo-unitary non-self-dual fusion categories of rank 4*, J. Algebra 415 (2014) 184–213. https://arxiv.org/abs/1401.1879
+8. A. Schopieray, *Categorification of integral group rings extended by one dimension*, J. London Math. Soc. 108 (2023) 1617–1641. https://arxiv.org/abs/2208.07319
+9. Z. Dong, A. Schopieray, *near-integral fusion categories* (Lemmas 3.2, 4.1, 4.3; Props 3.3, 4.4, 4.10). https://arxiv.org/abs/2407.15955
+10. J. Dong, H. Chen, Z. Wang (Dong–Chen–Wang), MR fusion categories (Thm 4.5, Lemma 6.1, Thm 6.3), J. Algebra 604 (2022). https://arxiv.org/abs/2109.08787
+11. D. E. Evans, T. Gannon, *Near-group fusion categories and their doubles*, Adv. Math. 255 (2014) 586–640. https://arxiv.org/abs/1208.1500
+12. M. Izumi, *A Cuntz algebra approach to the classification of near-group categories*, Proc. Centre Math. Appl. ANU 46 (2017) 222–343. https://arxiv.org/abs/1512.04288
+13. Z. Liu, S. Palcoux, J. Wu, *Fusion bialgebras and Fourier analysis*, Adv. Math. 390 (2021) 107905. https://arxiv.org/abs/1910.12059
+14. P. Etingof, D. Nikshych, V. Ostrik, *On a necessary condition for unitary categorification of fusion rings*. https://arxiv.org/abs/2102.13239
+15. P. Bruillard, S.-H. Ng, E. Rowell, Z. Wang, *Rank-finiteness for modular categories*, J. Amer. Math. Soc. 29 (2016) 857–881. https://arxiv.org/abs/1310.7050
+16. S. Gelaki, D. Nikshych, *Nilpotent fusion categories*. https://arxiv.org/abs/math/0610726
+17. C. Edie-Michell, M. Izumi, D. Penneys, *Classification of $\mathbb Z/2\mathbb Z$-quadratic unitary fusion categories*, Quantum Topol. 16 (2025) 493–568. https://arxiv.org/abs/2108.01564
+18. Y. Meng, Z. Yu, *Classification of some $\mathbb Z/2\mathbb Z\times\mathbb Z/2\mathbb Z$-quadratic fusion categories of rank 6* (Aug 2026 preprint). https://arxiv.org/abs/2608.06064
+19. P. Grossman, M. Izumi, *Infinite families of potential modular data related to quadratic categories*, Comm. Math. Phys. 380 (2020) 1091. https://arxiv.org/abs/1906.07397
+20. S.-H. Ng, E. C. Rowell, X.-G. Wen, *Classification of modular data up to rank 12*. https://arxiv.org/abs/2308.09670
+21. Z. Liu, *Yang–Baxter relation planar algebras*. https://arxiv.org/abs/1507.06030
+22. Z. Yu, *On the center of near-group fusion category of type $\mathbb Z_3+6$*. https://arxiv.org/abs/2312.12195
+23. T. Gannon, A. Schopieray, H. Yadav, *On Haagerup–Izumi fusion categories* (Sep 2026 preprint). https://arxiv.org/abs/2609.25185
+24. Z. Yu, Q. Zhang, *Realizing modular data from centers of near-group categories*. https://arxiv.org/abs/2412.20763
+25. J. Lim, *Noncommutative Minkowski integral inequality and a unitary categorification criterion for fusion rings* (Jan 2026). https://arxiv.org/abs/2601.13490
+26. G. Vercleyen, J. K. Slingerland, fusion-ring enumeration. https://arxiv.org/abs/2205.15637
+27. AnyonWiki fusion-ring database. https://github.com/anyonwiki/AnyonWikiDatabase
+28. AIM problem list "Classifying fusion categories". http://aimpl.org/fusioncat/2/
+29. P. Grossman, N. Snyder, Haagerup Morita class and Asaeda–Haagerup. https://arxiv.org/abs/1102.2631 and https://arxiv.org/abs/1202.4396
+30. P. Grossman, M. Izumi, N. Snyder, Asaeda–Haagerup Morita class. https://arxiv.org/abs/1501.07324
+31. P. Grossman, S. Morrison, D. Penneys, E. Peters, N. Snyder, extended Haagerup Morita class. https://arxiv.org/abs/1810.06076
+32. P. Grossman, M. Izumi. https://arxiv.org/abs/1501.07679
+33. M. Izumi, H. Tucker (extra-special near-groups). https://arxiv.org/abs/1908.01655
+34. Huang (odd-$N$ Haagerup–Izumi, Sep 2026 preprint). https://arxiv.org/abs/2609.15986
+35. Radchenko, Wheeler (non-unitary $\mathbb Z/n\times\mathbb Z/m$ near-groups, Sep 2026 preprint). https://arxiv.org/abs/2609.21892
+36. A. Schopieray, *Irrational braided generalized near-groups*, Canad. Math. Bull. (2023), doi:10.4153/S0008439523000334. https://arxiv.org/abs/2212.14009
+37. A. Schopieray, greedy fusion rings. https://arxiv.org/abs/2607.13126
+38. Z. Yu, generalized near-groups. https://arxiv.org/abs/2004.08735
+39. Alekseyev, Bruns, Palcoux, Petrov, integral modular data up to rank 13. https://arxiv.org/abs/2302.01613
+40. Liu, Palcoux, Ren, multiplicity-free fusion rings of rank $\le6$. https://arxiv.org/abs/2010.10264
+41. A. Kirillov Jr., V. Ostrik, ADE quantum subgroups. https://arxiv.org/abs/math/0101219
+42. Drinfeld, Gelaki, Nikshych, Ostrik (DGNO), braided fusion categories. https://arxiv.org/abs/0906.0620
+43. Davydov, Müger, Nikshych, Ostrik (DMNO), Witt group / étale algebras. https://arxiv.org/abs/1009.2117
+44. Huang, Kirillov, Lepowsky, conformal-embedding algebras. https://arxiv.org/abs/1406.3420
+45. D. Tambara, S. Yamagami (1998); P. Etingof, S. Gelaki, V. Ostrik (fusion categories of dimension $pq$, Cor. 7.4); J. Siehler; A. Masuoka (semisimple Hopf algebras of dimension 8); M. Izumi (Longo–Rehren II, 2001); M. Asaeda, U. Haagerup (1999). No URLs.
+46. J. E. Thornton, *Generalized near-group categories*, PhD thesis, University of Oregon (2012); Thm III.2.6 (near-group categories are spherical and $\phi$-pseudounitary), Thm IV.3.6 (generalized near-groups). https://scholarsbank.uoregon.edu/xmlui/bitstream/handle/1794/12450/Thornton_oregon_0171A_10446.pdf (read 2026-09-28; extract `scratch/lit/thornton_thesis_2012.txt`).
+47. P. G. Budinski, *Exotic fusion categories and their modular data*, MSc thesis, University of Alberta (2021). **Not obtained**; cited via Yu–Zhang, Ng–Rowell–Wen and Schopieray.
+48. Found by the 2026-09-28 searches but **not read**: arXiv:2509.06320 (Casimir number and formal codegree of Haagerup–Izumi fusion rings); arXiv:2507.07023 (integral Grothendieck rings up to rank 5); arXiv:2609.23559 (strictly weakly integral fusion categories of rank 6).
+49. Parallel campaign session tqft-mult-30 (untrusted research reports): experiments `budget-final-audit`, `budget-group-rings`, `budget-quantum-rings`, `budget-near-obstructions`, `budget-centre-reductions`, `budget-root-moments`.
+50. J. Siehler, *Braided near-group categories*. https://arxiv.org/abs/math/0011037
+51. J. E. Thornton, *On braided near-group categories*. https://arxiv.org/abs/1102.4640 (Prop. 1.4, Thm 1.5).
+52. D. Barter, C. Jones, H. Tucker, *Eigenvalues of rotations and braids in spherical fusion categories*, J. Algebra (2018), doi:10.1016/j.jalgebra.2018.08.011. https://arxiv.org/abs/1611.00071
+53. Campaign session tqft-mult-31 (untrusted research report): experiment `braided-gap-escalation` v0001/0001, run `tqft-mult-31-20260928-174926`; the source of the braided dimension gap conjecture (§5).
+54. V. Ostrik, *Pre-modular categories of rank 3*. https://arxiv.org/abs/math/0503564 (Thm 3.5 and the Remark after it).
+55. P. Bruillard, *Rank 4 premodular categories*. https://arxiv.org/abs/1204.4836 (Prop. 4.5, Thm 4.11).
+
+*Local artifacts.* All paths are under `<data>/work/multiplicity-budget/scratch/` unless stated otherwise. Here `<data>` is the campaign's machine-local data directory.
+
+- Exact re-check of every slack in this report: `report-check/slack_table.py`. Independent referee re-check: `referee-report/indep_check.py`. Theorem H pre-screen: `referee-report/thmH_test.py`.
+- This revision: `report-revise/revision_checks.py` (new numbers), `report-revise/dup_check.py`, `dup_check2.py`, `dup_check3.py` (distinctness of the session-28 double rings, using `dpr_regen.py`, a copy of the session-28 method code that returns $N$), and the recorded outputs `report-revise/*_output.txt`: the axiom audit, `lake build`, `indep_check`, `slack_table` and `revision_checks`.
+- Ring-core proofs and enumerations: `lemmas.py`, `fring.py`, `enum_rings.py`, `check_rkm.py`, `near_group_grid.py`, `weakly_integral_check.py`, `structure_check.py`.
+- Near-group proofs: `ng_exact.py`, `enum.c`, `ng-rank-agent/`.
+- Equivalent forms and physics: `equiv-forms/`.
+- Referee scripts: `referee_ringcore/`, `referee-ringcore/`, `referee-ng/`, `referee-logic-ng/`, `referee-logic-forms/`, `referee-forms-physics/`, `referee-forms-physics-v2/`.
+- Hunts: `nearquad/`, `lie.py` with `qg_out/` and `ca_out/`, `aw_*.py`/`vs_*` outputs, `hunter-cx/`.
+- Literature extracts: `*.txt`, `lit/`, `litcheck/`.
+- Session-28 audit: `<data>/work/dsh-runs/tqft-mult-28-20260928-162533/method-experiments/budget-campaign-audit` and `.../budget-near-group-controls`. The session-30 experiments are under `<data>/work/dsh-runs/tqft-mult-30-20260928-170255/method-experiments/`.

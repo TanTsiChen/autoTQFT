@@ -817,3 +817,23 @@ was established. Here SURVIVES means unresolved after a nontrivial test.
 Two complete degenerate (non-modular) rank-4 braided presentations (123 F,
 15 R) PROVED and compare DISTINCT. They are not modular, and their global
 identity was not computed.
+
+### Prior-art check for sessions 19 and 24
+
+A web search after session 24 (only a few queries, not a full review) scopes
+the claim. The anyon content is known. Z3+3 is the category of modules of
+A = 1 + X in G2 level 3 (the conformal embedding G2_3 in E6_1), so
+Z(Z3+3) = G2_3 x E6_1^rev, whose modular data equal those of G2_3 x A2_1. This
+matches session 19. Evans and Gannon computed near-group doubles
+(arXiv:1208.1500), and arXiv:2308.10673 uses the embedding. The twists agree:
+the 7-dimensional representation of G2_3 has h = 2/7 = 6/21 and the adjoint
+has h = 4/7 = 12/21. String-nets with vertex multiplicity spaces and
+tube-algebra excitation theory are also established (Lin, Levin and Burnell;
+Christian, Green, Huston and Penneys, JHEP 09 (2023) 055; arXiv:2405.17379;
+arXiv:2608.05071).
+
+No explicit worked lattice model was found for any near-group with m >= 2, and
+none built from exact multiplicity F with exact certification. Hahn and Wolf's
+generalization is multiplicity-free. A priority claim still needs three
+further checks: the explicit half-E6 F-symbols of Hagge and Hong, the Anyonica
+database, and extended-string-net examples.

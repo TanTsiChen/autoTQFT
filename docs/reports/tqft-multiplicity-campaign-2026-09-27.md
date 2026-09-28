@@ -1353,6 +1353,97 @@ premises are checked against primary texts.
 Evidence: `method-experiments/odd-prime-galois-closure/v0001/experiments/0001`
 and `method-experiments/last-slot-galois-replay/v0001/experiments/0001`.
 
+## Session 38 (2026-09-29): the near-group chain against real centres
+
+Run `tqft-mult-38-20260929-003814`, 12 of 12 slots, exit 0. The brief asked
+the session to test every intermediate claim of the session-33/35/37 chain
+against the Drinfeld centres of near-group categories that exist, and to
+write a referee-grade proof.
+
+- **Validation.** No mismatch was found in the correctly scoped chain.
+
+  | Category, data | Claims checked | Result |
+  |---|---|---|
+  | C3+3, both orientations | inventory, all three lifts, twists, Galois vacuum; R1 = R2 = (-1 +- sqrt(-7))/2; nu2 = 1 | match |
+  | C5+5, C3^2 datum | same checks; (R1, R2) = (-2, -2); nu2 = 1 | match |
+  | C5+5, both C9 data | same checks; (R1, R2) = (1, 1); nu2 = 1 | match |
+  | C3+6, both orientations | WZW / local-module reconstruction; (R1, R2) = (-2 +- 4i, -2); nu2 = 1 | match; the odd-exponent step does not apply |
+
+  For C3+3 and C5+5 the session regenerated Izumi's Cuntz data and computed
+  every endpoint rotation spectrum. The exact eigenspace dimensions matched
+  the reconstructed twist tables. At k = 1 the value nu2(rho) = 1 = k is what
+  Theorem 4.4's elimination predicts.
+- **Qualifications.**
+  - Asserting nu2 = k without the odd-exponent hypothesis is false. For
+    C3+6, nu2 = 1 while k = 2, because its twist exponent is 12.
+  - For R(C5, 15), the inventory 5[1] + 5[1+3d] + 10[2+3d] is only the
+    mixed part. The argument forces 100[d] as well.
+  - The lifting lemma proves injectivity, not surjectivity. Full lifting for
+    R(C5, 15) is proved separately.
+  - Signed Galois symmetry of the normalized S-matrix is an extra standard
+    dependency of the inventory chain. Theorem 4.4 does not use it.
+- **Referee-grade proof.** A 25 KB self-contained proof proposal is in
+  `method-experiments/referee-chain-report/v0002/experiments/0001`. It covers
+  R(C5, 15) and the odd-prime, odd-k generalization under the lifting
+  hypothesis, with explicit modular-data formulas and exact computations.
+- **Gaps.** The full off-diagonal binding of S to the Cuntz data was not
+  completed. Yu's identification of the centre and the Evans-Gannon formula
+  locators were not retrieved independently.
+
+## Session 39 (2026-09-29): odd-order near-groups with odd k
+
+Run `tqft-mult-39-20260929-003815`, 12 of 12 slots, exit 0. The brief asked
+for a uniform proof of central lifting and an attack on even k. The session
+found a stronger route that needs no lifting at all.
+
+- **Theorem (report Theorem 4.4).** For a group G of odd order n and odd
+  k >= 3, no pseudo-unitary fusion category has the near-group ring
+  R(G, kn). The main workflow checked the proof line by line. It has not
+  been refereed. The proof:
+  1. Sum the Ng-Schauenburg indicator formula over the central simples Z,
+     with F(Z) = sum_g u g + b rho and a = sum_g u. This gives
+     A_j + d B_j = D sum_g nu_j(g) and B_j + d C_j = D nu_j(rho), where
+     (A_j, B_j, C_j) are the theta^j-weighted sums of (a^2, ab, b^2).
+  2. Since n is odd, sum_g nu_j(g) = 1 for j = 1, 2.
+  3. D D' = n^2 (n k^2 + 4) is odd, so by the Cauchy theorem the twist
+     exponent is odd. Also n(n k^2 + 4) = 5 mod 8, so the Galois
+     automorphism sigma_2 squares every twist and sends d to d'.
+  4. Eliminating gives B_2 = B_1 = nk, C_1 = k d' and C_2 = k d, hence
+     nu_2(rho) = k. Self-duality forces nu_2 = +-1, so k = 1.
+
+  The main workflow added two observations. The argument extends to any
+  spherical structure, because odd-order invertibles have dimension 1 and
+  the proof is symmetric in d and d'. It also needs no Dong-Lin-Ng
+  rationality: work in Q(zeta_M) with M = lcm(N, |s|) odd.
+
+  The theorem agrees with every known case:
+  - k = 1 gives nu_2 = 1;
+  - n = 1 recovers Ostrik's rank-2 theorem;
+  - it agrees with Larson for C3 and with Schopieray for C7 at odd k;
+  - it leaves Z3+6 (k = 2) untouched.
+
+  New cases include C5 at every odd k and C3 x C3 at k = 3. For odd k it
+  supersedes the inventory arguments of sessions 33, 35 and 37.
+- **Even k and even |G| (proposer-level, not checked in-house).** A coupled
+  quadratic-trace bound over all conductors gives proposed contradictions in
+  every retained branch for these rings:
+  - R(C3, 12), which Larson already excludes, as a consistency check;
+  - R(C5, 20), where the weighted root mass needed is 203 against 202
+    available;
+  - R(C7, 28);
+  - R(C4, 16);
+  - R(C6, 18), in both the full-C6 branch and the 42 fermionic inventories.
+
+  R(C3, 6) survives, as it must, and R(C5, 10) is unresolved.
+- **Successor ideas.** Classify even-k inventories uniformly without
+  assuming lifting. The virtual object 2 rho - k sum_g g cancels every mixed
+  type with 2b = ka.
+
+The elimination in steps 3-4 is Lean-checked as `nearGroup_indicator_core`,
+with the categorical inputs as hypotheses.
+
+Evidence: `method-experiments/independent-moment-proof-audit/v0001/experiments/0003`.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in
@@ -1398,3 +1489,11 @@ R(C_p, kp) (odd primes p <= 47) and of R(C4, 12). The main workflow then
 checked the four cited theorems (Ostrik, Ng-Schauenburg, Dong-Lin-Ng,
 Bruillard-Ng-Rowell-Wang) in primary texts. The derivations built on them
 await specialist review.
+
+Session 39 then found a short uniform proof: for a group of odd order n and
+odd k >= 3, no pseudo-unitary (indeed spherical) category has the ring
+R(G, kn) (report Theorem 4.4). It uses only the indicator formula, the Cauchy
+theorem and one Galois automorphism, and its algebraic core is Lean-checked.
+Session 38 validated the underlying moment calculations on the real centres
+of C3+3, C5+5 and C3+6. For near-groups, only even k and even |G| remain
+open.

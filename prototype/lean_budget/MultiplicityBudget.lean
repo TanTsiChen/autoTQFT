@@ -52,6 +52,9 @@ the rank-2 ring `X^2 = 1 + 3X` violates it (`rank2Ring_budget_iff`).
    `nearGroupRing_budget_iff : budget ↔ m ≤ 2 |G|`; `rank2Ring l = R(1,l)` with
    `rank2Ring_budget_iff : budget ↔ l ≤ 2`.
 7. Conditional consequences of `Conjecture` (`nearGroup_le_of_conjecture`, ...).
+8. The algebraic core of report Theorem 4.4 (odd-order near-groups with odd `k`):
+   `nearGroup_indicator_core` and `nearGroup_k_eq_one_of_indicator`. The categorical and
+   number-theoretic inputs (indicator formula, Cauchy theorem, `σ₂(d) = d'`) are hypotheses.
 
 **Status.** Every declaration is proved; the file contains no `sorry`. This
 includes the full classification of violators `FPDim.violation_structure` (report
@@ -1319,5 +1322,63 @@ theorem ofPresentation_toPresentation {n : ℕ} (R : FusionRingData (Fin n)) :
     ofPresentation R.toPresentation R.isBasedRing_toPresentation = R := rfl
 
 end FusionRingData
+
+
+/-! ### Odd-order near-groups: the algebraic core of Theorem 4.4 (session 39) -/
+
+/-- **Algebraic core of Theorem 4.4** (odd-order near-groups, odd `k`). The categorical
+inputs enter as hypotheses: `d, d'` are the roots of `x^2 = n + n k x` (in the field `K`
+of values of the centre's twists and dimensions), `D = n + d^2`, `σ` is the Galois
+automorphism squaring the twists and exchanging `d, d'`, and the Ng–Schauenburg indicator
+equations `A_j + d B_j = D` (`j = 1, 2`), `B_1 + d C_1 = 0`, `B_2 + d C_2 = D ν` hold with
+`σ (A₁, B₁, C₁) = (A₂, B₂, C₂)`. Then `ν = k`, i.e. `ν₂(ρ) = k`. -/
+theorem nearGroup_indicator_core {K : Type*} [Field K] (σ : K ≃+* K) (n k : ℕ)
+    (d d' A₁ B₁ C₁ A₂ B₂ C₂ ν : K)
+    (hd : σ d = d') (hd' : σ d' = d)
+    (hsum : d + d' = n * k) (hprod : d * d' = -n) (hne : d ≠ d')
+    (hD0 : (n : K) + d ^ 2 ≠ 0) (hd0 : d ≠ 0)
+    (hA : σ A₁ = A₂) (hB : σ B₁ = B₂) (hC : σ C₁ = C₂)
+    (e1 : A₁ + d * B₁ = n + d ^ 2) (e2 : A₂ + d * B₂ = n + d ^ 2)
+    (f1 : B₁ + d * C₁ = 0) (f2 : B₂ + d * C₂ = (n + d ^ 2) * ν) :
+    ν = k := by
+  have e1' : A₂ + d' * B₂ = n + d' ^ 2 := by
+    have := congrArg σ e1
+    simpa [map_add, map_mul, map_pow, map_natCast, hA, hB, hd] using this
+  have hB2 : B₂ = n * k := by
+    have hsub : d - d' ≠ 0 := sub_ne_zero.mpr hne
+    apply mul_left_cancel₀ hsub
+    linear_combination e2 - e1' + (d - d') * hsum
+  have hB1 : B₁ = n * k := by
+    apply σ.injective
+    rw [hB, hB2, map_mul, map_natCast, map_natCast]
+  have hC1 : C₁ = k * d' := by
+    apply mul_left_cancel₀ hd0
+    linear_combination f1 - hB1 - (k : K) * hprod
+  have hC2 : C₂ = k * d := by
+    rw [← hC, hC1, map_mul, map_natCast, hd']
+  apply mul_left_cancel₀ hD0
+  linear_combination -f2 + hB2 + d * hC2
+
+/-- Corollary of `nearGroup_indicator_core`: since `ρ` is self-dual, `ν₂(ρ) = ±1`, so `k = 1`
+(report Theorem 4.4, whose remaining inputs -- the indicator formula, the Cauchy theorem and
+`σ₂(d) = d'` for `n(nk^2+4) ≡ 5 mod 8` -- are categorical or number-theoretic and are
+hypotheses here). -/
+theorem nearGroup_k_eq_one_of_indicator {K : Type*} [Field K] [CharZero K] (σ : K ≃+* K)
+    (n k : ℕ) (d d' A₁ B₁ C₁ A₂ B₂ C₂ ν : K)
+    (hd : σ d = d') (hd' : σ d' = d)
+    (hsum : d + d' = n * k) (hprod : d * d' = -n) (hne : d ≠ d')
+    (hD0 : (n : K) + d ^ 2 ≠ 0) (hd0 : d ≠ 0)
+    (hA : σ A₁ = A₂) (hB : σ B₁ = B₂) (hC : σ C₁ = C₂)
+    (e1 : A₁ + d * B₁ = n + d ^ 2) (e2 : A₂ + d * B₂ = n + d ^ 2)
+    (f1 : B₁ + d * C₁ = 0) (f2 : B₂ + d * C₂ = (n + d ^ 2) * ν)
+    (hν : ν = 1 ∨ ν = -1) : k = 1 := by
+  have h := nearGroup_indicator_core σ n k d d' A₁ B₁ C₁ A₂ B₂ C₂ ν hd hd' hsum hprod hne hD0
+    hd0 hA hB hC e1 e2 f1 f2
+  rcases hν with h1 | h1
+  · rw [h1] at h; exact_mod_cast h.symm
+  · rw [h1] at h
+    have : (k : K) + 1 = 0 := by rw [← h]; ring
+    exact absurd this (by exact_mod_cast Nat.succ_ne_zero k)
+
 
 end AutoTQFT

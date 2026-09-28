@@ -907,3 +907,37 @@ examples for a fixed group is open. The near-group case of the law would
 therefore bound an open quantity; it is a conjecture, not a result. Izumi's
 Theorem 12.17 (twisted crossed products giving m = 2^s |G/H|) is the natural
 place to look for a counterexample with s >= 2.
+
+## Session 27 (2026-09-28): are near-group centres Lie-theoretic?
+
+Run `tqft-mult-27-20260928-160505`, 9 of 10 slots, exit 0. Session 19 matched
+Z(Z3+3) with G2_3 x A2_1 by modular data. This session tested the guess that
+Z(Z_n + n) is a Lie-theoretic modular category times a pointed Z_n factor. It
+generated the near-groups with the session 18 Izumi generator and computed the
+centres through the session 24 tube algebra. The counts below are positive
+Izumi-source orbits under Aut(Z_n), not categorical equivalence classes.
+
+| n | Source orbits | Centre rank | Rotation order | Verdict |
+|---|---|---|---|---|
+| 2 | 2 | 10 | 12 | unresolved (the lead is a condensation of SU(2)_10 x Spin(5)_1^rev by 1 + (10, vector), not a direct product) |
+| 3 | 2 | 18 | 21 | unresolved reproduction of the G2_3 x A2_1 lead |
+| 4 | 2 | 28 | 32 | no match in the searched range |
+| 5 | 3 | 40 each | 15, 45, 45 | no match in the searched range |
+
+For n = 4, both computed pointed sectors have radical {0, 2}. Given the source
+premises, that obstructs any modular rank-4 pointed direct factor. For n = 5
+the pointed sectors are nondegenerate, with central charges 0, 4 and 4 mod 8.
+
+The sieve covered types A1 to A8, B2 to B8, C2 to C8, D4 to D8, E6 to E8, F4
+and G2 at levels 1 to 32. It included every rank-compatible product with the
+required pointed factor and all independent Galois dimension images, over
+1,024 family-level screens. The remaining rank-7 and rank-8 products fail exact
+dimension conditions. That is an exclusion by necessary invariants, not a full
+S,T comparison and not a nonexistence proof.
+
+The full centre S,T stayed unresolved: a name-shadowing bug hit the control
+slot, and the corrected runs failed the primitive-projector count check. For
+n = 3, generated Weyl data pass the extension and dimension tests for
+A = 1 + V(1,1) in G2_3: dim A = d + 2, local modules of dimension 3, and
+c(G2_3) = c(E6_1) = 6. The guess in its literal pointed-product form is
+disfavoured for n >= 4. Condensation-based Lie constructions remain open.

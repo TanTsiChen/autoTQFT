@@ -13,6 +13,18 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
+### Public test-owner baseline — 2026-09-28
+
+Theory locally receives published main `c802a207` / PR #97 over `74b8ad4c`;
+see the [combined-source qualification](common-test-selection-2026-09-28.md#theory-receiving-on-the-later-refactoring-base).
+The common matrix entry selects the existing complete NF/NFR method consumer
+instead of adding a parallel fixture. All 61 selected public checks pass;
+specialized controls and later theory implementations remain available and
+unchanged. The receiving commit is the merge introducing this section on
+`refactor/theory-matrix-closeout-20260922`. This does not independently accept
+the later theory deltas below, or qualify their remote publication. Other
+unmerged storage/numerical branches are not included.
+
 ### Toric completed-proof delta — 2026-09-28
 
 The [toric parameter repair](p1r-release-target-review-2026-09-21.md#recorded-toric-parameters-not-release-locks--2026-09-28)

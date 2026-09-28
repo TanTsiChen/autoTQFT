@@ -1,5 +1,4 @@
 # Optional bounded low-energy ED consumer; base dependencies remain in requirements.txt.
-psutil==7.2.2
 # Configure real-double and complex-double PETSc/SLEPc builds before installing
 # these bindings; see docs/INSTALL_AND_OPERATE.md. A single scalar build cannot
 # qualify both Hamiltonian types by casting them to the installed arithmetic.

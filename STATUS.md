@@ -34,7 +34,14 @@ the [roadmap](docs/ROADMAP.md#sustained-execution-and-self-review) owns next wor
 
 ## Current code state
 
-The shared published baseline is main `5ff726a2` (PR #96 after PRs #87–#92).
+The shared published baseline is main `c802a207` (PR #97 after PR #96).
+Its [common scientific test selection](docs/reports/common-test-selection-2026-09-28.md#theory-receiving-on-the-later-refactoring-base)
+is received locally with the later theory implementation preserved. The common
+matrix entry uses the existing complete NF/NFR coherence/feedback/lattice
+consumer; no second matrix handoff fixture is retained. All 61 selected public
+controls pass without skips, after installing the declared base `psutil`
+dependency. This is affected receiving, not full G0/G1 or acceptance of the
+unpublished theory delta by another owner.
 PR #96 closes #93/#94: empty optional research selections are absent, and
 bounded native failure causes reach validation and method feedback without
 becoming mathematical refutations. Its reviewed head `1ce9d26b` passed ordinary
@@ -45,7 +52,7 @@ also passes on that published tree: diagnosed optional-input failure, model
 revision, full proof and read-only task/worker receiving. It uses rank two
 with maximum multiplicity one, not a new high-multiplicity qualification.
 The original rank-15 campaign was not rerun.
-The local source `4012156e` contains later qualified but not independently
+The local theory source through `74b8ad4c` contains later qualified but not independently
 received theory work; this is not a whole-head scientific qualification.
 [Receiving](#receiving-and-shared-baseline) records the precise boundary.
 Current implementation includes complete matrix method inputs and retained
@@ -73,8 +80,10 @@ changing predicates or original data. Independent receiving remains due.
 [Matrix research controls](docs/reports/p1r-release-target-review-2026-09-21.md#matrix-research-assurance-responsibilities--2026-09-28)
 now separate ordinary genuine-multiplicity NF/NFR and coherence-sensitive
 counterexamples from optional coefficient/splitting/reuse qualification, using
-one shared test consumer. The old cases remain; this changes neither production
-acceptance nor gate selection and does not establish high-rank cost or model advantage.
+one shared test consumer. The ordinary common gate now selects that matrix
+consumer; coefficient/splitting/reuse controls remain available through the
+full program regressions. Production acceptance is unchanged, and this does
+not establish high-rank cost or model advantage.
 
 Method output now has [one complete-input admission owner](docs/reports/method-development-loop-2026-09-17.md#assembly-delegates-complete-admission--2026-09-27):
 the helper preserves supplied tables, including explicit unit entries, instead
@@ -128,11 +137,14 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **448 executable sources /211,973 lines**, including
-tests, against **300 /120,000**. The outstanding **148-file /91,973-line** gap has no
+The current census is **448 executable sources /212,137 lines**, including
+tests, against **300 /120,000**. The outstanding **148-file /92,137-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
-labels nor this status contraction closes physical P1-R.
+labels nor this status contraction closes physical P1-R. Receiving PR #97 adds
+164 executable lines for shared test selection/controls; reusing the theory
+matrix consumer avoids its additional 67-line parallel fixture. That avoided
+duplication is not a reduction from the preceding theory source.
 
 The [complete matrix-comparison operation](docs/reports/p1r-release-target-review-2026-09-21.md#one-complete-proved-parent-matrix-operation--2026-09-28)
 now owns runtime observation, decision and serialized-certificate replay in one

@@ -1070,6 +1070,31 @@ It proves only the fixed development gate at the checked tree. It does not run
 every claim-scoped experiment or mint a scientific milestone. Stronger G2--G6
 checks are selected explicitly by the claim being changed or released.
 
+To run the common checks plus the complete Worker and method-development
+regressions:
+
+```sh
+./scripts/prepush_suites.sh --theory-regressions
+```
+
+This expands the two mixed program modules; it does not run every theory
+constructor, completion/identity campaign or release qualification. The
+existing focused interface remains available after loading the environment:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m unittest -v autotqft.dshworker_test \
+  autotqft.search.programs.method_development_test
+```
+
+The same unittest interface accepts a class or individual test ID. Choose
+additional mathematical, numerical and real CLI/DSH controls from the changed
+proposition and consumers under the
+[selection rules](REPOSITORY_GOVERNANCE.md#gate-applicability-contract).
+Do not infer full theory or agent qualification from a common-gate pass.
+The common job-lifetime controls use `tmux` and the shared resource-observation
+dependency `psutil`, now pinned in `requirements.txt`. They do not require
+the optional PETSc/SLEPc or TeNPy methods.
+
 ### Lattice definition interpretation
 
 The v2 format and public functions are documented in the
@@ -2163,8 +2188,8 @@ not require it. Configure each job's standard numerical thread environment
 before importing its libraries, as for ED. The numerical research tools select
 finite DMRG explicitly; they do not switch methods automatically.
 
-For C-connected ED/DMRG research, the pool's Python also needs the pinned
-`psutil` dependency from `requirements-numerical.txt`. Iterative ED additionally
+For C-connected ED/DMRG research, the pool's Python needs the base dependencies
+in `requirements.txt`, including pinned `psutil`. Iterative ED additionally
 needs its qualified real-double and complex-double PETSc/SLEPc bindings.
 Install these into the selected runtime before creating the pool; the MPS
 requirements alone provide the finite tensor-network method, not that complete

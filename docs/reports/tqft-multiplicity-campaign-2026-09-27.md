@@ -837,3 +837,33 @@ none built from exact multiplicity F with exact certification. Hahn and Wolf's
 generalization is multiplicity-free. A priority claim still needs three
 further checks: the explicit half-E6 F-symbols of Hagge and Hong, the Anyonica
 database, and extended-string-net examples.
+
+## Session 26 (2026-09-28): card drawing, deck C, TQFT data as a code
+
+Run `tqft-mult-26-20260928-160319`, 16 of 16 slots, exit 0. The deck treated
+the pentagon and hexagon equations as an error-correcting code whose codewords
+are categories. It drew eleven cards and established no new method.
+
+- **Crossover.** Splice F from two categories on one fusion ring, then repair.
+  The tested repair returns to the recipient, so it reduces to the identity.
+- **Code distance.** Survives with the minimum unresolved. Erasures were
+  recovered for S3 and A4 (4 and 12 coordinates), but only calibration bounds
+  were obtained.
+- **Braiding-only decoding.** Survives, unresolved. On A4 at multiplicity 2,
+  an R-preserving gauge changes 540 F entries, so uniqueness after full gauge
+  fixing is open.
+- **Reduces:** syndrome walk (a fixed complement pins one basin),
+  potential-data decoding (on the ring rho^2 = 1 + 2 rho, all eight sign
+  choices fail the trace gate), compression, neighbour learning, invariant
+  hashing (standard braid invariants), evolutionary mutation (uniform
+  arithmetic mutation is Galois conjugation) and active queries.
+- **Belief-propagation repair.** Survives as scoped repair. It rebuilt four
+  blocks (16 coordinates) of D^omega1(A4), including a nonidentity electric
+  block. Emission took 0.81 s and verification 80.7 s, and the result PROVED.
+
+Five complete presentations PROVED: three A4 controls and two decoded outputs.
+Both decoded outputs are EQUIVALENT to omega1, DISTINCT from the untwisted and
+omega2 controls, and EQUIVALENT to each other. The observed recombination is
+therefore projection onto the recipient, not a torsor or zesting jump. A
+diagnostic correction: the nontrivial A4 twists needed relabelling to share a
+ring with the untwisted control, so no three-parent splice was assumed.

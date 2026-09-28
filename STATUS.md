@@ -1,6 +1,6 @@
 # Project status
 
-Theory qualification reviewed: 2026-09-27; other-owner scopes retain their
+Theory qualification reviewed: 2026-09-28; other-owner scopes retain their
 recorded sources. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
@@ -63,9 +63,12 @@ also qualifies exact-decision failure handling and mathematical fibre replay
 without locking historical search counters. The packet retains each change's
 checks; there is no claim that one gate qualified all later commits. The later
 [near-group identity correction](docs/reports/theory-scientific-architecture-review-2026-09-25.md#source-bound-near-group-identity--2026-09-27)
-requires the archive's source to be the source bound by its complete proof,
-not merely consistent generation metadata. Original complete data and scoped
-worker partitions remain unchanged; this correction is independently unreceived.
+binds source identity to the complete proof, not generation metadata. The
+following [ordinary-proof replacement](docs/reports/p1r-release-target-review-2026-09-21.md#one-retained-near-group-proof--2026-09-27)
+retires the dedicated generation/archive protocol: one proof retains complete
+source and N/F; identity owns the source view and finite partition. Complete
+native, original high-multiplicity and actual worker controls pass without
+changing predicates or original data. Independent receiving remains due.
 
 Method output now has [one complete-input admission owner](docs/reports/method-development-loop-2026-09-17.md#assembly-delegates-complete-admission--2026-09-27):
 the helper preserves supplied tables, including explicit unit entries, instead
@@ -119,9 +122,9 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-After the source-bound identity repair, the census is **450 executable sources
-/212,824 lines**, including tests, against **300 /120,000**. The outstanding
-**150-file /92,824-line** gap has no
+After the near-group ordinary-proof replacement, the census is **449 executable
+sources /212,442 lines**, including tests, against **300 /120,000**. The outstanding
+**149-file /92,442-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.
@@ -136,7 +139,8 @@ Qualified cuts include the complete normal-gauge constructor, scalar/refinement
 and set-claim protocols, modular projection/stream ownership, the orphaned
 witness sweep, the independent C6 request, the
 [single refinement representation boundary](docs/reports/p1r-release-target-review-2026-09-21.md#one-refinement-representation-boundary--2026-09-27),
-[direct quantum-group construction data](docs/reports/p1r-release-target-review-2026-09-21.md#direct-quantum-group-construction-data--2026-09-27), and
+[direct quantum-group construction data](docs/reports/p1r-release-target-review-2026-09-21.md#direct-quantum-group-construction-data--2026-09-27),
+[ordinary near-group proof retention](docs/reports/p1r-release-target-review-2026-09-21.md#one-retained-near-group-proof--2026-09-27), and
 [direct reviewed source interpretation](docs/reports/p1r-release-target-review-2026-09-21.md#direct-reviewed-source-interpretation--2026-09-27). Their
 [replacement evidence](docs/reports/p1r-release-target-review-2026-09-21.md)
 and linked reports retain complete consumers, original reads and net counts;

@@ -50,13 +50,16 @@ distinctness or recreate a missing candidate/construction join. This is not
 general resume. See the [public handoff contract](../docs/design/category-proposal-input.md).
 
 For a supplied complete exact cyclic near-group source,
-`autotqft.evidence.cyclic_near_group.run` and `reopen` join full matrix N/F,
-the same closed-object proof owner and Python Corollary-5 source identity.
+`autotqft.completion.cyclic_near_group.complete` emits unverified full matrix
+N/F. Ordinary `verification.closed_object` verifies and retains it with the
+source; `identity.cyclic_near_group` reads the proved source and finite orbit
+or partitions an explicit selection. There is no second near-group archive.
 Its fusion-only scoped identity is not scalar SP2 or unrestricted GL. See the
 [operator commands](../docs/INSTALL_AND_OPERATE.md) and
 [consumer qualification](../docs/reports/cyclic-matrix-public-consumer-2026-09-08.md).
-This is also the fresh Z5 route. Obsolete Z5 workflow readers use their
-producing Git revision, not a second current verification module. General C7
+This is also the fresh Z5 route. Old near-group archives supply their original
+`verification` child; obsolete outer/Z5 workflow readers use their producing
+Git revision, not a second current verification module. General C7
 and selected partitions remain distinct from the Corollary-5 source identity.
 
 `autotqft.search.pointed_quadratic` shares one exact finite-abelian

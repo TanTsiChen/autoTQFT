@@ -401,7 +401,7 @@ def read_matrix_partition(run_root, candidate_record_ids, categorical_profile,
         representatives.setdefault(subject_key, (key, proof))
     source_partition = None
     if identity_method == "near_group_source" and len(representatives) > 1:
-        from autotqft.evidence.cyclic_near_group import selected_source_partition
+        from autotqft.identity.cyclic_near_group import selected_source_partition
         selected = [dict(subject=p.receipt["body"]["subject"],
             parent_receipt=RECEIPT.document_reference(p.receipt)) for _, p in representatives.values()]
         source_partition = selected_source_partition(selected, [p for _, p in representatives.values()])

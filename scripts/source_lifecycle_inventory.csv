@@ -60,8 +60,6 @@ prototype/autotqft/dshworker_test.py,claim-scoped
 prototype/autotqft/evidence/__init__.py,live-core
 prototype/autotqft/evidence/agent_run.py,claim-scoped
 prototype/autotqft/evidence/category_contract.py,live-core
-prototype/autotqft/evidence/cyclic_near_group.py,live-core
-prototype/autotqft/evidence/cyclic_near_group_test.py,claim-scoped
 prototype/autotqft/evidence/exact_json.py,live-core
 prototype/autotqft/evidence/exact_json_test.py,claim-scoped
 prototype/autotqft/evidence/files.py,live-core
@@ -235,6 +233,7 @@ prototype/autotqft/verification/__init__.py,live-core
 prototype/autotqft/verification/based_ring.py,live-core
 prototype/autotqft/verification/closed_object.py,live-core
 prototype/autotqft/verification/cyclic_near_group.py,live-core
+prototype/autotqft/verification/cyclic_near_group_test.py,claim-scoped
 prototype/autotqft/verification/environment.py,live-core
 prototype/autotqft/verification/independent_based_ring.py,live-core
 prototype/autotqft/verification/independent_scalar_c6.py,live-core

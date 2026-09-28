@@ -547,22 +547,23 @@ records the theory co-review, counterexample and public consumers. The
 positive-cup default and historical outputs remain unchanged. Neither profile
 selects a numerical study or turns a conditional prediction into a measurement.
 
-Complete cyclic matrix N/F now has its own public theory read boundary:
-`autotqft.evidence.cyclic_near_group.inspect_retained_result`. It returns original
-source/spec/generation bytes, the positive fusion receipt, explicit completeness
-and basis conventions, and its scoped finite source orbit. The orbit source
-must be the source bound by the positive complete source/F theorem, not just
-a separately consistent generation record. A supplied cyclic
-map is checked against every N coefficient before exposing an
-`invertible_objects` group; the noninvertible object remains outside it. This
-does not assert a grading, categorical action, microscopic symmetry or a
-positive metric. The `inspect` CLI renders the same complete input as JSON.
+Complete finite-abelian near-group N/F uses the same retained closed-object
+proof and category exporter as other complete inputs. The proof already binds
+the original exact source, complete N/F, conventions and verification evidence;
+there is no separate generation receipt or near-group archive to receive.
+`identity.cyclic_near_group.inspect_source_parent(execution)` additionally
+returns the original theorem-bound source, its scoped finite orbit and an
+`invertible_objects` coordinate map checked against every N coefficient when
+available. The noninvertible object is outside that map. This read-only view
+does not add a physical symmetry, positive metric or global identity claim.
+An ordinary positive pentagon proof without the source theorem is insufficient
+for this view, but remains a usable complete category input.
 
-The cyclic source-orbit archive keeps its own provenance-aware reader. Its
-`verification` child can separately supply a complete primary N/F input through
-the general exporter, but that bare proof does not carry the surrounding cyclic
-source orbit or construction metadata. Receiving the richer archive remains an
-explicit full-chain integration; it is not implied by primary-proof support.
+Old source-orbit archives remain unchanged: pass their `verification` child
+to these ordinary readers. Their retired outer protocol remains recoverable
+at its producing revision, not through a compatibility dispatcher. The general
+exporter keeps identity `not_computed`; using the separate source view or a
+finite source partition in a downstream task requires explicit receiving.
 External-native records likewise need their qualified provenance-aware read
 boundary. Do not coerce them into finite-symmetry parameters. In particular,
 external field validation alone must not become complete N/F/R qualification,

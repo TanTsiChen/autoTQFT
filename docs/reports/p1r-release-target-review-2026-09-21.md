@@ -2076,3 +2076,63 @@ work needs an actual simpler successor and complete consumer comparison, not
 another blanket test deletion, literal duplicate scan, package-cache trial or
 claim that small execution repairs close the physical gap. Independent later
 receiving and all-active-document owner review remain separate open duties.
+
+## One retained near-group proof — 2026-09-27
+
+The replacement against `6e9abdb4` removes the complete dedicated near-group
+generation/archive protocol, not its mathematical capability. The existing
+closed-object proof already retains exact source, complete N/F and verification
+evidence. `completion.cyclic_near_group` now returns unverified spec bytes;
+ordinary verification/retention owns the result; `identity.cyclic_near_group`
+projects the proved source, finite orbit and N-checked invertible coordinates
+or partitions an explicit selection. The method worker consumes that same
+identity owner. No new schema, compatibility wrapper or second writer replaces
+`generation.json`, the outer source/spec copies or `IDENTITY.json`.
+
+Source equations, complete F binding, independent Julia/Python orbit comparison,
+generic coherence controls and full braiding checks remain. The finite source
+orbit and selected-partition functions are unchanged, including their complete
+denominators. Exclusive generation/archive tests retire; current mathematical,
+method and public-input controls move to the verification qualification module.
+The newly direct constructor also fixes relative-path interpretation at its
+boundary: native execution and returned-file reading use the caller's paths.
+
+Eight original readers agree on every complete N/F value, exact source, source
+orbit, subject/receipt and checked group coordinate, including four rank-17/
+maximum-multiplicity-16 inputs. Three selected partitions agree with the prior
+owner, and the actual high-multiplicity worker preserves its three candidates
+and two classes. A generic positive proof without the source theorem is still
+refused by the source view. All **153 original files /138,466,769 bytes** remain
+unchanged; no backend or current-source lookup occurs. Time is **26.15 s**, peak
+RSS **485,638,144 bytes**, zero swaps. An initial test-driver comparison used
+JSON lists against in-memory edge tuples; canonical serialization resolves that
+driver-only failure without changing production values.
+
+Qualification finishes on 2026-09-28. Fourteen focused Python controls, both
+identity CLIs, lifecycle checks, 74 scientific-reference bindings, scoped privacy
+and diff checks pass. The caller-path regression also fails on the preceding
+boundary and passes after correction. Complete native qualification takes
+**658.09 s**, peak RSS **2,085,404,672 bytes**, zero swaps: full cyclic and V4+4
+construction/proof/read controls, exact proposed coordinates and bad sources,
+six source-theorem/ordinary/malformed/incomplete/nonresult cases, actual confined
+method feedback and selected partition, and positive/false-R hexagon controls.
+All 16 ordinary receipts are recorded in the local test summary. Construction
+and source proof do not gain authority over braiding or category identity.
+
+The run uses persistent source `6e9abdb4` plus retained `source.patch`, one tmux
+worker and one passive observer. Its inputs are already absolute; the later
+caller-path fix has its separate focused regression and does not change that
+frozen run. After exit 0 and open-file checks, both terminals are closed. The
+92-MiB source and 13-MiB disposable qualification outputs move to local trash
+and are recoverable; original science inputs and other-owner resources remain
+untouched. `WORK/theory-source-owner.0GALIs` retains **264 KiB** of drivers,
+source base/patch, read comparisons, summary and compressed native log. The
+temporary controls can be rebuilt; no new permanent category archive is needed.
+
+The physical delta is **one executable source and 382 lines removed**;
+the current census is **449 /212,442**, including controls. This is one whole
+responsibility replacement, not the sufficient whole-repository plan, a
+universal speedup, new category, independent receiving or M3 closeout.
+Original archives remain unchanged and readable through their `verification`
+child. Their retired outer diagnostics use producing source `6e9abdb4`, not a
+current-code compatibility layer. Full G0/G1 is not rerun for this local unit.

@@ -267,13 +267,17 @@ for an explicit finite selection. It uses complete paths, reports missing
 pairs and refuses every supplied contradiction; it does not prove family
 coverage. Method feedback binds these facts through original category proofs.
 The optional finite-abelian source partition in
-`evidence.cyclic_near_group.selected_source_partition` requires the actual
+`identity.cyclic_near_group.selected_source_partition` requires the actual
 canonical source/F theorem proof and full group automorphism action, not an
 arbitrary positive pentagon receipt. Both routes have actual method/public
 consumers; source equivalence is not general GL or physical equivalence.
-The dedicated source-orbit archive uses that same proof-source reader for
-fresh retention and reopening; constructor metadata cannot assign a different
-source to an unchanged positive N/F proof.
+`identity.cyclic_near_group.inspect_source_parent` projects that same proved
+source, its finite orbit and N-checked invertible coordinates. Complete source,
+N/F and evidence have one retained owner: the ordinary closed-object proof.
+The constructor emits only unverified complete data; no generation receipt,
+dedicated archive or second identity terminal mediates this chain. Original
+archives still supply their unchanged `verification` child to current readers;
+their retired outer protocol is recoverable at its producing revision.
 Global identity, selected partitions, distinct yield and novelty stay separate.
 
 ### Structured construction and composition

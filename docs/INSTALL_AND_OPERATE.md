@@ -656,8 +656,9 @@ accepts the same code-free coordinate format described below:
 The public `autotqft.completion.cyclic_near_group.complete` API accepts these
 canonical bytes as `coefficient_home_raw`. Every use checks the field embedding,
 all actual source/conjugate images and every original source equation before
-complete F construction. The generation report names the formula method; it
-does not claim the retired literal endomorphism/path replay. Coordinates are
+complete F construction. The constructor writes only the complete candidate
+spec and returns its unverified bytes; progress remains on stderr. The ordinary
+verifier, not a generation report, binds the source and complete F. Coordinates are
 an optional arithmetic proposal, not a cached validation or
 partial-state resume. Keep that proposal with local experiment inputs when
 measuring or reproducing arithmetic cost.
@@ -762,20 +763,25 @@ requested R proof still needs its ordinary complete arithmetic inputs and
 checks. No R, identity, physical interpretation or novelty follows from N/F.
 See the [mathematical scope](design/multiplicity.md#complete-near-group-source-proof).
 
-For a supplied source without a complete presentation yet, the existing family
-entrypoint constructs full N/F and passes the same source to this canonical
-proof route:
+For a supplied source without a complete presentation yet, construct full N/F
+and pass the same source to this canonical proof route:
 
 ```sh
-"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
-  run EXACT-SOURCE.json FRESH-CATEGORY-ROOT
+"$AUTOTQFT_PYTHON" -B -m autotqft.completion.cyclic_near_group \
+  EXACT-SOURCE.json COMPLETE-NF.json
+"$AUTOTQFT_PYTHON" -B -m autotqft.verification.closed_object \
+  verify COMPLETE-NF.json FRESH-VERIFICATION-ROOT --profile fusion_category \
+  --near-group-source EXACT-SOURCE.json
 ```
 
-Construction success is not acceptance. Only a complete positive proof permits
-the final retained result. The name also accepts the explicit finite-abelian
-source contract; it does not reinterpret a noncyclic group as cyclic. Reopen
-with the same module's `inspect`/`reopen` command; the public category exporter
-consumes `FRESH-CATEGORY-ROOT/verification`.
+Construction success is not acceptance. The ordinary proof retains its actual
+outcome; only a complete positive proof can supply category input. The
+constructor defaults to relative-field arithmetic (`--arithmetic qqbar` selects
+the qualified alternative) and accepts optional `--coefficient-coordinates PATH`.
+Both cyclic and explicit noncyclic finite-abelian sources use the same kernel;
+no noncyclic group is reinterpreted as cyclic. Reopen with the ordinary
+`closed_object reopen` command; the category exporter consumes
+`FRESH-VERIFICATION-ROOT` directly.
 
 Run heavy cases from a qualified frozen safe copy in tmux under a declared
 whole-process budget. The Python verifier launches a native child: a bounded
@@ -786,8 +792,8 @@ alternative entrypoint.
 The Z5-only verification, compilation and legacy bundle readers are retired
 from current execution. Original Z5 verification/equivalence envelopes reopen
 at their preserved producing or qualified pre-cut source; no completed data
-is migrated or subjected to current-code resume rules. Use the public cyclic
-result command below for a new source, and the existing closed-object reader
+is migrated or subjected to current-code resume rules. Use the construction
+and verification commands above for a new source, and the closed-object reader
 for ordinary retained complete parent proofs.
 
 For a fresh matrix pair, build its proved-parent family with the existing family
@@ -941,7 +947,7 @@ edge rejects. `check` additionally checks an entire claimed class partition.
 Neither function proves category validity, domain coverage or a census.
 
 For complete normal forms on the same finite abelian group, call
-`autotqft.evidence.cyclic_near_group.selected_source_partition(selected_subjects,
+`autotqft.identity.cyclic_near_group.selected_source_partition(selected_subjects,
 executions)`, fixing the entire subject/parent selection. Supply one original
 `ClosedObjectExecution` per member. Each positive canonical proof must bind its
 exact source and complete normal-gauge F; an ordinary pentagon proof without
@@ -957,7 +963,7 @@ Galois equivalence and unrestricted input classification. See the
 The CLI fixes the selected denominator by the complete list of proof roots:
 
 ```sh
-"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
+"$AUTOTQFT_PYTHON" -B -m autotqft.identity.cyclic_near_group \
   partition FIRST-COMPLETE-SOURCE-PROOF SECOND-COMPLETE-SOURCE-PROOF
 ```
 
@@ -981,40 +987,28 @@ checks the recorded complete closure without new algebra or comparison with
 today's implementation fingerprint. A non-PROVED outcome remains non-PROVED;
 an interrupted root is not resumable. Neither command computes category
 identity or novelty. Exact source-orbit identity still needs its complete
-parent-F and positive verification join. The historically named cyclic entrypoint
-supplies that join for either existing cyclic or explicit noncyclic finite-abelian
-exact-invariant input. Both use the same complete constructor:
+parent-F and positive source-theorem verification join. Inspect the original
+source, finite orbit and optional N-checked invertible coordinates directly:
 
 ```sh
-"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
-  run EXACT-INVARIANTS.json FRESH-NEAR-GROUP-RESULT
-"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
-  retain COMPLETE-CONSTRUCTION-ROOT COMPLETE-PROOF-ROOT FRESH-RETAINED-RESULT
-"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
-  reopen FRESH-NEAR-GROUP-RESULT
-"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
-  inspect FRESH-NEAR-GROUP-RESULT
+"$AUTOTQFT_PYTHON" -B -m autotqft.identity.cyclic_near_group \
+  inspect COMPLETE-SOURCE-PROOF-ROOT
 ```
 
-It uses relative-field arithmetic by default (`--arithmetic qqbar` selects the
-qualified alternative), performs full construction/verification, and writes
-`IDENTITY.json` last. An interrupted root is incomplete and is never resumed.
-`retain` is the alternative when complete `source.json`, `spec.json` and
-`generation.json` already exist and the proof root has a matching positive
-source-theorem `RECEIPT.json` with all its artifacts. The orbit source is read
-from that proof and must equal the recorded construction source; generation
-metadata alone cannot establish source/F identity. It writes fresh evidence without changing
-those inputs or rerunning construction/verification; incomplete or mismatched
-components are rejected. Retain, reopen and inspect do not launch Julia.
-`inspect` emits the complete exact N/F presentation, original source and
-generation, positive receipt, scoped source orbit, coordinate conventions and
-an N-checked finite-abelian invertible-object group when the label map applies. R is
-absent, not disproved; no unitary, pivotal/ribbon or physical interpretation is
-supplied. Preserve the original retained root: this JSON is not a portable
-proof archive. Large F tables make its stdout correspondingly large. The
-Python `inspect_retained_result` interface additionally returns the original
-raw bytes for exact downstream reference binding. Matrix/NF receiving by the
-lattice proposer is a separate full-chain integration, not the scalar export.
+The Python equivalent is `identity.cyclic_near_group.inspect_source_parent`
+on a reopened `ClosedObjectExecution`. It launches no backend and writes no
+archive, identity terminal or original data. Its subject/parent references
+resolve in the original proof; use the ordinary category exporter for complete
+N/F and conventions. The source view is not a portable archive, global
+classification, braiding or physical interpretation. Downstream use of this
+additional view requires its own receiving, not just category-export support.
+
+The dedicated `evidence.cyclic_near_group` generation/archive protocol is
+retired. Existing archives remain scientifically readable through their
+unchanged `verification` child, including their exact source. Outer diagnostic
+generation/identity files remain readable at producing source `6e9abdb4`;
+do not migrate, reseal or delete original evidence to use current readers.
+No generation metadata can replace a missing source/F theorem proof.
 
 The separate `check-source-parent` reconstruction/metric protocol and its
 fresh-versus-recorded readers are retired. Their original experimental reports

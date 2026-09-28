@@ -2411,3 +2411,69 @@ The small evidence root remains; no original DB, other session or environment
 is changed. Conclude this intake unit rather than automatically launching a
 new external census; useful high-rank/multiplicity capability and whole-owner
 replacement/receiving gaps continue to determine the next unit.
+
+## Recorded toric parameters, not release locks — 2026-09-28
+
+The finite review over `2dd6668a` found that completed toric witness replay
+required recorded Smith limits to equal current producer constants, and bounded
+the recorded branch limit by today's default. A complete R4_010 proof reproduced
+all three premature rejections: transform limit 8192, full-Smith entry limit
+3,000,001 and branch limit 13, each leaving the reconstructed analysis intact.
+The baseline probe passes its expected-refusal controls in 26.24 s; the repaired
+probe admits the same three complete proofs in 25.04 s. This is a correctness
+comparison, not a claimed speedup or a new R4 result.
+
+The existing owners now validate recorded integer domains and recompute the
+recorded presentation. Fresh defaults are unchanged. Branch counts use exact
+integers; distinct valid length-n binary masks with cardinality 2^n establish
+coverage without allocating a second exponential mask set. Full trace,
+determinant, analysis, closure and cofactor checks remain. Same-attempt reuse
+still requires the requested scope and choices, including the full-Smith limit
+that previously was implicitly enforced by the completed reader. The existing
+omitted-entry-limit convention stays fixed at 3,000,000, not the current default.
+Related ordinary/localized/vdim witness readers do not use these producer-limit
+locks; mathematical closure policies and implemented algorithm choices are not
+removed as if they were incidental metadata.
+
+Qualification:
+
+- Complete `prototype/jl/c4_test.jl`: **PASS, 84.76 s**, maximum RSS
+  **1,802,649,600 bytes**, zero swaps. Controls cover a genuinely different Smith
+  presentation, mismatched cached analysis, malformed parameters, explicit
+  13-variable/8,192-branch coverage, zero/lower limits, the 92-variable declined
+  cover, full configured production/admission and conservative attempt reuse.
+  Existing Fibonacci and R6_013/R7_038 positive counterexamples remain checked.
+- The actual Python two-query completion consumer also passes in **129.82 s**,
+  maximum RSS **1,964,851,200 bytes**, zero swaps: rank-one/VecZ2 positive
+  siblings, R4_010 global F-empty proof and original witness-byte transfer,
+  malformed coverage/proof controls and typed nonterminal outcomes. It does
+  not promote an uncorroborated producer EMPTY to a theorem or invoke a DB writer.
+- Four original artifact reads have identical complete replay results before
+  and after, with all **134,818 bytes unchanged**; final differential **32.03 s**,
+  maximum RSS **1,813,184,512 bytes**, zero swaps. The current R6_003 and R4_010
+  proofs replay. Two earlier R6_003 experimental artifacts already fail
+  `binding_analysis` on the base; they are not promoted, rewritten or treated
+  as a new regression. Producing-revision historical replay remains separate.
+- The first added test misused released candidate intermediates; its failure
+  was corrected by obtaining a fresh candidate, then the complete suite rerun.
+  The first original-read assertion exposed the pre-existing failures above;
+  the before/after differential records them explicitly, not as passing proofs.
+  Lifecycle coverage, 74 scientific references, 20 privacy self-tests, scoped
+  privacy, ledger and diff checks pass.
+
+Production loses **12 lines**; discriminating controls add **63**, for net
+**+51 executable lines /zero files**, giving **448 /211,973**. This boundary
+repair is not whole P1-R contraction, new high-rank capability or M3 completion.
+The sufficient whole-owner replacement plan, actual receiving, active-document
+review and claim-required release controls remain open. No full G0/G1, model
+trial, remote publication or downstream acceptance is claimed.
+
+`WORK/theory-toric-replay.rsWBu5` retains bounded drivers, base/current and
+failure logs, original-read summaries, small regression proofs and the exact
+source patch. The 92-MiB source was reused with its complete Julia corpus
+compared before launch; it stayed unchanged during each run. At unit closeout,
+owned compute/observer and empty scratch close and the source moves recoverably
+to local trash. No original DB, shared environment or other-owner source changes.
+Conclude this unit; do not default to another R4 optimization or repeated model
+trial without a demonstrated release consumer. Useful high-rank/multiplicity
+research and whole-owner replacement/receiving remain the main work.

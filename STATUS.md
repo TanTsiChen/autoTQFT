@@ -128,8 +128,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **448 executable sources /211,922 lines**, including
-tests, against **300 /120,000**. The outstanding **148-file /91,922-line** gap has no
+The current census is **448 executable sources /211,973 lines**, including
+tests, against **300 /120,000**. The outstanding **148-file /91,973-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.
@@ -156,6 +156,12 @@ replay and the complete 3,848-record three-source consumer passing. Original
 captures, cached diagnostics and historical data are unchanged. This removes
 429 executable lines and one non-executable schema, not a source occurrence,
 scientific parser or category obligation; independent receiving remains due.
+
+The [recorded toric-parameter repair](docs/reports/p1r-release-target-review-2026-09-21.md#recorded-toric-parameters-not-release-locks--2026-09-28)
+separates completed-certificate reconstruction from current algorithm defaults.
+Complete C4 and original-read differential controls pass; mathematical coverage
+and conservative attempt reuse remain checked. This is a bounded proof-reader
+repair, not new high-rank capability, R4 exhaustion or physical P1-R contraction.
 
 The [whole-owner decision input](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26)
 records current owners, successor/predecessor, independent mathematics, consumer

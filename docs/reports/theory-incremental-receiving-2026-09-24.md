@@ -13,6 +13,18 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
+### Toric completed-proof delta — 2026-09-28
+
+The [toric parameter repair](p1r-release-target-review-2026-09-21.md#recorded-toric-parameters-not-release-locks--2026-09-28)
+over `2dd6668a` keeps recorded computational choices separate from the current
+producer defaults. Receive Solve/Toric/Witness and their complete C4 controls
+together. Mathematical reconstruction, coverage, ordinary proof schemas and
+same-attempt scope checks remain; no high-rank category, public category input
+or numerical representation changes. Two current original proofs still replay;
+two earlier experimental artifacts retain their pre-existing analysis mismatch.
+Independent receiving and its accepting commit remain due. This bounded repair
+does not require a new model campaign or an expanded external enumeration.
+
 ### Direct Kac intake delta — 2026-09-28
 
 The [Kac workflow replacement](p1r-release-target-review-2026-09-21.md#direct-kac-comparison-intake--2026-09-28)

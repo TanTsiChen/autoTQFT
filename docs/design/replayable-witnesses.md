@@ -249,8 +249,16 @@ search-tree exhaustion is a different proof obligation.
   2 it then reconstructs every surviving normalized branch, binds the complete generator hash
   and independently rebuilt product of branch units, and verifies the embedded
   `b^s = sum c_i f_i` identity with sparse rational arithmetic. Structural closures plus
-  membership closures must cover the partition exactly once. It rejects a changed policy,
-  determinant scope, analysis count, branch row, branch normalization, unit set, generator hash,
+  membership closures must cover the partition exactly once. Smith limits and the branch
+  materialization limit are recorded computational choices, not locks to the current defaults:
+  replay validates their integer domains and reconstructs the recorded presentation. An omitted
+  full-Smith entry limit retains the existing fixed `3_000_000` convention. Fresh runs default
+  to at most 12 residual branch variables; a caller can explicitly select another nonnegative
+  limit, with zero declining partitions with any residual nonunit. Exhaustiveness checks
+  use exact cardinality and distinct length-matched binary masks, without constructing a second
+  exponential mask set; unmet limits never certify an empty cover. Same-attempt resume still
+  checks the requested scope and algorithm choices. Replay rejects a changed mathematical
+  closure policy, determinant scope, analysis count, branch row, branch normalization, unit set, generator hash,
   saturation element, or cofactor. Proposer caching is therefore outside the trust boundary.
   Version 3 is used when one ordinary cofactor identity proves `1` lies in the complete
   transformed localized ideal. Replay reconstructs that complete ideal and checks the identity

@@ -32,6 +32,53 @@ report and retained outputs are additional research evidence, not another
 implementation batch, generic condensation interface or receiving prerequisite.
 Sender-side consumer checks do not record independent full-chain acceptance.
 
+### Reference-output delta and current qualification — 2026-09-28
+
+The [bounded responsibility review and repair](p1r-release-target-review-2026-09-21.md#remaining-mathematical-responsibilities-and-reference-output--2026-09-28)
+is committed at **`cdb17a54`** over `ce3dcbcc`. It retains the distinct native
+mathematical responsibilities and independent controls; no whole mathematical
+group is established as obsolete or replaced. The concrete implementation
+delta belongs to reference-tool batch 2, not matrix category input or numerical
+execution. Receive `enum_reconcile.py`, `export_spec.py`,
+`gen_kac_reference.py`, their affected controls and operating instructions
+together. They reuse the existing evidence-file owner, without a new protocol.
+
+Reconciliation now requires a positive nonempty rank window and an explicit
+fresh `--output`; it no longer replaces the historical fixture. AnyonWiki
+N-only and recognized F/R exports share one fresh-output boundary. Kac capture
+requires an explicit or configured destination for writing; `--check-source-v1`
+remains read-only and `--dry-run-source-v1` needs no output. Write requests
+refuse existing or guarded destinations before source work. Source interpretation, recognition limits,
+canonicalization and mismatch semantics do not change.
+
+All six reconciliation controls and recognition/Kac/source-universe controls
+pass. Real-source before/after checks preserve the complete rank 1--4 report
+and three actual export byte streams; observed originals remain unchanged.
+These are regression checks, not fresh category proofs or complete external
+DB reproduction. The receiver checks any actual reference-tool invocations
+for the new explicit-output contract; no historical data conversion or new
+source capture is needed merely to receive it.
+
+Ordinary **G0/G1 passes on frozen `cdb17a54`**, including received main
+`5013dbf9` and the later theory increments: **843.19 s**, exit **0**, recorded
+maximum RSS **3,036,332,032 bytes**, zero swaps. The command is
+`scripts/prepush_suites.sh`, without `--theory-regressions`, using the configured
+environment with one thread per numerical library. It includes all 32 selected
+Worker/method boundaries, all 29 public category/physical/numerical joins and
+the fixed native equivalence, based-ring and completeness kernel. This is not
+every specialized theory experiment, independent receiving or M3 readiness.
+
+Terminal evidence remains in
+`WORK/theory-m3-current-gate.sGPqiR/{gate.log,exit-code}` with the launcher,
+about **652 KiB** total. The actual worker exited, its passive observer is
+closed, and the clean **92 MiB** frozen source plus temporary environment
+wrapper have been removed. Source is recoverable from `cdb17a54`; the reused
+qualified environment and all original scientific data remain in place.
+The closing changes correct receiving/status prose and Kac's stale two-artifact
+module description. That module's executable AST is unchanged and its focused
+backend controls pass; no further production implementation is being qualified
+by a different source's gate.
+
 ### Scalar native deadline delta — 2026-09-28
 
 The later [worker-admission repair](p1r-release-target-review-2026-09-21.md#one-identity-budget-rule-before-worker-accounting--2026-09-28)
@@ -2968,7 +3015,9 @@ shared main **`5013dbf9`**, received at **`14554e29`**, as its ancestor. It incl
 **`cb0e911c`** boundary, documentation at `cc59c13a`, generic-root replacement
 `f802ef82`, the cyclic-twisted graded-basis consumer `c8ce7f29`, and the scalar
 native-deadline repair, documentation clarification `0d3c75e1` and combined
-storage/confinement consumer qualification described above. Inspect the
+storage/confinement consumer qualification described above. Current source
+**`cdb17a54`** additionally includes the worker-admission repair and fresh
+reference-output boundary. Inspect the
 actual theory head and record its resolved commit when receiving:
 
 ```sh
@@ -3030,8 +3079,10 @@ adds complete old/new and independent exact-root comparisons, full modular and
 number-field tests, and 30 physical-interpretation controls. It removes the
 parallel collision/order branches without changing canonical root indices or
 literal syntax. Receive the shared exact owner and its controls together;
-check affected complete-input and physical-interpretation reads. No original
-data conversion, new model experiment or whole-head gate is claimed.
+check affected complete-input and physical-interpretation reads. The combined
+current-source G0/G1 result is recorded above; the separate focused checks do
+not imply additional qualification. No original data conversion or new model
+experiment is claimed.
 
 The [cyclic-twisted basis increment](splitting-basis-pentagon-study-2026-09-21.md#cyclic-twisted-constructor-bases-reach-research--2026-09-28)
 belongs with batch 1: the shared constructor exports its existing graded basis,
@@ -3049,9 +3100,10 @@ match an old directory list.
 
 The last inspected full-chain source was `64e99a6e` with owner-held dirty work;
 its #96 feedback E2E tests the published #96 tree, not this later delta. No
-new accepting commit is present in the inspected reports. Sender workers and
-observers are closed. Receiving, publication and whole P1-A/P1-R completion
-remain separate open states; independent useful theory work is not blocked.
+new accepting commit is present in the inspected reports. Earlier scientific
+workers and observers and the current development gate are closed; the gate's
+terminal result is recorded above. Receiving, publication and whole P1-A/P1-R
+completion remain separate open states; independent useful theory work is not blocked.
 
 ## P1-R documentation clarification — 2026-09-28
 

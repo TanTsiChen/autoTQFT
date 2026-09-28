@@ -283,7 +283,8 @@ is not a complete category.
 **`4d964adc` and the later theory deltas remain independently unreceived except
 for the separately published #93/#94 repair.** The current
 [sender boundary](docs/reports/theory-incremental-receiving-2026-09-24.md#current-receiving-source--2026-09-28)
-is theory `14554e29` against recorded shared main `5013dbf9`, including code,
+is theory `cdb17a54` against recorded shared main `5013dbf9`, received at
+`14554e29`, including code,
 controls, retired declarations, documentation and sender task history. The
 earlier `4012156e` and `cb0e911c` cutoffs remain historical reports, not the
 complete receiving input. The
@@ -296,6 +297,11 @@ source-bound integration tests at `198c0fca` do not change that boundary.
 Ordinary G0/G1 passes on `e07ab98a` and the later structural-selection source
 `e21fdd25`; subsequent focused qualifications are listed separately in the
 [packet](docs/reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start).
+Combined ordinary G0/G1 passes on frozen `cdb17a54`: 843.19 s, exit 0,
+recorded maximum RSS 3,036,332,032 bytes, zero swaps; see the
+[current qualification entry](docs/reports/theory-incremental-receiving-2026-09-24.md#reference-output-delta-and-current-qualification--2026-09-28).
+The worker and observer are closed, compact logs are retained and the 92 MiB
+temporary source has been removed with its producing commit still reachable.
 Sender tests and baseline synchronization are not accepting commits, release
 approval or grounds to rerun all earlier proofs.
 The full-chain extension recorded at `64e99a6e` tests source `7157bf46`, not

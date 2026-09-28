@@ -34,7 +34,7 @@ EXTERNAL_SOURCE_VARS = (
 EXTERNAL_REQUIRED_VARS = EXTERNAL_SOURCE_VARS[1:]
 EXTERNAL_DIR_VARS = {
     "AUTOTQFT_EXTERNAL_DB_ROOT", "ANYONWIKI_DIR", "GANNONHOEHN_DIR"}
-DIRECT_PYTHON_DEPS = {"jsonschema", "mpmath", "numpy", "python-flint", "scipy", "sympy"}
+DIRECT_PYTHON_DEPS = {"jsonschema", "mpmath", "numpy", "psutil", "python-flint", "scipy", "sympy"}
 SAT_EVIDENCE_PYTHON_DEPS = {"python-sat", "six"}
 EXACT_COMMAND_TIMEOUT = None
 SAT_EVIDENCE_TOOLS = (

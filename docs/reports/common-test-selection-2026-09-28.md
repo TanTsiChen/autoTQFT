@@ -127,9 +127,17 @@ Python/Julia environment:
 | Selection and preservation | Shell syntax, native-hook/scope controls, lifecycle inventory and diff checks passed. All 43 pre-existing method/class-fixture syntax trees match the base; the Worker file and Julia kernel are unchanged. |
 
 These scopes overlap; their counts must not be added into a unique-test total.
-The closeout update adds only this record and writer-owned task records. The
-ordinary native-hook result is recorded on the PR for its final pushed head.
+The documentation closeout adds only this record and writer-owned task records.
+The ordinary native-hook result is recorded on the PR for its final pushed head.
 No actual-model research or full release qualification is claimed.
+
+A final dependency probe reproduced that the new common job controls need
+`psutil`, previously declared only in the optional numerical installation.
+Its existing `7.2.2` pin moves to `requirements.txt` and the direct-dependency
+check, without changing the qualified runtime used above. This declares the
+shared observation dependency without requiring PETSc/SLEPc or TeNPy. The
+first publication attempt was stopped before pushing to correct this omission;
+it is not recorded as a scientific test failure or a completed gate.
 
 At closeout the separate theory worktree had advanced to `92d67539`, including
 its own matrix-assurance split. That unmerged increment and its mathematical

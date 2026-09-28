@@ -34,6 +34,12 @@ Sender-side consumer checks do not record independent full-chain acceptance.
 
 ### Scalar native deadline delta — 2026-09-28
 
+The later [worker-admission repair](p1r-release-target-review-2026-09-21.md#one-identity-budget-rule-before-worker-accounting--2026-09-28)
+over `a1c97c88` shares the identity owner's budget parser. Receive its worker
+call and identity-owner rename together: invalid configuration is refused before
+attempt mutation, without a new schema or a category verdict. Its focused and
+complete retry/task-reader controls do not constitute independent receiving.
+
 The [shared-boundary repair](p1r-release-target-review-2026-09-21.md#scalar-native-preparation-shares-its-deadline)
 over `c8ce7f29` makes scalar singleton/batch runtime resolution and native
 execution consume one deadline through the existing process-group capture

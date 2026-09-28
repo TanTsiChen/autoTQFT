@@ -20,6 +20,7 @@ import time
 
 from autotqft.evidence import exact_json as CI, files as FILES
 from autotqft.evidence import finite_symmetry as BRIDGE
+from autotqft.identity import complete_scalar as SCALAR_IDENTITY
 from autotqft.identity import presentation_pair as PAIR
 from autotqft.identity import selected_partition as PARTITION
 from autotqft.search import candidate as CANDIDATE
@@ -150,6 +151,10 @@ def validate_candidate(params, worker, program):
     if isinstance(owner, str) and owner != program.manifest["name"]:
         raise WorkerRefused("invalid_request", "candidate %s was written by program %s; validate it through that program's validate verb"
                             % (record_id[:48], owner))
+    try:
+        identity_budget = SCALAR_IDENTITY.wall_budget_seconds(dict(os.environ))
+    except SCALAR_IDENTITY.CompleteScalarIdentityUnavailable as exc:
+        raise WorkerRefused("invalid_request", str(exc)) from exc
     ordinal = len(worker.ledger["validations"]) + 1
     output = worker.run_root / "validations" / ("%04d" % ordinal)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -163,13 +168,9 @@ def validate_candidate(params, worker, program):
              "stage": "completion", "outcome": "unresolved", "seconds": 0.0, "cpu_seconds": 0.0,
              "verifier_cpu_seconds": 0.0, "verification_proved": False,
              "verification_outcome": None, "verification_receipt_id": None,
-             "complete_verification_root": None}
+             "complete_verification_root": None,
+             "identity_wall_budget_seconds": identity_budget}
     rejected_execution = None
-    budget = os.environ.get("AUTOTQFT_IDENTITY_WALL_SECONDS", "").strip()
-    try:
-        entry["identity_wall_budget_seconds"] = float(budget) if budget else None
-    except ValueError:
-        raise WorkerRefused("invalid_request", "AUTOTQFT_IDENTITY_WALL_SECONDS is not a number: " + budget[:40]) from None
     # The candidate summary follows the current attempt; earlier successes
     # remain independently readable in their validation rows and retained roots.
     record["outcome"] = entry["outcome"]

@@ -259,7 +259,7 @@ def _python_kernel(spec, *, fusion_only=False, single_input=False):
 
 def _run_kernel(spec_raw, environment, *, fusion_only=False, spec):
     environment = dict(os.environ if environment is None else environment)
-    budget = _wall_budget_seconds(environment)
+    budget = wall_budget_seconds(environment)
     # An explicit interruptible deadline uses the existing process executor.
     # Do not introduce a Python supervisor or silently ignore its wall budget.
     if budget is None:
@@ -383,7 +383,7 @@ def compute_complete_scalar_identity_batch(
     if not spec_raws:
         return []
     clean = _identity_environment(environment)
-    budget = _wall_budget_seconds(clean)
+    budget = wall_budget_seconds(clean)
     specs = [_validated_complete_spec(raw, fusion_only=fusion_only) for raw in spec_raws]
     kernels, pending = [], []
     for index, (raw, spec) in enumerate(zip(spec_raws, specs)):
@@ -421,7 +421,7 @@ def compute_complete_scalar_identity_batch(
 
 
 
-def _wall_budget_seconds(environment):
+def wall_budget_seconds(environment):
     """A declared operational stop, never a verdict: ``AUTOTQFT_IDENTITY_WALL_SECONDS``.
 
     Unset or empty means no limit.  A malformed value is a configuration
@@ -437,7 +437,7 @@ def _wall_budget_seconds(environment):
             "AUTOTQFT_IDENTITY_WALL_SECONDS is not a number") from exc
     if not math.isfinite(seconds) or seconds <= 0:
         raise CompleteScalarIdentityUnavailable(
-            "AUTOTQFT_IDENTITY_WALL_SECONDS must be positive")
+            "AUTOTQFT_IDENTITY_WALL_SECONDS must be positive and finite")
     return seconds
 
 KERNEL_FIELDS = {

@@ -1583,6 +1583,54 @@ class DshWorkerTest(unittest.TestCase):
                                 row["verifier_cpu_seconds"] >= 0 for row in worker.ledger["validations"]))
             self.assertEqual({p.name: p.read_bytes() for p in original_root.iterdir()}, original)
 
+    def test_identity_budget_is_checked_before_validation_accounting(self):
+        from autotqft.evidence import finite_symmetry as BRIDGE
+        from autotqft.identity import complete_scalar as IDENTITY
+
+        for program in ("symmetry", "finite-symmetry"):
+            with self.subTest(program=program), tempfile.TemporaryDirectory() as root:
+                worker = WORKER.Worker(root, program)
+                row = worker.dispatch(program + ".propose", {
+                    "slots": 1, "point_ordinals": [1]})["candidates"][0]
+                params = {"candidate_record_id": row["candidate_record_id"]}
+                worker.checkpoint()
+                ledger_path = Path(root) / "worker/ledger.json"
+                before = copy.deepcopy(worker.ledger)
+                original = ledger_path.read_bytes()
+                for value in ("NaN", "nan", "Infinity", "-inf", "1e999", "0", "-1", "bad"):
+                    with self.subTest(value=value), patch.dict(os.environ, {
+                            "AUTOTQFT_IDENTITY_WALL_SECONDS": value}), \
+                            patch.object(IDENTITY, "wall_budget_seconds",
+                                         wraps=IDENTITY.wall_budget_seconds) as budget, \
+                            patch.object(BRIDGE, "run_real") as backend:
+                        with self.assertRaises(WORKER.WorkerRefused) as caught:
+                            worker.dispatch(program + ".validate", params)
+                        self.assertEqual(caught.exception.cls, "invalid_request")
+                        budget.assert_called_once()
+                        backend.assert_not_called()
+                    self.assertEqual(worker.ledger, before)
+                    self.assertEqual(ledger_path.read_bytes(), original)
+                    self.assertFalse((Path(root) / "validations").exists())
+                    self.assertFalse((Path(root) / "verification").exists())
+
+                # A repaired setting uses the same candidate and starts at the
+                # first ordinal; no poisoned row or manual ledger repair remains.
+                for value, expected in (("", None), ("  ", None), ("0.25", 0.25), ("1e2", 100.0)):
+                    with self.subTest(value=value), patch.dict(os.environ, {
+                            "AUTOTQFT_IDENTITY_WALL_SECONDS": value}), \
+                            patch.object(BRIDGE, "run_real", side_effect=RuntimeError(
+                                "diagnostic stop before scientific computation")) as backend:
+                        result = worker.dispatch(program + ".validate", params)
+                        backend.assert_called_once()
+                    self.assertEqual(result["outcome"], "unresolved")
+                    self.assertFalse(result["verification_proved"])
+                    self.assertEqual(result["identity_wall_budget_seconds"], expected)
+                    worker.checkpoint()
+                    self.assertEqual(json.loads(ledger_path.read_bytes())["validations"],
+                                     worker.ledger["validations"])
+                    json.dumps(worker.ledger, allow_nan=False)
+                self.assertEqual([r["ordinal"] for r in worker.ledger["validations"]], [1, 2, 3, 4])
+
     def test_validation_outcome_classes_follow_the_exception_chain(self):
         from autotqft.search.programs import validate as VALIDATE
         from autotqft.evidence import finite_symmetry as BRIDGE

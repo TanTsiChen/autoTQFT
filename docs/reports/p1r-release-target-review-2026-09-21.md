@@ -2918,3 +2918,47 @@ the 93 MiB reused source has returned recoverably to its prior local-trash
 location. Both compute and the sole observer are closed; **5.2 MiB** of bounded
 study evidence, source delta, drivers and compressed logs remain in the work
 root. Actual source is recoverable from Git plus the recorded delta.
+
+## One identity budget rule before worker accounting — 2026-09-28
+
+The whole-chain inspection on `a1c97c88` finds duplicated operational input
+semantics, not a missing verifier. The identity owner rejects nonfinite or
+nonpositive `AUTOTQFT_IDENTITY_WALL_SECONDS`, but the worker separately calls
+`float()` and records its value before dispatch. A public-worker reproduction
+shows `NaN`, `Infinity` and `-Infinity` each start an attempt and produce a
+ledger that fails strict JSON parsing. Zero and negative budgets also reach
+the computation boundary; ordinary nonnumeric text is already refused. The
+reproduction intercepts computation, so it produces no scientific result.
+
+The repair exposes the existing identity owner's `wall_budget_seconds` function
+and uses it from worker admission, ordinary single identity and batched
+identity. Worker admission now precedes output-directory creation and all
+candidate/attempt mutation. No second parser, compatibility alias, schema,
+serialization framework or budget service remains. Exact predicates and valid
+budget execution are unchanged; this does not add a deadline to every
+in-process validation step or impose a new scientific resource bound.
+
+Analogous paths were inspected: matrix comparison already requires a positive
+finite number before selecting parents or writing its comparison; experimental
+methods require an integer within the existing launch grant. Operator settings
+retain the configured string for launch rather than supplying another numeric
+acceptance rule. None requires the scalar budget format or another common
+abstraction.
+
+The new worker control covers eight bad settings and four repaired/unset
+settings through both `symmetry` and `finite-symmetry`: bad settings leave
+candidate/ledger bytes unchanged and create no directories or backend calls;
+repaired settings allow first-ordinal retry.
+Three focused worker controls pass in 0.137 s; the adjacent method-grant
+control passes in 0.026 s. Twelve additional invalid native-identity/matrix
+budget cases and the real stalled-resolver deadline pass. The complete
+positive-category/failed-retry/original-result/task-reader control passes in
+0.560 s, including exact verification and scalar identity. No full scalar
+suite, matrix reproof, ordinary gate or independent receiving is claimed.
+
+The test-inclusive change adds 49 lines (one production, 48 controls), no file.
+It fixes a usable-research boundary and removes divergent ownership, not the
+whole physical gap. All temporary control roots are automatically cleaned;
+no original DB or proof changes. The [remaining structural units](../design/theory-development-execution-plan.md#remaining-structural-work-units)
+separate this completed repair from pending connected receiving, responsibility
+dispositions, joint scale decisions and actual release qualification.

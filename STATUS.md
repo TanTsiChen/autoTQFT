@@ -159,14 +159,20 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **447 executable sources /211,931 lines**, including
-tests, against **300 /120,000**. The outstanding **147-file /91,931-line** gap has no
+The current census is **447 executable sources /211,980 lines**, including
+tests, against **300 /120,000**. The outstanding **147-file /91,980-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;
 necessary added structure can advance those properties without lowering counts.
 The smaller running core and the physical whole repository are different
 measurements. Neither lifecycle labels nor shorter status prose closes P1-R.
+The [remaining structural units](docs/design/theory-development-execution-plan.md#remaining-structural-work-units)
+now separate concrete repairs, connected receiving, residual mathematical
+responsibilities and joint scale decisions. The first
+[admission repair](docs/reports/p1r-release-target-review-2026-09-21.md#one-identity-budget-rule-before-worker-accounting--2026-09-28)
+removes divergent worker/identity budget parsing; its necessary controls add
+49 lines, not a claimed contraction. The joint scale plan remains unagreed.
 Receiving PR #97 adds
 164 executable lines for shared test selection/controls; reusing the theory
 matrix consumer avoids its additional 67-line parallel fixture. That avoided

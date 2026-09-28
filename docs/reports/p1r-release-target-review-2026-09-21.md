@@ -2775,3 +2775,54 @@ relax the ceilings. The sufficient whole-responsibility plan is still missing;
 delivery preparation does not close it. Further implementation needs an
 actual successor and complete consumer qualification, while useful unmet
 high-rank/genuine-multiplicity research keeps its scientific priority.
+
+## One generic exact root order — 2026-09-28
+
+The finite replacement over `cc59c13a` removes the separate real/complex
+collision eliminator, exact-zero comparison and complex-only ordering path
+from `backends.exact_algebraic`. Write a rational polynomial as
+`p(u+i*v)=A(u,v)+i*v*B(u,v)`. Every nonreal root's real coordinate lies in
+`Res_v(A,B)=0`, while every real root lies in `p(u)=0`. The square-free product
+therefore contains every actual real coordinate, including ties; extra
+projected roots do not change their relative order. Exact isolators select
+the real-coordinate ordinal and imaginary isolators break ties. All-real
+polynomials use the library's exact real order directly.
+
+This is one generic ordering owner, not another arithmetic framework.
+Qualified cyclotomic/binomial/quadratic-tower formulas and direct field
+coordinate serialization remain distinct mathematical reductions. The
+`real_imag_lex_exact@v1` order, complete literal boundaries and operational
+nonresults are unchanged; no decimal selector, data migration or new schema
+is introduced. Installed python-flint's generic qqbar interface was not a
+qualified drop-in for this operation; a new binding layer was not added.
+
+Qualification uses the same reused source/environment sequentially:
+
+| Complete scope | Result |
+| --- | --- |
+| Old/new generic order, 317 irreducible polynomials /971 roots | All indices agree; measured computation 1.511/1.319 s, whole process 2.40/2.20 s |
+| Independent Nemo/FLINT exact roots | Every polynomial has its full distinct root set; exact rational isolators bind each root bijectively; lexicographic order agrees for all 971 roots. A swapped order is rejected. 1.037 s inside the driver |
+| Full exact modular-comparison regression | PASS, 8.41/8.37 s old/new; new test also checks known exact mixed real/complex, all-imaginary ties, all-real roots and unavailable elimination |
+| Full number-field regression | PASS, 8.59/8.65 s old/new; embeddings, canonical literals, field-coordinate serialization, close real parts and typed nonresults remain checked |
+| Physical-interpretation consumer | All 30 tests pass, 19.306 s; no physical scope or numerical implementation changes |
+
+The complete modular regression separately accounts for 319 polynomials /976
+roots and six original-category comparisons; that is not the same denominator
+as the independent 317-polynomial cross-library study. Peak RSS is about
+127 MB or less for the measured Python comparisons, with no swaps. The
+complete consumer times are effectively neutral, not a general acceleration
+claim. No new category, category-identity proof, full gate or independent
+downstream acceptance is claimed.
+
+Production loses 101 lines, controls gain 27: **net -74 lines, no file-count
+change**, yielding **447 /211,504**. This small but complete responsibility
+replacement does not supply the missing whole-gap plan or justify another
+root micro-optimization. The next allocation must compare an unmet useful
+high-rank/multiplicity consumer with a whole-responsibility replacement;
+pending receiving is not a reason to repeat a successful model or R4 study.
+
+Bounded inputs, exact-order comparisons, independent driver, source patch and
+logs remain under `WORK/theory-root-order.UIBmsu`. No original category or proof
+was rewritten. All compute processes and the one observer are closed; after
+checking for consumers, the reused expanded source returns recoverably to its
+prior local-trash location. Actual source also remains recoverable from Git.

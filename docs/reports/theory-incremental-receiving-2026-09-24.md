@@ -2918,17 +2918,19 @@ large timing controls, independent receiving or whole P1-R closure.
 
 ## Current receiving source — 2026-09-28
 
-The complete current sender source is **`cb0e911c`**, on
-`refactor/theory-matrix-closeout-20260922`. Recorded shared main **`c802a207`**
-is its ancestor. Both are available through existing Git history:
+The sender branch is `refactor/theory-matrix-closeout-20260922`, with recorded
+shared main **`c802a207`** as its ancestor. It includes the prepared
+**`cb0e911c`** boundary, documentation at `cc59c13a`, and the qualified
+generic-root ordering replacement accompanying this section. Inspect the
+actual theory head and record its resolved commit when receiving:
 
 ```sh
-git diff --name-status c802a207 cb0e911c
-git diff --stat c802a207 cb0e911c
+git rev-parse HEAD
+git diff --name-status c802a207 HEAD
+git diff --stat c802a207 HEAD
 ```
 
-This is **245 changed paths, +14,056/-15,718 lines**, not a new transfer
-archive or an executable savings claim. Source, controls, removed declarations,
+No new transfer archive is needed. Source, controls, removed declarations,
 instructions and sender task history are included. Do not transfer the sender's
 checkpoint or ledger wholesale. The original completed categories and proofs
 remain at their existing evidence roots; no replacement source checkout,
@@ -2949,8 +2951,8 @@ increments, in the following dependency order:
    campaign or fresh proof of every original large category is needed solely
    for receiving unchanged mathematics.
 2. **Other whole-responsibility replacements.** Review construction,
-   coefficient fields, independent C6, refinement/source intake, toric proof
-   reconstruction and bounded N production with their actual affected
+   coefficient fields, exact root ordering, independent C6, refinement/source
+   intake, toric proof reconstruction and bounded N production with their actual affected
    consumers. The coefficient-field change also serves matrix comparison, so
    it belongs with batch 1 if the receiver selects that current consumer.
    These are responsibility boundaries, not independent cherry-pick ranges.
@@ -2974,8 +2976,13 @@ Qualification is reused at its real scopes: ordinary G0/G1 passed on the
 bounded-N unit's recorded frozen source; final ring/environment controls and
 the clean `7674406a` public run/recovery/replay/canon path passed afterward.
 The earlier method and mathematical replacements have their own complete
-consumer evidence above. This documentation update runs no new algebra or
-model experiment and makes no new whole-head assurance claim.
+consumer evidence above. The [generic-root replacement](p1r-release-target-review-2026-09-21.md#one-generic-exact-root-order--2026-09-28)
+adds complete old/new and independent exact-root comparisons, full modular and
+number-field tests, and 30 physical-interpretation controls. It removes the
+parallel collision/order branches without changing canonical root indices or
+literal syntax. Receive the shared exact owner and its controls together;
+check affected complete-input and physical-interpretation reads. No original
+data conversion, new model experiment or whole-head gate is claimed.
 
 The inspected full-chain source remains `64e99a6e` with owner-held dirty work;
 its #96 feedback E2E tests the published #96 tree, not this later delta. No

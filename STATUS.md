@@ -52,7 +52,7 @@ also passes on that published tree: diagnosed optional-input failure, model
 revision, full proof and read-only task/worker receiving. It uses rank two
 with maximum multiplicity one, not a new high-multiplicity qualification.
 The original rank-15 campaign was not rerun.
-The local theory source through `7674406a` contains later qualified but not independently
+The local theory source contains later qualified but not independently
 received theory work; this is not a whole-head scientific qualification.
 [Receiving](#receiving-and-shared-baseline) records the precise boundary.
 Current implementation includes complete matrix method inputs and retained
@@ -146,8 +146,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **447 executable sources /211,578 lines**, including
-tests, against **300 /120,000**. The outstanding **147-file /91,578-line** gap has no
+The current census is **447 executable sources /211,504 lines**, including
+tests, against **300 /120,000**. The outstanding **147-file /91,504-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R. Receiving PR #97 adds
@@ -156,6 +156,12 @@ matrix consumer avoids its additional 67-line parallel fixture. That avoided
 duplication is not a reduction from the preceding theory source.
 The method-record/stop repair adds a net 21 lines including its adverse controls;
 removing duplicate operational records is not physical source contraction.
+The [generic exact-root ordering replacement](docs/reports/p1r-release-target-review-2026-09-21.md#one-generic-exact-root-order--2026-09-28)
+uses one real-coordinate projection instead of separate real/complex collision
+and complex-only ordering branches. Complete ordering and consumer controls,
+including an independent 971-root comparison, pass with unchanged indices;
+the test-inclusive net reduction is 74 lines. Complete consumer costs are
+essentially unchanged; this is not new high-rank capability or whole P1-R closure.
 The [coefficient-field owner replacement](docs/reports/p1r-release-target-review-2026-09-21.md#one-general-coefficient-field-constructor--2026-09-28)
 retires the old primitive-candidate search in favour of the existing general
 relative-extension algorithm. Full F-to-R completion, matrix comparison and

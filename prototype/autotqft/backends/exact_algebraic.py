@@ -468,14 +468,6 @@ def _primitive_minpoly(value: Any) -> sympy.Poly:
             "exact minimal-polynomial computation is unavailable") from exc
 
 
-def _exact_zero(value: Any) -> bool:
-    value = sympy.cancel(value)
-    if value == 0:
-        return True
-    polynomial = _primitive_minpoly(value)
-    return polynomial.degree() == 1 and polynomial.monic().as_expr() == _X
-
-
 def _exact_root_objects(polynomial: sympy.Poly) -> list[Any]:
     try:
         constructor = sympy.polys.rootoftools.ComplexRootOf._new
@@ -487,7 +479,8 @@ def _exact_root_objects(polynomial: sympy.Poly) -> list[Any]:
         raise ProductExactAlgebraicOperationalUnavailable(
             "exact isolating-root construction is unavailable") from exc
     if len(roots) != polynomial.degree() or any(
-            not hasattr(root, "_get_interval") for root in roots):
+            not hasattr(root, "_get_interval") or root.is_real not in (True, False)
+            for root in roots):
         raise ProductExactAlgebraicOperationalUnavailable(
             "exact isolating-root construction is incomplete")
     return roots
@@ -504,122 +497,52 @@ def _interval_imag_bounds(root: Any, interval: Any) -> tuple[Any, Any]:
 
 
 @functools.lru_cache(maxsize=None)
-def _real_complex_realpart_collision_possible(
-        coefficients: tuple[int, ...]) -> bool:
-    u = sympy.Symbol("_product_root_real_part", real=True)
-    v = sympy.Symbol("_product_root_imag_part", real=True)
-    expression = sum(
-        sympy.Integer(coefficient) * _X ** exponent
-        for exponent, coefficient in enumerate(coefficients))
+def _realpart_polynomial(coefficients: tuple[int, ...]) -> sympy.Poly:
+    """One exact real-coordinate polynomial for all roots of the input.
+
+    Write p(u+i*v)=A(u,v)+i*v*B(u,v). Every nonreal root projects to
+    Res_v(A,B)=0; every real root projects to p(u)=0. The square-free
+    product therefore contains every real coordinate, including all ties.
+    Extra projected roots do not change the order of the actual coordinates.
+    """
+    u, v = sympy.symbols("_root_real_part _root_imag_part", real=True)
+    expression = sum(sympy.Integer(c) * _X**i for i, c in enumerate(coefficients))
     try:
-        substituted = sympy.expand_complex(
-            expression.subs(_X, u + sympy.I * v))
-        real_part, imaginary_part = substituted.as_real_imag()
-        real_polynomial = sympy.Poly(
-            sympy.expand(real_part), u, v, domain=sympy.QQ)
-        imaginary_quotient = sympy.Poly(
-            sympy.cancel(sympy.expand(imaginary_part) / v),
-            u, v, domain=sympy.QQ)
-        resultant = sympy.Poly(sympy.resultant(
-            real_polynomial.as_expr(), imaginary_quotient.as_expr(), v),
-            u, domain=sympy.QQ)
-        original = sympy.Poly(expression.subs(_X, u), u, domain=sympy.QQ)
-        return sympy.gcd(resultant, original).degree() > 0
+        real, imaginary = sympy.expand_complex(
+            expression.subs(_X, u + sympy.I*v)).as_real_imag()
+        A = sympy.Poly(real, v, domain=sympy.QQ[u])
+        B = sympy.Poly(imaginary, v, domain=sympy.QQ[u]).exquo(
+            sympy.Poly(v, v, domain=sympy.QQ[u]))
+        projection = sympy.Poly(sympy.resultant(A, B, v), u, domain=sympy.QQ)
+        if projection.is_zero:
+            raise ValueError("real-part elimination is identically zero")
+        return (projection * sympy.Poly(expression.subs(_X, u), u,
+                                        domain=sympy.QQ)).sqf_part()
     except (NotImplementedError, sympy.PolynomialError, TypeError,
             ValueError, ZeroDivisionError) as exc:
         raise ProductExactAlgebraicOperationalUnavailable(
-            "exact real-part collision analysis is unavailable") from exc
+            "exact root real-part projection is unavailable") from exc
 
 
-def _compare_real_complex(
-        polynomial: sympy.Poly, real_root: Any, complex_root: Any) -> int:
-    if real_root.is_real is not True or complex_root.is_real is not False:
-        _reject("exact root merge received roots of the wrong kind")
-    real_interval = real_root._get_interval()
-    complex_interval = complex_root._get_interval()
-    real_lower, real_upper = _interval_real_bounds(real_root, real_interval)
-    complex_lower, complex_upper = _interval_real_bounds(
-        complex_root, complex_interval)
-    if real_upper < complex_lower:
-        return -1
-    if complex_upper < real_lower:
-        return 1
-    coefficients = tuple(
-        int(coefficient) for coefficient in reversed(
-            polynomial.all_coeffs()))
-    same_real_part = (
-        _real_complex_realpart_collision_possible(coefficients) and
-        _exact_zero(
-            real_root -
-            (complex_root + sympy.conjugate(complex_root)) / 2))
-    if same_real_part:
-        while True:
-            lower, upper = _interval_imag_bounds(
-                complex_root, complex_interval)
-            if upper < 0:
-                return 1
-            if lower > 0:
-                return -1
-            complex_interval = complex_interval.refine()
-    while True:
-        real_lower, real_upper = _interval_real_bounds(
-            real_root, real_interval)
-        complex_lower, complex_upper = _interval_real_bounds(
-            complex_root, complex_interval)
-        if real_upper < complex_lower:
-            return -1
-        if complex_upper < real_lower:
-            return 1
-        real_interval = real_interval.refine()
-        complex_interval = complex_interval.refine()
-
-
-@functools.lru_cache(maxsize=None)
-def _complex_realpart_polynomial(
-        coefficients: tuple[int, ...]) -> sympy.Poly:
-    u = sympy.Symbol("_product_complex_root_real_part", real=True)
-    v = sympy.Symbol("_product_complex_root_imag_part", real=True)
-    expression = sum(
-        sympy.Integer(coefficient) * _X ** exponent
-        for exponent, coefficient in enumerate(coefficients))
-    try:
-        substituted = sympy.expand_complex(
-            expression.subs(_X, u + sympy.I * v))
-        real_part, imaginary_part = substituted.as_real_imag()
-        real_polynomial = sympy.Poly(
-            sympy.expand(real_part), u, v, domain=sympy.QQ)
-        imaginary_quotient = sympy.Poly(
-            sympy.cancel(sympy.expand(imaginary_part) / v),
-            u, v, domain=sympy.QQ)
-        result = sympy.Poly(sympy.resultant(
-            real_polynomial.as_expr(), imaginary_quotient.as_expr(), v),
-            u, domain=sympy.QQ).sqf_part()
-        if result.degree() < 1:
-            raise ValueError("complex real-part polynomial is constant")
-        return result
-    except (NotImplementedError, sympy.PolynomialError, TypeError,
-            ValueError, ZeroDivisionError) as exc:
-        raise ProductExactAlgebraicOperationalUnavailable(
-            "exact complex-root real-part projection is unavailable") from exc
-
-
-def _complex_realpart_ordinal(projection: sympy.Poly, root: Any) -> int:
+def _realpart_ordinal(projection: sympy.Poly, root: Any) -> int:
     interval = root._get_interval()
     while True:
         lower, upper = _interval_real_bounds(root, interval)
         width = upper - lower
+        if width == 0 and projection.eval(lower) == 0:
+            return int(projection.count_roots(-sympy.oo, lower))
         if width <= 0:
             raise ProductExactAlgebraicOperationalUnavailable(
-                "complex-root real isolator has nonpositive width")
+                "root real isolator has invalid width or coordinate")
         try:
             projected = projection.intervals(eps=width / 4)
         except (NotImplementedError, sympy.PolynomialError, TypeError,
                 ValueError) as exc:
             raise ProductExactAlgebraicOperationalUnavailable(
-                "complex-root real-part isolation is unavailable") from exc
+                "root real-part isolation is unavailable") from exc
         if any(multiplicity != 1 for _bounds, multiplicity in projected):
             raise ProductExactAlgebraicOperationalUnavailable(
-                "complex-root real-part projection is not square-free")
+                "root real-part projection is not square-free")
         candidates = [
             index for index, ((left, right), _multiplicity) in
             enumerate(projected, 1)
@@ -628,20 +551,16 @@ def _complex_realpart_ordinal(projection: sympy.Poly, root: Any) -> int:
             return candidates[0]
         if not candidates:
             raise ProductExactAlgebraicOperationalUnavailable(
-                "complex-root real part escaped its exact projection")
+                "root real part escaped its exact projection")
         interval = interval.refine()
 
 
-def _compare_complex(
-        left: Any, right: Any, ordinals: dict[Any, int]) -> int:
+def _compare_roots(left: Any, right: Any, ordinals: dict[Any, int]) -> int:
     if left == right:
         return 0
-    left_ordinal = ordinals[left]
-    right_ordinal = ordinals[right]
-    if left_ordinal != right_ordinal:
-        return -1 if left_ordinal < right_ordinal else 1
-    left_interval = left._get_interval()
-    right_interval = right._get_interval()
+    if ordinals[left] != ordinals[right]:
+        return -1 if ordinals[left] < ordinals[right] else 1
+    left_interval, right_interval = left._get_interval(), right._get_interval()
     while True:
         left_lower, left_upper = _interval_imag_bounds(left, left_interval)
         right_lower, right_upper = _interval_imag_bounds(right, right_interval)
@@ -651,23 +570,6 @@ def _compare_complex(
             return 1
         left_interval = left_interval.refine()
         right_interval = right_interval.refine()
-
-
-def _compare_roots(
-        polynomial: sympy.Poly, left: Any, right: Any,
-        ordinals: dict[Any, int]) -> int:
-    if left == right:
-        return 0
-    if left.is_real is True and right.is_real is True:
-        return -1 if left < right else 1
-    if left.is_real is True and right.is_real is False:
-        return _compare_real_complex(polynomial, left, right)
-    if left.is_real is False and right.is_real is True:
-        return -_compare_real_complex(polynomial, right, left)
-    if left.is_real is False and right.is_real is False:
-        return _compare_complex(left, right, ordinals)
-    raise ProductExactAlgebraicOperationalUnavailable(
-        "exact root reality classification is incomplete")
 
 
 def _quadratic_tower_roots(polynomial: sympy.Poly) -> list[Any] | None:
@@ -725,7 +627,7 @@ def canonical_exact_roots(polynomial: sympy.Poly) -> list[Any]:
     # the contract's real/imaginary lexicographic order, without isolation or
     # treating conjugate roots as unrelated algebraic generators downstream.
     # The complete inverse-totient list is only a proposal; polynomial equality
-    # proves applicability. Other irreducible polynomials keep the old path.
+    # proves applicability. Other irreducible polynomials use exact isolation.
     degree = polynomial.degree()
     order = next((n for n in inverse_totient_orders(degree)
                   if polynomial == sympy.Poly(sympy.cyclotomic_poly(n, _X), _X)), None)
@@ -753,17 +655,14 @@ def canonical_exact_roots(polynomial: sympy.Poly) -> list[Any]:
     coefficients = tuple(
         int(coefficient) for coefficient in reversed(
             polynomial.all_coeffs()))
-    nonreal = [root for root in roots if root.is_real is False]
-    projection = (
-        _complex_realpart_polynomial(coefficients) if nonreal else None)
-    ordinals = {
-        root: _complex_realpart_ordinal(projection, root)
-        for root in nonreal}
+    if all(root.is_real is True for root in roots):
+        return sorted(roots)
+    projection = _realpart_polynomial(coefficients)
+    ordinals = {root: _realpart_ordinal(projection, root) for root in roots}
     ordered = sorted(
         roots,
         key=functools.cmp_to_key(
-            lambda left, right: _compare_roots(
-                polynomial, left, right, ordinals)))
+            lambda left, right: _compare_roots(left, right, ordinals)))
     if len(ordered) != polynomial.degree():
         raise ProductExactAlgebraicOperationalUnavailable(
             "exact canonical root merge is incomplete")

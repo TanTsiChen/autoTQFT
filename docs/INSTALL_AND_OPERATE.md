@@ -1430,20 +1430,25 @@ finite coverage, not complete categories. `canon-build` and `canon-promote`
 are separate writer operations, not alternatives for reading or repairing the
 original canon, and require the corresponding publication authority.
 
-The multiplicity-free L0 algorithms use one Python command,
+The multiplicity-free L0 enumerator uses one Python command,
 `python -m autotqft.search.rings` with `PYTHONPATH=prototype` and the configured
-exact Julia environment. Its `run` action retains reference v1;
-`run-incremental-v3` selects the existing incremental candidate profile.
-The superseded `run-partial-v2` command is retired, not aliased to another
-algorithm. Its historical attempts use their producing Git revision.
-Each takes a positive rank, fresh external root and `--code-snapshot`, with
+exact Julia environment. Set `JULIA_VERIFY_PROJECT` to the running source's
+`prototype/jl` directory (keep reusing the qualified package depot); the plan
+records that source's Project/Manifest, not another worktree's configuration.
+Its `run` action uses the qualified incremental
+associativity/partial-canonical kernel. The separate `run-incremental-v3` and
+older `run-partial-v2` commands are retired, not compatibility aliases; old
+candidate attempts use their producing Git revision (`9fdcc73c` retains the
+last dual-profile implementation). `run` takes a positive rank, fresh external
+root and `--code-snapshot`, with
 optional `--prefix-depth` and `--operational-max-new-subtrees`. A positive
-subtree limit leaves all other units pending; zero disables it. Candidate
-execution retains its one-to-four-thread/runtime requirements and no-release
-claim. `replay` uses the plan's profile and freshly executes every subtree;
-`status` checks saved units without computing new ones. Historical campaigns
-require their bound source, while completed canon reads do not require today's
-implementation hashes. The same command retains `build`, `validate` and the
+subtree limit leaves all other units pending; zero disables it. Set
+`JULIA_NUM_THREADS` for disjoint-subtree concurrency (default one); the selected
+runtime is recorded in each new plan. The child excludes external-source inputs
+and uses `JULIA_LOAD_PATH=@:@stdlib`. `replay` freshly executes every subtree;
+`status` checks saved units without computing new ones. Resuming an attempt
+requires its bound source/runtime, while completed canon reads do not require
+today's implementation hashes. The same command retains `build`, `validate` and the
 `canon-*` release/read actions; no forwarding Julia campaign or separate test
 fixture command remains. Apply the heavy-run rules before a real large window.
 
@@ -1458,6 +1463,8 @@ any differing subtree IDs. It does not write into the original root, grant
 exhaustion/release authority or broaden resume. `plan_id` remains the complete
 attempt-document identity; no additional hash protocol is introduced. A
 partial campaign or a failed comparison computation remains a nonresult.
+Original v1 plans without runtime metadata remain eligible for this full
+read-only comparison, not for continuation under the new implementation.
 
 The frozen category cohorts use one current command:
 

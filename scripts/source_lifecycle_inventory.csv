@@ -350,7 +350,6 @@ prototype/jl/src/CyclicNearGroupCuntzCategory.jl,live-core
 prototype/jl/src/CyclicNearGroupInvariantArtifact.jl,live-core
 prototype/jl/src/CyclicNearGroupInvariantTarget.jl,live-core
 prototype/jl/src/CyclicNearGroupSeedExactification.jl,claim-scoped
-prototype/jl/src/Enumerate.jl,claim-scoped
 prototype/jl/src/Exact.jl,live-core
 prototype/jl/src/ExactIdeals.jl,claim-scoped
 prototype/jl/src/GaugeClasses.jl,claim-scoped

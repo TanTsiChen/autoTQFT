@@ -2631,3 +2631,97 @@ source comparison and is recoverable with `git archive` at
 `750a7571`, and the original canonical JSON remains untouched. All experimental
 compute processes have exited; their sole progress observer is closed at unit
 closeout. The remaining bounded evidence occupies approximately 240 KiB.
+
+## Single current bounded N producer — 2026-09-28
+
+Against `9fdcc73c`, the selected whole responsibility is bounded multiplicity-
+free N production through actual run, whole-subtree recovery, fresh replay and
+the existing release/canon consumer. The preceding SAT study supports an
+independent finite comparison, not adopting another slower runtime profile.
+The existing incremental kernel is retained. No higher rank, F/R campaign,
+model trial or other-owner implementation is added.
+
+`PrunedRingSearch` now owns its duality/orbit partition and complete subtree
+search. `RingSearch` exposes that one kernel; Python owns independent complete-N
+and identity acceptance before persistence. Remove `Enumerate`, its duplicate
+partition/recanonicalization/native leaf check, the reference dispatch and the
+separate candidate attempt protocol. Keep complete associativity and the full
+stabilizer check at every leaf, exact affected-equation/partial-canonical
+pruning and meaningful internal progress. Retained `prunes` still counts
+associativity pruning; canonical/equation counters remain observations, not
+invented evidence of total work.
+
+The existing v1 mathematical domain/schema remains. New plans record their
+runtime; source/runtime differences refuse attempt continuation, but old v1
+plans without that field still support a complete read-only comparison and
+original completed DBs remain source-independent. Retired candidate protocols
+use their producing revision. There is no compatibility wrapper, alternate
+record store, new hash service, partial-stack resume or broader release claim.
+Former candidate-only depot/thread guards also retire. The shared process
+boundary already controls project, load path and startup; the actual thread
+count is recorded for conservative reuse. Multiple Julia depots do not change
+the integer ring problem or require a different proof protocol.
+
+| Complete affected control | Result and process wall time | Peak RSS |
+| --- | --- | --- |
+| Base reference and incremental partitions/results: ranks 1--5 at depth 2, rank 3 at depths 0/8 | PASS; 6.69 s | See retained baseline log |
+| Single producer against both full base outputs, including every subtree and retained incremental counter | PASS; seven complete comparisons, final 3.85 s | 475,267,072 bytes |
+| Original/current Python campaign, recovery, replay, release, canon and adverse controls | PASS; 100.87 /final 52.72 s | Current 481,591,296 bytes |
+| Original v1 reference attempt under current complete read-only comparison | PASS; 3.97 s; all four rings agree, original bytes unchanged | 477,003,776 bytes |
+| Native full rank-1--7 output against original N/dual/Aut, independent rank-1--3 literal tensors and pruning/observer controls | PASS; 2,076 subtrees, 115 rings, 22.80 s | 600,932,352 bytes |
+| Original completed canon with backend/current-source lookup forbidden | PASS; nine JSON files /183,238 bytes unchanged | No algebra launched |
+
+The campaign controls include whole-artifact-before-index interruption,
+idempotent recovery, partial refusal, mutated evidence, changed source/runtime,
+two threads, failed progress consumer and interrupted comparison. A fake native
+result with a newly built envelope but missing unit N fails the independent
+mathematical checker **before** its artifact is persisted. Independent literal
+small tensors do not use the production orbit/pruning implementation. The
+previous full 115-ring SAT comparison supplies additional independent search
+evidence; original tables alone would not establish algorithmic independence.
+
+All measured completed processes have zero swaps. The Python suite no longer
+runs the same campaign under two production profiles; its shorter wall time
+is not a general enumeration speedup. The native 22.80 s includes full watch-
+support/control work, unlike the previous producer-only timing. The baseline's
+first launch refused an unset `JULIA_LOAD_PATH` after its first reference case;
+the launcher was corrected and the complete baseline rerun. No failed input,
+missing result or time limit is reported as mathematical rejection.
+
+Production loses **357 lines /one file**; controls add a net **34 lines** to
+retain independent assurance. Total: **323 fewer executable lines**, giving
+**447 /211,576** before the adjacent two-line test-isolation correction below.
+The final census is **447 /211,578**, with a remaining **147 /91,578** gap
+against the unchanged ceilings. This is a qualified owner cutover, not whole P1-R completion.
+The affected active design/architecture/operation instructions and receiving
+packet are updated. Independent receiving remains due.
+
+`WORK/theory-single-ring-owner.iwcC7J` retains the base identifier, source delta,
+bounded drivers, complete output comparisons and success/failure logs. One
+existing 92-MiB source and qualified environment are reused sequentially;
+workers do not consume a changing source. Original DBs and other sessions'
+worktrees are untouched. The ordinary G0/G1 gate's first attempt stops at an
+existing test-isolation defect after 344.66 s: the test injects an always-PROVED
+primary while invoking the negative CLI's independent-ring qualification.
+Both files are unchanged from the base; the failure reproduces separately.
+The fix generates the adverse report under the injected fault, restores the
+primary, then checks the CLI's failure exit with that report. The independent
+6,561-case oracle qualification remains real and unmodified. The focused
+control passes in 1.20 s. The complete ordinary G0/G1 retry passes in **798.57 s**
+with **3,005,235,200-byte** peak RSS and zero swaps, including 32 actual Worker/
+method boundaries, 29 shared consumer joins and the native scientific kernel.
+Its source is `source.patch` plus `negative-isolation.patch`. The final
+candidate-runtime guard retirement and multiple-depot control pass the full
+ring campaign/release suite, seven base differentials and native rank-1--5
+controls on frozen `source-final.patch`; unchanged common checks are not
+repeated. A preliminary direct invocation selected another worktree's
+Julia project and was correctly refused; the final launcher selects its own
+source project, as now stated in the operating instructions. No remote
+publication or downstream receiving is claimed.
+
+Allocation review: conclude this bounded-owner unit after its public-command
+and gate closeout. Do not follow it with higher-rank enumeration, SAT tuning
+or the next R4 algebra case. Compare a useful unmet high-rank/genuine-
+multiplicity research consumer with the remaining whole-responsibility plan,
+while actual receiving proceeds independently. A repeated known-case model
+trial and another tiny wrapper cut are not default successors.

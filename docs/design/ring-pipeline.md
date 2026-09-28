@@ -269,7 +269,7 @@ Claim-scoped category-coordinate code includes:
 - `prototype/autotqft/search/scalar_attempt.py`: prelaunch request, complete batch and exact parent handoff
 - `prototype/autotqft/search/bounded_scalar.py`: complete cohorts and whole-ring recovery
 - `prototype/jl/scientific_scalar_category_proposal_driver.jl`
-- `prototype/jl/src/Enumerate.jl`
+- `prototype/autotqft/search/rings.py` and `prototype/jl/src/PrunedRingSearch.jl`: complete bounded N production and replay
 - `prototype/jl/src/Solve.jl`
 - `prototype/jl/src/Presolve.jl`
 - `prototype/jl/src/MatrixFusionScheme.jl`

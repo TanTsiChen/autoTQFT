@@ -91,11 +91,13 @@ def rank_three_ring_controls():
 def negative_cli_controls():
     # Increasing s*s -> 1 to 2 remains associative but breaks simple-unit
     # pairing. A falsely accepting primary must not be excused as a valid ring.
-    with patch.object(NEGATIVE.BR, "check", return_value={"outcome": "PROVED"}), \
-            patch.object(NEGATIVE, "GOOD", ["semion"]), redirect_stdout(io.StringIO()):
+    with patch.object(NEGATIVE.BR, "check", return_value={"outcome": "PROVED"}), redirect_stdout(io.StringIO()):
         report = NEGATIVE.test_object("semion")
         assert [row["perturbation"] for row in report["sneak_through"]] == ["N[s,s->1]+1"]
         assert not report["valid_alternatives"]
+    # Restore the verifier before the CLI runs its independent qualification.
+    with patch.object(NEGATIVE, "GOOD", ["semion"]), \
+            patch.object(NEGATIVE, "test_object", return_value=report), redirect_stdout(io.StringIO()):
         assert NEGATIVE.main([]) == 1
     good = dict(object="synthetic", n=1, n_rejected=1, valid_alternatives=[],
                 sneak_through=[], results=[])

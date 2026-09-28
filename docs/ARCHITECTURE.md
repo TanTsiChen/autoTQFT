@@ -387,8 +387,9 @@ No hidden branch cap, clipped system or numerical fit is a reduction.
 
 `search.rings` owns finite plans, complete-subtree persistence, public L0
 reading and release assembly. Native `RingSearch`/`PrunedRingSearch` own
-process-local search, not files or publication. `Enumerate`, complete leaf
-checks, independent based-ring checks and selected canonical-SAT/LRAT
+process-local search through one incremental kernel, not files or publication.
+The reference recursion and separate candidate protocol are retired. Complete
+leaf checks, independent Python based-ring checks and selected canonical-SAT/LRAT
 reconstruction retain their distinct mathematical roles. A supported completed
 ring DB is not an attempt checkpoint or proof of category completion.
 SAT/LRAT normalization remains part of its independent evidence path; it does

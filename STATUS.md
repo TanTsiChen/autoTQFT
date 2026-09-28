@@ -146,8 +146,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **448 executable sources /211,899 lines**, including
-tests, against **300 /120,000**. The outstanding **148-file /91,899-line** gap has no
+The current census is **447 executable sources /211,578 lines**, including
+tests, against **300 /120,000**. The outstanding **147-file /91,578-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R. Receiving PR #97 adds
@@ -163,12 +163,16 @@ recorded-proof consumers pass; production loses 217 lines and the test-inclusive
 net contraction is 259 lines. This is an ownership simplification, not a proved
 general speedup, new category or whole-repository closeout.
 
-The [bounded N-producer comparison](docs/reports/p1r-release-target-review-2026-09-21.md#bounded-n-producer-replacement-feasibility--2026-09-28)
-finds full agreement of the existing rank-1--7 N window with a standard SAT
-prototype. The existing incremental kernel is faster in the measured operation;
-no new production profile or source retirement is qualified. This supplies a
-concrete whole-producer replacement alternative, not new categories, F/R
-coverage or the sufficient whole-repository contraction plan.
+The [single bounded N producer](docs/reports/p1r-release-target-review-2026-09-21.md#single-current-bounded-n-producer--2026-09-28)
+replaces the reference recursion and separate incremental-candidate protocol
+with the existing incremental kernel. Complete run/recovery/replay/release
+controls, independent small-tensor checks and all 115 original rank-1--7
+N/dual/automorphism records pass. Old completed canon reads stay source- and
+backend-independent. The earlier SAT comparison supplies independent evidence,
+not another production engine or a speedup claim. This removes 323 executable
+lines and one file; it is not new category/F/R coverage or the sufficient
+whole-repository contraction plan. An adjacent test-isolation repair adds two
+lines; actual receiving remains due.
 
 The [complete matrix-comparison operation](docs/reports/p1r-release-target-review-2026-09-21.md#one-complete-proved-parent-matrix-operation--2026-09-28)
 now owns runtime observation, decision and serialized-certificate replay in one

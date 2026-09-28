@@ -24,14 +24,15 @@ _ENTRIES = {"source.json", "spec.json", "generation.json", "verification", "IDEN
 
 
 def _identity(source_raw, spec_raw, generation, execution):
-    source = COMPLETION.validate_generation(source_raw, spec_raw, generation)
+    # Construction metadata binds stored bytes, not the source/F theorem.
+    # Use the same proved source as the selected-partition consumer.
+    source = SOURCE_PARENT.source_theorem_parent(execution)
+    if source != COMPLETION.validate_generation(source_raw, spec_raw, generation):
+        raise ValueError("cyclic source differs from the source bound by the complete proof")
     receipt = execution.receipt
     subject = REFERENCE.build("closed-presentation-sha256-" + hashlib.sha256(spec_raw).hexdigest(),
         "spec@v3", spec_raw)
-    if (receipt["body"]["subject"] != subject or
-            execution.artifact_bytes(subject["artifact_id"]) != spec_raw or
-            receipt["body"]["proposition_profile"] != "fusion-category-validity@v1" or
-            receipt["body"]["outcome"] != "PROVED"):
+    if receipt["body"]["subject"] != subject:
         raise ValueError("complete cyclic presentation has no matching positive fusion proof")
     return dict(source=REFERENCE.build(source["artifact_id"], source["schema"], source_raw),
         construction=REFERENCE.build(("abelian-generation-sha256-"

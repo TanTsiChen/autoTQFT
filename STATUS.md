@@ -61,7 +61,11 @@ not a new category or a new fixed-family production module.
 The [bounded correctness review](docs/reports/theory-scientific-architecture-review-2026-09-25.md)
 also qualifies exact-decision failure handling and mathematical fibre replay
 without locking historical search counters. The packet retains each change's
-checks; there is no claim that one gate qualified all later commits.
+checks; there is no claim that one gate qualified all later commits. The later
+[near-group identity correction](docs/reports/theory-scientific-architecture-review-2026-09-25.md#source-bound-near-group-identity--2026-09-27)
+requires the archive's source to be the source bound by its complete proof,
+not merely consistent generation metadata. Original complete data and scoped
+worker partitions remain unchanged; this correction is independently unreceived.
 
 Method output now has [one complete-input admission owner](docs/reports/method-development-loop-2026-09-17.md#assembly-delegates-complete-admission--2026-09-27):
 the helper preserves supplied tables, including explicit unit entries, instead
@@ -115,8 +119,9 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The census at `4012156e` is **450 executable sources /212,739 lines**, including
-tests, against **300 /120,000**. The outstanding **150-file /92,739-line** gap has no
+After the source-bound identity repair, the census is **450 executable sources
+/212,824 lines**, including tests, against **300 /120,000**. The outstanding
+**150-file /92,824-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.

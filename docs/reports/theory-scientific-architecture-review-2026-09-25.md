@@ -339,3 +339,51 @@ five lines; discriminating tests, including the moved obligations, give
 physical P1-R contraction. No full G0/G1, independent receiving, new category
 or whole P1-R closure is claimed. Conclude this repair; do not automatically
 start another local performance-tuning iteration.
+
+## Source-bound near-group identity — 2026-09-27
+
+The source/construction/retention review against `76e4a540` reproduces a
+scientific binding defect in the dedicated near-group archive. Keep the original
+complete primary N/F and its positive source-theorem proof, substitute the valid
+conjugate source, and update the untrusted generation metadata consistently.
+The old identity join accepts the new source orbit despite the proof still
+binding the original source. Internally consistent metadata cannot establish
+that mathematical source/F relation. This does not invalidate the original N/F.
+
+The complete path review covers construction, fresh retention, original reads,
+ordinary method retention, canonical proof inputs and selected worker partitions.
+The latter paths already obtain or bind the exact source through the qualified
+proof. The dedicated archive now uses that same `source_theorem_parent` owner
+and requires its source to equal the recorded source. Its redundant literal
+positive/profile checks retire: the common proof owner checks the complete
+evidence. Independent source-orbit mathematics, original subject binding and
+native predicates are unchanged. No new hash, schema, cache or proof protocol
+is introduced.
+
+Qualification reuses original evidence at
+`WORK/theory-source-entrypoint.asBNCsQk` and
+`WORK/theory-noncyclic-source.E3m3og4W`; no source/data snapshot or scientific
+rerun is needed. Thirteen Python source/partition controls pass. The maintained
+real-retention regression passes in **1.33 s /105,545,728-byte peak RSS**:
+proper source/proof joins retain and reopen unchanged; a substituted valid source
+and an invalid source with consistent metadata are rejected by retain/reopen/
+inspect. The unchanged complete proof remains usable through the public category
+reader with identity uncomputed. Temporary adversarial copies are removed on exit.
+
+Eight complete original archives have exactly equal before/after read values,
+including four rank-17/max-multiplicity-16 inputs and cyclic/noncyclic controls.
+The actual three-candidate method worker and direct partition reader reproduce
+the recorded two-class selection. A generic positive N/F proof without the
+source theorem remains readable but cannot supply source identity. All **153
+original files /138,466,769 bytes** stay unchanged, with subprocesses and
+current-implementation lookup disabled. This complete read process takes
+**26.36 s /460,193,792-byte peak RSS**, zero swaps; it is not fresh verification
+or a performance-improvement claim.
+
+The production delta is one net line, with 84 regression lines: **450 sources
+/212,824 lines**. This closes one scientific dependency, not physical P1-R,
+new-category research or independent receiving. The dedicated generation/archive
+protocol remains a possible whole-responsibility replacement, not a qualified
+deletion; current coordinate/context and historical-read obligations must first
+be preserved through its successor. End this bounded repair rather than repeat
+the already qualified native algebra or another known-case model trial.

@@ -550,7 +550,9 @@ selects a numerical study or turns a conditional prediction into a measurement.
 Complete cyclic matrix N/F now has its own public theory read boundary:
 `autotqft.evidence.cyclic_near_group.inspect_retained_result`. It returns original
 source/spec/generation bytes, the positive fusion receipt, explicit completeness
-and basis conventions, and its scoped finite source orbit. A supplied cyclic
+and basis conventions, and its scoped finite source orbit. The orbit source
+must be the source bound by the positive complete source/F theorem, not just
+a separately consistent generation record. A supplied cyclic
 map is checked against every N coefficient before exposing an
 `invertible_objects` group; the noninvertible object remains outside it. This
 does not assert a grading, categorical action, microscopic symmetry or a

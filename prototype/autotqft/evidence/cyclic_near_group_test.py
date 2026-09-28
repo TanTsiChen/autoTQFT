@@ -14,6 +14,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -34,6 +35,32 @@ class CompletionCoordinatesTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 COMPLETION.complete("source", "output", coefficient_arithmetic="qqbar",
                                     coefficient_home_raw=b'{"fields":[],"values":[]}')
+
+
+class SourceIdentityBindingTest(unittest.TestCase):
+    def test_only_the_proved_source_can_supply_an_orbit(self):
+        source = dict(schema=COMPLETION.SOURCE_SCHEMA, artifact_id="source")
+        raw = CI.canonical_bytes(source)
+        spec_raw = b'{}'
+        subject = EVIDENCE.REFERENCE.build("closed-presentation-sha256-" +
+            hashlib.sha256(spec_raw).hexdigest(), "spec@v3", spec_raw)
+        proof = SimpleNamespace(receipt=dict(receipt_id="proof", body=dict(subject=subject,
+            proposition_profile="fusion-category-validity@v1", outcome="PROVED")),
+            artifact_bytes=lambda key: spec_raw)
+        generation = dict(schema=COMPLETION.GENERATION_SCHEMA)
+        with patch.object(COMPLETION, "validate_generation", return_value=source), \
+                patch.object(SOURCE_PARENT, "source_theorem_parent", return_value=source) as parent, \
+                patch.object(EVIDENCE, "canonical_source_orbit", return_value={}) as orbit:
+            EVIDENCE._identity(raw, spec_raw, generation, proof)
+            parent.assert_called_once_with(proof)
+            orbit.assert_called_once_with(source)
+            orbit.reset_mock()
+            for checked in (dict(source, artifact_id="other"), ValueError("no source theorem")):
+                parent.side_effect = checked if isinstance(checked, Exception) else None
+                parent.return_value = checked
+                with self.subTest(checked=checked), self.assertRaises(ValueError):
+                    EVIDENCE._identity(raw, spec_raw, generation, proof)
+            orbit.assert_not_called()
 
 
 class CyclicFusionStructureTest(unittest.TestCase):
@@ -290,6 +317,62 @@ def must_fail(callback):
     except (ValueError, OSError, RuntimeError):
         return
     raise AssertionError("expected rejection")
+
+
+def retained_source_binding_controls(root):
+    """Real proved parents cannot acquire an identity from another source.
+
+    Reuse complete retained proofs, not a new native run. Both a different
+    valid source and an invalid source can have internally consistent generation
+    metadata; neither is the source/F theorem selected by the original proof.
+    """
+    from autotqft.realization.category_input import export_category_input
+    root = Path(root)
+    original = {p: p.read_bytes() for name in ("primary", "conjugate")
+                for p in (root / name).rglob("*") if p.is_file()}
+    with patch("subprocess.Popen", side_effect=AssertionError("algebra on source-identity read")), \
+            tempfile.TemporaryDirectory(prefix="cyclic-source-binding-") as temporary:
+        primary = EVIDENCE.inspect_retained_result(root / "primary")
+        retained = Path(temporary) / "positive"
+        assert EVIDENCE.retain_completed(root / "primary", root / "primary" / "verification",
+                                        retained) == primary["identity"]
+        assert EVIDENCE.inspect_retained_result(retained) == primary
+        for name, source_path in (("other-valid", root / "conjugate" / "source.json"),
+                                  ("invalid", root / "primary.bad-source.json")):
+            source_raw = source_path.read_bytes()
+            source = CI.loads_canonical_document(source_raw)
+            generation = CI.loads_canonical_document(primary["generation_raw"])
+            generation.update(exact_invariant_artifact_id=source["artifact_id"],
+                exact_invariant_byte_count=len(source_raw),
+                exact_invariant_sha256=hashlib.sha256(source_raw).hexdigest())
+            generation_raw = CI.canonical_bytes(generation)
+            # The old metadata checks alone accept both substitutions.
+            assert COMPLETION.validate_generation(source_raw, primary["complete_spec_raw"], generation) == source
+            forged = dict(primary["identity"],
+                source=EVIDENCE.REFERENCE.build(source["artifact_id"], source["schema"], source_raw),
+                construction=EVIDENCE.REFERENCE.build("cyclic-generation-sha256-" +
+                    hashlib.sha256(generation_raw).hexdigest(), generation["schema"], generation_raw),
+                source_orbit=canonical_source_orbit(source))
+            if name == "other-valid":
+                assert forged["source_orbit"] != primary["identity"]["source_orbit"]
+            changed = Path(temporary) / name
+            changed.mkdir()
+            for filename, raw in (("source.json", source_raw), ("generation.json", generation_raw),
+                                  ("spec.json", primary["complete_spec_raw"]),
+                                  ("IDENTITY.json", CI.canonical_bytes(forged))):
+                FILES.write_bytes_new(changed / filename, raw)
+            shutil.copytree(root / "primary" / "verification", changed / "verification")
+            must_fail(lambda: EVIDENCE.reopen(changed))
+            must_fail(lambda: EVIDENCE.inspect_retained_result(changed))
+            rejected = Path(temporary) / (name + "-retained")
+            must_fail(lambda: EVIDENCE.retain_completed(changed, changed / "verification", rejected))
+            assert not rejected.exists()
+            # Refusing an unsupported identity must not refute its unchanged N/F.
+            received = export_category_input(changed / "verification")
+            assert received["complete_presentation"] == CI.loads_canonical_document(primary["complete_spec_raw"])
+            assert received["identity_status"] == "not_computed"
+    assert all(path.read_bytes() == raw for path, raw in original.items())
+    print("RETAINED_SOURCE_IDENTITY_BINDING_PASS", flush=True)
 
 
 def source_theorem_controls(root, environment):
@@ -696,6 +779,7 @@ def main():
             partition_inputs.append((source_raw, execution))
         print("COMPLETE_MATRIX_AND_REOPEN_PASS", name, flush=True)
     selected_partition_controls(partition_inputs, root)
+    retained_source_binding_controls(root)
     coordinates = CI.loads_canonical_document((root / "primary.coordinates.json").read_bytes())
     for mode in ("unknown-key", "missing-images", "wrong-field", "wrong-image", "bad-source"):
         changed = copy.deepcopy(coordinates)

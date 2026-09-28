@@ -271,6 +271,9 @@ The optional finite-abelian source partition in
 canonical source/F theorem proof and full group automorphism action, not an
 arbitrary positive pentagon receipt. Both routes have actual method/public
 consumers; source equivalence is not general GL or physical equivalence.
+The dedicated source-orbit archive uses that same proof-source reader for
+fresh retention and reopening; constructor metadata cannot assign a different
+source to an unchanged positive N/F proof.
 Global identity, selected partitions, distinct yield and novelty stay separate.
 
 ### Structured construction and composition

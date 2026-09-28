@@ -1001,7 +1001,9 @@ qualified alternative), performs full construction/verification, and writes
 `IDENTITY.json` last. An interrupted root is incomplete and is never resumed.
 `retain` is the alternative when complete `source.json`, `spec.json` and
 `generation.json` already exist and the proof root has a matching positive
-`RECEIPT.json` with all its artifacts. It writes fresh evidence without changing
+source-theorem `RECEIPT.json` with all its artifacts. The orbit source is read
+from that proof and must equal the recorded construction source; generation
+metadata alone cannot establish source/F identity. It writes fresh evidence without changing
 those inputs or rerunning construction/verification; incomplete or mismatched
 components are rejected. Retain, reopen and inspect do not launch Julia.
 `inspect` emits the complete exact N/F presentation, original source and

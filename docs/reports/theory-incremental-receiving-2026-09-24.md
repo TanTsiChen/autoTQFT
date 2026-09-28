@@ -24,6 +24,7 @@ that its combined head has passed every scientific suite.
 | Implementation through `ab5a9a7b`, guidance through `447cbc15`, and the explicit-zero N correction | Independently received and published through PRs #87–#92 on `a115350a`; see the [receiver report](theory-increment-receiving-2026-09-26.md) and [publication return](#published-receiving-return--prs-8792). Closed, not a new receiving queue. |
 | Empty optional selections and actionable native failures, #93/#94 | PR #96 is merged as `5ff726a2`; both issues are closed. Its `1ce9d26b` tree passed complete ordinary G0/G1 and [independent focused review](https://github.com/TanTsiChen/autoTQFT/pull/96#issuecomment-5862349226), and the merge tree is identical. Post-merge CI passes. The original rank-15 campaign was not rerun. |
 | Complete-method source `4d964adc` and later theory increments through `4012156e`, excluding the separately published repair above | Source-qualified capabilities and replacements awaiting actual receiver integration. Earlier full gates cover `e07ab98a` and `e21fdd25`; later entries below have their own affected qualification, not a transferred whole-head gate. |
+| Near-group source-identity correction after `76e4a540` | [Qualified affected original/worker reads](theory-scientific-architecture-review-2026-09-25.md#source-bound-near-group-identity--2026-09-27); additional delta beyond the delivery cutoff, not included in the #96 E2E or independently received. |
 | Full-chain extended validation `64e99a6e` | Tests source `7157bf46`, with 182 Python/CLI checks, eight scientific script chains and three real model episodes. This strengthens the already accepted chain, not acceptance of the later theory increments. |
 | Other-owner storage PR #95 at `436b7194` | Open and excluded from the theory delivery. Its shared boundary is [below](#shared-storage-repair-boundary); no integration or full PR acceptance is claimed here. |
 
@@ -63,6 +64,19 @@ for this input representation. Source/scratch and compute/observer cleanup are
 recorded by the owner; the original run remains there. Theory copies no report,
 source or category evidence. Current receiving batches and remaining scope are
 unchanged.
+
+### Source-identity correction after the delivery cutoff
+
+The dedicated near-group archive now derives source-orbit identity only from
+the source bound by its complete positive source/F proof, using the same
+reader as selected method partitions. Consistent generation metadata is not
+enough to substitute another source. Complete N/F validity remains separately
+usable with identity uncomputed. Eight original archives and the three-candidate
+high-multiplicity worker retain their full values; the reproduced substitution
+is refused without new algebra. No artifact format or native predicate changes.
+The [qualification](theory-scientific-architecture-review-2026-09-25.md#source-bound-near-group-identity--2026-09-27)
+records adverse, positive and original-byte checks. Include this bounded fix
+with batch 1's source/identity consumers; an actual accepting source is still due.
 
 ### Post-96 delivery batches
 

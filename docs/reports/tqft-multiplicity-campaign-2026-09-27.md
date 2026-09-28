@@ -1576,6 +1576,50 @@ Evidence: `method-experiments/referee-final-audit/v0001/experiments/0001`.
   Quot.sound only. The quantifier over FPDim in the Lean conjecture
   statement is therefore no longer vacuous.
 
+## Main workflow (2026-09-29, later): a formal Lean track for the budget theorem
+
+The user redirected the work to a formal Lean verification of the budget
+theorem, with gpt-6-astra as the review and Lean-research subagent. All
+subagents ran through `codex exec` (model gpt-6-astra, reasoning effort max);
+DSH sessions cannot run Lean. Every delivered file was re-verified in the main
+workflow: independent recompilation, a scan for `sorry`/`axiom`/`native_decide`,
+and `#print axioms`.
+
+- **Review (read-only).** The reviewer found no incorrect or vacuous ring-level
+  statement. Its four documentation findings were fixed: the opaque predicates
+  had default bodies (now replaced, below); "both directions" overstated
+  `violation_structure`; a reversed docstring on `leftMat`; a stale axiom row.
+- **Roadmap (read-only).** Eight work packages, each citing only Mathlib names
+  verified in the pinned checkout. Packages 1, 3, 4 and the first lemma of 6
+  are done below; 5 and 7 (square-moment certificates) remain.
+- **Categorical witness (main workflow).** `Categorifiable R` is now
+  `Nonempty (FusionRealization R)`: a fusion category over C on Mathlib's
+  `Abelian`, `Linear C`, `MonoidalLinear` and `RigidCategory` classes, with
+  its simples labelled by the basis of R and matching the unit, duality and
+  fusion coefficients. No `opaque` declaration remains. Two consequences
+  (Schur for the labelled simples; the unit's fusion coefficients) are proved.
+- **Delegated packages (gpt-6-astra).**
+  - `cyclotomic_two_neg`: the Galois automorphism zeta -> zeta^2 of an
+    odd-order cyclotomic field negates sqrt(s) for squarefree s = 5 mod 8 with
+    s | M (prime Gauss sums). This is step 4 of Theorem 4.4.
+  - `sum_primitiveRoots_eq_moebius` and `trace_primitiveRoot_div_finrank`:
+    the normalized trace of a primitive n-th root is mu(n)/phi(n). First
+    lemma of the certificate plan.
+  - `trivialRing_categorifiable` and `Categorifiable.reindex`: Vec_C realizes
+    the rank-one ring, and categorifiability is relabelling-invariant.
+  - `NearIntegralIndicatorData.kappa_eq_N` and `nearGroup_k_eq_one`:
+    Corollary 4.5 and Theorem 4.4 assembled from a structure whose fields are
+    exactly the literature inputs (Ng-Schauenburg formula with dim = FPdim,
+    odd twist order, first and second indicators, s | M). The statement
+    region was frozen for the subagent and checked byte-identical afterwards.
+- **What is not formalized.** The derivation of those fields from a spherical
+  fusion category (Mathlib has no spherical structure, centre simples, twists
+  or indicators), closure of `Categorifiable` under fusion subrings, and the
+  square-moment certificates. The universal budget theorem remains open.
+- **Audit.** Every audited declaration in the project reports only propext,
+  Classical.choice and Quot.sound. Deprecated tactics were updated for
+  v4.35.0-rc3.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

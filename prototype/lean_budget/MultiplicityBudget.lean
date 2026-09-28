@@ -38,8 +38,11 @@ the rank-2 ring `X^2 = 1 + 3X` violates it (`rank2Ring_budget_iff`).
    `PerronFrobenius.lean`), and *uniqueness* here (`FPDim.d_eq_of_unique`), so the budget
    concerns exactly one function.
 3. `FusionRingData.rank`, `FPDim.globalDim`, `FusionRingData.maxMult`, `FPDim.excess`.
-4. `MultiplicityBudget R F`, the opaque predicate `Categorifiable`, the parametric
-   `ConjectureFor`, and `Conjecture`.
+4. `MultiplicityBudget R F`; the categorical witness `FusionRealization R` (a fusion
+   category over `ℂ` on Mathlib's abelian/rigid/monoidal-linear API, with its simples
+   labelled by the basis of `R` and matching its unit, duality and fusion coefficients);
+   `Categorifiable R := Nonempty (FusionRealization R)`; the parametric `ConjectureFor`;
+   and `Conjecture`.
 5. Ring-level theorems (no categorification):
    `one_le_dim`, `mult_le_dim`, `budget_of_distinct_triple` (Thm B),
    `budget_of_maxMult_le_two` (Thm A), `budget_of_integral` (Thm C),
@@ -64,8 +67,9 @@ the rank-2 ring `X^2 = 1 + 3X` violates it (`rank2Ring_budget_iff`).
 includes the full classification of violators `FPDim.violation_structure` (report
 Theorem 3.9) and its corollaries `budget_of_globalDim_rational` and
 `budget_of_weaklyIntegral`. `#print axioms` gives only `propext`,
-`Classical.choice` and `Quot.sound`. The conjecture itself is stated relative to the
-opaque predicates `Categorifiable` and `BraidedCategorifiable`.
+`Classical.choice` and `Quot.sound`. The conjecture itself is stated for
+`Categorifiable` (and `BraidedCategorifiable`), defined as the existence of a (braided)
+`FusionRealization`; no external theorem about fusion categories is assumed anywhere.
 
 Conventions follow the campaign proof digest (tasks `ring-core`, `near-group`,
 `forms-physics`) including the referee corrections: the self-dual refinement needs
@@ -177,17 +181,82 @@ def MultiplicityBudget {ι : Type*} [Fintype ι] [DecidableEq ι]
     (R : FusionRingData ι) (F : FPDim R) : Prop :=
   (R.maxMult : ℝ) ^ 2 + R.maxMult ≤ F.globalDim - R.rank + 2
 
-/-- **Categorifiability, opaque.** `Categorifiable R` should mean: there is a fusion
-category over `ℂ` (a `ℂ`-linear, semisimple, rigid monoidal category with finitely
-many simple objects and `End 𝟙 ≅ ℂ`) whose based Grothendieck ring is isomorphic
-to `R` (as based rings with duality). Mathlib has no fusion-category/Grothendieck
-ring API yet, so the predicate is opaque: nothing can be proved about it here, and
-no ring-level theorem below depends on it. The ring-level results are exactly the
-parts of the programme that are independent of this definition. Replace it by a
-real definition, or keep the parametric `ConjectureFor`. Note that categorifiability
-is invariant under based-ring isomorphism and closed under fusion subrings; any
-real definition should come with those lemmas. -/
-opaque Categorifiable {ι : Type} [Fintype ι] [DecidableEq ι] (R : FusionRingData ι) : Prop
+section CategoricalWitness
+
+open CategoryTheory CategoryTheory.Limits MonoidalCategory
+
+/-- **A fusion category realizing `R`.** A fusion category over `ℂ` in the sense of
+Etingof–Nikshych–Ostrik (a `ℂ`-linear abelian rigid monoidal category with finitely many
+simple objects, finite-dimensional Hom spaces and a simple unit), together with a labelling
+`S : ι → C` of its simple objects by the basis of `R` that matches the unit, the duality and
+the fusion coefficients of `R`:
+
+* `simple`, `separates`, `decomp`: the `S i` are pairwise non-isomorphic simple objects and
+  every object is a finite biproduct of them (semisimplicity with finitely many simples; in
+  particular the listed simples are exactly the isomorphism classes of simple objects);
+* `unit_iso`, `dual_iso`: `S unit ≅ 𝟙_ C` and `S (dual i) ≅ (S i)ᘁ` (right dual);
+* `mult`: `N_{ij}^k = dim_ℂ Hom(S k, S i ⊗ S j)`.
+
+The category lives in `Type 1` with morphism types in `Type 0`, where Mathlib's concrete
+`ℂ`-linear categories live (`FGModuleCat.{0} ℂ`, `Rep`, `Center`); every fusion category over
+`ℂ` has an equivalent model there, so this loses no generality. No theorem about fusion
+categories (indicator formulas, the Cauchy theorem, Ostrik's induced-unit theorem, ...) is
+built into the definition; such external inputs enter later results as named hypotheses.
+`HasFiniteBiproducts` is a consequence of `Abelian` (`Abelian.hasFiniteBiproducts`) but is
+recorded as a field because Mathlib does not register it as an instance. -/
+structure FusionRealization {ι : Type} [Fintype ι] [DecidableEq ι] (R : FusionRingData ι) where
+  /-- The underlying category. -/
+  C : Type 1
+  [cat : Category.{0} C]
+  [abelian : Abelian C]
+  [biproducts : HasFiniteBiproducts C]
+  [linear : Linear ℂ C]
+  [monoidal : MonoidalCategory C]
+  [monoidalPreadditive : MonoidalPreadditive C]
+  [monoidalLinear : MonoidalLinear ℂ C]
+  [rigid : RigidCategory C]
+  [finiteDimensional : ∀ X Y : C, FiniteDimensional ℂ (X ⟶ Y)]
+  /-- The simple object labelled by `i`. -/
+  S : ι → C
+  simple : ∀ i, Simple (S i)
+  separates : ∀ i j, Nonempty (S i ≅ S j) → i = j
+  decomp : ∀ X : C, ∃ m : ι → ℕ, Nonempty (X ≅ ⨁ fun p : (Σ i, Fin (m i)) => S p.1)
+  unit_iso : Nonempty (S R.unit ≅ 𝟙_ C)
+  dual_iso : ∀ i, Nonempty (S (R.dual i) ≅ (S i)ᘁ)
+  mult : ∀ i j k, R.N i j k = Module.finrank ℂ (S k ⟶ S i ⊗ S j)
+
+attribute [instance] FusionRealization.cat FusionRealization.abelian FusionRealization.biproducts
+  FusionRealization.linear FusionRealization.monoidal FusionRealization.monoidalPreadditive
+  FusionRealization.monoidalLinear FusionRealization.rigid FusionRealization.finiteDimensional
+  FusionRealization.simple
+
+/-- **Categorifiability**: `R` is the based Grothendieck ring of some fusion category over
+`ℂ`, witnessed by a `FusionRealization R`. -/
+def Categorifiable {ι : Type} [Fintype ι] [DecidableEq ι] (R : FusionRingData ι) : Prop :=
+  Nonempty (FusionRealization R)
+
+/-- In a realization, `Hom(S i, S j)` has dimension `1` if `i = j` and `0` otherwise (Schur). -/
+theorem FusionRealization.finrank_hom {ι : Type} [Fintype ι] [DecidableEq ι]
+    {R : FusionRingData ι} (E : FusionRealization R) (i j : ι) :
+    Module.finrank ℂ (E.S i ⟶ E.S j) = if i = j then 1 else 0 := by
+  rw [finrank_hom_simple_simple ℂ (E.S i) (E.S j)]
+  by_cases h : i = j
+  · subst h; simp
+  · have : ¬ Nonempty (E.S i ≅ E.S j) := fun ⟨e⟩ => h (E.separates i j ⟨e⟩)
+    simp [h, this]
+
+/-- Consistency check: the fusion coefficients of the unit are forced by `mult` alone
+(`N_{1j}^k = δ_{jk}`), independently of the ring axiom `unit_left`. -/
+theorem FusionRealization.N_unit_left {ι : Type} [Fintype ι] [DecidableEq ι]
+    {R : FusionRingData ι} (E : FusionRealization R) (j k : ι) :
+    R.N R.unit j k = if k = j then 1 else 0 := by
+  obtain ⟨u⟩ := E.unit_iso
+  rw [E.mult]
+  have e : (E.S k ⟶ E.S R.unit ⊗ E.S j) ≃ₗ[ℂ] (E.S k ⟶ E.S j) :=
+    Linear.homCongr ℂ (Iso.refl _) ((u ⊗ᵢ Iso.refl _) ≪≫ λ_ _)
+  rw [e.finrank_eq, E.finrank_hom]
+
+end CategoricalWitness
 
 /-- The conjecture relative to any predicate `Cat` on fusion rings. Quantifying over
 all `F : FPDim R` is harmless: the FP dimension is unique (`FPDim.d_eq_of_unique`). -/
@@ -220,7 +289,7 @@ theorem lemmaG (N t u : ℕ) (hN : 1 ≤ N) (ht : 1 ≤ t) {d : ℝ} (hd : 0 < d
   constructor
   · intro h
     by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     have hlt' : (t : ℝ) + u + 1 ≤ N := by exact_mod_cast hlt
     have hL : 0 < (N : ℝ) ^ 2 + 2 * N - 2 - 2 * u := by nlinarith
     have hsq := mul_self_le_mul_self hL.le h
@@ -266,7 +335,7 @@ theorem pair_le_sum {f : ι → ℝ} (hf : ∀ i, 0 ≤ f i) {x y : ι} (hxy : x
 /-- **L1(iii)**: every FP dimension is at least `1`. -/
 theorem one_le_dim (a : ι) : 1 ≤ F.d a := by
   have h := F.N_mul_le a (R.dual a) R.unit
-  rw [R.pairing, if_pos rfl, F.d_unit, F.d_dual] at h
+  rw [R.pairing, ite_eq_left rfl, F.d_unit, F.d_dual] at h
   have hp := F.pos a
   push_cast at h
   nlinarith
@@ -358,7 +427,7 @@ theorem selfdual_sq_ge {X : ι} (hX : R.dual X = X) (hXu : X ≠ R.unit) :
   have h := pair_le_sum (f := fun c => (R.N X X c : ℝ) * F.d c) (fun i => F.term_nonneg X X i)
     (Ne.symm hXu)
   try simp only at h
-  rw [← F.mul X X, R.pairing, if_pos hX.symm, F.d_unit] at h
+  rw [← F.mul X X, R.pairing, ite_eq_left hX.symm, F.d_unit] at h
   push_cast at h
   nlinarith [h]
 
@@ -404,7 +473,7 @@ theorem excess_ge_of_integral_selfdual {X : ι} (hX : R.dual X = X) (hXu : X ≠
   have hpos : (0 : ℝ) < n := hn ▸ F.pos X
   have hgt : (R.maxMult : ℝ) < n := by
     by_contra hle
-    push_neg at hle
+    push Not at hle
     nlinarith
   have hgt' : R.maxMult + 1 ≤ n := by exact_mod_cast hgt
   have hgt'' : (R.maxMult : ℝ) + 1 ≤ n := by exact_mod_cast hgt'
@@ -435,7 +504,7 @@ theorem selfdual_slack_identity {X : ι} (hX : R.dual X = X) (hXu : X ≠ R.unit
   have hsq : d ^ 2 = 1 + m * d + s := by
     have h := F.mul X X
     rw [← Finset.add_sum_erase _ _ (mem_univ R.unit), ← Finset.add_sum_erase _ _ hmem,
-      R.pairing, if_pos hX.symm, F.d_unit] at h
+      R.pairing, ite_eq_left hX.symm, F.d_unit] at h
     simp only [d, m, s, sq]
     push_cast at h
     linarith
@@ -468,12 +537,12 @@ theorem rowSum_pos (b c : ι) : 0 < ∑ a, (R.N a b c : ℝ) := by
   rw [F.mul] at hpos
   have hex : ∃ a, 0 < (R.N c (R.dual b) a : ℝ) * F.d a := by
     by_contra hall
-    push_neg at hall
+    push Not at hall
     exact absurd hpos (not_lt.2 (Finset.sum_nonpos fun a _ => hall a))
   obtain ⟨a, ha⟩ := hex
   have hN : 0 < (R.N c (R.dual b) a : ℝ) := by
     by_contra h0
-    push_neg at h0
+    push Not at h0
     have : (R.N c (R.dual b) a : ℝ) = 0 := le_antisymm h0 (Nat.cast_nonneg _)
     rw [this, zero_mul] at ha
     exact lt_irrefl _ ha
@@ -504,7 +573,7 @@ private theorem sum_le_of_fp (F' : FPDim R) : ∑ a, F'.d a ≤ ∑ a, F.d a := 
   have h2 : t * ((∑ a, F'.d a) * F'.d b) = (∑ a, F'.d a) * F.d b := by rw [← hb]; ring
   rw [h2] at hsum
   by_contra hlt
-  push_neg at hlt
+  push Not at hlt
   nlinarith [mul_pos (sub_pos.2 hlt) hdb]
 
 /-- **Uniqueness of the FP dimension** (digest L1(ii)). -/
@@ -552,7 +621,7 @@ theorem violation_selfdual_maximizer (hviol : ¬ MultiplicityBudget R F) :
   obtain ⟨rfl, rfl, hX⟩ := hdiag a b c hmax
   have hM3 : 3 ≤ R.maxMult := by
     by_contra h
-    push_neg at h
+    push Not at h
     exact hviol (F.budget_of_maxMult_le_two (by omega))
   have hXu : a ≠ R.unit := by
     rintro rfl; rw [R.N_unit_unit_unit] at hmax; omega
@@ -694,7 +763,7 @@ theorem violation_step0 {X : ι} (hviol : ¬ MultiplicityBudget R F) (hX : R.dua
       (R.maxMult : ℝ) < F.d X := by
   obtain ⟨hsq, h2, -⟩ := F.selfdual_slack_identity hX hXu
   rw [F.budget_iff_excess] at hviol
-  push_neg at hviol
+  push Not at hviol
   rw [hmax] at hsq h2
   have hs : 0 ≤ ∑ c ∈ (univ.erase R.unit).erase X, (R.N X X c : ℝ) * F.d c :=
     Finset.sum_nonneg fun i _ => F.term_nonneg X X i
@@ -702,7 +771,7 @@ theorem violation_step0 {X : ι} (hviol : ¬ MultiplicityBudget R F) (hX : R.dua
   have hM0 : (0 : ℝ) ≤ R.maxMult := Nat.cast_nonneg _
   have hdM : (R.maxMult : ℝ) < F.d X := by
     by_contra hle
-    push_neg at hle
+    push Not at hle
     nlinarith
   refine ⟨?_, hdM⟩
   nlinarith
@@ -715,11 +784,11 @@ theorem violation_step1 {X : ι} (hT : (∑ i ∈ (univ.erase R.unit).erase X, (
   have hN1 : (1 : ℝ) ≤ R.N a b X := by exact_mod_cast Nat.one_le_iff_ne_zero.2 hne
   have hau : a ≠ R.unit := by
     rintro rfl
-    rw [R.unit_left, if_neg hbX] at hne
+    rw [R.unit_left, ite_eq_right hbX] at hne
     exact hne rfl
   have hbu : b ≠ R.unit := by
     rintro rfl
-    rw [R.unit_right, if_neg haX] at hne
+    rw [R.unit_right, ite_eq_right haX] at hne
     exact hne rfl
   have hle := F.N_mul_le a b X
   have hdX := F.pos X
@@ -846,7 +915,7 @@ theorem violation_structure (hviol : ¬ MultiplicityBudget R F) :
     rw [hmax] at hiff
     have hlt : 3 * (∑ c ∈ univ.erase X, F.d c ^ 2) - ((R.rank : ℝ) - 1) < R.maxMult := by
       by_contra h
-      push_neg at h
+      push Not at h
       exact hviol (hiff.2 h)
     rw [hκ] at hlt ⊢
     have hz : ((3 * (κ : ℤ) - ((R.rank : ℤ) - 1) : ℤ) : ℝ) =
@@ -955,7 +1024,7 @@ theorem nearGroup_core_iff (n m : ℕ) (hn : 1 ≤ n) (hm : 1 ≤ m) :
   constructor
   · intro h
     by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     have hlt' : (2 : ℝ) * n + 1 ≤ m := by exact_mod_cast hlt
     -- `L > 0` and `L^2 - m^2 s^2 = 4 P_n(m) ≥ 4 n^2 > 0`
     have hL : 0 < (m : ℝ) ^ 2 + 2 * m - 2 * n - 2 := by nlinarith
@@ -1009,7 +1078,7 @@ theorem nearGroup_poly_iff (n k : ℕ) (hn : 1 ≤ n) (hk : 1 ≤ k) :
   constructor
   · intro h
     by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     have hk3 : (3 : ℤ) ≤ k := by exact_mod_cast hlt
     -- LHS ≥ 4 k^2 n^3 ≥ 4 k^2 n^2, and 4 k^2 n^2 - RHS = 4 (n (k-1) - 1)^2 ≥ 4
     have h1 : 4 * (k : ℤ) ^ 2 * n ^ 3 ≤ 4 * (k : ℤ) ^ 2 * n ^ 3 * (k - 2) := by
@@ -1115,7 +1184,7 @@ def nearGroupRing (m : ℕ) : FusionRingData (Option G) where
   assoc a b c d := by
     cases a <;> cases b <;> cases c <;> cases d <;>
       simp only [Fintype.sum_option, nearGroupN, boole_mul, one_mul, mul_one, mul_zero,
-        zero_mul, add_zero, zero_add, Finset.sum_ite_eq, Finset.mem_univ, if_true,
+        zero_mul, add_zero, zero_add, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
         sum_mul_right_eq, sum_mul_left_eq, Finset.sum_const_zero, mul_assoc]
   frob_left a b c := by
     cases a <;> cases b <;> cases c <;> simp [nearGroupN, inv_mul_eq_iff']
@@ -1213,10 +1282,28 @@ theorem not_conjecture_of_nearGroup {G : Type} [Group G] [Fintype G] [DecidableE
     (hm : 2 * Fintype.card G < m) (hcat : Categorifiable (nearGroupRing G m)) : ¬ Conjecture :=
   fun hC => absurd (nearGroup_le_of_conjecture hC hcat) (by omega)
 
-/-- **Braided categorifiability, opaque**: `R` is the based Grothendieck ring of a
-*braided* fusion category over `ℂ`. Opaque for the same reason as `Categorifiable`. -/
-opaque BraidedCategorifiable {ι : Type} [Fintype ι] [DecidableEq ι] (R : FusionRingData ι) :
-    Prop
+section BraidedWitness
+
+open CategoryTheory
+
+/-- A *braided* fusion category realizing `R`: a `FusionRealization R` with a braiding. -/
+structure BraidedFusionRealization {ι : Type} [Fintype ι] [DecidableEq ι]
+    (R : FusionRingData ι) extends FusionRealization R where
+  [braided : BraidedCategory C]
+
+attribute [instance] BraidedFusionRealization.braided
+
+/-- **Braided categorifiability**: `R` is the based Grothendieck ring of a braided fusion
+category over `ℂ`, witnessed by a `BraidedFusionRealization R`. -/
+def BraidedCategorifiable {ι : Type} [Fintype ι] [DecidableEq ι] (R : FusionRingData ι) :
+    Prop :=
+  Nonempty (BraidedFusionRealization R)
+
+theorem BraidedCategorifiable.categorifiable {ι : Type} [Fintype ι] [DecidableEq ι]
+    {R : FusionRingData ι} (h : BraidedCategorifiable R) : Categorifiable R :=
+  h.elim fun b => ⟨b.toFusionRealization⟩
+
+end BraidedWitness
 
 /-- **The braided dimension gap conjecture** (campaign session 31). Open. -/
 def BraidedGapConjecture : Prop :=

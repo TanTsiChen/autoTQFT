@@ -31,7 +31,7 @@ def fpMatrix : Matrix ι ι ℝ := fun c e => ∑ b, (R.N c b e : ℝ)
 /-- `x_c x_b ∋ x_e` for some `b`: `x_{c*} x_e ≠ 0`, by associativity, pairing and unit. -/
 theorem exists_N_pos (c e : ι) : ∃ b, 1 ≤ R.N c b e := by
   by_contra h
-  push_neg at h
+  push Not at h
   have h0 : ∀ g, R.N (R.dual c) e g = 0 := fun g => by
     have := h g
     rw [R.frob_left] at this
@@ -64,8 +64,9 @@ theorem fpMatrix_mulVec_of_mul {φ : ι → ℝ} (hφ : ∀ a b, φ a * φ b = �
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [mul_comm (φ b) (φ c), hφ c b]
 
-/-- The matrix of left multiplication by `x_a`, acting on coefficient vectors indexed by the
-basis: `leftMat a b c = N_{ab}^c`. -/
+/-- The transpose of the matrix of left multiplication by `x_a`: `leftMat a b c = N_{ab}^c`, so
+`leftMat a *ᵥ v = fun b => ∑ c, N_{ab}^c * v c` is the action on functions on the basis (such as
+dimension functions), not the action on coefficient vectors. -/
 def leftMat (a : ι) : Matrix ι ι ℝ := fun b c => (R.N a b c : ℝ)
 
 /-- `fpMatrix` commutes with every `leftMat a` (associativity, summed over the middle index). -/
@@ -95,7 +96,7 @@ theorem exists_fpDim : Nonempty (FPDim R) := by
   have hρ0 : 0 ≤ ρ := ENNReal.toReal_nonneg
   -- `v` is positive
   obtain ⟨j, hj⟩ : ∃ j, v j ≠ 0 := by
-    by_contra h; push_neg at h; exact hv0 (funext h)
+    by_contra h; push Not at h; exact hv0 (funext h)
   have hvj : 0 < v j := lt_of_le_of_ne (hvnn j) (Ne.symm hj)
   have hvpos : ∀ i, 0 < v i := fun i => by
     have hsum : 0 < ∑ k, R.fpMatrix i k * v k := by

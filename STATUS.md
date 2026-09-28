@@ -57,6 +57,7 @@ received theory work; this is not a whole-head scientific qualification.
 [Receiving](#receiving-and-shared-baseline) records the precise boundary.
 Current implementation includes complete matrix method inputs and retained
 reports, [recorded construction bases for method research](docs/reports/method-development-loop-2026-09-17.md#recorded-construction-bases-reach-method-research--2026-09-27),
+[cyclic-twisted graded bases through complete verification and research](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#cyclic-twisted-constructor-bases-reach-research--2026-09-28),
 typed revision/reuse feedback, [matrix-comparison failure causes](docs/reports/method-development-loop-2026-09-17.md#matrix-comparison-failure-feedback--2026-09-28), on-demand structural selection,
 compact exact ring automorphisms and a single independent C6 request.
 The [direct confined-GAP consumer](docs/reports/method-development-loop-2026-09-17.md#direct-gap-research-through-the-existing-confined-method--2026-09-27)
@@ -146,8 +147,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **447 executable sources /211,504 lines**, including
-tests, against **300 /120,000**. The outstanding **147-file /91,504-line** gap has no
+The current census is **447 executable sources /211,526 lines**, including
+tests, against **300 /120,000**. The outstanding **147-file /91,526-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R. Receiving PR #97 adds
@@ -162,6 +163,8 @@ and complex-only ordering branches. Complete ordering and consumer controls,
 including an independent 971-root comparison, pass with unchanged indices;
 the test-inclusive net reduction is 74 lines. Complete consumer costs are
 essentially unchanged; this is not new high-rank capability or whole P1-R closure.
+The cyclic-twisted input increment adds three production and nineteen test lines,
+reusing existing owners; capability qualification is not physical contraction.
 The [coefficient-field owner replacement](docs/reports/p1r-release-target-review-2026-09-21.md#one-general-coefficient-field-constructor--2026-09-28)
 retires the old primitive-candidate search in favour of the existing general
 relative-extension algorithm. Full F-to-R completion, matrix comparison and
@@ -276,6 +279,7 @@ they are not universal costs or timings for unqualified inputs.
 | Selected consumer | Qualified observation | Evidence |
 | --- | --- | --- |
 | Supplied D(A4) verification, including splitting-certificate preparation | 54.565 → 22.105 s | [Splitting study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md) |
+| Public cyclic-twisted D(A4), power 1 | Construction plus complete verification 67.815 → 38.271 s; new whole worker validation 38.594 s | [Graded-basis consumer](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#cyclic-twisted-constructor-bases-reach-research--2026-09-28) |
 | Supplied rank-11/max-9 CG verification, including certificate preparation | 16.953 → 14.582 s | [Splitting study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md) |
 | Rank-21/max-2 power-one quotient; separate pair distinction | Proposal through final reads 407.353 s; whole process 409.10 s /7.29 GB. Pair distinction 56.50 s without gauge solving | [Construction report](docs/reports/fusion-closure-and-single-construction-2026-09-13.md) |
 | Rank-18/max-17 source-proof process | 695.98 → 433.11 s; RSS 11.72 → 18.33 GB | [Local field reuse](docs/reports/source-question-admission-audit-2026-09-11.md#one-local-field-embedding-owner) |
@@ -395,6 +399,7 @@ do not promote API constructors to registered proposers or physical interpretati
 | Ordinary and coherent three-fermion/S3 S4 constructions | Both public 43-N/566-F/34-R, ordinary/independent proofs, scalar identity, retention and lattice-task reads. Same N, different F and two known joint identities; nonmodular |
 | Untwisted D(S3) | Public 116-N/2,623-F/101-R, ordinary/C6 proofs and one identity; normalized fusion bases and selected self-dual positive-cup interpretation pass actual receiving |
 | Untwisted D(A4) | Public rank 14/m2, 497-N/62,317-F/539-R and all 497 splitting channels; full proof and receiving at `aa874b4d`; physical qualification remains separate |
+| Cyclic-inflation twisted D(S3)/D(A4) | S3 power 1 and A4 powers 1/2 preserve complete N/F/R and graded construction bases. Both rank-14/m2 A4 outputs use the complete basis proof; power 1 also passes the actual confined-method consumer. This increment awaits independent receiving, without physical or novelty claims |
 | Selected D(S3) Z2/Semion construction | API-complete 116-N/2,623-F/101-R; two nontrivial phase presentations share one identity distinct from the parent, not novelty |
 
 [Construction evidence](docs/reports/theory-control-owner-contraction-2026-09-11.md),

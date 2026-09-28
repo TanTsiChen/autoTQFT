@@ -156,6 +156,7 @@ def _exercise_receipt_kernel_join():
 
 def _exercise_constructed_splitting_selection():
     """Recorded proof inputs, not today's optimization, govern reopening."""
+    from autotqft.search import representation as REP
     reference = _artifact("subject","spec@v3",b"{}")
     data = {"simple_modules": [{"label":"1","vector_space_dimension":1}],
             "fusion_basis": {"channels":[]}}
@@ -182,6 +183,13 @@ def _exercise_constructed_splitting_selection():
         # never the ordinary representation/metric contract.
         projective = dict(witness,graded_associator={"unit":0,"multiplication_table":[[0]],
             "object_grades":{"1":[0]},"values":[[[{"rat":[1,1]}]]]})
+        for constructor, group in ((REP.S3_TWISTED_DOUBLE, "S3"), (REP.A4_TWISTED_DOUBLE, "A4")):
+            # Public routing only: constructor mathematics has separate native controls.
+            with patch.object(REP.REP, "quantum_double", return_value=({"labels":["1"]},projective)) as build:
+                construction = constructor.construct(constructor.build_parameter(cyclic_cocycle=1))["body"]
+            build.assert_called_once_with(group=group, cyclic_cocycle=1, with_splitting_basis=True)
+            assert construction["splitting_basis"] == projective and "representation_data" not in construction
+            assert RESULT.construction_splitting_basis({"indexing":"scalar@v1"},{"body":construction}) is None
         resolved["construction_data"]["construction"]["body"] = {"splitting_basis":projective}
         assert RESULT.construction_splitting_basis(resolved["spec"], resolved["construction_data"]["construction"]) == projective
         raw = CI.canonical_bytes(projective)

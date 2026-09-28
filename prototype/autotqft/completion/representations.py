@@ -903,7 +903,7 @@ def _orthonormal_fusion_basis(spec, data, observe):
 
 
 def quantum_double(simple_labels=None, *, group="S3", stage_observer=None, with_construction_data=False,
-                   orthonormal=False, cyclic_cocycle=0):
+                   orthonormal=False, cyclic_cocycle=0, with_splitting_basis=False):
     """Complete selected S3/A4/S4 doubles and C2/C3 controls in one module path.
 
     At cocycle zero S3 retains its gauge and optional scalar normalization; A4 uses
@@ -911,6 +911,8 @@ def quantum_double(simple_labels=None, *, group="S3", stage_observer=None, with_
     positive matrix metric is supplied, without a physical/TQFT verdict.
     Nonzero cyclic inflation changes actions, tensor action and associator.
     Its projective modules are not the ordinary representation-data contract.
+    Optional complete splitting coordinates carry the actual graded associator
+    through the existing verifier/research input, without a module/metric claim.
     """
     if type(orthonormal) is not bool:
         raise ValueError("orthonormal must select an explicit Boolean basis choice")
@@ -919,7 +921,8 @@ def quantum_double(simple_labels=None, *, group="S3", stage_observer=None, with_
     observe = _observation(stage_observer)
     source,twist = _cyclic_double_twist(_double_modules(group),group,cyclic_cocycle,observe)
     return _complete_double(source, group, observe, simple_labels=simple_labels, twist=twist,
-                            orthonormal=orthonormal, with_construction_data=with_construction_data)
+                            orthonormal=orthonormal, with_construction_data=with_construction_data,
+                            with_splitting_basis=with_splitting_basis)
 
 
 def _complete_double(source, group, observe, *, simple_labels=None, twist=None,

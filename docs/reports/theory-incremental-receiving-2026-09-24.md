@@ -14,7 +14,8 @@ prerequisite for receiving a qualified increment.
 ## Receiver quick start
 
 Use the [current source and receiving order](#current-receiving-source--2026-09-28):
-**`cb0e911c` against recorded shared main `c802a207`**. The earlier
+resolve **`refactor/theory-matrix-closeout-20260922` HEAD against recorded shared
+main `c802a207`**, including the qualified later increments below. The earlier
 `4012156e`/`5ff726a2` comparison below is a historical delivery cutoff, not
 the complete current input. The dated entries retain each increment's actual
 qualification; they do not collectively assert a whole-head gate or acceptance.
@@ -2920,8 +2921,8 @@ large timing controls, independent receiving or whole P1-R closure.
 
 The sender branch is `refactor/theory-matrix-closeout-20260922`, with recorded
 shared main **`c802a207`** as its ancestor. It includes the prepared
-**`cb0e911c`** boundary, documentation at `cc59c13a`, and the qualified
-generic-root ordering replacement accompanying this section. Inspect the
+**`cb0e911c`** boundary, documentation at `cc59c13a`, generic-root replacement
+`f802ef82`, and the cyclic-twisted graded-basis consumer described below. Inspect the
 actual theory head and record its resolved commit when receiving:
 
 ```sh
@@ -2984,7 +2985,21 @@ literal syntax. Receive the shared exact owner and its controls together;
 check affected complete-input and physical-interpretation reads. No original
 data conversion, new model experiment or whole-head gate is claimed.
 
-The inspected full-chain source remains `64e99a6e` with owner-held dirty work;
+The [cyclic-twisted basis increment](splitting-basis-pentagon-study-2026-09-21.md#cyclic-twisted-constructor-bases-reach-research--2026-09-28)
+belongs with batch 1: the shared constructor exports its existing graded basis,
+the public family records it, and ordinary matrix verification and retained
+method input consume it. A4 powers 1/2 keep all original rank-14/max-2 N/F/R
+bytes; S3 stays scalar. Receive both producer changes and their boundary/native
+controls together. Check exact associator/basis reads, fresh proof after method
+output and explicit physical/identity limits. The sender already exercised
+real confined positive/negative methods and all three lattice task/worker reads;
+this is not independent receiving. The two new A4 roots remain under
+`WORK/theory-twisted-basis.NqYQpV/candidate/{a4-1,a4-2}/validations/0001`.
+The larger duplicate S3 control output was retired after qualification; do not
+interpret its absence as a missing new category claim or recreate it solely to
+match an old directory list.
+
+The last inspected full-chain source was `64e99a6e` with owner-held dirty work;
 its #96 feedback E2E tests the published #96 tree, not this later delta. No
 new accepting commit is present in the inspected reports. Sender workers and
 observers are closed. Receiving, publication and whole P1-A/P1-R completion

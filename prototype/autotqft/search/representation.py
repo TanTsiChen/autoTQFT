@@ -136,8 +136,8 @@ class RepresentationConstructor:
             checks = {"construction": mode, "rank": len(spec["labels"])}
         elif self._twisted:
             power = parameter["body"]["cyclic_cocycle"]
-            spec = REP.quantum_double(group=self._double_group, cyclic_cocycle=power)
-            data = None  # Projective modules are not ordinary representation-data witnesses.
+            spec, data = REP.quantum_double(group=self._double_group, cyclic_cocycle=power,
+                                           with_splitting_basis=True)
             checks = {"construction": "cyclic-inflation-twisted-double", "group": self._double_group,
                       "group_order": 12 if self._double_group == "A4" else 6,
                       "cyclic_quotient_order": self._quotient_order, "cyclic_cocycle": power,
@@ -153,7 +153,7 @@ class RepresentationConstructor:
         return self._document("construction", {
             "constructor_route": self.CONSTRUCTOR_ROUTE,
             "structural_checks": checks, "spec": spec,
-            **({"representation_data": data} if data is not None else {}),
+            ("splitting_basis" if self._twisted else "representation_data"): data,
             "scientific_verdict": "NONE",
         })
 

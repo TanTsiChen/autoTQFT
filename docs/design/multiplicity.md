@@ -365,6 +365,12 @@ single-output consumer. Automatic inference is not implemented. Measured
 cost and consumer qualification are recorded in the
 [integration study](../reports/splitting-basis-pentagon-study-2026-09-21.md).
 
+The public cyclic-inflation S3/A4 constructors record this same basis with the
+actual graded associator. A4's matrix verification selects it; the scalar S3
+proof does not. These projective coordinates are not ordinary group/module or
+metric data. Research methods receive recorded inputs through the same retained
+input path; returning them never inherits the parent's proof.
+
 Cost depends on the complete vector dimensions, multiplicities, sparsity,
 field degree and coefficient sizes, not rank alone. Measure certificate
 construction or transport, all binary and triple checks, the remaining

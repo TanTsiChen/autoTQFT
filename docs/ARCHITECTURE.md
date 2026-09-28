@@ -141,6 +141,10 @@ construction data for fresh verification and research; it does not construct
 missing modules or bases. The research reader may expose a recorded basis that
 the original proof did not select. Reopening still checks only that proof's
 bound inputs, and every new output must discharge its own auxiliary premises.
+Ordinary and cyclic-twisted doubles share the existing constructor. Its optional
+basis export carries the graded associator as `splitting_basis`, never
+as ordinary `representation_data`; no second proof or research-input owner is
+introduced.
 
 The independent based-ring oracle takes complete labels, unit, explicit duals
 and dense integer coefficients directly. Its left-regular matrix mathematics

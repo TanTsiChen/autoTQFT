@@ -1408,6 +1408,32 @@ def construct(p):
                 self.assertGreater(data["seconds"], 0)
                 self.assertEqual(data["claimed_verdict"], "PROVED")  # Still untrusted; no promoted field.
                 self.assertEqual(worker.ledger["validations"], [])
+                empty_partition = {"candidate_record_ids": [], "categorical_profile": "fusion_category",
+                                   "identity_method": "recorded_comparisons"}
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("reading launched a process")), \
+                        patch.object(VALIDATE, "read_matrix_partition", side_effect=AssertionError("empty selection requested proof")):
+                    for verb in ("feedback", "read_method"):
+                        for reference in ("", row["reference"]):
+                            selected = dict(request, method_root="", report_reference=reference)
+                            if verb == "feedback":
+                                selected["selected_partition"] = empty_partition
+                            VERBS.jsonschema.validate(selected, getattr(VERBS, verb).parameters)
+                            view = _call(worker, verb, selected)
+                            self.assertEqual("report" in view["experiments"][0], bool(reference))
+                            if reference:
+                                self.assertEqual(view["experiments"][0]["report"]["data"], data)
+                            if verb == "feedback":
+                                self.assertIsNone(view["selected_partition"])
+                            else:
+                                self.assertIsNone(view["method_root"])
+                        for key in ("method_root", "report_reference"):
+                            for invalid in (False, 0, [], {}, "/"):
+                                _refused(self, worker, verb, dict(request, **{key: invalid}), "invalid_request")
+                    for invalid in ({}, dict(empty_partition, candidate_record_ids=False),
+                                    dict(empty_partition, categorical_profile="wrong"),
+                                    dict(empty_partition, identity_method="wrong"),
+                                    dict(empty_partition, candidate_record_ids=["unowned"])):
+                        _refused(self, worker, "feedback", dict(request, selected_partition=invalid), "invalid_request")
                 _refused(self, worker, "feedback", dict(request, report_reference="v0001/0099"), "invalid_request")
                 path = Path(tmp) / row["path"] / "report.json"
                 original = path.read_bytes()
@@ -1736,25 +1762,50 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
 
     @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
                          "exact native verifier is required; no scientific verdict")
-    def test_wrong_coordinate_image_is_a_nonresult_not_a_category_refutation(self):
+    def test_coordinate_failures_reach_feedback_without_refuting_the_category(self):
         source = SOURCE_OK.replace("    return presentation(", "    spec = presentation(") + '''
     spec['indexing'] = 'multiplicity@v2'
     spec['F'] = {key + '|1|1|1|1': value for key, value in spec['F'].items()}
     spec['R'] = {key + '|1|1': value for key, value in spec['R'].items()}
-    return {'spec': spec, 'coefficient_coordinates': {'fields': [], 'values': [[{'rat': [1, 1]}, '0/1']]}}
+    return {'spec': spec, 'coefficient_coordinates': parameters['coordinates']} if 'coordinates' in parameters else spec
 '''
+        statement = CI.copy_exact(STATEMENT)
+        statement["input_domain"]["parameter_schema"]["additionalProperties"] = True
         with tempfile.TemporaryDirectory() as tmp:
             worker = WORKER.Worker(tmp, PROGRAM)
             _propose(worker, source, name="wrong-coordinates",
-                     statement=dict(STATEMENT, output_profile=VERBS.BRAIDED.PRESENTATION_PROFILE))
-            run, validations = _run_and_validate(worker, "wrong-coordinates", [{"n": 2}])
-            self.assertEqual(run["experiments"][0]["classification"], "candidate_written", run["experiments"])
-            validation, = validations
-            self.assertEqual(validation["verification_outcome"], "IMPLEMENTATION_FAILURE")
-            self.assertEqual(validation["outcome"], "unresolved")
-            self.assertFalse(validation["verification_proved"])
-            self.assertIsNone(validation["retained_root"])
+                     statement=statement)
+            for coordinates, detail in (
+                    ({"fields": [], "values": [[{"rat": [1, 1]}, "0/1"]]}, "matrix coefficient image is not exact"),
+                    ({"fields": [{"root": {"rat": [1, 1]}, "polynomial": ["-1/1"]}],
+                      "values": []}, "positive-degree polynomial")):
+                with self.subTest(coordinates=coordinates):
+                    run, validations = _run_and_validate(worker, "wrong-coordinates", [{"n": 2, "coordinates": coordinates}])
+                    self.assertEqual(run["experiments"][0]["classification"], "candidate_written", run["experiments"])
+                    validation, = validations
+                    self.assertEqual(validation["verification_outcome"], "IMPLEMENTATION_FAILURE")
+                    self.assertEqual(validation["outcome"], "unresolved")
+                    self.assertFalse(validation["verification_proved"])
+                    self.assertIsNone(validation["retained_root"])
+                    self.assertIn(detail, validation["reason"])
+                    with patch.object(subprocess, "Popen", side_effect=AssertionError("diagnosis reran algebra")):
+                        feedback = _call(worker, "feedback", {"name": "wrong-coordinates"})
+                        diagnosis = feedback["experiments"][-1]["diagnosis"]
+                        self.assertEqual(diagnosis["outcome"], "IMPLEMENTATION_FAILURE")
+                        self.assertEqual(validation["reason"], "IMPLEMENTATION_FAILURE: " + diagnosis["first_failure"])
+                        if coordinates["fields"]:
+                            self.assertIn("category not evaluated", diagnosis["first_failure"])
+                            self.assertIn("Correct the optional coordinates or omit", diagnosis["first_failure"])
+                        read = _call(worker, "read_method", {"name": "wrong-coordinates"})
+                        self.assertEqual(read["experiments"][-1]["diagnosis"], diagnosis)
             self.assertEqual(category_handoff.inspect_category_run(tmp)["complete_category_input_ordinals"], [])
+            original = {p.relative_to(worker.run_root): p.read_bytes()
+                        for p in (worker.run_root / "verification").rglob("*") if p.is_file()}
+            # The same complete category without optional arithmetic succeeds;
+            # neither failed proposal is a refutation or an accepted category.
+            _, revised = _run_and_validate(worker, "wrong-coordinates", [{"n": 2}])
+            self.assertEqual(revised[0]["verification_outcome"], "PROVED")
+            self.assertEqual({p: (worker.run_root / p).read_bytes() for p in original}, original)
 
     @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
                          "exact native C7 and verifier are required; no scientific verdict")
@@ -2114,6 +2165,7 @@ def construct(p):
                     _, validations = _run_and_validate(worker, "cyclic-pointed", [{"n": 2}])
                 validation, = validations
                 self.assertEqual(validation["verification_outcome"], outcome)
+                self.assertEqual(validation["reason"], outcome + ": " + detail)
                 self.assertFalse(validation["verification_proved"])
                 original = {p.relative_to(worker.run_root): p.read_bytes()
                             for p in (worker.run_root / "verification").rglob("*") if p.is_file()}

@@ -451,8 +451,8 @@ def execute_native_presentation(reference, raw, categorical_profile, *, environm
                 coefficient_evidence=coefficients, splitting_evidence=splittings, source_evidence=source)
             kernel = state["batch"]["results"][0]["kernel"]
             OBJECT.validate_closed_object_kernel(kernel, categorical_profile, scalar_only=scalar_only)
-        except LocalVerificationCampaignUnavailable:
-            kernel = OBJECT.implementation_failure(categorical_profile, "the exact closed-object process did not close")
+        except LocalVerificationCampaignUnavailable as exc:
+            kernel = OBJECT.implementation_failure(categorical_profile, str(exc))
         sources = session._sources
         implementation = (*OBJECT.implementation_document(sources, OBJECT._IMPLEMENTATION_PROFILES[scalar_only]), sources)
         return OBJECT.ClosedObjectExecution.from_validated_kernel(items[0], kernel,
@@ -631,6 +631,11 @@ class LocalVerificationCampaignSession:
         except ValueError as exc:
             raise LocalVerificationCampaignUnavailable(
                 "persistent exact worker response is not one exact JSON object") from exc
+        if set(document) == {"error"}:
+            detail = document["error"]
+            if type(detail) is not str or not detail or len(detail) > 768 or "\n" in detail:
+                raise LocalVerificationCampaignUnavailable("persistent exact worker emitted a malformed failure")
+            raise LocalVerificationCampaignUnavailable(detail)
         return document
 
     def _abort(self):
@@ -682,9 +687,9 @@ class LocalVerificationCampaignSession:
             self._process.stdin.write(raw_request)
             self._process.stdin.flush()
             document = self._read_response()
-        except (
-                AttributeError, BrokenPipeError, OSError, ValueError,
-                LocalVerificationCampaignUnavailable) as exc:
+        except LocalVerificationCampaignUnavailable as exc:
+            self._poison(str(exc), exc)
+        except (AttributeError, BrokenPipeError, OSError, ValueError) as exc:
             self._poison(
                 "persistent exact worker failed during one batch", exc)
         except BaseException:

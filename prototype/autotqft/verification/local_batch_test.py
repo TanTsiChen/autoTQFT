@@ -476,6 +476,24 @@ unsupported = _item_failure(
     "primary", "fusion_category",
     Verify.VerifierCapabilityError("typed capability boundary"))
 @assert unsupported["outcome"] == "UNSUPPORTED"
+failure = CoefficientCoordinatesFailure(ErrorException(
+    "bad polynomial at /private/example/input.json token=not-a-real-secret https://example.invalid/private\nsecond line"))
+detail = _failure_detail(failure)
+@assert occursin("coefficient_coordinates", detail)
+@assert occursin("category not evaluated", detail)
+@assert occursin("Correct the optional coordinates or omit", detail)
+@assert occursin("ErrorException: bad polynomial", detail)
+@assert !occursin("/private/example", detail)
+@assert !occursin("not-a-real-secret", detail)
+@assert !occursin("example.invalid", detail)
+@assert !occursin("second line", detail)
+@assert length(_failure_detail(CoefficientCoordinatesFailure(ErrorException("x"^2000)))) < 768
+try
+    _item_failure("primary", "fusion_category", failure)
+    error("coordinate loader failure became a category verdict")
+catch error
+    @assert error === failure
+end
 request = Dict{String,Any}(
     "mode" => "primary",
     "items" => [
@@ -721,10 +739,20 @@ def check_worker_control():
     session._process = Mock(stdout=stream)
     assert session._read_response() == CI.loads_exact_json(expected)
     assert stream.read() == "next response\n"
+    for detail in ("coefficient_coordinates: controlled failure", "", 1, None, "x" * 769, "two\nlines"):
+        session._process = Mock(stdout=StringIO(CI.canonical_json({"error": detail}) + "\n"))
+        try:
+            session._read_response()
+        except BATCH.LocalVerificationCampaignUnavailable as exc:
+            assert str(exc) == (detail if detail == "coefficient_coordinates: controlled failure"
+                                else "persistent exact worker emitted a malformed failure")
+        else:
+            raise AssertionError("terminal native failure became a batch result")
 
-    # Staging failure and a caught interruption must both reap the worker,
+    # Staging/native failure and a caught interruption must all reap the worker,
     # remove partial inputs and forbid reuse; neither yields a batch prefix.
-    for failure in (OSError("staging failed"), KeyboardInterrupt()):
+    for failure in (OSError("staging failed"), KeyboardInterrupt(),
+                    BATCH.LocalVerificationCampaignUnavailable("controlled native failure")):
         session = object.__new__(BATCH.LocalVerificationCampaignSession)
         session._temporary = tempfile.TemporaryDirectory()
         root = Path(session._temporary.name)
@@ -739,9 +767,15 @@ def check_worker_control():
         manager = (patch.object(BATCH, target, side_effect=failure) if target else
                    patch.object(session, "_read_response", side_effect=failure))
         with manager:
-            _rejects(lambda: session._write_request("primary", items, "fusion_category"),
-                     BATCH.LocalVerificationCampaignUnavailable if target else KeyboardInterrupt,
-                     "a worker request failure")
+            try:
+                session._write_request("primary", items, "fusion_category")
+            except (BATCH.LocalVerificationCampaignUnavailable, KeyboardInterrupt) as exc:
+                if isinstance(failure, BATCH.LocalVerificationCampaignUnavailable):
+                    assert str(exc) == str(failure)
+                else:
+                    assert isinstance(exc, BATCH.LocalVerificationCampaignUnavailable if target else KeyboardInterrupt)
+            else:
+                raise AssertionError("a worker request failure was accepted")
         assert session._poisoned and session._process is None and not root.exists()
         process.kill.assert_called_once()
         _rejects(session._require_live, BATCH.LocalVerificationCampaignUnavailable,

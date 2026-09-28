@@ -1658,6 +1658,10 @@ verified, not solved again. Optional matrix inputs expose only their
 they do not omit F/R or grant acceptance. For analysis alone use
 `untrusted-research-report`, without `max_rank`; read a selected body through
 `feedback(report_reference=...)`. It has no category verdict.
+Empty optional `method_root`/`report_reference` strings in `feedback` and
+`read_method` mean absent; an empty `selected_partition.candidate_record_ids`
+selects no partition. Supplied profile/method names must still be valid;
+nonempty selections must belong to their authorized method/version.
 
 Read complete verification and identity separately. A complete matrix proof
 with unresolved identity remains usable category evidence; the method-yield
@@ -1668,6 +1672,12 @@ supplies a mathematical counterexample; contract or resource failure does not.
 Feedback reads original retained failures, including nonresults, without
 another algebra run. Its `diagnosis.first_failure` may describe an unbound
 auxiliary premise or an operational failure, not a failed coherence equation.
+Coefficient-coordinate loader failures carry the bounded cause in the retained
+kernel, `validate.reason` and feedback, without host paths or a traceback.
+The category was not evaluated: correct the optional coordinates, or omit them
+when default arithmetic supports the exact values. Native failures still
+terminate the verifier process; no later request or completed batch prefix is
+accepted from it. `read_method` includes recorded diagnostics, not new algebra.
 Use [category handoff](#category-program-handoff) for the complete output and
 its actual physical-interpretation status.
 

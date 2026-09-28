@@ -223,6 +223,10 @@ def validate_candidate(params, worker, program):
                 entry["verification_outcome"] = execution.receipt["body"]["outcome"]
                 entry["verification_receipt_id"] = execution.receipt["receipt_id"]
                 entry["complete_verification_root"] = "verification/%04d" % ordinal
+                if not entry["verification_proved"]:
+                    kernel = RECEIPT.recorded_kernel(execution.receipt, execution.artifact_bytes,
+                                                     schema=CLOSED.KERNEL_SCHEMA)
+                    entry["reason"] = entry["verification_outcome"] + ": " + kernel["detail"]
         if rejected_execution is not None and entry["complete_verification_root"] is None:
             entry["outcome"] = record["outcome"] = "unresolved"
         entry["seconds"] = round(time.time() - started, 3)

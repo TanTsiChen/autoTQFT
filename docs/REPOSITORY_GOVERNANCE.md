@@ -113,6 +113,21 @@ owns the executable ordinary-push sequence:
 - G6 runs only for Stage-I product activation and is currently
   `not_implemented`.
 
+The common Worker/method controls are selected explicitly in the shell gate;
+their full test modules remain intact. Its `--theory-regressions` option runs
+those complete modules while retaining every other common check. This is a
+convenience for the expanded program regressions, not the whole theory corpus
+or a replacement for affected-semantics selection. Ordinary native pushes use
+the fixed selection; the option is passed to the test script, not to Git.
+
+Changes to Worker dispatch, program contracts, method execution, complete
+category intake, validation/feedback or their shared dependencies require the
+affected full program regressions and actual consumers. Changes confined to a
+particular constructor or mathematical kernel additionally require its own
+scientific controls. Review uncertain dependencies conservatively. A common
+pass alone does not discharge those G2 duties, and a skipped native control is
+not evidence that the native boundary passed.
+
 Automatic escalation into G3--G6, default pre-release compatibility and
 path-based or learned selection authority remain prohibited. An unknown
 change cannot skip focused validation. Contributors must review the actual

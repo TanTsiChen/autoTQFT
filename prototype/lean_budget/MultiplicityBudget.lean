@@ -42,8 +42,9 @@ the rank-2 ring `X^2 = 1 + 3X` violates it (`rank2Ring_budget_iff`).
    `one_le_dim`, `mult_le_dim`, `budget_of_distinct_triple` (Thm B),
    `budget_of_maxMult_le_two` (Thm A), `budget_of_integral` (Thm C),
    `selfdual_slack_identity` (Thm G), `lemmaG`, `rankOneExtension_budget_iff`
-   (threshold `M ≤ 3 FPdim K - rank K`), `violation_selfdual_maximizer` (the proved
-   part of Thm H), and the real-number lemmas `nearGroup_budget_iff`,
+   (threshold `M ≤ 3 FPdim K - rank K`), `violation_selfdual_maximizer`,
+   `violation_structure` (Thm H, the classification of violators),
+   `budget_of_globalDim_rational`, `budget_of_weaklyIntegral`, and the real-number lemmas `nearGroup_budget_iff`,
    `nearGroup_budget_iff_k`, `nearGroup_poly_iff`, `rank2_budget_iff`,
    `slack_Z3_plus_6`.
 6. Concrete rings: `nearGroupRing G m` on `Option G` for any finite group `G`
@@ -52,11 +53,12 @@ the rank-2 ring `X^2 = 1 + 3X` violates it (`rank2Ring_budget_iff`).
    `rank2Ring_budget_iff : budget ↔ l ≤ 2`.
 7. Conditional consequences of `Conjecture` (`nearGroup_le_of_conjecture`, ...).
 
-**Status.** Every declaration is proved except `FPDim.violation_structure` (the full
-classification of violators, digest `TH` Steps 0-6), which is `sorry`.
-`budget_of_globalDim_rational` and `budget_of_weaklyIntegral` are proved *from*
-`violation_structure` and therefore still depend on `sorryAx`. Check with
-`#print axioms`.
+**Status.** Every declaration is proved; the file contains no `sorry`. This
+includes the full classification of violators `FPDim.violation_structure` (report
+Theorem 3.9) and its corollaries `budget_of_globalDim_rational` and
+`budget_of_weaklyIntegral`. `#print axioms` gives only `propext`,
+`Classical.choice` and `Quot.sound`. The conjecture itself is stated relative to the
+opaque predicates `Categorifiable` and `BraidedCategorifiable`.
 
 Conventions follow the campaign proof digest (tasks `ring-core`, `near-group`,
 `forms-physics`) including the referee corrections: the self-dual refinement needs
@@ -524,8 +526,8 @@ theorem d_eq_of_unique (F' : FPDim R) : F.d = F'.d := by
 
 /-! ### Classification of violators (digest `TH`, `REDUCTION`, `LK`)
 
-`violation_selfdual_maximizer` and `rankOneExtension_budget_iff` are proved;
-the full forward classification `violation_structure` is `sorry`. -/
+`violation_selfdual_maximizer`, `rankOneExtension_budget_iff` and the full forward
+classification `violation_structure` are proved. -/
 
 /-- **The proved part of Theorem H** (Theorems A, B, C combined). In a budget
 violator every maximizing triple equals `(X,X,X)` for one `X` with `X = X*`,
@@ -556,28 +558,6 @@ theorem violation_selfdual_maximizer (hviol : ¬ MultiplicityBudget R F) :
     by_contra hne
     have hne' : a' ≠ a := fun h => hne ⟨h, h, h⟩
     exact hviol (F.budget_of_pair hne' (F.maxMult_le_dim hmax').1 (F.maxMult_le_dim hmax).1)
-
-/-- **Theorem H, forward direction** (digest `TH` / `REDUCTION`). A budget violator
-is a *rank-one extension* `K ∪ {X}` of an integral fusion ring `K`: `X = X*` is the
-unique maximizer, `X c = c X = d_c X` for `c ∈ K`, `X^2 = ∑_{c ∈ K} d_c c + M X`,
-`K` is closed under multiplication, `M ≥ 3 FPdim(K) - rank(K) + 1`, and `d_X` and
-`D` are irrational.
-
-`sorry`: proof in the campaign digest (TH Steps 0-6, re-derived by the referees).
-Main ingredients: `budget_of_distinct_triple`, `selfdual_slack_identity`
-(violation forces `2s + T < M - 2`), the key lemma THM-A (A0) that a non-scalar
-`Y ⊂ X^2` gives `D - r ≥ d^2 + d - 2`, integrality of `K` via `budget_of_integral`
-style arguments, and irrationality of `d_X = (M + √(M^2 + 4κ))/2`. -/
-theorem violation_structure (hviol : ¬ MultiplicityBudget R F) :
-    ∃ X, R.dual X = X ∧ R.N X X X = R.maxMult ∧ 3 ≤ R.maxMult ∧
-      (∀ c, c ≠ X → ∃ n : ℕ, F.d c = n) ∧
-      (∀ c, c ≠ X → (R.N X X c : ℝ) = F.d c) ∧
-      (∀ c e, c ≠ X → (R.N X c e : ℝ) = if e = X then F.d c else 0) ∧
-      (∀ c e, c ≠ X → (R.N c X e : ℝ) = if e = X then F.d c else 0) ∧
-      (∀ a b, a ≠ X → b ≠ X → R.N a b X = 0) ∧
-      3 * (∑ c ∈ univ.erase X, F.d c ^ 2) - ((R.rank : ℝ) - 1) + 1 ≤ R.maxMult ∧
-      Irrational (F.d X) ∧ Irrational F.globalDim := by
-  sorry
 
 /-- **Theorem H, threshold** (digest `LK`, `NI-THRESHOLD(b)`, `THM-A(B)`). Let
 `X = X* ≠ 1`, let every other basis element have integer dimension, and let
@@ -678,8 +658,209 @@ theorem rankOneExtension_budget_iff {X : ι} (hX : R.dual X = X) (hXu : X ≠ R.
     rw [← h3, Nat.cast_le, ← hG]
     constructor <;> intro h <;> nlinarith [hdX]
 
+/-- A single term of `T = ∑_{a ∉ {1, X}} (d_a^2 - 1)`. -/
+theorem violation_T_single {X a : ι} (haX : a ≠ X) (hau : a ≠ R.unit) :
+    F.d a ^ 2 - 1 ≤ ∑ i ∈ (univ.erase R.unit).erase X, (F.d i ^ 2 - 1) :=
+  Finset.single_le_sum (f := fun i => F.d i ^ 2 - 1) (fun i _ => F.excess_term_nonneg i)
+    (mem_erase.2 ⟨haX, mem_erase.2 ⟨hau, mem_univ a⟩⟩)
+
+/-- Two distinct terms of `T`. -/
+theorem violation_T_pair {X a b : ι} (haX : a ≠ X) (hau : a ≠ R.unit) (hbX : b ≠ X)
+    (hbu : b ≠ R.unit) (hab : a ≠ b) :
+    (F.d a ^ 2 - 1) + (F.d b ^ 2 - 1) ≤ ∑ i ∈ (univ.erase R.unit).erase X, (F.d i ^ 2 - 1) := by
+  have hsub : ({a, b} : Finset ι) ⊆ (univ.erase R.unit).erase X := by
+    intro i hi
+    rcases mem_insert.1 hi with rfl | hi
+    · exact mem_erase.2 ⟨haX, mem_erase.2 ⟨hau, mem_univ _⟩⟩
+    · rw [mem_singleton] at hi
+      subst hi
+      exact mem_erase.2 ⟨hbX, mem_erase.2 ⟨hbu, mem_univ _⟩⟩
+  have h := Finset.sum_le_sum_of_subset_of_nonneg (f := fun i => F.d i ^ 2 - 1) hsub
+    (fun i _ _ => F.excess_term_nonneg i)
+  rwa [Finset.sum_pair hab] at h
+
+/-- **Step 0**: in a violator with self-dual maximizer `X`, `T < M - 2` and `M < d_X`. -/
+theorem violation_step0 {X : ι} (hviol : ¬ MultiplicityBudget R F) (hX : R.dual X = X)
+    (hXu : X ≠ R.unit) (hmax : R.N X X X = R.maxMult) :
+    (∑ i ∈ (univ.erase R.unit).erase X, (F.d i ^ 2 - 1)) < (R.maxMult : ℝ) - 2 ∧
+      (R.maxMult : ℝ) < F.d X := by
+  obtain ⟨hsq, h2, -⟩ := F.selfdual_slack_identity hX hXu
+  rw [F.budget_iff_excess] at hviol
+  push_neg at hviol
+  rw [hmax] at hsq h2
+  have hs : 0 ≤ ∑ c ∈ (univ.erase R.unit).erase X, (R.N X X c : ℝ) * F.d c :=
+    Finset.sum_nonneg fun i _ => F.term_nonneg X X i
+  have hdpos := F.pos X
+  have hM0 : (0 : ℝ) ≤ R.maxMult := Nat.cast_nonneg _
+  have hdM : (R.maxMult : ℝ) < F.d X := by
+    by_contra hle
+    push_neg at hle
+    nlinarith
+  refine ⟨?_, hdM⟩
+  nlinarith
+
+
+/-- **Step 1** (`K` is closed): if `T < d_X - 1`, no `a, b ≠ X` has `X ⊂ a b`. -/
+theorem violation_step1 {X : ι} (hT : (∑ i ∈ (univ.erase R.unit).erase X, (F.d i ^ 2 - 1)) < F.d X - 1)
+    (a b : ι) (haX : a ≠ X) (hbX : b ≠ X) : R.N a b X = 0 := by
+  by_contra hne
+  have hN1 : (1 : ℝ) ≤ R.N a b X := by exact_mod_cast Nat.one_le_iff_ne_zero.2 hne
+  have hau : a ≠ R.unit := by
+    rintro rfl
+    rw [R.unit_left, if_neg hbX] at hne
+    exact hne rfl
+  have hbu : b ≠ R.unit := by
+    rintro rfl
+    rw [R.unit_right, if_neg haX] at hne
+    exact hne rfl
+  have hle := F.N_mul_le a b X
+  have hdX := F.pos X
+  have hdX1 := F.one_le_dim X
+  have hda := F.pos a
+  have hdb := F.pos b
+  have hd : F.d X ≤ F.d a * F.d b := by nlinarith
+  by_cases hab : a = b
+  · subst hab
+    have h1 := F.violation_T_single haX hau
+    nlinarith
+  · have h1 := F.violation_T_pair haX hau hbX hbu hab
+    nlinarith [sq_nonneg (F.d a - F.d b)]
+
+/-- If `X = X*` and `c ≠ X`, then `c* ≠ X`. -/
+theorem dual_ne_of_ne {X c : ι} (hX : R.dual X = X) (hc : c ≠ X) : R.dual c ≠ X := by
+  intro h
+  apply hc
+  rw [← R.dual_dual c, h, hX]
+
+/-- **Step 2a**: for `c, e ≠ X`, `N_{Xc}^e = 0`. -/
+theorem violation_step2_zero {X : ι} (hX : R.dual X = X) (hclos : ∀ a b, a ≠ X → b ≠ X → R.N a b X = 0)
+    {c e : ι} (hc : c ≠ X) (he : e ≠ X) : R.N X c e = 0 := by
+  rw [R.frob_right X c e]
+  exact hclos e (R.dual c) he (dual_ne_of_ne hX hc)
+
+/-- **Step 2b**: for `c ≠ X`, `N_{XX}^c = d_c`. -/
+theorem violation_step2_dim {X : ι} (hX : R.dual X = X) (hclos : ∀ a b, a ≠ X → b ≠ X → R.N a b X = 0)
+    {c : ι} (hc : c ≠ X) : (R.N X X c : ℝ) = F.d c := by
+  have h := F.mul X c
+  rw [Finset.sum_eq_single X (fun e _ he => by rw [violation_step2_zero hX hclos hc he]; simp)
+    (fun h => absurd (mem_univ X) h)] at h
+  have hXc : R.N X c X = R.N X X c := by
+    rw [R.frob_left X c X, hX]
+  rw [hXc] at h
+  have hdX := F.pos X
+  have : F.d X * (F.d c - R.N X X c) = 0 := by linarith
+  rcases mul_eq_zero.1 this with h0 | h0
+  · linarith
+  · linarith
+
+/-- A rational root of `x^2 = a + b x` (`a, b ∈ ℤ`) is an integer. -/
+theorem rat_den_eq_one_of_quadratic (q : ℚ) (a b : ℤ) (h : q ^ 2 = a + b * q) : q.den = 1 := by
+  have h2 : (q.num : ℚ) ^ 2 = a * (q.den : ℚ) ^ 2 + b * q.num * q.den := by
+    rw [← Rat.mul_den_eq_num]
+    linear_combination (q.den : ℚ) ^ 2 * h
+  have h3 : q.num ^ 2 = a * (q.den : ℤ) ^ 2 + b * q.num * q.den := by exact_mod_cast h2
+  have hdvd : (q.den : ℤ) ∣ q.num ^ 2 := ⟨a * q.den + b * q.num, by rw [h3]; ring⟩
+  have hdvd' : q.den ∣ q.num.natAbs ^ 2 := by
+    have := Int.natAbs_dvd_natAbs.2 hdvd
+    simpa [Int.natAbs_pow] using this
+  exact Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right 2 q.reduced.symm) hdvd'
+
+/-- A positive real root of `x^2 = a + b x` (`a, b ∈ ℕ`) that is not a natural number is
+irrational. -/
+theorem irrational_of_quadratic {x : ℝ} (a b : ℕ) (hx : x ^ 2 = a + b * x) (hpos : 0 < x)
+    (hnot : ¬ ∃ n : ℕ, x = n) : Irrational x := by
+  rintro ⟨q, rfl⟩
+  have hq : q ^ 2 = ((a : ℤ) : ℚ) + ((b : ℤ) : ℚ) * q := by
+    push_cast
+    exact_mod_cast hx
+  have hden := rat_den_eq_one_of_quadratic q a b hq
+  have hnum := Rat.coe_int_num_of_den_eq_one hden
+  have hpos' : (0 : ℚ) < q := by exact_mod_cast hpos
+  have hnum0 : 0 < q.num := Rat.num_pos.2 hpos'
+  obtain ⟨n, hn⟩ := Int.eq_ofNat_of_zero_le hnum0.le
+  apply hnot
+  refine ⟨n, ?_⟩
+  rw [← hnum, hn]
+  push_cast
+  rfl
+
+/-- **Theorem H, forward direction** (report Theorem 3.9). A budget violator
+is a *rank-one extension* `K ∪ {X}` of an integral fusion ring `K`: `X = X*` is the
+unique maximizer, `X c = c X = d_c X` for `c ∈ K`, `X^2 = ∑_{c ∈ K} d_c c + M X`,
+`K` is closed under multiplication, `M ≥ 3 FPdim(K) - rank(K) + 1`, and `d_X` and
+`D` are irrational.
+
+Proof, following the paper: Step 0 (slack identity), Step 1 (closure of `K`),
+Step 2 (absorption and integrality), the threshold via `rankOneExtension_budget_iff`,
+and irrationality of the root of `d^2 = κ + M d`. -/
+theorem violation_structure (hviol : ¬ MultiplicityBudget R F) :
+    ∃ X, R.dual X = X ∧ R.N X X X = R.maxMult ∧ 3 ≤ R.maxMult ∧
+      (∀ c, c ≠ X → ∃ n : ℕ, F.d c = n) ∧
+      (∀ c, c ≠ X → (R.N X X c : ℝ) = F.d c) ∧
+      (∀ c e, c ≠ X → (R.N X c e : ℝ) = if e = X then F.d c else 0) ∧
+      (∀ c e, c ≠ X → (R.N c X e : ℝ) = if e = X then F.d c else 0) ∧
+      (∀ a b, a ≠ X → b ≠ X → R.N a b X = 0) ∧
+      3 * (∑ c ∈ univ.erase X, F.d c ^ 2) - ((R.rank : ℝ) - 1) + 1 ≤ R.maxMult ∧
+      Irrational (F.d X) ∧ Irrational F.globalDim := by
+  obtain ⟨X, hX, hXu, hmax, hM3, hnint, -⟩ := F.violation_selfdual_maximizer hviol
+  obtain ⟨hT, hdM⟩ := F.violation_step0 hviol hX hXu hmax
+  have hM3' : (3 : ℝ) ≤ R.maxMult := by exact_mod_cast hM3
+  have hT' : (∑ i ∈ (univ.erase R.unit).erase X, (F.d i ^ 2 - 1)) < F.d X - 1 := by linarith
+  have hclos := F.violation_step1 hT'
+  have hsq : ∀ c, c ≠ X → (R.N X X c : ℝ) = F.d c := fun c hc => F.violation_step2_dim hX hclos hc
+  have hint : ∀ c, c ≠ X → ∃ n : ℕ, F.d c = n := fun c hc => ⟨R.N X X c, (hsq c hc).symm⟩
+  have hXc : ∀ c e, c ≠ X → (R.N X c e : ℝ) = if e = X then F.d c else 0 := by
+    intro c e hc
+    split_ifs with he
+    · rw [he, R.frob_left X c X, hX]
+      exact hsq c hc
+    · rw [violation_step2_zero hX hclos hc he]; simp
+  have hcX : ∀ c e, c ≠ X → (R.N c X e : ℝ) = if e = X then F.d c else 0 := by
+    intro c e hc
+    rw [R.dual_anti_mult c X e, hX, hXc _ _ (dual_ne_of_ne hX hc), F.d_dual]
+    have : R.dual e = X ↔ e = X :=
+      ⟨fun h => by rw [← R.dual_dual e, h, hX], fun h => by rw [h, hX]⟩
+    simp only [this]
+  -- `κ = FPdim K` as a natural number
+  set κ : ℕ := ∑ c ∈ univ.erase X, R.N X X c ^ 2 with hκdef
+  have hκ : (∑ c ∈ univ.erase X, F.d c ^ 2) = κ := by
+    rw [hκdef]; push_cast
+    exact sum_congr rfl fun c hc => by rw [hsq c (ne_of_mem_erase hc)]
+  have hd2 : F.d X ^ 2 = κ + (R.maxMult : ℝ) * F.d X := by
+    have h := F.mul X X
+    rw [← add_sum_erase _ _ (mem_univ X), hmax] at h
+    have : ∑ c ∈ univ.erase X, (R.N X X c : ℝ) * F.d c = ∑ c ∈ univ.erase X, F.d c ^ 2 :=
+      sum_congr rfl fun c hc => by rw [hsq c (ne_of_mem_erase hc), sq]
+    rw [this, hκ] at h
+    rw [sq, h]; ring
+  have hthr : 3 * (∑ c ∈ univ.erase X, F.d c ^ 2) - ((R.rank : ℝ) - 1) + 1 ≤ R.maxMult := by
+    have hiff := F.rankOneExtension_budget_iff hX hXu hint hsq
+    rw [hmax] at hiff
+    have hlt : 3 * (∑ c ∈ univ.erase X, F.d c ^ 2) - ((R.rank : ℝ) - 1) < R.maxMult := by
+      by_contra h
+      push_neg at h
+      exact hviol (hiff.2 h)
+    rw [hκ] at hlt ⊢
+    have hz : ((3 * (κ : ℤ) - ((R.rank : ℤ) - 1) : ℤ) : ℝ) =
+        3 * (κ : ℝ) - ((R.rank : ℝ) - 1) := by push_cast; ring
+    rw [← hz] at hlt ⊢
+    have hlt' : 3 * (κ : ℤ) - ((R.rank : ℤ) - 1) < (R.maxMult : ℤ) := by exact_mod_cast hlt
+    have h1 : 3 * (κ : ℤ) - ((R.rank : ℤ) - 1) + 1 ≤ (R.maxMult : ℤ) := hlt'
+    have h2 : (((3 * (κ : ℤ) - ((R.rank : ℤ) - 1) + 1 : ℤ)) : ℝ) ≤ ((R.maxMult : ℤ) : ℝ) :=
+      Int.cast_le.2 h1
+    push_cast at h2 ⊢
+    linarith
+  have hirr : Irrational (F.d X) := irrational_of_quadratic κ R.maxMult hd2 (F.pos X) hnint
+  refine ⟨X, hX, hmax, hM3, hint, hsq, hXc, hcX, hclos, hthr, hirr, ?_⟩
+  have hD : F.globalDim = ((2 * κ : ℕ) : ℝ) + (R.maxMult : ℝ) * F.d X := by
+    rw [FPDim.globalDim, ← add_sum_erase _ _ (mem_univ X), hκ, hd2]
+    push_cast
+    ring
+  rw [hD]
+  exact (hirr.natCast_mul (by omega)).natCast_add _
+
 /-- **Corollary H(1) / Theorem D** (digest `TD`, `TH`): if `D = FPdim R` is rational,
-the budget holds. Proved from `violation_structure` (hence currently `sorry`-dependent). -/
+the budget holds. Proved from `violation_structure`. -/
 theorem budget_of_globalDim_rational (h : ∃ q : ℚ, F.globalDim = q) :
     MultiplicityBudget R F := by
   by_contra hv
@@ -688,8 +869,8 @@ theorem budget_of_globalDim_rational (h : ∃ q : ℚ, F.globalDim = q) :
   exact hirr ⟨q, hq.symm⟩
 
 /-- **Theorem D** (digest `TD`): weakly integral rings (all `d_i^2 ∈ ℕ`) satisfy the
-budget. `sorry`-dependent through `violation_structure`; the digest also has a
-direct Galois-conjugation proof (Proposition `PW`). -/
+budget. Proved through `violation_structure`; the digest also has a direct
+Galois-conjugation proof (Proposition `PW`). -/
 theorem budget_of_weaklyIntegral (h : ∀ i, ∃ q : ℕ, F.d i ^ 2 = q) :
     MultiplicityBudget R F := by
   choose q hq using h

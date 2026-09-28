@@ -1134,7 +1134,7 @@ with a Lean 4 + Mathlib formalization in `prototype/lean_budget/`.
   M^2 + M <= FPdim - rank + 2. It is proved for weakly integral rings and for
   M <= 2. On near-group rings it is equivalent to m <= 2|G|. Equality holds
   exactly for pointed categories. The possible violators are classified (on
-  paper) as rank-one extensions of integral rings, so MB is equivalent to
+  paper and in Lean) as rank-one extensions of integral rings, so MB is equivalent to
   kappa <= 2 FPdim(D) for near-integral categories, which Z3+6 attains. No known
   category violates it.
 - **Braided dimension gap (BG).** In a braided fusion category, a self-dual X
@@ -1148,3 +1148,9 @@ The report was built by a workflow: proofs with adversarial referees, four
 counterexample hunts, literature agents, a Lean agent, and critics. A separate
 referee pass covered the BG section. Both statements are open conjectures, and
 their novelty rests on searches, not on a specialist review.
+
+The last `sorry` in the Lean file, the violator classification
+`violation_structure`, was then proved (two independent provers, two
+reviewers). The file has no `sorry`, and `#print axioms` gives only `propext`,
+`Classical.choice` and `Quot.sound` for all 54 audited declarations. The
+conjectures themselves remain stated over opaque categorification predicates.

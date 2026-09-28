@@ -47,8 +47,8 @@ The two forms are equivalent because $M^2+M-2=(M-1)(M+2)$. An integer-valued res
 
 ### 1.5 Summary of the main results
 
-- **The reduction (headline).** A ring-level violator is a *near-integral* fusion ring in the sense of Dong–Schopieray (arXiv:2407.15955, §3.1): an integral fusion ring $K$ extended by one self-dual $X$. Combining Theorem 3.9 with Dong–Schopieray Lemma 4.3 gives the following. MB is equivalent to the statement that every near-integral fusion category $\mathcal C(\mathcal D,\kappa)$ with irrational $\mathrm{FPdim}\,\mathcal C$ has $\kappa\in\{N,2N\}$, where $N=\mathrm{FPdim}\,\mathcal D$. The sharp form of the conjecture is therefore $\kappa\le2\,\mathrm{FPdim}(\mathcal D)$ (T3.19). This equivalence depends on Theorem 3.9, which is proved on paper but whose forward direction is `sorry` in Lean, and on the cited Lemma 4.3.
-- **Classification of ring-level violators (Theorem 3.9; paper proof; Lean forward direction `sorry`).** A fusion ring violates MB iff it is isomorphic to $R(K,M)$. Here $R(K,M)$ is the rank-one extension of an integral fusion ring $K$ by one self-dual $X$ with $Xc=cX=d_cX$ and $X^2=\sum_{c\in K}d_c\,c+MX$, and $M\ge3\,\mathrm{FPdim}(K)-\operatorname{rank}(K)+1$. MB is therefore equivalent to: *no fusion category categorifies such an $R(K,M)$.* A violator has exactly one simple object of non-integral dimension.
+- **The reduction (headline).** A ring-level violator is a *near-integral* fusion ring in the sense of Dong–Schopieray (arXiv:2407.15955, §3.1): an integral fusion ring $K$ extended by one self-dual $X$. Combining Theorem 3.9 with Dong–Schopieray Lemma 4.3 gives the following. MB is equivalent to the statement that every near-integral fusion category $\mathcal C(\mathcal D,\kappa)$ with irrational $\mathrm{FPdim}\,\mathcal C$ has $\kappa\in\{N,2N\}$, where $N=\mathrm{FPdim}\,\mathcal D$. The sharp form of the conjecture is therefore $\kappa\le2\,\mathrm{FPdim}(\mathcal D)$ (T3.19). This equivalence depends on Theorem 3.9, which is proved on paper and Lean-checked (`violation_structure`, §11.1), and on the cited Lemma 4.3.
+- **Classification of ring-level violators (Theorem 3.9; proved on paper and Lean-checked).** A fusion ring violates MB iff it is isomorphic to $R(K,M)$. Here $R(K,M)$ is the rank-one extension of an integral fusion ring $K$ by one self-dual $X$ with $Xc=cX=d_cX$ and $X^2=\sum_{c\in K}d_c\,c+MX$, and $M\ge3\,\mathrm{FPdim}(K)-\operatorname{rank}(K)+1$. MB is therefore equivalent to: *no fusion category categorifies such an $R(K,M)$.* A violator has exactly one simple object of non-integral dimension.
 - **Unconditional consequences.** MB holds for every fusion ring with $M\le2$. It holds for every ring whose maximum is attained at a triple that is not a self-dual $(X,X,X)$, and for every self-dual maximizer $X$ with $d_X\in\mathbb Z$. It holds for every integral and weakly integral fusion category. The following consequences go through T3.9: MB holds for every ring with $\mathrm{FPdim}(R)\in\mathbb Q$; for every tensor product of two fusion rings of rank $\ge2$ (so every Deligne product $\mathcal C\boxtimes\mathcal C'$ of two non-trivial categories); and for every fusion category with a non-trivial faithful grading (C3.10). The slack is $0$ exactly for pointed rings (P3.15).
 - **Companion conjecture BG (§5, open).** BG conjectures that in a braided fusion category every self-dual $X\ne\mathbf 1$ with $N_{XX}^X=m\ge2$ has $d_X\ge m+1$. It holds for weakly integral categories and for equal-dimension braided categories, with equality on every braided near-group with $m\ge2$. The ring-level implication "gap $\Rightarrow$ MB" (T5.1) is proved on paper and in Lean without `sorry`, so BG implies MB for braided categories (C5.2, on paper).
 - **Near-groups (proved at ring level).** $R(G,m)$ satisfies MB iff $m\le2|G|$, for every finite group $G$ and every $m\ge0$.
@@ -64,11 +64,11 @@ The two forms are equivalent because $M^2+M-2=(M-1)(M+2)$. An integer-valued res
 | Basic lemmas; multiplicity forces dimension ($X\neq1$ in the self-dual part) | proved; Lean-checked | L3.1, L3.2 |
 | MB for rings with $M\le2$; for rings where some maximizing triple is not a self-dual $(X,X,X)$ | proved; Lean-checked | T3.3, T3.4 |
 | MB when the self-dual maximizer has $d_X\in\mathbb Z$ (in particular for integral rings) | proved; Lean-checked (`excess_ge_of_integral_selfdual`, `budget_of_integral`) | T3.6 |
-| MB for weakly integral rings | proved on paper via P3.5 (independent of T3.9); the Lean version `budget_of_weaklyIntegral` goes through `violation_structure` and is therefore `sorry`-dependent | P3.5, T3.6 |
-| MB for rings with $D\in\mathbb Q$; for tensor products of rings of rank $\ge2$; for non-trivially graded categories | proved on paper via T3.9; Lean `budget_of_globalDim_rational` is `sorry`-dependent; the other two are not formalized | C3.10 |
+| MB for weakly integral rings | proved on paper via P3.5 (independent of T3.9); Lean-checked through `violation_structure` (`budget_of_weaklyIntegral`) | P3.5, T3.6 |
+| MB for rings with $D\in\mathbb Q$; for tensor products of rings of rank $\ge2$; for non-trivially graded categories | proved on paper via T3.9; the $D\in\mathbb Q$ case is Lean-checked (`budget_of_globalDim_rational`); the other two are not formalized | C3.10 |
 | Exact slack identity in the self-dual case | proved; Lean-checked | T3.7 |
 | $R(K,M)$ is a fusion ring; threshold $N_{XX}^X\le3\kappa-r_K$ | proved; Lean-checked for the threshold (`rankOneExtension_budget_iff`) | L3.8 |
-| Classification of all ring-level violators | proved on paper (referee-checked); **Lean forward direction `violation_structure` is `sorry`**; float pre-screen of 24,465 enumerated rings finds no exception (§3.4) | T3.9 |
+| Classification of all ring-level violators | proved on paper (referee-checked); Lean-checked (`violation_structure`, both directions); float pre-screen of 24,465 enumerated rings finds no exception (§3.4) | T3.9 |
 | $\sigma=0$ iff the ring is pointed (every fusion ring) | proved on paper (uses the structure argument of T3.9); not formalized | P3.15(b) |
 | Integral rank-3 rings are $\mathbb Z[\mathbb Z_3]$, $K(\mathrm{Rep}\,S_3)$; complete violator list at rank $\le4$ | proved | L3.11, C3.12 |
 | Every violator with $M\le15$ is a near-group $R(G,M)$ with $M\ge2\lvert G\rvert +1$ | proved | P3.13 |
@@ -82,8 +82,8 @@ The two forms are equivalent because $M^2+M-2=(M-1)(M+2)$. An integer-valued res
 | Operator's polynomial form of the near-group threshold | proved for integer $k\ge1$; **refuted at $k=0$** | §4.1 |
 | Non-pointed sharpening "$\sigma>3/4$" is equivalent to MB on subring-closed classes | proved | T3.16 |
 | In a categorification of $R(K,M)$, $K$ spans $\mathrm{Rep}(H)$ | proved modulo cited standard theorems | P3.18 |
-| MB $\iff$ $\kappa\le2\,\mathrm{FPdim}(\mathcal D)$ for near-integral categories | proved, conditional on T3.9 (paper proof) and Dong–Schopieray Lemma 4.3 | T3.19 |
-| MB for braided fusion categories | proved, conditional on T3.9 (paper proof) and Dong–Schopieray Lemma 4.1, Prop 3.3, Prop 4.10 | T3.20(a) |
+| MB $\iff$ $\kappa\le2\,\mathrm{FPdim}(\mathcal D)$ for near-integral categories | proved, conditional on Dong–Schopieray Lemma 4.3 (T3.9 is Lean-checked) | T3.19 |
+| MB for braided fusion categories | proved, conditional on Dong–Schopieray Lemma 4.1, Prop 3.3, Prop 4.10 (T3.9 is Lean-checked) | T3.20(a) |
 | MB for $M\le11$ and $M\in\{13,14\}$ | proved, conditional on Ostrik, Larson, Nikshych–Ostrik and Galois bridges | T3.20(b) |
 | MB for rank $\le4$ | **not established**: open for $R(\mathrm{Rep}\,S_3,6j)$, $j\ge3$ | T3.20(d) |
 | No categorified violation in the four hunts and in tqft-mult-30 | checked on examples; most checked cases pass automatically by the ring-level theorems | §6.0, §6 |
@@ -98,7 +98,7 @@ The two forms are equivalent because $M^2+M-2=(M-1)(M+2)$. An integer-valued res
 | Sharpenings "$\sigma\ge1$", "$d_X\ge M+\tfrac12$", "$m\le\lvert G\rvert $", "$N_{XX}^X\le2\#\text{invertibles}$" | **refuted** ($\mathbb Z_3{+}6$; $PSU(3)_7$) | §10.3 |
 | Sharper conjectures RE and S2 | conjectured (open) | §10.3 |
 | Physical "budget" interpretation | heuristic | §9 |
-| Lean: all ring-level declarations except `violation_structure` and its two dependants | proved (Lean 4 + Mathlib, compiled); `#print axioms` output recorded | §11.1 |
+| Lean: all ring-level declarations, including `violation_structure` | proved (Lean 4 + Mathlib, compiled, no `sorry`); `#print axioms` output recorded | §11.1 |
 | Lean: `Conjecture` and its consequences | implications about an **opaque** (uninterpreted) predicate; no categorical content | §11.2 |
 
 ---
@@ -268,7 +268,7 @@ If $M<M(R)$, the global maximum is some $d_c$, attained at the two-distinct trip
 - $D=2\kappa+Md_X$ is irrational;
 - $X$ absorbs $K$ ($Xc=cX=d_cX$), and $X^2=\sum_{c\in K}d_cc+MX$.
 
-*Status.* This is a complete written proof, re-derived independently by the referees. It is **not machine-checked**: the Lean forward direction `violation_structure` is `sorry`, and so are its two dependants `budget_of_globalDim_rational` and `budget_of_weaklyIntegral` (§11.1). The backward direction is Lemma 3.8(4), which is Lean-checked as `rankOneExtension_budget_iff`. The proved part `violation_selfdual_maximizer` is also Lean-checked: a unique self-dual maximizer, $M\ge3$, and $d_X\notin\mathbb Z$.
+*Status.* This is a complete written proof, re-derived independently by the referees, and it is **machine-checked**. The forward direction is `FPDim.violation_structure`; its Lean proof follows the steps below (helpers `violation_step0`, `violation_step1`, `violation_step2_zero`, `violation_step2_dim`, `irrational_of_quadratic`). The backward direction is Lemma 3.8(4), Lean-checked as `rankOneExtension_budget_iff`. `#print axioms` for both, and for the dependants `budget_of_globalDim_rational` and `budget_of_weaklyIntegral`, gives `[propext, Classical.choice, Quot.sound]` (§11.1).
 
 *Relation to near-integral rings.* The rings $R(K,M)$ are exactly the *near-integral fusion rings* $R(S,\kappa)$ of Dong–Schopieray (arXiv:2407.15955, §3.1). Those are fusion rings with a proper fusion subring $S$ of rank $r-1$. DS show that the extra element $\rho$ is self-dual and absorbs $S$ ($c_{\rho x}^{\rho}=\mathrm{FPdim}(x)$), that $S$ is integral, and that the only free parameter is $\kappa=c_{\rho\rho}^{\rho}$. Theorem 3.9 therefore says: *a violator is a near-integral ring with $\kappa\ge3N-\operatorname{rank}S+1$, where $N=\mathrm{FPdim}\,S$.*
 
@@ -293,7 +293,7 @@ Steps 1–3 use only $T<M-2$ and $d>M$, which gives the strengthening.
 
 *Irrationality.* If $d\in\mathbb Z$, then $d(d-M)=\kappa$ with $d-M\ge1$, so $d\le\kappa<M$, a contradiction. So $d$ is a root of $x^2-Mx-\kappa$ that is not an integer, hence irrational. Therefore $D=\kappa+d^2=2\kappa+Md$ is irrational. ∎
 
-The campaign digest's original route (TH Steps 1–5) splits $B\setminus\{X\}$ into invertibles and non-invertibles and reaches the same structure. The route above, suggested by a referee, is shorter and is the one to formalize (§11.5).
+The campaign digest's original route (TH Steps 1–5) splits $B\setminus\{X\}$ into invertibles and non-invertibles and reaches the same structure. The route above, suggested by a referee, is shorter and is the one formalized in Lean (§11.1).
 
 *Finite checks (float pre-screens and exact re-verification).* Two independent finite checks support Theorem 3.9. Neither replaces the proof.
 
@@ -461,7 +461,7 @@ Every fusion ring satisfies $D-r\ge M^2-1$, i.e. $M^2\le D-r+1$ (by L3.2). This 
 
 Let $\mathcal C(\mathcal D,\kappa)$ denote a **near-integral** fusion category in the sense of Dong–Schopieray (arXiv:2407.15955). This is the same as the MR categories of Dong–Chen–Wang (arXiv:2109.08787). Such a category has a fusion subcategory $\mathcal D$ of rank $\operatorname{rank}\mathcal C-1$. By §3.4 its ring is $R(K,\kappa)$ with $K=K_0(\mathcal D)$ integral.
 
-**Theorem 3.19 (reduction to near-integral categories).** Assume Theorem 3.9 (paper proof; not machine-checked) and Dong–Schopieray Lemma 4.3: if $\mathrm{FPdim}\,\mathcal C$ is irrational, then $\mathrm{FPdim}\,\mathcal D\mid\kappa$. DS prove Lemma 4.3 for every near-integral fusion category; its proof uses the canonical spherical structure of DS Lemma 4.1, which rests on Dong–Chen–Wang Thm 4.5. Then MB for all fusion categories over $\mathbb C$ is equivalent to
+**Theorem 3.19 (reduction to near-integral categories).** Assume Theorem 3.9 (paper proof; Lean-checked) and Dong–Schopieray Lemma 4.3: if $\mathrm{FPdim}\,\mathcal C$ is irrational, then $\mathrm{FPdim}\,\mathcal D\mid\kappa$. DS prove Lemma 4.3 for every near-integral fusion category; its proof uses the canonical spherical structure of DS Lemma 4.1, which rests on Dong–Chen–Wang Thm 4.5. Then MB for all fusion categories over $\mathbb C$ is equivalent to
 $$\kappa\le2\,\mathrm{FPdim}(\mathcal D)\quad\text{for every near-integral fusion category }\mathcal C(\mathcal D,\kappa).$$
 Equivalently: whenever $\mathrm{FPdim}\,\mathcal C$ is irrational, $\kappa/\mathrm{FPdim}\,\mathcal D\in\{1,2\}$.
 
@@ -1054,7 +1054,7 @@ $\mathbb Z_3{+}6$ saturates the sharper local form RE/S2 (§10.3), where the non
 
 ### 10.2 Proof strategies
 
-1. **Reduce to near-integral categories.** This is done on paper: T3.9 and T3.19. The Lean forward direction is pending (§11.5). What remains is $k=\kappa/N\le2$, given $N\mid\kappa$.
+1. **Reduce to near-integral categories.** This is done on paper: T3.9 and T3.19. T3.9 is also Lean-checked (§11.1). What remains is $k=\kappa/N\le2$, given $N\mid\kappa$.
 2. **Centre and induction.** For $\mathcal C(\mathcal D,kN)$ with irrational $d$, Ostrik's Thm 2.13 forces $F(A_-)=1+kX$. The local inequalities from the proof of Ostrik's Thm 2.21 constrain the $P_\phi$ parts. The hunter's local test (`scratch/hunter-cx/lpit_general.py`) turns this into an exclusion criterion for many non-pointed $\mathcal D$, but it is inconclusive for pointed $\mathcal D$. **This test needs expert review** before any use.
 3. **Modular-data route.** Grossman–Izumi constructed potential modular data for near-group centres at ratio 2, with integrality conditions (their Thm 7.4). A classification of admissible potential modular data at ratio $k\ge3$ would be strong evidence. It would be a proof only if combined with a theorem that the centre must lie in such a family.
 4. **Galois/number theory.** Schopieray's Prop 4.4–4.5 exclude most levels for $p\equiv3\bmod4$. Extending them to $p\equiv1\bmod4$ and to composite $|G|$ would attack the $\mathbb Z_4$ and $\mathbb Z_5$ cases.
@@ -1085,7 +1085,7 @@ We have S2 $\Rightarrow$ RE $\Rightarrow$ MB. Known cases:
 
 ## 11. Lean formalization plan
 
-**File:** `prototype/lean_budget/MultiplicityBudget.lean` (1,142 lines) in the repository.
+**File:** `prototype/lean_budget/MultiplicityBudget.lean` (1,323 lines) in the repository.
 **Project:** `prototype/lean_budget/` (Lake project `multiplicity_budget`, with `lakefile.toml`, `lean-toolchain` and the pinned `lake-manifest.json`; build with `lake exe cache get && lake build`). It is separate from the Lean-core project `prototype/lean/`, which uses no Mathlib and pins a different toolchain. The scratch evidence cited below stays in the campaign's machine-local data directory `<data>/work/multiplicity-budget/`.
 **Toolchain:** `leanprover/lean4:v4.24.0` with Mathlib tag `v4.24.0` (commit `f897ebcf72cd16f89ab4577d0c826cd14afaafc7`).
 
@@ -1093,16 +1093,17 @@ We have S2 $\Rightarrow$ RE $\Rightarrow$ MB. Known cases:
 
 The file **compiles**. It was built in a fresh Lake project. Mathlib v4.24.0 and its pinned dependencies were shallow-cloned and `lake-manifest.json` was written by hand. `lake exe cache get` found every Mathlib artifact in the local cache, so nothing was downloaded.
 
-- **Build check.** Re-run for this revision; the output is in `scratch/report-revise/lake_build_output.txt`. `lake build` gives "Build completed successfully (7352 jobs)". It emits two warnings: `MultiplicityBudget.lean:571:8: declaration uses 'sorry'` at `violation_structure`, and one `unnecessarySeqFocus` lint. After the braided-gap additions (§5.4) the build was re-run (35 s) with the same two warnings, and `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for `FPDim.budget_of_dimensionGap` and `budget_braided_of_gapConjecture`.
-- **Axiom audit.** Re-run for this revision with `lake env lean ../scratch/lean/Axioms.lean`, which issues `#print axioms` for 54 declarations. The full output is in `scratch/report-revise/axioms_output.txt`. Summary:
+- **Build check.** Re-run after the proof of `violation_structure` was added (2026-09-28). `lake build` gives "Build completed successfully (7352 jobs)" in about 20 s. Its only warning is one `unnecessarySeqFocus` lint; there is no `declaration uses 'sorry'` warning. The earlier builds of this revision (`scratch/report-revise/lake_build_output.txt`) also reported that warning at `violation_structure`.
+- **Axiom audit.** Re-run after the proof was added, with `lake env lean ../scratch/lean/Axioms.lean`, which issues `#print axioms` for 54 declarations. The full output is in `scratch/report-revise/axioms_output_splice.txt`. The two braided-gap declarations of §5.4 were checked separately with the same result. Summary:
 
 | axioms reported by `#print axioms` | declarations |
 |---|---|
 | `[propext, Quot.sound]` | `FusionRingData.dual_anti_mult` |
-| `[propext, Classical.choice, Quot.sound]` | the other 50 declarations in `Axioms.lean`, including `budget_of_integral`, `selfdual_slack_identity`, `violation_selfdual_maximizer`, `rankOneExtension_budget_iff`, `lemmaG`, `nearGroupRing_budget_iff`, `rank2Ring_three_violates`, the bridge declarations, and the three `Conjecture` consequences |
-| `[propext, sorryAx, Classical.choice, Quot.sound]` | `FPDim.violation_structure`, `FPDim.budget_of_globalDim_rational`, `FPDim.budget_of_weaklyIntegral` |
+| `[propext, Classical.choice, Quot.sound]` | the other 53 declarations in `Axioms.lean`, including `violation_structure`, `budget_of_globalDim_rational`, `budget_of_weaklyIntegral`, `budget_of_integral`, `selfdual_slack_identity`, `violation_selfdual_maximizer`, `rankOneExtension_budget_iff`, `lemmaG`, `nearGroupRing_budget_iff`, `rank2Ring_three_violates`, the bridge declarations, and the three `Conjecture` consequences |
 
-Exactly one `sorry` exists, in `violation_structure`. The other two entries inherit `sorryAx` from it. So C3.10(1) and Theorem D are **not machine-checked**, although they have complete paper proofs (T3.9; P3.5 for the weakly integral case). No `axiom` declarations are used.
+The file contains no `sorry` and no `axiom` declarations. C3.10(1) and Theorem D are therefore machine-checked as well.
+
+*How the last `sorry` was removed.* Two independent provers each wrote a complete proof of `violation_structure` in a separate file against the unchanged library, and two reviewers checked each file: compilation, `#print axioms`, statement identity (declaration types compared with `Expr` equality, plus `example : @violation_structure = @violation_structure_proof := rfl`) and a search for forbidden tokens. Both proofs passed. The shorter one (209 lines, including its helper lemmas) was spliced into the library below `rankOneExtension_budget_iff`, which it uses; the helpers were renamed with a `violation_` prefix. The library was then rebuilt and the axiom audit re-run.
 
 *What the axiom audit does not show.* `Categorifiable` is declared `opaque`. It is an uninterpreted constant, not an axiom, so `#print axioms` does not flag it. Nothing about it can be proved or refuted. Consequently `Conjecture`, `nearGroup_le_of_conjecture`, `rank2Ring_three_not_categorifiable` and `not_conjecture_of_nearGroup` are valid implications with **no categorical content**. They are the ring-level lemmas repackaged under a hypothesis that can be neither discharged nor contradicted inside Lean. `ConjectureFor` quantifies over all `F : FPDim R`. Since the pinned Mathlib has no Perron–Frobenius existence theorem (§11.5, item 2), the conjecture is vacuous for any ring whose `FPDim` type nobody has shown to be inhabited.
 
@@ -1147,8 +1148,9 @@ Exactly one `sorry` exists, in `violation_structure`. The other two entries inhe
 | `lemmaG` | Lemma G (integer $t$) | proved |
 | `violation_selfdual_maximizer` | proved part of Theorem H: unique self-dual maximizer, $M\ge3$, $d_X\notin\mathbb Z$ | proved |
 | `rankOneExtension_budget_iff` | budget $\iff N_{XX}^X\le3\kappa-r_K$ (no maximality or absorption assumed) | proved |
-| `violation_structure` | Theorem H forward direction (full $R(K,M)$ structure, threshold, irrationality of $d_X$ and $D$) | **sorry** |
-| `budget_of_globalDim_rational`, `budget_of_weaklyIntegral` | C3.10(1), Theorem D | proved from `violation_structure`, hence **sorry-dependent** |
+| `violation_T_single`, `violation_T_pair`, `violation_step0`, `violation_step1`, `dual_ne_of_ne`, `violation_step2_zero`, `violation_step2_dim`, `rat_den_eq_one_of_quadratic`, `irrational_of_quadratic` | Steps 0–2 of T3.9; a rational root of a monic integer quadratic is an integer | proved |
+| `violation_structure` | Theorem H forward direction (full $R(K,M)$ structure, threshold, irrationality of $d_X$ and $D$) | proved |
+| `budget_of_globalDim_rational`, `budget_of_weaklyIntegral` | C3.10(1), Theorem D | proved (from `violation_structure`) |
 | `nearGroupDim`, `nearGroupGlobalDim`, `nearGroupDim_sq`, `nearGroupDim_pos` | near-group arithmetic | proved |
 | `nearGroup_core_iff`, `nearGroup_budget_iff`, `nearGroup_budget_iff_k` | $m\le2n$ (all $m\ge0$); $k\le2$ | proved |
 | `nearGroup_poly_iff`, `nearGroup_poly_false_k0` | operator's polynomial: equivalent for $k\ge1$, false at $k=0$ | proved |
@@ -1180,13 +1182,13 @@ The Lean file contains a namespace `BasedRingMirror`, a copy of those definition
 - The bridge covers only index types `Fin n`. General `Fintype ι` rings need an explicit equivalence `ι ≃ Fin n`.
 - **No end-to-end example exists yet.** The missing chain is $\texttt{checkAll }P=\texttt{true}\Rightarrow\texttt{ofPresentation}\Rightarrow$ a budget certificate for one store ring, for example $\mathbb Z_3{+}3$. It needs either an `FPDim` witness for $P$ (exact $d$ in $\mathbb Q(\sqrt{21})$) or the integer trace certificate of §11.5, item 4.
 - The copy can drift. Until the files share a Lake project, either unify toolchains, or add a check (script or CI) that the `BasedRingMirror` bodies still equal `prototype/lean/BasedRing.lean`.
-- **Location.** The canonical copy of `MultiplicityBudget.lean` currently sits outside every git repository, in the campaign data directory. Where it should live, for example next to `prototype/lean/` after review, is a decision for the repository owners. It is not made here. No git repository was modified in producing this formalization or this revision.
+- **Location.** The file lives in its own Lake project, `prototype/lean_budget/`, next to `prototype/lean/`. Whether to merge the two projects is a decision for the repository owners.
 
 **Integration step.** Put both files in one Lake project on a common toolchain. That requires a Mathlib compatible with `v4.32.0` and possibly small lemma renames. Then delete `BasedRingMirror` and `import BasedRing`.
 
 ### 11.5 Ordered lemma plan
 
-1. **Split Theorem H into named step lemmas and prove `violation_structure`.** Follow the short proof of §3.4:
+1. **Done: split Theorem H into named step lemmas and prove `violation_structure`.** The proof follows the short proof of §3.4:
    - (H0) a violation gives $T<M-2$ (from `selfdual_slack_identity`);
    - (H1) $K=B\setminus\{X\}$ is closed: $N_{ab}^X\ge1$ with $a,b\in K$ forces $T\ge d-1$;
    - (H2) $Xc=N_{XX}^c\,X$ and $cX=N_{XX}^c\,X$ for $c\in K$ (reciprocity);
@@ -1194,7 +1196,7 @@ The Lean file contains a namespace `BasedRingMirror`, a copy of those definition
    - (H4) the threshold via `rankOneExtension_budget_iff`/`lemmaG`;
    - (H5) irrationality of $d_X$ and $D$, via Mathlib's `Irrational` API: a non-integral root of a monic integer quadratic is irrational.
 
-   Optionally add L3.14 (THM-A (A0): a non-scalar $Y\subset X^2$ gives $D-r\ge d^2+d-2$) as a separate lemma. The short proof does not need it. This removes all `sorryAx`.
+   L3.14 (THM-A (A0): a non-scalar $Y\subset X^2$ gives $D-r\ge d^2+d-2$) is not formalized; the short proof does not need it. This step removed the last `sorryAx`.
 2. **`Nonempty (FPDim R)`, i.e. Perron–Frobenius existence.** The pinned Mathlib v4.24.0 has no Perron–Frobenius theorem. A `grep` of its sources finds only a TODO in `LinearAlgebra/RootSystem/GeckConstruction/Semisimple.lean`. Check newer Mathlib first. Without it, `∀ F : FPDim R` in `ConjectureFor` quantifies over a type not shown to be inhabited.
 3. **Collatz–Wielandt certificate lemmas.** Let $A=(N_{ab}^c)_{c,b}$ for fixed $a$. By reciprocity, $d$ is both a right eigenvector, $\sum_bN_{ab}^cd_b=d_ad_c$, and a left eigenvector, $\sum_cd_cN_{ab}^c=d_ad_b$, with eigenvalue $d_a$. Hence for any rational $v>0$:
    - $Av\ge\lambda v$ implies $d_a\ge\lambda$, by pairing with the positive left eigenvector $d$;

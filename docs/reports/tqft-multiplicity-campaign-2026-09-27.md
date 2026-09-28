@@ -693,3 +693,45 @@ excluded controls, so on its own it cannot decide existence. The session's
 guess that a C* near-group G + 2|G| needs 3-torsion in G remains a conjecture
 that these runs did not strengthen. A successor needs the full Section 10
 system before it searches the frontier.
+
+## Session 23 (2026-09-28): card drawing, deck A
+
+Run `tqft-mult-23-20260928-152424`, 16 of 16 slots, exit 0. The user asked for
+wild guessing instead of systematic enumeration. Each card was one physical
+guess, the smallest case, one cheap test, and a verdict against the known
+closure K. Before launch, the literature check marked three seed cards as known
+or partly known:
+
+- Hecke images are Galois conjugates (Harvey, Hu and Wu, arXiv:1912.11955).
+- Galois-conjugate categories with identical centre modular data already
+  exist: Z/15 Haagerup-Izumi (arXiv:2609.25185), and the Mignard-Schauenburg
+  isotopes.
+- Finite-field solving with lifting is already used for Haagerup-Izumi
+  categories (arXiv:2609.25185).
+
+The fourteen cards:
+
+| Card | Verdict | Case and reason |
+|---|---|---|
+| Hidden Galois | reduces | D(A4): the coordinate field and the S,T field both have degree 2, so there is no gap |
+| Braid-first (Tuba-Wenzl) | refuted as automatic | D(A4) has a reducible 2-dimensional braid block, sign ambiguities and a 7-dimensional block |
+| Fermionic Hecke plus coset | reduces | Ising: Galois or spherical choice, reversal, extension condensation |
+| Decohere and repurify | reduces | the C3-charge centralizer of D(A4) (dimension 48, Mueger centre Rep(C3)) is purified by torsor gauging |
+| Square roots | refuted | rank 14 is not a square |
+| Pentagon erasure repair | survives, as a computational method | see below |
+| Slab sandwich, subgroup boundaries | reduces | Rep(A4) balanced with Rep(C3) gives D(C3); general Walker-Wang slabs open |
+| Multiplicity entropy | refuted | the tested functional changes on the reversible D(V4) <-> D(A4) edge |
+| Kondo screening of a channel | refuted | associativity coefficients 1 against 2 |
+| Anyon Cooper pairing | refuted as bulk condensation | the internal Mat_2 algebra of the S3 charge is not commutative |
+| Seiberg-like boundary duality | reduces | Morita duality of Vec_A4 and Rep(A4) |
+| Measurement with feedforward | reduces | the regular Rep(C3) syndrome is electric condensation D(A4) -> D(V4) |
+| Adams winding | refuted | psi^2(std) = 1 - sign + std is virtual |
+| Reversible-collision anyons | refuted as modular | the Yang-Baxter flip has trivial monodromy |
+
+Pentagon erasure repair erases a multiplicity block of F, rebuilds it from the
+generic pentagon equations over a completely split prime, and lifts it
+p-adically. On D^omega1(A4), two repaired complete presentations (62,317 F,
+539 R) were reconstructed in 0.42 s and 0.53 s, lifting modulo 97^8 and
+109^8. Both PROVED and both compare EQUIVALENT to their regenerated controls.
+Novelty confidence is low: prior multiplicity-aware reconstruction in F-symbol
+solvers would remove it. No physical construction outside K was found.

@@ -438,10 +438,14 @@ class NumericalProgramTest(unittest.TestCase):
 
     def test_transport_memory_loads_only_one_full_archive_at_a_time(self):
         import weakref
-        p = self.call('create_experiment', shape=[1, 1], reason='Measure allocation of a retained path.')['experiment_id']
-        self.call('run', experiment_id=p)
+        experiments = []
+        for _ in range(2):
+            p = self.call('create_experiment', shape=[1, 1], reason='Measure allocation of a retained path.')['experiment_id']
+            self.call('run', experiment_id=p)
+            experiments.append(p)
+        p = experiments[0]
         session = self.worker.numerical_session
-        default = dict(experiment_id=p, kind='transport', path_experiment_ids=[p]*12, qs=[1], memory_bytes=2**30,
+        default = dict(experiment_id=p, kind='transport', path_experiment_ids=experiments*6, qs=[1], memory_bytes=2**30,
                        reason='Repeated point control of frame lifetime and preflight.')
         original, loaded = numerical.retained_frame, []
         def load(*args):
@@ -452,12 +456,14 @@ class NumericalProgramTest(unittest.TestCase):
         with patch.object(numerical, 'retained_frame', side_effect=load):
             result = self.call('measure', **default)
         self.assertEqual(result['status'], 'computed')
-        self.assertEqual(len(loaded), 12)
+        self.assertEqual(len(loaded), 2)
+        value = json.loads(session.resources[result['resource']])
+        self.assertEqual([r['plan'] for r in value['source_path']], experiments*6)
         self.assertEqual(result['resource_estimate']['loaded_frame_bytes'], numerical._retained_frame_bytes(session, p))
         with patch.object(numerical, 'retained_frame', side_effect=load):
             small = self.call('measure', **{**default, 'memory_bytes': 1})
         self.assertEqual(small['status'], 'computed')
-        self.assertEqual(len(loaded), 24)
+        self.assertEqual(len(loaded), 4)
         self.assertEqual(json.loads(session.resources[small['resource']])['result'],
                          json.loads(session.resources[result['resource']])['result'])
 
@@ -1751,6 +1757,41 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertEqual(reopen_numerical(final, physical)["request_errors"], inherited)
         self.assertEqual(json.loads((final / "worker/ledger.json").read_bytes())["errors"], [])
         self.assertEqual(before, {name: hashlib.sha256((original/name).read_bytes()).hexdigest() for name in before})
+
+    def test_error_only_checkpoint_cannot_replace_the_current_accepted_record(self):
+        import os
+        from autotqft.dshworker import serve
+        from autotqft.realization import study_handoff as handoff
+
+        original = self.worker.run_root
+        physical = self.worker.numerical_session.document
+        self.worker.close()
+        latest = self.root/'error-only'
+        env = {'AUTOTQFT_RUN_ROOT': str(latest), 'AUTOTQFT_PROGRAM': 'numerical-study',
+               'AUTOTQFT_NUMERICAL_TASK': str(self.root/'input'),
+               'AUTOTQFT_NUMERICAL_CONTEXT': str(original)}
+        frame = json.dumps({'id': 0, 'method': 'numerical-study.read', 'params': {'resource': 'absent'}})
+        with patch.dict(os.environ, env, clear=True):
+            serve(io.StringIO(frame+'\n'), io.StringIO())
+        before = (latest/'worker/ledger.json').read_bytes()
+        original_record = json.loads((original/'worker/ledger.json').read_bytes())
+        latest_record = json.loads(before)
+        self.assertEqual(original_record['numerical_study'], latest_record['numerical_study'])
+        self.assertEqual(len(latest_record['errors']), 1)
+        storage_before = (original/'numerical/storage.json').read_bytes()
+        stale = self.root/'stale-error-only'
+        with patch.object(handoff, 'reopen_numerical', side_effect=AssertionError('Reject stale context before reading states')), \
+             self.assertRaisesRegex(ValueError, 'precedes accepted research'):
+            Worker(stale, 'numerical-study', numerical_task=self.root/'input', numerical_context=original)
+        self.assertFalse((stale/'worker/ledger.json').exists())
+        self.assertFalse((stale/'worker/numerical-root.json').exists())
+        self.assertEqual((latest/'worker/ledger.json').read_bytes(), before)
+        self.assertEqual((original/'numerical/storage.json').read_bytes(), storage_before)
+        self.worker = Worker(self.root/'latest-errors-resumed', 'numerical-study',
+                             numerical_task=self.root/'input', numerical_context=latest)
+        errors = handoff.reopen_numerical(self.worker.run_root, physical, stage='research')['request_errors']
+        self.assertEqual(len(errors), 1)
+        self.assertEqual(self.worker.ledger['errors'], [])
 
     def test_large_read_remains_complete_through_explicit_pages(self):
         content = "\x01" * (numerical.PAGE_CHARACTERS + 10)

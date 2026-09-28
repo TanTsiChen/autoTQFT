@@ -157,8 +157,8 @@ def text_page(raw, params, *, default_characters, max_characters, total_characte
     return page(text, {})
 
 
-def read_file(root, name, expected=None, *, check_only=False):
-    """Read an explicit regular artifact; never follow a supplied outside path."""
+def regular_file(root, name):
+    """Resolve a regular artifact without reading its payload or trusting its bytes."""
     relative = PurePosixPath(name)
     if relative.is_absolute() or str(relative) != name or any(p in {".", ".."} for p in relative.parts):
         raise ValueError("Invalid artifact reference.")
@@ -169,6 +169,12 @@ def read_file(root, name, expected=None, *, check_only=False):
         raise ValueError("Linked research artifacts are not accepted.")
     if not path.is_file():
         raise ValueError("Missing research artifact: " + name)
+    return path
+
+
+def read_file(root, name, expected=None, *, check_only=False):
+    """Read an explicit regular artifact; never follow a supplied outside path."""
+    path = regular_file(root, name)
     if check_only:
         digest = hashlib.sha256()
         with path.open("rb") as stream:
@@ -181,3 +187,25 @@ def read_file(root, name, expected=None, *, check_only=False):
     if expected is not None and actual != {k: expected[k] for k in ("sha256", "byte_count")}:
         raise ValueError("Changed research artifact: " + name)
     return raw
+
+
+def checked_reader():
+    """Reuse checks only within one operation on owned retained evidence.
+
+    A different expected binding is a different check. Binary checks retain no
+    payload bytes. Callers create a fresh reader for each public operation;
+    neither filesystem state nor verification is cached between operations.
+    """
+    checked = {}
+
+    def read(root, name, expected=None, *, check_only=False):
+        path = regular_file(root, name)
+        key = (str(path.absolute()),
+               None if expected is None else (expected['sha256'], expected['byte_count']))
+        if key in checked and (check_only or checked[key] is not None):
+            return None if check_only else checked[key]
+        raw = read_file(root, name, expected, check_only=check_only)
+        checked[key] = raw
+        return raw
+
+    return read

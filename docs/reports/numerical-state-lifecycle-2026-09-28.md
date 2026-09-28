@@ -2,6 +2,7 @@
 
 Date: 2026-09-28. Base: `5ff726a2`. Scope: numerical study continuation,
 calculation inputs, collected ED/MPS evidence and independent exports.
+The PR #98 review repair starts from `a25c9e9b`, which includes main `c802a207`.
 
 ## Decision and boundary
 
@@ -53,7 +54,7 @@ lock. Existing research, execution and handoff owners consume those functions;
 there is no global garbage collector, new scheduler, scientific stopping rule
 or model-specific retention policy.
 
-## Validation scope
+## Initial implementation validation
 
 All 286 focused tests passed in 191.068 seconds:
 
@@ -94,13 +95,77 @@ This is a storage/execution qualification. It does not qualify autonomous
 extraction on the six release benchmark models or declare the numerical first
 release complete. No long scientific E2E is started for this bounded change.
 
+## PR #98 repair and analogous-boundary audit
+
+Both independent findings are real. An error-only continuation could replace a
+newer accepted checkpoint and lose the failed request. Direct entanglement
+measurements also performed two full state-binding scans for dense ED and
+three for native MPS, instead of one. These findings concern research history
+and repeated I/O; they do not demonstrate incorrect eigenvalues or observables.
+
+The repair gives each existing boundary one responsibility:
+
+- Writer handover compares the complete accepted checkpoint before reopening
+  states or changing ownership. The restored view uses those same bytes.
+  Ordinary historical reads need not be the latest writer checkpoint.
+- State resolution checks whether a payload was supplied or deliberately
+  omitted. Estimates inspect required metadata. Actual loaders validate the
+  original state and retain their model, basis, dtype and sector checks. MPS
+  loading also checks its original summary without rerunning its estimate;
+  warm starts cannot accept missing or changed source metadata.
+- One preparation, intake, reopening or export operation shares its checked
+  reader through its existing consumers. No binary payload is cached. A new
+  operation starts fresh, and an exported copy is independently checked.
+- A repeated ED path point reuses its selected columns. It does not reload the
+  full archive or change the ordered path, its links or physical operations.
+
+The additional audit found the same repeated-read problem in history-task
+preparation, portable intake, nested C-producer reopening and export. A real
+history-preparation probe counted two scans of its source state; the regression
+now requires one. The 12-point transport control uses two source experiments,
+loads each once, releases each full archive before loading the next, and keeps
+the original 12-point order. These are reuse improvements to existing paths,
+not new transport or scientific-analysis capabilities.
+
+The audit also traced error-only and normal continuation, current and historical
+ED/MPS measurements, MES and sector dependencies, MPS initialization, C
+submission/collection, and result-only exports. The worker persists checkpoints
+before returning tool replies. Collection reopens original source evidence
+before accepting results, including a repeated collection. Saved MES overlap
+already consumes retained small matrices. Those responsibilities remain intact.
+Independent executor validation and later scientific consumption remain
+separate; the change introduces no cross-job cache or unverified read mode.
+
+Validation after the repair:
+
+- **343 affected tests passed in 212.299 seconds**, covering the four original
+  modules plus `autotqft.realization.mps_test` (212.936 seconds including driver
+  startup). Tests used actual small dense/sparse ED, native MPS and local C jobs.
+- After the final MPS summary-preservation adjustment, **54 affected controls
+  passed in 42.594 seconds** (43.097 seconds including startup): the complete
+  native MPS module and the public ED/MPS read, intake and export control. These
+  overlap the 343 tests; they are not 54 additional independent algorithms.
+- Both runs retained their source diff and confirmed it was unchanged during
+  execution. The ordinary clean-commit G0/G1 publication result belongs on the
+  PR. No long LLM scientific campaign was launched.
+
+The controls require one full state-binding check per direct ED/MPS measurement,
+zero full-state scans for metadata estimates, and one check per distinct
+source/destination during reopening, intake and export. Missing files, changed
+bindings, corrupted states and unmeasured historical arrays remain adverse
+controls. During development, regression testing corrected the distinction
+between unsupplied history and lost registered files. A native MPS test also
+still assumed a copied historical directory; it now resolves the actual retained
+owner and executes the original overlap and variance checks.
+
 ## Work-unit retention
 
 - Evidence: committed executable controls and this report; focused run logs
   remain in the creator's local work-unit output, outside the checkout.
 - Source/environment: the isolated PR commit and the qualified runtime above;
   machine-local activation and credentials are not repository configuration.
-- Validation and failures: the 286-test final focused run above passed.
+- Validation and failures: the initial 286-test run and the later repair
+  qualification above passed; the exact tested source and logs remain retained.
   Development exposed test instrumentation assumptions about host location
   reads; those controls now distinguish location resolution from scientific
   evidence, while retaining the single streamed-array check.

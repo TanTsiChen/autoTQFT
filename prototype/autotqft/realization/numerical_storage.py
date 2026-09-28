@@ -13,7 +13,7 @@ from pathlib import Path
 import shutil
 import tempfile
 
-from autotqft.realization.resource_read import read_file
+from autotqft.realization.resource_read import read_file, regular_file
 
 
 STATE_RETENTION = 'state-retention.json'
@@ -46,13 +46,12 @@ def omitted_arrays(root):
     return refs
 
 
-def check_array(root, ref, *, required=False):
-    """Check a retained payload or its declared omission, without loading it."""
+def state_path(root, ref, *, required=False):
+    """Resolve retained state availability; byte validation belongs to consumption."""
     name = ref['resource']
     omitted = omitted_arrays(root).get(name)
     if omitted is None:
-        read_file(root, name, ref, check_only=True)
-        return True
+        return regular_file(root, name)
     if omitted != {k: ref[k] for k in ('sha256', 'byte_count')}:
         raise ValueError('An omitted state differs from its original result binding.')
     path = Path(root)/name
@@ -60,7 +59,15 @@ def check_array(root, ref, *, required=False):
         raise ValueError('An explicitly omitted state unexpectedly has a payload.')
     if required:
         raise ValueError('These states were not retained; this operation requires a new solve or an independent retained copy.')
-    return False
+    return None
+
+
+def check_array(root, ref, *, required=False, reader=None):
+    """Validate one retained payload or its explicit omission, without loading it."""
+    if state_path(root, ref, required=required) is None:
+        return False
+    (reader or read_file)(root, ref['resource'], ref, check_only=True)
+    return True
 
 
 def state_availability(root, ref):
@@ -73,11 +80,11 @@ def state_availability(root, ref):
             **({} if present else {'unavailable_reason': 'state_files_missing'})}
 
 
-def check_output(root, name, ref):
+def check_output(root, name, ref, *, reader=None):
     """Check original C output; exported state omissions are the only exception."""
     if name.startswith('numerical/runs/') and name.endswith(('.npz', '.h5')):
-        return check_array(Path(root)/'numerical', {'resource': name.removeprefix('numerical/'), **ref})
-    read_file(root, name, ref, check_only=True)
+        return check_array(Path(root)/'numerical', {'resource': name.removeprefix('numerical/'), **ref}, reader=reader)
+    (reader or read_file)(root, name, ref, check_only=True)
     return True
 
 
@@ -206,7 +213,7 @@ def frame_sources(root, history, *, directory='history'):
             for key, owner in owners.items()}
 
 
-def retain_frames(root, history, sources, *, retain_states=None):
+def retain_frames(root, history, sources, *, retain_states=None, reader=None):
     """Copy selected complete frames and their bound metadata into an independent owner.
 
     Validate the destination bytes, not just the source reference or a text-only
@@ -222,10 +229,10 @@ def retain_frames(root, history, sources, *, retain_states=None):
         for ref in references[key]:
             path = target/ref['resource']
             path.parent.mkdir(parents=True, exist_ok=True)
-            available = check_array(source, ref)
+            available = check_array(source, ref, reader=reader)
             if available and (retain_states is None or key in retain_states):
                 copy_file(source/ref['resource'], path)
-                read_file(target, ref['resource'], ref, check_only=True)
+                (reader or read_file)(target, ref['resource'], ref, check_only=True)
             else:
                 omitted.setdefault(target, {})[ref['resource']] = {k: ref[k] for k in ('sha256', 'byte_count')}
         study = history['studies'][int(study_id[1:])-1]
@@ -287,9 +294,10 @@ def checkpoint(root, run, raw):
 
 
 def check_current(root, previous):
+    """Compare the complete accepted checkpoint, including worker request errors."""
     owner = locations(root).get('writer', {}).get('checkpoint')
     if owner is not None:
-        current = json.loads(read_file(owner, 'ledger.json'))['numerical_study']
+        current = read_file(owner, 'ledger.json')
         if current != previous:
             raise ValueError('This checkpoint precedes accepted research; resume the latest invocation.')
 

@@ -1190,6 +1190,27 @@ class StudyHandoffTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "freeze"):
             self.prepare()
 
+    def test_checked_reader_keeps_bindings_distinct_and_does_not_survive_an_operation(self):
+        from autotqft.realization.resource_read import checked_reader
+        path = self.root/'owned-evidence.json'
+        raw = b'{"value": 1}\n'
+        path.write_bytes(raw)
+        expected = binding(raw)
+        read = checked_reader()
+        self.assertEqual(read(self.root, path.name, expected), raw)
+        self.assertIsNone(read(self.root, path.name, expected, check_only=True))
+        with self.assertRaisesRegex(ValueError, 'Changed research'):
+            read(self.root, path.name, binding(b'{"value": 2}\n'), check_only=True)
+        with self.assertRaisesRegex(ValueError, 'Invalid artifact'):
+            read(self.root, 'folder/../'+path.name, expected, check_only=True)
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, 'Missing research'):
+            read(self.root, path.name, expected, check_only=True)
+        # A separate consumer must see intervening corruption, never an old cache.
+        path.write_bytes(b'{"value": 2}\n')
+        with self.assertRaisesRegex(ValueError, 'Changed research'):
+            checked_reader()(self.root, path.name, expected, check_only=True)
+
     def test_changed_target_and_reference_escape_are_refused(self):
         with patch.object(handoff, "export_category_input", return_value={"another": "category"}):
             with self.assertRaisesRegex(ValueError, "target"):

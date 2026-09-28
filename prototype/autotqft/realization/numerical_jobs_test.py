@@ -42,6 +42,149 @@ def blind_history(study, physical):
 
 
 class JobsTest(unittest.TestCase):
+    def bound_state_reads(self, operation):
+        """Count actual full-payload checks, not ordinary deserialization or copies."""
+        from collections import Counter
+        from autotqft.realization import resource_read, numerical_storage, low_energy_run
+        counts = Counter()
+        original_read, original_binding = resource_read.read_file, low_energy_run._binding
+
+        def read(root, name, *args, **kwargs):
+            if name.endswith(('.npz', '.h5')) and kwargs.get('check_only'):
+                counts[(Path(root)/name).resolve()] += 1
+            return original_read(root, name, *args, **kwargs)
+
+        def binding(path):
+            if Path(path).suffix in {'.npz', '.h5'}:
+                counts[Path(path).resolve()] += 1
+            return original_binding(path)
+
+        with patch.object(resource_read, 'read_file', side_effect=read), \
+             patch.object(numerical_storage, 'read_file', side_effect=read), \
+             patch.object(low_energy_run, '_binding', side_effect=binding):
+            result = operation()
+        return result, counts
+
+    def test_state_measurements_reopen_and_exports_check_each_payload_once(self):
+        from autotqft.realization.mps_test import document, OPTIONS
+        from autotqft.realization.study_handoff import export_numerical
+        for method in ('dense', 'matrix_free', 'dmrg'):
+            with self.subTest(method=method):
+                source = self.root/(method+'-read-model.json')
+                source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2])))
+                task = self.root/(method+'-read-task')
+                numerical.prepare_task(source, task, {**POLICY, 'max_cells': 4})
+                worker = self.worker(method+'-read-run', task)
+                self.addCleanup(worker.close)
+                options = {'method': method, 'reason': 'A finite state for read and reuse qualification.'}
+                if method == 'dmrg':
+                    options['mps_options'] = OPTIONS
+                elif method == 'matrix_free':
+                    options['low_energy'] = {'dense_pilot_max_dimension': 1, 'initial_count': 2,
+                                            'max_count': 4, 'memory_bytes': 512*MIB}
+                key = self.checkpoint_call(worker, 'create_experiment', **options)['experiment_id']
+                self.assertEqual(self.checkpoint_call(worker, 'run', experiment_id=key)['status'], 'computed')
+                session = worker.numerical_session
+                selected = numerical.experiment(session, key)
+                array = (selected.root/selected.record['arrays']['resource']).resolve()
+                metadata = (lambda: numerical.mps_source(session, key)) if method == 'dmrg' else (
+                    lambda: numerical._retained_frame_bytes(session, key))
+                _, reads = self.bound_state_reads(metadata)
+                self.assertEqual(dict(reads), {})
+                request = {'experiment_id': key, 'kind': 'entanglement', 'regions': [[0]],
+                           'reason': 'Measure original states through the public interface.'}
+                if method != 'dmrg':
+                    request['qs'] = [1]
+                results = []
+                for _ in range(2):
+                    measured, reads = self.bound_state_reads(lambda: self.checkpoint_call(worker, 'measure', **request))
+                    self.assertEqual(measured['status'], 'computed')
+                    self.assertEqual(dict(reads), {array: 1})
+                    results.append(self.measured(worker, measured)['result'])
+                self.assertEqual(*results)
+                expected = self.finish(worker)
+                physical = session.document
+                reopened, reads = self.bound_state_reads(lambda: reopen_numerical(worker.run_root, physical))
+                self.assertEqual(reopened, expected)
+                self.assertEqual(dict(reads), {array: 1})
+                linked_task = self.root/(method+'-linked-history-task')
+                history = blind_history(expected, physical)
+                _, reads = self.bound_state_reads(lambda: numerical.prepare_task(
+                    source, linked_task, {**POLICY, 'max_cells': 4}, history=history, history_run=worker.run_root))
+                self.assertEqual(dict(reads), {array: 1})
+                linked, reads = self.bound_state_reads(lambda: self.worker(method+'-linked-history-run', linked_task))
+                self.addCleanup(linked.close)
+                self.assertEqual(dict(reads), {array: 1})
+                text_task = self.root/(method+'-text-history-task')
+                numerical.prepare_task(source, text_task, {**POLICY, 'max_cells': 4},
+                                       history=history)
+                text_worker = self.worker(method+'-text-history-run', text_task)
+                self.addCleanup(text_worker.close)
+                for verb in ('estimate_measurement', 'measure'):
+                    with self.assertRaisesRegex(WorkerRefused, 'states were not supplied'):
+                        self.checkpoint_call(text_worker, verb,
+                            **{**request, 'experiment_id': 'history/s0001/'+key})
+                portable_task = self.root/(method+'-portable-history-task')
+                numerical.prepare_task(source, portable_task, {**POLICY, 'max_cells': 4}, history=history)
+                staged = portable_task/'frames/s0001'/selected.record['arrays']['resource']
+                staged.parent.mkdir(parents=True)
+                shutil.copyfile(array, staged)
+                portable, reads = self.bound_state_reads(lambda: self.worker(method+'-portable-history-run', portable_task))
+                self.addCleanup(portable.close)
+                retained = numerical.retained_state_path(portable.numerical_session, 'history/s0001/'+key)
+                self.assertEqual(dict(reads), {staged.resolve(): 1, retained.resolve(): 1})
+                for states in (None, []):
+                    output = self.root/(method+('-all-export' if states is None else '-results-export'))
+                    _, reads = self.bound_state_reads(lambda: export_numerical(worker.run_root, output, physical, retain_states=states))
+                    self.assertEqual(reads.pop(array), 1)
+                    self.assertEqual(len(reads), 1 if states is None else 0)
+                    self.assertTrue(all(n == 1 for n in reads.values()))
+                    self.assertEqual(reopen_numerical(output, physical), expected)
+                # A new public operation cannot reuse an earlier successful check.
+                original = array.read_bytes()
+                array.write_bytes(original[:-1]+bytes([original[-1] ^ 1]))
+                try:
+                    with self.assertRaises(ValueError):
+                        reopen_numerical(worker.run_root, physical)
+                    loader = numerical.retained_mps if method == 'dmrg' else numerical.retained_frame
+                    with self.assertRaises(ValueError):
+                        loader(session, key, 512*MIB)
+                finally:
+                    array.write_bytes(original)
+
+    def test_collected_and_historical_reopen_reuse_checks_within_one_operation(self):
+        from autotqft.realization.study_handoff import export_numerical, study_history
+        task, receipt, worker = self.solved_checkpoint()
+        self.addCleanup(worker.close)
+        selected = numerical.experiment(worker.numerical_session, 'p0001')
+        array = (selected.root/selected.record['arrays']['resource']).resolve()
+        physical = worker.numerical_session.document
+        expected = self.finish(worker)
+        value, reads = self.bound_state_reads(lambda: reopen_numerical(worker.run_root, physical))
+        self.assertEqual(value, expected)
+        self.assertEqual(dict(reads), {array: 1})
+        output = self.root/'collected-independent'
+        _, reads = self.bound_state_reads(lambda: export_numerical(worker.run_root, output, physical))
+        self.assertEqual(reads.pop(array), 1)
+        self.assertEqual(list(reads.values()), [1])
+        history_task = self.root/'history-read-task'
+        numerical.prepare_task(self.source, history_task, POLICY,
+                               history=study_history(expected, physical), history_run=worker.run_root)
+        historical = self.worker('history-read-worker', history_task)
+        self.addCleanup(historical.close)
+        for _ in range(2):
+            self.assertEqual(self.checkpoint_call(historical, 'measure', experiment_id='history/s0001/p0001',
+                kind='entanglement', qs=[1], regions=[[0]], reason='Reuse an original C frame.')['status'], 'computed')
+        expected_history = self.finish(historical)
+        value, reads = self.bound_state_reads(lambda: reopen_numerical(historical.run_root, physical))
+        self.assertEqual(value, expected_history)
+        self.assertEqual(dict(reads), {array: 1})
+        output = self.root/'history-independent'
+        _, reads = self.bound_state_reads(lambda: export_numerical(historical.run_root, output, physical))
+        self.assertEqual(reads.pop(array), 1)
+        self.assertEqual(list(reads.values()), [1])
+        self.assertEqual(reopen_numerical(output, physical), expected_history)
+
     def assert_results_archive(self, worker, expected):
         """Completed observables survive without native state files or the original study."""
         from autotqft.realization.study_handoff import export_numerical

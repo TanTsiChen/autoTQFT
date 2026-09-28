@@ -82,7 +82,7 @@ def reopen_proposal(run, revision, category_root):
             **({"uncomputed_category_diagnostics": uncomputed} if uncomputed else {})}
 
 
-def reopen_experiment_jobs(root, ledger, experiments, physical, files):
+def _reopen_experiment_jobs(root, ledger, experiments, physical, files, read_file):
     """Join each collected experiment to its original complete C output."""
     from autotqft.realization.numerical_program import encoded, mps_input_references
     from autotqft.realization.numerical_jobs import retained_task_bindings, measurement_stages
@@ -156,7 +156,7 @@ def reopen_experiment_jobs(root, ledger, experiments, physical, files):
         for name, ref in result["outputs"].items():
             if succeeded and not name.startswith(prefix):
                 raise ValueError("Unexpected successful numerical output.")
-            storage.check_output(output_root, name.removeprefix(prefix) if succeeded else name, ref)
+            storage.check_output(output_root, name.removeprefix(prefix) if succeeded else name, ref, reader=read_file)
         retained = set()
         for path in output_root.rglob("*"):
             if path.is_symlink() or not (path.is_file() or path.is_dir()):
@@ -185,7 +185,7 @@ def reopen_experiment_jobs(root, ledger, experiments, physical, files):
             continue
         record = next((r for r in ledger["runs"] if r["plan"] == key), None)
         if succeeded:
-            reopened = reopen_numerical(source, physical, stage="computation")
+            reopened = reopen_numerical(source, physical, stage="computation", reader=read_file)
             original = json.loads(read_file(source, "worker/ledger.json"))["numerical_study"]
             if (provenance["ledger_binding"] != reopened["ledger_binding"] or
                     provenance["completion_binding"] != reopened["computation"] or
@@ -200,13 +200,16 @@ def reopen_experiment_jobs(root, ledger, experiments, physical, files):
     return owners
 
 
-def reopen_numerical(run, physical, *, stage="analysis"):
+def reopen_numerical(run, physical, *, stage="analysis", reader=None):
     """Reopen bound computation, analysis or unfinished research context.
 
     A collected computation keeps its original producer ledger and all bytes.
     A later numerical analysis retains those attempts and binds any separately
-    requested observations.
+    requested observations. Preparation and export can share their operation's
+    checked reader; independent calls always create a fresh reader.
     """
+    from autotqft.realization.resource_read import checked_reader
+    read_file = reader or checked_reader()
     if stage not in {"analysis", "computation", "research"}:
         raise ValueError("Unknown numerical reopening stage.")
     root = storage.study_root(run)
@@ -231,7 +234,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         files[source_ref["resource"]] = raw
         provenance = json.loads(raw)
         source_run = root / "computation"
-        source = reopen_numerical(source_run, physical, stage="computation")
+        source = reopen_numerical(source_run, physical, stage="computation", reader=read_file)
         files["computation.json"] = source["files"]["computation.json"]
         result = read_file(source_run, "execution-result.json", provenance["execution_result_binding"])
         result = json.loads(result)
@@ -261,7 +264,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         for name, ref in result["outputs"].items():
             if not name.startswith("study/"):
                 raise ValueError("Unexpected output in the fixed numerical study job.")
-            storage.check_output(source_run, name.removeprefix("study/"), ref)
+            storage.check_output(source_run, name.removeprefix("study/"), ref, reader=read_file)
         retained_names = set()
         for path in source_run.rglob("*"):
             if path.is_symlink() or not (path.is_file() or path.is_dir()):
@@ -283,7 +286,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
             if name.endswith(('.npz', '.h5')):
                 _, study, relative = name.split('/', 2)
                 owner = storage.frame_root(root, 'history/'+study+'/'+relative.split('/')[1])
-                storage.check_array(owner, {**ref, "resource": relative})
+                storage.check_array(owner, {**ref, "resource": relative}, reader=read_file)
                 return None
             raw = files.get(name)
             if raw is None or binding(raw) != {k: ref[k] for k in ('sha256', 'byte_count')}:
@@ -293,7 +296,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         if name.startswith("runs/"):
             owner = job_roots.get(name.split("/")[1], owner)
         if name.endswith((".npz", ".h5")):
-            storage.check_array(owner, ref)
+            storage.check_array(owner, ref, reader=read_file)
             raw_arrays.append(deepcopy(ref))
             return None
         raw = read_file(owner, name, ref)
@@ -368,7 +371,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
                     raise ValueError("An unfinished job acquired uncollected scientific results.")
         else:
             collected = ledger["jobs"]
-        job_roots.update(reopen_experiment_jobs(root, {**ledger, "jobs": collected}, experiments, physical, files))
+        job_roots.update(_reopen_experiment_jobs(root, {**ledger, "jobs": collected}, experiments, physical, files, read_file))
     refs, attempts = [], []
     for entry in ledger["runs"]:
         ref = {k: entry[k] for k in ("resource", "sha256", "byte_count")}
@@ -432,7 +435,8 @@ def export_numerical(run, output, physical, *, stage='analysis', retain_states=N
     Original owners are never modified. Reopen the independent export before
     retiring them, after their consumers and active jobs have finished.
     """
-    from autotqft.realization.resource_read import copy_file
+    from autotqft.realization.resource_read import copy_file, checked_reader
+    read_file = checked_reader()
     root, output = storage.study_root(run), Path(output).absolute()
     owners = {root.resolve(), Path(run).resolve()}
     # Referenced C outputs, sources and history are also original owners. A
@@ -443,7 +447,7 @@ def export_numerical(run, output, physical, *, stage='analysis', retain_states=N
     if (output.exists() or output.is_symlink() or
             any(output.resolve().is_relative_to(owner) for owner in owners)):
         raise ValueError('Export to a fresh directory outside all original numerical owners.')
-    study = reopen_numerical(run, physical, stage=stage)
+    study = reopen_numerical(run, physical, stage=stage, reader=read_file)
     ledger_path = Path(run)/'worker/ledger.json'
     ledger = json.loads(read_file(ledger_path.parent, ledger_path.name))['numerical_study']
     if retain_states is not None and any(not job.get('collection') for job in ledger.get('jobs', {}).values()):
@@ -468,7 +472,7 @@ def export_numerical(run, output, physical, *, stage='analysis', retain_states=N
                 if len(refs) != 1:
                     raise ValueError('Expected one state archive per historical experiment.')
                 arrays[key] = (history_sources[key], Path('numerical/history')/key.split('/')[1], refs[0])
-    available = {key for key, (owner, _, ref) in arrays.items() if storage.check_array(owner, ref)}
+    available = {key for key, (owner, _, ref) in arrays.items() if storage.check_array(owner, ref, reader=read_file)}
     if retain_states is None:
         selected = available
     else:
@@ -533,7 +537,7 @@ def export_numerical(run, output, physical, *, stage='analysis', retain_states=N
                 storage.check_sources(target/'sources'/key, frozen_request)
                 source_owners[key] = 'sources/'+key
         if history:
-            storage.retain_frames(target, history, history_sources, retain_states=selected)
+            storage.retain_frames(target, history, history_sources, retain_states=selected, reader=read_file)
         if source_owners:
             storage.write_json(target/'storage.json', {**storage.locations(target), 'sources': source_owners})
         declarations = {}
@@ -542,7 +546,7 @@ def export_numerical(run, output, physical, *, stage='analysis', retain_states=N
                 declarations.setdefault(owner, {})[ref['resource']] = {k: ref[k] for k in ('sha256', 'byte_count')}
         for owner, refs in declarations.items():
             storage.write_json(destination/owner/storage.STATE_RETENTION, {'omitted_arrays': refs})
-        checked = reopen_numerical(destination, physical, stage=stage)
+        checked = reopen_numerical(destination, physical, stage=stage, reader=read_file)
         if checked != study:
             raise ValueError('The exported study changed its accepted scientific results.')
         if output.exists() or output.is_symlink():

@@ -660,6 +660,8 @@ def validate_history(history, document):
 
 def prepare_task(model_path, output, policy, *, history=None, history_run=None, research=None):
     """Prepare the physical model and explicitly selected research inputs."""
+    from autotqft.realization.resource_read import checked_reader
+    read_file = checked_reader()
     validate_policy(policy)
     if research is not None:
         validate_research(research)
@@ -669,7 +671,7 @@ def prepare_task(model_path, output, policy, *, history=None, history_run=None, 
     previous = None
     if history_run is not None:
         from autotqft.realization.study_handoff import study_history, reopen_numerical
-        previous = reopen_numerical(history_run, document)
+        previous = reopen_numerical(history_run, document, reader=read_file)
         if history != study_history(previous, document):
             raise ValueError("Retained frames require the complete original study history.")
     root = Path(output)
@@ -687,7 +689,6 @@ def prepare_task(model_path, output, policy, *, history=None, history_run=None, 
         for name, raw in files.items():
             (root / name).write_bytes(raw)
         if previous is not None:
-            from autotqft.realization.resource_read import read_file
             source = storage.study_root(history_run)
             inherited = storage.frame_sources(source, history)
             frames = {}
@@ -704,7 +705,7 @@ def prepare_task(model_path, output, policy, *, history=None, history_run=None, 
                         continue
                     else:
                         owner = inherited[key]
-                    if not storage.check_array(owner, ref):
+                    if not storage.check_array(owner, ref, reader=read_file):
                         continue
                     frames[key] = str(owner.absolute())
             storage.write_json(root/'frames.json', frames)
@@ -770,12 +771,14 @@ def verb(properties=None, required=()):
     return decorate
 
 
-def task_inputs(task_root, *, check_frames=True):
+def task_inputs(task_root, *, check_frames=True, reader=None):
     """Read model/research inputs; validate frame payloads only when accepting them.
 
     Continuation already owns its frames. C connection/planning also consumes
     only these text inputs, not the optional initial-state staging locations.
     """
+    from autotqft.realization.resource_read import checked_reader
+    read_file = reader or checked_reader()
     task = Path(task_root)
     names = {"model.json", "policy.json"}
     if (task / "history.json").exists() or (task / "history.json").is_symlink():
@@ -804,7 +807,6 @@ def task_inputs(task_root, *, check_frames=True):
         history = json.loads(files["history.json"])
         validate_history(history, document)
         if check_frames and 'frames.json' in present:
-            from autotqft.realization.resource_read import read_file
             frames = json.loads(read_file(task, 'frames.json'))
             expected = storage.frame_references(history)
             if not isinstance(frames, dict) or set(frames) - set(expected):
@@ -813,7 +815,6 @@ def task_inputs(task_root, *, check_frames=True):
                 for ref in expected[key]:
                     read_file(owner, ref['resource'], ref, check_only=True)
         if check_frames and 'frames' in present:
-            from autotqft.realization.resource_read import read_file
             if (task / 'frames').is_symlink() or not (task / 'frames').is_dir():
                 raise ValueError('Historical frames must be a private directory.')
             expected = {'s%04d/' % ordinal + ref['resource']: ref
@@ -833,6 +834,8 @@ class Session:
     """Fresh, finite resource catalogue; outputs are append-only until freezing."""
 
     def __init__(self, run_root, task_root, execution=None, context=None):
+        from autotqft.realization.resource_read import checked_reader
+        read_file = checked_reader()
         if not run_root or not task_root:
             raise ValueError("A fresh numerical run and prepared input are required.")
         # A continuation shares scientific data, never another invocation's
@@ -841,7 +844,7 @@ class Session:
             destination = Path(run_root)/relative
             if destination.exists() or destination.is_symlink():
                 raise FileExistsError(destination)
-        inputs = task_inputs(task_root, check_frames=context is None)
+        inputs = task_inputs(task_root, check_frames=context is None, reader=read_file)
         self.document = load(Path(task_root) / "model.json")
         self.policy = json.loads(inputs["policy.json"])
         self.history = json.loads(inputs["history.json"]) if "history.json" in inputs else None
@@ -850,17 +853,20 @@ class Session:
         self.retained_roots = {}  # Compute-side frozen archives; no new physical identifiers.
         restored = None
         if context is not None:
-            from autotqft.realization.study_handoff import read_file, reopen_numerical
+            from autotqft.realization.study_handoff import reopen_numerical
             self.root = storage.study_root(context)
             self._writer = storage.writer(self.root)
             try:
-                restored = reopen_numerical(context, self.document, stage="research")
+                checkpoint = read_file(context, 'worker/ledger.json')
+                storage.check_current(self.root, checkpoint)
+                restored = reopen_numerical(context, self.document, stage="research", reader=read_file)
+                if restored['ledger_binding'] != binding(checkpoint):
+                    raise ValueError('The research checkpoint changed during continuation.')
                 if restored["input_bindings"] != {name: binding(raw) for name, raw in inputs.items()}:
                     raise ValueError("Research continuation requires the original physical task and policy.")
-                prior = json.loads(read_file(context, "worker/ledger.json"))["numerical_study"]
+                prior = json.loads(checkpoint)["numerical_study"]
                 if any(not job.get("collection") for job in prior.get("jobs", {}).values()) and execution is None:
                     raise ValueError("Uncollected experiments need their original C connection for continuation.")
-                storage.check_current(self.root, prior)
                 storage.recover(self.root, prior)
                 storage.write_json(Path(run_root)/'worker/numerical-root.json', str(self.root))
             except BaseException:
@@ -894,7 +900,7 @@ class Session:
                     storage.write_json(self.root/'storage.json', {'frames': json.loads((Path(task_root)/'frames.json').read_bytes())})
                 else:
                     sources = storage.frame_sources(task_root, self.history, directory='frames')
-                    storage.retain_frames(self.root, self.history, sources)
+                    storage.retain_frames(self.root, self.history, sources, reader=read_file)
         if restored is not None:
             self.resources.update(restored["files"])
             self.ledger = deepcopy(prior)
@@ -1464,6 +1470,15 @@ def retained_path(session, experiment_id):
     return experiment(session, experiment_id).root
 
 
+def retained_state_path(session, experiment_id):
+    """Resolve supplied states, distinguishing text-only history from lost evidence."""
+    selected = experiment(session, experiment_id)
+    if (experiment_id.startswith('history/') and experiment_id not in session.retained_roots and
+            experiment_id not in storage.frame_sources(session.root, session.history)):
+        raise ValueError('The historical spectrum is readable, but its retained states were not supplied.')
+    return storage.state_path(selected.root, selected.record['arrays'], required=True)
+
+
 def mps_input_references(request):
     """Names of frozen native inputs, preserving the original warm-start path."""
     result = {'initial-state.h5': request['initial_state']} if 'initial_state' in request else {}
@@ -1492,19 +1507,20 @@ def mps_input_path(session, request, name, reference):
     return selected.root / record['arrays']['resource']
 
 
-def mps_source(session, experiment_id):
+def mps_source(session, experiment_id, *, reader=None):
     """Read the scoped metadata and load estimate of a declared MPS artifact."""
     from autotqft.realization import mps
-    from autotqft.realization.resource_read import read_file
+    from autotqft.realization.resource_read import checked_reader
+    read_file = reader or checked_reader()
     selected = experiment(session, experiment_id)
     record = selected.record
     if selected.request['method'] != 'finite_mps' or record is None or record['status'] != 'computed':
         raise ValueError('Select a computed finite MPS result.')
+    path = retained_state_path(session, experiment_id)
     summary = json.loads(read_file(selected.root, record['summary']['resource'], record['summary']))
-    storage.check_array(selected.root, record['arrays'], required=True)
     estimate = summary['costs']['estimate']
     retained = sum(estimate[k] for k in ('mps_bytes_upper_bound', 'schmidt_bytes_upper_bound', 'native_statistics_bytes'))
-    retained += mps.retained_site_operator_bytes(selected.root / record['arrays']['resource'])
+    retained += mps.retained_site_operator_bytes(path)
     return selected, summary, 3*retained
 
 
@@ -1540,14 +1556,19 @@ def calculation_estimate(session, estimate, experiments):
                  'this is not an observed peak or execution limit.'}
 
 
-def retained_mps(session, experiment_id, memory_bytes):
+def retained_mps(session, experiment_id, memory_bytes, *, reader=None):
     """Load a bound variational result; a prior estimate is not a load limit."""
     from autotqft.realization import mps
-    from autotqft.realization.resource_read import read_file
-    selected, _, _ = mps_source(session, experiment_id)
+    from autotqft.realization.resource_read import checked_reader
+    read_file = reader or checked_reader()
+    selected = experiment(session, experiment_id)
     record = selected.record
+    if selected.request['method'] != 'finite_mps' or record is None or record['status'] != 'computed':
+        raise ValueError('Select a computed finite MPS result.')
+    path = retained_state_path(session, experiment_id)
+    read_file(selected.root, record['summary']['resource'], record['summary'], check_only=True)
     read_file(selected.root, record['arrays']['resource'], record['arrays'], check_only=True)
-    result = mps.load_result(selected.root / record['arrays']['resource'])
+    result = mps.load_result(path)
     if result.model.document != selected.document or result.diagnostics.get('sector') != selected.request.get('sector'):
         raise ValueError('The retained MPS changed its physical model or sector.')
     return result
@@ -1557,11 +1578,7 @@ def _retained_frame_bytes(session, experiment_id):
     selected = experiment(session, experiment_id)
     if selected.request['method'] == 'finite_mps':
         raise ValueError('Select an ED frame for spectral-prefix measurements; one MPS is not a lowest-k spectrum.')
-    path = selected.root / selected.record['arrays']['resource']
-    if selected.record['arrays']['resource'] in storage.omitted_arrays(selected.root):
-        storage.check_array(selected.root, selected.record['arrays'], required=True)
-    if not path.is_file():
-        raise ValueError('The historical spectrum is readable, but its retained states were not supplied.')
+    path = retained_state_path(session, experiment_id)
     with zipfile.ZipFile(path) as archive:
         return sum(info.file_size for info in archive.infolist()
                    if info.filename in {'energies.npy', 'states.npy', 'physical_indices.npy'})
@@ -1576,8 +1593,7 @@ def retained_frame(session, experiment_id, memory_bytes):
         raise ValueError('An MPS is not an ED spectral frame.')
     record, root = selected.record, selected.root
     ref = record["arrays"]
-    storage.check_array(root, ref, required=True)
-    path = root / ref["resource"]
+    path = retained_state_path(session, experiment_id)
     if record.get("low_energy_archive"):
         from autotqft.realization.low_energy_run import load_frame
         manifest = json.loads(read_file(root, record["low_energy_archive"]["resource"], record["low_energy_archive"]))
@@ -2034,12 +2050,14 @@ def _measure_mps(params, session, request, mes):
 def _mps_contractions(params, session, request, mes):
     """Contract retained variational states; never construct an ED frame."""
     from autotqft.realization import mps, observables
+    from autotqft.realization.resource_read import checked_reader
+    read_file = checked_reader()
     _mps_measurement_request(params)
     if params['kind'] == 'ed_overlap':
         return _mps_ed_overlap(params, session)
     memory_hint, kind = params.get('memory_bytes'), params['kind']
     keys = params.get('candidate_plans', [params['plan']] + ([params['other_plan']] if kind == 'mps_comparison' else []))
-    metadata = [mps_source(session, key) for key in keys]
+    metadata = [mps_source(session, key, reader=read_file) for key in keys]
     if any(row[0].document != metadata[0][0].document or
            row[0].request.get('sector') != metadata[0][0].request.get('sector') for row in metadata):
         raise ValueError('MPS trial comparisons require identical physical model, geometry and sector.')
@@ -2063,7 +2081,7 @@ def _mps_contractions(params, session, request, mes):
     if 'plan' in request:
         output['source_run'] = sources[0]['source_run']
     try:
-        results = [retained_mps(session, key, memory_hint) for key in keys]
+        results = [retained_mps(session, key, memory_hint, reader=read_file) for key in keys]
         if kind == 'energy_variance':
             measured = mps.energy_variance(results[0], memory_bytes=memory_hint,
                 observer=lambda event: numerical_progress(params['plan'], event))
@@ -2171,9 +2189,10 @@ def _mps_topology(params, results, memory_hint, *, mes=None):
 def _mps_ed_overlap(params, session):
     """Compare retained MPS/ED states on the original physical ED coordinates."""
     from autotqft.realization import mps
-    from autotqft.realization.resource_read import read_file
+    from autotqft.realization.resource_read import checked_reader
+    read_file = checked_reader()
     memory_hint = params.get('memory_bytes')
-    selected, _, load_bytes = mps_source(session, params['plan'])
+    selected, _, load_bytes = mps_source(session, params['plan'], reader=read_file)
     reference = experiment(session, params['other_plan'])
     if (reference.request['method'] == 'finite_mps' or reference.record is None or
             reference.record['status'] != 'computed' or reference.document != selected.document):
@@ -2206,7 +2225,7 @@ def _mps_ed_overlap(params, session):
             raise dense_reference.ReferenceUnavailable(
                 'ED/MPS overlap exceeds the declared max_dimension in retained ED coordinates; '
                 'select a larger explicit comparison scope.')
-        state = retained_mps(session, params['plan'], memory_hint)
+        state = retained_mps(session, params['plan'], memory_hint, reader=read_file)
         frame = retained_frame(session, params['other_plan'], memory_hint)
         contraction = mps.ed_overlap_estimate(state, frame, params['qs'])
         estimate['contraction'] = contraction
@@ -2375,10 +2394,11 @@ def _chern_sources(params, session, model):
 
 
 def _parameter_frames(experiments, q, session, memory_hint):
-    """Load one full archive at a time and retain only selected columns."""
-    frames, indices = [], None
-    for ordinal, p in enumerate(experiments):
-        numerical_progress(p, {'phase': 'transport_frame_start', 'completed': ordinal, 'total': len(experiments), 'columns': q})
+    """Load each archive once, retaining selected columns in the requested order."""
+    selected, indices = {}, None
+    sources = list(dict.fromkeys(experiments))
+    for ordinal, p in enumerate(sources):
+        numerical_progress(p, {'phase': 'transport_frame_start', 'completed': ordinal, 'total': len(sources), 'columns': q})
         try:
             result = retained_frame(session, p, memory_hint)
             current = getattr(result, 'physical_indices', None)
@@ -2387,13 +2407,13 @@ def _parameter_frames(experiments, q, session, memory_hint):
             elif (current is None) != (indices is None) or current is not None and not np.array_equal(current, indices):
                 raise ValueError('Transport frames changed their retained physical coordinates.')
             # A slice view would keep every full source spectrum resident.
-            frames.append(result.states[:, :q].copy())
+            selected[p] = result.states[:, :q].copy()
             del result, current
         except Exception:
-            numerical_progress(p, {'phase': 'transport_frame_failure', 'completed': ordinal, 'total': len(experiments)})
+            numerical_progress(p, {'phase': 'transport_frame_failure', 'completed': ordinal, 'total': len(sources)})
             raise
-        numerical_progress(p, {'phase': 'transport_frame_return', 'completed': ordinal+1, 'total': len(experiments), 'columns': q})
-    return frames, indices
+        numerical_progress(p, {'phase': 'transport_frame_return', 'completed': ordinal+1, 'total': len(sources), 'columns': q})
+    return [selected[p] for p in experiments], indices
 
 
 def _chern_measurement(params, session, evidence, grid):

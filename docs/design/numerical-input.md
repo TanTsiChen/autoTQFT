@@ -874,6 +874,25 @@ claim that their original code was recovered. Direct in-process experiments
 still require their creator to retain recoverable actual source and environment
 information at work-unit closeout.
 
+Continuation compares the complete accepted worker checkpoint, including failed
+requests, before restoring numerical evidence or transferring ownership. The
+restored view must bind those same checkpoint bytes. A checkpoint containing no
+new scientific result can still be newer because it records a failed attempt.
+This check applies to writer handover, not to ordinary historical-result reads.
+
+State location and intentional omission are separate from payload validation.
+Metadata and memory estimates read only required array/HDF5 metadata. Actual
+ED/MPS state loading checks original payload bindings once and preserves the
+model, basis, dtype and sector checks. MPS loading does not rerun the estimate.
+Task preparation, portable intake, reopening and export each share their file
+reader through nested producer and historical-result reads, so repeated
+references within that operation do not rescan the same bound state. This reuse
+ends with the public operation: later operations check again, and distinct
+source/destination files are checked independently. A repeated point in one
+ordered ED path reuses its already selected columns without changing the path.
+An independent export still validates every selected output before publication
+and does not turn missing or corrupt source states into deliberate omissions.
+
 Scientific correctness determines required execution isolation. Numerical jobs
 retain independent source/input snapshots and private writable outputs; agent
 invocations retain separate contexts. Compatible, stable dependency installations

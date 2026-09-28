@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import lattice as GAUGE_LATTICE
@@ -277,22 +278,23 @@ def _run_kernel(spec_raw, environment, *, fusion_only=False, spec):
 
 def _run_native(arguments, environment, *, budget):
     """One native transport for single and complete batched identity work."""
+    deadline = None if budget is None else time.monotonic() + budget
     try:
-        command = PROCESS.configured_julia_command(environment, JULIA_DRIVER, *arguments, repo=_REPO)
-        completed = subprocess.run(
-            command, cwd=_REPO, env=environment, text=True,
-            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=None,
-            check=False, timeout=budget)
+        command = PROCESS.configured_julia_command(
+            environment, JULIA_DRIVER, *arguments, repo=_REPO, deadline=deadline)
+        completed = PROCESS.capture_process(
+            command, repo=_REPO, environment=environment, deadline=deadline,
+            text=True, stderr=None)
     except (TypeError, ValueError) as exc:
         raise CompleteScalarIdentityUnavailable(
             "the pinned Julia identity runtime is unavailable") from exc
-    except OSError as exc:
-        raise CompleteScalarIdentityUnavailable(
-            "the exact survivor identity process could not start") from exc
-    except subprocess.TimeoutExpired as exc:
+    except (subprocess.TimeoutExpired, TimeoutError) as exc:
         raise CompleteScalarIdentityUnavailable(
             "the exact survivor identity process exceeded the declared wall "
             "budget AUTOTQFT_IDENTITY_WALL_SECONDS; no identity follows") from exc
+    except OSError as exc:
+        raise CompleteScalarIdentityUnavailable(
+            "the exact survivor identity process could not start") from exc
     if completed.returncode != 0:
         raise CompleteScalarIdentityUnavailable(
             "the exact survivor identity process did not close; no identity "

@@ -115,6 +115,13 @@ def main():
             raise AssertionError("stalled process escaped its deadline")
     assert time.monotonic() - began < 2
     assert len(children) == 1 and children[0].poll() is not None
+    with tempfile.TemporaryFile(mode="w+") as progress:
+        completed = BACKEND.capture_process(
+            [sys.executable, "-c", "import sys; print('result'); print('progress', file=sys.stderr)"],
+            repo=Path.cwd(), environment=os.environ, text=True, stderr=progress)
+        assert completed.returncode == 0 and completed.stdout == "result\n" and completed.stderr is None
+        progress.seek(0)
+        assert progress.read() == "progress\n"
     files = {"input.json": b"{}", "jl/src/kernel.jl": b"\x00\xffexact\n"}
     try:
         with BACKEND.staged_julia_inputs(files, prefix="autotqft-input-test-") as root:

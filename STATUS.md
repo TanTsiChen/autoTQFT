@@ -147,8 +147,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **447 executable sources /211,526 lines**, including
-tests, against **300 /120,000**. The outstanding **147-file /91,526-line** gap has no
+The current census is **447 executable sources /211,560 lines**, including
+tests, against **300 /120,000**. The outstanding **147-file /91,560-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R. Receiving PR #97 adds
@@ -165,6 +165,12 @@ the test-inclusive net reduction is 74 lines. Complete consumer costs are
 essentially unchanged; this is not new high-rank capability or whole P1-R closure.
 The cyclic-twisted input increment adds three production and nineteen test lines,
 reusing existing owners; capability qualification is not physical contraction.
+The [primary N-context comparison](docs/reports/p1r-release-target-review-2026-09-21.md#one-primary-n-context-feasibility--2026-09-28)
+supports a single Python canonicalization boundary, but the complete production
+cutover is not implemented. Its adjacent native-deadline repair reuses the
+existing process owner; together with discriminating controls it adds 34 lines,
+not a contraction. The twisted S3 full-identity diagnostic remains unresolved,
+without invalidating its complete category or creating a release blocker.
 The [coefficient-field owner replacement](docs/reports/p1r-release-target-review-2026-09-21.md#one-general-coefficient-field-constructor--2026-09-28)
 retires the old primitive-candidate search in favour of the existing general
 relative-extension algorithm. Full F-to-R completion, matrix comparison and

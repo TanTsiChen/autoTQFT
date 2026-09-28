@@ -2826,3 +2826,95 @@ logs remain under `WORK/theory-root-order.UIBmsu`. No original category or proof
 was rewritten. All compute processes and the one observer are closed; after
 checking for consumers, the reused expanded source returns recoverably to its
 prior local-trash location. Actual source also remains recoverable from Git.
+
+## One primary N-context feasibility — 2026-09-28
+
+The bounded study over `c8ce7f29` compares Python's existing canonical
+based-ring context with the optimized Julia search consumed by scalar identity.
+The proposed boundary is Python-owned canonical N/source coordinates/full
+`Aut(N)`, followed by the existing native exact gauge-character kernel. This
+would retire a duplicated primary responsibility, not the independent
+canonicalization/certificate assurance or exact F/R mathematics.
+
+All **11 N contexts** have identical complete canonical payloads and
+automorphism sets. Both source pullbacks reconstruct the entire original N;
+all selected minimizers also happen to agree. The domains include a genuinely
+multiplicity-two Rep(A4) ring, noncommutative Vec(S3), the twisted S3 double,
+and the rank-16 elementary-abelian ring with **20,160** automorphisms. Seven
+complete scalar NF/NFR identity kernels agree in all fields, including a zero
+coordinate stratum, noncommutative fusion, relabeling, a nonreal cyclic
+associator and A1 level three. Matrix categories receive no scalar-equivalence
+claim from the N-only comparisons.
+
+The same probe takes **8.853 s** with native layouts and **7.850 s** with
+prepared Python contexts; including Python layout computation gives **8.287 s**.
+These are single feasibility measurements, not a benchmark of a migrated
+public process boundary or a general acceleration. In particular, the
+rank-16 context serialization costs enough to offset its faster layout search.
+An initial attempt to include the twisted S3 double's full identity reached
+the declared **300 s diagnostic limit** in `F_CHARACTER_LATTICE`; its category
+validity is unchanged, but no F/R identity or speedup follows. The later bounded
+comparison includes that input only at N scope. Do not automatically continue
+its gauge computation or make that result a release prerequisite.
+
+Decision: the mathematical data boundary is feasible, but **production
+canonicalization has not been unified**. A cutover still has to replace the
+native search in ordinary single/batch identities and refinement consumers,
+preserve independent controls and original identities, and qualify the actual
+process/deadline boundary. In-process preprocessing or result checks must not
+silently escape a declared whole-operation budget. Do not add a public
+unchecked-context option, a second primary fallback or a Julia-to-Python
+callback merely to reduce source lines. This study supplies no physical
+contraction or sufficient whole-gap P1-R plan.
+
+Inputs, complete comparison outputs, drivers and logs are retained under
+`WORK/theory-canonical-owner.wVVa6w`. Diagnostic float/text serialization errors
+were corrected in the study driver; the completed outputs were compared
+without rerunning their mathematics. No original category/proof was modified.
+
+## Scalar native preparation shares its deadline — 2026-09-28
+
+Tracing the proposed boundary exposed an existing operational defect:
+`complete_scalar._run_native` limited the Julia kernel but not its preceding
+runtime/sysimage resolution. A real sleeping resolver with a **0.05 s** budget
+returned successfully after **0.357 s**. Both singleton and batch identity
+already share this transport, so the repair belongs there.
+
+The transport now passes one absolute deadline through configured command
+resolution and the existing process-group capture owner. The latter permits
+stderr passthrough, preserving live native progress instead of buffering it.
+It kills the process group on interruption/timeout; no second supervisor,
+schema, resume state or compatibility path is added. Configuration, launch
+and deadline failures remain `CompleteScalarIdentityUnavailable`, not category
+refutations. Existing probes keep their default captured-stderr behavior.
+This change bounds **native preparation plus execution**; it does not claim
+that the public identity call's subsequent Python structural/lattice checks
+have acquired an interruptible deadline. That boundary belongs in the complete
+owner cutover above, not an undocumented stronger timeout guarantee.
+
+Qualification on the reused frozen source passes the real stalled-resolver
+control, shared process/probe controls, explicit-zero inputs, actual braided
+singleton/batch calls, duplicate/relabeled/mixed-field accounting, malformed
+and operational failures, and original-gauge consumers. The final selected
+consumer run takes **198.58 s /1,799,733,248-byte peak RSS**, zero swaps; original
+Fibonacci, Ising, semion, toric-code, changed-gauge and anti-semion predicates
+remain distinct and checked. The runtime-attestation regression, lifecycle,
+74 scientific references, 20 privacy self-tests and scoped diff/privacy checks
+also pass.
+
+The broader scalar suite had already passed all eight complete NF cases, the
+nine-occurrence fusion batch, eight phase domains and twelve rational cases.
+It was deliberately interrupted in the unchanged large S3/Eisenstein native
+gauge calculation rather than turn a process-boundary repair into another
+algebra study. Its child process ended and private staging was removed. An
+earlier assertion targeted the retired `subprocess.run` transport; affected
+controls now target the shared capture or actual process launch. **The complete
+scalar suite and ordinary release gate are not claimed as passed.**
+
+Production adds three lines and controls add 31: **447 sources /211,560 lines**.
+No N-search implementation is removed yet, no original scientific data are
+changed, and independent receiving remains open. After checking for consumers,
+the 93 MiB reused source has returned recoverably to its prior local-trash
+location. Both compute and the sole observer are closed; **5.2 MiB** of bounded
+study evidence, source delta, drivers and compressed logs remain in the work
+root. Actual source is recoverable from Git plus the recorded delta.

@@ -20,6 +20,30 @@ main `c802a207`**, including the qualified later increments below. The earlier
 the complete current input. The dated entries retain each increment's actual
 qualification; they do not collectively assert a whole-head gate or acceptance.
 
+### Scalar native deadline delta — 2026-09-28
+
+The [shared-boundary repair](p1r-release-target-review-2026-09-21.md#scalar-native-preparation-shares-its-deadline)
+over `c8ce7f29` makes scalar singleton/batch runtime resolution and native
+execution consume one deadline through the existing process-group capture
+owner. Receive `identity/complete_scalar.py`, `backends/julia_process.py` and
+their affected controls together. Existing native stderr progress remains live;
+other capture callers retain their default behavior. Check timeout/configuration
+failures as unresolved identity, not mathematical refutation, and retain complete
+positive categories with unknown identity. This is not a deadline guarantee for
+all later in-process Python validation.
+
+The selected actual consumer regression passes in 198.58 s, together with
+shared process and runtime-attestation controls. Broad scalar qualification
+passed its earlier NF/phase/rational units but was stopped in an unchanged
+large gauge calculation; neither its entire suite nor G0/G1 was rerun to
+completion. See the linked report for exact scope and the stale-mock correction.
+
+The accompanying primary N-context study is feasibility evidence, **not a
+production replacement to receive**. Seven complete NF/NFR identities and 11 N
+contexts agree; the twisted S3 full identity remains unresolved at its diagnostic
+limit. The study does not replace any category proof, widen scalar identity to
+matrix categories, or close whole P1-R.
+
 ### Single bounded-N producer delta — 2026-09-28
 
 The [whole-consumer replacement](p1r-release-target-review-2026-09-21.md#single-current-bounded-n-producer--2026-09-28)
@@ -2922,7 +2946,8 @@ large timing controls, independent receiving or whole P1-R closure.
 The sender branch is `refactor/theory-matrix-closeout-20260922`, with recorded
 shared main **`c802a207`** as its ancestor. It includes the prepared
 **`cb0e911c`** boundary, documentation at `cc59c13a`, generic-root replacement
-`f802ef82`, and the cyclic-twisted graded-basis consumer described below. Inspect the
+`f802ef82`, the cyclic-twisted graded-basis consumer `c8ce7f29`, and the scalar
+native-deadline repair described above. Inspect the
 actual theory head and record its resolved commit when receiving:
 
 ```sh

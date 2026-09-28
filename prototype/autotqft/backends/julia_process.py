@@ -139,11 +139,12 @@ def remaining_seconds(deadline: float | None) -> float | None:
     return remaining
 
 
-def capture_process(command, *, repo, environment, deadline=None, text=False):
-    """Capture a runtime probe/resolver, stopping its process group on timeout."""
+def capture_process(command, *, repo, environment, deadline=None, text=False,
+                    stderr=subprocess.PIPE):
+    """Capture a process, stopping its group on timeout; stderr may stay live."""
     remaining_seconds(deadline)
     with subprocess.Popen(command, cwd=repo, env=environment, stdin=subprocess.DEVNULL,
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=text,
+                          stdout=subprocess.PIPE, stderr=stderr, text=text,
                           start_new_session=(os.name == "posix")) as child:
         try:
             stdout, stderr = child.communicate(timeout=remaining_seconds(deadline))

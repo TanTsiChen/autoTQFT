@@ -6,7 +6,9 @@ import itertools
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
+import time
 from unittest.mock import patch
 
 from autotqft.evidence import reference as REFERENCE
@@ -228,16 +230,34 @@ def check_configured_native_transport():
     command = ["test-julia", "-J", "qualified-package-image", "identity-driver", "subject.json"]
     returned = subprocess.CompletedProcess(command, 0, '{"transport":"only"}')
     with patch.object(IDENTITY.PROCESS, "configured_julia_command", return_value=command) as select, \
-            patch.object(IDENTITY.subprocess, "run", return_value=returned) as execute:
+            patch.object(IDENTITY.PROCESS, "capture_process", return_value=returned) as execute:
+        began = time.monotonic()
         assert IDENTITY._run_native(["subject.json"], environment, budget=7) == {"transport": "only"}
-        select.assert_called_once_with(environment, IDENTITY.JULIA_DRIVER, "subject.json", repo=IDENTITY._REPO)
-        execute.assert_called_once_with(command, cwd=IDENTITY._REPO, env=environment, text=True,
-            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=None, check=False, timeout=7)
+        deadline = select.call_args.kwargs["deadline"]
+        assert began + 7 <= deadline <= time.monotonic() + 7
+        select.assert_called_once_with(environment, IDENTITY.JULIA_DRIVER, "subject.json",
+                                      repo=IDENTITY._REPO, deadline=deadline)
+        execute.assert_called_once_with(command, repo=IDENTITY._REPO, environment=environment,
+                                       deadline=deadline, text=True, stderr=None)
     for failure in (ValueError("configuration"), OSError("launch"),
+                    TimeoutError("expired during resolution"),
                     subprocess.TimeoutExpired(command, 7)):
         with patch.object(IDENTITY.PROCESS, "configured_julia_command", side_effect=failure):
             rejects(lambda: IDENTITY._run_native([], environment, budget=7),
                     expected=IDENTITY.CompleteScalarIdentityUnavailable)
+
+    # A real stalled resolver consumes the same deadline as the native call.
+    # It must not return an unbounded fallback or reset the worker's budget.
+    def stalled_resolution(environment, *arguments, repo, deadline=None):
+        IDENTITY.PROCESS.capture_process(
+            [sys.executable, "-c", "import time; time.sleep(5)"],
+            repo=repo, environment=os.environ, deadline=deadline)
+        raise AssertionError("stalled resolver escaped the identity deadline")
+    began = time.monotonic()
+    with patch.object(IDENTITY.PROCESS, "configured_julia_command", side_effect=stalled_resolution):
+        rejects(lambda: IDENTITY._run_native([], environment, budget=0.1),
+                IDENTITY.CompleteScalarIdentityUnavailable)
+    assert time.monotonic() - began < 2
 
 
 def check_original_gauge_consumers():
@@ -365,7 +385,7 @@ def check_phase_backend():
         with patch.object(IDENTITY, "_python_kernel", return_value=None):
             native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
         if phase is not None:
-            with patch.object(subprocess, "run", side_effect=AssertionError("phase profile ran native identity")):
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("phase profile ran native identity")):
                 actual = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
             assert CI.canonical_bytes(actual) == CI.canonical_bytes(phase) == CI.canonical_bytes(native)
             check_phase_relabeling(spec, native)
@@ -389,11 +409,13 @@ def check_phase_backend():
     raw = CI.canonical_bytes(parent)
     with patch.object(IDENTITY, "_python_kernel", side_effect=AssertionError("deadline entered an in-process kernel")), \
             patch.object(IDENTITY.PROCESS, "configured_julia_command", return_value=["identity"]), \
-            patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired("identity", 0.01)) as launched:
+            patch.object(IDENTITY.PROCESS, "capture_process", side_effect=subprocess.TimeoutExpired("identity", 0.01)) as launched:
+        began = time.monotonic()
         for budget in ("0.01", "not-a-number"):
             with patch.dict(os.environ, {"AUTOTQFT_IDENTITY_WALL_SECONDS": budget}):
                 rejects(lambda: IDENTITY.compute_complete_scalar_braided_identity_kernel(raw))
-        assert launched.call_count == 1 and launched.call_args.kwargs["timeout"] == 0.01
+        assert launched.call_count == 1
+        assert began + .01 <= launched.call_args.kwargs["deadline"] <= time.monotonic() + .01
 
 
 def check_kernel_boundary(raw, kernel):
@@ -427,7 +449,7 @@ def check_phase_relabeling(spec, expected):
     for level in ("F", "R"):
         changed[level] = {"|".join(names[label] for label in key.split("|")): value
                           for key, value in reversed(list(spec[level].items()))}
-    with patch.object(subprocess, "run", side_effect=AssertionError("relabeling left phase backend")):
+    with patch.object(subprocess, "Popen", side_effect=AssertionError("relabeling left phase backend")):
         assert IDENTITY.compute_complete_scalar_braided_identity_kernel(CI.canonical_bytes(changed)) == expected
 
 
@@ -457,7 +479,7 @@ def check_rational_backend():
                                                      "complete-exact-nfr-presentation@v1", raw)
             proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
             assert proof.receipt["body"]["outcome"] == "PROVED"
-            with patch.object(subprocess, "run", side_effect=AssertionError("rational SP2 launched native")):
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("rational SP2 launched native")):
                 actual = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
             with patch.object(IDENTITY, "_python_kernel", return_value=None):
                 native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
@@ -852,11 +874,11 @@ def check_braided_batch_transport():
             with patch.object(IDENTITY, "_run_native", return_value=damaged):
                 rejects(lambda: IDENTITY.compute_complete_scalar_identity_batch(selected),
                         (IDENTITY.CompleteScalarIdentityDisagreement,))
-        with patch("subprocess.run", return_value=types.SimpleNamespace(
+        with patch.object(IDENTITY.PROCESS, "capture_process", return_value=types.SimpleNamespace(
                 returncode=7, stdout=CI.canonical_json(envelope), stderr=None)):
             rejects(lambda: IDENTITY.compute_complete_scalar_identity_batch(selected),
                     (IDENTITY.CompleteScalarIdentityUnavailable,))
-        with patch("subprocess.run", return_value=types.SimpleNamespace(returncode=0, stdout="not json")):
+        with patch.object(IDENTITY.PROCESS, "capture_process", return_value=types.SimpleNamespace(returncode=0, stdout="not json")):
             rejects(lambda: IDENTITY.compute_complete_scalar_identity_batch(selected),
                     (IDENTITY.CompleteScalarIdentityDisagreement,))
     for value in ("0", "-1", "NaN", "inf", "bad"):
@@ -868,10 +890,12 @@ def check_braided_batch_transport():
     with patch.dict(os.environ, {"AUTOTQFT_IDENTITY_WALL_SECONDS":"0.01"}), \
          patch.object(IDENTITY, "_python_kernel", side_effect=AssertionError("deadline computed in-process")), \
          patch.object(IDENTITY.PROCESS, "configured_julia_command", return_value=["identity"]), \
-         patch("subprocess.run", side_effect=subprocess.TimeoutExpired("identity", .01)) as launches:
+         patch.object(IDENTITY.PROCESS, "capture_process", side_effect=subprocess.TimeoutExpired("identity", .01)) as launches:
+        began = time.monotonic()
         rejects(lambda: IDENTITY.compute_complete_scalar_identity_batch(selected),
                 (IDENTITY.CompleteScalarIdentityUnavailable,))
-        assert launches.call_count == 1 and launches.call_args.kwargs["timeout"] == .01
+        assert launches.call_count == 1
+        assert began + .01 <= launches.call_args.kwargs["deadline"] <= time.monotonic() + .01
     print("COMPLETE_BATCH_TRANSPORT_PASS selected=3 native=3 mixed=4 relabelled=2 no_dedup=true", flush=True)
 
 

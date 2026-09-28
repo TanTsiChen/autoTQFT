@@ -32,6 +32,38 @@ The receiver must still check affected consumers on its actual combined
 source and record the accepting commit. Pending receiving blocks that
 integration claim, not independent useful theory science or refactoring.
 
+### Post-96 actual-agent feedback evidence
+
+The full-chain session supplied its local report
+`docs/reports/pr96-agent-feedback-e2e-2026-09-27.md`. At theory review it is not
+yet committed in the owner's worktree; no report-publication commit is implied.
+Its actual run uses clean `1ce9d26b`, whose Git tree equals merged `5ff726a2`.
+Theory checked the report against retained `audit.json`, receiving/execution
+records, the worker ledger and both complete presentation values at
+`WORK/fullchain-pr96-agent-e2e-vzg7hpfx`, without rerunning an agent or algebra.
+
+The real `gpt-6-astra` / `max` conversation takes 269.240 seconds, with two
+experiments. An explicitly injected malformed optional coefficient field yields
+`IMPLEMENTATION_FAILURE` and outer `unresolved`, not category refutation.
+Four actual feedback/method-read requests accept empty optional selections.
+The model's revision addresses that failure and removes the optional coordinates;
+the parsed complete N/F/R presentations are equal. Fresh verification returns
+`PROVED` while identity remains uncomputed. Read-only receiving takes 0.444
+seconds, reads all 16 task resources and preserves all 52 original run files,
+including the 17 first-attempt files, with zero backend launches. The first
+receiving probe's incorrect outer-outcome assertion is corrected in the report;
+no production fix was required.
+
+This is additional actual-consumer evidence for #93/#94, not acceptance of
+the later theory delta. The subject is rank two with maximum multiplicity one
+in matrix indexing; it does not qualify genuine multiplicities, general model
+research effectiveness, discovery, free-exploration startup or physical/numerical
+realization. The implemented physical interpretation is explicitly unsupported
+for this input representation. Source/scratch and compute/observer cleanup are
+recorded by the owner; the original run remains there. Theory copies no report,
+source or category evidence. Current receiving batches and remaining scope are
+unchanged.
+
 ### Post-96 delivery batches
 
 The exact source delta is available directly from Git:

@@ -39,7 +39,12 @@ PR #96 closes #93/#94: empty optional research selections are absent, and
 bounded native failure causes reach validation and method feedback without
 becoming mathematical refutations. Its reviewed head `1ce9d26b` passed ordinary
 G0/G1 and independent focused review; the merge has the same file tree and
-post-merge CI passes. The original rank-15 campaign was not rerun.
+post-merge CI passes. A subsequent
+[actual-agent feedback E2E](docs/reports/theory-incremental-receiving-2026-09-24.md#post-96-actual-agent-feedback-evidence)
+also passes on that published tree: diagnosed optional-input failure, model
+revision, full proof and read-only task/worker receiving. It uses rank two
+with maximum multiplicity one, not a new high-multiplicity qualification.
+The original rank-15 campaign was not rerun.
 The local source `4012156e` contains later qualified but not independently
 received theory work; this is not a whole-head scientific qualification.
 [Receiving](#receiving-and-shared-baseline) records the precise boundary.

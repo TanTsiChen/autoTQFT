@@ -95,6 +95,16 @@ qualification are separate claims; never self-approve them.
   Selected files reach each slot read-only; arbitrary host paths are forbidden.
   A report or algebra still needs its premises checked. Source-blind inputs
   must not acquire externally informed material through this mechanism.
+- To use recorded group actions, graded modules or fusion-basis metrics, select
+  `input_files={"modules.json": {"result_id": ID, "component": "representation_data"}}`.
+  This supplies the existing construction object unchanged as a separate file;
+  the ordinary ID selector and complete-output shape stay unchanged. Missing
+  data, including ordinary representations for a twisted or proof-only input,
+  are not inferred or reconstructed. Read its conventions and scope. Recorded
+  modules are untrusted research inputs, not a categorical symmetry action,
+  compatible-unitarity certificate or physical qualification. Return complete
+  `spec` and only applicable verifier auxiliary inputs for fresh verification,
+  not this construction object as a new proof input.
 - Confinement permits only the advertised installed packages and supplied
   files: no network, child process, host checkout, credential access or package
   installation. For Julia, the advertised exact codec is arithmetic/IO, not

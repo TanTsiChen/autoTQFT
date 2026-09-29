@@ -1066,6 +1066,62 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                          "julia_source": "construct(p) = copy(p)", "rationale": "Not granted.", "predecessor": selection}, "invalid_request")
                 self.assertEqual(receiver.ledger["method_development"]["methods"], [])
 
+    def test_recorded_representation_inputs_reach_local_and_reused_methods(self):
+        """Select recorded mathematics without changing complete-output inputs."""
+        statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+        statement.pop("max_rank")
+        data = {"construction": "ordinary_group_representations", "group": {"order": 12},
+                "simple_modules": [{"label": str(i), "vector_space_dimension": d}
+                                   for i, d in enumerate((1, 1, 1, 3))],
+                "scope": "Recorded construction, not a categorical action or proof."}
+        parent = {"result_id": "parent", "spec": {"unit": "0"},
+                  "mathematical_inputs": {}, "representation_data": data}
+        selected = {"parent.json": "parent", "modules.json": {
+            "result_id": "parent", "component": "representation_data"}}
+        source = '''import json
+def construct(p):
+    with open('parent.json') as f: parent = json.load(f)
+    with open('modules.json') as f: data = json.load(f)
+    assert set(parent) == {'spec'}
+    assert parent['spec']['unit'] == data['simple_modules'][0]['label']
+    return {'order': data['group']['order'],
+            'dimension': sum(row['vector_space_dimension']**2 for row in data['simple_modules'])}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            _propose(worker, source, name="modules", statement=statement)
+            request = {"name": "modules", "slots": 1, "parameters": [{"n": 2}],
+                       "input_files": selected}
+            for operation in ("run_method", "apply_method"):
+                if operation == "apply_method":
+                    worker = WORKER.Worker(Path(tmp) / "receiver", PROGRAM)
+                    request.update(method_root="producer", version=1)
+                with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(Path(tmp) / "producer")}), \
+                        patch.object(VERBS, "retained_roots", return_value=iter([parent])) as reads:
+                    run = _call(worker, operation, request)
+                reads.assert_called_once_with(worker, result_ids={"parent"},
+                                              include_mathematical_inputs=True, include_representation=True)
+                record, = run["experiments"]
+                self.assertEqual(record["classification"], "research_report", record)
+                self.assertEqual(record["input_files"], selected)
+                _, report = VERBS.read_report(worker.run_root, record)
+                self.assertEqual(report, {"order": 12, "dimension": 12})
+                self.assertEqual(worker.ledger["candidates"], [])
+                self.assertEqual(worker.ledger["validations"], [])
+
+            for bad in ({"result_id": "parent", "component": "missing"},
+                        {"result_id": "", "component": "representation_data"},
+                        {"result_id": "parent", "component": "representation_data", "path": "/ungranted"},
+                        {}, [], 1):
+                with self.subTest(selection=bad), patch.object(CONFINED, "isolated_python",
+                        side_effect=AssertionError("bad selection executed")):
+                    _refused(self, worker, "apply_method", dict(request, input_files={"modules.json": bad}), "invalid_request")
+            without_modules = {k: v for k, v in parent.items() if k != "representation_data"}
+            with patch.object(VERBS, "retained_roots", return_value=iter([without_modules])), \
+                    patch.object(CONFINED, "isolated_python", side_effect=AssertionError("absent modules executed")):
+                _refused(self, worker, "apply_method", request, "invalid_request")
+            self.assertEqual(len(worker.ledger["method_development"]["experiments"]), 1)
+
     def test_selected_large_parent_and_report_inputs_reach_confined_methods(self):
         statement = dict(STATEMENT, max_rank=8, input_domain={
             'description':'Complete retained input transport control.',

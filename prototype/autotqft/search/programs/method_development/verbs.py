@@ -58,8 +58,12 @@ _PRESENTATIONS = {FUSION.PRESENTATION_PROFILE: FUSION,
                   BRAIDED.PRESENTATION_PROFILE: BRAIDED}
 REPORT_PROFILE = "untrusted-research-report"
 _INPUT_FILES_SCHEMA = {
-    "type": "object", "additionalProperties": {"type": "string"},
-    "description": "Optional flat JSON filename -> retained result/receipt ID or this run's research-report experiment path. A retained input is {spec, optional splitting_basis/coefficient_coordinates/near_group_source} from its proof or recorded construction; a report keeps its own JSON shape. Auxiliary inputs are untrusted, not inherited proof. Files are copied read-only into confinement, shared by this call's slots; no arbitrary host path is accepted.",
+    "type": "object", "additionalProperties": {"oneOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "object", "additionalProperties": False, "required": ["result_id", "component"],
+         "properties": {"result_id": {"type": "string", "minLength": 1},
+                        "component": {"const": "representation_data"}}}]},
+    "description": "Optional flat JSON filename -> retained result/receipt ID or this run's research-report experiment path. A retained input is {spec, optional splitting_basis/coefficient_coordinates/near_group_source}; a report keeps its JSON shape. To read recorded group/module/fusion-basis data separately, use {result_id: ID, component: 'representation_data'}. Missing data are not reconstructed. Auxiliary and construction inputs are untrusted, not inherited proof. Files are copied read-only into confinement, shared by this call's slots; no arbitrary host path is accepted.",
 }
 
 # Experiment classifications written by run_method / apply_method. Only
@@ -111,6 +115,7 @@ STATEMENT_SCHEMA = {
 
 CONVENTIONS = {
     "input_files": "Keep parameters small. run_method/apply_method input_files maps names such as parent.json and algebra.json to a retained result/receipt ID from the authorized canon, or this run's research-report experiment path. A retained input has spec plus recorded splitting_basis, coefficient_coordinates and near_group_source, using the same shape as a complete method output. Full results also supply an existing construction splitting basis when the original proof supplied neither basis nor near-group source; no modules or missing basis are reconstructed. Proof-only roots expose only their recorded inputs. Read value['spec'] for category data; return the whole value only if its mathematical inputs still apply. Auxiliary values are untrusted, not certified facts: a basis may never have been checked or may have led to generic verification. The original proof and its input selection remain unchanged. Reports keep their own JSON shape and remain untrusted. Every new category output is verified afresh, including all auxiliary premises; neither a parent proof nor a report certifies a method. IDs and report selections remain provenance, not source locks. Files are scoped copies, not host filesystem permission. Do not supply externally informed material to a source-blind run.",
+    "representation_data": "To use a retained construction's group, simple modules and fusion bases, select input_files={'modules.json': {'result_id': ID, 'component': 'representation_data'}}. The separate file contains that recorded object unchanged, including exact action/grading/metric coordinates where present. The ordinary ID selector still returns only spec and proof auxiliary inputs. This never reconstructs missing data or infers an ordinary representation for a twisted construction or proof-only root. Recorded modules are untrusted research inputs: they do not establish a categorical symmetry action, compatible unitarity, physical qualification or a new output's validity. Check the construction's conventions and scope, and return complete spec with only the applicable verifier auxiliary inputs, not representation_data, for fresh exact validation.",
     "research_scope": (
         "Separate a search restriction from a theorem excluding categories. "
         "Solvable or weakly group-theoretical does not itself mean completely classified or previously identified. "
@@ -785,23 +790,40 @@ def _input_files(worker, selection):
     """Resolve explicit data selections through existing owners, never host paths."""
     if (type(selection) is not dict or any(
             type(name) is not str or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*\.json", name) or
-            name.casefold() == "parameters.json" or type(key) is not str or not key
-            for name, key in selection.items())):
-        _refuse("invalid_request", "input_files must map nonreserved flat JSON names to retained IDs or this run's report selections")
+            name.casefold() == "parameters.json" for name in selection)):
+        _refuse("invalid_request", "input_files needs nonreserved flat JSON filenames")
     if len({name.casefold() for name in selection}) != len(selection):
         _refuse("invalid_request", "input_files names must be distinct on case-insensitive filesystems")
+    requested = {}
+    for name, value in selection.items():
+        if type(value) is str and value:
+            requested[name] = (value, None)
+        elif (type(value) is dict and set(value) == {"result_id", "component"} and
+              type(value["result_id"]) is str and value["result_id"] and
+              value["component"] == "representation_data"):
+            requested[name] = (value["result_id"], "representation_data")
+        else:
+            _refuse("invalid_request", "select a retained ID, this run's report, or {result_id, component: 'representation_data'}")
     reports = {row["path"]: row for row in _state(worker)["experiments"]
                if row["classification"] == "research_report"}
-    result_ids = set(selection.values()) - reports.keys()
+    result_ids = {key for key, component in requested.values() if component or key not in reports}
     parents = {row["result_id"]: row for row in retained_roots(
-        worker, result_ids=result_ids, include_mathematical_inputs=True)} if result_ids else {}
+        worker, result_ids=result_ids,
+        include_mathematical_inputs=any(not component and key not in reports for key, component in requested.values()),
+        include_representation=any(component for _, component in requested.values()))} if result_ids else {}
     if result_ids - parents.keys():
         _refuse("invalid_request", "input_files selects unavailable complete evidence or a report not produced in this run")
+    if any(component and component not in parents[key] for key, component in requested.values()):
+        _refuse("invalid_request", "selected result has no recorded representation_data; no construction is inferred")
     files = {}
     try:
-        for name, key in selection.items():
-            files[name] = (CI.canonical_bytes({"spec": parents[key]["spec"], **parents[key]["mathematical_inputs"]}) if key in parents
-                           else read_report(worker.run_root, reports[key])[0])
+        for name, (key, component) in requested.items():
+            if component:
+                files[name] = CI.canonical_bytes(parents[key][component])
+            elif key in parents:
+                files[name] = CI.canonical_bytes({"spec": parents[key]["spec"], **parents[key]["mathematical_inputs"]})
+            else:
+                files[name] = read_report(worker.run_root, reports[key])[0]
     except (OSError, TypeError, ValueError, RecursionError) as exc:
         _refuse("invalid_request", "selected report is unavailable: " + type(exc).__name__)
     return files

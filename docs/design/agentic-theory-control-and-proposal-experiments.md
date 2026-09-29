@@ -222,6 +222,15 @@ or source-version lock is maintained.
 Recorded auxiliary values are not individually certified: an inapplicable
 or previously unused splitting basis can coexist with a positive generic
 category proof. Receiving these coordinates does not establish their premises.
+For recorded group/module calculations, the same `input_files` map accepts
+`{"result_id": ID, "component": "representation_data"}` as a selected file's
+value. It reads the original construction object through the same retained
+owner, separately from the complete-output-shaped parent input. Group actions,
+gradings, injections and metrics retain their recorded conventions and scope;
+missing data are unavailable, not reconstructed. This is an input selection,
+not another category format or verifier auxiliary input. Experimental code
+must check the premises of its use, and every emitted category still requires
+fresh complete verification.
 
 The same report output can supply an exact matrix-equivalence witness.
 `compare_matrix.supplied_witness` accepts either the complete witness object

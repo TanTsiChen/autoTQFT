@@ -1643,6 +1643,12 @@ Select inputs without copying databases or opening the host filesystem:
   Read `value['spec']`; absent auxiliary inputs are not regenerated.
   Small per-slot parameters remain bounded at 4,096 bytes. Reports keep their
   own JSON shape and have no mathematical authority.
+- To pass recorded construction modules separately, use
+  `input_files={"modules.json": {"result_id": ID, "component": "representation_data"}}`.
+  This reads the existing group/module/fusion-basis object unchanged; ordinary
+  ID selections keep the `{spec, ...}` shape. Missing records are unavailable,
+  not reconstructed. These are research inputs, not a categorical symmetry
+  action or proof; do not return them as a verifier auxiliary input.
 
 State what information was supplied. Externally informed inputs are not
 source-blind research merely because access is confined. A parent's proof does

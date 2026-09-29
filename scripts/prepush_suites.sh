@@ -149,6 +149,7 @@ else
         "$method_suite.MethodDevelopmentLoopTest.test_refused_first_reuse_can_retry_without_phantom_execution" \
         "$method_suite.MethodDevelopmentLoopTest.test_reuse_checkpoints_follow_complete_accounting" \
         "$method_suite.MethodDevelopmentLoopTest.test_interrupted_batch_keeps_each_completed_attempt_readable" \
+        "$method_suite.MethodDevelopmentLoopTest.test_recorded_representation_inputs_reach_local_and_reused_methods" \
         "$method_suite.MethodDevelopmentLoopTest.test_unreadable_reuse_inputs_leave_no_copy_and_can_retry" \
         "$method_suite.MethodDevelopmentConfinementTest.test_native_exact_codec_reuses_selected_sources_without_host_writes" \
         "$method_suite.MethodDevelopmentConfinementTest.test_native_source_has_no_host_write_read_network_or_child_authority" \

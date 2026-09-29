@@ -350,8 +350,8 @@ families and optimize kernels without weakening the exact terminal contract.
 Research difficult candidates through independent-parameter reduction,
 symmetry/representation decomposition, gauge and coefficient-field choice,
 and justified proof certificates. Measure complete construction and verification
-cost, including transformations and reconstruction. Follow the approximately
-32-GB time-first policy, not naive recomputation to minimize memory. Reuse a
+cost, including transformations and reconstruction. Prioritize complete-path
+time within the execution host's authorized allocation. Reuse a
 working structural method across cases; a case study is triggered by a real
 scientific or cost obstacle, not imposed on every proposal. Qualified generated
 matrix examples do not imply arbitrary-rank construction, model superiority or

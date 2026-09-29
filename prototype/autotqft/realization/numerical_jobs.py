@@ -73,8 +73,8 @@ def execution_estimate(request, inputs):
             'scope': 'One persistent numerical job including its driver and supplied text context; empirical planning margins, not an RSS guarantee or a kill threshold. The separate research agent is outside this job.'}
 
 
-def preview(task, pool, *, threads=None, memory_bytes, wall_seconds=None, review_after_seconds=None):
-    """Propose a resource-bounded policy for a fresh task, without submission.
+def preview(task, pool, *, threads=None, memory_bytes=None, wall_seconds=None, review_after_seconds=None):
+    """Observe resources without turning current capacity into caller limits.
 
     Explicit caller limits and numeric compute-host observations supply the
     execution capacity. Keep the original requested sizes and all preflight refusals.
@@ -108,17 +108,18 @@ def _allocation(inputs, pool, *, threads, memory_bytes, wall_seconds, review_aft
     policy = json.loads(inputs["policy.json"])
     resources = LocalExecution(pool).resources()
     memory = resources['pool_capacity']['memory_bytes'] if memory_bytes is None else memory_bytes
-    allocation = {"threads": default_threads(resources) if threads is None else threads,
-                  "memory_bytes": memory, "wall_seconds": wall_seconds}
+    # This value can be passed directly to prepare. Preserve omitted ceilings:
+    # the resource observation is neither an authorization nor a memory prior.
+    allocation = {"threads": threads, "memory_bytes": memory_bytes, "wall_seconds": wall_seconds}
     if review_after_seconds is not None:
         allocation["review_after_seconds"] = review_after_seconds
     report = {"input_bindings": {name: binding(raw) for name, raw in inputs.items()},
               "requested_limits": {"threads": threads, "memory_bytes": memory_bytes, "wall_seconds": wall_seconds},
               "resources": resources, "allocation": allocation,
               "scope": "resource validation only; no experiment selection, reservation or runtime forecast"}
-    admission = ("ready" if allocation["threads"] <= resources["available"]["threads"] and
+    observed_threads = default_threads(resources) if threads is None else threads
+    admission = ("ready" if observed_threads <= resources["available"]["threads"] and
                  memory <= resources["available"]["memory_bytes"] else "waiting_for_resources")
-    policy.setdefault("memory_bytes", memory)
     validate_policy(policy)
     return {**report, "status": "planned", "admission": admission, "policy": policy}
 

@@ -152,8 +152,10 @@ The intended control loop is:
    limit or silently reduce a research question's scope. The existing C view
    distinguishes `pool_capacity` from `available`; neither grants more than the
    user-authorized study allocation. Explicit hard limits remain distinct from
-   soft planning targets. The approximately 32 GB development scenario is not
-   a portable production default or permission to consume all idle RAM.
+   soft planning targets. Development-machine capacities and spare-memory
+   settings are neither portable production defaults nor permission to consume
+   all idle RAM. Configure each deployment from its actual authorized allocation;
+   do not copy a development pool's capacity as a production restriction.
 3. **Estimate resource requirements.** The numerical backend supplies a
    reasonably conservative memory upper estimate from the actual representation,
    dimensions, solver workspaces, simultaneous copies and parallel configuration,
@@ -402,8 +404,10 @@ Original jobs keep their recorded interpreter even if a pool is reconfigured.
 
 Connection and job preparation retain only explicitly supplied memory ceilings;
 an omitted ceiling remains absent (`null`), rather than freezing today's pool
-capacity. Preview can report that resources are currently unavailable while
-still returning the requested policy. The same prepared job can be submitted
+capacity. Preview preserves this omission for both threads and memory and
+returns the unchanged numerical policy; observed capacity is not a requirement
+prior. It can report that resources are currently unavailable while still
+returning the requested policy. The same prepared job can be submitted
 after capacity grows; explicit caller ceilings still apply. Establishing the
 connection requires no live host observation. Execution ceilings do not seed a
 numerical method's memory-requirement prior. Existing archived requests keep

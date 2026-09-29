@@ -166,11 +166,11 @@ The preferred order is:
 
 No optimization may drop equations, mappings, solutions, failure witnesses, or
 source occurrences. Time-for-space substitutions are not a default strategy.
-The 8 GiB toy-machine run is a soft diagnostic, not a scientific acceptance
-constraint. Current development uses an approximately 32 GB design budget
-with small controlled overruns and measured aggregate host safety, as specified
+Historical toy-machine runs are soft diagnostics, not scientific acceptance
+constraints. Use the execution host's authorized capacity, local configuration
+and measured aggregate host safety, as specified
 in the [operating policy](../INSTALL_AND_OPERATE.md#memory-budget-and-host-safety).
-There is no need to wait for final validation to use that budget. No wall-time,
+There is no need to wait for final validation to use that capacity. No wall-time,
 RAM, rank, fusion-multiplicity, or record-count budget is a permanent capability
 boundary.
 

@@ -672,9 +672,10 @@ Synchronous `run` remains available for bounded experiments. Each submitted
 calculation is one whole stage for `stop`; there
 is no solver resume, live parameter edit or reboot recovery. Subsequent
 scientific choices belong to the numerical agent, within its authorized research scope.
-`numerical_jobs.preview` proposes a fresh numerical policy from caller ceilings
-and the local executor's numeric capacity/reservation observation. It performs
-no submission or task mutation and separates feasibility from temporary
+`numerical_jobs.preview` reports caller ceilings and the local executor's
+numeric capacity/reservation observation. It preserves the numerical policy
+and leaves omitted ceilings absent when its allocation is passed to preparation.
+It performs no submission or task mutation and separates feasibility from temporary
 admission readiness. `numerical_program.create_experiment` and `method_request` retain method-specific resource
 estimates and method availability. Numerical-policy memory values are prior
 requirements, including dense preflight; they are not capacity or refusal thresholds.
@@ -2225,9 +2226,10 @@ nonunit F coordinates, not only on previously successful categories.
 
 Approximate physical numerical work belongs to the numerical-methods owner
 and uses the separate binary64/complex128 policy. Exact algebra remains exact.
-The current development budget is approximately 32 GB with time complexity
-prioritized within safe aggregate headroom; 8 GiB is only a toy-machine
-preference. Prior measured wall time follows a stage across wrapper renames.
+Memory capacity comes from the execution host's authorized allocation and local
+configuration, with time complexity prioritized within safe aggregate headroom.
+Historical small-machine profiles are diagnostics, not production constraints.
+Prior measured wall time follows a stage across wrapper renames.
 
 ## 7. Long computation, progress, and resume
 

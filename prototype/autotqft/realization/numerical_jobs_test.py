@@ -2518,7 +2518,8 @@ time.sleep(60)
         with patch.object(execution, 'host_headroom', return_value={
                 'threads': 8, 'available_memory_bytes': 1024*MIB, 'observed_at': 1.0}):
             report = jobs.preview(task, self.pool.root, memory_bytes=512*MIB, wall_seconds=20)
-        self.assertEqual(report['allocation']['threads'], 2)
+        self.assertIsNone(report['allocation']['threads'])
+        self.assertEqual(report['resources']['available']['threads'], 2)
         self.assertEqual(list((self.pool.root/'jobs').iterdir()), [])
         self.assertEqual(numerical.task_inputs(task), original)
 
@@ -2530,7 +2531,7 @@ time.sleep(60)
         with patch.object(execution, "host_headroom", return_value=host):
             report = jobs.preview(task, self.pool.root, threads=2, memory_bytes=512 * MIB, wall_seconds=20)
         self.assertEqual(report["allocation"], {"threads": 2, "memory_bytes": 512 * MIB, "wall_seconds": 20})
-        self.assertEqual(report["policy"], {**POLICY, "memory_bytes": 512*MIB})
+        self.assertEqual(report["policy"], POLICY)
         self.assertEqual(numerical.task_inputs(task), original)
         self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])
         planned = self.root / "planned-task"
@@ -2547,7 +2548,7 @@ time.sleep(60)
         worker.dispatch("numerical-study.collect", {"experiment_id": "p0001"})
         result = self.finish(worker)
         self.assertEqual(len(result["attempts"]), 1)
-        self.assertEqual(worker.numerical_session.policy["memory_bytes"], 512 * MIB)
+        self.assertNotIn("memory_bytes", worker.numerical_session.policy)
         self.assertNotIn("RESTRICTED_TARGET_CANARY", json.dumps(report))
         revised = self.root / 'different-capacity.json'
         jobs.prepare(planned, self.pool.root, revised, threads=1, memory_bytes=128*MIB, wall_seconds=20)
@@ -2561,10 +2562,55 @@ time.sleep(60)
             report = jobs.preview(task, self.pool.root, threads=1, memory_bytes=512 * MIB, wall_seconds=20)
         self.assertEqual(report["status"], "planned")
         self.assertEqual(report["admission"], "waiting_for_resources")
-        self.assertEqual(report["policy"], {**POLICY, 'memory_bytes':512*MIB})
+        self.assertEqual(report["policy"], POLICY)
         self.assertEqual(list((self.pool.root/'jobs').iterdir()), [])
         with patch.object(execution, "host_headroom", side_effect=OSError("no observation")), self.assertRaises(OSError):
             jobs.preview(task, self.pool.root, threads=1, memory_bytes=512 * MIB, wall_seconds=20)
+
+    def test_preview_preserves_omitted_ceilings_across_pool_growth(self):
+        # Only the capacity observation/reservation is large. The actual worker
+        # diagonalizes the same four-state control; no large array is allocated.
+        gb = 10**9
+        host = {'threads': 4, 'usable_logical_threads': 4,
+                'available_memory_bytes': 96*gb, 'observed_at': 1.0}
+        for ceiling in (None, 32*gb):
+            with self.subTest(ceiling=ceiling), patch.object(execution, 'host_headroom', return_value=host):
+                name = 'omitted' if ceiling is None else 'explicit'
+                settings = self.pool.config
+                settings.update(threads=2, memory_bytes=32*gb)
+                execution._write(self.pool.root/'pool.json', settings, replace=True)
+                task, receipt = self.root/(name+'-task'), self.root/(name+'-receipt.json')
+                policy = {**POLICY, 'memory_bytes': 256*MIB}
+                numerical.prepare_task(self.source, task, policy)
+                preview = jobs.preview(task, self.pool.root, memory_bytes=ceiling)
+                self.assertEqual(preview['policy'], policy)
+                jobs.prepare(task, self.pool.root, receipt, **preview['allocation'])
+                worker = self.worker(name+'-run', task, receipt)
+                self.addCleanup(worker.close)
+                selected = worker.dispatch('numerical-study.create_experiment', {
+                    'reason': 'Capacity changes must preserve this small scientific request.'})
+                params = {'experiment_id': selected['experiment_id']}
+                submitted = worker.dispatch('numerical-study.submit', {**params, 'threads': 2, 'memory_bytes': 40*gb})
+                job = submitted['job']
+                self.job_ids.append(job)
+                self.assertEqual(submitted['last_observation']['reason'], 'memory_requirements_need_review')
+                original = (self.pool.root/'jobs'/job/'request.json').read_bytes()
+                settings.update(threads=4, memory_bytes=64*gb)
+                execution._write(self.pool.root/'pool.json', settings, replace=True)
+                resumed = worker.dispatch('numerical-study.submit', params)
+                self.assertEqual(resumed['job'], job)
+                if ceiling is None:
+                    self.assertNotEqual(resumed['last_observation']['state'], 'PREPARED')
+                    self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+                    worker.dispatch('numerical-study.collect', params)
+                    self.assertEqual(len(self.finish(worker)['runs']), 1)
+                else:
+                    self.assertEqual(resumed['last_observation']['reason'], 'memory_requirements_need_review')
+                    self.assertFalse((self.pool.root/'jobs'/job/'dispatch.json').exists())
+                self.assertEqual((self.pool.root/'jobs'/job/'request.json').read_bytes(), original)
+                allocation = json.loads(receipt.read_bytes())['allocation']
+                self.assertEqual(allocation['memory_bytes'], ceiling)
+                self.assertIsNone(allocation['threads'])
 
     def test_preview_cannot_silently_reduce_an_explicit_allocation(self):
         task = self.root / 'requested-task'

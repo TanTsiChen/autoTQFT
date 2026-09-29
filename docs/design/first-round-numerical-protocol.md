@@ -1859,8 +1859,8 @@ owns host observations, user allocations, concurrent work and measured-cost
 adaptation. Those are numerical/runtime responsibilities; the formulas below
 describe ED costs within that policy.
 
-The roughly 32 GB development scenario below illustrates resource estimation;
-it is not a default requirement or a production limit. Record actual execution
+Development scenarios below illustrate resource estimation;
+they are not default requirements or production limits. Record actual execution
 capacity in bytes, distinguish it from total host RAM, and account for
 simultaneous workers and runtime headroom. These formulas inform numerical
 estimates, not a separate resource planner.

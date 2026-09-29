@@ -1567,7 +1567,7 @@ allocation, not scientific or machine-wide limits. Absence preserves the
 Python-only 60-second/2-GiB/1-MiB method profile. `describe` records the grant;
 `run_method` / `apply_method` may select a shorter `seconds`, not raise it.
 Select the actual question and complete workload before changing the grant,
-following the approximately 32-GB time-first policy and aggregate headroom.
+using the execution host's authorized allocation and aggregate headroom.
 Known-long work still requires immutable source, actual tmux computation and
 qualified internal progress. Match the host request deadline to the planned
 call; a larger execution grant alone does not enlarge that transport deadline.
@@ -2526,30 +2526,34 @@ or submit a job:
   --wall-seconds "$NUMERICAL_WALL_SECONDS" > "$NUMERICAL_PREVIEW"
 ```
 
-Inspect `status`, `admission`, `allocation`, `policy` and `instance_schedule`. A planned
-status means at least one initial calculation fits the estimates; it does not
-mean every requested size fits or that the series is scientifically sufficient.
+Inspect `status`, `admission`, `allocation`, `policy`, `resources` and
+`supplied_instance_preflight`. A `planned` status means the preview was produced;
+it does not establish numerical availability, admission or scientific adequacy.
 An unavailable observation raises an operational error instead of inventing
 capacity. Temporary pressure can report `admission: waiting_for_resources`
-while the requested policy remains feasible. No preview reserves capacity.
+while preserving the requested policy. No preview reserves capacity.
 
-`--threads` is optional in preview and preparation. Omit it to use the current
-available pool budget (pool capacity when all threads are reserved); supply it to divide a shared budget between independent
-jobs. There is no default single-thread allocation. The observation includes
+`--threads` and `--memory-bytes` are optional connection ceilings. Omitting
+either leaves it `null` in `allocation`, including after preview; it does not
+freeze the pool's observed capacity. Thread defaults are resolved when a job
+is submitted from currently available pool capacity (pool capacity when all
+threads are reserved). There is no default single-thread allocation. The observation includes
 usable logical CPUs, sampled competing load and available RAM. Small numerical
 kernels may use fewer threads than their allocation; check actual CPU time and
 throughput, not just environment variables or process thread counts.
 
-For a `planned` preview, prepare a **fresh** task using the existing Python
-`numerical_program.prepare_task(model, output, preview["policy"])` API, preserving
-original history and research inputs. Use the original physical-only model. Pass
-`preview["allocation"]` as the allocation keywords to `numerical_jobs.prepare`.
+The preview returns the original policy unchanged; no new task is needed for
+resource observation. Pass `preview["allocation"]` as the allocation keywords
+to `numerical_jobs.prepare` with the existing task. An explicit scientific
+policy change uses a fresh task and preserves original history and research
+inputs through the existing `numerical_program.prepare_task` API.
 The original request and preview stay available for inspection; neither is an
 admission token. C performs a fresh resource check on submission.
 
-The task-preparation CLI also accepts optional `--memory-bytes` for an
-explicitly supplied research memory allocation. The existing
-solver memory must fit it. This adds no physical lattice-contract field,
+The separate task-preparation CLI accepts optional `--memory-bytes` as a
+prior numerical memory-requirement estimate, not an execution ceiling. It
+does not require estimates in solver settings to fit inside that prior.
+This adds no physical lattice-contract field,
 portable machine configuration, runtime prediction or automatic scaling fit.
 
 ### Persistent numerical execution
@@ -2557,6 +2561,16 @@ portable machine configuration, runtime prediction or automatic scaling fit.
 Use one explicitly configured shared local pool for this host's numerical
 jobs. Pool capacity and per-job allocations are local operating choices;
 they do not enter the lattice contract or define a production size ceiling.
+Choose capacity from the execution machine's resources, applicable allocation
+limits and authorized use, leaving the system and other work the space they
+need. A dedicated production node need not retain the same spare capacity as
+a shared development machine; neither a fixed amount nor a fixed fraction of
+RAM is required. Keep this authorized capacity distinct from temporary free
+memory: competing work may delay a job without reducing its scientific scope.
+`LocalExecution.create` currently requires explicit thread and memory capacity.
+C observes host headroom at admission and reads the current pool configuration,
+but it does not automatically discover or increase the deployment's authorized
+capacity. Deployment configuration or its authorized caller supplies it.
 The preparer connects an ordinary numerical task to the pool. It creates
 no job until the numerical role selects and submits a plan:
 
@@ -2599,17 +2613,26 @@ For an ordinary research task, call `submit` with a selected plan and optional
 per-experiment allocation. Use `inspect`, `progress`, `control` and `collect`
 with that plan identifier; `inspect` without a plan lists the known jobs and
 resources. `guide` describes available operations without selecting research.
-The connection receipt's `threads` is the default for new jobs: an explicit
-`submit(..., threads=...)` replaces it, subject to the shared pool's capacity
-and reservations. The receipt's `memory_bytes` additionally bounds each job's
-memory request. A connection thread default is not a separate session ceiling;
-use the pool to limit the shared thread budget. Prepared job requests remain
+An explicitly supplied connection `threads` value is both the default and a
+ceiling for new jobs; `submit(..., threads=...)` may select a smaller allocation.
+An omitted connection value leaves thread selection to C or an explicit job
+request, subject to current pool capacity and reservations. An explicitly
+supplied connection `memory_bytes` value similarly bounds each job's memory
+request. Use the pool to limit aggregate concurrency. Prepared job requests remain
 immutable. These settings apply to the compute child's environment.
 A temporarily deferred submission stays `PREPARED` without a reservation or
-terminal result. It is not queued: end the pending session, then explicitly
-`submit` the same prepared job when resources permit. Reconnection and
-inspection alone never launch it. A request beyond the configured pool is a
-terminal `RESOURCE_REFUSED`; changing its allocation requires fresh preparation.
+terminal result. During an active numerical DSH run, the harness retries the
+same frozen request when the reason is temporary resource unavailability;
+C itself has no queue. Outside that harness, explicitly `submit` the same
+prepared job when resources permit. Reconnection and inspection alone never
+launch it. A request beyond the current pool capacity remains `PREPARED` with
+a requirements-review reason and no terminal result. Increasing authorized
+pool capacity permits later submission of the same request; explicitly supplied
+job memory ceilings still apply. Before dispatch, `submit(memory_bytes=...)`
+can revise the memory estimate, retaining the original scientific request and
+the estimate history. Revise an estimate only when supported by the calculation's
+requirements, not simply to fit currently free memory. Pool changes do not
+alter a dispatched job's interpreter, thread allocation or reservation.
 A session can end while computation
 continues. Relaunch into a fresh run root with the **same task and receipt**
 and `--numerical-context "$AUTOTQFT_WORK/previous-numerical-run"` to retain
@@ -2657,10 +2680,10 @@ For a standalone bounded command, use command-prefix assignments as in the
 reference example; for Python launchers, pass a separate `env` mapping. Avoid
 temporarily changing a shared launcher's `os.environ` or exporting thread
 settings for subsequent unrelated shell commands.
-The standalone ED entry checks that its explicit solver memory budget fits the
-C allocation. A resource preview preserves explicitly requested threads and
-memory; an allocation exceeding static capacity reports unavailable, while
-temporary pressure reports waiting without shrinking the requested allocation.
+Numerical memory priors are distinct from the C allocation. A resource preview
+preserves explicitly requested thread and memory ceilings and reports current
+admission readiness; submission retains above-capacity requirements for review
+and temporary pressure for later admission without shrinking the request.
 CPU load observations and admissible capacity are separate: a temporary busy sample alone does not reject a fixed
 allocation that fits the shared pool and usable logical CPUs.
 The DSH worker relays an explicitly supplied trusted allocation to short
@@ -3196,22 +3219,25 @@ an old directory nor successful export alone authorizes deletion. A results-only
 archive supports result reading, spectral analysis, comparison and feedback;
 it cannot repeat a measurement or initialize DMRG from an omitted state.
 
-### Memory budget and host safety
+<a id="memory-budget-and-host-safety"></a>
 
-Use approximately **32 GB** as the current local development/test budget for
-one complete heavy task and its worker tree. The **8 GiB** toy-machine profile
-is a preferred lightweight diagnostic, not an admission or automatic-stop limit.
-Small controlled overruns of the design budget are acceptable when memory
-growth and measured host headroom remain safe. Do not replace the old threshold
-with a mechanical kill at exactly 32 GB, or treat the budget as unlimited.
+### Memory estimates and host capacity
 
-The planned production research machine has approximately **1 TB of RAM**.
-This is deployment context, not a portable default or a per-job reservation.
-Production numerical planning uses the granted execution-node allocation and
-actual available memory, accounting for the complete solver/measurement path,
-concurrent jobs and overhead. Configure that allocation through the existing
-job-local resource inputs; do not increase local test budgets or encode this
-machine capacity in the lattice contract. Local budget exhaustion does not
+Keep machine capacities and spare-memory settings in local deployment
+configuration. There is no repository-wide RAM amount, spare-memory amount
+or reserved fraction. A shared development machine can leave more room for
+other work than a dedicated production node. Configure a production pool from
+the granted execution-node allocation and necessary system headroom, not by
+copying a development pool. A pool's capacity covers all concurrent task trees
+together; it is not a separate allowance for each task. The numerical agent
+plans against that stable authorized capacity; current availability determines
+when a selected calculation can start.
+
+Estimate the complete solver/measurement path and its peak simultaneous
+storage, with reasonable uncertainty margins. Estimates coordinate concurrent
+execution; they do not set scientific scope or runtime termination thresholds.
+Configure actual capacity through the existing local execution inputs without
+encoding hardware in the lattice contract. Local resource unavailability does not
 establish production infeasibility or reject a candidate. Before a production
 launch, reassess the complete workload against its actual allocation; local
 implementation tests need not reproduce the production size.
@@ -3224,7 +3250,8 @@ do not add speculative caches or trade substantial time for already-safe space.
 Track memory growth so a faster small case does not hide infeasible scaling.
 
 Record bytes and units explicitly: GB is decimal and GiB is binary. Distinguish
-the design budget, a comparison's optional performance target, and any actual
+the requirement estimate, authorized capacity, temporary availability,
+a comparison's optional performance target, and any actual
 host-protection stop. A safety stop needs a task-specific safety reason; a benchmark
 target does not supply one. Review the aggregate of concurrent task trees,
 OS/development needs, RSS trend and compression/swap pressure, not only one
@@ -3239,7 +3266,7 @@ excessive peak; a large virtual reservation alone is not physical exhaustion.
 Old 3/8/12-GiB experiments keep their original cost outcomes and immutable
 outputs. Those targets do not block current complete-chain qualification.
 Do not reuse a stopped experiment's launcher unchanged if it embeds such a
-limit; prepare the selected next run with its current explicit budget instead.
+limit; prepare the selected next run with its current authorized allocation instead.
 The retained ring/campaign CLIs default optional memory stops to zero (off);
 leave that contract intact rather than installing a new global watchdog.
 New bounded comparisons still declare their time budget and terminal question;

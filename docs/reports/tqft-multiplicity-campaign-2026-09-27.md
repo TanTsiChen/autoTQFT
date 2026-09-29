@@ -3088,6 +3088,50 @@ test named: n = 12 with Z2 x Z6 (predicted partner rank 16, overlap 8,
 multiplicity 3). Durable report: `partial-removal-report` v3, report
 v0003/0001.
 
+## Session 66 (2026-09-30): two models of the n = 8 bulk
+
+Run `tqft-mult-66-20260930-051938`, twelve executions in all twelve slots,
+exit 0; largest execution 791 s (a plaquette-loop pass at the operating
+guard), peak 3.8 GB; exact arithmetic only, no ED. Line 2's model of
+session 65's partial register removal: the register-8 string-net of the
+PROVED near-group C8 = Z2 x Z4 + 8 against the register-2 string-net of its
+PROVED rank-12 partner P12, both from the verified F.
+
+- **Sizes and plaquette certificates, PASSED in both models.** C8: theta
+  space 152, tube 336, centre 88 (diagonal commutator rank 64 on 152);
+  P12: theta 240, tube 704, centre 88 (rank 152 on 240). All 81 and 144
+  plaquette fusion identities; B^2 = B with trace = rank = 88 (23,104 and
+  57,600 projector entries); 635,501 and 1,280,657 pentagon entries
+  replayed. Both tube fields are exactly K = Q(zeta_24)(v) of degree 16;
+  sqrt d cancels.
+- **The register-2 hexagon, PASSED.** Boundary p0 six times, 12 admissible
+  states, 144 loop identities, 12 adjoint identities, Hermiticity and the
+  projector B_ij = d_i d_j / (48 + 16 sqrt 6) over Q(sqrt 6) of rank 1;
+  H = 1 - B of rank 11 with face-penalty gap 1 by projector identities; the
+  chosen boundary avoids the multiplicity-two channels, and no thermodynamic
+  gap is claimed.
+- **Pointed sector and idempotents.** Eight currents forming Z2 x Z4 with
+  q(g) = (-1)^a i^{b^2} for g = (a, b); 44 of 88 primitives over K: eight
+  a_g (dimension 1), eight b_g (1 + d), 28 c_{g,h} (2 + d), with twists
+  theta(a_g) = theta(b_g) = chi(g, g) and theta(c_{g,h}) = chi(g, h). Each
+  order-two current fixes 8 sectors (4 visible, 4 residual) and the
+  order-four currents fix none, the even-order fixed points Evans-Gannon
+  warned about; 14 current-action orbits.
+- **Vacua and the two routes, PASSED.** L_C8 = a_0 + b_0 + sum_{h != 0}
+  c_{0,h} (norm 9) and L_P12 = a_0 + b_0 + a_2 + b_2 + 2 c_{0,2} + c_{0,4}
+  + c_{0,6} + c_{2,4} + c_{2,6} (norm 12), overlap 6, all supported twists
+  1, the vectors of sessions 65 and 67; the P12 unit corner matches the
+  nine vacuum sectors in dimension, twist and multiplicity as a multiset.
+- **Gave up on the residual 44-way splitting**: the residual rotation has
+  exact order 48 and minimal-polynomial degree 16, and exact quadratic tests
+  exclude zeta_48 from K, so the splitting field has degree at least 32
+  over Q; S, T and the Verlinde maximum were not reached (session 67
+  obtained the dimension-twist inventory by a different route).
+
+Register trade in words: nine labels with an eight-dimensional R-R-R
+register against twelve labels with two-dimensional registers on the
+multiplicity-two channels only; no total Hilbert-space compression claim.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

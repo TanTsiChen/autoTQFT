@@ -537,7 +537,12 @@ PROVED) and its Morita partner through the unique isotropic order-2
 subgroup (rank 12, maximal multiplicity 2, 15,811 F, verification/0002,
 PROVED): the first partial register removal, 8 to 2, exactly as the law
 predicted before the computation; the bulk has centre dimension 88 and its
-floor is in [1, 2]. Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
+floor is in [1, 2]. Session 66 (line 2) built both string-nets of that bulk
+exactly (register-8: theta 152, tube 336; register-2: theta 240, tube 704;
+centre 88 in both, all plaquette identities, and a 12-state hexagon of the
+register-2 model with face gap 1), 44 of the 88 idempotents with their
+twists, and the two vacuum vectors; the residual splitting needs a field of
+degree at least 32. Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch
 identities on 45 states with projector rank 1 and face gap 1, the register-9

@@ -49,6 +49,15 @@ mathematics. This is scoped baseline receiving, not full G0/G1, a fresh model
 study, numerical requalification or reverse acceptance of the fixed theory
 delivery. The shared navigation-metadata defect below remains open.
 
+The subsequent [current-source integration qualification](docs/reports/theory-incremental-receiving-2026-09-24.md#current-source-integration-qualification--2026-09-29)
+passes ordinary **G0/G1 on `53b17679`** in **797.20 s**, maximum RSS
+**3,023,781,888 bytes**, zero swaps. This joins that baseline with the later
+causal-failure repair. Current-source readers also preserve the newly reported
+main-#98 episode, three check reports and five lattice archives before and
+after temporary-source retirement. That pointed control does not qualify high
+multiplicity or reverse acceptance of the later theory delivery. No full
+research campaign or M3 readiness is inferred from the gate.
+
 Previously, theory received main `5013dbf9` locally at **`14554e29`**.
 The [receiving record](docs/reports/theory-incremental-receiving-2026-09-24.md#theory-receives-main-99--2026-09-28)
 covers 267 passing affected controls, three optional skips and two original

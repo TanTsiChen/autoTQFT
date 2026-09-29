@@ -65,7 +65,7 @@ implementation or expanded the fixed cutoff. This is an unresolved usability
 finding, not a category/proof defect or a request to delete source provenance.
 
 The subsequent [complete cause-chain correction](method-development-loop-2026-09-17.md#complete-causal-failure-accounting--2026-09-29)
-is a separately scoped failure-feedback delta over `554e6747`: review
+at `780c1fce` is a separately scoped failure-feedback delta over `554e6747`: review
 `search/programs/validate.py` and its worker regression together. It removes a
 twelve-exception cutoff that can hide operational/domain causes or the actual
 stage. No category, receipt, result or method schema changes; existing exact
@@ -3497,3 +3497,59 @@ full-chain has received `4d964adc` and later theory changes. That reverse
 receiving and the finite owner-coordinated P1-R plan remain open. The scalar
 primary-N unification remains a qualified feasibility study, not a current
 high-multiplicity verification gap or an automatic next implementation.
+
+## Current-source integration qualification — 2026-09-29
+
+Selected source is **`53b17679`**, after the received main `b81dd3d2` and
+complete causal-failure correction `780c1fce`. The last ordinary fixed-candidate
+gate predates those changes. This unit checks the combined source using the
+unchanged ordinary `scripts/prepush_suites.sh`; it does not select the extended
+Worker/method suite, a model trial or another category campaign. Its sole
+worker and passive observer used `WORK/theory-current-gate.6yFi9ZBs`, with the
+qualified environment reused and one temporary clean source. **Ordinary G0/G1
+passes**, exit **0**, in **797.20 s**, maximum RSS **3,023,781,888 bytes**,
+zero swaps. This includes 37 selected Worker/method controls, 29 public
+category/physical/numerical joins and the fixed Julia scientific kernel.
+The script owns the complete selection; this is not every theory regression,
+an independent mathematical reproof or M3 qualification.
+
+The newly inspected full-chain report is available from Git at
+`18df0e31:docs/reports/fullchain-post98-e2e-2026-09-28.md`. That owner tested
+main `b81dd3d2` through ten real-agent invocations and a retained pointed
+rank-four category. Its explicit pause, insufficient-data and conditional
+physical conclusions remain distinct from category validity. It excludes
+later theory increments and is not a high-multiplicity qualification.
+
+On the current frozen theory source, the original public-reader values match
+the owner's retained `receiving.json`: one complete episode, three check
+reports and five lattice archives, spanning ten recorded roles. Python-level
+filesystem mutations and process launches are refused during the reads.
+Whole-process cost is **1.99 s**, peak RSS **286,998,528 bytes**, zero swaps;
+the reader body takes 1.084 s. No original data, model, check, numerical
+analysis or category proof is rewritten or recomputed. The driver and compact
+result are in the gate work root above; original evidence remains at
+`WORK/fullchain-post98-e2e-i68hz8pl`.
+
+This is current-source receiving of an original full-chain record, not the
+reverse acceptance of the fixed theory delivery. The `2263c376` cutoff and
+its explicitly named corrections are unchanged. Shared key pagination,
+owner-coordinated P1-R structure/scale, active-document semantic receiving and
+M3 remain open. No numerical implementation or other-owner worktree changes.
+
+After the worker was terminal, source/open-file checks found no remaining
+consumer. The owned **93 MiB** clean source, empty temporary directory and
+sole passive observer are retired. Source remains recoverable at `53b17679`;
+the shared environment and original evidence are untouched. The work root
+retains **84 KiB** of compressed gate log, launcher/status files and read
+controls. The same original episode and reports still reopen after retirement:
+**1.92 s** whole process, **285,753,344-byte** maximum RSS, zero swaps. No
+scientific worker or watcher from this unit remains active.
+
+The development checkpoint also stops duplicating the entire completed-work
+chronology: its 83 historical completion entries become the three latest
+completed units plus a pointer to the ledger/reports and the recoverable
+`53b17679` checkpoint. All 14 remaining entries, the goal and current selected
+unit are mechanically unchanged by that contraction. That edit reduces it
+from **91,229 to 18,362 bytes**, before this unit's final status update;
+this is reduced duplicate coordination text,
+not executable-source savings, removal of science or whole-P1-R completion.

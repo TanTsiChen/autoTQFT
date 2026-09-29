@@ -604,7 +604,7 @@ def propose(params, session):
                      "description": "Required only for stop. Research disposition, not a scientific verdict; explain the cause in reason."},
        "numerical_research": {"type": "object", "description": "Optional next physical question for continue or revise. Use the existing research packet: question, resources (flat names with kind=reference and text), and target_answers=not_supplied. Do not include category answers, target-aware interpretation or solver settings. Numerical research owns parameter points, sizes, methods and precision.",
                               "properties": {"question": TEXT, "resources": {"type": "object"},
-                                             "target_answers": {"const": "not_supplied"}},
+                                             "target_answers": {"type": "string", "enum": ["not_supplied"]}},
                               "required": ["question", "resources", "target_answers"], "additionalProperties": False},
        "reason": TEXT, "feedback_resources": {"type": "array", "minItems": 1,
                                               "uniqueItems": True, "items": TEXT}},

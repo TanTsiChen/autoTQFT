@@ -510,8 +510,12 @@ level-20 reverse and SU(3)_5^ad have register floor 2 by exact enumeration
 stacking a semion on SU(3)_5^ad gives the floor-1 bulk Z(C_0); a sufficient
 rigidity criterion (no nontrivial connected etale algebra) explains the
 modular cases, and SU(3)_9/Z3 with its E9 quantum subgroup is the costed
-next test. Session 56 (line 2) is building the 18-label register-free model
-of the Z9+9 partner.
+next test. Session 56 (line 2) built the 18-label register-free model of the
+Z9+9 partner up to its plaquette algebra and pointed sector (theta 405, tube
+1,539, centre 108; 324 loop identities; nine currents forming the cyclic Z9
+acting freely, which distinguishes this bulk from the folded stack) and
+stopped on a checkpoint defect before the idempotents, vacuum vector and
+hexagon certificates; session 59 resumes it.
 
 ### Repository contraction and scientific evidence
 

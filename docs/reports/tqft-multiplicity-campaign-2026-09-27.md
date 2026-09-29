@@ -2632,6 +2632,44 @@ exceptional quantum subgroups are known; the exact floors 2, 2, 2, 1 and the
 reusable Gram-floor sieve are the campaign's evidence, with no novelty or
 owner floor certificate claimed.
 
+## Session 56 (2026-09-30): the register-free model at multiplicity nine, first pass
+
+Run `tqft-mult-56-20260930-011735`, 4 of 12 slots, exit 0; largest execution
+573 s, peak 411 MB. Line 2's string-net of session 55's rank-18 partner D9 of
+the cyclic near-group Z9+9 (multiplicity-free, 36,989 F coordinates in a
+degree-48 field), the register-free twin of the ten-label multiplicity-nine
+model.
+
+- **Sizes and field, PASSED.** Theta space 405, tube algebra 1,539, centre
+  108 by exact commutator rank (1,431 = 1,134 + 297; 24,948 equations;
+  166,212 basis-centre commutators replayed). The 331 distinct tube constants
+  generate a degree-24 subfield Q(zeta_9, sqrt 13, v) of the degree-48 F
+  field, with no sqrt(d_R) component; the F reconstruction (36,989
+  coordinates), weighted Gram identities (16,038 blocks) and inverse-F
+  products (77,274 entries) were replayed exactly.
+- **Plaquette algebra, PASSED.** All 324 identities
+  B^s B^t = sum_u N_st^u B^u over 53,144,100 matrix positions; B^2 = B with
+  trace B = rank B = 108 on the 405-state theta space.
+- **Pointed sector, PASSED.** Nine dimension-one central objects forming Z9
+  with q(h) = zeta_9^{7 h^2} and b(h, k) = zeta_9^{5 h k}, trivial radical,
+  free action with twelve orbits of size nine (5,103 half-braiding checks).
+  This cyclic current group cannot contain Z3 x Z3, so the bulk of Z9+9 is not
+  the stack Z(H) x D(Z3) of the folded (Z3 x Z3) + 9: two verified
+  multiplicity-9 near-groups with the same dimensions and different bulks.
+- **Not reached.** Primitive idempotents (0 of 108), dimensions, twists, S,
+  T, the Verlinde maximum, the vacuum-multiplicity vector (rank sum 18
+  expected), the hexagon certificates of the 18-label Hamiltonian
+  H = sum_v (1 - A_v) + sum_p (1 - B_p), B_p = sum_x d_x B_p^x / D with
+  D = (117 + 27 sqrt 13)/2, and the register-9 sizes of Z9+9 itself. The
+  session stopped at slot 4 on a checkpoint defect (the oversized B matrix
+  had been omitted from the checkpoint that the continuation needed), an
+  implementation failure, not an algebraic one; it used no fifth slot.
+
+Relaunched as session 59 with the checkpoint lesson, the cheap vacuum-sector
+dimension test (the trivial-label tube subalgebra has dimension
+sum_a L_a^2 = rank of D9 = 18, no splitting needed), the hexagon certificates
+and the register-9 sizes as targets.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

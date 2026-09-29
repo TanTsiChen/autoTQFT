@@ -116,6 +116,7 @@ export default class AutotqftWorker extends Service {
           'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'BLIS_NUM_THREADS'].map(key => [key, executionThreads])),
       },
       ...this.config.program !== 'lattice-proposal' || process.env.AUTOTQFT_LATTICE_TASK === undefined ? {} : { AUTOTQFT_LATTICE_TASK: process.env.AUTOTQFT_LATTICE_TASK },
+      ...this.config.program !== 'lattice-proposal' || process.env.AUTOTQFT_RESUME_RUN === undefined ? {} : { AUTOTQFT_LATTICE_CONTEXT: process.env.AUTOTQFT_RESUME_RUN },
       ...this.config.program !== 'numerical-study' || process.env.AUTOTQFT_NUMERICAL_TASK === undefined ? {} : { AUTOTQFT_NUMERICAL_TASK: process.env.AUTOTQFT_NUMERICAL_TASK },
       ...this.config.program !== 'numerical-study' || process.env.AUTOTQFT_NUMERICAL_EXECUTION === undefined ? {} : { AUTOTQFT_NUMERICAL_EXECUTION: process.env.AUTOTQFT_NUMERICAL_EXECUTION },
       ...this.config.program !== 'numerical-study' || process.env.AUTOTQFT_NUMERICAL_CONTEXT === undefined ? {} : { AUTOTQFT_NUMERICAL_CONTEXT: process.env.AUTOTQFT_NUMERICAL_CONTEXT },

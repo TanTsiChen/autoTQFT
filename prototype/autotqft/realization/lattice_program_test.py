@@ -56,6 +56,46 @@ class LatticeProgramTest(unittest.TestCase):
                         if item["resource"].endswith("/output-action.json"))
         return json.loads(self.call("read", resource=resource, characters=200000)["text"])
 
+    def test_continuation_restores_original_resources_drafts_and_research_order(self):
+        from autotqft.realization.study_handoff import reopen_lattice_run
+        note = self.call("write", name="note.md", text="Unfinished construction, no phase claim.", freeze=True)
+        self.write("draft.txt", "Original unfinished calculation")
+        self.call("principle", title="Retained scoped question", note="note.md",
+                  claims=[dict(id="question", statement="Not established.", assumptions=[], scope="Control")],
+                  decision="propose", reason="Independent checking remains necessary.",
+                  sources=[note["retained"]["resource"]], feedback=[])
+        self.worker.ledger["errors"].append(dict(method="lattice-proposal.read", **{
+            "class": "invalid_request", "reason": "Earlier failed read remains recorded."}))
+        self.worker.checkpoint()
+        original = {p: p.read_bytes() for p in (self.root / "run").rglob("*") if p.is_file()}
+        first = self.worker
+        self.worker = Worker(self.root / "resumed", "lattice-proposal", self.task,
+                             lattice_context=self.root / "run")
+        self.assertEqual(self.call("read", resource="drafts/draft.txt")["text"], "Original unfinished calculation")
+        self.assertEqual(self.call("read", resource="research/0001/note.md")["text"], "Unfinished construction, no phase claim.")
+        self.assertEqual(self.worker.ledger, first.ledger)
+        self.assertEqual(len(self.worker.lattice_session.principles), 1)
+        next_note = self.call("write", name="next.md", text="Continued.", freeze=True)
+        self.assertEqual(next_note["retained"]["resource"], "research/0003/record.json")
+        self.worker.checkpoint()
+        self.assertEqual(len(reopen_lattice_run(self.root / "resumed")["research"]), 3)
+        self.assertEqual(original, {p: p.read_bytes() for p in original})
+
+    def test_continuation_refuses_changed_evidence_and_changed_task(self):
+        self.call("write", name="note.md", text="Original", freeze=True)
+        self.worker.checkpoint()
+        with self.assertRaisesRegex(ValueError, "separate output"):
+            Worker(self.root / "run" / "child", "lattice-proposal", self.task, lattice_context=self.root / "run")
+        manifest, inputs, _ = lattice_task.read_task(self.task)
+        files = {entry["name"]: (entry["kind"], inputs[entry["name"]]) for entry in manifest["files"]}
+        files["brief.md"] = ("brief", b"Different scientific task.")
+        lattice_task.freeze_task(self.root / "changed", role="lattice_proposer", files=files)
+        with self.assertRaisesRegex(ValueError, "original task"):
+            Worker(self.root / "different", "lattice-proposal", self.root / "changed", lattice_context=self.root / "run")
+        (self.root / "run/lattice/research/0001/note.md").write_text("Corrupted")
+        with self.assertRaisesRegex(ValueError, "Changed research artifact"):
+            Worker(self.root / "bad", "lattice-proposal", self.task, lattice_context=self.root / "run")
+
     def test_large_coordinate_keys_use_the_same_bounded_exact_pages(self):
         coordinates = {"coordinate-%05d" % i: {"exact": [i, "1/2"]} for i in range(9360)}
         written = self.write("coordinates.json", json.dumps({"F": coordinates}))

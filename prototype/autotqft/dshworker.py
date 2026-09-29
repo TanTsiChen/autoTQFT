@@ -57,7 +57,7 @@ def _git(*args):
 class Worker:
     def __init__(self, run_root, program, lattice_task=None, numerical_task=None, comparison_task=None,
                  numerical_execution=None, check_task=None, numerical_context=None,
-                 operator_roots=None, operator_briefs=None, operator_policies=None):
+                 operator_roots=None, operator_briefs=None, operator_policies=None, lattice_context=None):
         self.run_root = Path(run_root).absolute() if run_root else None
         self.program = program
         # Realization roles and the operator are never included in the category exploration union.
@@ -69,12 +69,13 @@ class Worker:
         self.ledger = {"program": program, "candidates": [], "validations": [], "errors": []}
         # Numerical startup must check its actual input/evidence owners before
         # creating an invocation directory; continuation may share another root.
-        if self.run_root is not None and program != "numerical-study":
+        if self.run_root is not None and program not in {"numerical-study", "lattice-proposal"}:
             self.run_root.mkdir(parents=True, exist_ok=True)
         if program == "lattice-proposal":
             from autotqft.realization.lattice_program import Session
-            self.lattice_session = Session(self.run_root, lattice_task)
+            self.lattice_session = Session(self.run_root, lattice_task, context=lattice_context)
             self.ledger["lattice_proposal"] = self.lattice_session.ledger
+            self.ledger["errors"] = self.lattice_session.previous_errors
         if program == "numerical-study":
             from autotqft.realization.numerical_program import Session
             self.numerical_session = Session(self.run_root, numerical_task, execution=numerical_execution,
@@ -264,7 +265,8 @@ def serve(stdin=sys.stdin, stdout=sys.stdout):
                     os.environ.get("AUTOTQFT_NUMERICAL_CONTEXT"),
                     os.environ.get("AUTOTQFT_OPERATOR_ROOTS"),
                     os.environ.get("AUTOTQFT_OPERATOR_BRIEFS"),
-                    os.environ.get("AUTOTQFT_OPERATOR_POLICIES"))
+                    os.environ.get("AUTOTQFT_OPERATOR_POLICIES"),
+                    os.environ.get("AUTOTQFT_LATTICE_CONTEXT"))
     for line in _frames(stdin):
         line = line.strip()
         if not line:

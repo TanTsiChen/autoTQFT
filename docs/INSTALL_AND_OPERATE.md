@@ -1844,6 +1844,21 @@ node integrations/dsh/packages/bundle/lib/launch.js \
 The launcher selects `autotqft-lattice`, with a fresh home/session, only the
 lattice skill and the tools declared by its worker. Do not pass category `--slots`,
 or `--allocation`. The retired `--s1-task` is rejected for every program.
+
+For a lattice proposer invocation interrupted by an inference/connection failure,
+use `--program lattice-proposal --resume-run <interrupted-run> --run-root <fresh-run>`
+with the same model, effort and route. Do not supply a new task message. The
+launcher uses the original task, checks retained records, restores drafts and
+resource names, and loads the native DSH session with its complete conversation
+and original session ID into a fresh private home. It preserves the failed run
+and records the continuation separately. Completed calculations are reused as
+retained research; no partial verifier or solver state is resumed and no new
+scientific authority follows. Changed inputs, corrupt evidence, a different
+role/model or a completed run cannot use this recovery path. A deliberate new
+scientific question still uses the existing research/feedback handoff instead.
+This entrypoint currently applies to lattice proposal only; numerical jobs
+retain their independent execution and continuation lifecycle.
+
 The worker snapshots task resources under
 `lattice/inputs`, edits only `lattice/drafts`, and freezes submissions under
 `lattice/revisions`. The catalogue reader also exposes submitted versions and

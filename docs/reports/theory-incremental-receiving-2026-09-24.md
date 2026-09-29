@@ -3178,6 +3178,10 @@ No new archive or source/environment/category copy is needed for review.
 Receive source, affected controls, retired declarations and required instructions
 together. Do not transfer the sender's checkpoint or ledger wholesale.
 Original proof roots are dependencies, not material to replace with new copies.
+The 2026-09-29 coordination response confirms no new theory receiving or joint
+P1-R plan yet: full-chain is reviewing numerical increments. Keep this fixed
+source and its named corrections pending; do not infer acceptance, repeatedly
+request the same answer, or block independent theory research on that wait.
 
 #### Receiving batches
 

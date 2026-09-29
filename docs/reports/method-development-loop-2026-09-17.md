@@ -2740,3 +2740,99 @@ file; the test-inclusive census is 451 /215,440. The gain is one consistent,
 usable read path, not source-count contraction or completion of the joint
 P1-R structure/scale plan. Receive the code and paging instructions together;
 the earlier fixed receiving cutoff is not silently enlarged.
+
+## Cocycle-induced braided symmetry in original D(A4) coordinates — 2026-09-29
+
+**Question and outcome.** Can the existing method/report/verification chain
+construct a braided symmetry beyond group-automorphism pullbacks, on the
+original complete rank-14/max-multiplicity-2 D(A4)? Yes: an untrusted Python
+method produces a full witness with **497 fusion-channel maps**, including
+all **23 two-dimensional channels** and units. The existing exact C7 owner
+accepts it against the original **62,317 F /539 R coordinates**. No production
+source, trusted mathematical predicate, schema or research framework is added.
+
+The construction uses a sign-valued normalized two-cocycle obtained from
+explicit lifts of A4 to SL(2,3). The literature motivation is the center
+transport of a tensorator in [Davydov, Section 2.4, pp. 7–9](https://arxiv.org/pdf/1312.7466v3)
+(`scientific-ref:Davydov_center_tensorator_transport@arxiv_1312_7466v3`).
+[Nikshych–Riepel, Section 8.3](https://arxiv.org/pdf/1309.5026v1) supplies the
+known A4 classification context
+(`scientific-ref:Nikshych_Riepel_A4_symmetry_context@arxiv_1309_5026v1`), not
+authority for the computed witness. This is a newly executable known-case
+construction in the repository, **not a new category or mathematical novelty**.
+
+For an input grade x, the local convention transports the action by
+`rho'(g)|x = beta(g,x) / beta(g*x*g^-1,g) * rho(g)|x`. Exact graded intertwiners
+and the tensorator then transport every original binary splitting basis;
+the existing matrix witness checker sees complete F/R, not character data
+or a family name. The result fixes all electric simple objects and swaps
+`3:0 <-> 3:1` and `3:2 <-> 3:3`. Its object permutation is involutive; a
+coherent C2 action for this new witness is **not** claimed.
+
+Three confined method experiments exercise the actual Worker interface:
+
+- A malformed cochain yields `implementation_failure`, with no candidate
+  or negative category proof.
+- The full valid report yields `EQUIVALENT` through C7 in **25.150 s**.
+- Scaling selected multiplicity-two witness blocks by two preserves their
+  invertibility but breaks an F equation. C7 returns `unresolved` with
+  `WITNESS_REPLAY_FAILED` and the specific failed equation. This rejects
+  the supplied witness, not the category or the existence of another witness.
+  The comparison takes **20.389 s**.
+
+Method times are **0.996 /1.138 /1.132 s**; the whole qualification process
+takes **53.77 s**, maximum RSS **2,211,610,624 bytes**, zero swaps. These are
+complete-path observations, not a speedup benchmark. Feedback still labels
+reports untrusted; the worker creates no new category or validation record.
+
+An independent finite-integer driver checks all **144 cochain values**, 24
+unit conditions, and all **1,728 equations each** for the two-cocycle, action
+law and tensorator equivariance. An asymmetric commuting pair proves this
+cochain is not a coboundary. Substituting the commuting-pair shortcut
+`beta(g,x)/beta(x,g)` into the full noncommuting action instead fails **672**
+action equations. This is a local convention/adaptation check, not an
+external-paper error claim or independent reproof of the entire category.
+
+A second finite check tries all **144 images of a verified generating pair**,
+obtains all **24 group automorphisms**, and checks their complete multiplication
+tables. Original exact graded traces give only **two group-induced object
+permutations**; neither is the new permutation. A concrete trace mismatch
+is retained for every automorphism. This exclusion takes **1.42 s** and
+**151,633,920-byte RSS**, with zero swaps. It does not enumerate all braided
+autoequivalences or construct their coherence data.
+
+The original complete source and relabelled-target proofs are reopened, not
+recomputed or copied. A separate read-only join checks that the source is
+exactly the retained parent and that every target N/F/R value is its stated
+relabeling. Final positive-pair and nonterminal-diagnostic reads run with
+subprocess creation refused. An initial post-cleanup probe omitted the retained
+roots and then selected the positive-proof reader for a failed witness; both
+were correctly refused. The corrected probe uses the existing authorized
+roots and failure view, without changing production readers or proof rules.
+All **74 original files** remain byte-identical. The ordinary finite report,
+typed-failure and pair-evidence paths suffice; experimental checks cannot
+approve themselves or relax acceptance.
+
+Conclude this finite question. Its gain over another scalar micro-optimization
+or repeated finite partition is an executable cohomological construction on
+genuine multiplicities through existing tools. It does not make full D(A4)
+symmetry classification, gauging this action, larger parameters or another
+model trial the next release prerequisite. The current source census remains
+**451 /215,421**, and the source-backed joint P1-R gaps remain open. There is
+no new receiving commit: full-chain is reviewing numerical increments, so
+the answered coordination question does not block independent theory work.
+The fixed theory receiving cutoff remains unchanged.
+
+Evidence and experiment source are under `WORK/theory-cocycle-symmetry.jyum3NMn`:
+`summary.json`, `cocycle-check.json`, `automorphism-check.json`,
+`evidence-join.json`, `closeout-read.json`, the registered method, controls and
+complete C7 records. After terminal and open-file checks, the owned **93 MiB**
+expanded source, empty temporary directory and passive observer were removed;
+**432 KiB** remains. The final read passes after that cleanup. Scientific
+reference validation (**77 dependencies**), **20 privacy controls**, scoped
+privacy, task-ledger and diff checks pass; the new local report links were
+reviewed against their actual targets.
+
+The production source is recoverable from `fbe5d855`; the original proofs
+remain at their existing locations. No remote publication, full G0/G1,
+independent receiving, whole P1-A/P1-R or M3 completion is claimed.

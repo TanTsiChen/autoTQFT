@@ -619,3 +619,19 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Sections 1--3, especially the clause-ID/antecedent explanation, native CaDiCaL LRAT construction, and Lrat-Trim checker/trimmer architecture.
 - **Repository role:** supports the replaceable native-LRAT producer/reference-checker architecture. The default machine-local tool provenance is separately pinned to CaDiCaL `rel-1.9.5` commit `146207318796f094dcded87349a64f0c6927309e` and Lrat-Trim `rel-0.2.0` commit `80f22c57fb2d74cb72210f5b334a1ffe2160a628`.
 - **Applicability:** both third-party programs are untrusted evidence tools. Lrat-Trim supplies a development reference replay, not sole authority; only the final exact trace replayed against the independently reconstructed autoTQFT proposition can contribute to the required assurance level.
+
+### `Davydov_center_tensorator_transport@arxiv_1312_7466v3`
+
+- **Source:** Alexei Davydov, [*Bogomolov multiplier, double class-preserving automorphisms and modular invariants for orbifolds*](https://arxiv.org/pdf/1312.7466v3).
+- **Pin:** arXiv:1312.7466v3.
+- **Locator:** Section 2.2 and Section 2.4, pp. 7–9, particularly the center-transport diagram preceding (8) and the commuting-pair characters in Remark 2.11.
+- **Repository role:** motivates cocycle-induced braided autoequivalence witnesses from exact graded modules and original fusion bases.
+- **Applicability:** the local sign-valued two-cocycle and conjugated-grade group action are checked on every finite input. The transported full F/R witness, not the paper or character matching, supplies acceptance. A commuting-pair character formula is not used as an unchecked action on noncommuting grades. No general symmetry classification or gauging is supplied.
+
+### `Nikshych_Riepel_A4_symmetry_context@arxiv_1309_5026v1`
+
+- **Source:** Dmitri Nikshych and Brianna Riepel, [*Categorical Lagrangian Grassmannians and Brauer-Picard groups of pointed fusion categories*](https://arxiv.org/pdf/1309.5026v1).
+- **Pin:** arXiv:1309.5026v1.
+- **Locator:** Section 8.3, pp. 14–15, including (37); the center interpretation is (1).
+- **Repository role:** identifies A4 cocycle symmetries as known mathematical context, not a newly discovered category or classification.
+- **Applicability:** the local study does not implement the full classified group. Its noncoboundary witness and exclusion of group-induced object actions are separate finite exact checks; complete original-gauge tensorators still require the existing F/R verifier.

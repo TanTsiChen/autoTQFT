@@ -542,7 +542,12 @@ exactly (register-8: theta 152, tube 336; register-2: theta 240, tube 704;
 centre 88 in both, all plaquette identities, and a 12-state hexagon of the
 register-2 model with face gap 1), 44 of the 88 idempotents with their
 twists, and the two vacuum vectors; the residual splitting needs a field of
-degree at least 32. Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
+degree at least 32. Session 67 (line 1) then proved from the bulk's own
+centre that the floor is exactly 2: the twist-one support of 17 sectors
+carries exactly five Lagrangian vectors, four forcing multiplicity 8 and
+the rank-12 partner vector bounded below by 2 through an exact
+packet-square identity, so the square-free law holds at n = 8 with an
+exact floor. Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch
 identities on 45 states with projector rank 1 and face gap 1, the register-9

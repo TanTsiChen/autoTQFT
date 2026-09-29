@@ -1781,10 +1781,12 @@ Z9+9 partner with its vacuum-sector, hexagon and register-9 certificates
 completely with a 27-sector two-route match (session 64); registers under
 stacking gave one strict drop (the Z3+3 mirror bilayer, session 61) and no
 ancilla absorption; the square-free law (session 63) produced the PROVED
-even near-group Z2 x Z4 + 8 whose isotropic-Z2 partner is under
-validation (session 65) as the first partial register removal. Next: the
-partial-removal verdict at n = 8, then n = 12 or 16, each recorded before
-launch. Ending condition: a survivor whose novelty passes the
+even near-group Z2 x Z4 + 8 and its PROVED isotropic-Z2 partner of
+multiplicity 2 (session 65), the first partial register removal, with
+the exact floor 2 of that bulk from its own centre (session 67) and both
+of its string-nets (session 66). Next: n = 12 (session 68, predicted
+floor 3), the modular data of the n = 8 bulk (line 2), then n = 16, each
+recorded before launch. Ending condition: a survivor whose novelty passes the
 operator's literature check and whose reach is measured on at least one
 verified category, or the user's redirection. A deck that returns only known
 or reducing cards is evidence about the closure K, not a reason to redraw the

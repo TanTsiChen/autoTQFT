@@ -3132,6 +3132,59 @@ Register trade in words: nine labels with an eight-dimensional R-R-R
 register against twelve labels with two-dimensional registers on the
 multiplicity-two channels only; no total Hilbert-space compression claim.
 
+## Session 67 (2026-09-30): the exact floor of the n = 8 bulk is 2
+
+Run `tqft-mult-67-20260930-051938`, fourteen executions in all fourteen
+slots, exit 0; largest execution 795 s (residual splitting at the operating
+guard), peak 0.32 GB; exact arithmetic only. The floor of Z(C8) for the
+PROVED near-group C8 = Z2 x Z4 + 8, computed from the bulk's own centre,
+with the prediction (floor 2, the square-free part of 8) frozen before the
+computation.
+
+- **The centre from the verified F.** Theta 152, tube 336, centre 88
+  (commutator rank 64 on 152 diagonal coordinates); tube constants generate
+  Q(zeta_24, v) of degree 16, twists in Q(zeta_48) of degree 16. 52
+  reconstructible primitive supports (44 group-endpoint primitives by small
+  corners plus eight rank-one rotation blocks), a rank-36 degenerate
+  residual that hit the arithmetic and time guards (not a demonstrated
+  field impossibility). Eight currents forming Z2 x Z4 with theta_g =
+  chi(g, g), each order-two current fixing four unordered-pair sectors.
+  The complete dimension-twist spectrum: dimension 1 and 1 + d, eight each
+  (two at each of k = 0, 12, 24, 36 for theta = zeta_48^k); dimension
+  2 + d, 28 (13, 3, 9, 3 at those exponents); dimension d, 44 (multiplicity
+  two at k = 3, 8, 9, 20, 27, 30, 32, 33, 42, 44 and four at 11, 14, 17,
+  26, 35, 41). Both Gauss sums 48 + 16 sqrt 6; dimension exhaustion; dim C8
+  = 8 + d^2 = 48 + 16 sqrt 6.
+- **The complete enumeration.** Twist-one support 17, affine dimension 3,
+  1,331 bounded lattice assignments, exactly **five** necessary vectors:
+  the C8 vacuum (rank sum 9, forced maximum 8); the subgroup <(1, 0)>,
+  also the cyclic <(0, 1)> (9, 8); P12 through <(0, 2)> (12, at least 2,
+  2 attained), transported exactly with vacuum overlap 6; <(1, 2)>, also
+  the cyclic <(1, 1)> (9, 8); the full group twisted by the 2-cocycle
+  mu((a, b), (c, e)) = (-1)^{ae} (9, 8). There is one isotropic order-two
+  subgroup, not two; the non-isotropic order-four subgroups still yield
+  full-centre vectors (the cyclic Z4 a rank-9 one, the Klein subgroup the
+  same rank-12 vector). The two-vector guess of the brief fails.
+- **The floor.** Multiplicity 1 is excluded: four vectors force near-group
+  rings of maximum 8; for the rank-12 vector, adjunction gives a positive
+  object Q = X + Y with distinct simples and the exact identity Q^2 =
+  2 (g_0 + g_1 + g_2 + g_3) + 8 Q, and the coefficient 8 on X is a sum of
+  four fusion coefficients, so one is at least 2; the PROVED P12 attains 2.
+  **m_ess(Z(C8)) = 2**, a tube-derived research certificate.
+- **Scope.** Exact S columns for all 17 twist-one sectors with the residual
+  rows encoded algebraically, 289 column-orthogonality checks, 4,913
+  integral twist-one Verlinde triples with maximum 2; the full Verlinde
+  maximum stays in [2, 10] and the full S^2 and ST checks are uncomputed;
+  the mirror-bilayer floor is at most 4 through P12 x P12^op.
+
+The square-free prediction survives at n = 8 with an exact floor; the
+refined search must include subgroups, cocycles and projective register
+actions, not subgroup order alone. Sharpest next test named: n = 12
+(predicted floor 3; tube 744, centre 180 expected, about 4.45 times the
+compatible products), parent construction separate; n = 16 predicts 1 but
+needs substantially more streaming. Durable report:
+`eight-floor-final-report` v1, report v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

@@ -152,6 +152,10 @@ remain scheduling requirements with headroom, not scientific admission or
 termination criteria. All 125 affected observable and charge/momentum tests
 and 190 numerical-program/job consumer tests pass, including a many-charge
 Bell-pair control with independent cut entropies and real retained ED/MPS jobs.
+An additional actual C submission on clean `999e00a4` estimates 424 MB before
+execution, reserves 503 MB, collects the unchanged entropy result and reopens
+the completed study. The direct-process estimate above includes its larger
+observed resident overhead; neither figure is a fixed per-model requirement.
 
 The frozen test source and independent output roots allow further focused
 development while a research invocation runs. Operational interruptions use
@@ -175,3 +179,35 @@ Evidence and temporary material are owned by this numerical work unit under
 `WORK/numerical-finite-topology-54cx36lg`. The qualified environment and original
 scientific owners are reused; no second scientific-state archive is required
 for an agent invocation or an interpretation-only continuation.
+
+## Fresh campaign launch
+
+All four pinned Hu physical definitions and the two gapped Ising controls now
+have independent fresh invocations on clean immutable `999e00a4`. They share
+the unprescribed question and the identical installed numerical role. Only
+the Hamiltonian, physical conditions such as filling, and execution capacity
+enter their input catalogues. No benchmark names, target answers, prior
+analyses, numerical states or evaluator results are supplied. The operational
+solve allowance is deliberately generous rather than a scientific stopping
+rule. Actual calculation threads and memory share the existing C pool.
+
+Initialization review confirms all six workers are active and begin with
+small ED. The three non-exact examples use the declared particle sectors;
+observed spectra motivate subsequent sizes and geometry comparisons. Real
+C jobs complete and collect, while competing work waits for resources.
+Corrected invalid reads and one inconsistent low-energy request remain in
+the original records. This establishes startup and early research behavior,
+not scientific acceptance. Frozen source and individual outputs live under
+`WORK/numerical-six-model-xvwm3d2m`; actual agent decisions, logs and C states
+require continued review. The old independent overlap-cost reference remains
+queued without a reservation and is not a prerequisite for these studies.
+
+Completed focused-invocation runtime caches have been removed after checking
+for open consumers, and both original studies still reopen. Their scientific
+states, failed attempts, logs, actual source and qualified environment remain
+available for receiving. The new campaign reuses that environment and keeps
+development in the separate numerical worktree. A package-manager build
+wrapper initially tried to refresh the reused modules; it refused to remove
+the shared modules. Calling the qualified TypeScript compiler directly
+completed the build before any research launch, without creating another
+environment.

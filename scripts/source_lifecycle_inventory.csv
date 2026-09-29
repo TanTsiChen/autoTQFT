@@ -149,6 +149,7 @@ prototype/autotqft/realization/numerical_precision.py,live-core
 prototype/autotqft/realization/numerical_precision_test.py,claim-scoped
 prototype/autotqft/realization/numerical_program.py,live-core
 prototype/autotqft/realization/numerical_program_test.py,claim-scoped
+prototype/autotqft/realization/numerical_storage.py,live-core
 prototype/autotqft/realization/observables.py,live-core
 prototype/autotqft/realization/observables_test.py,claim-scoped
 prototype/autotqft/realization/operator_program.py,live-core

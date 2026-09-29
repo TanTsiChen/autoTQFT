@@ -20,6 +20,11 @@ below. Do not substitute a later branch HEAD without selecting its actual
 delta and qualification. This cutoff is a human-readable delivery boundary,
 not a new runtime source/version lock.
 
+The later [theory receipt of main #98](#theory-receives-main-98--2026-09-29)
+updates the local shared baseline to `b81dd3d2`. It does not change this fixed
+outbound candidate, establish reverse acceptance or request adoption of every
+intervening theory commit.
+
 Before closing this receiving, include the scoped
 [ordinary-failure stage correction](method-development-loop-2026-09-17.md#ordinary-failure-stage-preservation--2026-09-29)
 at `df0eb29d` and its [gate-consumer correction](method-development-loop-2026-09-17.md#gate-consumer-correction)
@@ -3356,6 +3361,77 @@ the existing comparison and replay owners. This adds scoped scientific
 evidence, not an implementation dependency or another receiving gate. The
 complete original category records, physical limits and global identity
 status remain unchanged; do not substitute this pair relation for novelty.
+
+## Theory receives main #98 — 2026-09-29
+
+Receive published main **`b81dd3d2`** into theory **`10d7c410`**. PR #98 merges
+the numerical state-lifecycle work; it does not add a category algorithm.
+The reviewed combined source preserves the later theory methods, exact
+verification, retained evidence and category/task/worker entry points. The
+new `realization/numerical_storage.py` owns numerical locations, optional-state
+retention and writer/checkpoint lifetime, not theory evidence or acceptance.
+Full-chain's [receiving report](numerical-storage-root-cause-receiving-2026-09-28.md)
+records its numerical and research-workflow qualification. This theory review
+does not repeat or broaden those scientific claims.
+
+Only the task checkpoint and append-only ledger conflict. Keep the theory
+checkpoint; receive all **22** incoming task events through the existing
+`task_ledger.py` writer at sequences **3,667–3,688**. All **3,666** preceding
+local events remain byte-identical; replayed payloads retain their fields apart
+from local sequence numbering. The receiving note follows separately. Neither
+other-owner worktrees nor their unpublished changes are adopted or modified.
+
+The affected combined-source checks are:
+
+- **108 Python tests pass**, without skips, across `category_input`,
+  `category_handoff`, `lattice_program` and `search.presented`: 71.859 s test
+  time, **72.73 s whole process**, maximum RSS **1,850,818,560 bytes**, zero swaps.
+  These include complete matrix and recorded group/module/basis consumers;
+  they are not a fresh high-rank campaign.
+- **Three selected `study_handoff` tests pass**, 0.313 s test time:
+  results-only numerical exports still reach comparison/feedback, a proposal
+  keeps its original category reference, and selective comparison reads retain
+  original resources. The category fixture in these three controls is mocked;
+  actual category evidence is checked independently below.
+- TypeScript builds, and **three actual DSH/bundle/worker scripted controls
+  pass** in 6.66 s: complete proof retention, accounted-turn disposal and small
+  category execution while heavier tools remain available. The other 29 tests
+  in that file were deselected, not executed. No live LLM call is claimed.
+- Original **D(A4), rank 14/max-2**, and **A2 Galois, rank 7/max-2**, each reopen
+  their complete result, positive proof and adverse proof. The complete result
+  and proof-only input independently reach task preparation and the actual
+  worker. Full task values equal the public view; exact 2-by-2 R queries retain
+  the original gauge. Source parameters remain present for the result and
+  absent for proof-only input; identity remains `not_computed`. Negative
+  executions stay `DISPROVED` and are refused as positive category input.
+  All **38 observed original files** remain byte-identical. Subprocess and
+  fresh-verification entry points are forbidden by the probe. Whole process
+  **4.85 s**, maximum RSS **498,958,336 bytes**, zero swaps.
+
+Two local probe/setup corrections are not production defects. The package
+manager initially refused its automatic dependency-directory purge without a
+TTY; the successful run invokes the already installed TypeScript and Vitest
+directly, without reinstalling the shared environment. The first original-read
+probe compared the whole worker envelope to its mathematical slice; correcting
+the probe to check all mathematical fields and the separate resource/byte-count
+metadata succeeds. No repository implementation was changed for either case.
+
+The same shared `resource_read.text_page` still emits unpaged dictionary keys;
+the [earlier reproduction](p1r-release-target-review-2026-09-21.md#public-input-layout-and-unpaged-navigation-metadata--2026-09-29)
+and full-chain-owned repair boundary remain applicable. This receiving does
+not fix it, change the public category layout or expand the fixed theory
+candidate `2263c376` plus its declared `df0eb29d`/`6dd38bbc` follow-through.
+Full-chain acceptance of that theory delivery remains a distinct open claim.
+
+Retain the small drivers and logs under `WORK/theory-pr98-receiving.TNJhgvzu`;
+disposable task/worker inputs are removed on exit. No frozen checkout,
+environment copy or new long-running calculation is created. Executable
+inventory is **451 files /215,221 lines**, including tests: 176 live-core,
+274 claim-scoped and one historical source. The numerical delivery adds one
+source and 2,749 lines relative to the preceding theory head; it is not a
+theory contraction or proof of the missing whole-repository structural plan.
+This is local affected receiving, not full G0/G1, M3 readiness, remote
+publication or qualification of every numerical operation.
 
 ## Theory receives main #99 — 2026-09-28
 

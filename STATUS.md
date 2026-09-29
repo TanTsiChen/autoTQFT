@@ -39,8 +39,17 @@ the [roadmap](docs/ROADMAP.md#sustained-execution-and-self-review) owns next wor
 
 ## Current code state
 
-The shared published baseline is main `5013dbf9` (PR #99 after PR #97).
-Theory receives it locally at **`14554e29`**, preserving its later implementation.
+The shared published baseline is main **`b81dd3d2`** (PR #98, after #99/#97).
+The [theory receiving review](docs/reports/theory-incremental-receiving-2026-09-24.md#theory-receives-main-98--2026-09-29)
+combines it with `10d7c410` without changing category predicates or taking over
+numerical implementation. All 111 selected Python controls and three actual
+DSH launcher controls pass. Original rank-14/max-2 D(A4) and rank-7/max-2 A2
+Galois category/proof consumers preserve all 38 observed files without new
+mathematics. This is scoped baseline receiving, not full G0/G1, a fresh model
+study, numerical requalification or reverse acceptance of the fixed theory
+delivery. The shared navigation-metadata defect below remains open.
+
+Previously, theory received main `5013dbf9` locally at **`14554e29`**.
 The [receiving record](docs/reports/theory-incremental-receiving-2026-09-24.md#theory-receives-main-99--2026-09-28)
 covers 267 passing affected controls, three optional skips and two original
 complete rank-14/max-2 category consumers. A stale confinement assertion now
@@ -123,8 +132,9 @@ The [bounded theory storage review](docs/reports/p1r-release-target-review-2026-
 finds no read-side writes in the selected complete D(A4) path. Actual task/role
 copies and category JSON formatting costs are returned to the full-chain S4
 owner. PR #95 was closed without merging; the separately prepared PR #99 is
-now received at the scope above. This does not adopt every earlier #95 change
-or the separate numerical lifecycle work. The
+now received at its recorded scope; the separate #98 numerical lifecycle
+delivery is received at the current baseline above. Neither adopts every
+earlier #95 change or an owner's uncommitted work. The
 [earlier shared-file review](docs/reports/theory-incremental-receiving-2026-09-24.md#shared-storage-repair-boundary)
 remains historical context, not a pending #95 merge. Original scientific data
 are unchanged; this is not a whole-storage audit.
@@ -177,8 +187,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **450 executable sources /212,472 lines**, including
-tests, against **300 /120,000**. The outstanding **150-file /92,472-line** gap has no
+The current census is **451 executable sources /215,221 lines**, including
+tests, against **300 /120,000**. The outstanding **151-file /95,221-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;
@@ -749,6 +759,19 @@ numerical semantics and their direct consumers; C remains a small durable
 job/resource-estimation tool. Runtime scientific roles retain their separate inputs and
 authority. The two PR #53 follow-ups below have numerical implementation and
 full-chain receiving owners; unrelated theory and lattice research can continue.
+
+The [numerical result/state lifecycle](docs/reports/numerical-state-lifecycle-2026-09-28.md)
+now keeps one owner for unfinished research and exports complete scientific
+results with explicitly selected ED/MPS states. Occupied continuations and
+missing retained evidence are refused; results-only archives remain readable
+by comparison and feedback. [Full-chain receiving](docs/reports/numerical-storage-root-cause-receiving-2026-09-28.md)
+combines the delivery with main's original-evidence protection: 444 Python
+controls, three independent lifecycle probes and nine actual scripted
+DSH/Worker/C controls pass. Archived results remain usable after completed
+producers retire; pending jobs retain their original execution dependencies.
+This is the numerical replacement for closed, unmerged PR #95.
+It does not complete autonomous benchmark qualification or the numerical
+first-release goal.
 
 Complete public category outputs, optional N-derived construction context and
 separately checked physical interpretation reach the lattice proposer. The

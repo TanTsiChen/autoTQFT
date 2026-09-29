@@ -81,6 +81,56 @@ def comparison_args(worker=None):
 
 
 class StudyHandoffTest(unittest.TestCase):
+    def test_comparison_preparation_preserves_a_continued_numerical_owner(self):
+        from autotqft.realization import numerical_storage as storage
+        initial = Worker(self.root/'initial-study', 'numerical-study', numerical_task=self.root/'numerical-input')
+        self.addCleanup(initial.close)
+        key = initial.dispatch('numerical-study.create_experiment', {
+            'shape': [1, 1], 'reason': 'Complete finite spectrum for the handoff control.'})['experiment_id']
+        self.assertEqual(initial.dispatch('numerical-study.run', {'experiment_id': key})['status'], 'computed')
+        initial.checkpoint()
+        initial.close()
+        continued = Worker(self.root/'continued-study', 'numerical-study',
+            numerical_task=self.root/'numerical-input', numerical_context=initial.run_root)
+        self.addCleanup(continued.close)
+        continued.dispatch('numerical-study.analyze', {
+            'observations': 'One actual finite spectrum.', 'limitations': 'No phase inference.',
+            'next_questions': 'A separately prepared comparison.'})
+        continued.checkpoint()
+        physical = continued.numerical_session.document
+        expected = handoff.reopen_numerical(continued.run_root, physical)
+        for parent in (initial.run_root, storage.study_root(continued.run_root)):
+            bad = parent/'runs/comparison-input'
+            with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                handoff.prepare_comparison_task(bad, proposal_run=self.root/'proposal', revision='r0001',
+                    category_root=self.root/'category', numerical_run=continued.run_root)
+            self.assertFalse(bad.exists())
+        comparison = self.quantity_worker(numerical_run=continued.run_root)
+        comparison.dispatch('target-comparison.assess', comparison_args(comparison))
+        comparison.checkpoint()
+        handoff.reopen_comparison(comparison.run_root)
+        self.assertEqual(handoff.reopen_numerical(continued.run_root, physical), expected)
+
+    def test_results_only_numerical_archive_reaches_comparison_and_feedback(self):
+        physical = self.numerical.numerical_session.document
+        expected = handoff.reopen_numerical(self.numerical.run_root, physical)
+        archive = self.root/'numerical-results'
+        handoff.export_numerical(self.numerical.run_root, archive, physical, retain_states=[])
+        self.assertFalse(list(archive.rglob('*.npz')) + list(archive.rglob('*.h5')))
+        self.numerical.close()
+        hidden = self.root/'original-not-at-its-old-location'
+        self.numerical.run_root.rename(hidden)
+        comparison = self.quantity_worker(numerical_run=archive)
+        comparison.dispatch('target-comparison.assess', comparison_args(comparison))
+        comparison.checkpoint()
+        handoff.reopen_comparison(comparison.run_root)
+        handoff.prepare_feedback_task(self.root/'results-feedback', comparison_run=comparison.run_root)
+        author = Worker(self.root/'results-author', 'lattice-proposal', lattice_task=self.root/'results-feedback')
+        self.addCleanup(author.close)
+        guidance = author.dispatch('lattice-proposal.describe', {})['response_guidance']
+        self.assertIn('inputs/comparison.json', guidance['previous']['feedback_resources'])
+        self.assertEqual(handoff.reopen_numerical(archive, physical), expected)
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -1229,6 +1279,27 @@ class StudyHandoffTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "freeze"):
             self.prepare()
 
+    def test_checked_reader_keeps_bindings_distinct_and_does_not_survive_an_operation(self):
+        from autotqft.realization.resource_read import checked_reader
+        path = self.root/'owned-evidence.json'
+        raw = b'{"value": 1}\n'
+        path.write_bytes(raw)
+        expected = binding(raw)
+        read = checked_reader()
+        self.assertEqual(read(self.root, path.name, expected), raw)
+        self.assertIsNone(read(self.root, path.name, expected, check_only=True))
+        with self.assertRaisesRegex(ValueError, 'Changed research'):
+            read(self.root, path.name, binding(b'{"value": 2}\n'), check_only=True)
+        with self.assertRaisesRegex(ValueError, 'Invalid artifact'):
+            read(self.root, 'folder/../'+path.name, expected, check_only=True)
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, 'Missing research'):
+            read(self.root, path.name, expected, check_only=True)
+        # A separate consumer must see intervening corruption, never an old cache.
+        path.write_bytes(b'{"value": 2}\n')
+        with self.assertRaisesRegex(ValueError, 'Changed research'):
+            checked_reader()(self.root, path.name, expected, check_only=True)
+
     def test_changed_target_and_reference_escape_are_refused(self):
         with patch.object(handoff, "export_category_input", return_value={"another": "category"}):
             with self.assertRaisesRegex(ValueError, "target"):
@@ -1252,6 +1323,71 @@ class StudyHandoffTest(unittest.TestCase):
 
 
 class EpisodeHandoffTest(unittest.TestCase):
+    def test_initial_and_followup_tasks_protect_a_shared_numerical_owner(self):
+        task = self.root/'numerical-input'
+        initial = Worker(self.root/'episode-initial', 'numerical-study', numerical_task=task)
+        self.addCleanup(initial.close)
+        key = initial.dispatch('numerical-study.create_experiment', {
+            'shape': [1, 1], 'reason': 'An actual finite result for follow-up isolation.'})['experiment_id']
+        self.assertEqual(initial.dispatch('numerical-study.run', {'experiment_id': key})['status'], 'computed')
+        initial.checkpoint()
+        initial.close()
+        continued = Worker(self.root/'episode-continued', 'numerical-study', numerical_task=task,
+                           numerical_context=initial.run_root)
+        self.addCleanup(continued.close)
+        continued.dispatch('numerical-study.analyze', {'observations': 'A finite computed spectrum.',
+            'limitations': 'No thermodynamic phase inference.', 'next_questions': 'Check a separate follow-up.'})
+        continued.checkpoint()
+        self.sources['numerical_run'] = continued.run_root
+        self.compare_and_respond('continued', 'continue')
+        physical = continued.numerical_session.document
+        expected = handoff.reopen_numerical(continued.run_root, physical)
+        options = dict(policy=continued.numerical_session.policy,
+            category_run=self.sources['category_run'], validation=1,
+            proposal_run=self.sources['proposal_run'], revision=self.sources['revision'],
+            checks=self.sources['checks'], previous_numerical_run=continued.run_root)
+        request = {'sources': self.sources, 'policy': continued.numerical_session.policy, 'max_rounds': 1}
+        launch = lambda *_: self.fail('Reject the root before launching a role.')
+        for parent in (initial.run_root, continued.numerical_session.root):
+            bad = parent/'runs/nested-task'
+            for operation in (
+                lambda: handoff.prepare_initial_task(bad, **options),
+                lambda: self.prepare(name=bad),
+                lambda: research_loop.run_loop(bad, launch=launch, **request),
+                lambda: research_loop.run_cohort(bad, requests=[request], launch=launch),
+            ):
+                with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                    operation()
+                self.assertFalse(bad.exists())
+
+        # Actual completed-input routing creates a step referring to the shared
+        # owner outside its own allocation. Recovery must protect that owner too.
+        sources = {k: v for k, v in self.sources.items()
+                   if k not in {'numerical_run', 'comparison_run', 'feedback_run'}}
+        allocation = self.root/'shared-input-loop'
+        result = research_loop.run_loop(allocation, sources=sources, policy=continued.numerical_session.policy,
+            initial=True, max_rounds=0, completed_numerical_run=continued.run_root,
+            launch=self.loop_launcher(['stop'], [], initial=True))
+        self.assertNotEqual(result['status'], 'stage_incomplete', result)
+        from autotqft.realization.research_report import write_loop_report
+        for parent in (initial.run_root, continued.numerical_session.root):
+            bad = parent/'runs/nested-step'
+            with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                research_loop.continue_completed_step(bad, step=allocation/'step-0000', launch=launch)
+            self.assertFalse(bad.exists())
+            report = parent/'measurements/derived-report.md'
+            with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
+                write_loop_report(allocation, report)
+            self.assertFalse(report.exists())
+        write_loop_report(allocation, self.root/'safe-shared-input-report.md')
+        self.assertEqual(handoff.prepare_initial_task(self.root/'safe-initial-task', **options)['status'],
+                         'numerical_input_ready')
+        self.assertEqual(self.prepare()['status'], 'numerical_input_ready')
+        next_worker = self.execute()
+        self.addCleanup(next_worker.close)
+        handoff.reopen_numerical(next_worker.run_root, physical)
+        self.assertEqual(handoff.reopen_numerical(continued.run_root, physical), expected)
+
     """Routing controls use a mocked category join and real tiny numerical output."""
 
     def setUp(self):
@@ -2144,7 +2280,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         for owner in owners:
             output = owner/'nested-continuation'
             with self.subTest(owner=owner.name):
-                with self.assertRaisesRegex(ValueError, 'outside the original evidence'):
+                with self.assertRaisesRegex(ValueError, 'outside .*original'):
                     research_loop.continue_completed_step(output, step=step,
                         launch=lambda *_: self.fail('Invalid placement must not start a role.'))
                 self.assertFalse(output.exists())

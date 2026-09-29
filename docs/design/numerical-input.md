@@ -806,6 +806,181 @@ Use isolated fault injection, not changes to the user's
 network or accounts. Mock lifecycle tests do not qualify a real scheduler;
 exercise the selected backend before any long numerical launch.
 
+## Numerical result and state lifecycle
+
+Scientific result records and reusable state payloads have different lifetimes.
+Retain the physical model, geometry/basis/JW conventions, selected parameters,
+energies, numerical quality and spectral-coverage evidence, measurements,
+analysis and negative outcomes needed to support the scientific conclusion.
+An ED eigenvector archive or native MPS remains useful for new measurements,
+state/subspace comparisons, solver initial states and independent rechecks.
+Its retention depends on those uses, observed recomputation cost and storage
+size. Neither fast computation nor a large file alone decides disposal. There
+is no automatic age, walltime, size or memory-estimate deletion rule.
+
+`study_handoff.export_numerical(run, output, physical, stage=..., retain_states=...)`
+publishes an independent archive of the complete accepted scientific results:
+
+- `retain_states=None` retains every currently available state.
+- A list of existing experiment IDs retains those states. Historical IDs such
+  as `history/s0001/p0001` use the same selection rule.
+- `retain_states=[]` retains results without state arrays. All pending jobs
+  must first be collected before making an explicit retention selection.
+
+The destination must be outside the study and every referenced original owner,
+including C outputs, source snapshots and historical frames. Check canonical
+paths before creating staging directories, so aliases cannot produce a nested
+export or recursive copying.
+
+The exporter validates the original results and supplied states before making
+the selection, copies retained arrays directly, and reopens the destination
+before publication. It never copies an omitted array merely to delete it.
+Missing or corrupt supplied states are errors even when the requested output
+is results-only. Re-exporting an already valid results-only archive preserves
+its explicit omissions; requesting an absent state cannot recreate it.
+
+The small `state-retention.json` records intentional packaging omissions with
+the original array bindings. It changes no experiment, measurement or scientific
+claim. A missing retained payload remains evidence loss. Results-only readers
+check the complete records and declared omissions; an operation requiring a
+state refuses if that state was not retained. `describe` exposes current and
+historical frame availability. New measurements and MPS warm starts still use
+the ordinary bound state readers, never a substitute reconstructed from a
+summary. Re-solving a degenerate Hamiltonian may choose a different eigenbasis:
+old MES coefficients cannot simply be applied to that new frame.
+
+The original owners remain untouched by export. After receiving the independent
+archive, the creator may retire an old working owner only when its active jobs
+and other consumers have finished or moved to an appropriate independent copy.
+Export is not automatic cleanup authorization. In particular, a pending C job
+still requires its original connection and pool. Archiving its accepted study
+records does not migrate the execution. A completed results-only archive can
+supply history for further spectral/measurement analysis or new experiments;
+it cannot supply omitted state payloads. Completed scientific records remain
+immutable.
+
+Ordinary research continuation keeps one study owner and a fresh invocation
+checkpoint, rather than copying the numerical tree. A process-held writer lock
+prevents concurrent mutation; occupied invocation roots and stale checkpoints
+are rejected before handover. Writes publish atomically. Unaccepted interrupted
+writes stay separate from accepted evidence for scoped diagnosis. A calculation
+receives its selected scientific dependencies, not the whole observation
+catalogue. C collection validates original output before retaining its location.
+An independent export removes that location dependency for collected results.
+It also retains available original C source snapshots and checks them against
+the existing execution request. Registered source snapshots cannot disappear
+silently. Older archives containing only source bindings do not acquire a
+claim that their original code was recovered. Direct in-process experiments
+still require their creator to retain recoverable actual source and environment
+information at work-unit closeout.
+
+An invocation directory is not necessarily the scientific data directory.
+Before creating a new task, invocation, execution connection, export, loop or
+derived report, resolve the selected study's actual data and referenced C,
+source and historical-frame owners. Independent outputs must remain outside
+those directories, including through path aliases. Check before creating
+parent/staging directories or acquiring a writer. Prepared numerical tasks
+similarly identify any externally retained frames; a resumed invocation uses
+its accepted study's locations rather than superseded task-frame locations.
+The agent launcher uses the same read-only invocation check before creating
+its workspace or DSH home; waiting for worker startup would already be too late.
+The shared storage owner resolves these locations without scanning state files;
+normal consumers still validate the original scientific bindings.
+Resolve enclosures for every selected input, including the actual shared root
+of a continued study and a physical model read from an older study. A history
+argument is not required to protect the physical definition's original owner.
+Historical frame locations also protect their enclosing original invocation,
+independent archive and C job. A frame at `work/study/numerical` does not make
+its sibling directories writable: C binds the full output and frozen inputs.
+Resolve those containers from their existing checkpoint/job records along the
+selected path; do not propagate a second ownership manifest. This lookup uses
+directory metadata, not state scans. Output containment also compares existing
+filesystem identities so spelling aliases on a case-insensitive filesystem
+cannot bypass isolation. Distinct paths on a case-sensitive filesystem remain
+distinct.
+An ordinary request file does not own its whole parent directory: independent
+outputs may share that parent. Explicit input tasks, selected frame directories
+and registered C job trees do have directory ownership. Resolving a location
+does not require a pending execution to have produced a result; its accepted
+research records can still be exported if that execution becomes unavailable.
+Retained-evidence isolation is separate from execution within a C job: its
+frozen input and writable work directories have their existing separate roles.
+The stage still writes its own outputs and validates its selected inputs.
+When a calculation consumes frozen C inputs, protect the complete `input/`
+and `source/` directories and retain that job's writable `work/`. Its execution
+boundary ends at that C job even when the pool is hosted inside an invocation;
+it must not inherit a blanket prohibition on its own work directory. Consuming
+retained C output for an independent task or export protects the entire producer.
+
+A C job becomes a location dependency when accepted for submission or
+reconnection, including while prepared, queued, running or pending collection.
+Registering its location does not accept its output. Collection retains its
+existing checks and scientific accounting. The mutable C connection index may
+be reused from an earlier invocation, but remains outside scientific data and
+C job directories. Pending-job export preserves accepted research records; it
+does not relocate the job, its connection or its execution lifetime.
+The exported checkpoint retains each uncollected job's original location,
+including completed-but-uncollected and cancelled jobs. Repeated export and
+subsequent consumers preserve that dependency until collection is recorded.
+An unavailable execution does not prevent retaining its known location. If
+the location has been lost, reconnect the original C execution before export;
+refuse the export before creating any parent or staging directory. Collected
+results and their retained source become local to the exported archive, so they
+no longer require that job's original pool. A mixed research checkpoint therefore
+contains independent collected evidence alongside explicit live dependencies.
+Continuation validates the collected evidence through the ordinary retained
+reader, then restores its accepted job/request identity without reopening the
+original C execution. Only uncollected entries reconnect to C. Aggregate
+inspection must therefore remain usable when a collected producer has retired,
+so a different pending job can still receive its due agent review.
+Restored entries report `retained_collection`, not a new live observation;
+their repeated submit/collect acknowledgements do not rerun computation or
+rescan already accepted states. Historical execution logs are explicitly
+unavailable through that restored handle. Scientific records remain readable
+through the ordinary evidence interface. Corrupt retained evidence and missing
+pending executions still refuse restoration. If all jobs have been collected,
+an unavailable old pool is an operational observation, not loss of the accepted
+results; new execution needs an available connection.
+Equality of reopened scientific records alone does not establish this execution
+property: qualification also exercises operations from exported checkpoints and
+verifies that original jobs remain usable and independent completed results
+remain usable after their original owners are unavailable.
+
+Continuation compares the complete accepted worker checkpoint, including failed
+requests, before restoring numerical evidence or transferring ownership. The
+restored view must bind those same checkpoint bytes. A checkpoint containing no
+new scientific result can still be newer because it records a failed attempt.
+This check applies to writer handover, not to ordinary historical-result reads.
+
+State location and intentional omission are separate from payload validation.
+Metadata and memory estimates read only required array/HDF5 metadata. Actual
+ED/MPS state loading checks original payload bindings once and preserves the
+model, basis, dtype and sector checks. MPS loading does not rerun the estimate.
+Task preparation, portable intake, reopening and export each share their file
+reader through nested producer and historical-result reads, so repeated
+references within that operation do not rescan the same bound state. This reuse
+ends with the public operation: later operations check again, and distinct
+source/destination files are checked independently. A repeated point in one
+ordered ED path reuses its already selected columns without changing the path.
+An independent export still validates every selected output before publication
+and does not turn missing or corrupt source states into deliberate omissions.
+
+Scientific correctness determines required execution isolation. Numerical jobs
+retain independent source/input snapshots and private writable outputs; agent
+invocations retain separate contexts. Compatible, stable dependency installations
+may be shared. Create an independent runtime when correctness requires it,
+regardless of disk savings. Private filesystem clones may reduce duplicate
+storage; ordinary copies are the fallback. Neither hardlinks nor reduced
+precision replace isolation. All physical numerical arrays remain `float64` or
+`complex128` as required by the represented action.
+
+Large state arrays and scientific JSON payloads deserve size/lifetime review;
+small source, binding and diagnostic records should not be sacrificed to save
+negligible space. Required states for convergence, finite-size comparison or
+future measurements are distinct from duplicate transport copies. This boundary
+adds no global garbage collector, retention scheduler, scientific stopping rule
+or category/lattice-proposer storage policy.
+
 ## Separate numerical session
 
 [`numerical_program`](../../prototype/autotqft/realization/numerical_program.py)

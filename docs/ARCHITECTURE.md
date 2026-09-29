@@ -720,6 +720,13 @@ sampled spectral support and unresolved continuum/size limits separate.
 `Session` retains text and bound array references; ordinary measurement loads
 the original qualified frame without another eigensolve or physical
 revalidation. Explicit `low_energy_run.reopen` remains the physical audit path.
+`numerical_storage` resolves numerical study, history and C-output owners and
+publishes atomic records. Continuation shares one study with one live writer;
+execution still has private input/source snapshots and outputs. The existing
+`study_handoff.export_numerical` boundary creates independent archives with an
+explicit choice of ED/MPS states. Scientific records remain readable when an
+archive deliberately omits a state; remeasurement requires its retained payload.
+This is numerical artifact ownership, not a repository-wide retention service.
 Numerical estimators account for the selected solver/probe/observation buffers,
 runtime headroom and prior native allocation shapes within the worker process.
 The [batch retirement](reports/numerical-batch-retirement-2026-09-11.md) removes

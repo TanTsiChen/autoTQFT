@@ -2781,6 +2781,60 @@ transport of the SU(2)_10 / E6 algebra with an N/F verification of the E6
 dual (17,763 non-unit F, 1,422,161 pentagon entries). Durable report:
 `e-twenty-one-independent-audit` v2, report v0002/0001.
 
+## Session 59 (2026-09-30): the register-free model at multiplicity nine, completed
+
+Run `tqft-mult-59-20260930-015830`, eleven executions in eleven of twelve
+slots, exit 0; largest execution 198 s, peak 0.45 GB; exact arithmetic
+only, no diagonalization, no floating point, no lattice ED. Session 56's
+continuation after its checkpoint defect: the oversized plaquette matrix was
+recomputed from the checkpointed tube data instead of being reloaded.
+
+- **Vacuum sector, PASSED.** The unit-labelled tube corner has dimension 18
+  (the rank of D9, as the vacuum vector's rank sum predicts), commutator
+  rank 9 and centre dimension 9, not the 12 of session 55's labelling
+  guess: complex decomposition C^6 + M_2(C)^3, vacuum multiplicities six
+  ones and three twos (6 + 3 x 4 = 18). All nine vacuum-supported sectors
+  were isolated: three each of dimensions 1, delta + 1 and delta + 2 with
+  delta = (9 + 3 sqrt 13)/2. The Evans-Gannon label assignment was not
+  reached.
+- **Hexagon certificates of the 18-label Hamiltonian, PASSED.** Boundary
+  colouring (p0, p0, p0, p0, x0, x0), 45 admissible states, D = (117 + 27
+  sqrt 13)/2: all 324 loop-fusion identities over 656,100 positions; the
+  projector B^2 = B on 2,025 entries with rank and trace 1; Hermiticity in
+  the exact positive metric transported to an orthonormal basis; 36,450
+  loop-adjoint entries; 270 vertex/face support constraints over six
+  vertex-face pairs; the face penalty (1 - B)^2 = 1 - B of rank 44 with
+  exact gap 1. Not reached: a direct adjacent-face commutation test (global
+  commutation rests on the spherical pentagon theorem; no thermodynamic gap
+  equality is claimed). The complete patch and all 18 loop matrices were
+  checkpointed, reloaded and replayed. Register trade in words: ten labels
+  with a nine-dimensional R-R-R register against eighteen labels with none,
+  no total Hilbert-space compression claimed.
+- **Register-9 sizes of the cyclic Z9+9 model, PASSED.** Theta space 189,
+  tube algebra 423, centre 108 by exact commutator rank 315 = 234 + 81
+  (38,961 compatible products, 95,256 nullspace equations replayed), the
+  same sizes as the folded (Z3 x Z3)+9 model of session 51.
+- **Central idempotents, PARTIAL.** Fifteen of 108 primitives isolated over
+  the measured degree-24 field Q(zeta_9, sqrt 13, v): dimensions 1 (nine),
+  delta + 1 (three), delta + 2 (three); twists 1 (nine), zeta_9 (two),
+  zeta_9^4 (two), zeta_9^7 (two), every dimension and twist replayed from
+  corner ranks and the corrected inverse rotation. This matches the
+  register-free model's nine currents (twists 1 three times and zeta_9,
+  zeta_9^4, zeta_9^7 twice each from q(h) = zeta_9^{7 h^2}) and its nine
+  vacuum-supported sectors, the first exact cross-check of the two routes
+  at m = 9. Gave up on the full splitting after three splitting slots on a
+  genuine field obstruction: on a central-rank-54 projector the winding W
+  satisfies W^117 = 1 and Phi_13(W^9) e = 0, so splitting it needs the
+  primitive 13th roots, which with zeta_9 generate a degree-72 field outside
+  the degree-24 working field (Evans-Gannon's 54 sectors of dimension delta
+  carry Z13 quantum numbers); 39 further sectors, including a rank-3 block
+  not separated by the chosen winding, stay unresolved.
+
+Durable ledger: `cyclic-resumed-ledger`, report v0001/0001. Both models of
+the rank-108 bulk now have exact sizes on record, the register-free one with
+its Hamiltonian certificates; the complete splitting of the centre over the
+degree-72 field is the open line-2 item.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

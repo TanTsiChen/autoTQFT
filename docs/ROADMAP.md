@@ -1769,10 +1769,17 @@ thread: exact Lagrangian-vector enumeration on the campaign's centres
 explicit register-lowering Morita partners of Z4+4 (session 53) and cyclic
 Z9+9 (session 55), both multiplicity-free and PROVED, and the register-free
 string-net of the Z4+4 partner with the exact island doubles (session 54);
-next: the 18-label register-free model of the Z9+9 partner (line 2) and the
-register floor of the campaign's genuinely modular multiplicity-2 bulks
-(fixed-point condensations) as the test of whether bulk multiplicity, unlike
-near-group register multiplicity, is register-essential. Ending condition: a survivor whose novelty passes the
+then the register floors of the genuinely modular bulks: bulk multiplicity
+from fixed-point resolution is register-essential in three PROVED doubles
+(session 57) and, conditionally on the A2 generator, the E9 and E21
+quantum subgroups raise rather than lower the registers of SU(3)_9/Z3 and
+SU(3)_21/Z3 (sessions 58 and 60, floors 5 and 17), while the concentration
+law (multiplicity non-increasing in rank) was refuted with its prediction on
+file (session 60); line 2 built the 18-label register-free string-net of the
+Z9+9 partner with its vacuum-sector, hexagon and register-9 certificates
+(sessions 56 and 59). Next: the sharpest tests named by the sessions (an
+owner-level E6 transport of SU(2)_10, or the exact splitting of the rank-108
+centre) or a fresh wild guess, recorded before launch. Ending condition: a survivor whose novelty passes the
 operator's literature check and whose reach is measured on at least one
 verified category, or the user's redirection. A deck that returns only known
 or reducing cards is evidence about the closure K, not a reason to redraw the

@@ -521,12 +521,14 @@ partner of SU(3)_21/Z3 (rank 32 against 31, multiplicity 18 against 17,
 conditional floor 17) and by the E6 and E8 partners of SU(2)_10 and
 SU(2)_28 (ranks 12 and 32, multiplicities 2 and 8), so rank-based screening
 for register-free partners is unsound and only a full Gram audit of every
-Lagrangian vector certifies an intrinsic register. Session 56 (line 2) built the 18-label register-free model of the
-Z9+9 partner up to its plaquette algebra and pointed sector (theta 405, tube
-1,539, centre 108; 324 loop identities; nine currents forming the cyclic Z9
-acting freely, which distinguishes this bulk from the folded stack) and
-stopped on a checkpoint defect before the idempotents, vacuum vector and
-hexagon certificates; session 59 resumes it.
+Lagrangian vector certifies an intrinsic register. Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
+partner and session 59 completed its certificates exactly: vacuum-sector
+dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch
+identities on 45 states with projector rank 1 and face gap 1, the register-9
+sizes of the cyclic Z9+9 model (theta 189, tube 423, centre 108, the same as
+the folded model), and 15 of the 108 central idempotents with dimensions and
+twists matching the register-free model; the full splitting needs a
+degree-72 field and is the open line-2 item.
 
 ### Repository contraction and scientific evidence
 

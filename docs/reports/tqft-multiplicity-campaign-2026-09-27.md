@@ -2409,6 +2409,60 @@ fusion maximum is cheaper to obtain on the rank-12 island double Z(H) itself,
 transferred through the known ribbon equivalence, than by a degree-48
 splitting of the folded tube algebra; that is the next line-2 unit.
 
+## Session 53 (2026-09-29/30): register removal at multiplicity four
+
+Run `tqft-mult-53-20260929-233452`, exit 0; largest execution 212 s. The
+guess from session 52's second Lagrangian vector: the four-dimensional
+register of the near-group Z4+4 is removable by a Morita move through the
+index-2 subgroup algebra, because a square register is the junction space of
+a Z2 gauge field. Every step is exact; the complete N/F of the partner is
+owner-verified, the Morita and bulk statements are exact research checks.
+
+- **Subgroup algebra and modules, PASSED.** The pointed 3-cocycle of Z4+4 is
+  identically 1, so A = 1 + a^2 is a connected separable algebra with
+  coefficient-one multiplication and section m^dagger/2. Four simple right
+  modules A, aA, X_+, X_- of normalized dimensions sqrt 2, sqrt 2, 2 + sqrt 2,
+  2 + sqrt 2; all 80 internal Homs computed; the module rank 4 equals the
+  overlap of the second vector with the vacuum.
+- **The partner D' = A-A-bimodules, PROVED (`verification/0001`).** Rank 8,
+  dimensions 1 (4), 1 + sqrt 2 (4), global dimension 16 + 8 sqrt 2,
+  **maximum fusion multiplicity 1**; ring 1, g, h, gh, x, gx, hx, ghx with
+  g^2 = h^2 = 1, gh = hg, xg = hx, xh = gx, x^2 = 1 + gx + hx (invertibles
+  Z2 x Z2, x self-dual, gx and hx dual to each other); 1,527 non-unit F
+  coordinates with 33 distinct literals over Q(i, t), t^4 - 4 t^2 - 4 = 0
+  (degree 8); 36,385 pentagon entries replayed before submission.
+- **The neutral component is not the A7 even part.** The unique nontrivial
+  Z2-grading has trivial component C_0 with basis 1, a, r, ar where
+  r^* = ar and r^2 = a + r + ar (dimensions 1, 1, 1 + sqrt 2, 1 + sqrt 2), the
+  non-self-dual rank-4 ring of Larson's second family (arXiv:1401.1879,
+  k = 1), not SU(2)_6^even as the brief guessed. D' is the crossed product
+  of C_0 by the outer Z2 that swaps r and r^* (charge conjugation); its
+  tensorator passed 224 F-gauge equations.
+- **Bulk identity, PASSED (exact research).** The tube algebra of D' has
+  dimension 192 and centre rank 28 (139,264 associativity triples); explicit
+  centre transport through 1,792 half-braiding blocks and 784 Schur spaces
+  gives exact agreement with session 46's Z(Z4+4): 784/784 S entries, 28/28
+  twists, 28/28 dimensions. The transported vacuum vector is exactly session
+  52's second vector (coefficients 1, 1, 1, 1, 2 at indices 0, 17, 18, 24, 26;
+  squared norm 8, overlap 4 with the near-group vacuum).
+
+Consequences. The register floor of the 28-anyon bulk Z(Z4+4) is 1: the
+multiplicity-four Levin-Wen model of session 46 (five edge labels, a
+four-dimensional register at every R-R-R vertex) and the multiplicity-free
+model of D' (eight edge labels, no register) realize the same bulk; register
+removal trades the vertex channel for a doubled edge alphabet. The operator's
+dimension check, (8 + 4 sqrt 2)^2 = 186.51 = dim C(Z2, q) x SU(3)_5^ad,
+together with arXiv:2412.20763's identification of the Z2 condensation of
+Z(Z4+4), reads Z(Z4+4) as the charge-conjugation Z2-gauging of
+C(Z2, q) x SU(3)_5^ad with Z(C_0) the condensed theory; session 54 tests
+this exactly. The square-register law stays conjectural; its sharp odd test
+is the rank-18 partner of cyclic Z9+9 through its order-3 subgroup, whose F
+the campaign does not have. Known ingredients: Morita duality, the Lagrangian
+correspondence, Izumi's self-duality, Evans-Gannon's prediction of a second
+monomial invariant for square n; the explicit verified partner, its
+multiplicity-freeness and the scoped floor are the campaign's deliverables,
+with literature novelty unassessed.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

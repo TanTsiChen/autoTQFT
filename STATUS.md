@@ -477,8 +477,17 @@ Z(Z3+3) has floor 3 (no multiplicity-free string-net exists for either),
 while Z(Z4+4) has a second Lagrangian vector pointing to a rank-8 Morita
 partner (floor in [1, 4]); conditional on Evans-Gannon's data the cyclic
 near-group bulks are register-essential for n = 3, 5, 7, 11, 13, 15 and lose
-the register exactly for square n. Session 53 (line 1) is building the
-rank-8 partner of Z4+4 through its Z2 subgroup algebra.
+the register exactly for square n. Session 53 (line 1) built that partner exactly:
+the A-A-bimodule category of A = 1 + a^2 is a rank-8 multiplicity-free
+fusion category (dimensions 1 x4, (1 + sqrt 2) x4), its complete N/F PROVED,
+and its centre matches Z(Z4+4) exactly (784/784 S entries, 28 twists, 28
+dimensions, vacuum vector equal to session 52's second vector), so the
+register floor of that 28-anyon bulk is 1 and the multiplicity-four model of
+session 46 has a multiplicity-free counterpart with eight edge labels and no
+vertex register; the partner is the crossed product of Larson's non-self-dual
+rank-4 category by charge conjugation, not an extension of the A7 even part.
+Session 54 (line 2) is computing the island doubles Z(H) and Z(C_0) and the
+register-free string-net of the partner.
 
 ### Repository contraction and scientific evidence
 

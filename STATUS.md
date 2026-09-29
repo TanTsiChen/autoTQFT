@@ -58,14 +58,17 @@ mathematics. This is scoped baseline receiving, not full G0/G1, a fresh model
 study, numerical requalification or reverse acceptance of the fixed theory
 delivery. The shared navigation-metadata defect below remains open.
 
-The subsequent [current-source integration qualification](docs/reports/theory-incremental-receiving-2026-09-24.md#current-source-integration-qualification--2026-09-29)
-passes ordinary **G0/G1 on `53b17679`** in **797.20 s**, maximum RSS
-**3,023,781,888 bytes**, zero swaps. This joins that baseline with the later
-causal-failure repair. Current-source readers also preserve the newly reported
-main-#98 episode, three check reports and five lattice archives before and
-after temporary-source retirement. That pointed control does not qualify high
-multiplicity or reverse acceptance of the later theory delivery. No full
-research campaign or M3 readiness is inferred from the gate.
+The latest [current-candidate qualification](docs/reports/theory-incremental-receiving-2026-09-24.md#current-candidate-closeout--2026-09-29)
+passes ordinary **G0/G1 on `667a9f62`** in **976.27 s**, maximum RSS
+**3,037,741,056 bytes**, zero swaps. It covers the combined implementation,
+including later history/report/self-map and scalar-action changes. The separate
+runtime-skill correction aligns agent guidance with the existing tools; twenty
+method boundary and fifteen DSH profile/mount controls pass. Original D(A4)
+report/comparison data and the published main-#98 episode, three check reports
+and five lattice archives reopen before and after temporary-source retirement,
+with writes and backend execution refused. These are integration/access
+controls, not fresh mathematical proof, model advantage, reverse acceptance of
+the theory delivery or M3 readiness.
 
 Previously, theory received main `5013dbf9` locally at **`14554e29`**.
 The [receiving record](docs/reports/theory-incremental-receiving-2026-09-24.md#theory-receives-main-99--2026-09-28)
@@ -374,52 +377,28 @@ is not a complete category.
 
 **`4d964adc` and the later theory deltas remain independently unreceived except
 for the separately published #93/#94 repair.** The current
-[sender boundary](docs/reports/theory-incremental-receiving-2026-09-24.md#current-receiving-source--2026-09-28)
-is fixed theory candidate **`2263c376`** against recorded shared main
-`5013dbf9`, received at `14554e29`, including code, controls, retired
-declarations, documentation and sender task history. The
-earlier `4012156e` and `cb0e911c` cutoffs remain historical reports, not the
-complete receiving input. Later branch HEAD is not automatically part of this
-cutoff; review its actual delta and qualification before extending delivery. The
-[ordinary-failure follow-through](docs/reports/method-development-loop-2026-09-17.md#ordinary-failure-stage-preservation--2026-09-29)
-is a required scoped correction before closing that receiving: ordinary
-allocation/arithmetic failures now retain their actual execution stage, and the
-handoff fixture uses the typed construction-domain nonresult. Its focused
-controls and complete evidence suite pass. The ordinary gate on `df0eb29d`
-then exposed two stale raw-memory-exception assertions in the presented-input
-control; their [migration and same-cause review](docs/reports/method-development-loop-2026-09-17.md#gate-consumer-correction)
-pass 36 focused tests and the evidence suite. The subsequent
-[ordinary G0/G1 on `6dd38bbc`](docs/reports/method-development-loop-2026-09-17.md#qualified-follow-through)
-passes in **797.70 s**, exit 0, maximum RSS **3,023,847,424 bytes**, zero swaps,
-including all 37 Worker/method controls, 29 shared joins and the fixed native
-kernel. Both gate outcomes are retained; the temporary source and observers
-are closed. Mathematical predicates and retained categories are unchanged.
-The [three receiving batches](docs/reports/theory-incremental-receiving-2026-09-24.md#receiving-batches)
-separate complete method research, whole-responsibility replacements and
-remaining shared guidance. They are review boundaries, not independent
-cherry-pick lists or authority to merge the entire development branch.
-The 2026-09-29 coordination response confirms that no new theory accepting
-commit or joint P1-R structural plan is available while full-chain reviews
-numerical increments. That clarification is answered, not an outstanding
-approval request or a blocker for independent theory work.
-Local main merge `74d92a2d`, the startup repair received at `50003c08` and
-source-bound integration tests at `198c0fca` do not change that boundary.
-Ordinary **G0/G1 passes on frozen `2263c376`**: **800.46 s**, exit 0,
-maximum RSS **2,798,092,288 bytes**, zero swaps; see the
-[fixed-candidate qualification](docs/reports/theory-incremental-receiving-2026-09-24.md#qualification-of-the-fixed-candidate).
-All 37 selected Worker/method controls, 29 common joins and the fixed native
-scientific kernel pass, including the later original-proof comparison and
-typed-feedback implementation. The first run on `7ed7dab8` found a stale
-D(A4) test expecting `ValueError` for a construction-domain stop; the fix
-distinguishes malformed input from that nonresult without changing production
-predicates. Both outcomes are retained, not presented as a first-run pass.
-The owned worker/observer are closed; 732 KiB of evidence remains and the clean
-93 MiB temporary worktree is removed with both producing commits reachable.
-Sender tests and baseline synchronization are not accepting commits, release
-approval or grounds to rerun all earlier proofs.
+[sender boundary](docs/reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start)
+explicitly selects **`667a9f62`**, including shared main **`b81dd3d2`**, plus the
+runtime-skill alignment in the current packet. It supersedes the earlier
+`2263c376` cutoff and separate later increments as a receiving proposal, not
+as a claim of acceptance. Actual-stage/cause-chain feedback, bounded history,
+original-report inputs, original-proof self-maps and the scalar-action owner
+are now mapped to their connected consumers in one entry point. Earlier
+failed and successful qualifications remain in the dated reports; no original
+category/proof is replaced or required to be recomputed.
+
+The existing three batches separate connected method research,
+whole-responsibility replacements and shared guidance. They are not independent
+cherry-pick lists or permission to merge the whole branch. Do not copy the
+sender's ledger/checkpoint into receiver task state. Receiving records the
+actual combined source, affected public consumers and accepting commit.
+There is still no new accepting commit or sufficient joint P1-R structural
+plan while full-chain reviews numerical increments. That answered coordination
+item does not block independent theory work or require another question.
 The full-chain extension recorded at `64e99a6e` tests source `7157bf46`, not
-these later deltas. Delivery-boundary preparation is complete; actual receiving,
-publication of those deltas and whole P1-A/P1-R remain open. The
+these later deltas. Sender qualification, baseline synchronization and delivery
+preparation do not establish independent acceptance, publication or whole
+P1-A/P1-R completion. The
 [theory review of the common-coverage draft](docs/reports/common-test-selection-2026-09-28.md#theory-semantic-review-of-the-coverage-proposal)
 finds its principles aligned with the implemented selection; its older
 whole-module baseline is not another pending gate redesign. Independent

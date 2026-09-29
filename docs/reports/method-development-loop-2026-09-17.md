@@ -2588,4 +2588,33 @@ outcome-feedback control, and the complete evidence script in **5.94 s**
 (RSS **124,649,472 bytes**). All measured processes have zero swaps.
 The executable delta is seven control lines, no new source file. The failed
 gate and focused logs remain at `WORK/theory-stage-gate.s1r94PQB`; its observer
-is closed. The repaired-source ordinary gate is still due at this checkpoint.
+is closed. The repaired-source ordinary gate was still due at that checkpoint.
+
+### Qualified follow-through
+
+Ordinary **G0/G1 passes on frozen `6dd38bbc`**, including the control migration:
+**797.70 s**, exit **0**, maximum RSS **3,023,847,424 bytes**, zero swaps.
+The command is `scripts/prepush_suites.sh`, without `--theory-regressions`,
+using the existing qualified environment and one thread per numerical library.
+All 15 presented controls, 37 common Worker/method controls (**139.911 s**),
+29 shared category/physical/numerical joins (**10.649 s**) and the final fixed
+native scientific kernel pass. This is qualification cost, not a controlled
+performance gain, all specialized theory assurance or a new category proof.
+
+The passing log, exit and launcher remain at
+`WORK/theory-stage-followthrough.JuTj6ot1` (**716 KiB**); the first failed gate
+and focused logs remain at `WORK/theory-stage-gate.s1r94PQB` (**504 KiB**).
+The second run reused the same source worktree only after the first process
+ended, with a fresh output root. After final terminal, clean-source and open-file
+checks, both observers and empty temporary directories are closed and the
+**93 MiB** source worktree is removed. The actual sources remain recoverable
+from `df0eb29d` and `6dd38bbc`; the shared environment, original scientific
+data and other owners' work are unchanged.
+
+Conclude this failure-boundary qualification. Receive `df0eb29d` together with
+the test-consumer follow-through `6dd38bbc` as the explicit correction to the
+fixed candidate, not a moving branch-head requirement. The separate
+[measured-constraint design co-review](active-documentation-inventory-2026-09-24.md#measured-constraint-category-hypotheses--theory-co-review-2026-09-29)
+does not implement an inverse route or add a release gate. Actual receiving,
+shared semantic review and the sufficient joint P1-R structural/scale plan
+remain open; this passing gate does not close M3 or authorize publication.

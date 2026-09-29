@@ -22,11 +22,13 @@ not a new runtime source/version lock.
 
 Before closing this receiving, include the scoped
 [ordinary-failure stage correction](method-development-loop-2026-09-17.md#ordinary-failure-stage-preservation--2026-09-29)
-at `df0eb29d` and its [gate-consumer correction](method-development-loop-2026-09-17.md#gate-consumer-correction).
+at `df0eb29d` and its [gate-consumer correction](method-development-loop-2026-09-17.md#gate-consumer-correction)
+at `6dd38bbc`.
 Together they preserve actual-stage feedback, the original error cause and
 typed nonresults; they change no category predicate or retained data. Their
-qualification is separate from the fixed candidate's earlier G0/G1, and does
-not request adoption of every intervening documentation/scientific record.
+qualification includes [ordinary G0/G1 on `6dd38bbc`](method-development-loop-2026-09-17.md#qualified-follow-through),
+separate from the fixed candidate's earlier gate. This does not request
+adoption of every intervening documentation/scientific record.
 
 The three batches are connected method research, other whole-responsibility
 replacements, and shared guidance/owner decisions. They are review boundaries,

@@ -337,8 +337,12 @@ handoff fixture uses the typed construction-domain nonresult. Its focused
 controls and complete evidence suite pass. The ordinary gate on `df0eb29d`
 then exposed two stale raw-memory-exception assertions in the presented-input
 control; their [migration and same-cause review](docs/reports/method-development-loop-2026-09-17.md#gate-consumer-correction)
-pass 36 focused tests and the evidence suite. The repaired-source ordinary
-gate is pending. Mathematical predicates and retained categories are unchanged.
+pass 36 focused tests and the evidence suite. The subsequent
+[ordinary G0/G1 on `6dd38bbc`](docs/reports/method-development-loop-2026-09-17.md#qualified-follow-through)
+passes in **797.70 s**, exit 0, maximum RSS **3,023,847,424 bytes**, zero swaps,
+including all 37 Worker/method controls, 29 shared joins and the fixed native
+kernel. Both gate outcomes are retained; the temporary source and observers
+are closed. Mathematical predicates and retained categories are unchanged.
 The [three receiving batches](docs/reports/theory-incremental-receiving-2026-09-24.md#receiving-batches)
 separate complete method research, whole-responsibility replacements and
 remaining shared guidance. They are review boundaries, not independent

@@ -50,6 +50,9 @@ exact parent nor a positive result is required.
    supplied offset apply separately to each value; continue a value using
    the ordinary `json_path` read. Do not supply both selection forms. A missing
    path refuses the whole request rather than returning a successful subset.
+   For a large coordinate dictionary, use `keys_only=true` with its JSON path
+   and follow `next_offset` to read the complete key list. Exact values remain
+   available by key; navigation neither samples data nor certifies it.
    A feedback continuation exposes `previous` with its original record binding.
    For `previous.feedback_stage = proposal_checks`, read every required check,
    its exact subject, scope, counterexamples and nonresults before deciding.
@@ -61,6 +64,13 @@ exact parent nor a positive result is required.
    the cause in `reason`. Budget/capability limits can justify a pause without
    rejecting a model. Completion of an episode does not certify its TQFT.
    If a revision is justified, name `previous` as predecessor and explain the change.
+   For `continue` or `revise`, `respond.numerical_research` can carry the next
+   concrete physical question and general references using the existing research
+   packet. Declare `target_answers: not_supplied`; omit target predictions and
+   target-aware analysis. The numerical agent chooses parameter points, sizes,
+   methods and precision. This question is recorded as selected by a target-aware
+   lattice proposer, not as an independent blind confirmation. Without a packet,
+   the numerical role retains its ordinary physical-study task and prior evidence.
 **Sources and model definitions.** The authoring worksheet, normative model
    contract and grammar are in the input catalogue. Use them when defining a
    model. Microscopic degrees of freedom and mechanisms are research choices. Check

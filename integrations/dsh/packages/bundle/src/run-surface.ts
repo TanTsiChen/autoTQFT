@@ -84,6 +84,7 @@ interface WorkerLedger {
     plans: unknown[]
     runs: Array<{ plan: string; status: string; resource: string; sha256: string; byte_count: number }>
     analysis: { resource: string; sha256: string; byte_count: number } | null
+    research_pause?: { reason: string; evidence: unknown[] }
     execution?: { job: string; request: { sha256: string; byte_count: number }; state: string; collection: { sha256: string; byte_count: number } | null }
     jobs?: Record<string, unknown>
     measurements?: Array<{ resource: string; sha256: string; byte_count: number }>
@@ -219,7 +220,7 @@ export async function reviewNumericalJobs(
   for (;;) {
     const ledger = await call('ledger', {}) as WorkerLedger
     const study = ledger.numerical_study
-    if (study === undefined || study.analysis !== null || !Object.values(study.jobs ?? {}).some(
+    if (study === undefined || study.analysis !== null || study.research_pause !== undefined || !Object.values(study.jobs ?? {}).some(
       job => (job as { collection: unknown }).collection === null)) return
     const view = await call('numerical-study.inspect', {}) as { jobs: Record<string, {
       computation_collected: boolean

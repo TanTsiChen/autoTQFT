@@ -2625,7 +2625,10 @@ Before dispatch, resubmit the same job with a revised `memory_bytes` estimate
 when justified by the actual requirement evidence; no new scientific request
 is needed and its physical settings do not change.
 A session can end while computation
-continues. Relaunch into a fresh run root with the **same task and receipt**
+continues. Numerical `pause` records a reason and optional retained evidence,
+ending the current invocation normally without freezing an analysis or changing
+accepted jobs. It also works before an experiment has been selected. Relaunch
+into a fresh run root with the **same task and receipt**
 and `--numerical-context "$AUTOTQFT_WORK/previous-numerical-run"` to retain
 all checkpointed plans, results, measurements and size analyses. A receipt
 alone reconnects submitted jobs; it cannot restore unsubmitted research.
@@ -3097,7 +3100,15 @@ in the fresh root. Original failures, arrays and job identities remain intact.
 A continuation interrupted again is itself inspectable/continuable. The final
 `result.json` supplies the completed episode's `sources` for `run_loop`.
 An incomplete numerical study stays with its existing execution/collection
-tools. Older steps without `selection.json` use the explicit completed-study
+tools. A normal `numerical_research_paused` result records `numerical_task` and
+`numerical_context`. Resume with the existing context interface, then pass the
+completed invocation as `inspect --numerical-run ...` or
+`continue-step --numerical-run ...`. The original step stays immutable; the
+receiver checks that the completed invocation consumed the exact prepared input.
+`latest_episode_sources` selects the current complete episode after research-only
+feedback; `latest_research_run` also names the latest construction context.
+Do not infer current recovery inputs solely from `last_completed_round`.
+Older steps without `selection.json` use the explicit completed-study
 receiving interface above; no heuristic reconstruction or partial solver resume
 is attempted. Changed prepared inputs cannot reuse a completed role as the
 same attempt.

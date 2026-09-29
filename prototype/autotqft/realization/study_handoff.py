@@ -403,6 +403,20 @@ def reopen_numerical(run, physical, *, stage="analysis", reader=None):
         raise ValueError("Frozen analysis must bind every attempted run, in order.")
     from autotqft.realization.numerical_program import read_derived
     read_derived(analysis, ledger, read, ledger["input_bindings"], history=history)
+    pause = ledger.get("research_pause")
+    if pause is not None:
+        if (stage != "research" or not isinstance(pause, dict) or
+                set(pause) != {"reason", "evidence"} or not isinstance(pause["reason"], str) or
+                not pause["reason"].strip() or not isinstance(pause["evidence"], list)):
+            raise ValueError("A research pause is unfinished research, not a frozen analysis.")
+        for ref in pause["evidence"]:
+            name = ref["resource"]
+            raw = files.get(name)
+            if raw is None:
+                raw = read_file(root, name, ref)
+            elif binding(raw) != {k: ref[k] for k in ("sha256", "byte_count")}:
+                raise ValueError("Research pause evidence differs from its original binding.")
+            files[name] = raw
     # The ledger is the accepted view. Later invocations share these original
     # files, and an interrupted write can leave an unaccepted output. Neither
     # changes this checkpoint or makes an otherwise complete record unreadable.
@@ -427,6 +441,7 @@ def reopen_numerical(run, physical, *, stage="analysis", reader=None):
             "request_errors": (source["request_errors"] if source else []) +
                 deepcopy(ledger.get("prior_request_errors", [])) +
                 [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
+            **({"research_pause": deepcopy(pause)} if pause is not None else {}),
             **({"computation": ledger["computation"]} if stage == "computation" else {}),
             **{key: deepcopy(ledger[key]) for key in ("measurements", "size_analyses", "sector_analyses", "jobs") if key in ledger},
             **({"source_computation": source_ref} if source_ref else {})}
@@ -743,8 +758,12 @@ explain the cause in reason. An explicitly exhausted research allocation or
 unavailable useful next evidence can justify a pause without abandoning the
 candidate. A completed numerical policy's max_runs bounds that study, not the
 research driver's remaining rounds. A continue response requests another
-isolated study for the driver to consider under its separate allocation; it
-does not launch computation or authorize changing numerical policy. Do not
+isolated study for the driver to consider under its separate allocation. Use
+respond.numerical_research to state a next physical question and general
+references, declared target_answers=not_supplied. Do not send target answers
+or the target-aware transcript. The question retains its target-aware selection
+provenance; numerical research owns parameter points, sizes, methods and precision.
+This does not launch computation or authorize changing numerical policy. Do not
 infer that further research is unauthorized solely from the completed study's
 run count or this role's lack of numerical execution tools. Completing an episode
 does not certify the phase. Read the independent candidate summary together
@@ -939,6 +958,12 @@ def reopen_lattice_run(run):
             raise ValueError("A lattice proposer response changed its subject.")
         if record["decision"] not in {"continue", "revise", "research", "stop"}:
             raise ValueError("Unknown lattice proposer research decision.")
+        if "numerical_research" in record:
+            if record["decision"] not in {"continue", "revise"}:
+                raise ValueError("This response does not request numerical follow-up.")
+            packet = numerical_research(record["numerical_research"])
+            if packet.get("selection_context") != "target_aware_lattice_proposer":
+                raise ValueError("A lattice-selected question must retain its selection context.")
         if record["decision"] == "research" and record["revision"] != "previous":
             raise ValueError("A candidate research response must address previous.")
         if "stop_kind" in record and (record["decision"] != "stop" or record["stop_kind"] not in {
@@ -1095,13 +1120,17 @@ def blind_history(numerical, physical):
     return history
 
 
-def numerical_research(research):
+def numerical_research(research, *, response=None):
     """Validate an explicitly selected packet; never import upstream context.
 
     The supplier owns content selection and its declaration. Neither resource
     kinds nor keyword filters can certify absence of target answers.
     """
     from autotqft.realization.numerical_program import validate_research
+    selected = (response or {}).get("numerical_research")
+    if research is not None and selected is not None and research != selected:
+        raise ValueError("Explicit and lattice-selected numerical questions differ; select one research intent.")
+    research = research if research is not None else selected
     if research is not None:
         validate_research(research, for_research=True)
     return deepcopy(research)
@@ -1238,6 +1267,7 @@ def prepare_followup_task(output, *, policy, successor_revision=None, successor_
     owners.update(storage.study_owners(sources['numerical_run']))
     storage.require_external_output(output, owners)
     episode, proposal, numerical, category_root = _episode(**sources)
+    research = numerical_research(research, response=episode["feedback"]["responses"][-1])
     route = {"episode": episode, "task_created": False, "input_bindings": None,
              "selected_proposal": proposal["origin"], "prior_model_binding": episode["numerical"]["input_bindings"]["model.json"]}
     decision = episode["decision"]
@@ -1279,11 +1309,15 @@ def prepare_followup_task(output, *, policy, successor_revision=None, successor_
 
 def reopen_followup(preparation, numerical_run):
     """Check that a prepared initial/continuing transition reached a frozen study."""
+    from autotqft.realization.resource_read import checked_reader
+    reader = checked_reader()
     if preparation.get("status") != "numerical_input_ready" or not preparation.get("task_created"):
         raise ValueError("This research decision did not create a numerical task.")
-    raw = read_file(storage.study_root(numerical_run), "inputs/model.json",
+    raw = reader(storage.study_root(numerical_run), "inputs/model.json",
                     preparation["input_bindings"]["model.json"])
-    study = reopen_numerical(numerical_run, json.loads(raw))
+    ledger = json.loads(reader(numerical_run, "worker/ledger.json"))["numerical_study"]
+    paused = ledger.get("research_pause") is not None
+    study = reopen_numerical(numerical_run, json.loads(raw), stage="research" if paused else "analysis", reader=reader)
     supplied = {k: v for k, v in study["input_bindings"].items() if k != "first-round.json"}
     if supplied != preparation["input_bindings"]:
         raise ValueError("The follow-up study did not consume its prepared numerical input.")
@@ -1291,6 +1325,10 @@ def reopen_followup(preparation, numerical_run):
     if ((episode is not None and study["ledger_binding"] == episode["numerical"]["ledger_binding"]) or
             study["ledger_binding"] == preparation.get("previous_numerical_binding")):
         raise ValueError("The old study cannot stand in for an executed follow-up.")
+    if paused:
+        return {"status": "numerical_research_paused", "research_pause": study["research_pause"],
+                "input_bindings": study["input_bindings"], "ledger_binding": study["ledger_binding"],
+                "scope": "Unfinished research; continue its original checkpoint and executor. No completed analysis or physical judgment."}
     return {"status": "followup_study_frozen" if episode is not None else "initial_study_frozen",
             "input_bindings": study["input_bindings"],
             "ledger_binding": study["ledger_binding"], "analysis": study["analysis"],

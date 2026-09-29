@@ -21,7 +21,7 @@ from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
 from autotqft.lattice.render import render
 from autotqft.realization.lattice_task import (
-    JSON_SELECTION, JSON_SELECTIONS, artifact_name, binding, json_text, read_proposal_check,
+    JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, artifact_name, binding, json_text, read_proposal_check,
     read_task, research_policy, text_page, reference_name)
 from autotqft.realization.proposal import prepare_proposal
 from autotqft.realization import lattice_research
@@ -342,7 +342,7 @@ def research_decision(params, session):
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
        "characters": {"type": "integer", "minimum": 1,
                       "description": "Characters requested; each page contains at most 8000. Follow next_offset for the complete value."},
-       "json_path": JSON_SELECTION, "json_paths": JSON_SELECTIONS,
+       "keys_only": JSON_KEYS, "json_path": JSON_SELECTION, "json_paths": JSON_SELECTIONS,
        **lattice_research.PDF_VIEW_PARAMETERS}, ("resource",))
 def read(params, session):
     """Read retained text/JSON, or render an original PDF using pdf_page and optional dpi.
@@ -602,12 +602,23 @@ def propose(params, session):
        "successor_revision": {**TEXT, "description": "For revise on previous, explicitly select a submitted direct successor for fresh independent checks."},
        "stop_kind": {"type": "string", "enum": ["pause", "abandon_candidate", "complete_episode"],
                      "description": "Required only for stop. Research disposition, not a scientific verdict; explain the cause in reason."},
+       "numerical_research": {"type": "object", "description": "Optional next physical question for continue or revise. Use the existing research packet: question, resources (flat names with kind=reference and text), and target_answers=not_supplied. Do not include category answers, target-aware interpretation or solver settings. Numerical research owns parameter points, sizes, methods and precision.",
+                              "properties": {"question": TEXT, "resources": {"type": "object"},
+                                             "target_answers": {"const": "not_supplied"}},
+                              "required": ["question", "resources", "target_answers"], "additionalProperties": False},
        "reason": TEXT, "feedback_resources": {"type": "array", "minItems": 1,
                                               "uniqueItems": True, "items": TEXT}},
       ("revision", "decision", "reason", "feedback_resources"))
 def respond(params, session):
     """Record a lattice proposer decision with frozen feedback; classify every stop without judging phase validity."""
     subject = session._revision(params["revision"])
+    research = None
+    if "numerical_research" in params:
+        if params["decision"] not in {"continue", "revise"}:
+            raise ValueError("A numerical research question accompanies continue or revise, not research or stop.")
+        from autotqft.realization.study_handoff import numerical_research
+        research = numerical_research(params["numerical_research"])
+        research["selection_context"] = "target_aware_lattice_proposer"
     if params["decision"] == "research" and params["revision"] != "previous":
         raise ValueError("Research after feedback must bind previous; use research_decision before candidate selection.")
     successor = None
@@ -642,6 +653,7 @@ def respond(params, session):
               "reason": params["reason"], "feedback": references,
               **({"stop_kind": params["stop_kind"]} if params["decision"] == "stop" else {}),
               **({"ignored_inputs": ignored} if ignored else {}),
+              **({"numerical_research": research} if research is not None else {}),
               "subject": {"model_binding": subject["model_binding"], "source_binding": subject["source_binding"],
                           **({"origin": subject["origin"]} if "origin" in subject else {})},
               "decision_authority": "proposer_research_decision_not_a_scientific_verdict"}

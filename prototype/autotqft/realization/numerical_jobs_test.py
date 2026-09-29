@@ -367,6 +367,25 @@ class JobsTest(unittest.TestCase):
             export_numerical(worker.run_root, self.root/'invalid-export', worker.numerical_session.document, retain_states=[])
         self.assertFalse((self.root/'invalid-export').exists())
 
+    def test_research_pause_preserves_a_durable_job_until_context_continuation(self):
+        task, receipt, job = self.prepare()
+        worker = self.worker("paused", task, receipt)
+        receipt_before = receipt.read_bytes()
+        result = self.checkpoint_call(worker, "pause", reason="Keep this prepared calculation; resume its existing executor later.")
+        self.assertEqual(result["status"], "research_paused")
+        self.assertEqual(receipt.read_bytes(), receipt_before)
+        original_jobs = deepcopy(worker.numerical_session.ledger["jobs"])
+        self.assertTrue(all(row["collection"] is None for row in original_jobs.values()))
+        resumed = self.branch("resumed-pause", task, receipt, worker)
+        self.addCleanup(resumed.close)
+        self.assertEqual(resumed.numerical_session.ledger["jobs"], original_jobs)
+        self.checkpoint_call(resumed, "submit", experiment_id="p0001")
+        self.assertEqual(self.done(job)["last_observation"]["state"], "SUCCEEDED")
+        self.checkpoint_call(resumed, "collect", experiment_id="p0001")
+        result = self.finish(resumed)
+        self.assertEqual(result["attempts"], [{"plan": "p0001", "status": "computed"}])
+        self.assertEqual(len(resumed.numerical_session.ledger["jobs"]), 1)
+
     def test_continuation_cannot_overwrite_another_invocation(self):
         task, receipt, worker = self.solved_checkpoint()
         worker.close()

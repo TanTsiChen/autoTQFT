@@ -549,6 +549,21 @@ assert contract_errors(document,RUN_SCHEMA), 'unresolved identity promoted to di
     }
   }, SMOKE_TIMEOUT_MS)
 
+  it('returns normally after a research pause without submitting, collecting or cancelling pending jobs', async () => {
+    const job = { collection: null }
+    const study = { analysis: null, jobs: { p0001: job },
+      research_pause: { reason: 'Await useful capacity without losing the original request.', evidence: [] } }
+    const calls: string[] = []
+    await reviewNumericalJobs(async method => {
+      calls.push(method)
+      return { numerical_study: study }
+    }, async () => { throw new Error('A paused invocation must not request another inference turn') },
+    async () => { throw new Error('A paused invocation must not wait indefinitely') })
+    expect(calls).toEqual(['ledger'])
+    expect(study.jobs.p0001).toBe(job)
+    expect(job.collection).toBeNull()
+  })
+
   it('wakes the numerical agent for startup, changed review intervals and terminal output without controlling jobs', async () => {
     let now = 100_000
     let collection: object | null = null

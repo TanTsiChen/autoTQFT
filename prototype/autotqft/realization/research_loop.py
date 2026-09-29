@@ -115,7 +115,7 @@ def preflight(*, programs=("lattice-proposal", "proposal-check", "numerical-stud
             "scope": "Local imports and capabilities only; no network/credit probe, physical qualification or numerical launch."}
 
 
-def inspect_step(step):
+def inspect_step(step, *, numerical_run=None):
     """Inspect an explicitly recorded study step through the public readers."""
     root = Path(step).resolve(strict=True)
     selection = json.loads(study_handoff.read_file(root, "selection.json"))
@@ -129,11 +129,15 @@ def inspect_step(step):
             stages[program] = {"status": "not_requested"}
             continue
         selected = json.loads(study_handoff.read_file(root, request.name))
+        if program == "numerical-study" and numerical_run is not None:
+            selected["run"] = str(Path(numerical_run).resolve(strict=True))
         try:
             record = reader(selected["run"])
             if program == "lattice-proposal" and not record["responses"]:
                 raise ValueError("The candidate feedback is not frozen.")
-            stages[program] = {"status": "frozen", "run": selected["run"]}
+            stages[program] = {"status": "research_paused" if record.get("status") == "numerical_research_paused" else "frozen",
+                               "run": selected["run"],
+                               **({"research_pause": record["research_pause"]} if "research_pause" in record else {})}
         except (ValueError, KeyError, OSError) as exc:
             stages[program] = {"status": "not_frozen", "run": selected["run"], "error_type": type(exc).__name__}
     return {"selection": selection, "stages": stages,
@@ -141,7 +145,7 @@ def inspect_step(step):
             "scope": "Read-only stage inspection. Unfinished numerical jobs remain with their existing executor; no resubmission or solver-state resume."}
 
 
-def continue_completed_step(output, *, step, launch):
+def continue_completed_step(output, *, step, launch, numerical_run=None):
     """Continue downstream of one whole frozen study without submitting jobs.
 
     Reuse matching completed comparison/feedback artifacts at their original
@@ -149,7 +153,7 @@ def continue_completed_step(output, *, step, launch):
     attempt. The caller can feed the resulting episode into ordinary run_loop.
     """
     old = Path(step).resolve(strict=True)
-    inspected = inspect_step(old)
+    inspected = inspect_step(old, numerical_run=numerical_run)
     if not inspected["can_continue_after_numerics"]:
         raise ValueError("The original numerical study is not frozen; inspect/collect its existing jobs, without resubmission.")
     root = Path(output).resolve()
@@ -612,9 +616,12 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
             "completed_candidate_check_run": str(completed_candidate_check_run) if completed_candidate_check_run else None,
             "scope": "Requested inputs only; no completed study or scientific qualification."})
 
+    def source_record():
+        return {key: [str(p) for p in value] if key == "checks" else str(value)
+                if isinstance(value, Path) else value for key, value in current.items()}
+
     def freeze_round(ordinal):
-        record = {"sources": {key: [str(p) for p in value] if key == "checks" else str(value)
-                              if isinstance(value, Path) else value for key, value in current.items()},
+        record = {"sources": source_record(),
                   "candidate_summary": episode["candidate_summary"],
                   "response": episode["feedback"]["responses"][-1]}
         store("round-%04d.json" % ordinal, record)
@@ -630,6 +637,8 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                   "additional_round_limit": max_rounds,
                   "initial_study_requested": initial, "initial_study_completed": initial and completed >= 0,
                   "last_completed_round": "round-%04d.json" % completed if episode is not None else None,
+                  "latest_episode_sources": source_record() if episode is not None else None,
+                  "latest_research_run": ((research_continuations[-1] if research_continuations else construction_result) or {}).get("research_run"),
                   "candidate_summary": episode["candidate_summary"] if episode is not None else None,
                   "research_rounds_completed": research_completed,
                   "research_continuations": research_continuations,
@@ -756,6 +765,8 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
         stage = "prepare_initial" if episode is None else "prepare_followup"
         try:
             selected = deepcopy(current)
+            next_question = (response if episode is not None else
+                             choice if generation else {})
             research_origin = current.get("feedback_run", current["proposal_run"])
             category, category_root = category_handoff.select_category(**category_sources)
             if category_root is None:
@@ -786,12 +797,14 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                         return finish(checked["status"], pending_step=directory.name, check_route=checked)
                     selected.update(checked["candidate"])
                     research_origin = checked["research_run"]
+                    if checked["response"].get("numerical_research") is not None:
+                        next_question = checked["response"]
                 else:
                     research_origin = selected["proposal_run"]
             if episode is None or automatic:
                 route = study_handoff.prepare_initial_task(directory / "numerical-input", policy=policy,
                     previous_numerical_run=current["numerical_run"] if episode else previous_numerical_run,
-                    research=numerical_research,
+                    research=study_handoff.numerical_research(numerical_research, response=next_question),
                     **category_sources, **{k: selected[k] for k in ("proposal_run", "revision", "checks")})
             else:
                 route = study_handoff.prepare_followup_task(directory / "numerical-input", policy=policy,
@@ -830,15 +843,16 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                 store(str(directory.relative_to(root) / (program + ".json")),
                       {"program": program, "task": task.name, "run": str(run),
                        "completed_input": program == "numerical-study" and completed_numerical_run is not None})
-                if program == "numerical-study" and completed_numerical_run is not None:
-                    study_handoff.reopen_followup(route, run)
-                    continue
-                code = launch(program, task, run)
+                code = 0 if program == "numerical-study" and completed_numerical_run is not None else launch(program, task, run)
                 if type(code) is not int or code != 0:
                     return finish("stage_incomplete", stage=stage, pending_step=directory.name,
                                   launch_returncode=code if type(code) is int else None)
                 if program == "numerical-study":
-                    study_handoff.reopen_followup(route, run)
+                    checked = study_handoff.reopen_followup(route, run)
+                    if checked["status"] == "numerical_research_paused":
+                        return finish(checked["status"], pending_step=directory.name,
+                                      numerical_context=str(run), numerical_task=str(task),
+                                      research_pause=checked["research_pause"])
                 elif program == "target-comparison":
                     study_handoff.reopen_comparison(run)
             next_episode = study_handoff.inspect_episode(**selected)
@@ -946,6 +960,7 @@ def main():
         parser.add_argument("operation", choices=["preflight", "inspect", "continue-step"])
         parser.add_argument("--step")
         parser.add_argument("--output")
+        parser.add_argument("--numerical-run", help="Explicit completed continuation of the step's original numerical input; original step records are unchanged.")
         parser.add_argument("--require", action="append", default=[], dest="required")
         args = parser.parse_args()
         if args.operation == "preflight":
@@ -954,13 +969,13 @@ def main():
             if not args.step or (args.operation == "continue-step" and not args.output):
                 parser.error("Select --step and, for continuation, a fresh --output.")
             if args.operation == "inspect":
-                result = inspect_step(args.step)
+                result = inspect_step(args.step, numerical_run=args.numerical_run)
             else:
                 ready = preflight(programs=("target-comparison", "lattice-proposal"), required_capabilities=args.required)
                 if ready["status"] != "ready":
                     print(json_text(ready))
                     return 1
-                result = continue_completed_step(args.output, step=args.step, launch=make_launcher())
+                result = continue_completed_step(args.output, step=args.step, launch=make_launcher(), numerical_run=args.numerical_run)
         print(json_text(result))
         return 1 if result.get("status") in {"stage_incomplete", "not_ready"} else 0
     parser = argparse.ArgumentParser(description=__doc__)

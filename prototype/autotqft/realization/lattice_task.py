@@ -16,7 +16,7 @@ import re
 
 from autotqft.realization.category_input import read_category_input
 from autotqft.lattice.expressions import load
-from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, text_page
+from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, text_page
 
 
 KINDS = {"category", "brief", "reference", "physical_interpretation",

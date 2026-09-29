@@ -181,6 +181,35 @@ research context without a numerical submission or mandatory model edit. Its
 reason states the intended inquiry; optional principle questions use the same
 independent-check route. `research_decision` is reserved for preselection work.
 
+For `continue` or `revise`, optional `respond.numerical_research` records the
+next concrete physical uncertainty using the existing question/resources packet.
+The driver carries it into the next study; it does not extract instructions
+from the target-aware response's prose. Explicitly supplied and recorded
+questions must agree. The packet excludes preset target answers and is marked
+as selected by a target-aware lattice proposer. Its numerical output remains
+useful evidence, with that selection provenance retained rather than described
+as an independent blind confirmation. Numerical research chooses parameter
+points, sizes, geometries, solver methods and precision.
+
+Here `H(lambda)` can have many independent couplings. The lattice proposer
+develops the microscopic family, mechanisms and meaningful parameter regimes;
+numerical research investigates them against retained evidence. No mandatory
+grid, fixed optimizer or endless parameter scan is implied. Another round
+needs a physical question whose answer can change the next research decision.
+Repeated inconclusive results can justify changing a mechanism, completing the
+current question or pausing it. A supported unexpected or unnamed phase remains
+valuable; the original target assessment is retained separately and is never
+overwritten by a post hoc alternative. Identification may become a separate
+theory question, without a universal inverse-classification prerequisite.
+
+Numerical `pause` records unfinished research without a fabricated analysis
+or cancellation of durable jobs. The full-chain result identifies its original
+task and latest invocation for the existing continuation interface. A finished
+numerical continuation can then join the existing comparison/feedback path.
+`latest_episode_sources` and `latest_research_run` identify current research
+recovery inputs even when no new numerical round has completed; the historical
+`last_completed_round` keeps its original meaning.
+
 For initial candidate generation, a final `continue` response on an explicitly
 submitted revision selects that candidate for checking. Cite its frozen record;
 this records research intent, not check evidence. All other submissions,

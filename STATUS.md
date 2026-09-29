@@ -819,6 +819,15 @@ continuation control, not new-model yield, coupling-search qualification or a
 general efficiency result; execution staging still retains about 1 GiB of
 repeated state inputs.
 
+The [numerical-side receiving](docs/reports/numerical-fullchain-receiving-2026-09-29.md)
+accepts published main `b81dd3d2` and the full-chain closeout `18df0e31` locally.
+All 493 affected Python tests, three independent lifecycle executions, eight
+scripted DSH/Worker/C controls and the original ten-role public-reader check
+pass. This establishes the integration baseline, not scientific release.
+The prior unpublished staged-research, per-quantity extraction and finite-data
+interpretation corrections remain separate; their next integration must retain
+the received lifecycle and the withdrawal of the old release-completion claim.
+
 Complete public category outputs, optional N-derived construction context and
 separately checked physical interpretation reach the lattice proposer. The
 physical `lattice-model@v2` contract remains a lattice/Hamiltonian definition.

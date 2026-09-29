@@ -410,6 +410,27 @@ showcase milestone of the formal-verification workflow (user decision);
 further Lean packages are not planned, and the unformalized items above stay
 listed as boundaries.
 
+On 2026-09-29 the user restated the campaign in two lines and asked for a new
+branch: line 1, wild research with gpt-6-astra toward new ways to find or
+construct TQFTs (guess, cases, proof with existing tools; a new theory is not
+required); line 2, exactly solvable models for the line-1 outputs, never the
+lattice ED verifier. Records continue on `tqft-wild-methods-20260929`
+(from the Lean milestone head), detailed in the
+[campaign report, Phase 3](docs/reports/tqft-multiplicity-campaign-2026-09-27.md#phase-3-2026-09-29-the-two-line-programme-resumed-on-a-new-branch).
+Session 43 (deck F, sixteen wild cards) established no new construction
+principle: fourteen cards are known or reduce to K, one is refuted, and the
+ramification atlas survives only as a detector of degenerate reductions,
+since its bad-prime tangent defects are the known failure of Ocneanu rigidity
+in positive characteristic and lifting theory excludes new
+characteristic-zero categories from them. Two descended half-E6
+presentations (field degree 4, multiplicity 2) PROVED and compare EQUIVALENT.
+The operator's literature check identified Z(Z4+4) as a Z2 gauging of
+C(Z2, q) x SU(3)_5^ad (arXiv:2412.20763), so it is a control, not a target,
+for any ancestry search; soft symmetries (Davydov, Kobayashi-Barkeshli) close
+the invisible-holonomy idea except for non-group-theoretical examples, which
+session 45 tests. Session 44 (line 2, the exact Z4+4 multiplicity-four
+string-net) is running.
+
 ### Repository contraction and scientific evidence
 
 The current census is **454 executable sources /213,669 lines**, including tests,

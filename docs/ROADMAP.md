@@ -1745,6 +1745,29 @@ Frozen 2026-09-30: the twenty-seven-module state (report §11) is the recorded
 milestone of this track; the boundaries above remain open and are not
 scheduled unless a later decision reopens the track.
 
+
+### WM — the two-line wild-methods programme (2026-09-29)
+
+After the MB-L freeze the user restated the campaign goal and asked for a new
+branch (`tqft-wild-methods-20260929`). Line 1 is wild research with
+gpt-6-astra toward new ways to find or construct TQFTs, attentive to the
+structure of high multiplicity, in the pattern guess, cases, proof with the
+existing tools; a new theory is not required, a new executable route with
+measured reach is. Line 2 seeks exactly solvable models for the line-1
+outputs with gpt-6-astra and never the lattice ED verifier. Order of work:
+(1) card decks with an operator literature check before launch and a ban list
+of every reduced card (deck F, session 43, done: no new principle); (2)
+escalation of the single open door left by a deck as a dedicated session
+(session 45: soft symmetries of non-group-theoretical categories); (3) line-2
+completion of the highest-multiplicity exact model (session 44: the Z4+4
+string-net, whose centre is a known Z2 gauging of C(Z2, q) x SU(3)_5^ad); (4)
+each record in the [campaign report](reports/tqft-multiplicity-campaign-2026-09-27.md#phase-3-2026-09-29-the-two-line-programme-resumed-on-a-new-branch)
+before the next launch. Ending condition: a survivor whose novelty passes the
+operator's literature check and whose reach is measured on at least one
+verified category, or the user's redirection. A deck that returns only known
+or reducing cards is evidence about the closure K, not a reason to redraw the
+same cards.
+
 ### P1-R — physical repository focus and usability
 
 P1-R is a mandatory maintainability axis, not a search coordinate. Its physical

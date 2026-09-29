@@ -1823,6 +1823,133 @@ and `#print axioms`.
   logs and literature texts stay machine-local.
 
 
+## Phase 3 (2026-09-29): the two-line programme resumed on a new branch
+
+After the Lean track was frozen as a milestone, the user restated the campaign
+goal in two lines and asked for a new branch. Line 1: wild research with
+gpt-6-astra toward new ways to find or construct TQFTs, with attention to the
+structure of high multiplicity; the pattern is guess, then cases, then proof
+with the existing tools; a new theory is not required, a new executable route
+is. Line 2: exactly solvable models for the line-1 outputs, with gpt-6-astra
+and never the lattice ED verifier. Records continue on
+`tqft-wild-methods-20260929`, branched from the Lean milestone head
+`9d88e5d8`. Sessions run on the frozen `5f71da08` checkout with the
+session-42 grant (python and julia, 2,400 s, 10 GiB, 256 MiB) and every
+earlier run attached as a method root.
+
+### Operator literature check before deck F
+
+The check used web search and the arXiv text of Evans-Gannon (1208.1500). It
+moved two of the operator's own seed ideas onto the ban list and re-scoped a
+third; the notes are retained at `$AUTOTQFT_WORK/tqft-mult-search/43/literature-notes.md`.
+
+- **Invisible holonomies are soft autoequivalences.** Davydov
+  (arXiv:1312.7466) names tensor autoequivalences that are trivial on the
+  Grothendieck ring but not isomorphic to the identity "soft"; for Rep(G) they
+  are the class-preserving outer automorphisms, and for Z(Vec_G) the double
+  class-preserving automorphisms extended by the Bogomolov multiplier.
+  Kobayashi and Barkeshli (arXiv:2501.03314) give the physics and the gauging
+  by SPT decoration invisible to the torus partition function. Edie-Michell
+  (arXiv:2002.03220, arXiv:1709.04721) proved the gauge autoequivalence groups
+  of the type A, B, C and G_2 quantum-group categories and of the ADE
+  subfactor centres trivial. The session-21 guess G3 is therefore a known
+  concept; the only open door is an example outside group-theoretical and
+  quantum-group categories.
+- **The plaquette-algebra bootstrap is the pentagon.** Commutation of the
+  Levin-Wen plaquette operators is proved from the pentagon identity
+  (Lin-Levin arXiv:1402.4081) and the MPO reformulation is the same equation
+  (arXiv:1511.08090, arXiv:2008.11187).
+- **The Z4+4 centre is inside K.** Evans-Gannon give exactly two near-group
+  systems for G = Z4 (Table 2), matching session 27's two source orbits, and
+  remark that Zn+n doubles resemble affine so(n+4) at level 2. Example 2.3.1
+  of arXiv:2412.20763 identifies the Z2 condensation of Z(Z4+4) with
+  C(Z2, q) x C(sl_3, 5)_ad, so Z(Z4+4) is a Z2 gauging of the semion-like
+  pointed factor times SU(3)_5^ad, a category the campaign verified in
+  session 01 (rank 7, multiplicity 2). Session 27's product search failed
+  because the structure is a gauging, not a product. The same paper states
+  the open question for Z4xZ4+16 (centre rank 304) and Z8+8 (centre rank 88).
+  Yu (arXiv:2312.12195) shows Z(Z3+6) = C(Z3, eta) x C(sl_3, 9)^0_{Z3}, whose
+  non-pointed factor is the session-07 multiplicity-5 target SU(3)_9/Z3.
+- **Islands are moving.** Gannon-Schopieray-Yadav (arXiv:2609.25185,
+  September 2026) construct Haagerup-Izumi categories for every odd N, prove
+  the Evans-Gannon centre conjecture for them, exhibit three Z/15 categories
+  with identical centre modular data, and show that the centre of a Z/5
+  Haagerup-Izumi category has no split ribbon form over a cyclotomic field.
+  Maeurer et al. (arXiv:2601.20012) computed F and R for Z(Haagerup).
+  Association-scheme fusion rings are Bannai's (J. Alg. Comb. 1993); their
+  categorification census is unrecorded.
+
+Every computed near-group centre in these sources is pointed times
+Lie-theoretic up to a finite gauging or condensation. Any card claiming that
+near-group centres are Lie-theoretic must beat this known content.
+
+## Session 43 (2026-09-29): card drawing, deck F, wild cards
+
+Run `tqft-mult-43-20260929-193756`, 16 of 16 slots (one bookkeeping failure
+repaired and replayed), exit 0. The brief carried the ban list of about sixty
+reduced cards from decks A to E and the operator's literature check above.
+The proposer drew sixteen cards: F1 to F8 were the operator's seeds, F9 to
+F16 its own. Four methods were registered (`wild-card-laboratory` and
+`scheme-unit-audit` withdrawn; `ramification-second-case`, two versions, and
+`ramified-lift-presentation` concluded unresolved). Recorded execution,
+verification and comparison cost about 88.5 s; the largest tested case has
+rank 4 and multiplicity 2. No new construction principle was established.
+
+| Card | Verdict | Case and reason |
+|---|---|---|
+| F1 soft census | known on the control; targets untested | D(A4) trivial by computed Out_cl(A4) and a Sylow restriction; SU(3)_6/Z3, Z(Z3+3) and the rank-22 gauging were not reached |
+| F2 ancestry recognizer | reduces to K | inverse recognition of quantum-group condensation; the C4 ancestry was not searched |
+| F3 scheme rings | refuted as posed | the Shrikhande adjacency algebra has N_AA^1 = 6, so it is not a fusion ring with a unit; Bannai's construction gives an algebra |
+| F4 pentagon collision | known | C2+2: Jacobian rank 59 plus gauge rank 7 equals the 66 F variables; no defect, as Ocneanu rigidity predicts |
+| F5 arithmetic normalization | known | C2+2 descends from field degree 8 to 4 by a non-unitary gauge; minimality unproved (cf. arXiv:2608.23693) |
+| F6 circle reduction | known | Mod(C) alone lacks the monoidal and spherical input of a Douglas-Reutter state sum |
+| F7 crosscap gauging | known | reflection-enriched input gives unoriented or equivariant bordism data, not an oriented anyon category |
+| F8 weak Hopf tube | reduces to K | the C3+3 tube corner lacks coproduct data; excitation reconstruction returns Z(C) |
+| F9 ramification atlas | survives as a search coordinate only | see below |
+| F10 replica particle | known | Deligne Rep(S_{3/2}) has exterior dimension -1/16 at degree three; interpolation loses positivity and finite rank |
+| F11 detailed-balance bootstrap | known | C2+2 fusion probabilities obey detailed balance, but the hypergroup normalization supplies no F |
+| F12 sign-free recoupling | known | a nonnegative unitary is a permutation, which blocks the fixed-gauge ansatz on the six-entry C2+2 row |
+| F13 vacuum Krylov tomography | refuted in its full-span form | Rep(A4) has rank 4 but vacuum Krylov rank 3; the vector (0, 1, -1, 0) is invisible |
+| F14 exterior exclusion | known | with symmetric hypotheses it returns to Deligne/Tannakian reconstruction |
+| F15 commuting-square reservoir | known | a 4 x 4 Hadamard passes orthogonality; Ocneanu connections still need flatness and finite depth |
+| F16 determinant action | known | a binary gauge changes a scalar F determinant by 1/4; bare determinants are not gauge invariant |
+
+**F9, the ramification atlas.** Reduce the pentagon system of a verified
+presentation modulo a prime dividing the global dimension and compare the
+Jacobian rank with the gauge rank. For C2+2 (half E6) the characteristic-zero
+Jacobian rank is 59 with gauge rank 7 among 66 variables; at p = 3 the ranks
+are 58 and 7, one non-gauge tangent. For Rep(A4) over F_4 at p = 2 the quotient
+tangent has dimension 2 (0 in characteristic zero) with 94 invertible F
+blocks; nonlinear lifts were not attempted there. On the descended
+degree-four C2+2 slice, all 872 pentagon residuals generate the ideal
+(r^2 - 3), residual 565 equals i(r^2 - 3)/8, and its derivative spans the
+tangent quotient. The two roots are Galois conjugates. Both descended
+complete N/F presentations (66 coordinates, multiplicity 2) PROVED
+(`verification/0001`, `verification/0002`) and compare EQUIVALENT
+(comparison 0001, binary gauge J_XX^1, J_XX^g scaled by sqrt(1 + sqrt 3)).
+The proposer ranked F9 first with novelty unresolved and named the kill:
+bad-prime pentagon or Hensel-search literature, or lifts that are only gauge
+or Galois.
+
+**Operator assessment of F9.** The tangent defects are the known failure of
+Ocneanu rigidity for degenerate fusion categories in positive characteristic:
+Etingof-Nikshych-Ostrik (Annals 162, 2005, Section 9) show that rigidity and
+unique lifting hold for categories whose global dimension is nonzero modulo
+p, and fail otherwise because the deformation cohomology need not vanish
+(their example is Rep of a group whose order p divides). Etingof
+(arXiv:1704.07855) proves lifting faithful for separable categories.
+Rigidity over the fraction field means a deformation over the Witt vectors
+is gauge-trivial in characteristic zero, so a bad-prime tangent is never the
+shadow of a new characteristic-zero point; the Galois-only lifts observed
+here agree. Gannon-Schopieray-Yadav (arXiv:2609.25185) already solve
+structure equations modulo 2 and lift 2-adically, choosing primes where the
+Jacobian is invertible; F9 looks exactly where Hensel fails. F9 is therefore
+not a route to new categories over C. It survives only as a detector of
+degenerate reductions. The open door left by this deck is F1 on
+categories that are neither group-theoretical nor covered by Edie-Michell's
+planar-algebra results (arXiv:2002.03220, arXiv:1709.04721): the C3+3
+near-group, its centre and the permutation gaugings. Session 45 takes it.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

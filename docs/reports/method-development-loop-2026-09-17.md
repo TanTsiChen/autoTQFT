@@ -2965,3 +2965,66 @@ Git history. No scientific parent or completed proof is removed. The physical
 census is **451 executable files /215,461 lines**: unchanged file count and
 40 additional lines, mostly regression controls. This work simplifies the
 research path; it does not claim whole-repository size or receiving closure.
+
+## Original A2 zero-support obstruction — 2026-09-29
+
+On `73b0191e`, the finite question is whether the original rank-7/max-2 A2
+parent admits **any invertible diagonal channel tensorator** for the object
+map `(a,b) -> (b,a)`. This is broader than the earlier signed-diagonal ansatz,
+not arbitrary matrix symmetry or a new release requirement. It was selected
+against adding an optional unitarity interface or starting a generic matrix
+solve. A cheap support check ends the question before either solver is needed.
+
+For a diagonal channel gauge, both induced path gauges are diagonal, so every
+F entry is multiplied by a nonzero scalar. Zero support must therefore agree
+after the specified object pullback. This follows directly from the matrix
+gauge action in [Hagge--Titsworth, Definition 3.1, equation (14)](https://arxiv.org/pdf/1509.03275v1)
+(`scientific-ref:Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1`)
+and the repository's `GaugeClasses.verify_matrix_parent_gauge_witness`
+convention. No multiplicity-free classification theorem is applied to this
+multiplicity-bearing category. General GL transformations can change support.
+
+The existing confined Julia method/report owner scans every **9,360 F and
+148 R coordinate** using exact algebraic zero decisions. It finds **544 F
+support mismatches**, no R mismatch. One sufficient obstruction is:
+
+```text
+target: 0,3|0,3|1,1|2,2|2,2|1,1|1|2|1|1
+source: 3,0|3,0|1,1|2,2|2,2|1,1|1|2|1|1
+target value: root 1 of 14 x^4 + 4 x^2 - 1
+source value: 0
+```
+
+The polynomial's constant term is -1, so none of its roots is zero; no
+floating-point identification or root-order guess is needed for this
+obstruction. An independent Python rational/integer-polynomial scan agrees on
+the entire F/R denominator. A symbolic 4-by-4 Kronecker calculation checks the
+diagonal specialization, and a non-diagonal invertible matrix control confirms
+why the same support argument cannot exclude general GL maps.
+
+The identity-object-map control has no support mismatch and is reported only
+as `not_excluded_by_support`, not as a newly proved symmetry. A non-unit-fixing
+input produces `implementation_failure`, no candidate or category refutation.
+Tampering with the independent certificate or asserting an obstruction for the
+identity control is refused. The ordinary feedback and an authorized later
+worker read retain both reports as **untrusted research**, with complete
+accounting of two reports and one failed input. They create no category,
+validation, C7 distinctness record, schema or production module.
+
+The three method calls take **20.744 /23.247 /22.566 s**; the complete process
+takes **67.77 s**, maximum RSS **708,460,544 bytes**, zero swaps. This is a
+finite necessary-condition cost, not a measured speedup over a full solver.
+All **29 original proof files** and **20 original method-history files** remain
+unchanged in their respective reads; history reading launches no backend or
+current-source snapshot. No new source checkout or parent copy is retained.
+The compact method, logs and independent certificate are in
+`WORK/theory-a2-support.PWjkCNBQ` (`summary.json`, `independent-check.json`,
+`read.json` and their source drivers), with no remaining process.
+
+Conclude this ansatz. Non-diagonal monomial or dense tensorators remain
+unresolved; the category, general symmetry existence, classification and
+novelty are not refuted. Do not automatically turn those open alternatives
+into the next unit. Trusted production code and the 451-file/215,461-line
+census are unchanged; this scientific result is not P1-R contraction, a new
+receiver requirement or whole P1-A/P1-R closeout. The fixed receiving cutoff
+and all fourteen remaining duties are preserved.

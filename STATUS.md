@@ -36,6 +36,10 @@ scope. This scoped consistency review is complete locally, not the wider
 scientific/consumer-semantic review, receiver acceptance or release readiness.
 Closed R4/model controls and optional-case subproblems are not a restart queue;
 the [roadmap](docs/ROADMAP.md#sustained-execution-and-self-review) owns next work.
+The original rank-7/max-2 A2 [support study](docs/reports/method-development-loop-2026-09-17.md#original-a2-zero-support-obstruction--2026-09-29)
+now excludes every invertible diagonal tensorator for the selected conjugation
+in that stored basis, not general matrix symmetries. This finite research
+question is closed without adding a solver or a first-release obligation.
 
 ## Current code state
 

@@ -3622,3 +3622,12 @@ two-parent comparisons. Do not re-complete the old categories, start a new
 model campaign or change the pending numerical handoff. This is a later
 reviewable increment, not an expansion of the fixed `2263c376` receiving
 cutoff. An accepting commit has not yet been supplied.
+
+The subsequent [original-A2 support study](method-development-loop-2026-09-17.md#original-a2-zero-support-obstruction--2026-09-29)
+uses the existing confined report and later-method reader without any production
+interface change. It excludes only invertible diagonal tensorators for one
+object map in the original basis; it neither refutes the category nor supplies
+a complete symmetry classification. Its complete denominators and independent
+certificate are recorded in the linked report. This is additional research
+evidence, not a new receiving batch, lattice input, compulsory rerun or extension
+of the fixed cutoff.

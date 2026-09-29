@@ -316,6 +316,14 @@ not DISTINCT. Exact self-braiding trace mismatch is a braided obstruction,
 not a fusion-only decision; matching traces are inconclusive. Independent
 map/certificate replay remains with `MatrixEquivalencePersistedReplay`,
 and complete dual-basis witness equations with `MatrixGaugeWitnessDualBasis`.
+The worker's `compare_matrix` accepts current candidate IDs or permitted
+original proof receipt IDs through `presentation_ids`. The existing retained
+reader supplies complete executions; the common comparison/recorded-reader
+parent selector preserves same-run construction joins and cross-run original
+proofs. This neither copies parents nor adds candidate occurrences. Result
+summaries without their proof closure are insufficient, and the original
+dependencies must remain available for reopening. No new verifier or archive
+protocol is involved.
 
 `identity.selected_partition` combines checked equivalence/separation facts
 for an explicit finite selection. It uses complete paths, reports missing

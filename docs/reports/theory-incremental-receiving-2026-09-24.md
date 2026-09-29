@@ -36,6 +36,18 @@ batch. No predicate, verdict, schema or public category input changes. The
 report separates original-source science from patched-source qualification;
 sender-side task/worker checks are not independent acceptance.
 
+The [original-proof comparison increment](method-development-loop-2026-09-17.md#original-proof-matrix-comparison-across-research-runs--2026-09-29)
+belongs to that same matrix/method batch. Receive the retained reader, common
+comparison/recorded-reader parent selector, method feedback and stacking caller
+together. Current calls use `presentation_ids` and a witness's
+`target_presentation_id`; these can name current candidates or original receipt
+IDs from permitted complete proof roots. Completed comparison evidence is not
+rewritten. Retain the original proof dependencies, not new parent copies or a
+RESULT-only replacement. Check mixed/cross-run NF/NFR, positive/negative and
+unavailable-input behavior, unchanged method-local denominators, and original
+reads on the actual receiving source. This changes the research tool request,
+not category input, numerical implementation, C7 predicates or global identity.
+
 The [fusion-stabilizer dependency correction](theory-scientific-architecture-review-2026-09-25.md#fusion-stabilizer-dependency-correction--2026-09-28)
 over `36f8a046` changes current mathematical guidance and adds a complete exact
 counterexample to the existing native matrix test. The full pair/replay suites

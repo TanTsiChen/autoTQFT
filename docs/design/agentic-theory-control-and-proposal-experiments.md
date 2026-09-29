@@ -244,12 +244,20 @@ for the independent verifier. This is reusable mathematics, not a second
 constructor catalogue, completion protocol or proof path.
 
 The same report output can supply an exact matrix-equivalence witness.
+The comparison's two `presentation_ids` may name already proved candidates in
+this run or original complete receipt IDs in permitted retained proof roots.
+This supports comparing a new method output with existing science without
+re-proposing or re-verifying the old parent. Missing complete proof dependencies
+remain unavailable, even if a category summary exists. No parent archive is
+copied or candidate occurrence created by comparison.
 `compare_matrix.supplied_witness` accepts either the complete witness object
 or a research-report experiment path from this run. The existing report reader
 delivers its data to the existing comparison owner, without model transcription,
 new proof formats or arbitrary filesystem access. The report is not a verdict:
 both complete parent proofs and every witness equation are checked at the
 requested NF/NFR scope. A failed witness is unresolved, not inequivalence.
+The witness's `target_presentation_id` names one of the selected IDs; all
+object maps and gauge blocks keep that target's original coordinate basis.
 Later proof reading uses retained comparison evidence, not a mutable report.
 Nonterminal comparisons retain the native reason and diagnostic detail;
 certificate-replay failures preserve their explanation through worker feedback.

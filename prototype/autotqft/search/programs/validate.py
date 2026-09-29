@@ -17,6 +17,7 @@ from pathlib import Path
 import re
 import resource
 import time
+from types import SimpleNamespace
 
 from autotqft.evidence import exact_json as CI, files as FILES
 from autotqft.evidence import finite_symmetry as BRIDGE
@@ -26,6 +27,7 @@ from autotqft.identity import selected_partition as PARTITION
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.search.programs.method_development import candidate_outcome
+from autotqft.search.programs.retained import retained_roots
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
 
@@ -286,13 +288,26 @@ def _matrix_parent(run_root, candidate, validation, profile):
             opened["result"]["body"]["artifacts"]["verification_receipt"] != RECEIPT.document_reference(receipt) or
             receipt["receipt_id"] != validation.get("verification_receipt_id")):
         raise ValueError("matrix comparison does not bind its original complete proof and construction")
-    body = receipt["body"]
-    spec = CI.loads_canonical_document(opened["complete_spec_raw"])
+    return _matrix_profile(execution, profile)
+
+
+def _matrix_profile(execution, profile):
+    body = execution.receipt["body"]
+    spec = CI.loads_canonical_document(execution.artifact_bytes(body["subject"]["artifact_id"]))
     if (body["proposition_profile"] != _MATRIX_PROPOSITIONS[profile] or
+            body["outcome"] != "PROVED" or
             spec.get("indexing") != "multiplicity@v2" or
             (profile == "fusion_category" and spec["R"])):
         raise ValueError("selected comparison requires complete matrix proofs of the requested NF/NFR profile")
     return execution
+
+
+def _retained_matrix_parent(worker, receipt_id, profile):
+    """Select an authorized original proof, not a result summary or fresh proof."""
+    for row in retained_roots(worker, result_ids={receipt_id}, include_execution=True):
+        if row.get("complete_proof_only") and "execution" in row:
+            return _matrix_profile(row["execution"], profile)
+    raise ValueError("comparison needs the selected original complete proof in the permitted retained roots")
 
 
 def _matrix_read_context(run_root):
@@ -301,6 +316,13 @@ def _matrix_read_context(run_root):
     checked = {}
 
     def parent(endpoint, profile):
+        if set(endpoint) == {"receipt_id"}:
+            key = (endpoint["receipt_id"], profile)
+            if key not in checked:
+                checked[key] = _retained_matrix_parent(SimpleNamespace(run_root=root), key[0], profile)
+            return checked[key]
+        if set(endpoint) != {"candidate_record_id", "validation_ordinal"}:
+            raise ValueError("comparison endpoint is neither a candidate occurrence nor an original receipt")
         key = (endpoint["candidate_record_id"], endpoint["validation_ordinal"], profile)
         if key not in checked:
             candidate, = (r for r in ledger["candidates"] if r.get("candidate_record_id") == key[0])
@@ -348,10 +370,12 @@ def _read_matrix_comparison(root, entry, read_parent):
 
 
 def read_matrix_comparison(run_root, entry):
-    """Reopen original worker parents and C7 bytes, without fresh algebra.
+    """Reopen original worker/authorized retained parents and C7 without algebra.
 
     Parent proofs stay in their original roots. Only new pair artifacts live
     beside the ledger; today's source is not a reading premise.
+    Retained receipt endpoints need their original proof roots, still selected
+    through AUTOTQFT_RETAINED_ROOTS; no host path is taken from the ledger.
     """
     root, _ledger, parent = _matrix_read_context(run_root)
     return _read_matrix_comparison(root, entry, parent)
@@ -412,7 +436,7 @@ def read_matrix_partition(run_root, candidate_record_ids, categorical_profile,
             add_fact(candidates[left], candidates[right], outcome)
     terminal, nonterminal = [], []
     for entry in ledger.get("matrix_comparisons", []):
-        endpoints = [row["candidate_record_id"] for row in entry["endpoints"]]
+        endpoints = [row.get("candidate_record_id") for row in entry["endpoints"]]
         if entry.get("categorical_profile") != profile or not all(key in ids for key in endpoints):
             continue
         if len(endpoints) != 2:
@@ -439,31 +463,33 @@ def matrix_comparison_view(entry):
 @parameters({
     "type": "object", "additionalProperties": False,
     "properties": {
-        "candidate_record_ids": {"type": "array", "minItems": 2, "maxItems": 2,
-                                 "description": "Two complete positive matrix candidates from this run, including different served proposal programs. Fresh validation remains with each producer's validate verb.",
+        "presentation_ids": {"type": "array", "minItems": 2, "maxItems": 2,
+                                 "description": "Two complete positive matrix parents: same-run candidate_record_ids or original receipt_ids from permitted retained proof roots. A RESULT summary alone is insufficient. Existing proofs are read, never copied or recomputed; new candidates still require their producer's validate verb.",
                                  "items": {"type": "string"}},
         "categorical_profile": {"type": "string", "enum": list(_MATRIX_PROPOSITIONS)},
         "supplied_witness": {"oneOf": [{"type": "object", "additionalProperties": False,
-            "properties": {"target_candidate_record_id": {"type": "string"},
+            "properties": {"target_presentation_id": {"type": "string"},
                            "target_to_source_labels": {"type": "object", "additionalProperties": {"type": "string"}},
                            "target_basis_gauge": {"type": "object"}},
-            "required": ["target_candidate_record_id", "target_to_source_labels", "target_basis_gauge"]},
+            "required": ["target_presentation_id", "target_to_source_labels", "target_basis_gauge"]},
             {"type": "string", "description": "The path returned for a research-report experiment in this run; the report must contain the same complete witness object."}],
             "description": "Optional full invertible gauge, including unit channels, supplied directly or selected from a generated research report without copying matrices into a tool call. Exact checking only; a failed witness does not trigger search or prove DISTINCT."},
         "seconds": {"type": "number", "exclusiveMinimum": 0,
                     "description": "Explicit total wall budget for this selected C7 decision and certificate replay; exhaustion is unresolved."}},
-    "required": ["candidate_record_ids", "categorical_profile", "seconds"],
+    "required": ["presentation_ids", "categorical_profile", "seconds"],
 })
 def compare_matrix(params, worker, program):
-    """Compare two full proved same-run matrix presentations across proposal methods; no global identity or novelty claim."""
+    """Compare selected proved matrix presentations, without new identity authority."""
     del program  # the caller's tool namespace is not a mathematical parent scope
     from autotqft.dshworker import WorkerRefused
-    ids, seconds = params.get("candidate_record_ids"), params.get("seconds")
+    if worker.run_root is None:
+        raise WorkerRefused("invalid_request", "comparison needs a run root for its evidence and accounting")
+    ids, seconds = params.get("presentation_ids"), params.get("seconds")
     profile, witness = params.get("categorical_profile"), params.get("supplied_witness")
     if (type(ids) is not list or len(ids) != 2 or any(type(key) is not str for key in ids) or
             type(profile) is not str or profile not in _MATRIX_PROPOSITIONS or
             type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0):
-        raise WorkerRefused("invalid_request", "select two candidate ids, an explicit NF/NFR profile and a positive finite wall budget")
+        raise WorkerRefused("invalid_request", "select two presentation ids, an explicit NF/NFR profile and a positive finite wall budget")
     started, cpu0, native0 = time.monotonic(), time.process_time(), _children_cpu_seconds()
     try:
         if type(witness) is str:
@@ -477,22 +503,24 @@ def compare_matrix(params, worker, program):
     except (OSError, TypeError, ValueError, RecursionError) as exc:
         raise WorkerRefused("invalid_request", "exact witness input unavailable: " + type(exc).__name__) from exc
     if witness is not None and (type(witness) is not dict or set(witness) != {
-            "target_candidate_record_id", "target_to_source_labels", "target_basis_gauge"} or
-            witness["target_candidate_record_id"] not in ids):
-        raise WorkerRefused("invalid_request", "supplied witness must name one of the selected target candidates")
+            "target_presentation_id", "target_to_source_labels", "target_basis_gauge"} or
+            witness["target_presentation_id"] not in ids):
+        raise WorkerRefused("invalid_request", "supplied witness must name one of the selected target presentations")
     selected = []
     for key in ids:
         candidate = next((r for r in worker.ledger["candidates"] if r.get("candidate_record_id") == key), None)
         if candidate is None:
-            raise WorkerRefused("invalid_request", "comparison endpoint must belong to this run")
+            if re.fullmatch(r"verification-receipt-sha256-[0-9a-f]{64}", key):
+                selected.append({"receipt_id": key})
+                continue
+            raise WorkerRefused("invalid_request", "select a same-run candidate or an original verification receipt id")
         outcome, validation = candidate_outcome([r for r in worker.ledger["validations"] if r["candidate_record_id"] == key])
         if outcome not in {"complete_verified_identity_unresolved", "terminal_complete_verified_identity"}:
             raise WorkerRefused("invalid_request", "comparison needs two complete positive matrix proofs")
-        selected.append((candidate, validation))
+        selected.append({"candidate_record_id": key, "validation_ordinal": validation["ordinal"]})
     comparisons = worker.ledger.setdefault("matrix_comparisons", [])
     entry = {"ordinal": len(comparisons) + 1, "categorical_profile": profile,
-             "endpoints": [{"candidate_record_id": c["candidate_record_id"], "validation_ordinal": v["ordinal"]}
-                           for c, v in selected], "requested_seconds": seconds,
+             "endpoints": selected, "requested_seconds": seconds,
              "outcome": "unresolved", "stage": "parents", "record": None, "artifacts": {},
              "global_identity_computed": False, "novelty_assessed": False}
     if witness is not None:
@@ -523,7 +551,9 @@ def compare_matrix(params, worker, program):
 
     try:
         remaining()
-        parents = [_matrix_parent(worker.run_root, c, v, profile) for c, v in selected]
+        _root, _ledger, read_parent = _matrix_read_context(worker.run_root)
+        parents = [read_parent(endpoint, profile) for endpoint in selected]
+        remaining()
         for parent in parents:
             for key in parent.artifact_ids:
                 raw = parent.artifact_bytes(key)
@@ -539,7 +569,7 @@ def compare_matrix(params, worker, program):
         else:
             family = RECEIPT.SuppliedParents(_MATRIX_PROPOSITIONS[profile], members)
             supplied = None if witness is None else {
-                "target_artifact_id": members[ids.index(witness["target_candidate_record_id"])]["subject_reference"]["artifact_id"],
+                "target_artifact_id": members[ids.index(witness["target_presentation_id"])]["subject_reference"]["artifact_id"],
                 "target_to_source_labels": witness["target_to_source_labels"],
                 "target_basis_gauge": witness["target_basis_gauge"]}
             entry["stage"] = "C7"

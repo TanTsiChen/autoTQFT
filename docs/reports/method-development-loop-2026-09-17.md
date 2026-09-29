@@ -2205,3 +2205,98 @@ source, not a new fixed-family production module. Reassess the next scientific
 gap instead of automatically classifying the full symmetry group, increasing
 rank or repeating the completed release gate. Full G0/G1, live-agent evaluation
 and independent downstream receiving were not rerun for this unit.
+
+## Original-proof matrix comparison across research runs — 2026-09-29
+
+The selected capability gap on `a779bb70` is not another category example:
+`compare_matrix` accepted only current-run candidates. Comparing a new method
+output with an already proved parent therefore required re-proposing and
+verifying that parent in this run. The previous D(A4) study measured about
+37 seconds per full parent, separately from about 24 seconds for its C7 pair.
+This unit instead connects existing original proofs to the existing comparator;
+it is chosen over extending the already completed symmetry case or repeating
+the ordinary gate.
+
+The current tool selects two `presentation_ids`, each a same-run candidate ID
+or original receipt ID from permitted retained proof roots. Its witness names
+`target_presentation_id` with unchanged target-basis conventions. One parent
+selection function serves execution and recorded reading. The retained owner
+can return its checked complete execution instead of discarding it; no second
+proof reader, verifier, category format, runtime identity or archive is added.
+Current-run candidate/construction/proof joins remain required. Old completed
+comparison records remain readable without modifying their scientific bytes;
+new tool calls use the current selector names, without a legacy-request adapter.
+
+A complete result summary is not a missing proof closure. The original proof
+root must remain available under the existing permitted-root configuration;
+tool inputs and ledgers cannot introduce arbitrary host paths. Missing,
+damaged, wrong-profile and operational inputs produce no pair conclusion.
+Restoring an authorized complete input allows reading again. C7 still checks
+the exact pair and every required witness equation/certificate; fresh category
+outputs still require full verification. Retained endpoints do not create
+candidate/validation occurrences, copy parent archives or widen method-local
+partition denominators. Ordinary mixed-pair feedback remains visible.
+
+The complete matrix worker control passes at both NF/NFR profiles, together
+with fourteen existing admission/advertisement controls: **576.888 s** test
+time, **577.83 s** process time, **2,382,299,136-byte** maximum RSS, zero swaps.
+It covers mixed and all-retained positive/negative comparisons, complete
+non-diagonal multiplicity-two gauges, failed witnesses, missing/damaged and
+restored proof inputs, profile mismatch, unchanged candidate/validation counts,
+method-local partition boundaries, and original reads with process launch
+forbidden. The first source is Git `a779bb70` plus `source.patch`.
+
+The final code adds refusal of a missing run root before comparison accounting,
+migrates one stacking RPC fixture and refines the advertised description; the
+comparison mathematics is unchanged. This unit's initial retained-endpoint
+implementation reproduced a missing-root `TypeError` with one phantom comparison;
+the guard fixes it before accounting. All fifteen admission controls,
+recorded-module input/reuse and seven adjacent retained-input controls pass.
+One adjacent listing control also invokes native verification (the four-control
+group takes **79.978 s**); its source stayed unchanged through execution. It is
+not merely a fast JSON-reader test. The final source is Git `a779bb70` plus
+`final-source.patch`; the sole expanded checkout is reused only after the first
+worker exits, never patched while consumed.
+
+On that final source, the original rank-14/max-2 D(A4) parents and the already
+computed symmetry witnesses pass the actual new worker interface. The correct
+witness is `EQUIVALENT` in **22.075 s**; the invertible wrong witness stays
+`unresolved /WITNESS_REPLAY_FAILED` in **18.975 s**, retaining the exact failed
+F equation. The whole control takes **44.56 s**, maximum RSS
+**2,203,484,160 bytes**, zero swaps. It checks all 62,317 F and 539 R coordinates
+through the existing C7 owner. No fresh category proof, candidate occurrence or
+parent archive copy is created. New and pre-change comparison evidence reopen
+with process creation forbidden; **67 original files** remain unchanged. This
+is proof reuse, not a new category or an acceleration claim for C7 itself.
+
+The final stacking RPC/complete-subcategory control and fifteen admission
+controls pass in **194.471 s** test time /**195.42 s** process time, maximum RSS
+**2,328,870,912 bytes**, zero swaps. Actual serialized calls use the new field;
+complete NF/NFR child construction, proof, receiving, same-presentation comparison
+and damaged-parent controls retain their existing scope. No C7/native predicate,
+category-input format or numerical implementation changes.
+
+`WORK/theory-retained-pair.xPX9N3v1` retains **1.0 MiB** of new comparison
+evidence, the actual driver/launchers, both source patches and qualification logs.
+Its dependency remains the original complete proofs in
+`WORK/theory-double-symmetry.f1pYIbGf/worker/verification`; they are not copied.
+The configured environment is reused from
+`WORK/theory-ring-automorphism.rK3DtN/environment`. After both terminal exits,
+source-recovery and open-file checks, the **93-MiB** expanded checkout and empty
+temporary directory are removed. Git `a779bb70` plus the recorded patches
+recovers the actual qualification sources. The one owned compute/observer
+session is closed; original DBs and other owners remain unchanged.
+After cleanup, three new and two original positive comparisons reopen with
+process launch and current implementation lookup forbidden. The unchanged
+yield reporter does not depend on endpoint shape; its seven controls pass.
+
+The selected reusable-capability unit is complete. Net executable change is
+**zero files /111 added lines** (35 production, 76 controls), bringing the
+test-inclusive census to **450 /212,364**; this is not physical contraction.
+Lifecycle, 75 scientific references, active-document links, privacy and diff
+checks pass. Current interface instructions and the existing receiving packet
+identify the coherent delta. Full G0/G1, live-model evaluation and independent
+downstream receiving were not rerun. The sufficient joint P1-R plan and other
+M3 obligations remain open. Choose the next useful science/release or structural
+gap against alternatives; do not automatically extend comparison features,
+grow the D(A4) study or repeat this qualification.

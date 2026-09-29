@@ -56,13 +56,18 @@ gauge system. The historical standalone route,
 which verifies both endpoints before the same pair engine, remains the
 differential/full-verification oracle.
 
-In one free-exploration run, the two proved candidates may come from different
-served proposal programs. Fresh validation remains producer-owned; comparison
-uses the original candidate/construction/proof joins, not a copied candidate or
-the caller's program label. Method feedback includes touching comparisons while
-its selected-partition denominator remains that method/version. The complete
-recorded pair/partition reader is origin-neutral. No foreign-run input authority
-or new global identity follows.
+The research verb selects two `presentation_ids`: proved candidate IDs from
+the current run, including different served programs, or original receipt IDs
+from permitted retained proof roots. The existing retained owner reads those
+complete proofs; a category summary cannot reconstruct a missing closure.
+Fresh validation remains producer-owned. Same-run candidates keep their original
+candidate/construction/proof joins; retained endpoints keep their original
+receipt and subject, without copying the parent or adding a candidate occurrence.
+Comparison and recorded reading use the same parent-selection owner and C7
+engine. Method feedback includes touching comparisons while its selected-partition
+denominator remains that method/version. Original roots must remain available
+and authorized for recorded reads. No arbitrary host-path permission, new
+global identity or cross-run partition is introduced.
 
 The pair binds exactly these two original positive parents, not the ambient
 supplied-family manifest. Adding or removing an unrelated supplied parent

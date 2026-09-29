@@ -847,11 +847,18 @@ Matching traces are inconclusive. This route neither discards R to decide
 fusion-only equivalence nor computes global identity or novelty.
 
 The method-development worker exposes this existing owner as `compare_matrix`:
-select two `candidate_record_ids` already carrying complete positive matrix
-proofs in this run, including different proposal programs, an explicit `categorical_profile`
+select two `presentation_ids`: `candidate_record_id` values with complete
+positive matrix proofs in this run (including different proposal programs),
+or original `receipt_id` values from permitted retained proof roots.
+`stacking.list_retained` exposes those receipt IDs as `result_id` on rows with
+`complete_proof_only=true`. Configure their enclosing directory through
+`AUTOTQFT_RETAINED_ROOTS`; neither the tool nor its ledger accepts arbitrary
+host paths. A full `RESULT` summary alone cannot replace a missing original
+proof closure. Both parents are read in place without re-proposing, copying
+their archives or repeating category verification. Supply an explicit `categorical_profile`
 (`fusion_category` for N/F or `braided_fusion_category` for N/F/R), and a
 positive `seconds` budget for C7 plus certificate replay. Optional
-`supplied_witness` uses `target_candidate_record_id` instead of the artifact
+`supplied_witness` uses `target_presentation_id` (one of the selected IDs) instead of the artifact
 identifier above. Pass that object directly, or pass the `path` returned by
 `run_method`/`apply_method` for a `research_report` experiment containing it.
 This lets a confined method compute a large gauge from selected `input_files`
@@ -864,6 +871,10 @@ profile or failed certificate gives `unresolved`, not distinctness. Complete
 identical presentations need no new algebra and accept no supplied witness.
 This interface does not forget R
 implicitly: a braided proof is not an accepted fusion-only input here.
+Completed comparisons still need their original proof dependencies available
+when reopened. Missing, damaged or no-longer-authorized inputs give no new
+mathematical conclusion; restored complete inputs can be read again. Retained
+endpoints do not become new candidates or enlarge a method's selected partition.
 
 Every attempt is in `worker/ledger.json` under `matrix_comparisons`, with
 its exact endpoints, stage and measured Python/native CPU and wall time.

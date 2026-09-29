@@ -1298,7 +1298,7 @@ class DshWorkerTest(unittest.TestCase):
                     self.assertEqual(len(partition["classes"]), 1)
                     with patch.object(WORKER, "Worker", return_value=worker):
                         reply = _serve(root, "stacking", [{"id": 1, "method": "stacking.compare_matrix", "params": {
-                            "candidate_record_ids": ids, "categorical_profile": partition["categorical_profile"],
+                            "presentation_ids": ids, "categorical_profile": partition["categorical_profile"],
                             "seconds": 5}}, {"id": 2, "method": "shutdown", "params": {}}])[1]
                     self.assertNotIn("error", reply, reply)
                     same = reply["result"]

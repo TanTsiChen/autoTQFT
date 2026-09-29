@@ -34,7 +34,7 @@ def _roots(worker):
 
 
 def retained_roots(worker, *, result_ids=None, unavailable=None, include_representation=False,
-                   include_mathematical_inputs=False):
+                   include_mathematical_inputs=False, include_execution=False):
     """Yield checked roots individually; only consumers retain their selected data.
 
     A raw header is only a routing hint. Every selected result still crosses
@@ -47,6 +47,8 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
     Mathematical inputs include recorded construction splittings even when an
     older proof used generic pentagons. This never changes that proof's inputs
     or certifies the supplied basis; fresh outputs check all their premises.
+    Selected proof-only roots can also return their original execution for
+    comparison. A complete result alone does not supply a missing proof closure.
     """
     for ordinal, directory in enumerate(_roots(worker), 1):
         # Each observation crosses the public evidence boundary. A path's old
@@ -58,7 +60,7 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                 header = json.loads(FILES.read_regular(directory / ("RECEIPT.json" if proof_only else "RESULT.json")))
                 if not isinstance(header, dict) or header.get(identifier_key) not in result_ids:
                     continue
-            representation, mathematical_inputs = None, {}
+            representation, mathematical_inputs, execution = None, {}, None
             if proof_only:
                 execution = CLOSED.reopen_closed_execution(directory)
                 result = execution.receipt
@@ -76,7 +78,8 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                         for reference in body["execution_trace"][0]["evidence_artifacts"]:
                             if reference["artifact_schema"] in schemas:
                                 mathematical_inputs[name] = json.loads(execution.artifact_bytes(reference["artifact_id"]))
-                del execution
+                if not include_execution:
+                    execution = None
             else:
                 inspected = BRIDGE.inspect_retained_result(directory)
                 result = inspected["result"]
@@ -124,8 +127,10 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
             row["representation_data"] = representation
         if include_mathematical_inputs:
             row["mathematical_inputs"] = mathematical_inputs
+        if include_execution and execution is not None:
+            row["execution"] = execution
         yield row
-        del row, spec
+        del row, spec, execution
 
 
 def order_key(row):

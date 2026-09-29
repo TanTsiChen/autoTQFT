@@ -398,8 +398,17 @@ def construct(p):
 
 
 class MethodDevelopmentAdvertisementTest(unittest.TestCase):
+    def test_retained_comparison_requires_a_run_root_before_accounting(self):
+        worker = WORKER.Worker(None, PROGRAM)
+        request = {"presentation_ids": ["verification-receipt-sha256-" + "0"*64]*2,
+                   "categorical_profile": "fusion_category", "seconds": 1}
+        with patch.object(VALIDATE, "retained_roots", side_effect=AssertionError("no authorized output root")), \
+                patch.object(PAIR, "execute_exact_matrix_presentation_pair", side_effect=AssertionError("no accounting root")):
+            _refused(self, worker, "compare_matrix", request, "invalid_request")
+        self.assertNotIn("matrix_comparisons", worker.ledger)
+
     def test_generated_witness_report_is_input_not_comparison_authority(self):
-        witness = {"target_candidate_record_id": "generated", "target_to_source_labels": {"x": "x"},
+        witness = {"target_presentation_id": "generated", "target_to_source_labels": {"x": "x"},
                    "target_basis_gauge": {"x|x|x": [[{"rat": [1, 1]}]]}}
         statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
         statement.pop("max_rank")
@@ -411,9 +420,9 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
                                                    "parameters": [{"n": 2}]})["experiments"]
             worker.ledger["candidates"] = [{"candidate_record_id": key}
                                             for key in ("generated", "constructed")]
-            worker.ledger["validations"] = [{"candidate_record_id": key}
-                                             for key in ("generated", "constructed")]
-            request = dict(candidate_record_ids=["generated", "constructed"],
+            worker.ledger["validations"] = [{"candidate_record_id": key, "ordinal": i}
+                for i, key in enumerate(("generated", "constructed"), 1)]
+            request = dict(presentation_ids=["generated", "constructed"],
                            categorical_profile="fusion_category", seconds=1,
                            supplied_witness=report["path"])
             validator = VERBS.jsonschema.Draft202012Validator(VALIDATE.compare_matrix.parameters)
@@ -441,7 +450,7 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             # an exact witness; no pair attempt is registered for these inputs.
             approximate = CI.copy_exact(witness)
             approximate["target_basis_gauge"]["x|x|x"] = [[1.0]]
-            wrong_target = dict(witness, target_candidate_record_id="foreign")
+            wrong_target = dict(witness, target_presentation_id="foreign")
             for value in (b"{", b'{"outcome":"EQUIVALENT"}', b'{"value":NaN}',
                           json.dumps(approximate).encode(), json.dumps(wrong_target).encode()):
                 report_file.write_bytes(value)
@@ -473,8 +482,9 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             worker.ledger["candidates"] = [
                 {"candidate_record_id": key, "program": program}
                 for key, program in (("generated", PROGRAM), ("constructed", "stacking"))]
-            worker.ledger["validations"] = [{"candidate_record_id": key} for key in ("generated", "constructed")]
-            request = dict(candidate_record_ids=["generated", "constructed"],
+            worker.ledger["validations"] = [{"candidate_record_id": key, "ordinal": i}
+                for i, key in enumerate(("generated", "constructed"), 1)]
+            request = dict(presentation_ids=["generated", "constructed"],
                            categorical_profile="braided_fusion_category", seconds=1)
             for caller in (PROGRAM, "stacking"):
                 for state in ("complete_verified_identity_unresolved", "terminal_complete_verified_identity"):
@@ -490,7 +500,7 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
                 with self.assertRaises(WORKER.WorkerRefused):
                     worker.dispatch(caller + ".compare_matrix", request)  # no positive metadata
                 with self.assertRaises(WORKER.WorkerRefused):
-                    worker.dispatch(caller + ".compare_matrix", dict(request, candidate_record_ids=["generated", "foreign"]))
+                    worker.dispatch(caller + ".compare_matrix", dict(request, presentation_ids=["generated", "foreign"]))
 
     def test_literal_grant_covers_the_whole_matrix_output(self):
         spec = {"labels": ["1"], "F": {}, "R": {}}
@@ -1830,7 +1840,7 @@ def construct(parameters):
                     if constructor.braided:
                         with patch.object(PAIR, "execute_exact_matrix_presentation_pair", side_effect=AssertionError("braided input reached fusion comparison")):
                             pair = _call(worker, "compare_matrix", {
-                                "candidate_record_ids": [run["candidates"][0]["candidate_record_id"]]*2,
+                                "presentation_ids": [run["candidates"][0]["candidate_record_id"]]*2,
                                 "categorical_profile":"fusion_category", "seconds":10})
                         self.assertEqual((pair["outcome"], pair["stage"]), ("unresolved", "parents"))
                     # One actual proof serves execution, public receiving and
@@ -2085,17 +2095,17 @@ def construct(parameters):
                                  dict(selection, categorical_profile="ribbon_category"),
                                  dict(selection, categorical_profile=("fusion_category" if braided else "braided_fusion_category"))):
                     _refused(self, worker, "feedback", dict(feedback_request, selected_partition=selected), "invalid_request")
-            request = {"candidate_record_ids":keys[:2], "categorical_profile":profile, "seconds":240}
-            for params in ({}, {"candidate_record_ids":keys[:1], "seconds":10},
-                           {"candidate_record_ids":[keys[0],"unknown"], "seconds":10},
-                           *({"candidate_record_ids":keys[:2], "seconds":s} for s in (True, 0, -1, float("nan"), float("inf")))):
+            request = {"presentation_ids":keys[:2], "categorical_profile":profile, "seconds":240}
+            for params in ({}, {"presentation_ids":keys[:1], "seconds":10},
+                           {"presentation_ids":[keys[0],"unknown"], "seconds":10},
+                           *({"presentation_ids":keys[:2], "seconds":s} for s in (True, 0, -1, float("nan"), float("inf")))):
                 _refused(self, worker, "compare_matrix", {"categorical_profile":profile, **params}, "invalid_request")
             _refused(self, worker, "compare_matrix", {k:v for k,v in request.items() if k != "categorical_profile"}, "invalid_request")
             _refused(self, worker, "compare_matrix", dict(request, categorical_profile="ribbon_category"), "invalid_request")
             with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("comparison repeated C4")), \
                     patch.object(PAIR, "execute_exact_matrix_presentation_pair", wraps=PAIR.execute_exact_matrix_presentation_pair) as decide:
                 equivalent = _call(worker, "compare_matrix", request)
-                distinct = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[0],keys[2]]))
+                distinct = _call(worker, "compare_matrix", dict(request, presentation_ids=[keys[0],keys[2]]))
             self.assertEqual(decide.call_count, 2)
             for row, expected in ((equivalent,"EQUIVALENT"),(distinct,"DISTINCT")):
                 self.assertEqual(row["outcome"], expected, row)
@@ -2113,7 +2123,7 @@ def construct(parameters):
                 self.assertEqual(VALIDATE.read_matrix_comparison(tmp, distinct)["proof_kind"],
                                  "EXACT_SELF_BRAIDING_TRACE_EXCLUSION" if braided else
                                  "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION")
-                same = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[0]]*2))
+                same = _call(worker, "compare_matrix", dict(request, presentation_ids=[keys[0]]*2))
                 self.assertEqual(VALIDATE.read_matrix_comparison(tmp, same)["proof_kind"], "IDENTICAL_COMPLETE_PRESENTATION")
                 self.assertEqual(same["artifacts"], {})
                 self.assertFalse((Path(tmp)/"matrix-comparisons"/"0003").exists())
@@ -2148,13 +2158,13 @@ def construct(parameters):
             # A proved C7 result whose certificate stage fails is still not an
             # accepted pair. Retain that exact attempt for a later scoped review.
             with patch.object(PAIR, "_assemble_matrix_replay", side_effect=TimeoutError("controlled replay timeout")):
-                failed = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[0],keys[2]]))
+                failed = _call(worker, "compare_matrix", dict(request, presentation_ids=[keys[0],keys[2]]))
             self.assertEqual((failed["outcome"], failed["kernel_outcome"], failed["stage"]),
                              ("unresolved", "DISTINCT", "certificate_replay"))
             self.assertIsNone(failed["record"])
             self.assertEqual(len(failed["artifacts"]), 3)
             self.assertEqual(failed["reason"], "TimeoutError")
-            witness = {"target_candidate_record_id": keys[1],
+            witness = {"target_presentation_id": keys[1],
                 "target_to_source_labels": {label:label for label in base["labels"]},
                 "target_basis_gauge": {"|".join((a,b,c)):
                     [[{"rat":[int(i+j == n-1 if (a,b,c)==("3","3","3") else i==j),1]}
@@ -2170,7 +2180,7 @@ def construct(p):
         [[{'rat':[int(i+j == n-1 if (a,b,c)==('3','3','3') else i==j),1]}
           for j in range(n)] for i in range(n)] for a,b,c,n in spec['N'] if n}
     if p.get('bad'): gauge['3|3|3'][0] = gauge['3|3|3'][1]
-    return {'target_candidate_record_id':p['target'],
+    return {'target_presentation_id':p['target'],
             'target_to_source_labels':{label:label for label in spec['labels']},
             'target_basis_gauge':gauge}
 '''
@@ -2216,7 +2226,7 @@ def construct(p):
             self.assertIn("singular", rejected["detail"].lower())
             self.assertNotIn("supplied_witness", rejected)
             self.assertEqual(worker.ledger["matrix_comparisons"][rejected["ordinal"] - 1]["supplied_witness"], wrong)
-            identical = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[1]]*2, supplied_witness=witness))
+            identical = _call(worker, "compare_matrix", dict(request, presentation_ids=[keys[1]]*2, supplied_witness=witness))
             self.assertEqual((identical["outcome"], identical["stage"]), ("unresolved", "parents"))
             feedback = _call(worker, "feedback", {"name":"matrix-pair"})
             self.assertEqual(len(feedback["matrix_comparisons"]), 9)
@@ -2278,7 +2288,7 @@ def construct(p):
             structured_id = structured["candidate_record_id"]
             with self.assertRaises(WORKER.WorkerRefused):
                 _call(worker, "validate", {"candidate_record_id": structured_id})
-            cross_request = dict(request, candidate_record_ids=[keys[1], structured_id])
+            cross_request = dict(request, presentation_ids=[keys[1], structured_id])
             with self.assertRaises(WORKER.WorkerRefused):
                 _call(worker, "compare_matrix", cross_request)  # not yet validated
             valid = worker.dispatch("stacking.validate", {"candidate_record_id": structured_id})
@@ -2291,16 +2301,82 @@ def construct(p):
             self.assertEqual(cross["outcome"], "EQUIVALENT", cross)
             with patch.object(subprocess, "Popen", side_effect=AssertionError("recorded cross-program read ran algebra")):
                 self.assertEqual(VALIDATE.read_matrix_comparison(tmp, cross)["outcome"], "EQUIVALENT")
-                selected = VALIDATE.read_matrix_partition(tmp, cross_request["candidate_record_ids"], profile)
+                selected = VALIDATE.read_matrix_partition(tmp, cross_request["presentation_ids"], profile)
                 self.assertEqual((selected["status"], len(selected["classes"])), ("COMPLETE", 1))
                 feedback = _call(worker, "feedback", {"name": "matrix-pair"})
             self.assertIn(cross, [{"authority": cross["authority"], **row} for row in feedback["matrix_comparisons"]])
             self.assertEqual(feedback["counts"], {"complete_verified_identity_unresolved": 4, "invalid_output": 1})
             _refused(self, worker, "feedback", dict(feedback_request, selected_partition=dict(
-                selection, candidate_record_ids=cross_request["candidate_record_ids"])), "invalid_request")
+                selection, candidate_record_ids=cross_request["presentation_ids"])), "invalid_request")
             self.assertEqual(worker.ledger["candidates"], original_candidates)
             self.assertEqual(worker.ledger["validations"], original_validations)
             self.assertEqual({p.relative_to(tmp): p.read_bytes() for p in (Path(tmp)/"verification").rglob("*") if p.is_file()}, complete_proofs)
+
+            # A later study selects original complete proofs directly. This
+            # needs neither copying candidates nor rerunning their verifier.
+            receipt_ids = [row["verification_receipt_id"] for row in validations]
+            with tempfile.TemporaryDirectory(prefix="method-matrix-receiver-") as receiver_root, \
+                    patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": str(Path(tmp)/"verification")}), \
+                    patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("retained comparison reverified a parent")), \
+                    patch.object(BRIDGE, "run_real", side_effect=AssertionError("retained comparison rebuilt a category")):
+                receiver = WORKER.Worker(receiver_root, "free-exploration")
+                retained_request = dict(request, presentation_ids=receipt_ids[:2])
+                retained_witness = dict(witness, target_presentation_id=receipt_ids[1])
+                positive = _call(receiver, "compare_matrix", dict(retained_request, supplied_witness=retained_witness))
+                negative = _call(receiver, "compare_matrix", dict(retained_request,
+                    presentation_ids=[receipt_ids[0], receipt_ids[2]]))
+                mixed = _call(worker, "compare_matrix", dict(request,
+                    presentation_ids=[keys[1], receipt_ids[0]], supplied_witness=witness))
+                for entry, expected in ((positive, "EQUIVALENT"), (negative, "DISTINCT"), (mixed, "EQUIVALENT")):
+                    self.assertEqual(entry["outcome"], expected, entry)
+                    self.assertLessEqual(len(entry["artifacts"]), 5)  # parent closures stay in their original roots
+                self.assertEqual(positive["endpoints"], [{"receipt_id": key} for key in receipt_ids[:2]])
+                self.assertEqual(receiver.ledger["candidates"], [])
+                self.assertEqual(receiver.ledger["validations"], [])
+                self.assertFalse((Path(receiver_root)/"verification").exists())
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("retained original read ran algebra")):
+                    for entry in (positive, negative):
+                        self.assertEqual(VALIDATE.read_matrix_comparison(receiver_root, entry)["outcome"], entry["outcome"])
+                    self.assertEqual(VALIDATE.read_matrix_comparison(tmp, mixed)["outcome"], "EQUIVALENT")
+                    same_request = dict(retained_request, presentation_ids=[receipt_ids[0]]*2)
+                    same_retained = _call(receiver, "compare_matrix", same_request)
+                    self.assertEqual(same_retained["proof_kind"], "IDENTICAL_COMPLETE_PRESENTATION")
+                    # A retained endpoint cannot silently enlarge a method's
+                    # selected-partition denominator or create an experiment.
+                    feedback = _call(worker, "feedback", feedback_request)
+                    self.assertEqual(feedback["selected_partition"], view)
+                    self.assertIn(mixed["ordinal"], [row["ordinal"] for row in feedback["matrix_comparisons"]])
+                    self.assertEqual(feedback["counts"], {"complete_verified_identity_unresolved":4, "invalid_output":1})
+                    wrong_profile = _call(receiver, "compare_matrix", dict(retained_request,
+                        categorical_profile="fusion_category" if braided else "braided_fusion_category"))
+                    self.assertEqual((wrong_profile["outcome"], wrong_profile["stage"]), ("unresolved", "parents"))
+                    changed = copy.deepcopy(positive)
+                    changed["endpoints"][1] = {"receipt_id": receipt_ids[2]}
+                    with self.assertRaises(ValueError):
+                        VALIDATE.read_matrix_comparison(receiver_root, changed)
+                    # Authorization and readable complete evidence are live
+                    # dependencies, not cached facts or scientific rejections.
+                    with patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}):
+                        missing = _call(receiver, "compare_matrix", retained_request)
+                        self.assertEqual((missing["outcome"], missing["stage"]), ("unresolved", "parents"))
+                        with self.assertRaises(ValueError):
+                            VALIDATE.read_matrix_comparison(receiver_root, positive)
+                    receipt_file = Path(tmp)/"verification/0002/RECEIPT.json"
+                    receipt_raw = receipt_file.read_bytes()
+                    try:
+                        receipt_file.write_bytes(b"{}")
+                        damaged = _call(receiver, "compare_matrix", retained_request)
+                        self.assertEqual((damaged["outcome"], damaged["stage"]), ("unresolved", "parents"))
+                        with self.assertRaises(ValueError):
+                            VALIDATE.read_matrix_comparison(receiver_root, positive)
+                    finally:
+                        receipt_file.write_bytes(receipt_raw)
+                    repaired = _call(receiver, "compare_matrix", same_request)
+                    self.assertEqual(repaired["outcome"], "EQUIVALENT")
+                    self.assertEqual(VALIDATE.read_matrix_comparison(receiver_root, positive)["outcome"], "EQUIVALENT")
+                self.assertEqual(worker.ledger["candidates"], original_candidates)
+                self.assertEqual(worker.ledger["validations"], original_validations)
+                self.assertEqual({p.relative_to(tmp): p.read_bytes() for p in (Path(tmp)/"verification").rglob("*") if p.is_file()}, complete_proofs)
 
     def test_general_scalar_profile_uses_existing_terminal(self):
         with tempfile.TemporaryDirectory() as root:

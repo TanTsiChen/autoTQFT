@@ -2063,3 +2063,145 @@ the joint **150-file /92,221-line** gap and actual receiving remain open.
 Receive kernel, constructor consumers, helper lifecycle, instructions and
 controls coherently. Conclude this unit without an automatic larger-double
 sweep or optional-kernel tuning queue.
+
+## Explicit group-induced braided symmetry — 2026-09-29
+
+The selected question is whether recorded group/modules/bases can yield an
+explicit nontrivial braided autoequivalence of the **original rank-14/max-2
+untwisted D(A4)**, including every multiplicity-space map. This is a structural
+research use of the existing tools, not another parameter-size trial or kernel
+tuning exercise. Existence and full-group classification are already known:
+[Nikshych--Riepel, arXiv:1309.5026, section 8.3](https://arxiv.org/pdf/1309.5026)
+identifies the braided autoequivalence group as dihedral of order 12.
+[Davydov, arXiv:1312.7466, section 2.4](https://arxiv.org/pdf/1312.7466)
+describes the group-automorphism-induced construction. This study computes
+one such map in the recorded category's actual gauge; it does not recompute
+that classification or claim novelty.
+
+Baseline source is `84860dc4`; the original complete parent is
+`WORK/theory-current-storage.osMhZNP0/categories/a4_control`.
+`WORK/theory-double-symmetry.f1pYIbGf/method.py` is an untrusted, confined
+Python research method, not a production family constructor or live-model
+run. It reads the original group/module and complete-category inputs and
+uses the existing shared tensor-basis helper. It checks the group table,
+selected automorphism, every representation law and grading, then uses graded
+characters to select object images. Explicit invertible intertwiners verify
+all action/grade equations; character agreement alone is not acceptance.
+Reynolds-averaged matrix units produce the intertwiners. Full vector basis
+equations transport all recorded binary injections to the image channels;
+the resulting basis changes are transposed for the existing gauge convention.
+This experimental implementation uses the selected field Q(sqrt(-3)); it does
+not advertise a general finite-group/number-field constructor.
+
+Conjugation by `(01)` in S4 gives the chosen outer automorphism of A4.
+The complete object permutation exchanges `0:1p`/`0:1pp`, `1:i`/`2:i` for
+`i=0,1,2`, and `3:2`/`3:3`; it fixes the other four simples. All **497**
+fusion-space gauge blocks are supplied, including **23** two-dimensional
+blocks and the fixed unit channels. The existing exact matrix checker returns
+**EQUIVALENT**, with `EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH`, checking every
+required F/R equation against complete **62,317 F /539 R** data. An independent
+finite check confirms the selected group automorphism is not inner.
+The supplied-witness path avoids ring-map enumeration and nonlinear gauge
+solving; it does not skip the full exact witness equations.
+
+The current pair interface uses two separately named complete subjects.
+`presentations.py` emits the original and a pure object relabelling, preserving
+every N/F/R value, multiplicity index and the matching splitting-basis labels;
+both cross ordinary fresh complete verification. The exact pair witness,
+together with that explicit relabelling identification, is an autoequivalence
+of the original category. Complete read controls verify the relabelling of
+every coordinate, not a sample. This records the present preparation cost;
+no second self-symmetry API or acceptance path is introduced.
+
+Three report inputs exercise invalid group data, the positive map, and a
+wrong but invertible gauge. Invalid automorphism data produce a method
+`implementation_failure`, not a category refutation. Scaling five diagonal
+multiplicity-two blocks by two gives `INDETERMINATE`/`WITNESS_REPLAY_FAILED`:
+failure of this witness proves neither inequivalence nor an invalid parent.
+The positive result does not establish a coherent C2 action, complete symmetry
+group, gauging, a new category or physical realization.
+
+### Research feedback repair
+
+The negative control exposed a real feedback gap: both the fresh comparison
+adapter and saved-witness replay replaced the exact checker's failed-equation
+cause with a generic message. The dual-basis checker, Python pair owner,
+Worker ledger and feedback already preserve the cause. The repair therefore
+changes just the two swallowing return strings, without adding a formatter,
+protocol, wrapper or extra verification. Predicates, positive evidence and
+nonresult classifications remain unchanged.
+
+With `84860dc4` plus retained `repair.patch`, the actual D(A4) control reports
+`exact gauge witness rejected (DISPROVED): matrix gauge witness F equation
+failed on (0:3,0:3,0:3;0:3)` through ordinary feedback. Both complete parent
+outcomes remain positive/identity-unresolved; the word `DISPROVED` refers only
+to the supplied gauge witness. The unchanged positive map still passes.
+Earlier comparison rows and original scientific files are not rewritten.
+
+The native parent/pair suite passes **209 assertions in 82.03 s**, including
+singular/unit/wrong-F causes under NF/NFR and a conditional-kernel wrong-R
+control; positive witnesses cover both directions. Persisted certificate
+replay passes **109 assertions in
+41.20 s**, including the corresponding saved-witness rejection causes.
+Maximum RSS is **2,235,809,792 bytes**, zero swaps. Fourteen focused Python
+advertisement/feedback controls and the three selected Python parent, pair
+contract and replay-boundary groups also pass. The final actual Worker
+comparison regression passes both NF/NFR subtests in **462.128 s**,
+**463.04 s** whole process, maximum RSS **2,387,755,008 bytes**, zero swaps.
+This includes exact positive/negative comparison, supplied/report witnesses,
+failure feedback, scoped partition, retained-parent and original-result reads.
+
+Its first run failed only the new diagnostic assertion in both profile
+subtests: a reverse witness is inverted before canonical-target replay, so a
+singular matrix already returns `Singular matrix in inv`, not the direct
+checker's `singular on` text. The full native cause reaches feedback correctly.
+The assertion now checks that the singular cause survives, case-insensitively,
+while preserving kernel/detail equality and the unresolved verdict assertions.
+No production behavior changes for this correction. The failed run is retained
+in `repair.log` (**379.825 s** test, **380.79 s** process, maximum RSS
+**2,380,857,344 bytes**, zero swaps); only this affected Worker test is rerun.
+
+### Costs, evidence and ending condition
+
+The baseline confined method calls take **1.009 /1.067 /1.065 s**; positive
+and negative full comparisons take **23.719 /20.194 s**. Fresh verification
+of the two named complete subjects takes **37.374 /37.166 s**. Initial whole
+qualification takes **85.52 s**, maximum RSS **3,034,742,784 bytes**; the
+comparison/consumer continuation takes **49.89 s**, maximum RSS
+**2,206,859,264 bytes**. These are process segments, not an end-to-end speedup
+claim. All record zero swaps. Patched-source positive/negative comparisons
+take **23.823 /20.650 s**; their complete feedback/read control takes **48.42 s**,
+maximum RSS **2,220,441,600 bytes**, zero swaps.
+
+Two driver mistakes are retained: feedback was first given a report path
+instead of its documented reference, and the final diagnostic summary tried
+to serialize timing floats through the exact-scientific JSON writer. Neither
+invalidated completed mathematics. Continuation reused only completed,
+reopened proofs and reports from the existing ledger, not partial algebra;
+the diagnostic summary uses ordinary JSON. No resume mechanism was added.
+Actual category export, task preparation and worker R reads pass with process
+creation forbidden. Proof/comparison reopening also passes without reading
+the mutable report; all seven original parent files remain unchanged.
+
+Evidence lives in `WORK/theory-double-symmetry.f1pYIbGf`: original method and
+driver sources, complete parent/comparison proofs, positive/negative reports,
+`summary.json`, `read-controls.json`, `feedback-controls.json`, source patch
+and success/failure logs. The configured Python environment is reused from
+`WORK/theory-ring-automorphism.rK3DtN/environment`; no environment copy or new
+dependency is introduced. Retained evidence occupies **55 MiB**. After terminal
+exit and exact source/patch/open-file checks, the **93-MiB** temporary checkout
+is removed, recoverable from Git `84860dc4` and the retained patch. The owned
+compute/observer are closed; original categories and other owners are unchanged.
+`repair.patch` records the first qualification source; `final-repair.patch`
+differs only in that corrected Python assertion. Neither replaces a completed
+scientific artifact or the initial failure record.
+
+This completes the selected map question, not whole P1-A/P1-R. The executable
+delta is **zero files /30 added test lines**; the two production diagnostics
+replace existing lines. The **450 /212,253** census is not contraction.
+Independent receiving, the sufficient joint P1-R plan and the existing M3
+obligations remain open. The experimental method stays reusable research
+source, not a new fixed-family production module. Reassess the next scientific
+gap instead of automatically classifying the full symmetry group, increasing
+rank or repeating the completed release gate. Full G0/G1, live-agent evaluation
+and independent downstream receiving were not rerun for this unit.

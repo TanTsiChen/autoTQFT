@@ -2213,6 +2213,7 @@ def construct(p):
                 rejected["execution"]["kernel"]["artifact_id"]]).read_bytes())
             self.assertEqual(rejected["detail"], kernel["detail"])
             self.assertTrue(rejected["detail"])
+            self.assertIn("singular", rejected["detail"].lower())
             self.assertNotIn("supplied_witness", rejected)
             self.assertEqual(worker.ledger["matrix_comparisons"][rejected["ordinal"] - 1]["supplied_witness"], wrong)
             identical = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[1]]*2, supplied_witness=witness))

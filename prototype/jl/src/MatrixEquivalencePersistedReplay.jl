@@ -247,7 +247,7 @@ function _replay_equivalent(candidate, reference, evidence,
             "elapsed_ns=$(time_ns() - started)")
     replay[1] == :PROVED ||
         return (false, Dict{String,Any}(),
-                "dual-label-basis exact witness replay failed")
+                "exact gauge witness rejected ($(replay[1])): $(replay[2])")
     (true,
      Dict{String,Any}(
          "proof_replay_kind" =>

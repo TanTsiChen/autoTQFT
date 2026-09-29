@@ -25,6 +25,17 @@ The [P1-R documentation clarification](#p1-r-documentation-clarification--2026-0
 is committed at `0d3c75e1` above `84c6377e`, not an additional implementation
 batch or runtime capability.
 
+The [explicit group-induced D(A4) symmetry study](method-development-loop-2026-09-17.md#explicit-group-induced-braided-symmetry--2026-09-29)
+on `84860dc4` supplies one complete original-gauge braided autoequivalence,
+not a new category, complete symmetry group or coherent group action. Its
+research outputs are additional evidence, not another implementation batch or
+receiving prerequisite. The accompanying repair preserves the exact checker's
+failed channel/F/R cause in both fresh comparison and saved-witness replay;
+receive those two adapters and their controls with the existing matrix/method
+batch. No predicate, verdict, schema or public category input changes. The
+report separates original-source science from patched-source qualification;
+sender-side task/worker checks are not independent acceptance.
+
 The [fusion-stabilizer dependency correction](theory-scientific-architecture-review-2026-09-25.md#fusion-stabilizer-dependency-correction--2026-09-28)
 over `36f8a046` changes current mathematical guidance and adds a complete exact
 counterexample to the existing native matrix test. The full pair/replay suites

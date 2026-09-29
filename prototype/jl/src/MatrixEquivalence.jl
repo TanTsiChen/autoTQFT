@@ -1725,7 +1725,7 @@ function _equivalent_result(A, B, sigma, gauge, profile,
         return _result(
             "INDETERMINATE", profile,
             "WITNESS_REPLAY_FAILED",
-            "an extracted witness did not replay through the separate exact adapter")
+            "exact gauge witness rejected ($(replay[1])): $(replay[2])")
     _result(
         "EQUIVALENT", profile,
         "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH",

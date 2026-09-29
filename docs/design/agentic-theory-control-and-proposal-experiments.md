@@ -253,6 +253,8 @@ requested NF/NFR scope. A failed witness is unresolved, not inequivalence.
 Later proof reading uses retained comparison evidence, not a mutable report.
 Nonterminal comparisons retain the native reason and diagnostic detail;
 certificate-replay failures preserve their explanation through worker feedback.
+Native gauge-checker diagnostics retain the failed channel or F/R equation;
+rejecting a witness does not refute either already-verified parent category.
 Operational causes are bounded and omit host paths, credentials and tracebacks.
 These explanations guide revision, not validity or inequivalence decisions.
 

@@ -513,6 +513,13 @@ end
                     progress=(phase,args...;kwargs...)->push!(phases,phase))
                 @test result["outcome"] ∉ ("EQUIVALENT", "DISTINCT")
                 @test all(phase->!occursin("ISOMORPHISM",phase), phases)
+                if defect in (:singular, :unit, :wrong_gauge)
+                    @test result["proof_kind"] == "WITNESS_REPLAY_FAILED"
+                    @test startswith(result["detail"], "exact gauge witness rejected (")
+                    expected = defect == :singular ? "singular on" :
+                        defect == :unit ? "convention-fixed unit fusion space" : "F equation failed on"
+                    @test occursin(expected, result["detail"])
+                end
             end
             if profile == "braided_fusion_category"
                 # Deliberately inconsistent parent premise tests pair-equation
@@ -523,6 +530,7 @@ end
                 result = ME.decide_proved_pair(a,b,profile,p;supplied_witness=witnesses[1])
                 @test result["outcome"] == "INDETERMINATE"
                 @test result["proof_kind"] == "WITNESS_REPLAY_FAILED"
+                @test occursin("R equation failed on", result["detail"])
             end
         end
     end

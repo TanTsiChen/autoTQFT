@@ -255,6 +255,27 @@ end
     @test matrix_receipt["proof_replay"]["proof_replay_kind"] ==
           "DUAL_LABEL_BASIS_EXACT_MATRIX_GAUGE_WITNESS"
 
+    # Preserve the checker's mathematical cause through saved-witness replay,
+    # not only through a fresh comparison. None of these refutes a parent.
+    for defect in (:singular, :unit, :wrong_gauge)
+        changed = deepcopy(matrix_positive)
+        blocks = changed["evidence"]["target_basis_gauge"]
+        if defect == :singular
+            blocks["3|3|3"][2] = deepcopy(blocks["3|3|3"][1])
+        elseif defect == :unit
+            blocks["1|1|1"][1][1] = Dict("rat"=>[2,1])
+        else
+            blocks["3|3|3"] = [[Dict("rat"=>[i==j ? 2 : 0,1]) for j in 1:2] for i in 1:2]
+        end
+        rejected = replay_pair_result(MATRIX_FIXTURE, matrix_reference_path,
+            "braided_fusion_category", changed)
+        @test rejected["replay_state"] == "REPLAY_REJECTED"
+        @test startswith(rejected["detail"], "exact gauge witness rejected (")
+        expected = defect == :singular ? "singular on" :
+            defect == :unit ? "convention-fixed unit fusion space" : "F equation failed on"
+        @test occursin(expected, rejected["detail"])
+    end
+
     labels_a4, unit_a4, fusion_a4, source_F_a4, source_R_a4 =
         ME.Verify.load_spec_v2(MATRIX_FIXTURE)
     a4_certificate = JSON.parsefile(A4_CERTIFICATE)

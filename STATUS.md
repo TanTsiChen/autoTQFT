@@ -428,8 +428,25 @@ The operator's literature check identified Z(Z4+4) as a Z2 gauging of
 C(Z2, q) x SU(3)_5^ad (arXiv:2412.20763), so it is a control, not a target,
 for any ancestry search; soft symmetries (Davydov, Kobayashi-Barkeshli) close
 the invisible-holonomy idea except for non-group-theoretical examples, which
-session 45 tests. Session 44 (line 2, the exact Z4+4 multiplicity-four
-string-net) is running.
+session 45 tests.
+
+Line 2 reached its first complete milestone in session 46: the exact
+Levin-Wen model of the Z4+4 near-group (multiplicity 4) with its full
+excitation theory, 28 anyons, exact S and T over Q(zeta_32), every modular
+identity and all Verlinde coefficients checked exactly, the Z4 simple currents
+with radical {0, 2}, the known Z2 condensation to C(Z2, q) x SU(3)_5^ad
+reproduced as a control, and Hamiltonian patch certificates with gap 1
+(session 44 had reached 26 of 28 idempotents before a host-side watchdog stop).
+Exact multiplicity string-nets with complete excitation data now exist at
+m = 2, 3 and 4. Session 47 (line 1) proved five near-group parents (both Z3+3
+orientations, three Z5+5 Izumi sources) and reduced their outer-automorphism
+groups exactly, reproducing Izumi's Corollary 13.5 (Z2 for the
+inversion-symmetric Z5+5 source, trivial otherwise); with Izumi's
+self-duality this makes Grossman-Jordan-Snyder's two Z2-extensions of each
+trivial-Out Z5+5 (rank 12, multiplicity 5, FP dimension 45 + 15 sqrt 5) a
+known existence result whose explicit F-symbols session 48 is solving.
+All of this is untrusted research output plus owner-verified N/F receipts;
+no new construction principle has been established yet.
 
 ### Repository contraction and scientific evidence
 

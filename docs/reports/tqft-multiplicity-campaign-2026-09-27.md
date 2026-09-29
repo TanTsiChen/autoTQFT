@@ -1664,6 +1664,16 @@ and `#print axioms`.
   kernels, cokernels, finite products; rigidity). Eleven modules; 94 audited
   declarations report only the three standard axioms.
 
+- **Fourth round (same day).** `SphericalRealization.lean`: a fusion
+  realization with a spherical structure; End(1) is one-dimensional (Schur),
+  giving a scalar map; dim is additive over biproducts; the multiplicity of
+  S_k in any decomposition equals dim Hom(S_k, X); dim X* = dim X; and the
+  dimension character laws dim_1 = 1, dim_i dim_j = sum_k N_ij^k dim_k,
+  dim_{i*} = dim_i. This is the second step of the categorical bridge (the
+  absorption argument dim c = d_c for rank-one extensions now needs only the
+  non-vanishing of dimensions of simples). Twelve modules; 129 audited
+  declarations report only the three standard axioms.
+
 
 ## The multiplicity budget conjecture (2026-09-28)
 

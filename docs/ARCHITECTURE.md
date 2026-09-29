@@ -150,6 +150,13 @@ Ordinary and cyclic-twisted doubles share the existing constructor. Its optional
 basis export carries the graded associator as `splitting_basis`, never
 as ordinary `representation_data`; no second proof or research-input owner is
 introduced.
+The method `input_files` selector can also request a retained result's recorded
+`representation_data` as a separate file through `search.programs.retained`.
+Group actions, gradings and fusion bases retain their original conventions and
+untrusted research status. Missing representations are unavailable, not inferred
+from a category proof; ordinary complete inputs and output verification are
+unchanged. This reuses the representation reader already used by stacking,
+without a new constructor, evidence format or filesystem permission.
 
 The independent based-ring oracle takes complete labels, unit, explicit duals
 and dense integer coefficients directly. Its left-regular matrix mathematics

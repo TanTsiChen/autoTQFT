@@ -167,8 +167,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **449 executable sources /212,028 lines**, including
-tests, against **300 /120,000**. The outstanding **149-file /92,028-line** gap has no
+The current census is **449 executable sources /212,107 lines**, including
+tests, against **300 /120,000**. The outstanding **149-file /92,107-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;
@@ -180,6 +180,10 @@ keeps earlier finished research readable across a later-input interruption.
 Local/reused methods and both proposal paths use the existing ledger; actual
 matrix NF/NFR and native revision/reuse controls pass. It adds no resume
 service, scientific verdict or claimed contraction.
+The [recorded-module input extension](docs/reports/method-development-loop-2026-09-17.md#recorded-representation-modules-reach-confined-research--2026-09-28)
+lets confined methods select existing group/module data through the same reader
+used by stacking. Complete D(A4) R reconstruction, fresh verification, adverse
+feedback and actual task/worker reads pass; no new constructor or proof authority.
 The [remaining structural units](docs/design/theory-development-execution-plan.md#remaining-structural-work-units)
 now separate concrete repairs, connected receiving, residual mathematical
 responsibilities and joint scale decisions. The first
@@ -301,7 +305,7 @@ is not a complete category.
 **`4d964adc` and the later theory deltas remain independently unreceived except
 for the separately published #93/#94 repair.** The current
 [sender boundary](docs/reports/theory-incremental-receiving-2026-09-24.md#current-receiving-source--2026-09-28)
-is theory `638b46fd` against recorded shared main `5013dbf9`, received at
+is theory `8f4bdd54` against recorded shared main `5013dbf9`, received at
 `14554e29`, including code,
 controls, retired declarations, documentation and sender task history. The
 earlier `4012156e` and `cb0e911c` cutoffs remain historical reports, not the

@@ -1935,3 +1935,62 @@ missing first-release claim. The affected matrix/native qualification closes
 this unit locally; receiving remains separate. Do not turn it into a recovery framework or
 repeat the whole-responsibility census. Pending receiving limits only dependent
 integration claims, not unrelated P1-A/P1-R work.
+
+## Recorded representation modules reach confined research — 2026-09-28
+
+Source `8f4bdd54` closes a usable-input gap on `c3a66ed6`: the retained reader
+and stacking already exposed recorded `representation_data`, but an isolated
+method could select only the complete spec/proof inputs or an in-run report.
+Group actions and graded modules were inaccessible through that method input.
+The new local/reuse control fails on the old selector and passes after extending
+the same `input_files` owner. Select a separate file with
+`{"result_id": ID, "component": "representation_data"}`. Default inputs and
+complete output shapes are unchanged. There is no new store, constructor,
+hash lock, filesystem permission or verifier predicate.
+
+The substantive consumer uses original `a4_control` in
+`WORK/theory-current-storage.osMhZNP0/categories`: complete rank 14/maximum
+multiplicity 2 D(A4), 497 fusion channels, 62,317 F and 539 R coordinates.
+The confined Python method checks all 14 group representations and grade
+covariance, then computes every nonunit braiding from the grade action followed
+by exchange and changes to the full recorded binary bases. It checks all
+cross-simple/off-diagonal coefficients, not a sampled column. The mathematical
+source is the existing [EGNO graded-double dependency](../SCIENTIFIC_REFERENCES.md#egno_graded_group_doubletensor_categories_2015_examples_8_5_4_8_5_6),
+[Examples 8.5.4/8.5.6](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+The parent R table is discarded before computation; all 539 rebuilt coordinates
+agree exactly with the original. This is a known-case tool qualification,
+not a new category, braiding classification or live-model advantage study.
+
+Both complete outputs cross the ordinary verifier afresh. The positive is
+`PROVED`; scaling an entire nonunit multiplicity-two R block by two keeps it
+invertible but is `DISPROVED` at
+`matrix hexR (0:3,0:3,0:3,0:1) entry (1,1)`. Feedback preserves that reason.
+The existing sufficient splitting proof checks 10,100 triple blocks and
+2,985,984 scalar equalities; every requested braiding predicate remains.
+Actual category export, lattice-task preparation and matrix worker reads pass
+with process launches forbidden. Original parent bytes remain unchanged;
+unknown identity and unsupported physical interpretation are not promoted.
+
+The method calls take **2.727/2.684 s**; complete positive/negative validation
+and retention take **37.821/37.514 s**. The whole qualification takes
+**91.64 s**, maximum RSS **2,746,023,936 bytes**, zero swaps. Twenty-four focused
+unit controls pass. Separate process-forbidden reads preserve all seven files
+of the untwisted parent and seven of the twisted control: absent ordinary
+representation data refuse selection while the twisted complete input remains
+readable. Missing/malformed selections make no method attempt; unchanged reuse
+uses the same reader. No full G0/G1 or new general performance claim is made.
+
+An initial scalar C2 probe lacked the method's required raw matrix injections;
+the representative multiplicity-two pilot passes positive/changed-R controls.
+An initial full-run driver passed bytes to a text-only parser and exited before
+method execution; its failure log is retained, and the corrected run passes.
+`WORK/theory-module-input.OzOEhVuy` retains **33 MiB** of method records/source,
+fresh positive/negative proofs, feedback, drivers and logs. Its worker and
+observer are closed; the clean **93-MiB** temporary checkout is removed, with
+source recoverable at `8f4bdd54`. Disposable task/input staging is cleaned.
+
+Net executable change is **+79 lines /zero sources**, giving **449 /212,107**.
+This improves practical method access and reuses one data owner; it is not
+physical contraction or whole P1-R completion. Conclude this unit without a
+new fixed-family constructor or automatic double sweep. Deliver it with the
+method-research consumer; independent receiving and joint release remain open.

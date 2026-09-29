@@ -1950,6 +1950,37 @@ categories that are neither group-theoretical nor covered by Edie-Michell's
 planar-algebra results (arXiv:2002.03220, arXiv:1709.04721): the C3+3
 near-group, its centre and the permutation gaugings. Session 45 takes it.
 
+## Session 44 (2026-09-29): the multiplicity-four model, stopped by the host
+
+Run `tqft-mult-44-20260929-193756`, line 2, exit 0 but no final message: at
+20:27 the machine-local memory watchdog saw one sample with 1.32 GB free plus
+inactive memory and stopped the proposer it took for the newest, chosen by
+process id; after a process-id wraparound that was session 44, not the newer
+session 45. The watchdog now requires two consecutive low samples and picks
+the newest session by elapsed time. Nothing here is a fault of the proposer,
+and the stop is not a scientific result.
+
+Before the stop the session had built, from the s18 Izumi F of the Z4+4
+near-group (698 F coordinates), the string-net tube algebra of dimension 88 and
+certified: 17,653 pentagon entries PASSED; 816 unitarity entries in 177
+unitary blocks PASSED; a centre of dimension 28 PASSED (11,332 structure
+constants, 2,176 compatible products, 92 commutator equations of rank 16 on 44
+unknowns). The arithmetic lives in Q(zeta_96, t) with t > 0 and
+t^2 = 2 + 2 sqrt 2 (degree 64; cyclotomic degree 32; dimension field
+Q(sqrt 2)); the rotation has order 32. The exact centre splitting reached 26
+parts (endpoint Lagrange splits 4, 8, 13, 15, 15; rotation 22; winding 26;
+twelve centre generators all 26) in 1,471 s and stopped at one unsplit
+central factor of degree 2, so the 28 primitive idempotents are 26 explicit
+ones plus a conjugate pair in a quadratic extension. Half-braidings, Schur, S,
+T, Gauss sums and Verlinde are NOT REACHED. The second method, a quadratic
+splitter, was killed with its host session after 876 s. Session 46 relaunches
+line 2 from this state with the operating rule of executions under about
+900 s and checkpointed reports.
+
+Operator note for the comparison step: arXiv:2412.20763, Example 2.3.1,
+identifies the Z2 condensation of Z(Z4+4) with C(Z2, q) x C(sl_3, 5)_ad, so the
+28-anyon table, once complete, has a known Z2 boson condensation of rank 14.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

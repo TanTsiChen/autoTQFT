@@ -113,8 +113,8 @@ validate a finite-symmetry slot and then stack it with itself.
 |---|---|
 | `verifier_positive_identity_terminal` | the exact verifier proved the complete presentation, identity was computed, and the evidence owner retained a root under `validations/<n>/`; `retained_root_reference` is its result id |
 | `verifier_rejection` | a typed parameter/contract refusal or a bound verifier rejection; only a complete `DISPROVED` receipt is a mathematical counterexample |
-| `unresolved` | a runtime, resource, or budget stop; `stage_reached` says where (`completion`, `verification`, `identity`, `retention`) and `verification_proved` says whether the exact verifier had already returned PROVED |
-| `unsupported` | the candidate's route or family is outside the verifier's declared domain |
+| `unresolved` | a runtime, resource, budget or incomplete-input stop, or complete verification with identity not computed; read `stage_reached`, `verification_outcome` and the separately reopened proof indicated by `verification_proved` |
+| `unsupported` | an explicit construction-domain stop or a bound verifier `UNSUPPORTED` receipt; `stage_reached` distinguishes them, and neither refutes the category |
 
 The redundant unverified `materialize` tool is retired. `validate` invokes
 completion once, then verification, identity and retention. `propose` returns
@@ -143,7 +143,9 @@ Inspect the typed receipt, not the reason text, to distinguish
 ### 2.3 The identity budget
 
 `--identity-budget <seconds>` (environment `AUTOTQFT_IDENTITY_WALL_SECONDS`)
-bounds the exact identity subprocess. Exhausting it ends the validation as
+bounds Python canonical-N preparation and native exact identity execution
+under one process deadline, not completion, verification or all later Python
+result checks. Exhausting it ends the validation as
 `unresolved` at stage `identity` with `verification_proved: true` when the
 verifier had already proved the presentation and its proof can be reopened.
 The selected rank-16 V4 product has completed in a qualified roughly

@@ -265,11 +265,11 @@ pass or a requirement to change the file.
 
 | Document | Baseline lines | Disposition / review focus |
 | --- | ---: | --- |
-| [integrations/dsh/README.md](../../integrations/dsh/README.md) | 326 | [Category research boundary reviewed](#matrix-research-operating-instructions--2026-09-26): absent accounting is not failure; host and qualified proof authority are distinct. Other roles retain owner co-review. |
-| [integrations/dsh/docs/DEVELOPER_GUIDE.md](../../integrations/dsh/docs/DEVELOPER_GUIDE.md) | 470 | [Theory worker guidance reconciled](#matrix-research-operating-instructions--2026-09-26): current hello, method grants, deadlines and actual heavy-flag behavior. |
-| [integrations/dsh/docs/OPERATOR_GUIDE.md](../../integrations/dsh/docs/OPERATOR_GUIDE.md) | 385 | [Theory outcomes/entrypoints reconciled](#matrix-research-operating-instructions--2026-09-26); remaining other-role operations need owner co-review. |
-| [integrations/dsh/docs/PRD.md](../../integrations/dsh/docs/PRD.md) | 417 | [Heavy-source requirement clarified](#matrix-research-operating-instructions--2026-09-26); remaining intended capabilities need current-scope reconciliation. |
-| [integrations/dsh/docs/TROUBLESHOOTING.md](../../integrations/dsh/docs/TROUBLESHOOTING.md) | 214 | [Theory failure meanings corrected](#matrix-research-operating-instructions--2026-09-26): actual receipts/stages, unknown accounting and workload-dependent cost. |
+| [integrations/dsh/README.md](../../integrations/dsh/README.md) | 326 | [Host/theory accounting reviewed unchanged](#host-accounting-and-theory-feedback-boundary--2026-09-29): absent accounting is not failure, and qualified proof authority remains separate. Other roles retain owner co-review. |
+| [integrations/dsh/docs/DEVELOPER_GUIDE.md](../../integrations/dsh/docs/DEVELOPER_GUIDE.md) | 470 | [Host/theory boundary corrected](#host-accounting-and-theory-feedback-boundary--2026-09-29): actual typed outcome/stage owner, completed-unit accounting, method charges and identity deadline; distinguish installed host configuration from retired theory-source locks. |
+| [integrations/dsh/docs/OPERATOR_GUIDE.md](../../integrations/dsh/docs/OPERATOR_GUIDE.md) | 385 | [Current typed outcomes/deadline clarified](#host-accounting-and-theory-feedback-boundary--2026-09-29); remaining other-role operations need owner co-review. |
+| [integrations/dsh/docs/PRD.md](../../integrations/dsh/docs/PRD.md) | 417 | [Current accounting requirements corrected](#host-accounting-and-theory-feedback-boundary--2026-09-29): no worker/program digest lock, no obsolete unnamed goals or lifecycle rule; preserve historical phases and actual host configuration checks. Other-role semantics remain open. |
+| [integrations/dsh/docs/TROUBLESHOOTING.md](../../integrations/dsh/docs/TROUBLESHOOTING.md) | 214 | [Nullable source observation corrected](#host-accounting-and-theory-feedback-boundary--2026-09-29): a missing Git observation is not a current startup refusal or permission to infer immutability. Actual profile/accounting checks remain. |
 
 ### Module guides
 
@@ -1747,3 +1747,49 @@ coverage, not semantic approval of every maintained document. Remaining shared
 physical/numerical guides require their own owner review. Reuse the closed A2
 algebra/local-module/ribbon studies rather than launching the same research
 again as a new work unit.
+
+## Host accounting and theory feedback boundary — 2026-09-29
+
+On `24ec344c`, the theory/host-accounting sections of all five maintained DSH
+guides were compared with the actual worker, validation, method, policy,
+run-surface and schema owners. Four guides need corrections; the README's
+corresponding claims already agree. This is a finite semantic slice, not a
+fresh qualification of all host or numerical behavior.
+
+The PRD still required worker/program source digests that current code neither
+emits nor checks. The installed host configuration-patch comparison **does**
+remain in `profileDrift`, together with tool-roster/registry checks. An initial
+review hypothesis conflated those two boundaries; reading the full function
+and executing its controls resolved it before any implementation change.
+The correction does not remove those host checks, reinstate theory-source
+locks, or imply that configuration equality certifies immutable scientific
+source. Missing Git observations are nullable metadata, not a startup refusal.
+
+The developer's outcome table also still inferred domain refusal from message
+text and mapped verifier `UNSUPPORTED` to `unresolved`. Current instructions
+now follow `search.programs.validate`: explicit construction-domain and bound
+receipt types, the evidence bridge's actual stage, operational-failure
+precedence, and separate complete proof/identity claims. The operator view and
+identity-budget description match that boundary. Completed method/slot ledger
+publication and charged method nonresults are described without claiming
+session resume. The documenting schema's obsolete absent-manifest failure and
+future-validator wording is replaced; **only its description changes**.
+All validation constraints and historical manifest examples are unchanged.
+
+Nine Python controls pass in **0.324 s** (whole process **1.20 s**,
+maximum RSS **107,626,496 bytes**, zero swaps). They cover checkout observation,
+schema/manifest admission, typed receipt/wording distinctions, unsupported
+programs, budget admission, method feedback and complete interrupted/reused
+ledger prefixes. The existing host drift/policy selectors pass all **28**
+tests in **0.253 s**, including configuration differences, stray/missing tools,
+role-skill isolation and charged report experiments. A direct checked-schema
+comparison proves annotation-only change; current `hello` lacks source-digest
+fields and a manifest with null source observations conforms.
+
+No scientific predicate, executable source, original data, permission, runtime
+format or other owner's worktree changes. No fresh category proof, model run,
+full host boot or ordinary G0/G1 was needed for this documentation-only unit.
+Temporary test roots are scoped by their existing cleanup. Fixed implementation
+receiving stays at `2263c376`; full-chain reviews this separate guidance delta
+without another constructor/verifier run. Broader physical/numerical semantic
+receiving, the joint structural/scale plan and whole M3 closeout remain open.

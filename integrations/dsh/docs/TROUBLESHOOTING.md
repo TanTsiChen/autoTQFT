@@ -212,9 +212,13 @@ change) and rerun; never hand-edit the manifest.
 **`hello` fails with "program manifest ... does not satisfy autotqft-program@v1".**
 The registry validates every `program.json` at load; fix the manifest.
 
-**`autotqft-run: the worker could not name the checkout commit`.** `git
-rev-parse` failed in the checkout (not a git checkout, or git missing); an
-accounted run refuses rather than write an invalid `source.commit`.
+**`source.commit`, `dirty_tree` or `checkout_kind` is null.** The worker could
+not observe that Git fact. Current startup and accounting allow null; an old
+"could not name the checkout commit" refusal indicates a different executable
+revision. Inspect the selected checkout and installed bundle. Source facts
+neither establish immutability nor replace the launch owner's known-long
+source/lifetime obligations. Do not add a worker-source hash lock to repair
+missing observational metadata.
 
 **`source_lifecycle_inventory` fails with "calls private cross-stage name"
 or "lack lifecycle review".** Classify new sources in the CSV; never call a

@@ -3291,6 +3291,17 @@ changes in this batch. It requires no fresh scientific computation solely for
 documentation receiving, grants no authority to modify another owner's work,
 and does not accept the separate implementation delta or complete P1-A/P1-R.
 
+The later [host/theory accounting clarification](active-documentation-inventory-2026-09-24.md#host-accounting-and-theory-feedback-boundary--2026-09-29)
+on `24ec344c` corrects four maintained DSH guides and only the run schema's
+description. Worker/program source locks remain retired; installed host
+configuration checks remain implemented. Typed completion/verifier outcomes,
+actual stages, complete-prefix reads and nullable source observations follow
+the qualified owners. Nine Python and 28 host controls pass; schema validation
+constraints are exactly unchanged. Full-chain should co-review this guidance
+delta with its host consumer, not rerun category construction or reinterpret
+original runs. This is separate from the fixed `2263c376` implementation
+cutoff and supplies no new receiver acceptance or numerical change.
+
 The separate [A4 pair result](splitting-basis-pentagon-study-2026-09-21.md#selected-cyclic-twisted-a4-braided-distinction--2026-09-28)
 now proves the two retained cyclic-twisted outputs braided inequivalent using
 the existing comparison and replay owners. This adds scoped scientific

@@ -526,9 +526,11 @@ partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch
 identities on 45 states with projector rank 1 and face gap 1, the register-9
 sizes of the cyclic Z9+9 model (theta 189, tube 423, centre 108, the same as
-the folded model), and 15 of the 108 central idempotents with dimensions and
-twists matching the register-free model; the full splitting needs a
-degree-72 field and is the open line-2 item.
+the folded model), and, inside the register-free model itself, 15 of the
+108 central idempotents (the nine currents and the six vacuum sectors of
+dimensions delta + 1 and delta + 2); the register-9 model has no idempotent
+yet, so the two routes are compared only by sizes, and the full splitting
+needs a degree-72 field.
 
 ### Repository contraction and scientific evidence
 

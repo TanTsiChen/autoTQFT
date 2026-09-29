@@ -2819,15 +2819,21 @@ recomputed from the checkpointed tube data instead of being reloaded.
   tube algebra 423, centre 108 by exact commutator rank 315 = 234 + 81
   (38,961 compatible products, 95,256 nullspace equations replayed), the
   same sizes as the folded (Z3 x Z3)+9 model of session 51.
-- **Central idempotents, PARTIAL.** Fifteen of 108 primitives isolated over
-  the measured degree-24 field Q(zeta_9, sqrt 13, v): dimensions 1 (nine),
-  delta + 1 (three), delta + 2 (three); twists 1 (nine), zeta_9 (two),
-  zeta_9^4 (two), zeta_9^7 (two), every dimension and twist replayed from
-  corner ranks and the corrected inverse rotation. This matches the
-  register-free model's nine currents (twists 1 three times and zeta_9,
-  zeta_9^4, zeta_9^7 twice each from q(h) = zeta_9^{7 h^2}) and its nine
-  vacuum-supported sectors, the first exact cross-check of the two routes
-  at m = 9. Gave up on the full splitting after three splitting slots on a
+- **Central idempotents, PARTIAL, and a provenance correction.** Fifteen of
+  108 primitives isolated over the measured degree-24 field Q(zeta_9, sqrt
+  13, v): dimensions 1 (nine), delta + 1 (three), delta + 2 (three); twists
+  1 (nine), zeta_9 (two), zeta_9^4 (two), zeta_9^7 (two), every dimension
+  and twist replayed from corner ranks and the corrected inverse rotation.
+  Session 62's provenance audit, confirmed against the splitting method's
+  own inputs (base = session 56's D9 replay, centre ranks 1,134 + 297, tube
+  constants 635,688), shows these were split in the REGISTER-FREE model's
+  centre, not in the register-9 tube of dimension 423: they extend session
+  56's nine currents by the six vacuum sectors of dimensions delta + 1 and
+  delta + 2, all within one route. The register-9 model has sizes only and
+  no idempotent yet, so the two routes are compared by sizes and global
+  dimension alone; no sector bijection or S/T match exists. (The record
+  first written for this session claimed a cross-check; that claim is
+  withdrawn.) Gave up on the full splitting after three splitting slots on a
   genuine field obstruction: on a central-rank-54 projector the winding W
   satisfies W^117 = 1 and Phi_13(W^9) e = 0, so splitting it needs the
   primitive 13th roots, which with zeta_9 generate a degree-72 field outside
@@ -2838,7 +2844,8 @@ recomputed from the checkpointed tube data instead of being reloaded.
 Durable ledger: `cyclic-resumed-ledger`, report v0001/0001. Both models of
 the rank-108 bulk now have exact sizes on record, the register-free one with
 its Hamiltonian certificates; the complete splitting of the centre over the
-degree-72 field is the open line-2 item.
+degree-72 field, and any idempotent of the register-9 model, are the open
+line-2 items.
 
 ## The multiplicity budget conjecture (2026-09-28)
 

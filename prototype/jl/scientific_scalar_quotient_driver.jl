@@ -160,7 +160,7 @@ function classify_quotient(profile, root, count, domain_path=nothing; progress=n
     domain = joint ? nothing : _load_domain(domain_path; progress=progress)
     members, labels, unit, Nd = _load_members(
         profile, root, count, domain; progress=progress)
-    fkeys, rkeys = GaugeClasses._scalar_parent_key_universe(labels, unit, Nd)
+    fkeys, rkeys = GaugeClasses.scalar_coordinates(labels, unit, Nd)
     # Both canonical classifiers reconstruct and replay the entire relation.
     # Their gauge partition is fixed-label; their orbits additionally apply
     # every ring automorphism. Missing images cannot prove a global quotient.

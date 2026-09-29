@@ -3574,3 +3574,21 @@ the first page. The host's final-accounting ledger remains complete and unchange
 No new model campaign or numerical implementation is needed for this interface
 check. The separate shared `resource_read` key-pagination repair is still owned
 by full-chain and is not implemented by this method-history change.
+
+## Scalar action ownership receiving — 2026-09-29
+
+The later theory-only [scalar coordinate/action replacement](p1r-release-target-review-2026-09-21.md#one-scalar-coordinate-and-gauge-action-owner--2026-09-29)
+changes no public category, identity or proof format. Receive the existing
+`CanonicalGaugeLattice`, `ScalarIdentity`, `GaugeClasses`, scalar refinement and
+finite-quotient driver changes coherently with their affected controls. This
+increment follows the Python primary-N owner; do not cherry-pick its compiler
+without the consumer cutover. The independent C7 owner is unchanged.
+
+Sender qualification preserves full coordinate/action matrices, complete
+original identity kernels and batch occurrences, refinement and matrix-pair
+controls. The receiver checks its advertised scalar identity/refinement and
+retained-category consumers on the combined source, without regenerating old
+categories or running a new model study. There is no lattice/numerical protocol
+change or newly claimed high-multiplicity algorithm. Actual acceptance remains
+with the receiver; this later increment does not expand the fixed `2263c376`
+cutoff or convert source synchronization into acceptance.

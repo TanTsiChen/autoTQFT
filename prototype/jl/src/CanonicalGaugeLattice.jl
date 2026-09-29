@@ -2,7 +2,62 @@ module CanonicalGaugeLattice
 
 import Nemo
 
+export scalar_coordinates, scalar_gauge_matrix, JOINT_GAUGE_RULESET
+
 const CANONICALIZATION = "autotqft-saturated-row-hnf@v1"
+const JOINT_GAUGE_RULESET = "equivalence@v1-joint-fr-gauge@2"
+
+"""Complete non-unit scalar F/R coordinate universes of a supplied N.
+
+The caller owns based-ring/category validity and the scalar profile. Unit-leg
+coordinates are implicit strict identities; no permitted non-unit coordinate
+is omitted. Quotient/replay callers compare this universe with supplied keys.
+"""
+function scalar_coordinates(labels, unit, Nd)
+    nonunit = [label for label in labels if label != unit]
+    multiplicity(a, b, c) = get(Nd, (a, b, c), 0)
+    fkeys = NTuple{6,String}[
+        (a, b, c, d, e, f)
+        for a in nonunit for b in nonunit for c in nonunit
+        for d in labels for e in labels for f in labels
+        if multiplicity(a, b, e) > 0 &&
+           multiplicity(e, c, d) > 0 &&
+           multiplicity(b, c, f) > 0 &&
+           multiplicity(a, f, d) > 0]
+    rkeys = NTuple{3,String}[
+        (a, b, c)
+        for a in nonunit for b in nonunit for c in labels
+        if multiplicity(a, b, c) > 0]
+    fkeys, rkeys
+end
+
+"""Integer characters of the strict-unit scalar action on ordered F, then R.
+
+F transforms by u_ab^e u_ec^d / (u_bc^f u_af^d), and R by u_ab^c/u_ba^c.
+One compiler fixes their relative sign for identity, finite quotients and
+refinement stabilizers. Empty rkeys selects F alone; this does not forget a
+braiding or prove completeness/validity. Zero coordinate strata are handled
+by each caller's full support-restricted lattice, not by dropping rows here.
+"""
+function scalar_gauge_matrix(fkeys, rkeys, labels, unit, multiplicity)
+    nonunit = [label for label in labels if label != unit]
+    vertices = [(a, b, c) for a in nonunit for b in nonunit for c in labels
+                if multiplicity(a, b, c)]
+    index = Dict(vertex => i for (i, vertex) in enumerate(vertices))
+    matrix = Nemo.zero_matrix(Nemo.ZZ, length(fkeys) + length(rkeys), max(length(vertices), 1))
+    for (row, (a, b, c, d, e, f)) in enumerate(fkeys)
+        for (vertex, sign) in (((a, b, e), 1), ((e, c, d), 1),
+                               ((b, c, f), -1), ((a, f, d), -1))
+            haskey(index, vertex) && (matrix[row, index[vertex]] += sign)
+        end
+    end
+    for (i, (a, b, c)) in enumerate(rkeys)
+        row = length(fkeys) + i
+        haskey(index, (a, b, c)) && (matrix[row, index[(a, b, c)]] += 1)
+        haskey(index, (b, a, c)) && (matrix[row, index[(b, a, c)]] -= 1)
+    end
+    matrix
+end
 
 function _nonzero_row_hnf(matrix::Nemo.ZZMatrix)
     hnf = Nemo.hnf(matrix)

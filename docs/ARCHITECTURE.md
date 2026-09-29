@@ -301,6 +301,14 @@ owns saturated integer kernels and HNF; rational nullspaces with cleared
 denominators are not substitutes. Complete scalar identity accounts for every
 nonzero support, gauge character and ring automorphism, including joint F/R.
 The independent scalar implementation has its own lattice/orbit algorithms.
+Native `CanonicalGaugeLattice` owns the ordered scalar F/R coordinate universe
+and integer gauge action shared by `ScalarIdentity`, finite-family
+`GaugeClasses` and scalar refinement. Their different claims remain separate:
+single-presentation canonical identity is not family coverage or refinement
+lineage. The independent Python C7 path reconstructs its own coordinates,
+action and character lattice; sharing the primary compiler does not qualify
+an independent replay. This scalar action does not implement general matrix
+basis changes.
 Stored identity domains are explicit constants in these actual owners and
 native `ScalarIdentity`; there is no `identity.domains` loader, global domain
 table, registry digest or table-count gate. Identity equality includes the

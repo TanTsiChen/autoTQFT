@@ -40,7 +40,7 @@ function check_quotient(kind)
     Nd = Dict{NTuple{3,String},Int}(
         (a, b, string(mod(parse(Int, a) + parse(Int, b), 2))) => 1
         for a in labels for b in labels)
-    fkeys, rkeys = GaugeClasses._scalar_parent_key_universe(labels, unit, Nd)
+    fkeys, rkeys = GaugeClasses.scalar_coordinates(labels, unit, Nd)
     F, R = Dict(key => Q(1) for key in fkeys), Dict(key => Q(1) for key in rkeys)
     classify(members; progress=nothing) = joint ?
         GaugeClasses.classify_braided_orbits(members, fkeys, rkeys, labels, unit, Nd; progress) :
@@ -177,7 +177,7 @@ function check_quotient(kind)
     zlabels = ["0", "1", "2"]
     zN = Dict((a, b, string(mod(parse(Int, a) + parse(Int, b), 3))) => 1
               for a in zlabels for b in zlabels)
-    zf, zr = GaugeClasses._scalar_parent_key_universe(zlabels, "0", zN)
+    zf, zr = GaugeClasses.scalar_coordinates(zlabels, "0", zN)
     zF, zR = Dict(key => Q(1) for key in zf), Dict(key => Q(1) for key in zr)
     zF[first(zf)] = Q(0)
     unclosed = joint ?

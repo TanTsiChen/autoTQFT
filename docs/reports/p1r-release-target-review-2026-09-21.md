@@ -3398,3 +3398,74 @@ comparison output was removed; its observations remain in the log, while the
 baseline and final complete outputs are retained. Original scientific data
 and the shared qualified environment are unchanged. No remote publication
 or independent receiver acceptance occurred.
+
+## One scalar coordinate and gauge-action owner — 2026-09-29
+
+`ScalarIdentity` and `GaugeClasses` independently implemented the same primary
+scalar F/R coordinate universe and integer gauge action. Those are duplicate
+responsibilities, unlike their different single-presentation identity,
+finite-family quotient/replay and refinement claims. Existing
+`CanonicalGaugeLattice` now owns both constructions and the unchanged joint
+F/R convention; all affected consumers use it. Refinement and the finite-family
+driver no longer call a private coordinate helper. No compatibility alias,
+new source, format, solver, acceptance rule or code-version lock is added.
+
+The coordinate denominator includes every permitted non-unit F/R entry;
+strict units remain implicit, and zero supports remain the callers' full
+support-restricted problem. F and R use the same ordered gauge vertices and
+relative signs. Noncommutative fusion identity does not acquire a braiding.
+This is a scalar action compiler, not a general matrix gauge implementation.
+The independent Python C7 coordinates, action and lattice algorithms are
+unchanged; primary reuse is not independent mathematical qualification.
+
+Qualification uses frozen `c61513da` plus the retained executable patch:
+
+- Eight native invocations pass: coordinate/lattice, scalar identity, complete
+  signature reference, SP2, both finite-family quotient profiles, refinement
+  and matrix equivalence. Their measured times sum to **135.69 s**, with a
+  maximum **2,183,430,144-byte RSS** and zero swaps. The new direct-action tests
+  check every integer entry against one-gauge-generator F/R ratios, including
+  empty rank one and reversed label orders. Existing matrix controls retain
+  non-diagonal GL(2), operational failures and scoped DISTINCT/EQUIVALENT.
+- All coordinates and complete F/joint action matrices agree with both exact
+  predecessor implementations on **11 retained inputs**: **66 checks**,
+  **4.05 s**, **600,064,000-byte RSS**. Rep(A4) tests its support only, not
+  scalarization of multiplicity two. Rank-16 and twisted-S3 comparisons do not
+  compute full identities or assert category validity.
+- The actual public path preserves all **11 N contexts**, **seven complete
+  identity kernels** and **six fusion/three braided batch occurrences**,
+  including duplicates and diagnostic zero supports. Entire current kernels
+  also equal the previous primary-N study's retained outputs. Original inputs
+  remain unchanged. Whole process: **70.83 s**, **827,998,208-byte RSS**,
+  zero swaps. This is a correctness/cost observation, not a paired speedup claim.
+- Independent C7 controls pass in **40.53 s**, **750,403,584-byte RSS**, zero
+  swaps, including primary-core poisoning, complete minimizer fibres,
+  non-saturated-lattice and multiplicity rejection, and live-owner comparison.
+
+The first quotient launch omitted its required profile argument and failed
+before the relevant computation. Its log is retained; corrected `fusion` and
+`braiding` invocations pass without changing source. Original refinement
+values/identities, observer-failure semantics and complete-coordinate refusal
+remain covered. This is not a full G0/G1 run, new category, general matrix
+identity, numerical qualification or downstream acceptance.
+
+Lifecycle coverage and its self-test, 75 scientific-reference bindings,
+20 privacy controls, 458 local link targets in the five affected documents,
+the task ledger and scoped diff checks pass. Documentation records the new
+primary owner without changing the scientific or independent-assurance scope.
+
+Production source shrinks by **76 lines**; with the direct mathematical
+controls the net change is **20 fewer executable lines**, unchanged file count:
+**451 sources /215,421 lines**. The joint scale gap and whole P1-R remain open.
+Conclude this responsibility replacement rather than adding a scalar
+optimization campaign. Repeating already qualified A2/affine cases is not an
+unmet release capability; actual receiving and source-backed structural gaps
+remain separate next duties. The fixed receiving cutoff is not expanded.
+
+Bounded logs, drivers, complete comparison output and the executable patch
+remain under `WORK/theory-scalar-action.SMbgXv4o`; the source is recoverable
+from `c61513da` plus `source.patch`. No original scientific data is replaced.
+After terminal success and a no-consumer check, the owned 93 MiB frozen
+checkout, extracted predecessor files, empty temporary directory and passive
+observer session were removed. The compact qualification record remains;
+the shared qualified environment and all original inputs are unchanged.

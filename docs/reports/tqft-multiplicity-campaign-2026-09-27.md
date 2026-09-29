@@ -1695,6 +1695,26 @@ and `#print axioms`.
   modules; 191 audited declarations (189 on the three standard axioms, two
   definitions on propext alone).
 
+- **Seventh round (same day).** `BasedRingIso.lean`: based-ring
+  isomorphisms and transport of categorifiability along them, completing the
+  witness API. `SphericalBridge.lean`: `CentreData`, the explicit interface of
+  Drinfeld-centre inputs (twists, forgetful multiplicities, indicators with
+  the Ng-Schauenburg formula, indicator normalizations, NS Cor. 8.2(ii),
+  Cauchy divisibility, cyclotomic membership) for a spherical realization of
+  a rank-one extension; from it, with all ring-side quantities derived from
+  the realization, `CentreData.kappa_eq_N` proves Corollary 4.5 and
+  `CentreData.k_eq_one` Theorem 4.4 for spherical fusion realizations. The
+  unformalized remainder is the construction of `CentreData` from the
+  realization, i.e. the theory of the centre. A gpt-6-astra review of the
+  day's modules (cut short by an upstream rate limit, findings salvaged from
+  its log) confirmed the trace conventions against Ng-Schauenburg §2 and the
+  non-vanishing proof, and led to three fixes: the ENO citation now points to
+  the elementary argument preceding Theorem 2.3, the complement of X is
+  packaged as a fusion subring, and the pivotal file's dual-instance priority
+  is global so importing files elaborate the unit's dual consistently.
+  Eighteen modules; 233 audited declarations (231 on the three standard
+  axioms, two definitions on propext alone).
+
 
 ## The multiplicity budget conjecture (2026-09-28)
 

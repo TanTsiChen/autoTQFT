@@ -1,4 +1,5 @@
 import SphericalRealization
+import FusionSubring
 
 /-!
 Absorption and spherical dimensions for a rank-one extension.
@@ -91,6 +92,21 @@ theorem absorb_right (c : ι) (hc : c ≠ X) (e : ι) :
   · rw [ite_eq_right he, R.dual_anti_mult X c e, h.self_dual]
     exact h.absorb_left_off (R.dual c) (fun hc' => hc ((h.dual_eq_X_iff c).1 hc'))
       (R.dual e) (fun he' => he ((h.dual_eq_X_iff e).1 he'))
+
+/-- The complement `K = B \ {X}` of the distinguished element is a fusion subring: it contains
+the unit, is closed under duality (`dual_eq_X_iff`), and is closed under fusion, since for
+`c, c' ≠ X` Frobenius reciprocity gives `N_{c c'}^X = N_{X c'^*}^{c}`, which vanishes by
+absorption. -/
+theorem isSubring_compl : R.IsSubring (fun c => c ≠ X) where
+  unit_mem := h.ne_unit.symm
+  dual_mem c hc := fun hd => hc ((h.dual_eq_X_iff c).mp hd)
+  mul_mem c c' k hc hc' hN := by
+    intro hk
+    rw [hk] at hN
+    have hd : R.dual c' ≠ X := fun hd => hc' ((h.dual_eq_X_iff c').mp hd)
+    apply hN
+    rw [R.frob_right c c' X, h.absorb_right (R.dual c') hd c]
+    simp [hc]
 
 end IsRankOneExtension
 

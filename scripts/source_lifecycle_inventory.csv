@@ -392,6 +392,7 @@ prototype/lean/BasedRing.lean,claim-scoped
 prototype/lean/IncrementalAssociativity.lean,claim-scoped
 prototype/lean/PartialCanonical.lean,claim-scoped
 prototype/lean/check_certs.sh,claim-scoped
+prototype/lean_budget/BasedRingIso.lean,claim-scoped
 prototype/lean_budget/CyclotomicTrace.lean,claim-scoped
 prototype/lean_budget/CyclotomicTwo.lean,claim-scoped
 prototype/lean_budget/DimNeZero.lean,claim-scoped
@@ -405,6 +406,7 @@ prototype/lean_budget/PerronFrobenius.lean,claim-scoped
 prototype/lean_budget/Pivotal.lean,claim-scoped
 prototype/lean_budget/RankOneAbsorption.lean,claim-scoped
 prototype/lean_budget/RankOneSpherical.lean,claim-scoped
+prototype/lean_budget/SphericalBridge.lean,claim-scoped
 prototype/lean_budget/SphericalRealization.lean,claim-scoped
 prototype/lean_budget/SubringRealization.lean,claim-scoped
 prototype/lean_budget/TrivialRealization.lean,claim-scoped

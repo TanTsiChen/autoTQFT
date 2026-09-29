@@ -22,7 +22,11 @@ namespace AutoTQFT
 
 open CategoryTheory MonoidalCategory
 
-attribute [local instance 2000] RightRigidCategory.rightDual
+/- The rigid structure's chosen right dual is used for every object, including the unit and
+tensor products, so that all statements below refer to one dual family. The priority is raised
+globally (not `local`) so that files importing this one elaborate `Xᘁ` the same way; Mathlib's
+default instances would otherwise make `(𝟙_ C)ᘁ` the unit itself and mismatch `piv`. -/
+attribute [instance 2000] RightRigidCategory.rightDual
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [RigidCategory C]
 

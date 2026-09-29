@@ -3791,3 +3791,96 @@ provenance obligations before proposing any change; this does not reverse the
 separate proof/result retention decision or authorize removing evidence.
 Fixed receiving and whole-repository P1-R structure/scale resolution remain
 open. No production code contraction or M3 completion is claimed.
+
+## Original affine projection metric — 2026-09-29
+
+### Question and exact subject
+
+Does the original model-generated `Rep(Aff1(F11))`, rank 11 with maximum
+fusion multiplicity 9, admit a compatible positive metric in its stored
+Fourier projection gauge? This is a later model-method result, not an A2
+quantum-group parent or a retroactive result of the original Agentic Theory
+Research Campaign. Its complete N/F/R proof already exists at
+`WORK/theory-affine-method.6FOS17Nj/worker-01/verification/0001`; the original
+223-line method and input remain in that worker's
+`method-experiments/affine-eleven-derived/v0001/`. The input has 131 positive
+fusion rows, 12,520 stored F entries and 190 stored R entries.
+
+The finite question concerns that exact presentation, not whether the family
+name suggests unitarity. Reuse its complete category proof; do not reconstruct
+the category or solve coherence again. The checked positive-Gram criterion and
+its limits are recorded in [scientific references](../SCIENTIFIC_REFERENCES.md).
+
+### Proposal, basis convention and independent check
+
+For each invertible object `x_j`, the original splitting column for
+`rho tensor rho -> x_j` is `1/10` times the Fourier sum
+`sum_u omega^(j ell(u)) |u,-u>`, where `u` ranges over the ten nonzero elements
+of F11, `omega` is a primitive tenth root and `ell` is the base-two discrete
+logarithm. Its squared norm is `1/10`. The nine `rho`-output channels use
+disjoint ratios and have unit-norm columns, as do the other channels.
+
+The original method uses `F = T_left S_right`, with `T_left S_left = I`.
+Consequently the proposed fusion metrics are the splitting Grams themselves:
+`1/10` on the ten invertible outputs of `rho tensor rho`, and identity on all
+other channels, including the 9-by-9 `rho` block. This is not the
+inverse-transpose convention of the separate injection-F constructor.
+
+The existing confined `untrusted-research-report` method interface emitted
+both an identity-metric guess and this weighted proposal from the selected
+original receipt. Both reports passed the actual method-feedback reader;
+neither report created a category candidate, validation or trusted verdict.
+The existing exact `verify_compatible_unitary_witness_v2` owner then checked
+the supplied witnesses on source `1cd0ece9`:
+
+| Supplied witness | Exact result |
+| --- | --- |
+| Identity on every fusion space | `DISPROVED`: fails the `rho,rho,rho -> rho` associator, whose dimension is 91. This rejects the metric, not unitarizability. |
+| Splitting-norm metric | `PROVED`: all 131 positive metric blocks /211 entries, 1,641 associator blocks and 131 braiding blocks satisfy the complete checks. |
+| Positive metric with one diagonal entry of the multiplicity-nine block changed to 2 | `DISPROVED`: fails an associator isometry. Positivity alone is insufficient. |
+| Missing multiplicity-nine block | `INPUT_INCOMPLETE`, not a negative category result. |
+
+A separate finite Python calculation reconstructed all 400 splitting columns
+and checked all 12,100 Gram entries, including cross-channel orthogonality,
+using rational arithmetic and reduction modulo the tenth cyclotomic
+polynomial. It agrees with the supplied metric. All 131 double-braiding blocks
+/211 entries are exactly identity; all eleven objects are transparent.
+Thus this complete category has a compatible positive metric, but its current
+braiding is symmetric and degenerate, not a UMTC braiding. This does not rule
+out other constructions, centers or lattice uses.
+
+### Cost, persistence and closeout
+
+The two confined report calls took 0.127 and 0.052 seconds. The native check
+process, including loading and adverse controls, took 15.85 seconds with
+maximum RSS 1,728,020,480 bytes and zero swaps. The identity and weighted
+witness calls took 2.900 and 0.462 seconds respectively; different paths and
+compilation make these timings unsuitable for a speedup claim. The separate
+Gram/monodromy/original-read process took 0.87 seconds, maximum RSS
+117,489,664 bytes, zero swaps. No full release gate or fresh model run was
+needed for this unchanged production implementation.
+
+Public complete-category reads retain the original presentation and
+`identity_status=not_computed`. All 29 original input/proof files remain
+unchanged; original proof reopening forbids subprocesses. The exact native
+result is separate from the untrusted reports. No physical-profile promotion,
+explicit ribbon certificate, novelty, general metric solver, autonomous-model
+advantage or new public unitary command is claimed.
+
+`WORK/theory-affine-metric.wfCcYKY1` retains the finite programs, both report
+experiments and witnesses, logs, original subject references, native result
+and independent `result.json`. Preparation logs also retain two corrected
+probe errors: comparing raw input serialization with canonical proof bytes,
+and supplying a proof directory instead of its containing retained root.
+Neither required weakening production checks. After terminal success and
+consumer checks, the owned 1.5-MiB native-only snapshot and duplicate failed
+registration files were removed; source remains recoverable at `1cd0ece9`.
+The worker and its sole passive observer are closed. The retained evidence is
+164 KiB; both method reports and the original proof reopen after cleanup.
+
+Conclude this scientific unit. Existing report tools plus a qualified exact
+kernel answered the original-gauge question without a new framework. Do not
+automatically grow the affine parameter, add a ribbon study or make this case
+another release gate. This result neither expands the fixed receiving cutoff
+nor closes independent receiving, the shared navigation repair or the
+whole-repository P1-R structure/scale obligations.

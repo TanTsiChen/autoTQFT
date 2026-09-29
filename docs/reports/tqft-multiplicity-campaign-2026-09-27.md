@@ -2670,6 +2670,54 @@ dimension test (the trivial-label tube subalgebra has dimension
 sum_a L_a^2 = rank of D9 = 18, no splitting needed), the hexagon certificates
 and the register-9 sizes as targets.
 
+## Session 58 (2026-09-30): the E9 test on the rank-9 multiplicity-5 bulk
+
+Run `tqft-mult-58-20260930-015158`, six executions, exit 0; largest execution
+10.7 s, peak 0.49 GB; no F constructed. The sharpest test named by session
+57: does the exceptional quantum subgroup of SU(3) at level 9 (the (E6)_1
+conformal embedding) lower the register of B = SU(3)_9/Z3, the campaign's
+rank-9 multiplicity-5 modular category (Ng-Rowell-Wen's rank-9 datum)? The A2
+quantum-group generator and the Z3 fixed-point resolution are the declared
+hypothesis throughout, since B's 446,234 F coordinates were never validated.
+
+- **Modular data of B, exact under the hypothesis.** Rank 9 as six free
+  triality-zero Z3-orbits plus three resolved copies of the fixed point (3,3)
+  (the brief's orbit count was wrong); dim B = 336 + 192 sqrt 3, central
+  charge 6, N_max = 5; S, T, Gauss sum, 729 Verlinde entries and 6,561
+  associativity checks with zero residuals.
+- **The rank-81 double, enumerated exactly.** Twist-one support 25, eleven
+  affine directions after the vacuum fix, 49 necessary Lagrangian vectors:
+  48 graph-type of rank sum 9 (each forcing B's own ring, maximum 5) and one
+  exceptional vector L = (1 + U) x (1 + U) + 2 V x V with U = [(4,4)],
+  V = [(2,2)], coefficients 1, 1, 1, 1, 2, rank sum 8, diagonal overlap 4. A
+  closed-form parametrization of the solution set (a free integer t in
+  {0, 1}) reproduces the bounded enumeration. No second exceptional vector
+  exists; the two Evans-Pugh cell systems are neither distinguished nor
+  identified by the vector.
+- **The exceptional partner, ring forced.** The connected etale algebra
+  A = 1 + U (dimension 8 + 4 sqrt 3, local modules the pointed (E6)_1 of rank
+  3, separability theorem-backed) has four right modules of normalized
+  dimensions 1, 1, 1, d with d = 3 + 2 sqrt 3 and ring rho^2 = 1 + g + g^2 +
+  6 rho; the A-A-bimodule partner has rank 8, dimensions 1, 1, 1, d, d, c, c,
+  c with c = 7 + 4 sqrt 3, invertible group Z3, and the complete ring
+  a^2 = G + 6a, b^2 = G + 6b, ab = C, a c_i = b + 2C, c_i c_j =
+  g^{i-j} + 2a + 2b + 4C (G = 1 + g + g^2, C = c_0 + c_1 + c_2), all 4,096
+  associativity entries passing, Grothendieck algebra C^4 + M_2(C): **maximal
+  multiplicity 6**, above B's own 5.
+
+Result: m_ess(B x B^rev) = 5, conditionally exact, the strongest
+register-essential case in the campaign; the E9 quantum subgroup concentrates
+the fusion channels into a coefficient-6 near-group-like sector instead of
+spreading them, so "exceptional subgroup implies register drop" fails and the
+rigidity criterion of session 57 (no nontrivial etale algebra) is sufficient
+but not necessary. The campaign's floor table now reads: Z2+2: 2; Z3+3: 3;
+Z4+4, Z9+9, (Z3 x Z3)+9: 1; the three session-57 modular doubles: 2; Z(C_0):
+1; the SU(3)_9/Z3 double: 5 (conditional). Sharpest next test, preflighted:
+E21 (SU(3)_21 in (E7)_1): rank 31, maximum 17, double rank 961, support 109;
+enumeration and Gram forcing only, since a recoupling validation would carry
+23.8 billion F coordinates. Physically, this Morita class cannot remove its
+vertex registers.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

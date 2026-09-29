@@ -509,8 +509,12 @@ level-20 reverse and SU(3)_5^ad have register floor 2 by exact enumeration
 (every Lagrangian vector is graph-type or Gram-forces multiplicity 2), while
 stacking a semion on SU(3)_5^ad gives the floor-1 bulk Z(C_0); a sufficient
 rigidity criterion (no nontrivial connected etale algebra) explains the
-modular cases, and SU(3)_9/Z3 with its E9 quantum subgroup is the costed
-next test. Session 56 (line 2) built the 18-label register-free model of the
+modular cases. Session 58 (line 1) ran that costed test: conditional on the
+A2 generator data, the double of the rank-9 multiplicity-5 category
+SU(3)_9/Z3 has 49 Lagrangian vectors, 48 graph-type and one from the E9
+conformal embedding whose forced rank-8 partner has multiplicity 6, so the
+register floor of that bulk is 5 and the exceptional quantum subgroup raises
+rather than lowers the register. Session 56 (line 2) built the 18-label register-free model of the
 Z9+9 partner up to its plaquette algebra and pointed sector (theta 405, tube
 1,539, centre 108; 324 loop identities; nine currents forming the cyclic Z9
 acting freely, which distinguishes this bulk from the folded stack) and

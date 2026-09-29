@@ -681,6 +681,10 @@ qualification and useful two-dimensional evidence remain open. Repeating the
 answered finite fixtures or polishing constants does not close the capability
 objective; tools follow a demonstrated consumer need.
 
+The [P0 research joins](reports/fullchain-research-joins-2026-09-29.md) qualify
+the existing research packet, numerical checkpoint continuation and bounded
+exact-data navigation. Their scripted controls close those interface defects;
+they do not close autonomous construction or phase-region capability.
 The representative scientific E2E remains part of P1-3 and its P1-4 review.
 After receiving the current theory/numerical deliveries, test consequential
 parameter-region research within that loop. A Hamiltonian family, an evaluated

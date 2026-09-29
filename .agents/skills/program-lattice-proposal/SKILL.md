@@ -35,7 +35,7 @@ exact parent nor a positive result is required.
    `next_offset`; follow that continuation when the rest of the catalogue is needed.
    Follow `next_offset` when a resource spans pages. Missing premises stay explicit.
    For JSON, `read(json_path=[...])` selects exact keys and array indices in
-   that same resource. An empty path reports the root's member keys or element
+   that same resource. An empty path reports the root's member or element
    count. The response preserves the original binding and paginates the whole
    selected value. This avoids writing diagnostic scripts just to discover a
    document's structure. The task manifest has `files` entries with `name`,

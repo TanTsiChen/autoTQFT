@@ -1308,7 +1308,7 @@ def prepare_followup_task(output, *, policy, successor_revision=None, successor_
 
 
 def reopen_followup(preparation, numerical_run):
-    """Check that a prepared initial/continuing transition reached a frozen study."""
+    """Check a prepared transition's frozen study or explicitly paused research."""
     from autotqft.realization.resource_read import checked_reader
     reader = checked_reader()
     if preparation.get("status") != "numerical_input_ready" or not preparation.get("task_created"):

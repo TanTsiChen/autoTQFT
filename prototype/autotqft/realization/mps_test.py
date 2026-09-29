@@ -1715,7 +1715,11 @@ class MPSPublicControls(unittest.TestCase):
             numerical.prepare_task(self.source, self.root/'history-input', {**self.policy, 'max_runs': 0},
                 history=history, history_run=self.worker.run_root)
             continued = Worker(self.root/'history-run', 'numerical-study', numerical_task=self.root/'history-input')
-            self.assertTrue((continued.numerical_session.root/'history/s0001'/result['arrays']['resource']).is_file())
+            self.addCleanup(continued.close)
+            retained = numerical.retained_state_path(continued.numerical_session,
+                                                    'history/s0001/'+selected['experiment_id'])
+            self.assertEqual(retained, session.root/result['arrays']['resource'])
+            self.assertTrue(retained.is_file())
             measured = continued.dispatch('numerical-study.measure', {'experiment_id': 'history/s0001/'+selected['experiment_id'],
                 'kind': 'ed_overlap', 'other_experiment_id': 'history/s0001/'+exact['experiment_id'], 'qs': [1, 2],
                 'memory_bytes': MEMORY, 'reason': 'Reuse both original methods without solving again.'})
@@ -1773,6 +1777,22 @@ class MPSPublicControls(unittest.TestCase):
         coarse = self.call('create_experiment', method='dmrg', mps_options={**OPTIONS, 'trunc_params': {'chi_max': 1}})
         old = self.call('run', experiment_id=coarse['experiment_id'])
         old_bytes = (session.root/old['arrays']['resource']).read_bytes()
+        summary_path = session.root/old['summary']['resource']
+        original_summary = summary_path.read_bytes()
+        before = deepcopy(session.ledger)
+        for missing in (True, False):
+            try:
+                if missing:
+                    summary_path.unlink()
+                else:
+                    summary_path.write_bytes(original_summary+b' ')
+                with patch.object(mps, 'load_result', side_effect=AssertionError('Reject lost source metadata before loading a state')), \
+                     self.assertRaisesRegex(WorkerRefused, '(Missing|Changed) research artifact'):
+                    self.call('create_experiment', method='dmrg', mps_options=OPTIONS,
+                              initial_experiment_id=coarse['experiment_id'])
+                self.assertEqual(session.ledger, before)
+            finally:
+                summary_path.write_bytes(original_summary)
         refined = self.call('create_experiment', method='dmrg', mps_options=OPTIONS, initial_experiment_id=coarse['experiment_id'])
         result = self.call('run', experiment_id=refined['experiment_id'])
         self.assertEqual(result['status'], 'computed')

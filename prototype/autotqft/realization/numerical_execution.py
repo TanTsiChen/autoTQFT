@@ -496,16 +496,14 @@ class LocalExecution:
             for name, raw in files.items():
                 path = job / name
                 path.parent.mkdir(parents=True, exist_ok=True)
-                with path.open("xb") as stream:
-                    if isinstance(raw, Path):
-                        # Native state archives may be much larger than the
-                        # research worker. Freeze them with bounded I/O storage.
-                        with raw.open('rb') as source:
-                            shutil.copyfileobj(source, stream, length=2**20)
-                    else:
+                if isinstance(raw, Path):
+                    from autotqft.realization.resource_read import copy_file
+                    copy_file(raw, path)
+                else:
+                    with path.open("xb") as stream:
                         stream.write(raw)
-                    stream.flush()
-                    os.fsync(stream.fileno())
+                        stream.flush()
+                        os.fsync(stream.fileno())
                 path.chmod(0o444)
             request = {"job": job_id, "created_at": time.time(), "stages": stages,
                        "threads": threads, "thread_selection": thread_selection,
@@ -1053,7 +1051,7 @@ def numerical_sources(checkout):
              "integrations/dsh/contracts/autotqft-program.v1.schema.json",
              "integrations/dsh/programs/numerical-study/program.json"]
     paths += ["prototype/autotqft/realization/" + name + ".py" for name in
-              ("numerical_program", "numerical_input", "numerical_precision", "numerical_execution", "resource_read", "dense_reference", "mps", "mps_observables", "observables", "topological_observables", "finite_size",
+              ("numerical_program", "numerical_input", "numerical_precision", "numerical_execution", "numerical_storage", "resource_read", "dense_reference", "mps", "mps_observables", "observables", "topological_observables", "finite_size",
                "low_energy", "matrix_free", "conserved_sectors", "translation_sectors", "low_energy_run", "slepc_solver", "pauli_count", "pauli_reference", "pauli_block_counts", "majorana_reference", "spectral_window", "spectral_guard")]
     paths += [p.relative_to(root).as_posix() for p in (root / "prototype/autotqft/lattice").glob("*.py")
               if not p.name.endswith("_test.py") and p.name not in

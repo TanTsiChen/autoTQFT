@@ -6,8 +6,52 @@ never follows paths. No category dependency, summary or scientific judgment.
 
 import hashlib
 import json
+import os
+import shutil
+import sys
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
+
+
+def _clone_file(source, destination):
+    """Try a private filesystem clone; never substitute a hard or symbolic link."""
+    if sys.platform != "darwin":
+        return False
+    import ctypes
+    clone = ctypes.CDLL(None).fclonefileat
+    clone.argtypes = (ctypes.c_int, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint32)
+    clone.restype = ctypes.c_int
+    try:
+        fd = os.open(source, os.O_RDONLY | os.O_NOFOLLOW)
+    except OSError:
+        return False
+    try:
+        # AT_FDCWD is ignored for the absolute destination. The source fd avoids
+        # following a subsequently replaced final path component.
+        return clone(fd, -2, os.fsencode(destination.absolute()), 0) == 0
+    finally:
+        os.close(fd)
+
+
+
+def copy_file(source, destination):
+    """Independently retain a regular file at a boundary requiring isolation.
+
+    A filesystem clone shares storage, not writable inodes. Ordinary files are
+    the fallback. Consumers keep their normal byte-binding checks in both cases.
+    """
+    source, destination = Path(source), Path(destination)
+    if source.is_symlink() or not source.is_file() or source.stat().st_nlink != 1:
+        raise ValueError('Retained inputs must be private regular files.')
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(destination)
+    if not _clone_file(source, destination):
+        with source.open('rb') as origin, destination.open('xb') as output:
+            shutil.copyfileobj(origin, output, length=2**20)
+            output.flush()
+            os.fsync(output.fileno())
+    return destination
+
 
 
 JSON_SELECTION = {"type": "array", "items": {"oneOf": [
@@ -113,8 +157,8 @@ def text_page(raw, params, *, default_characters, max_characters, total_characte
     return page(text, {})
 
 
-def read_file(root, name, expected=None, *, check_only=False):
-    """Read an explicit regular artifact; never follow a supplied outside path."""
+def regular_file(root, name):
+    """Resolve a regular artifact without reading its payload or trusting its bytes."""
     relative = PurePosixPath(name)
     if relative.is_absolute() or str(relative) != name or any(p in {".", ".."} for p in relative.parts):
         raise ValueError("Invalid artifact reference.")
@@ -125,6 +169,12 @@ def read_file(root, name, expected=None, *, check_only=False):
         raise ValueError("Linked research artifacts are not accepted.")
     if not path.is_file():
         raise ValueError("Missing research artifact: " + name)
+    return path
+
+
+def read_file(root, name, expected=None, *, check_only=False):
+    """Read an explicit regular artifact; never follow a supplied outside path."""
+    path = regular_file(root, name)
     if check_only:
         digest = hashlib.sha256()
         with path.open("rb") as stream:
@@ -137,3 +187,25 @@ def read_file(root, name, expected=None, *, check_only=False):
     if expected is not None and actual != {k: expected[k] for k in ("sha256", "byte_count")}:
         raise ValueError("Changed research artifact: " + name)
     return raw
+
+
+def checked_reader():
+    """Reuse checks only within one operation on owned retained evidence.
+
+    A different expected binding is a different check. Binary checks retain no
+    payload bytes. Callers create a fresh reader for each public operation;
+    neither filesystem state nor verification is cached between operations.
+    """
+    checked = {}
+
+    def read(root, name, expected=None, *, check_only=False):
+        path = regular_file(root, name)
+        key = (str(path.absolute()),
+               None if expected is None else (expected['sha256'], expected['byte_count']))
+        if key in checked and (check_only or checked[key] is not None):
+            return None if check_only else checked[key]
+        raw = read_file(root, name, expected, check_only=check_only)
+        checked[key] = raw
+        return raw
+
+    return read

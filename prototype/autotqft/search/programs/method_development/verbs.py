@@ -1103,6 +1103,59 @@ def _experiment_feedback(record, validations):
     return row, validation
 
 
+_PAGE_PROPERTIES = {
+    "start": {"type": "integer", "minimum": 1,
+              "description": "First row of each listed collection, inclusive; default 1. Each collection returns its own total_count and next_start."},
+    "limit": {"type": "integer", "minimum": 1, "maximum": 32,
+              "description": "Rows per listed collection; default 16. This bounds the view, never experiments, complete counts or a selected partition."},
+}
+
+
+def _page_request(params):
+    start, limit = params.get("start", 1), params.get("limit", 16)
+    if type(start) is not int or start < 1 or type(limit) is not int or not 1 <= limit <= 32:
+        _refuse("invalid_request", "start must be a positive integer and limit an integer from 1 to 32")
+    return start, limit
+
+
+def _page(rows, start, limit):
+    selected = rows[start - 1:start - 1 + limit]
+    following = start + len(selected)
+    return selected, {"start": start, "returned_count": len(selected), "total_count": len(rows),
+                      "next_start": following if following <= len(rows) else None}
+
+
+def _history(ledger, root, *, name, version, reuse_of, start, limit, report_reference):
+    """One scoped history: complete counts/membership, selected rows and report only."""
+    grouped = _validations_by_candidate(ledger.get("validations", []))
+    entries, counts, candidate_ids = [], {}, set()
+    for record in (ledger.get("method_development") or {}).get("experiments", []):
+        if (record["name"], record["version"], record.get("reuse_of")) != (name, version, reuse_of):
+            continue
+        row, validation = _experiment_feedback(record, grouped)
+        entries.append((record, row, validation))
+        counts[row["outcome_class"]] = counts.get(row["outcome_class"], 0) + 1
+        if record.get("candidate_record_id") is not None:
+            candidate_ids.add(record["candidate_record_id"])
+    if report_reference is not None:
+        position = next((i for i, (record, _, _) in enumerate(entries)
+                         if record["reference"] == report_reference and record["classification"] == "research_report"), None)
+        if position is None:
+            _refuse("invalid_request", "report_reference does not select a research report of this method/version; omit it for no report body")
+        # A direct report request selects that one experiment, even off-page;
+        # the full history and its counts still have the same denominator.
+        start, limit = position + 1, 1
+    selected, page = _page(entries, start, limit)
+    if report_reference is not None:
+        record, row, _ = selected[0]
+        try:
+            _raw, payload = read_report(root, record)
+            row["report"] = {"status": "available", "untrusted": True, "data": payload}
+        except (OSError, TypeError, ValueError, RecursionError) as exc:
+            row["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}
+    return selected, counts, candidate_ids, page
+
+
 # ---- feedback -------------------------------------------------------------
 
 def _recorded_diagnosis(diagnoses, record, validation):
@@ -1162,11 +1215,12 @@ def _reuse_row(worker, root_name, name, version):
 @parameters({
     "type": "object",
     "properties": {
+        **_PAGE_PROPERTIES,
         "name": {"type": "string", "description": "A method of this run, or a reused method when method_root is given."},
         "version": {"type": "integer", "minimum": 1, "description": "Version to report; default the latest (required with method_root)."},
         "method_root": {"type": "string", "description": "Only for a reused method: the authorized method root it was applied from (with its version). Omit or use an empty string for a method of this run."},
-        "diagnose": {"type": "boolean", "description": "Read original retained verification failures and nonresults (default true). Report stage details without rerunning algebra or turning a nonresult into a mathematical counterexample."},
-        "report_reference": {"type": "string", "description": "Read this one research-report experiment of the selected version; its data are untrusted and never a category proof. Omit or use an empty string for no report body."},
+        "diagnose": {"type": "boolean", "description": "Read original retained failures/nonresults for the returned experiment page only (default true). No algebra rerun or reclassification."},
+        "report_reference": {"type": "string", "description": "Select just this research-report experiment instead of the experiment page; comparisons still use start/limit. Its data remain untrusted. Omit or use an empty string for no report body."},
         "selected_partition": {"type": "object", "additionalProperties": False,
             "properties": {
                 "candidate_record_ids": {"type": "array", "uniqueItems": True, "items": {"type": "string"}},
@@ -1179,8 +1233,9 @@ def _reuse_row(worker, root_name, name, version):
     "required": ["name"],
 })
 def feedback(params, worker, program):
-    """Return each experiment's typed outcome, original failure details, identity and duplicates; nonresults remain nonresults."""
+    """Page typed experiments and matrix comparisons, with complete outcome counts and selected failure details."""
     del program
+    start, limit = _page_request(params)
     diagnose = params.get("diagnose", True)
     if type(diagnose) is not bool:
         _refuse("invalid_request", "diagnose must be boolean")
@@ -1200,26 +1255,15 @@ def feedback(params, worker, program):
         version = _select_version(worker, method, params)
         reuse_of, version_number = None, version["version"]
         concluded = method["concluded"]
-    grouped = _validations_by_candidate(worker.ledger["validations"])
-    rows, counts = [], {}
-    for record in _state(worker)["experiments"]:
-        if record["name"] != name or record["version"] != version_number or record.get("reuse_of") != reuse_of:
-            continue
-        row, validation = _experiment_feedback(record, grouped)
-        if record["classification"] == "research_report" and record["reference"] == report_reference:
-            try:
-                _raw, payload = read_report(worker.run_root, record)
-                row["report"] = {"status": "available", "untrusted": True, "data": payload}
-            except (OSError, TypeError, ValueError, RecursionError) as exc:
-                row["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}
+    entries, counts, selected_ids, experiment_page = _history(worker.ledger, worker.run_root,
+        name=name, version=version_number, reuse_of=reuse_of, start=start, limit=limit,
+        report_reference=report_reference)
+    rows = []
+    for record, row, validation in entries:
         if (diagnose and validation is not None and validation.get("complete_verification_root")
                 and validation.get("verification_outcome") not in (None, "PROVED")):
             row["diagnosis"] = _diagnose(worker, record, validation)
-        counts[row["outcome_class"]] = counts.get(row["outcome_class"], 0) + 1
         rows.append(row)
-    if report_reference is not None and not any("report" in row for row in rows):
-        _refuse("invalid_request", "report_reference does not select a research report of this method/version; omit it for no report body")
-    selected_ids = {row.get("candidate_record_id") for row in rows} - {None}
     selection = params.get("selected_partition")
     if selection is not None:
         if (type(selection) is not dict or set(selection) - {"candidate_record_ids", "categorical_profile", "identity_method"} or
@@ -1238,13 +1282,14 @@ def feedback(params, worker, program):
             partition = VALIDATE.read_matrix_partition(worker.run_root, **selection)
         except (ValueError, KeyError, TypeError, OSError) as exc:
             _refuse("invalid_request", "selected partition lacks matching complete evidence: " + type(exc).__name__)
+    comparisons, comparison_page = _page([pair for pair in worker.ledger.get("matrix_comparisons", [])
+        if any(endpoint.get("candidate_record_id") in selected_ids for endpoint in pair["endpoints"])], start, limit)
     return {"authority": AUTHORITY, "name": name, "version": version_number, "reuse_of": reuse_of,
             "concluded": concluded,
-            "counts": counts, "experiments": rows,
+            "counts": counts, "experiments": rows, "experiments_page": experiment_page,
             "selected_partition": partition,
-            "matrix_comparisons": [VALIDATE.matrix_comparison_view(pair) for pair in worker.ledger.get("matrix_comparisons", [])
-                if any(endpoint.get("candidate_record_id") in selected_ids
-                       for endpoint in pair["endpoints"])],
+            "matrix_comparisons": [VALIDATE.matrix_comparison_view(pair) for pair in comparisons],
+            "matrix_comparisons_page": comparison_page,
             "classes": {"experiment": EXPERIMENT_CLASSES, "outcome": OUTCOME_CLASSES},
             "note": "mathematical_counterexample means the qualified exact verifier's receipt says DISPROVED for the emitted presentation on that input; contract_rejection, unsupported, unresolved, resource_stop, implementation_failure, invalid_output and ingestion_failure are typed nonresults, not statements about any category"}
 
@@ -1332,15 +1377,17 @@ def _read_method(root, record):
 
 @parameters({
     "type": "object", "properties": {
+        **_PAGE_PROPERTIES,
         "name": {"type": "string", "description": "Method to inspect, including explicitly withdrawn research."},
         "version": {"type": "integer", "minimum": 1, "description": "Required for a prior run; defaults to latest for this run."},
         "method_root": {"type": "string", "description": "Authorized prior root from list_methods; omit or use an empty string for this run."},
-        "report_reference": {"type": "string", "description": "Optionally read one recorded research report from this version; its contents remain untrusted. Omit or use an empty string for no report body."}},
+        "report_reference": {"type": "string", "description": "Select just this report experiment instead of the experiment page; its contents remain untrusted. Omit or use an empty string for no report body."}},
     "required": ["name"],
 })
 def read_method(params, worker, program):
-    """Read one method's source, helpers, rationale, lineage, stop reason and recorded outcomes without execution or proof replay."""
+    """Read one method's source and rationale plus a page of recorded outcomes, without execution or proof replay."""
     del program
+    start, limit = _page_request(params)
     name = params.get("name")
     root_name = _text(params, "method_root", required=False)
     report_reference = _text(params, "report_reference", required=False)
@@ -1373,45 +1420,32 @@ def read_method(params, worker, program):
                 notes[key] = EVIDENCE_FILES.read_regular(Path(CANDIDATE.resolve_file(root, path))).decode("utf-8")
             except (OSError, ValueError) as exc:
                 notes[key + "_unavailable"] = type(exc).__name__
-    counts, experiments = {}, []
-    validations = _validations_by_candidate(ledger.get("validations", []))
-    for experiment in state.get("experiments", []):
-        if (experiment.get("name") != name or experiment.get("version") != version
-                or experiment.get("reuse_of") is not None):
-            continue
-        row, validation = _experiment_feedback(experiment, validations)
-        outcome = row["outcome_class"]
+    entries, counts, _, experiment_page = _history(ledger, root,
+        name=name, version=version, reuse_of=None, start=start, limit=limit, report_reference=report_reference)
+    experiments = []
+    for experiment, row, validation in entries:
         if validation is not None:
             diagnosis = _recorded_diagnosis(state.get("diagnoses", []), experiment, validation)
             if diagnosis is not None:
                 row["diagnosis"] = diagnosis
         experiments.append(row)
-        counts[outcome] = counts.get(outcome, 0) + 1
-    if report_reference is not None:
-        record = next((row for row in experiments
-                       if row["reference"] == report_reference and row["classification"] == "research_report"), None)
-        if record is None:
-            _refuse("invalid_request", "report_reference does not select a research report of this method/version; omit it for no report body")
-        try:
-            _raw, payload = read_report(root, record)
-            record["report"] = {"status": "available", "untrusted": True, "data": payload}
-        except (OSError, TypeError, ValueError, RecursionError) as exc:
-            record["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}
     return {"authority": AUTHORITY, "untrusted": True, "name": name, "version": version,
             "method_root": root_name,
             **{key: method[key] for key in ("language", "statement", "predecessor", "addresses")},
             **notes,
             "concluded": original.get("concluded"), "historical_outcomes": counts, "experiments": experiments,
+            "experiments_page": experiment_page,
             "source": source, "helpers": helpers,
             "note": "Recorded research, not rechecked proof or method certification. Missing recorded diagnostics are not recomputed. "
                     "Use propose_method with predecessor and explicit source/statement to start a local method; "
                     "it uses the current helper kit and launch grant and inherits no outcomes or authority."}
 
 
-@parameters({"type": "object", "properties": {}})
+@parameters({"type": "object", "properties": _PAGE_PROPERTIES})
 def list_methods(params, worker, program):
-    """List method versions from each authorized run's existing index; inspect selected source and feedback with read_method."""
-    del params, program
+    """Page local methods and authorized prior versions from existing indexes; inspect one version with read_method."""
+    del program
+    start, limit = _page_request(params)
     own = [{"name": m["name"], "latest_version": m["latest_version"],
             "concluded": m["concluded"], "subject": m["statement"]["subject"]}
            for m in _state(worker)["methods"]]
@@ -1429,11 +1463,13 @@ def list_methods(params, worker, program):
             available.append({"method_root": root.name, "name": version["name"], "version": version["version"],
                               "language": version["language"], "concluded": conclusion,
                               "available": (conclusion or {}).get("outcome") != "withdrawn"})
-    return {"authority": AUTHORITY, "this_run": own,
+    own, own_page = _page(own, start, limit)
+    available, available_page = _page(available, start, limit)
+    return {"authority": AUTHORITY, "this_run": own, "this_run_page": own_page,
             "authorized_method_roots": [r.name for r in _method_roots(worker)],
             "excluded_method_roots": [{"method_root": name, "reason": "use run_method in its own run"}
                                      for name in _excluded_roots(worker)],
-            "methods": available,
+            "methods": available, "methods_page": available_page,
             "note": "Index only: available means not explicitly withdrawn, not checked source or a certified method. "
                     "read_method inspects selected inputs and outcomes. Every category output requires ordinary exact validation."}
 

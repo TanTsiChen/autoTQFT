@@ -398,6 +398,125 @@ def construct(p):
 
 
 class MethodDevelopmentAdvertisementTest(unittest.TestCase):
+    def test_history_pages_preserve_complete_accounting_and_report_selection(self):
+        """Paging changes the view, never the experiment domain or a recorded outcome."""
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            receiver = WORKER.Worker(Path(tmp) / "receiver", PROGRAM)
+            _propose(worker, SOURCE_OK)
+            state = worker.ledger["method_development"]
+            for ordinal in range(1, 36):
+                state["experiments"].append({
+                    "name": "cyclic-pointed", "version": 1, "experiment": ordinal,
+                    "reference": "v0001/%04d" % ordinal, "input": {"n": 2},
+                    "classification": "implementation_failure", "reason": "recorded diagnostic",
+                    "reuse_of": None, "path": "method-experiments/cyclic-pointed/v0001/experiments/%04d" % ordinal})
+            report = state["experiments"][-1]
+            report.update(classification="research_report", report_bytes=11)
+            report_path = worker.run_root / report["path"] / "report.json"
+            report_path.parent.mkdir(parents=True)
+            report_path.write_bytes(b'{"value":4}')
+            # Unrelated versions/reuses must affect neither counts nor pages.
+            state["experiments"].extend((dict(report, version=2), dict(report, reuse_of="elsewhere:m@v1")))
+            worker.checkpoint()
+            original = {p: p.read_bytes() for p in worker.run_root.rglob("*") if p.is_file()}
+            selections = ((worker, "feedback", {"name": "cyclic-pointed"}, "counts"),
+                          (worker, "read_method", {"name": "cyclic-pointed"}, "historical_outcomes"),
+                          (receiver, "read_method", {"method_root": "producer", "name": "cyclic-pointed", "version": 1},
+                           "historical_outcomes"))
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(worker.run_root)}), \
+                    patch.object(subprocess, "Popen", side_effect=AssertionError("history executed")):
+                for consumer, verb, selection, count_key in selections:
+                    with self.subTest(verb=verb, prior=consumer is receiver):
+                        first = _call(consumer, verb, selection)
+                        self.assertEqual(len(first["experiments"]), 16)
+                        self.assertEqual(first["experiments_page"], {
+                            "start": 1, "returned_count": 16, "total_count": 35, "next_start": 17})
+                        seen, start = [], 1
+                        while start is not None:
+                            page = _call(consumer, verb, dict(selection, start=start, limit=7))
+                            self.assertEqual(page[count_key], {"implementation_failure": 34, "research_report": 1})
+                            seen.extend(row["reference"] for row in page["experiments"])
+                            start = page["experiments_page"]["next_start"]
+                        self.assertEqual(seen, ["v0001/%04d" % i for i in range(1, 36)])
+                        selected = _call(consumer, verb, dict(selection, report_reference=report["reference"]))
+                        self.assertEqual(len(selected["experiments"]), 1)
+                        self.assertEqual(selected["experiments"][0]["report"]["data"], {"value": 4})
+                        self.assertEqual(selected["experiments_page"]["start"], 35)
+                        empty = _call(consumer, verb, dict(selection, start=36))
+                        self.assertEqual(empty["experiments"], [])
+                        self.assertIsNone(empty["experiments_page"]["next_start"])
+                        for invalid in ({"start": 0}, {"start": True}, {"limit": 0}, {"limit": 33}, {"limit": 1.5}):
+                            _refused(self, consumer, verb, dict(selection, **invalid), "invalid_request")
+                _refused(self, worker, "feedback", {"name": "cyclic-pointed", "report_reference": "v0001/0001"},
+                         "invalid_request")
+            self.assertTrue(all(p.read_bytes() == raw for p, raw in original.items()))
+
+    def test_feedback_pages_diagnose_only_selected_rows_without_narrowing_partition(self):
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, PROGRAM)
+            _propose(worker, SOURCE_OK)
+            state = worker.ledger["method_development"]
+            for ordinal in range(1, 36):
+                key = "candidate-%d" % ordinal
+                state["experiments"].append({"name": "cyclic-pointed", "version": 1, "experiment": ordinal,
+                    "reference": "v0001/%04d" % ordinal, "classification": "candidate_written",
+                    "candidate_record_id": key, "reuse_of": None})
+                worker.ledger["validations"].append({"ordinal": ordinal, "candidate_record_id": key,
+                    "outcome": "verifier_rejection", "stage": "verification", "verification_outcome": "DISPROVED",
+                    "verification_receipt_id": "receipt-%d" % ordinal, "complete_verification_root": "verification/%04d" % ordinal})
+            worker.ledger["matrix_comparisons"] = [{"ordinal": i, "endpoints": [{"candidate_record_id": "candidate-35"}],
+                "supplied_witness": {"untrusted": i}} for i in range(1, 36)]
+            selection = {"candidate_record_ids": ["candidate-35"], "categorical_profile": "fusion_category"}
+            with patch.object(VERBS, "_diagnose", return_value={"status": "diagnosed"}) as diagnose, \
+                    patch.object(VALIDATE, "read_matrix_partition", return_value={"status": "control"}) as partition:
+                view = _call(worker, "feedback", {"name": "cyclic-pointed", "start": 17, "limit": 7,
+                                                  "selected_partition": selection})
+                self.assertEqual([call.args[1]["experiment"] for call in diagnose.call_args_list], list(range(17, 24)))
+                self.assertEqual(view["counts"], {"mathematical_counterexample": 35})
+                self.assertEqual([row["ordinal"] for row in view["matrix_comparisons"]], list(range(17, 24)))
+                self.assertTrue(all("supplied_witness" not in row for row in view["matrix_comparisons"]))
+                self.assertEqual(view["matrix_comparisons_page"]["total_count"], 35)
+                partition.assert_called_once_with(worker.run_root, **selection)
+                diagnose.reset_mock()
+                _call(worker, "feedback", {"name": "cyclic-pointed", "start": 36})
+                diagnose.assert_not_called()
+                before = copy.deepcopy(worker.ledger)
+                _refused(self, worker, "feedback", {"name": "cyclic-pointed", "limit": False}, "invalid_request")
+                self.assertEqual(worker.ledger, before)
+
+    def test_method_index_pages_both_collections_without_opening_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            receiver = WORKER.Worker(Path(tmp) / "receiver", PROGRAM)
+            _propose(producer, SOURCE_OK)
+            state = producer.ledger["method_development"]
+            method, version = state["methods"][0], state["versions"][0]
+            for i in range(34):
+                name = "method-" + chr(97 + i // 26) + chr(97 + i % 26)
+                state["methods"].append(dict(method, name=name))
+                state["versions"].append(dict(version, name=name))
+            state["methods"][-1]["concluded"] = {"outcome": "withdrawn"}
+            producer.checkpoint()
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                    patch.object(VERBS, "_read_method", side_effect=AssertionError("index opened source")):
+                for worker, collection in ((producer, "this_run"), (receiver, "methods")):
+                    first = _call(worker, "list_methods", {})
+                    self.assertEqual(len(first[collection]), 16)
+                    self.assertEqual(first[collection + "_page"]["total_count"], 35)
+                    last = _call(worker, "list_methods", {"start": 33, "limit": 3})
+                    self.assertEqual(len(last[collection]), 3)
+                    self.assertIsNone(last[collection + "_page"]["next_start"])
+                    self.assertEqual(last[collection][-1]["concluded"], {"outcome": "withdrawn"})
+                    if collection == "methods":
+                        self.assertFalse(last[collection][-1]["available"])
+                    _refused(self, worker, "list_methods", {"start": -1}, "invalid_request")
+                    advertised = worker.registry[PROGRAM].advertise()
+                    for verb in ("feedback", "read_method", "list_methods"):
+                        parameters = next(row["parameters"] for row in advertised["verbs"] if row["name"] == verb)
+                        self.assertEqual(parameters["properties"]["limit"]["maximum"], 32)
+                        self.assertEqual(parameters["properties"]["start"]["minimum"], 1)
+
     def test_retained_comparison_requires_a_run_root_before_accounting(self):
         worker = WORKER.Worker(None, PROGRAM)
         request = {"presentation_ids": ["verification-receipt-sha256-" + "0"*64]*2,
@@ -2787,6 +2906,14 @@ def construct(p):
                 _call(receiver, "apply_method", reuse)
                 more = _call(receiver, "apply_method", dict(reuse, slots=1, parameters=[{"n": 16}]))
             self.assertEqual(more["inputs"], 17)
+            for worker, selected in ((producer, {"name": request["name"], "version": 1}),
+                                     (receiver, {"name": request["name"], "version": 1, "method_root": "producer"})):
+                page = _call(worker, "feedback", selected)
+                self.assertEqual(page["counts"], {"research_report": 17})
+                self.assertEqual(len(page["experiments"]), 16)
+                last_page = _call(worker, "feedback", dict(selected, start=page["experiments_page"]["next_start"]))
+                self.assertEqual([row["input"] for row in last_page["experiments"]], [{"n": 16}])
+                self.assertEqual(last_page["counts"], page["counts"])
             self.assertEqual(original, {p.relative_to(producer.run_root): p.read_bytes()
                               for p in producer.run_root.rglob("*") if p.is_file()})
             for ordinal in range(1, 7):

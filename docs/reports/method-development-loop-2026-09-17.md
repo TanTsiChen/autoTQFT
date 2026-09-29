@@ -2671,3 +2671,56 @@ not automatically extend the fixed receiving cutoff. Receive this correction
 explicitly with its affected failure-feedback consumers; source synchronization
 alone is not independent acceptance. No full release gate or publication is
 claimed here.
+
+## Paged method history without changing research accounting — 2026-09-29
+
+A scripted 1,000-experiment control against `bff8b11b` returned 2,195,984
+JSON bytes from `feedback` and 2,213,475 from `read_method`. Feedback also
+visited every available retained failure, independently of which experiment
+the researcher needed. This is a research-usability gap after experiment
+quotas were removed, not a slow coherence kernel or a need for another memory
+system. The control contains recorded operational failures, not new categories.
+
+The existing method owner now shares scoped history selection and report reads
+between current feedback and authorized prior-method inspection. These views,
+matrix-comparison rows and method indexes use one small paging implementation:
+one-based `start`, default `limit=16`, maximum 32, exact totals and next positions.
+Counts and candidate membership still cover the complete selected method/version;
+an explicitly requested partition is not narrowed to the displayed page.
+An explicit report reference selects that one experiment even off-page.
+Only returned failures are diagnosed; prior reads reuse recorded diagnoses
+without executing or reopening proofs. There is no persisted format migration,
+cache, new permission, scientific cap, source lock or changed verdict rule.
+
+On the same control the default responses are 36,299 and 53,690 bytes, respectively,
+while both still count all 1,000 outcomes. This measures view size, not verifier
+acceleration or a fixed byte bound for explicitly selected reports/source.
+The host's complete final-accounting ledger remains unchanged: its callers are
+the run surface, not a paged scientific-history view. The shared category-resource
+reader's separate key-pagination defect remains with full-chain; this change
+does not replace that repair or touch its dirty worktree.
+
+The original model-generated affine rank-11/max-multiplicity-9 method at
+`WORK/theory-affine-method.6FOS17Nj/worker-01` has also been read through both
+versions. Joining the new pages gives exactly the old source/helpers/statement,
+notes and experiment/validation values. Its complete verified category remains
+identity-unresolved. Python-level mutation/process hooks refuse writes and
+execution during those reads; this is read-only control evidence, not an OS
+sandbox claim. Original proofs and source are not copied or recomputed.
+
+All 18 advertisement/boundary tests pass, including three new pagination
+controls. The old source fails the default-view and off-page-diagnostic controls.
+Tests cover full traversal, empty/invalid pages, off-page report selection,
+unchanged originals, prior-version reads, index-only listing, withdrawal state
+and full-scope partition membership. Selected native matrix/revision/reuse
+regressions are the next qualification step; no new full gate or M3 acceptance
+is claimed. The skill's generic validator could not run because the configured
+and default Python environments lack PyYAML; its unchanged two-field frontmatter
+and the changed operational instructions were inspected directly.
+
+Reproduction is `WORK/theory-history-view.xdIRFF5a/probe.py` with `probe.json`.
+The production delta is +36 lines and regression delta +127, with no new source
+file; the test-inclusive census is 451 /215,440. The gain is one consistent,
+usable read path, not source-count contraction or completion of the joint
+P1-R structure/scale plan. Receive the code and paging instructions together;
+the earlier fixed receiving cutoff is not silently enlarged.

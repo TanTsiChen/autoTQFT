@@ -1030,6 +1030,43 @@ An individual model can remain unresolved without invalidating a qualified
 method, but an unqualified core extraction capability remains open. These
 criteria add no controller, schema or new release framework.
 
+#### Strict numerical release acceptance
+
+The earlier overall completion judgment is withdrawn. Storage receiving and
+correct finite measurements do not finish autonomous scientific acceptance.
+The [scientific receiving](reports/numerical-science-receiving-2026-09-29.md)
+integrates the previously separate tools and research instructions onto the
+received lifecycle. The remaining order is:
+
+1. Validate the integrated spectral, ED/MPS, measurement, cross-size and
+   comparison consumers while preserving original evidence and execution.
+2. Close demonstrated independent TEE and physically interpreted S/relative-T
+   delivery gaps. Retain useful finite conclusions and real unresolved
+   conventions; do not make a bulk-limit or general sewing proof a prerequisite.
+3. Qualify general research choices with focused actual-agent tests. Leave
+   the decision under test open, including noticing missing evidence, selecting
+   refinement, screening conventional order and making a useful conclusion.
+4. Complete the user-required fresh six-case autonomous acceptance at one
+   clean common candidate: the four fixed Hu families (toric, honeycomb HCB,
+   checkerboard HCB and honeycomb spinless fermion) plus ordered/disordered
+   gapped Ising. Use the same general instruction, starting from physical H
+   without retained research states, supplied model names or evaluator answers.
+   Toric must actually supply independent entropy/TEE, full complex S and
+   applicable relative T. Other promising cases address every applicable
+   useful comparison quantity; an untried or unimplemented key route cannot
+   pass as inapplicable. Ising can end with justified conventional screening.
+5. Independently check correctness, physical applicability, planning and
+   stopping, then downstream comparison/feedback and local release closeout.
+
+A finite mismatch or specific unresolved physical question can be a correct
+judgment; it does not excuse a missing required positive extraction capability.
+All floating-point calculations remain double precision. Choose state and
+observable accuracy for meaningful physical discrimination, with scientific
+correctness first. No model-specific workflow, universal fit, paper-size
+reproduction or indefinite bond/size expansion is required. These six fresh
+studies are a release obligation, not a per-commit or per-production-size gate.
+Focused development continues while any independent E2E is running.
+
 Earlier finite ED work retains its scoped qualification. The
 [geometry/MES](reports/numerical-ed-science-closure-2026-09-14.md),
 [periodic ED](reports/numerical-periodic-ed-qualification-2026-09-14.md),

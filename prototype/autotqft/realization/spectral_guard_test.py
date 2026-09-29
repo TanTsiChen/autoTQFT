@@ -63,6 +63,20 @@ class SpectralGuardTest(unittest.TestCase):
         self.assertEqual(result["status"], "checked_no_missing_state_observed")
         self.assertLessEqual(result["history"][-1]["degree"], 400)
 
+    def test_retained_physical_probe_reuses_all_degrees_at_a_smaller_boundary(self):
+        e = np.r_[np.linspace(0, .01, 8), np.ones(72), np.linspace(1.00001, 4, 16)]
+        original = self.probe(e, list(range(8)), boundary=.02)
+        self.assertEqual(original['status'], 'complement_search_unresolved')
+        before = json.dumps(original, sort_keys=True)
+        result = spectral_window.reassess_polynomial(original, boundary_energy=0., boundary_residual=0.)
+        self.assertEqual(result['status'], 'checked_no_missing_state_observed')
+        self.assertEqual(result['observations'], original['observations'])
+        bounds = [r['lower_estimate']-r['uncertainty_margin'] for r in result['history']]
+        first_positive = next(x for x in bounds if x > 0)
+        self.assertGreater(max(bounds), first_positive)
+        self.assertLessEqual(max(bounds), e[8])
+        self.assertEqual(json.dumps(original, sort_keys=True), before)
+
     def test_resource_and_degree_refusals_remain_unresolved(self):
         e = np.r_[np.linspace(0, .01, 16), np.linspace(1, 4, 80)]
         for options in ({"workspace_available": False}, {"max_degree": 1}):

@@ -572,19 +572,33 @@ def interpret_category_input(category, *, profile=PROFILE, progress=None):
     The caller owns its evidence read. This pure consumer does not reopen files
     or grant verification authority to an independently supplied dictionary.
     """
+    spec = category['complete_presentation']
+    scalar_view = (category['presentation_summary']['completeness'] == 'complete_N_F_R' and
+                   spec['indexing'] == 'multiplicity@v2' and all(n <= 1 for *_, n in spec['N']))
+    if scalar_view:
+        # The public evidence owner has checked complete coordinate bounds.
+        # With every fusion multiplicity <= 1, each explicit multiplicity
+        # index is 1. Omit those redundant indices in this local view only;
+        # neither the coefficients, fusion bases nor the retained proof change.
+        spec = {**spec, 'indexing': 'scalar@v1', 'multiplicity_free': True,
+                **{table: {'|'.join(key.split('|')[:count]): value
+                           for key, value in spec[table].items()}
+                   for table, count in (('F', 6), ('R', 3))}}
     if profile not in PROFILES:
         result = {"profile": profile, "status": "unsupported",
                   "reason": "No implemented interpreter for the requested profile.",
                   "derived_data": None}
     elif (category["presentation_summary"]["completeness"] != "complete_N_F_R" or
-          category["complete_presentation"]["indexing"] != "scalar@v1"):
+          spec["indexing"] != "scalar@v1"):
         result = {"profile": profile, "status": "unsupported",
-                  "reason": "The implemented physical profiles require complete scalar-indexed N/F/R; this is not a category validity or realization obstruction.",
+                  "reason": "The implemented physical profiles require complete multiplicity-free N/F/R; this is not a category validity or realization obstruction.",
                   "derived_data": None}
     elif profile in (SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE):
-        result = derive_self_dual(category['complete_presentation'], profile=profile, progress=progress)
+        result = derive_self_dual(spec, profile=profile, progress=progress)
     else:
-        result = derive_pointed(category["complete_presentation"], profile=profile, progress=progress)
+        result = derive_pointed(spec, profile=profile, progress=progress)
+    if scalar_view:
+        result['coordinate_view'] = 'Multiplicity indices are all 1 and omitted for this interpretation only; original coefficients, basis and proof binding are unchanged.'
     return {
         **result,
         "retained_result_reference": category["retained_result_reference"],

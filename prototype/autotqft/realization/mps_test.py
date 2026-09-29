@@ -481,6 +481,64 @@ class MPSControls(unittest.TestCase):
         self.assertGreater(dense_plan['local_solve_peak_bytes'], larger['local_solve_peak_bytes'])
         self.assertTrue(all(row['dense_local_bytes'] == 0 for row in base['local_workspaces']))
 
+    def test_default_dense_workspace_does_not_grow_with_inactive_lanczos_bonds(self):
+        doc = document('spin_half', n=12)
+        for combine in (False, True):
+            options = {**OPTIONS, 'combine': combine, 'max_N_for_ED': 8}
+            plans = [mps.storage_estimate(doc, options={**options, 'trunc_params': {'chi_max': chi}},
+                                         memory_bytes=MEMORY) for chi in (16, 32)]
+            # Both caps exceed the native dense threshold on this middle bond.
+            # Earlier dense calls remain possible, but their dimensions cannot
+            # be those of the later large-bond Lanczos call.
+            self.assertEqual(plans[0]['local_workspaces'][5]['dense_local_bytes'],
+                             plans[1]['local_workspaces'][5]['dense_local_bytes'])
+            self.assertGreater(plans[1]['local_solve_peak_bytes'], plans[0]['local_solve_peak_bytes'])
+        never_dense = mps.storage_estimate(doc, options={**OPTIONS, 'max_N_for_ED': 4}, memory_bytes=MEMORY)
+        self.assertTrue(all(row['dense_local_bytes'] == 0 for row in never_dense['local_workspaces']))
+        explicit = mps.storage_estimate(doc, options={**OPTIONS, 'diag_method': 'ED_block',
+            'max_N_for_ED': 4}, memory_bytes=MEMORY)
+        self.assertTrue(all(row['dense_local_bytes'] > 0 for row in explicit['local_workspaces']))
+
+    def test_native_dense_constructions_and_lanczos_match_small_complete_ed(self):
+        from tenpy.algorithms import dmrg
+        from tenpy.linalg import np_conserved as npc
+        diagonalize = dmrg.full_diag_effH
+        for complex_action, combine in itertools.product((False, True), repeat=2):
+            with self.subTest(complex=complex_action, combine=combine):
+                doc = document('spin_half', n=8, complex_action=complex_action)
+                expected = eigh(dense(doc), eigvals_only=True, subset_by_index=[0, 0])[0]
+                options = {**OPTIONS, 'trunc_params': {'chi_max': 16, 'svd_min': 1e-14},
+                    'max_sweeps': 8, 'N_sweeps_check': 1, 'max_N_for_ED': 64, 'combine': combine}
+                plan = mps.storage_estimate(doc, options=options, memory_bytes=MEMORY)
+                records = []
+
+                def observe(effective, guess, *args, **kwargs):
+                    contract, matrix = npc.tensordot, effective.to_matrix
+                    temporaries = []
+
+                    def to_matrix():
+                        def contraction(a, b, *args, **kwargs):
+                            value = contract(a, b, *args, **kwargs)
+                            temporaries.append(sum(block.nbytes for block in value._data))
+                            return value
+                        with patch.object(npc, 'tensordot', side_effect=contraction):
+                            return matrix()
+
+                    with patch.object(effective, 'to_matrix', side_effect=to_matrix):
+                        value = diagonalize(effective, guess, *args, **kwargs)
+                    records.append((int(effective.N), int(effective.i0), temporaries))
+                    return value
+
+                with patch.object(dmrg, 'full_diag_effH', side_effect=observe):
+                    result = mps.solve(doc, options=options, memory_bytes=MEMORY)
+                self.assertAlmostEqual(result.energy, expected, places=9)
+                self.assertTrue(records)
+                self.assertTrue(any(n > 0 for n in result.diagnostics['update_stats']['N_lanczos']))
+                for dimension, bond, temporaries in records:
+                    self.assertLess(dimension, 64)
+                    self.assertEqual(len(temporaries), 1 if combine else 3)
+                    self.assertGreaterEqual(plan['local_workspaces'][bond]['dense_local_bytes'], max(temporaries))
+
     def test_finite_chain_length_is_not_a_native_transverse_width_limit(self):
         # Native TrivialLattice places all sites in one bookkeeping unit cell.
         # A long, cheap product Hamiltonian must not hit its default ring cap.
@@ -887,6 +945,104 @@ class MPSControls(unittest.TestCase):
                 result.save(path, observer=events.append)
             self.assertEqual(events[-1]['phase'], 'mps_persist_failure')
 
+    def test_explicit_native_stop_preserves_matched_state_and_warm_start(self):
+        doc = document('hardcore_boson', complex_action=True, n=6)
+        sector = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*6}], 'label': [3]}
+        options = deepcopy(OPTIONS)
+        options.update(max_sweeps=1, min_sweeps=1)
+        options['trunc_params']['chi_max'] = 2
+        reference = mps.solve(doc, options=options, memory_bytes=MEMORY, sector=sector, seed=4)
+        requested = deepcopy(options)
+        requested.update(max_sweeps=20, min_sweeps=20)
+        signals, events = iter([False, True]), []
+        def observe(event):
+            events.append(event)
+            if event['phase'] == 'dmrg_stop_requested':
+                raise OSError('Observation failed after the explicit stop decision')
+        stopped = mps.solve(doc, options=requested, memory_bytes=MEMORY, sector=sector, seed=4,
+                            stop_requested=lambda: next(signals), observer=observe)
+        self.assertEqual(stopped.diagnostics['termination_reason'], 'explicit_stop_at_native_checkpoint')
+        self.assertEqual(stopped.diagnostics['options']['max_sweeps'], 20)
+        self.assertEqual(stopped.diagnostics['sweep_stats']['sweep'][-1], 2)
+        self.assertTrue(any(e['phase'] == 'dmrg_stop_requested' for e in events))
+        self.assertAlmostEqual(reference.energy, stopped.energy, places=13)
+        self.assertAlmostEqual(abs(reference.overlap(stopped)), 1., places=13)
+        np.testing.assert_allclose(reference.bond_entanglement()['entropy'],
+                                   stopped.bond_entanglement()['entropy'], atol=1e-13)
+        self.assertEqual(stopped.summary()['quality']['status'], 'variational_state_returned')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'state.h5'
+            stopped.save(path)
+            original = path.read_bytes()
+            loaded = mps.load_result(path)
+            self.assertEqual(loaded.diagnostics['termination_reason'], 'explicit_stop_at_native_checkpoint')
+            continued_options = deepcopy(OPTIONS)
+            continued = mps.solve(doc, options=continued_options, memory_bytes=MEMORY,
+                                  sector=sector, initial=loaded)
+            self.assertEqual(continued.diagnostics['initial_state'], 'retained_mps_copy')
+            self.assertEqual(continued.diagnostics['termination_reason'], 'native_stopping_criterion')
+            self.assertEqual(path.read_bytes(), original)
+        hamiltonian = dense(doc)
+        indices = np.array([i for i in range(64) if i.bit_count() == 3])
+        energies, vectors = eigh(hamiltonian[np.ix_(indices, indices)])
+        self.assertAlmostEqual(continued.energy, energies[0], places=11)
+        self.assertAlmostEqual(abs(np.vdot(vectors[:, 0], ket(continued.state)[indices])), 1., places=11)
+
+    def test_active_mixer_returns_have_physical_prefix_entropy_without_mutating_the_state(self):
+        doc = document('spin_half', n=6, complex_action=True)
+        hamiltonian = dense(doc)
+        energies, _ = eigh(hamiltonian)
+        ground = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, seed=4)
+        self.assertAlmostEqual(ground.energy, energies[0], places=11)
+        options = deepcopy(OPTIONS)
+        options.update(max_sweeps=1, min_sweeps=1, mixer=True,
+                       mixer_params={'amplitude': .1, 'decay': 1., 'disable_after': 50})
+        options['trunc_params']['chi_max'] = 2
+        for constraints in ((), (ground,)):
+            ordinary = mps.solve(doc, options=options, memory_bytes=MEMORY,
+                                 seed=4, orthogonal_to=constraints)
+            requested = deepcopy(options)
+            requested.update(max_sweeps=20, min_sweeps=20)
+            signals = iter([False, True])
+            stopped = mps.solve(doc, options=requested, memory_bytes=MEMORY, seed=4,
+                                orthogonal_to=constraints, stop_requested=lambda: next(signals))
+            self.assertEqual(stopped.diagnostics['termination_reason'], 'explicit_stop_at_native_checkpoint')
+            self.assertAlmostEqual(abs(ordinary.overlap(stopped)), 1., places=12)
+            for result in (ordinary, stopped):
+                with self.subTest(constrained=bool(constraints), termination=result.diagnostics['termination_reason']):
+                    vector = ket(result.state).copy()
+                    original_s = [result.state.get_SR(i).copy() for i in range(result.state.L-1)]
+                    original_norm = result.state.norm
+                    normalized = vector/np.linalg.norm(vector)
+                    self.assertAlmostEqual(result.energy, np.vdot(normalized, hamiltonian@normalized).real,
+                                           places=11)
+                    expected_probabilities, expected_entropy = [], []
+                    for cut in range(1, result.state.L):
+                        probabilities = np.linalg.svd(normalized.reshape(2**cut, -1), compute_uv=False)**2
+                        expected_probabilities.append(probabilities[probabilities > 1e-14])
+                        positive = probabilities[probabilities > 0]
+                        expected_entropy.append(-np.sum(positive*np.log(positive)))
+                    # This actually exercises a noncanonical native return.
+                    self.assertGreater(np.linalg.norm(result.state.norm_test()), .01)
+                    observed = result.summary()['bond_entanglement']
+                    self.assertLess(observed['canonical_norm_defect'], 1e-12)
+                    np.testing.assert_allclose(observed['entropy'], expected_entropy, atol=2e-12, rtol=0)
+                    for actual, expected in zip(observed['probabilities'], expected_probabilities):
+                        np.testing.assert_allclose(actual, expected, atol=2e-12, rtol=0)
+                    np.testing.assert_array_equal(ket(result.state), vector)
+                    for i, original in enumerate(original_s):
+                        np.testing.assert_array_equal(result.state.get_SR(i), original)
+                    self.assertEqual(result.state.norm, original_norm)
+                    with tempfile.TemporaryDirectory() as directory:
+                        path = Path(directory)/'state.h5'
+                        result.save(path)
+                        original_bytes = path.read_bytes()
+                        loaded = mps.load_result(path)
+                        np.testing.assert_allclose(loaded.bond_entanglement()['entropy'], expected_entropy,
+                                                   atol=2e-12, rtol=0)
+                        self.assertEqual(path.read_bytes(), original_bytes)
+                        np.testing.assert_array_equal(ket(loaded.state), vector)
+
     def test_stable_exact_eigenstate_can_be_an_excited_state(self):
         doc = document('spin_half')
         doc['terms'] = []
@@ -1073,8 +1229,10 @@ class MPSControls(unittest.TestCase):
             products, native = mps.compile_mpo(doc, memory_bytes=MEMORY)
         self.assertEqual(products.model.dimension, 2**64)
         self.assertEqual(len(native.H_MPO.sites), 64)
-        with self.assertRaisesRegex(matrix_free.ReferenceUnavailable, 'addressable'):
-            matrix_free.compile_hamiltonian(doc, memory_bytes=MEMORY)
+        parent = matrix_free.compile_hamiltonian(doc, memory_bytes=MEMORY)
+        self.assertEqual(parent.shape, (2**64, 2**64))
+        with self.assertRaisesRegex(matrix_free.ReferenceUnavailable, 'native array indexing'):
+            parent.materialize()
         doc['terms'] = doc['terms'][:1]  # z field, with explicit additive charge.
         charges = [{'kind': 'sum', 'local_values': [[1, -1]]*64}]
         products, native = mps.compile_mpo(doc, memory_bytes=MEMORY, charges=charges)
@@ -1098,6 +1256,19 @@ class MPSControls(unittest.TestCase):
             reference.states = np.array([[0.], [1.]])
             measured = mps.ed_overlap(trial, reference, qs=[1], memory_bytes=1)
             self.assertEqual(measured['prefixes'][0]['projected_weight'], 1.)
+
+    def test_mps_overlap_preserves_nonzero_coordinates_beyond_uint64(self):
+        from tenpy.networks.mps import MPS
+        doc = document('spin_half', n=72)
+        doc['terms'] = doc['terms'][:1]
+        products, native = mps.compile_mpo(doc, memory_bytes=MEMORY)
+        state = MPS.from_product_state(native.H_MPO.sites, [1]+[0]*71, bc='finite', dtype=np.float64)
+        trial = mps.MPSResult(products.model, state, 0., {})
+        reference = SimpleNamespace(model=products.model, energies=np.zeros(1),
+            states=np.array([[1.], [0.]]), physical_indices=np.array([2**71, 0], dtype=object))
+        measured = mps.ed_overlap(trial, reference, qs=[1], memory_bytes=MEMORY)
+        self.assertEqual(measured['prefixes'][0]['projected_weight'], 1.)
+        self.assertEqual(measured['prefixes'][0]['distance_to_span'], 0.)
 
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
@@ -1206,6 +1377,13 @@ class MPSPublicControls(unittest.TestCase):
             self.assertEqual(diagnostic['action_approximation']['permutation_max_bond'], 1)
             self.assertGreater(max(diagnostic['action_approximation']['discarded_weight_sums']), .1)
             self.assertGreater(diagnostic['coordinate_overlap_roundoff_frobenius'], 1e-12)
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No state reload for S refinement')):
+            ref = self.call('compare_measurements', samples=[{'measurement': a} for a in twist_actions],
+                            **{**twist_options, 'quantity': 'modular_s'})
+        s_comparison = json.loads(session.resources[ref['resource']])['result']
+        self.assertTrue(s_comparison['within_tolerance'])
+        self.assertEqual(s_comparison['source_diagnostics'], twists['source_diagnostics'])
+        self.assertEqual(s_comparison['frame_comparison'], twists['frame_comparison'])
         self.call('analyze', observations='Identity projections agree at the recorded finite precision.',
             limitations='No topological or ground-manifold inference.', next_questions='None for this control.')
         self.worker.checkpoint()
@@ -1251,6 +1429,18 @@ class MPSPublicControls(unittest.TestCase):
                 framing='Literal ket action; no modular interpretation.', reason='Retain the finite projection and its leakage.')
             self.assertEqual(measured['status'], 'computed')
             actions.append(measured['resource'])
+            direct_s = self.call('measure', kind='mapping_class',
+                mes_bases=[{'measurement': mes['resource'], 'basis_index': 0, 'column_order': [0]}],
+                generator_product='S', action=action, mapping_class='S interpretation control',
+                cycle_action=[[0, -1], [1, 0]], framing='Literal action, no physical modular claim.',
+                reason='The same leaking ED/native action remains diagnostic under a direct S interpretation.')
+            direct_result = json.loads(session.resources[direct_s['resource']])['result']
+            previous_result = json.loads(session.resources[measured['resource']])['result']
+            previous_projection = previous_result.get('projection', previous_result)
+            for field in ('matrix', 'leakage_frobenius', 'source_gram_matrix', 'unitarity_error', 'status'):
+                self.assertEqual(direct_result['projection'][field], previous_projection[field])
+            self.assertEqual(direct_result['conditional_candidate_count'], 0)
+            self.assertTrue(all('relative_twist' not in row and 'U' not in row for row in direct_result['candidates']))
             if p != exact:
                 native_mes.append(mes['resource'])
         overlaps = [self.call('measure', kind='ed_overlap', experiment_id=p, other_experiment_id=exact,
@@ -1300,6 +1490,11 @@ class MPSPublicControls(unittest.TestCase):
             self.assertTrue(twists['within_tolerance'])
             self.assertGreater(twists['source_diagnostics'][0]['leakage_frobenius'], 0.1)
             self.assertIsNone(twists['frame_comparison']['tolerance'])
+            s_ref = self.call('compare_measurements', samples=twist_samples,
+                overlaps=[native_overlap], **{**options, 'quantity': 'modular_s'})
+            s_comparison = json.loads(session.resources[s_ref['resource']])['result']
+            self.assertTrue(s_comparison['within_tolerance'])
+            self.assertEqual(s_comparison['source_diagnostics'], twists['source_diagnostics'])
             self.call('analyze', observations='Finite same-action comparison agrees while source leakage remains.',
                 limitations='No modular or ground-manifold inference.', next_questions='Retain physical applicability.')
             self.worker.checkpoint()
@@ -1321,6 +1516,10 @@ class MPSPublicControls(unittest.TestCase):
                 samples=[{'measurement': 'history/s0001/'+a} for a in actions[1:]],
                 overlaps=['history/s0001/'+native_overlap], **twist_options)
             self.assertEqual(json.loads(later.resources[again['resource']])['result'], twists)
+            again = self.call('compare_measurements',
+                samples=[{'measurement': 'history/s0001/'+a} for a in actions[1:]],
+                overlaps=['history/s0001/'+native_overlap], **{**options, 'quantity': 'modular_s'})
+            self.assertEqual(json.loads(later.resources[again['resource']])['result'], s_comparison)
             self.call('analyze', observations='Original saved action comparison remains readable.',
                 limitations='Historical precision unchanged.', next_questions='No repeated numerical solve.')
             self.worker.checkpoint()
@@ -1503,6 +1702,54 @@ class MPSPublicControls(unittest.TestCase):
             reopened = reopen_numerical(self.worker.run_root, session.document)
         self.assertEqual(len(reopened['size_analyses']), 3)
 
+    def test_saved_native_entropies_supply_area_law_analysis_without_new_states(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.numerical_program_test import bell_dimer_model
+        from autotqft.realization.study_handoff import reopen_numerical
+        doc = bell_dimer_model(z_field=.5)
+        probability = (1+1/math.sqrt(2))/2
+        expected = {'entropy_nats': -probability*math.log(probability)-(1-probability)*math.log(1-probability),
+                    'renyi2_nats': -math.log(.75)}
+        self.source.write_bytes(numerical.encoded(doc))
+        numerical.prepare_task(self.source, self.root/'area-input', {**self.policy, 'max_cells': 5})
+        self.worker = Worker(self.root/'area-run', 'numerical-study', numerical_task=self.root/'area-input')
+        session = self.worker.numerical_session
+        samples = []
+        for length in range(2, 6):
+            p = self.call('create_experiment', method='dmrg', shape=[length, 1],
+                mps_options={**OPTIONS, 'trunc_params': {'chi_max': 4, 'svd_min': 1e-14}},
+                reason='Converge independent Bell dimers through native two-site DMRG.')['experiment_id']
+            self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
+            m = self.call('measure', experiment_id=p, kind='entanglement',
+                regions=[list(range(0, 2*length, 2))], memory_bytes=MEMORY,
+                reason='Same physical partition family as the independently qualified full-ED control.')
+            samples.append({'measurement': m['resource'], 'state_index': 1, 'region_index': 0})
+        with patch.object(mps, 'solve', side_effect=AssertionError('No DMRG during analysis')), \
+             patch.object(mps, 'load_result', side_effect=AssertionError('No native load during analysis')):
+            options = dict(samples=samples, quantity='entropy_nats', comparison='size',
+                correspondence='Same unique dimer ground-state family and repeated physical cut.',
+                area_law={'boundary_lengths': [2, 3, 4, 5], 'assumptions': 'Cut-bond count, disconnected regions, no TEE claim.'},
+                reason='Fit the actual MPS entropies to the independent Bell-pair identity.')
+            for quantity, slope in expected.items():
+                ref = self.call('compare_measurements', **{**options, 'quantity': quantity})
+                result = json.loads(session.resources[ref['resource']])['result']
+                self.assertEqual(result['quantity'], quantity)
+                for fit in result['area_law']['fits']:
+                    self.assertAlmostEqual(fit['slope_nats_per_length'], slope, places=11)
+                    self.assertAlmostEqual(fit['constant_term_nats'], 0., places=11)
+                    self.assertIsNone(fit['constant_state_error_allowance_nats'])
+                self.assertIsNone(result['thermodynamic_gamma'])
+                self.assertTrue(all(p['state_sources'][0]['quality']['status'] == 'variational_state_returned'
+                                    for p in result['families'][0]['points']))
+            with self.assertRaisesRegex(WorkerRefused, 'region or size'):
+                self.call('compare_measurements', **{**options, 'quantity': 'relative_twists'})
+            self.call('analyze', observations='Native physical entropies follow the analytic dimer law.',
+                limitations='Missing numerical error bounds remain missing; no TEE interpretation.',
+                next_questions='State quality and physical geometry need independent checks for other models.')
+            self.worker.checkpoint()
+            self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['size_analyses']), 2)
+
     def test_entropy_comparison_preserves_missing_fermion_prefix_parity_check(self):
         from autotqft.dshworker import Worker
         from autotqft.realization import numerical_program as numerical
@@ -1535,6 +1782,146 @@ class MPSPublicControls(unittest.TestCase):
         self.assertIsNone(family['points'][0]['value_nats'])
         self.assertIsNotNone(family['points'][0]['diagnostic_value_nats'])
         self.assertIsNone(family['within_tolerance'])
+
+        ref = self.call('compare_measurements', samples=[{'measurement': r['resource'], 'state_index': 1, 'region_index': 0}
+                                                       for r in (legacy, b)],
+            quantity='renyi2_nats', comparison='region', tolerance=1e-8,
+            correspondence='Same state; legacy prefix contains no Renyi-2 value.', reason='Do not substitute von Neumann entropy.')
+        family = json.loads(session.resources[ref['resource']])['result']['families'][0]
+        self.assertEqual(family['points'][0]['status'], 'physical_parity_not_recorded')
+        self.assertIsNone(family['points'][0]['value_nats'])
+        self.assertIsNone(family['points'][0]['diagnostic_value_nats'])
+        self.assertIsNotNone(family['points'][1]['value_nats'])
+        self.assertFalse(family['complete_selected_values'])
+        self.assertIsNone(family['within_tolerance'])
+
+    def test_noncanonical_legacy_prefix_entropy_remains_diagnostic(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import blind_history, reopen_numerical
+        doc = document('spin_half', n=6, complex_action=True)
+        self.source.write_bytes(numerical.encoded(doc))
+        policy = {**self.policy, 'max_dimension': 64}
+        numerical.prepare_task(self.source, self.root/'mixer-input', policy)
+        self.worker = Worker(self.root/'mixer-run', 'numerical-study', numerical_task=self.root/'mixer-input')
+        options = deepcopy(OPTIONS)
+        options.update(max_sweeps=1, min_sweeps=1, mixer=True)
+        options['trunc_params']['chi_max'] = 2
+        p = self.call('create_experiment', method='dmrg', mps_options=options, seed=4)['experiment_id']
+        self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
+        session = self.worker.numerical_session
+        retained = numerical.retained_mps(session, p, MEMORY)
+        self.assertGreater(retained.diagnostics['canonical_norm_defect'], .01)
+        vector = ket(retained.state)
+        vector /= np.linalg.norm(vector)
+        exact = []
+        for cut in range(1, 6):
+            probabilities = np.linalg.svd(vector.reshape(2**cut, -1), compute_uv=False)**2
+            positive = probabilities[probabilities > 0]
+            exact.append(float(-positive @ np.log(positive)))
+        old_entropy = retained.state.entanglement_entropy()
+        self.assertGreater(np.max(np.abs(old_entropy-exact)), .01)
+        modern = self.call('measure', experiment_id=p, kind='entanglement', memory_bytes=MEMORY,
+                           reason='Compare the same physical state with independent full-ket reductions.')
+        measured = json.loads(session.resources[modern['resource']])
+        np.testing.assert_allclose([r['entropy_nats'] for r in measured['result']['regions']],
+                                   exact, atol=2e-12, rtol=0)
+        fixed = json.loads(session.resources[session.runs[p]['summary']['resource']])['bond_entanglement']
+        old = {k: v for k, v in fixed.items() if k != 'canonical_norm_defect'}
+        # Reconstruct the old format with the native return's actual stored S;
+        # the physical candidate is unchanged, and no numerical value is faked.
+        old['entropy'] = old_entropy.tolist()
+        old['probabilities'] = [np.sort(retained.state.get_SR(i)**2)[::-1].tolist() for i in range(5)]
+        legacy = session.store('measurements/m0002.json', numerical.encoded({**measured, 'result': old}))
+        corrected = session.store('measurements/m0003.json', numerical.encoded({**measured, 'result': fixed}))
+        session.ledger['measurements'].extend([legacy, corrected])
+        selected = int(np.argmax(np.abs(old_entropy-exact)))
+        options = dict(quantity='entropy_nats', comparison='region', tolerance=1e-8,
+            correspondence='Identical saved MPS and physical cut.',
+            reason='Canonical form must qualify the stored Schmidt values before an entropy comparison.')
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No MPS load during comparison')), \
+             patch.object(mps, 'solve', side_effect=AssertionError('No DMRG during comparison')):
+            for source in (legacy, corrected):
+                ref = self.call('compare_measurements', samples=[
+                    {'measurement': r['resource'], 'state_index': 1, 'region_index': selected}
+                    for r in (source, modern)], **options)
+                family = json.loads(session.resources[ref['resource']])['result']['families'][0]
+                point = family['points'][0]
+                if source == legacy:
+                    self.assertEqual(point['status'], 'diagnostic_only_noncanonical')
+                    self.assertIsNone(point['value_nats'])
+                    self.assertAlmostEqual(point['diagnostic_value_nats'], old_entropy[selected], places=13)
+                    self.assertGreater(point['prefix_canonicality']['norm_defect'], .01)
+                    self.assertIsNone(family['within_tolerance'])
+                else:
+                    self.assertEqual(point['status'], 'computed')
+                    self.assertLess(point['prefix_canonicality']['norm_defect'], 1e-12)
+                    self.assertTrue(family['within_tolerance'])
+            self.call('analyze', observations='Old noncanonical Schmidt values remain diagnostic.',
+                limitations='The canonicality test is not ground-state or observable convergence.',
+                next_questions='Use the retained state for physical measurements when needed.')
+            self.worker.checkpoint()
+            reopened = reopen_numerical(self.worker.run_root, session.document)
+            numerical.prepare_task(self.source, self.root/'history-input', {**policy, 'max_runs': 0},
+                                   history=blind_history(reopened, session.document))
+            history = Worker(self.root/'history-run', 'numerical-study', numerical_task=self.root/'history-input')
+            ref = history.dispatch('numerical-study.compare_measurements', {**options, 'samples': [
+                {'measurement': 'history/s0001/'+r['resource'], 'state_index': 1, 'region_index': selected}
+                for r in (legacy, modern)]})
+            family = json.loads(history.numerical_session.resources[ref['resource']])['result']['families'][0]
+            self.assertEqual(family['points'][0]['status'], 'diagnostic_only_noncanonical')
+            self.assertIsNone(family['within_tolerance'])
+
+    def test_missing_historical_renyi_entropy_remains_unknown(self):
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import reopen_numerical
+        p = self.call('create_experiment', method='dmrg', mps_options=OPTIONS)['experiment_id']
+        self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
+        modern = self.call('measure', experiment_id=p, kind='entanglement', regions=[[0]],
+                           memory_bytes=MEMORY, reason='Retain both entropy definitions.')
+        session = self.worker.numerical_session
+        old = json.loads(session.resources[modern['resource']])
+        old['result'] = json.loads(session.resources[session.runs[p]['summary']['resource']])['bond_entanglement']
+        old['result'].pop('canonical_norm_defect')
+        legacy = session.store('measurements/m0002.json', numerical.encoded(old))
+        session.ledger['measurements'].append(legacy)
+        samples = [{'measurement': r['resource'], 'state_index': 1, 'region_index': 0}
+                   for r in (legacy, modern)]
+        canonical = self.call('compare_measurements', samples=samples,
+            quantity='entropy_nats', comparison='region', tolerance=1e-8,
+            correspondence='Identical state and cut, with canonical-form evidence in the original solve.',
+            reason='A valid canonical legacy entropy remains usable.')
+        family = json.loads(session.resources[canonical['resource']])['result']['families'][0]
+        self.assertTrue(family['within_tolerance'])
+        self.assertLess(family['points'][0]['prefix_canonicality']['norm_defect'], 1e-12)
+        # Missing source diagnostics are not zero canonical error. Exercise
+        # that supported historical view without rewriting the retained solve.
+        def without_canonical_evidence(ref):
+            value = json.loads(session.resources[ref['resource']])
+            if ref == session.runs[p]['summary']:
+                value['quality'].pop('canonical_norm_defect')
+            return value
+        known = numerical.evidence_sources(session.ledger)
+        known.update({r['resource']: r for r in session.ledger['measurements']})
+        point, _, _, _ = numerical._entropy_sample(samples[0], 'entropy_nats', known, without_canonical_evidence)
+        self.assertEqual(point['status'], 'canonical_form_not_recorded')
+        self.assertIsNone(point['value_nats'])
+        self.assertIsNotNone(point['diagnostic_value_nats'])
+        ref = self.call('compare_measurements', samples=[{'measurement': r['resource'], 'state_index': 1, 'region_index': 0}
+                                                       for r in (legacy, modern)],
+            quantity='renyi2_nats', comparison='region', tolerance=1e-8,
+            correspondence='Identical state and cut; historical prefix retains only von Neumann entropy.',
+            reason='A missing entropy definition cannot supply agreement or a numerical zero.')
+        family = json.loads(session.resources[ref['resource']])['result']['families'][0]
+        self.assertEqual(family['points'][0]['status'], 'quantity_not_recorded')
+        self.assertIsNone(family['points'][0]['value_nats'])
+        self.assertIsNotNone(family['points'][1]['value_nats'])
+        self.assertFalse(family['complete_selected_values'])
+        self.assertIsNone(family['within_tolerance'])
+        self.call('analyze', observations='Only the modern record supplies Renyi-2 entropy.',
+                  limitations='A historical von Neumann value cannot fill this comparison.', next_questions='No new solve is needed.')
+        self.worker.checkpoint()
+        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['size_analyses']), 2)
 
     def test_product_admission_separates_loading_and_contraction_peaks(self):
         from autotqft.realization import numerical_program as numerical

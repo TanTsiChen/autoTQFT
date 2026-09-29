@@ -803,15 +803,16 @@ unchanged model. These joins establish correspondence and integrity, not phase
 identification, upstream access isolation or scientific admission.
 `study_handoff` also reopens complete category-to-decision episodes and prepares
 continue/revise/stop transitions. New numerical tasks withhold supplied target
-answers by default. Explicitly selected research uses the existing question and
-resource packet; no category, proposal or comparison material is imported
-automatically. Its supplier declaration distinguishes general research from
-supplied target answers; older undeclared packets retain unknown exposure.
+answers. Explicitly selected general research uses the existing question and
+reference packet; category, proposal and comparison answers stay outside the
+numerical inputs. The supplier declares no target answers; this declaration
+is not a content audit. Older undeclared packets retain unknown exposure.
 An unchanged model retains complete original numerical history and eligible
-states. Supplied or unknown historical exposure needs explicit allowance and
-cannot be relabelled blind. No preliminary ED or later disclosure stage is
-required. Conditional q can guide a selected request but cannot establish
-coverage, a ground space or a gap. Comparison retains separate original-target
+states. Supplied or unknown historical exposure remains readable independently
+but cannot be relabelled blind or used in new numerical research. The agent
+uses small ED or qualified retained evidence and develops candidate q from
+the physical problem and observations; a hypothesis cannot establish coverage,
+a ground space or a gap. Comparison retains separate original-target
 and alternative assessments using the same axes. The execution backend and
 solver methods keep their separate numerical owners.
 `research_loop` is a bounded driver over these public handoffs and the shared

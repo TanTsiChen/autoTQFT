@@ -202,6 +202,7 @@ def representative_transition_bound(operator, selection, counted):
 
 def storage_estimate(operator, selection, *, counted=None):
     """Structural upper estimate, including physical state reconstruction later."""
+    from autotqft.realization import product_indices
     counted = count(operator, selection) if counted is None else counted
     n, d = counted['dimension'], counted['physical_dimension']
     if not n:
@@ -215,7 +216,7 @@ def storage_estimate(operator, selection, *, counted=None):
     matrix = 24*min(n*n, transitions)+8*(n+1)
     # CSR pieces, their concatenation, conjugate-pair validation, and one
     # separately centered matrix. Bounded COO chunks do not retain all terms.
-    basis = 160*d+128*n
+    basis = 160*d+128*n+6*product_indices.storage_bytes(operator.shape[0], d)
     chunk = min(n, 8192)
     assembly = 128*2**20+operator.local_matrix_bytes+basis+max(6*matrix, 2*matrix+96*chunk*fanout)
     return {'dimension': n, 'physical_dimension': d, 'transition_entries_upper_bound': transitions,
@@ -282,7 +283,9 @@ class OrbitBasis:
         self.amplitudes = roots[codes]/np.sqrt(sizes[inverse].astype(np.float64))
         self.amplitudes[self.columns < 0] = 0
         self.real = real
-        self.bytes = sum(a.nbytes for a in (self.indices, self.columns, self.representatives, self.sizes, self.amplitudes))
+        from autotqft.realization import product_indices
+        self.bytes = (sum(a.nbytes for a in (self.columns, self.sizes, self.amplitudes)) +
+            product_indices.storage_bytes(operator.shape[0], len(self.indices)+len(self.representatives)))
         _emit(operator, 'translation_basis_return', physical_dimension=d, dimension=len(self.sizes),
               elapsed_seconds=time.monotonic()-started)
 
@@ -314,9 +317,11 @@ def _matrix(operator, basis, plan, memory_bytes):
     n = len(basis.sizes)
     _emit(operator, 'translation_matrix_start', dimension=n)
     pieces, transitions = [], 0
+    max_row_contributions = 0
     for first in range(0, n, 8192):
         last = min(n, first+8192)
         rows, columns, values = [], [], []
+        row_contributions = np.zeros(last-first, np.int64)
         for selected, physical, amplitudes in operator.sparse_row_entries(
                 basis.representatives[first:last], memory_bytes=memory_bytes):
             positions = np.searchsorted(basis.indices, physical)
@@ -326,12 +331,14 @@ def _matrix(operator, basis, plan, memory_bytes):
             destination = basis.columns[positions]
             valid = destination >= 0
             rows.append(selected[valid])
+            np.add.at(row_contributions, selected[valid], 1)
             columns.append(destination[valid])
             # Read H on representative rows. Orbit covariance supplies the
             # remaining rows: sqrt(|orbit_a|) H[rep_a,j] Q[j,b].
             values.append(amplitudes[valid]*np.sqrt(basis.sizes[first+selected[valid]])*
                           basis.amplitudes[positions[valid]])
         transitions += sum(len(v) for v in values)
+        max_row_contributions = max(max_row_contributions, int(row_contributions.max(initial=0)))
         block = sparse.coo_array((np.concatenate(values), (np.concatenate(rows), np.concatenate(columns))),
                                   shape=(last-first, n)).tocsr() if values else sparse.csr_array((last-first, n), dtype=operator.dtype)
         block.sum_duplicates()
@@ -343,10 +350,19 @@ def _matrix(operator, basis, plan, memory_bytes):
     # A = diag(sqrt(orbit_size)) R H Q. Q has disjoint, normalized
     # columns; the representative-row extraction can amplify its floating
     # phase/normalization and accumulation errors by sqrt(max orbit size).
-    # Keep this approximate rounding allowance in the physical error budget,
-    # separately from coefficient conversion and Hermitian pair averaging.
+    # A row's actual addends bound every entry's accumulation length, including
+    # several local transitions from one term. Product depth counts only the
+    # compiled factors. Keep the sum of local Frobenius-product norm bounds:
+    # cancellation in the assembled matrix cannot reduce the rounding scale.
+    # scientific-ref:Higham_floating_summation@1993
+    max_factor_count = max((len(factors) for _, factors, _ in operator.terms), default=0)
+    orbit_amplification = math.sqrt(int(max(basis.sizes)))
+    # The parent conversion estimate is added once by SectorOperator; include
+    # its possible further amplification by D R here. This remains a numerical
+    # sensitivity estimate, not a certified enclosure. Pair averaging is separate.
     projection_roundoff = float(128*np.finfo(np.float64).eps*operator.norm_bound*
-        (1+len(operator.terms)+len(operator.dimensions))*math.sqrt(int(max(basis.sizes))))
+        (1+max_row_contributions+max_factor_count)*orbit_amplification +
+        (orbit_amplification-1)*operator.conversion_error)
     allowance = math.sqrt(n)*(2*operator.conversion_error+2*projection_roundoff)
     real = basis.real and operator.dtype.kind == 'f'
     checks = check_numeric_hermiticity(matrix, roundoff_allowance=allowance, exact_real=real)
@@ -358,7 +374,9 @@ def _matrix(operator, basis, plan, memory_bytes):
     _emit(operator, 'translation_matrix_return', dimension=n, nnz=matrix.nnz, elapsed_seconds=time.monotonic()-started)
     return matrix.tocsr(), {**plan, 'nnz': matrix.nnz, 'transition_entries': transitions,
         'pairing_correction_frobenius': correction, 'raw_numeric_checks': checks,
-        'projection_roundoff_operator_norm_estimate': projection_roundoff}
+        'projection_roundoff_operator_norm_estimate': projection_roundoff,
+        'maximum_row_contributions': max_row_contributions,
+        'maximum_local_factor_count': max_factor_count}
 
 
 class TranslationOperator(conserved_sectors.SectorOperator):
@@ -367,7 +385,8 @@ class TranslationOperator(conserved_sectors.SectorOperator):
     def __init__(self, parent, matrix, basis, evidence, cost):
         super().__init__(parent, matrix, basis.indices, evidence, cost)
         self.orbits = basis
-        self.local_matrix_bytes += basis.bytes-basis.indices.nbytes
+        from autotqft.realization import product_indices
+        self.local_matrix_bytes += basis.bytes-product_indices.storage_bytes(parent.shape[0], len(basis.indices))
 
     def centered(self):
         parent, origin = self.parent.centered()

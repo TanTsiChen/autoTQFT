@@ -410,7 +410,7 @@ Path('answer').write_text('provider-independent')
         self.assertEqual(view["last_observation"]["state"], "RUNNING")
         self.assertEqual(view["last_observation"]["stage"], "calculate")
 
-    def test_lost_compute_driver_remains_unresolved_and_holds_capacity(self):
+    def test_lost_compute_driver_holds_capacity_until_explicit_stopped_cancel(self):
         job = self.prepare("import time\nfrom pathlib import Path\nPath('entered').touch()\ntime.sleep(30)")
         self.pool.submit(job)
         wait_for(lambda: (self.work(job) / 'entered').exists())
@@ -432,6 +432,11 @@ Path('answer').write_text('provider-independent')
             with self.assertRaises(ValueError):
                 self.pool.collect(job)
             self.assertTrue(self.pool.submit(job)['reservation_held'])
+            control = dict(control_id=uuid.uuid4().hex, action='cancel',
+                           expected_request=view['request'], observed_at=view['last_observation']['observed_at'])
+            self.assertEqual(self.pool.control(job, **control)['result']['outcome'], 'requested')
+            self.assertFalse((self.pool._job(job)/'result.json').exists())
+            self.assertTrue(self.pool.reconcile(job)['reservation_held'])
         finally:
             # Fault cleanup is explicit and restricted to this disposable stage.
             try:
@@ -439,6 +444,29 @@ Path('answer').write_text('provider-independent')
             except ProcessLookupError:
                 pass
             wait_for(lambda: not any(g == state['stage_process_group'] for _, g, _ in execution._processes()))
+        # An unavailable poll, a held execution lock or even a reused recorded
+        # PID cannot be taken as proof that all original processes stopped.
+        with patch.object(execution, '_backend', side_effect=OSError('poll unavailable')):
+            self.assertEqual(self.pool.control(job, **control)['result']['outcome'], 'requested')
+        with execution._lock(self.pool._job(job)/'driver.lock'):
+            self.assertEqual(self.pool.control(job, **control)['result']['outcome'], 'requested')
+        with patch.object(execution, '_processes', return_value=[(state['driver_pid'], 1, 1024)]):
+            self.assertEqual(self.pool.control(job, **control)['result']['outcome'], 'requested')
+        self.assertFalse((self.pool._job(job)/'result.json').exists())
+        self.assertEqual(self.pool.control(job, **control)['result']['outcome'], 'applied')
+        self.assertEqual(self.done(job)['last_observation']['state'], 'CANCELLED')
+        result = self.pool.collect(job)['result']
+        self.assertEqual(result['stages'], [])
+        self.assertEqual(result['outputs'], execution._inventory(self.work(job)))
+        self.assertIn('entered', result['outputs'])
+        self.assertEqual(result['reason'], 'explicit_cancel_after_driver_exit')
+        before = (self.pool._job(job)/'result.json').read_bytes()
+        self.assertEqual(self.pool.control(job, **control)['result']['outcome'], 'applied')
+        self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'CANCELLED')
+        self.assertEqual((self.pool._job(job)/'result.json').read_bytes(), before)
+        next_job = self.prepare(threads=2)
+        self.pool.submit(next_job)
+        self.assertEqual(self.done(next_job)['last_observation']['state'], 'SUCCEEDED')
 
     def test_concurrent_admission_counts_threads_and_releases_after_exit(self):
         from concurrent.futures import ThreadPoolExecutor
@@ -459,6 +487,35 @@ Path('answer').write_text('provider-independent')
         self.assertEqual(self.done(deferred)['last_observation']['state'], 'SUCCEEDED')
         self.assertEqual((self.pool._job(deferred)/'request.json').read_bytes(), before)
         self.assertFalse(list(self.pool.root.glob('queue*')))
+
+    def test_lost_multi_stage_driver_does_not_assume_complete_process_accounting(self):
+        (self.source/'first.py').write_text(
+            "import time\nfrom pathlib import Path\nPath('entered').touch()\ntime.sleep(30)\n")
+        (self.source/'second.py').write_text("from pathlib import Path\nPath('answer').touch()\n")
+        request = self.pool.prepare(source_root=self.source, source_paths=['first.py', 'second.py'], inputs={},
+            stages=[{'id': 'first', 'argv': ['python', '../source/first.py'], 'required_outputs': ['entered']},
+                    {'id': 'second', 'argv': ['python', '../source/second.py'], 'required_outputs': ['answer']}],
+            threads=1, memory_bytes=256*MIB)
+        job = request['job']; self.jobs.append(job)
+        self.pool.submit(job)
+        state = wait_for(lambda: (v['last_observation'] if v['last_observation']['state']=='RUNNING' else None)
+                         if (v := self.pool.inspect(job)) else None)
+        try:
+            os.kill(state['driver_pid'], signal.SIGKILL)
+            wait_for(lambda: self.pool.inspect(job)['backend'] != 'running')
+        finally:
+            try:
+                os.killpg(state['stage_process_group'], signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            wait_for(lambda: not any(g == state['stage_process_group'] for _, g, _ in execution._processes()))
+        # The last durable stage is not an inventory of every possible later
+        # stage after a write failure. Explicit cancellation cannot fill it in.
+        self.assertEqual(self.intervene(job, 'cancel')['result']['outcome'], 'requested')
+        self.assertTrue(self.pool.reconcile(job)['reservation_held'])
+        self.assertFalse((self.pool._job(job)/'result.json').exists())
+        with self.assertRaises(ValueError):
+            self.pool.collect(job)
 
     def test_memory_reservation_and_fresh_host_headroom_are_independent(self):
         job = self.prepare(memory=1025 * MIB)
@@ -638,6 +695,59 @@ Path('answer').write_text('double matrix multiplication checked')
         record = self.pool.collect(job)['result']
         self.assertGreater(record['sampled_cpu_seconds'], 0.)
         self.assertGreater(record['stages'][0]['sampled_peak_cpu_cores'], 0.)
+
+    def test_cooperative_stop_retains_outputs_without_automatic_estimate_stop(self):
+        code = """import os, time
+from pathlib import Path
+signal = Path(os.environ['AUTOTQFT_EXECUTION_STOP_REQUEST'])
+Path('entered').touch()
+while not signal.is_file():
+    time.sleep(.01)
+Path('answer').write_text('complete retained candidate')
+"""
+        job = self.prepare(code, wall=.001)
+        self.pool.submit(job)
+        wait_for(lambda: (self.work(job)/'entered').exists())
+        self.assertFalse((self.pool._job(job)/'controls/stop.requested').exists())
+        self.assertFalse((self.work(job)/'answer').exists())
+        self.intervene(job, 'stop')
+        terminal = self.done(job)
+        self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual((self.work(job)/'answer').read_text(), 'complete retained candidate')
+        self.assertEqual(terminal['controls'][0]['result']['safe_point'], 'stage_boundary')
+        self.pool.collect(job)
+
+    def test_last_stage_return_fulfils_stop_without_claiming_worker_cooperation(self):
+        job = self.prepare("from pathlib import Path\nimport time\nPath('entered').touch()\ntime.sleep(.5)\nPath('answer').touch()")
+        self.pool.submit(job)
+        wait_for(lambda: (self.work(job)/'entered').exists())
+        self.intervene(job, 'stop')
+        terminal = self.done(job)
+        control = terminal['controls'][0]['result']
+        self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(control['outcome'], 'applied')
+        self.assertEqual(control['safe_point'], 'stage_boundary')
+        self.assertEqual(control['reason'], 'all_declared_stages_returned_and_required_files_present')
+
+    def test_unavailable_cooperative_signal_keeps_the_accepted_stage_stop(self):
+        job = self.prepare()
+        root = self.pool._job(job)
+        import uuid
+        request = {'action': 'stop', 'request': self.pool.prepared(job)['request'], 'observed_at': time.time()}
+        execution._write(root/'controls'/(uuid.uuid4().hex+'.request.json'), request)
+        original = execution._write
+        def fail_signal(path, *args, **kwargs):
+            if Path(path).name == 'stop.requested':
+                raise OSError('Optional signal storage unavailable')
+            return original(path, *args, **kwargs)
+        with patch.object(execution, '_write', side_effect=fail_signal):
+            self.assertEqual(execution._pending(root)[0][1]['action'], 'stop')
+        self.assertFalse((root/'controls/stop.requested').exists())
+        self.assertEqual(execution._pending(root)[0][1]['action'], 'stop')
+        with patch.dict(os.environ, {'AUTOTQFT_EXECUTION_STOP_REQUEST': str(root/'controls/stop.requested')}):
+            self.assertTrue(execution.stop_requested())
+            with patch.object(Path, 'is_file', side_effect=OSError('Unreadable signal')):
+                self.assertFalse(execution.stop_requested())
 
     def test_safe_stop_and_lost_control_acknowledgement(self):
         stages = [{"id": "first", "argv": ["python", "-c", "from pathlib import Path; import time; Path('entered').touch(); time.sleep(1); Path('answer').touch()"],
@@ -832,6 +942,44 @@ Path('checked').touch()
         self.assertTrue(result['processes_stopped'])
         self.assertEqual(self.pool.inspect(job)['estimate_policy'], 'requirements_only')
 
+    def test_waiting_review_survives_reconnect_without_delaying_startup(self):
+        job = self.prepare("""from pathlib import Path
+import time
+Path('entered').touch()
+while not Path('release').exists(): time.sleep(.02)
+Path('answer').write_text('same accepted calculation')
+""", review=60)
+        request = self.pool.prepared(job)['request']
+        with patch.object(execution, 'host_headroom', return_value={
+                'threads': 2, 'available_memory_bytes': 0, 'observed_at': time.time()}):
+            waiting = self.pool.submit(job)
+            self.assertEqual(waiting['review']['kind'], 'waiting_for_resources')
+            reviewed = self.pool.control(job, control_id=uuid.uuid4().hex, action='review',
+                expected_request=request, observed_at=waiting['last_observation']['observed_at'],
+                review_after_seconds=3600,
+                review_notes='No dispatch or solver output. Retain the request; review waiting cost and independent work again.')
+            self.assertEqual(reviewed['result']['outcome'], 'applied')
+            reopened = execution.LocalExecution(self.pool.root)
+            unchanged = reopened.submit(job)
+            self.assertFalse(unchanged['review']['due'])
+            self.assertEqual(unchanged['review']['interval_seconds'], 3600)
+            self.assertEqual(unchanged['review']['next_review_at'], reviewed['result']['next_review_at'])
+            self.assertFalse(unchanged['reservation_held'])
+            with patch.object(execution.time, 'time', return_value=reviewed['result']['next_review_at'] + 1):
+                due = reopened.inspect(job)
+            self.assertTrue(due['review']['due'])
+            self.assertEqual(due['last_observation'], unchanged['last_observation'])
+            self.assertEqual(due['logs'], [])
+        self.pool.submit(job)
+        wait_for(lambda: (self.work(job)/'entered').exists())
+        startup = wait_for(lambda: v if (v := self.pool.inspect(job))['last_observation']['state'] == 'RUNNING' else None)
+        self.assertTrue(startup['review']['due'])
+        self.assertEqual(startup['review']['kind'], 'startup')
+        self.assertEqual(startup['review']['interval_seconds'], 60)
+        self.assertEqual(self.pool.prepared(job)['request'], request)
+        (self.work(job)/'release').touch()
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+
     def test_review_reminder_does_not_require_an_agent_to_keep_computing(self):
         job = self.prepare("""from pathlib import Path
 import time
@@ -841,7 +989,8 @@ Path('answer').write_text('completed without heartbeat')
 """, threads=2, wall=None, review=.1)
         self.pool.submit(job)
         wait_for(lambda: (self.work(job)/'entered').exists())
-        view = wait_for(lambda: v if (v := self.pool.inspect(job))['review']['due'] else None)
+        view = wait_for(lambda: v if (v := self.pool.inspect(job))['review']['due'] and
+                        v['last_observation']['state'] == 'RUNNING' else None)
         self.assertEqual(view['last_observation']['state'], 'RUNNING')
         self.assertIsNone(view['allocation']['wall_seconds'])
         self.assertEqual(view['review']['kind'], 'startup')
@@ -856,6 +1005,7 @@ Path('answer').write_text('completed without heartbeat')
         reviewed = self.pool.inspect(job)
         self.assertFalse(reviewed['review']['due'])
         self.assertEqual(reviewed['review']['next_review_at'], first['result']['next_review_at'])
+        self.assertEqual(reviewed['review']['interval_seconds'], .15)
         self.assertTrue(reviewed['reservation_held'])
         # The reminder clock and the driver's sampling clock are independent.
         # Due attention does not itself manufacture a new observation. Wait

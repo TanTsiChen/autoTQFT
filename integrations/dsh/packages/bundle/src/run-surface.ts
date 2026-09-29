@@ -26,6 +26,7 @@ import { CANARY_TOOL } from './policy.js'
 import type {} from './policy.js'
 import type {} from './accounting.js'
 import type {} from './run-startup.js'
+import { WorkerError } from './worker.js'
 
 export const name = 'autotqft-run-surface'
 export const inject = ['agentDefaultModel', 'agents', 'sessions', 'tools', 'autotqftWorker', 'autotqftPolicy', 'autotqftAccounting', 'autotqftRunStartup']
@@ -192,20 +193,29 @@ export function profileDrift(input: {
 
 const CANDIDATE_OUTCOMES = new Set(['proposed', 'malformed_or_off_stratum', 'exact_parameter_rejection', 'complete_materialization_only', 'unsupported', 'verifier_rejection', 'unresolved', 'verifier_positive_identity_terminal'])
 
+/** Only the pinned host's error ending is retried; stopping is not an outage. */
+export function numericalTurnOutcome(kind: string | null): 'completed' | 'failed' | 'interrupted' {
+  return kind === 'completed' ? 'completed' : kind === 'error' ? 'failed' : 'interrupted'
+}
+
 /** C supplies attention times; only the existing numerical agent interprets outputs.
  * The harness retries unchanged waiting requests; it never selects new work,
  * changes scientific settings, reviews, collects, cancels or freezes results.
- * A failed/interrupted agent turn returns with its accepted jobs unchanged.
+ * Failed inference backs off while execution/retry remains supervised. An
+ * explicit interruption returns with accepted jobs unchanged.
  */
 export async function reviewNumericalJobs(
   call: (method: string, params: Record<string, unknown>) => Promise<unknown>,
-  followup: (message: string) => Promise<boolean>,
+  followup: (message: string) => Promise<'completed' | 'failed' | 'interrupted'>,
   sleep: (ms: number) => Promise<void> = ms => new Promise(resolve => setTimeout(resolve, ms)),
   now: () => number = Date.now,
 ): Promise<void> {
   // If a model ignores a due review, remind it at the declared cadence rather
   // than issuing consecutive inference turns against the same observation.
   const reminded = new Map<string, { token: string; at: number }>()
+  const refused = new Map<string, { reason: string; retryAt: number }>()
+  let retryAt: number | null = null
+  let failures = 0
   for (;;) {
     const ledger = await call('ledger', {}) as WorkerLedger
     const study = ledger.numerical_study
@@ -217,12 +227,26 @@ export async function reviewNumericalJobs(
       last_observation: { state: string; reason?: string }
       review: { next_review_at: number | null; interval_seconds: number; kind: string | null }
     }> }
-    // Retry the already-authorized frozen request without another model call.
+    const temporarilyWaiting = (job: (typeof view.jobs)[string]) =>
+      job.last_observation.state === 'PREPARED'
+      && ['waiting_for_resources', 'host_observation_unavailable'].includes(job.last_observation.reason ?? '')
+    // Retry the already-authorized frozen request independently of agent reviews.
     // C remains a job tool; it does not gain a queue or scientific policy.
     for (const [key, job] of Object.entries(view.jobs)) {
-      if (!job.computation_collected && job.last_observation.state === 'PREPARED'
-        && ['waiting_for_resources', 'host_observation_unavailable'].includes(job.last_observation.reason ?? '')) {
-        view.jobs[key] = await call('numerical-study.submit', job.job ? { job: job.job } : { experiment_id: key }) as typeof job
+      if (!job.computation_collected && temporarilyWaiting(job)) {
+        if (now() < (refused.get(key)?.retryAt ?? 0)) continue
+        try {
+          view.jobs[key] = await call('numerical-study.submit', job.job ? { job: job.job } : { experiment_id: key }) as typeof job
+          refused.delete(key)
+        } catch (error) {
+          if (!(error instanceof WorkerError) || !['invalid_request', 'unsupported', 'unresolved'].includes(error.data.class)) throw error
+          // A refused request remains refused. Other jobs still need attention,
+          // and retrying this same identity must not require successful inference.
+          refused.set(key, { reason: error.data.reason,
+            retryAt: now() + Math.max(30_000, job.review.interval_seconds * 1000) })
+        }
+      } else {
+        refused.delete(key)
       }
     }
     const pending = Object.entries(view.jobs).filter(([, job]) => !job.computation_collected)
@@ -230,17 +254,33 @@ export async function reviewNumericalJobs(
     const due: string[] = []
     let delay = 30_000 // Observe terminal transitions even before a long review interval expires.
     for (const [key, job] of pending) {
-      const token = `${job.review.kind ?? job.last_observation.state}:${String(job.review.next_review_at)}`
+      // Elapsed waiting or computation time merits review even without new
+      // output. The same durable review clock covers every pending request.
+      const refusal = refused.get(key)
+      const kind = refusal ? 'submission_refused' : job.review.kind ?? job.last_observation.state
+      const token = refusal ? `${kind}:${refusal.reason}` : `${kind}:${String(job.review.next_review_at)}`
       const previous = reminded.get(key)
-      const at = Math.max((job.review.next_review_at ?? 0) * 1000, previous?.token === token ? previous.at : 0)
+      const at = Math.max(refusal ? 0 : (job.review.next_review_at ?? 0) * 1000, previous?.token === token ? previous.at : 0)
+      if (refusal) delay = Math.min(delay, Math.max(1, refusal.retryAt - now()))
       if (at <= now()) {
-        due.push(`${key} (${job.review.kind ?? job.last_observation.state})`)
+        due.push(`${key} (${kind})`)
         reminded.set(key, { token, at: now() + job.review.interval_seconds * 1000 })
       } else delay = Math.min(delay, at - now())
     }
-    if (due.length > 0) {
-      const completed = await followup(`Numerical job review is due: ${due.join(', ')}. Inspect execution capacity, estimated requirements, startup and every new numerical progress page. For a PREPARED request needing requirement review, examine its estimate and available evidence; submit the same job (or solve experiment) with a revised memory_bytes estimate when justified, preserving its scientific settings. Temporary resource occupation keeps that same request pending and is retried by this harness. For running work, evaluate diagnostics and record a review with the inspected evidence and next interval; use a short interval until initialization is confirmed. For terminal jobs, collect the original output and assess quality and remaining research questions. Estimate overruns alone do not justify cancellation or scientific rejection. Choose subsequent science yourself; do not freeze merely because a job finished.`)
-      if (!completed) return
+    if (retryAt !== null) delay = Math.min(delay, Math.max(1, retryAt - now()))
+    if ((due.length > 0 || retryAt !== null) && now() >= (retryAt ?? 0)) {
+      const recovery = retryAt === null ? '' : 'The previous inference turn failed. Re-read retained job and evidence state before continuing; do not duplicate already accepted work. '
+      const refusals = [...refused].map(([key, error]) => `${key}: ${error.reason}`).join('\n')
+      const outcome = await followup(`${recovery}Numerical job review is due: ${due.length ? due.join(', ') : pending.map(([key]) => key).join(', ')}. Review the study even if job state or output has not changed. Inspect relevant execution evidence, elapsed waiting/computation time, resource estimates and the remaining scientific questions. For PREPARED work, retain the request while reassessing requirements, priorities and useful independent work; this harness retries temporary resource waits. Revise memory_bytes only when cost evidence justifies it, preserving scientific settings. For running work, assess initialization, numerical progress and whether continued computation remains justified. Record the evidence, decision and next review interval for waiting or running jobs; use a short interval until numerical initialization is confirmed. For terminal jobs, collect and assess the original output. Scientific correctness and accuracy come first; elapsed time, estimate overruns or silence alone do not justify cancellation or a physical conclusion. Choose subsequent work or a supported stopping decision yourself.${refusals ? '\nAutomatic submission refusals (original jobs and execution checks are unchanged; these are operational issues, not scientific results):\n'+refusals : ''}`)
+      if (outcome === 'interrupted') return
+      if (outcome === 'failed') {
+        const backoff = Math.min(300_000, 30_000 * 2 ** Math.min(failures++, 4))
+        retryAt = now() + backoff
+        internals.stderr.write(`autotqft-run: numerical inference unavailable; retry in ${backoff / 1000}s. Accepted jobs remain supervised.\n`)
+      } else {
+        retryAt = null
+        failures = 0
+      }
     } else await sleep(delay)
   }
 }
@@ -285,14 +325,15 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
   try {
     agent.followup(createUserMessage({ content: [{ type: 'text', text: config.task }], source: { kind: 'user' } }))
     await agent.whenIdle()
-    if (worker.config.program === 'numerical-study' && ledger.turn_end_kind === 'completed') {
+    if (worker.config.program === 'numerical-study' && numericalTurnOutcome(ledger.turn_end_kind) !== 'interrupted') {
       await reviewNumericalJobs((method, params) => worker.call(method, params), async message => {
         agent.followup(createUserMessage({ content: [{ type: 'text', text: message }], source: { kind: 'user' } }))
         await agent.whenIdle()
-        return ledger.turn_end_kind === 'completed'
+        return numericalTurnOutcome(ledger.turn_end_kind)
       })
     }
-    terminal = ledger.turn_end_kind === 'completed' ? 'completed' : ledger.turn_end_kind === 'interrupted' ? 'interrupted' : 'failed'
+    terminal = worker.config.program === 'numerical-study' ? numericalTurnOutcome(ledger.turn_end_kind)
+      : ledger.turn_end_kind === 'completed' ? 'completed' : ledger.turn_end_kind === 'interrupted' ? 'interrupted' : 'failed'
   } finally {
     // Export the durable in-memory session log as plain JSONL into the run
     // root (the backend's write-behind file may lag); keep the backend copy too.

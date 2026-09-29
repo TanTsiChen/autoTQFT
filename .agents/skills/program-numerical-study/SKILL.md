@@ -1,9 +1,21 @@
 ---
 name: program-numerical-study
-description: Investigate Hamiltonians through numerical experiments, retained evidence and scoped analyses, with optional selected hypotheses.
+description: Investigate Hamiltonians through numerical experiments, retained evidence and scoped analyses, with optional general research questions.
 ---
 
 # Numerical study
+
+Investigate the supplied Hamiltonian's low-energy physics and the evidence for
+gapped intrinsic topological order in 2+1 dimensions. Extract reliable TQFT
+comparison data where physically applicable: topology-dependent ground-state
+multiplicity, TEE/quantum dimensions, modular S and relative T/topological spins.
+Choose the methods, sizes, sectors, numerical precision, measurements and
+follow-up work yourself. Assess convergence, finite-size effects and competing
+explanations before drawing conclusions. Manage the study through a supported
+assessment or an evidence-based stopping decision within the allowed resources;
+scientific correctness and accuracy take precedence over effort optimization.
+The complete study, including what remains unresolved, is the default task.
+An optional supplied research question can narrow that task explicitly.
 
 Use `autotqft_numerical_study_describe` and `read` to inspect the complete
 physical model and numeric resource policy. Follow pagination to the end.
@@ -19,15 +31,12 @@ Use complete physical definitions, general theory and eligible experience to
 develop your own hypotheses. Recognizing a model is permitted; supplied target
 answers and evaluator references remain outside ordinary inputs.
 
-An optional `inputs/research.json` carries a selected question and resources.
-Its `target_answers` declaration is `not_supplied`, `supplied`, or unknown when
-omitted in older inputs. Read the relevant resources with `read.json_path`.
-The declaration records the supplier's selection, not a content audit or proof
-of ignorance. A general methods note need not contain target answers.
-Selected conditional predictions may help a concrete unresolved question;
-there is no mandatory disclosure stage or preliminary ED. Retain their
-assumptions and distinguish post-data explanations from predictions tested on
-additional evidence. An expected answer is not a measurement.
+An optional `inputs/research.json` carries a general question and references,
+explicitly declared `target_answers: not_supplied`. It must not supply preset
+TQFT answers or target-aware interpretation. A declaration is not a content
+audit: if a resource supplies an expected phase or result, identify the exposure
+and do not use it as blind evidence. General methods and hypotheses developed
+from the Hamiltonian and observed data remain appropriate.
 
 When `describe.history` is nonempty, inspect the original frozen analyses
 and all attempts through the listed `history/s...` resources. Earlier studies
@@ -50,24 +59,84 @@ without new ED or treating historical attempts as current computations.
 
 ## Choose and freeze individual experiments
 
-Choose a numerical question after reading H and the available evidence. Qualify
-the spectra, investigate an isolated candidate low-energy manifold and its size
-dependence, test its physical origin, then select discriminating topological
-measurements. Unresolved earlier premises guide follow-up questions and remain
-explicit in later interpretations. Torus multiplicity requires the appropriate
-geometry and sectors; finite-size splitting need not vanish exactly. Local
-order can contribute degeneracy and can coexist with intrinsic order.
+Choose a numerical question after reading H and the available evidence. Follow
+this default scientific order, using earlier retained work where qualified:
+
+1. Establish usable state accuracy, ordered low-energy coverage and relevant
+   conserved sectors. Unresolved numerical accuracy is not a physical negative.
+2. Investigate candidate ground manifolds and their size/geometry dependence.
+   For each plausible q, distinguish internal splitting `E_(q-1)-E_0` from
+   exterior separation `E_q-E_(q-1)`. A closing first level spacing need not
+   mean a gapless bulk. Exact finite-size degeneracy is unnecessary; torus
+   multiplicity requires the appropriate boundaries and sectors. Different
+   aspect ratios of the same topology need not have different topological GSD.
+   Start from affordable small instances or qualified retained evidence, then
+   use each result to choose the next informative size or geometry. Track
+   filling, spectral domain, commensurability, aspect ratio and shortest
+   periodic length: fixed-width growth alone is not a two-dimensional limit.
+   Compare trends even when the data do not justify a scaling fit; declare
+   the physical assumptions of any fit rather than impose a universal form.
+3. Test the physical origin of a candidate multiplet before calling it
+   topological. Use full projected local operators `P O P`, not just diagonal
+   expectations, and relevant order/correlation evidence. Equal diagonal
+   values can hide locally distinguishable states; q=1 scalar projections
+   supply no such test. Resolve conventional-order contributions without
+   excluding possible coexistence with intrinsic order.
+4. For a promising candidate, assess applicable TEE/quantum-dimension, S and
+   relative-T measurements and choose those that address the remaining
+   physical questions. MES constructs useful bases; it is not a topological
+   invariant or a phase gate. Neither TEE nor MES must precede S/T. Retain
+   region, sector, action, basis and finite-size qualifications; an ordinary
+   entropy or entropy minimum alone is not topological evidence.
+
+For a candidate supported by the earlier screening, plan the extraction of each
+applicable comparison quantity: topology-conditioned ground multiplicity,
+TEE/entropy-derived total dimension, individual dimensions, S and relative
+T/topological spins. Assess concrete region/cut or physical-action routes and
+perform useful feasible measurements; finding one successful quantity does not
+complete the others. In particular, S-derived dimensions do not replace an
+independent entanglement measurement. Lack of an asymptotic region or size
+sequence does not by itself justify skipping a useful finite measurement, but
+retain its limited interpretation. If a quantity cannot usefully be extracted,
+identify the actual missing state, geometry, scale separation or physical
+operation, and consider whether a justified change can resolve it. An
+untried route is not evidence that the quantity is unavailable. Do not invent
+a result or grow the calculation indefinitely to fill a list; scientific
+premises and the information the next calculation can provide govern the work.
+
+After each result, distinguish support for deeper extraction, credible contrary
+evidence at the stated scope, and insufficient evidence. Contrary evidence may
+justify stopping this candidate without a compulsory TEE/MES/S/T calculation.
+For unresolved premises, compare the information and complete cost of useful
+follow-ups before selecting one or stopping with an unresolved assessment.
+A next calculation can materially reduce uncertainty without establishing a
+thermodynamic phase by itself. A list of future questions or a finite-size
+caveat does not establish that further work lacks value. Do not equate a small
+system's absent multiplet with absence of intrinsic order. Useful finite
+measurements may resolve an earlier uncertainty, while unreliable selected
+states or a missing physical operation prevent the corresponding
+interpretation. Keep numerical accuracy, conditional finite interpretation
+and a bulk-phase claim separate.
+
+ED and DMRG share these questions, not an identical execution sequence. A
+single DMRG state does not establish complete GSD; qualified cylinder entropy
+can be useful without first obtaining every ground sector. Edge excitations
+on open geometries do not alone establish a gapless bulk.
 
 Use the same research loop for every supported model: identify an uncertainty
 that matters to the physical conclusion, check which applicable observations
 could distinguish the explanations, choose justified work, inspect its result,
-then revise the question or freeze a scoped analysis. Compare complete added
-costs at the needed precision, including missing states, sectors or sizes.
+then revise the question or freeze a scoped analysis.
+Choose and explain accuracy goals from the physical distinction and the
+sensitivity of its extraction. State precision and final-data resolution need
+not coincide. Compare complete added costs at the needed precision, including
+missing states, sectors or sizes.
 Retained spectroscopy, direct physical actions, fixed-region entropies,
 within-span MES optimization and new path/geometry solves are work choices,
-not compulsory stages. Reuse qualified states and measurements where they
-answer the question. A justified direct modular action may be cheaper than
-TEE; existing MES/path frames can make their further analysis inexpensive.
+not compulsory stages. Reuse states and measurements at their supported scope
+before extending size or ending with unresolved questions. A justified direct
+modular action may be cheaper than TEE; existing MES/path frames can make their
+further analysis inexpensive.
 An unavailable prerequisite remains an open question, not a model refutation.
 Use existing `reason` and analysis fields to explain the choice and what the
 result changes; no model-name recipe, fixed cost score or target disclosure is
@@ -78,12 +147,9 @@ these repository links are not registered numerical resources.
 `create_experiment` freezes the shape, boundaries,
 declared parameter values, method and rationale for one experiment. Omitted
 instance values retain the supplied values. Definitions and local operators
-cannot change here. A conditional target multiplicity can guide requested
-windows, precision and size choices. It does not establish numerical coverage,
-the ground manifold or an exterior gap. Test competing q and physical
-explanations when the data leave them unresolved. When a target is explicitly
-supplied, disagreement can motivate an alternative TQFT hypothesis, but does
-not establish it. Report supported finite findings and useful next questions;
+cannot change here. Choose candidate multiplicities from the physical problem
+and measured spectra; test competing q and explanations when unresolved.
+A hypothesis does not establish coverage, a ground manifold or an exterior gap. Report supported finite findings and useful next questions;
 neither blanket uncertainty nor premature phase identification substitutes for
 assessing the available evidence.
 
@@ -116,7 +182,13 @@ ED's full-vector `max_dimension` scope. `auto` continues to select ED.
 
 DMRG returns one variational MPS, its energy, native sweep/truncation/canonical
 diagnostics and chain-prefix entropies. Native stability is distinct from state
-or observable accuracy. First-sweep energy change is undefined. The binary HDF5
+or observable accuracy. In the qualified TeNPy backend, live `S`/`max_S` are
+statistics of its approximate bond-entropy diagnostics; `Delta_S` is the change
+of their mean per sweep, not the change of a selected physical region's entropy.
+`max_S_err` tests absolute `abs(Delta_S)`; `max_E_err` tests
+`abs(Delta_E / max(E, 1.0))`, using the native energy convention. These are
+stopping criteria, not promised errors of the state or measured observables.
+First-sweep energy change is undefined. The binary HDF5
 state remains bound in the original run and history, outside the text catalogue.
 `dmrg_krylov_warning` exposes a native warning about the reconstructed local
 solver vector's norm before renormalization. Its values remain in
@@ -186,10 +258,13 @@ and retains the weight outside them without expanding the full physical ket.
 Its estimate includes native tensors, coordinate-prefix batches and ED/SVD
 workspace; a small ED sector therefore remains useful for an MPS benchmark.
 
-`compare_sizes` and `compare_sectors` retain
-their ED spectral meaning. Begin method choices
-from affordable ED or compatible retained evidence where available; a larger
-DMRG state does not independently establish a phase.
+`compare_sizes` and `compare_sectors` retain their ED spectral meaning.
+Before relying on larger DMRG calculations, use a matched affordable ED/DMRG
+instance or compatible qualified calibration to check energies, the relevant
+state/span and selected observables. Reuse that calibration at its scope;
+each new size does not need another solver benchmark. Let observed bond and
+observable convergence inform the next MPS request and its cost. One larger
+DMRG state does not independently establish a phase or replace size trends.
 
 `analyze_correlations` is lightweight postprocessing of one saved `products`
 measurement; execute it directly without a separate resource allocation or
@@ -222,7 +297,8 @@ spectral scaling or TEE region/size assessment.
 
 `compare_measurements` reuses saved ED/MPS region entropies or finite TEE
 subtractions, including text-only history, without loading or recomputing states.
-Select `quantity: "entropy_nats"` or `"gamma_estimate_nats"` and `samples` with
+Select `quantity: "entropy_nats"` (von Neumann), `"renyi2_nats"` (Renyi-2),
+or `"gamma_estimate_nats"` and `samples` with
 each `measurement` reference and one-based `state_index`; entropy samples also
 need a zero-based `region_index` (a prefix index for default MPS cuts).
 `comparison: "refinement"` holds geometry, sector and regions fixed;
@@ -239,6 +315,21 @@ physical value is not a zero entropy or a negative phase result. This parity
 restriction does not extend automatically to ordinary N, Sz or momentum labels.
 Geometry grouping does not establish fixed filling, adequate widths or
 correlation-length separation; finite TEE agreement is not thermodynamic gamma.
+Missing historical Renyi-2 values remain unknown. Existing von Neumann
+state-error allowances do not bound Renyi-2 entropy.
+
+For a justified entropy area-law question, optional `area_law` on a region or
+size comparison of `entropy_nats` or `renyi2_nats` accepts `boundary_lengths`
+in sample order and `assumptions` explaining the physical length, cuts, sectors
+and regime.
+Use one boundary family and distinct lengths. It fits `S(l)=alpha*l+constant`,
+reports residuals, state-error propagation when available, and range sensitivity
+under `drop_smallest` (default `[0,1]`). Two points determine a line but give no
+residual test of the model; missing values and insufficient ranges stay visible. This empirical intercept
+is not automatically gamma: account for the entropy definition, cut/sector
+conventions and finite-size corrections. Fit quality does not establish the
+physical premises or replace state/observable refinement. Choose whether this
+analysis is informative; it is not a mandatory measurement or scaling law.
 
 For complete complex comparisons of a physical action in two retained MES
 frames, use `compare_measurements` with `quantity: "action_matrix"`,
@@ -247,7 +338,9 @@ frames, use `compare_measurements` with `quantity: "action_matrix"`,
 geometry, cut, oriented cycle and ket action. Supply `overlaps` with saved
 `ed_overlap` or `mps_comparison` measurements covering the original frame
 columns; candidate Gram matrices supply overlaps already measured within a
-frame. Missing overlaps are not assumed zero. This postprocessing loads no
+frame. A plain `mapping_class` measurement without MES/state selection can
+also supply its retained source Gram in those original coordinates.
+Missing overlaps are not assumed zero. This postprocessing loads no
 states and requests no solve. It derives a column permutation and individual
 phases from actual physical overlaps, then compares the original complex
 matrices and Gram metrics. No target matrix, arbitrary basis mixing or
@@ -256,13 +349,43 @@ original leakage/status alongside the optional empirical `tolerance` result.
 Agreement does not resolve ground selection, spectral coverage, physical
 modular applicability, vacuum labels or common framing phases.
 
-For final relative-phase refinement of two saved `U*S^-1` decompositions, the
-same entry accepts `quantity: "relative_twists"`. Its tolerance is complex-plane
+For final refinement of two saved `U*S^-1` decompositions, the same entry
+accepts `quantity: "modular_s"` for complete complex S-entry differences or
+`quantity: "relative_twists"` for phase ratios. Twist tolerance is complex-plane
 chord distance between unit phases; wrapped angular differences are reported
 separately. Every original vacuum branch is compared using the physical ray
 correspondence. Inspect the full-action and source diagnostics as well: stable
 ratios do not certify accurate states or modular applicability. This test neither
 selects a vacuum nor changes a forward/inverse twist convention.
+
+For two-/three-cut measurements, `quantity: "modular_s"` also supports
+same-geometry `comparison: "refinement"`. It matches physical rays separately
+for each unchanged region/cycle before comparing raw-overlap conventions.
+Read each cut's matching ambiguity and ray distances. Two-cut results remain
+overlaps with unresolved S identification. Across sizes, use `comparison:
+"size"` and a caller-justified `basis_column_orders` for every later sample;
+there is no physical overlap between different Hilbert spaces. See the
+[cut-comparison contract](../../../docs/design/first-round-numerical-protocol.md#retained-cut-refinement).
+
+For relative twists or saved generator S candidates across sizes, use
+`quantity: "relative_twists"` or `"modular_s"` and `comparison: "size"` with the reference
+sample first. It has only `measurement`; each later sample also supplies
+`column_order`, mapping each reference column to an original column of that
+sample. Justify this correspondence independently of agreement with a target
+or the measured twists. The tool checks the Hamiltonian/couplings, boundary
+family, MES cycle and action direction, but it cannot verify physical sector
+identity. Restricted sources also need `sector_sequence` explaining charge or
+filling and sector correspondence. Do not supply cross-size `overlaps`: these
+states occupy different Hilbert spaces. All vacuum branches, source quality
+and finite discrepancies remain; geometry grouping distinguishes fixed width
+from growth in both directions. Agreement under the declared correspondence
+does not certify convergence or bulk modular data. S comparison keeps every
+complex entry in each saved `U*S^-1` vacuum gauge and applies the same declared
+permutation to both indices; its tolerance is the maximum complex entry
+difference. It performs no additional phase fitting or matrix repair. This
+route does not align independently phased two-cut MES overlaps or select a
+vacuum. Same-geometry state/observable refinement and physical applicability
+remain separate checks.
 
 When count evidence is absent, inspect the effective `count_max_sectors` and
 the retained count attempts before choosing another solve. Zero disables the
@@ -438,14 +561,31 @@ full-frame convergence or coverage checks. Unparsed lines stay in operator
 logs; missing diagnostics cannot imply successful initialization or convergence.
 The existing run harness follows up when C reports a due review or an
 uncollected terminal job. It polls operational state while the agent is idle;
-it never records an assessment for you. Record a short next interval until
-numerical initialization is confirmed. Provider interruption leaves the
-checkpoint and accepted computation available for a later trusted relaunch.
+it never records an assessment for you. Review waiting and running work on time
+even without new output. Reassess elapsed waiting/computation time, requirements,
+scientific value and useful independent work; submission order does not create
+a scientific dependency. Preserve accuracy and the original pending request
+while making those decisions. Record the evidence, decision and next interval.
+Admission requests a new startup review even after a longer waiting interval;
+use short intervals until numerical initialization is confirmed. When repeated
+reviews cannot change a decision, lengthen the interval according to expected
+progress while retaining timely checks. Useful independent work need not wait
+for an unrelated job; a true prerequisite can justify waiting. Failed inference
+is retried by the host while accepted computations continue. After recovery or
+a trusted relaunch, inspect retained state before issuing new work.
 
 `control` records `review`, requests `stop` at a whole-stage boundary, or
-explicitly `cancel`s the job's owned processes. Bind `observed_at` to the
+explicitly `cancel`s the job's owned processes. Finite DMRG also honors an
+explicit stop after a completed native sweep iteration, performs native
+cleanup and saves the current MPS. Initialization and the active iteration
+finish first. Read `termination_reason` and the retained diagnostics: this
+return does not establish convergence or ground-state accuracy. The existing
+warm-start interface can refine it later; other methods retain whole-stage
+stopping. C's boundary acknowledgement alone does not prove an early native
+return, and cancellation still promises no saved MPS. Bind `observed_at` to the
 observation and include inspected pages, observations, limitations and the
-reason to continue in `review_notes`. Choose `review_after_seconds` or retain
+reason for the next decision in `review_notes`. Waiting jobs accept reviews too.
+Choose `review_after_seconds` or retain
 the prepared interval (default 300 seconds). Startup often needs closer review.
 C records reminders and process samples; the numerical agent or its existing
 harness owns follow-up timing and scientific interpretation. There is no C LLM
@@ -600,6 +740,12 @@ MES frame. It retains every possible vacuum-anchor decomposition and the
 diagonal-U/positive-vacuum-row assumptions. Relative twist candidates leave the
 common phase, framing, anyon labels and physical vacuum unresolved; top-level
 S/T stay unset. Failed finite-frame checks remain diagnostic decompositions.
+For a physically justified direct S action, `generator_product: 'S'` instead
+fixes the same MES phases and one common action phase from each possible
+positive vacuum row. It retains complete complex S and conditional dimension
+candidates, with all original defects and vacuum choices. It supplies no
+relative T or spins. These interpretations and raw actions share the existing
+measurement, refinement, cross-size and separate target-comparison routes.
 Establish the action direction explicitly: an overlap with the transformed
 frame on the bra side uses the inverse ket action. Do not silently replace a
 rotation by its inverse to match an expected matrix.
@@ -646,9 +792,12 @@ length coordinates, models, ranges and remainder bounds, no scaling fit is
 performed. The result is conditional on those assumptions and the actual
 spectral errors. Neither a fit nor finite gaps establish a bulk phase. `guide`
 and `analyze` do not repeatedly refit a stored assessment.
-Use an ordered `sector_analyses` list instead of `experiment_ids` to compare retained
-unions directly, including through `history/sNNNN/`. Each comparison supplies
-its physical instance and complete original union evidence.
+Use `experiment_ids` for individual spectra and an ordered `sector_analyses`
+list for retained unions, including through `history/sNNNN/`. Both lists can
+contribute distinct sizes to the same comparison: a smaller full-charge ED
+and a larger momentum union need no artificial wrappers or member anchors.
+Each source retains its physical instance and original spectral coverage;
+omitted momentum sectors do not become complete through this composition.
 
 For a restricted-sector fit, also declare `sector_sequence`: explain how its
 charges and labels vary with size (for example fixed filling or fixed particle
@@ -684,3 +833,16 @@ inputs. Distinguish hypothesis-conditioned interpretations from numerical
 facts. Frozen evidence goes to a separate comparison that retains the original
 target and exploratory alternatives. The analysis
 changes no numerical quality or coverage and admits no phase or database record.
+Explain the screening decision and its evidence. When the candidate warrants
+topological extraction, give a quantity-by-quantity account of ground
+multiplicity, TEE/entropy-derived total dimension, individual dimensions, S and
+relative T: the actual measurement and its supported scope; an attempted but
+unresolved extraction; a specifically justified inapplicable route; or an
+unperformed measurement that remains open. For any omitted applicable quantity,
+explain the concrete route considered and why further work would not currently
+resolve a useful physical question. Do not silently skip useful available
+measurements, use a generic finite-size caveat in place of assessing them, or
+count dimensions inferred from S as independent TEE. If earlier screening
+justifies stopping, state that shared reason without performing an unnecessary
+topological measurement bundle. This uses the existing analysis fields and
+does not assign an automatic phase verdict.

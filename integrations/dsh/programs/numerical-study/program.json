@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Numerical research over physical inputs and explicit research hypotheses: choose and freeze dense or sparse/matrix-free Hermitian ED, or explicit finite variational DMRG experiments, retain their states and method-specific uncertainty, measure selected supports, and explicitly compare sizes. Existing C jobs provide persistent execution and reconnection. Hypotheses can guide planning but cannot establish measured evidence. No arbitrary file access, supplied code or phase/admission authority.",
+ "description": "Numerical research over physical inputs, observations and general research questions: choose and freeze dense or sparse/matrix-free Hermitian ED, or explicit finite variational DMRG experiments, retain their states and method-specific uncertainty, measure selected supports, and explicitly compare sizes. Existing C jobs provide persistent execution and reconnection. The agent develops its own hypotheses; preset target answers remain outside research inputs. No arbitrary file access, supplied code or phase/admission authority.",
  "verbs": [
   {
    "name": "guide",

@@ -15,7 +15,8 @@ import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { setImmediate } from 'node:timers/promises'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { reviewNumericalJobs } from '../src/run-surface.js'
+import { numericalTurnOutcome, reviewNumericalJobs } from '../src/run-surface.js'
+import { WorkerError } from '../src/worker.js'
 
 const ROOT = resolve(import.meta.dirname, '..', '..', '..')
 const LAUNCH = join(ROOT, 'packages', 'bundle', 'lib', 'launch.js')
@@ -576,7 +577,7 @@ assert contract_errors(document,RUN_SCHEMA), 'unresolved identity promoted to di
         expect(message).toContain('SUCCEEDED')
         collection = {}; job.computation_collected = true
       }
-      return true
+      return 'completed'
     }, async ms => {
       now += ms
       if (now > 104_000) {
@@ -590,7 +591,7 @@ assert contract_errors(document,RUN_SCHEMA), 'unresolved identity promoted to di
     let turns = 0
     await reviewNumericalJobs(async method => method === 'ledger'
       ? { numerical_study: { analysis: null, jobs: { p0001: { collection: null } } } } : { jobs: { p0001: job } },
-    async () => { turns++; return false }, async () => { throw new Error('No waiting after provider failure') }, () => now)
+    async () => { turns++; return 'interrupted' }, async () => { throw new Error('No retry after explicit interruption') }, () => now)
     expect(turns).toBe(1)
   })
 
@@ -613,12 +614,258 @@ assert contract_errors(document,RUN_SCHEMA), 'unresolved identity promoted to di
       expect(calls.some(([method]) => method === 'numerical-study.submit')).toBe(true)
       expect(message).toContain('SUCCEEDED')
       collection = {}
-      return true
+      return 'completed'
     }, async () => { throw new Error('The completed control needs no polling') })
     expect(calls.filter(([method]) => method === 'numerical-study.submit')).toHaveLength(1)
   })
 
-  it('selects a persistent experiment after agent startup and continues research after reconnecting', async () => {
+  it.each([
+    ['waiting_for_resources', undefined],
+    ['host_observation_unavailable', undefined],
+    ['waiting_for_resources', 'nexec-' + 'a'.repeat(32)],
+    ['host_observation_unavailable', 'nexec-' + 'a'.repeat(32)],
+  ])('reviews unchanged %s for %s on time, then startup, quiet computation and completion', async (reason, job) => {
+    const key = job ?? 'p0001'
+    let now = 100_000
+    let collection: object | null = null
+    let submissions = 0
+    let reviews = 0
+    const waits: number[] = []
+    const pending = { job, computation_collected: false,
+      last_observation: { state: 'PREPARED', reason },
+      review: { next_review_at: 0 as number | null, interval_seconds: 300, kind: reason as string | null } }
+    await reviewNumericalJobs(async (method, params) => {
+      if (method === 'ledger') return { numerical_study: { analysis: null, jobs: { [key]: { collection } } } }
+      if (method === 'numerical-study.inspect') return { jobs: { [key]: pending } }
+      expect(method).toBe('numerical-study.submit')
+      expect(params).toEqual(job ? { job } : { experiment_id: key })
+      if (++submissions === 4) {
+        pending.last_observation.state = 'RUNNING'
+        pending.review = { next_review_at: now / 1000, interval_seconds: 300, kind: 'startup' }
+      }
+      return pending
+    }, async message => {
+      if (++reviews === 1) {
+        expect(submissions).toBe(1)
+        expect(message).toContain(reason)
+        pending.review = { next_review_at: 110, interval_seconds: 10, kind: reason }
+      } else if (reviews === 2) {
+        expect(now).toBe(110_000)
+        expect(submissions).toBe(3)
+        expect(pending.last_observation.state).toBe('PREPARED')
+        pending.review = { next_review_at: 3710, interval_seconds: 3600, kind: reason }
+      } else if (reviews === 3) {
+        expect(now).toBe(110_000) // Waiting reviews cannot postpone initialization.
+        expect(submissions).toBe(4)
+        expect(message).toContain('startup')
+        pending.review = { next_review_at: 120, interval_seconds: 10, kind: 'periodic' }
+      } else if (reviews === 4) {
+        expect(now).toBe(120_000)
+        expect(message).toContain('periodic')
+        expect(pending.last_observation.state).toBe('RUNNING') // No new output or state change.
+        pending.last_observation.state = 'SUCCEEDED'
+        pending.review = { next_review_at: null, interval_seconds: 300, kind: null }
+      } else {
+        expect(reviews).toBe(5)
+        expect(message).toContain('SUCCEEDED')
+        collection = {}; pending.computation_collected = true
+      }
+      return 'completed'
+    }, async ms => { waits.push(ms); now += ms }, () => now)
+    expect(waits).toEqual([10_000, 10_000])
+    expect(submissions).toBe(4)
+    expect(reviews).toBe(5)
+  })
+
+  it('reviews requirements while another authorized request waits for temporary capacity', async () => {
+    const jobs = {
+      p0001: { computation_collected: false,
+        last_observation: { state: 'PREPARED', reason: 'waiting_for_resources' },
+        review: { next_review_at: 0, interval_seconds: 300, kind: 'waiting_for_resources' } },
+      p0002: { computation_collected: false,
+        last_observation: { state: 'PREPARED', reason: 'memory_requirements_need_review' },
+        review: { next_review_at: 0, interval_seconds: 300, kind: 'memory_requirements_need_review' } },
+    }
+    let submissions = 0
+    let reviews = 0
+    await reviewNumericalJobs(async (method, params) => {
+      if (method === 'ledger') return { numerical_study: { analysis: null, jobs: {
+        p0001: { collection: null }, p0002: { collection: null },
+      } } }
+      if (method === 'numerical-study.inspect') return { jobs }
+      expect(method).toBe('numerical-study.submit')
+      expect(params).toEqual({ experiment_id: 'p0001' })
+      submissions++
+      return jobs.p0001
+    }, async message => {
+      reviews++
+      expect(message).toContain('p0002 (memory_requirements_need_review)')
+      expect(message).toContain('p0001 (waiting_for_resources)')
+      return 'interrupted' // An interrupted model must leave both requests unchanged.
+    }, async () => { throw new Error('A required review is already due') }, () => 100_000)
+    expect(submissions).toBe(1)
+    expect(reviews).toBe(1)
+    expect(Object.values(jobs).every(job => job.last_observation.state === 'PREPARED')).toBe(true)
+  })
+
+  it.each(['interrupted', 'aborted', 'blocked', 'max-tokens', null])('does not retry intentional or unclassified host ending %s', async kind => {
+    let turns = 0
+    await reviewNumericalJobs(async method => method === 'ledger'
+      ? { numerical_study: { analysis: null, jobs: { p0001: { collection: null } } } }
+      : { jobs: { p0001: { computation_collected: false, last_observation: { state: 'RUNNING' },
+        review: { next_review_at: 0, interval_seconds: 300, kind: 'startup' } } } },
+    async () => { turns++; return numericalTurnOutcome(kind) },
+    async () => { throw new Error('An explicit stop must not become a retry') })
+    expect(turns).toBe(1)
+  })
+
+  it('keeps admission alive during inference backoff and recovers the same jobs', async () => {
+    let now = 100_000
+    let collected = false
+    let turns = 0
+    let submissions = 0
+    const times: number[] = []
+    const waiting = { job: 'retained-job', computation_collected: false,
+      last_observation: { state: 'PREPARED', reason: 'waiting_for_resources' },
+      review: { next_review_at: 100, interval_seconds: 3600, kind: 'waiting_for_resources' } }
+    await reviewNumericalJobs(async (method, params) => {
+      if (method === 'ledger') return { numerical_study: { analysis: null,
+        jobs: { p0001: { collection: collected ? {} : null } } } }
+      if (method === 'numerical-study.inspect') return { jobs: { p0001: waiting } }
+      expect(method).toBe('numerical-study.submit')
+      expect(params).toEqual({ job: 'retained-job' })
+      if (++submissions === 3) {
+        waiting.last_observation = { state: 'SUCCEEDED', reason: 'finished' }
+        waiting.review = { next_review_at: 100, interval_seconds: 3600, kind: 'SUCCEEDED' }
+      }
+      return waiting
+    }, async message => {
+      times.push(now)
+      if (++turns > 1) expect(message).toContain('previous inference turn failed')
+      if (turns < 3) return numericalTurnOutcome('error')
+      expect(waiting.last_observation.state).toBe('SUCCEEDED')
+      waiting.computation_collected = true; collected = true
+      return 'completed'
+    }, async ms => { expect(ms).toBeLessThanOrEqual(30_000); now += ms }, () => now)
+    expect(times).toEqual([100_000, 130_000, 190_000])
+    expect(submissions).toBe(3)
+  })
+
+  it('keeps other numerical work supervised after a refused automatic submission', async () => {
+    let now = 100_000
+    let turns = 0
+    const submissionTimes: number[] = []
+    const refusal = 'Numerical request refused: The execution environment changed after preparation.'
+    const jobs = {
+      p0001: { job: 'nexec-' + 'a'.repeat(32), computation_collected: false,
+        last_observation: { state: 'PREPARED', reason: 'waiting_for_resources' },
+        review: { next_review_at: 3600 as number | null, interval_seconds: 120, kind: 'waiting_for_resources' as string | null } },
+      p0002: { job: 'nexec-' + 'b'.repeat(32), computation_collected: false,
+        last_observation: { state: 'RUNNING', reason: '' },
+        review: { next_review_at: 110 as number | null, interval_seconds: 10, kind: 'periodic' as string | null } },
+    }
+    await reviewNumericalJobs(async (method, params) => {
+      if (method === 'ledger') return { numerical_study: { analysis: null,
+        jobs: Object.fromEntries(Object.entries(jobs).map(([key, job]) => [key, { collection: job.computation_collected ? {} : null }])) } }
+      if (method === 'numerical-study.inspect') return { jobs }
+      expect(method).toBe('numerical-study.submit')
+      expect(params).toEqual({ job: jobs.p0001.job })
+      submissionTimes.push(now)
+      if (submissionTimes.length === 1) throw new WorkerError({ class: 'invalid_request', reason: refusal }, -32000)
+      jobs.p0001.last_observation = { state: 'SUCCEEDED', reason: 'finished' }
+      jobs.p0001.review = { next_review_at: null, interval_seconds: 120, kind: null }
+      return jobs.p0001
+    }, async message => {
+      turns++
+      if (turns === 1) {
+        expect(now).toBe(100_000) // A new refusal needs attention before the old capacity-review clock.
+        expect(message).toContain(refusal)
+        expect(message).toContain('submission_refused')
+        return 'failed' // Inference trouble must not disable observation or the same-job retry.
+      }
+      if (!jobs.p0002.computation_collected) {
+        expect(now).toBe(130_000)
+        expect(message).toContain('p0002 (SUCCEEDED)')
+        expect(jobs.p0001.last_observation.state).toBe('PREPARED')
+        jobs.p0002.computation_collected = true
+      } else {
+        expect(now).toBe(220_000)
+        expect(message).toContain('p0001 (SUCCEEDED)')
+        expect(message).not.toContain(refusal)
+        jobs.p0001.computation_collected = true
+      }
+      return 'completed'
+    }, async ms => {
+      expect(ms).toBeGreaterThan(0); expect(ms).toBeLessThanOrEqual(30_000)
+      now += ms
+      if (now >= 110_000 && !jobs.p0002.computation_collected) {
+        jobs.p0002.last_observation.state = 'SUCCEEDED'
+        jobs.p0002.review = { next_review_at: null, interval_seconds: 10, kind: null }
+      }
+    }, () => now)
+    expect(submissionTimes).toEqual([100_000, 220_000])
+    expect(turns).toBe(3)
+    expect(Object.values(jobs).every(job => job.computation_collected)).toBe(true)
+  })
+
+  it('does not conceal an untyped worker failure as a submission refusal', async () => {
+    const failure = new Error('worker process vanished')
+    const job = { computation_collected: false, last_observation: { state: 'PREPARED', reason: 'waiting_for_resources' },
+      review: { next_review_at: 0, interval_seconds: 300, kind: 'waiting_for_resources' } }
+    await expect(reviewNumericalJobs(async method => {
+      if (method === 'ledger') return { numerical_study: { analysis: null, jobs: { p0001: { collection: null } } } }
+      if (method === 'numerical-study.inspect') return { jobs: { p0001: job } }
+      throw failure
+    }, async () => { throw new Error('No fabricated operational review after losing the worker') })).rejects.toBe(failure)
+  })
+
+  it('keeps requested numerical evidence complete through the pressure-pruning seam', () => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-complete-tool-result-'))
+    const prepare = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
+from pathlib import Path
+import json, sys
+from autotqft.realization.observables_test import two_spins
+from autotqft.realization.numerical_program import prepare_task, encoded
+r=Path(sys.argv[1]); (r/'source.json').write_bytes(encoded(two_spins()))
+research={'question':'Read the complete supplied numerical record; no phase-identification claim.', 'target_answers':'not_supplied',
+ 'resources':{'precision.json':{'kind':'reference','text':json.dumps({
+ 'before':'a"'*600,'error_bound':.25,'after':'b"'*600})}}}
+prepare_task(r/'source.json',r/'task',dict(max_dimension=16,max_cells=2,max_runs=1,quality_tolerance=1e-9),research=research)
+`, root], { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
+    try {
+      expect(prepare.status, prepare.stderr).toBe(0)
+      for (const forcePruner of [true, false]) {
+        const name = forcePruner ? 'adverse-pruner' : 'ordinary-profile'
+        const overlay = readFileSync(join(FIXTURES, 'mock-numerical.patch.yml'), 'utf8')
+          .replace('./mock-numerical.js', JSON.stringify(join(FIXTURES, 'mock-numerical.js')))
+          + (forcePruner ? '\n- { id: tool-result-pruner, disabled: false }\n' : '')
+        const patchPath = join(root, `${name}.yml`)
+        writeFileSync(patchPath, overlay)
+        const runRoot = join(root, name)
+        const result = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
+          '--numerical-task', join(root, 'task'), '--run-root', runRoot, '--route', 'autotqft-mock',
+          '--model', 'mock', '--effort', '', '--dsh-patch', patchPath, '--keep-home', '--no-tmux-check'],
+        { env: { ...process.env, AUTOTQFT_MOCK_LONG_RESULT: '1' }, encoding: 'utf8', timeout: 120_000 })
+        const manifest = JSON.parse(readFileSync(join(runRoot, 'autotqft-dsh-run.json'), 'utf8')).body
+        const session = readFileSync(join(runRoot, 'session/session.jsonl'), 'utf8')
+        if (forcePruner) {
+          expect(result.status).not.toBe(0)
+          expect(session).toContain('tool result middle pruned')
+          expect(session).toContain('cut before the model could read it')
+          expect(manifest.numerical_study.analysis).toBeNull()
+        } else {
+          expect(result.status, result.stderr + session.slice(-3000)).toBe(0)
+          expect(session).not.toContain('tool result middle pruned')
+          expect(manifest.numerical_study.analysis.resource).toBe('analysis.json')
+          expect(manifest.numerical_study.runs).toHaveLength(1)
+          const analysis = JSON.parse(readFileSync(join(runRoot, 'numerical/analysis.json'), 'utf8'))
+          expect(analysis.observations).toContain('error_bound=0.25')
+        }
+      }
+    } finally { cleanup(root) }
+  }, SMOKE_TIMEOUT_MS)
+
+  it('selects a persistent experiment after startup and reopens recovered research without recomputing', async () => {
     const parent = process.env.AUTOTQFT_C_INTEGRATION_TEST_OUTPUT ?? tmpdir()
     const root = mkdtempSync(join(parent, 'autotqft-selected-experiment-'))
     const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
@@ -645,7 +892,7 @@ prepare(r/'task',r/'pool',r/'connection.json',threads=2,memory_bytes=512*1024**2
     try {
       expect(readdirSync(join(root, 'pool/jobs'))).toEqual([])
       const first = invoke('submit')
-      expect(first.status, first.stderr).not.toBe(0)
+      expect(first.status, first.stderr).toBe(0)
       expect(existsSync(join(root, 'submit/session/session.jsonl')), first.stderr).toBe(true)
       expect(readFileSync(join(root, 'submit/session/session.jsonl'), 'utf8')).toContain('Numerical job review is due')
       const connection = JSON.parse(readFileSync(join(root, 'connection.json'), 'utf8'))
@@ -659,9 +906,7 @@ prepare(r/'task',r/'pool',r/'connection.json',threads=2,memory_bytes=512*1024**2
         await new Promise(resolve => setTimeout(resolve, 50))
       }
       const producer = readFileSync(join(jobRoot, 'work/study/worker/ledger.json'))
-      const second = invoke('collect')
-      expect(second.status, second.stderr).toBe(0)
-      const body = JSON.parse(readFileSync(join(root, 'collect/autotqft-dsh-run.json'), 'utf8')).body
+      const body = JSON.parse(readFileSync(join(root, 'submit/autotqft-dsh-run.json'), 'utf8')).body
       expect(body.numerical_study.runs.map((r: {status: string}) => r.status)).toEqual(['computed', 'computed'])
       expect(body.numerical_study.measurements).toHaveLength(1)
       expect(body.numerical_study.size_analyses).toHaveLength(1)
@@ -676,13 +921,13 @@ from autotqft.realization.study_handoff import reopen_numerical
 from autotqft.realization.numerical_jobs_test import blind_history
 from autotqft.realization.numerical_program import validate_history
 r=Path(sys.argv[1]); physical=json.loads((r/'task/model.json').read_bytes())
-study=reopen_numerical(r/'collect',physical)
+study=reopen_numerical(r/'submit',physical)
 assert len(study['jobs']) == 1 and len(study['measurements']) == len(study['size_analyses']) == 1
 assert 'inputs/first-round.json' not in study['files']
 validate_history(blind_history(study,physical),physical)
 `)
       expect(reopened.status, reopened.stderr).toBe(0)
-      expect(spawnSync('pgrep', ['-f', `autotqft.dshworker --run-root ${join(root, 'collect')}`], { encoding: 'utf8' }).stdout.trim()).toBe('')
+      expect(spawnSync('pgrep', ['-f', `autotqft.dshworker --run-root ${join(root, 'submit')}`], { encoding: 'utf8' }).stdout.trim()).toBe('')
     } finally {
       python(`
 from pathlib import Path
@@ -701,7 +946,8 @@ for job in c['jobs'].values():
     }
   }, SMOKE_TIMEOUT_MS)
 
-  it.each([false, true])('disposes the numerical agent while computation survives and a fresh host collects it (partial: %s)', async (partial) => {
+  it.each([{ partial: false, waiting: false }, { partial: true, waiting: false }, { partial: false, waiting: true }])(
+    'reviews an unchanged real job and resumes supervision after inference failure (%j)', async ({ partial, waiting }) => {
     const parent = process.env.AUTOTQFT_C_INTEGRATION_TEST_OUTPUT ?? tmpdir()
     const root = mkdtempSync(join(parent, 'autotqft-persistent-composition-'))
     const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
@@ -715,7 +961,12 @@ from autotqft.realization.numerical_execution import LocalExecution
 from autotqft.realization.numerical_jobs import prepare
 r=Path(sys.argv[1]); (r/'source.json').write_bytes(encoded(make_model()))
 prepare_task(r/'source.json',r/'task',POLICY)
-LocalExecution.create(r/'pool',threads=2,memory_bytes=512*1024**2)
+pool=LocalExecution.create(r/'pool',threads=${waiting ? 4 : 2},memory_bytes=512*1024**2)
+${waiting ? `(r/'hold.py').write_text("from pathlib import Path\\nimport time\\nwhile not Path('release').exists(): time.sleep(.02)\\nPath('answer').touch()\\n")
+occupant=pool.prepare(source_root=r,source_paths=['hold.py'],inputs={},threads=2,memory_bytes=384*1024**2,
+    stages=[{'id':'hold','argv':['python','../source/hold.py'],'required_outputs':['answer']}])
+(r/'occupant.json').write_bytes(encoded({'job':occupant['job']}))
+pool.submit(occupant['job'])` : ''}
 print(prepare(r/'task',r/'pool',r/'receipt.json',threads=2,memory_bytes=${partial ? 512 : 256}*1024**2,wall_seconds=120))
 `)
     expect(prepare.status, prepare.stderr).toBe(0)
@@ -725,7 +976,7 @@ print(prepare(r/'task',r/'pool',r/'receipt.json',threads=2,memory_bytes=${partia
     const invoke = (name: string) => spawn(process.execPath, [LAUNCH, '--program', 'numerical-study',
       '--numerical-task', join(root, 'task'), ...name === 'collect' ? ['--numerical-context', join(root, 'submit')] : [], '--run-root', join(root, name), '--route', 'autotqft-mock',
       '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'],
-    { env: { ...process.env, AUTOTQFT_NUMERICAL_EXECUTION: join(root, 'receipt.json') }, stdio: ['ignore', 'pipe', 'pipe'] })
+    { env: { ...process.env, AUTOTQFT_NUMERICAL_EXECUTION: join(root, 'receipt.json') }, detached: true, stdio: ['ignore', 'pipe', 'pipe'] })
     const waitFor = async (condition: () => boolean) => {
       const deadline = Date.now() + 120_000
       while (!condition()) {
@@ -738,14 +989,14 @@ print(prepare(r/'task',r/'pool',r/'receipt.json',threads=2,memory_bytes=${partia
       let output = ''
       child.stdout.on('data', chunk => { output += chunk })
       child.stderr.on('data', chunk => { output += chunk })
-      return { child, done: new Promise<number | null>((resolve, reject) => {
+      return { child, get output() { return output }, done: new Promise<number | null>((resolve, reject) => {
         child.once('error', reject)
         child.once('close', code => { writeFileSync(join(root, name + '.log'), output); resolve(code) })
       }) }
     }
     let heldGroup: number | undefined
+    const first = launchRun('submit')
     try {
-      const first = launchRun('submit')
       await waitFor(() => {
         const connection = JSON.parse(readFileSync(join(root, 'receipt.json'), 'utf8'))
         if (!connection.jobs.p0001) return false
@@ -753,6 +1004,7 @@ print(prepare(r/'task',r/'pool',r/'receipt.json',threads=2,memory_bytes=${partia
         jobRoot = join(root, 'pool/jobs', job)
         if (!existsSync(join(jobRoot, 'state.json'))) return false
         const state = JSON.parse(readFileSync(join(jobRoot, 'state.json'), 'utf8'))
+        if (waiting) return state.state === 'PREPARED' && state.reason === 'waiting_for_resources'
         if (state.state !== 'RUNNING') return false
         // Operator-only fault injection holds the real tiny solver during
         // plugin disposal. No test stage or arbitrary code enters role tools.
@@ -760,31 +1012,47 @@ print(prepare(r/'task',r/'pool',r/'receipt.json',threads=2,memory_bytes=${partia
         process.kill(-heldGroup!, 'SIGSTOP')
         return true
       })
-      expect(await first.done, readFileSync(join(root, 'submit.log'), 'utf8')).not.toBe(0)
-      const session = readFileSync(join(root, 'submit/session/session.jsonl'), 'utf8')
-      expect(session).toContain('p0001 (startup)')
-      expect(session).toContain('p0001 (periodic)')
+      await waitFor(() => first.output.includes('numerical inference unavailable; retry'))
+      expect(first.child.exitCode).toBeNull()
       const reviews = readdirSync(join(jobRoot, 'controls')).filter(p => p.endsWith('.request.json'))
         .map(p => JSON.parse(readFileSync(join(jobRoot, 'controls', p), 'utf8')))
       expect(reviews).toHaveLength(2)
       expect(reviews.every(r => r.action === 'review' && r.review_notes.includes('Read stage 0'))).toBe(true)
-      const pending = JSON.parse(readFileSync(join(root, 'submit/autotqft-dsh-run.json'), 'utf8')).body
+      const pending = JSON.parse(readFileSync(join(root, 'submit/worker/ledger.json'), 'utf8'))
       expect(pending.numerical_study.jobs.p0001.job).toBe(job)
-      expect(['SUBMISSION_UNKNOWN', 'RUNNING']).toContain(pending.numerical_study.jobs.p0001.state)
-      expect(JSON.parse(readFileSync(join(jobRoot, 'state.json'), 'utf8')).state).toBe('RUNNING')
       expect(pending.numerical_study.analysis).toBeNull()
       expect(pending.numerical_study.runs).toEqual([])
-      expect(spawnSync('pgrep', ['-f', `autotqft.dshworker --run-root ${join(root, 'submit')}`], { encoding: 'utf8' }).stdout.trim()).toBe('')
       expect(existsSync(join(jobRoot, 'result.json'))).toBe(false)
-      const started = readFileSync(join(jobRoot, 'started.json'))
-      process.kill(-heldGroup!, 'SIGCONT'); heldGroup = undefined
+      let started: Buffer
+      if (waiting) {
+        expect(existsSync(join(jobRoot, 'started.json'))).toBe(false)
+        const resume = python(`
+from pathlib import Path
+import json,sys,time
+from autotqft.realization.numerical_execution import LocalExecution
+r=Path(sys.argv[1]); p=LocalExecution(r/'pool')
+occupant=json.loads((r/'occupant.json').read_bytes())['job']
+(r/'pool/jobs'/occupant/'work/release').touch()
+for _ in range(200):
+    if not p.reconcile(occupant)['reservation_held']: break
+    time.sleep(.02)
+else: raise AssertionError('The controlled occupant did not release resources')
+`)
+        expect(resume.status, resume.stderr).toBe(0)
+      } else {
+        started = readFileSync(join(jobRoot, 'started.json'))
+        process.kill(-heldGroup!, 'SIGCONT'); heldGroup = undefined
+      }
       await waitFor(() => existsSync(join(jobRoot, 'result.json')))
+      if (waiting) started = readFileSync(join(jobRoot, 'started.json'))
       const result = readFileSync(join(jobRoot, 'result.json'))
       expect(JSON.parse(result.toString()).state).toBe('SUCCEEDED')
       const producer = readFileSync(join(jobRoot, 'work/study/worker/ledger.json'))
-      const second = launchRun('collect')
-      expect(await second.done, readFileSync(join(root, 'collect.log'), 'utf8')).toBe(0)
-      const complete = JSON.parse(readFileSync(join(root, 'collect/autotqft-dsh-run.json'), 'utf8')).body
+      expect(await first.done, first.output).toBe(0)
+      const session = readFileSync(join(root, 'submit/session/session.jsonl'), 'utf8')
+      expect(session).toContain('previous inference turn failed')
+      const complete = JSON.parse(readFileSync(join(root, 'submit/autotqft-dsh-run.json'), 'utf8')).body
+      expect(spawnSync('pgrep', ['-f', `autotqft.dshworker --run-root ${join(root, 'submit')}`], { encoding: 'utf8' }).stdout.trim()).toBe('')
       expect(complete.numerical_study.jobs.p0001.job).toBe(job)
       expect(complete.numerical_study.jobs.p0001.collection.sha256).toMatch(/^[0-9a-f]{64}$/)
       expect(complete.numerical_study.runs.map((r: {status: string}) => r.status)).toEqual(['computed', 'computed'])
@@ -792,14 +1060,14 @@ print(prepare(r/'task',r/'pool',r/'receipt.json',threads=2,memory_bytes=${partia
       const finalReviews = readdirSync(join(jobRoot, 'controls')).filter(p => p.endsWith('.result.json'))
         .map(p => JSON.parse(readFileSync(join(jobRoot, 'controls', p), 'utf8')))
       expect(finalReviews.some(r => r.outcome === 'applied' && r.next_review_at === null)).toBe(true)
-      expect(readFileSync(join(jobRoot, 'started.json'))).toEqual(started)
+      expect(readFileSync(join(jobRoot, 'started.json'))).toEqual(started!)
       expect(readFileSync(join(jobRoot, 'result.json'))).toEqual(result)
       expect(readFileSync(join(jobRoot, 'work/study/worker/ledger.json'))).toEqual(producer)
       const reopened = python(`
 from pathlib import Path
 import json, sys
 from autotqft.realization.study_handoff import reopen_numerical
-r=Path(sys.argv[1]); study=reopen_numerical(r/'collect',json.loads((r/'task/model.json').read_bytes()))
+r=Path(sys.argv[1]); study=reopen_numerical(r/'submit',json.loads((r/'task/model.json').read_bytes()))
 assert len(study['attempts']) == 2 and len(study['jobs']) == 1
 ${partial ? `from autotqft.realization.numerical_jobs_test import blind_history
 from autotqft.realization.numerical_program import validate_history
@@ -811,8 +1079,9 @@ assert summary['quality']['coverage'] == 'unresolved'
 assert json.loads(study['files']['runs/p0001/prefixes.json'])['lowest_indices_checked'] is False` : ''}
 `)
       expect(reopened.status, reopened.stderr).toBe(0)
-      expect(readdirSync(join(root, 'pool/jobs'))).toEqual([job])
+      expect(readdirSync(join(root, 'pool/jobs'))).toHaveLength(waiting ? 2 : 1)
     } finally {
+      if (first.child.exitCode === null && first.child.signalCode === null) process.kill(-first.child.pid!, 'SIGTERM')
       if (heldGroup !== undefined) process.kill(-heldGroup, 'SIGCONT')
       // Reconcile before cleanup; cancel only this test's owned job if needed.
       python(`
@@ -820,14 +1089,13 @@ from pathlib import Path
 import json, sys, time, uuid
 from autotqft.realization.numerical_execution import LocalExecution
 r=Path(sys.argv[1]); c=json.loads((r/'receipt.json').read_bytes()); p=LocalExecution(c['pool'])
-identity=c['jobs'].get('p0001')
-if not identity: raise SystemExit(0)
-v=p.reconcile(identity['job'])
-if v['reservation_held']:
-    p.control(identity['job'],control_id=uuid.uuid4().hex,action='cancel',expected_request=identity['request'],observed_at=v['last_observation']['observed_at'])
-    for _ in range(100):
-        if not p.reconcile(identity['job'])['reservation_held']: break
-        time.sleep(.1)
+for directory in (r/'pool/jobs').iterdir():
+    v=p.reconcile(directory.name)
+    if v['reservation_held']:
+        p.control(directory.name,control_id=uuid.uuid4().hex,action='cancel',expected_request=v['request'],observed_at=v['last_observation']['observed_at'])
+        for _ in range(100):
+            if not p.reconcile(directory.name)['reservation_held']: break
+            time.sleep(.1)
 `)
       if (!process.env.AUTOTQFT_C_INTEGRATION_TEST_OUTPUT) cleanup(root)
     }
@@ -929,6 +1197,11 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
       expect(body.run_kind).toBe('comparison')
       expect(body.firewall.program_class).toBe('target_aware')
       expect(body.target_comparison.assessment.resource).toBe('assessment.json')
+      const comparisonLog = readFileSync(join(root, 'comparison/session/session.jsonl'), 'utf8')
+      expect(comparisonLog).toContain('Comparison must cite available resources')
+      expect(comparisonLog).toContain('Comparison is frozen')
+      expect(comparisonLog).not.toContain('A model request after comparison assessment froze is unnecessary')
+      expect(body.session.turn_end_kind).toBe('completed')
       expect(body.budget.slots).toBe(0)
       expect(body.candidates).toEqual([])
       expect(body.validation_requests).toEqual([])

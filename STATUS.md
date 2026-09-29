@@ -824,9 +824,12 @@ accepts published main `b81dd3d2` and the full-chain closeout `18df0e31` locally
 All 493 affected Python tests, three independent lifecycle executions, eight
 scripted DSH/Worker/C controls and the original ten-role public-reader check
 pass. This establishes the integration baseline, not scientific release.
-The prior unpublished staged-research, per-quantity extraction and finite-data
-interpretation corrections remain separate; their next integration must retain
-the received lifecycle and the withdrawal of the old release-completion claim.
+The subsequent [scientific receiving](docs/reports/numerical-science-receiving-2026-09-29.md)
+integrates the prior staged-research, per-quantity extraction, finite-data
+comparison and periodic-review increments while retaining this lifecycle.
+Scientific release remains open: independent TEE follow-through, physically
+calibrated modular delivery, useful actual-agent decisions and the fresh
+common-head six-case acceptance retain their explicit obligations.
 
 Complete public category outputs, optional N-derived construction context and
 separately checked physical interpretation reach the lattice proposer. The
@@ -898,11 +901,13 @@ The [runtime/interface review](docs/reports/fullchain-runtime-and-public-input-r
 records the original source-specific checks; merged-source checks are recorded
 separately in the session integration review.
 
-Numerical research defaults to no supplied target answers. Optional selected
+Numerical research receives no supplied target answers. Optional general
 research packets are separate from the physical model and preserve actual
-current and historical exposure. Expected multiplicity can motivate a question
-or window; it cannot establish coverage, define a measured ground manifold or
-relax accuracy. Frozen comparisons retain the original target and explicitly
+current and historical exposure. The agent develops candidate multiplicities
+from the physical problem and observations; a hypothesis cannot establish
+coverage, define a measured ground manifold or relax accuracy. Historical
+informed records remain independently readable, outside new blind research.
+Frozen comparisons retain the original target and explicitly
 labelled alternatives. Bound historical states support new measurements and
 analyses without repeating ED, and failures remain visible.
 

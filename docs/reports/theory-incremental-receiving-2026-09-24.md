@@ -43,6 +43,13 @@ confirms their different closure/provenance roles. They contain one shared
 mathematical verdict, not independent corroboration. This review introduces no
 new artifact, implementation increment or acceptance gate.
 
+The later [A2 Galois study](theory-search-campaign-review-2026-09-22.md#galois-transport-versus-unitarizability--2026-09-29)
+adds a complete, nonunitarizable genuine-multiplicity research result through
+existing input/proof/consumer contracts. It changes no production interface or
+fixed receiving cutoff. Its exact dimension obstruction is separate research
+evidence; the public physical profile still returns `unsupported`. No new
+receiving test, automatic physical qualification or M3 gate is requested.
+
 The current candidate is locally qualified increment by increment; its ordinary
 G0/G1 run and remaining release conditions are recorded below. Independent
 full-chain acceptance of the later theory delta is still outstanding. Earlier

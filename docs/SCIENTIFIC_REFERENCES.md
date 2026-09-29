@@ -376,16 +376,16 @@ bibliographic completeness. Its use and review rules are owned by the
 
 - **Source:** Pavel Etingof, Dmitri Nikshych, and Viktor Ostrik, [*On fusion categories*](https://arxiv.org/abs/math/0203060) (2005).
 - **Pin:** arXiv:math/0203060v11.
-- **Locator:** Proposition 8.23.
-- **Repository role:** supplies the unique canonical positive pivotal/spherical structure on a verified pseudo-unitary fusion category.
-- **Applicability:** pseudo-unitarity and the parent-category hypotheses must be proved first; the canonical child does not erase other pivotal or spherical children.
+- **Locator:** Definition 2.2 and Remark 2.5; section 8.4 immediately before Proposition 8.23; Proposition 8.23.
+- **Repository role:** supplies intrinsic global dimension, its Galois transport, the necessary equality `dim(C)=FPdim(C)` for unitarizability, and the unique canonical positive pivotal/spherical structure on a verified pseudo-unitary fusion category.
+- **Applicability:** complete fusion-category hypotheses and the relevant exact dimensions must be established first. Unequal dimensions exclude a compatible unitary structure; equality alone does not prove unitarizability. The canonical pivotal/spherical child requires pseudo-unitarity and does not erase other children. Galois transport requires one consistent field embedding, not unrelated choices of coefficient roots.
 
 ### `Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2`
 
 - **Source:** Bruce Bartlett, [*Fusion categories via string diagrams*](https://arxiv.org/abs/1502.02882) (2015).
 - **Pin:** arXiv:1502.02882v2.
-- **Locator:** Section 4, especially the pivotal-indicator and pivotal-operator formulae; Theorem 5.4 for the pivotal-structure equations.
-- **Repository role:** binds the fair-duality/pairing convention used to reconstruct pivotal blocks and the self-dual indicator separating the two `Rep(A4)` lifts.
+- **Locator:** Definitions 3.1–3.2; section 4.2, Corollary 4.7; the remaining section 4 pivotal-indicator/operator formulae; Theorem 5.4 for the pivotal-structure equations.
+- **Repository role:** binds the positive Frobenius–Perron dimension character, inverse dual-bubble product for intrinsic squared norms, fair-duality/pairing convention used to reconstruct pivotal blocks and the self-dual indicator separating the two `Rep(A4)` lifts.
 - **Applicability:** the implementation must translate its `F` convention to Bartlett's pairing convention and independently replay every exact block; a source citation does not establish that translation.
 
 ### `Ng_Schauenburg_pseudo_unitary_FS_invariance@arxiv_math_0503167v2`

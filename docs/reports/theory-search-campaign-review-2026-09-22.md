@@ -3639,3 +3639,155 @@ case. Next prioritize the existing connected delivery and combined-source
 release qualification against a demonstrated new research/tool question;
 whole P1-R still needs its owner-coordinated structural plan. Do not fill that
 coordination interval by inventing additional mandatory science.
+
+## Galois transport versus unitarizability — 2026-09-29
+
+The selected question on `201f792e` uses the complete nonintegral rank-7 /
+maximum-multiplicity-2 A2 level-5 neutral parent: can a consistent Galois
+transport remain a complete braided category while a gauge-invariant
+obstruction excludes every compatible unitary structure? This tests the
+research chain's separation of category validity from physical qualification.
+It is developer-directed method research, not a live-model trial, a discovery
+claim, another required candidate family or an added M3 gate. The already
+closed near-group/C2/retention questions were not repeated; the pending shared
+P1-R plan and fixed receiving obligations remain independent.
+
+### Mathematical construction and its cost boundary
+
+The retained recognized expressions are first treated as untrusted proposed
+coordinates. Each coefficient has the form of a 16th-root-of-unity phase times
+the square root of an element of `Q(sqrt(2))`. All 133 N rows and every original
+F/R key are preserved. All **756 distinct values**, covering **9,360 F and
+148 R coordinates**, agree exactly with the original complete proof's subject.
+
+A fixed `Q(zeta_16)` base and three quadratic generators suffice. Their
+radicands in that base are `sqrt(2)-1`, `(3+2*sqrt(2))/7` and
+`(2*sqrt(2)-1)/14`. Exact square-class coordinates are constructed in the
+degree-eight base; the resulting degree-64 tower is actually instantiated.
+Every extension polynomial is checked irreducible. The existing coefficient
+owner checks faithful source and target embeddings and every value's image.
+The base target is `zeta_16 -> zeta_16^3`, hence `sqrt(2) -> -sqrt(2)`; the
+three target radical images are selected once for the whole field, not
+independently for each F/R coefficient. Exact encoding round-trips all values.
+
+Two earlier construction attempts remain negative engineering evidence:
+
+- General common-field discovery reached degree 64 but continued factoring
+  individual minimal polynomials; one already-contained value cost 5.256 s.
+  This developer-owned attempt was stopped after its bottleneck was identified,
+  at **201.48 s**, maximum RSS **2,520,940,544 bytes**, zero swaps, without a
+  category verdict or partial arithmetic resume.
+- A degree-32 seed field with bounded power-basis coordinate recognition
+  returned a miss after **298.08 s**, maximum RSS **1,815,183,360 bytes**, zero
+  swaps. This does not prove field nonmembership or category nonexistence.
+
+The structured method closes all coordinates in **2.659 s**, checks the
+faithful tower and all images in **11.258 s**, and serializes exact values in
+**0.384 s**, excluding process startup. No production kernel, acceptance
+predicate, persistent arithmetic cache or new framework is introduced. Since
+the original general attempt was interrupted, no complete-baseline speedup
+ratio is claimed. Full category verification is a separate cost: the original
+parent's retained complete verification took **570.841 s**, not the much
+shorter later ribbon-only check.
+
+### Scientific predicate
+
+The scoped obstruction uses the intrinsic squared norms, reconstructed from
+the inverse product of dual unit-channel associator bubbles in the existing
+matrix pivotal convention. [Bartlett, Definitions 3.1–3.2 and Corollary 4.7](https://arxiv.org/pdf/1502.02882v2)
+specify the positive Frobenius–Perron dimension character and this paired-norm formula.
+An independent exact calculation must bind these values to complete proof
+subjects and check every fusion-product equation, not trust a family label
+or the saved dimension report alone.
+<!-- scientific-ref:Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2 -->
+
+[ENO, Definition 2.2 and section 8.4 immediately before Proposition 8.23](https://arxiv.org/pdf/math/0203060v11)
+give the global dimension as the sum of these norms and require equality with
+Frobenius–Perron dimension for any unitary structure. A mismatch therefore
+excludes unitarizability, rather than merely rejecting one proposed metric.
+This is a conditional theorem application: full category validity and the
+exact dimensions are separate premises. Equality would not itself prove
+unitarizability.
+<!-- scientific-ref:ENO_pseudo_unitary_canonical_pivotal@arxiv_math_0203060v11 -->
+
+### Complete proof, obstruction and actual consumers
+
+The first ordinary supplied-data call did not forward the constructed field
+coordinates. It checked all **820,288 pentagon predicates** in **467.315 s**, but
+the joint F/R phase rediscovered the degree-64 field, with an already-contained
+value costing 7.987 s. The attempt was stopped at **705.62 s**, maximum RSS
+**2,991,947,776 bytes**, zero swaps. Its retained receipt correctly says
+`IMPLEMENTATION_FAILURE`, not a refutation or a complete category proof.
+
+The follow-through uses the **existing** `coefficient_coordinates` input of
+the presented-data contract. The ordinary public bridge receives four field
+levels and 873 exact value coordinates, including all actual conjugates and
+the changed-R control's values. This 436,450-byte arithmetic proposal is emitted
+in 16.162 s. The verifier reconstructs the fields, checks faithful embeddings
+and every actual image, and then checks all original equations. No acceptance
+rule, field-recognition fallback or production source changes.
+
+The complete positive category is **PROVED** and retained through the ordinary
+bridge in **62.360 s**. Its subject is byte-identical to the interrupted
+attempt's input. All 1,635 associator blocks, 820,288 pentagon and 18,720 hexagon
+predicates pass. The pentagon phase takes 20.817 s and the hexagon 0.483 s;
+36,579 exact strict-unit identities remain accounted for. These are measured
+same-subject phase costs, not a complete unassisted-baseline speedup ratio.
+Identity remains uncomputed.
+
+Scaling the whole nonunit `((1,1),(1,1)->(1,1))` R block by two preserves its
+invertibility. Given the same correct arithmetic aid, the fresh full verifier
+rejects it as **DISPROVED** in the right hexagon, after 723 of 18,720 predicates.
+This is a coherence-sensitive negative, not missing data or a bad field hint.
+The positive and negative proofs plus actual 2×2 worker navigation finish
+within one **147.03 s** process, maximum RSS **4,340,744,192 bytes**, zero swaps.
+That driver's final operational-summary write fails because it sends floating
+timings to the exact JSON codec. The exit remains **1**, not relabelled success;
+the already complete proofs and consumer results are not recomputed.
+
+A separate read-only Python/SymPy calculation binds both positive proof
+subjects, computes all seven paired norms in `Q(sqrt(2))`, and checks the
+positive dimension character against **all 49 fusion products**. It establishes
+
+`dim(C_conjugate) = 48-32*sqrt(2) != FPdim(C_conjugate) = 48+32*sqrt(2)`.
+
+By the stated necessary condition this category is **not unitarizable**,
+regardless of gauge or proposed metric. The differing intrinsic dimensions
+also separate it from the named original parent as a complex monoidal
+category. This is a scoped mathematical obstruction, not a canonical identity
+computation or literature/three-database novelty assessment. The construction
+and theorem application supply no claim of a newly discovered category.
+
+The independent arithmetic/read process succeeds in **14.36 s**, maximum RSS
+**220,971,008 bytes**, zero swaps. A damaged subject cannot inherit the positive
+receipt; the refuted R input cannot supply the obstruction's positive premise.
+Actual category export, task preparation and worker paging preserve every
+N/F/R coordinate. The task carries 6,477,591 category bytes, identity stays
+`not_computed`, and the existing physical profile stays `unsupported`. No
+process launch or new category proof is allowed during these reads. All
+**74 observed original/evidence files** remain unchanged. This is sender-side
+consumer testing, not an independent receiving commit or a new public
+unitarity classifier.
+
+### Retention and next allocation
+
+`WORK/theory-a2-galois.pkNOy6QB` retains the original-input references, exact
+Galois data and embeddings, arithmetic proposal, complete positive/negative
+proofs under `coordinated/`, the interrupted operational receipt, finite
+programs, all attempt logs and `invariant-result.json`. Production mathematics
+is recoverable at Git `201f792e`; no original parent or environment is copied.
+After process, clean-source and open-file checks, the owned 93-MiB checkout and
+passive observer are closed; the evidence remains readable independently of
+that checkout. Temporary task roots are removed on exit.
+
+Close this finite question. Do not automatically build another Galois member,
+general conjugation module, new physical profile or fresh model campaign.
+The useful whole-chain lesson is to pass already available exact arithmetic
+coordinates through the existing checked boundary, while preserving separate
+category, identity and physical claims. Next investigate the concrete public
+input-layout question exposed here: the presented source parameter repeats a
+full table also present in `complete_presentation`. Check actual consumers and
+provenance obligations before proposing any change; this does not reverse the
+separate proof/result retention decision or authorize removing evidence.
+Fixed receiving and whole-repository P1-R structure/scale resolution remain
+open. No production code contraction or M3 completion is claimed.

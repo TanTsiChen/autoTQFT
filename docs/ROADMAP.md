@@ -1762,7 +1762,13 @@ escalation of the single open door left by a deck as a dedicated session
 completion of the highest-multiplicity exact model (session 44: the Z4+4
 string-net, whose centre is a known Z2 gauging of C(Z2, q) x SU(3)_5^ad); (4)
 each record in the [campaign report](reports/tqft-multiplicity-campaign-2026-09-27.md#phase-3-2026-09-29-the-two-line-programme-resumed-on-a-new-branch)
-before the next launch. Ending condition: a survivor whose novelty passes the
+before the next launch; (5) after the operator's literature check showed the
+folded-island bulk to be a known stack (GSY Corollary 6.6), the register-floor
+thread: exact Lagrangian-vector enumeration on the campaign's centres
+(session 52: floors 2 and 3 proved for the Z2+2 and Z3+3 bulks), then the
+explicit register-lowering Morita partner of Z4+4 (session 53) and, if it
+exists, its multiplicity-free string-net as the line-2 counterpart of the
+multiplicity-four model. Ending condition: a survivor whose novelty passes the
 operator's literature check and whose reach is measured on at least one
 verified category, or the user's redirection. A deck that returns only known
 or reducing cards is evidence about the closure K, not a reason to redraw the

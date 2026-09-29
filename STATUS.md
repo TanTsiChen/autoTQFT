@@ -466,9 +466,15 @@ tentative bound ceil(m/2) is refuted at m = 9 by known theory and the
 register multiplicity of a folded island is invisible in the bulk. Session 50
 (line 2) confirmed the m = 9 sizes and re-proved the F before a relay error
 stopped it; session 51 resumes that model with the prediction 2 as its test,
-and session 52 (line 1) opens the register floor of a Morita class, the
-minimal string-net multiplicity of a bulk, with the near-group doubles
-Z(Z_n + n), n and n + 4 prime, as the candidate register-essential bulks.
+and session 52 (line 1) introduced the register floor of a Morita class, the
+minimal string-net multiplicity of a bulk, and proved by exact
+Lagrangian-vector enumeration and ring forcing that Z(Z2+2) has floor 2 and
+Z(Z3+3) has floor 3 (no multiplicity-free string-net exists for either),
+while Z(Z4+4) has a second Lagrangian vector pointing to a rank-8 Morita
+partner (floor in [1, 4]); conditional on Evans-Gannon's data the cyclic
+near-group bulks are register-essential for n = 3, 5, 7, 11, 13, 15 and lose
+the register exactly for square n. Session 53 (line 1) is building the
+rank-8 partner of Z4+4 through its Z2 subgroup algebra.
 
 ### Repository contraction and scientific evidence
 

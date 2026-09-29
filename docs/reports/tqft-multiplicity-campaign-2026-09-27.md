@@ -2278,6 +2278,84 @@ islands 3^{Z4} and 3^{Z2 x Z2} (Izumi, arXiv:1609.07604; Grossman-Izumi,
 arXiv:1501.07679 for their centres' modular data) found none published; the
 m = 16 folds stay a costed but unlaunched option.
 
+## Session 52 (2026-09-29): the register floor of a Morita class
+
+Run `tqft-mult-52-20260929-230444`, exit 0; every execution under 11 s. The
+guess: a Levin-Wen string-net for a bulk B = Z(D) needs a vertex register of
+dimension N_max(D), and a Morita move (same bulk, different D) changes it.
+Define the **register floor** m_ess(B) = min N_max(D) over all fusion
+categories D with Z(D) braided equivalent to B, equivalently over the
+Lagrangian algebras L of B (D = B_L). It is a Morita invariant, hence a
+property of the TQFT. Group-theoretical bulks have floor 1 (Vec_G^omega), and
+so does the session-49 fold, Z(H) x D(Z3) with the multiplicity-free
+representative H x Vec(Z3) (GSY Corollary 6.6). The question was whether the
+other near-group bulks can shed their register.
+
+- **Proof mechanism (exact integers).** A Lagrangian algebra
+  L = sum_a L_a a must satisfy L_0 = 1, theta_a = 1 on its support,
+  L_a <= d_a, sum_a L_a d_a = dim D and S L = L. The session enumerated every
+  such vector on the campaign's exact centres (twist-one S columns from the
+  verified F through the tube-algebra methods of sessions 24, 29 and 46; a
+  fresh Z3+3 parent PROVED in-run). When the only survivor is the near-group's
+  own vacuum vector, every D in the class has rank(D) = sum_a L_a^2 (from
+  I(1) = L and F I(1) = sum_X X X*), the simple currents outside L map to
+  distinct invertibles forming G, and the one remaining simple X has
+  d_X = d and X^2 = sum_g g + n X by Frobenius reciprocity and the Q-linear
+  independence of 1 and d: the fusion ring, hence the multiplicity n, is
+  forced. Uniqueness of a vector forces the ring, not the associator.
+- **Z(Z2+2), rank 10: floor 2.** One vector, the vacuum e0 + e8 + e9, rank
+  sum 3; commutators 0/100 nonzero. The operator's pre-launch belief that the
+  half-E6 near-group is Morita equivalent to the multiplicity-free even part
+  of SU(2)_10 was wrong and the proposer refuted it by dimension
+  (6 + 2 sqrt 3 against 12 + 6 sqrt 3). The rank-10 "E6 double" of
+  Hong-Rowell-Wang therefore admits no multiplicity-free string-net: its
+  register floor is 2.
+- **Z(Z3+3), rank 18: floor 3.** One vector, e0 + e15 + e16 + e17, rank
+  sum 4; commutators 0/324 nonzero. Two other dimension-feasible vectors fail
+  S L = L. This is the exact counterpart of Evans-Gannon's remark (Section
+  4.4) that MD_{G,G'} has a single monomial modular invariant.
+- **Z(Z4+4), rank 28: floor in [1, 4].** Two vectors: the vacuum
+  e0 + e24 + e25 + e26 + e27 (rank sum 5) and e0 + e17 + e18 + e24 + 2 e26
+  (rank sum 8), both with 0/784 nonzero commutator entries. The second vector
+  has overlap 4 with the vacuum, the rank of the module category
+  mod-(1 + a^2) over the Z2 subgroup algebra, and its dimensions allow only a
+  rank-8 partner with four invertibles and four simples of dimension
+  1 + sqrt 2, the dimensions of a Z2-graded extension of the A7 even part
+  3^{Z2} that cannot be the product 3^{Z2} x Vec(Z2) (whose centre has rank
+  56). Session 53 builds that partner.
+- **The Evans-Gannon family, conditional on their closed-form data and on
+  near-group categorification (23 metric charts).** Cyclic n = 3, 5, 7, 11,
+  13: one vector each, floor n. Cyclic n = 9: two vectors (rank sums 10, 18),
+  floor in [1, 9]; Z3 x Z3 with the split (hyperbolic) form: eight vectors
+  (rank sums 10, 10, 12, 12, 18, 18, 18, 18), the rank-18 ones being
+  H x Vec(Z3), floor 1 as known; Z3 x Z3 with the anisotropic form: four
+  vectors, all rank sum 10, floor 9. Cyclic n = 15: two vectors, both rank
+  sum 16, both forcing the near-group ring, floor 15. Every survivor has
+  S L = L exactly and vanishing Gauss/Fourier residuals.
+
+The law the session conjectures: for odd cyclic squarefree n the near-group
+bulk Z(Z_n + n) is register-essential with floor n; primality of n + 4 is
+not needed, and several vectors need not lower the floor (n = 15). The
+operator's reading of the table is sharper: the register is removable exactly
+when n is a perfect square, through the index-sqrt(n) subgroup algebra (the
+module category of rank sqrt(n) + sqrt(n) matches the overlap of the second
+vector with the vacuum for n = 4 and n = 9), so that a square register
+behaves as the junction space of a Z_{sqrt n} gauge field and a prime register
+cannot be gauged away. The sharpest tests are the rank-8 partner of Z4+4
+(session 53) and the rank-18 partner of cyclic Z9+9, whose F the campaign
+does not have. For a modular B the session records the bound
+m_ess(B x B^rev) = min over module categories M of N_max(End_B(M)) <= N_max(B)
+(Mueger, Ostrik), so the rank-9 multiplicity-5 category SU(3)_9/Z3 has floor
+in [1, 5] with no improvement established. The optional two-route comparison
+(case 6) was not attempted for lack of slots.
+
+Assessment shared by proposer and operator: Lagrangian-Morita theory and
+Evans-Gannon's invariants are known; the register floor as an invariant, the
+proved floors 2 and 3 on the campaign's own exact centres, the square-register
+reading and the sieve (twist-one columns, bounded integer search, rank and
+invertible-image constraints, construct only register-lowering duals) are the
+candidate contributions; literature novelty is not established.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

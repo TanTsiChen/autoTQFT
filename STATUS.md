@@ -547,7 +547,14 @@ centre that the floor is exactly 2: the twist-one support of 17 sectors
 carries exactly five Lagrangian vectors, four forcing multiplicity 8 and
 the rank-12 partner vector bounded below by 2 through an exact
 packet-square identity, so the square-free law holds at n = 8 with an
-exact floor. Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
+exact floor.
+Session 69 (line 2) then split all 88 primitives of that bulk over a degree-64
+field and computed its complete exact modular data (coefficients in
+Q(zeta_48)): S, T, unitarity, S^2 = C, (ST)^3 = S^2, Gauss sums 48 + 16 sqrt
+6, and all 681,472 Verlinde coefficients as nonnegative integers with maximum
+2, equal to the register floor; the nine vacuum-supported sectors match the
+partner's transported vacuum, and the mirror-bilayer floor bound drops to 2.
+Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch
 identities on 45 states with projector rank 1 and face gap 1, the register-9

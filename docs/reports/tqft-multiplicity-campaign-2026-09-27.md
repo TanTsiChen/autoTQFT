@@ -3185,6 +3185,60 @@ compatible products), parent construction separate; n = 16 predicts 1 but
 needs substantially more streaming. Durable report:
 `eight-floor-final-report` v1, report v0001/0001.
 
+## Session 69 (2026-09-30): the complete exact modular data of the n = 8 bulk
+
+Run `tqft-mult-69-20260930-064413`, twelve executions in all twelve slots,
+exit 0; largest execution 323 s, peak 0.56 GB; exact arithmetic only, no
+diagonalization, no numerical spectra, no lattice ED. Line 2's follow-up to
+session 67: the rank-36 residual of Z(C8), C8 = Z2 x Z4 + 8, split
+exactly, then the complete modular data of the rank-88 bulk.
+
+- **The field.** The tube field K = Q(zeta_24, v) has degree 16. Adjoining
+  r^2 = zeta_24 (degree 32) is insufficient: one measured separator
+  discriminant Delta is exactly a nonsquare there. Adjoining s^2 = Delta
+  gives the degree-64 field Q(zeta_48, v, s), which splits all 88 supports
+  (definitions and witnesses checkpointed). Every closed modular
+  coefficient descends to Q(zeta_48), degree 16.
+- **The inventory.** With d = 4 + 2 sqrt 6 and theta = zeta_48^k:
+  dimension 1, eight sectors (k = 0, 12, 24, 36, twice each); 1 + d, eight
+  with the same twists; 2 + d, 28 (13, 3, 9, 3 at those exponents); d, 44
+  (twice at k = 3, 8, 9, 20, 27, 30, 32, 33, 42, 44, four times at 11, 14,
+  17, 26, 35, 41): an exact match to session 67's spectrum, now with every
+  primitive individually reconstructible. Nine sectors carry C8 vacuum
+  multiplicity 1, the other 79 carry 0.
+- **The checks, all PASSED.** 88 idempotence identities, 7,744 combined
+  idempotence/orthogonality relations, centrality of all 88 supports,
+  completeness sum e = 1; dimension exhaustion, 7,048 raw scalar-action
+  checks, 88 ribbon twists, 7,744 ribbon S entries; unitarity, S^2 = C and
+  (ST)^3 = S^2 over 7,744 entries each; both Gauss sums 48 + 16 sqrt 6; all
+  681,472 Verlinde coefficients nonnegative integers (620,064 zeros, 59,392
+  ones, 2,016 twos), reduced by checked current identities and permutation
+  symmetry to 2,440 direct exact sums. **Verlinde maximum 2.** An
+  assembly defect in the first ribbon pass (a symmetric put applied twice
+  on 72 diagonal entries) was found and repaired; nothing mathematical
+  remains FAILED.
+- **Currents.** The Z2 x Z4 action on the 88 sectors is retained; each
+  order-two current fixes four visible and four residual sectors, the
+  order-four currents act freely.
+- **Two routes.** The transported P12 vacuum (norm-square 12, overlap 6
+  with the C8 vacuum) satisfies S L = L and T L = L over all 88 entries,
+  and its nine vacuum-supported sectors match the partner's as
+  dimension/twist/vacuum-multiplicity multisets; this is not a unique
+  objectwise braided-equivalence witness. The 12-state local hexagon of
+  P12 passes the exact projector and Hermiticity identities (rank B = 1,
+  rank H = 11, H^2 = H): local gap 1, not a thermodynamic gap.
+- **T3.** The mirror bilayer Z(C8) x Z(C8)^rev has rank 7,744 and twist-one
+  support 692; its floor is at most 2 by Mueger's diagonal (improving the
+  P12 x P12^op bound 4); the Lagrangian enumeration was NOT REACHED.
+
+The rank-88 bulk is the first even-n near-group double of the campaign
+with complete exact modular data. Its Verlinde maximum 2 equals its
+register floor 2 (session 67), while Z(Z9 + 9) has Verlinde maximum 2
+(Evans-Gannon) and floor 1 (session 55): the floor and the bulk's own
+fusion maximum are independent invariants. Durable reports:
+`eight-full-primitives` v4, `eight-ribbon-modular` v2 (complete S, T),
+`eight-two-route-final` v1.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

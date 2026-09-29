@@ -486,8 +486,16 @@ register floor of that 28-anyon bulk is 1 and the multiplicity-four model of
 session 46 has a multiplicity-free counterpart with eight edge labels and no
 vertex register; the partner is the crossed product of Larson's non-self-dual
 rank-4 category by charge conjugation, not an extension of the A7 even part.
-Session 54 (line 2) is computing the island doubles Z(H) and Z(C_0) and the
-register-free string-net of the partner.
+Session 54 (line 2) then measured the Haagerup double Z(H) exactly (rank 12,
+S and T in Q(zeta_39), Verlinde maximum 2), which the known ribbon
+equivalence transfers to the fold: the centre fusion maximum at m = 9 is 2 and
+the sequence m = 2, 3, 4, 9 -> 1, 2, 2, 2 is complete; it PROVED the rank-4
+neutral component of the partner and matched its centre's modular data to
+C(Z2, q) x SU(3)_5^ad, and it built the register-free Levin-Wen model of the
+partner (eight edge labels, no vertex register) with exact plaquette, hexagon
+and face-gap certificates, the multiplicity-free twin of the multiplicity-four
+model. Session 55 (line 1) is testing the square-register law at its first
+odd case, cyclic Z9+9 and its rank-18 partner.
 
 ### Repository contraction and scientific evidence
 

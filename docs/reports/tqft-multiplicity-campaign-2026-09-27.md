@@ -2463,6 +2463,59 @@ monomial invariant for square n; the explicit verified partner, its
 multiplicity-freeness and the scoped floor are the campaign's deliverables,
 with literature novelty unassessed.
 
+## Session 54 (2026-09-30): island doubles and the register-free model
+
+Run `tqft-mult-54-20260930-001244`, 11 of 12 slots, exit 0; exact arithmetic
+only, no F revalidation of the parents, no numerics, no ED. Line 2 closes the
+two loose ends of sessions 51 and 53 on the small side of the Morita moves.
+
+- **The Haagerup double Z(H), exact, and the m = 9 fusion maximum.** From
+  session 49's PROVED Haagerup F (1,259 coordinates, degree 8): theta space 45,
+  tube algebra 171, centre rank 12, all twelve primitive idempotents (splitting
+  over a degree-96 field), exact S and T in Q(zeta_39); dimensions 1, 3 d_r + 1,
+  3 d_r + 2 (four), 3 d_r (six); twists 1 (four), omega, omega^2 and zeta_13^r
+  for r in {2, 5, 6, 7, 8, 11}; half-braidings, ribbon traces, S^2 = C,
+  (S T^-1)^3 = C, Gauss sums and Verlinde all PASSED; of 1,728 fusion
+  coefficients 447 vanish, 1,241 equal 1 and 40 equal 2: **maximum 2**. The
+  known ribbon equivalence Z((Z3 x Z3) + 9) = Z(H) x D(Z3) (GSY Corollary 6.6)
+  transfers this to the fold: the centre fusion maximum at m = 9 is 2, the
+  sequence is m = 2, 3, 4, 9 -> 1, 2, 2, 2, and all 108 dimensions and twists of
+  session 51 are the nine-current products of this rank-12 inventory (PASSED).
+  This is the exact measurement session 51 could not reach on the folded tube
+  algebra, obtained where it is cheap.
+- **The neutral component C_0, PROVED (`verification/0001`), and its double.**
+  The rank-4 trivially graded component of session 53's partner (163 F
+  coordinates) received its own owner receipt; theta 24, tube 48, centre 14,
+  exact S and T in Q(zeta_8), Verlinde maximum 2 (20 twos in 2,744). Its
+  modular data match C(Z2, q) x SU(3)_5^ad with q(1) = i simultaneously in S
+  (196 entries) and T (14 twists), the A2 generator being the declared
+  comparison hypothesis, with the exact dimension identity
+  2 (48 + 32 sqrt 2) = (8 + 4 sqrt 2)^2. So Z(Z4+4) is, at the modular-data
+  level, the Z2 charge-conjugation gauging of the semion times SU(3)_5^ad, the
+  gauging realized by the crossed product C_0 x| Z2 = D'; arXiv:2412.20763's
+  condensation statement is the same fact read downward.
+- **The register-free model of the 28-anyon bulk, PASSED.** The
+  multiplicity-free string-net of D': theta 72, tube 192, centre 28, all
+  idempotents, exact S and T over Q(zeta_32), Verlinde maximum 2 (120 twos in
+  21,952); rank, dimension and twist pairs, duality and fusion histogram match
+  session 46's Z(Z4+4), and the vacuum vector is e0 + e17 + e18 + e24 + 2 e26
+  under session 53's matching with S L = L and T L = L. Hamiltonian
+  H = sum_v (1 - A_v) + sum_p (1 - B_p), B_p = sum_x d_x B_p^x / (16 + 8 sqrt 2)
+  on eight-state edges with no vertex register: 64 loop-fusion identities over
+  331,776 entries, B^2 = B, trace 28; a hexagon with 72 admissible states,
+  41,472 dual-adjoint checks, projector and Hermiticity at 5,184 entries each,
+  1,572,864 vertex-projector checks, exact fixed-boundary face gap 1. Eight
+  edge labels replace five labels plus a four-dimensional R-R-R register; no
+  total Hilbert-space compression is claimed.
+
+Not reached: a fresh simultaneous S relabelling to session 46's historical
+ordering (session 53's transport stands), a measured adjacent-face commutator
+(global commutation rests on the spherical theorem), and the optional A7-even
+comparison. Assessment: the transfer theorem, the Evans-Gannon bound and the
+condensation identification are known; the exact Haagerup-double fusion
+maximum, the PROVED rank-4 category with its exact modular-data match, and the
+explicit register-free model are the line-2 deliverables.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

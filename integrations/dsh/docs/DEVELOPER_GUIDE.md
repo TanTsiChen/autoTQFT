@@ -282,8 +282,10 @@ through the shared complete presented-data profiles: its `run_method` and
 `apply_method` verbs carry role `propose` and write ordinary candidates,
 or return a declared untrusted research report. `validate` uses the shared
 exact owner for a candidate, not a method qualification/revocation workflow.
-Every artifact of a method lives under
-`<run root>/method-experiments/`. Generated code executes only through
+Version source/helpers and experimental outputs live under
+`<run root>/method-experiments/`; method/attempt accounting lives in the worker
+ledger. Emitted categories use the ordinary candidate and proof/evidence
+owners, not a separate method archive. Generated code executes only through
 `autotqft.backends.confined.isolated_python` or the explicitly granted
 `autotqft.backends.julia_process.isolated_julia`; both share one confined process
 lifecycle. `AUTOTQFT_METHOD_EXECUTION` is a launch-owned backend/time/memory/output
@@ -309,7 +311,7 @@ in `worker/ledger.json`; the [method guide](../../../docs/INSTALL_AND_OPERATE.md
 describes retained-parent/report inputs and these public operations.
 The statement selects complete scalar/matrix N/F or N/F/R; successful intake
 does not construct a second expected-coordinate set. Missing-coordinate
-examples remain available for rejected bounded scalar outputs. Full matrix
+examples remain available for incomplete scalar and matrix outputs. Full matrix
 proofs and negative feedback use the existing exact owners. Identity and public
 receiving are not implied. A complete positive proof qualifies its category,
 not an experimental method's domain; unresolved identity is not distinct-category

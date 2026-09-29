@@ -323,9 +323,9 @@ input/result metadata. Preparation or ingestion failure is an
 accounted nonresult; it neither loses earlier attempts nor becomes a category
 refutation. Fresh explicit inputs use new ordinals, including after a failed
 attempt that could not create its directory. This is not attempt resume.
-The directory reads each authorized run's existing index once, not every
-source, statement or validation history. Its availability flag means only that
-the method was not explicitly withdrawn. The same owner exposes a selected
+The method directory reads each authorized run's existing ledger once, without
+opening individual sources/statements or replaying validation. Its availability
+flag means only that the method was not explicitly withdrawn. The same owner exposes a selected
 method's source, helper contents, rationale, lineage, recorded method-stop
 rationale and experiment/validation diagnostics through `read_method`; one
 research-report body can be selected explicitly. This read neither executes

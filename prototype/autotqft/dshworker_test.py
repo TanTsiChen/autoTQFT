@@ -787,6 +787,7 @@ class DshWorkerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root, \
                 patch.object(RETAINED, "retained_roots", return_value=[row]) as retained:
             worker = WORKER.Worker(root, "stacking")
+            self.assertEqual(worker.dispatch("stacking.describe", {})["output_profile"], "complete-N/F-or-N/F/R")
             candidate = worker.dispatch("stacking.propose", {"slots": 1})["candidates"][0]
             self.assertEqual(candidate["outcome"], "proposed")
             retained.assert_called_with(worker, result_ids=None, unavailable=[], include_representation=False)

@@ -664,6 +664,7 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             self.assertEqual(roles["compare_matrix"], "validate")
             self.assertEqual(roles["read_method"], "knowledge")
             described = replies[2]["result"]
+            self.assertEqual(described["output_profile"], "complete-N/F-or-N/F/R")
             self.assertIn("pentagon", described["conventions"])
             self.assertIn("hexagons", described["conventions"])
             self.assertIn("splitting_basis", described["conventions"])

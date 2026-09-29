@@ -20,7 +20,7 @@
  "skill": ".agents/skills/program-stacking/SKILL.md",
  "backends": ["julia_process"],
  "denominator": {"kind": "budget"},
- "output_profile": "matrix-N/F/R",
+ "output_profile": "complete-N/F-or-N/F/R",
  "theorem_dependencies": ["the Deligne tensor product of two braided fusion categories is a braided fusion category whose simple objects are pairs and whose associator and braiding are the products of the factor coordinates", "a full fusion subcategory closed under unit, duals and all tensor summands inherits the parent associator and braiding; every child equation is still checked ordinarily"],
  "constructor_state": "exists"
 }

@@ -1662,3 +1662,50 @@ receiving, implementation of the remaining P1-R plan or M3 readiness. The
 [receiving note](theory-incremental-receiving-2026-09-24.md#p1-r-documentation-clarification--2026-09-28)
 identifies the shared-guidance review without requiring new category proofs,
 model experiments or numerical studies.
+
+## Research interface and retained-output alignment — 2026-09-28
+
+The bounded review on `5b8ea1e2` follows actual method admission, confined
+execution, complete output intake, retained-parent/report selection, feedback
+and authorized reuse. It checks the owning method design, runtime method/free-
+exploration skills, operating instructions, DSH developer/operator guides and
+the actual program descriptions. It is not another whole-repository semantic
+approval or a new scientific study.
+
+The implementation already keeps complete candidates, exact proofs and
+method accounting with their existing owners. No new execution or retention
+defect was identified in this scope. Four presentation discrepancies are
+corrected in place:
+
+- The DSH developer guide no longer places all method artifacts in the
+  experiment directory: source/helpers and experimental outputs live there,
+  while candidate/proof data and ledger accounting use their ordinary owners.
+- Missing-coordinate feedback is documented for both scalar and matrix
+  inputs, not only scalar inputs.
+- Method listing reads each authorized run's ledger once without opening each
+  source or replaying verification. It does not promise that the ledger lacks
+  historical validation rows.
+- Method proposal arguments now describe complete N/F, N/F/R and untrusted
+  report outputs, with `max_rank` required only for categories. Method and
+  stacking manifests use the existing `complete-N/F-or-N/F/R` category-profile
+  value instead of the narrower matrix-N/F/R label. The method's declared
+  statement and advertised `limits.output_profiles` still select its exact
+  category or report output; no new format, validator or execution path is added.
+
+All **17** affected tests pass in **2.242 s**: fourteen method advertisement/
+admission controls, the confined rank-11/max-multiplicity-9 workload report,
+index-only inspection/reuse and ordinary algebraic stacking proposal. They
+cover incomplete scalar/matrix NF/NFR, report nonauthority, malformed/private/
+oversized reports, typed backend failures and no proof replay during reads.
+The rank-11 report counts a supplied fusion tensor's workload; it is not
+complete category verification or new mathematics. Existing full category
+qualifications remain at their recorded sources. No fresh model study,
+independent receiving, numerical implementation or completed DB change occurs.
+An exact syntax-tree comparison finds no execution change after excluding the
+three corrected argument descriptions; the two manifests differ only in their
+existing category-profile field. No schema or mathematical predicate changes.
+
+The only added executable lines are two regression assertions, not a claimed
+contraction. Close this consistency unit without creating an extra method
+archive, compatibility layer or gate. Broader all-owner semantic receiving
+and the joint P1-R plan remain open.

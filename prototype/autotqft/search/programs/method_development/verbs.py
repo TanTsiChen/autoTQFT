@@ -511,9 +511,9 @@ def describe(params, worker, program):
     "type": "object",
     "properties": {
         "name": {"type": "string", "description": "Method name: lowercase words joined by hyphens, new in this run."},
-        "statement": {"type": "object", "description": "The method statement (see describe): subject, assumptions, theorem_dependencies, input_domain{description, parameter_schema}, explicit complete N/F or N/F/R output_profile, intended_benefit, max_rank."},
-        "python_source": {"type": "string", "description": "Python source defining construct(parameters) -> spec@v3 dict; may import autotqft_method_kit."},
-        "julia_source": {"type": "string", "description": "Instead of python_source, when the launch grants julia: source defining construct(parameters) -> complete spec@v3 dict. See describe.native_source_contract."},
+        "statement": {"type": "object", "description": "The method statement (see describe): subject, assumptions, theorem_dependencies, input_domain{description, parameter_schema}, output_profile and intended_benefit. Complete N/F or N/F/R requires max_rank; untrusted-research-report omits it."},
+        "python_source": {"type": "string", "description": "Python source defining construct(parameters) returning the declared JSON output: complete spec@v3 with optional mathematical inputs, or an untrusted research report. May import autotqft_method_kit."},
+        "julia_source": {"type": "string", "description": "Instead of python_source, when the launch grants julia: source defining construct(parameters) returning the declared complete category or research-report JSON output. See describe.native_source_contract."},
         "rationale": {"type": "string", "description": "The scientific question, how the assumptions justify the calculation, and what this method changes or learns from prior research."},
         "predecessor": {"type": "object", "additionalProperties": False,
             "properties": {"method_root": {"type": "string"}, "name": {"type": "string"},

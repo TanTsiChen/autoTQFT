@@ -405,6 +405,10 @@ consequence, or an auxiliary convention; the conditional theorems assert
 nothing about the existence of those data. Development subagents (gpt-6-astra)
 wrote and reviewed packages; the main workflow re-verified each by
 recompilation, forbidden-token grep and `#print axioms`.
+The track was frozen at twenty-seven modules on 2026-09-30 and recorded as a
+showcase milestone of the formal-verification workflow (user decision);
+further Lean packages are not planned, and the unformalized items above stay
+listed as boundaries.
 
 ### Repository contraction and scientific evidence
 

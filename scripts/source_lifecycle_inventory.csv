@@ -401,6 +401,7 @@ prototype/lean_budget/EvenBudget.lean,claim-scoped
 prototype/lean_budget/FPDimExists.lean,claim-scoped
 prototype/lean_budget/FibonacciIndicator.lean,claim-scoped
 prototype/lean_budget/FusionSubring.lean,claim-scoped
+prototype/lean_budget/GaloisAverage.lean,claim-scoped
 prototype/lean_budget/GaloisExchange.lean,claim-scoped
 prototype/lean_budget/MomentBound.lean,claim-scoped
 prototype/lean_budget/MomentDuality.lean,claim-scoped

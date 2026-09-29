@@ -1741,6 +1741,9 @@ indicators and the induced unit do not), with the divisibility `N ∣ κ` of
 Lemma 4.3 as a prerequisite or an explicit hypothesis of the `CentreDataEven`
 construction; (4) Dong–Schopieray Lemma 4.3 itself. Universal MB remains an open
 conjecture; no item here mints a categorical exclusion by itself.
+Frozen 2026-09-30: the twenty-seven-module state (report §11) is the recorded
+milestone of this track; the boundaries above remain open and are not
+scheduled unless a later decision reopens the track.
 
 ### P1-R — physical repository focus and usability
 

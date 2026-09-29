@@ -1804,6 +1804,18 @@ and `#print axioms`.
   ledger names its three exceptions, and the audit covers the listed
   declarations rather than every definition.
 
+- **Fourteenth round (2026-09-30).** `GaloisAverage.lean` (delegated to
+  gpt-6-astra, re-verified): the Galois average over an intermediate field F
+  of a number field L (Tr_{L/F}/[L:F]) is F-linear, fixes F, and its trace
+  to Q agrees with the full normalized trace; for a primitive m-th root of
+  unity this is mu(m)/phi(m), so for a quadratic F with a trace-zero basis
+  element the rational coordinate of the average of any root of unity is
+  mu(m)/phi(m), independently of F. This is the rational part of the
+  coordinate formula behind the certificates; the sqrt(s)-coordinate (Gauss
+  sums), the tail bound and the per-ring checks remain on paper.
+  Twenty-seven modules; 305 audited declarations (302 on the three standard
+  axioms, three on fewer).
+
 
 ## The multiplicity budget conjecture (2026-09-28)
 

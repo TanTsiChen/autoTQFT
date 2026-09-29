@@ -3037,6 +3037,57 @@ inventory from the register-9 route and a 27-sector, 243-entry agreement
 with the register-free route. Durable ledger: `register-nine-final-ledger`
 v1, report v0001/0001.
 
+## Session 65 (2026-09-30): the first partial register removal, PROVED
+
+Run `tqft-mult-65-20260930-043612`, eleven executions, exit 0; largest
+execution 27 s, peak 0.27 GB; exact arithmetic only. The proof step of
+session 63's square-free law at n = 8, h = 2, with the prediction
+registered before the partner was computed (right modules 6, partner rank
+12, maximal multiplicity 2).
+
+- **The parent, PROVED.** The near-group Z2 x Z4 + 8 with bicharacter
+  chi((a, b), (c, e)) = (-1)^{ac} i^{be}, rank 9, one non-invertible R of
+  dimension d = 4 + 2 sqrt 6, multiplicity 8, 7,698 F coordinates over the
+  tower Q(zeta_24)(v, w); exact replay of 162 source equations, 929
+  unitarity blocks and 635,501 pentagon entries; owner receipt
+  `verification/0001`, outcome PROVED. The campaign's first even non-square
+  near-group.
+- **The unique isotropic subgroup.** Of the three elements of order two,
+  only (0, 2) has chi(g, g) = 1 ((1, 0) and (1, 2) have -1), so H = {0,
+  (0, 2)} is the only isotropic order-2 subgroup; the restricted 3-cocycle
+  is identically 1, A = 1 + (0, 2) with group multiplication and the
+  separability section s(e_t) = (1/2) sum_h e_h x e_{t-h}. Six simple
+  right modules: the four cosets and the two character summands r_0, r_1
+  of R x A, underlying dimensions 2, 2, 2, 2, d, d; internal Homs [m_x,
+  m_y] = sum_h (y - x + h), [m_x, r_s] = R, [r_s, r_t] = sum_{b = s + t} g
+  + 4 R.
+- **The partner, PROVED.** Rank 12: eight invertibles P_abc forming a group
+  of order 8 and four simples X_lr of dimension 2 + sqrt 6, ring P_abc X_lr
+  = X_{l+c, r+b}, X_lr P_abc = X_{l+b, r+c} (non-commutative), X_lr X_st =
+  sum_a P_{a, r+s, l+t} + 2 sum_{u+v = 1+l+r+s+t} X_uv, all 144 products
+  checked: **maximal multiplicity 2 = 8/2^2**, as predicted. Complete
+  balanced recoupling: 15,811 F coordinates with 89 distinct values of
+  literal degree at most 8, 1,280,657 pentagon entries replayed; owner
+  receipt `verification/0002`, outcome PROVED.
+- **The bulk record.** Tube research on the near-group: theta space 152,
+  tube dimension 336, centre dimension 88 (commutator rank 64 on 152
+  unknowns, 25,344 compatible products), the n (n + 3) count. Only the
+  subgroup vacuum corner was split (C^8 + M_2(C)); the partner's vacuum
+  vector transported into it, L_H = a_0 + b_0 + a_2 + b_2 + 2 c_{0,2} +
+  c_{0,4} + c_{0,6} + c_{2,4} + c_{2,6} (a_g, b_g, c_{g,k} underlying g,
+  g + R, g + k + R), has squared norm 12, parent overlap 6 and twist-one
+  support. No full centre, S or T.
+
+Result: the first PROVED intermediate-multiplicity Morita partner in the
+campaign, a register of dimension 8 reduced to 2 while the edge labels grow
+from 9 to 12; the floor of Z(Z2 x Z4 + 8) is now in [1, 2], with the
+square-free law predicting exactly 2. Refined heuristic recorded by the
+session: verified isotropic subgroup algebras with measured balanced
+action sectors, not arithmetic divisibility alone. Sharpest construction
+test named: n = 12 with Z2 x Z6 (predicted partner rank 16, overlap 8,
+multiplicity 3). Durable report: `partial-removal-report` v3, report
+v0003/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

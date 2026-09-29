@@ -532,8 +532,12 @@ law (the floor of a near-group double is the square-free part of n) with
 its predictions on file, found the even-order modular data absent from the
 literature, and built the near-group Z2 x Z4 + 8 exactly (rank 9,
 multiplicity 8, 7,698 F, 635,501 pentagon entries replayed) without
-reaching validation; the predicted partial register removal at n = 8 is
-untested. Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
+reaching validation; session 65 (line 1) then validated it (verification/0001,
+PROVED) and its Morita partner through the unique isotropic order-2
+subgroup (rank 12, maximal multiplicity 2, 15,811 F, verification/0002,
+PROVED): the first partial register removal, 8 to 2, exactly as the law
+predicted before the computation; the bulk has centre dimension 88 and its
+floor is in [1, 2]. Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch
 identities on 45 states with projector rank 1 and face gap 1, the register-9

@@ -2944,6 +2944,55 @@ by the session: B2 x D(Z2 x Z2) (rank 160, support 42, affine dimension 9,
 preflighted). Durable report: `stacking-law-research-report` v1, report
 v0001/0001.
 
+## Session 63 (2026-09-30): the square-free law, and an exact Z2 x Z4 + 8 near-group
+
+Run `tqft-mult-63-20260930-034314`, fourteen executions in all fourteen
+slots, exit 0; largest execution 781 s (a Groebner solve at the operating
+guard), peak 0.15 GB. The guess (the square-free law): the register n of
+the near-group G + n is the junction space of a G-graded gauge structure,
+the Morita move through the subgroup algebra of H <= G of order h divides
+it by h^2, so the floor of Z(G + n) is the square-free part of n whenever
+the needed subgroups exist. Predictions frozen before any computation:
+floor 2 at n = 8, 3 at n = 12, 1 at n = 16, the first two being partial
+register removals, which no campaign case had shown.
+
+- **The even modular-data gate is a literature gap.** Evans-Gannon's
+  closed-form modular data (their Section 4.4) covers odd n only; for even
+  order they write that the data "will be provided elsewhere". No chart was
+  admitted at n = 8, 12 or 16, so the conditional floors, supports and
+  vector counts are uncomputed, not zero, and all three predictions remain
+  untested globally.
+- **The subgroup audit, exact and conditional on an actual positive
+  near-group in the standard gauge.** For an ISOTROPIC subgroup H of order
+  h (isotropy for the near-group's bicharacter, not merely the order, is
+  what the move needs), the partner has rank n + h^2 and the vacuum overlap
+  is the right-module rank n/h + h, not h: (n, h) = (8, 2): rank 12,
+  overlap 6, floor interval [1, 4]; (12, 2): rank 16, overlap 8, [1, 6];
+  (16, 4): rank 32, overlap 8, [1, 4]. Among the 32 labelled nondegenerate
+  bicharacters on Z4 x Z4, 14 have no cyclic isotropic subgroup of order 4
+  although all admit the non-cyclic 2G, so the n = 16 test must first
+  identify the actual source class. A4 and D6 are outside the abelian
+  Cuntz construction.
+- **The order-eight construction, exact but not validated.** Twelve source
+  charts each for Z8 and Z2 x Z4 over Q(zeta_48): four Z8 quadratic
+  branches unresolved (FGLM at the guard), two Z2 x Z4 branches surviving;
+  the near-group Z2 x Z4 + 8 reconstructed with the bicharacter
+  chi((a, b), (c, e)) = (-1)^{ac} i^{be}: rank 9, multiplicity 8, d = 4 +
+  2 sqrt 6, 7,698 complete F coordinates with 75 distinct values, base field
+  Q(zeta_24) of degree 8 with source/F extension bounds 16/32; internal
+  exact replay of 162 source checks, 257 Cuntz relations, 929 unitarity
+  blocks and 635,501 pentagon entries. The slots ran out before candidate
+  emission, so there is no validate call and no receipt; the subgroup
+  partner's ring, maximum and F are uncomputed.
+
+Refined conjecture recorded by the session: for a compatible isotropic H,
+N_max(C_H) = n/h^2, with equality to the floor of the whole Morita class a
+separate, stronger claim. Next: two to four executions to emit and validate
+the Z2 x Z4 + 8 tower from its retained checkpoint
+(`even-eight-cuntz-checkpoint` v2, report v0002/0001), then the isotropic
+Z2 partner. At n = 16 the parent needs 94,370 F coordinates with a
+272-dimensional largest register block.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

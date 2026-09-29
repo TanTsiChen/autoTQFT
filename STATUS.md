@@ -969,8 +969,14 @@ the complete retained toric-code study, create 12 quantity comparisons and end
 with a scoped positive interpretation plus `complete_episode`, keeping the
 candidate unchanged. No new solve, measurement, initial construction or phase
 admission is claimed. The corrected common gate passes at `fbd497fd`; the
-scientific runtime is unchanged. The numerical owner's remaining strict-release
-obligations stay open.
+scientific runtime is unchanged. The subsequent
+[interpretation and execution receiving](docs/reports/fullchain-numerical-interpretation-receiving-2026-09-29.md)
+integrates numerical `9412ece8` at `9ad591df`: optional physical modular
+interpretations, workspace/count clarifications and existing execution-owner
+corrections pass 276 Python and 44 DSH/Worker controls plus TypeScript compilation.
+Selected draft instructions distinguish intrinsic-order support, original-target
+compatibility and TQFT identification. P0 next-question/pause/navigation work
+and the numerical owner's remaining strict-release obligations stay open.
 
 The earlier PR #41/#42 published baseline is `cc8cf0a6`.
 The [publication and E2E review](docs/reports/fullchain-publication-baseline-2026-09-16.md)

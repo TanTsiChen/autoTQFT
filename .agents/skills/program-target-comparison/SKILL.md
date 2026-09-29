@@ -12,9 +12,15 @@ original binding; `member_keys` and `element_count` expose the selected structur
 of `json_path`. The ordered `selections` preserve each value's binding, text
 and `next_offset`; page limits apply per value. Continue individual values
 through ordinary `json_path` reads. Any missing path refuses the whole request.
-Follow pagination for the selected value or complete text. Read the complete target input, its separate physical
-interpretation when supplied, original model/source, original numerical analysis,
-all attempted-run outcomes and relevant numerical evidence. The handoff maps
+Follow pagination for the selected value or complete text. Establish the target's
+completeness type, proof scope and conventions; read its separate physical
+interpretation when supplied and the original category coordinates needed for
+each comparison. Complete N/F supplies no braiding. Keep the full presentation
+accessible, but do not load every F/R entry into context or repeat upstream
+coherence verification merely to compare a justified physical prediction.
+Read the original model/source, original numerical analysis, all attempted-run
+outcomes and relevant numerical evidence. Selected target reads do not permit
+omitting failed attempts or required measurement prerequisites. The handoff maps
 original references to accessible resources. Paths inside data are not file
 permissions. Additional reviews and comparator records retain their own scope.
 Measurements can reference their original spectral evidence rather than repeat

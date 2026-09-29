@@ -3,11 +3,13 @@
 **Audience:** knowledge-base, storage and integrity contributors
 **Status:** draft future design; no write protocol has been released
 
-> Operative mechanism of record: ADR 0014/0015 (canonical git-text ledger +
-> derived uncommitted index; envelope/payload evolution) and the running
-> `kb-entry@v1` intent-event-first, plan-then-commit, idempotent ingestion
-> (`docs/design/ring-pipeline.md`). This document is the invariant sketch for
-> the genesis-era ledger, not the KB design of record.
+Current research retains complete proof and category results directly through
+their [scientific owners](ARCHITECTURE.md#one-complete-category-through-the-actual-owners).
+The old `kb-entry` ingestion/index stack is retired; the
+[debug KB](../kb/README.md) preserves its original data and dispositions, not a
+live writer. ADRs 0014/0015 and the later normalized-claim decisions preserve
+their accepted product requirements at their stated scope. This draft does not
+reactivate their retired implementations.
 
 Implementation checkpoints for earlier transaction, causal-product, and
 comparison candidates are historical evidence, not authority for this
@@ -21,6 +23,29 @@ by satisfying a subset of the future invariants below.
 Scope: durable ingestion, concurrency, ordering, publication, recovery, and
 preservation of the autoTQFT knowledge base
 
+For the current theory chain, use the existing boundaries:
+
+- `verification.closed_object.persist_closed_execution` retains one complete
+  execution and publishes its receipt last; `reopen_closed_execution` checks
+  the recorded closure without running today's verifier or producer.
+- `evidence.finite_symmetry` retains a complete positive category, its actual
+  construction information and identity scope, using its existing staged
+  publication and public reader. Complete proofs with unresolved identity
+  remain usable without inventing a category identity.
+- `evidence.scalar_batch` retains a complete solver return, including its
+  occurrence denominator and witnesses, before selection. It is not a category
+  validity or coverage verdict.
+
+These distinct scientific responsibilities do not require a common
+`WriteIntent`, admission-envelope service, global ledger, signature system or
+task registry. The field lists and protocol below are unselected product
+designs, not instructions to wrap the current owners. Current schema and byte
+bindings remain authoritative for their actual formats. The
+[first matrix release](ROADMAP.md#first-matrix-research-release) and
+[retention policy](INSTALL_AND_OPERATE.md#close-completed-work-without-retaining-every-working-copy)
+do not require every temporary output, source checkout or historical protocol
+to be preserved indefinitely.
+
 References below to privacy admission describe a possible future artifact or
 database boundary. They do not extend the repository scanner, whose narrow
 scope is owned by
@@ -28,10 +53,11 @@ scope is owned by
 
 ## 1. Purpose
 
-This document defines implementation-neutral guarantees for every authoritative
-write. It does not choose a database, object store, queue, hash algorithm, or
-transaction engine. An implementation MAY distribute these roles physically,
-but it MUST preserve the logical guarantees below.
+This document explores guarantees for a future authoritative product writer.
+It does not choose a database, object store, queue, hash algorithm or transaction
+engine. At a selected product increment, preserve the applicable scientific
+and durability guarantees through the simplest adequate implementation;
+the proposed control records are not separately required software layers.
 
 The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are
 design intent in this draft. They are binding only where a committed validator,
@@ -413,7 +439,17 @@ losing the source cannot be repaired from a lossy projection.
 
 ## 7. Canonical bytes and content hashing
 
-An artifact digest MUST be computed over a domain-separated canonical envelope:
+Current formats have explicit, different byte contracts. For example,
+`evidence.reference.build` binds the payload's byte count and SHA-256 along with
+its schema and ID; `verification.receipt` and retained category results define
+their own domain-separated document identities. Do not replace these bindings
+with the proposed generic formula below, add current-source/version locks or
+remint completed results to match a design document. A byte address is not a
+proof or mathematical identity; repeated validation inside one checked operation
+needs a concrete scientific or mutable-input reason.
+
+For a future artifact format that explicitly adopts this proposal, its digest
+would be computed over a domain-separated canonical envelope:
 
 ```text
 artifact-type identifier and version
@@ -507,11 +543,16 @@ Recovery behavior is phase-specific:
 - **Revalidation execution failure:** record its run status and retry policy. It
   is not a contradiction or refutation unless a completed run supplies valid
   contrary evidence.
-- **Cold restart or resume:** reconstruct authority, task identity,
+- **Future product task restart:** reconstruct authority, task identity,
   permissions, completed outputs, and remaining obligations from durable typed
   records. Discard or quarantine stale process-local objectives, session
   summaries, scratch state, and incompatible checkpoints. A resumed task cannot
   publish until its input and policy identities are revalidated.
+
+This proposed product-task protocol does not govern ordinary completed-category
+reads. Current computation resume is limited to the separately documented
+whole validated attempt units; it cannot invalidate or rewrite a completed DB
+merely because source or environment has changed.
 
 Materialized views, search indexes, queues, and reports are disposable
 projections. They MAY be rebuilt after failure and MUST NOT be used to reconstruct

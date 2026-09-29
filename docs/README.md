@@ -10,6 +10,7 @@ It is not a second status page.
 | What is true now? | [Project status](../STATUS.md) |
 | What happens next, and in what order? | [Roadmap](ROADMAP.md) |
 | What must the first theory research release actually deliver? | [Matrix research scope and acceptance](ROADMAP.md#first-matrix-research-release) |
+| What does P1-R improve, and how is it accepted? | [Research-supporting refactoring](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research) and [P1-R acceptance](ROADMAP.md#p1-r--physical-repository-focus-and-usability) |
 | Which modules own the live scientific path? | [Architecture](ARCHITECTURE.md) |
 | What scientific problem is the project solving? | [Science overview](SCIENCE_OVERVIEW.md) |
 | How is the repository installed and operated? | [Install and operate](INSTALL_AND_OPERATE.md) |
@@ -36,8 +37,8 @@ baseline. Inclusion is not semantic approval; current review policy remains in
   independent checks.
 - [Verifier trust, release, and incidents](VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md):
   verifier qualification and failure handling.
-- [Write protocol and integrity](WRITE_PROTOCOL_AND_INTEGRITY.md): immutable
-  artifact and writer rules.
+- [Write protocol and integrity](WRITE_PROTOCOL_AND_INTEGRITY.md): current
+  retained-evidence boundaries and a separate future product-writer design.
 - [Scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md) and
   [reference index](SCIENTIFIC_REFERENCES.md): citation and convention control.
 
@@ -156,8 +157,8 @@ or execution history.
   conjugation, state phases and compound projection, with a generated view.
 - [Candidate search design](CANDIDATE_SEARCH_DESIGN.md): method-labelled
   proposal, exact completion, validation, and yield comparison.
-- [Theory execution plan](design/theory-development-execution-plan.md): the
-  concrete scientific development sequence behind the roadmap.
+- [Theory execution boundaries](design/theory-development-execution-plan.md):
+  implementation and qualification rules; the roadmap owns execution order.
 - [Symmetry-native proposal lane](design/symmetry-native-proposal-lane.md):
   symmetry-coordinate construction.
 - [Bounded-enumeration pipeline](design/ring-pipeline.md): finite based-ring

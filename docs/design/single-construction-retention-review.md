@@ -4,11 +4,15 @@ This is the current design and receiving brief for one P1-R responsibility
 replacement. It is not an archive framework, release gate or claim that
 whole-repository P1-R is complete.
 
-**Receiving status:** full-chain accepted the single-construction direction in
-PR #67, not the later complete implementation. The current local candidate also
-removes descriptive stratum/ruleset machinery and the old-format reader. Those
-changes require actual joined-source consumer acceptance. Theory delivery,
-receiver acceptance and publication remain separate.
+**Receiving status:** the implemented replacement, including retirement of
+descriptive stratum/ruleset machinery and the old-format reader, was independently
+received and published in PR #72. The [receiving record](../reports/theory-batched-receiving-2026-09-24.md#cd-complete-data-and-reusable-research-interfaces)
+and [publication closeout](../reports/theory-incremental-receiving-2026-09-24.md#pr-70-72-main-closeout)
+record the actual scope and final head. Subsequent complete-input and
+constructor-independent reader changes through `ab5a9a7b` are locally received
+at `95917577`; their [separate return](../reports/theory-increment-receiving-2026-09-26.md)
+does not itself establish publication. These completed duties are not pending
+design approval or a reason to repeat unchanged construction/proof studies.
 
 The [original decision](https://github.com/TanTsiChen/autoTQFT/pull/67),
 [first implementation qualification](../reports/theory-search-campaign-review-2026-09-22.md#single-construction-replacement-and-formula-qualification)
@@ -80,6 +84,19 @@ by falling into the bare-proof path. Generated-method feedback and selected
 matrix parents must retain their candidate/proof/profile joins. Optional
 unavailable diagnostics are not a category failure.
 
+Selected category inputs for generated methods use the existing complete-output
+shape: `spec` plus available recorded `splitting_basis`,
+`coefficient_coordinates` and `near_group_source`. Missing material is not
+reconstructed. Full results may supply an already recorded construction
+splitting basis even when their proof used generic pentagons; explicit proof
+inputs take precedence, and a near-group source is not combined with a basis.
+The original proof-input binding is unchanged. Recording auxiliary inputs
+alone does not certify their claims:
+fresh outputs must check their own premises and full category, including when
+the parent's ordinary proof did not use a supplied reduction. See the
+[method-input delivery](../reports/theory-incremental-receiving-2026-09-24.md#retained-mathematical-method-inputs--2026-09-26)
+for its qualification and separate receiving boundary.
+
 Keep construction groups, invertible objects, universal grading, exact
 splitting bases and double-braiding data at their distinct scopes. They do not
 automatically specify a categorical action, microscopic symmetry, positive
@@ -99,8 +116,9 @@ Old prepared tasks remain original evidence on their producing implementation.
 A current task for converted data is prepared and checked explicitly, not
 silently reminted as though its original resources had changed. The
 [one-format qualification](../reports/theory-contract-redundancy-audit-2026-09-23.md#one-current-storage-format)
-records the local conversion controls. Receiver review must cover this actual
-boundary; PR #67's earlier direction approval does not certify it.
+records the conversion controls; the later receiving above covers the actual
+consumer boundary. New format changes still need their own affected consumer
+checks, not automatic inheritance from that acceptance.
 
 ## Qualification and receiving
 
@@ -131,7 +149,7 @@ Full-chain records the actual accepting combined commit and consumer results.
 Numerical requalification is needed only if its physical inputs or
 interpretation change. Follow the
 [public-contract evolution boundary](../FULLCHAIN_PARALLEL_WORK.md#public-contract-evolution)
-and the [incremental handoff](../reports/theory-search-campaign-review-2026-09-22.md#incremental-theory-receiving-handoff);
+and the [current incremental handoff](../reports/theory-incremental-receiving-2026-09-24.md);
 do not infer acceptance from a sender test, an earlier matrix delivery or a
-moving worktree. Independent scientific work continues while receiving is
-pending.
+moving worktree. Only changes beyond the recorded accepting cutoff need new
+receiving; independent scientific work need not wait for that integration.

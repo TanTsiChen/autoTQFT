@@ -11,11 +11,12 @@ Finite decimal F/R/pivotal values remain source tokens rather than exact
 algebraic values or source-correctness evidence, and an absent optional
 hexagon member remains absence rather than a negative scientific assertion.
 
-Pinned official repository history independently establishes that the table's
-current T/F tokens descend from True/False Boolean cells.  Replay therefore
-keeps T as a positive existential, represents F as the source's negative
-Boolean assertion, and keeps blank as source-field absence.  The history gives
-F the source's nonexistence claim, but grants no theorem/proof/truth authority.
+The reviewed official source history is recorded in
+sources/anyonwiki_native_claim_semantics_v1_candidate.json: current T/F tokens
+descend from True/False Boolean cells. This separate parser implements that
+interpretation directly: T is a positive existential, F the source's negative
+Boolean assertion, and blank absence. It checks bound source bytes, not a
+runtime history/policy protocol. F has no theorem/proof/truth authority.
 `source_assertion` is True, False or None for the source assertion or absence;
 listed blank property cells are None, never a negative. Aggregate support has
 implicit multiplicity one; numeric symbol bytes are finite-decimal tokens and
@@ -29,29 +30,13 @@ import io
 import os
 import posixpath
 import re
-import subprocess
 import zipfile
-
-import jsonschema
 
 from autotqft.evidence import exact_json as CI
 import source_universe as SOURCE
 
 
-SEMANTIC_SCHEMA = "anyonwiki-native-claim-semantics@v1-candidate"
-SEMANTIC_AUTHORITY = (
-    "candidate_source_semantics_only_no_released_authentication_authority_"
-    "no_category_reference_no_novelty_no_mapping_no_writer_no_product")
 AUTHORITY = "source_projection_only_no_validity_reproduction_mapping_error_or_admission"
-
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_REPO = os.path.dirname(_HERE)
-SEMANTIC_SCHEMA_PATH = os.path.join(
-    _HERE, "schemas",
-    "anyonwiki_native_claim_semantics_v1_candidate.schema.json")
-DEFAULT_SEMANTIC_PROFILE_PATH = os.path.join(
-    _REPO, "sources",
-    "anyonwiki_native_claim_semantics_v1_candidate.json")
 
 _RING_RECORD = re.compile(
     r"^anyonwiki:based-ring:(FR_[0-9]+_[0-9]+_[0-9]+_[0-9]+)$")
@@ -73,23 +58,9 @@ _FINAL_FIVE_CELLS = re.compile(
 _DECIMAL_TOKEN = re.compile(
     r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 _NONSPACE_TOKEN = re.compile(r"\S+")
-_AGGREGATE_SEMANTIC_TEXT = (
-    "All numeric solutions of the pentagon and hexagon equations",
-    "files can be found for the pentagon, hexagon, and pivotal structures",
-    "the last two to the real and imaginary parts of the corresponding "
-    "F-symbol",
-    "A similar convention is used for the solutions to the hexagon and "
-    "pivotal equations",
-)
-
 _RING_COLUMNS = ("FC", "PFC", "UFC", "BFC", "MFC")
 _CATEGORY_PROPERTIES = (
     "braided", "unitary", "spherical", "ribbon", "modular")
-_SEMANTIC_PATHS = {
-    "ring_list": "pages/Lists/losmffr.md",
-    "category_list": "pages/Lists/losmffc.md",
-    "s_matrix_concept": "pages/Concepts/S-Matrix.md",
-}
 
 
 class AnyonWikiNativeClaimIndependentRejected(ValueError):
@@ -98,7 +69,7 @@ class AnyonWikiNativeClaimIndependentRejected(ValueError):
 
 class AnyonWikiNativeClaimIndependentOperationalUnavailable(
         AnyonWikiNativeClaimIndependentRejected):
-    """Required local source/history bytes are unavailable; no error verdict."""
+    """Required local source bytes are unavailable; no error verdict."""
 
 
 def _read(path):
@@ -108,14 +79,6 @@ def _read(path):
 
 def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
-
-
-def _exact_json(raw, label):
-    try:
-        return CI.loads_exact_json(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError) as exc:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            label + " is not exact JSON") from exc
 
 
 def _resolve_root(configured):
@@ -128,275 +91,6 @@ def _resolve_root(configured):
             return os.path.realpath(candidate)
     raise AnyonWikiNativeClaimIndependentOperationalUnavailable(
         "cannot resolve the AnyonWiki root")
-
-
-def _git_head(root):
-    completed = subprocess.run(
-        ["git", "-C", root, "rev-parse", "HEAD"], capture_output=True,
-        text=True, check=False, timeout=30)
-    oid = completed.stdout.strip().lower()
-    if (
-            completed.returncode != 0 or
-            re.fullmatch(r"[0-9a-f]{40,64}", oid) is None):
-        raise AnyonWikiNativeClaimIndependentOperationalUnavailable(
-            "cannot authenticate the AnyonWiki git commit")
-    return oid
-
-
-def _run_git(root, arguments, label):
-    result = subprocess.run(
-        ["git", "-C", root] + list(arguments), capture_output=True,
-        check=False, timeout=30)
-    if result.returncode:
-        raise AnyonWikiNativeClaimIndependentOperationalUnavailable(
-            "official source history is unavailable at " + label)
-    return result.stdout
-
-
-def _object_digest(kind, raw):
-    prefix = kind.encode("ascii") + b" " + str(len(raw)).encode("ascii") + b"\0"
-    return hashlib.sha1(prefix + raw).hexdigest()
-
-
-def _history_object(root, kind, expected, label):
-    raw = _run_git(root, ("cat-file", kind, expected["oid"]), label)
-    observed = (_object_digest(kind, raw), len(raw), _sha256(raw))
-    wanted = (expected["oid"], expected["byte_count"], expected["sha256"])
-    if observed != wanted:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "official source history object mismatch at " + label)
-    return raw
-
-
-def _history_oid(root, expression, label):
-    raw = _run_git(root, ("rev-parse", expression), label)
-    try:
-        value = raw.decode("ascii").strip().lower()
-    except UnicodeDecodeError as exc:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "history OID is not ASCII at " + label) from exc
-    if re.fullmatch(r"[0-9a-f]{40}", value) is None:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "history OID is malformed at " + label)
-    return value
-
-
-def _independent_history_transition(root, current_oid, path, protocol, row):
-    commit = row["commit_oid"]
-    parent = row["parent_oid"]
-    if row["commit_object"]["oid"] != commit:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "history commit OID is not self-consistent")
-    commit_bytes = _history_object(
-        root, "commit", row["commit_object"], row["role"] + " commit")
-    if _history_oid(root, commit + "^", "commit parent") != parent:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "history parent relation changed")
-    pieces = commit_bytes.split(b"\n\n", 1)
-    if len(pieces) != 2:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "history commit message has no exact boundary")
-    message_bytes = pieces[1]
-    if message_bytes.endswith(b"\n"):
-        message_bytes = message_bytes[:-1]
-    try:
-        message = message_bytes.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "history commit message is not UTF-8") from exc
-    if message != row["commit_message"]:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "history commit message changed")
-
-    before_oid = _history_oid(root, parent + ":" + path, "parent path")
-    after_oid = _history_oid(root, commit + ":" + path, "commit path")
-    if (
-            before_oid != row["before_blob"]["oid"] or
-            after_oid != row["after_blob"]["oid"]):
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "history tree-to-blob relation changed")
-    before = _history_object(
-        root, "blob", row["before_blob"], row["role"] + " before blob")
-    after = _history_object(
-        root, "blob", row["after_blob"], row["role"] + " after blob")
-
-    if protocol != "git-diff-no-ext-no-textconv-binary-full-index-no-renames@v1":
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "unknown history diff protocol")
-    patch = _run_git(root, (
-        "-c", "core.abbrev=40", "-c", "color.ui=false", "diff",
-        "--no-ext-diff", "--no-textconv", "--binary", "--full-index",
-        "--no-renames", parent, commit, "--", path), "transition diff")
-    if (len(patch), _sha256(patch)) != (
-            row["diff"]["byte_count"], row["diff"]["sha256"]):
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "history diff bytes changed")
-    names = _run_git(root, (
-        "diff-tree", "--no-commit-id", "--name-only", "--no-renames",
-        "-r", commit), "transition path inventory")
-    try:
-        changed_paths = names.decode("utf-8").splitlines()
-    except UnicodeDecodeError as exc:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "history path inventory is not UTF-8") from exc
-    if changed_paths != [path]:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "history transition is not isolated to the ring table")
-    ancestry = subprocess.run(
-        ["git", "-C", root, "merge-base", "--is-ancestor", commit,
-         current_oid], capture_output=True, check=False, timeout=30)
-    if ancestry.returncode not in (0, 1):
-        raise AnyonWikiNativeClaimIndependentOperationalUnavailable(
-            "official source transition ancestry is unavailable")
-    if ancestry.returncode == 1:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "history transition is not in the current source ancestry")
-
-    change = row["transformation"]
-    if change["kind"] == "whole_blob_token_substitution":
-        reconstructed = before
-        for replacement in change["replacements"]:
-            old = replacement["before"].encode("utf-8")
-            new = replacement["after"].encode("utf-8")
-            if reconstructed.count(old) != replacement["count"]:
-                raise AnyonWikiNativeClaimIndependentRejected(
-                    "history substitution multiplicity changed")
-            reconstructed = reconstructed.replace(old, new)
-        if reconstructed != after:
-            raise AnyonWikiNativeClaimIndependentRejected(
-                "history substitution does not reconstruct the child blob")
-        return
-
-    if change["kind"] != "single_ring_status_cell_replacement":
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "history transformation kind is outside the contract")
-    left = before.splitlines(keepends=True)
-    right = after.splitlines(keepends=True)
-    marker = change["target_row_marker"].encode("utf-8")
-    left_targets = [index for index, line in enumerate(left) if marker in line]
-    right_targets = [index for index, line in enumerate(right) if marker in line]
-    if len(left) != len(right):
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "explicit-F transition changed the line inventory")
-    different = [index for index in range(len(left)) if left[index] != right[index]]
-    if left_targets != right_targets or len(left_targets) != 1 or different != left_targets:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "explicit-F transition is not a unique-row edit")
-    target = left_targets[0]
-    try:
-        old_cells = _final_five(left[target].decode("utf-8"), "old history row")
-        new_cells = _final_five(right[target].decode("utf-8"), "new history row")
-    except UnicodeDecodeError as exc:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "explicit-F history row is not UTF-8") from exc
-    position = _RING_COLUMNS.index(change["column"])
-    old_others = old_cells[:position] + old_cells[position + 1:]
-    new_others = new_cells[:position] + new_cells[position + 1:]
-    if (
-            old_cells[position] != change["before_token"] or
-            new_cells[position] != change["after_token"] or
-            old_others != new_others):
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "explicit-F history cell edit differs from its binding")
-    for count_key, blob in (
-            ("token_counts_before", before), ("token_counts_after", after)):
-        expected_counts = change[count_key]
-        if [item["token"] for item in expected_counts] != ["True", "False", "?"]:
-            raise AnyonWikiNativeClaimIndependentRejected(
-                "explicit-F history count keys changed")
-        observed_counts = [
-            blob.count(item["token"].encode("utf-8"))
-            for item in expected_counts]
-        if observed_counts != [item["count"] for item in expected_counts]:
-            raise AnyonWikiNativeClaimIndependentRejected(
-                "explicit-F history token counts changed")
-
-
-def _independent_history(root, semantic):
-    evidence = semantic["ring_status_history_evidence"]
-    by_role = {item["role"]: item for item in evidence["transitions"]}
-    if len(by_role) != 3:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "history transition role inventory is not unique")
-    for row in evidence["transitions"]:
-        _independent_history_transition(
-            root, semantic["source_commit_oid"], evidence["path"],
-            evidence["diff_protocol"], row)
-    for requirement in evidence["required_transition_ancestry"]:
-        ancestor = by_role[requirement["ancestor_role"]]["commit_oid"]
-        descendant = by_role[requirement["descendant_role"]]["commit_oid"]
-        result = subprocess.run(
-            ["git", "-C", root, "merge-base", "--is-ancestor", ancestor,
-             descendant], capture_output=True, check=False, timeout=30)
-        if result.returncode not in (0, 1):
-            raise AnyonWikiNativeClaimIndependentOperationalUnavailable(
-                "history token-transition ancestry is unavailable")
-        if result.returncode == 1:
-            raise AnyonWikiNativeClaimIndependentRejected(
-                "history token-transition ancestry changed")
-
-
-def _semantic_profile(root, path):
-    raw = _read(path)
-    document = _exact_json(raw, "AnyonWiki semantic profile")
-    schema_raw = _read(SEMANTIC_SCHEMA_PATH)
-    schema = _exact_json(schema_raw, "AnyonWiki semantic schema")
-    try:
-        jsonschema.Draft202012Validator(schema).validate(document)
-    except (jsonschema.ValidationError, jsonschema.SchemaError) as exc:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "AnyonWiki semantic profile failed its schema") from exc
-    if (
-            document["schema"] != SEMANTIC_SCHEMA or
-            document["authority"] != SEMANTIC_AUTHORITY or
-            document["source_id"] != "anyonwiki" or
-            {role: value["path"]
-             for role, value in document["source_documents"].items()}
-            != _SEMANTIC_PATHS or
-            [row["column"] for row in
-             document["ring_categorifiability_status_table"]["columns"]]
-            != list(_RING_COLUMNS) or
-            [row["property"] for row in
-             document["listed_category_table"]["properties"]]
-            != list(_CATEGORY_PROPERTIES) or
-            any(document["claim_boundaries"].values())):
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "AnyonWiki semantic scope or authority changed")
-    if _git_head(root) != document["source_commit_oid"]:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "AnyonWiki semantic profile names another source commit")
-    _independent_history(root, document)
-
-    source_bytes = {}
-    for role, relative in _SEMANTIC_PATHS.items():
-        content = _read(os.path.join(root, *relative.split("/")))
-        binding = document["source_documents"][role]
-        if (
-                len(content) != binding["byte_count"] or
-                _sha256(content) != binding["sha256"]):
-            raise AnyonWikiNativeClaimIndependentRejected(
-                "AnyonWiki semantic document bytes changed at " + role)
-        source_bytes[role] = content
-    try:
-        concept = source_bytes["s_matrix_concept"].decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "AnyonWiki S-matrix concept page is not UTF-8") from exc
-    if (
-            "does not guarantee" not in concept or
-            "does not imply that all" not in concept):
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "the bound concept page lacks the ring/category boundary text")
-    try:
-        category_text = source_bytes["category_list"].decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "AnyonWiki category source document is not UTF-8") from exc
-    if any(fragment not in category_text
-           for fragment in _AGGREGATE_SEMANTIC_TEXT):
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "the category page lacks aggregate numeric-data semantics")
-    return document, raw, schema_raw, source_bytes
 
 
 def _one_record(records_by_id, record_id):
@@ -524,20 +218,19 @@ def _fusion_tensor_projection(ring, raw):
 
 
 def _ring_projection(
-        ring, semantic, source_bytes, items_by_path, record, root,
+        ring, items_by_path, record, root,
         source_cache):
-    _source_item(items_by_path, record, root, _SEMANTIC_PATHS["ring_list"], source_cache)
+    _, list_raw = _source_item(items_by_path, record, root,
+                               "pages/Lists/losmffr.md", source_cache)
     row = _matching_row(
-        source_bytes["ring_list"], "pages/FRPages/%s.md" % ring,
+        list_raw, "pages/FRPages/%s.md" % ring,
         "AnyonWiki ring list")
     tokens = _final_five(row, "AnyonWiki ring list")
-    allowed = set(semantic[
-        "ring_categorifiability_status_table"]["tokens"].values())
+    allowed = {"T", "F", ""}
     if any(token not in allowed for token in tokens):
         raise AnyonWikiNativeClaimIndependentRejected(
             "AnyonWiki ring row contains an unknown truth token")
-    multtab_path = semantic["based_ring_exact_fusion_tensor"][
-        "source_path_template"].replace("{ring}", ring)
+    multtab_path = "data/FusionRings/%s/multtab.csv" % ring
     _multtab_item, multtab_raw = _source_item(
         items_by_path, record, root, multtab_path, source_cache)
     return {
@@ -554,27 +247,27 @@ def _ring_projection(
     }
 
 
-def _category_projection(ring, category, semantic, source_bytes):
+def _category_projection(ring, category, list_raw):
     data_link = "data/NumericCategories/%s/data_%s.zip" % (
         ring, category)
     row = _matching_row(
-        source_bytes["category_list"], data_link,
+        list_raw, data_link,
         "AnyonWiki listed-category table")
     cells = _final_five(row, "AnyonWiki listed-category table")
     fields = []
-    for rule, cell in zip(
-            semantic["listed_category_table"]["properties"], cells):
+    for name, cell in zip(_CATEGORY_PROPERTIES, cells):
+        icon_path = "/images/" + name.capitalize() + ".png"
         icons = _ICON.findall(cell)
         if not cell:
             present = False
-        elif icons == [rule["icon_path"]]:
+        elif icons == [icon_path]:
             present = True
         else:
             raise AnyonWikiNativeClaimIndependentRejected(
                 "listed-category property is neither blank nor its exact icon")
         fields.append({
-            "property": rule["property"],
-            "icon_path": rule["icon_path"],
+            "property": name,
+            "icon_path": icon_path,
             "present": present,
             "raw_cell": cell,
             "source_assertion": True if present else None,
@@ -621,8 +314,8 @@ def _modular_projection(
 
 
 def _aggregate_archive(
-        items_by_path, record, root, semantic, source_cache, archive_cache):
-    relative = semantic["aggregate_archive_categories"]["archive_path"]
+        items_by_path, record, root, source_cache, archive_cache):
+    relative = "data/NumericCategories.zip"
     source_item, archive_raw = _source_item(
         items_by_path, record, root, relative, source_cache)
     cached = archive_cache.get(relative)
@@ -750,13 +443,12 @@ def _independent_numeric_summary(raw, rank, coordinate_count, label):
 
 
 def _aggregate_projection(
-        items_by_path, record, root, semantic, source_bytes, source_cache,
+        items_by_path, record, root, source_cache,
         archive_cache, ring, category):
-    rules = semantic["aggregate_archive_categories"]
     archive_item, handle, names = _aggregate_archive(
-        items_by_path, record, root, semantic, source_cache, archive_cache)
-    archive_path = rules["archive_path"]
-    archive_root = rules["archive_root"]
+        items_by_path, record, root, source_cache, archive_cache)
+    archive_path = "data/NumericCategories.zip"
+    archive_root = "FusionCategories"
     category_path = "/".join((archive_root, ring, "cat_" + category))
     struct_path = "/".join((archive_root, ring, ring + "_structconst.txt"))
     individual_path = "/".join((
@@ -791,14 +483,14 @@ def _aggregate_projection(
     rank = int(rank_match.group(1))
     support_summary = _independent_support_summary(struct_raw, rank)
     f_summary = _independent_numeric_summary(
-        pentsol_raw, rank, rules["f_symbol_coordinate_label_count"],
+        pentsol_raw, rank, 6,
         "aggregate F-symbol")
     pivotal_summary = _independent_numeric_summary(
-        pivsol_raw, rank, rules["pivotal_symbol_coordinate_label_count"],
+        pivsol_raw, rank, 1,
         "aggregate pivotal")
     r_summary = (
         _independent_numeric_summary(
-            hexsol_raw, rank, rules["r_symbol_coordinate_label_count"],
+            hexsol_raw, rank, 3,
             "aggregate R-symbol")
         if hexsol_raw is not None else None)
 
@@ -831,8 +523,8 @@ def _aggregate_projection(
         raise AnyonWikiNativeClaimIndependentRejected(
             "aggregate source locator does not identify its category path")
 
-    page_path = _SEMANTIC_PATHS["category_list"]
-    page_item, _page_bytes = _source_item(
+    page_path = "pages/Lists/losmffc.md"
+    page_item, page_bytes = _source_item(
         items_by_path, record, root, page_path, source_cache)
     if set(record["raw_item_ids"]) != {
             archive_item["item_id"], page_item["item_id"]}:
@@ -840,7 +532,7 @@ def _aggregate_projection(
             "aggregate record contains an unmodeled raw-item attachment")
     listed_locator = "data/NumericCategories/%s/data_%s.zip" % (
         ring, category)
-    listed_count = source_bytes["category_list"].count(
+    listed_count = page_bytes.count(
         listed_locator.encode("utf-8"))
     if listed_count not in (0, 1):
         raise AnyonWikiNativeClaimIndependentRejected(
@@ -893,24 +585,25 @@ def _aggregate_projection(
 
 
 def _projection(
-        items_by_path, record, root, semantic, source_bytes, source_cache,
+        items_by_path, record, root, source_cache,
         archive_cache):
     record_id = record["record_id"]
     match = _RING_RECORD.fullmatch(record_id)
     if match and record["record_kind"] == "based_ring_record":
         return _ring_projection(
-            match.group(1), semantic, source_bytes, items_by_path, record,
+            match.group(1), items_by_path, record,
             root, source_cache)
     match = _LISTED_RECORD.fullmatch(record_id)
     if match and record["record_kind"] == "categorification_record":
-        _source_item(items_by_path, record, root, _SEMANTIC_PATHS["category_list"], source_cache)
+        _, list_raw = _source_item(
+            items_by_path, record, root, "pages/Lists/losmffc.md", source_cache)
         return _category_projection(
-            match.group(1), match.group(2), semantic, source_bytes)
+            match.group(1), match.group(2), list_raw)
     match = _AGGREGATE_RECORD.fullmatch(record_id)
     if match and record["record_kind"] == "categorification_record":
         return _aggregate_projection(
-            items_by_path, record, root, semantic, source_bytes,
-            source_cache, archive_cache, match.group(1), match.group(2))
+            items_by_path, record, root, source_cache, archive_cache,
+            match.group(1), match.group(2))
     match = _MODULAR_RECORD.fullmatch(record_id)
     if match and record["record_kind"] == "modular_data_record":
         return _modular_projection(
@@ -936,8 +629,8 @@ def _same_exact(actual, expected):
 
 
 def _replay_validated(
-        profile, *, records_by_id, items_by_path, root, semantic,
-        source_bytes, source_cache, archive_cache, snapshot):
+        profile, *, records_by_id, items_by_path, root, source_cache,
+        archive_cache, snapshot):
     """Reconstruct the complete source meaning independently, then compare."""
     try:
         if type(profile) is not dict or type(profile["record"]) is not dict:
@@ -950,7 +643,7 @@ def _replay_validated(
             "source record cannot be selected") from exc
     record = _one_record(records_by_id, record_id)
     projection = _projection(
-        items_by_path, record, root, semantic, source_bytes, source_cache,
+        items_by_path, record, root, source_cache,
         archive_cache)
     expected = {
         "source_id": "anyonwiki", "record": record, "snapshot": snapshot,
@@ -972,20 +665,16 @@ class AnyonWikiNativeClaimReplaySession:
 
     __slots__ = (
         "_records_by_id", "_items_by_path", "_root",
-        "_semantic", "_source_bytes",
         "_source_cache", "_archive_cache", "_snapshot")
 
     def __init__(
-            self, universe, *, root, source_registry,
-            semantic_profile_path=DEFAULT_SEMANTIC_PROFILE_PATH):
+            self, universe, *, root, source_registry):
         root = _resolve_root(root)
         exact_universe = CI.loads_exact_json(CI.canonical_json(universe))
         SOURCE.validate_source_inventory(exact_universe, source_registry=source_registry)
         if exact_universe["body"]["source_id"] != "anyonwiki":
             raise AnyonWikiNativeClaimIndependentRejected(
                 "independent replay received another source universe")
-        semantic, _semantic_raw, _schema_raw, source_bytes = _semantic_profile(
-            root, semantic_profile_path)
         records_by_id = {
             row["record_id"]: {key: value for key, value in row.items()
                                if key != "comparison_mappings"}
@@ -1003,8 +692,6 @@ class AnyonWikiNativeClaimReplaySession:
         self._records_by_id = records_by_id
         self._items_by_path = items_by_path
         self._root = root
-        self._semantic = semantic
-        self._source_bytes = dict(source_bytes)
         self._source_cache = {}
         self._archive_cache = {}
         self._snapshot = exact_universe["body"]["snapshot"]
@@ -1015,7 +702,6 @@ class AnyonWikiNativeClaimReplaySession:
             profile,
             records_by_id=self._records_by_id,
             items_by_path=self._items_by_path, root=self._root,
-            semantic=self._semantic, source_bytes=self._source_bytes,
             source_cache=self._source_cache,
             archive_cache=self._archive_cache,
             snapshot=self._snapshot)
@@ -1023,11 +709,9 @@ class AnyonWikiNativeClaimReplaySession:
 
 def replay(
         profile, *, universe, root,
-        source_registry,
-        semantic_profile_path=DEFAULT_SEMANTIC_PROFILE_PATH):
+        source_registry):
     """Standalone one-profile oracle; validates the whole input every call."""
     session = AnyonWikiNativeClaimReplaySession(
         universe, root=root,
-        source_registry=source_registry,
-        semantic_profile_path=semantic_profile_path)
+        source_registry=source_registry)
     return session.replay(profile)

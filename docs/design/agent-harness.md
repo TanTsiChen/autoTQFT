@@ -98,7 +98,8 @@ and [live owners](../ARCHITECTURE.md) define the actual interface. Earlier
 pointed calibrations remain evidence at their original scopes, not the current
 capability ceiling. Current execution state belongs in [Status](../../STATUS.md).
 
-Apply the [minimal implementation rule](../../AGENTS.md#minimal-implementation-rule):
-scientific frameworks and tools describe responsibilities, not mandatory
+Apply the [implementation-quality rule](../../AGENTS.md#minimal-implementation-rule):
+support research with clear, adaptable interfaces, not a code-reduction target.
+Scientific frameworks and tools describe responsibilities, not mandatory
 matching software layers. Do not require a common memory system or a separate
 continuation demonstration before useful research or interface receiving.

@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "autotqft:autotqft-dsh-run@v1",
  "title": "autotqft-dsh-run@v1 -- accounting manifest of one dsh-driven autoTQFT run, written last",
- "description": "Documenting schema. The authoritative semantic validator lands with the run surface plugin (integrations/dsh/packages/run-surface). A run manifest binds source, the dsh profile and bundles, the program and worker versions, the tool roster, the model route, the copied session log, every validation request, every emitted candidate, and their terminal outcomes from the unchanged completion/verification/identity/evidence chain. It carries no scientific, execution, resume, or standalone authority; a run root without this file is a failed attempt and is never reused.",
+ "description": "Accounting schema assembled by integrations/dsh/packages/bundle/src/run-surface.ts and checked by autotqft.dshworker.validate_run_manifest. It records observed source facts, installed host configuration-patch digests, program and worker metadata, actual tool exposure, model route, session log, validation requests, candidate summaries and typed outcomes. It does not attest theory-source immutability or grant scientific, execution, resume or standalone authority. A missing manifest leaves final one-shot accounting unavailable: inspect the launch and process state. Completed worker records and mathematical proofs retain their separate readers and authority; this is not session resume.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -124,7 +124,8 @@
        ]
       },
       "heavy": {
-       "type": "boolean"
+       "type": "boolean",
+       "description": "At least one served program advertises potentially heavy work; this does not identify the computation selected in the session or attest source immutability."
       },
       "method_label": {
        "type": "object",
@@ -1579,36 +1580,6 @@
         "properties": {
          "external_rows_loaded": {
           "const": false
-         }
-        }
-       }
-      }
-     }
-    },
-    {
-     "if": {
-      "properties": {
-       "program": {
-        "properties": {
-         "heavy": {
-          "const": true
-         }
-        },
-        "required": [
-         "heavy"
-        ]
-       }
-      }
-     },
-     "then": {
-      "properties": {
-       "source": {
-        "properties": {
-         "checkout_kind": {
-          "const": "frozen-snapshot"
-         },
-         "snapshot_root": {
-          "type": "string"
          }
         }
        }

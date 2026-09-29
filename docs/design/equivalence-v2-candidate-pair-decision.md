@@ -1,19 +1,20 @@
 # equivalence@v2 candidate-pair orbit decision — design
 
 **Audience:** theory-track builders; the D3 station owners
-**Status:** accepted claim-scoped design for a sound, partial candidate-pair
-procedure. It remains proposal-only until the rule-evolution human gate and
-releases no equivalence rule. Current execution priority is owned by the
+**Status:** implemented, claim-scoped research contract for a sound, partial
+candidate-pair procedure, available through `compare_matrix` and the retained
+pair/partition readers. Its existing `@proposal` ruleset identifiers do not
+grant a catalogue identity, exhaustive classification or product rule release.
+They do not block current research use. Current execution priority is owned by the
 [roadmap](../ROADMAP.md). Anchors: `docs/design/multiplicity.md` D3.1/D3.4,
 `docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md` Section 3
 route 3, ADR 0016 D6, ROADMAP I.g/T-49.
 
-## 1. Scope — exactly one open station
+## 1. Scope — one selected pair, not a global quotient
 
 Deciding whether TWO given multiplicity-bearing exact parents are the same
-category is the open station named in D3.1: "the release needs either an exact
-orbit-witness procedure or a proven separating invariant/canonical-form
-theorem." The audit's Section 3 route 3 already fixes the admissible pairwise
+category is a scoped part of the stronger D3.1 catalogue-identity problem.
+The audit's Section 3 route 3 fixes the admissible pairwise
 decision: *"Candidate pairs can then be decided by the full polynomial system
 for the gauge matrices with every determinant inverted: nonempty proves
 equivalence and a replayed unit ideal proves inequivalence."*
@@ -30,13 +31,14 @@ non-claims:
   Of the audit report's Section 4 "Required exact construction" items,
   none is claimed closed by this lane: items 4–9 stay open, item 2 (the
   strict-unit-to-full-G convention bridge) is deliberately BYPASSED here
-  rather than proved (Section 2 below), and item 3's stabilizer statement
-  is used only to steer the proposer. The ADR 0016 D6 re-key is untouched.
+  rather than proved (Section 2 below). Item 3's full-stabilizer statement is
+  not imported: the search needs only the explicit scalar-coboundary subgroup.
+  The ADR 0016 D6 re-key is untouched.
 - NO matrix solver claim (D3.3 stays open).
-- NO released rule: every emitted matrix artifact carries a `@proposal`
+- NO product rule release: every emitted matrix artifact carries a `@proposal`
   ruleset tag. Complete scalar SP2 identity rejects matrix coordinates; a
   matrix pair is never silently routed through scalar equivalence. The
-  rule-evolution human gate remains separate.
+  rule-evolution human gate remains separate from the implemented research verb.
 - Failure to extract a witness or to finish a Gröbner basis is
   `INDETERMINATE`, never a refutation or acceptance (no verdict collapse).
 
@@ -53,6 +55,19 @@ every unit-fixing based-ring map and constructs its full determinant-inverted
 gauge system. The historical standalone route,
 which verifies both endpoints before the same pair engine, remains the
 differential/full-verification oracle.
+
+The research verb selects two `presentation_ids`: proved candidate IDs from
+the current run, including different served programs, or original receipt IDs
+from permitted retained proof roots. The existing retained owner reads those
+complete proofs; a category summary cannot reconstruct a missing closure.
+Fresh validation remains producer-owned. Same-run candidates keep their original
+candidate/construction/proof joins; retained endpoints keep their original
+receipt and subject, without copying the parent or adding a candidate occurrence.
+Comparison and recorded reading use the same parent-selection owner and C7
+engine. Method feedback includes touching comparisons while its selected-partition
+denominator remains that method/version. Original roots must remain available
+and authorized for recorded reads. No arbitrary host-path permission, new
+global identity or cross-run partition is introduced.
 
 The pair binds exactly these two original positive parents, not the ambient
 supplied-family manifest. Adding or removing an unrelated supplied parent
@@ -99,9 +114,20 @@ isomorphism `sigma: labels(A) -> labels(B)` and a full gauge
   fusion data; relabelling by the finite based-ring group completes it)
 - scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
   (its simultaneous F/R gauge action and based-ring-relabelled orbit
-  description support the braided terminal semantics; its distinct
-  scalar-coboundary stabilizer result is used ONLY to motivate proposer
-  witness-search slicing, never for soundness of a verdict)
+  description support the braided terminal semantics, not a claim that
+  scalar coboundaries exhaust the stabilizer)
+
+The search anchors use only the explicit subgroup
+`U^{ab}_c = zeta(a) zeta(b) / zeta(c) I`. Both triple-tree prefactors are
+`zeta(a) zeta(b) zeta(c) / zeta(d)`, and the two R prefactors agree, so
+these gauges fix every F/R table in this convention. This local cancellation
+does not identify the full stabilizer. In particular, on V4 the normalized
+two-cocycle `alpha(x,y)=(-1)^(x_1 y_2)` fixes F but is not a coboundary:
+it is nonsymmetric whereas every scalar coboundary on this abelian group is
+symmetric. Its effect on R is a separate equation. The complete native V4
+control exercises these distinctions. Neither the full-gauge decision nor
+its replay assumes a stabilizer dimension, component count or exhaustive
+anchor slice; failed witness proposal remains unresolved.
 
 Every persisted map has the explicit direction
 `candidate_target_labels_to_reference_source_labels`. The separate exact
@@ -143,8 +169,11 @@ Variables, per nonzero target fusion space `(a,b,c)` with `n = N_A^{ab}_c`
    implicit canonical identity);
 3. braided profile: `R_A-block · U^{ba}_c - U^{ab}_c · R_B^sigma-block = 0`;
 4. one variable `z` with the minimal polynomial of the exact coefficient
-   field generator (the released `coefficient_home` route: `cyclotomic@v1`
-   with its complete `embedded_primitive@v1` fallback). Every exact F/R value
+   field generator (`coefficient_home` prefers `cyclotomic@v1`, then uses
+   the general exact relative-extension constructor). The resulting simple
+   field descriptor still records its minimal polynomial and exact embedded
+   root; descriptor replay does not depend on the construction algorithm.
+   Every exact F/R value
    is mapped losslessly to a polynomial in `z`; the whole system lives in
    `QQ[z, U, V]`.
 
@@ -237,10 +266,13 @@ Galois action permutes embeddings without changing consistency).
   same audited proposition compiler as the proposer; it is engine-independent,
   not implementation-independent. An engine's empty-variety report without a
   replayed identity is NOT a verdict.
-- **INDETERMINATE** — everything else: an unfinished basis, a nonunit ideal
-  with no extractable witness, an operational interruption. Typed detail
-  strings name the miss; no configured degree/term/time/memory truncation
-  exists anywhere in the module.
+- **INDETERMINATE** — an unfinished basis or a nonunit ideal with no
+  extractable witness. Operational interruptions likewise remain nonresults,
+  never mathematical negatives. The public `seconds` budget covers runtime
+  observation, native decision and serialized certificate replay in one bounded
+  native invocation; the worker records an unfinished
+  comparison as `unresolved`. A budget does not truncate the equations or
+  convert partial map coverage into `DISTINCT`.
 - **UNSUPPORTED / INPUT_INVALID** — capability and contract failures, as in
   the v1 driver.
 
@@ -307,22 +339,26 @@ argument for each verdict, is
   C1--C5 validity. Reconstruction failure is nonterminal and cannot refute
   either proved parent or the pair proposition.
 - `prototype/jl/matrix_equivalence_parent_receipt_driver.jl` — dedicated
-  fresh-process driver for the proved-parent entry point. It carries pair
+  driver for the complete proved-parent operation. Its one native lifetime
+  observes the actual runtime, decides the pair, serializes the mathematical
+  result and reparses it for complete certificate replay. Input/output staging
+  and the total deadline have one Python owner. It carries pair
   authority only and explicitly grants no solution-family exhaustion,
   category identity, C8/global quotient, admission, writer or product
   authority.
 - `prototype/autotqft/identity/presentation_pair.py` — selects the two checked
   positive-receipt dependencies, freezes the exact
-  presentation pair and invokes the receipt-bound Julia process. Execution
-  returns the original pair, kernel and runtime references with their bytes
-  and the two subjects/parent receipts, not a generic C0/C7 receipt or per-call
-  source copies. The caller retains actual Git source/environment and runs
+  presentation pair, resolves both complete original parent proofs and invokes
+  the receipt-bound Julia process. Execution returns original pair, kernel and
+  runtime references plus the existing pair/result/replay record only when the
+  serialized proof has passed. Partial native evidence remains diagnostic;
+  replay failure or timeout cannot become acceptance. The caller retains the
+  original parent dependencies and actual Git source/environment and runs
   known-long work from an immutable qualified checkout. The standalone
   full-verification oracle remains. Old generic execution receipts use qualified
   `7d122cf1`; complete original data is not rewritten. Fresh-process execution
   and content binding are not implementation-independent assurance.
-- `prototype/jl/src/MatrixEquivalencePersistedReplay.jl` plus
-  `prototype/jl/matrix_equivalence_replay_driver.jl` — conditional exact C7
+- `prototype/jl/src/MatrixEquivalencePersistedReplay.jl` — conditional exact C7
   mathematics for the checked Python boundary, not a standalone category or
   saved-evidence reader. Both exact presentations are reconstructed once;
   the complete positive dual-label witness, independent searched ring-map
@@ -335,21 +371,15 @@ argument for each verdict, is
   coordinate loading, self-braiding traces, map enumeration, gauge checks and each negative
   certificate. The polynomial compiler and parent loader remain shared, so
   the negative compiler is not implementation-independent.
-- `replay_proved_pair` in the existing matrix executor — takes exact pair,
-  subject, result and positive-parent bytes, checks their common proposition,
-  launches that complete certificate kernel in a private input directory,
-  checks the staged bytes are unchanged, and assembles the existing
-  proved-parent replay receipt from the checked dependencies and returned
-  C7 facts. Native code cannot provide parent-validity or unrelated authority
-  fields. The existing complete receipt validator and exact pair/result join
-  check the result before retention. Original recorded readers, formats and
-  scientific assurance are unchanged; no current-code lock or new schema is
-  introduced. The second native receipt-production protocol, including its
-  standalone full-parent replay mode, is retired. Historical invocations can
-  use producing revision `25d79599`; completed data is not rewritten. The
-  standalone **decision** oracle and full C1--C5 qualification remain.
-- `prototype/jl/matrix_equivalence_test.jl` — the exact test battery
-  (Section 6).
+- The same Python execution owner checks the unchanged private input copies,
+  the serialized mathematical result against the original decision, and the
+  returned complete C7 facts. It assembles the existing proved-parent replay
+  receipt; native code cannot provide parent-validity or unrelated authority
+  fields. The existing receipt validator and exact pair/result join run before
+  retention. Separate replay-process staging and intermediate-execution intake
+  are retired; their qualified producing source is `c4bfaf33`. Original
+  recorded readers, formats and mathematical assurance remain unchanged.
+  The standalone **decision** oracle and full C1--C5 qualification remain.
 - `prototype/jl/matrix_equivalence_parent_receipt_test.jl` and
   `prototype/autotqft/identity/presentation_pair_test.py` — focused
   differential, original-evidence and selected-partition controls. The Julia test poisons both
@@ -357,13 +387,16 @@ argument for each verdict, is
   requires the receipt-consuming route to return the same positive and
   negative proof kinds; this mechanically demonstrates that C1--C5 are not
   replayed while C7 still runs.
-- `prototype/jl/matrix_equivalence_persisted_replay_test.jl` — fresh-process
+- `prototype/jl/matrix_equivalence_persisted_replay_test.jl` — serialized-certificate
   battery for all native terminal proof kinds, exact route accounting,
   cross-profile rejection, equal-rank nonisomorphic ring exhaustion and
   complete multi-map unit-ideal coverage. Envelope, duplicate-key, byte-binding,
   parent/authority and staged-cleanup controls are at the actual Python
   receiving boundary in `presentation_pair_test.py`, alongside original-record
-  and real complete-parent consumers.
+  and real complete-parent consumers. Every certificate is reparsed and both
+  parents reconstructed; the actual single native lifetime is checked by the
+  parent-driver and worker integration controls. There is no claim of
+  algorithmic independence from an extra interpreter process.
 - `prototype/jl/matrix_equivalence_driver.jl` — a dedicated proposal driver
   (candidate, reference, profile, output).
   `autotqft.identity.presentation_pair` owns matrix pair execution and evidence
@@ -378,7 +411,7 @@ argument for each verdict, is
   belong to `complete_scalar_test` and the native scalar-identity tests;
   canonical pair, matrix and independent C7 controls retain their owners.
 - `prototype/jl/matrix_equivalence_test.jl` — complete mathematical pair
-  controls, already included by `development_push_scientific_kernel.jl`.
+  controls (Section 6), already included by `development_push_scientific_kernel.jl`.
   The redundant source-string inspection/launcher is retired. The separate
   `prototype/jl/matrix_equivalence_parent_receipt_test.jl` remains directly
   runnable for parent-receipt and coefficient-home claims. No mathematical
@@ -467,7 +500,7 @@ release, a full-suite pass, a performance budget, or an operational limit:
 
 ## 7. What this closes and what stays open
 
-Advances the candidate-pair `Aut(N)`-then-`prod GL` station named open in
+Provides the scoped candidate-pair `Aut(N)`-then-`prod GL` research capability in
 D3.1/T-49: the full necessary polynomial proposition is constructed, and both
 terminal outcomes require exact replayable evidence independently of arbitrary
 object-label names. The proved-parent surface removes repeated endpoint C1--C5
@@ -478,8 +511,7 @@ total pair-decision capability because witness extraction is intentionally
 incomplete, and the negative certificate replay does not yet have an
 implementation-independent proposition compiler.
 
-Stays open: total pair adjudication or a released policy for
-`INDETERMINATE`; an implementation-independent reconstruction of the negative
+Stays open: total pair adjudication; an implementation-independent reconstruction of the negative
 proposition; rule-gate release of `equivalence@v2`; the D3.4
 global quotient, census and exactly-once counting; the strict-unit-to-full-G
 scheme bridge for the QUOTIENT presentation; the D3.3 matrix solver; braided
@@ -487,3 +519,8 @@ extension proof for the full released child-profile breadth (the braided
 pairwise convention here is the accepted
 `equivalence@v1-joint-fr-gauge@2` orientation lifted blockwise, exactly the
 landed witness-replayer equation).
+
+The current research policy already preserves `INDETERMINATE` as unresolved
+identity. None of these stronger obligations automatically blocks retaining a
+complete valid category or using a proved selected-pair result. They become
+requirements only for a claim or product scope that needs them.

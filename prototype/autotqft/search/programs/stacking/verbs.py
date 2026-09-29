@@ -26,15 +26,11 @@ MODEL_RULESET = "dsh-tools-on-retained-pair-selection@v1"
 def _product_parameter(left, right, simple_pairs=None):
     """Use one product algorithm and the existing complete-data proof boundary.
 
-    General products are explicit complete-data proposals, not a new retained
-    construction certificate. Their origin is deterministic, not an LLM method.
-    The old scalar parameter contract and default pair selection stay intact.
+    Products are explicit complete-data proposals, not a second retained
+    construction protocol. Their origin is deterministic, not an LLM method.
     """
     braided = all(row.get("categorical_profile", "braided-fusion-category-validity@v1") ==
                   "braided-fusion-category-validity@v1" for row in (left, right))
-    if braided and all(row["spec"]["indexing"] == "scalar@v1" for row in (left, right)):
-        return CONSTRUCTOR, CONSTRUCTOR.build_parameter(
-            left["result_id"], left["spec"], right["result_id"], right["spec"], simple_pairs=simple_pairs)
     spec = CONSTRUCTOR.product_spec(left["spec"], right["spec"],
                                     simple_pairs=simple_pairs, braided=braided)
     method = {"method_id": "deterministic-deligne-product@v1",
@@ -59,11 +55,10 @@ def describe(params, worker, program):
     return {"authority": AUTHORITY, "program": m["name"], "coordinate": m["coordinate"],
             "denominator": m["denominator"], "output_profile": m["output_profile"],
             "theorem_dependencies": m["theorem_dependencies"], "constructor_state": m["constructor_state"],
-            "family": CONSTRUCTOR.FAMILY, "constructor_route": CONSTRUCTOR.CONSTRUCTOR_ROUTE,
             "operations": ["whole_deligne_product", "full_fusion_subcategory", "tensor_closed_product_subcategory"],
             "profiles": "Products and full subcategories accept complete scalar or matrix N/F and N/F/R parents. An explicit pair containing an NF factor produces NF, forgetting any other factor's braiding; two braided factors produce NFR. Matrix Hom indices use the lexicographic tensor-product basis. Default pairs remain scalar braided, so no larger matrix product is silently launched. A proof-only parent is named by its receipt_id in result_id; it has no asserted category identity.",
-            "product_subcategory_selection": "Use product_subcategories with left_id, right_id and explicit simple_pairs. Unit, dual and every positive tensor summand must stay inside the selection. Construct and verify the child's complete N/F or N/F/R directly; do not first validate a larger ambient product or infer its validity from the child. General products materialize during propose and use the existing complete-data proposal/proof boundary; proposal_cost records local construction and artifact cost, separate from validation and model cost.",
-            "subcategory_selection": "list_subcategories(parent_id) pages every embedded full fusion subcategory, with its ambient centralizer and internal transparent center when computable. Unsupported optional arithmetic keeps the full fusion list and marks braiding_transparency.status=not_computed; omitted centralizers, centers and nondegeneracy are unknown, not negative. Use the full count and next_ordinal; no identity quotient or child validity follows from this conditional exact selection floor.",
+            "product_subcategory_selection": "Use product_subcategories with left_id, right_id and explicit simple_pairs. Unit, dual and every positive tensor summand must stay inside the selection. Construct and verify the child's complete N/F or N/F/R directly; do not first validate a larger ambient product or infer its validity from the child. Every product materializes once during propose and uses the existing complete-data proposal/proof boundary; proposal_cost records local construction and artifact cost, separate from validation and model cost.",
+            "subcategory_selection": "list_subcategories(parent_id) visits embedded full fusion subcategories on demand in lectic parent-basis order, with ambient centralizers and internal transparent centers when computable. Follow next_ordinal; total_subcategory_count is null until exhaustion, and complete_list only means this response contains the entire list. Ordinals are view positions, not category identities. Unsupported optional arithmetic preserves the selected fusion rows and marks braiding_transparency.status=not_computed; omitted centers and nondegeneracy are unknown, not negative. No identity quotient or child validity follows.",
             "how": "Call list_retained (include_structure=true for exact N, invertible fusion group, adjoint/universal grading, self-braiding and transparency/centralizers), then propose with slots and one of pairs, subcategories or product_subcategories. invertible_fusion_group.simple_labels selects the maximal pointed full subcategory. fusion_grading.adjoint_simple_labels selects the adjoint full subcategory; the neutral grading degree is 1, and nonneutral components need not be fusion subcategories. Grading and invertible groups are distinct and neither supplies a physical symmetry action or identifies the constructor group. Intersect centralizing_simple_objects rows to select a full subcategory's centralizer, not necessarily the ambient transparent center. Omit all selection options for deterministic pairs. Validation owns complete child construction, exact checking, identity and retention; no ambient coverage follows."}
 
 
@@ -101,6 +96,7 @@ def list_retained(params, worker, program):
                 view["structure"]["unit_braiding_implicit_one" if spec["indexing"] == "scalar@v1"
                                   else "unit_braiding_implicit_identity"] = True
         output.append(view)
+    output.sort(key=RETAINED.order_key)
     return {"authority": AUTHORITY, "retained": output, "unavailable_inputs": unavailable,
             "scope": "Observed completed-root markers only; unreadable inputs are not absent categories or negative verdicts."}
 
@@ -110,7 +106,7 @@ def list_retained(params, worker, program):
     "start_ordinal": {"type": "integer", "minimum": 1},
     "limit": {"type": "integer", "minimum": 1, "maximum": 32}}, "required": ["parent_id"]})
 def list_subcategories(params, worker, program):
-    """Page every embedded subcategory, with centralizers only when computable."""
+    """Visit subcategories on demand; total count stays unknown until exhaustion."""
     del program
     parent_id = params.get("parent_id")
     start, limit = params.get("start_ordinal", 1), params.get("limit", 16)
@@ -125,15 +121,11 @@ def list_subcategories(params, worker, program):
             _refuse("unavailable", "a retained input could not be reopened; no subcategory conclusion")
         _refuse("invalid_request", "subcategory selection requires an allowed complete retained parent")
     parent = parents[parent_id]
-    view = SUBCATEGORY.subcategory_structure(parent["spec"], braided=(
+    view = SUBCATEGORY.subcategory_structure(parent["spec"], start_ordinal=start, limit=limit, braided=(
         parent.get("categorical_profile", "braided-fusion-category-validity@v1") == "braided-fusion-category-validity@v1"))
     rows = view.pop("subcategories")
-    selected = rows[start - 1:start - 1 + limit]
     return {"authority": AUTHORITY, "parent_id": parent_id, **view,
-            "subcategories": [{"ordinal": start + i, **row} for i, row in enumerate(selected)],
-            "start_ordinal": start, "returned_count": len(selected),
-            "next_ordinal": start + len(selected) if start + len(selected) <= len(rows) else None,
-            "complete_list": start == 1 and len(selected) == len(rows)}
+            "subcategories": [{"ordinal": start + i, **row} for i, row in enumerate(rows)]}
 
 
 @parameters({
@@ -192,24 +184,33 @@ def propose(params, worker, program):
             _refuse("invalid_request", "pairs must list exactly one [left_id, right_id] per slot")
         selected_ids = {identifier for pair in pairs for identifier in pair if isinstance(identifier, str)}
     unavailable = []
-    rows = {r["result_id"]: r for r in RETAINED.retained_roots(
+    deterministic = subcategories is None and product_subcategories is None and (pairs is None or pairs == [])
+    rows = {}
+    for row in RETAINED.retained_roots(
         worker, result_ids=selected_ids, unavailable=unavailable,
-        include_representation=subcategories is not None)}
-    if subcategories is None and product_subcategories is None and (pairs is None or pairs == []):
-        scalar_ids = [key for key, row in rows.items() if row["spec"]["indexing"] == "scalar@v1" and
-                      row.get("categorical_profile", "braided-fusion-category-validity@v1") == "braided-fusion-category-validity@v1"]
+        include_representation=subcategories is not None):
+        if deterministic and (row["spec"]["indexing"] != "scalar@v1" or
+                row.get("categorical_profile", "braided-fusion-category-validity@v1") != "braided-fusion-category-validity@v1"):
+            continue
+        rows[row["result_id"]] = row
+        if deterministic and len(rows) > slots:
+            # The first k lexicographic pairs use at most the first k parents.
+            # Scan every root, preserving errors and last-copy selection, but
+            # do not retain an entire category pool for a bounded proposal.
+            del rows[max(rows, key=lambda key: RETAINED.order_key(rows[key]))]
+    if deterministic:
+        scalar_ids = sorted(rows, key=lambda key: RETAINED.order_key(rows[key]))
         pairs = [list(pair) for pair in islice(combinations_with_replacement(scalar_ids, 2), slots)]
         if len(pairs) < slots:
             if unavailable:
                 _refuse("unavailable", "unreadable retained inputs prevent the requested pair allocation")
-            _refuse("unsupported", "only %d retained roots available; %d pairs enumerable" % (len(rows), len(pairs)))
+            _refuse("unsupported", "only %d compatible retained roots available; %d pairs enumerable" % (len(rows), len(pairs)))
     if worker.run_root is None:
         _refuse("invalid_request", "no run root; this session cannot write candidates")
     root = worker.run_root / "candidates"
     root.mkdir(parents=True, exist_ok=True)
     ordinal = len(worker.ledger["candidates"])
     out = []
-    constructor = CONSTRUCTOR
     selections = (product_subcategories if product_subcategories is not None else
                   subcategories if subcategories is not None else pairs)
     for selection in selections:
@@ -259,5 +260,6 @@ def propose(params, worker, program):
                                    "python_cpu_seconds": time.process_time() - cpu,
                                    "child_cpu_seconds": children.ru_utime + children.ru_stime - children_cpu}
         worker.ledger["candidates"].append(dict(record)); out.append(record)
+        worker.checkpoint()
     return {"authority": AUTHORITY, "ruleset": ruleset, "candidates": out,
             "unavailable_inputs": unavailable}

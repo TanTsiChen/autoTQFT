@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Complete full fusion subcategories and explicit Deligne products of proved scalar or matrix N/F and N/F/R parents, preserving every multiplicity coordinate. A product is braided only when both factors are braided. General products materialize during propose and enter the existing complete-data proof/receiving boundary with deterministic-construction origin. Default pair enumeration remains scalar braided. Every output receives full verification; identity may remain unresolved. No novelty, ambient coverage, SymTFT sandwich or physical symmetry action is inferred.",
+ "description": "Complete full fusion subcategories and explicit Deligne products of proved scalar or matrix N/F and N/F/R parents, preserving every multiplicity coordinate. A product is braided only when both factors are braided. All products materialize during propose and enter the existing complete-data proof/receiving boundary with deterministic-construction origin. Default pair enumeration remains scalar braided. Every output receives full verification; identity may remain unresolved. No novelty, ambient coverage, SymTFT sandwich or physical symmetry action is inferred.",
  "verbs": [
   {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.stacking.verbs", "function": "describe", "output_schema": {"type": "object"}},
   {"name": "list_retained", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.stacking.verbs", "function": "list_retained", "output_schema": {"type": "object"}},
@@ -20,7 +20,7 @@
  "skill": ".agents/skills/program-stacking/SKILL.md",
  "backends": ["julia_process"],
  "denominator": {"kind": "budget"},
- "output_profile": "matrix-N/F/R",
+ "output_profile": "complete-N/F-or-N/F/R",
  "theorem_dependencies": ["the Deligne tensor product of two braided fusion categories is a braided fusion category whose simple objects are pairs and whose associator and braiding are the products of the factor coordinates", "a full fusion subcategory closed under unit, duals and all tensor summands inherits the parent associator and braiding; every child equation is still checked ordinarily"],
  "constructor_state": "exists"
 }

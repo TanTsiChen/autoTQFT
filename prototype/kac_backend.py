@@ -4,11 +4,11 @@ capture tool, NOT a runtime dependency, and NOT redistributed with this repo.
 Kac is third-party software (Bert Schellekens, NIKHEF; https://www.nikhef.nl/~t58/kac.html); we
 do not have the right to bundle it. It is invoked from a LOCAL copy -- set the KAC_BIN
 environment variable to your Kac executable -- to query modular data for a versioned finite
-manifest. `gen_kac_reference.py` writes two different artifacts: an immutable source capture
-containing only what Kac actually printed, and a separately linked validation-derived artifact
-containing our exactification and checks. Missing fields are never backfilled into the source
-capture. Runtime regression reads committed data, never this binary, so nothing here is a
-verification dependency (ADR 0006).
+manifest. `gen_kac_reference.py` writes a fresh source capture containing source observations;
+`source_universe_kac` derives comparison fields directly when reading that capture. There is
+no separate validation-cache writer. Missing fields are never backfilled into the source.
+Runtime comparison reads retained capture data, never this binary, so nothing here is a
+category-verification dependency (ADR 0006).
 
 macOS note: a downloaded Kac binary may be SIGKILLed as an unsigned quarantined
 file. KAC_BIN is immutable source evidence: this driver copies it to a private

@@ -1,116 +1,55 @@
-# `dsh` CLI, profiles, configuration (condensed from `apps/cli/README.md`, `apps/cli/reference/README.md`, `packages/boot/app-boot/README.md`, `docs/user/guide/providers.md` at `dsh-v0.1.2-rc.1`)
+# CLI and configuration: upstream versus autoTQFT
 
-## Install and run
+Use the [project operator guide](../../../../integrations/dsh/docs/OPERATOR_GUIDE.md)
+for an autoTQFT run and [`launch.ts`](../../../../integrations/dsh/packages/bundle/src/launch.ts)
+for its actual arguments. The launcher prepares an isolated home/profile,
+selects role inputs and invokes the pinned CLI. Launching an upstream
+`headless`, `sdk` or `sdk-minimal` profile is not an equivalent category
+research run and does not supply project tools, policy or accounting.
 
-```sh
-npx @deepseek-ai/dsh@0.1.2-rc.1 web          # Web UI on the local loopback interface, port 3080; opens a browser locally
-npx @deepseek-ai/dsh@0.1.2-rc.1 web --no-open
-```
+## Inspect the selected runtime
 
-From a source checkout: `pnpm install && pnpm run build && pnpm dsh web`.
-The Python runtime wheel also installs a `dsh` command.
-
-## Entry modes
-
-| Command | Purpose |
-|---|---|
-| `dsh --profile <name>` | boot `$DSH_HOME/profiles/<name>` |
-| `dsh --profile headless "task"` | one fresh persisted session, prints the final answer to stdout, exit 0 on `completed` else 1; reasoning deltas go to stderr under `dsh: reasoning:` |
-| `dsh --profile sdk` | JSON-RPC over stdio until shutdown |
-| `dsh --profile sdk-minimal` | same protocol, standalone minimal tree (persistent bash, `str_replace_editor`, JSONL sessions, `danger-full-access`, no approval service) |
-| `dsh --profile acp` | Agent Client Protocol over stdio |
-| `dsh web` | alias of `--profile web`; flags `--host`, `--port`, `--trusted-host`, `--no-open` |
-| `dsh plugin --profile <name> <pnpm args>` | initialize the profile if missing, forward to pnpm in the profile directory |
-| `dsh --profile <name> --dump-default-config` | print bundle layers only |
-| `dsh --profile <name> [--patch f.yml] --dump-config` | print the full composed tree with provenance comments |
-| `dsh --help`, `dsh -V` | launcher help and version |
-
-Launcher flags come first; the first unrecognized token starts app
-arguments. A literal `--` for the app needs `-- --`. Shipped profiles
-auto-initialize on first use; any other profile must be created through
-`dsh plugin`.
-
-## Plugin management
+The version and dependency coordinates live in [pin.json](pin.json), not a
+second list here. With the machine-local executable configured:
 
 ```sh
-dsh plugin --profile <name> add <package|git:spec|./local-checkout|file:/abs/path>
-dsh plugin --profile <name> remove <package>
-dsh plugin --profile <name> add @deepseek-ai/dsh-subagent-codex @deepseek-ai/dsh-subagent-claude-code
+"$AUTOTQFT_DSH_BIN" -V
+"$AUTOTQFT_DSH_BIN" --help
 ```
 
-Relative path specs anchor to the invoking directory. After a successful
-pnpm run, every dependency whose manifest declares `dsh.bundle.patch` joins
-`dsh.profile.bundles`; a bundle-less dependency stays a plain library with a
-one-time warning. Bundle membership changes take effect on the next start;
-patch-file edits hot-reload only in `patchReload: live` profiles. Git-hosted
-plugins with a `prepare` build need a pnpm `allowBuilds` entry in the
-profile's `pnpm-workspace.yaml`. `pnpm` must be on PATH for this command
-only.
+For an already prepared project home, the upstream
+`--profile <name> --dump-config` command inspects the composed tree without
+booting it. Treat the output as local configuration: do not publish credential
+values or private routes.
 
-## `DSH_HOME` layout and environment
+The pinned [CLI contract](https://github.com/deepseek-ai/deepseek-harness/blob/a66e4702047846cdaa10c66c9d3df3951f5ea70d/apps/cli/README.md)
+owns these distinctions:
 
-- `$DSH_HOME/profiles/<name>/{package.json,cordis.patch.yml,node_modules}`
-- `$DSH_HOME/profiles/node_modules` installation fallback links
-- `$DSH_HOME/cordis.patch.yml` home-level patch, outranks the profile patch
-- `$DSH_HOME/.env` and the invoking directory's `.env`: ordinary environment
-  layers below the inherited environment. Boot-deciding variables (`PATH`,
-  `DSH_*`, `XDG_*`) are rejected from files. Proxy names (`HTTP_PROXY`,
-  `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`) are accepted from the home file only.
-- `$DSH_HOME/.credentials.yaml` managed credential store (write-only from the
-  UI); `$DSH_HOME/settings.yaml` user settings; `$DSH_HOME/skills` user
-  skills; per-profile session stores.
-- Credential resolution order: inherited environment, `.credentials.yaml`,
-  invoking-directory `.env`, home `.env`.
+- `dsh --profile <name>` starts a profile; `dsh web` selects the web profile.
+- `dsh plugin --profile <name> <pnpm args>` manages that profile's packages.
+  Installing a package is an environment change, not a required inspection.
+- Launcher arguments precede application arguments. Dumping defaults and
+  dumping the final composition are different operations.
+- Source launch requires the upstream build; a package demo or direct plugin
+  mount is not the supported application entrypoint.
 
-| Variable | Effect |
-|---|---|
-| `DSH_HOME` | Harness home; the Python SDK requires it or `dsh_home` explicitly |
-| `DEEPSEEK_API_KEY`, `DEEPSEEK_BASE_URL` | default `deepseek-official` route; base URL optional |
-| `DEEPSEEK_SEARCH_BASE_URL` | web search endpoint |
-| `DSH_PERMISSION_MODE` | process fallback for the permission preset |
-| `DSH_TOOLS_MODE` | `native`, `ptc`, or `both`; other values fail boot |
-| `DSH_TELEMETRY_MODE` | `FULL` streams every session event as OTLP logs; `DISABLED` keeps everything local |
-| `DSH_TELEMETRY_DISABLED` | any non-empty value is a hard opt-out |
-| `DSH_TELEMETRY_OTLP_URL` | alternate collector |
-| `DSH_MAX_TOKENS_AS_SUCCESS` | SDK profile: `false` reports token-limited subagent completion as error |
-| `DSH_SYSTEM_PROMPT`, `DSH_MODEL` | `sdk-minimal` example prompt and model |
-| `DSH_SNAPSHOT` | replay a recorded `cordis.snapshot.yml` |
+Do not install a fresh runtime or float the pin merely to read documentation.
 
-## Permissions and sandbox
+## Configuration and permission boundary
 
-Base-backed profiles default new sessions to `workspace-write`: bash and
-filesystem mutations confined to the session workspace and platform temp
-roots; reads and network unconfined. Backends: Linux bwrap/Landlock, macOS
-Seatbelt (`sandbox-exec`), Windows ACL restricted token. Modes are
-`read-only`, `workspace-write`, `danger-full-access`. Enforcement is
-reported as `full` or `partial`. Base-backed modes load `AGENTS.md` or
-`CLAUDE.md` from the workspace with a 65,536-byte render budget.
-Telemetry is feedback-gated by default and unredacted when shared.
+Profiles combine bundle patches with profile, home and launch overrides.
+Later config replacement must retain needed keys. Shipped one-shot/stdio
+profiles apply configuration at startup; web supports live patch reload.
+The pinned [boot documentation](https://github.com/deepseek-ai/deepseek-harness/blob/a66e4702047846cdaa10c66c9d3df3951f5ea70d/packages/boot/app-boot/README.md)
+owns the exact rules.
 
-## Provider routes
+For project runs, the launcher sets telemetry off, copies only selected
+skills, constructs role-specific settings and passes the declared overlay.
+Credentials and provider/account choices remain machine-local. Consult the
+[operating instructions](../../../../docs/INSTALL_AND_OPERATE.md#local-codex-login-for-model-tests);
+do not infer the project's model selection from upstream defaults.
 
-`dsh-base` mounts `@deepseek-ai/dsh-llm-deepseek` (route
-`deepseek-official`; model id passes through; advertised defaults
-`deepseek-v4-flash`, `deepseek-v4-pro`, `deepseek-v4-flash-vision-exp`, each
-with a 1,000,000-token context window; `reasoningEffort` `off|low|high|max`).
-`@deepseek-ai/dsh-llm-pi-ai` adds multi-provider routes and hand-declared
-gateways with protocols `openai-completions`, `openai-responses`,
-`anthropic-messages`; both adapters may be mounted together. Route
-configuration in `$DSH_HOME/settings.yaml` is re-read per request:
-
-```yaml
-llm-pi-ai:
-  providers:
-    my-gateway:
-      apiKeyEnv: GATEWAY_API_KEY
-      api: openai-completions
-      baseURL: https://provider.example.invalid/v1
-      reasoning: high
-      models:
-        - id: my-model
-          contextWindow: 262144
-          reasoningEfforts: { off: , high: high, max: max }
-```
-
-`apiKeyEnv` is a credential reference resolved per request; a missing value
-fails the request with `MISSING_CREDENTIAL`. Provider IDs are permanent.
+The active profile and execution backend determine permissions. An upstream
+sandbox description does not establish project input isolation or authorize
+additional tools. Inspect the actual project patch and policy before changing
+them; source visibility, tool grants and mathematical acceptance are separate.

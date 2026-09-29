@@ -19,6 +19,48 @@ const FIXTURE = joinpath(
 include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
 using .MatrixPresentationFixtures
 
+@testset "one exact sparse N view, original document unchanged" begin
+    original = Verify.load_spec_document(FIXTURE)
+    baseline = Verify._load_matrix_spec_envelope(FIXTURE)
+    labels, unit, n, f, r = baseline.data
+    zero_row = only([Any[a,b,c,0] for a in labels[1:1] for b in labels[1:1]
+                     for c in labels[2:2]])
+    for extra in ([zero_row], [Any[a,b,c,0] for a in labels for b in labels for c in labels
+                              if !haskey(n,(a,b,c))])
+        document = deepcopy(original)
+        append!(document["N"], extra)
+        reverse!(document["N"])
+        saved = deepcopy(document)
+        loaded = Verify._load_matrix_spec_envelope("unused"; document=document)
+        @test loaded.data == baseline.data
+        @test document == saved
+    end
+    for extra in ([zero_row, zero_row], [zero_row, Any[zero_row[1:3]...,1]],
+                  [Any[zero_row[1:3]...,false]], [Any[zero_row[1:3]...,-1]],
+                  [Any[zero_row[1:3]...,0.0]], [Any["unknown",zero_row[2:4]...]])
+        document = deepcopy(original)
+        append!(document["N"], extra)
+        @test_throws Verify.SpecificationInputError Verify._load_matrix_spec_envelope("unused"; document=document)
+    end
+    # Process-local C1 snapshots own a sparse value function, even when a
+    # mathematical caller supplies explicit zeros and mutable BigInts directly.
+    owned = Dict(key => BigInt(value) for (key,value) in n)
+    owned[Tuple(zero_row[1:3])] = BigInt(0)
+    loaded = merge(baseline, (data=(copy(labels),unit,owned,f,r),))
+    key = Verify._based_ring_domain_key(loaded)
+    @test key == Verify._based_ring_domain_key(baseline)
+    @test length(key[3]) == length(n)
+    domain = Verify._certify_based_ring_domain_loaded(loaded).domain
+    @test Verify._consume_based_ring_domain(baseline,domain) === nothing
+    loaded.data[1][2] = "changed"
+    @test key != Verify._based_ring_domain_key(loaded)
+    loaded.data[1][2] = labels[2]
+    @test key == Verify._based_ring_domain_key(loaded)
+    Base.GMP.MPZ.set!(owned[first(keys(n))], BigInt(19))
+    @test key == Verify._based_ring_domain_key(baseline)
+    @test_throws ErrorException Verify._consume_based_ring_domain(loaded,domain)
+end
+
 function compare_hexagon_arithmetic(path)
     loaded = Verify._load_matrix_spec_envelope(path)
     events = []

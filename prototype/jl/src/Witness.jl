@@ -5,7 +5,7 @@
 # emptiness-after-saturation claims a single identity bub^s = sum_i c_i f_i is emitted instead.
 # Everything the emitter writes is a PROPOSAL -- the search stays outside the trust base.
 #
-# REPLAYER (SparsePolys side, TRUSTED ARITHMETIC ONLY): rebuilds the generators from N/F through
+# REPLAYER (separate exact certificate checker): rebuilds the generators from N/F through
 # the SAME backend-generic builders (`Solve._pentagon_gens` / `Solve._hexagon_gens` -- hash-bound,
 # never read from the witness), then checks with textbook primitives and no Groebner engine:
 #   1. G subset I         -- each cofactor identity, by direct multiply/sum/compare;
@@ -15,9 +15,9 @@
 #      quotient-algebra trace form in characteristic zero; emptiness = the identity bub^s in I
 #      (on the vanishing locus bub^s = 0 forces bub = 0, so {f = 0, bub != 0} is empty; with
 #      bub = 1, s = 0 this is 1 in I: the variety is empty over EVERY field extension).
-# Trust base of a replayed claim: Base rational arithmetic (+ Nemo/Hecke
-# exact number-field arithmetic for hexagon witnesses) + SparsePolys + this
-# file.  Singular exits the trust base for that claim.
+# Trust base: input/field interpretation and shared equation builders, Base
+# rational arithmetic (+ Nemo/Hecke exact fields), SparsePolys and this replay.
+# Singular's search is not trusted; the shared compiler is not independently checked.
 module Witness
 
 import Singular, Nemo, JSON, SHA
@@ -2540,12 +2540,9 @@ function emit_toric_branch_empty(
         generator_core_threshold::Int = GENERATOR_CORE_THRESHOLD,
         bounded_gb_engine::String = BOUNDED_GB_ENGINE,
         progress = (_event, _details) -> nothing)
-    transform_limit == Solve.TORIC_SNF_TRANSFORM_LIMIT ||
-        error("unsupported toric Smith-transform policy")
-    full_snf_entry_limit == Solve.TORIC_SNF_FULL_ENTRY_LIMIT ||
-        error("unsupported toric full-Smith presentation policy")
-    0 <= max_branch_variables <= Solve.TORIC_MAX_BRANCH_VARIABLES ||
-        error("toric branch limit is outside the released checker bound")
+    transform_limit > 0 || error("toric Smith-transform limit must be positive")
+    full_snf_entry_limit > 0 || error("toric full-Smith entry limit must be positive")
+    max_branch_variables >= 0 || error("toric branch limit must be nonnegative")
     fixed = Solve.c4_gauge_basis(
         keys, labels, unit, Nc, gauge_complement)
     analysis === nothing &&
@@ -4569,15 +4566,15 @@ function _replay_toric_branch_pentagon(
     checks["binding_determinant_scope"] =
         get(ctx, "determinant_scope", "") ==
         "all_distinct_nontrivial_multiplicity_free_f_blocks"
+    # Reconstruct the recorded presentation, not today's producer defaults.
+    # Keep the existing omitted-field convention fixed, independent of defaults.
+    transform_limit = get(ctx, "smith_transform_limit", nothing)
+    full_snf_entry_limit = get(ctx, "smith_full_entry_limit", 3_000_000)
+    max_branch_variables = get(ctx, "max_branch_variables", nothing)
     checks["binding_toric_policy"] =
-        get(ctx, "smith_transform_limit", 0) ==
-            Solve.TORIC_SNF_TRANSFORM_LIMIT &&
-        get(
-            ctx, "smith_full_entry_limit",
-            Solve.TORIC_SNF_FULL_ENTRY_LIMIT) ==
-            Solve.TORIC_SNF_FULL_ENTRY_LIMIT &&
-        0 <= get(ctx, "max_branch_variables", -1) <=
-            Solve.TORIC_MAX_BRANCH_VARIABLES
+        all(value -> value isa Int,
+            (transform_limit, full_snf_entry_limit, max_branch_variables)) &&
+        transform_limit > 0 && full_snf_entry_limit > 0 && max_branch_variables >= 0
     all(checks[key] for key in (
         "binding_system", "binding_localization_scope",
         "binding_determinant_scope", "binding_toric_policy")) ||
@@ -4786,11 +4783,9 @@ function _replay_toric_branch_pentagon(
     core = Solve._toric_full_determinant_from_compact(
         compact, m1_conditions, determinant_conditions,
         base_units, length(kept);
-        transform_limit = Int(ctx["smith_transform_limit"]),
-        full_snf_entry_limit = Int(get(
-            ctx, "smith_full_entry_limit",
-            Solve.TORIC_SNF_FULL_ENTRY_LIMIT)),
-        max_branch_variables = Int(ctx["max_branch_variables"]),
+        transform_limit = transform_limit,
+        full_snf_entry_limit = full_snf_entry_limit,
+        max_branch_variables = max_branch_variables,
         progress = (
             event, details) ->
             report("toric_" * event, details))
@@ -4822,19 +4817,14 @@ function _replay_toric_branch_pentagon(
             global_membership.replayed
         return out(global_membership.replayed)
     end
-    expected_masks = if analysis.toric.inconsistent
-        Set([""])
-    else
-        n = length(branches.branch_variables)
-        Set(
-            join(iszero(mask & (1 << (j - 1))) ? "0" : "1"
-                 for j in 1:n)
-            for mask in 0:((1 << n) - 1))
-    end
+    n = length(branches.branch_variables)
     observed_masks = Set(row.mask for row in branches.branches)
+    # Distinct length-n binary masks exhaust the cube exactly when there are
+    # 2^n of them. Do not allocate a second exponential cover or count in Int.
     checks["branch_partition_exhaustive"] =
-        observed_masks == expected_masks &&
-        length(observed_masks) == length(branches.branches)
+        length(observed_masks) == length(branches.branches) == big(2)^n &&
+        all(mask -> length(mask) == n && all(c -> c in ('0', '1'), mask),
+            observed_masks)
     checks["all_branches_closed"] =
         analysis.certified &&
         branches.certified &&

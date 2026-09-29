@@ -36,12 +36,6 @@ def _load(path, label):
         raw, label, allow_float=False), raw
 
 
-def _canonical_document_sha(document):
-    return _sha256(json.dumps(
-        document, sort_keys=True, separators=(",", ":"),
-        ensure_ascii=False).encode("utf-8"))
-
-
 def _item_id():
     return "kac:item-sha256:" + _sha256(
         b"autoTQFT\0kac-source-item@v1\0" +
@@ -89,11 +83,36 @@ def _fusion_tensor(source_record):
     }
 
 
-def _record_profile(source_record, derived_entry):
+def _central_charge_exact(query):
+    """Affine WZW c = level * dim(g) / (level + dual Coxeter number)."""
+    kind, rank, level = (
+        query["algebra_type"], query["lie_rank"], query["level"])
+    if kind == "A":
+        dimension, dual_coxeter = rank * (rank + 2), rank + 1
+    elif kind == "B":
+        dimension, dual_coxeter = rank * (2 * rank + 1), 2 * rank - 1
+    elif kind == "C":
+        dimension, dual_coxeter = rank * (2 * rank + 1), rank + 1
+    elif kind == "D":
+        dimension, dual_coxeter = rank * (2 * rank - 1), 2 * rank - 2
+    else:
+        dimension, dual_coxeter = {
+            ("G", 2): (14, 4), ("F", 4): (52, 9),
+            ("E", 6): (78, 12), ("E", 7): (133, 18), ("E", 8): (248, 30),
+        }[(kind, rank)]
+    return Fraction(level * dimension, level + dual_coxeter)
+
+
+def _record_profile(source_record):
+    fields = source_record["observations"][
+        source_record["canonical_observation"]]["fields"]
+    if any(fields[name]["state"] != "SOURCE_PRESENT_PARSED"
+           for name in ("header", "display", "central_charge")):
+        return None
     rank = source_record["n_primaries"]
     twists = sorted(
-        Fraction(value) % 1
-        for value in derived_entry["conformal_weights_exact"])
+        Fraction(row["conformal_weight_token"]) % 1
+        for row in fields["display"]["rows"])
     if len(twists) != rank:
         raise ValueError("Kac exact weight count differs from source rank")
     invariants = {
@@ -101,7 +120,7 @@ def _record_profile(source_record, derived_entry):
         "twist_exponents_mod_1_multiset": [
             _fraction_mod(value, 1) for value in twists],
         "central_charge_mod_8": _fraction_mod(
-            derived_entry["central_charge_exact"], 8),
+            _central_charge_exact(source_record["query"]), 8),
     }
     fusion = _fusion_tensor(source_record)
     if fusion is not None:
@@ -146,42 +165,21 @@ def _record_assertions(source_record, raw_item_id, expected_binary_sha):
     ]
 
 
-def generate(capture_path, validation_path, source_registry):
-    """Generate one typed Kac universe from pinned source/derived artifacts."""
+def generate(capture_path, source_registry):
+    """Derive the complete comparison projection from one pinned source capture."""
     artifacts = {}
     capture, capture_raw = _load(capture_path, "Kac source capture")
-    derived, derived_raw = _load(
-        validation_path, "Kac validation-derived artifact")
-    KAC_REFERENCE._validate_source_capture(capture)
-    KAC_REFERENCE._validate_validation_derived(derived, capture)
+    KAC_REFERENCE.validate_source_capture(capture)
     expected_snapshot = SOURCE.source_snapshot_from_registry(
         "kac", source_registry)
     kac_pin = source_registry["sources"]["kac"]
     if _sha256(capture_raw) != expected_snapshot["sha256"]:
         raise ValueError("Kac source capture differs from its registry pin")
-    validation_pin = kac_pin["validation_derived_snapshot"]
-    if (
-            _sha256(derived_raw) != validation_pin["sha256"] or
-            _canonical_document_sha(capture) !=
-            validation_pin["source_document_sha256"]):
-        raise ValueError("Kac validation-derived artifact is not pinned")
-
-    records_by_id = {
-        record["source_record_id"]: record
-        for record in capture["records"]}
-    entries_by_id = {
-        entry["source_record_id"]: entry
-        for entry in derived["entries"]}
-    unresolved_by_id = {
-        entry["source_record_id"]: entry
-        for entry in derived["unresolved_source_records"]}
-    if set(entries_by_id).union(unresolved_by_id) != set(records_by_id):
-        raise ValueError("Kac derived partition differs from source records")
-
     raw_item_id = _item_id()
     expected_binary_sha = kac_pin["pristine_binary_sha256"]
     records = []
-    for record_id, source_record in records_by_id.items():
+    for source_record in capture["records"]:
+        record_id = source_record["source_record_id"]
         query = source_record["query"]
         locator = "%s%d_%d" % (
             query["algebra_type"], query["lie_rank"], query["level"])
@@ -195,14 +193,14 @@ def generate(capture_path, validation_path, source_registry):
                 "raw_item_ids": [raw_item_id],
             })
         invariant_id = "kac:%s:exact-invariants@v1" % locator
-        if record_id in entries_by_id:
+        invariants = _record_profile(source_record)
+        if invariants is not None:
             profile = SOURCE.seal_exact_reference_invariants({
                 "authority": SOURCE.INVARIANT_AUTHORITY,
                 "source_id": "kac",
                 "source_record_id": record_id,
                 "mapping_id": invariant_id,
-                "invariants": _record_profile(
-                    source_record, entries_by_id[record_id]),
+                "invariants": invariants,
                 "comparison_authority": (
                     "necessary_invariants_may_prove_distinctness_but_never_"
                     "equivalence"),
@@ -216,9 +214,8 @@ def generate(capture_path, validation_path, source_registry):
             }
             parse_state = "SOURCE_PRESENT_PARSED"
         else:
-            unresolved = unresolved_by_id[record_id]
             diagnostics.append({
-                "code": "VALIDATION_MAPPING_%s" % unresolved["status"],
+                "code": "VALIDATION_MAPPING_SOURCE_METADATA_UNRESOLVED",
                 "raw_item_ids": [raw_item_id],
             })
             invariant_mapping = {
@@ -287,7 +284,6 @@ def generate(capture_path, validation_path, source_registry):
 def _main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--capture", required=True)
-    parser.add_argument("--validation-derived", required=True)
     parser.add_argument("--artifact-root", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument(
@@ -295,8 +291,7 @@ def _main():
     args = parser.parse_args()
     source_registry = json.load(open(
         args.source_registry, encoding="utf-8"))
-    document, artifacts = generate(
-        args.capture, args.validation_derived, source_registry)
+    document, artifacts = generate(args.capture, source_registry)
     SOURCE.save_source_universe(
         args.output, document, artifacts, artifact_root=args.artifact_root)
     print("source_universe_kac=PASS records=%d unresolved=%d" % (

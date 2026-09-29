@@ -344,6 +344,12 @@ def graded_splitting_controls():
             "graded_associator": {"unit": 0, "multiplication_table": [[(a+b)%n for b in range(n)] for a in range(n)],
                 "object_grades": {a: [int(a)] for a in labels}, "values": values}}
         examples["c%d" % n] = (spec, basis)
+    # The public constructor's inverse-cocycle injection convention must reach
+    # the theorem as the actual ambient associator, not be inverted a second time.
+    spec, basis = REP.quantum_double(group="C3", cyclic_cocycle=1, with_splitting_basis=True)
+    examples["cyclic-double"] = dict(spec, indexing="multiplicity@v2",
+        F={k + "|1|1|1|1": v for k, v in spec["F"].items()},
+        R={k + "|1|1": v for k, v in spec["R"].items()}), basis
     semion, semion_basis = examples["c2"]
     a4, data = REP.quantum_double(["0:1", "0:1p", "0:1pp", "0:3"], group="A4", with_construction_data=True)
     spec = PRODUCT.product_spec(a4, semion)
@@ -394,7 +400,7 @@ using Test
 load(name)=Verify._load_matrix_spec_envelope(joinpath(ARGS[2],name*"-spec.json"))
 basis(name)=JSON.parsefile(joinpath(ARGS[2],name*"-basis.json"))
 @testset "complete graded splitting proof" begin
-    for name in ("c2","c3","multiplicity","mixed-grades")
+    for name in ("c2","c3","cyclic-double","multiplicity","mixed-grades")
         loaded,data=load(name),basis(name); original=deepcopy(loaded); events=[]
         cert=Verify._check_complete_splitting_basis(loaded,data;progress=e->push!(events,e))
         @test cert.associator_group_order==length(data["graded_associator"]["values"])
@@ -410,6 +416,11 @@ basis(name)=JSON.parsefile(joinpath(ARGS[2],name*"-basis.json"))
         @test Verify._try_complete_splitting_basis(loaded,strict)===nothing
         if name!="c3"
             @test Verify._verify_braided_after_fusion_v2_loaded(loaded)[1]==:PROVED
+        end
+        if name=="cyclic-double"
+            inverse=deepcopy(data)
+            inverse["graded_associator"]["values"]=basis("c3")["graded_associator"]["values"]
+            @test Verify._try_complete_splitting_basis(loaded,inverse)===nothing
         end
     end
     loaded,data=load("c3"),basis("c3")

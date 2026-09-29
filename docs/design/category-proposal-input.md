@@ -18,10 +18,11 @@ prove the whole exact scalar/matrix N/F or N/F/R presentation. A negative,
 partial or unresolved verification cannot supply a category input. No category
 name, proposal method or selected-record allowlist determines acceptance.
 
-The local single-construction implementation uses one current v4 format in
-the same evidence owner. The [retention decision](single-construction-retention-review.md)
-approves its direction; the later complete implementation still needs actual
-full-chain receiving. Results bind construction directly and record `source_mode`,
+Single-construction retention uses one current v4 format in the same evidence
+owner. The [retention contract](single-construction-retention-review.md)
+records its implemented, received and published boundary; later reader/intake
+increments retain their separate accepting cutoffs. Results bind construction
+directly and record `source_mode`,
 without a generic solver request, proposal bundle or materialization origin.
 Current code does not read v2/v3. Needed older data are converted once using
 the producing revision, with complete scientific-value and consumer checks.
@@ -155,8 +156,9 @@ in its offending ordered channel's basis, with 1-based source/target indices,
 The full nonunit entry count is retained. Matrix input checks cover every
 admissible N/R coordinate, not the unrelated F table: the query is conditional
 on the complete category proof already required at public intake. Strict-unit
-R entries must be omitted, and unit identities follow that verified convention.
-No basis change or new F/R verification is performed. The pre-existing scalar
+R identities may be implicit or explicitly recorded; their correctness belongs
+to the complete category proof, and they do not replace any required nonunit
+entry. No basis change or new F/R verification is performed. The scalar
 query retains its complete scalar-input check.
 
 The read-only exporter permits scalar rational/48th-root products and matrix
@@ -247,14 +249,16 @@ construction equivalence or physical symmetry claim. Original
 category/model/source bytes and task bindings remain unchanged.
 
 No construction information belongs in the physical-only or blind numerical
-input, including through indirect references. Matrix N/F, metric recipes,
-categorical actions and construction relations retain their own future
-qualification and public-reader scopes.
+input, including through indirect references. Complete matrix N/F and recorded
+basis/metric inputs already cross this public boundary. Their availability does
+not establish metric compatibility, a categorical action, a construction
+relation or a physical interpretation; each additional claim needs its own
+qualified premises and consumer.
 
 ## Additional construction inputs and scoped relations
 
-The first scalar delivery preserves these broader requirements. They are not
-claims that general matrix data, metrics or construction relations are already exported.
+These requirements apply to complete scalar and matrix input. Export available
+structures faithfully; do not infer missing metrics or construction relations.
 Theory owns mathematical witnesses and public readers; full-chain owns task
 assembly. The category proposer and lattice proposer remain separate roles.
 
@@ -355,7 +359,9 @@ is introduced.
 The S4 constructor uses projection intertwiners, not this injection convention.
 Its group/module export does not invent a `fusion_basis` or metric by relabeling
 those projections. Complete category verification and scoped identity remain
-unchanged, and this optional S4 delivery has its own receiving obligation.
+unchanged. The optional S4 information and its actual task/worker consumers
+were received at `c5d8bdcf`; the [current acceptance summary](../../STATUS.md#category-to-lattice-delivery)
+keeps this scope separate from subsequent matrix and gauging deliveries.
 
 Reading never regenerates these records with today's constructor. Historical
 absence stays absence. An optional record outside the supported group/module
@@ -541,20 +547,23 @@ records the theory co-review, counterexample and public consumers. The
 positive-cup default and historical outputs remain unchanged. Neither profile
 selects a numerical study or turns a conditional prediction into a measurement.
 
-Complete cyclic matrix N/F now has its own public theory read boundary:
-`autotqft.evidence.cyclic_near_group.inspect_retained_result`. It returns original
-source/spec/generation bytes, the positive fusion receipt, explicit completeness
-and basis conventions, and its scoped finite source orbit. A supplied cyclic
-map is checked against every N coefficient before exposing an
-`invertible_objects` group; the noninvertible object remains outside it. This
-does not assert a grading, categorical action, microscopic symmetry or a
-positive metric. The `inspect` CLI renders the same complete input as JSON.
+Complete finite-abelian near-group N/F uses the same retained closed-object
+proof and category exporter as other complete inputs. The proof already binds
+the original exact source, complete N/F, conventions and verification evidence;
+there is no separate generation receipt or near-group archive to receive.
+`identity.cyclic_near_group.inspect_source_parent(execution)` additionally
+returns the original theorem-bound source, its scoped finite orbit and an
+`invertible_objects` coordinate map checked against every N coefficient when
+available. The noninvertible object is outside that map. This read-only view
+does not add a physical symmetry, positive metric or global identity claim.
+An ordinary positive pentagon proof without the source theorem is insufficient
+for this view, but remains a usable complete category input.
 
-The cyclic source-orbit archive keeps its own provenance-aware reader. Its
-`verification` child can separately supply a complete primary N/F input through
-the general exporter, but that bare proof does not carry the surrounding cyclic
-source orbit or construction metadata. Receiving the richer archive remains an
-explicit full-chain integration; it is not implied by primary-proof support.
+Old source-orbit archives remain unchanged: pass their `verification` child
+to these ordinary readers. Their retired outer protocol remains recoverable
+at its producing revision, not through a compatibility dispatcher. The general
+exporter keeps identity `not_computed`; using the separate source view or a
+finite source partition in a downstream task requires explicit receiving.
 External-native records likewise need their qualified provenance-aware read
 boundary. Do not coerce them into finite-symmetry parameters. In particular,
 external field validation alone must not become complete N/F/R qualification,
@@ -573,14 +582,19 @@ errors without tracebacks. A supplied DSH manifest adds policy-denied requests.
 The worker ledger remains an operational snapshot, not category validity or a
 guarantee that a still-running producer has finished.
 
-For supplied/generated complete presentations, it also checks a retained
-positive primary proof against the exact candidate payload and N/F or N/F/R
-profile, even if identity ended unsupported or unresolved. It exposes these
-through `complete_category_input_ordinals`, while
-`positive_validation_ordinals` still counts only existing identity terminals.
-The original worker outcome and `identity_comparison=not_computed` remain.
-Other constructor families need their recorded construction join; a positive
-ledger flag alone cannot authorize this route.
+All supported constructors and supplied/generated complete presentations use
+the same retained-result join. A complete category whose identity is uncomputed
+keeps its construction data and proof in `validations/<ordinal>`; it appears in
+`complete_category_input_ordinals`, while `positive_validation_ordinals` counts
+only existing identity terminals. The original unresolved worker outcome and
+`identity_comparison=not_computed` remain. A ledger flag alone establishes
+neither the category nor the candidate/construction join.
+
+An interrupted or failed attempt may have saved only a complete primary proof
+in `verification/<ordinal>`. That archive is independently usable through the
+explicit retained-root input above; run inspection does not reconstruct a
+missing construction result or invent its proposal provenance. A nonpositive
+receipt is never a category input.
 
 The category `validate` tool also returns `identity_comparison` immediately:
 `first_observed`, `duplicate` or `not_computed`, with earlier matching validation
@@ -594,7 +608,7 @@ the existing lattice-task writer and the selected interpretation profile:
 | Result | Consequence |
 | --- | --- |
 | `proposal_input_ready` | A fresh task contains the complete category, research brief, checked interpretation, full recorded category feedback and existing lattice authoring references. |
-| `category_not_ready` | No complete positive category input is bound to the selected validation; preserve the rejection/nonresult and create no task. Identity-only failure does not discard a separately bound complete proof. |
+| `category_not_ready` | No complete retained category is bound to the selected validation; preserve the rejection/nonresult and create no task. Any saved complete primary proof remains separately readable through explicit retained-root selection. |
 | `interpretation_unavailable` | The selected category remains verified, but this profile cannot supply the requested physical interpretation; retain the separate reason and create no task. |
 | Inconsistent or missing source/evidence | Reject the handoff as an integrity/input failure, without a category nonexistence conclusion. |
 

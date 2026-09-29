@@ -6,71 +6,27 @@ completeness only.
 
 ## Out-of-tree bundle
 
-```
-autotqft-dsh-bundle/
-├── package.json        # declares dsh.bundle
-├── cordis.patch.yml    # the layer applied when a profile lists this bundle
-└── index.js            # plugin modules the patch rows reference (ESM)
-```
+Use the actual [bundle manifest](../../../../integrations/dsh/packages/bundle/package.json)
+and [patch](../../../../integrations/dsh/packages/bundle/cordis.patch.yml).
+The patch mounts `@autotqft/dsh-bundle/worker`, `/tools`, `/policy` and
+`/accounting`; it does not launch an MCP server or a hooks bridge. The
+[tools](../../../../integrations/dsh/packages/bundle/src/tools.ts) derive the
+public program verbs and reach the Python scientific owners through the
+[worker](../../../../integrations/dsh/packages/bundle/src/worker.ts).
+The [policy](../../../../integrations/dsh/packages/bundle/src/policy.ts)
+owns request restrictions, not mathematical acceptance. Extend an existing
+program when that serves the scientific need; a new program does not by
+itself require another host plugin or adapter.
 
-`package.json`:
+For project setup, use the
+[operator guide](../../../../integrations/dsh/docs/OPERATOR_GUIDE.md).
+For an independently justified new bundle, the
+[pinned upstream tutorial](https://github.com/deepseek-ai/deepseek-harness/blob/a66e4702047846cdaa10c66c9d3df3951f5ea70d/docs/user/develop/basic/publish.md)
+owns its generic packaging and installation example. A package without
+`dsh.bundle` installs as a plain library and activates no layer. Overrides
+by row `id` must restate the whole `config`.
 
-```json
-{
-  "name": "autotqft-dsh-bundle",
-  "version": "0.1.0",
-  "type": "module",
-  "main": "index.js",
-  "files": ["index.js", "cordis.patch.yml"],
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
-  "peerDependencies": { "@deepseek-ai/cordis": "*" }
-}
-```
-
-`cordis.patch.yml` rows reference the package by name so Node resolution
-finds the installed code; a bundle may also override base rows by `id`
-(restating the whole `config`):
-
-```yaml
-- insert:
-    - id: mcp-autotqft
-      name: '@deepseek-ai/dsh-mcp-client'
-      config: { serverName: autotqft, transport: stdio, command: python, args: ['-m', 'autotqft_dsh.mcp_server'] }
-    - id: autotqft-policy
-      name: autotqft-dsh-bundle
-- id: system-prompt
-  config:
-    persona: >-
-      You are an untrusted proposer inside autoTQFT. ...
-```
-
-Install and verify:
-
-```sh
-dsh plugin --profile autotqft add ./autotqft-dsh-bundle    # first use initializes the profile with @deepseek-ai/dsh-base
-dsh --profile autotqft --dump-config                         # shows a "# == autotqft-dsh-bundle" layer
-dsh --profile autotqft "task"                                # if the bundle mounts headless rows
-dsh plugin --profile autotqft remove autotqft-dsh-bundle
-```
-
-A package without `dsh.bundle` installs as a plain library and activates
-no layer. Profiles are never hand-written; `dsh plugin` maintains them.
-
-## Minimal plugin module
-
-```js
-export const name = 'autotqft-policy'
-export const inject = ['tools']
-
-export function apply(ctx) {
-  ctx.on('tools/pre-execute', async (exec, next) => {
-    if (exec.name.startsWith('mcp__autotqft__') && !allowed(exec)) {
-      return { kind: 'deny', reason: 'Denied by autoTQFT firewall.' }
-    }
-    return next()
-  })
-}
-```
+## Plugin module conventions
 
 Rules: named exports only for function plugins (no default export);
 `inject` names required services, `ctx.get(name)` reads optional ones; every

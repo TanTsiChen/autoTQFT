@@ -145,3 +145,82 @@ changes are not received by this PR. Its later integration must review the
 common matrix selection against the newly separated tests while preserving
 their stronger controls and avoiding redundant public paths. The full-module
 option discovers the tests in whichever reviewed source is being checked.
+
+### Theory receiving on the later refactoring base
+
+The receiving merge joins published main `c802a207` with theory `74b8ad4c` on
+`refactor/theory-matrix-closeout-20260922`. The remote main ref was checked
+directly before receiving. Later theory constructors, verification, evidence
+and original-reader changes remain intact; this is not full-chain acceptance
+or remote publication of those theory increments.
+
+The existing theory control
+`test_complete_matrix_worker_proofs_and_negative_feedback` replaces the new
+compact public fixture in the common selection. It covers complete NF and NFR,
+missing-input feedback and revision, retained exact proofs, unknown identity,
+actual lattice task/worker reads, and invertible wrong-F/wrong-R examples
+rejected by pentagon/hexagon. The separate coefficient/splitting/reuse test
+retains the zero-coordinate negatives and all its existing cases. This avoids
+a parallel 67-line public chain without deleting an independent proposition.
+The complete Worker and method files, including all 54 current method tests,
+and the Julia common kernel are byte-identical to the theory base.
+
+Actual receiving uses the common program/consumer block extracted directly
+from its shell owner, on one reused frozen copy of the combined source:
+
+- All 32 selected Worker/method controls pass without skips in 154.659 s.
+- The 29 shared-consumer controls initially have three failures caused solely
+  by the receiving environment's missing `psutil`. After that run exits,
+  installing the already declared `psutil==7.2.2` and rerunning this block
+  passes all 29 without skips in 11.809 s. The matrix block is not rerun.
+- Shell dispatch/default/expanded/failure controls, environment contracts,
+  lifecycle, 74 reference bindings and 20 privacy self-tests pass. The
+  `igraph` dependency and direct Kac intake are preserved alongside `psutil`.
+
+`WORK/theory-pr97-receiving.7vAwuD` retains the small launchers, source delta
+and original/successful logs; the temporary source is reused from the previous
+completed unit, then moved recoverably to local trash after all owned tasks
+exit. Empty scratch is removed. Full program regressions, complete G0/G1, CLI/model research
+and release qualification are not rerun or claimed. The census becomes
+448 executable files /212,137 lines: net +164 over theory `74b8ad4c`, not P1-R
+physical contraction. Pending theory receiving and the whole-responsibility
+replacement plan remain open; no new framework or mathematical predicate is
+introduced by this synchronization.
+
+### Theory semantic review of the coverage proposal
+
+The full-chain working draft `common-test-coverage-plan-2026-09-28.md` is
+reviewed read-only against theory source **`cb964840`**. Its baseline is
+`5ff726a2`; the draft describes proposed responsibilities, not a new accepted
+selection. The principles agree with the current theory chain: select complete
+scientific propositions and real consumers, preserve independent mathematics,
+and distinguish a failed presentation from unavailable computation. Its
+whole-module default is historical: the published selection and the theory
+receiving above already address that organizational issue. This review does
+not reopen the gate design or authorize further exclusions.
+
+The current shared method control checks complete genuine-multiplicity-two
+NF and NFR, missing-coordinate feedback and revision, exact retained subjects,
+unknown identity, and actual category/task/worker reads. Its altered F and R
+blocks remain invertible and preserve units; the asserted failures are the
+pentagon and matrix hexagon, not merely shape or singularity. Optional
+coefficient/splitting/reuse cases remain a separate scientific obligation.
+
+The independent matrix-polynomial controls still compare the production path
+join with complete Cartesian equations, including noncommutative fusion and
+multiplicity three, unit positions and relabelling. They are not replaced by
+the integrated method control. The fixed native kernel retains equivalence,
+based-ring and completeness assertions, including the new fusion-stabilizer
+counterexample. Complete validity does not discharge any of those identity
+or completeness claims. Runtime failures remain nonresults; unavailable
+optional interpretation does not erase a complete category or excuse changed
+required evidence.
+
+No actionable theory coverage gap was found in this bounded comparison.
+No executable selection, assertion, tolerance, scientific predicate or
+other-owner file is changed. The [combined-source qualification](theory-incremental-receiving-2026-09-24.md#combined-source-m3-qualification--2026-09-28)
+records actual execution separately. The review does not qualify every
+specialized experiment, live-model research, numerical method, independent
+receiving or the whole release. Full-chain can reconcile its older draft with
+this implemented source and the recorded receiving boundary, without creating
+another coverage inventory or duplicating the matrix consumer.

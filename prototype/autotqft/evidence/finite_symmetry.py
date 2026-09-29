@@ -642,6 +642,7 @@ def inspect_retained_result(output_directory, reopened=None):
         "source_parameter_raw": parameter_raw,
         "source_candidate_raw": candidate_raw,
         "complete_spec_raw": spec_raw,
+        "proof_inputs": proof["proof_inputs"],
         "parameter_reference": _copy_exact(references["source_parameter"]),
         "candidate_reference": _copy_exact(references["source_candidate"]),
         "complete_presentation_reference": _copy_exact(references["complete_presentation"]),
@@ -733,11 +734,16 @@ def _fresh_target(path, repo):
     return target
 
 
-def _constructed_splitting_basis(resolved):
-    """Reuse supplied matrix construction coordinates, never infer their validity."""
-    if resolved["spec"]["indexing"] != "multiplicity@v2":
+def construction_splitting_basis(spec, construction):
+    """Project recorded matrix construction coordinates, not a proof verdict.
+
+    Fresh verification and method research use the same optional input. A
+    historical proof still selects only its own bound auxiliary artifacts.
+    No missing basis or group representation is reconstructed here.
+    """
+    if spec["indexing"] != "multiplicity@v2":
         return None
-    body = resolved["construction_data"]["construction"]["body"]
+    body = construction["body"]
     if "splitting_basis" in body:
         return body["splitting_basis"]
     data = body.get("representation_data")
@@ -764,7 +770,8 @@ def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="br
         # The recorded proof, not today's preferred method, selects its inputs.
         # A previous ordinary proof remains ordinary even when its construction
         # also retained optional bases. No re-execution or source-version lock.
-        splitting_basis = _constructed_splitting_basis(constructed)
+        splitting_basis = construction_splitting_basis(
+            constructed["spec"], constructed["construction_data"]["construction"])
     for proposal, schemas, prefix in (
             (splitting_basis, (CLOSED.SPLITTING_BASIS_SCHEMA,), "splitting-basis"),
             (coefficient_coordinates, (CLOSED.COEFFICIENT_COORDINATES_SCHEMA,), "coefficient-home"),
@@ -783,7 +790,10 @@ def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="br
         failure.receipt_outcome = body["outcome"]
         failure.stage_reached = "verification"
         raise failure
-    return proof
+    return dict(proof, proof_inputs={key: value for key, value in (
+        ("splitting_basis", splitting_basis),
+        ("coefficient_coordinates", coefficient_coordinates),
+        ("near_group_source", near_group_source)) if value is not None})
 
 
 def _production_verify(source, resolved, environment):
@@ -793,7 +803,8 @@ def _production_verify(source, resolved, environment):
     scalar_only = braided and resolved["spec"]["indexing"] == "scalar@v1"
     splitting_basis = source["parameter"]["body"].get("splitting_basis")
     if splitting_basis is None:
-        splitting_basis = _constructed_splitting_basis(resolved)
+        splitting_basis = construction_splitting_basis(
+            resolved["spec"], resolved["construction_data"]["construction"])
     coefficient_coordinates = source["parameter"]["body"].get("coefficient_coordinates")
     near_group_source = source["parameter"]["body"].get("near_group_source")
     auxiliary = {} if splitting_basis is None else {"splitting_basis_raw": CI.canonical_bytes(splitting_basis)}
@@ -836,20 +847,24 @@ def run_real(source_candidate_file, *, source_root, output_directory,
     each result's recorded mode, without rewriting existing records.
     """
     configured = os.environ.copy() if environment is None else dict(environment)
-    target = _fresh_target(output_directory, repo)
-    proof_target = (None if verification_output_directory is None else
-                    _fresh_target(verification_output_directory, repo))
-    if proof_target is not None and proof_target.resolve() == target.resolve():
-        _reject("category and complete verification outputs must be separate")
-    source = _load_source(source_candidate_file, source_root)
-    resolved = _observed(
-        "EXACT_COMPLETION", "deterministic complete N/F or N/F/R materialization",
-        _resolve, source, source_mode)
-    staging = Path(tempfile.mkdtemp(
-        prefix=".autotqft-finite-symmetry-",
-        dir=os.fspath(target.parent)))
-    stage = "verification"
+    staging = None
+    stage = "retention"
     try:
+        target = _fresh_target(output_directory, repo)
+        proof_target = (None if verification_output_directory is None else
+                        _fresh_target(verification_output_directory, repo))
+        if proof_target is not None and proof_target.resolve() == target.resolve():
+            _reject("category and complete verification outputs must be separate")
+        stage = "completion"
+        source = _load_source(source_candidate_file, source_root)
+        resolved = _observed(
+            "EXACT_COMPLETION", "deterministic complete N/F or N/F/R materialization",
+            _resolve, source, source_mode)
+        stage = "retention"
+        staging = Path(tempfile.mkdtemp(
+            prefix=".autotqft-finite-symmetry-",
+            dir=os.fspath(target.parent)))
+        stage = "verification"
         try:
             proof = _observed(
                 "QUALIFIED_EXACT_VERIFICATION", "closed-presentation verifier",
@@ -924,14 +939,15 @@ def run_real(source_candidate_file, *, source_root, output_directory,
     except FiniteSymmetryVerifiedCategoryRejected as exc:
         exc.stage_reached = stage
         raise
-    except (KeyError, OSError, RuntimeError, TypeError, ValueError,
-            jsonschema.ValidationError) as exc:
+    except Exception as exc:
+        # Preserve the actual owner stage for every ordinary failure, including
+        # allocation/arithmetic errors. Process interruption still propagates.
         failure = FiniteSymmetryVerifiedCategoryRejected(
             "finite-symmetry candidate did not reach one verified result")
         failure.stage_reached = stage
         raise failure from exc
     finally:
-        if staging.exists():
+        if staging is not None and staging.exists():
             shutil.rmtree(os.fspath(staging), ignore_errors=True)
 
 

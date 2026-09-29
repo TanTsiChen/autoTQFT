@@ -6,11 +6,10 @@
 
 ## Purpose
 
-This page explains design maturity and authority. It is not a second project
-constitution, a current-task report or a reason to treat every design note as
-authoritative. `docs/ROADMAP.md` owns the stage map and current coordination
-(with the tasks/ ledger); [Project Status](../STATUS.md) retains milestone
-completion history.
+This page distinguishes design intent, qualified capability and publication.
+It is not another constitution, implementation plan or release contract. The
+[roadmap](ROADMAP.md) owns scope and order, [status](../STATUS.md) owns current
+facts, and dated reports retain the evidence and history.
 
 ## Stable project direction
 
@@ -30,18 +29,20 @@ The durable direction is summarized by the
 - proof, refutation and unresolved work are distinct;
 - development sessions select work under the [shared decision rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review),
   while runtime research roles retain their own input and authority boundaries;
-- proposal method is independent of category versus symmetry coordinates, and
-  only a terminal complete exact asserted profile followed by canonical
-  verification contributes to verified search yield;
-- scientific records preserve provenance, versions and history; and
-- detailed architecture is learned from real vertical slices.
+- proposal method is independent of bounded-enumeration versus symmetry
+  coordinates; a complete positive result needs exact verification of its
+  full declared N/F or N/F/R profile, with identity and novelty kept separate;
+- original scientific inputs, evidence and actual producing source remain
+  recoverable without maintaining every old experiment protocol; and
+- architecture supports a clear, usable and extensible scientific chain, with
+  justified mathematical and operational responsibilities; simplicity is not
+  an independent code- or capability-reduction objective.
 
-The accepted decisions that fix this direction in detail are the numbered
-[decision records](decisions/) and the
-[credibility-grading model](CREDIBILITY_GRADING.md): ADR 0002--0055
-(`docs/ROADMAP.md` places them and records each implementation
-boundary). Acceptance fixes a reviewed design baseline; it does not by itself
-release a checker, current view, writer, database, or scientific result.
+The numbered [decision records](decisions/) preserve accepted choices and
+supersession; [credibility grading](CREDIBILITY_GRADING.md) separates evidence
+and assurance. Accepting a design neither implements it nor qualifies its
+mathematics. Current owners and supported domains are in
+[architecture](ARCHITECTURE.md) and status, not inferred from an ADR's title.
 
 [ADR 0055](decisions/0055-category-to-lattice-research-and-incremental-ed-design.md)
 confirms the coupled category-to-lattice objective, readiness of individual
@@ -53,45 +54,27 @@ relevant evidence. The [realization design](design/realization-protocol.md)
 owns those requirements and open choices; no numerical capability is qualified
 by accepting the direction.
 
-The latest execution decisions are especially important when reading older
-documents: ADR 0039 replaces ADR 0009's monolithic process topology with
-solver, one-object verifier, set/equivalence, state, and writer boundaries;
-ADRs 0041--0043 define category identity and qualification; ADR 0044 makes
-validation claim-scoped rather than an all-history compatibility exercise;
-ADR 0045 separates source-negative assertions from exact mathematical negative
-certificates; and ADR 0046 separates verifier qualification from ordinary
-single-candidate production execution without weakening the permanent
-solver/verifier boundary or any claim-specific independent evidence.
-ADR 0012's historical “one exact core” therefore describes ownership of exact
-algebra; it does not erase Python's scientific control-plane obligations.
-ADRs 0047--0050 separate open-literature knowledge, rapid exact search,
-finite external-reference status, and current product scope from absolute
-novelty or production authority. ADR 0051 fixes the immediate
-complete-category proposal portfolio: replaceable proposal methods,
-deterministic materialization of complete asserted data, one canonical exact
-verifier, exact internal identity/equivalence, and measured rather than fixed
-LLM allocation. For the first braided pilots the terminal data boundary is
-complete exact `N/F/R`.
-The [2026-08-28 language/backend audit](reports/python-julia-native-backend-architecture-audit-2026-08-28.md)
-and accepted [ADR 0052](decisions/0052-python-first-control-plane-and-native-exact-backend-boundaries.md)
-now belong to the baseline.  They authorize only proposition-scoped cutovers,
-not blanket source translation or scientific authority.  The first shared
-Julia command boundary and selected v2 consumer differential pass; broader
-solver/glue/verifier migration remains ordered and evidence-scoped.
-ADR 0053 adds the repository-contraction boundary: the live theory path is one
-stage-owned proposal-to-evidence vertical, while other executable sources are
-explicitly claim-scoped or historical. It does not erase their evidence or
-silently migrate released data.
-The active ordinary-push boundary is the checked static G0/G1 inventory with
-zero temporary transitions. Its machine-readable inventory owns the current
-entry count. It binds exact commands but has no semantic selector,
-classification, or stronger-claim authority.
+The [first matrix research release](ROADMAP.md#first-matrix-research-release)
+delivers an agent-facing high-rank/genuine-multiplicity research framework and
+qualified tools, not general category classification or guaranteed discovery.
+Complete supplied data need no missing-data solve. Experimental methods can
+evolve within their authorized area but cannot modify trusted acceptance or
+completed data. [P1-R](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)
+makes the actual proposal-to-evidence chain modular, maintainable and adaptable;
+needed interfaces or abstractions can add code. Neither a package layout nor a
+source-count target proves that work complete. Python/native cutovers retain
+their exact scope and independent mathematics rather than reproduce one
+implementation in another language.
 
 ## Foundation authority
 
-The repository foundation is described in the [roadmap](ROADMAP.md) and
-[contributing guide](../CONTRIBUTING.md). Its validation and CI results are
-engineering evidence, not TQFT evidence.
+The [contributing guide](../CONTRIBUTING.md) and
+[governance contract](REPOSITORY_GOVERNANCE.md#gate-applicability-contract)
+own development and publication checks. The actual ordinary-push sequence is
+[`scripts/prepush_suites.sh`](../scripts/prepush_suites.sh); no second command
+inventory, source mirror or automatic stronger-gate selector is maintained.
+Focused checks follow changed propositions. A gate proves only its declared
+engineering/scientific kernel, not a milestone, new category or product state.
 
 The detailed Markdown files in this directory are design inputs. They contain
 scientific requirements and possible mechanisms that will be tested as their
@@ -101,12 +84,15 @@ or workflows.
 
 ## Future scientific releases
 
-A scientific capability becomes authoritative only through a versioned release
-that binds the machine-readable contracts, checker identity, test snapshot and
-evidence needed by its claims. Released semantics remain replayable; successor
-versions use explicit migration and revalidation rather than silently changing
-historical meaning.
+Mathematical validity rests on the evidence for the stated subject and the
+verifier's qualified domain. Method delivery, actual consumer acceptance,
+publication and product activation are separate boundaries. A release binds
+the implementation, conventions and evidence needed by its declared scope;
+it does not turn experimental prose into a proof.
 
-The release manifest should eventually be generated from canonical registries.
-Until those exist, this page is a human orientation note and must not be cited
-as proof that a scientific profile is implemented.
+Original released evidence remains immutable and readable or recoverable.
+When current consumers need old data in a new package format, a scoped
+conversion preserves complete values and proof subjects; perpetual runtime
+compatibility is not required. Shared writers, registries, signatures and
+product views are developed only for their separately selected consumers,
+not prerequisites added by this orientation page.

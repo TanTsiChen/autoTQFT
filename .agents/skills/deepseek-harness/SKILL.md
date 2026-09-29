@@ -10,12 +10,13 @@ developer preview with explicitly announced compatibility-breaking changes.
 It is a TypeScript/Node application on the Cordis plugin framework where every
 part of the product, including the model adapter, tool registry, session log,
 and agent loop, is a replaceable plugin. autoTQFT does not build a harness; it
-uses this one and contributes plugins, tools, skills, and hooks to it.
+uses this one through native plugins, program tools and skills.
 
-This skill records what was read from the pinned source checkout. The
-reference files are condensed from the repository documentation at that
-version. When a reference and the checkout differ, the checkout wins; update
-the reference in the same change.
+This skill records the pinned upstream behavior and the actual project
+integration. References keep the boundaries needed here and route detailed API
+questions to that revision's source. When a reference and the selected source
+differ, the source wins; correct the reference without inventing project
+capabilities from an upstream service catalogue.
 
 ## Pinned version
 
@@ -28,11 +29,13 @@ the reference in the same change.
 | Node | `^22.19.0 || >=24.0.0`; pnpm `11.7.0` via Corepack |
 | Python SDK | `>=3.10`, `pydantic>=2.12,<3` |
 
-Machine-readable copy: [references/pin.json](references/pin.json). The
-source checkout lives outside the repository at the path named by
-`AUTOTQFT_DSH_CHECKOUT` in `.autotqft/env.local`; never commit that path.
-Newer tags exist (`dsh-v0.1.3-alpha.1` was one day later) and are not
-published to npm or PyPI; do not float. Bumping the pin is a reviewed change:
+Machine-readable copy: [references/pin.json](references/pin.json). Reuse an
+existing external source checkout when available; the optional local
+`AUTOTQFT_DSH_CHECKOUT` setting may name it. If unavailable, read the declared
+revision's upstream files directly; do not create a retained checkout merely
+to read documentation or mistake an unset path for the current repository.
+Keep machine-local paths out of commits. Do not float to another version.
+Bumping the pin is a reviewed change:
 re-read the diff of every reference source, update the references, and
 re-run the autoTQFT dsh integration checks.
 
@@ -79,9 +82,14 @@ re-run the autoTQFT dsh integration checks.
 - `method-development` (served alone or in free exploration) executes a
   model-proposed method inside the worker's confined execution backend and
   routes each complete scalar or matrix presentation through the complete
-  N/F or N/F/R input family into the unchanged exact owners; a worker-qualified version is
-  reusable only in a later session launched with `--method-roots`. Generated
-  code never becomes a tool, program or constructor (ADR 0057).
+  N/F or N/F/R input family into the unchanged exact owners. Methods and
+  research reports remain untrusted; the worker does not certify a method
+  version or its declared domain. Local execution/revision and authorized
+  prior-run source reuse use the existing
+  [method program skill](../program-method-development/SKILL.md).
+  `--method-roots` grants access to selected prior research, not inherited
+  validity; every new category needs full verification. Generated code cannot
+  install trusted tools, programs or constructors.
 - Category profiles: `autotqft-run` (accounted one-shot surface that writes
   `autotqft-dsh-run@v1` last) and `autotqft-web` (the dsh browser surface
   with the `autotqft` agent preset and approval-gated validation).
@@ -188,13 +196,13 @@ repository, not in this skill.
 
 Load only what the task needs.
 
-- [references/architecture.md](references/architecture.md): Cordis, layers,
-  turn flow, events, session log, core services, package map.
+- [references/architecture.md](references/architecture.md): upstream composition
+  versus the actual project launcher, worker, scientific owners and accounting.
 - [references/cli-profiles-config.md](references/cli-profiles-config.md):
-  `dsh` commands and flags, `DSH_HOME` layout, environment variables,
-  permission and sandbox modes, telemetry, `settings.yaml` provider routes.
-- [references/python-sdk.md](references/python-sdk.md): install, the
-  `DeepSeekHarness` API, `RunResult`, patches, the JSON-RPC method set.
+  inspect the selected CLI/configuration; project run commands, local settings
+  and permission boundaries versus upstream profile options.
+- [references/python-sdk.md](references/python-sdk.md): optional upstream SDK
+  entrypoints and lifecycle; not a second current project runner or release task.
 - [references/extension-points.md](references/extension-points.md): tools,
   MCP client, skills discovery and format, hooks bridges, subagents,
   workflow, jobs, dynamic Cordis tools, headless runner.

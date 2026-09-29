@@ -2,13 +2,20 @@
 
 **Audience:** schema, verifier and knowledge-base designers
 **Status:** draft exploratory model; no vocabulary here is released
-**Purpose:** collect candidate shared types to test in scientific vertical slices
+**Purpose:** preserve scientific distinctions and explore future shared types
 
 Scope: canonical records, status vocabularies, artifact type names, collections,
 views, and initial verification-profile prerequisites
 
-Formal language below describes a possible future contract. It is not a reason
-to implement the model wholesale before a real slice tests it.
+Formal language below describes a possible future product contract, not the
+current theory API or a first-research-release implementation checklist. The
+[actual scientific owners](ARCHITECTURE.md#one-complete-category-through-the-actual-owners)
+already implement proposal, complete verification, scoped identity and retained
+evidence without this generic claim/run/registry layer. A new method uses those
+boundaries; it does not require a new core type or rule-evolution decision.
+The [first matrix release](ROADMAP.md#first-matrix-research-release) owns its
+acceptance scope. Product views, writers and signatures remain separately
+selected work; no draft type below activates them.
 
 ## 1. Authority and extension
 
@@ -21,11 +28,16 @@ registry; a delegated owner may define the fields of its registered domain
 type. Other documents MUST reference that owner rather than define a parallel
 envelope or enum.
 
-The proposed schema-ownership registry is *(draft aspiration: the COMMITTED
-contract surfaces — harness/contracts/ @v1 files, prototype/autotqft/evidence/category_contract.py,
-kb-entry@v2 — govern today; this registry becomes operative only if released
-through the rule-evolution gate, and a crosswalk to the committed surfaces is
-owed at that point)*:
+The proposed ownership table below is not a running registry. Current physical
+interfaces use their selected `harness/contracts/` schemas. Current category
+input and evidence use the stage owners above, including
+`prototype/autotqft/evidence/category_contract.py`, `verification/receipt.py`
+and the retained-result readers. Historical `kb-entry` records do not supply a
+current writer or category acceptance path; see the
+[research/storage boundary](design/kb-schema-and-implementation.md#current-research-boundary).
+If a future product adopts this vocabulary, its actual scientific and consumer
+requirements must justify the chosen types and mapping; the whole table is not
+a prerequisite to that decision.
 
 | Owner | Canonical scope |
 |---|---|
@@ -37,10 +49,11 @@ owed at that point)*:
 | `BENCH` | reference-source, convention-translation, fixture-input, oracle-expectation, fixture-derivation/review, collection-role, and benchmark-specific acceptance-profile payloads; not the shared `AcceptanceRecord` envelope |
 | `RISKS` | `RiskControlRecord` payload and control workflow |
 
-The machine-readable schema registry will bind every type ID and version to one
-owner document and schema digest. Changing ownership is a versioned semantic
-change with migration and conflict review; prose in a non-owner cannot silently
-extend the canonical payload.
+In the proposed registry, each type ID and version would bind one owner and
+schema. It is not permission to add another registry around existing contracts.
+A semantic change must preserve or explicitly change the affected scientific
+meaning; an ordinary source-owner refactor does not itself require new artifact
+versions or reminted completed data.
 
 The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are
 design intent in this draft. They are binding only where a committed validator,
@@ -493,13 +506,16 @@ ExecutionRunRecord
   producer_and_provenance_refs
 ```
 
-Initial `run_kind` values cover proposal search, witness
-synthesis, exact verification, compilation, implementation checking, numerical
-simulation, observable extraction, analysis, and aggregation (LLM deliberation
-is a rule-evolution-gate activity, never a data-path run kind — see
-`docs/design/ring-enumerator.md`). Extensions add
-versioned values. A finalized run record is immutable; queueing and retry state
-lives in separate operational events.
+Proposed `run_kind` values cover proposal search, witness synthesis, exact
+verification, compilation, implementation checking, numerical simulation,
+observable extraction, analysis and aggregation. LLM proposal, reasoning and
+candidate-local method revision are legitimate untrusted research activities,
+not exclusively rule-evolution work. The current
+[method-research boundary](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
+records their actual inputs, outputs and failures without requiring this generic
+record. Neither an LLM conclusion nor successful experimental execution changes
+trusted acceptance. A finalized scientific run record is immutable; operational
+queueing and retry state remains separate.
 
 An `EvaluationIdentity` binds every verdict-changing evaluator component:
 
@@ -777,7 +793,8 @@ For every run-produced claim, the system MUST validate a **claim--run closure**:
 A merely completed but unrelated run or certificate cannot support the claim.
 This closure is a write-time integrity constraint, not a view convention.
 
-Legacy prose names map as follows and MUST NOT become additional schema types:
+Historical design names map as follows within this proposal. This table is not
+a runtime alias, compatibility adapter or current schema-migration requirement:
 
 | Legacy name | Canonical name |
 |---|---|
@@ -796,7 +813,11 @@ Legacy prose names map as follows and MUST NOT become additional schema types:
 Artifact identity is byte-and-schema identity, not mathematical equivalence.
 Gauge, relabeling, monoidal, braided, Morita, Witt, mirror, and physical-phase
 relations remain separately typed claims.
-(Refined by ADR 0016: `Aut(N) ⋉ Gauge` is the ENTRY-defining equivalence — the spine key; only coarser relations remain edge claims.)
+ADR 0016 selects `Aut(N) ⋉ Gauge` for its entry identity. That scientific
+equivalence does not imply an implemented complete quotient in every domain:
+current selected scalar identities and matrix comparisons have their own
+qualified scopes. A complete verified matrix presentation can be retained with
+identity unresolved; it is not thereby a proved distinct category.
 
 ## 5. Collections, views, and work queues
 
@@ -903,20 +924,21 @@ UnitaryFusionCategoryProfile
   -> UnitarySuperModularCategoryProfile
 ```
 
-*[Scope ruling, 2026-07-24: the super-modular / slightly-degenerate profiles are
-v1 CLASSIFICATION content — a super-modular category (Müger center sVec) is a
-well-defined BOSONIC categorical object, a node in the classifier's type lattice
-reachable by the det S = 0 branch today, and enumeration produces such objects
-naturally. What is Stage-II is the FERMIONIC INTERPRETATION layer: the spin-TQFT
-bridge, 16-fold-way quotients, and fermionic realization profiles. Classify now,
-interpret later.]*
+The retained classification scope includes slightly-degenerate and
+super-modular structures, separately from the later spin-TQFT and fermionic
+realization interpretation. This graph states the intended mathematical
+distinctions, not that every branch is implemented for arbitrary multiplicity.
+Actual predicates and receiving scopes are owned by
+[categorical refinements](design/categorical-refinement-profiles.md) and
+[Status](../STATUS.md). Complete N/F or N/F/R alone does not establish these
+additional structures or exhaustive classification.
 
 The arrows mean logical prerequisites, not automatic inference from the node
 above. For example, braiding does not imply unitarity, and sphericality does not
 imply unitarity. A profile may require predicates from more than one branch. A
 registered ribbon theorem may derive pivotal/spherical structure, but it emits
 explicit dependent claims. Supplied unitary structure and existential
-unitarizability are distinct propositions. The complete v1 contracts are in
+unitarizability are distinct propositions. The scientific-contract draft is in
 [THEORY_AND_REALIZATION_CONTRACTS.md](THEORY_AND_REALIZATION_CONTRACTS.md).
 
 In particular, `UnitaryModularTensorCategoryProfile` is not the set-theoretic

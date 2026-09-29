@@ -1,7 +1,7 @@
 # Julia exact kernels
 
-This directory contains a narrow live exact closure and a larger collection of
-claim-scoped solver, verifier, replay, and historical experiments. Julia is a
+This directory contains the live exact closure and claim-scoped mathematics,
+independent checks and historical experiments. Julia is a
 backend for selected exact propositions; it is not the repository control
 plane and it is not scientific authority by language choice.
 
@@ -26,9 +26,12 @@ worker. The modes retain different typed failure and parent-binding boundaries.
 The shared verification driver's scalar mode parses a complete scalar spec
 and checks the declared based-ring, pentagon and hexagon predicates through
 `ClosedScalar.jl`; the separate scalar driver is retired. `scalar_identity_driver.jl`
-computes the exact scalar SP2 identity for the same complete spec. The drivers,
-progress helper, and runtime probe expose verdict-inert observations; they do
-not change a scientific outcome.
+computes the exact scalar SP2 identity for the same complete spec, consuming
+the canonical N layout prepared by Python. Its refinement profile also performs
+complete parent and child checks; use the public Python refinement operation
+in the [operating guide](../../docs/INSTALL_AND_OPERATE.md), not a supplied layout.
+The drivers, progress helper, and runtime probe expose verdict-inert observations;
+they do not change a scientific outcome.
 
 The shared Python closed-object owner also selects the general fusion/braided
 and matrix kernel in `Verify.jl`. Both native kernels share `SpecIO.jl` for
@@ -54,7 +57,11 @@ The obsolete Z5 fresh-verifier compilation-replay launcher is removed; its
 still-needed source/compilation and full source-to-F kernels remain.
 
 `quantum_group_generate.jl` selects the A1 formula or `src/OddMetaplecticSO5.jl`.
-The latter materializes only the fixed published `so(5)_2` exact `N/F/R` formulas. Its local
+Both modes return the complete `spec@v3` directly, without a separate primary
+output protocol. The independent `a1_formula_check.jl LEVEL SPEC.json` rebuilds
+the selected root, every formula coordinate, monodromy and twist from the level
+and supplied data, then runs the general coherence/classification checks.
+The SO(5) kernel materializes only the fixed published `so(5)_2` exact `N/F/R` formulas. Its local
 associativity and orthogonality checks guard the table translation; the
 ordinary scalar verifier still owns all pentagon and hexagon verdicts. They do
 not expose a generic metaplectic solver or campaign.
@@ -69,10 +76,13 @@ boundary and its provenance limitations are specified in
 
 ## Claim-scoped files
 
-All other Julia sources remain available only for their named claim: generic
+Other Julia sources remain available for their named claims: generic
 pentagon solving, R4 experiments, independent matrix assurance, external-source replay,
 Z5 near-group compilation/equivalence, A1 milestones, qualification controls,
-or historical compatibility.
+or producing-revision historical experiments. Claim-scoped does not mean unused
+or scientifically replaceable; the lifecycle inventory and actual consumers
+determine current responsibilities. Obsolete experiments do not require a
+permanent compatibility path in the maintained source.
 
 They are not an alternate current framework. In particular:
 

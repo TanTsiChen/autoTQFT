@@ -139,11 +139,12 @@ def remaining_seconds(deadline: float | None) -> float | None:
     return remaining
 
 
-def capture_process(command, *, repo, environment, deadline=None, text=False):
-    """Capture a runtime probe/resolver, stopping its process group on timeout."""
+def capture_process(command, *, repo, environment, deadline=None, text=False,
+                    stderr=subprocess.PIPE):
+    """Capture a process, stopping its group on timeout; stderr may stay live."""
     remaining_seconds(deadline)
     with subprocess.Popen(command, cwd=repo, env=environment, stdin=subprocess.DEVNULL,
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=text,
+                          stdout=subprocess.PIPE, stderr=stderr, text=text,
                           start_new_session=(os.name == "posix")) as child:
         try:
             stdout, stderr = child.communicate(timeout=remaining_seconds(deadline))
@@ -307,14 +308,19 @@ def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str],
     emit("julia_start", input_bytes=sum(map(len, files.values())), seconds=seconds)
     try:
         configured = JuliaProcessRuntime.from_environment(selected)
-        probe = subprocess.run(configured.command("-e",
+        probe = capture_process(configured.command("-e",
             'using TOML; p = Base.active_project(); TOML.print(Dict('
             '"version" => string(VERSION), '
             '"executable" => joinpath(Sys.BINDIR, Base.julia_exename()), '
             '"project" => p, "manifest" => Base.project_file_manifest_path(p)))'),
-            env={key: selected[key] for key in ("HOME", "PATH", "JULIAUP_DEPOT_PATH", "JULIA_DEPOT_PATH") if key in selected},
-            stdin=subprocess.DEVNULL, capture_output=True, timeout=10, check=True)
+            repo=Path.cwd(),
+            environment={key: selected[key] for key in ("HOME", "PATH", "JULIAUP_DEPOT_PATH", "JULIA_DEPOT_PATH") if key in selected},
+            deadline=min(started + seconds, time.monotonic() + 10))
+        probe.check_returncode()
         observed = tomllib.loads(probe.stdout.decode())
+        if any(not isinstance(observed.get(key), str) or not observed[key]
+               for key in ("version", "executable", "project", "manifest")):
+            raise ValueError("Incomplete Julia runtime observation.")
         version = observed["version"]
         executable = Path(observed["executable"]).resolve(strict=True)
         # Freeze the selected environment under the private project's ordinary
@@ -326,6 +332,11 @@ def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str],
         depots = [Path(p).resolve(strict=True) for p in selected.get("JULIA_DEPOT_PATH", "").split(os.pathsep) if p]
         if not depots:
             raise ValueError("Explicit JULIA_DEPOT_PATH is required for confined loading.")
+    except (TimeoutError, subprocess.TimeoutExpired) as exc:
+        status = "resource_limit" if time.monotonic() - started >= seconds else "unavailable"
+        emit("julia_failure", status=status, reason=type(exc).__name__)
+        return {**result, "status": status, "reason": "Julia runtime probe timed out.",
+                "seconds": time.monotonic() - started}, files
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         emit("julia_failure", status="unavailable", reason=type(exc).__name__)
         return {**result, "reason": str(exc)}, files
@@ -337,11 +348,10 @@ def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str],
         destination = root / "outputs"
         destination.mkdir()
         scratch = root / "scratch"
-        scratch.mkdir()
         # The actual binary lives in <runtime>/bin; grant its libraries, not
         # its enclosing home or a source checkout named by JULIA_VERIFY_PROJECT.
         runtime = executable.parent.parent
-        env = {"PATH": "/usr/bin:/bin", "HOME": str(scratch), "TMPDIR": str(scratch),
+        env = {"PATH": "/usr/bin:/bin",
                "RESEARCH_OUTPUT": str(destination), "JULIA_DEPOT_PATH": os.pathsep.join(map(str, [scratch, *depots])),
                "JULIA_LOAD_PATH": "@:@stdlib", "JULIA_PKG_OFFLINE": "true", "JULIA_PKG_PRECOMPILE_AUTO": "0",
                "JULIA_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}
@@ -349,7 +359,7 @@ def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str],
             "--compiled-modules=no", "--pkgimages=no", str(source / "main.jl"))
         execution, emitted = confined.run_confined(runtime_command,
             source=source, root=root, executables=[executable],
-            read_roots=[runtime, scratch, *[p / name for p in depots for name in ("packages", "artifacts")]],
+            read_roots=[runtime, *[p / name for p in depots for name in ("packages", "artifacts")]],
             env=env, outputs=outputs, seconds=seconds, memory_bytes=memory_bytes,
             output_bytes=output_bytes, started=started,
             observer=lambda event: emit("julia_" + event["phase"],

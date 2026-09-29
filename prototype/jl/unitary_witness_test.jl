@@ -9,7 +9,7 @@ using .Verify
 using Nemo
 using Test
 include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
-using .MatrixPresentationFixtures: gauge_tables
+using .MatrixPresentationFixtures: gauge_tables, scalar_blocks, scalar_grams
 
 const Q = Verify.QQBAR
 
@@ -34,17 +34,17 @@ const Q = Verify.QQBAR
         for a in labels[2:end] for b in labels[2:end])
     G = Dict(key => Q(1) for key in keys(Nd))
 
-    base = verify_compatible_unitary_witness(
-        labels, "1", Nd, F, G; Rtab = R)
+    base = verify_compatible_unitary_witness_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), scalar_grams(G); RM = scalar_blocks(R, 2))
     @test base[1] == :PROVED
     @test base[3]["compatible_unitarity"] === true
     @test base[3]["braiding_isometry_checked"] === true
     @test base[3]["negative_scope"] == "candidate_witness_only"
     events = Any[]
-    observed = verify_compatible_unitary_witness(
-        labels, "1", Nd, F, G; Rtab=R, progress=event -> push!(events, event))
-    broken = verify_compatible_unitary_witness(
-        labels, "1", Nd, F, G; Rtab=R, progress=_ -> error("observer failed"))
+    observed = verify_compatible_unitary_witness_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), scalar_grams(G); RM = scalar_blocks(R, 2), progress=event -> push!(events, event))
+    broken = verify_compatible_unitary_witness_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), scalar_grams(G); RM = scalar_blocks(R, 2), progress=_ -> error("observer failed"))
     result_bytes(result) = Verify.SpecIO.canonical_json(
         [String(result[1]), result[2], result[3]])
     @test result_bytes(observed) == result_bytes(base) == result_bytes(broken)
@@ -65,20 +65,20 @@ const Q = Verify.QQBAR
     bad_F = copy(F)
     bad_F[first(sort!(collect(keys(F))))] = Q(0)
     empty!(events)
-    rejected = verify_compatible_unitary_witness(
-        labels, "1", Nd, bad_F, G; progress=event -> push!(events, event))
+    rejected = verify_compatible_unitary_witness_v2(
+        labels, "1", Nd, scalar_blocks(bad_F, 4), scalar_grams(G); progress=event -> push!(events, event))
     @test rejected[1] == :DISPROVED
     @test occursin("F_isometry", rejected[2])
     @test last(events).state == "FAILED"
     @test last(events).phase == "UNITARY_ASSOCIATOR_ISOMETRY"
     delete!(bad_F, first(sort!(collect(keys(F)))))
-    missing_F = verify_compatible_unitary_witness(
-        labels, "1", Nd, bad_F, G; progress=_ -> error("observer failed"))
+    missing_F = verify_compatible_unitary_witness_v2(
+        labels, "1", Nd, scalar_blocks(bad_F, 4), scalar_grams(G); progress=_ -> error("observer failed"))
     @test missing_F[1] == :INPUT_INCOMPLETE
     canonical_theta = Dict(
         a => zeta3^(exponent[a]^2) for a in labels)
-    unitary_child = verify_unitary_ribbon_child(
-        labels, "1", Nd, F, R, G, canonical_theta)
+    unitary_child = verify_unitary_ribbon_child_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), scalar_blocks(R, 2), scalar_grams(G), canonical_theta)
     @test unitary_child[1] == :PROVED
     @test unitary_child[3]["child_compatible_unitarity"] == "PROVED"
     @test unitary_child[3]["unitary_ribbon_compatibility"] === true
@@ -111,60 +111,60 @@ const Q = Verify.QQBAR
             (conj(vertex_gauge(a, b, c)) *
              vertex_gauge(a, b, c))
         for (a, b, c) in keys(Nd))
-    gauged = verify_compatible_unitary_witness(
-        labels, "1", Nd, gauged_F, gauged_G;
-        Rtab = gauged_R)
+    gauged = verify_compatible_unitary_witness_v2(
+        labels, "1", Nd, scalar_blocks(gauged_F, 4), scalar_grams(gauged_G);
+        RM = scalar_blocks(gauged_R, 2))
     @test gauged[1] == :PROVED
-    gauged_child = verify_unitary_ribbon_child(
-        labels, "1", Nd, gauged_F, gauged_R, gauged_G,
+    gauged_child = verify_unitary_ribbon_child_v2(
+        labels, "1", Nd, scalar_blocks(gauged_F, 4), scalar_blocks(gauged_R, 2), scalar_grams(gauged_G),
         canonical_theta)
     @test gauged_child[1] == :PROVED
     @test gauged_child[3]["induced_pivotal_coordinates"] ==
           unitary_child[3]["induced_pivotal_coordinates"]
 
-    fusion_only = verify_compatible_unitary_witness(
-        labels, "1", Nd, gauged_F, gauged_G)
+    fusion_only = verify_compatible_unitary_witness_v2(
+        labels, "1", Nd, scalar_blocks(gauged_F, 4), scalar_grams(gauged_G))
     @test fusion_only[1] == :PROVED
     @test fusion_only[3]["braiding_isometry_checked"] === false
 
     indefinite = copy(gauged_G)
     indefinite[("a", "b", "1")] = Q(-1)
-    @test verify_compatible_unitary_witness(
-        labels, "1", Nd, gauged_F, indefinite;
-        Rtab = gauged_R)[1] == :DISPROVED
+    @test verify_compatible_unitary_witness_v2(
+        labels, "1", Nd, scalar_blocks(gauged_F, 4), scalar_grams(indefinite);
+        RM = scalar_blocks(gauged_R, 2))[1] == :DISPROVED
 
     incompatible_metric = copy(gauged_G)
     incompatible_metric[("a", "b", "1")] = Q(1) / 5
-    bad_metric = verify_compatible_unitary_witness(
-        labels, "1", Nd, gauged_F, incompatible_metric;
-        Rtab = gauged_R)
+    bad_metric = verify_compatible_unitary_witness_v2(
+        labels, "1", Nd, scalar_blocks(gauged_F, 4), scalar_grams(incompatible_metric);
+        RM = scalar_blocks(gauged_R, 2))
     @test bad_metric[1] == :DISPROVED
     @test occursin("isometry", bad_metric[2])
-    unresolved_child = verify_unitary_ribbon_child(
-        labels, "1", Nd, gauged_F, gauged_R,
-        incompatible_metric, canonical_theta)
+    unresolved_child = verify_unitary_ribbon_child_v2(
+        labels, "1", Nd, scalar_blocks(gauged_F, 4), scalar_blocks(gauged_R, 2),
+        scalar_grams(incompatible_metric), canonical_theta)
     @test unresolved_child[1] == :UNRESOLVED
     @test unresolved_child[3]["negative_scope"] ==
           "rejected_candidate_metric_only"
 
     incompatible_R = copy(gauged_R)
     incompatible_R[("a", "b", "1")] *= Q(2)
-    bad_braiding = verify_compatible_unitary_witness(
-        labels, "1", Nd, gauged_F, gauged_G;
-        Rtab = incompatible_R)
+    bad_braiding = verify_compatible_unitary_witness_v2(
+        labels, "1", Nd, scalar_blocks(gauged_F, 4), scalar_grams(gauged_G);
+        RM = scalar_blocks(incompatible_R, 2))
     @test bad_braiding[1] == :DISPROVED
     @test occursin("R_isometry", bad_braiding[2])
 
     incomplete = copy(gauged_G)
     delete!(incomplete, ("a", "b", "1"))
-    @test verify_compatible_unitary_witness(
-        labels, "1", Nd, gauged_F, incomplete)[1] ==
+    @test verify_compatible_unitary_witness_v2(
+        labels, "1", Nd, scalar_blocks(gauged_F, 4), scalar_grams(incomplete))[1] ==
           :INPUT_INCOMPLETE
 
     unsupported = copy(gauged_G)
     unsupported[("a", "a", "1")] = Q(1)
-    @test verify_compatible_unitary_witness(
-        labels, "1", Nd, gauged_F, unsupported)[1] ==
+    @test verify_compatible_unitary_witness_v2(
+        labels, "1", Nd, scalar_blocks(gauged_F, 4), scalar_grams(unsupported))[1] ==
           :INPUT_INVALID
 end
 
@@ -180,11 +180,11 @@ end
     R = Dict(("s", "s", "1") => Q(1))
     G = Dict(key => Q(1) for key in keys(Nd))
 
-    positive = verify_unitary_ribbon_child(
-        labels, "1", Nd, F, R, G,
+    positive = verify_unitary_ribbon_child_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), scalar_blocks(R, 2), scalar_grams(G),
         Dict("1" => Q(1), "s" => Q(1)))
-    negative = verify_unitary_ribbon_child(
-        labels, "1", Nd, F, R, G,
+    negative = verify_unitary_ribbon_child_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), scalar_blocks(R, 2), scalar_grams(G),
         Dict("1" => Q(1), "s" => Q(-1)))
     @test positive[1] == :PROVED
     @test positive[3]["unitary_ribbon_compatibility"] === true
@@ -308,11 +308,6 @@ end
     @test last(events).state == "FAILED"
     @test last(events).phase == "UNITARY_METRIC_POSITIVITY"
     @test last(events).completed + 1 == last(events).total
-
-    scalar_G = Dict(key => Q(1) for key in keys(Nd))
-    @test verify_compatible_unitary_witness(
-        labels, unit, Nd, Dict(), scalar_G)[1] ==
-          :UNSUPPORTED
 end
 
 @testset "complete Cuntz identity metric" begin

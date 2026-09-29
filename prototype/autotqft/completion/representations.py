@@ -19,37 +19,9 @@ from sympy import Matrix, eye
 from sympy.polys.matrices import DomainMatrix as DM
 
 from autotqft.backends import exact_algebraic as ALGEBRAIC
+from autotqft.completion import ConstructionUnsupported, tensor_basis as TENSOR
 from autotqft.evidence import category_contract as CONTRACT, exact_json as CI
 from autotqft.verification import scalar_spec as SPEC
-
-
-def _dihedral_modules(n):
-    if type(n) is not int or n < 3:
-        raise ValueError("dihedral rotation order must be an integer >= 3")
-    scalars = {"A": (0, 1), "B": (0, -1)}
-    if n % 2 == 0:
-        scalars.update(C=(n//2, 1), D=(n//2, -1))
-    doubles = {"V%d" % k: [k, n-k] for k in range(1, (n + 1) // 2)}
-    labels = list(scalars) + list(doubles)
-    weights = {**{name: [charge] for name, (charge, _) in scalars.items()}, **doubles}
-    reflections = {name: Matrix([[sign]]) for name, (_, sign) in scalars.items()}
-    reflections.update({name: Matrix([[0, 1], [1, 0]]) for name in doubles})
-    dimensions = {name: len(weights[name]) for name in labels}
-    assert sum(d*d for d in dimensions.values()) == 2*n
-    for name in labels:
-        s, charges = reflections[name], weights[name]
-        assert s*s == eye(dimensions[name])
-        assert all(s[i,j] == 0 or (charges[i]+charges[j]) % n == 0
-                   for i in range(len(charges)) for j in range(len(charges)))
-    # Fourier orthogonality: rotation sums vanish except for equal charges;
-    # For r^k*s, each diagonal reflection entry carries its rotation charge.
-    for a,b in product(labels, repeat=2):
-        rotation = sum(x == y for x in weights[a] for y in weights[b])
-        reflection = sum(reflections[a][i,i]*reflections[b][j,j]
-                         for i,j in product(range(dimensions[a]), range(dimensions[b]))
-                         if weights[a][i] == weights[b][j])
-        assert rotation + reflection == 2*int(a == b)
-    return labels, dimensions, weights, reflections
 
 
 def _observation(stage_observer):
@@ -68,23 +40,8 @@ def _dm(rows, field):
     return DM(rows, (len(rows), len(rows[0])), field).to_sparse()
 
 
-def _kron(a, b):
-    # The Kronecker coordinate map is injective: no summand or cancellation
-    # is omitted when only structurally nonzero factor entries are visited.
-    return DM.from_dok({(i*b.shape[0]+k, j*b.shape[1]+l): x*y
-                       for (i,j),x in a.to_dok().items()
-                       for (k,l),y in b.to_dok().items()},
-                      (a.shape[0]*b.shape[0], a.shape[1]*b.shape[1]), a.domain)
-
-
 def _eye(n, field):
     return DM.eye(n, field)
-
-
-def _column(matrix):
-    return DM.from_dok({(i*matrix.shape[1]+j, 0): value
-                       for (i,j),value in matrix.to_dok().items()},
-                      (matrix.shape[0]*matrix.shape[1], 1), matrix.domain)
 
 
 def _reynolds_basis(target, source, inverses, dimension, *, projections, inner=None, seeds=None,
@@ -149,121 +106,18 @@ def _reynolds_basis(target, source, inverses, dimension, *, projections, inner=N
     return basis
 
 
-def _basis_change(right, left):
-    # A row supported in one column is an exact pivot witness. If every
-    # column has one, the selected square system is diagonal and needs no
-    # elimination. Keep ordinary exact RREF for overlapping supports, and
-    # check the complete original equation on BOTH routes below.
-    right, left = right.to_sparse(), left.to_sparse()
-    pivots = {}
-    for i, row in right.rep.items():
-        if len(row) == 1:
-            j, value = next(iter(row.items()))
-            if value:
-                pivots.setdefault(j, (i,value))
-    columns = list(range(right.shape[1]))
-    if len(pivots) == len(columns):
-        rows = left.rep
-        change = DM.from_dok({(j,k): v/pivots[j][1] for j in columns
-                              for k,v in rows.get(pivots[j][0], {}).items()},
-                             (len(columns),left.shape[1]),right.domain)
-    else:
-        independent = right.transpose().rref()[1]
-        assert len(independent) == len(columns)
-        change = right.extract(list(independent), columns).inv()*left.extract(
-            list(independent), list(range(left.shape[1])))
-    assert right*change == left
-    return change
-
-
 def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe,
               *, projections=False, associator=None, cyclic_evaluation=False):
-    # Projection trees: T_ec (T_ab x I); injection trees: (J_ab x I) J_ec.
-    # In both cases L_i = sum_j R_j F[i,j], so coordinates are change[j,i].
-    assert all(len(maps.get((a,b,c), [])) == fusion.get((a,b,c),0)
-               for a,b,c in product(labels,repeat=3))
-    matrix = any(n > 1 for n in fusion.values())
-    unit = labels[0]
-    # Lift each first intertwiner once per triple, then join only nonzero
-    # fusion channels. Within every d block the original basis order remains
-    # (intermediate label, first index, second index).
-    channels = {(a,b): [(c,maps[a,b,c]) for c in labels if maps.get((a,b,c))]
-                for a,b in product(labels,repeat=2)}
-    identities = {n: _eye(n,field) for n in set(dimensions.values())}
-    # A checked cyclic covector/vector determines a projection/injection.
-    # Evaluate the LAST map before composing, keeping every first map and
-    # multiplicity coefficient. The caller proves cyclicity and intertwining.
-    # A nontrivial associator still intertwines the two tensor actions. Its
-    # composition commutes with evaluating the final source vector/target
-    # covector, so strictness is not a premise of this injectivity argument.
-    def final_map(t):
-        if not cyclic_evaluation:
-            return t
-        return (t.extract([0], list(range(t.shape[1]))) if projections else
-                t.extract(list(range(t.shape[0])), [0]))
-    F, R, encoded = {}, {}, {}
+    encoded = {}
     def encode(value):
         if value not in encoded:
             encoded[value] = ALGEBRAIC.serialize(value, field=field)
         return {key: list(item) if isinstance(item, list) else item for key, item in encoded[value].items()}
-    observe("ASSOCIATOR_ROWS", 0, len(labels)-1)
-    for a, b, c in product(labels[1:], repeat=3):
-        transformation = None if associator is None else associator(a, b, c)
-        left_blocks, right_blocks = {}, {}
-        for e, first in channels[a,b]:
-            for alpha, te in enumerate(first,1):
-                pair = _kron(te,identities[dimensions[c]])
-                for d, second in channels[e,c]:
-                    for beta,td in enumerate(second,1):
-                        tree = final_map(td)*pair if projections else pair*final_map(td)
-                        if transformation is not None and not projections:
-                            tree = transformation*tree
-                        left_blocks.setdefault(d,[]).append(((e,alpha,beta),tree))
-        for f, first in channels[b,c]:
-            for gamma, tf in enumerate(first,1):
-                pair = _kron(identities[dimensions[a]],tf)
-                for d, second in channels[a,f]:
-                    for delta,td in enumerate(second,1):
-                        tree = final_map(td)*pair if projections else pair*final_map(td)
-                        if transformation is not None and projections:
-                            tree = tree*transformation
-                        right_blocks.setdefault(d,[]).append(((f,gamma,delta),tree))
-        for d in labels:
-            left, right = left_blocks.get(d,[]), right_blocks.get(d,[])
-            assert len(left) == len(right)
-            if not left:
-                continue
-            lm = DM.hstack(*[_column(m) for _,m in left])
-            rm = DM.hstack(*[_column(m) for _,m in right])
-            change = _basis_change(rm, lm)
-            assert change.rank() == change.shape[0]
-            coefficients = change.to_list()
-            for i, (lk, _) in enumerate(left):
-                for j, (rk, _) in enumerate(right):
-                    key = (a,b,c,d,lk[0],rk[0])
-                    if matrix:
-                        key += tuple(map(str, (lk[1],lk[2],rk[1],rk[2])))
-                    F["|".join(key)] = encode(coefficients[j][i])
-        if b == labels[-1] and c == labels[-1]:
-            observe("ASSOCIATOR_ROWS", labels.index(a), len(labels)-1)
-    pairs = list(product(labels[1:], repeat=2)) if braid is not None else []
-    observe("BRAIDING_PAIRS", 0, len(pairs))
-    for ordinal, (a, b) in enumerate(pairs, 1):
-        operator = braid(a, b)
-        for c in labels:
-            if fusion[a,b,c]:
-                left = [final_map(t) for t in maps[a,b,c]] if projections else [operator*final_map(t) for t in maps[a,b,c]]
-                right = [final_map(t)*operator for t in maps[b,a,c]] if projections else [final_map(t) for t in maps[b,a,c]]
-                change = _basis_change(DM.hstack(*map(_column, right)), DM.hstack(*map(_column, left)))
-                assert change.shape == (fusion[b,a,c], fusion[a,b,c])
-                assert change.rank() == change.shape[0]
-                coefficients = change.to_list()
-                for i in range(fusion[a,b,c]):
-                    for j in range(fusion[b,a,c]):
-                        key = (a,b,c) + ((str(i+1),str(j+1)) if matrix else ())
-                        R["|".join(key)] = encode(coefficients[j][i])
-        if b == labels[-1]:
-            observe("BRAIDING_PAIRS", ordinal, len(pairs))
+    F, R = TENSOR.recouple(labels, dimensions, maps, fusion, field, encode=encode,
+                          braid=braid, projections=projections, associator=associator,
+                          cyclic_evaluation=cyclic_evaluation, observe=observe)
+    matrix = any(n > 1 for n in fusion.values())
+    unit = labels[0]
     spec = dict(schema="spec@v3", indexing="multiplicity@v2" if matrix else "scalar@v1", labels=list(labels), unit=unit,
                 ring=ring, cat=cat, N=[[a,b,c,fusion[a,b,c]] for a,b,c in product(labels,repeat=3) if fusion[a,b,c]],
                 F=F, R=R, unrecognised=[], multiplicity_free=not matrix)
@@ -274,9 +128,10 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
 
 def dihedral_fusion(rotation_order, *, stage_observer=None):
     """Full dense N for the dihedral group of order 2*rotation_order."""
-    labels, dimensions, weights, reflections = _dihedral_modules(rotation_order)
-    diagonal = {a: [(weights[a][i], int(reflections[a][i,i]))
-                    for i in range(dimensions[a]) if reflections[a][i,i]] for a in labels}
+    labels, dimensions, images, _, weights, _ = _charge_modules("dihedral", rotation_order)
+    reflections = {a: images[a][0].to_list() for a in labels}
+    diagonal = {a: [(weights[a][i], int(reflections[a][i][i]))
+                    for i in range(dimensions[a]) if reflections[a][i][i]] for a in labels}
     observe = _observation(stage_observer)
     observe("CHARACTER_PRODUCTS", 0, len(labels)**2)
     fusion = {}
@@ -295,42 +150,6 @@ def dihedral_fusion(rotation_order, *, stage_observer=None):
         if b == labels[-1]:
             observe("CHARACTER_PRODUCTS", (labels.index(a)+1)*len(labels), len(labels)**2)
     return fusion
-
-
-def dihedral(rotation_order, *, stage_observer=None, with_construction_data=False):
-    """One complete symmetric Rep(D_n), optionally with its exact splitting data.
-
-    The optional pair contains the unchanged spec and untrusted construction
-    coordinates. A supplied metric is not a verifier or physical verdict.
-    """
-    observe = _observation(stage_observer)
-    labels, dimensions, weights, reflections = _dihedral_modules(rotation_order)
-    images = {a:[DM.from_Matrix(value).convert_to(S.QQ).to_sparse()] for a,value in reflections.items()}
-    maps, fusion = _generator_intertwiners(labels,dimensions,images,S.QQ,observe,
-                                         weights,rotation_order,column_major=False)
-    assert all(n in (0,1) for n in fusion.values())
-    def braid(a, b):
-        da, db = dimensions[a], dimensions[b]
-        rows = [[S.QQ.zero for _ in range(da*db)] for _ in range(da*db)]
-        for i, j in product(range(da), range(db)):
-            rows[j*da+i][i*db+j] = S.QQ.one
-        return _dm(rows, S.QQ)
-    spec = _complete(labels, dimensions, maps, fusion, S.QQ, braid,
-                     "Rep-D%d-order-%d" % (rotation_order,2*rotation_order),
-                     "rational-intertwiner-basis", observe)
-    for a, b, c in product(labels[1:], labels[1:], labels):
-        if fusion[a,b,c]:
-            left, right = spec["R"]["|".join((a,b,c))]["rat"], spec["R"]["|".join((b,a,c))]["rat"]
-            assert left[0]*right[0] == left[1]*right[1]
-    if with_construction_data:
-        data = _representation_construction_data(
-            "dihedral-representation", (labels, dimensions, weights, reflections),
-            rotation_order)
-        metrics = {a: _eye(dimensions[a], S.QQ) for a in labels}
-        data["fusion_basis"] = _fusion_basis_data(
-            labels, maps, metrics, S.QQ, observe)
-        return spec, data
-    return spec
 
 
 def _compose(left, right):
@@ -715,7 +534,7 @@ def _double_intertwiners(source, observe, twist=None, simple_labels=None):
     observe("INTERTWINERS",0,len(labels)**2)
     for ordinal,(a,b) in enumerate(product(labels,repeat=2),1):
         da,db = dimensions[a],dimensions[b]
-        tensor_maps = {g:_kron(modules[a]["actions"][g],modules[b]["actions"][g]) for g in group}
+        tensor_maps = {g:TENSOR.kronecker(modules[a]["actions"][g],modules[b]["actions"][g]) for g in group}
         grades = [_compose(x,y) for x in modules[a]["grades"] for y in modules[b]["grades"]]
         inverse_actions = None
         if twist is not None:
@@ -835,7 +654,7 @@ def _fusion_basis_data(labels, injections, metrics, field, observe):
                 conjugates[value] = field.from_sympy(S.conjugate(field.to_sympy(value)))
         return DM.from_dok({(j,i): conjugates[value] for (i,j),value in matrix.to_dok().items()},
                            (matrix.shape[1],matrix.shape[0]),field)
-    tensor_metrics = {(a,b): _kron(metrics[a],metrics[b]) for a,b in product(labels,repeat=2)}
+    tensor_metrics = {(a,b): TENSOR.kronecker(metrics[a],metrics[b]) for a,b in product(labels,repeat=2)}
     rows = []
     selected = [(key,m) for key,m in injections.items() if all(a in labels for a in key)]
     matrix = any(len(basis) > 1 for _,basis in selected)
@@ -967,7 +786,7 @@ def _orthonormal_fusion_basis(spec, data, observe):
 
 
 def quantum_double(simple_labels=None, *, group="S3", stage_observer=None, with_construction_data=False,
-                   orthonormal=False, cyclic_cocycle=0):
+                   orthonormal=False, cyclic_cocycle=0, with_splitting_basis=False):
     """Complete selected S3/A4/S4 doubles and C2/C3 controls in one module path.
 
     At cocycle zero S3 retains its gauge and optional scalar normalization; A4 uses
@@ -975,6 +794,8 @@ def quantum_double(simple_labels=None, *, group="S3", stage_observer=None, with_
     positive matrix metric is supplied, without a physical/TQFT verdict.
     Nonzero cyclic inflation changes actions, tensor action and associator.
     Its projective modules are not the ordinary representation-data contract.
+    Optional complete splitting coordinates carry the actual graded associator
+    through the existing verifier/research input, without a module/metric claim.
     """
     if type(orthonormal) is not bool:
         raise ValueError("orthonormal must select an explicit Boolean basis choice")
@@ -983,7 +804,8 @@ def quantum_double(simple_labels=None, *, group="S3", stage_observer=None, with_
     observe = _observation(stage_observer)
     source,twist = _cyclic_double_twist(_double_modules(group),group,cyclic_cocycle,observe)
     return _complete_double(source, group, observe, simple_labels=simple_labels, twist=twist,
-                            orthonormal=orthonormal, with_construction_data=with_construction_data)
+                            orthonormal=orthonormal, with_construction_data=with_construction_data,
+                            with_splitting_basis=with_splitting_basis)
 
 
 def _complete_double(source, group, observe, *, simple_labels=None, twist=None,
@@ -1278,7 +1100,7 @@ def a4_quotient_gauging(parent, section, *, cyclic_cocycle=0, stage_observer=Non
     if (any(parent.get(key) != expected[key] for key in ("labels","unit","indexing","F","R")) or
             CONTRACT.fusion_coefficients(parent["labels"], parent.get("N")) !=
             {(a, b, c): n for a, b, c, n in expected["N"] if n}):
-        raise ValueError("parent outside the exact original-gauge D(A4) domain is unsupported")
+        raise ConstructionUnsupported("parent outside the exact original-gauge D(A4) domain")
     observe("GAUGING_PARENT",1,1)
     source = _double_modules("S4")
     twist = None
@@ -1370,7 +1192,7 @@ def _group_intertwiners(labels, dimensions, images, inverses, field, observe, *,
     observe("INTERTWINERS",0,len(labels)**2)
     for ordinal,(a,b) in enumerate(product(labels,repeat=2),1):
         da,db = dimensions[a],dimensions[b]
-        tensor_maps = ([_kron(x,y) for x,y in zip(images[a],images[b])]
+        tensor_maps = ([TENSOR.kronecker(x,y) for x,y in zip(images[a],images[b])]
                        if tensor_images is None else tensor_images[a,b])
         tensor = [m.to_list() for m in tensor_maps]
         tensor_characters = ([characters[a][i]*characters[b][i] for i in range(order)]
@@ -1550,7 +1372,7 @@ def symmetric_four(*, construction="representation", stage_observer=None, with_c
                 entries = [imaginary**((-phase[p,x,y]) % 4) for x in weights[a] for y in weights[b]]
                 diagonal = _dm([[v if i == j else field.zero for j in range(len(entries))]
                                 for i,v in enumerate(entries)],field)
-                tensors.append(_kron(images[a][ordinal],images[b][ordinal])*diagonal)
+                tensors.append(TENSOR.kronecker(images[a][ordinal],images[b][ordinal])*diagonal)
             tensor_images[a,b] = tensors
     maps,fusion = _group_intertwiners(labels,dimensions,images,inverses,field,observe,
                                      normalize=False,tensor_images=tensor_images)
@@ -1624,12 +1446,14 @@ def _charge_modules(kind,n):
     if type(n) is not int or n < (3 if kind == 'dihedral' else 2):
         raise ValueError('invalid cyclic-normal-subgroup parameter')
     if kind=='dihedral':
-        old,_,old_weights,old_reflections=_dihedral_modules(n)
-        labels=(['1','e'] if n%2 else ['x00','x01','x10','x11'])
-        labels += [f'r{j}' for j in range(1,(n+1)//2)]
-        rename=dict(zip(old,labels))
-        weights={rename[a]:list(old_weights[a]) for a in old}
-        reflections={rename[a]:old_reflections[a].tolist() for a in old}
+        scalars = {"A": (0, 1), "B": (0, -1)}
+        if n % 2 == 0:
+            scalars.update(C=(n//2, 1), D=(n//2, -1))
+        doubles = {f"V{k}": [k, n-k] for k in range(1, (n+1)//2)}
+        labels = list(scalars) + list(doubles)
+        weights = {**{a: [charge] for a, (charge, _) in scalars.items()}, **doubles}
+        reflections = {a: [[sign]] for a, (_, sign) in scalars.items()}
+        reflections.update({a: [[0, 1], [1, 0]] for a in doubles})
         rotation=n
         field=S.QQ
     else:
@@ -1683,7 +1507,7 @@ def _generator_intertwiners(labels, dimensions, images, field, observe,
     for ordinal,(a,b) in enumerate(product(labels,repeat=2),1):
         da,db=dimensions[a],dimensions[b]
         m=da*db
-        tensor=[_kron(g,h) for g,h in zip(images[a],images[b])]
+        tensor=[TENSOR.kronecker(g,h) for g,h in zip(images[a],images[b])]
         tensor_actions = [monomial(g) for g in tensor]
         tensor_weights=None if weights is None else [(x+y)%rotation for x in weights[a] for y in weights[b]]
         for c in labels:
@@ -1771,7 +1595,8 @@ def _assert_cyclic_covector(actions):
     raise ValueError("the first covector does not generate the full dual module")
 
 
-def group_representation(kind, parameter=None, *, name=None, stage_observer=None):
+def group_representation(kind, parameter=None, *, name=None, stage_observer=None,
+                         with_construction_data=False):
     """Complete N/F/R in the exact generator-derived inclusion/projection gauge.
 
     Supports dihedral n>=3, dicyclic n>=2, A4, and affine groups of odd prime
@@ -1779,22 +1604,22 @@ def group_representation(kind, parameter=None, *, name=None, stage_observer=None
     every remaining Hom, F and R coordinate is constructed. This is an
     untrusted presentation, not a family census, verifier or TQFT declaration.
     Larger parameters still require their own cost/observability preflight.
+    Dihedral data optionally include the group, modules and exact splitting
+    basis/metrics in the same gauge; those coordinates are not a verdict.
     """
     if kind not in ("dihedral","dicyclic","a4","affine"):
         raise ValueError("unsupported representation family")
     if name is not None and (type(name) is not str or not name):
         raise ValueError("representation name must be a nonempty string")
+    if with_construction_data and kind != "dihedral":
+        raise ValueError("construction data are supported only for dihedral representations")
     observe = _observation(stage_observer)
     weights=None
     if kind in ('dihedral','dicyclic','affine'):
         labels,dimensions,images,field,weights,rotation=_charge_modules(kind,parameter)
     else:labels,dimensions,images,field=_a4_generator_modules(parameter)
-    if name is None:
-        name = ("Rep(A4)" if kind == "a4" else
-                f"Rep(Aff1(F{parameter}))" if kind == "affine" else
-                f"Rep(Dic{parameter})" if kind == "dicyclic" else
-                f"Rep(D{2*parameter})")
-    maps,fusion=_generator_intertwiners(labels,dimensions,images,field,observe,weights,rotation if weights is not None else None)
+    maps,fusion=_generator_intertwiners(labels,dimensions,images,field,observe,
+        weights,rotation if weights is not None else None,column_major=kind != "dihedral")
     matrix=any(n>1 for n in fusion.values())
     if matrix:
         for a in labels:
@@ -1818,11 +1643,31 @@ def group_representation(kind, parameter=None, *, name=None, stage_observer=None
         rows=[[field.zero]*(da*db) for _ in range(da*db)]
         for i,j in product(range(da),range(db)):rows[j*da+i][i*db+j]=field.one
         return _dm(rows,field)
-    spec=_complete(labels,dimensions,maps,fusion,field,braid,name+'-fusion-ring',
-        name+('-charge-orbit-CG-gauge' if kind == 'affine' else
-              '-independent-exact-CG-gauge' if matrix else '-deterministic-CG-gauge'),observe,
+    if kind == "dihedral" and name is None:
+        ring, category = f"Rep-D{parameter}-order-{2*parameter}", "rational-intertwiner-basis"
+    else:
+        name = name or ("Rep(A4)" if kind == "a4" else
+                       f"Rep(Aff1(F{parameter}))" if kind == "affine" else f"Rep(Dic{parameter})")
+        ring = name+'-fusion-ring'
+        category = name+('-charge-orbit-CG-gauge' if kind == 'affine' else
+            '-independent-exact-CG-gauge' if matrix else '-deterministic-CG-gauge')
+    spec=_complete(labels,dimensions,maps,fusion,field,braid,ring,category,observe,
         projections=matrix,cyclic_evaluation=matrix)
-    spec['N'].sort()
+    if kind == "dihedral":
+        assert not matrix
+        for a,b,c in product(labels[1:],labels[1:],labels):
+            if fusion[a,b,c]:
+                left,right = spec["R"]["|".join((a,b,c))]["rat"],spec["R"]["|".join((b,a,c))]["rat"]
+                assert left[0]*right[0] == left[1]*right[1]
+    else:
+        spec['N'].sort()
+    if with_construction_data:
+        reflections = {a: images[a][0].to_Matrix() for a in labels}
+        data = _representation_construction_data(
+            "dihedral-representation", (labels,dimensions,weights,reflections), parameter)
+        metrics = {a: _eye(dimensions[a],field) for a in labels}
+        data["fusion_basis"] = _fusion_basis_data(labels,maps,metrics,field,observe)
+        return spec,data
     return spec
 
 

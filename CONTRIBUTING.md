@@ -43,8 +43,12 @@ New live theory work belongs under the existing stage packages:
 
 Do not create a flat live owner, predecessor wrapper, parallel framework,
 cross-stage private call, or `sys.path` mutation. Reuse an existing contract
-when it expresses the proposition. Add abstraction only after a real second
-use exposes a stable boundary.
+when it expresses the proposition. A concrete mathematical, interface or
+maintenance need can justify an abstraction on its first use; a second use
+is evidence, not a prerequisite. Follow the
+[P1-R purpose](PROJECT_CONTINUITY.md#p1-r-supports-scientific-research): improve
+usable scientific structure, not deletion totals. Remove an implementation
+only after its remaining responsibilities are covered or genuinely obsolete.
 
 Every executable source is classified in
 `scripts/source_lifecycle_inventory.csv`. Claim-scoped and historical code may

@@ -23,4 +23,5 @@ selected inputs, validate every candidate, and use the feedback to revise or
 conclude. Complete validity, scoped identity and novelty remain separate.
 Generated code cannot install tools or change trusted repository source.
 
-Never claim validity, existence, equivalence, novelty, or release.
+Report the exact owners' bound validity/equivalence results at their declared
+scope. Never self-approve those claims or infer novelty or release from them.

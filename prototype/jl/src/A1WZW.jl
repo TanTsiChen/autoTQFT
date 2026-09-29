@@ -182,12 +182,9 @@ function construct_values(level::Integer)
     end
 
     return (
-        level = k,
-        zeta = zeta,
         fusion_rows = fusion_rows,
         f_values = f_values,
         r_values = r_values,
-        qfactorial_max = qfactorial_max,
     )
 end
 

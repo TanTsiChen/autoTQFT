@@ -11,32 +11,19 @@ differential oracle.
 """
 
 include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
-include(joinpath(@__DIR__, "src", "MatrixEquivalence.jl"))
+include(joinpath(@__DIR__, "src", "MatrixEquivalencePersistedReplay.jl"))
 using .ExactRuntimeProbe
-using .MatrixEquivalence
+using .MatrixEquivalencePersistedReplay
+const MatrixEquivalence = MatrixEquivalencePersistedReplay.MatrixEquivalence
 import JSON
 
-function validate_runtime_request(path)
-    runtime = JSON.parsefile(path)
-    Set(keys(runtime)) == Set([
-        "schema", "attestation_id", "observation_context", "body"]) ||
-        error("matrix proved-parent runtime request fields changed")
-    runtime["schema"] == "exact-runtime-attestation@v1" ||
-        error("unsupported matrix proved-parent runtime request")
-    runtime["observation_context"] ==
-        "candidate_equivalence_parent_receipt_process" ||
-        error("matrix proved-parent runtime context changed")
-    body = runtime["body"]
-    body isa AbstractDict ||
-        error("matrix proved-parent runtime body is absent")
-    observed = ExactRuntimeProbe.observe_julia_runtime()
-    for key in (
-            "julia_runtime", "oscar_environment", "singular_runtime",
-            "platform", "thread_environment")
-        get(body, key, nothing) == observed[key] ||
-            error("matrix proved-parent scientific runtime changed at $key")
+function write_output(directory, name, document)
+    path = joinpath(directory, name * ".json")
+    ispath(path) && error("matrix execution output already exists")
+    open(path, "w") do handle
+        JSON.print(handle, document)
     end
-    runtime
+    path
 end
 
 function main()
@@ -47,34 +34,25 @@ function main()
         pop!(args)
     end
     supplied_witness = witness_path === nothing ? nothing : JSON.parsefile(witness_path)
-    length(args) in (5, 6, 7) || error(
+    length(args) in (5, 6) || error(
         "usage: matrix_equivalence_parent_receipt_driver.jl " *
-        "CANDIDATE REFERENCE PROFILE PROVED_PARENT_PAIR OUTPUT; or " *
-        "CANDIDATE REFERENCE PROFILE RUNTIME OUTPUT PROVED_PARENT_PAIR; or " *
-        "CANDIDATE REFERENCE PROFILE RUNTIME OUTPUT PROVED_PARENT_PAIR " *
-        "embedded_relative_candidate@v1; each form optionally accepts --witness WITNESS_JSON")
+        "CANDIDATE REFERENCE PROFILE PROVED_PARENT_PAIR EMPTY_OUTPUT_DIRECTORY " *
+        "[embedded_relative_candidate@v1] [--witness WITNESS_JSON]")
     candidate_path, reference_path, profile = args[1:3]
-    runtime_path = length(args) in (6, 7) ? args[4] : nothing
-    output_path = args[5]
-    parent_pair_path = length(args) in (6, 7) ? args[6] : args[4]
-    coefficient_home_request = length(args) == 7 ? args[7] : nothing
+    parent_pair_path, output_directory = args[4:5]
+    coefficient_home_request = length(args) == 6 ? args[6] : nothing
     coefficient_home_request === nothing ||
         coefficient_home_request ==
             MatrixEquivalence.CoefficientFields.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE ||
         error("unsupported non-default coefficient-home experiment")
-    output_absolute = abspath(output_path)
-    exact_inputs = runtime_path === nothing ?
-        [candidate_path, reference_path, parent_pair_path] :
-        [candidate_path, reference_path, runtime_path, parent_pair_path]
-    witness_path === nothing || push!(exact_inputs, witness_path)
-    output_absolute in Set(abspath.(exact_inputs)) &&
-        error("output must not overwrite an exact pair input")
+    isdir(output_directory) && isempty(readdir(output_directory)) ||
+        error("matrix execution requires an empty output directory")
+    write_output(output_directory, "runtime", ExactRuntimeProbe.observe_julia_runtime())
     MatrixEquivalence.ExactIdeals.NATIVE_PROTOCOL_ENABLED[] = true
     progress = MatrixEquivalence.stderr_progress_callback(
         "PARENT_RECEIPT_PAIR")
     observed_coefficient_home_route = Ref{Union{Nothing,String}}(nothing)
     result = try
-        runtime_path === nothing || validate_runtime_request(runtime_path)
         if coefficient_home_request === nothing
             MatrixEquivalence.decide_proved_pair(
                 candidate_path, reference_path, profile, parent_pair_path;
@@ -105,7 +83,8 @@ function main()
             "categorical_profile" => profile,
             "proof_kind" => "IMPLEMENTATION_FAILURE",
             "detail" =>
-                "the receipt-consuming matrix process did not close",
+                "the receipt-consuming matrix process did not close; " *
+                MatrixEquivalence.Verify.failure_detail(error),
             "evidence" => Dict{String,Any}())
     end
     if coefficient_home_request !== nothing
@@ -126,13 +105,24 @@ function main()
              binding_error isa OutOfMemoryError) && rethrow()
         end
     end
-    result["evidence"]["scientific_process_runtime_attested"] =
-        runtime_path !== nothing
+    result["evidence"]["scientific_process_runtime_attested"] = true
     result["evidence"]["runtime_observation_context"] =
-        runtime_path === nothing ? nothing :
         "candidate_equivalence_parent_receipt_process"
-    open(output_path, "w") do handle
-        JSON.print(handle, result)
+    write_output(output_directory, "kernel", result)
+    if result["outcome"] in ("EQUIVALENT", "DISTINCT")
+        # Replay serialized mathematics, not producer state. Python separately
+        # checks parent/runtime observations and constructs the retained receipt.
+        projected = deepcopy(result)
+        for key in ("proved_parent_receipt_mode", "frozen_pair_id", "frozen_pair_sha256",
+                    "parent_receipt_ids", "closed_object_proposition_consumed_from_parent_receipts",
+                    "repeated_object_verification_skipped", "global_quotient_claimed",
+                    "scientific_process_runtime_attested", "runtime_observation_context")
+            delete!(projected["evidence"], key)
+        end
+        result_path = write_output(output_directory, "result", projected)
+        replay = replay_serialized_pair(candidate_path, reference_path, profile, result_path;
+            progress = MatrixEquivalence.stderr_progress_callback("PERSISTED_PROVED_PARENT_PAIR_REPLAY"))
+        write_output(output_directory, "replay", replay)
     end
     println(result["outcome"], " (", result["proof_kind"], ")")
 end

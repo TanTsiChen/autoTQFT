@@ -144,8 +144,10 @@ The obsolete current statement must also be removed or clearly made historical.
 
 ## Preservation boundary
 
-Repository refactoring may shorten current-facing prose aggressively because
-Git retains its prior versions. It must not rewrite released database bytes,
+Repository refactoring may consolidate repeated current-facing prose while
+preserving necessary instructions, scope and rationale; shorter text is not
+the objective. Git preserves prior versions, not the usability of missing
+current guidance. Refactoring must not rewrite released database bytes,
 retained scientific artifacts, ADR history, or dated evidence to conform to a
 new implementation. Preserve scientific history at its evidence boundary;
 keep the living documentation readable at its current-state boundary.

@@ -255,7 +255,6 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
   if (root === '') throw new Error('autotqft-run requires AUTOTQFT_RUN_ROOT')
   mkdirSync(join(root, 'session'), { recursive: true })
   const hello = worker.hello
-  if (hello.programs.some(p => p.heavy)) throw new Error('autotqft-run: a heavy program requires a frozen snapshot and a named tmux session (NFR-2); this surface runs from the main worktree only')
   const startedUtc = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
   const startedAt = Date.now()
   const cpuStart = process.cpuUsage()

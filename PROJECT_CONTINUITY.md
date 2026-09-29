@@ -56,8 +56,8 @@ with qualified tools, through whole-repository P1-A/P1-R closeout. Symmetry
 plus LLM category proposal targets useful high-rank/genuine-multiplicity
 exploration; a difficult example tests or improves that ability, not an
 obligation to solve every category problem. Low-rank demonstrations remain
-controls. Refactoring serves clear ownership and the minimum necessary logic
-and implementation, not endless wrapper cuts or counts alone. A case study
+controls. Refactoring serves clear ownership, usable tools and practical method
+extension, not a continuing shrinkage target or counts alone. A case study
 or local refactor does not close the whole release. Other-owner acceptance
 remains an obligation, not permission to edit another session's worktree.
 
@@ -69,6 +69,31 @@ leave other applicable research paths available. Human-operation instructions
 and approvals stay in that interface; autonomous scientific roles must not
 inherit them through shared skill discovery. Test the relevant existing paths
 with the new capability unavailable, as well as testing the new capability.
+
+### P1-R supports scientific research
+
+P1-R improves the organization, usability, maintainability and extensibility of
+the scientific implementation. It is not a deletion/ablation programme or a
+search for the smallest possible codebase. Scientific work determines needed
+capabilities; implementation quality determines how to support them. Clarify
+responsibilities, interfaces and data flow, and improve practical method and
+backend replacement. This may require adding, separating or reorganizing code.
+Remove confirmed redundancy or obsolete implementations when justified, not
+because deletion is an expected output of each work unit.
+
+This is a clarification of P1-R, not a new research direction or a transfer of
+responsibility from the development session to runtime agents. Support the
+current context-bearing research practice, including substantive research and
+human scientific discussion. Reduced human participation is not an independent
+success criterion. Existing information and verification boundaries remain.
+
+Judge refactoring by scientific correctness, actual research use, complete-path
+cost and ease of understanding and changing methods. Existing-case test passes
+alone do not establish that a removed research interface is unnecessary.
+Neither a simple diagram nor a file/line count proves completion. The
+[roadmap](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability) owns
+acceptance and the unchanged scale constraints; they are not deletion quotas.
+This clarification adds no task stream, runtime mechanism or release gate.
 
 ### Name proposal roles explicitly
 
@@ -129,6 +154,13 @@ capability or receiving. Useful existing methods need no new study per input.
 
 For theory, high-rank/genuine-multiplicity capability remains first after
 concrete P0 repairs; that priority is not an exemption for any chosen example.
+Distinguish mathematical existence/construction, classification/equivalence
+and executable complete exact data when selecting a question. A known family
+can expose a useful method gap; a larger or unimplemented example is not by
+itself a new mathematical problem. Follow the roadmap's
+[P1-A allocation](docs/ROADMAP.md#p1-a-allocation-delivery-and-question-led-research)
+to pursue concrete questions alongside delivery of qualified capabilities,
+without turning a research result or discovery into an extra release gate.
 P1-R accompanies science and retains its whole-repository acceptance, without
 a fixed alternating quota or refactor-first gate. Only an actual dependency
 justifies a preceding repair. Reconcile old TODOs against the current approved
@@ -255,34 +287,33 @@ current full-chain development owners.
 
 ### Complete objects, not attractive fragments
 
-A family label, based ring, ansatz, partial associator, numerical fit, or model
-response can be a proposal. It is not a complete category. A braided claim
-requires the full exact `N/F/R` domain asserted by its profile and a qualified
-exact verification of those same bytes.
+A family label, based ring, ansatz, partial associator, numerical fit or model
+response is not a complete category. Require the full exact `N/F` or `N/F/R`
+domain and qualified verification for the claimed fusion or braided profile.
+Supplied complete data need verification, not a missing-data solve. Validity
+can be retained with identity unresolved; neither establishes novelty.
 
-This boundary must remain strict even when proposal is cheap. Fast iteration
-means choosing families with cheap deterministic completion and early exact
-rejection, not lowering the terminal standard.
+Fast iteration may use a structured constructor, a supplied complete witness
+or candidate-specific mathematical reduction. Cheap families are controls and
+useful research choices, not the ceiling of high-rank/multiplicity work.
+Early rejection and cost reduction must preserve the terminal standard.
 
 ### Keep coordinates and methods orthogonal
 
-Structured category proposal, necessary completion and exact verification do
-not depend on a finite-rank/ring census. For the LLM-compatible symmetry path,
-algorithm research should address the actual candidate's completion and
-verification costs. R4 motivates a computational research capability but has
-different solving, coverage and classification obligations. Keep these task
-types distinct while sharing qualified mathematical modules.
-High-rank enumeration is not the primary theory development route. The current
-full-chain design does not include designing the complete rank/ring enumeration
-system. Its theoretical or computational difficulty is not a
-project-wide blocker. Require complete validation of each accepted candidate,
-without requiring exhaustive search before category-to-lattice development.
+Bounded enumeration and symmetry/structured construction are scientific search
+coordinates; both produce categories. Preserve existing `category_coordinate`
+identifiers in byte-level contracts, not the ambiguous old lane name in new
+prose. LLM, deterministic, GAP-backed, literature-informed and human category
+proposal are methods within those coordinates. No method has a permanent share
+before complete verified yield, distinct-identity yield, failures and full cost
+are compared under the same downstream chain.
 
-Category and symmetry are scientific search coordinates. LLM, deterministic,
-GAP-backed, literature-informed, and human proposal are methods within those
-coordinates. Do not make “LLM lane” a third scientific coordinate or assign it
-a permanent share before measuring terminal verified yield, distinct identity
-yield, failure modes, and cost under the same downstream chain.
+Structured proposal and exact verification do not depend on a rank/ring census.
+Research the actual candidate's completion and verification costs. R4's solving,
+coverage and classification questions remain distinct; their difficulty blocks
+only claims that need those results, not other constructions or category-to-
+lattice development. High-rank enumeration is not the primary research route,
+and full-chain development does not own the enumeration implementation.
 
 The useful role of an LLM is an experimental question, not a prior restriction
 to constructor parameters. It may propose structure, a complete exact N/F(/R)
@@ -295,16 +326,11 @@ own output; every accepted category crosses the same full exact verifier.
 
 ### Separate existence, enumeration, and novelty
 
-One verified witness resolves a scoped existence question. It does not make a
-generic enumerator practical, enumerate all presentations, quotient them into
-categories, or establish novelty against external sources. Keep these claims
-and their evidence separate so an expensive enumeration cannot block a known
-existence result, and a known example cannot masquerade as discovery.
-The same separation protects ongoing discovery: non-exhaustive search can
-produce complete, exactly verified objects. A hard enumeration blocks only
-claims needing its result or coverage proof, not other qualified constructions,
-scoped validation or repository refactoring. Keep algorithm research active
-without making it a universal entry gate or weakening any output's profile.
+One verified witness resolves its scoped existence question, not practical
+enumeration, a complete quotient, external identity or novelty. Non-exhaustive
+search can produce complete exact categories; a known example cannot be counted
+as discovery. Preserve each claim's denominator and evidence, without making
+enumeration or algorithm research a universal prerequisite for other work.
 
 ## Build trust at proposition boundaries
 
@@ -313,14 +339,17 @@ language, package, agent, or person.
 
 ### Qualify the verifier, then verify every candidate
 
-Independent verifier work is valuable for qualification, mutation resistance,
-and claim-selected assurance. It need not duplicate the full hot path for
-every candidate after the canonical exact verifier is qualified. Every
-retained candidate still receives complete canonical verification.
+Qualify the canonical exact verifier for its domain with appropriate independent
+and adverse evidence, then verify every new candidate completely. Ordinary
+acceptance does not require duplicate full execution after qualification;
+stronger selected claims may still need independent assurance.
 
-Do not reuse a verifier result across changed bytes, rules, runtime/source
-bindings, or a different claim. A positive result establishes only the
-predicates in its receipt.
+A retained proof establishes its recorded subject, predicates and assumptions,
+not changed category data or a different claim. Reopening that original proof
+checks its recorded evidence; it neither re-executes the verifier nor compares
+the producing implementation/runtime with today's. A fresh execution and
+conservative attempt resume have their own source/runtime bindings. Keep these
+boundaries separate; a refactor does not invalidate a completed DB.
 
 ### Treat identity and equivalence as science
 
@@ -503,42 +532,32 @@ not become the universal G5 implementation.
 
 ### Retire obsolete experiments without perpetual compatibility
 
-The main branch maintains the current scientific workflow, not every historical
-experiment protocol. Completed obsolete protocols and their exclusive harnesses,
-readers and tests may leave main when no current scientific or consumer
-obligation needs them. Their producing revisions remain in Git; no compatibility
-wrapper, parallel archive framework or new version lock is required. An old test
-or stored artifact alone does not create a perpetual current-code obligation.
+Main maintains the current scientific workflow, not every historical experiment.
+Retire replaced protocols and their exclusive harnesses/readers/tests when no
+current scientific or consumer obligation needs them. An old test or artifact
+alone does not impose perpetual current-code compatibility. Producing revisions
+remain in Git; no forwarding wrapper or new version lock is required.
 
-Review actual static/dynamic, artifact and process dependencies, including
-relevant completed archives outside Git. Distinguish immutable scientific data,
-still-needed mathematics and supported current consumers from obsolete operating
-protocols. Preserve or qualify a replacement for required exact verification,
-independent mathematics, complete accounting, minimal resume and current result
-readers. Combine static review with dynamic checks of the retained scientific
-capabilities and affected consumers; do not require main to execute every retired
-protocol. Historical replay can use the producing revision. Git preserves code,
-not missing data or runtimes, so do not claim an untested replay succeeded.
+Check static/dynamic callers, retained artifacts and live processes, including
+relevant archives outside Git. Qualify retained exact mathematics, independence,
+complete accounting, local resume and current readers with actual consumers.
+Historical replay may use producing source, but Git does not supply missing
+data or runtimes, and an untested replay is not a pass.
 
-Completed databases and retained scientific evidence are not rewritten or deleted
-by protocol retirement. Maintain one current format. For needed old scientific
-data, prefer a one-time mechanical conversion over another live compatibility
-reader. Compare the complete mathematical values, source mode, proof subject,
-identity scope and affected consumers; retain unchanged original scientific
-bytes wherever packaging alone changes. A conversion may change storage IDs,
-but cannot fabricate missing evidence, reinterpret a gauge or promote a claim.
-The producing revision can perform the conversion; no generic migration service,
-version matrix or permanent old-format test suite is required. Keep the originals
-and a concise mapping until receiving dependencies close. Routine qualified
-retirements within this boundary do not need repeated approval; a concrete
-unresolved consumer or scientific loss needs a scoped decision, not a blanket
-blocker.
+Protocol retirement does not rewrite or delete completed DBs or scientific
+evidence. Maintain one current format; convert needed old packaging once rather
+than keep a parallel reader. Compare all mathematical values, source mode, proof
+subject, gauge, identity scope and affected consumers. Storage IDs may change;
+missing evidence, changed conventions or promoted claims are not packaging.
+Preserve original scientific bytes and the concise mapping, including receiver
+dependencies; no generic migration service or permanent old-format suite is
+needed. A concrete scientific loss needs a scoped decision, not repeated approval
+for otherwise qualified retirements.
 
-An aggregate positive inventory is not the complete trial history: retain
-failed slots, repeated exact sources and their original denominator when
-retiring a producer. When a current claim consumes that history, qualify those
-through its completed-run reader, without rebuilding a second inventory framework
-or binding completed results to today's source tree.
+Preserve failed slots, repeated exact sources and the original denominator when
+retiring a producer. A positive-only inventory is not the trial history. A current
+history claim uses its completed-run reader, not a second inventory framework
+or a binding to today's source.
 
 ### Prefer minimal scientific machinery
 
@@ -574,9 +593,11 @@ solvers, measurements or research decisions. Freeze each submitted experiment
 and completed evidence while allowing subsequent decisions from the observed
 results. Retire a redundant intermediate step by moving its necessary behavior
 to an existing owner, with its actual consumers and retained evidence checked.
-Judge a repair by the simplicity of the resulting complete logic and
-implementation, not by the size of its patch. Remove duplicated responsibility
-when needed instead of preserving it behind another local exception.
+Judge a repair by the scientific usefulness, clarity and maintainability of
+the resulting complete chain, not by patch size or lines removed. Necessary
+abstractions and interfaces can make research easier even when they add code.
+Resolve duplicated responsibility when demonstrated, rather than preserving
+it behind another local exception or assuming every refactor must delete code.
 
 Overdesign can restrict or distract the scientific agents. Enforce physical
 semantics, access boundaries and evidence authority at the relevant interfaces;
@@ -718,10 +739,10 @@ selection or all uses of the native package. The
 [interacting study](docs/reports/numerical-autonomous-2d-qualification-2026-09-13.md)
 retains a concrete counterexample and its independent resolution.
 
-Logging, resume, schemas, receipts, adapters, and orchestration must be the
-smallest implementation that protects the actual proposition. Reuse an
-existing exact contract when it fits. Avoid framework-building before a real
-second use exposes a stable abstraction.
+Logging, resume, schemas, receipts, adapters and orchestration should clearly
+support their actual scientific or execution responsibility. Reuse an existing
+contract when it fits; a concrete first-use need can justify a new abstraction.
+Do not turn reuse counts or minimum code size into implementation gates.
 
 Closed-result validation must not silently rerun proposal mathematics. Retain
 the exact artifact bytes its existing inventory names, and validate their
@@ -785,16 +806,19 @@ saturate their thread allocation or invent a single-core acceptance gate.
 
 ### Choose languages per fixed workload
 
-Python is the default for new orchestration, contracts, filesystem behavior,
-and evidence because it is easier to review and maintain. Julia remains for
-selected exact or measured kernels and independent implementations. GAP and
-other native systems are optional proposition-specific tools.
+Python owns new control, contracts, filesystem behavior and evidence. Retain
+Julia or other native kernels for qualified exact mathematics, independence or
+measured complete-path cost. A language label or file count is not a scientific
+or performance argument.
 
-Do not migrate by ideology or file count. Freeze an exact workload, implement
-the candidate backend, compare complete exact outputs and accounting, measure
-time/memory/observability, and switch only the qualified consumer. Solver
-experiments precede verifier migration because the current generic-solver cost
-is the practical bottleneck.
+For a cutover, freeze the complete workload, compare exact outputs and accounting,
+measure resources/progress, and replace the actual consumer and predecessor.
+Preserve the accepted solver-first migration qualification: experiment on the
+untrusted proposal/solver side before changing trusted canonical acceptance.
+This is not a requirement to solve every generic completion problem before
+independent matrix research or refactoring. Identify the selected workload's
+actual bottleneck; an old R4 observation does not establish today's allocation.
+Verifier migration still needs its own complete scientific qualification.
 
 ### Treat code quality as a correctness condition
 
@@ -804,19 +828,14 @@ more likely. Refactor when the mapping from scientific stage to implementation
 can no longer be explained compactly, while preserving exact artifacts and
 independent evidence.
 
-A test-only bypass of an unconditional no-write boundary is not a reason to
-retain an unused writer framework. Review the complete consumer cluster,
-preserve real historical readers and move any still-needed mathematical
-qualification to its current scientific owner. Compare complete outputs and
-all selected equivalence decisions; keep independent equation checks explicit
-instead of hiding them inside database preflight.
+A test-only bypass does not justify an unused writer framework. Review the whole
+consumer cluster and preserve needed readers and mathematical qualification at
+their current owners. Compare complete outputs and selected equivalence claims;
+keep independent equation checks separate from database preflight.
 
-Validate state as well as output during a module-to-class consolidation. A
-loop target must not become an instance attribute or overwrite an execution
-method. Controls must leave production callpoints intact after successful and
-rejected validation. Source-file cardinality belongs to the implementation,
-not the scientific denominator; retain exact semantic bindings without a new
-data version for every physical contraction.
+Validate state as well as output during owner consolidation: success or rejection
+must not overwrite execution callpoints. Source-file cardinality is not the
+scientific denominator or a reason to version unchanged scientific data.
 
 ### Audit the mathematics before changing its implementation
 

@@ -24,12 +24,13 @@ their respective rules.
   generalized defense, or speculative infrastructure. Necessary science is
   not dropped for low immediate return.
 
-## Scientific memory
+## Scientific records
 
 - The durable product is an artifact and claim history, not a mutable status
   table or a one-shot pipeline report.
-- Identity, provenance, versioning and migration are hard to retrofit and
-  deserve early attention.
+- Preserve actual inputs, mathematical conventions and producing-source
+  provenance. This does not require a shared memory service, current-code
+  locks or permanent compatibility with every experiment format.
 - Test sets, benchmarks and catalogs are dynamic collections whose membership
   history affects the meaning of evaluations.
 - Human curation is useful when represented as attributed data rather than an
@@ -39,12 +40,14 @@ their respective rules.
 
 - High-level documents are maps. Precise definitions belong in executable
   contracts; current project coordination belongs in
-  [the roadmap](ROADMAP.md) plus the tasks/ ledger ([Project
-  Status](../STATUS.md) retains finer phase history); procedures belong in
-  runbooks.
+  [the roadmap](ROADMAP.md) plus the tasks/ ledger; [Project
+  Status](../STATUS.md) owns current facts and dated reports retain detailed
+  evidence. Procedures belong in runbooks.
 - Complexity must be owned by the requirement it serves. A future possibility
   alone does not justify absorbing adjacent responsibilities into the current
-  component.
+  component. Conversely, first-use mathematical or interface needs may justify
+  new structure. [P1-R](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)
+  improves usable scientific organization, not deletion totals.
 - Expensive mathematics belongs once at its causal proof boundary. A current
   view or writer consumes exact qualification/identity evidence and does not
   rerun solver, pentagon/hexagon, orbit, or pairwise-equivalence work merely to
@@ -54,8 +57,9 @@ their respective rules.
   response have different owners.
 - A later deletion commit does not remove a leak from history; remediation must
   rewrite the affected history and revalidate it.
-- Focused checks support coherent commits. All current checks support milestone
-  publication. Neither creates scientific authority.
+- Focused checks support coherent commits. Milestone publication requires the
+  checks selected by its actual proposition and dependencies, not every
+  historical test. Each result proves only its declared scope.
 - Work performed while a test or CI job runs must not mutate its inputs or
   compete for resources in a way that invalidates the result.
 

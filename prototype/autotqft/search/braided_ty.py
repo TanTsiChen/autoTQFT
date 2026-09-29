@@ -21,7 +21,7 @@ from typing import Any
 
 import jsonschema
 
-from autotqft.completion import tambara_yamagami as TY_FUSION
+from autotqft.completion import ConstructionUnsupported, tambara_yamagami as TY_FUSION
 from autotqft.evidence import exact_json as CI
 from autotqft.search.candidate import ParameterRejected, parameter_body
 from autotqft.identity.spine import abelian_automorphisms
@@ -234,7 +234,7 @@ def _root_of_unity(exponent: int, modulus: int) -> dict[str, Any]:
     if modulus == 8:
         return _zeta8(exponent)
     if modulus != 16:
-        _reject("TY root-of-unity modulus is unsupported")
+        raise ConstructionUnsupported("TY root-of-unity modulus is not implemented")
     selected = exponent % 16
     if selected % 2 == 0:
         return _zeta8(selected // 2)
@@ -332,7 +332,7 @@ def _inverse_sqrt_value(order: int, sign_bit: int, tau_sign: int):
             "root_order": "real_imag_lex_exact@v1",
             "root_index": 2 if sign == 1 else 1,
         }
-    _reject("TY inverse-square-root exact value is unsupported")
+    raise ConstructionUnsupported("TY inverse-square-root exact value is not implemented")
 
 
 # scientific-ref:Siehler_braided_neargroup_formulas@arxiv_math_0011037v1

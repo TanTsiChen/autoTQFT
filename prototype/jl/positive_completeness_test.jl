@@ -257,7 +257,7 @@ general_trace_home = CoefficientFields.coefficient_home(
     [cbrt2];
     cyclotomic_route_max_conductor = 2)
 @assert general_trace_home.route ==
-        "embedded_primitive@v1"
+        CoefficientFields.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
 Ktrace = general_trace_home.field
 atrace = general_trace_home.val2field[cbrt2]
 Strace = Singular.CoefficientRing(Ktrace)

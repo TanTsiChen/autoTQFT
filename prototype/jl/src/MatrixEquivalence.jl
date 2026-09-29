@@ -24,10 +24,9 @@ scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1
   monoidal equivalence)
 scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
   (the simultaneous F/R gauge action and the based-ring-relabelled orbit
-  description support the braided terminal semantics; separately, the
-  point-independent scalar-coboundary stabilizer motivates the
-  witness-search torus anchors, but that stabilizer claim is proposer-only
-  and never carries verdict soundness — every search miss is nonterminal)
+  description support the braided terminal semantics; no claim identifying
+  the full stabilizer with scalar coboundaries is imported. The search uses
+  only the locally checked coboundary subgroup; every miss is nonterminal.)
 
 This module releases no rule.  Its ruleset tag is `@proposal`, its authority
 is one frozen candidate against one frozen reference, and the D3.4 global
@@ -1331,10 +1330,14 @@ end
 # ---------------------------------------------------------------------------
 # EQUIVALENT: witness search (proposer-only; misses are nonterminal)
 
-"""Deterministic torus anchors: one-dimensional non-unit-adjacent spaces
-whose scalar-coboundary weight vectors reach the full weight-lattice rank.
-Anchoring `u = 1` on them cuts the stabilizer torus out of the witness
-search; the choice restricts only the proposer."""
+"""Choose independent coboundary weights among one-dimensional fusion spaces.
+
+The scalar gauge zeta(a)zeta(b)/zeta(c) fixes F/R: both triple-tree factors
+are zeta(a)zeta(b)zeta(c)/zeta(d), and the two R factors agree. This proves
+subgroup containment, not a description of the full stabilizer. Available
+one-dimensional spaces may not span the full weight rank. Anchoring selected
+entries to one restricts only witness proposal, never a negative decision.
+"""
 function _torus_anchor_spaces(A::PairSide, system::GaugeSystem)
     nonunit = [x for x in A.labels if x != A.unit]
     index = Dict(x => i for (i, x) in enumerate(nonunit))
@@ -1722,7 +1725,7 @@ function _equivalent_result(A, B, sigma, gauge, profile,
         return _result(
             "INDETERMINATE", profile,
             "WITNESS_REPLAY_FAILED",
-            "an extracted witness did not replay through the separate exact adapter")
+            "exact gauge witness rejected ($(replay[1])): $(replay[2])")
     _result(
         "EQUIVALENT", profile,
         "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH",
@@ -2074,6 +2077,7 @@ function decide_pair(
                 "IMPLEMENTATION_FAILURE",
                 "the candidate-pair exact decision did not close")
         end
+        result["detail"] *= "; " * Verify.failure_detail(error)
         subject_binding === nothing ||
             (result["subjects"] = subject_binding)
         result
@@ -2162,6 +2166,7 @@ function _decide_proved_pair(
                 "IMPLEMENTATION_FAILURE",
                 "the proved-parent candidate-pair decision did not close")
         end
+        result["detail"] *= "; " * Verify.failure_detail(error)
         subject_binding === nothing ||
             (result["subjects"] = subject_binding)
         parent_pair_binding === nothing ||

@@ -55,13 +55,12 @@ prototype/autotqft/completion/representations.py,live-core
 prototype/autotqft/completion/scalar.py,claim-scoped
 prototype/autotqft/completion/scalar_test.py,claim-scoped
 prototype/autotqft/completion/tambara_yamagami.py,live-core
+prototype/autotqft/completion/tensor_basis.py,live-core
 prototype/autotqft/dshworker.py,live-core
 prototype/autotqft/dshworker_test.py,claim-scoped
 prototype/autotqft/evidence/__init__.py,live-core
 prototype/autotqft/evidence/agent_run.py,claim-scoped
 prototype/autotqft/evidence/category_contract.py,live-core
-prototype/autotqft/evidence/cyclic_near_group.py,live-core
-prototype/autotqft/evidence/cyclic_near_group_test.py,claim-scoped
 prototype/autotqft/evidence/exact_json.py,live-core
 prototype/autotqft/evidence/exact_json_test.py,claim-scoped
 prototype/autotqft/evidence/files.py,live-core
@@ -235,9 +234,8 @@ prototype/autotqft/search/subcategory.py,live-core
 prototype/autotqft/verification/__init__.py,live-core
 prototype/autotqft/verification/based_ring.py,live-core
 prototype/autotqft/verification/closed_object.py,live-core
-prototype/autotqft/verification/coordinates.py,live-core
-prototype/autotqft/verification/coordinates_test.py,claim-scoped
 prototype/autotqft/verification/cyclic_near_group.py,live-core
+prototype/autotqft/verification/cyclic_near_group_test.py,claim-scoped
 prototype/autotqft/verification/environment.py,live-core
 prototype/autotqft/verification/independent_based_ring.py,live-core
 prototype/autotqft/verification/independent_scalar_c6.py,live-core
@@ -267,6 +265,7 @@ prototype/db_anyonwiki.py,claim-scoped
 prototype/db_numeric_categories.py,claim-scoped
 prototype/db_schema_test.py,claim-scoped
 prototype/enum_reconcile.py,claim-scoped
+prototype/enum_reconcile_test.py,claim-scoped
 prototype/exact_runtime_attestation_test.py,claim-scoped
 prototype/export_spec.py,claim-scoped
 prototype/external_record_native_claim_profile_anyonwiki.py,claim-scoped
@@ -313,7 +312,6 @@ prototype/jl/matrix_equivalence_driver.jl,claim-scoped
 prototype/jl/matrix_equivalence_parent_receipt_driver.jl,claim-scoped
 prototype/jl/matrix_equivalence_parent_receipt_test.jl,claim-scoped
 prototype/jl/matrix_equivalence_persisted_replay_test.jl,claim-scoped
-prototype/jl/matrix_equivalence_replay_driver.jl,claim-scoped
 prototype/jl/matrix_equivalence_test.jl,claim-scoped
 prototype/jl/matrix_fusion_scheme_test.jl,claim-scoped
 prototype/jl/matrix_hexagon_test.jl,claim-scoped
@@ -328,6 +326,7 @@ prototype/jl/scalar_identity_canonical_layout_test.jl,claim-scoped
 prototype/jl/scalar_identity_driver.jl,live-core
 prototype/jl/scalar_identity_signature_test.jl,claim-scoped
 prototype/jl/scalar_identity_test.jl,claim-scoped
+prototype/jl/scalar_identity_test_layouts.jl,claim-scoped
 prototype/jl/scalar_independent_c6_driver.jl,live-core
 prototype/jl/scalar_quotient_test.jl,claim-scoped
 prototype/jl/scalar_refinements_test.jl,claim-scoped
@@ -345,7 +344,6 @@ prototype/jl/src/AtlasRIndependent.jl,live-core
 prototype/jl/src/BasedRingCanonicalIntegration.jl,claim-scoped
 prototype/jl/src/BasedRingCanonicalLRAT.jl,claim-scoped
 prototype/jl/src/BasedRingCanonicalSAT.jl,claim-scoped
-prototype/jl/src/BasedRingCanonicalSpineAdapter.jl,claim-scoped
 prototype/jl/src/CanonicalGaugeLattice.jl,live-core
 prototype/jl/src/CanonicalIdentity.jl,live-core
 prototype/jl/src/ChildCharts.jl,claim-scoped
@@ -356,10 +354,9 @@ prototype/jl/src/CyclicNearGroupCuntzCategory.jl,live-core
 prototype/jl/src/CyclicNearGroupInvariantArtifact.jl,live-core
 prototype/jl/src/CyclicNearGroupInvariantTarget.jl,live-core
 prototype/jl/src/CyclicNearGroupSeedExactification.jl,claim-scoped
-prototype/jl/src/Enumerate.jl,claim-scoped
 prototype/jl/src/Exact.jl,live-core
-prototype/jl/src/ExactIdeals.jl,claim-scoped
-prototype/jl/src/GaugeClasses.jl,claim-scoped
+prototype/jl/src/ExactIdeals.jl,live-core
+prototype/jl/src/GaugeClasses.jl,live-core
 prototype/jl/src/MatrixEquivalence.jl,claim-scoped
 prototype/jl/src/MatrixEquivalencePersistedReplay.jl,claim-scoped
 prototype/jl/src/MatrixFusionScheme.jl,claim-scoped
@@ -371,7 +368,7 @@ prototype/jl/src/Presolve.jl,claim-scoped
 prototype/jl/src/PrunedRingSearch.jl,claim-scoped
 prototype/jl/src/RingSearch.jl,claim-scoped
 prototype/jl/src/ScalarIdentity.jl,live-core
-prototype/jl/src/ScalarRefinements.jl,claim-scoped
+prototype/jl/src/ScalarRefinements.jl,live-core
 prototype/jl/src/Solve.jl,claim-scoped
 prototype/jl/src/SparsePoly.jl,live-core
 prototype/jl/src/SpecIO.jl,live-core
@@ -383,7 +380,6 @@ prototype/jl/test_support/MatrixPresentationFixtures.jl,claim-scoped
 prototype/jl/unitary_witness_test.jl,claim-scoped
 prototype/jl/verify_batch.jl,claim-scoped
 prototype/jl/verify_scalar_progress_test.jl,claim-scoped
-prototype/jl/witness_replay.jl,claim-scoped
 prototype/kac_backend.py,claim-scoped
 prototype/kac_backend_test.py,claim-scoped
 prototype/kac_peterson.py,claim-scoped

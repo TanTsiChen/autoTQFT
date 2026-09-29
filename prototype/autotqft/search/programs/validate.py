@@ -17,20 +17,22 @@ from pathlib import Path
 import re
 import resource
 import time
+from types import SimpleNamespace
 
+from autotqft.completion import ConstructionUnsupported, finite_symmetry as COMPLETE
 from autotqft.evidence import exact_json as CI, files as FILES
 from autotqft.evidence import finite_symmetry as BRIDGE
+from autotqft.identity import complete_scalar as SCALAR_IDENTITY
 from autotqft.identity import presentation_pair as PAIR
 from autotqft.identity import selected_partition as PARTITION
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.search.programs.method_development import candidate_outcome
+from autotqft.search.programs.retained import retained_roots
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
 
 _STAGES = ("completion", "verification", "identity", "retention")
-_DOMAIN_MESSAGES = re.compile(r"wrong finite-symmetry verifier binding|family is unsupported|is unsupported")
-_NONRESULT_OUTCOMES = re.compile(r"\b(UNRESOLVED|IMPLEMENTATION_FAILURE|UNSUPPORTED|INPUT_INCOMPLETE)\b")
 
 
 def _children_cpu_seconds():
@@ -46,11 +48,13 @@ def _identity_of(output):
 
 
 def _chain(exc):
-    seen = []
-    while exc is not None and exc not in seen and len(seen) < 12:
-        seen.append(exc)
+    """Read the complete selected cause chain; cycles, not depth, end a walk."""
+    chain, seen = [], set()
+    while exc is not None and id(exc) not in seen:
+        seen.add(id(exc))
+        chain.append(exc)
         exc = exc.__cause__ if exc.__cause__ is not None else exc.__context__
-    return seen
+    return chain
 
 
 def classify(exc):
@@ -60,7 +64,8 @@ def classify(exc):
     candidate: the exact constructor refused the parameter
     (``ParameterRejected``) or the qualified verifier's receipt
     is bound to this input and says ``DISPROVED`` or ``INPUT_INVALID``.
-    Human-readable exception text cannot authorize either verdict.
+    Human-readable exception text cannot select an outcome, including a
+    construction-domain limitation or the verifier's typed UNSUPPORTED.
     Everything else is a nonresult:
     ``unsupported`` for a domain the binding does not cover and
     ``unresolved`` for runtime unavailability, resource exhaustion, kernel
@@ -68,21 +73,22 @@ def classify(exc):
     A nonresult is never a mathematical statement about the candidate.
     """
     chain = _chain(exc)
-    messages = " | ".join(str(e) for e in chain)
     reason = _reason(chain)
-    if _DOMAIN_MESSAGES.search(messages):
-        return "unsupported", reason
-    if any(isinstance(e, (RuntimeError, OSError, MemoryError, TimeoutError)) for e in chain) or \
-            _NONRESULT_OUTCOMES.search(messages):
+    if any(isinstance(e, (RuntimeError, OSError, MemoryError)) and
+           not isinstance(e, ConstructionUnsupported) for e in chain):
         return "unresolved", reason
-    if (any(isinstance(e, CANDIDATE.ParameterRejected) for e in chain) or
-            any(isinstance(e, BRIDGE.FiniteSymmetryVerifiedCategoryRejected) and
-                e.receipt_outcome in {"DISPROVED", "INPUT_INVALID"} for e in chain)):
+    if any(isinstance(e, ConstructionUnsupported) for e in chain):
+        return "unsupported", reason
+    for error in chain:
+        if isinstance(error, BRIDGE.FiniteSymmetryVerifiedCategoryRejected) and error.receipt_outcome is not None:
+            return {"DISPROVED": "verifier_rejection", "INPUT_INVALID": "verifier_rejection",
+                    "UNSUPPORTED": "unsupported"}.get(error.receipt_outcome, "unresolved"), reason
+    if any(isinstance(e, CANDIDATE.ParameterRejected) for e in chain):
         return "verifier_rejection", reason
     return "unresolved", reason
 
 
-_OWNER_PREFIXES = ("ParameterRejected", "FiniteSymmetry", "CompleteScalar", "ClosedScalar", "ClosedObject", "ExactBackend")
+_OWNER_PREFIXES = ("ParameterRejected", "ConstructionUnsupported", "FiniteSymmetry", "CompleteScalar", "ClosedScalar", "ClosedObject", "ExactBackend", "MatrixPairEquivalence")
 
 
 def _reason(chain):
@@ -92,25 +98,16 @@ def _reason(chain):
     if typed:
         owner = typed[-1]
         tail = "" if owner is innermost else " (%s)" % type(innermost).__name__
-        return "%s: %s%s" % (type(owner).__name__, str(owner)[:160], tail)
+        return "%s: %s%s" % (type(owner).__name__, str(owner).split("\n", 1)[0][:512], tail)
     return type(innermost).__name__
-
-
-_STAGE_BY_EXCEPTION = (
-    ("CompleteScalarIdentity", "identity"),
-    ("ClosedObject", "verification"),
-    ("ClosedScalar", "verification"),
-    ("FiniteSymmetryCompletion", "completion"),
-    ("ParameterRejected", "completion"),
-)
 
 
 def stage_of(exc):
     """The pipeline stage the bridge stopped in, read from its exception chain.
 
     The evidence owner runs completion, verification, identity, and retention
-    in order and wraps the first failure; the innermost typed exception names
-    the stage. This diagnostic classification is not proof of verification;
+    in order and records its actual stage. Direct owner calls use their public
+    exception types, never a class-name or message match. This is not proof of verification;
     the saved whole execution is reopened separately for that claim.
     """
     chain = _chain(exc)
@@ -118,14 +115,16 @@ def stage_of(exc):
         if (isinstance(error, BRIDGE.FiniteSymmetryVerifiedCategoryRejected) and
                 getattr(error, "stage_reached", None) in _STAGES):
             return error.stage_reached
-    names = [type(e).__name__ for e in chain]
-    messages = " | ".join(str(e) for e in chain)
-    for prefix, stage in _STAGE_BY_EXCEPTION:
-        if any(name.startswith(prefix) for name in names):
+    for types, stage in (
+            ((SCALAR_IDENTITY.CompleteScalarIdentityRejected,
+              SCALAR_IDENTITY.CompleteScalarIdentityUnavailable,
+              SCALAR_IDENTITY.CompleteScalarIdentityDisagreement), "identity"),
+            ((CLOSED.ClosedObjectRejected,), "verification"),
+            ((CANDIDATE.ParameterRejected, ConstructionUnsupported,
+              COMPLETE.FiniteSymmetryCompletionUnavailable), "completion")):
+        if any(isinstance(error, types) for error in chain):
             return stage
-    if "result root" in messages or "reopen" in messages or "publication" in messages:
-        return "retention"
-    return "completion" if "candidate" in messages or "parameter" in messages or "proposal" in messages else "verification"
+    return "verification"
 
 
 @parameters({
@@ -145,11 +144,15 @@ def validate_candidate(params, worker, program):
     # In the free-exploration union every program's validate verb is served;
     # a candidate crosses validation only through the verb of the program
     # that wrote it, so program-owned follow-up (method-development's
-    # qualification reconciliation) is never bypassed.
+    # experiment and feedback accounting) is never bypassed.
     owner = record.get("program")
     if isinstance(owner, str) and owner != program.manifest["name"]:
         raise WorkerRefused("invalid_request", "candidate %s was written by program %s; validate it through that program's validate verb"
                             % (record_id[:48], owner))
+    try:
+        identity_budget = SCALAR_IDENTITY.wall_budget_seconds(dict(os.environ))
+    except SCALAR_IDENTITY.CompleteScalarIdentityUnavailable as exc:
+        raise WorkerRefused("invalid_request", str(exc)) from exc
     ordinal = len(worker.ledger["validations"]) + 1
     output = worker.run_root / "validations" / ("%04d" % ordinal)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -163,13 +166,9 @@ def validate_candidate(params, worker, program):
              "stage": "completion", "outcome": "unresolved", "seconds": 0.0, "cpu_seconds": 0.0,
              "verifier_cpu_seconds": 0.0, "verification_proved": False,
              "verification_outcome": None, "verification_receipt_id": None,
-             "complete_verification_root": None}
+             "complete_verification_root": None,
+             "identity_wall_budget_seconds": identity_budget}
     rejected_execution = None
-    budget = os.environ.get("AUTOTQFT_IDENTITY_WALL_SECONDS", "").strip()
-    try:
-        entry["identity_wall_budget_seconds"] = float(budget) if budget else None
-    except ValueError:
-        raise WorkerRefused("invalid_request", "AUTOTQFT_IDENTITY_WALL_SECONDS is not a number: " + budget[:40]) from None
     # The candidate summary follows the current attempt; earlier successes
     # remain independently readable in their validation rows and retained roots.
     record["outcome"] = entry["outcome"]
@@ -285,13 +284,26 @@ def _matrix_parent(run_root, candidate, validation, profile):
             opened["result"]["body"]["artifacts"]["verification_receipt"] != RECEIPT.document_reference(receipt) or
             receipt["receipt_id"] != validation.get("verification_receipt_id")):
         raise ValueError("matrix comparison does not bind its original complete proof and construction")
-    body = receipt["body"]
-    spec = CI.loads_canonical_document(opened["complete_spec_raw"])
+    return _matrix_profile(execution, profile)
+
+
+def _matrix_profile(execution, profile):
+    body = execution.receipt["body"]
+    spec = CI.loads_canonical_document(execution.artifact_bytes(body["subject"]["artifact_id"]))
     if (body["proposition_profile"] != _MATRIX_PROPOSITIONS[profile] or
+            body["outcome"] != "PROVED" or
             spec.get("indexing") != "multiplicity@v2" or
             (profile == "fusion_category" and spec["R"])):
         raise ValueError("selected comparison requires complete matrix proofs of the requested NF/NFR profile")
     return execution
+
+
+def _retained_matrix_parent(worker, receipt_id, profile):
+    """Select an authorized original proof, not a result summary or fresh proof."""
+    for row in retained_roots(worker, result_ids={receipt_id}, include_execution=True):
+        if row.get("complete_proof_only") and "execution" in row:
+            return _matrix_profile(row["execution"], profile)
+    raise ValueError("comparison needs the selected original complete proof in the permitted retained roots")
 
 
 def _matrix_read_context(run_root):
@@ -300,6 +312,13 @@ def _matrix_read_context(run_root):
     checked = {}
 
     def parent(endpoint, profile):
+        if set(endpoint) == {"receipt_id"}:
+            key = (endpoint["receipt_id"], profile)
+            if key not in checked:
+                checked[key] = _retained_matrix_parent(SimpleNamespace(run_root=root), key[0], profile)
+            return checked[key]
+        if set(endpoint) != {"candidate_record_id", "validation_ordinal"}:
+            raise ValueError("comparison endpoint is neither a candidate occurrence nor an original receipt")
         key = (endpoint["candidate_record_id"], endpoint["validation_ordinal"], profile)
         if key not in checked:
             candidate, = (r for r in ledger["candidates"] if r.get("candidate_record_id") == key[0])
@@ -347,10 +366,12 @@ def _read_matrix_comparison(root, entry, read_parent):
 
 
 def read_matrix_comparison(run_root, entry):
-    """Reopen original worker parents and C7 bytes, without fresh algebra.
+    """Reopen original worker/authorized retained parents and C7 without algebra.
 
     Parent proofs stay in their original roots. Only new pair artifacts live
     beside the ledger; today's source is not a reading premise.
+    Retained receipt endpoints need their original proof roots, still selected
+    through AUTOTQFT_RETAINED_ROOTS; no host path is taken from the ledger.
     """
     root, _ledger, parent = _matrix_read_context(run_root)
     return _read_matrix_comparison(root, entry, parent)
@@ -401,7 +422,7 @@ def read_matrix_partition(run_root, candidate_record_ids, categorical_profile,
         representatives.setdefault(subject_key, (key, proof))
     source_partition = None
     if identity_method == "near_group_source" and len(representatives) > 1:
-        from autotqft.evidence.cyclic_near_group import selected_source_partition
+        from autotqft.identity.cyclic_near_group import selected_source_partition
         selected = [dict(subject=p.receipt["body"]["subject"],
             parent_receipt=RECEIPT.document_reference(p.receipt)) for _, p in representatives.values()]
         source_partition = selected_source_partition(selected, [p for _, p in representatives.values()])
@@ -411,7 +432,7 @@ def read_matrix_partition(run_root, candidate_record_ids, categorical_profile,
             add_fact(candidates[left], candidates[right], outcome)
     terminal, nonterminal = [], []
     for entry in ledger.get("matrix_comparisons", []):
-        endpoints = [row["candidate_record_id"] for row in entry["endpoints"]]
+        endpoints = [row.get("candidate_record_id") for row in entry["endpoints"]]
         if entry.get("categorical_profile") != profile or not all(key in ids for key in endpoints):
             continue
         if len(endpoints) != 2:
@@ -430,55 +451,78 @@ def read_matrix_partition(run_root, candidate_record_ids, categorical_profile,
         selected_scope_only=True, global_identity_computed=False, novelty_assessed=False)
 
 
+def matrix_comparison_view(entry):
+    """Keep outcomes and proof references in tool responses, not full gauge matrices."""
+    return {key: value for key, value in entry.items() if key != "supplied_witness"}
+
+
 @parameters({
     "type": "object", "additionalProperties": False,
     "properties": {
-        "candidate_record_ids": {"type": "array", "minItems": 2, "maxItems": 2,
+        "presentation_ids": {"type": "array", "minItems": 2, "maxItems": 2,
+                                 "description": "Two complete positive matrix parents: same-run candidate_record_ids or original receipt_ids from permitted retained proof roots. A RESULT summary alone is insufficient. Existing proofs are read, never copied or recomputed; new candidates still require their producer's validate verb.",
                                  "items": {"type": "string"}},
         "categorical_profile": {"type": "string", "enum": list(_MATRIX_PROPOSITIONS)},
-        "supplied_witness": {"type": "object", "additionalProperties": False,
-            "properties": {"target_candidate_record_id": {"type": "string"},
+        "supplied_witness": {"oneOf": [{"type": "object", "additionalProperties": False,
+            "properties": {"target_presentation_id": {"type": "string"},
                            "target_to_source_labels": {"type": "object", "additionalProperties": {"type": "string"}},
                            "target_basis_gauge": {"type": "object"}},
-            "required": ["target_candidate_record_id", "target_to_source_labels", "target_basis_gauge"],
-            "description": "Optional full invertible gauge, including unit channels, from the named target to the other selected candidate. Exact checking only; a failed witness does not trigger search or prove DISTINCT."},
+            "required": ["target_presentation_id", "target_to_source_labels", "target_basis_gauge"]},
+            {"type": "string", "description": "The path returned for a research-report experiment in this run; the report must contain the same complete witness object."}],
+            "description": "Optional full invertible gauge, including unit channels, supplied directly or selected from a generated research report without copying matrices into a tool call. Exact checking only; a failed witness does not trigger search or prove DISTINCT."},
         "seconds": {"type": "number", "exclusiveMinimum": 0,
                     "description": "Explicit total wall budget for this selected C7 decision and certificate replay; exhaustion is unresolved."}},
-    "required": ["candidate_record_ids", "categorical_profile", "seconds"],
+    "required": ["presentation_ids", "categorical_profile", "seconds"],
 })
 def compare_matrix(params, worker, program):
-    """Compare two full proved NF or NFR presentations; no global identity or novelty claim."""
+    """Compare selected proved matrix presentations, without new identity authority."""
+    del program  # the caller's tool namespace is not a mathematical parent scope
     from autotqft.dshworker import WorkerRefused
-    ids, seconds = params.get("candidate_record_ids"), params.get("seconds")
+    if worker.run_root is None:
+        raise WorkerRefused("invalid_request", "comparison needs a run root for its evidence and accounting")
+    ids, seconds = params.get("presentation_ids"), params.get("seconds")
     profile, witness = params.get("categorical_profile"), params.get("supplied_witness")
     if (type(ids) is not list or len(ids) != 2 or any(type(key) is not str for key in ids) or
             type(profile) is not str or profile not in _MATRIX_PROPOSITIONS or
             type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0):
-        raise WorkerRefused("invalid_request", "select two candidate ids, an explicit NF/NFR profile and a positive finite wall budget")
+        raise WorkerRefused("invalid_request", "select two presentation ids, an explicit NF/NFR profile and a positive finite wall budget")
+    started, cpu0, native0 = time.monotonic(), time.process_time(), _children_cpu_seconds()
+    try:
+        if type(witness) is str:
+            from autotqft.search.programs.method_development.verbs import read_report
+            report = next((row for row in (worker.ledger.get("method_development") or {}).get("experiments", [])
+                           if row["path"] == witness and row["classification"] == "research_report"), None)
+            if report is None:
+                raise ValueError("witness selection is not a research report from this run")
+            _raw, witness = read_report(worker.run_root, report)
+        witness = CI.copy_exact(witness)
+    except (OSError, TypeError, ValueError, RecursionError) as exc:
+        raise WorkerRefused("invalid_request", "exact witness input unavailable: " + type(exc).__name__) from exc
     if witness is not None and (type(witness) is not dict or set(witness) != {
-            "target_candidate_record_id", "target_to_source_labels", "target_basis_gauge"} or
-            witness["target_candidate_record_id"] not in ids):
-        raise WorkerRefused("invalid_request", "supplied witness must name one of the selected target candidates")
+            "target_presentation_id", "target_to_source_labels", "target_basis_gauge"} or
+            witness["target_presentation_id"] not in ids):
+        raise WorkerRefused("invalid_request", "supplied witness must name one of the selected target presentations")
     selected = []
     for key in ids:
         candidate = next((r for r in worker.ledger["candidates"] if r.get("candidate_record_id") == key), None)
-        if candidate is None or candidate.get("program") != program.manifest["name"]:
-            raise WorkerRefused("invalid_request", "comparison endpoint must belong to this program and run")
+        if candidate is None:
+            if re.fullmatch(r"verification-receipt-sha256-[0-9a-f]{64}", key):
+                selected.append({"receipt_id": key})
+                continue
+            raise WorkerRefused("invalid_request", "select a same-run candidate or an original verification receipt id")
         outcome, validation = candidate_outcome([r for r in worker.ledger["validations"] if r["candidate_record_id"] == key])
-        if outcome != "complete_verified_identity_unresolved":
+        if outcome not in {"complete_verified_identity_unresolved", "terminal_complete_verified_identity"}:
             raise WorkerRefused("invalid_request", "comparison needs two complete positive matrix proofs")
-        selected.append((candidate, validation))
+        selected.append({"candidate_record_id": key, "validation_ordinal": validation["ordinal"]})
     comparisons = worker.ledger.setdefault("matrix_comparisons", [])
     entry = {"ordinal": len(comparisons) + 1, "categorical_profile": profile,
-             "endpoints": [{"candidate_record_id": c["candidate_record_id"], "validation_ordinal": v["ordinal"]}
-                           for c, v in selected], "requested_seconds": seconds,
+             "endpoints": selected, "requested_seconds": seconds,
              "outcome": "unresolved", "stage": "parents", "record": None, "artifacts": {},
              "global_identity_computed": False, "novelty_assessed": False}
     if witness is not None:
-        entry["supplied_witness"] = CI.copy_exact(witness)
+        entry["supplied_witness"] = witness
     comparisons.append(entry)
     worker.checkpoint()
-    started, cpu0, native0 = time.monotonic(), time.process_time(), _children_cpu_seconds()
     artifacts = {}
     directory = worker.run_root / "matrix-comparisons" / ("%04d" % entry["ordinal"])
 
@@ -502,7 +546,10 @@ def compare_matrix(params, worker, program):
         return value
 
     try:
-        parents = [_matrix_parent(worker.run_root, c, v, profile) for c, v in selected]
+        remaining()
+        _root, _ledger, read_parent = _matrix_read_context(worker.run_root)
+        parents = [read_parent(endpoint, profile) for endpoint in selected]
+        remaining()
         for parent in parents:
             for key in parent.artifact_ids:
                 raw = parent.artifact_bytes(key)
@@ -518,31 +565,30 @@ def compare_matrix(params, worker, program):
         else:
             family = RECEIPT.SuppliedParents(_MATRIX_PROPOSITIONS[profile], members)
             supplied = None if witness is None else {
-                "target_artifact_id": members[ids.index(witness["target_candidate_record_id"])]["subject_reference"]["artifact_id"],
+                "target_artifact_id": members[ids.index(witness["target_presentation_id"])]["subject_reference"]["artifact_id"],
                 "target_to_source_labels": witness["target_to_source_labels"],
                 "target_basis_gauge": witness["target_basis_gauge"]}
             entry["stage"] = "C7"
             worker.checkpoint()
-            execution = PAIR.execute_exact_matrix_presentation_pair(family, *family.member_ids, profile,
-                operational_timeout_seconds=remaining(), supplied_witness=supplied)
-            retain(execution[1])
-            entry["execution"] = execution[0]
-            kernel = CI.loads_canonical_document(artifacts[execution[0]["kernel"]["artifact_id"]])
+            execution, produced = PAIR.execute_exact_matrix_presentation_pair(family, *family.member_ids, profile,
+                parent_artifacts=artifacts, operational_timeout_seconds=remaining(), supplied_witness=supplied)
+            retain(produced)
+            entry["execution"] = {key: execution[key] for key in ("pair", "kernel", "runtime")}
+            kernel = CI.loads_canonical_document(artifacts[execution["kernel"]["artifact_id"]])
             entry["kernel_outcome"] = kernel["outcome"]
-            if kernel["outcome"] in {"EQUIVALENT", "DISTINCT"}:
-                entry["stage"] = "certificate_replay"
-                worker.checkpoint()
-                record, produced = PAIR.replay_matrix_pair_execution(execution, artifacts,
-                    julia_bin=os.environ.get("JULIA_BIN", ""), julia_project=os.environ.get("JULIA_VERIFY_PROJECT", ""),
-                    operational_timeout_seconds=remaining())
-                retain(produced)
-                entry.update(record=record, outcome=kernel["outcome"], proof_kind=kernel["proof_kind"], stage="complete")
+            if execution["record"] is not None:
+                entry.update(record=execution["record"], outcome=kernel["outcome"],
+                             proof_kind=kernel["proof_kind"], stage="complete")
+            elif "failure" in execution:
+                if kernel["outcome"] in {"EQUIVALENT", "DISTINCT"}:
+                    entry["stage"] = "certificate_replay"
+                entry["reason"] = execution["failure"]
             else:
-                entry["reason"] = kernel["proof_kind"]
+                entry.update(reason=kernel["proof_kind"], detail=kernel["detail"])
     except Exception as exc:  # no failure or budget stop refutes either category or the pair
-        entry.update(outcome="unresolved", reason=type(exc).__name__)
+        entry.update(outcome="unresolved", reason=_reason(_chain(exc)))
     finally:
         entry.update(seconds=round(time.monotonic()-started, 6), cpu_seconds=round(time.process_time()-cpu0, 6),
                      native_cpu_seconds=round(_children_cpu_seconds()-native0, 6))
         worker.checkpoint()
-    return {"authority": AUTHORITY, **entry}
+    return {"authority": AUTHORITY, **matrix_comparison_view(entry)}

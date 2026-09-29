@@ -1,7 +1,6 @@
 """Focused adversarial tests for the AnyonWiki native-claim lane."""
 
 from copy import deepcopy
-import hashlib
 import json
 import os
 import subprocess
@@ -26,7 +25,7 @@ AGGREGATE_ID = "anyonwiki:aggregate-categorification:%s:%s" % (
 AGGREGATE_NO_R_ID = "anyonwiki:aggregate-categorification:%s:2_0_1" % RING
 
 
-def _commit(root, message, body=None):
+def _commit(root, message):
     subprocess.run(["git", "-C", root, "add", "."], check=True)
     arguments = [
         "git", "-C", root,
@@ -34,158 +33,8 @@ def _commit(root, message, body=None):
         "-c", "user.email=fixture@example.invalid",
         "commit", "-q", "-m", message,
     ]
-    if body is not None:
-        arguments.extend(["-m", body])
     subprocess.run(
         arguments, check=True)
-
-
-def _git(root, *arguments):
-    return subprocess.check_output(["git", "-C", root, *arguments])
-
-
-def _git_oid(root, expression="HEAD"):
-    return _git(root, "rev-parse", expression).decode("ascii").strip()
-
-
-def _identity(raw, oid):
-    return {
-        "oid": oid,
-        "byte_count": len(raw),
-        "sha256": hashlib.sha256(raw).hexdigest(),
-    }
-
-
-def _transition_binding(root, role, commit_oid, transformation):
-    path = "pages/Lists/losmffr.md"
-    parent_oid = _git_oid(root, commit_oid + "^")
-    commit_raw = _git(root, "cat-file", "commit", commit_oid)
-    before_oid = _git_oid(root, parent_oid + ":" + path)
-    after_oid = _git_oid(root, commit_oid + ":" + path)
-    before = _git(root, "cat-file", "blob", before_oid)
-    after = _git(root, "cat-file", "blob", after_oid)
-    diff = _git(
-        root, "-c", "core.abbrev=40", "-c", "color.ui=false", "diff",
-        "--no-ext-diff", "--no-textconv", "--binary", "--full-index",
-        "--no-renames", parent_oid, commit_oid, "--", path)
-    message = commit_raw.split(b"\n\n", 1)[1][:-1].decode("utf-8")
-    return {
-        "role": role,
-        "commit_oid": commit_oid,
-        "parent_oid": parent_oid,
-        "commit_object": _identity(commit_raw, commit_oid),
-        "commit_message": message,
-        "before_blob": _identity(before, before_oid),
-        "after_blob": _identity(after, after_oid),
-        "diff": {
-            "byte_count": len(diff),
-            "sha256": hashlib.sha256(diff).hexdigest(),
-        },
-        "only_changed_path": True,
-        "current_source_ancestor_required": True,
-        "transformation": transformation,
-    }
-
-
-def _history_fixture(root):
-    """Create analogous, non-linear official-history evidence hermetically."""
-    path = os.path.join(root, "pages", "Lists", "losmffr.md")
-    boolean_tokens = ["True", "False", "True", "?", "False"]
-    FIXTURE._write(
-        path,
-        "| Name | Rank | FPdim | FC | PFC | UFC | BFC | MFC |\n"
-        "| --- | --- | --- | --- | --- | --- | --- | --- |\n"
-        "| [ring]({%% link pages/FRPages/%s.md %%}) | 1 | 1 | %s |\n" % (
-            RING, " | ".join(boolean_tokens)))
-    _commit(root, "Boolean status baseline")
-    baseline_oid = _git_oid(root)
-
-    before = open(path, "rb").read()
-    after = before.replace(b" | ? | ", b" | False | ")
-    assert after != before
-    FIXTURE._write(path, after)
-    _commit(
-        root, "Set BFC for Pseudo SO(5)_2 to False",
-        "This has been checked using Mathematica.")
-    explicit_oid = _git_oid(root)
-    explicit_change = {
-        "kind": "single_ring_status_cell_replacement",
-        "target_row_marker": "pages/FRPages/%s.md" % RING,
-        "column": "BFC",
-        "before_token": "?",
-        "after_token": "False",
-        "other_lines_byte_identical": True,
-        "other_target_cells_byte_identical": True,
-        "token_counts_before": [
-            {"token": token, "count": before.count(token.encode("utf-8"))}
-            for token in ("True", "False", "?")],
-        "token_counts_after": [
-            {"token": token, "count": after.count(token.encode("utf-8"))}
-            for token in ("True", "False", "?")],
-    }
-
-    subprocess.run(
-        ["git", "-C", root, "switch", "-q", "-c", "token-lineage",
-         baseline_oid], check=True)
-    before = open(path, "rb").read()
-    after = before.replace(b"True", "✓".encode("utf-8")).replace(
-        b"False", "✗".encode("utf-8"))
-    FIXTURE._write(path, after)
-    _commit(root, "Replaced True|False")
-    symbols_oid = _git_oid(root)
-    symbols_change = {
-        "kind": "whole_blob_token_substitution",
-        "whole_blob_exact_after_required": True,
-        "replacements": [
-            {"before": "True", "after": "✓", "count": before.count(b"True")},
-            {"before": "False", "after": "✗", "count": before.count(b"False")},
-        ],
-    }
-
-    before = open(path, "rb").read()
-    after = before.replace("✓".encode("utf-8"), b"T").replace(
-        "✗".encode("utf-8"), b"F")
-    FIXTURE._write(path, after)
-    _commit(root, "Update losmffr.md")
-    current_tokens_oid = _git_oid(root)
-    current_change = {
-        "kind": "whole_blob_token_substitution",
-        "whole_blob_exact_after_required": True,
-        "replacements": [
-            {"before": "✓", "after": "T", "count": before.count("✓".encode("utf-8"))},
-            {"before": "✗", "after": "F", "count": before.count("✗".encode("utf-8"))},
-        ],
-    }
-
-    subprocess.run(
-        ["git", "-C", root,
-         "-c", "user.name=Fixture",
-         "-c", "user.email=fixture@example.invalid",
-         "merge", "-q", "-s", "ours", "-m",
-         "Merge explicit Boolean evidence", explicit_oid], check=True)
-    return {
-        "authority": (
-            "source_token_semantics_only_no_nonexistence_theorem_authority_"
-            "no_source_correctness_authority"),
-        "path": "pages/Lists/losmffr.md",
-        "diff_protocol": (
-            "git-diff-no-ext-no-textconv-binary-full-index-no-renames@v1"),
-        "transitions": [
-            _transition_binding(
-                root, "explicit_false_assignment", explicit_oid,
-                explicit_change),
-            _transition_binding(
-                root, "true_false_to_symbols", symbols_oid,
-                symbols_change),
-            _transition_binding(
-                root, "symbols_to_current_t_f", current_tokens_oid,
-                current_change),
-        ],
-        "required_transition_ancestry": [{
-            "ancestor_role": "true_false_to_symbols",
-            "descendant_role": "symbols_to_current_t_f",
-        }],
-    }
 
 
 def _icon(name):
@@ -235,30 +84,13 @@ def _semantic_pages(root, *, ring_tokens=None, category_cells=None):
         "This does not imply that all S-matrices are category modular data.\n")
 
 
-def _semantic_profile(root, path, history):
-    document = json.load(open(
-        PRIMARY.DEFAULT_SEMANTIC_PROFILE_PATH, encoding="utf-8"))
-    document["source_commit_oid"] = subprocess.check_output(
-        ["git", "-C", root, "rev-parse", "HEAD"], text=True).strip()
-    document["ring_status_history_evidence"] = history
-    for role, binding in document["source_documents"].items():
-        raw = open(
-            os.path.join(root, *binding["path"].split("/")), "rb").read()
-        binding["byte_count"] = len(raw)
-        binding["sha256"] = hashlib.sha256(raw).hexdigest()
-    FIXTURE._save(path, document)
-
-
 def _environment(base, *, ring_tokens=None, category_cells=None):
     root = os.path.join(base, "source")
     os.makedirs(root)
     FIXTURE._fixture(root)
-    history = _history_fixture(root)
     _semantic_pages(
         root, ring_tokens=ring_tokens, category_cells=category_cells)
     _commit(root, "source semantics fixture")
-    semantic_path = os.path.join(base, "semantic.json")
-    _semantic_profile(root, semantic_path, history)
     registry = FIXTURE._registry(root)
     artifact_root = os.path.join(base, "artifacts")
     os.makedirs(artifact_root)
@@ -266,7 +98,7 @@ def _environment(base, *, ring_tokens=None, category_cells=None):
     ANYONWIKI.SOURCE.save_source_universe(
         os.path.join(artifact_root, "universe.json"), universe, artifacts,
         artifact_root=artifact_root)
-    return root, semantic_path, registry, artifact_root, universe
+    return root, registry, artifact_root, universe
 
 
 def _must_fail(action):
@@ -286,10 +118,10 @@ def _must_raise(exception_type, action):
         "AnyonWiki native-claim projection raised no expected exception")
 
 
-def _independent(candidate, universe, root, registry, semantic):
+def _independent(candidate, universe, root, registry):
     return REPLAY.replay(
         candidate, universe=universe, root=root,
-        source_registry=registry, semantic_profile_path=semantic)
+        source_registry=registry)
 
 
 def _change(record, path, value):
@@ -304,10 +136,10 @@ def _change(record, path, value):
 
 def main():
     with tempfile.TemporaryDirectory() as base:
-        root, semantic, registry, artifact_root, universe = _environment(base)
+        root, registry, artifact_root, universe = _environment(base)
         session = PRIMARY.AnyonWikiNativeClaimSession(
             universe, root=root,
-            source_registry=registry, semantic_profile_path=semantic)
+            source_registry=registry)
         assert session.supported_record_ids() == (
             AGGREGATE_ID, AGGREGATE_NO_R_ID, RING_ID, CATEGORY_ID, MODULAR_ID)
         bulk = session.build_many([
@@ -325,12 +157,12 @@ def main():
             return read_source(path)
         with patch.object(REPLAY, "_read", side_effect=without_current_producer):
             replay_session = REPLAY.AnyonWikiNativeClaimReplaySession(
-            universe, root=root,
-                source_registry=registry, semantic_profile_path=semantic)
+                universe, root=root,
+                source_registry=registry)
 
         standalone = PRIMARY.build_record_profile(
             universe, RING_ID, root=root,
-            source_registry=registry, semantic_profile_path=semantic)
+            source_registry=registry)
         assert standalone == ring
 
         # Source-only statements have no derived-file dependency. Change a
@@ -352,9 +184,9 @@ def main():
             for document in (universe, changed):
                 with patch.object(source, "_read_artifact", side_effect=AssertionError("derived read in source-only path")):
                     reconstructed = PRIMARY.AnyonWikiNativeClaimSession(
-                        document, root=root, source_registry=registry, semantic_profile_path=semantic)
+                        document, root=root, source_registry=registry)
                     independent = REPLAY.AnyonWikiNativeClaimReplaySession(
-                        document, root=root, source_registry=registry, semantic_profile_path=semantic)
+                        document, root=root, source_registry=registry)
                     assert reconstructed.build_many(bulk) == bulk
                     for record_id, candidate in bulk.items():
                         assert independent.replay(candidate) == record_id
@@ -394,7 +226,7 @@ def main():
                 FIXTURE._write(filename, original_raw)
             assert read_bound(record)[1] == original_raw
 
-        assert _independent(ring, universe, root, registry, semantic) == RING_ID
+        assert _independent(ring, universe, root, registry) == RING_ID
         ring_projection = ring["projection"]
         assert ring_projection["semantic_scope"] == (
             "ring_status_and_exact_fusion_tensor_detail_science_pending")
@@ -472,7 +304,7 @@ def main():
         with patch.object(PRIMARY, "_read", side_effect=without_current_producer):
             rebuilt = PRIMARY.build_record_profile(
                 universe, MODULAR_ID, root=root,
-                source_registry=registry, semantic_profile_path=semantic)
+                source_registry=registry)
         assert rebuilt == modular
         assert replay_session.replay(rebuilt) == MODULAR_ID
         _must_fail(lambda: session.build_many([RING_ID, RING_ID]))
@@ -537,17 +369,47 @@ def main():
             _must_raise(REPLAY.AnyonWikiNativeClaimIndependentRejected,
                         lambda: replay_session.replay(malformed))
 
+        # A validated source inventory and bound record bytes suffice. The
+        # reviewed format interpretation does not execute Git history or a
+        # semantic-policy document each time a source occurrence is read.
+        history = os.path.join(root, ".git")
+        held_history = os.path.join(base, "held-history")
         concept_path = os.path.join(root, "pages", "Concepts", "S-Matrix.md")
-        original_concept = open(concept_path, "rb").read()
-        FIXTURE._write(concept_path, original_concept + b"changed\n")
-        _must_fail(lambda: PRIMARY.build_record_profile(
-            universe, RING_ID, root=root,
-            source_registry=registry, semantic_profile_path=semantic))
-        FIXTURE._write(concept_path, original_concept)
+        held_concept = os.path.join(base, "held-concept")
+        os.rename(history, held_history)
+        os.rename(concept_path, held_concept)
+        try:
+            with patch("subprocess.run", side_effect=AssertionError("source read launched a process")):
+                source_only = PRIMARY.AnyonWikiNativeClaimSession(
+                    universe, root=root, source_registry=registry)
+                independent = REPLAY.AnyonWikiNativeClaimReplaySession(
+                    universe, root=root, source_registry=registry)
+                assert source_only.build_many(bulk) == bulk
+                for record_id, candidate in bulk.items():
+                    assert independent.replay(candidate) == record_id
+        finally:
+            os.rename(held_history, history)
+            os.rename(held_concept, concept_path)
 
-        # A missing configured source tree and missing history objects are
-        # operationally unavailable, never source-integrity or source-error
-        # verdicts.  A forged digest is instead rejected as changed evidence.
+        # Removing a redundant semantic bind must not remove either reader's
+        # actual source-byte binding. Use fresh sessions to bypass old caches.
+        for relative, record_id in (
+                ("pages/Lists/losmffr.md", RING_ID),
+                ("pages/Lists/losmffc.md", CATEGORY_ID),
+                ("pages/Lists/losmffc.md", AGGREGATE_ID)):
+            filename = os.path.join(root, relative)
+            original = open(filename, "rb").read()
+            FIXTURE._write(filename, original + b"changed\n")
+            try:
+                _must_fail(lambda: PRIMARY.build_record_profile(
+                    universe, record_id, root=root, source_registry=registry))
+                _must_fail(lambda: _independent(
+                    bulk[record_id], universe, root, registry))
+            finally:
+                FIXTURE._write(filename, original)
+
+        # A missing configured source tree is operationally unavailable,
+        # never a source-integrity or mathematical error verdict.
         absent_root = os.path.join(base, "absent-source-root")
         _must_raise(
             PRIMARY.AnyonWikiNativeClaimOperationalUnavailable,
@@ -555,69 +417,23 @@ def main():
         _must_raise(
             REPLAY.AnyonWikiNativeClaimIndependentOperationalUnavailable,
             lambda: REPLAY._resolve_root(absent_root))
-        semantic_document = json.load(open(semantic, encoding="utf-8"))
-        missing_history = json.loads(json.dumps(semantic_document))
-        missing_history["ring_status_history_evidence"]["transitions"][0][
-            "commit_oid"] = "f" * 40
-        missing_history["ring_status_history_evidence"]["transitions"][0][
-            "commit_object"]["oid"] = "f" * 40
-        missing_path = os.path.join(base, "missing-history.json")
-        FIXTURE._save(missing_path, missing_history)
-        _must_raise(
-            PRIMARY.AnyonWikiNativeClaimOperationalUnavailable,
-            lambda: PRIMARY.AnyonWikiNativeClaimSession(
-            universe, root=root,
-            source_registry=registry, semantic_profile_path=missing_path))
-        _must_raise(
-            REPLAY.AnyonWikiNativeClaimIndependentOperationalUnavailable,
-            lambda: REPLAY.AnyonWikiNativeClaimReplaySession(
-            universe, root=root,
-            source_registry=registry, semantic_profile_path=missing_path))
-
-        forged_hash = json.loads(json.dumps(semantic_document))
-        forged_hash["ring_status_history_evidence"]["transitions"][1][
-            "diff"]["sha256"] = "0" * 64
-        forged_hash_path = os.path.join(base, "forged-history-hash.json")
-        FIXTURE._save(forged_hash_path, forged_hash)
-        _must_fail(lambda: PRIMARY.AnyonWikiNativeClaimSession(
-            universe, root=root,
-            source_registry=registry, semantic_profile_path=forged_hash_path))
-        _must_fail(lambda: REPLAY.AnyonWikiNativeClaimReplaySession(
-            universe, root=root,
-            source_registry=registry,
-            semantic_profile_path=forged_hash_path))
-
-        forged_transition = json.loads(json.dumps(semantic_document))
-        forged_transition["ring_status_history_evidence"]["transitions"][2][
-            "transformation"]["replacements"][1]["after"] = "X"
-        forged_transition_path = os.path.join(
-            base, "forged-history-transition.json")
-        FIXTURE._save(forged_transition_path, forged_transition)
-        _must_fail(lambda: PRIMARY.AnyonWikiNativeClaimSession(
-            universe, root=root,
-            source_registry=registry,
-            semantic_profile_path=forged_transition_path))
-        _must_fail(lambda: REPLAY.AnyonWikiNativeClaimReplaySession(
-            universe, root=root,
-            source_registry=registry,
-            semantic_profile_path=forged_transition_path))
 
     with tempfile.TemporaryDirectory() as base:
-        root, semantic, registry, artifact_root, universe = _environment(
+        root, registry, artifact_root, universe = _environment(
             base, ring_tokens=["T", "X", "", "T", "F"],
             category_cells=[
                 _icon("Unknown"), "", _icon("Spherical"), "",
                 _icon("Modular")])
         invalid = PRIMARY.AnyonWikiNativeClaimSession(
             universe, root=root,
-            source_registry=registry, semantic_profile_path=semantic)
+            source_registry=registry)
         _must_fail(lambda: invalid.build(RING_ID))
         _must_fail(lambda: invalid.build(CATEGORY_ID))
 
     print("exact source value mutations:", mutation_count)
     print(
         "external_record_native_claim_profile_anyonwiki_test=PASS "
-        "T positive existential semantics, history-bound F source-negative "
+        "T positive existential semantics, reviewed F source-negative "
         "Boolean semantics without theorem/source-correctness authority, "
         "exact integer fusion-tensor reconstruction, "
         "blank-not-false, listed-occurrence-only "
@@ -625,7 +441,7 @@ def main():
         "preservation without algebraic/source-truth promotion, absent-R "
         "not-negative polarity, packaged-copy metadata, ring-level S/T "
         "boundary, all-channel scope, exact-bound bulk session, source-local "
-        "keys without producer copies, independent completeness replay, and adversarial "
+        "keys without producer copies or runtime Git/history policy, independent completeness replay, and adversarial "
         "one-fault fail-closure")
 
 

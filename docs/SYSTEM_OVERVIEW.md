@@ -222,11 +222,12 @@ status, or human confidence cannot substitute for the relevant evidence path.
 ## Design rule
 
 New code should attach to the existing stage that owns its proposition. Add a
-new component only when a distinct scientific boundary requires it. Reuse
-existing schemas and exact references; do not recreate a parallel framework
-for one family, backend, or proposal method.
+component or abstraction for a concrete scientific, interface or maintenance
+need, including a first-use need. Reuse schemas and exact references when they
+fit; improve an inadequate boundary rather than freeze current methods or
+recreate a parallel framework for each family, backend or proposal method.
 
-The [repository minimality rule](../AGENTS.md#minimal-implementation-rule)
-applies to the whole logic chain. The three research systems need not share a
-memory architecture or identical software layers; use existing code and
-scientific records when a concrete inquiry benefits from them.
+The [implementation-quality rule](../AGENTS.md#minimal-implementation-rule)
+applies to the whole research chain, not a deletion target. The three research
+systems need not share a memory architecture or identical software layers; use
+existing code and scientific records when a concrete inquiry benefits from them.

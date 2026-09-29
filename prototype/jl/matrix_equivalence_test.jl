@@ -665,6 +665,69 @@ end
                   labels_s, unit_s, Nd_s,
                   FM_s, nothing, FM_t, nothing,
                   wrong_map, identity_gauge)[1] == :DISPROVED
+
+    @testset "fusion stabilizer can exceed the scalar-coboundary subgroup" begin
+        # This complete normalized 2-cocycle fixes F, but cannot be a
+        # coboundary: every zeta(x)zeta(y)/zeta(xy) on V4 is symmetric.
+        alpha(x, y) = Q(isodd(bits[x][1] * bits[y][2]) ? -1 : 1)
+        @test all(alpha(unit, x) == alpha(x, unit) == 1 for x in labels)
+        @test all(
+            alpha(x, y) * alpha(v4_product(x, y), z) ==
+            alpha(y, z) * alpha(x, v4_product(y, z))
+            for x in labels, y in labels, z in labels)
+        @test v4_product("a", "b") == v4_product("b", "a")
+        @test alpha("a", "b") == -1 && alpha("b", "a") == 1
+        cocycle_gauge = Dict(
+            key => alpha(key[1], key[2]) * identity_matrix(Q, n)
+            for (key, n) in Nd_t if n > 0)
+        identity_map = Dict(x => x for x in labels)
+        @test verify_matrix_parent_gauge_witness_dual_basis(
+            labels, unit, Nd_t, labels, unit, Nd_t,
+            FM_t, nothing, FM_t, nothing,
+            identity_map, cocycle_gauge)[1] == :PROVED
+
+        # Fusion and braided stabilizers are different predicates. The
+        # semion-on-first-coordinate braiding is complete and exact.
+        braided = deepcopy(source)
+        braided["R"] = Dict(
+            join([x, y, v4_product(x, y), "1", "1"], "|") =>
+                serialize_qqbar(Nemo.root_of_unity(Q, 4)^(
+                    bits[x][1] * bits[y][1]))
+            for x in labels for y in labels if unit ∉ (x, y))
+        braided_path = write_document(joinpath(work, "v4-braided.json"), braided)
+        @test Verify.verify_braided_v2(braided_path)[1] == :PROVED
+        _, _, _, _, RM = Verify.load_spec_v2(braided_path)
+        @test verify_matrix_parent_gauge_witness_dual_basis(
+            labels, unit, Nd_t, labels, unit, Nd_t,
+            FM_t, RM, FM_t, RM, identity_map, cocycle_gauge)[1] == :DISPROVED
+        gauged_F, gauged_R = gauge_tables(
+            labels, unit, Nd_t, FM_t, RM, cocycle_gauge)
+        @test gauged_F == FM_t && gauged_R != RM
+        gauged_path = write_document(joinpath(work, "v4-cocycle-gauged.json"),
+            exact_matrix_document(braided, gauged_F, gauged_R))
+        @test Verify.verify_braided_v2(gauged_path)[1] == :PROVED
+        @test verify_matrix_parent_gauge_witness_dual_basis(
+            labels, unit, Nd_t, labels, unit, Nd_t,
+            FM_t, RM, gauged_F, gauged_R,
+            identity_map, cocycle_gauge)[1] == :PROVED
+
+        # Only subgroup containment is needed for the search's torus
+        # anchors and unit normalization; no full-stabilizer theorem is used.
+        zeta = Dict("1" => Q(1), "a" => Q(2), "b" => Q(3), "c" => Q(5))
+        coboundary = Dict(
+            key => (zeta[key[1]] * zeta[key[2]] / zeta[key[3]]) *
+                identity_matrix(Q, n)
+            for (key, n) in Nd_t if n > 0)
+        @test verify_matrix_parent_gauge_witness_dual_basis(
+            labels, unit, Nd_t, labels, unit, Nd_t,
+            FM_t, RM, FM_t, RM, identity_map, coboundary)[1] == :PROVED
+        bad_gauge = deepcopy(cocycle_gauge)
+        bad_gauge[("a", "a", unit)] = 2identity_matrix(Q, 1)
+        @test verify_matrix_parent_gauge_witness_dual_basis(
+            labels, unit, Nd_t, labels, unit, Nd_t,
+            FM_t, nothing, FM_t, nothing,
+            identity_map, bad_gauge)[1] == :DISPROVED
+    end
 end
 
 @testset "Rep(A4) structured permutation witness is exact and bounded" begin

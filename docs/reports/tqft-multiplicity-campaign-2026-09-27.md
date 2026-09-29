@@ -1727,11 +1727,14 @@ and `#print axioms`.
   `rankOne_budget_iff` gives Theorem 3.9 in both directions in the rank-one
   vocabulary (MB iff kappa <= 3N - rank K). `SquareMoment.lean` (delegated
   to gpt-6-astra, re-verified) proves the algebraic core of the even-parity
-  square-moment reduction: B_j = kappa t_j, A_j = 2N t_j from Galois
-  equivariance, the completed-square moment P_j and the total mass W with the
-  two twist-one summands removed. `GaloisExchange.lean` (same route)
-  constructs the automorphism of a cyclotomic field exchanging the two roots
-  of the dimension quadratic, with its exponent on the primitive root.
+  square-moment reduction at the indices u j: B = kappa t and A = 2N t from
+  Galois equivariance with fixed coefficients, the completed-square moment P
+  and, from assumed index-zero moments, the total mass W with two summands of
+  coefficients (1,0), (1,k) removed. `GaloisExchange.lean` (same route)
+  constructs, for an irrational root lying in the supplied cyclotomic field
+  (nonzero modulus, specified primitive root), the automorphism exchanging the
+  two roots of the dimension quadratic, with its exponent on the primitive
+  root.
   Twenty-one modules; 258 audited declarations (255 on the three standard
   axioms, three on fewer). Even-parity exclusions and the construction
   of the centre data remain outside Lean. A second, narrowed gpt-6-astra
@@ -1741,6 +1744,27 @@ and `#print axioms`.
   overstated "conditional only on CentreData"; the wording now states the
   rank-one and parity hypotheses separately and that the existence of the
   centre data is not formalized.
+
+- **Ninth round (same day).** `EvenBridge.lean` (delegated to gpt-6-astra,
+  re-verified): `CentreDataEven` extends the centre interface by kappa = N k,
+  the convention nu_0 = dim, the centre's unit, Ostrik's induced-unit summand
+  V with F(V) = 1 + k X, and the Ng-Schauenburg formula for the integral part
+  with integer centre dimensions; from it, for a spherical realization of a
+  rank-one extension with irrational dim X, the completed-square weights on
+  the twists have mass W = 2N + (N^2 - 1) k^2 / 2 and moments P_m for every
+  index m. The exchanging automorphism is constructed (GaloisExchange), the
+  equivariance and the mass are derived. This formalizes the numerical
+  consequences of steps (i)-(iv) of the report's square-moment reduction,
+  conditional on the supplied interface (no centre object is constructed);
+  the coordinates, tail bound and per-ring certificates remain on paper with
+  the exact Python check. A third gpt-6-astra review (read-only, complete)
+  found no Lean issue in the four even-parity modules, classified every new
+  field (literature input, consequence, or convention) and led to these
+  wording corrections and to reclassified field docstrings. `MomentBound.lean` (main workflow): the weights are
+  quarter squares of integers and the twists have modulus one, so the first
+  moment gives the necessary condition (k/2)|2d - kappa + k| <= W, the
+  triangle-inequality certificate. Twenty-three modules; 275 audited
+  declarations (272 on the three standard axioms, three on fewer).
 
 
 ## The multiplicity budget conjecture (2026-09-28)

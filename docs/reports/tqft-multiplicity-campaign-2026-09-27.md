@@ -1674,6 +1674,27 @@ and `#print axioms`.
   non-vanishing of dimensions of simples). Twelve modules; 129 audited
   declarations report only the three standard axioms.
 
+- **Fifth round (same day).** `DimNeZero.lean`: dimensions of the labelled
+  simples are nonzero (the elementary form of ENO Theorem 2.3: the cup and
+  the pivotal cap are nonzero elements of one-dimensional Hom spaces whose
+  composition pairing is nonzero). `RankOneAbsorption.lean` and
+  `RankOneSpherical.lean`: a rank-one extension R(K, kappa) as a ring with a
+  distinguished X, and in every spherical realization dim c = N_XX^c for
+  c in K and dim X squared = N + kappa dim X. These are the ring-side fields
+  of the indicator interface, now derived rather than assumed. Fifteen
+  modules; 151 audited declarations (149 on the three standard axioms, two
+  definitions on propext alone).
+
+- **Sixth round (same day).** `SubringRealization.lean` closes the item
+  left open in the third round: categorifiability is closed under fusion
+  subrings (`Categorifiable.sub`). The support predicate is Hom-vanishing
+  against the excluded simples; closure under subobjects, quotients, limits,
+  biproducts, tensor products and duals follows from the multiplicity lemmas
+  and the pairing axiom; Mathlib's abelian full-subcategory instance and the
+  fully faithful transport of exact pairings supply the structure. Sixteen
+  modules; 191 audited declarations (189 on the three standard axioms, two
+  definitions on propext alone).
+
 
 ## The multiplicity budget conjecture (2026-09-28)
 

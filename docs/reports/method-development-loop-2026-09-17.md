@@ -2390,3 +2390,107 @@ feedback responsibility instead of expanding an error-management framework.
 Independent receiving, the sufficient joint structural/scale plan and the
 remaining release obligations stay open; a further known-case expansion or
 repeated gate does not automatically become the next task.
+
+## Coherent C2 action in original D(A4) coordinates — 2026-09-29
+
+This bounded question adds the group-action coherence data that the earlier
+[single autoequivalence study](#explicit-group-induced-braided-symmetry--2026-09-29)
+explicitly did not establish. The complete parent has rank **14**, maximum
+multiplicity **2**, and **497** fusion channels, including **23** two-dimensional
+channels. Existence is known from the group-induced center construction in
+[Davydov, section 2.4](https://arxiv.org/pdf/1312.7466); the question here is
+executable data in this retained category's actual gauge, not new existence,
+classification or a new category. Compared with repeating the closed A2
+algebra/local-module study or another documentation correction, this has a
+distinct structural output and a finite exact denominator.
+
+Source is `0cfdd1ac`. The original parent remains
+`WORK/theory-current-storage.osMhZNP0/categories/a4_control`; the original
+complete F/R witness remains under `WORK/theory-double-symmetry.f1pYIbGf`.
+Public readers reopen both with subprocess execution forbidden. The new
+producer returns exactly the original 497 witness blocks and object map;
+it does not mint another parent, reprove its category or reinterpret a report
+as an equivalence receipt. A final read-only join matches the current exact
+parent to the source proof and every N/F/R coordinate of the relabelled target
+proof (**62,317 F /539 R**), not merely their category names or summaries.
+
+### Exact question and checks
+
+Let p be the object involution and C(a,b;c) the column-coordinate map on
+fusion injections (the transpose of the recorded witness gauge). If M(a)
+is the graded-module intertwiner, M(p(a)) M(a) is a nonzero scalar s(a) on
+each simple. The proposed natural isomorphism eta: T^2 -> Id has component
+eta(a)=1/s(a). For this recorded gauge all fourteen components equal one.
+[EGNO, Definitions 2.4.8 and 2.7.1](https://math.mit.edu/~etingof/egnobookfinal.pdf#page=48)
+separate monoidal naturality from coherence of the group action. Here the
+normalized, C-linear C2 data require
+
+```text
+eta(a) eta(b) C(p(a),p(b);p(c)) C(a,b;c) = eta(c) I
+eta(p(a)) = eta(a),   eta(unit) = 1.
+```
+
+All fusion multiplicities and matrix entries are checked, including unit
+channels. An independent expression-matrix program, without the producer's
+domain matrices or recoupling helper, checks **566 scalar naturality equations**
+and explicitly all **112** group-associativity components (eight group triples
+times fourteen simples). A separate direct-vector check verifies **144**
+entries of the squared module maps. Parent validity and the exact braided
+functor equations remain supplied by the reopened original proofs.
+
+Discriminating controls keep different failures separate:
+
+- Doubling a nonunit eta component fails monoidal naturality while leaving
+  the complete category and its proved autoequivalence unchanged.
+- Removing a multiplicity-two block is incomplete action input, not a category
+  refutation or a silently reduced equation set.
+- Multiplying eta by a nontrivial linear group character preserves every
+  monoidal naturality equation, but fails at the C2 triple (1,1,1). A square
+  isomorphism alone therefore does not establish a coherent action.
+- Rescaling the simple intertwiners gives a second positive with eta=1/3 on
+  the exchanged one-dimensional pair and eta=1/4 on the selected fixed
+  three-dimensional object. All 566/112 equations still hold. Inverting these
+  eta components fails, discriminating the direction of the natural map.
+  This control uses the complete object-rescaling relation, not a new
+  equivalence receipt or changed parent F/R.
+
+### Existing research chain, cost and closeout
+
+The ordinary confined method loop produces and consumes the reports. The first
+worker has six report experiments; a fresh worker reuses the unchanged check
+method on the character-twisted negative. Actual feedback exposes its failed
+group-action equation and keeps the report explicitly untrusted. No candidate,
+category validation row, new schema, trusted action verifier, runner or method
+store is introduced. These are developer-authored experimental programs, not
+a live-LLM trial or evidence of a model advantage.
+
+The three initial data calls take **1.096 /0.989 /1.038 s**; the corresponding
+checks take **0.772 /0.752 /0.752 s**. That process takes **12.10 s**, maximum
+RSS **637,026,304 bytes**, zero swaps, but exits nonzero at its final summary
+write: the driver incorrectly sends floating-point timing metadata to the
+exact-JSON encoder. All six scientific records and read checks had completed.
+The follow-through reads those records without rerunning them, adds the
+character control and authorized method reuse (**1.019 /0.823 s**), and writes
+ordinary finite JSON metadata. It passes in **6.89 s**, maximum RSS
+**512,458,752 bytes**, zero swaps. The object-rescaling control passes in
+**1.08 s**, maximum RSS **150,372,352 bytes**. Its first driver mistakenly
+required unchanged algebraic module entries to be rational; preserving those
+unchanged values resolves that control-author error. Neither error changes
+production behavior or mathematical predicates.
+
+Evidence and both driver-error explanations remain at
+`WORK/theory-double-action.TNzggIhj`, about **448 KiB**, with all actual method
+versions, inputs' original references, equations, results and launchers.
+The seven original parent files, 67 previous symmetry-worker files and 27
+completed first-worker files remain unchanged through follow-through. No
+source checkout, environment or database copy is created; no new owned
+background process remains. Production source and the **450 /212,443** census
+are unchanged. This demonstrates practical extension through existing tools,
+not physical repository contraction or whole P1-R completion.
+
+Conclude this question with one explicit coherent braided C2 action and its
+scope-limited evidence. It is not all actions, a G-crossed extension, gauging,
+a new category, physical symmetry/realization or independent receiving. Do
+not automatically continue to another group or gauging calculation. The fixed
+receiving implementation remains `2263c376`; joint structure/scale resolution,
+actual receiving and the remaining M3 obligations stay open.

@@ -3186,6 +3186,14 @@ export does not promote an unsupported public physical-interpretation profile.
 
 #### Qualification of the fixed candidate
 
+Later [C2-action research](method-development-loop-2026-09-17.md#coherent-c2-action-in-original-da4-coordinates--2026-09-29)
+uses source `0cfdd1ac` without executable changes: original D(A4) proofs plus
+complete naturality/group-coherence data and discriminating controls, through
+the existing confined report and authorized-method-reuse interfaces. It is
+optional research evidence, not a new category field, consumer requirement,
+gauging capability or enlargement of the fixed implementation cutoff. Receivers
+need not rerun this study to accept unchanged category inputs.
+
 The first ordinary G0/G1 run on `7ed7dab8` **failed** after **187.67 s**,
 exit **1**, at `mult_control_test.quotient_parent_encoding_controls`. The test
 still expected `ValueError` for the newly typed construction-domain outcome;

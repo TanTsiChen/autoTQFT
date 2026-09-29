@@ -2516,6 +2516,57 @@ condensation identification are known; the exact Haagerup-double fusion
 maximum, the PROVED rank-4 category with its exact modular-data match, and the
 explicit register-free model are the line-2 deliverables.
 
+## Session 55 (2026-09-30): the odd test of the square-register law
+
+Run `tqft-mult-55-20260930-001447`, 14 of 14 slots, exit 0; largest execution
+790 s (the first degree-12 source solve, which tripped a report-size guard and
+was redone chart by chart). The first odd case of the law: the cyclic
+near-group Z9+9, whose double has, conditional on Evans-Gannon's data, exactly
+two Lagrangian vectors (session 52), and its Morita partner through the
+order-3 subgroup algebra.
+
+- **Cyclic Z9+9, PROVED (`verification/0001`).** Session 17's exact Izumi
+  solver extended to Z9: the two bicharacter classes {1, 4, 7} and {2, 5, 8}
+  with refinements a_k(g) = zeta_9^{4 k g^2}, every b(g) exact, source field of
+  degree 24, the second source the conjugate relabelling of the first. Session
+  18's Cuntz evaluation then gave the complete N/F: rank 10, nine invertibles
+  forming Z9, one R with d_R = (9 + 3 sqrt 13)/2, maximal multiplicity 9,
+  11,693 F coordinates (122 distinct values, individual literals of degree at
+  most 24 in a degree-48 field), 1,190,013 pentagon entries and 1,252 unitarity
+  blocks replayed before submission. This is the campaign's second verified
+  multiplicity-9 category and, unlike session 49's fold, has no known stack
+  structure in its bulk (Evans-Gannon's MD_{Z9, Z13}).
+- **The partner through A = 1 + a^3 + a^6, PROVED (`verification/0002`).**
+  Trivial restricted cocycle, coefficient-one multiplication, section
+  m^dagger/3; six simple right modules (three coset modules of normalized
+  dimension sqrt 3 and three character summands of R of dimension
+  d_R/sqrt 3), all internal Homs; the A-A-bimodule category has rank 18, nine
+  invertibles and nine simples of dimension (3 + sqrt 13)/2 (the dimension
+  list of H x Vec(Z3), though the bulk differs), global dimension
+  (117 + 27 sqrt 13)/2, **maximal fusion multiplicity 1**, 36,989 F
+  coordinates in the parent's degree-48 field, 3,614,797 pentagon entries
+  replayed, then owner-verified. Both validations stopped only at the
+  uncomputed global identity.
+- **Bulk comparison, conditional.** The Morita theorem applied to the checked
+  algebra gives Z(partner) = Z(Z9+9) as a research conclusion (no separate
+  owner centre receipt); the tube algebra, idempotents and twists of either
+  side were not computed in the 14 slots. Under Evans-Gannon's modular data
+  the enumeration reproduces centre rank 108, the two vacuum vectors and their
+  overlap 6, the rank-18 vector being
+  sum_{h in {0, 3, 6}} (a_h + b_h) + 2 (c_{0,3} + c_{0,6} + c_{3,6}).
+
+Consequence: m_ess(Z(Z9+9)) = 1 at research level, without the modular-data
+hypothesis. The square-register guess now holds in both computed square cases
+(n = 4 through the Z2 algebra, n = 9 through the Z3 algebra) and the folded
+(Z3 x Z3) + 9 (known); the non-square obstruction is proved only where the
+exact centres were enumerated (n = 2, 3) and conditional elsewhere. Line 2's
+proposed next model is the 18-label register-free string-net against the
+10-label multiplicity-nine model. Known ingredients: Izumi's existence and
+Cuntz construction, Evans-Gannon's two Z9 systems and their second invariant,
+Morita duality; the campaign's deliverables are the explicit verified cyclic F,
+its explicit verified multiplicity-free partner and the measured first odd
+test, with literature novelty unadjudicated.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

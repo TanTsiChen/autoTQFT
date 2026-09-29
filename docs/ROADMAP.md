@@ -1765,10 +1765,14 @@ each record in the [campaign report](reports/tqft-multiplicity-campaign-2026-09-
 before the next launch; (5) after the operator's literature check showed the
 folded-island bulk to be a known stack (GSY Corollary 6.6), the register-floor
 thread: exact Lagrangian-vector enumeration on the campaign's centres
-(session 52: floors 2 and 3 proved for the Z2+2 and Z3+3 bulks), then the
-explicit register-lowering Morita partner of Z4+4 (session 53) and, if it
-exists, its multiplicity-free string-net as the line-2 counterpart of the
-multiplicity-four model. Ending condition: a survivor whose novelty passes the
+(session 52: floors 2 and 3 proved for the Z2+2 and Z3+3 bulks), the
+explicit register-lowering Morita partners of Z4+4 (session 53) and cyclic
+Z9+9 (session 55), both multiplicity-free and PROVED, and the register-free
+string-net of the Z4+4 partner with the exact island doubles (session 54);
+next: the 18-label register-free model of the Z9+9 partner (line 2) and the
+register floor of the campaign's genuinely modular multiplicity-2 bulks
+(fixed-point condensations) as the test of whether bulk multiplicity, unlike
+near-group register multiplicity, is register-essential. Ending condition: a survivor whose novelty passes the
 operator's literature check and whose reach is measured on at least one
 verified category, or the user's redirection. A deck that returns only known
 or reducing cards is evidence about the closure K, not a reason to redraw the

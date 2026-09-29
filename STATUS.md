@@ -494,8 +494,15 @@ neutral component of the partner and matched its centre's modular data to
 C(Z2, q) x SU(3)_5^ad, and it built the register-free Levin-Wen model of the
 partner (eight edge labels, no vertex register) with exact plaquette, hexagon
 and face-gap certificates, the multiplicity-free twin of the multiplicity-four
-model. Session 55 (line 1) is testing the square-register law at its first
-odd case, cyclic Z9+9 and its rank-18 partner.
+model. Session 55 (line 1) passed the square-register law's first odd test:
+the cyclic near-group Z9+9 (multiplicity 9, 11,693 F, the campaign's second
+verified multiplicity-9 category) and its rank-18 Morita partner through the
+order-3 subgroup algebra (nine invertibles, nine simples of dimension
+(3 + sqrt 13)/2, multiplicity-free, 36,989 F) are both PROVED, so the bulk
+Z(Z9+9) has register floor 1; the law "a near-group register is removable
+exactly when its dimension is a square" is now verified at n = 4 and n = 9
+and refuted nowhere, with the non-square obstruction proved at n = 2, 3 and
+conditional on Evans-Gannon's data for odd n up to 15.
 
 ### Repository contraction and scientific evidence
 

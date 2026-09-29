@@ -1,6 +1,6 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-THEORY-HISTORY-20260929",
+  "task": "Publish scalar action receiving, then receive original-proof self-maps and report inputs; full-chain P0/P1 remains on its separate branch.",
   "base_commit": "b81dd3d204a48f58dc6f1d2fea05b97bdb610771",
   "done": [
     "Theory history paging received through212def7d after90947a47; 20 affected checks pass. See docs/reports/theory-history-receiving-2026-09-29.md.",
@@ -82,5 +82,5 @@
     "Deferred R-on-proved-NF coupling remains deferred: reopen for a concrete useful expensive-parent/many-child workload or missing capability, with exact parent/gauge and complete-path benefit. No new model-allocation rule, mandatory memory framework or automatic optimizer agent follows from this receiving.",
     "Question-led theory research remains active independently of receiving: use useful complete parents, structured or LLM proposals, mathematical tools and full exact verification; retain failures, duplicates, unresolved identity and costs. Method/ribbon/Galois/tensorator studies are scoped evidence, not automatic physical-profile or trusted-verifier extensions. Partial Haagerup data are not a complete category, and optional-case continuation is not a release prerequisite."
   ],
-  "scientific_focus_review": "2026-09-29: Receive the ready history interface before new lattice research because bounded views and complete research accounting are needed by later report reuse. Finish at tested public consumers and a separate PR; do not repeat unchanged category proofs. Next receive the scalar action owner while full-chain closes research continuation and navigation."
+  "scientific_focus_review": "2026-09-29: Complete scalar action ownership is received at58c7171a with eight native controls. Next receive the connected self-map/report-input capability through fixed44947e85, preserving whole C7 witness checks and original proof roots. Later60933cb8/f3ff6b32 are separate sender evidence/guidance increments, not silently included in this cutoff. Do not chase dirty theory work or conflate acceptance, publication and scientific release."
 }

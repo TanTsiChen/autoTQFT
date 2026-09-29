@@ -386,9 +386,12 @@ dirty worktree or the separate numerical/full-chain receiving branch.
 
 The [paged-history receiving](docs/reports/theory-history-receiving-2026-09-29.md)
 accepts `3e316ed4`/`212def7d` after `90947a47`, with 20 affected public
-consumer checks passing. Scalar coordinate/action ownership (`fbe5d855`),
-original-proof self-map checking (`73b0191e`) and original research-report
-inputs (`667a9f62`) remain separate receiving units.
+consumer checks passing. The subsequent
+[scalar-action receiving](docs/reports/theory-scalar-action-receiving-2026-09-29.md)
+accepts `fbe5d855` on combined `58c7171a`; all eight affected native invocations
+pass with unchanged proof formats and independent C7 ownership. Original-proof
+self-map checking (`73b0191e`) and original research-report inputs (`667a9f62`)
+remain the next connected receiving unit.
 The oversized shared `member_keys` response is
 reproduced on both main and this receiving source and remains full-chain-owned
 work. Publication, broader physical consumers and whole P1-A/P1-R closeout

@@ -1094,6 +1094,18 @@ are available tools, not universal gates on non-exact candidates. Research
 principles retain their sources, tests and counterexamples. Generated program
 adoption remains a separate qualification boundary.
 
+The [current two-round construction allocation](docs/reports/lattice-construction-followthrough-2026-09-29.md)
+is received after native recovery of an interrupted lattice proposer session.
+Two independent checks lead to a sharper source-specific conditional estimate,
+an all-orbit finite-open-box gap argument and withdrawal of a false region
+extension. The final decision is pause, with no selected numerical candidate
+or phase verdict; the generated mathematics remains separately unqualified.
+Public readers reopen all six successful/interrupted invocations and the final
+51-principle input without new computation. This demonstrates consequential
+research feedback and conversation recovery, not broad construction yield,
+new-framework discovery or completed coupling-region search. The scoped P1
+allocation is closed; the broader capability and numerical evidence goals remain.
+
 Actual matched construction episodes, including the changed four-object input
 and six-object experience, complete with retained check/feedback revisions.
 The [matched experiment](docs/reports/matched-construction-experience-2026-09-14.md)

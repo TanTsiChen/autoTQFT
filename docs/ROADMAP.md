@@ -645,6 +645,18 @@ and a favorable candidate remain optional outcomes.
 | P2-1: measured maintenance | [Parent-CPU accounting is corrected](reports/fullchain-cost-accounting-2026-09-16.md). Fix further observed input/navigation costs when they matter to a scientific consumer. | Original request totals and method costs agree without double counting; historical child-only fields remain readable. No additional profiler or scheduler. |
 | P2-2: broader scientific outputs | Exercise existing research/evidence indexes and add justified dynamics or platform-specific observables through their owners. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Explicit physical mapping, applicability and provenance. Materials, analog and digital simulators remain distinct; material DFT and production DB activation stay later scope. |
 
+The [2026-09-29 allocation](reports/lattice-construction-followthrough-2026-09-29.md)
+closes its two research/check/feedback rounds and P1-4 review. It retains
+source-specific local-kernel and finite-open-box spectral arguments, a corrected
+region claim, all counterexamples and the justified research pause. Native
+conversation recovery closes the observed interruption; it grants no scientific
+authority. No candidate or new numerical study was selected. Next prefer a
+consequential candidate/physical-study or coupling-region question over further
+refinement of the same conditional table. Do not require an analytic
+correspondence proof before candidate submission or impose a parameter scan.
+Broad construction yield, method transfer and autonomous physical identification
+remain open; later theory/numerical deliveries receive separate scoped review.
+
 On published main `03681352`, including PR #60, PR #61 and PR #62, full-chain continues
 **P1-1 -> P1-2 -> P1-3**, with P1-4 at complete boundaries and a bounded
 receiving step for a coherent useful delivery. The

@@ -731,6 +731,52 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(len(ledger["errors"]), len(requests))
                 self.assertFalse((Path(root) / "candidates").exists())
 
+    def test_interrupted_proposal_batches_keep_completed_slots(self):
+        from autotqft.search.deligne_test import _z2
+        from autotqft.search.representation import DIHEDRAL
+        from autotqft.search.programs import retained as RETAINED
+        from autotqft.search.programs.stacking import verbs as STACKING
+        from autotqft.search import candidate as CANDIDATE
+
+        parent = {"result_id": "parent", "spec": _z2(), "rational_only": True}
+        for program in ("finite-symmetry", "stacking"):
+            for refused in (False, True):
+                with self.subTest(program=program, refused=refused), tempfile.TemporaryDirectory() as root:
+                    worker = WORKER.Worker(root, program)
+                    if program == "finite-symmetry":
+                        owner, name = DIHEDRAL, "build_parameter"
+                        request = {"family": "dihedral-representation", "slots": 2, "point_ordinals": [1, 2]}
+                    else:
+                        owner, name = STACKING, "_product_parameter"
+                        request = {"slots": 2, "pairs": [["parent", "parent"]] * 2}
+                    original = getattr(owner, name)
+                    calls = []
+
+                    def construct(*args, **kwargs):
+                        calls.append(None)
+                        if len(calls) == 2:
+                            raise KeyboardInterrupt("controlled later-slot interruption")
+                        if refused:
+                            raise ValueError("controlled off-domain first input")
+                        return original(*args, **kwargs)
+
+                    with patch.object(owner, name, side_effect=construct), \
+                            patch.object(RETAINED, "retained_roots", return_value=[parent]):
+                        with self.assertRaises(KeyboardInterrupt):
+                            worker.dispatch(program + ".propose", request)
+                    path = Path(root) / "worker/ledger.json"
+                    saved = json.loads(path.read_text()) if path.exists() else {}
+                    self.assertEqual(len(saved.get("candidates", [])), 1)
+                    row = saved["candidates"][0]
+                    self.assertEqual(row["outcome"], "malformed_or_off_stratum" if refused else "proposed")
+                    self.assertEqual(saved["validations"], [])
+                    if refused:
+                        self.assertNotIn("artifact", row)
+                    else:
+                        envelope = json.loads((Path(root) / row["artifact"]).read_text())
+                        checked, _, _ = CANDIDATE.load_parameter_candidate(envelope, root=Path(root) / "candidates")
+                        self.assertEqual(checked["candidate_record_id"], row["candidate_record_id"])
+
     def test_stacking_admits_exact_algebraic_factors_without_validation_authority(self):
         from autotqft.search.pointed_quadratic import V4
         from autotqft.search.programs import retained as RETAINED

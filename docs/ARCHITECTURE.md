@@ -1067,6 +1067,10 @@ predecessor, not a compatibility runner or inherited success. No separate
 memory, certified-method registry or source/statement hash graph is required.
 
 Validation preserves every attempt, typed nonresult and actual cost.
+The proposal and method owners publish each completed slot or experiment to
+the existing atomic worker ledger before starting the next input. A later
+interruption leaves that completed prefix readable; it does not complete the
+remaining allocation, resume an unfinished process or grant category validity.
 `candidate_outcome` supplies feedback/yield semantics from recorded proofs.
 Complete verified but unidentified matrix output is not distinct-terminal
 yield. Retried candidates keep earlier attempts in history rather than stale

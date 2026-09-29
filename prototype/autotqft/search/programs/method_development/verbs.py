@@ -997,6 +997,11 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
             if reuse["inputs"] == 0:
                 state["reuses"].append(reuse)
             reuse["inputs"] += 1
+        # Publish each whole attempt, with its output and reuse accounting,
+        # before starting another potentially long input. Interrupted work is
+        # not resumed or promoted to a result; earlier completed work stays
+        # readable through the existing ledger and evidence owners.
+        worker.checkpoint()
     return experiments, written
 
 
@@ -1038,7 +1043,6 @@ def run_method(params, worker, program):
         statement=statement, program_raw=_version_program(directory, language),
         directory=directory, inputs=inputs, seconds=seconds, ruleset=ruleset, reuse=None, language=language,
         input_files=input_files, copied_inputs=copied_inputs)
-    worker.checkpoint()
     return {"authority": AUTHORITY, "name": method["name"], "version": version["version"],
             "ruleset": ruleset, "slots_charged": len(experiments),
             "experiments": [_public_experiment(e) for e in experiments], "candidates": written,
@@ -1474,7 +1478,6 @@ def apply_method(params, worker, program):
         statement=statement, program_raw=program_raw, directory=directory, inputs=inputs,
         seconds=seconds, ruleset=ruleset, reuse=reuse, language=language,
         input_files=input_files, copied_inputs=copied_inputs)
-    worker.checkpoint()
     return {"authority": AUTHORITY, **reuse, "ruleset": ruleset,
             "slots_charged": len(experiments),
             "experiments": [_public_experiment(e) for e in experiments], "candidates": written,

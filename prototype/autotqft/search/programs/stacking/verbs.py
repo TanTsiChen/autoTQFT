@@ -260,5 +260,6 @@ def propose(params, worker, program):
                                    "python_cpu_seconds": time.process_time() - cpu,
                                    "child_cpu_seconds": children.ru_utime + children.ru_stime - children_cpu}
         worker.ledger["candidates"].append(dict(record)); out.append(record)
+        worker.checkpoint()
     return {"authority": AUTHORITY, "ruleset": ruleset, "candidates": out,
             "unavailable_inputs": unavailable}

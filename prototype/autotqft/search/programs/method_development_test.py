@@ -1299,6 +1299,74 @@ def construct(p):
                             feedback = _call(worker, "feedback", feedback_request)
                         self.assertEqual(sum(feedback["counts"].values()), count + 1)
 
+    def test_interrupted_batch_keeps_each_completed_attempt_readable(self):
+        from autotqft.search.deligne_test import _z2
+
+        # An interruption in a later input must not erase earlier complete
+        # outputs or nonresults from the on-disk research history. This is
+        # completed-attempt persistence, not resuming a process or its state.
+        cases = (
+            ("report", VERBS.REPORT_PROFILE, "completed", b'{"value":4}', "research_report"),
+            ("candidate", STATEMENT["output_profile"], "completed",
+             CI.canonical_bytes(_z2()), "candidate_written"),
+            ("failure", VERBS.REPORT_PROFILE, "execution_failed", b"", "implementation_failure"),
+        )
+        for reused in (False, True):
+            for name, profile, status, raw, expected in cases:
+                with self.subTest(reused=reused, outcome=expected), tempfile.TemporaryDirectory() as tmp:
+                    producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+                    statement = dict(STATEMENT, output_profile=profile)
+                    if profile == VERBS.REPORT_PROFILE:
+                        statement.pop("max_rank")
+                    _propose(producer, SOURCE_OK, name=name, statement=statement)
+                    producer.checkpoint()
+                    worker = WORKER.Worker(Path(tmp) / "consumer", PROGRAM) if reused else producer
+                    request = {"name": name, "slots": 2, "parameters": [{"n": 2}, {"n": 3}]}
+                    if reused:
+                        request.update(method_root="producer", version=1)
+                    verb = "apply_method" if reused else "run_method"
+                    calls = []
+
+                    def execute(*args, **kwargs):
+                        calls.append(None)
+                        if len(calls) == 2:
+                            raise KeyboardInterrupt("controlled later-input interruption")
+                        return {"status": status, "exit_code": 0 if status == "completed" else 1}, {"output-spec.json": raw}
+
+                    with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                            patch.object(CONFINED, "isolated_python", side_effect=execute):
+                        with self.assertRaises(KeyboardInterrupt):
+                            _call(worker, verb, request)
+                    ledger_path = worker.run_root / "worker/ledger.json"
+                    saved = json.loads(ledger_path.read_text()) if ledger_path.exists() else {}
+                    state = saved.get("method_development", {})
+                    self.assertEqual(len(state.get("experiments", [])), 1)
+                    record = state["experiments"][0]
+                    self.assertEqual((record["reference"], record["classification"]), ("v0001/0001", expected))
+                    self.assertEqual(len(saved["candidates"]), int(name == "candidate"))
+                    self.assertEqual(saved["validations"], [])  # emission is never a category proof
+                    if reused:
+                        self.assertEqual(state["reuses"][0]["inputs"], 1)
+                    if name == "report":
+                        self.assertEqual(VERBS.read_report(worker.run_root, record)[1], {"value": 4})
+                    if name == "candidate":
+                        candidate = saved["candidates"][0]
+                        envelope = json.loads((worker.run_root / candidate["artifact"]).read_text())
+                        _, parameter, _ = CANDIDATE.load_parameter_candidate(envelope, root=worker.run_root / "candidates")
+                        self.assertEqual(parameter["body"]["spec"], _z2())
+                    # Explicit continuation in the same live worker does not
+                    # reuse the interrupted directory or rerun the first input.
+                    with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                            patch.object(CONFINED, "isolated_python", return_value=(
+                                {"status": status, "exit_code": 0}, {"output-spec.json": raw})):
+                        continued = _call(worker, verb, dict(request, slots=1, parameters=[{"n": 3}]))
+                    self.assertEqual(continued["experiments"][0]["reference"], "v0001/0003")
+                    after = json.loads(ledger_path.read_text())["method_development"]
+                    self.assertEqual(after["experiments"][0], record)
+                    self.assertEqual(len(after["experiments"]), 2)
+                    if reused:
+                        self.assertEqual(after["reuses"][0]["inputs"], 2)
+
     def test_unreadable_reuse_inputs_leave_no_copy_and_can_retry(self):
         with tempfile.TemporaryDirectory() as tmp:
             producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)

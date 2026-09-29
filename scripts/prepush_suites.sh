@@ -128,6 +128,7 @@ else
         "$worker_suite.test_finite_parameter_views_preserve_the_whole_denominator" \
         "$worker_suite.test_unknown_program_refuses_before_any_verb" \
         "$worker_suite.test_free_exploration_uses_the_executable_method_loop" \
+        "$worker_suite.test_interrupted_proposal_batches_keep_completed_slots" \
         "$worker_suite.test_refusals_survive_the_module_entry_point" \
         "$worker_suite.test_failed_retries_do_not_borrow_an_earlier_terminal" \
         "$worker_suite.test_validation_outcome_classes_follow_the_exception_chain" \
@@ -147,6 +148,7 @@ else
         "$method_suite.MethodDevelopmentLoopTest.test_recorded_nonresults_reach_feedback_and_method_reads" \
         "$method_suite.MethodDevelopmentLoopTest.test_refused_first_reuse_can_retry_without_phantom_execution" \
         "$method_suite.MethodDevelopmentLoopTest.test_reuse_checkpoints_follow_complete_accounting" \
+        "$method_suite.MethodDevelopmentLoopTest.test_interrupted_batch_keeps_each_completed_attempt_readable" \
         "$method_suite.MethodDevelopmentLoopTest.test_unreadable_reuse_inputs_leave_no_copy_and_can_retry" \
         "$method_suite.MethodDevelopmentConfinementTest.test_native_exact_codec_reuses_selected_sources_without_host_writes" \
         "$method_suite.MethodDevelopmentConfinementTest.test_native_source_has_no_host_write_read_network_or_child_authority" \

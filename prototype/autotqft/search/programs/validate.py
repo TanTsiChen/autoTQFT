@@ -48,11 +48,13 @@ def _identity_of(output):
 
 
 def _chain(exc):
-    seen = []
-    while exc is not None and exc not in seen and len(seen) < 12:
-        seen.append(exc)
+    """Read the complete selected cause chain; cycles, not depth, end a walk."""
+    chain, seen = [], set()
+    while exc is not None and id(exc) not in seen:
+        seen.add(id(exc))
+        chain.append(exc)
         exc = exc.__cause__ if exc.__cause__ is not None else exc.__context__
-    return seen
+    return chain
 
 
 def classify(exc):

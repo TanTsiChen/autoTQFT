@@ -64,6 +64,14 @@ reproduction and complete-key/value controls. Theory has not edited the shared
 implementation or expanded the fixed cutoff. This is an unresolved usability
 finding, not a category/proof defect or a request to delete source provenance.
 
+The subsequent [complete cause-chain correction](method-development-loop-2026-09-17.md#complete-causal-failure-accounting--2026-09-29)
+is a separately scoped failure-feedback delta over `554e6747`: review
+`search/programs/validate.py` and its worker regression together. It removes a
+twelve-exception cutoff that can hide operational/domain causes or the actual
+stage. No category, receipt, result or method schema changes; existing exact
+proof obligations remain unchanged. Receive this correction explicitly before
+closing its failure-feedback claim, not by accepting every later branch change.
+
 The current candidate is locally qualified increment by increment; its ordinary
 G0/G1 run and remaining release conditions are recorded below. Independent
 full-chain acceptance of the later theory delta is still outstanding. Earlier

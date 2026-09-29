@@ -2618,3 +2618,56 @@ fixed candidate, not a moving branch-head requirement. The separate
 does not implement an inverse route or add a release gate. Actual receiving,
 shared semantic review and the sufficient joint P1-R structural/scale plan
 remain open; this passing gate does not close M3 or authorize publication.
+
+## Complete causal failure accounting — 2026-09-29
+
+A bounded research-chain review after `554e6747` found a correctness defect
+in the shared validation owner, not a reason to add another error protocol.
+Its cause reader stopped after twelve exceptions. Controlled deep-chain
+inputs reproduce both wrong directions: a nested operational/domain failure
+under an outer parameter error becomes `verifier_rejection`, while a valid
+deep typed parameter rejection becomes `unresolved`. The same truncation can
+lose the evidence owner's recorded stage. These are fault-injection results,
+not a claim that an original campaign encountered that chain depth.
+
+The affected responsibility is shared by outcome classification, stage
+attribution, saved-execution extraction and pair-failure diagnostics in
+`search/programs/validate.py`. Review of the proposal/completion/verification/
+identity/evidence/backend stages found no second general cause walker to
+replace. Method ingestion's immediate typed incomplete-input cause has a
+different owning contract; backend result classes and receipt predicates
+remain unchanged.
+
+The existing walker now reads the complete selected cause/context chain and
+ends cycles by object identity. There is no arbitrary depth cutoff, recursive
+walk, new exception envelope or parallel classifier. Operational failures and
+domain limitations retain their current precedence; a diagnostic message
+still cannot create a mathematical verdict. Exact receipt binding and fresh
+proof requirements are unchanged.
+
+The new regression first fails on the old source. After repair, it and the
+existing bound-receipt/outcome controls pass (two tests, 0.119 seconds).
+Coverage includes explicit and implicit causes beyond the old cutoff, cycles,
+all four recorded stages, and actual worker candidate/attempt/ledger reads
+without a fabricated negative proof. Three additional method outcome,
+backend-feedback and retained nonresult-reader controls pass in 0.454 seconds.
+An initial supplementary invocation had an invalid module name; the corrected
+explicit selection passes. The complete native-enabled worker module then
+passes all 49 tests in 483.610 seconds, including ordinary matrix N/F and N/F/R,
+subcategories/products, original reads and failed-retry accounting. This is
+52 distinct worker/method controls, not a full release gate. Lifecycle,
+20 privacy self-tests, scoped privacy, ledger and diff checks also pass.
+
+The test-inclusive source delta is +56 lines /zero files: 54 regression lines
+and two net production lines. The current census is 451 /215,277. No source
+contraction, performance gain or general architecture completion is claimed.
+The test process is closed and its ordinary temporary roots are disposed of;
+there is no new frozen checkout or persistent research archive for this repair.
+
+This is a scoped P0 correction within the existing P1-A/P1-R owners, not
+completion of the whole structural plan. It changes neither mathematical
+predicates nor schemas, creates no source/environment/evidence copy, and does
+not automatically extend the fixed receiving cutoff. Receive this correction
+explicitly with its affected failure-feedback consumers; source synchronization
+alone is not independent acceptance. No full release gate or publication is
+claimed here.

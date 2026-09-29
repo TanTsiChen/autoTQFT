@@ -1803,6 +1803,60 @@ class DshWorkerTest(unittest.TestCase):
                              (IDENTITY.CompleteScalarIdentityUnavailable("candidate"), "identity")):
             self.assertEqual(VALIDATE.stage_of(chained(rejected(), error)), stage)
 
+    def test_validation_cause_depth_preserves_nonresults_and_stage(self):
+        from autotqft.search.programs import validate as VALIDATE
+        from autotqft.search.candidate import ParameterRejected
+        from autotqft.evidence import finite_symmetry as BRIDGE
+
+        def wrapped(error, link="__cause__"):
+            for _ in range(16):
+                outer = ValueError("intermediate adapter")
+                setattr(outer, link, error)
+                error = outer
+            return error
+
+        for link in ("__cause__", "__context__"):
+            for failure, outcome in ((OSError("backend unavailable"), "unresolved"),
+                                     (MemoryError("backend exhausted"), "unresolved"),
+                                     (ConstructionUnsupported("outside construction domain"), "unsupported")):
+                with self.subTest(link=link, failure=type(failure).__name__):
+                    outer = ParameterRejected("outer parameter diagnostic")
+                    setattr(outer, link, wrapped(failure, link))
+                    self.assertEqual(VALIDATE.classify(outer)[0], outcome)
+            self.assertEqual(VALIDATE.classify(wrapped(
+                ParameterRejected("invalid parameter"), link))[0], "verifier_rejection")
+
+        for stage in ("completion", "verification", "identity", "retention"):
+            owner = BRIDGE.FiniteSymmetryVerifiedCategoryRejected("stage diagnostic")
+            owner.stage_reached = stage
+            self.assertEqual(VALIDATE.stage_of(wrapped(owner)), stage)
+
+        # A cycle ends by object identity, not by discarding a deep cause.
+        domain = ConstructionUnsupported("unsupported construction")
+        failure = ParameterRejected("outer parameter diagnostic")
+        failure.__cause__ = wrapped(domain)
+        domain.__cause__ = failure
+        self.assertEqual(VALIDATE.classify(failure)[0], "unsupported")
+
+        # Exercise the actual candidate/attempt/ledger consumer, not just the
+        # classifier: an operational failure never produces a negative proof.
+        owner = BRIDGE.FiniteSymmetryVerifiedCategoryRejected("completion unavailable")
+        owner.stage_reached = "completion"
+        owner.__cause__ = OSError("backend unavailable")
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "finite-symmetry")
+            proposal, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
+            with patch.object(BRIDGE, "run_real", side_effect=wrapped(owner)):
+                result = worker.dispatch("finite-symmetry.validate", {
+                    "candidate_record_id": proposal["candidate_record_id"]})
+            self.assertEqual((result["outcome"], result["stage_reached"]), ("unresolved", "completion"))
+            self.assertFalse(result["verification_proved"])
+            self.assertIsNone(result["verification_outcome"])
+            worker.checkpoint()
+            saved = json.loads((Path(root) / "worker/ledger.json").read_bytes())
+            self.assertEqual(saved["validations"], worker.ledger["validations"])
+            self.assertEqual(saved["candidates"][0]["outcome"], "unresolved")
+
     def test_reader_survives_a_nonblocking_stdin_descriptor(self):
         """A backend child that flips the shared stdin to O_NONBLOCK must not end the session."""
         read_fd, write_fd = os.pipe()

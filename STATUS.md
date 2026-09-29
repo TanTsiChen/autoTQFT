@@ -161,6 +161,9 @@ tests and three production evidence chains pass; original rank-14/max-2 method
 history and category reads preserve all 67 files without new mathematics.
 Complete verification and original recorded outcomes are unchanged. The current
 runtime instructions also describe original-receipt comparison correctly.
+The [cause-chain follow-through](docs/reports/method-development-loop-2026-09-17.md#complete-causal-failure-accounting--2026-09-29)
+removes the twelve-exception cutoff: deep operational/domain causes and the
+recorded stage survive, with cycle detection in the same shared owner.
 This is local qualification; the coherent delta still needs receiving.
 
 ### Agentic Theory Research Campaign (2026-09)
@@ -187,8 +190,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **451 executable sources /215,221 lines**, including
-tests, against **300 /120,000**. The outstanding **151-file /95,221-line** gap has no
+The current census is **451 executable sources /215,277 lines**, including
+tests, against **300 /120,000**. The outstanding **151-file /95,277-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;

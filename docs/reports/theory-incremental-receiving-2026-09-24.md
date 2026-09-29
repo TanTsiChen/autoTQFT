@@ -13,90 +13,24 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
-Use the [current source and receiving order](#current-receiving-source--2026-09-28):
-resolve **`refactor/theory-matrix-closeout-20260922` HEAD against recorded shared
-main `5013dbf9`**, received locally at `14554e29`, including the qualified later
-increments below. The earlier
-`4012156e`/`5ff726a2` comparison below is a historical delivery cutoff, not
-the complete current input. The dated entries retain each increment's actual
-qualification; they do not collectively assert a whole-head gate or acceptance.
+The fixed theory receiving candidate is **`2263c376`** against recorded shared
+main **`5013dbf9`**, received locally at `14554e29`. Use the
+[fixed candidate, responsibility batches and M3 reconciliation](#fixed-receiving-candidate--2026-09-29)
+below. Do not substitute a later branch HEAD without selecting its actual
+delta and qualification. This cutoff is a human-readable delivery boundary,
+not a new runtime source/version lock.
 
-The [P1-R documentation clarification](#p1-r-documentation-clarification--2026-09-28)
-is committed at `0d3c75e1` above `84c6377e`, not an additional implementation
-batch or runtime capability.
+The three batches are connected method research, other whole-responsibility
+replacements, and shared guidance/owner decisions. They are review boundaries,
+not independent cherry-pick ranges or permission to merge the entire branch.
+Original categories and proofs stay at their existing roots. No transfer
+archive, new environment, fresh model campaign or reproof of unchanged
+categories is required merely to receive the implementation.
 
-The [typed-feedback repair](method-development-loop-2026-09-17.md#typed-outcomes-through-the-complete-research-chain--2026-09-29)
-over `26168873` belongs to the existing method-research batch. Receive its
-construction-domain type/callers, complete evidence-stage boundary and worker
-classification together. A bound verifier `UNSUPPORTED` now reaches worker
-and method feedback as `unsupported`, not the generic `unresolved`; arbitrary
-diagnostic text has no outcome/stage authority. Complete predicates, proof
-formats and historical rows are unchanged. Twenty-one affected controls, three
-production evidence chains and 67-file original high-multiplicity reads pass.
-The receiver checks typed nonresults, actual method feedback and original reads
-on its combined source, rather than accepting source synchronization alone.
-The two runtime comparison skills are also aligned with the already qualified
-original-receipt interface; no separate new comparison feature is introduced.
-
-The [explicit group-induced D(A4) symmetry study](method-development-loop-2026-09-17.md#explicit-group-induced-braided-symmetry--2026-09-29)
-on `84860dc4` supplies one complete original-gauge braided autoequivalence,
-not a new category, complete symmetry group or coherent group action. Its
-research outputs are additional evidence, not another implementation batch or
-receiving prerequisite. The accompanying repair preserves the exact checker's
-failed channel/F/R cause in both fresh comparison and saved-witness replay;
-receive those two adapters and their controls with the existing matrix/method
-batch. No predicate, verdict, schema or public category input changes. The
-report separates original-source science from patched-source qualification;
-sender-side task/worker checks are not independent acceptance.
-
-The [original-proof comparison increment](method-development-loop-2026-09-17.md#original-proof-matrix-comparison-across-research-runs--2026-09-29)
-belongs to that same matrix/method batch. Receive the retained reader, common
-comparison/recorded-reader parent selector, method feedback and stacking caller
-together. Current calls use `presentation_ids` and a witness's
-`target_presentation_id`; these can name current candidates or original receipt
-IDs from permitted complete proof roots. Completed comparison evidence is not
-rewritten. Retain the original proof dependencies, not new parent copies or a
-RESULT-only replacement. Check mixed/cross-run NF/NFR, positive/negative and
-unavailable-input behavior, unchanged method-local denominators, and original
-reads on the actual receiving source. This changes the research tool request,
-not category input, numerical implementation, C7 predicates or global identity.
-
-The [fusion-stabilizer dependency correction](theory-scientific-architecture-review-2026-09-25.md#fusion-stabilizer-dependency-correction--2026-09-28)
-over `36f8a046` changes current mathematical guidance and adds a complete exact
-counterexample to the existing native matrix test. The full pair/replay suites
-pass. Production changes are docstrings only: no category data conversion,
-new runtime check, schema or predicate is introduced. Receive the corrected
-reference/design scope with its regression; historical evidence is unchanged.
-
-The subsequent [noninvertible electric-algebra study](theory-search-campaign-review-2026-09-22.md#noninvertible-electric-algebra-and-twisted-descendants--2026-09-28)
-uses source `03622f97` without production-code changes: two complete rank-9 N/F/R
-children pass actual task/worker reads and exact braided comparison. Its
-report and retained outputs are additional research evidence, not another
-implementation batch, generic condensation interface or receiving prerequisite.
-Sender-side consumer checks do not record independent full-chain acceptance.
-
-The later [A2 compatible-metric study](theory-search-campaign-review-2026-09-22.md#complete-positive-metric-for-the-nonintegral-a2-parent--2026-09-28)
-on `9e138519` also adds research evidence without production-code changes.
-A complete positive metric in the retained rank-7/max-2 parent's original F/R
-gauge passes exact checks and saved-witness replay. The original category
-receipt and public physical profile remain unchanged; this is not a new
-implementation batch, receiver acceptance or a prerequisite for receiving the
-qualified implementation below.
-
-The subsequent [original-gauge A2 ribbon/nondegeneracy study](theory-search-campaign-review-2026-09-22.md#original-a2-ribbon-and-nondegeneracy--2026-09-28)
-uses `e9e8ea88` without changing production code or the original N/F/R receipt.
-Existing matrix predicates verify the supplied ribbon coordinates and saved
-metric; complete double braiding and exact modular checks supply a scoped
-unitary-modular research result. Complete category export, task preparation and
-actual worker reads preserve the original data, with process creation and
-reverification forbidden. The optional lightweight double-braiding query
-remains uncomputed for these coefficients; the public physical profile remains
-unsupported. Do not promote either public status from this report alone.
-The receiver can inspect `WORK/theory-a2-ribbon.wHUwTSFa/result.json` and its
-drivers, together with the original parent and metric locations named in the
-report. This is an additional scientific result, not a new implementation
-batch, independent receiving, lattice claim or prerequisite for receiving the
-existing qualified changes.
+The current candidate is locally qualified increment by increment; its ordinary
+G0/G1 run and remaining release conditions are recorded below. Independent
+full-chain acceptance of the later theory delta is still outstanding. Earlier
+dated entries retain their actual source, evidence and nonclaims.
 
 ### Reference-output delta and current qualification — 2026-09-28
 
@@ -3170,148 +3104,159 @@ large timing controls, independent receiving or whole P1-R closure.
 
 ## Current receiving source — 2026-09-28
 
-The sender branch is `refactor/theory-matrix-closeout-20260922`, with recorded
-shared main **`5013dbf9`**, received at **`14554e29`**, as its ancestor. It includes the prepared
-**`cb0e911c`** boundary, documentation at `cc59c13a`, generic-root replacement
-`f802ef82`, the cyclic-twisted graded-basis consumer `c8ce7f29`, and the scalar
-native-deadline repair, documentation clarification `0d3c75e1` and combined
-storage/confinement consumer qualification described above. Current source
-**`2389d978`** also includes the worker-admission and fresh-reference-output
-repairs, the corrected fusion-stabilizer premise, qualification-only exhaustive
-N reference, and [single primary N owner across identity and refinement](p1r-release-target-review-2026-09-21.md#one-primary-n-owner-across-identity-and-refinement--2026-09-28).
-The later completed-unit publication repair preserves each finished method
-experiment or structured/product proposal slot in the existing worker ledger
-before starting the next input. It adds neither process resume nor proof
-authority; receive the local/reused method and both proposal consumers together.
-Its [interruption, real reader and matrix/native qualification](method-development-loop-2026-09-17.md#completed-research-units-survive-later-input-interruption--2026-09-28)
-is increment-specific; it is not a new whole-head gate or receiver acceptance.
-The [recorded-module research input](method-development-loop-2026-09-17.md#recorded-representation-modules-reach-confined-research--2026-09-28)
-extends that same method consumer: a selected `representation_data` file comes
-from the existing retained reader, without changing default complete inputs or
-proof predicates. Full D(A4) R reconstruction, positive/negative verification,
-typed feedback and actual task/worker reads qualify this increment. Receive
-its selector, advertised conventions, skill and focused control together;
-sender qualification is not independent acceptance or a new whole-head gate.
-The following [shared tensor recoupling increment](method-development-loop-2026-09-17.md#shared-tensor-recoupling-reaches-confined-research--2026-09-28)
-moves existing mathematics to one completion owner and freezes that same source
-in the existing method helper. Receive its constructor consumers, helper
-assembly/loading, conventions, skill and controls together. Eight complete
-old/new constructor/progress comparisons and a full original D(A4) F/R method,
-positive/negative proof and actual task/worker reads pass. A qualification-only
-function-reference correction follows the implementation; no production
-predicate or original data changes. This is not a new acceptance path or an
-independent receiving batch.
-The [research-interface alignment](active-documentation-inventory-2026-09-24.md#research-interface-and-retained-output-alignment--2026-09-28)
-at `2389d978` corrects method/stacking category-profile summaries and method
-argument/documentation descriptions. Seventeen affected controls pass;
-execution logic, mathematical predicates and original data are unchanged.
-Receive these descriptions and their two regression assertions with the
-existing method/stacking consumer, not as another implementation batch.
-The A2 metric/ribbon studies add scoped evidence, not another production
-implementation or receiving prerequisite. Inspect the
-actual theory head and record its resolved commit when receiving:
+### Fixed receiving candidate — 2026-09-29
+
+The selected source is **`2263c376`** on
+`refactor/theory-matrix-closeout-20260922`; its recorded shared main is
+**`5013dbf9`**, received at **`14554e29`**. It includes the typed-feedback
+repair after the original-proof comparison and exact witness diagnostics,
+plus the corresponding D(A4) control migration identified by qualification.
+Later prose/qualification commits do not change this implementation cutoff.
+Review this exact source, not an ever-moving HEAD:
 
 ```sh
-git rev-parse HEAD
-git diff --name-status 5013dbf9 HEAD
-git diff --stat 5013dbf9 HEAD
+git show -s --format='%H %s' 2263c376
+git merge-base --is-ancestor 5013dbf9 2263c376
+git diff --name-status 5013dbf9 2263c376
+git diff --stat 5013dbf9 2263c376
 ```
 
-No new transfer archive is needed. Source, controls, removed declarations,
-instructions and sender task history are included. Do not transfer the sender's
-checkpoint or ledger wholesale. The original completed categories and proofs
-remain at their existing evidence roots; no replacement source checkout,
-environment or category copy is needed just to review this delta.
+No new archive or source/environment/category copy is needed for review.
+Receive source, affected controls, retired declarations and required instructions
+together. Do not transfer the sender's checkpoint or ledger wholesale.
+Original proof roots are dependencies, not material to replace with new copies.
 
-Receive the existing three responsibility batches, now including the later
-increments, in the following dependency order:
+#### Receiving batches
 
-1. **One complete method-research consumer.** Include the complete input,
-   recorded mathematical input, confined execution, revision/reuse, ledger-owned
-   records, completed-unit publication and readable stops, ordinary near-group proof ownership, matrix
-   comparison/feedback and structural-selection changes together with their
-   dependencies. The actual matrix NF/NFR worker control is
-   `MethodDevelopmentLoopTest.test_complete_matrix_worker_proofs_and_negative_feedback`
-   in `autotqft.search.programs.method_development_test`; the optional arithmetic,
-   splitting and reuse control remains separately selectable. Check actual
-   category/task/worker use and original high-multiplicity reads. No new model
-   campaign or fresh proof of every original large category is needed solely
-   for receiving unchanged mathematics.
-2. **Other whole-responsibility replacements.** Review construction,
-   coefficient fields, exact root ordering, independent C6, primary N context
-   and scalar refinement/source intake, toric proof reconstruction and bounded
-   N production with their actual affected consumers. The primary-N Python
-   preparation/native execution and both identity/refinement consumers form
-   one change; retain the independent exhaustive/group/SAT controls. The
-   coefficient-field change also serves matrix comparison, so
-   it belongs with batch 1 if the receiver selects that current consumer.
-   These are responsibility boundaries, not independent cherry-pick ranges.
-3. **Remaining shared guidance and owner decisions.** Required instructions
-   accompany code in batches 1/2; reconcile the remaining current documents
-   with full-chain/numerical owners afterward. At the same boundary, return
-   concrete P1-R structural gaps with their owners, affected consumers,
-   proposed improvements and resolution evidence. Preserve the approved scale
-   constraints and report actual effects, without imposing a deletion quota
-   on each work unit. Merely acknowledging source counts does not supply the plan.
+1. **Connected method research.** Receive complete and recorded mathematical
+   inputs, isolated execution, revision/reuse, ledger-owned records/stops,
+   completed-unit publication, ordinary near-group proof, comparison and
+   feedback together. This includes the shared tensor-basis helper, current
+   constructor inputs, cyclic-twisted bases, original-receipt
+   `presentation_ids`/`target_presentation_id`, explicit construction-domain
+   outcomes and evidence-owned execution stages. Coefficient-field and
+   comparison dependencies accompany this consumer; these are not independently
+   cherry-pickable paths. Check actual matrix NF/NFR, invalid/incomplete/
+   operational and revision behavior, original reads and task/worker use.
+2. **Other whole-responsibility replacements.** Receive primary N preparation
+   and both identity/refinement consumers, native exact F/R, generic root
+   ordering, independent C6, toric proof reconstruction, bounded N production,
+   reference capture/export/reconciliation and their complete controls. Keep
+   independent group/SAT/exhaustive mathematics. The reference tools' explicit
+   fresh-output contract accompanies their callers. Changes needed by batch 1
+   travel with batch 1, not as a later optional dependency.
+3. **Shared guidance and structural decisions.** Instructions necessary to use
+   code travel with batches 1/2. Reconcile remaining active shared documents
+   with their owners, then agree concrete remaining structural changes and the
+   scale decision. Do not transfer numerical implementation ownership or make
+   every useful full-chain research improvement a theory release prerequisite.
 
-There is no numerical production implementation in this delta. Shared changes
-still require owner reconciliation: `dshworker.py` projects matrix comparison
-views, `category_input_test.py` follows the actual representation constructor,
-and the common gate selects the existing matrix research control. The inherited
-full-chain startup repair `3b6c282e` remains present in `run-surface.ts`; it is
-already in receiver `64e99a6e`, not a new theory contribution. The launcher
-comment describes reused methods as untrusted. Preserve the receiver's ongoing
-dirty work rather than applying the whole diff over it. Main #99 is now part
-of this shared baseline; numerical lifecycle work remains a separate delivery.
+The actual consumer for complete matrix research remains
+`MethodDevelopmentLoopTest.test_complete_matrix_worker_proofs_and_negative_feedback`
+in `autotqft.search.programs.method_development_test`. The existing module
+also owns generated input, selected comparison, revision, reuse and interrupted
+prefix controls; its optional arithmetic/splitting controls are separately
+selected. Do not introduce a second gate list or handoff fixture in this packet.
 
-Qualification is reused at its real scopes: ordinary G0/G1 passed on the
-bounded-N unit's recorded frozen source; final ring/environment controls and
-the clean `7674406a` public run/recovery/replay/canon path passed afterward.
-The earlier method and mathematical replacements have their own complete
-consumer evidence above. The [generic-root replacement](p1r-release-target-review-2026-09-21.md#one-generic-exact-root-order--2026-09-28)
-adds complete old/new and independent exact-root comparisons, full modular and
-number-field tests, and 30 physical-interpretation controls. It removes the
-parallel collision/order branches without changing canonical root indices or
-literal syntax. Receive the shared exact owner and its controls together;
-check affected complete-input and physical-interpretation reads. The combined
-[current-source G0/G1 result](#research-chain-gate-and-interface-closeout--2026-09-28)
-is recorded above; the separate focused checks do
-not imply additional qualification. No original data conversion or new model
-experiment is claimed.
+There is no new numerical production implementation in this theory delivery.
+Shared `dshworker.py`, `category_input_test.py`, launcher instructions and
+the common gate need owner reconciliation. Inherited full-chain startup repair
+`3b6c282e` is already in receiver `64e99a6e`, not a new theory contribution.
+Preserve the receiver's ongoing work and reconcile against its selected source;
+do not apply the whole diff over its dirty worktree.
 
-The [cyclic-twisted basis increment](splitting-basis-pentagon-study-2026-09-21.md#cyclic-twisted-constructor-bases-reach-research--2026-09-28)
-belongs with batch 1: the shared constructor exports its existing graded basis,
-the public family records it, and ordinary matrix verification and retained
-method input consume it. A4 powers 1/2 keep all original rank-14/max-2 N/F/R
-bytes; S3 stays scalar. Receive both producer changes and their boundary/native
-controls together. Check exact associator/basis reads, fresh proof after method
-output and explicit physical/identity limits. The sender already exercised
-real confined positive/negative methods and all three lattice task/worker reads;
-this is not independent receiving. The two new A4 roots remain under
-`WORK/theory-twisted-basis.NqYQpV/candidate/{a4-1,a4-2}/validations/0001`.
-The larger duplicate S3 control output was retired after qualification; do not
-interpret its absence as a missing new category claim or recreate it solely to
-match an old directory list.
+#### M3 capability reconciliation
 
-The last inspected full-chain source was `64e99a6e` with owner-held dirty work;
-its #96 feedback E2E tests the published #96 tree, not this later delta. No
-new accepting commit is present in the inspected reports. Earlier scientific
-workers and observers and the current development gate are closed; the gate's
-terminal result is recorded above. Receiving, publication and whole P1-A/P1-R
-completion remain separate open states; independent useful theory work is not blocked.
+The [roadmap](../ROADMAP.md#first-matrix-research-release) owns acceptance.
+This table checks the fixed candidate against those existing requirements;
+it neither adds a new release standard nor declares M3 complete.
+Complete NF, complete NFR, compatible positive metric, nondegenerate braiding
+and lattice realization remain separate claims. A research witness or successful
+export does not promote an unsupported public physical-interpretation profile.
 
-At this cutoff, the remaining M3 closeout is not a missing generic matrix
-verifier or a requirement for another known-family/model pilot. The recorded
-complete high-multiplicity, method, scoped-identity and original-read evidence
-supports the declared capabilities at its actual scopes. The receiving owner
-still needs to accept the later coherent implementation and check its actual
-consumers. Whole P1-R still needs the sufficient joint structural plan and
-its execution: **449 executable sources /211,907 lines** remains above the
-unchanged **300 /120,000** conditions. No qualified plan covers that full gap,
-and necessary mathematics cannot be removed to manufacture compliance. The
-combined release candidate also needs the affected scientific/consumer and
-active-document reconciliation with its owners. These are existing release
-obligations, not new gates or authority for theory to take over other worktrees.
+| Declared capability | Implementation and usable evidence | Remaining release boundary |
+| --- | --- | --- |
+| Complete scalar and genuine-multiplicity NF/NFR | `category_contract`, `closed_object` and the exact kernel preserve complete indices, zeros, units and supported fields. Original affine, D(A4), Rep(A4), near-group and scalar controls cover distinct obligations; see the [high-multiplicity qualification](theory-high-multiplicity-receiving-2026-09-25.md). | Reconcile the advertised domains on the combined receiving source. No missing generic matrix-verifier build, arbitrary-N completion or universal cost bound is implied. |
+| Nontrivial construction and method-neutral proposal | Structured constructors, supplied exact data and finite generated methods reach the same complete proof. The generated rank-11/max-9 affine study and original rank-14/max-2 D(A4) research supply substantive evidence, not merely matrix-shaped fixtures. | Preserve these actual entrypoints and their scoped evidence. Known constructions are not novelty; another known-family/model pilot is not a prerequisite. |
+| Executable, extensible research and useful feedback | The [actual completion study](theory-high-multiplicity-receiving-2026-09-25.md#fresh-real-agent-confirmation-on-the-corrected-head), [shared tensor recoupling](method-development-loop-2026-09-17.md#shared-tensor-recoupling-reaches-confined-research--2026-09-28) and [typed outcomes](method-development-loop-2026-09-17.md#typed-outcomes-through-the-complete-research-chain--2026-09-29) cover methods, revision, readable nonresults and fresh verification. Experimental code cannot approve itself. | Receive the connected current implementation and affected feedback/original-read controls. Do not build another method store, runner or approval layer. |
+| Exact correctness and useful performance | Independent matrix equations, scalar specialization, genuine-multiplicity coherence negatives, complex-gauge witnesses and complete measured high-rank paths remain distinct assurance. The [bounded scientific review](theory-scientific-architecture-review-2026-09-25.md) and increment reports record domains and limitations. | Qualify affected predicates/consumers, not every historical experiment. Ordinary G0/G1 is integration evidence, not a fresh independent theorem or all-domain performance result. |
+| Scoped identity and retained research | `identity.presentation_pair` and retained readers support exact selected comparisons, original proof roots, finite partitions and explicit unknown outcomes. [Cross-run comparison](method-development-loop-2026-09-17.md#original-proof-matrix-comparison-across-research-runs--2026-09-29) and [original-gauge symmetry](method-development-loop-2026-09-17.md#explicit-group-induced-braided-symmetry--2026-09-29) exercise complete D(A4) consumers. | Check the current request/reader boundary without reproof or parent copying. A failed witness is not inequivalence; an autoequivalence is not a full coherent action, global classification or novelty. |
+| Actual downstream use | Existing public category input, task preparation and worker reads consume complete matrix data and applicable construction information. Sender checks preserve original files without constructors, backend calls or current-source lookup. Earlier independent acceptance remains at its recorded scope. | Later theory delivery, including `4d964adc`, has no new explicit accepting commit. Full-chain checks its actual combined consumer and records acceptance; sender tests or source synchronization alone do not close this item. |
+| Whole-repository maintainability and handoff | The [actual owner trace](../ARCHITECTURE.md#one-complete-category-through-the-actual-owners) and qualified responsibility replacements improve direct flow and practical extension while retaining independent mathematics. Source remains **450 files /212,443 lines**, test-inclusive. | The **150-file /92,443-line** gap against **300 /120,000**, sufficient joint structural plan, implementation and all-active shared semantic reconciliation remain open. Counts alone cannot prove completion or authorize deleting science. |
+
+#### Qualification of the fixed candidate
+
+The first ordinary G0/G1 run on `7ed7dab8` **failed** after **187.67 s**,
+exit **1**, at `mult_control_test.quotient_parent_encoding_controls`. The test
+still expected `ValueError` for the newly typed construction-domain outcome;
+it did not expose a failed pentagon or an accepted invalid category. The
+constructor callers and analogous pointed/TY domain controls were inspected.
+`2263c376` updates the existing test to distinguish malformed N from an
+original-gauge domain stop, without catching arbitrary exceptions or changing
+production predicates. The complete rank-14/max-2 parent control passes in
+**8.57 s** and three adjacent domain/worker controls in **18.480 s**. An initial
+mistyped unittest class selector is excluded from qualification.
+
+Ordinary **G0/G1 passes on clean `2263c376`**: **800.46 s**, exit **0**,
+maximum RSS **2,798,092,288 bytes**, zero swaps. The command is
+`scripts/prepush_suites.sh` without `--theory-regressions`, using the existing
+qualified environment with one thread per numerical library. All **37** selected
+Worker/method controls pass in **140.947 s**, all **29** shared consumer checks
+in **10.652 s**, and the fixed native scientific kernel passes. Other fixed
+kernel suites also pass, including the repaired full parent control. This is
+ordinary integration qualification, not every specialized experiment, a new
+live-model study, independent receiving, new mathematics or M3 readiness.
+Timing is qualification cost, not a controlled performance comparison.
+
+`WORK/theory-receiving-head.b3AACms5` retains **732 KiB**: both launchers,
+the first failed `gate.log`/`exit-code` and the passing
+`final-gate.log`/`final-exit-code`. The same frozen worktree was advanced only
+after its first worker exited and no source consumers remained. After final
+exit, clean-source/open-file checks and Git recovery checks, the **93 MiB**
+worktree, empty temporary directory and owned passive observer were removed.
+Both actual sources remain recoverable from Git; the qualified shared
+environment and original scientific data were not removed or rewritten.
+No second source copy or partial gate resume was introduced.
+
+Source-specific qualifications remain useful: completed-unit publication,
+recorded modules, tensor recoupling, exact gauge diagnostics, cross-run original
+comparison and typed feedback have their complete-path controls in the linked
+reports. In particular, the typed-feedback unit preserves 67 original D(A4)
+files, with 21 affected tests and three production evidence chains. The
+cyclic-twisted basis studies retain complete original-gauge N/F/R and explicit
+physical/identity limits. A2 metric/ribbon and electric-algebra results are
+scoped research evidence, not new implementation batches or receiving gates.
+
+#### Remaining decisions and execution order
+
+Fixed-candidate preparation is complete locally. Conclude this unit rather
+than automatically expand the comparator, error taxonomy, known-case study
+or gate selection. The next release work is:
+
+1. Full-chain receives batches 1/2 on a selected combined source and returns
+   the accepting commit, consumer checks and any concrete defect. Pending
+   acceptance blocks that claim, not independent useful theory work.
+2. Coordinate actual P1-R structural changes across the owners. The bounded
+   theory disposition and small exact-body comparison do not demonstrate a
+   solution of the whole scale gap or prove the ceilings impossible. An explicit
+   constraint decision needs a justified conflict, not speculative savings.
+3. Reconcile all active shared instructions and required evidence on the
+   combined release candidate, close temporary storage and prepare the scoped
+   release handoff. Publication and any M4 activation remain separate.
+
+The latest inspected full-chain source is **`64e99a6e`** with owner-held work;
+numerical source is **`b514f831c`**. The full-chain draft
+`docs/reports/fullchain-flow-audit-2026-09-27.md` identifies pending-job exit,
+follow-up-question delivery, continuation-source selection and reasoned
+no-experiment outcomes. This is useful owner input, not accepted implementation
+or a sufficient scale plan. Full-chain coordinates these actual workflow
+consumers with numerical methods; theory reviews any category-meaning change.
+Do not take over those worktrees, declare their draft fixes qualified, or
+silently add all four to the theory release scope.
+
+Whole P1-A/P1-R is **not complete**. The present open release boundaries are
+receiving, actual structural/scale resolution and combined semantic/scientific
+reconciliation, not solving every high-rank classification problem.
 
 ## P1-R documentation clarification — 2026-09-28
 

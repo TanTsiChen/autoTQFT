@@ -213,8 +213,10 @@ lattice controls. It preserves needed mathematics and repairs three reference
 output boundaries, including false empty-window reconciliation success. Its
 focused and real-source controls pass; the new controls add one file and the
 whole unit adds 205 lines. This is neither physical contraction nor blanket
-mathematical qualification. The joint scale plan remains unagreed; no additional
-owner proposal has been supplied.
+mathematical qualification. The joint scale plan remains unagreed. A full-chain
+workflow audit draft now names four concrete execution/continuation gaps,
+but it is neither accepted implementation nor a sufficient scale proposal;
+see the [fixed receiving boundary](docs/reports/theory-incremental-receiving-2026-09-24.md#fixed-receiving-candidate--2026-09-29).
 The [exhaustive native N-layout reference](docs/reports/p1r-release-target-review-2026-09-21.md#exhaustive-layout-reference-belongs-to-qualification--2026-09-28)
 now belongs to qualification rather than the ordinary identity kernel. Its
 mathematics and consumers are preserved; the test-inclusive census is unchanged.
@@ -322,28 +324,29 @@ is not a complete category.
 **`4d964adc` and the later theory deltas remain independently unreceived except
 for the separately published #93/#94 repair.** The current
 [sender boundary](docs/reports/theory-incremental-receiving-2026-09-24.md#current-receiving-source--2026-09-28)
-is theory `8f4bdd54` against recorded shared main `5013dbf9`, received at
-`14554e29`, including code,
-controls, retired declarations, documentation and sender task history. The
+is fixed theory candidate **`2263c376`** against recorded shared main
+`5013dbf9`, received at `14554e29`, including code, controls, retired
+declarations, documentation and sender task history. The
 earlier `4012156e` and `cb0e911c` cutoffs remain historical reports, not the
-complete receiving input. The
-[three receiving batches](docs/reports/theory-incremental-receiving-2026-09-24.md#post-96-delivery-batches)
+complete receiving input. Later branch HEAD is not automatically part of this
+cutoff; review its actual delta and qualification before extending delivery. The
+[three receiving batches](docs/reports/theory-incremental-receiving-2026-09-24.md#receiving-batches)
 separate complete method research, whole-responsibility replacements and
 remaining shared guidance. They are review boundaries, not independent
 cherry-pick lists or authority to merge the entire development branch.
 Local main merge `74d92a2d`, the startup repair received at `50003c08` and
 source-bound integration tests at `198c0fca` do not change that boundary.
-Combined ordinary G0/G1 passes on frozen `5b8ea1e2`: **817.18 s**, exit 0,
-maximum RSS **3,032,793,088 bytes**, zero swaps; see the
-[current qualification entry](docs/reports/theory-incremental-receiving-2026-09-24.md#research-chain-gate-and-interface-closeout--2026-09-28).
-This includes the completed-unit, recorded-module and shared tensor-recoupling
-increments: all 37 selected Worker/method controls, 29 common joins and the
-fixed native scientific kernel pass. The later interface-only `2389d978`
-passes 17 affected controls with unchanged execution logic; its capability
-summaries and instructions now reflect existing complete NF/NFR and report
-outputs. This is not a fresh full gate on that later head. The worker and
-observer are closed; 716 KiB of evidence remains and the clean 93 MiB temporary
-source has been removed with its producing commit still reachable.
+Ordinary **G0/G1 passes on frozen `2263c376`**: **800.46 s**, exit 0,
+maximum RSS **2,798,092,288 bytes**, zero swaps; see the
+[fixed-candidate qualification](docs/reports/theory-incremental-receiving-2026-09-24.md#qualification-of-the-fixed-candidate).
+All 37 selected Worker/method controls, 29 common joins and the fixed native
+scientific kernel pass, including the later original-proof comparison and
+typed-feedback implementation. The first run on `7ed7dab8` found a stale
+D(A4) test expecting `ValueError` for a construction-domain stop; the fix
+distinguishes malformed input from that nonresult without changing production
+predicates. Both outcomes are retained, not presented as a first-run pass.
+The owned worker/observer are closed; 732 KiB of evidence remains and the clean
+93 MiB temporary worktree is removed with both producing commits reachable.
 Sender tests and baseline synchronization are not accepting commits, release
 approval or grounds to rerun all earlier proofs.
 The full-chain extension recorded at `64e99a6e` tests source `7157bf46`, not

@@ -3553,3 +3553,24 @@ unit are mechanically unchanged by that contraction. That edit reduces it
 from **91,229 to 18,362 bytes**, before this unit's final status update;
 this is reduced duplicate coordination text,
 not executable-source savings, removal of science or whole-P1-R completion.
+
+## Paged research-history receiving — 2026-09-29
+
+Local source `3e316ed4` changes method-research views, not category/proof formats
+or physical meaning. Receive its `feedback`, `read_method`, `list_methods`
+implementation together with the updated runtime skill and operator instructions.
+Sender qualification is complete: 18 boundary, 11 native-enabled method and
+seven full-accounting controls pass, with original affine-method values unchanged.
+The [qualified scope and cost control](method-development-loop-2026-09-17.md#paged-method-history-without-changing-research-accounting--2026-09-29)
+distinguishes complete counts/partition membership from a returned page.
+Actual later theory acceptance remains outstanding; this does not silently
+extend the `2263c376` cutoff or imply full-chain acceptance of current HEAD.
+
+The receiver should check advertised `start`/`limit` arguments, the per-collection
+totals/next positions, off-page direct report selection and method reuse through
+its real tool/task surface. A script requiring every displayed row must follow
+pages; finite partition selection and complete outcome counts must not use only
+the first page. The host's final-accounting ledger remains complete and unchanged.
+No new model campaign or numerical implementation is needed for this interface
+check. The separate shared `resource_read` key-pagination repair is still owned
+by full-chain and is not implemented by this method-history change.

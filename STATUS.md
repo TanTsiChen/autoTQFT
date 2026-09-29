@@ -209,9 +209,9 @@ The smaller running core and the physical whole repository are different
 measurements. Neither lifecycle labels nor shorter status prose closes P1-R.
 The [method-history view](docs/reports/method-development-loop-2026-09-17.md#paged-method-history-without-changing-research-accounting--2026-09-29)
 now shares paging across feedback, prior-method inspection and method indexes,
-preserving complete outcome counts and partition membership. Its bounded view
-and original affine-method read are qualified; selected native consumers remain
-to be checked. This is local usability work, not whole-P1-R or receiving closure.
+preserving complete outcome counts and partition membership. The bounded view,
+original affine-method read and selected native matrix/revision/reuse consumers
+pass on `3e316ed4`. This is local usability work, not whole-P1-R or receiving closure.
 The [public-input layout review](docs/reports/p1r-release-target-review-2026-09-21.md#public-input-layout-and-unpaged-navigation-metadata--2026-09-29)
 preserves original proposal/proof roles but reproduces unpaged key metadata:
 a one-character F-table query returns about 318 KB. Shared-reader repair is

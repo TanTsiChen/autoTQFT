@@ -2712,13 +2712,29 @@ All 18 advertisement/boundary tests pass, including three new pagination
 controls. The old source fails the default-view and off-page-diagnostic controls.
 Tests cover full traversal, empty/invalid pages, off-page report selection,
 unchanged originals, prior-version reads, index-only listing, withdrawal state
-and full-scope partition membership. Selected native matrix/revision/reuse
-regressions are the next qualification step; no new full gate or M3 acceptance
-is claimed. The skill's generic validator could not run because the configured
-and default Python environments lack PyYAML; its unchanged two-field frontmatter
-and the changed operational instructions were inspected directly.
+and full-scope partition membership. Seven existing yield-report controls also
+pass, confirming that the complete final accounting remains unchanged.
+
+The frozen `3e316ed4` source then passes all 11 selected native-enabled method
+regressions: complete matrix N/F and N/F/R, scoped C7 comparisons/partitions,
+typed negative/nonresult feedback, historical failure inspection, explicit
+revision, original reads and Python/Julia reuse. The actual 17-experiment local
+and reused methods retain complete counts across two pages without requiring
+another method or version. Test time is **803.172 seconds**, whole process
+**804.08 seconds**, maximum RSS **2,353,479,680 bytes**, zero swaps, exit zero.
+This is **36 distinct focused tests**, not a new full gate, model study,
+independent reproof of the native algorithms, receiver acceptance or M3.
+Lifecycle, task ledger, 20 privacy controls, scoped privacy and diff checks pass.
+The skill's generic validator could not run because the configured and default
+Python environments lack PyYAML. Its unchanged two-field frontmatter passes
+the available Ruby YAML parser; the changed instructions were reviewed directly.
 
 Reproduction is `WORK/theory-history-view.xdIRFF5a/probe.py` with `probe.json`.
+After terminal and open-file checks, the clean **93 MiB** frozen source, empty
+temporary directory and one passive observer are removed. The source remains
+recoverable from `3e316ed4`; the launcher, complete compressed log, exit/time
+markers and read/cost probe are retained. Original research evidence and the
+shared environment are untouched; no task or watcher from this unit remains.
 The production delta is +36 lines and regression delta +127, with no new source
 file; the test-inclusive census is 451 /215,440. The gain is one consistent,
 usable read path, not source-count contraction or completion of the joint

@@ -1722,6 +1722,22 @@ not satisfaction of that decision's full-repository completion conditions.
 M0 neither finishes physical P1-R nor gates disjoint search on inherited
 R4/Z14 computations.
 
+### MB-L — formal verification of the multiplicity budget
+
+The Lean track under `prototype/lean_budget/` (state in
+[STATUS](../STATUS.md#multiplicity-budget-conjecture-and-its-lean-formalization-2026-09-2829),
+plan in the report's [§11.5](reports/multiplicity-budget-conjecture-2026-09-28.md#115-ordered-lemma-plan))
+proceeds by uniform theorems, not per-ring case studies. Remaining
+boundaries, in order: (1) a human specialist's reading of the categorical
+reduction of the even-parity exclusions (§4.4); (2) the weak-duality lemma and
+the Galois-averaged coordinates of roots of unity in `ℚ(√s)`, then the tail
+bound and per-ring certificate checks, so that a conditional even-parity
+exclusion (emptiness of `CentreDataEven`) is machine-checked; (3) a Lean
+construction of the centre interfaces from a spherical realization, which needs
+a Mathlib theory of the Drinfeld centre, twists and indicators that does not
+exist yet; (4) Dong–Schopieray Lemma 4.3. Universal MB remains an open
+conjecture; no item here mints a categorical exclusion by itself.
+
 ### P1-R — physical repository focus and usability
 
 P1-R is a mandatory maintainability axis, not a search coordinate. Its physical

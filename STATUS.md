@@ -369,6 +369,39 @@ subsequent public matrix/report path repairs that actual agent-facing gap.
 The [full review](docs/reports/theory-search-campaign-review-2026-09-22.md)
 retains every session's disposition, contributions, failures and open questions.
 
+### Multiplicity budget conjecture and its Lean formalization (2026-09-28/29)
+
+The [multiplicity budget report](docs/reports/multiplicity-budget-conjecture-2026-09-28.md)
+states the conjecture MB (`M² + M ≤ D − r + 2` for categorifiable fusion rings),
+proves its ring-level classification (Theorem 3.9: a violator is a rank-one
+extension `R(K, M)` of an integral fusion ring with `M ≥ 3 FPdim K − rank K + 1`)
+and records the categorical exclusions. MB itself is open. The
+[campaign report](docs/reports/tqft-multiplicity-campaign-2026-09-27.md) keeps
+the session-by-session record.
+
+The formal track lives in `prototype/lean_budget/` (Lean 4, Mathlib
+v4.35.0-rc3, claim-scoped; see the report's
+[§11](docs/reports/multiplicity-budget-conjecture-2026-09-28.md#11-lean-formalization-plan)).
+Proved without `sorry` and audited to the three standard axioms: Theorem 3.9 in
+both directions, existence of the Frobenius–Perron dimension, a categorical
+witness `Categorifiable R := Nonempty (FusionRealization R)` on Mathlib's rigid
+linear monoidal API with relabelling, based-ring-isomorphism transport and
+closure under fusion subrings, a pivotal/spherical layer with the dimension
+character and rank-one absorption, Corollary 4.5 and Theorem 4.4 for spherical
+realizations conditional on an explicit Drinfeld-centre interface
+(`CentreData`), hence MB for spherical realizations with odd parameters
+conditional on that interface, the even-parity square-moment problem
+conditional on `CentreDataEven`, the first-moment triangle bound, and
+Theorem 3.19 (the sharp form `κ ≤ 2N`) with Dong–Schopieray Lemma 4.3 as a
+named hypothesis. Not formalized: the construction of the centre interfaces
+from a realization, Lemma 4.3 itself, and the Galois-averaged certificates and
+tail bound of the even-parity exclusions (on paper, checked by exact rational
+arithmetic). Every interface field is classified as a literature input, a
+consequence, or an auxiliary convention; the conditional theorems assert
+nothing about the existence of those data. Development subagents (gpt-6-astra)
+wrote and reviewed packages; the main workflow re-verified each by
+recompilation, forbidden-token grep and `#print axioms`.
+
 ### Repository contraction and scientific evidence
 
 The current census is **454 executable sources /213,669 lines**, including tests,

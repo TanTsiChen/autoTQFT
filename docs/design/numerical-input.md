@@ -217,6 +217,27 @@ parameter of `numerical_jobs.prepare` denotes this trusted connection capacity,
 not an agent's estimate. Default threads are resolved by C when submitting the
 job, and an omitted thread ceiling is not an explicit restriction.
 
+The legacy name is scoped to its interface; `None` is not interchangeable
+across the numerical chain:
+
+| Interface | Meaning and omission |
+| --- | --- |
+| `numerical_jobs --memory-bytes`, `prepare(memory_bytes=...)`, operator `AUTOTQFT_JOB_MEMORY_BYTES` | Optional additional connection ceiling. Omission is `None`; actual pool capacity still applies when a job is submitted. |
+| `research_loop --memory-capacity-bytes` | The same optional connection ceiling, with an explicit name. |
+| `numerical_program --memory-bytes`, policy and experiment `memory_bytes` | Optional numerical prior. Omit the field when unknown; a supplied JSON `null` is invalid. It does not grant or restrict capacity. |
+| `low_energy.memory_bytes` and iterative ED options | Required positive prior in the current solver contract. It informs equivalent representation/cache choices, including CSR versus matrix-free; it is not a refusal threshold. Do not replace it with `None`. |
+| `low_energy_run reopen/assess --memory-bytes` | Still a required numerical prior for the existing reconstruction/revalidation CLI. Connection omission does not change that interface or any archived solver options. |
+| Native MPS and ordinary measurement priors | May be `None`; their estimators still return concrete requirements for supported calculations. |
+| C pool configuration and `LocalExecution.prepare(memory_bytes=...)` | Required positive authorized capacity and job requirement, respectively. Neither may be `None`. The separate `memory_capacity_bytes` is the optional additional ceiling. |
+
+Submission uses the computed whole-job estimate, or an explicitly revised
+requirement; the existing fallback for an unavailable estimate is the explicit
+connection ceiling or pool capacity. It never submits a null reservation.
+An unknown cost does not become a measured or qualified estimate through that
+fallback. Preview reports observations and the supplied instance's preflight;
+it does not label a connection ready or waiting by comparing its ceiling with
+free memory. Only submission performs admission for a selected job.
+
 C retains the scientific request while an estimate above its configured study
 capacity is reviewed (`PREPARED`, `memory_requirements_need_review`). Before
 dispatch, `submit(experiment, memory_bytes=...)` can correct that estimate using the
@@ -525,7 +546,7 @@ request beyond the configured pool is refused. Temporary contention or an
 unavailable host observation leaves the same request `PREPARED`, without a
 reservation or terminal result. The agent may explicitly submit it later;
 reading or reconnecting never starts it. Its allocation and inputs stay frozen.
-Planning feasibility and current admission readiness are separate fields.
+Planning observations and the selected job's admission result remain separate.
 
 The estimated idle CPU budget is a planning suggestion. Explicit allocations
 are admitted against usable logical CPU capacity and the shared-pool ceiling,

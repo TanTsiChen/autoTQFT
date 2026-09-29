@@ -19,7 +19,7 @@ import re
 import uuid
 import fcntl
 
-from autotqft.realization.numerical_execution import LocalExecution, numerical_sources, default_threads, TERMINAL
+from autotqft.realization.numerical_execution import LocalExecution, numerical_sources, TERMINAL
 from autotqft.realization import numerical_storage as storage
 
 
@@ -76,10 +76,10 @@ def execution_estimate(request, inputs):
 def preview(task, pool, *, threads=None, memory_bytes=None, wall_seconds=None, review_after_seconds=None):
     """Observe resources without turning current capacity into caller limits.
 
-    Explicit caller limits and numeric compute-host observations supply the
-    execution capacity. Keep the original requested sizes and all preflight refusals.
-    Time is an optional cost estimate; no uncalibrated runtime forecast is inferred.
-    Report unavailable allocations without silently reducing threads or memory.
+    Return caller ceilings, current resources and the supplied instance's method
+    requirements separately. Only C submission decides whether a selected job
+    can run. Keep original requested sizes and preflight nonresults; do not infer
+    runtime or reduce scientific requests from temporary headroom.
     """
     from autotqft.realization.numerical_program import task_inputs, method_request
     inputs = task_inputs(task, check_frames=False)
@@ -107,7 +107,6 @@ def _allocation(inputs, pool, *, threads, memory_bytes, wall_seconds, review_aft
                          review_after_seconds=review_after_seconds)
     policy = json.loads(inputs["policy.json"])
     resources = LocalExecution(pool).resources()
-    memory = resources['pool_capacity']['memory_bytes'] if memory_bytes is None else memory_bytes
     # This value can be passed directly to prepare. Preserve omitted ceilings:
     # the resource observation is neither an authorization nor a memory prior.
     allocation = {"threads": threads, "memory_bytes": memory_bytes, "wall_seconds": wall_seconds}
@@ -117,11 +116,11 @@ def _allocation(inputs, pool, *, threads, memory_bytes, wall_seconds, review_aft
               "requested_limits": {"threads": threads, "memory_bytes": memory_bytes, "wall_seconds": wall_seconds},
               "resources": resources, "allocation": allocation,
               "scope": "resource validation only; no experiment selection, reservation or runtime forecast"}
-    observed_threads = default_threads(resources) if threads is None else threads
-    admission = ("ready" if observed_threads <= resources["available"]["threads"] and
-                 memory <= resources["available"]["memory_bytes"] else "waiting_for_resources")
+    # A connection ceiling is not a selected job's requirement. Comparing the
+    # ceiling (or the whole pool) with free memory would falsely defer work that
+    # fits. The single admission decision belongs to LocalExecution.submit.
     validate_policy(policy)
-    return {**report, "status": "planned", "admission": admission, "policy": policy}
+    return {**report, "status": "planned", "policy": policy}
 
 
 def prepare(task, pool, output, *, threads=None, memory_bytes=None, wall_seconds=None, review_after_seconds=None):

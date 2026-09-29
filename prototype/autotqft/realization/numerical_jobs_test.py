@@ -2561,7 +2561,8 @@ time.sleep(60)
                 "threads": 2, "available_memory_bytes": 0, "observed_at": 1.0}):
             report = jobs.preview(task, self.pool.root, threads=1, memory_bytes=512 * MIB, wall_seconds=20)
         self.assertEqual(report["status"], "planned")
-        self.assertEqual(report["admission"], "waiting_for_resources")
+        self.assertNotIn('admission', report)
+        self.assertEqual(report['resources']['available']['memory_bytes'], 0)
         self.assertEqual(report["policy"], POLICY)
         self.assertEqual(list((self.pool.root/'jobs').iterdir()), [])
         with patch.object(execution, "host_headroom", side_effect=OSError("no observation")), self.assertRaises(OSError):
@@ -2653,10 +2654,56 @@ time.sleep(60)
                 report = jobs.preview(task, self.pool.root, threads=2, memory_bytes=512*MIB)
                 self.assertEqual(report['allocation'], {'threads': 2, 'memory_bytes': 512*MIB, 'wall_seconds': None})
                 self.assertEqual(report['status'], 'planned')
-                self.assertEqual(report['admission'], 'waiting_for_resources')
+                self.assertNotIn('admission', report)
+                self.assertEqual(report['resources']['host_observation'], host)
                 self.assertIsNotNone(report['policy'])
                 self.assertNotIn("policy", report["requested_limits"])
         self.assertEqual(numerical.task_inputs(task), original)
+
+    def test_preview_keeps_ceiling_separate_from_actual_job_requirements(self):
+        host = {'threads': 2, 'usable_logical_threads': 2,
+                'available_memory_bytes': 384*MIB, 'observed_at': 1.}
+        for ordinal, ceiling in enumerate((None, 512*MIB)):
+            with self.subTest(ceiling=ceiling):
+                task, receipt = self.root/('preview-task-%d' % ordinal), self.root/('preview-receipt-%d.json' % ordinal)
+                numerical.prepare_task(self.source, task, POLICY)
+                original = numerical.task_inputs(task)
+                with patch.object(execution, 'host_headroom', return_value=host):
+                    preview = jobs.preview(task, self.pool.root, threads=1, memory_bytes=ceiling)
+                    self.assertNotIn('admission', preview)
+                    self.assertEqual(preview['allocation']['memory_bytes'], ceiling)
+                    required = preview['supplied_instance_preflight']['execution_resource_estimate']['estimated_peak_bytes']
+                    self.assertLess(required, preview['resources']['available']['memory_bytes'])
+                    self.assertLess(preview['resources']['available']['memory_bytes'],
+                                    preview['resources']['pool_capacity']['memory_bytes'])
+                    jobs.prepare(task, self.pool.root, receipt, **preview['allocation'])
+                    worker = self.worker('preview-run-%d' % ordinal, task, receipt)
+                    self.addCleanup(worker.close)
+                    selected = worker.dispatch('numerical-study.create_experiment', {
+                        'reason': 'A connection ceiling does not request that much memory.'})
+                    submitted = worker.dispatch('numerical-study.submit', {'experiment_id': selected['experiment_id']})
+                    self.job_ids.append(submitted['job'])
+                self.assertEqual(submitted['allocation']['memory_bytes'], required)
+                self.assertEqual(submitted['memory_capacity_bytes'], ceiling)
+                self.assertEqual(self.done(submitted['job'])['last_observation']['state'], 'SUCCEEDED')
+                result = worker.dispatch('numerical-study.collect', {'experiment_id': selected['experiment_id']})
+                self.assertEqual(result['status'], 'computed')
+                self.assertEqual(len(self.finish(worker)['runs']), 1)
+                self.assertEqual(numerical.task_inputs(task), original)
+
+    def test_optional_connection_does_not_make_solver_or_job_requirements_nullable(self):
+        from jsonschema import ValidationError
+        low = {'dense_pilot_max_dimension': 1, 'initial_count': 2, 'max_count': 4, 'memory_bytes': 512*MIB}
+        numerical.validate_policy(POLICY)
+        numerical.validate_policy({**POLICY, 'low_energy': low})
+        for policy in ({**POLICY, 'memory_bytes': None},
+                       {**POLICY, 'low_energy': {**low, 'memory_bytes': None}},
+                       {**POLICY, 'low_energy': {k: v for k, v in low.items() if k != 'memory_bytes'}}):
+            with self.subTest(policy=policy), self.assertRaises(ValidationError):
+                numerical.validate_policy(policy)
+        with self.assertRaisesRegex(ValueError, 'Positive thread/memory'):
+            self.pool.prepare(source_root=self.root, source_paths=[], inputs={}, stages=[],
+                              threads=1, memory_bytes=None)
 
     def test_blind_role_can_record_a_review_without_changing_the_numerical_task(self):
         task, receipt, job = self.prepare()

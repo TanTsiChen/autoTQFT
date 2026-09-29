@@ -2527,12 +2527,14 @@ or submit a job:
   --wall-seconds "$NUMERICAL_WALL_SECONDS" > "$NUMERICAL_PREVIEW"
 ```
 
-Inspect `status`, `admission`, `allocation`, `policy`, `resources` and
+Inspect `status`, `allocation`, `policy`, `resources` and
 `supplied_instance_preflight`. A `planned` status means the preview was produced;
 it does not establish numerical availability, admission or scientific adequacy.
 An unavailable observation raises an operational error instead of inventing
-capacity. Temporary pressure can report `admission: waiting_for_resources`
-while preserving the requested policy. No preview reserves capacity.
+capacity. Preview preserves caller ceilings and reports free resources, but
+does not issue an `admission` verdict: a ceiling is not the memory required by
+the selected calculation. Actual submission may wait for resources. No preview
+reserves capacity.
 
 `--threads` and `--memory-bytes` are optional connection ceilings. Omitting
 either leaves it `null` in `allocation`, including after preview; it does not

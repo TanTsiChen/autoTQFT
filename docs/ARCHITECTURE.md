@@ -675,8 +675,8 @@ scientific choices belong to the numerical agent, within its authorized research
 `numerical_jobs.preview` reports caller ceilings and the local executor's
 numeric capacity/reservation observation. It preserves the numerical policy
 and leaves omitted ceilings absent when its allocation is passed to preparation.
-It performs no submission or task mutation and separates feasibility from temporary
-admission readiness. `numerical_program.create_experiment` and `method_request` retain method-specific resource
+It performs no submission, task mutation or admission decision. Caller ceilings
+are not calculation requirements. `numerical_program.create_experiment` and `method_request` retain method-specific resource
 estimates and method availability. Numerical-policy memory values are prior
 requirements, including dense preflight; they are not capacity or refusal thresholds.
 `dense_reference` and `low_energy` own their representation-specific estimates.

@@ -1,0 +1,43 @@
+You are a Lean 4 / Mathlib development subagent. Task: prove ONE number-theory theorem in Lean 4 against the pinned Mathlib, with no `sorry`, no `axiom`, no `native_decide`, no `implemented_by`, no `unsafe`.
+
+## Environment (fixed; do not change)
+- Lean project with built Mathlib oleans: $AUTOTQFT_WORK/multiplicity-budget/lean435  (toolchain leanprover/lean4:v4.35.0-rc3, Mathlib at .lake/packages/mathlib). Treat that directory as READ-ONLY. Never run `lake build`, `lake update`, or write inside it.
+- Your working directory (the only place you write): $AUTOTQFT_WORK/multiplicity-budget/codex/pkg3
+- Compile your file with exactly:
+  cd $AUTOTQFT_WORK/multiplicity-budget/lean435 && lake env lean $AUTOTQFT_WORK/multiplicity-budget/codex/pkg3/CyclotomicTwo.lean
+  (`~/.elan/bin` is on PATH.) Use `lake env lean --stdin` in that directory for quick experiments.
+- Search Mathlib sources under lean435/.lake/packages/mathlib/Mathlib with grep/rg to find exact declaration names and signatures. Never guess a name without checking it exists in this checkout.
+
+## Theorem to prove (file CyclotomicTwo.lean, `import Mathlib`, namespace AutoTQFT)
+
+Mathematical content: let M be odd, E = Q(zeta_M) a cyclotomic field, sigma the automorphism with sigma(zeta) = zeta^2, s squarefree with s = 5 mod 8 and s | M, and r in E with r^2 = s. Then sigma(r) = -r.  (Equivalently: 2 is inert in Q(sqrt s), and sqrt s lies in Q(zeta_s) subset Q(zeta_M).)
+
+Target signature (you may adjust the packaging, e.g. add `[NeZero M]`, `Fact`s, or phrase the cyclotomic hypothesis via `IsCyclotomicExtension {M} ℚ E`, but the mathematical content and the conclusion `σ r = -r` must be exactly this; keep hypotheses no stronger than these):
+
+```lean
+theorem cyclotomic_two_neg {E : Type*} [Field E] [Algebra ℚ E] {M : ℕ}
+    (hM : Odd M) {ζ : E} (hζ : IsPrimitiveRoot ζ M)
+    {σ : E ≃ₐ[ℚ] E} (hσ : σ ζ = ζ ^ 2)
+    {s : ℕ} (hs : Squarefree s) (h8 : s % 8 = 5) (hdiv : s ∣ M)
+    {r : E} (hr : r ^ 2 = (s : E)) :
+    σ r = -r
+```
+Note `hσ : σ ζ = ζ ^ 2` replaces any Galois-group API; you do NOT need to relate σ to `IsCyclotomicExtension.autEquivPow`. `[Algebra ℚ E]` may be replaced by `[CharZero E]` with the automorphism over ℚ, whichever compiles; state clearly what you used.
+
+## Suggested proof route (prime Gauss sums; avoids quadratic integer rings)
+1. For each prime p ∣ s: p ∣ M, so ζ_p := ζ ^ (M / p) is a primitive p-th root of unity in E (`IsPrimitiveRoot.pow`), and σ ζ_p = ζ_p ^ 2.
+2. Let χ_p := quadraticChar (ZMod p) composed into E (`MulChar.ringHomComp` with `Int.castRingHom E`), ψ_p := `AddChar.zmodChar` for ζ_p (a primitive additive character: `AddChar.zmodChar_primitive_of_primitive_root`). Gauss sum g_p := gaussSum χ_p ψ_p.
+   - `gaussSum_sq` (NumberTheory/GaussSum.lean) gives g_p ^ 2 = χ_p(-1) * p. CAUTION: `gaussSum_sq` assumes a finite FIELD, so apply it only to ZMod p with p prime, never to ZMod s.
+   - `quadraticChar_neg_one` gives χ_p(-1) = χ₄ p; `quadraticChar_two` (NumberTheory/LegendreSymbol/QuadraticChar/GaussSum.lean) gives χ_p(2) = χ₈ p.
+   - σ maps the Gauss sum termwise: σ (g_p) = gaussSum χ_p (ψ_p.mulShift 2) because σ ζ_p = ζ_p^2 and σ fixes the integer values χ_p(a). Then `gaussSum_mulShift` (χ a * gaussSum χ (ψ.mulShift a) = gaussSum χ ψ) with χ_p(2) = ±1 gives σ g_p = χ₈(p) * g_p.
+3. Let g := ∏_{p ∈ s.primeFactors} g_p. By squarefreeness (`Nat.prod_primeFactors_of_squarefree`) and multiplicativity of χ₄ and χ₈ (they are `MulChar`s, so `map_prod`), g ^ 2 = χ₄(s) * s and σ g = χ₈(s) * g. From s % 8 = 5: χ₄(s) = 1 (s % 4 = 1) and χ₈(s) = -1 (`ZMod.χ₈_nat_eq_if_mod_eight`, `ZMod.χ₄_nat_eq_if_mod_four`).
+4. r ^ 2 = s = g ^ 2 gives r = g ∨ r = -g (`sq_eq_sq_iff_eq_or_eq_neg` or `pow_eq_pow_iff_of_ne_zero`-style lemmas over a field); either way σ r = -r.
+
+Verified-present Mathlib declarations (paths relative to Mathlib/): `IsPrimitiveRoot`, `IsPrimitiveRoot.pow` (RingTheory/RootsOfUnity/PrimitiveRoots.lean); `AddChar.zmodChar`, `AddChar.zmodChar_primitive_of_primitive_root` (NumberTheory/LegendreSymbol/AddCharacter.lean); `gaussSum`, `gaussSum_sq`, `gaussSum_mulShift` (NumberTheory/GaussSum.lean); `quadraticChar`, `quadraticChar_neg_one` (NumberTheory/LegendreSymbol/QuadraticChar/Basic.lean); `quadraticChar_two` (NumberTheory/LegendreSymbol/QuadraticChar/GaussSum.lean); `ZMod.χ₄`, `ZMod.χ₈`, `ZMod.χ₈_nat_eq_if_mod_eight`, `ZMod.χ₄_nat_eq_if_mod_four` (NumberTheory/LegendreSymbol/ZModChar.lean); `Squarefree`, `Nat.prod_primeFactors_of_squarefree` (Data/Nat/Squarefree.lean). Check each signature yourself before use; some may be stated with slightly different hypotheses.
+
+## Deliverables (all in your working directory)
+1. `CyclotomicTwo.lean`: compiles with the command above with zero errors. It may contain helper lemmas. Every helper and the main theorem must be sorry-free. Add `#print axioms AutoTQFT.cyclotomic_two_neg` at the end; the expected output is `[propext, Classical.choice, Quot.sound]`.
+2. `out.md` (plain factual notes, no marketing): the exact final statement as compiled; the full `#print axioms` output; the compile command's complete output (warnings included); a list of the Mathlib declarations you relied on; any deviation from the target signature and why.
+3. If after a serious, sustained effort one sub-step cannot be closed, isolate it as a single clearly named lemma with `sorry`, document precisely what is missing in out.md, and make everything else sorry-free. This is a last resort, not a plan.
+
+Work until the theorem is proved. Do not stop early because the task is long; do not ask questions (no one will answer). Do not modify any file outside your working directory.

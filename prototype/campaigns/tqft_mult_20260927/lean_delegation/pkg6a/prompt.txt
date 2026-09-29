@@ -1,0 +1,50 @@
+You are a Lean 4 / Mathlib development subagent. Task: prove ONE number-theory theorem in Lean 4 against the pinned Mathlib, with no `sorry`, no `axiom`, no `native_decide`, no `implemented_by`, no `unsafe`.
+
+## Environment (fixed; do not change)
+- Lean project with built Mathlib oleans: $AUTOTQFT_WORK/multiplicity-budget/lean435  (toolchain leanprover/lean4:v4.35.0-rc3, Mathlib at .lake/packages/mathlib). Treat that directory as READ-ONLY. Never run `lake build`, `lake update`, or write inside it.
+- Your working directory (the only place you write): $AUTOTQFT_WORK/multiplicity-budget/codex/pkg6a
+- Compile your file with exactly:
+  cd $AUTOTQFT_WORK/multiplicity-budget/lean435 && lake env lean $AUTOTQFT_WORK/multiplicity-budget/codex/pkg6a/CyclotomicTrace.lean
+  (`~/.elan/bin` is on PATH.) Use `lake env lean --stdin` in that directory for quick experiments.
+- Search Mathlib sources under lean435/.lake/packages/mathlib/Mathlib with grep/rg to find exact declaration names and signatures. Never guess a name without checking it exists in this checkout.
+
+## Theorem to prove (file CyclotomicTrace.lean, `import Mathlib`, namespace AutoTQFT)
+
+Mathematical content: for a number field E and a primitive n-th root of unity ξ ∈ E (n ≥ 1), the normalized trace of ξ is Tr_{E/Q}(ξ) / [E:Q] = μ(n) / φ(n), where μ is the Möbius function and φ Euler's totient.
+
+Target signature (adjust packaging if needed, e.g. `[NumberField E]` vs `[FiniteDimensional ℚ E]`, or `Odd`/`0 < n`; the content must be exactly this):
+
+```lean
+theorem trace_primitiveRoot_div_finrank {E : Type*} [Field E] [NumberField E]
+    {n : ℕ} (hn : 0 < n) {ξ : E} (hξ : IsPrimitiveRoot ξ n) :
+    (Algebra.trace ℚ E ξ) / (Module.finrank ℚ E : ℚ)
+      = (ArithmeticFunction.moebius n : ℚ) / (Nat.totient n : ℚ)
+```
+
+Also prove and export the intermediate lemma (it is used separately): the sum of all primitive n-th roots of unity in E equals μ(n):
+```lean
+theorem sum_primitiveRoots_eq_moebius {E : Type*} [Field E] [CharZero E] {n : ℕ} (hn : 0 < n)
+    {ξ : E} (hξ : IsPrimitiveRoot ξ n) :
+    ∑ x ∈ primitiveRoots n E, x = (ArithmeticFunction.moebius n : E)
+```
+(`primitiveRoots n E` is the Finset from RingTheory/RootsOfUnity/PrimitiveRoots.lean; if you prefer `∑ i ∈ (Finset.range n).filter (Nat.Coprime · n), ξ ^ i`, prove both forms or state which one you proved and why.)
+
+## Suggested route
+A. Sum of primitive roots = μ(n):
+   - For every d ∣ n, the primitive d-th roots exist in E (`hξ.pow` with n = d * (n/d)). The set of all n-th roots of unity is the disjoint union over d ∣ n of the primitive d-th roots (`IsPrimitiveRoot.nthRoots_one_eq_biUnion_primitiveRoots` or `nthRootsFinset` lemmas).
+   - Sum of all n-th roots of unity is 0 for n > 1 and 1 for n = 1 (`IsPrimitiveRoot.geom_sum_eq_zero`).
+   - Hence f(n) := Σ_{primitive n-th roots} satisfies Σ_{d ∣ n} f(d) = [n = 1]. Möbius inversion (`ArithmeticFunction.sum_eq_iff_sum_mul_moebius_eq`, NumberTheory/ArithmeticFunction/Moebius.lean) gives f(n) = μ(n). Check the exact form of that lemma (it is stated for functions ℕ → R with a `∀ n > 0` guard).
+   - Alternative: μ(n) = − (coefficient of X^{φ(n)−1} in the cyclotomic polynomial), if Mathlib has that; check `Polynomial.cyclotomic` files (RingTheory/Polynomial/Cyclotomic/*). Use whichever is shortest.
+B. Trace:
+   - Let K := ℚ⟮ξ⟯ (IntermediateField.adjoin). Transitivity: `Algebra.trace_trace` for the tower ℚ ⊆ K ⊆ E, and `Algebra.trace_algebraMap` (trace of an element of K viewed in E over K is finrank K E • itself). So Tr_{E/ℚ} ξ = [E:K] * Tr_{K/ℚ} ξ and [E:ℚ] = [E:K] * [K:ℚ] (`Module.finrank_mul_finrank`).
+   - [K:ℚ] = φ(n): the minimal polynomial of ξ over ℚ is the cyclotomic polynomial (`cyclotomic_eq_minpoly_rat` in RingTheory/Polynomial/Cyclotomic/Roots.lean or NumberTheory/Cyclotomic/*), of degree φ(n) (`Polynomial.natDegree_cyclotomic`); `IntermediateField.adjoin.finrank`.
+   - Tr_{K/ℚ} ξ = sum of the roots of minpoly in E (`PowerBasis.trace_gen_eq_sum_roots` with the power basis `IntermediateField.adjoin.powerBasis`; or `Algebra.trace_eq_sum_roots`), and those roots are exactly the primitive n-th roots, each once (`IsPrimitiveRoot.isRoot_cyclotomic_iff`, separability). Then apply A.
+   - Alternatively `IsCyclotomicExtension` API: `IsCyclotomicExtension.finrank`, `IsPrimitiveRoot.powerBasis`; the field `K` is a cyclotomic extension of ℚ via `IntermediateField.adjoin`-style lemmas (check `IsCyclotomicExtension.adjoin_roots` / `IsPrimitiveRoot.adjoin_isCyclotomicExtension`).
+Verified-present declarations (paths relative to Mathlib/): `Algebra.trace`, `Algebra.trace_trace`, `Algebra.trace_algebraMap` (RingTheory/Trace/Defs.lean and Basic.lean); `PowerBasis.trace_gen_eq_sum_roots` (RingTheory/Trace/Basic.lean); `IsCyclotomicExtension.finrank` (NumberTheory/Cyclotomic/PrimitiveRoots.lean); `ArithmeticFunction.moebius`, `ArithmeticFunction.sum_eq_iff_sum_mul_moebius_eq` (NumberTheory/ArithmeticFunction/Moebius.lean); `Nat.totient`; `Polynomial.cyclotomic`, `Polynomial.natDegree_cyclotomic`; `IsPrimitiveRoot.geom_sum_eq_zero`, `IsPrimitiveRoot.nthRoots_one_eq_biUnion_primitiveRoots` (RingTheory/RootsOfUnity/PrimitiveRoots.lean). Check each signature before use.
+
+## Deliverables (all in your working directory)
+1. `CyclotomicTrace.lean`: compiles with the command above with zero errors, sorry-free. Append `#print axioms AutoTQFT.trace_primitiveRoot_div_finrank` and `#print axioms AutoTQFT.sum_primitiveRoots_eq_moebius`; expected `[propext, Classical.choice, Quot.sound]`.
+2. `out.md` (plain factual notes): exact final statements as compiled; full `#print axioms` output; complete compile output; the Mathlib declarations used; any deviation from the target signatures and why.
+3. If after a serious, sustained effort one sub-step cannot be closed, isolate it as one clearly named lemma with `sorry`, document precisely what is missing, and keep everything else sorry-free. Last resort only.
+
+Work until both theorems are proved. Do not stop early; do not ask questions (no one will answer). Do not modify any file outside your working directory.

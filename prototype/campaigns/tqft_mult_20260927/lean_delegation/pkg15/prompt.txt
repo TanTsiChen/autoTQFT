@@ -1,0 +1,40 @@
+You are a Lean 4 / Mathlib development subagent. Task: assemble Corollary 4.5 for a spherical fusion realization from an explicit interface of Drinfeld-centre inputs, sorry-free. No sorry, axiom, native_decide, implemented_by, unsafe; include ONLY proved statements and document blockers precisely.
+
+## Environment (fixed; do not change)
+- Lean project (built): $AUTOTQFT_WORK/multiplicity-budget/lean435 (toolchain leanprover/lean4:v4.35.0-rc3; Mathlib at .lake/packages/mathlib; project modules MultiplicityBudget, Pivotal, SphericalRealization, DimNeZero, RankOneAbsorption, RankOneSpherical, NearIntegralIndicator, NearIntegralCyclotomic are built; import by name). READ-ONLY: never run lake build/lake update or write there.
+- Your working directory (the only place you write): $AUTOTQFT_WORK/multiplicity-budget/codex/pkg15
+- Compile with exactly: cd $AUTOTQFT_WORK/multiplicity-budget/lean435 && lake env lean $AUTOTQFT_WORK/multiplicity-budget/codex/pkg15/SphericalBridge.lean   (~/.elan/bin is on PATH). Use lake env lean --stdin for experiments. Grep Mathlib sources for exact names; never guess.
+
+## Context (read first)
+- $AUTOTQFT_WORK/multiplicity-budget/lean435/RankOneSpherical.lean and $AUTOTQFT_WORK/multiplicity-budget/lean435/RankOneAbsorption.lean: FusionRingData.IsRankOneExtension R X (fields ne_unit, absorb_left_off; lemmas self_dual, absorb_left, absorb_right), rankOneKappa R X = R.N X X X, rankOneN R X = ∑ c ∈ univ.erase X, (R.N X X c)^2; SphericalRealization.dimS_eq_coeff (E h c hc : E.dimS c = R.N X X c), dimS_X_quadratic (E h : E.dimS X ^ 2 = rankOneN + rankOneKappa * E.dimS X). dimS i : ℂ.
+- $AUTOTQFT_WORK/multiplicity-budget/lean435/SphericalRealization.lean: SphericalRealization, dimS, dimS_unit, dimS_mul, dimS_dual.
+- $AUTOTQFT_WORK/multiplicity-budget/lean435/NearIntegralCyclotomic.lean: structure NearIntegralCyclotomicData (fields E, field, alg, M, neZero, cyc : IsCyclotomicExtension {M} ℚ E, K, fintypeK, decEqK, e, dK, dK_unit, N, hN_def, κ, hN, hκ, d, hd, c, s, hcs, hs, hsM, hM_cauchy, Z, fintypeZ, θ, hθ, mK, mρ, νK, νρ, nsK, nsρ, ν1K, ν1ρ, ν2K, ν2ρ — read the exact statements and docstrings) and its theorem kappa_eq_N : Y.κ = Y.N.
+
+## Deliverable: file SphericalBridge.lean (import RankOneSpherical, import NearIntegralCyclotomic; namespace AutoTQFT)
+1. structure CentreData (E : SphericalRealization R) (X : ι) : the Drinfeld-centre inputs that Mathlib cannot yet supply, all in ℂ (where E.dimS lives), with N := R.rankOneN X and κ := R.rankOneKappa X:
+   - Z : Type, [fintypeZ : Fintype Z]  (simples of the centre)
+   - M : ℕ, [neZero : NeZero M], ζ : ℂ, hζ : IsPrimitiveRoot ζ M  (a common multiple of the twist order and s, with a primitive root in ℂ)
+   - hM_cauchy : ∀ p : ℕ, p.Prime → p ∣ M → p ∣ N * (κ ^ 2 + 4 * N)  (BNRW Cauchy theorem, on the norm N(κ²+4N) of the global dimension)
+   - c s : ℕ, hcs : κ ^ 2 + 4 * N = c ^ 2 * s, hs : Squarefree s, hsM : s ∣ M
+   - θ : Z → ℂ, hθ : ∀ z, θ z ^ M = 1  (twists)
+   - mult : Z → ι → ℕ  (forgetful multiplicities [F(Z) : S_i])
+   - ν : ℕ → ι → ℂ  (Frobenius–Schur indicators)
+   - ns : ∀ j i, (∑ k, E.dimS k ^ 2) * ν j i = ∑ z, θ z ^ j * (∑ k, E.dimS k * mult z k) * mult z i   (Ng–Schauenburg Thm 4.1 with dim Z = dim F(Z), dim 𝒞 = ∑ dim(S_k)²)
+   - ν_unit : ∀ j, ν j R.unit = 1;  ν1 : ∀ i, i ≠ R.unit → ν 1 i = 0;  ν2_selfdual : ∀ i, R.dual i = i → ν 2 i = 1 ∨ ν 2 i = -1;  ν2_not_selfdual : ∀ i, R.dual i ≠ i → ν 2 i = 0
+   - no_nontrivial_selfdual : Odd N → ∀ c, c ≠ X → R.dual c = c → c = R.unit   (NS Cor. 8.2(ii) for the odd-dimensional integral subcategory K)
+   - mem_θ : ∀ z, θ z ∈ IntermediateField.adjoin ℚ ({ζ} : Set ℂ);  mem_d : E.dimS X ∈ IntermediateField.adjoin ℚ ({ζ} : Set ℂ);  mem_ν : ∀ j i, ν j i ∈ IntermediateField.adjoin ℚ ({ζ} : Set ℂ)   (the data lie in ℚ(ζ_M); NS Thm 5.5 / cyclotomic integrality)
+   Register the instance fields. Document each field's literature source in its docstring (one line each).
+2. noncomputable def CentreData.toCyclotomicData (D : CentreData E X) (h : R.IsRankOneExtension X) (hN : Odd (R.rankOneN X)) (hκ : Odd (R.rankOneKappa X)) : NearIntegralCyclotomicData, with:
+   - E := ℚ⟮ζ⟯ := IntermediateField.adjoin ℚ ({ζ} : Set ℂ) (a Field with Algebra ℚ); cyc : IsCyclotomicExtension {M} ℚ ℚ⟮ζ⟯ — Mathlib: IsPrimitiveRoot.adjoin_isCyclotomicExtension (NumberTheory/Cyclotomic/Basic.lean; check whether it is stated for Algebra.adjoin or IntermediateField.adjoin and bridge accordingly, e.g. via IntermediateField.adjoin_simple_toSubalgebra_of_integral or the algebra equivalence between the two adjoins; ζ is integral over ℚ as a root of unity);
+   - K := {c : ι // c ≠ X}, e := ⟨R.unit, h.ne_unit.symm⟩, dK c := R.N X X c.1, dK_unit from the pairing/unit axioms (R.N X X R.unit = 1 since X is self-dual: pairing axiom, check its exact form), N := R.rankOneN X, hN_def (convert the sum over univ.erase X to the sum over the subtype: Finset.sum_subtype / Finset.sum_erase / Fintype.sum_subtype), κ := R.rankOneKappa X, hN, hκ;
+   - d := ⟨E.dimS X, D.mem_d⟩ and hd from dimS_X_quadratic via Subtype.ext (coercion is injective and a ring hom: use the IntermediateField coe lemmas);
+   - c, s, hcs, hs, hsM, hM_cauchy from D;
+   - Z, θ z := ⟨D.θ z, D.mem_θ z⟩, hθ; mK z c := D.mult z c.1; mρ z := D.mult z X;
+   - νK j c := ⟨D.ν j c.1, D.mem_ν j c.1⟩, νρ j := ⟨D.ν j X, D.mem_ν j X⟩;
+   - nsK, nsρ: from D.ns after (i) rewriting ∑ k, E.dimS k ^ 2 = N + d ^ 2 (split off k = X with Finset.sum_erase_add or Fintype.sum_eq_add_sum_subtype_ne, use dimS_eq_coeff for k ≠ X and cast (R.N X X k)^2 sums to rankOneN), (ii) rewriting ∑ k, E.dimS k * mult z k = (∑ c : K, dK c * mK z c) + mρ z * d likewise; then push everything through the subtype coercion (Subtype.ext, map_sum, casts);
+   - ν1K from D.ν_unit and D.ν1; ν1ρ from D.ν1 (X ≠ unit); ν2K: for c = e use ν_unit; for c ≠ e, c is not self-dual by no_nontrivial_selfdual (hN) so ν2_not_selfdual gives 0; ν2ρ from ν2_selfdual and h.self_dual.
+3. theorem CentreData.kappa_eq_N (D : CentreData E X) (h) (hN) (hκ) : R.rankOneKappa X = R.rankOneN X := (D.toCyclotomicData h hN hκ).kappa_eq_N   (possibly after unfolding; the fields κ and N of the constructed data are definitionally rankOneKappa and rankOneN).
+4. Corollary (Theorem 4.4 form): theorem CentreData.k_eq_one (D) (h) (hN) (k : ℕ) (hk : R.rankOneKappa X = R.rankOneN X * k) (hkodd : Odd k) : k = 1 (κ odd follows from N odd and k odd).
+5. Append #print axioms for every declaration (expected [propext, Classical.choice, Quot.sound]); out.md with statements proved, blockers if any (first failing goal), Mathlib declarations used, full compile output.
+If the IntermediateField cyclotomic instance is the blocker, an acceptable fallback is to add a field [cyc : IsCyclotomicExtension {M} ℚ (IntermediateField.adjoin ℚ ({ζ} : Set ℂ))] to CentreData and document that it is provable from hζ; but try the derivation first.
+Work until done. Do not stop early; do not ask questions. Do not modify any file outside your working directory.

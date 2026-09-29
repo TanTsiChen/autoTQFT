@@ -1,0 +1,29 @@
+You are a Lean 4 / Mathlib development subagent. Task: make an interface more faithful to the literature by deriving two of its fields instead of assuming them. No `sorry`, `axiom`, `native_decide`, `implemented_by`, `unsafe` in the result.
+
+## Environment (fixed; do not change)
+- Lean project (built): $AUTOTQFT_WORK/multiplicity-budget/lean435  (toolchain leanprover/lean4:v4.35.0-rc3; Mathlib at .lake/packages/mathlib; project modules `MultiplicityBudget`, `CyclotomicTwo`, `NearIntegralIndicator` etc. are built). Treat that directory as READ-ONLY: never run `lake build`/`lake update` or write inside it.
+- Your working directory (the only place you write): $AUTOTQFT_WORK/multiplicity-budget/codex/pkg5
+- Compile with exactly:
+  cd $AUTOTQFT_WORK/multiplicity-budget/lean435 && lake env lean $AUTOTQFT_WORK/multiplicity-budget/codex/pkg5/NearIntegralCyclotomic.lean
+  (`~/.elan/bin` is on PATH.) Use `lake env lean --stdin` there for experiments. Grep Mathlib sources under lean435/.lake/packages/mathlib/Mathlib for exact names; never guess a declaration name without checking it exists in this checkout.
+
+## Context
+Read $AUTOTQFT_WORK/multiplicity-budget/lean435/NearIntegralIndicator.lean. It defines `AutoTQFT.NearIntegralIndicatorData` (fields: E, M, hM : Odd M, ζ, hζ : IsPrimitiveRoot ζ M, σ : E ≃ₐ[ℚ] E, hσ : σ ζ = ζ ^ 2, K, e, dK, dK_unit, N, hN_def, κ, hN, hκ, d, hd, c, s, hcs, hs, hsM, Z, θ, hθ, mK, mρ, νK, νρ, nsK, nsρ, ν1K, ν1ρ, ν2K, ν2ρ) and proves `NearIntegralIndicatorData.kappa_eq_N : X.κ = X.N`.
+
+Two of its fields are *consequences* of the literature rather than the literature's statements:
+- `hM : Odd M` comes from the Cauchy theorem of Bruillard–Ng–Rowell–Wang: every prime dividing the order of the twists divides the norm of the global dimension, here `D D' = N (κ² + 4N)`, which is odd when `N, κ` are odd.
+- `σ`, `hσ` come from Galois theory: `Gal(ℚ(ζ_M)/ℚ) ≅ (ℤ/M)ˣ`, so for odd `M` there is an automorphism with `ζ ↦ ζ²`.
+
+## Deliverable: file NearIntegralCyclotomic.lean (`import NearIntegralIndicator`, namespace AutoTQFT)
+1. A structure `NearIntegralCyclotomicData` with the SAME fields as `NearIntegralIndicatorData` except:
+   - remove `hM`, `ζ`, `hζ`, `σ`, `hσ`;
+   - add `[neZero : NeZero M]` and `[cyc : IsCyclotomicExtension {M} ℚ E]` (E is the M-th cyclotomic field over ℚ) right after `M`;
+   - add `hM_cauchy : ∀ p : ℕ, p.Prime → p ∣ M → p ∣ N * (κ ^ 2 + 4 * N)` (the Cauchy theorem, literally).
+   Keep all other fields with identical names, types, order and docstrings (copy them), so the two structures are visibly the same data. Register the instance fields with `attribute [instance]`.
+2. `theorem NearIntegralCyclotomicData.odd_M (Y) : Odd Y.M` — from `hM_cauchy` with p = 2: if 2 ∣ M then 2 ∣ N (κ² + 4N), contradicting N, κ odd (`Nat.odd_iff`, `Nat.Prime.two`/`Nat.prime_two`, `omega` on residues, `Nat.odd_mul`, `Nat.odd_add`, `Nat.odd_pow`).
+3. `noncomputable def NearIntegralCyclotomicData.toIndicatorData (Y) : NearIntegralIndicatorData` with `ζ := IsCyclotomicExtension.zeta Y.M ℚ Y.E` (`IsCyclotomicExtension.zeta_spec` gives primitivity) and `σ` the Galois automorphism sending ζ to ζ ^ 2. Mathlib route: `IsCyclotomicExtension.autEquivPow` (NumberTheory/Cyclotomic/Gal.lean) is an equivalence `(E ≃ₐ[ℚ] E) ≃* (ZMod M)ˣ` given `Irreducible (cyclotomic M ℚ)` (`Polynomial.cyclotomic.irreducible_rat`, RingTheory/Polynomial/Cyclotomic/Roots.lean or NumberTheory/Cyclotomic/*); take the preimage of `ZMod.unitOfCoprime 2 (h : Nat.Coprime 2 M)` (coprimality from `odd_M`), and use the characterizing lemma (`IsCyclotomicExtension.autEquivPow_symm_apply` or the `Rat.galEquivZMod_apply_of_pow_eq`-style lemma in NumberTheory/NumberField/Cyclotomic/Galois.lean; check which exists and what it states) to prove `σ ζ = ζ ^ 2`. All other fields are copied from `Y`.
+4. `theorem NearIntegralCyclotomicData.kappa_eq_N (Y) : Y.κ = Y.N := Y.toIndicatorData.kappa_eq_N` (possibly via a `rfl`-level unfolding of the copied fields) and `theorem NearIntegralCyclotomicData.nearGroup_k_eq_one (Y) (k : ℕ) (hk : Y.κ = Y.N * k) : k = 1`.
+5. Append `#print axioms AutoTQFT.NearIntegralCyclotomicData.kappa_eq_N` and `#print axioms AutoTQFT.NearIntegralCyclotomicData.toIndicatorData`; expected `[propext, Classical.choice, Quot.sound]`.
+6. `out.md` (plain factual notes): the compile output; `#print axioms` output; the Mathlib declarations used for the Galois automorphism; any deviation and why (a single isolated `sorry` lemma is a last resort only).
+
+Work until done. Do not stop early; do not ask questions (no one will answer). Do not modify any file outside your working directory.

@@ -1,0 +1,13 @@
+You are an adversarial reviewer with Lean expertise. Everything is READ-ONLY: do not modify any file. Your final message is saved as the report: plain factual prose and tables, verdicts first, no praise. Narrow scope: top-level narrative only.
+
+## Material
+- Lean project (built, read-only): $AUTOTQFT_WORK/multiplicity-budget/lean435 (twenty-six modules listed in lakefile.toml; use `lake env lean --stdin` or `lake env lean <file>` for checks; do not run lake build; the audit file $AUTOTQFT_WORK/multiplicity-budget/scratch/lean/AxiomsAll15.lean prints axioms for 298 declarations).
+- Snapshots (in this directory): status-snapshot.md — read ONLY the subsection "### Multiplicity budget conjecture and its Lean formalization (2026-09-28/29)"; roadmap-snapshot.md — read ONLY the checkpoint "### MB-L — formal verification of the multiplicity budget"; report-snapshot.md — read the status-table rows beginning "| Lean:" (around lines 105–120) and §11.1 "Build status and axiom ledger".
+
+## Questions (answer each with file:line evidence)
+1. For each sentence of the STATUS subsection: is it a faithful summary of what the Lean modules actually prove (statements and hypotheses), with proved / conditional / not-formalized correctly separated? Check in particular: "Theorem 3.9 in both directions" (`violation_structure`, `FPDim.rankOne_budget_iff`), "MB for spherical realizations with odd parameters conditional on that interface" (`SphericalRealization.budget_of_centreData_odd`), "the even-parity square-moment problem conditional on `CentreDataEven`" (`CentreDataEven.moments_at`, `mass`), "the first-moment triangle bound" (`CentreDataEven.first_moment_bound`), "Theorem 3.19 (the sharp form κ ≤ 2N) with Dong–Schopieray Lemma 4.3 as a named hypothesis" (`conjecture_iff_sharp`), and the claim that every interface field is classified.
+2. For the roadmap checkpoint: are the four remaining boundaries correctly described and ordered relative to what exists (note `MomentDuality.lean` now proves weak duality; does the checkpoint text still say the weak-duality lemma is remaining? If so, flag it)?
+3. For the report status rows and §11.1: are the module count (26), job count (8993), declaration count (298: 295 standard, two `propext` only, one `propext, Quot.sound`) and file list consistent with lakefile.toml and the audit file? Run the audit file if needed (it takes a minute).
+4. List every sentence in these passages that overclaims or is stale, with the correction.
+
+Produce a verdict table (item, OK / issue / overclaim / stale, evidence), then details. Do not stop early; there is no one to ask.

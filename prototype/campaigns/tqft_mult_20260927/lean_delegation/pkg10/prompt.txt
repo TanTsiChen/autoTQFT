@@ -1,0 +1,25 @@
+You are a Lean 4 / Mathlib development subagent. Task: the dimension character of a spherical fusion realization, sorry-free. No sorry, axiom, native_decide, implemented_by, unsafe in the delivered file; include ONLY statements you have proved, and document the rest.
+
+## Environment (fixed; do not change)
+- Lean project (built): $AUTOTQFT_WORK/multiplicity-budget/lean435 (toolchain leanprover/lean4:v4.35.0-rc3; Mathlib at .lake/packages/mathlib; project modules MultiplicityBudget and Pivotal are built, so 'import MultiplicityBudget' and 'import Pivotal' work). READ-ONLY: never run lake build/lake update or write there.
+- Your working directory (the only place you write): $AUTOTQFT_WORK/multiplicity-budget/codex/pkg10
+- Compile with exactly: cd $AUTOTQFT_WORK/multiplicity-budget/lean435 && lake env lean $AUTOTQFT_WORK/multiplicity-budget/codex/pkg10/SphericalRealization.lean   (~/.elan/bin is on PATH). Use lake env lean --stdin there for experiments. Grep Mathlib sources for exact names; never guess.
+
+## Context (read these first)
+- $AUTOTQFT_WORK/multiplicity-budget/lean435/MultiplicityBudget.lean, section CategoricalWitness: structure FusionRealization R (fields C, cat, abelian, biproducts, linear, monoidal, monoidalPreadditive, monoidalLinear, rigid, finiteDimensional, S, simple, separates, decomp, unit_iso, dual_iso, mult) and the lemmas FusionRealization.finrank_hom, FusionRealization.N_unit_left.
+- $AUTOTQFT_WORK/multiplicity-budget/lean435/Pivotal.lean: PivotalStructure, SphericalStructure, trR, trL, dimR, dimL, dim, and the proved lemmas (trR_comp, trR_conj, dimR_congr, dimR_unit, trR_add, trR_smul, dimR_eq_dimL, dim_tensor). Note its 'attribute [local instance 2000] RightRigidCategory.rightDual': reproduce the same local attribute in your file so that Xᘁ elaborates to the same dual family.
+- $AUTOTQFT_WORK/multiplicity-budget/lean435/TrivialRealization.lean for the construction style.
+
+## Deliverable: file SphericalRealization.lean (import MultiplicityBudget, import Pivotal; namespace AutoTQFT)
+1. structure SphericalRealization (R : FusionRingData ι) extends FusionRealization R where [spherical : SphericalStructure C]   (register the instance). Optionally def SphericalCategorifiable R : Prop := Nonempty (SphericalRealization R) and the trivial implication to Categorifiable.
+2. Scalars. In a FusionRealization, End (𝟙_ C) is a one-dimensional ℂ-vector space (Schur: the unit S R.unit is simple and isomorphic to 𝟙_ C, so finrank ℂ (𝟙_ C ⟶ 𝟙_ C) = 1 via finrank_hom_simple_simple / finrank_endomorphism_simple_eq_one; check exact names in CategoryTheory/Preadditive/Schur.lean). Define the scalar of an endomorphism of the unit: for s : 𝟙_ C ⟶ 𝟙_ C, sc s : ℂ is the unique z with s = z • 𝟙 (use finrank = 1: e.g. FiniteDimensional.finrank_eq_one_iff / exists_smul_eq / Module.finrank_eq_one_iff_of_nonzero', or the basis given by 𝟙 ≠ 0). Prove sc_id : sc (𝟙 _) = 1, sc_comp : sc (s ≫ t) = sc s * sc t, sc_add, sc_smul, and sc injective (s = sc s • 𝟙). If you prefer, define sc via a chosen linear isomorphism (𝟙 ⟶ 𝟙) ≃ₗ[ℂ] ℂ sending 𝟙 to 1; document.
+3. def SphericalRealization.dimS (i : ι) : ℂ := sc (dim (S i)). Prove:
+   (a) dimS_unit : dimS R.unit = 1 (unit_iso, dimR_congr, dimR_unit);
+   (b) dim_biproduct: for a finite family f : J → C, dim (⨁ f) = ∑ j, dim (f j) as morphisms 𝟙 ⟶ 𝟙 (use that 𝟙 (⨁ f) = ∑ j, biproduct.π f j ≫ biproduct.ι f j — Mathlib: biproduct.total — then trR_add (extend to finite sums: trR_sum via Finset induction or map_sum with an AddMonoidHom you build from trR_add and trR of 0) and cyclicity trR_comp to turn trR (π j ≫ ι j) into trR (ι j ≫ π j) = trR (𝟙 (f j)) using biproduct.ι_π_self);
+   (c) the multiplicity identification: for X : C and the decomposition m given by decomp, finrank ℂ (S k ⟶ X) = m k (Hom into a biproduct is the product of Homs: use the linear equivalence (S k ⟶ ⨁ f) ≃ₗ[ℂ] (∀ j, S k ⟶ f j) (biproduct.lift/π; Mathlib may have HomOrthogonal.matrixDecompositionLinearEquiv or you can build it), then finrank of a pi type (Module.finrank_pi_fintype) and finrank_hom (δ_{k,·}));
+   (d) dimS_mul : dimS i * dimS j = ∑ k, (R.N i j k : ℂ) * dimS k  — from dim_tensor, decomp applied to S i ⊗ S j, (b), (c) with E.mult (R.N i j k = finrank (S k ⟶ S i ⊗ S j) = m k), dimR_congr and sc's algebra laws. This says that dimS is a character of the fusion ring (a "dimension function"), the spherical counterpart of FPDim.mul.
+   (e) stretch: dimS_dual : dimS (R.dual i) = dimS i (from dual_iso and a lemma dim Xᘁ = dim X under SphericalStructure, which you would need to prove in the style of Pivotal.lean; only if it closes).
+4. Append #print axioms for every proved theorem and definition; expected [propext, Classical.choice, Quot.sound].
+5. out.md (plain factual notes): statements proved; attempted and unproved, with the precise blocker; Mathlib declarations used; full compile output.
+
+Work until done. Do not stop early; do not ask questions (no one will answer). Do not modify any file outside your working directory.

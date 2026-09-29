@@ -1,0 +1,33 @@
+1. extra-special 2-groups of order 2^(2a+1), m = 2^a (Izumi Thm 1.1(2)):
+   a=1: n=8, m=2^a=2, d=4, D=24=3*2^(2a+1), slack=11=3*4^a-2^a+1; m=2a would give sqrt(m^2+4n)=6 (rational)
+   a=2: n=32, m=2^a=4, d=8, D=96=3*2^(2a+1), slack=45=3*4^a-2^a+1; m=2a would give sqrt(m^2+4n)=12 (rational)
+   a=3: n=128, m=2^a=8, d=16, D=384=3*2^(2a+1), slack=185=3*4^a-2^a+1; m=2a would give sqrt(m^2+4n)=2*sqrt(137) (irrational)
+   a=4: n=512, m=2^a=16, d=32, D=1536=3*2^(2a+1), slack=753=3*4^a-2^a+1; m=2a would give sqrt(m^2+4n)=8*sqrt(33) (irrational)
+   a=5: n=2048, m=2^a=32, d=64, D=6144=3*2^(2a+1), slack=3041=3*4^a-2^a+1; m=2a would give sqrt(m^2+4n)=2*sqrt(2073) (irrational)
+2. k = 3 near-group slacks, abelian and cyclic |G| <= 8 (all must be < 0):
+   n=1: slack(R(G,3)) = -11/2 + 3*sqrt(13)/2  sign -1
+   n=2: slack(R(G,6)) = -21 + 6*sqrt(11)  sign -1
+   n=3: slack(R(G,9)) = -91/2 + 9*sqrt(93)/2  sign -1
+   n=4: slack(R(G,12)) = -79 + 24*sqrt(10)  sign -1
+   n=5: slack(R(G,15)) = -243/2 + 105*sqrt(5)/2  sign -1
+   n=6: slack(R(G,18)) = -173 + 18*sqrt(87)  sign -1
+   n=7: slack(R(G,21)) = -467/2 + 21*sqrt(469)/2  sign -1
+   n=8: slack(R(G,24)) = -303 + 48*sqrt(38)  sign -1
+3. Z(Z3+6): D = (24+12 sqrt3)^2, r = 27; largest M with nonnegative slack:
+   D = 576*sqrt(3) + 1008; slack >= 0 iff M <= 44 (sign flips at M = 45); quoted M = 5 slack = 953 + 576*sqrt(3)
+4. unsquared right side k^2 n^2 + 2kn - 2n - 2 < 0 for integers k, n >= 1:
+   negative only at [(1, 1)] (k=1: n^2-2 >= 2 for n >= 2; k >= 2: k^2n^2+2kn-2n-2 >= 4n^2+2n-2 > 0)
+   at (k,n)=(1,1): MB slack 1/2 + sqrt(5)/2 (sign 1); polynomial form -4 <= 0: True
+5. rank-2/near-group k=2 infimum 3/4 (never attained) -- closed form 1 - 1/(1+sqrt(1+1/n))^2:
+   n=1: slack=-2 + 2*sqrt(2) ~ 0.828427; sign(slack-3/4)=1
+   n=2: slack=-9 + 4*sqrt(6) ~ 0.797959; sign(slack-3/4)=1
+   n=3: slack=-20 + 12*sqrt(3) ~ 0.784610; sign(slack-3/4)=1
+   n=10: slack=-209 + 20*sqrt(110) ~ 0.761770; sign(slack-3/4)=1
+   n=100: slack=-20099 + 2000*sqrt(101) ~ 0.751242; sign(slack-3/4)=1
+6. Schopieray Prop 4.4/4.5 at p=7 (k=2m even): x = squarefree part of 7m^2+1; bound phi(x)^2/x <= (64/36)(7+1/m^2)
+   k=2: x=2, phi(x)^2/x=1/2 <= 128/9: True  (2 | x: True)
+   k=6: x=1, phi(x)^2/x=1 <= 1024/81: True  (2 | x: False)
+   k=10: x=11, phi(x)^2/x=100/11 <= 2816/225: True  (2 | x: False)
+   k=62: x=2, phi(x)^2/x=1/2 <= 107648/8649: True  (2 | x: True)
+   k=78: x=22, phi(x)^2/x=50/11 <= 170368/13689: True  (2 | x: True)
+7. primes that can divide 7m^2+1 (need -7 a square mod p): p < 60 -> [2, 11, 23, 29, 37, 43, 53]

@@ -1,0 +1,51 @@
+You are a Lean 4 / Mathlib development subagent. Task: replace ONE `sorry` by a complete proof, keeping every statement byte-identical. No `sorry`, `axiom`, `native_decide`, `implemented_by`, `unsafe` in the result.
+
+## Environment (fixed; do not change)
+- Lean project (built): $AUTOTQFT_WORK/multiplicity-budget/lean435  (toolchain leanprover/lean4:v4.35.0-rc3; Mathlib at .lake/packages/mathlib; project modules `MultiplicityBudget`, `CyclotomicTwo`, `CyclotomicTrace`, `FPDimExists`, `PerronFrobenius` are built, so `import MultiplicityBudget` and `import CyclotomicTwo` work). Treat that directory as READ-ONLY: never run `lake build`/`lake update` or write inside it.
+- Your working directory (the only place you write): $AUTOTQFT_WORK/multiplicity-budget/codex/pkg4
+- Start by copying $AUTOTQFT_WORK/multiplicity-budget/lean435/NearIntegralIndicator.lean into your working directory and work on that copy. Compile with exactly:
+  cd $AUTOTQFT_WORK/multiplicity-budget/lean435 && lake env lean $AUTOTQFT_WORK/multiplicity-budget/codex/pkg4/NearIntegralIndicator.lean
+  (`~/.elan/bin` is on PATH.) Use `lake env lean --stdin` there for experiments. Grep Mathlib sources under lean435/.lake/packages/mathlib/Mathlib for exact names; never guess a declaration name without checking it exists in this checkout.
+
+## What to prove
+The file defines `structure AutoTQFT.NearIntegralIndicatorData` (read its docstrings) and
+`theorem AutoTQFT.NearIntegralIndicatorData.kappa_eq_N (X : NearIntegralIndicatorData) : X.κ = X.N := by sorry`.
+Fill in this proof. Rules:
+- Do NOT change the structure (fields, their types or order), the theorem statements, the module docstring, or `nearGroup_k_eq_one`. You may add helper lemmas/definitions inside `namespace NearIntegralIndicatorData` (or before it) and use `X.field` projections freely.
+- Available project theorems (in namespace `AutoTQFT`, file MultiplicityBudget.lean near its end, and CyclotomicTwo.lean):
+  ```lean
+  theorem nearIntegral_kappa_eq_of_indicator {K : Type*} [Field K] [CharZero K] (σ : K ≃+* K)
+      (N κ : ℕ) (d d' A₁ B₁ C₁ A₂ B₂ C₂ ν : K)
+      (hd : σ d = d') (hd' : σ d' = d)
+      (hsum : d + d' = κ) (hprod : d * d' = -N) (hne : d ≠ d')
+      (hD0 : (N : K) + d ^ 2 ≠ 0) (hd0 : d ≠ 0)
+      (hA : σ A₁ = A₂) (hB : σ B₁ = B₂) (hC : σ C₁ = C₂)
+      (e1 : A₁ + d * B₁ = N + d ^ 2) (e2 : A₂ + d * B₂ = N + d ^ 2)
+      (f1 : B₁ + d * C₁ = 0) (f2 : B₂ + d * C₂ = (N + d ^ 2) * ν)
+      (hν : ν = 1 ∨ ν = -1) : κ = N
+
+  theorem cyclotomic_two_neg {E : Type*} [Field E] [Algebra ℚ E] {M : ℕ}
+      (hM : Odd M) {ζ : E} (hζ : IsPrimitiveRoot ζ M)
+      {σ : E ≃ₐ[ℚ] E} (hσ : σ ζ = ζ ^ 2)
+      {s : ℕ} (hs : Squarefree s) (h8 : s % 8 = 5) (hdiv : s ∣ M)
+      {r : E} (hr : r ^ 2 = (s : E)) :
+      σ r = -r
+  ```
+## Proof plan (mathematics; you choose the Lean details)
+Write N, κ, d, D := N + d², d' := κ - d (so d + d' = κ and, from `hd`, d * d' = -N). `CharZero E` follows from `[Algebra ℚ E]` (`algebraRat.charZero` or similar).
+1. Residues: N, κ odd ⇒ κ² + 4N ≡ 5 (mod 8) ⇒ c odd ⇒ c² ≡ 1 (mod 8) ⇒ s ≡ 5 (mod 8), i.e. `X.s % 8 = 5`. (Work in ℕ with `Nat.odd_iff`, `Nat.pow_mod`, `Nat.mul_mod`, `Nat.add_mod`, `omega`/`decide` on residues; from `hcs : κ^2 + 4N = c^2 * s` and κ^2+4N odd get c odd and s odd, then case on c % 8 and s % 8.)
+2. Galois conjugation of d: let r := 2 * d - κ. Then r² = κ² + 4N = c² s (from `hd`), so (r / c)² = s with c ≠ 0 (c = 0 would force κ² + 4N = 0). `cyclotomic_two_neg` with `X.hM X.hζ X.hσ X.hs h8 X.hsM` gives σ (r / c) = -(r / c), hence σ r = -r, hence σ d = d' (σ fixes `(κ : E)` and `(2 : E)`: `map_natCast`, `map_ofNat`), and σ d' = d.
+3. Twists: from `X.hζ.eq_pow_of_pow_eq_one (X.hθ z)` (check exact name/form: `IsPrimitiveRoot.eq_pow_of_pow_eq_one`) each `θ z = ζ ^ i`, so `σ (θ z) = θ z ^ 2` and `σ (θ z ^ j) = θ z ^ (2 j)`.
+4. Define a z := ∑ c', (dK c' : E) * mK z c' and b z := (mρ z : E); dimF z = a z + b z * d. Set
+   A j := ∑ z, θ z ^ j * a z ^ 2,  B j := ∑ z, θ z ^ j * a z * b z,  C j := ∑ z, θ z ^ j * b z ^ 2.
+   From `nsK`: ∑ c, (dK c : E) * (D * νK j c) = A j + d * B j (multiply `nsK j c` by `dK c`, sum over c, swap the sums with `Finset.sum_comm`, and use ∑ c, dK c * mK z c = a z). From `nsρ`: D * νρ j = B j + d * C j.
+5. With `ν1K`, `dK_unit`: ∑ c, dK c * νK 1 c = 1, so A 1 + d * B 1 = D (e1). With `ν2K`: A 2 + d * B 2 = D (e2). With `ν1ρ`: B 1 + d * C 1 = 0 (f1). With `ν2ρ`: B 2 + d * C 2 = D * ν where ν := νρ 2 (f2).
+6. σ-equivariance: σ (A 1) = A 2, σ (B 1) = B 2, σ (C 1) = C 2 (`map_sum`, `map_mul`, `map_pow`, `map_natCast`, step 3; a z and b z are sums of natural casts, fixed by σ).
+7. Non-degeneracy in characteristic zero: d ≠ 0 (else `hd` gives N = 0, but N is odd); d ≠ d' (else r = 0 so κ² + 4N = 0); D ≠ 0 via the identity (N + d²) * (N + d'²) = N * (κ² + 4N) which follows from `hd` by `linear_combination`/`ring` (check it), and N * (κ² + 4N) ≠ 0.
+8. Apply `nearIntegral_kappa_eq_of_indicator` with `σ := X.σ.toRingEquiv` (or `(X.σ : E ≃+* E)`), and the data above.
+
+## Deliverables (in your working directory)
+1. `NearIntegralIndicator.lean`: compiles with the command above with zero errors and no `sorry` warning; statements unchanged; append `#print axioms AutoTQFT.NearIntegralIndicatorData.kappa_eq_N` and `#print axioms AutoTQFT.NearIntegralIndicatorData.nearGroup_k_eq_one` (expected `[propext, Classical.choice, Quot.sound]`).
+2. `out.md` (plain factual notes): the complete compile output; the `#print axioms` output; the helper lemmas you added (names and statements); the Mathlib declarations used; a `diff` of the statement region (structure + theorem signatures) against the original to demonstrate it is unchanged; anything you could not do and why (a single isolated `sorry` lemma is a last resort only).
+
+Work until done. Do not stop early; do not ask questions (no one will answer). Do not modify any file outside your working directory.

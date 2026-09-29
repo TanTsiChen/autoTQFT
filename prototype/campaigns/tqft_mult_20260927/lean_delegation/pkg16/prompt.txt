@@ -1,0 +1,29 @@
+You are a Lean 4 / Mathlib expert working on a formal verification project. Write ONE new Lean file, SquareMoment.lean, in this directory ($AUTOTQFT_WORK/multiplicity-budget/codex/pkg16). You may write only inside this directory. Compile with:
+  cd $AUTOTQFT_WORK/multiplicity-budget/lean435 && lake env lean $AUTOTQFT_WORK/multiplicity-budget/codex/pkg16/SquareMoment.lean
+Do NOT run `lake build`, do not modify anything under lean435. The project (Lean v4.35.0-rc3, Mathlib) is already built. Reference style: lean435/MultiplicityBudget.lean, theorem `nearIntegral_indicator_core` near the end of the file (pure field algebra with an abstract ring automorphism σ, proofs by `linear_combination`, `mul_left_cancel₀`, `congrArg σ` + `simpa [map_add, map_mul, map_pow, map_natCast]`). Read it first.
+
+## Mathematical setting (rank-one extension R(K, κ), even-parity square-moment reduction)
+K is a field of characteristic zero, σ : K ≃+* K. Natural numbers N, k with κ := N * k. Elements d d' : K with σ d = d', σ d' = d, d + d' = κ, d * d' = -N, d ≠ d' (the two roots of x² = N + κ x). Set D := N + d ^ 2 (note D = 2N + κ d).
+A finite type Z (the simples of the Drinfeld centre) with functions θ a b : Z → K (twist, K-weight, ρ-multiplicity) and a natural number u (a Galois index) with
+  hθ : ∀ z, σ (θ z) = θ z ^ u,   ha : ∀ z, σ (a z) = a z,   hb : ∀ z, σ (b z) = b z.
+Moment sums, for i : ℕ:
+  A i := ∑ z, θ z ^ i * a z ^ 2,   B i := ∑ z, θ z ^ i * a z * b z,   C i := ∑ z, θ z ^ i * b z ^ 2.
+Functions t ν : ℕ → K (aggregate K-indicator and ρ-indicator) with the indicator equations
+  eK : ∀ i, A i + d * B i = D * t i,     eρ : ∀ i, B i + d * C i = D * ν i,
+and the Galois equivariance of the integral part at the index pair (j, u*j):
+  ht : σ (t j) = t (u * j).
+
+## Targets (prove ALL, exactly these conclusions; you may add helper lemmas)
+1. `theorem squareMoment_B (…) : B (u * j) = κ * t (u * j)` and `theorem squareMoment_A (…) : A (u * j) = 2 * N * t (u * j)`.
+   Route: apply σ to eK at j: σ (A j) = A (u*j) and σ (B j) = B (u*j) (use map_sum, hθ, ha, hb, and (θ z ^ j) ^ u = (θ z ^ u) ^ j = θ z ^ (u*j) via pow_mul / mul_comm), so A (u*j) + d' * B (u*j) = (N + d'^2) * t (u*j). Subtract eK at u*j; cancel (d - d') ≠ 0; use d + d' = κ. Then A from eK and d*d' = -N.
+2. The completed-square identity at index m := u * j, with weights w z := (b z - (k : K) * a z / 2) ^ 2:
+   `theorem squareMoment_P (…) : ∑ z, w z * θ z ^ (u * j) = (d - d') * (ν (u * j) - (k : K) * t (u * j) / 2)`.
+   Route: expand ∑ w z θ^m = C m - k * B m + k^2/4 * A m; use targets 1, eρ at m (C m = (D ν m - B m)/d, d ≠ 0 because d*d' = -N ≠ 0 — you need N ≠ 0: take hypothesis hN : 0 < N), κ = N k, d^2 = N + κ d, D = 2N + κ d, d - d' = 2d - κ.
+3. The total mass, from the index-0 values (hypotheses, from the induction formula; do not derive them):
+   `theorem squareMoment_W (hA0 : A 0 = 2 * N ^ 2) (hB0 : B 0 = N * κ) (hC0 : C 0 = 2 * N + κ ^ 2) : ∑ z, w z = 2 * N + (N ^ 2 - 1) * k ^ 2 / 2 + k ^ 2 / 2` — i.e. ∑ z, w z * θ z ^ 0 = C 0 - k B 0 + k²/4 A 0 = 2N + κ² - N k κ + k² N²/2 = 2N + N² k²/2. State it in the simplest equivalent form `∑ z, w z = 2 * N + (N : K) ^ 2 * k ^ 2 / 2` and note in the docstring that removing the two twist-one summands 𝟙 and V (weights k²/4 each) leaves W = 2N + (N² − 1)k²/2.
+4. Removal of the two twist-one summands: for z₁ zV : Z with z₁ ≠ zV, θ z₁ = 1, θ zV = 1, a z₁ = 1, b z₁ = 0, a zV = 1, b zV = k,
+   `theorem squareMoment_P_rest (…) : ∑ z ∈ (Finset.univ.erase z₁).erase zV, w z * θ z ^ (u * j) = (d - d') * (ν (u * j) - (k : K) * t (u * j) / 2) - (k : K) ^ 2 / 2`
+   and `theorem squareMoment_W_rest (…) : ∑ z ∈ (Finset.univ.erase z₁).erase zV, w z = 2 * N + ((N : K) ^ 2 - 1) * k ^ 2 / 2`.
+   Also `theorem w_nonneg` is NOT needed (K is not ordered); skip it.
+
+Put everything in `namespace AutoTQFT`, use explicit hypotheses (no structures), `open Finset`, and end the file with `#print axioms` for each theorem. Requirements: no `sorry`, no `axiom`, no `native_decide`, no `admit`; every theorem must report only `[propext, Classical.choice, Quot.sound]` (or a subset). If a target resists, keep working; if after serious effort something cannot be closed, deliver the others proved and document the exact blocker in final_message.md — never leave a sorry in the file. Your final message: list each theorem's name, its exact statement, and the axioms printed; note any deviation from the requested statements.

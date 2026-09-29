@@ -1,0 +1,69 @@
+You are a Lean 4 / Mathlib expert working on a formal verification project. Write ONE new Lean file, EvenBridge.lean, in this directory ($AUTOTQFT_WORK/multiplicity-budget/codex/pkg18). You may write only inside this directory. Compile with:
+  cd $AUTOTQFT_WORK/multiplicity-budget/lean435 && lake env lean $AUTOTQFT_WORK/multiplicity-budget/codex/pkg18/EvenBridge.lean
+Do NOT run `lake build`; do not modify anything under lean435. The project (Lean v4.35.0-rc3, Mathlib) is built; all project modules are importable by file name (e.g. `import SphericalBridge`, `import SquareMoment`, `import GaloisExchange`).
+
+## Read first (all in lean435/)
+- SphericalBridge.lean: `structure CentreData (E : SphericalRealization R) (X : ι)` (fields Z, M, ζ, hζ, hM_cauchy, c, s, hcs, hs, hsM, θ, hθ : θ z ^ M = 1, mult, ν, ns, ν_unit, ν1, ν2_selfdual, ν2_not_selfdual, no_nontrivial_selfdual, mem_θ, mem_d, mem_ν), `CentreData.cyclotomic` (F := IntermediateField.adjoin ℚ {ζ} is `IsCyclotomicExtension {M} ℚ F`), and `CentreData.toCyclotomicData`, which shows exactly how to transport the complex identities `ns` into F with `Subtype.ext`/`push_cast`, and how `E.dimS_sq_sum_rankOne h` and `E.dimS_mult_sum_rankOne h` split the global dimension and the dimension-weighted multiplicity sums. Reuse these.
+- RankOneAbsorption.lean / RankOneSpherical.lean: `R.IsRankOneExtension X`, `rankOneN`, `rankOneKappa`, `E.dimS_eq_coeff h c hc : E.dimS c = R.N X X c`, `E.dimS_X_quadratic h : E.dimS X ^ 2 = N + κ * E.dimS X` (check the exact form).
+- SquareMoment.lean: `squareMomentA/B/C`, `squareMomentWeight`, and the theorems `squareMoment_P_rest`, `squareMoment_W_rest` with their exact hypotheses (σ : K ≃+* K, hd : σ d = d', hsum : d + d' = N * k, hprod : d * d' = -N, hne, hθ : ∀ z, σ (θ z) = θ z ^ u, ha, hb, eK, eρ, ht : σ (t j) = t (u * j), and for the `_rest` versions z₁ zV with θ = 1, a z₁ = 1, b z₁ = 0, a zV = 1, b zV = k, and for W_rest hA0 hB0 hC0).
+- GaloisExchange.lean: `exists_aut_exchange_roots_cyclotomic (M) [NeZero M] [IsCyclotomicExtension {M} ℚ E] (ζ) (hζ : IsPrimitiveRoot ζ M) (N κ) (d) (hd : d ^ 2 = N + κ * d) (hirr : d ∉ Set.range (algebraMap ℚ E)) : ∃ σ : E ≃ₐ[ℚ] E, ∃ u, σ d = κ - d ∧ σ (κ - d) = d ∧ σ ζ = ζ ^ u ∧ Nat.Coprime u M`.
+
+## Task
+Define, in `namespace AutoTQFT`, with the same variables as SphericalBridge.lean ({ι : Type} [Fintype ι] [DecidableEq ι] {R : FusionRingData ι} {E : SphericalRealization R} {X : ι}):
+
+```lean
+/-- Even-parity centre inputs, extending `CentreData`. -/
+structure CentreDataEven (E : SphericalRealization R) (X : ι) extends CentreData E X where
+  /-- Ostrik's induced-unit theorem / Dong–Schopieray Lemma 4.3 (irrational FPdim): `N ∣ κ`. -/
+  k : ℕ
+  hk : R.rankOneKappa X = R.rankOneN X * k
+  /-- Auxiliary index-zero convention `ν₀ = dim` (consistent with NS Prop. 4.5, eq. (4.4)). -/
+  ν0 : ∀ i, ν 0 i = E.dimS i
+  /-- The unit of the centre: twist one, `F(𝟙) = 𝟙`. -/
+  z₁ : Z
+  hθ₁ : θ z₁ = 1
+  mult₁ : ∀ i, mult z₁ i = if i = R.unit then 1 else 0
+  /-- Ostrik's induced-unit summand `V ⊂ I(𝟙)` with `F(V) = 𝟙 + k X`, twist one. -/
+  zV : Z
+  hzV : z₁ ≠ zV
+  hθV : θ zV = 1
+  multV : ∀ i, mult zV i = if i = R.unit then 1 else if i = X then k else 0
+  /-- NS Thm. 4.1 for the integral subcategory `K` (whose centre is integral): the aggregate
+  `K`-indicator `t_j = ∑_{c ≠ X} d_c ν_j(c)` equals `(1/N) ∑_Y (dim Y)² θ_Y^j`. -/
+  ZK : Type
+  [fintypeZK : Fintype ZK]
+  θK : ZK → ℂ
+  hθK : ∀ y, θK y ^ M = 1
+  dimK : ZK → ℕ
+  hK : ∀ j, (R.rankOneN X : ℂ) * (∑ c ∈ Finset.univ.erase X, (R.N X X c : ℂ) * ν j c) =
+    ∑ y, (dimK y : ℂ) ^ 2 * θK y ^ j
+```
+(`attribute [instance] CentreDataEven.fintypeZK`.) Write docstrings naming the source of each field as above.
+
+Then define, for `D : CentreDataEven E X`:
+- `D.a z := ∑ c ∈ univ.erase X, (R.N X X c : ℂ) * D.mult z c` (the K-weight `a_Z`), `D.b z := (D.mult z X : ℂ)`, `D.t j := ∑ c ∈ univ.erase X, (R.N X X c : ℂ) * D.ν j c`, `D.w z := (D.b z - (D.k : ℂ) * D.a z / 2) ^ 2`.
+
+## Targets (prove ALL; helper lemmas welcome)
+Throughout: `(h : R.IsRankOneExtension X) (hN : 0 < R.rankOneN X) (hirr : E.dimS X ∉ Set.range (algebraMap ℚ ℂ))`. Write `N := R.rankOneN X`, `κ := R.rankOneKappa X`, `d := E.dimS X`, `S := (Finset.univ.erase D.z₁).erase D.zV`.
+
+1. `theorem CentreDataEven.moments (D : CentreDataEven E X) (h) (hN) (hirr) :
+     ∃ u : ℕ, Nat.Coprime u D.M ∧ ∀ j : ℕ,
+       (∑ z ∈ S, D.w z * D.θ z ^ (u * j)) =
+         (2 * E.dimS X - (R.rankOneKappa X : ℂ)) * (D.ν (u * j) X - (D.k : ℂ) * D.t (u * j) / 2) - (D.k : ℂ) ^ 2 / 2`
+   (this is `(d - d') (ν_{uj}(X) - k t_{uj}/2) - k²/2` with `d' = κ - d`).
+2. `theorem CentreDataEven.mass (D : CentreDataEven E X) (h) (hN) (hirr) :
+     (∑ z ∈ S, D.w z) = 2 * (R.rankOneN X : ℂ) + ((R.rankOneN X : ℂ) ^ 2 - 1) * (D.k : ℂ) ^ 2 / 2`.
+3. (index form; attempt after 1–2) `theorem CentreDataEven.moments_at (D) (h) (hN) (hirr) : ∀ m : ℕ, (∑ z ∈ S, D.w z * D.θ z ^ m) = (2 * E.dimS X - κ) * (D.ν m X - k * D.t m / 2) - k ^ 2 / 2`.
+   Route: with u coprime to M pick v with u * v ≡ 1 [MOD M] (`Nat.exists_mul_emod_eq_one_of_coprime` or `ZMod` units), take j := v * m; then u * j ≡ m [MOD M]; twists satisfy θ z ^ (u*j) = θ z ^ m because θ z ^ M = 1 (`pow_mod`-style: write u*j = m + M*q or use `Nat.ModEq` and `IsPrimitiveRoot`/`pow_eq_pow_iff_modEq`); and ν and t are M-periodic in the index because `ns` determines them (`ns` at j and j+M give the same right-hand side since θ z ^ M = 1, and the global dimension `∑ k, E.dimS k ^ 2 = N + d ^ 2 ≠ 0` — nonzero because N > 0 and d ≠ 0 with d² = N + κ d... prove `N + d^2 ≠ 0` from `hirr` or from `d^2 = N + κ d` and `d ∉ ℚ`; simplest: if N + d² = 0 then d² = -N and also d² = N + κ d, so κ d = -2N, so d = -2N/κ ∈ ℚ if κ ≠ 0, contradiction; if κ = 0 then d² = N and d² = -N give N = 0, contradiction).
+
+## Proof route for 1–2
+(i) Work in `F := IntermediateField.adjoin ℚ ({D.ζ} : Set ℂ)` exactly as `toCyclotomicData` does: `haveI := D.cyclotomic`; ζ' : F := ⟨D.ζ, mem_adjoin_simple_self⟩ is a primitive M-th root (`IsPrimitiveRoot.of_map_of_injective` through the injective coercion F → ℂ, or `D.hζ.of_map_of_injective`); d' : F := ⟨E.dimS X, D.mem_d⟩; `hd : d'^2 = N + κ d'` by `Subtype.ext`/`push_cast` from `E.dimS_X_quadratic h`; `hirr' : d' ∉ Set.range (algebraMap ℚ F)` from `hirr` (an element in the range over F maps to the range over ℂ).
+(ii) Obtain σ, u from `exists_aut_exchange_roots_cyclotomic D.M ζ' hζ' N κ d' hd hirr'`.
+(iii) Twists: θ z ∈ F (mem_θ) and θ z ^ M = 1, so θ z = ζ ^ i for some i (`D.hζ.eq_pow_of_pow_eq_one`, transported), hence σ θ z = θ z ^ u. Same for θK y (its membership in F follows from `θK y ^ M = 1` via `eq_pow_of_pow_eq_one` in ℂ, then it is a power of ζ').
+(iv) a z, b z are casts of natural numbers (a z = ((∑ c ∈ univ.erase X, R.N X X c * D.mult z c : ℕ) : ℂ)), so σ fixes them (`map_natCast`).
+(v) eK and eρ: from `D.ns j i` transported to F (as in `toCyclotomicData`, using `E.dimS_sq_sum_rankOne h` and `E.dimS_mult_sum_rankOne h`): D_F * ν j i = ∑ z, θ z ^ j * (a z + b z * d) * mult z i. Multiply by `R.N X X c` and sum over c ∈ univ.erase X to get `squareMomentA θ a j + d * squareMomentB θ a b j = (N + d^2) * t j` (swap the finite sums: `Finset.sum_comm`, `Finset.mul_sum`, `Finset.sum_mul`); take i = X for eρ.
+(vi) ht: from hK at j and at u*j: N * σ (t j) = ∑ (dimK y)^2 * σ(θK y)^j = ∑ (dimK y)^2 * θK y^(u*j) = N * t (u*j); cancel `(N : F) ≠ 0`.
+(vii) Index-0 moments: with `D.ν0`, t 0 = ∑ d_c * dimS c = ∑ d_c^2 = N (`E.dimS_eq_coeff`), and ν 0 X = d. So eK at 0: A0 + d B0 = (N + d^2) N and eρ at 0: B0 + d C0 = (N + d^2) d, where A0 B0 C0 are casts of naturals. Use d^2 = N + κ d to rewrite the right sides as `2N^2 + Nκ d` and `Nκ + (2N + κ^2) d`. Since A0, B0, C0, N, κ are rational (casts) and d is irrational, compare coefficients: if B0 ≠ Nκ then d = (2N^2 - A0)/(B0 - Nκ) ∈ range (algebraMap ℚ F), contradicting hirr'. Hence B0 = Nκ, A0 = 2N^2, C0 = 2N + κ^2 (state a small lemma `rational_coeff_eq` : for p q p' q' : ℚ (cast to F) with p + q*d = p' + q'*d and d ∉ range, q = q' and p = p').
+(viii) Apply `squareMoment_P_rest` / `squareMoment_W_rest` in F with z₁, zV, k, hk (hsum: d + (κ - d) = N * k uses hk; hprod: d * (κ - d) = -N from hd), then transport the resulting equalities back to ℂ with `congrArg Subtype.val` and `push_cast`.
+
+Requirements: no `sorry`, no `axiom`, no `native_decide`, no `admit`; end with `#print axioms` for the structure and each theorem; all must report only `[propext, Classical.choice, Quot.sound]` (or a subset). If target 3 resists after serious effort, deliver 1–2 and document the blocker in final_message.md; never leave a sorry in the file. Final message: each declaration's name, exact statement, axioms printed, and any deviation from the requested statements.

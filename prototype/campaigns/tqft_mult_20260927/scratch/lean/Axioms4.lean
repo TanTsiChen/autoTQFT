@@ -1,0 +1,7 @@
+import NearIntegralCyclotomic
+import FibonacciIndicator
+#print axioms AutoTQFT.NearIntegralCyclotomicData.kappa_eq_N
+#print axioms AutoTQFT.NearIntegralCyclotomicData.toIndicatorData
+#print axioms AutoTQFT.NearIntegralCyclotomicData.odd_M
+#print axioms AutoTQFT.fibonacciIndicatorData
+#print axioms AutoTQFT.fibonacci_kappa_eq_N

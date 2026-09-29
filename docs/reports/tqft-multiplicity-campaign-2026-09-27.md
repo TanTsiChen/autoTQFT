@@ -1816,6 +1816,12 @@ and `#print axioms`.
   Twenty-seven modules; 305 audited declarations (302 on the three standard
   axioms, three on fewer).
 
+- **Records (2026-09-30).** The check programs, the axiom audit drivers and
+  the gpt-6-astra delegation and review prompts and final messages cited by
+  this report and the conjecture report are copied as inert claim-scoped
+  records under `prototype/campaigns/tqft_mult_20260927/`; outputs, caches,
+  logs and literature texts stay machine-local.
+
 
 ## The multiplicity budget conjecture (2026-09-28)
 

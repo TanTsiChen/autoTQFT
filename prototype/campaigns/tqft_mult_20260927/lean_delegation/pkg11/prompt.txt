@@ -1,0 +1,18 @@
+You are a Lean 4 / Mathlib development subagent. Task: the absorption theorem for rank-one extensions in a spherical realization, sorry-free. No sorry, axiom, native_decide, implemented_by, unsafe; include ONLY proved statements and document the rest.
+
+## Environment (fixed; do not change)
+- Lean project (built): $AUTOTQFT_WORK/multiplicity-budget/lean435 (toolchain leanprover/lean4:v4.35.0-rc3; Mathlib at .lake/packages/mathlib; project modules MultiplicityBudget, Pivotal, SphericalRealization are built, so 'import SphericalRealization' works). READ-ONLY: never run lake build/lake update or write there.
+- Your working directory (the only place you write): $AUTOTQFT_WORK/multiplicity-budget/codex/pkg11
+- Compile with exactly: cd $AUTOTQFT_WORK/multiplicity-budget/lean435 && lake env lean $AUTOTQFT_WORK/multiplicity-budget/codex/pkg11/RankOneAbsorption.lean   (~/.elan/bin is on PATH). Use lake env lean --stdin for experiments. Grep Mathlib sources for exact names; never guess.
+
+## Context (read first)
+- $AUTOTQFT_WORK/multiplicity-budget/lean435/MultiplicityBudget.lean: FusionRingData (fields and axioms, lines ~82–142), FusionRingData.rank, FPDim, and the section around 'rankOneExtension_budget_iff' (search for it) to see how the repository describes a rank-one extension R(K, κ): a distinguished self-dual basis element X with, for every other basis element c: N c X X = N X c X =: d_c (absorption c·X = d_c X), N X X c = d_c (X² = ∑_c d_c c + κ X with κ = N X X X), and N c X e = 0 for e ≠ X; K = basis \ {X} is the integral part with FPdim N = ∑_c d_c².
+- $AUTOTQFT_WORK/multiplicity-budget/lean435/SphericalRealization.lean: SphericalRealization, dimS, dimS_unit, dimS_mul, dimS_dual.
+
+## Deliverable: file RankOneAbsorption.lean (import SphericalRealization; namespace AutoTQFT)
+1. structure FusionRingData.IsRankOneExtension (R : FusionRingData ι) (X : ι) : Prop with fields (choose the minimal faithful set; document): X ≠ R.unit; R.dual X = X; absorb_left : ∀ c, c ≠ X → ∀ e, R.N c X e = if e = X then R.N X X c else 0 (i.e. c·X = d_c X with d_c := N X X c — check with Frobenius reciprocity which coefficient equals which and state it consistently; if the ring axioms already force part of this, prove it as a lemma instead of assuming it); absorb_right similarly for X·c. Provide def R.rankOneKappa X := R.N X X X and def R.rankOneN X := ∑ c ∈ univ.erase X, (R.N X X c)^2 (or the equivalent sum over {c // c ≠ X}).
+2. theorem SphericalRealization.dimS_eq_of_absorb (E : SphericalRealization R) (h : R.IsRankOneExtension X) (hX : E.dimS X ≠ 0) (c : ι) (hc : c ≠ X) : E.dimS c = R.N X X c. Proof: dimS_mul c X gives dimS c * dimS X = ∑ e, N c X e * dimS e = N X X c * dimS X by absorb_left; cancel dimS X ≠ 0 (mul_right_cancel₀).
+3. theorem SphericalRealization.dimS_X_sq (E) (h) (hX : E.dimS X ≠ 0) : E.dimS X ^ 2 = (R.rankOneN X : ℂ) + (R.rankOneKappa X : ℂ) * E.dimS X. Proof: dimS_mul X X gives dimS X² = ∑ e, N X X e * dimS e = ∑_{c ≠ X} d_c * dimS c + κ dimS X, and dimS c = d_c by 2, so the first sum is ∑ d_c² = N (Finset.sum_erase / Finset.add_sum_erase; casts).
+4. Optional: theorem dimS_X_ne_zero_of_... is NOT required (nonvanishing is being proved separately); keep hX as a hypothesis.
+5. Append #print axioms for every proved declaration (expected [propext, Classical.choice, Quot.sound]); out.md with statements proved / unproved (with blockers), Mathlib declarations used, full compile output.
+Work until done. Do not stop early; do not ask questions. Do not modify any file outside your working directory.

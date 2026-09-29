@@ -1,0 +1,28 @@
+You are a Lean 4 / Mathlib development subagent. Task: prove that spherical dimensions of simple objects are nonzero in a spherical fusion realization, sorry-free. No sorry, axiom, native_decide, implemented_by, unsafe; include ONLY proved statements and document the rest.
+
+## Environment (fixed; do not change)
+- Lean project (built): $AUTOTQFT_WORK/multiplicity-budget/lean435 (toolchain leanprover/lean4:v4.35.0-rc3; Mathlib at .lake/packages/mathlib; project modules MultiplicityBudget, Pivotal, SphericalRealization are built, so 'import SphericalRealization' works). READ-ONLY: never run lake build/lake update or write there.
+- Your working directory (the only place you write): $AUTOTQFT_WORK/multiplicity-budget/codex/pkg12
+- Compile with exactly: cd $AUTOTQFT_WORK/multiplicity-budget/lean435 && lake env lean $AUTOTQFT_WORK/multiplicity-budget/codex/pkg12/DimNeZero.lean   (~/.elan/bin is on PATH). Use lake env lean --stdin there for experiments. Grep Mathlib sources for exact names; never guess.
+
+## Context (read first)
+- $AUTOTQFT_WORK/multiplicity-budget/lean435/MultiplicityBudget.lean section CategoricalWitness (FusionRealization: fields simple, separates, decomp, unit_iso, dual_iso, mult; lemmas finrank_hom, N_unit_left) and the FusionRingData axioms (pairing: R.N a b R.unit = if b = R.dual a then 1 else 0, or similar — read the exact form near line 82–142).
+- $AUTOTQFT_WORK/multiplicity-budget/lean435/Pivotal.lean (PivotalStructure, trR, dimR, SphericalStructure, dim; the local instance priority attribute for RightRigidCategory.rightDual, which you must reproduce).
+- $AUTOTQFT_WORK/multiplicity-budget/lean435/SphericalRealization.lean (SphericalRealization, FusionRealization.sc, smul_sc, sc_eq_iff, sc_comp, sc_injective, finrank_end_unit, homBiproductLinearEquiv, finrank_hom_biproduct, multiplicity_eq_finrank, dimS, dimS_unit, dimS_mul, dimS_dual, dim_rightDual).
+
+## Theorem to prove (file DimNeZero.lean; import SphericalRealization; namespace AutoTQFT)
+  theorem SphericalRealization.dimS_ne_zero (E : SphericalRealization R) (i : ι) : E.dimS i ≠ 0
+equivalently dim (E.S i) ≠ 0 as a morphism 𝟙 ⟶ 𝟙 (state and prove a version dim_S_ne_zero too).
+
+## Proof route (elementary in the semisimple setting; this is ENO's Theorem 2.3 specialized)
+Let X := E.S i, A := X ⊗ Xᘁ. dimR X = η ≫ (piv X).hom ▷ Xᘁ ≫ ε' where η := η_ X Xᘁ : 𝟙 ⟶ A and ε' := ((piv X).hom ▷ Xᘁ) ≫ ε_ Xᘁ Xᘁᘁ : A ⟶ 𝟙 (unfold trR at 𝟙 X; check the exact shape in Pivotal.lean).
+1. η ≠ 0: by the zigzag identity ExactPairing.evaluation_coevaluation (or coevaluation_evaluation) the identity of X factors through η, and 𝟙 X ≠ 0 because X is simple (CategoryTheory.id_nonzero). Similarly ε' ≠ 0: ε' is (piv X).hom ▷ Xᘁ (an isomorphism whiskered) composed with the evaluation of the pairing (Xᘁ, Xᘁᘁ), whose zigzag gives 𝟙 Xᘁ ≠ 0 (Xᘁ is simple too: it is isomorphic to E.S (R.dual i) by dual_iso, and simple objects are closed under iso, Simple.of_iso).
+2. Hom(𝟙, A) and Hom(A, 𝟙) are one-dimensional: via unit_iso, Hom(𝟙, A) ≃ₗ Hom(S R.unit, A), whose finrank is, by E.mult (with S i ⊗ S (dual i) ≅ A via dual_iso) or directly by multiplicity_eq_finrank applied to a decomposition of A, equal to R.N i (R.dual i) R.unit = 1 (the pairing axiom of FusionRingData). For Hom(A, 𝟙): decompose A ≅ ⨁ S_p (decomp) and use Hom(⨁ f, Y) ≃ₗ Π Hom(f j, Y) (biproduct.desc / biproduct.ι; build the linear equivalence like homBiproductLinearEquiv but on the other side) plus finrank_hom, to get finrank = m R.unit = 1.
+3. Since both Hom spaces are one-dimensional and η, ε' are nonzero, they are bases; it remains to show the composition pairing is nonzero for some (hence all) pair of nonzero elements. Use the decomposition e : A ≅ ⨁ S_p: pick the unique summand p₀ with p₀.1 = R.unit (m R.unit = 1); the maps ι₀ := biproduct.ι _ p₀ ≫ e.inv (composed with unit_iso to start at 𝟙) and π₀ := e.hom ≫ biproduct.π _ p₀ satisfy π₀ ∘ ι₀ = 𝟙 (biproduct.ι_π_self), so ι₀ ≠ 0 and π₀ ≠ 0; then η = a • ι₀ and ε' = b • π₀ with a, b ≠ 0 (one-dimensionality: any two nonzero vectors in a 1-dimensional space are proportional — finrank_eq_one_iff / exists_smul_eq_of_finrank_eq_one style lemmas; check names), hence ε' ∘ η = (a b) • (π₀ ∘ ι₀) = (a b) • 𝟙 ≠ 0.
+4. Conclude dim X ≠ 0, then dimS i ≠ 0 via sc_injective / sc_eq_iff (sc 0 = 0 by sc_zero).
+If you find a shorter route (e.g. dimS_mul with j = dual i and the pairing axiom giving dimS i * dimS (dual i) = 1 + (other terms) does NOT directly give nonvanishing, so do not rely on it), you may use it, but the theorem must be exactly as stated.
+
+## Deliverables
+1. DimNeZero.lean compiling with the command above, sorry-free; append #print axioms for every proved declaration (expected [propext, Classical.choice, Quot.sound]).
+2. out.md: statements proved; attempted and unproved with the precise blocker; Mathlib declarations used; full compile output.
+Work until done. Do not stop early; do not ask questions. Do not modify any file outside your working directory.

@@ -1,0 +1,15 @@
+phi(m) >= 8 (m/30)^(7/8) for all m <= 12000 : True 
+R(C4,12): N=4 k=3 kappa=12 Delta=160=4^2*10 delta=40 H=16 h=2 W=151/2 min dual=89 | max f_y over n<=12000: 1 feasible=True | S=18 M=76 Q=[1, 3] N0=240 N0<=NMAX=True | EXCLUDED
+R(C2xC2,12): N=4 k=3 kappa=12 Delta=160=4^2*10 delta=40 H=16 h=2 W=151/2 min dual=89 | max f_y over n<=12000: 1 feasible=True | S=18 M=76 Q=[1, 3] N0=240 N0<=NMAX=True | EXCLUDED
+R(C4,16): N=4 k=4 kappa=16 Delta=272=4^2*17 delta=17 H=16 h=1 W=128 min dual=134 | max f_y over n<=12000: 1 feasible=True | S=19 M=81 Q=[1, 2] N0=162 N0<=NMAX=True | EXCLUDED
+R(C5,20): N=5 k=4 kappa=20 Delta=420=2^2*105 delta=105 H=48 h=1 W=202 min dual=203 | max f_y over n<=12000: 1 feasible=True | S=51 M=250 Q=[1, 2] N0=500 N0<=NMAX=True | EXCLUDED
+R(C6,18): N=6 k=3 kappa=18 Delta=348=2^2*87 delta=348 H=112 h=2 W=339/2 min dual=575/2 | max f_y over n<=12000: 1 feasible=True | S=227/2 M=622 Q=[1] N0=1244 N0<=NMAX=True | EXCLUDED
+R(Rep S3,18): N=6 k=3 kappa=18 Delta=348=2^2*87 delta=348 H=112 h=2 W=339/2 min dual=575/2 | max f_y over n<=12000: 1 feasible=True | S=227/2 M=622 Q=[1] N0=1244 N0<=NMAX=True | EXCLUDED
+R(C7,28): N=7 k=4 kappa=28 Delta=812=2^2*203 delta=812 H=336 h=2 W=398 min dual=1022 | max f_y over n<=12000: 1 feasible=True | S=675/2 M=2161 Q=[1, 3] N0=4872 N0<=NMAX=True | EXCLUDED
+R(C3,12) [known excluded]: N=3 k=4 kappa=12 Delta=156=2^2*39 delta=156 H=48 h=2 W=70 min dual=158 | max f_y over n<=12000: 1 feasible=True | S=99/2 M=241 Q=[1] N0=482 N0<=NMAX=True | EXCLUDED
+R(C1,2) [known excluded]: N=1 k=2 kappa=2 Delta=8=2^2*2 delta=8 H=4 h=2 W=2 min dual=8 | max f_y over n<=12000: 1 feasible=True | S=6 M=22 Q=[1, 3] N0=48 N0<=NMAX=True | EXCLUDED
+Fibonacci: N=1 k=1 kappa=1 Delta=5=1^2*5 delta=5 H=4 h=1 W=2 min dual=3 | max f_y over n<=12000: 3/2 feasible=False | S=6 M=22 Q=[1, 2] N0=44 N0<=NMAX=True | control: no refutation
+R(C3,3): N=3 k=1 kappa=3 Delta=21=1^2*21 delta=21 H=12 h=1 W=10 min dual=7 | max f_y over n<=12000: 13/12 feasible=False | S=14 M=57 Q=[1, 2] N0=114 N0<=NMAX=True | control: no refutation
+R(C5,5): N=5 k=1 kappa=5 Delta=45=3^2*5 delta=5 H=4 h=1 W=22 min dual=7 | max f_y over n<=12000: 3/2 feasible=False | S=6 M=22 Q=[1, 2] N0=44 N0<=NMAX=True | control: no refutation
+R(C3,6): N=3 k=2 kappa=6 Delta=48=4^2*3 delta=12 H=4 h=2 W=22 min dual=10 | max f_y over n<=12000: 1 feasible=True | S=11/2 M=20 Q=[1] N0=40 N0<=NMAX=True | control: no refutation
+R(C2,2): N=2 k=1 kappa=2 Delta=12=2^2*3 delta=12 H=4 h=2 W=11/2 min dual=5/2 | max f_y over n<=12000: 1 feasible=True | S=11/2 M=20 Q=[1] N0=40 N0<=NMAX=True | control: no refutation

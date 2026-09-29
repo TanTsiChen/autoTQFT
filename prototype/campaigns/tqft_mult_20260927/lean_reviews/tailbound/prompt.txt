@@ -1,0 +1,20 @@
+You are a mathematical referee and prover. Everything is READ-ONLY: do not modify any file. Your final message is saved as your report; write plain factual prose and formulas, no praise.
+
+## Material
+- Report: $AUTOTQFT_WORK/multiplicity-budget/report-draft.md, §4.4, the part beginning "*The even-parity case: square moments*" (session 40's obstruction) and the table of independent checks; also §11.5 item 11.
+- The exact-LP checker used by the main workflow: $AUTOTQFT_WORK/multiplicity-budget/scratch/s33-34/lp_all_main_workflow_check.py (Python; it builds the 4-row LP over Galois-orbit-averaged roots of unity of order ≤ 3400, solves it, extracts a dual certificate y ∈ ℚ⁴ per ring and branch, and checks the dual inequality on every orbit of order ≤ 5000). Its recorded output (masses W, minimal required mass, max Σ|y| per ring) is:
+  R(C4,12)/R(C2xC2,12): sqrt(Δ)=4√10, disc 40, W=75.5, min required mass 89 (EXCLUDED), max Σ|y| = 18
+  R(C4,16): sqrt(Δ)=4√17, disc 17, W=128, min required 134, max Σ|y| = 19
+  R(C5,20): sqrt(Δ)=2√105, disc 105, W=202, min required 203, max Σ|y| = 51
+  R(C6,18)/R(Rep S3,18): sqrt(Δ)=2√87, disc 348, W=169.5, min required 287.5, max Σ|y| = 113.5
+  R(C7,28): sqrt(Δ)=2√203, disc 812, W=398, min required 1022, max Σ|y| = 337.5
+  controls (survive): Fibonacci (W=2, required 2), R(C3,3), R(C5,5), R(C3,6), R(C2,2); known-excluded: R(C3,12), R(C1,2).
+  You may run the script read-only with `python` from the conda env (`source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev`) if you need the certificates y themselves; it takes about 7 minutes and needs no write access (do not try to write files; print to stdout).
+
+## Task
+1. State precisely what the dual certificate proves: define the moment problem (weights w ≥ 0 on roots of unity, total mass W, first and second power moments P₁, P₂ in ℚ(√s)), the Galois-orbit averaging that reduces a root of unity ξ of order n to its coordinates (a₁(ξ), b₁(ξ), a₂(ξ), b₂(ξ)) ∈ ℚ⁴ (rational and √s-parts of the averaged ξ and ξ²), and the dual inequality f_y(ξ) := y·(a₁,b₁,a₂,b₂) ≤ 1 for ALL roots of unity ξ, which together with y·(P₁,P₂) > W refutes the moment problem. Be explicit about which field the averaging uses when √s ∈ ℚ(ξ) versus when it is not, and about the sign rule for ξ² when n is odd (the report mentions a repaired sign: for odd n, squaring changes the quadratic orbit label by the character value at 2).
+2. Prove a rigorous **tail bound**: give explicit constants C(s) such that |a_j(ξ)|, |b_j(ξ)| ≤ C(s)/φ(m) where m is the order of ξ or of ξ² as appropriate (the rational part is μ(m)/φ(m); the √s part comes from a Gauss-sum/quadratic-character computation: bound its absolute value), and an explicit N₀ such that for every ring in the table, f_y(ξ) ≤ 1 for all ξ of order n > N₀, using Σ|y| from the table and an explicit lower bound for φ(n) (e.g. φ(n) ≥ n / (e^γ log log n + 3/log log n) for n ≥ 3, Rosser–Schoenfeld, or an elementary bound such as φ(n) ≥ √(n/2)). Check whether N₀ ≤ 5000 for every ring, so that the recorded check over orders ≤ 5000 plus your bound covers all orders. If N₀ > 5000 for some ring, say so and give the exact orders that remain unchecked.
+3. Identify every gap in the argument as it stands in the report (e.g. whether the LP is over the right cone, whether the orbit averaging is justified, whether the dual certificate's rationality is needed, whether the number-field embedding of the moments is fixed consistently).
+4. Write the result as a self-contained proof section (markdown with LaTeX) suitable for inclusion in the report's §4.4, with every constant explicit, followed by a list of what remains unproved, if anything.
+
+Do not stop early; there is no one to ask.

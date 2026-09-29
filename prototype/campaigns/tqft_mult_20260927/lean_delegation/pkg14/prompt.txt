@@ -1,0 +1,18 @@
+You are a Lean 4 / Mathlib development subagent. Task: transport of categorifiability along a based-ring isomorphism, sorry-free. No sorry, axiom, native_decide, implemented_by, unsafe; include ONLY proved statements.
+
+## Environment (fixed; do not change)
+- Lean project (built): $AUTOTQFT_WORK/multiplicity-budget/lean435 (toolchain leanprover/lean4:v4.35.0-rc3; Mathlib at .lake/packages/mathlib; project modules MultiplicityBudget and TrivialRealization are built; 'import TrivialRealization' gives FusionRingData.reindex, FusionRealization.reindex, Categorifiable.reindex). READ-ONLY: never run lake build/lake update or write there.
+- Your working directory (the only place you write): $AUTOTQFT_WORK/multiplicity-budget/codex/pkg14
+- Compile with exactly: cd $AUTOTQFT_WORK/multiplicity-budget/lean435 && lake env lean $AUTOTQFT_WORK/multiplicity-budget/codex/pkg14/BasedRingIso.lean   (~/.elan/bin is on PATH). Use lake env lean --stdin for experiments. Grep Mathlib sources for exact names; never guess.
+
+## Context
+$AUTOTQFT_WORK/multiplicity-budget/lean435/MultiplicityBudget.lean: structure FusionRingData ι (fields N : ι → ι → ι → ℕ, unit : ι, dual : ι → ι, and Prop axioms unit_left, unit_right, dual_unit, dual_dual, pairing, assoc, frob_left, frob_right — read lines ~82–142); def Categorifiable. $AUTOTQFT_WORK/multiplicity-budget/lean435/TrivialRealization.lean: FusionRingData.reindex (e : ι ≃ ι') (R) : FusionRingData ι' with N a b c := R.N (e.symm a) (e.symm b) (e.symm c), unit := e R.unit, dual a := e (R.dual (e.symm a)); Categorifiable.reindex.
+
+## Deliverable: file BasedRingIso.lean (import TrivialRealization; namespace AutoTQFT)
+1. structure FusionRingData.IsIso (R : FusionRingData ι) (R' : FusionRingData ι') (e : ι ≃ ι') : Prop with fields: map_N : ∀ a b c, R'.N (e a) (e b) (e c) = R.N a b c; map_unit : e R.unit = R'.unit; map_dual : ∀ a, e (R.dual a) = R'.dual (e a). (A based-ring isomorphism with duality: a basis bijection under which the structure constants, unit and duality agree.)
+2. theorem FusionRingData.ext' : if two FusionRingData ι have the same N, unit and dual then they are equal (structure eta / cases; the Prop fields are proof-irrelevant). Name it FusionRingData.ext_of_data or similar.
+3. theorem FusionRingData.IsIso.reindex_eq (h : R.IsIso R' e) : R.reindex e = R' (apply 2 with funext; use e.symm_apply_apply / e.apply_symm_apply).
+4. theorem Categorifiable.of_isIso (h : R.IsIso R' e) : Categorifiable R → Categorifiable R' := by rw [← h.reindex_eq]; exact Categorifiable.reindex e   — and the converse Categorifiable.of_isIso_symm via the inverse isomorphism (prove IsIso.symm : R.IsIso R' e → R'.IsIso R e.symm), giving theorem Categorifiable.iff_of_isIso (h : R.IsIso R' e) : Categorifiable R ↔ Categorifiable R'.
+5. Also IsIso.refl (R.IsIso R (Equiv.refl ι)) and IsIso.trans.
+6. Append #print axioms for every proved declaration (expected [propext, Classical.choice, Quot.sound] or fewer); out.md with statements proved, Mathlib declarations used, full compile output.
+Work until done. Do not stop early; do not ask questions. Do not modify any file outside your working directory.

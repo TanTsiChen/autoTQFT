@@ -1,0 +1,50 @@
+You are a Lean 4 / Mathlib development subagent. Task: show that a newly defined structure is satisfiable by constructing one concrete instance, sorry-free (no `sorry`, `axiom`, `native_decide`, `implemented_by`, `unsafe`).
+
+## Environment (fixed; do not change)
+- Lean project (built): $AUTOTQFT_WORK/multiplicity-budget/lean435  (toolchain leanprover/lean4:v4.35.0-rc3; Mathlib at .lake/packages/mathlib; the project library `MultiplicityBudget` is built, so `import MultiplicityBudget` works). Treat that directory as READ-ONLY. Never run `lake build`/`lake update` or write inside it.
+- Your working directory (the only place you write): $AUTOTQFT_WORK/multiplicity-budget/codex/pkg1ex
+- Compile with exactly:
+  cd $AUTOTQFT_WORK/multiplicity-budget/lean435 && lake env lean $AUTOTQFT_WORK/multiplicity-budget/codex/pkg1ex/TrivialRealization.lean
+  (`~/.elan/bin` is on PATH.) Use `lake env lean --stdin` there for experiments. Grep Mathlib sources under lean435/.lake/packages/mathlib/Mathlib for exact names; never guess a declaration name without checking it exists in this checkout.
+
+## Context
+Read $AUTOTQFT_WORK/multiplicity-budget/lean435/MultiplicityBudget.lean: the structure `AutoTQFT.FusionRingData ι` (its fields, near line 82–142) and, in `section CategoricalWitness` (search for `structure FusionRealization`), the structure `AutoTQFT.FusionRealization R`:
+```lean
+structure FusionRealization {ι : Type} [Fintype ι] [DecidableEq ι] (R : FusionRingData ι) where
+  C : Type 1
+  [cat : Category.{0} C]
+  [abelian : Abelian C]
+  [biproducts : HasFiniteBiproducts C]
+  [linear : Linear ℂ C]
+  [monoidal : MonoidalCategory C]
+  [monoidalPreadditive : MonoidalPreadditive C]
+  [monoidalLinear : MonoidalLinear ℂ C]
+  [rigid : RigidCategory C]
+  [finiteDimensional : ∀ X Y : C, FiniteDimensional ℂ (X ⟶ Y)]
+  S : ι → C
+  simple : ∀ i, Simple (S i)
+  separates : ∀ i j, Nonempty (S i ≅ S j) → i = j
+  decomp : ∀ X : C, ∃ m : ι → ℕ, Nonempty (X ≅ ⨁ fun p : (Σ i, Fin (m i)) => S p.1)
+  unit_iso : Nonempty (S R.unit ≅ 𝟙_ C)
+  dual_iso : ∀ i, Nonempty (S (R.dual i) ≅ (S i)ᘁ)
+  mult : ∀ i j k, R.N i j k = Module.finrank ℂ (S k ⟶ S i ⊗ S j)
+```
+and `def Categorifiable R : Prop := Nonempty (FusionRealization R)`.
+
+## Deliverables (file TrivialRealization.lean, `import MultiplicityBudget`, namespace AutoTQFT)
+1. `def trivialRing : FusionRingData Unit` — the rank-one fusion ring (`N _ _ _ = 1`, unit `()`, dual `id`), with all axioms of `FusionRingData` proved.
+2. `theorem trivialRing_categorifiable : Categorifiable trivialRing`, witnessed by `C := FGModuleCat.{0} ℂ` and `S _ := FGModuleCat.of ℂ ℂ` (i.e. Vec_ℂ with its one simple object). Expected ingredients, all to be checked in this Mathlib:
+   - instances on `FGModuleCat ℂ`: `Abelian` (Algebra/Category/FGModuleCat/Abelian.lean), `Linear ℂ`, `MonoidalCategory`, `SymmetricCategory`/`BraidedCategory`, `RightRigidCategory` (Algebra/Category/FGModuleCat/Basic.lean), finite-dimensional Hom (`Module.Finite K (V ⟶ W)` instance there);
+   - `HasFiniteBiproducts` from `Abelian.hasFiniteBiproducts` (a theorem, not an instance: pass it explicitly);
+   - `RigidCategory` from right rigidity plus the braiding: look for `rigidCategoryOfRightRigidCategory` / `BraidedCategory.rigidCategoryOfRightRigidCategory` in CategoryTheory/Monoidal/Rigid/Braided.lean, or a `LeftRigidCategory` instance for FGModuleCat;
+   - `MonoidalPreadditive`/`MonoidalLinear` for `FGModuleCat ℂ`: check whether instances exist; if not, derive them from `ModuleCat ℂ` (which has `ModuleCat.monoidalPreadditive`, `ModuleCat.monoidalLinear`) through the fully faithful monoidal `forget₂`, or prove the defining equations directly (they are statements about tensoring with zero/sum/scalar morphisms);
+   - `Simple (FGModuleCat.of ℂ ℂ)`: e.g. via `Algebra/Category/ModuleCat/Simple.lean` (`simple_of_finrank_eq_one`) transported along the fully faithful `forget₂`, or a direct proof that every nonzero endomorphism/mono out of a one-dimensional space is an iso;
+   - `decomp`: every finite-dimensional ℂ-vector space `X` is isomorphic to `⨁ (fun _ : Σ _ : Unit, Fin n => ℂ)` with `n = finrank ℂ X` (`Module.finrank`, `Basis.ofVectorSpace`/`Module.Free.chooseBasis`, `LinearEquiv.toFGModuleCatIso` or `LinearEquiv.toModuleIso`; biproducts in `FGModuleCat` — check how `⨁` is realized there, e.g. via `ObjectProperty.FullSubcategory` limits or `FGModuleCat` biproduct lemmas);
+   - `unit_iso`: `FGModuleCat.of ℂ ℂ ≅ 𝟙_ (FGModuleCat ℂ)` (check how the unit is defined; it may be `rfl`-level or need `FGModuleCat.tensorUnit`-style lemmas);
+   - `dual_iso`: `FGModuleCat.of ℂ ℂ ≅ (FGModuleCat.of ℂ ℂ)ᘁ` where the right dual is `FGModuleCatDual` (the linear dual), via `LinearMap.ringLmapEquivSelf` or `Module.Dual` finrank arguments;
+   - `mult`: `1 = Module.finrank ℂ (of ℂ ℂ ⟶ of ℂ ℂ ⊗ of ℂ ℂ)`, from `finrank` of Hom into a tensor product (`Module.finrank_linearMap`, `Module.finrank_tensorProduct`), or from `finrank_hom_simple_simple`-style Schur lemmas once `of ℂ ℂ ⊗ of ℂ ℂ ≅ of ℂ ℂ` is known (`λ_` or `ρ_`).
+3. Optional, only after 1–2 compile: `def FusionRingData.reindex (e : ι ≃ ι') (R : FusionRingData ι) : FusionRingData ι'` and `theorem Categorifiable.reindex : Categorifiable R → Categorifiable (R.reindex e)` (relabelling invariance; compose `S` with `e.symm`).
+4. `#print axioms AutoTQFT.trivialRing_categorifiable` at the end; expected `[propext, Classical.choice, Quot.sound]`.
+5. `out.md` (plain factual notes): compile output, `#print axioms` output, the Mathlib declarations used, anything you could not do and precisely why (if a single sub-step resists a serious sustained effort, isolate it in one clearly named `sorry` lemma and keep the rest sorry-free; last resort only).
+
+Work until done. Do not stop early; do not ask questions (no one will answer). Do not modify any file outside your working directory.

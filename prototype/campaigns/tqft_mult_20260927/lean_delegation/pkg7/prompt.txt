@@ -1,0 +1,37 @@
+You are a Lean 4 / Mathlib development subagent. Task: construct one concrete instance of a structure to show that its fields are jointly satisfiable by the data of a real fusion category. No `sorry`, `axiom`, `native_decide`, `implemented_by`, `unsafe` in the result.
+
+## Environment (fixed; do not change)
+- Lean project (built): $AUTOTQFT_WORK/multiplicity-budget/lean435  (toolchain leanprover/lean4:v4.35.0-rc3; Mathlib at .lake/packages/mathlib; project module `NearIntegralIndicator` is built). Treat that directory as READ-ONLY: never run `lake build`/`lake update` or write inside it.
+- Your working directory (the only place you write): $AUTOTQFT_WORK/multiplicity-budget/codex/pkg7
+- Compile with exactly:
+  cd $AUTOTQFT_WORK/multiplicity-budget/lean435 && lake env lean $AUTOTQFT_WORK/multiplicity-budget/codex/pkg7/FibonacciIndicator.lean
+  (`~/.elan/bin` is on PATH.) Use `lake env lean --stdin` there for experiments. Grep Mathlib sources under lean435/.lake/packages/mathlib/Mathlib for exact names; never guess a declaration name without checking it exists in this checkout.
+
+## Context
+Read $AUTOTQFT_WORK/multiplicity-budget/lean435/NearIntegralIndicator.lean: the structure `AutoTQFT.NearIntegralIndicatorData` and its docstrings. Its theorem `kappa_eq_N` forces `κ = N`, so instances exist only for `κ = N`. The Fibonacci category is such a case: `K` = the trivial ring (one simple, `N = 1`), `κ = 1`, `ρ = τ` with `d = φ`, `d² = 1 + d`. Its Drinfeld centre is `Fib ⊠ Fib^rev`, with four simples `(a, b)`, `a, b ∈ {1, τ}`:
+
+| Z = (a,b) | twist θ_Z | dim Z | F(Z) = a ⊗ b | [F(Z):1] | [F(Z):τ] |
+|---|---|---|---|---|---|
+| (1,1) | 1 | 1 | 1 | 1 | 0 |
+| (1,τ) | ζ⁻² | φ | τ | 0 | 1 |
+| (τ,1) | ζ²  | φ | τ | 0 | 1 |
+| (τ,τ) | 1 | φ² | 1 ⊕ τ | 1 | 1 |
+
+where ζ is a primitive 5th root of unity (θ_τ = e^{4πi/5} = ζ²; the reversed factor has the inverse twist). The indicator formula `D ν_j(V) = ∑_Z θ_Z^j dim Z [F(Z):V]` with `D = 1 + φ²` gives `ν_j(1) = 1` for all j, `ν_1(τ) = 0` and `ν_2(τ) = 1` (Fibonacci is unitary, τ self-dual). You can check: `D ν_j(τ) = φ (ζ^{-2j} + ζ^{2j}) + φ²`; for j = 1, `ζ² + ζ⁻² = -φ` so this is 0; for j = 2, `ζ⁴ + ζ⁻⁴ = ζ + ζ⁻¹ = φ - 1`, so it is `φ² - φ + φ² = 2φ² - φ = φ + 2 = D` (using `φ² = φ + 1`).
+
+## Deliverable: file FibonacciIndicator.lean (`import NearIntegralIndicator`, namespace AutoTQFT)
+Define `noncomputable def fibonacciIndicatorData : NearIntegralIndicatorData` with:
+- `E := CyclotomicField 5 ℚ` (or any field with a primitive 5th root of unity over ℚ that Mathlib provides; `IsCyclotomicExtension.zeta 5 ℚ E` with `zeta_spec` gives `ζ`), `M := 5`, `hM : Odd 5`;
+- `σ` the Galois automorphism with `σ ζ = ζ ^ 2` (`IsCyclotomicExtension.autEquivPow` with `Polynomial.cyclotomic.irreducible_rat` and `ZMod.unitOfCoprime 2`; find the lemma characterizing its action on ζ), or, if simpler, any `E ≃ₐ[ℚ] E` you can construct with that property;
+- `K := Unit`, `e := ()`, `dK _ := 1`, `N := 1`, `κ := 1`, `d := 1 + ζ + ζ ^ 4` (this is φ = 1 + 2cos(2π/5); prove `d ^ 2 = 1 + 1 * d` from `ζ ^ 5 = 1` and `1 + ζ + ζ² + ζ³ + ζ⁴ = 0`, which follows from primitivity: `IsPrimitiveRoot.geom_sum_eq_zero`);
+- `c := 1`, `s := 5` (`1 + 4 = 1 * 5`), `Squarefree 5` (e.g. `Nat.Prime.squarefree Nat.prime_five` or `by decide`/`norm_num` with the `Nat.squarefree_iff_...` API), `5 ∣ 5`;
+- `Z := Fin 4` (or a 4-element inductive/`Bool × Bool`), `θ := ![1, ζ⁻², ζ², 1]` (use `ζ ^ 3` for `ζ⁻²`), `hθ` from `ζ ^ 5 = 1`;
+- `mK z () := ![1, 0, 0, 1] z`, `mρ z := ![0, 1, 1, 1] z`;
+- `νK j () := 1`, `νρ j := (d * (ζ ^ (3 * j) + ζ ^ (2 * j)) + d ^ 2) / (1 + d ^ 2)` (so that `nsρ` holds by `field_simp`/`ring` after showing `1 + d² ≠ 0`, which follows from `d² = 1 + d` and `CharZero`: `1 + d² = 2 + d`, and `d = -2` would contradict `d² = 1 + d`);
+- `nsK`, `nsρ` by unfolding the finite sums over `Fin 4` (`Fin.sum_univ_four`), then `ring`/`field_simp`;
+- `ν1K`, `ν2K` trivial; `ν1ρ` and `ν2ρ` (choose `νρ 2 = 1`, the left disjunct) by the computations above, reducing everything to the two relations `ζ ^ 5 = 1` and `1 + ζ + ζ ^ 2 + ζ ^ 3 + ζ ^ 4 = 0` (use `linear_combination` with explicit polynomial coefficients; you may first prove `hd : d ^ 2 = 1 + d` and `hcos : ζ ^ 4 + ζ = d - 1`, `ζ ^ 3 + ζ ^ 2 = -d`).
+Then `theorem fibonacci_kappa_eq_N : fibonacciIndicatorData.κ = fibonacciIndicatorData.N := fibonacciIndicatorData.kappa_eq_N` as a sanity check (it should reduce to `1 = 1`), and `example : fibonacciIndicatorData.κ = 1 := rfl`.
+Append `#print axioms AutoTQFT.fibonacciIndicatorData`; expected `[propext, Classical.choice, Quot.sound]`.
+Write `out.md` (plain factual notes): compile output, `#print axioms`, Mathlib declarations used, any deviation and why (a single isolated `sorry` is a last resort only).
+
+Work until done. Do not stop early; do not ask questions (no one will answer). Do not modify any file outside your working directory.

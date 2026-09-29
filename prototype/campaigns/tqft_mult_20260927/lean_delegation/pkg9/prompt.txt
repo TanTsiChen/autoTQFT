@@ -1,0 +1,20 @@
+You are a Lean 4 / Mathlib development subagent. Task: fusion subrings of a fusion ring, sorry-free, plus (stretch) closure of categorifiability under fusion subrings. No sorry, axiom, native_decide, implemented_by, unsafe in the delivered file; include ONLY statements you have proved.
+
+## Environment (fixed; do not change)
+- Lean project (built): $AUTOTQFT_WORK/multiplicity-budget/lean435 (toolchain leanprover/lean4:v4.35.0-rc3; Mathlib at .lake/packages/mathlib; project module MultiplicityBudget is built, so 'import MultiplicityBudget' works). READ-ONLY: never run lake build/lake update or write there.
+- Your working directory (the only place you write): $AUTOTQFT_WORK/multiplicity-budget/codex/pkg9
+- Compile with exactly: cd $AUTOTQFT_WORK/multiplicity-budget/lean435 && lake env lean $AUTOTQFT_WORK/multiplicity-budget/codex/pkg9/FusionSubring.lean   (~/.elan/bin is on PATH). Use lake env lean --stdin there for experiments. Grep Mathlib sources for exact names; never guess.
+
+## Context
+Read $AUTOTQFT_WORK/multiplicity-budget/lean435/MultiplicityBudget.lean: structure AutoTQFT.FusionRingData ι (fields N, unit, dual, unit_left, unit_right, dual_unit, dual_dual, pairing, assoc, frob_left, frob_right; lines ~82–142), FusionRingData.dual_anti_mult, and section CategoricalWitness (structure FusionRealization, def Categorifiable). Also $AUTOTQFT_WORK/multiplicity-budget/lean435/TrivialRealization.lean for the style of FusionRingData constructions (FusionRingData.reindex) and of FusionRealization constructions.
+
+## Deliverable: file FusionSubring.lean (import MultiplicityBudget; namespace AutoTQFT)
+1. structure FusionRingData.IsSubring (R : FusionRingData ι) (P : ι → Prop) : Prop with fields: unit_mem : P R.unit; dual_mem : ∀ i, P i → P (R.dual i); mul_mem : ∀ i j k, P i → P j → R.N i j k ≠ 0 → P k. (This is a fusion subring: a subset of the basis containing the unit, closed under duality and under fusion.)
+2. def FusionRingData.sub (R) {P} [DecidablePred P] (h : R.IsSubring P) : FusionRingData {i // P i} with N a b c := R.N a b c, unit := ⟨R.unit, h.unit_mem⟩, dual a := ⟨R.dual a, h.dual_mem _ a.2⟩. Prove all axioms. The associativity axiom sums over the subtype; use mul_mem to show that the terms of R.assoc with an index outside P vanish (Finset.sum_subtype / Finset.sum_bij / Fintype.sum_subtype-style lemmas, or Finset.sum_filter and Finset.sum_congr; check exact names). frob_left/frob_right and pairing restrict directly (state what you use).
+3. theorem FusionRingData.sub_N (h) (a b c : {i // P i}) : (R.sub h).N a b c = R.N a b c := rfl (or by simp) — and any small API you need.
+4. Examples: the whole ring is a subring (P := fun _ => True) and the trivial subring (P := (· = R.unit)); prove IsSubring for both (the second needs unit_left/unit_right/dual_unit).
+5. Stretch (only if it compiles sorry-free; otherwise omit and document): theorem Categorifiable.sub : Categorifiable R → R.IsSubring P → Categorifiable (R.sub h). Idea: given E : FusionRealization R, take the full subcategory of E.C on objects isomorphic to a biproduct of E.S i with i ∈ P (Mathlib: CategoryTheory.ObjectProperty.FullSubcategory, and the monoidal/rigid instances for full subcategories in CategoryTheory/Monoidal/Subcategory.lean: ObjectProperty.IsMonoidal etc.; check what exists for Abelian/HasFiniteBiproducts/Linear on full subcategories, e.g. CategoryTheory/Preadditive/... and CategoryTheory/Abelian/... ; if an Abelian instance for the required full subcategory is not available and not provable in reasonable time, stop and document exactly what is missing). Do not include a partial categorical construction with sorry.
+6. Append #print axioms for every proved theorem; expected [propext, Classical.choice, Quot.sound].
+7. out.md (plain factual notes): statements proved; statements attempted and not proved, with the precise blocker; Mathlib declarations used; full compile output.
+
+Work until done. Do not stop early; do not ask questions (no one will answer). Do not modify any file outside your working directory.

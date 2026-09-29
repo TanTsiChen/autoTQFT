@@ -1994,3 +1994,72 @@ This improves practical method access and reuses one data owner; it is not
 physical contraction or whole P1-R completion. Conclude this unit without a
 new fixed-family constructor or automatic double sweep. Deliver it with the
 method-research consumer; independent receiving and joint release remain open.
+
+## Shared tensor recoupling reaches confined research — 2026-09-28
+
+Implementation `28b9a501` extracts existing tensor-tree mathematics from the
+family constructor into `completion.tensor_basis`. Constructors retain their
+module/cyclicity premises, encoding and complete-spec assembly. The existing
+Python helper freezes this same pure source; `tensor_basis()` loads it only
+when requested, and later reuse keeps the recorded helper. No new permission,
+plugin registry, proof protocol or constructor catalogue is added.
+
+The benefit is mathematical reuse and clear ownership: Python research need
+not reimplement tree changes after obtaining splitting maps. Independent Julia
+research methods remain. The alternative near-group braiding-obstruction
+question already has its theorem and executable controls; another known-family
+sweep is not selected. This kernel covers supplied finite-dimensional tensor
+bases, not arbitrary-N completion or all nonintegral categories. Returned data
+are untrusted, and the exact verifier remains independent. Full vector
+equations are the default; cyclic evaluation needs its separate premises.
+
+Qualification:
+
+- Eight complete old/new constructor outputs and progress sequences agree:
+  dihedral scalar, A4 injection/projection gauges, A4 nontrivial-associator
+  N/F, both S4 constructions, S3 double and cyclic-twisted A4 double, including
+  selected construction/basis metadata. Differential **19.21 s**,
+  maximum RSS **172,621,824 bytes**, zero swaps.
+- **21 focused method/advertisement controls** pass, including sparse/dense
+  fusion, all zero/multiplicity coordinates, confinement and reuse with current
+  helper access unavailable. Full basis-change adverse controls still check
+  non-pivot rows and reject dependent bases. A whole-identifier review catches
+  and repairs one stale function-reference consumer in the independent
+  Reynolds control; its full matrix, noncyclic, complex-gauge, grading and
+  constructor comparisons pass. That follow-through changes no production math.
+- A confined method discards the parent F/R, checks the recorded group and
+  graded-module laws and all **497 N** against channel dimensions, then
+  reconstructs **62,317 F /539 R** of the original **rank-14
+  /maximum-multiplicity-2 D(A4)** exactly from its injection bases. All complete
+  data match the original. It uses full vector equations, not an unproved cyclic shortcut.
+  Fresh complete N/F/R verification, including the complete splitting-basis
+  premises and requested hexagons, returns **PROVED**.
+- Scaling one nonunit multiplicity-two self-R block preserves invertibility
+  but gives **DISPROVED** at a hexagon, exposed by ordinary feedback. Actual
+  category export, prepared lattice task and lattice-worker matrix reads pass
+  with subprocess creation forbidden. Unknown identity and unsupported physical
+  interpretation remain unchanged; all **seven original files** are preserved.
+
+Method executions take **182.402 /180.277 s**; full positive/negative validation
+and retention **39.299 /38.409 s**. Whole worker study **451.33 s**, maximum
+RSS **2,865,266,688 bytes**, zero swaps. Internal group/module, associator-row
+and braiding-pair progress reaches its complete denominators. These full-vector
+costs are not those of the unchanged optimized constructor, and no acceleration,
+new category, full G0/G1, live-model study or independent receiving is claimed.
+
+`WORK/theory-tensor-basis.TE72fbzj` retains **33 MiB** of methods, fresh
+positive/negative proofs, consumer evidence, drivers and logs. Its worker and
+observer are closed. After clean-tree/process/open-file checks the temporary
+**93-MiB** checkout is removed, recoverable at `28b9a501`; baseline source
+comes from Git `e588db51`. Temporary task/input staging is cleaned; shared
+environments and original categories remain unchanged.
+The Python environment remains `WORK/theory-ring-automorphism.rK3DtN/environment`;
+native receipts retain their configured runtime observation. No environment copy
+or new dependency is introduced.
+
+Net executable change is **+1 source /114 lines**, now **450 /212,221**.
+This is useful modularization, not physical contraction or whole P1-R closure:
+the joint **150-file /92,221-line** gap and actual receiving remain open.
+Receive kernel, constructor consumers, helper lifecycle, instructions and
+controls coherently. Conclude this unit without an automatic larger-double
+sweep or optional-kernel tuning queue.

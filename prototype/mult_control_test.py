@@ -327,7 +327,7 @@ def reynolds_controls():
             for g in range(len(inverses)):
                 t += inverse_target[g]*seed*source[g]
             t = t*(field.one/field(len(inverses)))
-            if not t.to_dok() or (basis and REP.DM.hstack(*map(REP._column,basis+[t])).rank() == len(basis)):
+            if not t.to_dok() or (basis and REP.DM.hstack(*map(REP.TENSOR.column,basis+[t])).rank() == len(basis)):
                 continue
             if inner is not None:
                 def product_inner(a,b):

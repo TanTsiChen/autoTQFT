@@ -140,6 +140,17 @@ history and run summaries consume the ledger; a preparation/ingestion failure
 remains an accounted nonresult. Complete category proofs keep their separate
 exact-verification and immutable-evidence boundary.
 
+`completion.tensor_basis` owns exact tensor-tree recoupling, full basis changes
+and sparse Kronecker coordinates for the finite-dimensional representation
+constructors. The existing confined Python helper freezes that same pure
+module's source at method definition and loads it only when requested. This
+shares mathematics, not runtime repository access or verifier authority.
+Constructor-specific module/cyclicity premises, exact-literal encoding and
+complete-spec assembly stay with their caller. The independent exact verifier
+does not use this candidate-generation kernel. This selected vector-space
+realization is not arbitrary-N completion or a method for every nonintegral
+fusion category.
+
 Retained method inputs keep recorded mathematics distinct from proof authority.
 `evidence.finite_symmetry.construction_splitting_basis` projects existing
 construction data for fresh verification and research; it does not construct

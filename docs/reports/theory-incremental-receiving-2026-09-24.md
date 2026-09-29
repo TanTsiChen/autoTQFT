@@ -3105,7 +3105,7 @@ shared main **`5013dbf9`**, received at **`14554e29`**, as its ancestor. It incl
 `f802ef82`, the cyclic-twisted graded-basis consumer `c8ce7f29`, and the scalar
 native-deadline repair, documentation clarification `0d3c75e1` and combined
 storage/confinement consumer qualification described above. Current source
-**`8f4bdd54`** also includes the worker-admission and fresh-reference-output
+**`28b9a501`** also includes the worker-admission and fresh-reference-output
 repairs, the corrected fusion-stabilizer premise, qualification-only exhaustive
 N reference, and [single primary N owner across identity and refinement](p1r-release-target-review-2026-09-21.md#one-primary-n-owner-across-identity-and-refinement--2026-09-28).
 The later completed-unit publication repair preserves each finished method
@@ -3121,6 +3121,15 @@ proof predicates. Full D(A4) R reconstruction, positive/negative verification,
 typed feedback and actual task/worker reads qualify this increment. Receive
 its selector, advertised conventions, skill and focused control together;
 sender qualification is not independent acceptance or a new whole-head gate.
+The following [shared tensor recoupling increment](method-development-loop-2026-09-17.md#shared-tensor-recoupling-reaches-confined-research--2026-09-28)
+moves existing mathematics to one completion owner and freezes that same source
+in the existing method helper. Receive its constructor consumers, helper
+assembly/loading, conventions, skill and controls together. Eight complete
+old/new constructor/progress comparisons and a full original D(A4) F/R method,
+positive/negative proof and actual task/worker reads pass. A qualification-only
+function-reference correction follows the implementation; no production
+predicate or original data changes. This is not a new acceptance path or an
+independent receiving batch.
 The A2 metric/ribbon studies add scoped evidence, not another production
 implementation or receiving prerequisite. Inspect the
 actual theory head and record its resolved commit when receiving:

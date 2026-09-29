@@ -167,8 +167,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **449 executable sources /212,107 lines**, including
-tests, against **300 /120,000**. The outstanding **149-file /92,107-line** gap has no
+The current census is **450 executable sources /212,221 lines**, including
+tests, against **300 /120,000**. The outstanding **150-file /92,221-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;
@@ -184,6 +184,13 @@ The [recorded-module input extension](docs/reports/method-development-loop-2026-
 lets confined methods select existing group/module data through the same reader
 used by stacking. Complete D(A4) R reconstruction, fresh verification, adverse
 feedback and actual task/worker reads pass; no new constructor or proof authority.
+The [shared tensor recoupling kernel](docs/reports/method-development-loop-2026-09-17.md#shared-tensor-recoupling-reaches-confined-research--2026-09-28)
+serves constructors and the existing confined Python helper. Eight complete
+constructor/progress comparisons and original D(A4) full F/R reconstruction,
+fresh positive/negative proof and actual task/worker reads pass. This improves
+mathematical reuse and ownership without a new verifier or general-completion
+claim. Its one added source and net 114 lines are not physical contraction;
+independent receiving remains due.
 The [remaining structural units](docs/design/theory-development-execution-plan.md#remaining-structural-work-units)
 now separate concrete repairs, connected receiving, residual mathematical
 responsibilities and joint scale decisions. The first

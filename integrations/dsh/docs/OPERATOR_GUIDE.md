@@ -243,6 +243,8 @@ an `autotqft-dsh-allocation@v1` split between deterministic and
 model-selected proposals. `--method-roots a:b` names earlier run roots whose
 untrusted generated methods the `method-development` program may list, inspect
 and apply, or use as explicit predecessors of changed local methods.
+It also permits explicitly selected original report data as method inputs or
+supplied matrix witnesses; the linked method guide defines the common selector.
 A run uses `run_method` for its own methods; repeated inputs are allowed.
 Historical outcomes are feedback, not method certification; every reused category
 is validated again. Explicit withdrawal blocks unchanged application, not
@@ -407,7 +409,7 @@ Exit code 0 means every program passed.
 | `AUTOTQFT_CODEX_BASE_URL`, `OPENAI_API_KEY`, `AUTOTQFT_CODEX_MODEL` | env.local | route `relay-openai` (Responses protocol at the base URL) |
 | `AUTOTQFT_DSH_ROUTE`, `AUTOTQFT_DSH_MODEL`, `AUTOTQFT_DSH_EFFORT` | operator (or launcher flags) | selected route, model, reasoning effort |
 | `AUTOTQFT_RETAINED_ROOTS` | operator (`--retained-roots`) | path-separated original retained roots for parent-consuming programs, including stacking and gauging |
-| `AUTOTQFT_METHOD_ROOTS` | operator (`--method-roots`) | colon-separated earlier run roots whose untrusted method source may be inspected or reused; no additional method/version quota |
+| `AUTOTQFT_METHOD_ROOTS` | operator (`--method-roots`) | colon-separated earlier run roots for untrusted method inspection/reuse and explicitly selected original report inputs; no additional method/version quota |
 | `AUTOTQFT_METHOD_EXECUTION` | category research launch owner; local environment | Optional JSON with `backends`, `seconds`, `memory_bytes`, `output_bytes`, optionally `max_literal_degree` and `max_literal_bits`; explicit Python/Julia allocation and exact-input bounds. See the [method launch contract](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research) for defaults and scope. No shared diagnostic default, source-writing, network or child-process expansion. Destination reuse needs its own grant. |
 | `AUTOTQFT_IDENTITY_WALL_SECONDS` | operator (`--identity-budget`) | declared identity wall budget |
 | `AUTOTQFT_OPERATOR_ROOTS`, `AUTOTQFT_OPERATOR_BRIEFS`, `AUTOTQFT_OPERATOR_POLICIES` | operator (`--operator-roots`, `--operator-briefs`, `--operator-policies`) | colon-separated directories the operator surface scans; optional brief and numerical-policy catalogues |

@@ -30,7 +30,7 @@ from autotqft.search.presented import FUSION, BRAIDED
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.search.programs.retained import retained_roots
 from autotqft.search.programs import validate as VALIDATE
-from autotqft.search.programs.method_development import candidate_outcome
+from autotqft.search.programs.method_development import candidate_outcome, PRIOR_REPORT_SELECTION
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
 
@@ -63,11 +63,11 @@ _PRESENTATIONS = {FUSION.PRESENTATION_PROFILE: FUSION,
 REPORT_PROFILE = "untrusted-research-report"
 _INPUT_FILES_SCHEMA = {
     "type": "object", "additionalProperties": {"oneOf": [
-        {"type": "string", "minLength": 1},
+        {"type": "string", "minLength": 1}, PRIOR_REPORT_SELECTION,
         {"type": "object", "additionalProperties": False, "required": ["result_id", "component"],
          "properties": {"result_id": {"type": "string", "minLength": 1},
                         "component": {"const": "representation_data"}}}]},
-    "description": "Optional flat JSON filename -> retained result/receipt ID or this run's research-report experiment path. A retained input is {spec, optional splitting_basis/coefficient_coordinates/near_group_source}; a report keeps its JSON shape. To read recorded group/module/fusion-basis data separately, use {result_id: ID, component: 'representation_data'}. Missing data are not reconstructed. Auxiliary and construction inputs are untrusted, not inherited proof. Files are copied read-only into confinement, shared by this call's slots; no arbitrary host path is accepted.",
+    "description": "Optional flat JSON filename -> retained result/receipt ID, this run's research-report experiment path, or {method_root, report_path} for an authorized prior report. A retained input is {spec, optional splitting_basis/coefficient_coordinates/near_group_source}; a report keeps its original JSON shape and bytes. To read recorded group/module/fusion-basis data separately, use {result_id: ID, component: 'representation_data'}. Missing data are not reconstructed. Auxiliary and construction inputs are untrusted, not inherited proof. Files are copied read-only into confinement, shared by this call's slots; no arbitrary host path is accepted.",
 }
 
 # Experiment classifications written by run_method / apply_method. Only
@@ -119,7 +119,7 @@ STATEMENT_SCHEMA = {
 
 CONVENTIONS = {
     "tensor_basis": "Python methods may call autotqft_method_kit.tensor_basis() to load the version's frozen shared exact recoupling module (SymPy, no repository access). recouple(labels, dimensions, maps, fusion, field, encode=..., braid=None, projections=False, associator=None, cyclic_evaluation=False, observe=None) returns complete nonunit (F,R) tables including zeros. labels[0] is the strict unit; maps[(a,b,c)] contains ordered DomainMatrix injections V_c -> V_a tensor V_b (or reverse projections); fusion[(a,b,c)] is N_ab^c. All matrices use one exact field, left tensor index first. braid(a,b) is the full V_a tensor V_b -> V_b tensor V_a operator; omit it for NF. associator(a,b,c) is the ambient associator, not its inverse. encode converts a field value to a canonical exact literal. Full vector equations are the default; cyclic_evaluation requires separately checked intertwining/cyclicity premises and is not a verifier shortcut. observe(phase, completed, total) can emit internal progress. basis_change(right,left), kronecker(a,b) and column(matrix) are also available. Supplied representations, bases and these calculations are untrusted: assemble a complete spec and use ordinary fresh verification.",
-    "input_files": "Keep parameters small. run_method/apply_method input_files maps names such as parent.json and algebra.json to a retained result/receipt ID from the authorized canon, or this run's research-report experiment path. A retained input has spec plus recorded splitting_basis, coefficient_coordinates and near_group_source, using the same shape as a complete method output. Full results also supply an existing construction splitting basis when the original proof supplied neither basis nor near-group source; no modules or missing basis are reconstructed. Proof-only roots expose only their recorded inputs. Read value['spec'] for category data; return the whole value only if its mathematical inputs still apply. Auxiliary values are untrusted, not certified facts: a basis may never have been checked or may have led to generic verification. The original proof and its input selection remain unchanged. Reports keep their own JSON shape and remain untrusted. Every new category output is verified afresh, including all auxiliary premises; neither a parent proof nor a report certifies a method. IDs and report selections remain provenance, not source locks. Files are scoped copies, not host filesystem permission. Do not supply externally informed material to a source-blind run.",
+    "input_files": "Keep parameters small. run_method/apply_method input_files maps names such as parent.json and algebra.json to a retained result/receipt ID from the authorized canon, this run's research-report experiment path, or {method_root, report_path} for an authorized prior report listed by read_method. A retained input has spec plus recorded splitting_basis, coefficient_coordinates and near_group_source, using the same shape as a complete method output. Full results also supply an existing construction splitting basis when the original proof supplied neither basis nor near-group source; no modules or missing basis are reconstructed. Proof-only roots expose only their recorded inputs. Read value['spec'] for category data; return the whole value only if its mathematical inputs still apply. Auxiliary values are untrusted, not certified facts: a basis may never have been checked or may have led to generic verification. The original proof and its input selection remain unchanged. Reports keep their own JSON shape and remain untrusted. Every new category output is verified afresh, including all auxiliary premises; neither a parent proof nor a report certifies a method. IDs and report selections remain provenance, not source locks. Files are scoped copies, not host filesystem permission. Do not supply externally informed material to a source-blind run.",
     "representation_data": "To use a retained construction's group, simple modules and fusion bases, select input_files={'modules.json': {'result_id': ID, 'component': 'representation_data'}}. The separate file contains that recorded object unchanged, including exact action/grading/metric coordinates where present. The ordinary ID selector still returns only spec and proof auxiliary inputs. This never reconstructs missing data or infers an ordinary representation for a twisted construction or proof-only root. Recorded modules are untrusted research inputs: they do not establish a categorical symmetry action, compatible unitarity, physical qualification or a new output's validity. Check the construction's conventions and scope, and return complete spec with only the applicable verifier auxiliary inputs, not representation_data, for fresh exact validation.",
     "research_scope": (
         "Separate a search restriction from a theorem excluding categories. "
@@ -159,7 +159,10 @@ def _write_json(path, document):
 
 
 def _read_json(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    document = json.loads(path.read_text(encoding="utf-8"))
+    if type(document) is not dict:
+        raise ValueError("method statement or ledger must be an object")
+    return document
 
 
 def _scrub(value):
@@ -222,7 +225,7 @@ def _origin():
         "allowed_information": [
             "the program-method-development skill", "this program's describe output",
             "worker tool results returned in this session", "the proposer's own prior knowledge",
-            "explicitly selected allowed retained presentations and this run's untrusted research reports"],
+            "explicitly selected allowed retained presentations and local or authorized prior untrusted research reports"],
         "external_records_supplied": False,
         "route": os.environ.get("AUTOTQFT_DSH_ROUTE"), "model": os.environ.get("AUTOTQFT_DSH_MODEL"),
         "reasoning_effort": os.environ.get("AUTOTQFT_DSH_EFFORT"),
@@ -498,7 +501,7 @@ def describe(params, worker, program):
             "intended_benefit": "the scientific construction or proof question this method addresses; known controls and unresolved identity remain useful",
             "max_rank": 8,
         },
-        "selected_equivalence": "compare_matrix selects two presentation_ids: complete positive matrix candidate_record_ids from this run (including different programs), or original verification receipt_ids from permitted retained proof roots (complete_proof_only=true in list_retained). A RESULT summary cannot replace missing proof dependencies. Select an explicit categorical_profile (fusion_category for NF or braided_fusion_category for NFR), and a total seconds budget. Fresh validation remains with each producer; comparison reads original complete proofs in place, never copies or reverifies parents, decides one C7 pair and checks its certificate. Optional supplied_witness is the complete object or the path of a research-report experiment in this run containing that object; use generated reports to avoid transcribing large exact matrices. The object names target_presentation_id, a complete target_to_source_labels bijection and every invertible target_basis_gauge block including unit channels, with exact literals. This route checks all F/R equations without map enumeration or gauge solving; a failed witness is unresolved, never DISTINCT. Without a witness the existing bounded exact search applies. EQUIVALENT/DISTINCT concerns only the selected profile and pair, not permanent category identity, global partition or novelty. Every attempt and total cost stays in matrix_comparisons; method feedback includes comparisons touching that method's candidates.",
+"selected_equivalence": "compare_matrix selects two presentation_ids: complete positive matrix candidate_record_ids from this run (including different programs), or original verification receipt_ids from permitted retained proof roots (complete_proof_only=true in list_retained). A RESULT summary cannot replace missing proof dependencies. Select an explicit categorical_profile (fusion_category for NF or braided_fusion_category for NFR), and a total seconds budget. Fresh validation remains with each producer; comparison reads original complete proofs in place, never copies or reverifies parents, decides one C7 pair and checks its certificate. Optional supplied_witness is the complete object, a local research-report experiment path, or {method_root, report_path} for an authorized prior report containing that object; use generated reports to avoid transcribing large exact matrices. The object names target_presentation_id, a complete target_to_source_labels bijection and every invertible target_basis_gauge block including unit channels, with exact literals. This route checks all F/R equations without map enumeration or gauge solving; a failed witness is unresolved, never DISTINCT. Select the same original proof twice for a tensor autoequivalence: its supplied witness is fully checked, not accepted by parent equality. Without a witness, identical complete subjects need no algebra; otherwise the existing bounded exact search applies. EQUIVALENT/DISTINCT concerns only the selected profile and pair, not permanent category identity, global partition or novelty. Every attempt and total cost stays in matrix_comparisons; method feedback includes comparisons touching that method's candidates.",
         "selected_partition": "feedback optionally accepts selected_partition with distinct candidate_record_ids from the reported method/version and an explicit categorical_profile. It reads every selected original complete matrix proof and terminal scoped comparison, then returns COMPLETE or PAIR_REQUIRED with next_pair. Equivalence paths and identical complete presentations avoid unnecessary pair solves. Optional identity_method=near_group_source is fusion-only: distinct representatives must carry canonical source/F theorem proofs on the same finite abelian group; finite full source orbits then supply theorem facts without reconstruction or a C7 solve. It is not a fallback for missing premises; automorphism costs depend on the group. Only the explicit finite selection is partitioned; all experiment outcomes and pair costs remain visible. No global identity, family coverage or novelty follows.",
         "authorized_method_roots": [r.name for r in _method_roots(worker)],
         "how": "Read the skill. Propose one method with a complete statement and source, run it on in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, or reuse an authorized method as untrusted source. Verify each category output; historical outcomes are feedback, not method certification. Unresolved identity stays explicit. Never self-approve validity, novelty or release.",
@@ -791,6 +794,31 @@ def read_report(root, record):
     return raw, payload
 
 
+def read_selected_report(worker, selection):
+    """Resolve a local or authorized prior report for method and witness inputs."""
+    root, ledger = worker.run_root, worker.ledger
+    try:
+        if type(selection) is dict:
+            if (set(selection) != {"method_root", "report_path"} or
+                    any(type(value) is not str or not value for value in selection.values())):
+                raise ValueError("select method_root and report_path")
+            roots = [r for r in _method_roots(worker) if r.name == selection["method_root"]]
+            if len(roots) != 1:
+                raise ValueError("report root must name exactly one authorized different run")
+            root = roots[0]
+            ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
+            selection = selection["report_path"]
+        if type(selection) is not str or not selection:
+            raise ValueError("select a recorded research-report experiment path")
+        reports = [row for row in ledger["method_development"]["experiments"]
+                   if row["path"] == selection and row["classification"] == "research_report"]
+        if len(reports) != 1:
+            raise ValueError("selection must name exactly one recorded research report")
+        return read_report(root, reports[0])
+    except (OSError, TypeError, ValueError, KeyError, RecursionError) as exc:
+        _refuse("invalid_request", "selected report unavailable: " + type(exc).__name__)
+
+
 def _input_files(worker, selection):
     """Resolve explicit data selections through existing owners, never host paths."""
     if (type(selection) is not dict or any(
@@ -799,38 +827,37 @@ def _input_files(worker, selection):
         _refuse("invalid_request", "input_files needs nonreserved flat JSON filenames")
     if len({name.casefold() for name in selection}) != len(selection):
         _refuse("invalid_request", "input_files names must be distinct on case-insensitive filesystems")
-    requested = {}
+    reports = {row["path"] for row in (worker.ledger.get("method_development") or {}).get("experiments", [])
+               if row["classification"] == "research_report"}
+    requested, files = {}, {}
     for name, value in selection.items():
-        if type(value) is str and value:
+        if (type(value) is str and value in reports) or (type(value) is dict and "method_root" in value):
+            files[name] = read_selected_report(worker, value)[0]
+        elif type(value) is str and value:
             requested[name] = (value, None)
         elif (type(value) is dict and set(value) == {"result_id", "component"} and
               type(value["result_id"]) is str and value["result_id"] and
               value["component"] == "representation_data"):
             requested[name] = (value["result_id"], "representation_data")
         else:
-            _refuse("invalid_request", "select a retained ID, this run's report, or {result_id, component: 'representation_data'}")
-    reports = {row["path"]: row for row in _state(worker)["experiments"]
-               if row["classification"] == "research_report"}
-    result_ids = {key for key, component in requested.values() if component or key not in reports}
+            _refuse("invalid_request", "select a retained ID, a local/prior report, or {result_id, component: 'representation_data'}")
+    result_ids = {key for key, _component in requested.values()}
     parents = {row["result_id"]: row for row in retained_roots(
         worker, result_ids=result_ids,
-        include_mathematical_inputs=any(not component and key not in reports for key, component in requested.values()),
+        include_mathematical_inputs=any(not component for _, component in requested.values()),
         include_representation=any(component for _, component in requested.values()))} if result_ids else {}
     if result_ids - parents.keys():
-        _refuse("invalid_request", "input_files selects unavailable complete evidence or a report not produced in this run")
+        _refuse("invalid_request", "input_files selects unavailable complete evidence or an unselected report")
     if any(component and component not in parents[key] for key, component in requested.values()):
         _refuse("invalid_request", "selected result has no recorded representation_data; no construction is inferred")
-    files = {}
     try:
         for name, (key, component) in requested.items():
             if component:
                 files[name] = CI.canonical_bytes(parents[key][component])
-            elif key in parents:
-                files[name] = CI.canonical_bytes({"spec": parents[key]["spec"], **parents[key]["mathematical_inputs"]})
             else:
-                files[name] = read_report(worker.run_root, reports[key])[0]
+                files[name] = CI.canonical_bytes({"spec": parents[key]["spec"], **parents[key]["mathematical_inputs"]})
     except (OSError, TypeError, ValueError, RecursionError) as exc:
-        _refuse("invalid_request", "selected report is unavailable: " + type(exc).__name__)
+        _refuse("invalid_request", "selected mathematical input unavailable: " + type(exc).__name__)
     return files
 
 

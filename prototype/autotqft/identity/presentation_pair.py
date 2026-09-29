@@ -115,9 +115,10 @@ def validate_exact_presentation_pair(document):
             "exact presentation-pair members are not canonical")
     subject_ids = [row["subject"]["artifact_id"] for row in members]
     parent_ids = [row["parent_receipt_id"] for row in members]
-    if len(set(subject_ids)) != 2 or len(set(parent_ids)) != 2:
+    if ((len(set(subject_ids)) != 2 or len(set(parent_ids)) != 2) and
+            members[0] != members[1]):
         raise PairEquivalenceRejected(
-            "exact presentation pair repeats a subject or parent receipt")
+            "repeated pair endpoints must name the same complete parent proof")
     for row in members:
         if (
                 row["parent_receipt"]["artifact_id"] !=
@@ -146,14 +147,12 @@ def loads_exact_presentation_pair(raw_bytes):
 def build_exact_presentation_pair(
         resolved_family, left_artifact_id, right_artifact_id,
         categorical_profile):
-    """Select two proved parents; unrelated supplied inputs are not premises."""
+    """Select two endpoints, possibly the same proved parent for a self-map."""
     if not isinstance(resolved_family, RECEIPT.SuppliedParents):
         raise PairEquivalenceRejected(
             "pair selection requires checked positive parents")
     if categorical_profile not in _ACCEPTED_PARENT_PROFILES:
         raise PairEquivalenceRejected("unsupported categorical pair profile")
-    if left_artifact_id == right_artifact_id:
-        raise PairEquivalenceRejected("pair selection requires two different supplied parents")
     member_profile = resolved_family.member_proposition_profile
     if member_profile not in _ACCEPTED_PARENT_PROFILES[
             categorical_profile]:
@@ -870,14 +869,17 @@ def _resolve_matrix_pair_parents(pair, artifacts, checked=None):
     if body["member_proposition_profile"] not in _ACCEPTED_PARENT_PROFILES[profile]:
         raise MatrixPairEquivalenceRejected("selected matrix parents do not prove the requested profile")
     parents = []
+    resolve_missing = checked is None
+    if resolve_missing:
+        checked = {}
     for member in body["members"]:
-        if checked is None:
-            parent = _resolve_matrix_parent(member, artifacts, body["member_proposition_profile"])
-        else:
-            parent = checked.get(member["subject"]["artifact_id"])
-            if (parent is None or parent.receipt["body"]["subject"] != member["subject"] or
-                    RECEIPT.document_reference(parent.receipt, primary_only=False) != member["parent_receipt"]):
-                raise MatrixPairEquivalenceRejected("matrix pair changed an already checked selected parent")
+        key = member["subject"]["artifact_id"]
+        if resolve_missing and key not in checked:
+            checked[key] = _resolve_matrix_parent(member, artifacts, body["member_proposition_profile"])
+        parent = checked.get(key)
+        if (parent is None or parent.receipt["body"]["subject"] != member["subject"] or
+                RECEIPT.document_reference(parent.receipt, primary_only=False) != member["parent_receipt"]):
+            raise MatrixPairEquivalenceRejected("matrix pair changed an already checked selected parent")
         if parent.receipt["body"]["proposition_profile"] != body["member_proposition_profile"]:
             raise MatrixPairEquivalenceRejected("matrix parent and pair proposition disagree")
         parents.append(parent)
@@ -940,7 +942,13 @@ def plan_matrix_partition(selected_subjects, pair_records, artifacts):
             if members.get(row["subject"]["artifact_id"]) != {
                     "subject": row["subject"], "parent_receipt": row["parent_receipt"]}:
                 raise MatrixPairEquivalenceRejected("partition pair differs from its selected complete subjects")
-        edges.append((*keys, opened["result"]["outcome"]))
+        if keys in records:
+            raise MatrixPairEquivalenceRejected("partition selection repeats a pair")
+        outcome = opened["result"]["outcome"]
+        if keys[0] != keys[1]:
+            edges.append((*keys, outcome))
+        elif outcome != "EQUIVALENT":
+            raise MatrixPairEquivalenceRejected("a selected presentation cannot be distinct from itself")
         records[keys] = CI.copy_exact(record)
     planned = PARTITION.plan(members, edges)
     return dict(selected_subjects=[members[key] for key in sorted(members)],

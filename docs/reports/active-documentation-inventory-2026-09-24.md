@@ -1919,3 +1919,42 @@ historical-read instruction gap, not all-reference scientific qualification,
 other-owner semantic acceptance, whole P1-R or M3. Receive these instructions
 with their already qualified consumers; do not restart a closed scientific
 case or add a native regression campaign merely to qualify the wording.
+
+## Connected research entry and current handoff — 2026-09-29
+
+Review of the connected candidate `667a9f62` found an agent-facing instruction
+omission: the method runtime skill still restricted report inputs and supplied
+witnesses to the current run, although the shared owner accepts authorized
+prior-report selections. It also omitted the now-qualified original-proof
+self-map route. The program description, design and operator instructions
+already described both capabilities; the free-exploration skill correctly
+delegated to the method skill. The maintained-document search found no second
+active copy of the incorrect same-run-only restriction.
+
+The method skill now names the existing `{method_root, report_path}` selector,
+full recorded path rather than a potentially ambiguous short reference,
+and complete self-map witness checks. It preserves authorization, report
+nonauthority, fresh category proof, scoped identity and failed-witness
+nonresults. This is instruction alignment, not a new execution path, schema,
+method archive or compatibility layer.
+
+Twenty existing method advertisement/input controls pass in **2.820 s**,
+including prior-report selection and refusal before accounting. The fifteen
+DSH profile/skill-mount controls pass, with **0.316 s** reported suite duration.
+The optional standalone skill validator could not start because its PyYAML
+dependency is absent from the configured and default interpreters; frontmatter is
+unchanged and the actual DSH mount controls pass. No dependency was installed
+solely for this prose correction. No live model was run and no new literal
+wording lock was added. The current
+source also reopens original theory reports/comparisons and the complete
+published full-chain episode with writes and backend launch refused; the
+[current candidate record](theory-incremental-receiving-2026-09-24.md#current-candidate-closeout--2026-09-29)
+owns those results and the ordinary integration qualification.
+
+The existing receiving quick start now explicitly selects one current source
+and its connected increments. Status drops the duplicate superseded gate
+chronology, whose original failures and successes remain in dated records.
+The execution plan links this current entry. No full-chain/numerical worktree
+was changed or accepted; all-active shared semantic receiving, joint structure
+and whole P1-A/P1-R remain open. This closes the bounded instruction/handoff
+gap rather than declaring a repository-wide semantic review complete.

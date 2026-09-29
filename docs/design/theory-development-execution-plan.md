@@ -146,9 +146,10 @@ and final scale claim. Concrete high-rank/multiplicity scientific work remains
 eligible under the roadmap; it must not become a substitute for these finite
 release obligations or an automatic continuation of a completed case.
 
-The [fixed-candidate reconciliation](../reports/theory-incremental-receiving-2026-09-24.md#m3-capability-reconciliation)
-maps the existing seven M3 capabilities to implemented owners, actual evidence
-and remaining release boundaries. It does not replace the roadmap or turn
+The [current receiving candidate](../reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start)
+joins the later connected increments to the existing seven-capability M3
+reconciliation, with explicit source, evidence and remaining release boundaries.
+It does not replace the roadmap or turn
 pending independent acceptance into missing scientific algorithms. Full-chain's
 workflow audit draft supplies concrete owner input, not delivered fixes or a
 solution of the joint scale gap; its numerical-role changes remain with the

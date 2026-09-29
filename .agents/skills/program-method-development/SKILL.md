@@ -90,7 +90,10 @@ qualification are separate claims; never self-approve them.
   omit `max_rank` and return a bounded JSON object. Finite numbers are allowed;
   assertions remain untrusted. Do not fabricate a category to carry a report.
 - Keep parameters small. `input_files` maps a flat JSON filename to an
-  authorized retained result/receipt ID or this run's report-experiment path.
+  authorized retained result/receipt ID, this run's report-experiment path,
+  or `{method_root, report_path}` for an authorized prior report. Use the root
+  name and full experiment `path` returned by `read_method`, not its short
+  `reference`: original and reused experiments can share the same reference.
   A retained input uses the complete-output shape: `spec` plus any recorded
   `splitting_basis`, `coefficient_coordinates` and `near_group_source`.
   Full results can also supply their recorded construction basis when the
@@ -156,12 +159,17 @@ candidate occurrences or repeat validity proofs. Read
 `describe.selected_equivalence`: select the explicit fusion or braided profile,
 total `seconds` budget and, when known, a complete exact `supplied_witness`.
 Its `target_presentation_id` selects the original target basis from those IDs.
-Supply the witness object directly, or pass the `path` of this run's
-`research_report` experiment containing that same object. A generated method
-can read selected parents with `input_files` and calculate the full gauge;
-the model need not transcribe its matrices. Only recorded reports in this run
-are selectable, not arbitrary paths. Reports remain untrusted inputs: complete
-parent proofs and exact witness checking are still required.
+Supply the witness object directly, this run's report-experiment `path`, or
+the same authorized `{method_root, report_path}` selection used by `input_files`.
+A generated method can read selected parents and calculate the full gauge;
+the model need not transcribe its matrices. Reading a recorded report does not
+rerun its method or authorize arbitrary host paths. Reports remain untrusted
+inputs: complete parent proofs and exact witness checking are still required.
+The two IDs may select the same original proof to check a tensor
+autoequivalence in its original basis. Supply the complete witness; parent
+self-equality does not validate the requested map. No relabelled category or
+second parent proof is needed. Without a supplied witness, self-comparison
+only establishes the ordinary identity, not a proposed nontrivial symmetry.
 Comparison, feedback and ledger tool responses omit the matrix payload; the
 on-disk ledger retains the actual supplied witness and proof references.
 Witness checking avoids gauge search; a failed witness is unresolved, not

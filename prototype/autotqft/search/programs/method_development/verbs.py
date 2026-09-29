@@ -1032,7 +1032,7 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
                                   reason=(result.get("reason") or "no confined execution backend")[:STDERR_TAIL])
                 elif status == "resource_limit":
                     record.update(classification="resource_stop",
-                                  reason="the execution exceeded its limits (%d s wall, sampled memory/temporary storage or output size)" % seconds)
+                                  reason=(result.get("reason") or "resource limit reported; specific cause unavailable")[:STDERR_TAIL])
                 elif status != "completed" or "output-spec.json" not in files:
                     record.update(classification="implementation_failure",
                                   reason="execution %s (exit %s); backend: %s; stderr tail: %s" % (

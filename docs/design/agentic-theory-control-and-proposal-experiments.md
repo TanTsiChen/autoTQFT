@@ -347,6 +347,13 @@ unchanged. An unavailable explanatory note is reported, not an execution veto;
 it never removes the recorded conclusion or its withdrawal restriction.
 The launch's run allocation and execution grants bound work; there are no
 additional method-count, version-count or per-version experiment quotas.
+Method indexes, feedback and prior-method reads page their listed collections;
+each view reports its complete count and next position. Outcome totals and
+selected-partition membership cover the full selected method/version, not just
+one page. Feedback reads original failure evidence only for returned experiments;
+explicit report selection reads that one experiment even outside the page.
+This is a shared history view over the existing ledger, not a new archive,
+scientific restriction or continuation protocol.
 Withdrawn methods remain inspectable research; a local derivative
 is a new experiment, not permission to execute the withdrawn version.
 History is feedback, not qualification: no version/proof/hash certificate or

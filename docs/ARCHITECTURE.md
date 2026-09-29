@@ -143,6 +143,10 @@ outputs and diagnostics, not a second input/result metadata protocol. Feedback,
 history and run summaries consume the ledger; a preparation/ingestion failure
 remains an accounted nonresult. Complete category proofs keep their separate
 exact-verification and immutable-evidence boundary.
+Current feedback and prior-method inspection share one history selection owner:
+outcome counts and candidate membership stay complete, while experiment,
+comparison and index views report page totals/positions. Only selected failures
+or reports are opened. The host's full final-accounting ledger is not paginated.
 
 `completion.tensor_basis` owns exact tensor-tree recoupling, full basis changes
 and sparse Kronecker coordinates for the finite-dimensional representation

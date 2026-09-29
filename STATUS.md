@@ -55,6 +55,15 @@ mathematics. This is scoped baseline receiving, not full G0/G1, a fresh model
 study, numerical requalification or reverse acceptance of the fixed theory
 delivery. The shared navigation-metadata defect below remains open.
 
+The subsequent [current-source integration qualification](docs/reports/theory-incremental-receiving-2026-09-24.md#current-source-integration-qualification--2026-09-29)
+passes ordinary **G0/G1 on `53b17679`** in **797.20 s**, maximum RSS
+**3,023,781,888 bytes**, zero swaps. This joins that baseline with the later
+causal-failure repair. Current-source readers also preserve the newly reported
+main-#98 episode, three check reports and five lattice archives before and
+after temporary-source retirement. That pointed control does not qualify high
+multiplicity or reverse acceptance of the later theory delivery. No full
+research campaign or M3 readiness is inferred from the gate.
+
 Previously, theory received main `5013dbf9` locally at **`14554e29`**.
 The [receiving record](docs/reports/theory-incremental-receiving-2026-09-24.md#theory-receives-main-99--2026-09-28)
 covers 267 passing affected controls, three optional skips and two original
@@ -196,14 +205,19 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **451 executable sources /215,277 lines**, including
-tests, against **300 /120,000**. The outstanding **151-file /95,277-line** gap has no
+The current census is **451 executable sources /215,440 lines**, including
+tests, against **300 /120,000**. The outstanding **151-file /95,440-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;
 necessary added structure can advance those properties without lowering counts.
 The smaller running core and the physical whole repository are different
 measurements. Neither lifecycle labels nor shorter status prose closes P1-R.
+The [method-history view](docs/reports/method-development-loop-2026-09-17.md#paged-method-history-without-changing-research-accounting--2026-09-29)
+now shares paging across feedback, prior-method inspection and method indexes,
+preserving complete outcome counts and partition membership. The bounded view,
+original affine-method read and selected native matrix/revision/reuse consumers
+pass on `3e316ed4`; independent receiving is recorded below. This does not close whole P1-R.
 The [public-input layout review](docs/reports/p1r-release-target-review-2026-09-21.md#public-input-layout-and-unpaged-navigation-metadata--2026-09-29)
 preserves original proposal/proof roles but reproduces unpaged key metadata:
 a one-character F-table query returns about 318 KB. Shared-reader repair is
@@ -365,9 +379,11 @@ cherry-pick lists. The receiving preserves published ledger bytes and replays
 incoming events with the official writer; it does not adopt the theory owner's
 dirty worktree or the separate numerical/full-chain receiving branch.
 
-Later method-history paging (`3e316ed4`/`212def7d`), scalar coordinate/action
-ownership (`fbe5d855`), original-proof self-map checking (`73b0191e`) and
-original research-report inputs (`667a9f62`) remain separate receiving units.
+The [paged-history receiving](docs/reports/theory-history-receiving-2026-09-29.md)
+accepts `3e316ed4`/`212def7d` after `90947a47`, with 20 affected public
+consumer checks passing. Scalar coordinate/action ownership (`fbe5d855`),
+original-proof self-map checking (`73b0191e`) and original research-report
+inputs (`667a9f62`) remain separate receiving units.
 The oversized shared `member_keys` response is
 reproduced on both main and this receiving source and remains full-chain-owned
 work. Publication, broader physical consumers and whole P1-A/P1-R closeout

@@ -35,11 +35,13 @@ qualification are separate claims; never self-approve them.
    `candidate_record_id`. The shared owners perform necessary completion,
    full exact verification, applicable identity and retention. Complete supplied
    data are checked, not solved again. Research reports do not create candidates.
-5. Call `autotqft_method_development_feedback` with `name` to read all
-   experiments, failures, candidate outcomes, identities and costs. Select
-   `report_reference` to read one report; default feedback does not load every
-   report body. Empty optional `method_root`/`report_reference` strings mean
-   absent; an empty `selected_partition.candidate_record_ids` selects no
+5. Call `autotqft_method_development_feedback` with `name` for complete outcome
+   counts and a page of experiments/comparisons. `start` defaults to 1 and
+   `limit` to 16 (maximum 32); each collection's `*_page` reports its total and
+   `next_start`. Follow the needed pages; a page is not the full denominator.
+   Select `report_reference` to read just that experiment and report, even
+   outside the current page. Empty optional `method_root`/`report_reference`
+   strings mean absent; an empty `selected_partition.candidate_record_ids` selects no
    partition. Use evidence to continue, compare, revise or stop.
 6. `autotqft_method_development_revise_method` freezes corrected source or a
    narrowed statement, with a rationale and addressed experiment references.
@@ -129,8 +131,9 @@ not nonexistence or a counterexample to the mathematics.
 verifier's `UNSUPPORTED` outcome. Other operational failures remain
 `unresolved`; diagnostic wording does not select either class or the stage.
 
-Default feedback reads retained verification failures, including nonresults,
-into `diagnosis` without new algebra. Read the original stage and
+Default feedback reads retained verification failures on the selected page,
+including nonresults, into `diagnosis` without new algebra. Read the original
+stage and
 `first_failure` before revising data or auxiliary premises; the field name does
 not imply a failed coherence equation. `read_method` preserves these recorded
 diagnostics for authorized later research without replaying missing ones.
@@ -176,9 +179,13 @@ visible. Selected pair/partition results are not global identity or novelty.
 
 Use authorized history only when useful; no memory or continuation ritual is
 required. `autotqft_method_development_list_methods` reads the run index, not
-source, detailed outcomes or executable availability. Inspect an actual version
+source, detailed outcomes or executable availability. Its local-method and
+prior-version collections use the same `start`/`limit` paging and each report
+their own totals/next position. Inspect an actual version
 with `autotqft_method_development_read_method`: source, helpers, assumptions,
-rationale and outcomes are research evidence, not fresh proof.
+rationale and paged outcomes are research evidence, not fresh proof. Its
+`historical_outcomes` counts the complete selected method/version, not just
+the returned page; `report_reference` selects one report directly.
 Reading recorded research does not require its statement or source to satisfy
 today's execution contract; applying it does.
 

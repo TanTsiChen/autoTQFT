@@ -937,6 +937,7 @@ def braiding_transparency(parent, *, allow_native=True):
     else:
         from fractions import Fraction
         from autotqft.backends import exact_algebraic as EXACT
+        from autotqft.backends import scalar_alphabets as ALPHABETS
 
         if all(set(value) == {"rat"} for value in parent["R"].values()):
             entries = {key: Fraction(*value["rat"]) for key, value in parent["R"].items()}
@@ -946,7 +947,7 @@ def braiding_transparency(parent, *, allow_native=True):
             # Select the whole R alphabet before computing any relation. Reuse
             # bounded exact fields; an optional read never starts native work
             # or an unbounded primitive-element search for an arbitrary field.
-            decoded = EXACT.scalar_field_values(parent["R"].values())
+            decoded = ALPHABETS.scalar_field_values(parent["R"].values())
             if decoded is None:
                 raise PRODUCTS.ExactProductRequiresNative(
                     "matrix double braiding is outside the selected local exact fields")

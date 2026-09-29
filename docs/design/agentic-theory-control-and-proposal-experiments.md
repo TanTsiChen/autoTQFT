@@ -243,6 +243,17 @@ vector equations are the default; returned F/R are still untrusted candidates
 for the independent verifier. This is reusable mathematics, not a second
 constructor catalogue, completion protocol or proof path.
 
+`autotqft_method_kit.exact_algebraic()` likewise loads the frozen shared
+`backends.exact_algebraic` module: `decode(literal)`, `serialize(expression)`
+and `Field(generators)` provide exact selected embeddings and common-field
+arithmetic. For field elements use `serialize(value, field=K)`; this is also
+the encoding callback for tensor recoupling. Load the module once per invocation
+and reuse repeated values within the calculation. It needs no repository
+access, approximate root recognition, new helper protocol or separate codec.
+Invalid literals and unavailable algebra remain errors, not refutations.
+Sharing this mathematics does not create independent verification evidence;
+new categories and comparison witnesses still cross their qualified verifier.
+
 The same report output can supply an exact matrix-equivalence witness.
 The comparison's two `presentation_ids` may name already proved candidates in
 this run or original complete receipt IDs in permitted retained proof roots.

@@ -261,10 +261,44 @@ def _statement_with_schema(schema):
 
 
 class MethodCoordinateKitTest(unittest.TestCase):
+    def test_frozen_exact_algebra_preserves_embeddings_and_domains(self):
+        import builtins
+        import sympy as S
+        namespace = {}
+        exec(VERBS._KIT_SOURCE, namespace)
+        owner_import = builtins.__import__
+
+        def without_repository(name, *args, **kwargs):
+            if name == 'autotqft' or name.startswith('autotqft.'):
+                raise AssertionError('frozen mathematics imported the repository')
+            return owner_import(name, *args, **kwargs)
+
+        with patch('builtins.__import__', side_effect=without_repository):
+            algebra = namespace['exact_algebraic']()
+            for value, literal in (
+                    (S.Rational(-2, 3), {'rat': [-2, 3]}),
+                    (-S.I, KIT.root_of_unity(4, -1)),
+                    (S.I, KIT.root_of_unity(4, 1)),
+                    ((-1-S.sqrt(3)*S.I)/2, KIT.root_of_unity(3, -1)),
+                    ((-1+S.sqrt(3)*S.I)/2, KIT.root_of_unity(3, 1)),
+                    (S.sqrt(2), {'coeffs': [-2, 0, 1], 'root_order': KIT.ROOT_ORDER, 'root_index': 2})):
+                with self.subTest(value=value):
+                    self.assertEqual(S.simplify(S.expand_complex(algebra.decode(literal)) - value), 0)
+                    self.assertEqual(algebra.serialize(value), literal)
+            field = algebra.Field([S.sqrt(3)*S.I])
+            for value in (0, S.Rational(2, 3), (-1+S.sqrt(3)*S.I)/2):
+                self.assertEqual(algebra.serialize(field(value), field=field.K), algebra.serialize(value))
+            for bad in ({'rat': [True, 1]}, {'rat': [1.0, 1]}, {'rat': [2, 2]},
+                        {'coeffs': [1, 0, 1], 'root_order': KIT.ROOT_ORDER, 'root_index': 3},
+                        {'coeffs': [-1, 0, 1], 'root_order': KIT.ROOT_ORDER, 'root_index': 1}):
+                with self.subTest(bad=bad), self.assertRaises(algebra.ProductExactAlgebraicRejected):
+                    algebra.decode(bad)
+
     def test_frozen_tensor_basis_matches_complete_constructor_coordinates(self):
         namespace = {}
         exec(VERBS._KIT_SOURCE, namespace)
         frozen = namespace['tensor_basis']()
+        algebra = namespace['exact_algebraic']()
         owner = REPRESENTATIONS.TENSOR.recouple
         for twisted in (False, True):
             with self.subTest(twisted=twisted), patch.object(
@@ -272,6 +306,7 @@ class MethodCoordinateKitTest(unittest.TestCase):
                 expected = REPRESENTATIONS.alternating_four(twisted=twisted)
             self.assertEqual(calls.call_count, 1)
             args, kwargs = calls.call_args
+            kwargs['encode'] = lambda value: algebra.serialize(value, field=args[4])
             before = repr(args[2])
             F, R = frozen.recouple(*args, **kwargs)
             self.assertEqual((F, R), (expected['F'], expected['R']))
@@ -285,15 +320,16 @@ class MethodCoordinateKitTest(unittest.TestCase):
         source = '''from itertools import product
 import sympy as S
 from sympy.polys.matrices import DomainMatrix as DM
-from autotqft_method_kit import tensor_basis, rational, presentation
+from autotqft_method_kit import tensor_basis, exact_algebraic, presentation
 def construct(p):
     tensor = tensor_basis()
+    algebra = exact_algebraic()
     labels = ['0', '1']
     fusion = {(a,b,c):int((int(a)+int(b))%2 == int(c))
               for a,b,c in product(labels, repeat=3)}
     maps = {key:[DM.eye(1, S.QQ)] for key,n in fusion.items() if n}
     F, R = tensor.recouple(labels, dict.fromkeys(labels,1), maps, fusion, S.QQ,
-        encode=lambda v:rational(int(v.numerator), int(v.denominator)),
+        encode=lambda v:algebra.serialize(v, field=S.QQ),
         braid=lambda a,b:DM.eye(1,S.QQ)*S.QQ((-1)**(int(a)*int(b))))
     return presentation(labels, '0', [[*key,n] for key,n in fusion.items() if n], F, R)
 '''

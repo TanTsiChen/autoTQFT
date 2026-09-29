@@ -250,14 +250,20 @@ Ordinary Euclidean unitarity of matrices in one arbitrary vertex basis is neithe
 necessary nor invariant. A gauge that makes displayed `F` or `R` matrices unitary is a
 proposal for the Gram witness, not the definition. Positive witnesses are checked
 directly. By
-[Galindo, Remark 2.2(ii)](https://arxiv.org/abs/1209.2022), citing Yamagami,
+[Galindo v3, Remark 2.2(ii)](https://arxiv.org/html/1209.2022v3), citing Yamagami,
 *Polygonal presentations of semisimple tensor categories*, Section 4,
+printed pp. 83--84,
 the complete positive F-metric is equivalent to existence of a unitary fusion-category
 structure. Raw producer-supplied duality-adjoint scalars with no fixed convention are not
 premises, but compatible standard duality solutions must be derived or checked in the
 same versioned convention when the witness is materialized. For a verified braided
 parent, Galindo's Theorem 3.2 then makes every braiding unitary, while the explicit R
 equation is retained as direct replay evidence.
+
+The local metric predicate checks these isometries, not the pentagon,
+hexagons or rigidity again. Its positive result is conditional on separately
+verified complete parent data in that exact gauge. It is not a category proof
+or a replacement for the ordinary complete verifier.
 
 This proves parent unitarizability, not compatibility of every refinement child. The
 catalogue records `parent_unitarizability` independently from

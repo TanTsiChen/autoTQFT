@@ -576,17 +576,17 @@ bibliographic completeness. Its use and review rules are owned by the
 
 - **Source:** Shigeru Yamagami, [*Polygonal presentations of semisimple tensor categories*](https://doi.org/10.2969/jmsj/1191593955), *Journal of the Mathematical Society of Japan* 54 (2002), 61--88.
 - **Pin:** published version, DOI 10.2969/jmsj/1191593955.
-- **Locator:** Section 4, the unitary polygonal/associator presentation criterion.
+- **Locator:** Section 4, “Positivity”, printed pp. 83--84: Hilbert triangular spaces, unit vectors for unit constraints, unitary associators and reconstruction of the C*-tensor category. This reconstruction precedes Definition 4.1; it is not that definition.
 - **Repository role:** primary source for the basis-independent positive-Gram witness formulation of compatible unitarity.
-- **Applicability:** the checker verifies a supplied complete positive Hermitian metric and exact `F` isometries; rejection of one metric is not non-unitarizability.
+- **Applicability:** a separately verified complete fusion parent supplies coherence and rigidity. The checker verifies a supplied complete positive Hermitian metric, normalized unit channels and exact `F` isometries; it does not establish the parent predicates or solve metric existence. Rejection of one metric is not non-unitarizability.
 
 ### `Galindo_unitary_braiding_and_ribbon@arxiv_1209_2022v3`
 
 - **Source:** César Galindo, [*On braided and ribbon unitary fusion categories*](https://arxiv.org/abs/1209.2022) (2012; revised 2024).
 - **Pin:** arXiv:1209.2022v3.
-- **Locator:** Remark 2.2(ii), Theorem 3.2, Proposition 3.4, and Theorem 3.5.
+- **Locator:** Remark 2.2(ii), Theorem 3.2, Proposition 3.4, and Theorem 3.5 in the [pinned v3 text](https://arxiv.org/html/1209.2022v3). Remark 3.1 distinguishes equivalence of the unitary and ordinary centers from equality; the revised proof does not require equality.
 - **Repository role:** records the unitary-`F` basis criterion, automatic unitarity of a braiding on a unitary fusion category, the ribbon torsor, and uniqueness of the unitary ribbon structure.
-- **Applicability:** these are theorem applications only after the exact parent metric, braiding, ribbon child, and positivity hypotheses are checked; they do not prove that an arbitrary supplied metric exists or is complete.
+- **Applicability:** the complete parent, positive metric and braiding are premises. For a specific ribbon child, exact lineage and positive simple quantum dimensions identify the unitary child via the sign torsor; parent unitarity alone does not qualify every child. None of these results supplies an arbitrary metric or proves nondegeneracy.
 
 ### `Gelaki_Naidu_Nikshych_relative_center@arxiv_0905_3117v1`
 

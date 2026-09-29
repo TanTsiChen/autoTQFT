@@ -450,3 +450,47 @@ Git `36f8a046` plus the patch recovers the tested source. The test-inclusive
 census is **448 /212,251**, adding 63 regression and three net docstring lines.
 This closes the concrete dependency correction, not the joint P1-R plan,
 pending receiving, all-active semantic review or whole M3.
+
+## Positive-metric theorem dependencies — 2026-09-29
+
+This bounded review uses `780c1fce`, the direct predicates in `Verify`, their
+current callers and the refinement design. It checks the mathematical
+dependency behind the retained genuine-multiplicity metric studies, rather
+than restarting those studies or adding a new verifier.
+
+[Yamagami, Section 4, printed pp. 83--84](https://www.jstage.jst.go.jp/article/jmath1948/54/1/54_1_61/_pdf)
+reconstructs a C*-tensor category from Hilbert triangular spaces, normalized
+unit constraints and unitary associativity transformations. The repository's
+weighted F equation is its coordinate-metric formulation; complete parent
+coherence and rigidity remain separate premises. This is a supplied-witness
+criterion, not an algorithm for finding a metric.
+
+[Galindo v3](https://arxiv.org/html/1209.2022v3), Theorem 3.2, Proposition 3.4
+and Theorem 3.5 support the braided/ribbon use: braiding is unitary on a unitary
+fusion parent; ribbon children differ by signs; positive dimensions identify
+the unique unitary child. The revised center argument uses equivalence, not
+equality. No inspected caller requires that stronger equality.
+
+The actual implementation checks every supplied metric block for exact
+Hermitian positive definiteness, unit normalization, all F isometries and,
+when supplied, all R isometries. The child predicate separately reconstructs
+Drinfeld lineage and tests the child's dimensions. Its rejected candidate
+metric remains `UNRESOLVED` for child compatibility; a nonpositive dimension
+obstructs that child, not the parent. These scopes agree with the sources.
+The public local-predicate docstrings already state the conditional parent
+boundary; current design prose and reference locators now make it explicit.
+
+Reuse the [78 unitary-witness assertions](#fresh-verification-evidence),
+including nonorthogonal genuine-multiplicity gauge transport and opposite
+`Rep(Z2)` ribbon children, and the later original-gauge A2 and affine studies
+in the campaign report. No new verdict defect or missing control was found
+in this slice; no native runtime was rerun. Source/reference review is not
+mechanical proof of the cited theorems or independent qualification of every
+reference. No executable, original proof, receipt, release scope or receiving
+cutoff changes. This closes this dependency review, not all-active semantic
+review, whole P1-R or M3.
+
+The 75-entry structural reference check, unchanged lifecycle inventory,
+checkpoint/ledger validation, 20 privacy self-controls, scoped privacy scan
+and whitespace review pass. These checks qualify the documentation change,
+not a fresh execution of the mathematical tests or the full release gate.

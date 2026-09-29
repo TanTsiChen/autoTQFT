@@ -16,4 +16,4 @@ rev = "af43b1c6f147a4a717583c9e6f4049a1306ea34e"
 
 [[lean_lib]]
 name = "MultiplicityBudget"
-roots = ["MultiplicityBudget", "PerronFrobenius", "FPDimExists", "CyclotomicTwo", "CyclotomicTrace", "TrivialRealization", "NearIntegralIndicator", "NearIntegralCyclotomic", "FibonacciIndicator", "Pivotal", "FusionSubring", "SphericalRealization", "DimNeZero", "RankOneAbsorption", "RankOneSpherical", "SubringRealization", "BasedRingIso", "SphericalBridge", "SphericalBudget", "SquareMoment", "GaloisExchange", "EvenBridge", "MomentBound", "SharpForm", "EvenBudget"]
+roots = ["MultiplicityBudget", "PerronFrobenius", "FPDimExists", "CyclotomicTwo", "CyclotomicTrace", "TrivialRealization", "NearIntegralIndicator", "NearIntegralCyclotomic", "FibonacciIndicator", "Pivotal", "FusionSubring", "SphericalRealization", "DimNeZero", "RankOneAbsorption", "RankOneSpherical", "SubringRealization", "BasedRingIso", "SphericalBridge", "SphericalBudget", "SquareMoment", "GaloisExchange", "EvenBridge", "MomentBound", "SharpForm", "EvenBudget", "MomentDuality"]

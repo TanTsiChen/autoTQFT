@@ -1785,6 +1785,17 @@ and `#print axioms`.
   Twenty-five modules; 288 audited
   declarations (285 on the three standard axioms, three on fewer).
 
+- **Twelfth round (2026-09-30).** `MomentDuality.lean` (delegated to
+  gpt-6-astra, re-verified): the weights are nonnegative rationals, the moment
+  sums P_m are elements of the cyclotomic subfield Q(zeta), and weak duality
+  holds: any Q-linear certificate functionals bounded by 1 on the M-th roots
+  of unity give Lambda_1(P_1) + Lambda_2(P_2) <= W; P_1 is explicit and P_2
+  has the branch form (2d - kappa)(nu - k t/2) - k^2/2 with nu = +-1 and an
+  integer |t| <= N. This is item (a) of the square-moment plan; the
+  Galois-averaged coordinates (uniform in M), the tail bound and the per-ring
+  certificate checks remain on paper. Twenty-six modules; 298 audited
+  declarations (295 on the three standard axioms, three on fewer).
+
 
 ## The multiplicity budget conjecture (2026-09-28)
 

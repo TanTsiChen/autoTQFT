@@ -403,6 +403,7 @@ prototype/lean_budget/FibonacciIndicator.lean,claim-scoped
 prototype/lean_budget/FusionSubring.lean,claim-scoped
 prototype/lean_budget/GaloisExchange.lean,claim-scoped
 prototype/lean_budget/MomentBound.lean,claim-scoped
+prototype/lean_budget/MomentDuality.lean,claim-scoped
 prototype/lean_budget/MultiplicityBudget.lean,claim-scoped
 prototype/lean_budget/NearIntegralCyclotomic.lean,claim-scoped
 prototype/lean_budget/NearIntegralIndicator.lean,claim-scoped

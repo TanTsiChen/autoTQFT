@@ -808,6 +808,17 @@ This is the numerical replacement for closed, unmerged PR #95.
 It does not complete autonomous benchmark qualification or the numerical
 first-release goal.
 
+The [post-merge real-agent E2E](docs/reports/fullchain-post98-e2e-2026-09-28.md)
+on `b81dd3d2` completes one retained toric-code numerical feedback round and
+two construction-check/response rounds, then pauses with the candidate intact.
+Six successful new measurements and one retained malformed-input nonresult
+preserve the original finite-size and conditional-interpretation limits. All ten roles and
+the original episode reopen before and after temporary-material cleanup, with
+no identified storage/handoff regression. The 132-minute run is a scoped
+continuation control, not new-model yield, coupling-search qualification or a
+general efficiency result; execution staging still retains about 1 GiB of
+repeated state inputs.
+
 Complete public category outputs, optional N-derived construction context and
 separately checked physical interpretation reach the lattice proposer. The
 physical `lattice-model@v2` contract remains a lattice/Hamiltonian definition.

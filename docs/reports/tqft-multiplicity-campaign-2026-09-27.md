@@ -1619,6 +1619,39 @@ and `#print axioms`.
 - **Audit.** Every audited declaration in the project reports only propext,
   Classical.choice and Quot.sound. Deprecated tactics were updated for
   v4.35.0-rc3.
+- **Second round (same day).** Two more delegated Lean packages, both
+  re-verified: `NearIntegralCyclotomicData` replaces the assumed odd twist
+  order and the assumed automorphism by E = Q(zeta_M) and the literal Cauchy
+  statement, deriving the rest from Mathlib's cyclotomic Galois group; and
+  `fibonacciIndicatorData` inhabits the indicator interface with the
+  Fibonacci centre's data over Q(zeta_5), so the interface is jointly
+  satisfiable. The project now has nine modules; 70 audited declarations
+  report only the three standard axioms.
+- **Adversarial review (read-only).** Verdict: the categorical witness is
+  faithful to the ENO definition (objectwise X ~ X** is ENO Prop. 2.1, no
+  pivotal assumption sneaks in); the indicator interface is a numerical
+  interface whose FP-dimension reading is the pseudo-unitary case, with the
+  general spherical case reachable by d = dim rho and dim c = d_c; the number
+  theory is correctly stated; one table of report sentences overclaimed or
+  was stale (named-hypothesis vs. no-assumption wording, "content-free"
+  leftovers, stale build notes) and was corrected.
+- **Square-moment certificates become theorems (modulo a human referee).**
+  A gpt-6-astra referee supplied an explicit tail bound (coordinates of an
+  averaged root of unity are mu(m)/phi(m) and an induced quadratic Gauss sum,
+  both O(1/phi(m)); phi(m) >= 8 (m/30)^(7/8); cutoff N_0 <= 4872 for every
+  ring) and closed-form rational certificates with all-order proofs. The main
+  workflow re-derived the constants and checked every certificate with exact
+  rational arithmetic on all orbits of order <= 12,000
+  (`exact_certificates_check.py`, campaign scratch directory): dual-feasible
+  everywhere, dual value above W for every branch, controls unrefuted. The
+  referee also made the categorical reduction explicit (dim c = d_c, the
+  equivariance of t_j via the integral subcategory's own indicator formula,
+  the induced-unit summand V, the zeroth moments). Report §4.4 now states
+  the exclusions of R(C4,12), R(C2xC2,12), R(C4,16), R(C5,20), R(C6,18),
+  R(Rep S3,18), R(C7,28) as proved for spherical categories, hence MB for all
+  spherical fusion categories with M <= 15 (T3.20(c)), subject to a human
+  specialist's reading of that reduction. Not formalized in Lean.
+
 
 ## The multiplicity budget conjecture (2026-09-28)
 

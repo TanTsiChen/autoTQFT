@@ -559,7 +559,7 @@ private theorem exists_min_ratio {d d' : ι → ℝ} (hd' : ∀ c, 0 < d' c) [No
   rwa [le_div_iff₀ (hd' c)] at this
 
 private theorem sum_le_of_fp (F' : FPDim R) : ∑ a, F'.d a ≤ ∑ a, F.d a := by
-  haveI : Nonempty ι := ⟨R.unit⟩
+  have : Nonempty ι := ⟨R.unit⟩
   obtain ⟨t, ht, b, hb⟩ := exists_min_ratio (d := F.d) F'.pos
   have hsum : 0 ≤ ∑ c, (∑ a, (R.N a b c : ℝ)) * (F.d c - t * F'.d c) :=
     Finset.sum_nonneg fun c _ =>
@@ -578,7 +578,7 @@ private theorem sum_le_of_fp (F' : FPDim R) : ∑ a, F'.d a ≤ ∑ a, F.d a := 
 
 /-- **Uniqueness of the FP dimension** (digest L1(ii)). -/
 theorem d_eq_of_unique (F' : FPDim R) : F.d = F'.d := by
-  haveI : Nonempty ι := ⟨R.unit⟩
+  have : Nonempty ι := ⟨R.unit⟩
   have hΛ : ∑ a, F.d a = ∑ a, F'.d a := le_antisymm (F'.sum_le_of_fp F) (F.sum_le_of_fp F')
   obtain ⟨t, ht, b, hb⟩ := exists_min_ratio (d := F.d) F'.pos
   have hexp : ∑ c, (∑ a, (R.N a b c : ℝ)) * (F.d c - t * F'.d c) = 0 := by

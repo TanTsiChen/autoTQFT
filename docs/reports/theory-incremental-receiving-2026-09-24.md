@@ -3105,9 +3105,15 @@ shared main **`5013dbf9`**, received at **`14554e29`**, as its ancestor. It incl
 `f802ef82`, the cyclic-twisted graded-basis consumer `c8ce7f29`, and the scalar
 native-deadline repair, documentation clarification `0d3c75e1` and combined
 storage/confinement consumer qualification described above. Current source
-**`cb964840`** also includes the worker-admission and fresh-reference-output
+**`638b46fd`** also includes the worker-admission and fresh-reference-output
 repairs, the corrected fusion-stabilizer premise, qualification-only exhaustive
 N reference, and [single primary N owner across identity and refinement](p1r-release-target-review-2026-09-21.md#one-primary-n-owner-across-identity-and-refinement--2026-09-28).
+The later completed-unit publication repair preserves each finished method
+experiment or structured/product proposal slot in the existing worker ledger
+before starting the next input. It adds neither process resume nor proof
+authority; receive the local/reused method and both proposal consumers together.
+Its [interruption, real reader and matrix/native qualification](method-development-loop-2026-09-17.md#completed-research-units-survive-later-input-interruption--2026-09-28)
+is increment-specific; it is not a new whole-head gate or receiver acceptance.
 The A2 metric/ribbon studies add scoped evidence, not another production
 implementation or receiving prerequisite. Inspect the
 actual theory head and record its resolved commit when receiving:
@@ -3129,7 +3135,7 @@ increments, in the following dependency order:
 
 1. **One complete method-research consumer.** Include the complete input,
    recorded mathematical input, confined execution, revision/reuse, ledger-owned
-   records and readable stops, ordinary near-group proof ownership, matrix
+   records, completed-unit publication and readable stops, ordinary near-group proof ownership, matrix
    comparison/feedback and structural-selection changes together with their
    dependencies. The actual matrix NF/NFR worker control is
    `MethodDevelopmentLoopTest.test_complete_matrix_worker_proofs_and_negative_feedback`

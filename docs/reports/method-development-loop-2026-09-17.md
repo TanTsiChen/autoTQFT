@@ -1883,3 +1883,55 @@ discriminating controls add 23. This concludes the selected
 record-ownership design, not the still-open whole P1-R plan, independent
 receiving, high-rank discovery or M3 qualification. Do not renew this unit as a
 general campaign to remove small metadata fields.
+
+## Completed research units survive later-input interruption — 2026-09-28
+
+Source `638b46fd` fixes a research-record ownership defect reproduced against
+`b971698a`: a method batch persisted its ledger only after every input returned.
+Interrupting a later input hid earlier complete reports, candidates and typed
+failures from disk readers. Six local/reused-method controls reproduce the
+loss. Whole-chain review finds the same boundary in structured and stacking
+proposal batches, reproduced in four positive/off-domain controls. Verification
+and pair-comparison already publish their in-flight/completed records through
+their existing owners; those paths are unchanged.
+
+The shared method executor now checkpoints after the whole output, experiment
+and reuse accounting agree; its two callers no longer repeat that publication.
+Both proposal owners checkpoint after each completed slot. This reuses the
+existing atomic ledger, not a second metadata store, supervisor or resume
+protocol. An unfinished input stays unfinished, an emitted candidate still
+needs complete verification, and a completed prefix is not a completed batch.
+There is no promise of recovering process state or surviving storage failure.
+
+The ten interruption controls pass, including original-artifact readability,
+unchanged earlier records, matching reuse counts and an explicit later call
+that does not reuse an interrupted experiment directory. The 26-test method
+selection and 10-test adjacent-entry selection pass in **2.850 s** and
+**1.754 s**, respectively (three controls overlap). A separate real confined
+JSON-RPC process exposes its first completed report while its second input is
+still running. A new authorized reader reads that report with process launches
+forbidden; final accounting has both inputs and an unchanged first record.
+This bounded check takes **2.133 s** and cleans all temporary inputs on exit.
+
+On frozen `638b46fd`, the two actual matrix/native regression groups pass
+without skips in **211.334 s** (whole process **212.26 s**, maximum RSS
+**2,381,594,624 bytes**, zero swaps). They cover complete multiplicity-two
+NF/NFR, invertible wrong-F/wrong-R coherence failures, original feedback and
+task/worker reads, plus native failure/revision/reuse and research reports.
+No mathematical acceptance predicate changed. The ordinary gate now selects
+the two new cheap interruption controls; a full G0/G1 is not rerun for this
+increment and the earlier combined-source gate retains its `cb964840` scope.
+
+`WORK/theory-attempt-publication.7kp454DT` retains **204 KiB** of log, exit status
+and launcher. After terminal and open-file checks, the sole worker/observer and
+clean **93-MiB** source checkout are closed; Git retains the producing source.
+No environment or completed DB is copied or changed. The test-inclusive net
+change is **+121 lines /zero sources**, giving **449 /212,028**. This improves
+research continuity, not physical contraction or whole P1-R completion.
+
+This fixes research continuity, not completion mathematics or a category
+discovery. The alternative optional A2 lightweight-field extension supplied no
+missing first-release claim. The affected matrix/native qualification closes
+this unit locally; receiving remains separate. Do not turn it into a recovery framework or
+repeat the whole-responsibility census. Pending receiving limits only dependent
+integration claims, not unrelated P1-A/P1-R work.

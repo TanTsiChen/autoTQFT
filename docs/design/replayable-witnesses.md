@@ -172,8 +172,13 @@ containments. Where such a decomposition is not witnessable, the certificate rem
 
 Witness sizes are dominated by nonzero cofactor supports and presolve traces. High-rank C4
 systems have tens of thousands of generators, so dense original-variable exponent vectors are
-not acceptable. `sparse_stream@v1` hashes one generator at a time as `(variable, exponent)` pairs;
-localized traces use the same sparse monomial principle; and empty-claim cofactors omit exact-zero
+not acceptable. `sparse_stream@v1` hashes one generator at a time as `(variable, exponent)` pairs.
+One `Witness` encoder owns its canonical term ordering and byte framing for
+Singular, dense sparse-polynomial, native sparse and Laurent representations.
+The adapters do not copy the complete system. Shared serialization does not
+replace independent generator reconstruction or polynomial certificate replay;
+the digest binds the represented equations and does not establish their truth.
+Localized traces use the same sparse monomial principle; empty-claim cofactors omit exact-zero
 entries while retaining full generator indices. Oversized witnesses remain content-addressed
 blobs per ADR 0014.
 The implemented flow emits exact witnesses, reconstructs the complete bound

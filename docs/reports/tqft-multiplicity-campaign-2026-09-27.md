@@ -1981,6 +1981,63 @@ Operator note for the comparison step: arXiv:2412.20763, Example 2.3.1,
 identifies the Z2 condensation of Z(Z4+4) with C(Z2, q) x C(sl_3, 5)_ad, so the
 28-anyon table, once complete, has a known Z2 boson condensation of rank 14.
 
+## Session 47 (2026-09-29): Z2-extensions of near-groups from Brauer-Picard data
+
+Run `tqft-mult-47-20260929-203755`, 14 of 14 slots (two emitter I/O failures
+repaired), exit 0. The brief asked for the route of Grossman-Jordan-Snyder
+(arXiv:1211.6414, Theorem 4.9): if the near-group C_p = Z_p + p is self-dual
+(Izumi, arXiv:1512.04288, for every 2^G1 system) and Out(C_p) is trivial,
+there are exactly two Z2-extensions of C_p by the module category
+M_p = mod-C[Z_p]; for p = 3 the extension is Ostrik's category V (the 2221
+subfactor, objects of dimension (sqrt 3 + sqrt 7)/2). GJS left the
+outer-automorphism computation open for p > 3. Longest execution 316 s, peak
+99 MB.
+
+- **Parents.** Five complete N/F presentations PROVED: both orientations of
+  C3 (`verification/0001`, `0002`; compare_matrix DISTINCT in 78 s) and the
+  three Izumi source orbits of C5 (`verification/0003` to `0005`; 1,497 F
+  coordinates each; literal degrees up to 8 and 16). No C7 realization was
+  reached.
+- **Out(C_p), exact but at research-report authority.** Sixteen label
+  automorphisms tested across the five cases after quotienting natural
+  isomorphisms: six equivalent-map witness classes and ten obstruction
+  certificates (nonzero central-F obstructions to inversion). Reported groups:
+  Out(C3) = 1 for both orientations (the known answer, Han's thesis); for C5,
+  Out = Z2 for source 0 (bicharacter class 1: inversion has a full gauge
+  witness) and Out = 1 for sources 1 and 2 (bicharacter class 2). GJS's
+  hypothesis therefore holds for two of the three C5 categories and fails for
+  the third.
+- **Module category.** The pointed associator is trivial in every case, so
+  A = sum_g g has coefficient-one multiplication with section 1/p. M_p has rank
+  p + 1: the module T = A of dimension sqrt p and p character modules m_i of
+  dimension d/sqrt p, that is (sqrt 3 + sqrt 7)/2 for p = 3 and (3 + sqrt 5)/2
+  for p = 5. The module channels X T = sum m_i and X m_i = T + sum_j m_j have
+  multiplicity one; the multiplicity p stays in X^2. The Morita dual has the
+  self-dual ring Z_p + p (F-level self-duality was not constructed; Izumi's
+  theorem is the backstop).
+- **Extension ring.** Rank 2p + 2 (8, 12, 16 for p = 3, 5, 7), maximal
+  multiplicity p, FP dimension 45 + 15 sqrt 5 for p = 5; two associative
+  graded rings with right-action sign epsilon = +-1
+  (m_i m_j = g^{i + epsilon j} + X). Neither sign was bound to an F-level
+  gluing: the mixed and odd pentagon blocks (2,100, 11,158 and 34,968 unknown
+  F entries after fixing the even block, maximal blocks 12, 30, 56) were not
+  solved, so no extension was validated and no H^3 torsor representative was
+  built.
+
+**Operator check against Izumi.** Corollary 13.5 of arXiv:1512.04288 states,
+for m = n, Out(C) = {theta in Aut(G) preserving the bicharacter and the data
+a(g), b(g)}, and Izumi's Z5 example (before Example 13.9) notes that the
+solution with a(g) = a(-g) and b(g) = b(-g) has Out(C) = Z2. Session 47's
+F-symbol computation reproduces this: Z2 for the inversion-symmetric source
+and trivial for the two conjugate sources. The result is therefore known, and
+the campaign's Out tool is confirmed by an independent method. Existence of
+exactly two Z2-extensions of each trivial-Out C5 follows from GJS Theorem 4.9
+with Izumi's self-duality; the odd part M_5 is the odd sector of Izumi's
+2^5 1 subfactor (Evans-Gannon Table 2 lists three Z5 systems, one per
+source orbit). Explicit F-symbols of these rank-12 extensions were not found
+in the literature. The extension solve is the next unit (session 48): p = 3 as
+the control against Ostrik's V, then the two C5 sources with trivial Out.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

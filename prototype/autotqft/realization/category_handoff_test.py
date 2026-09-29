@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from autotqft.completion import ConstructionUnsupported
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.evidence import finite_symmetry
 from autotqft.realization import category_handoff, category_input, lattice_task, tqft_interpretation, research_loop
@@ -76,8 +77,8 @@ class CategoryHandoffTest(unittest.TestCase):
         # No synthetic positive evidence: only nonresult paths are injected.
         for row, failure in zip(cls.proposed["candidates"][3:], (
                 MemoryError("injected resource stop"),
-                finite_symmetry.FiniteSymmetryVerifiedCategoryRejected("parameter family is unsupported"))):
-            with patch.object(finite_symmetry, "run_real", side_effect=failure):
+                ConstructionUnsupported("outside the covered construction domain"))):
+            with patch.object(finite_symmetry, "_resolve", side_effect=failure):
                 cls.results.append(cls.worker.dispatch("finite-symmetry.validate", {
                     "candidate_record_id": row["candidate_record_id"]}))
         cls.worker.checkpoint()
@@ -96,6 +97,8 @@ class CategoryHandoffTest(unittest.TestCase):
         self.assertFalse(duplicate["identity_comparison"]["novelty_assessed"])
         self.assertEqual(resource["outcome"], "unresolved")
         self.assertEqual(unsupported["outcome"], "unsupported")
+        self.assertEqual(resource["stage_reached"], "completion")
+        self.assertEqual(unsupported["stage_reached"], "completion")
         self.assertEqual(resource["identity_comparison"]["status"], "not_computed")
 
     def test_actual_program_output_becomes_a_complete_readable_lattice_task(self):

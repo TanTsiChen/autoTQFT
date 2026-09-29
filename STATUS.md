@@ -177,8 +177,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **450 executable sources /212,443 lines**, including
-tests, against **300 /120,000**. The outstanding **150-file /92,443-line** gap has no
+The current census is **450 executable sources /212,465 lines**, including
+tests, against **300 /120,000**. The outstanding **150-file /92,465-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;
@@ -330,7 +330,13 @@ declarations, documentation and sender task history. The
 earlier `4012156e` and `cb0e911c` cutoffs remain historical reports, not the
 complete receiving input. Later branch HEAD is not automatically part of this
 cutoff; review its actual delta and qualification before extending delivery. The
-[three receiving batches](docs/reports/theory-incremental-receiving-2026-09-24.md#receiving-batches)
+[ordinary-failure follow-through](docs/reports/method-development-loop-2026-09-17.md#ordinary-failure-stage-preservation--2026-09-29)
+is a required scoped correction before closing that receiving: ordinary
+allocation/arithmetic failures now retain their actual execution stage, and the
+handoff fixture uses the typed construction-domain nonresult. Its 35 focused
+controls and complete evidence suite pass; the earlier gate does not qualify
+this later increment. Mathematical predicates and retained categories are unchanged.
+The [three receiving batches](docs/reports/theory-incremental-receiving-2026-09-24.md#receiving-batches)
 separate complete method research, whole-responsibility replacements and
 remaining shared guidance. They are review boundaries, not independent
 cherry-pick lists or authority to merge the entire development branch.

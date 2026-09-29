@@ -1595,11 +1595,15 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertNotIn("retained_root_reference", current)
                 raise MemoryError("retry resource control")
 
-            for owner, function, proved in ((BRIDGE, "run_real", False),
-                                             (BRIDGE.IDENTITY, "_run_kernel", True)):
+            for owner, function, stage, proved in (
+                    (BRIDGE, "_resolve", "completion", False),
+                    (BRIDGE, "_production_verify", "verification", False),
+                    (BRIDGE.IDENTITY, "_run_kernel", "identity", True),
+                    (BRIDGE, "_document", "retention", True)):
                 with patch.object(owner, function, side_effect=fail):
                     result = worker.dispatch("finite-symmetry.validate", request)
                 self.assertEqual((result["outcome"], "MemoryError" in result["reason"]), ("unresolved", True))
+                self.assertEqual(result["stage_reached"], stage)
                 self.assertEqual(result["verification_proved"], proved)
                 self.assertEqual(result["identity"], {"status": "not_computed"})
                 self.assertIsNone(result["retained_root_reference"])
@@ -1628,7 +1632,7 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(category_input.export_category_input(worker.run_root / last["retained_root"])["complete_presentation"],
                              json.loads(original["SPEC.json"]))
             self.assertEqual([row["outcome"] for row in worker.ledger["validations"]],
-                             [category_handoff.POSITIVE, "unresolved", "unresolved", category_handoff.POSITIVE])
+                             [category_handoff.POSITIVE, *(["unresolved"] * 4), category_handoff.POSITIVE])
             self.assertTrue(all(row["seconds"] >= 0 and row["cpu_seconds"] >= 0 and
                                 row["verifier_cpu_seconds"] >= 0 for row in worker.ledger["validations"]))
             self.assertEqual({p.name: p.read_bytes() for p in original_root.iterdir()}, original)

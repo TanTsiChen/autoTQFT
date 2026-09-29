@@ -2494,3 +2494,64 @@ a new category, physical symmetry/realization or independent receiving. Do
 not automatically continue to another group or gauging calculation. The fixed
 receiving implementation remains `2263c376`; joint structure/scale resolution,
 actual receiving and the remaining M3 obligations stay open.
+
+## Ordinary failure stage preservation — 2026-09-29
+
+Reviewing theory-to-lattice guidance on `1ac27377` found an obsolete consumer
+fixture: it used `FiniteSymmetryVerifiedCategoryRejected` with the word
+"unsupported" instead of the existing `ConstructionUnsupported` type. The
+first 18 selected controls have 17 passes and that one failure (**2.335 s**).
+Production correctly refuses to derive a domain verdict from diagnostic text.
+
+Moving fault injection inside the actual evidence chain then reproduces a
+distinct implementation defect. A completion-stage `MemoryError` remains
+`unresolved`, but the bridge's selective exception list omits it. The worker
+therefore falls back to `verification` instead of the actual `completion`
+stage. Two newly discriminating worker/consumer checks fail before the repair.
+The same omission affects ordinary arithmetic errors and later identity or
+retention failures. It does not accept an invalid category, refute a candidate
+or invalidate an existing complete proof, but misdirects research feedback.
+
+The single `run_real` execution owner now annotates every ordinary `Exception`
+with its actual stage and preserves the cause. Existing typed receipt/domain
+classification remains unchanged. `KeyboardInterrupt` and `SystemExit` still
+propagate as process interruptions; the existing cleanup remains responsible
+for unpublished staging. No new exception hierarchy, protocol, recovery
+service, source lock or verifier is introduced. Same-cause inspection includes
+completion, bound receipt classification, method feedback, worker retries and
+actual lattice receiving. Other message-bearing fixtures deliberately test
+that wording has no authority and remain intact.
+
+Qualification on the repaired source:
+
+- **35 unit tests pass, 2.996 s**; whole process **3.94 s**, maximum RSS
+  **163,577,856 bytes**, zero swaps. This includes the complete category-handoff
+  module, actual valid/uninterpreted input, proof-only and resource readers,
+  changed-target/corruption refusals, scalar/nonpointed and matrix navigation,
+  constructor failures, typed receipt/feedback and all four worker stage faults.
+  After identity/retention failure, the newly completed proof remains readable;
+  a failed retry never borrows an earlier terminal, and subsequent success
+  preserves the original category and scoped identity.
+- The complete evidence-boundary script passes in **5.97 s**, maximum RSS
+  **123,813,888 bytes**, zero swaps. Its existing three complete scalar
+  production paths and unchanged original-result reads remain qualified.
+  Seven stage entrypoints each exercise their earlier error, `MemoryError`
+  and `ArithmeticError`; all 21 remain unresolved at the correct stage.
+  Both process-interruption controls propagate unchanged and leave no
+  unpublished staging. Synthetic proof controls remain explicitly synthetic.
+
+The linked [shared-guide review](active-documentation-inventory-2026-09-24.md#theory-to-physical-research-boundary--2026-09-29)
+corrects research-entry and available-resource guidance without changing
+physical assumptions. Net executable change is **zero files /22 added lines**,
+21 of them controls. There is no new scientific predicate, exact format,
+category, live-model experiment, numerical implementation or heavy computation.
+Tests clean their own disposable roots; no retained source/environment/data
+copy or background process is created. Ordinary G0/G1 is not rerun here, and
+the earlier `2263c376` gate is not claimed for this later change.
+
+Conclude this bounded defect. Receive this explicitly scoped correction with
+the existing fixed candidate before closing its feedback/consumer acceptance;
+it does not silently advance that candidate to the whole development HEAD.
+Independent receiving, the joint structural/scale decision and whole M3
+closeout remain open. Do not expand exception management or repeat unrelated
+mathematical cases to compensate for this feedback repair.

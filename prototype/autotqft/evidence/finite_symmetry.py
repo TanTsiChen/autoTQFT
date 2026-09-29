@@ -939,8 +939,9 @@ def run_real(source_candidate_file, *, source_root, output_directory,
     except FiniteSymmetryVerifiedCategoryRejected as exc:
         exc.stage_reached = stage
         raise
-    except (KeyError, OSError, RuntimeError, TypeError, ValueError,
-            jsonschema.ValidationError) as exc:
+    except Exception as exc:
+        # Preserve the actual owner stage for every ordinary failure, including
+        # allocation/arithmetic errors. Process interruption still propagates.
         failure = FiniteSymmetryVerifiedCategoryRejected(
             "finite-symmetry candidate did not reach one verified result")
         failure.stage_reached = stage

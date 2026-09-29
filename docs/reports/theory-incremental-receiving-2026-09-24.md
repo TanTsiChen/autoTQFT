@@ -20,6 +20,13 @@ below. Do not substitute a later branch HEAD without selecting its actual
 delta and qualification. This cutoff is a human-readable delivery boundary,
 not a new runtime source/version lock.
 
+Before closing this receiving, include the scoped
+[ordinary-failure stage correction](method-development-loop-2026-09-17.md#ordinary-failure-stage-preservation--2026-09-29)
+over `1ac27377`. It repairs actual-stage feedback and the typed nonresult
+consumer fixture; it changes no category predicate or retained data. Its focused
+qualification is separate from the fixed candidate's earlier G0/G1, and does
+not request adoption of every intervening documentation/scientific record.
+
 The three batches are connected method research, other whole-responsibility
 replacements, and shared guidance/owner decisions. They are review boundaries,
 not independent cherry-pick ranges or permission to merge the entire branch.
@@ -3111,8 +3118,10 @@ The selected source is **`2263c376`** on
 **`5013dbf9`**, received at **`14554e29`**. It includes the typed-feedback
 repair after the original-proof comparison and exact witness diagnostics,
 plus the corresponding D(A4) control migration identified by qualification.
-Later prose/qualification commits do not change this implementation cutoff.
-Review this exact source, not an ever-moving HEAD:
+This remains the original implementation cutoff. The explicitly scoped
+ordinary-failure follow-through in the quick start is a required correction,
+not a silent replacement by an ever-moving HEAD. Review the fixed source and
+that named delta with their respective qualification:
 
 ```sh
 git show -s --format='%H %s' 2263c376
@@ -3301,6 +3310,14 @@ constraints are exactly unchanged. Full-chain should co-review this guidance
 delta with its host consumer, not rerun category construction or reinterpret
 original runs. This is separate from the fixed `2263c376` implementation
 cutoff and supplies no new receiver acceptance or numerical change.
+
+The [theory-to-physical research guidance](active-documentation-inventory-2026-09-24.md#theory-to-physical-research-boundary--2026-09-29)
+also reconciles the actual retained/proof-only input, optional interpretation
+and construction-resource boundaries in three shared guides. This bounded
+semantic review does not approve numerical algorithms, physical hypotheses or
+the receiver's separate workflow/storage drafts. The accompanying ordinary
+failure repair is the explicit implementation delta named in the quick start,
+not another documentation-only increment.
 
 The separate [A4 pair result](splitting-basis-pentagon-study-2026-09-21.md#selected-cyclic-twisted-a4-braided-distinction--2026-09-28)
 now proves the two retained cyclic-twisted outputs braided inequivalent using

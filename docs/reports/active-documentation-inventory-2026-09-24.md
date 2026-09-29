@@ -180,7 +180,7 @@ pass or a requirement to change the file.
 | [docs/DESIGN_BASELINE.md](../../docs/DESIGN_BASELINE.md) | 112 | [Reconciled](#design-authority-and-validation-guidance--2026-09-26): actual first matrix release, retired gate mirror and scoped future product mechanisms. |
 | [docs/DESIGN_LESSONS.md](../../docs/DESIGN_LESSONS.md) | 75 | [Reconciled](#design-authority-and-validation-guidance--2026-09-26): scientific records do not imply a memory framework or all-history test obligation. |
 | [docs/DOCUMENTATION.md](../../docs/DOCUMENTATION.md) | 125 | Corrected here: scope all maintained prose by function, not filename or directory. |
-| [docs/FULLCHAIN_PARALLEL_WORK.md](../../docs/FULLCHAIN_PARALLEL_WORK.md) | 370 | Reconcile independent session work and incremental receiving; owner co-review, not symmetric software. |
+| [docs/FULLCHAIN_PARALLEL_WORK.md](../../docs/FULLCHAIN_PARALLEL_WORK.md) | 370 | [Theory handoff semantics reviewed](#theory-to-physical-research-boundary--2026-09-29): completeness, optional construction evidence, actual receiving and nonclaims. Other-owner execution/retention semantics still require co-review. |
 | [docs/HANDOVER.md](../../docs/HANDOVER.md) | 233 | [Reconciled](#public-category-and-module-guidance--2026-09-26): current research/receiving boundaries, whole-chain repair and qualified-progress reuse; remove a competing episode/defect queue. |
 | [docs/INSTALL_AND_OPERATE.md](../../docs/INSTALL_AND_OPERATE.md) | 3183 | [Theory research entrypoints reconciled](#matrix-research-operating-instructions--2026-09-26), including the public Python scalar-refinement call, plus [source-only setup/formal commands](#source-only-theory-setup-and-formal-run-lifecycle--2026-09-27). Full-chain/numerical command co-review remains. |
 | [docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md](../../docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md) | 918 | [Governance scope contracted](#research-versus-product-governance--2026-09-26): current evidence/retention versus future product records; preserve experimental-connection section unchanged for owner review. |
@@ -217,14 +217,14 @@ pass or a requirement to change the file.
 | [docs/design/first-round-numerical-protocol.md](../../docs/design/first-round-numerical-protocol.md) | 2467 | Co-review actual numerical release data, accuracy, coverage and decision scope with numerical owner. |
 | [docs/design/kb-schema-and-implementation.md](../../docs/design/kb-schema-and-implementation.md) | 313 | [Reconciled](#classification-refinement-and-storage-boundaries): current research retention is separate from historical encoding and future product requirements; retired DAG/assembly protocols are not pending cuts. |
 | [docs/design/lattice-contract-consumer-requirements.md](../../docs/design/lattice-contract-consumer-requirements.md) | 657 | [Theory-facing scope reconciled](#category-consumer-inventory--2026-09-27): complete matrix NF/NFR and physical-claim separation replace pointed-only starting-state guidance; retire the duplicated old fork-gap queue. Numerical method/physical semantics retain owner co-review. |
-| [docs/design/lattice-model-authoring-template.md](../../docs/design/lattice-model-authoring-template.md) | 102 | Verify authoring fields and examples against the current physical model contract. |
-| [docs/design/lattice-model-contract-draft.md](../../docs/design/lattice-model-contract-draft.md) | 493 | Keep physical semantics distinct from target rationale, requests and evidence. |
-| [docs/design/lattice-model-v2-release.md](../../docs/design/lattice-model-v2-release.md) | 191 | Verify current authoring/consumer entrypoints and the stated qualification scope. |
-| [docs/design/lattice-proposer.md](../../docs/design/lattice-proposer.md) | 1035 | Preserve its useful experience/feedback needs without projecting them onto other research systems. |
+| [docs/design/lattice-model-authoring-template.md](../../docs/design/lattice-model-authoring-template.md) | 102 | [Category/physical-input separation reviewed unchanged](#theory-to-physical-research-boundary--2026-09-29); detailed operator/solver semantics still require owner review. |
+| [docs/design/lattice-model-contract-draft.md](../../docs/design/lattice-model-contract-draft.md) | 493 | [Theory boundary clarified](#theory-to-physical-research-boundary--2026-09-29): complete category input is distinct from applicable physical predictions. Detailed model semantics remain with its owner. |
+| [docs/design/lattice-model-v2-release.md](../../docs/design/lattice-model-v2-release.md) | 191 | [Theory boundary reviewed unchanged](#theory-to-physical-research-boundary--2026-09-29); broader entrypoint, numerical and qualification claims still require owner review. |
+| [docs/design/lattice-proposer.md](../../docs/design/lattice-proposer.md) | 1035 | [Category-input and research-entry sections reviewed unchanged](#theory-to-physical-research-boundary--2026-09-29); full-chain workflow and numerical research co-review remain separate. |
 | [docs/design/majorana-reference-counts.md](../../docs/design/majorana-reference-counts.md) | 132 | Check maintained mathematical convention/reference controls with physical consumers. |
 | [docs/design/multiplicity.md](../../docs/design/multiplicity.md) | 558 | [Reconciled](#matrix-and-witness-contracts--2026-09-26): current complete matrix research versus future exhaustive windows, numerical recognition versus exact proof. |
-| [docs/design/numerical-input.md](../../docs/design/numerical-input.md) | 1123 | Co-review blind physical inputs, resources, lifetime and result meaning; do not copy other owner's uncommitted policy. |
-| [docs/design/realization-protocol.md](../../docs/design/realization-protocol.md) | 1228 | Check physical handoffs and separate exact category evidence from finite-size realization assessment. |
+| [docs/design/numerical-input.md](../../docs/design/numerical-input.md) | 1123 | [Theory/physical-input separation reviewed unchanged](#theory-to-physical-research-boundary--2026-09-29); numerical resources, lifetime and result meaning need owner co-review. No uncommitted policy is adopted. |
+| [docs/design/realization-protocol.md](../../docs/design/realization-protocol.md) | 1228 | [Theory handoff requirements reconciled](#theory-to-physical-research-boundary--2026-09-29): optional interpretation, current retained/proof-only entry and actual resource readers. Broader physical propositions/workflow semantics remain open. |
 | [docs/design/replayable-witnesses.md](../../docs/design/replayable-witnesses.md) | 399 | [Reconciled](#matrix-and-witness-contracts--2026-09-26): actual exact replay and shared proposition compiler, preserving all mathematical obligations. |
 | [docs/design/ring-enumerator.md](../../docs/design/ring-enumerator.md) | 143 | [Reviewed](#bounded-enumeration-instructions--2026-09-26): finite denominator, current Python/native owners, whole-subtree recovery and completed-read boundary. |
 | [docs/design/ring-pipeline.md](../../docs/design/ring-pipeline.md) | 286 | [Reviewed](#bounded-enumeration-instructions--2026-09-26): scalar completion/coverage stays distinct from matrix witness research; unresolved identity does not prevent positive retention. |
@@ -1793,3 +1793,32 @@ Temporary test roots are scoped by their existing cleanup. Fixed implementation
 receiving stays at `2263c376`; full-chain reviews this separate guidance delta
 without another constructor/verifier run. Broader physical/numerical semantic
 receiving, the joint structural/scale plan and whole M3 closeout remain open.
+
+## Theory-to-physical research boundary — 2026-09-29
+
+On `1ac27377`, the category-facing sections of the seven guides named in the
+updated inventory rows were compared with `category_input`, `category_handoff`,
+`lattice_task`, the lattice worker and the bounded interpretation consumer.
+Three guides need clarification; the corresponding sections of the other
+four agree. This is not whole-document mathematical, numerical or workflow
+qualification, nor acceptance of another session's uncommitted work.
+
+The realization design still presented explicit physical interpretation as a
+research-entry requirement and the external-target adapter as pending. Current
+public readers already support retained construction results and original
+complete proof archives, without inventing source-blind history or identity.
+Exploratory research can retain unresolved interpretation; a required physical
+prediction still needs its actual premises. Guidance now names the implemented
+category/task resources instead of suggesting another request/manifest layer.
+The lattice contract preserves that distinction, and the session agreement no
+longer restricts its optional double-braiding nonresult rule to scalar inputs.
+No numerical predicate or microscopic interpretation is added.
+
+The first consumer run exposed a stale message-based unsupported fixture.
+Following its real execution path also exposed missing actual-stage metadata
+for allocation/arithmetic failures. The [bounded repair and qualification](method-development-loop-2026-09-17.md#ordinary-failure-stage-preservation--2026-09-29)
+records the failures, source change and passing 35 consumer/worker controls
+plus the evidence suite. No scientific rejection was caused by the stage bug;
+the affected ordinary failure already remained unresolved. This is a concrete
+post-cutoff implementation increment, not documentation-only receiving or
+blanket approval of the shared guides.

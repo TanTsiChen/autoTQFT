@@ -646,16 +646,30 @@ def main():
                  ValueError("candidate identity failed")),
                 ("retention", RESULT, "_document",
                  RESULT.FiniteSymmetryVerifiedCategoryRejected("parameter result schema failed"))):
-            output = parent / (stage + "-failure")
-            with _patched_operations(operations), patch.object(owner, method, side_effect=failure):
+            for error in (failure, MemoryError("allocation failed"), ArithmeticError("exact operation failed")):
+                output = parent / (stage + "-" + type(error).__name__)
+                with _patched_operations(operations), patch.object(owner, method, side_effect=error):
+                    try:
+                        RESULT.run_real(control_file, source_root=source, output_directory=output)
+                    except RESULT.FiniteSymmetryVerifiedCategoryRejected as exc:
+                        assert exc.stage_reached == VALIDATE.stage_of(exc) == stage
+                        assert VALIDATE.classify(exc)[0] == "unresolved"
+                    else:
+                        raise AssertionError("failed owning stage became a positive result")
+                assert not output.exists()
+
+        # User/process interruption is not an ordinary research nonresult.
+        for interruption in (KeyboardInterrupt(), SystemExit(2)):
+            output = parent / type(interruption).__name__
+            with _patched_operations(operations), patch.object(RESULT, "_production_verify", side_effect=interruption):
                 try:
                     RESULT.run_real(control_file, source_root=source, output_directory=output)
-                except RESULT.FiniteSymmetryVerifiedCategoryRejected as exc:
-                    assert exc.stage_reached == VALIDATE.stage_of(exc) == stage
-                    assert VALIDATE.classify(exc)[0] == "unresolved"
+                except (KeyboardInterrupt, SystemExit) as exc:
+                    assert exc is interruption
                 else:
-                    raise AssertionError("failed owning stage became a positive result")
+                    raise AssertionError("process interruption became an ordinary result")
             assert not output.exists()
+        assert not list(parent.glob(".autotqft-finite-symmetry-*"))
 
         production_cases = (
                 ("pointed", control_file), ("stacked", "stacked-candidate.json"),

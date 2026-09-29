@@ -68,7 +68,7 @@ accounting serve all routes.
 
 | Confirmed requirement | Choice to confirm during development |
 |---|---|
-| Exact target data and explicit TQFT interpretation | First target, supported input profile, and concrete interchange format |
+| Complete verified category data and explicit physical-interpretation status | Select the study's input and applicable physical profile; unresolved interpretation does not prevent exploratory construction research |
 | Explicit model and independently checked implementation | Hamiltonian representation, compiler boundary, geometry, and basis |
 | A structured authoritative physical definition with an English readable view, primarily used by AI for proposal and numerical handoff | Field/action grammar, serialization, authoring tools, validation rules, and reference conversion examples |
 | Automated numerical consumption for a declared class of lattice inputs | Required consumer capabilities and interfaces, informed by existing ED implementations |
@@ -111,6 +111,10 @@ A braided-category receipt alone does not establish every structure needed
 by a physical target. Check the actual target's prerequisites. Global
 category classification, external-database exhaustion, and public database
 release are separate propositions, not prerequisites for one bounded study.
+Exploratory construction research can start from complete N/F or N/F/R with
+identity or physical interpretation unresolved. Keep these claims separate:
+missing identity does not invalidate complete data, and physical predictions
+require their own premises.
 
 Use the existing target contract to make spatial dimension, standalone or
 boundary status, bosonic or fermionic microscopic class, local transparent
@@ -507,10 +511,15 @@ receipt must not be fabricated for an imported entry.
 
 This collection serves realization development and is separate from
 source-blind proposal benchmarks, novelty measurement, and public database
-release. It need not close any external database. The first entries and
-minimal adapter or collection view remain to be confirmed. The
+release. It need not close any external database. The current
+[category reader](../../prototype/autotqft/realization/category_input.py)
+and [task preparer](../../prototype/autotqft/realization/lattice_task.py)
+accept retained construction results and original complete positive proof
+archives. The latter need no invented constructor, source-blind search history
+or completed identity. Choose the study's inputs through these existing
+boundaries; a new collection service or adapter is not required. The historical
 [scientific audit](../reports/realization-scientific-correctness-and-target-bootstrap-audit-2026-09-04.md#a-verified-external-target-collection-is-a-sound-development-input)
-records the available verifier, source-data limits, and prior cost evidence.
+records then-available verification, source-data limits, and cost evidence.
 
 ### Theory information for lattice proposal
 
@@ -529,11 +538,15 @@ and the existing [realization seed](symmetry-native-proposal-lane.md#realization
 | Realization seeds, controlled limits, possible couplings, and mechanism predictions/falsifiers | Propose explicit models and economical tests | Tag proposed, conditional, and exact subclaims separately; none replaces numerical observations |
 | Applicability restrictions and unresolved information | Avoid impossible interpretations and request useful follow-up theory work | A missing datum, unavailable route, or untested assumption is explicit and scoped |
 
-Use the existing topological-data requests/manifests and construction relations
-to expose a concise indexed view with immutable references to detailed data.
-An AI consumer should be able to retrieve relevant definitions and evidence
-without receiving every large coefficient table in its initial context. Keep
-multiple construction lineages for one category and their own provenance.
+The implemented [category input](category-proposal-input.md) exposes the complete
+presentation, typed construction context and scoped recorded evidence. Prepared
+tasks bind the available original members in `construction-context.json`; that
+index identifies readable resources, not an additional proof or a promise that
+every nested reference is present. The lattice worker's `category_data` and
+resource reads expose selected blocks and recorded construction information
+without placing every coefficient in the initial model context. Keep the full
+data available and preserve supplied lineages with their original provenance;
+do not synthesize missing maps from a family name or require another manifest.
 
 Preserve and expose useful available information; request additional expensive
 data according to the selected construction or observation need. Optional

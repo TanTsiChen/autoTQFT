@@ -25,6 +25,19 @@ The [P1-R documentation clarification](#p1-r-documentation-clarification--2026-0
 is committed at `0d3c75e1` above `84c6377e`, not an additional implementation
 batch or runtime capability.
 
+The [typed-feedback repair](method-development-loop-2026-09-17.md#typed-outcomes-through-the-complete-research-chain--2026-09-29)
+over `26168873` belongs to the existing method-research batch. Receive its
+construction-domain type/callers, complete evidence-stage boundary and worker
+classification together. A bound verifier `UNSUPPORTED` now reaches worker
+and method feedback as `unsupported`, not the generic `unresolved`; arbitrary
+diagnostic text has no outcome/stage authority. Complete predicates, proof
+formats and historical rows are unchanged. Twenty-one affected controls, three
+production evidence chains and 67-file original high-multiplicity reads pass.
+The receiver checks typed nonresults, actual method feedback and original reads
+on its combined source, rather than accepting source synchronization alone.
+The two runtime comparison skills are also aligned with the already qualified
+original-receipt interface; no separate new comparison feature is introduced.
+
 The [explicit group-induced D(A4) symmetry study](method-development-loop-2026-09-17.md#explicit-group-induced-braided-symmetry--2026-09-29)
 on `84860dc4` supplies one complete original-gauge braided autoequivalence,
 not a new category, complete symmetry group or coherent group action. Its

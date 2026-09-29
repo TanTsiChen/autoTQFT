@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from types import MappingProxyType
 
+from autotqft.completion import ConstructionUnsupported
 from autotqft.search.candidate import ParameterRejected
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import quantum_group as QUANTUM_GROUP
@@ -74,7 +75,7 @@ def complete_parameter(parameter):
         # envelopes use scalar/braided defaults even for complete matrix NF;
         # those duplicate hints do not override the parameter or exact proof.
         return constructor.construct(parameter)
-    except ParameterRejected:
+    except (ParameterRejected, ConstructionUnsupported):
         raise
     except Exception as exc:
         raise FiniteSymmetryCompletionUnavailable("constructor did not finish") from exc

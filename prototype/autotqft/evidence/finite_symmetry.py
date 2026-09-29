@@ -847,20 +847,24 @@ def run_real(source_candidate_file, *, source_root, output_directory,
     each result's recorded mode, without rewriting existing records.
     """
     configured = os.environ.copy() if environment is None else dict(environment)
-    target = _fresh_target(output_directory, repo)
-    proof_target = (None if verification_output_directory is None else
-                    _fresh_target(verification_output_directory, repo))
-    if proof_target is not None and proof_target.resolve() == target.resolve():
-        _reject("category and complete verification outputs must be separate")
-    source = _load_source(source_candidate_file, source_root)
-    resolved = _observed(
-        "EXACT_COMPLETION", "deterministic complete N/F or N/F/R materialization",
-        _resolve, source, source_mode)
-    staging = Path(tempfile.mkdtemp(
-        prefix=".autotqft-finite-symmetry-",
-        dir=os.fspath(target.parent)))
-    stage = "verification"
+    staging = None
+    stage = "retention"
     try:
+        target = _fresh_target(output_directory, repo)
+        proof_target = (None if verification_output_directory is None else
+                        _fresh_target(verification_output_directory, repo))
+        if proof_target is not None and proof_target.resolve() == target.resolve():
+            _reject("category and complete verification outputs must be separate")
+        stage = "completion"
+        source = _load_source(source_candidate_file, source_root)
+        resolved = _observed(
+            "EXACT_COMPLETION", "deterministic complete N/F or N/F/R materialization",
+            _resolve, source, source_mode)
+        stage = "retention"
+        staging = Path(tempfile.mkdtemp(
+            prefix=".autotqft-finite-symmetry-",
+            dir=os.fspath(target.parent)))
+        stage = "verification"
         try:
             proof = _observed(
                 "QUALIFIED_EXACT_VERIFICATION", "closed-presentation verifier",
@@ -942,7 +946,7 @@ def run_real(source_candidate_file, *, source_root, output_directory,
         failure.stage_reached = stage
         raise failure from exc
     finally:
-        if staging.exists():
+        if staging is not None and staging.exists():
             shutil.rmtree(os.fspath(staging), ignore_errors=True)
 
 

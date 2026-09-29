@@ -19,7 +19,7 @@ from sympy import Matrix, eye
 from sympy.polys.matrices import DomainMatrix as DM
 
 from autotqft.backends import exact_algebraic as ALGEBRAIC
-from autotqft.completion import tensor_basis as TENSOR
+from autotqft.completion import ConstructionUnsupported, tensor_basis as TENSOR
 from autotqft.evidence import category_contract as CONTRACT, exact_json as CI
 from autotqft.verification import scalar_spec as SPEC
 
@@ -1100,7 +1100,7 @@ def a4_quotient_gauging(parent, section, *, cyclic_cocycle=0, stage_observer=Non
     if (any(parent.get(key) != expected[key] for key in ("labels","unit","indexing","F","R")) or
             CONTRACT.fusion_coefficients(parent["labels"], parent.get("N")) !=
             {(a, b, c): n for a, b, c, n in expected["N"] if n}):
-        raise ValueError("parent outside the exact original-gauge D(A4) domain is unsupported")
+        raise ConstructionUnsupported("parent outside the exact original-gauge D(A4) domain")
     observe("GAUGING_PARENT",1,1)
     source = _double_modules("S4")
     twist = None

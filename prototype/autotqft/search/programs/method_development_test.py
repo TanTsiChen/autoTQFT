@@ -2460,6 +2460,11 @@ def construct(p):
                 with patch.object(CLOSED.SCALAR, "check_stages", return_value=(stage, None)):
                     _, validations = _run_and_validate(worker, "cyclic-pointed", [{"n": 2}])
                 validation, = validations
+                expected = ("unsupported" if outcome == "UNSUPPORTED" else
+                            "verifier_rejection" if outcome == "INPUT_INVALID" else "unresolved")
+                self.assertEqual(validation["outcome"], expected)
+                self.assertEqual(worker.ledger["candidates"][0]["outcome"], expected)
+                self.assertEqual(validation["stage_reached"], "verification")
                 self.assertEqual(validation["verification_outcome"], outcome)
                 self.assertEqual(validation["reason"], outcome + ": " + detail)
                 self.assertFalse(validation["verification_proved"])
@@ -2471,6 +2476,8 @@ def construct(p):
                     feedback = _call(worker, "feedback", {"name": "cyclic-pointed"})
                     row, = feedback["experiments"]
                     self.assertNotEqual(row["outcome_class"], "mathematical_counterexample")
+                    self.assertEqual(row["outcome_class"],
+                                     "contract_rejection" if outcome == "INPUT_INVALID" else expected)
                     self.assertEqual(row["diagnosis"]["status"], "diagnosed")
                     self.assertEqual(row["diagnosis"]["outcome"], outcome)
                     self.assertEqual(row["diagnosis"]["first_failure"], detail)

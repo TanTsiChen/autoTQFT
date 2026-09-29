@@ -2300,3 +2300,93 @@ downstream receiving were not rerun. The sufficient joint P1-R plan and other
 M3 obligations remain open. Choose the next useful science/release or structural
 gap against alternatives; do not automatically extend comparison features,
 grow the D(A4) study or repeat this qualification.
+
+## Typed outcomes through the complete research chain — 2026-09-29
+
+The selected gap on `26168873` concerns research feedback, not another category
+example. A bound verifier receipt with `UNSUPPORTED` was reported by the worker
+as `unresolved`. Construction-domain and stage classifications also depended
+on diagnostic phrases: an ordinary failure saying "is unsupported" could be
+classified as a domain limitation, while arbitrary wording containing outcome
+tokens could change a typed parameter refusal. These cases did not grant a
+positive category proof, but did blur what the research agent should repair,
+retry or address with a different mathematical method.
+
+The affected chain is construction, complete proof, worker accounting,
+feedback/diagnosis and recorded method reads. The repair uses the existing
+checked receipt outcome and the evidence owner's actual execution stage.
+`completion.ConstructionUnsupported` is the explicit nonresult for the
+currently scoped parent-gauge and exact-root construction limitations; it is
+not a mathematical rejection. Other runtime failures remain unresolved.
+Message regular expressions and class-name stage matching are removed.
+The evidence owner's existing try/cleanup boundary now also includes input
+loading, completion and output preparation, so those failures retain their
+actual stage rather than requiring worker-side guesses. No second execution
+owner, error envelope, verifier, hash/version lock or evidence format is added.
+
+Only a complete bound `DISPROVED` receipt supports a mathematical
+counterexample. `INPUT_INVALID`, parameter rejection and incomplete data keep
+their different non-proof meanings. The worker still independently reopens
+the just-produced execution; unavailable or changed proof is not adopted.
+Existing method histories keep their recorded outcomes on read, rather than
+being silently reclassified under the new mapping. Constructor domains,
+complete predicates, matrix indexing and identity scope are unchanged.
+
+The same semantic review found two stale runtime instructions limiting
+comparison to same-run parents. The method-development and stacking skills
+now describe the already implemented `presentation_ids`, original receipt
+dependencies and `target_presentation_id`. A RESULT summary alone cannot
+replace a complete original proof. Method-local selected partitions and
+same-run report selection remain unchanged; this is no new comparison feature.
+The troubleshooting guide no longer presents a binding error's text as an
+unsupported-domain verdict.
+
+Qualification source and terminal evidence are retained at
+`WORK/theory-typed-feedback.17ya9ON1`. The first frozen source is Git
+`26168873` plus `source.patch`; the final source uses `final-source.patch`,
+including the complete stage boundary and its four added fault controls.
+The earlier source's 21 selected tests pass in **160.216 s** (whole process
+**161.28 s**, maximum RSS **2,390,097,920 bytes**, zero swaps). The evidence
+script also passes in **6.27 s**. These results do not qualify the subsequent
+stage-boundary edit.
+
+On the final source, all **21 tests pass in 164.978 s** (whole process
+**166.06 s**, maximum RSS **2,355,576,832 bytes**, zero swaps). They cover
+complete scalar/matrix NF/NFR, genuine multiplicity, coherence-sensitive
+counterexamples, auxiliary-theorem failure/revision, constructor failure,
+typed receipt outcomes, feedback and history, unchanged original evidence and
+actual public category input. This is not a fresh qualification at every high
+rank. The evidence script then passes in **6.35 s**, maximum RSS
+**123,092,992 bytes**, zero swaps, including three real complete scalar paths
+and fault controls at input loading, completion, verification, identity,
+output admission, staging and retention. Earlier draft-test selection errors
+were test-author mistakes corrected before these final runs, not regressions
+in category acceptance. No full G0/G1 or new live-model campaign is claimed.
+
+The original high-multiplicity research read checks both named D(A4) complete
+parents and the symmetry method's failure/two reports. Their two complete
+category inputs and recorded history reopen with process creation and current
+implementation lookup forbidden; all **67 original files** are unchanged.
+This is original evidence consumption, not new high-rank verification, identity
+or novelty. No original parent, environment or database is copied or rewritten.
+
+The final source repeats that original-read check successfully, as does the
+post-cleanup current-source reader. The unchanged yield reporter's seven
+controls pass in **0.045 s**. Lifecycle, 75 scientific references, the
+120-active-document link check, privacy self-controls/scans and whitespace
+checks pass. These are affected qualification, not independent receiving.
+Both actual compute invocations finish with exit zero. The sole passive
+observer is closed after terminal and open-file/source-recovery checks; the
+**93-MiB** source and empty temporary/reader directories are removed. Git
+`26168873` and the two patches recover the qualification sources. About
+**852 KiB** of logs, exit records, patches and drivers remain in the work root;
+the qualified environment is reused from
+`WORK/theory-ring-automorphism.rK3DtN/environment`. No other-owner task changes.
+
+Net executable change is **zero files /79 added lines**: four production lines
+and 75 controls. The test-inclusive census is **450 /212,443**, not a claimed
+physical contraction or whole-P1-R completion. This finishes the selected
+feedback responsibility instead of expanding an error-management framework.
+Independent receiving, the sufficient joint structural/scale plan and the
+remaining release obligations stay open; a further known-case expansion or
+repeated gate does not automatically become the next task.

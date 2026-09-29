@@ -143,6 +143,16 @@ changes pass 17 affected controls. Fourteen original version reads preserve
 all previous fields and 181 files without launching a backend. This is locally
 qualified agent feedback/ownership, not new mathematics or independent receiving.
 
+The [typed-feedback repair](docs/reports/method-development-loop-2026-09-17.md#typed-outcomes-through-the-complete-research-chain--2026-09-29)
+uses checked receipt outcomes and actual execution stages instead of diagnostic
+wording. Explicit construction-domain and verifier `UNSUPPORTED` stops remain
+unsupported; other operational failures remain unresolved. Twenty-one affected
+tests and three production evidence chains pass; original rank-14/max-2 method
+history and category reads preserve all 67 files without new mathematics.
+Complete verification and original recorded outcomes are unchanged. The current
+runtime instructions also describe original-receipt comparison correctly.
+This is local qualification; the coherent delta still needs receiving.
+
 ### Agentic Theory Research Campaign (2026-09)
 
 The [named research node](docs/reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
@@ -167,8 +177,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **450 executable sources /212,364 lines**, including
-tests, against **300 /120,000**. The outstanding **150-file /92,364-line** gap has no
+The current census is **450 executable sources /212,443 lines**, including
+tests, against **300 /120,000**. The outstanding **150-file /92,443-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;

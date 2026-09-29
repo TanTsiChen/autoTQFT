@@ -20,6 +20,7 @@ from typing import Any
 
 import jsonschema
 
+from autotqft.completion import ConstructionUnsupported
 from autotqft.evidence import exact_json as CI
 from autotqft.search.candidate import ParameterRejected, parameter_body
 from autotqft.identity.spine import abelian_automorphisms
@@ -186,8 +187,7 @@ class PointedQuadraticConstructor(_PointedConstructor):
         self._q_modulus = gcd(*profile.moduli)
         self._root_order = lcm(*self._p_moduli, self._q_modulus)
         if self._root_order not in (3, 4, 8):
-            raise PointedConstructionRejected(
-                profile.label + " exact root order is unsupported")
+            raise ConstructionUnsupported(profile.label + " exact root order is not implemented")
 
     def _parameter_code(self, p_parameters: object, q01_parameter: object):
         if (

@@ -637,6 +637,10 @@ def main():
 
         from autotqft.search.programs import validate as VALIDATE
         for stage, owner, method, failure in (
+                ("retention", RESULT, "_fresh_target", ValueError("candidate output unavailable")),
+                ("completion", RESULT, "_load_source", ValueError("publication input unreadable")),
+                ("completion", RESULT, "_resolve", ValueError("reopen construction failed")),
+                ("retention", RESULT.tempfile, "mkdtemp", OSError("candidate staging failed")),
                 ("verification", RESULT, "_production_verify", ValueError("parameter proof failed")),
                 ("identity", IDENTITY, "compute_complete_scalar_braided_identity_kernel",
                  ValueError("candidate identity failed")),

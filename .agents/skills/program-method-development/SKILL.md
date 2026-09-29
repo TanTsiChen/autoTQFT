@@ -125,6 +125,9 @@ verifier `DISPROVED` receipt supplies a mathematical counterexample on that
 input. Invalid output, unavailable execution, resource stop, ingestion failure,
 contract rejection, unsupported input and unresolved algebra are nonresults,
 not nonexistence or a counterexample to the mathematics.
+`unsupported` names an explicit construction-domain stop or the complete
+verifier's `UNSUPPORTED` outcome. Other operational failures remain
+`unresolved`; diagnostic wording does not select either class or the stage.
 
 Default feedback reads retained verification failures, including nonresults,
 into `diagnosis` without new algebra. Read the original stage and
@@ -140,12 +143,16 @@ qualification is required and no successful experiment certifies a whole
 method domain. A failed presentation does not rule out all completions of N.
 
 Use `autotqft_method_development_compare_matrix` only for a needed pair of
-complete positive matrix proofs in this run. In free-exploration the two
+complete positive matrix proofs. Select two `presentation_ids`: this run's
+proved candidate IDs or original receipt IDs from permitted retained proof
+roots (`list_retained` marks these `complete_proof_only`). In free-exploration,
 candidates may come from different proposal programs; first validate each
-through its own producer's verb. Comparison does not copy candidates into
-another program or repeat their validity proof. Read
+through its own producer's verb. A retained RESULT summary alone does not
+supply a missing original proof. Comparison does not copy parents, create
+candidate occurrences or repeat validity proofs. Read
 `describe.selected_equivalence`: select the explicit fusion or braided profile,
 total `seconds` budget and, when known, a complete exact `supplied_witness`.
+Its `target_presentation_id` selects the original target basis from those IDs.
 Supply the witness object directly, or pass the `path` of this run's
 `research_report` experiment containing that same object. A generated method
 can read selected parents with `input_files` and calculate the full gauge;

@@ -124,7 +124,11 @@ negative or operational execution as well as a positive one. A positive bare
 proof can be consumed without invented constructor provenance. A malformed
 identity or wrong proof binding is refused, not treated as ordinary unavailable
 identity. The method feedback owner derives its mathematical counterexample
-only from the retained verifier outcome, not an exception message.
+only from the retained verifier outcome, not an exception message. Worker
+classification uses that receipt's typed outcome and the evidence owner's
+actual stage. A construction-domain stop uses `completion.ConstructionUnsupported`;
+other runtime failures remain unresolved. Diagnostic wording selects neither
+the outcome nor the stage, and recorded history is not reclassified on read.
 
 One matrix comparison owns complete parent-evidence resolution, one native
 runtime/decision/serialized-certificate invocation, and assembly of the existing

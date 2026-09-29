@@ -19,6 +19,7 @@ import resource
 import time
 from types import SimpleNamespace
 
+from autotqft.completion import ConstructionUnsupported, finite_symmetry as COMPLETE
 from autotqft.evidence import exact_json as CI, files as FILES
 from autotqft.evidence import finite_symmetry as BRIDGE
 from autotqft.identity import complete_scalar as SCALAR_IDENTITY
@@ -32,8 +33,6 @@ from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
 
 _STAGES = ("completion", "verification", "identity", "retention")
-_DOMAIN_MESSAGES = re.compile(r"wrong finite-symmetry verifier binding|family is unsupported|is unsupported")
-_NONRESULT_OUTCOMES = re.compile(r"\b(UNRESOLVED|IMPLEMENTATION_FAILURE|UNSUPPORTED|INPUT_INCOMPLETE)\b")
 
 
 def _children_cpu_seconds():
@@ -63,7 +62,8 @@ def classify(exc):
     candidate: the exact constructor refused the parameter
     (``ParameterRejected``) or the qualified verifier's receipt
     is bound to this input and says ``DISPROVED`` or ``INPUT_INVALID``.
-    Human-readable exception text cannot authorize either verdict.
+    Human-readable exception text cannot select an outcome, including a
+    construction-domain limitation or the verifier's typed UNSUPPORTED.
     Everything else is a nonresult:
     ``unsupported`` for a domain the binding does not cover and
     ``unresolved`` for runtime unavailability, resource exhaustion, kernel
@@ -71,21 +71,22 @@ def classify(exc):
     A nonresult is never a mathematical statement about the candidate.
     """
     chain = _chain(exc)
-    messages = " | ".join(str(e) for e in chain)
     reason = _reason(chain)
-    if _DOMAIN_MESSAGES.search(messages):
-        return "unsupported", reason
-    if any(isinstance(e, (RuntimeError, OSError, MemoryError, TimeoutError)) for e in chain) or \
-            _NONRESULT_OUTCOMES.search(messages):
+    if any(isinstance(e, (RuntimeError, OSError, MemoryError)) and
+           not isinstance(e, ConstructionUnsupported) for e in chain):
         return "unresolved", reason
-    if (any(isinstance(e, CANDIDATE.ParameterRejected) for e in chain) or
-            any(isinstance(e, BRIDGE.FiniteSymmetryVerifiedCategoryRejected) and
-                e.receipt_outcome in {"DISPROVED", "INPUT_INVALID"} for e in chain)):
+    if any(isinstance(e, ConstructionUnsupported) for e in chain):
+        return "unsupported", reason
+    for error in chain:
+        if isinstance(error, BRIDGE.FiniteSymmetryVerifiedCategoryRejected) and error.receipt_outcome is not None:
+            return {"DISPROVED": "verifier_rejection", "INPUT_INVALID": "verifier_rejection",
+                    "UNSUPPORTED": "unsupported"}.get(error.receipt_outcome, "unresolved"), reason
+    if any(isinstance(e, CANDIDATE.ParameterRejected) for e in chain):
         return "verifier_rejection", reason
     return "unresolved", reason
 
 
-_OWNER_PREFIXES = ("ParameterRejected", "FiniteSymmetry", "CompleteScalar", "ClosedScalar", "ClosedObject", "ExactBackend", "MatrixPairEquivalence")
+_OWNER_PREFIXES = ("ParameterRejected", "ConstructionUnsupported", "FiniteSymmetry", "CompleteScalar", "ClosedScalar", "ClosedObject", "ExactBackend", "MatrixPairEquivalence")
 
 
 def _reason(chain):
@@ -99,21 +100,12 @@ def _reason(chain):
     return type(innermost).__name__
 
 
-_STAGE_BY_EXCEPTION = (
-    ("CompleteScalarIdentity", "identity"),
-    ("ClosedObject", "verification"),
-    ("ClosedScalar", "verification"),
-    ("FiniteSymmetryCompletion", "completion"),
-    ("ParameterRejected", "completion"),
-)
-
-
 def stage_of(exc):
     """The pipeline stage the bridge stopped in, read from its exception chain.
 
     The evidence owner runs completion, verification, identity, and retention
-    in order and wraps the first failure; the innermost typed exception names
-    the stage. This diagnostic classification is not proof of verification;
+    in order and records its actual stage. Direct owner calls use their public
+    exception types, never a class-name or message match. This is not proof of verification;
     the saved whole execution is reopened separately for that claim.
     """
     chain = _chain(exc)
@@ -121,14 +113,16 @@ def stage_of(exc):
         if (isinstance(error, BRIDGE.FiniteSymmetryVerifiedCategoryRejected) and
                 getattr(error, "stage_reached", None) in _STAGES):
             return error.stage_reached
-    names = [type(e).__name__ for e in chain]
-    messages = " | ".join(str(e) for e in chain)
-    for prefix, stage in _STAGE_BY_EXCEPTION:
-        if any(name.startswith(prefix) for name in names):
+    for types, stage in (
+            ((SCALAR_IDENTITY.CompleteScalarIdentityRejected,
+              SCALAR_IDENTITY.CompleteScalarIdentityUnavailable,
+              SCALAR_IDENTITY.CompleteScalarIdentityDisagreement), "identity"),
+            ((CLOSED.ClosedObjectRejected,), "verification"),
+            ((CANDIDATE.ParameterRejected, ConstructionUnsupported,
+              COMPLETE.FiniteSymmetryCompletionUnavailable), "completion")):
+        if any(isinstance(error, types) for error in chain):
             return stage
-    if "result root" in messages or "reopen" in messages or "publication" in messages:
-        return "retention"
-    return "completion" if "candidate" in messages or "parameter" in messages or "proposal" in messages else "verification"
+    return "verification"
 
 
 @parameters({

@@ -5,7 +5,7 @@ description: Use autotqft_stacking tools for complete scalar/matrix N/F or N/F/R
 
 # Program stacking
 
-You are an untrusted proposer. The exact owners decide every outcome.
+You are an untrusted category proposer. The exact owners decide every outcome.
 
 For a small fixed-budget selection, inspect the necessary structure, submit
 the candidates, validate them and summarize the typed outcomes once. Do not
@@ -69,11 +69,15 @@ accounting.
    retention on one candidate; budgeted per run.
 5. When a selected pair of complete positive matrix proofs needs comparison,
    `autotqft_stacking_compare_matrix` uses the shared exact NF/NFR
-   comparison owner. Select two same-run candidate IDs, including a generated
-   method's candidate in free-exploration, an explicit categorical
-   profile and wall allowance; optionally supply a complete exact label/basis
-   witness. Validate each candidate through its own producer's verb first;
-   comparison reuses those proofs. Identical complete subjects need no algebra. A failed witness or
+   comparison owner. Select two `presentation_ids`: same-run candidate IDs,
+   including a generated method's candidate in free-exploration, or permitted
+   original receipt IDs (`list_retained` marks these `complete_proof_only`).
+   Select an explicit categorical profile and wall allowance; an optional exact
+   label/basis witness uses `target_presentation_id` for its target basis.
+   Validate each current candidate through its producer's verb first. Original
+   complete proof dependencies are reused without parent copies or new candidate
+   occurrences; a RESULT summary cannot replace missing proof. Identical
+   complete subjects need no algebra. A failed witness or
    interrupted solve is unresolved, not distinctness. This supplies a selected
    pair claim, never a global category identity or novelty.
 

@@ -122,13 +122,14 @@ category rejection or discard original complete proofs from this absence.
 
 ## Validation outcomes
 
-**`unsupported` with reason "completion has the wrong finite-symmetry
-verifier binding"** after minutes of completion. The constructor's route is
-outside the shared `autotqft.completion.finite_symmetry.FAMILIES` bindings,
-the public program subset, or the verified-category result schema.
-Review whether the complete constructor and verifier domain are actually
-qualified before extending the binding; a registration is not qualification.
-The verifier/evidence route sets are derived, not separate tables to maintain.
+**`unsupported`.** The constructor explicitly reports that the input lies
+outside its implemented domain, or the bound verifier receipt says
+`UNSUPPORTED`. Read the actual stage and diagnostic before choosing a different
+method or representation; this is not a category refutation. Unknown failures
+and malformed bindings remain `unresolved`, even if their message says
+"unsupported". Review constructor/verifier qualification before extending a
+domain; registering a route is not qualification. The shared
+`autotqft.completion.finite_symmetry.FAMILIES` owner supplies the route bindings.
 
 **`unresolved` at stage `identity` with `verification_proved: true`.** Read
 the original complete proof and the separate identity reason. Identity may

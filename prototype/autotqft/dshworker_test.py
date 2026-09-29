@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from autotqft.identity import spine as FUSION
+from autotqft.completion import ConstructionUnsupported
 
 import io
 import copy
@@ -359,12 +360,14 @@ class DshWorkerTest(unittest.TestCase):
             with self.assertRaises(CANDIDATE.ParameterRejected):
                 GAUGING.validate_parameter(incomplete)
             for failure,outcome in ((RuntimeError("backend failed"),"unresolved"),
-                                    (ValueError("parent gauge is unsupported"),"unsupported")):
+                                    (ValueError("parent gauge is unsupported"),"unresolved"),
+                                    (ConstructionUnsupported("outside the original gauge"),"unsupported")):
                 with patch.object(REP,"a4_quotient_gauging",side_effect=failure):
                     try:
                         COMPLETE.complete_parameter(parameter)
-                    except COMPLETE.FiniteSymmetryCompletionUnavailable as exc:
+                    except (COMPLETE.FiniteSymmetryCompletionUnavailable, ConstructionUnsupported) as exc:
                         self.assertEqual(VALIDATE.classify(exc)[0],outcome)
+                        self.assertEqual(VALIDATE.stage_of(exc),"completion")
                     else:
                         self.fail("gauging backend failure became a mathematical result")
             self.assertEqual(worker.ledger["validations"],[])
@@ -1728,7 +1731,7 @@ class DshWorkerTest(unittest.TestCase):
             self.fail("negative or unbound receipt was accepted")
 
         cases = [
-            (chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected("family is unsupported")), "unsupported"),
+            (chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected("family is unsupported")), "unresolved"),
             (chained(rejected(), IDENTITY.CompleteScalarIdentityUnavailable("the exact survivor identity process did not close; no identity follows")), "unresolved"),
             (chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected("presentation was not exactly proved (receipt outcome UNRESOLVED)")), "unresolved"),
             (receipt_failure("DISPROVED"), "verifier_rejection"),
@@ -1754,20 +1757,47 @@ class DshWorkerTest(unittest.TestCase):
                             {"solver_invoked": True}, {"unknown_coordinates_selected": True}):
                 cases.append((receipt_failure(outcome, changed=changed), "unresolved"))
         cases.extend((receipt_failure(outcome), "unresolved")
-                     for outcome in ("UNRESOLVED", "IMPLEMENTATION_FAILURE", "INPUT_INCOMPLETE", "UNSUPPORTED"))
+                     for outcome in ("UNRESOLVED", "IMPLEMENTATION_FAILURE", "INPUT_INCOMPLETE"))
+        cases.append((receipt_failure("UNSUPPORTED"), "unsupported"))
+        # Only the owning type/receipt selects a classification. Diagnostics
+        # may contain outcome words or misleading stage names without changing it.
+        for message in ("outside the covered domain", "is unsupported", "UNRESOLVED",
+                        "DISPROVED", "candidate parameter publication reopen"):
+            cases.extend((
+                (chained(rejected(), ConstructionUnsupported(message)), "unsupported"),
+                (chained(rejected(), ParameterRejected(message)), "verifier_rejection"),
+                (chained(rejected(), RuntimeError(message)), "unresolved"),
+                (chained(rejected(), ValueError(message)), "unresolved"),
+                (chained(rejected(), type("ConstructionUnsupported", (ValueError,), {})(message)), "unresolved"),
+            ))
+            for outcome, expected in (("DISPROVED", "verifier_rejection"),
+                                      ("UNSUPPORTED", "unsupported"), ("UNRESOLVED", "unresolved")):
+                failure = receipt_failure(outcome)
+                failure.__cause__.args = (message,)
+                cases.append((failure, expected))
         for exc, expected in cases:
             outcome, reason = VALIDATE.classify(exc)
             self.assertEqual(outcome, expected, reason)
             self.assertNotIn("Traceback", reason)
         self.assertEqual(VALIDATE.stage_of(cases[1][0]), "identity")
         self.assertEqual(VALIDATE.stage_of(cases[3][0]), "verification")
-        self.assertEqual(VALIDATE.stage_of(chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected("finite-symmetry result root is unavailable"))), "retention")
+        self.assertEqual(VALIDATE.stage_of(chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected("finite-symmetry result root is unavailable"))), "verification")
         # A result-schema error may mention a proposal/parameter. The actual
         # owning stage wins over wording and does not change the nonresult.
         failure = chained(rejected(), ValueError("candidate parameter schema"))
         failure.stage_reached = "retention"
         self.assertEqual(VALIDATE.stage_of(failure), "retention")
         self.assertEqual(VALIDATE.classify(failure)[0], "unresolved")
+        for stage in ("completion", "verification", "identity", "retention"):
+            for message in ("candidate parameter", "publication reopen", "identity", "UNSUPPORTED"):
+                failure = chained(rejected(), ValueError(message))
+                failure.stage_reached = stage
+                self.assertEqual(VALIDATE.stage_of(failure), stage)
+        for error, stage in ((ConstructionUnsupported("publication"), "completion"),
+                             (ParameterRejected("reopen"), "completion"),
+                             (CLOSED.ClosedObjectRejected("candidate"), "verification"),
+                             (IDENTITY.CompleteScalarIdentityUnavailable("candidate"), "identity")):
+            self.assertEqual(VALIDATE.stage_of(chained(rejected(), error)), stage)
 
     def test_reader_survives_a_nonblocking_stdin_descriptor(self):
         """A backend child that flips the shared stdin to O_NONBLOCK must not end the session."""

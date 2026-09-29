@@ -14,7 +14,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from autotqft.completion import finite_symmetry as COMPLETION
+from autotqft.completion import ConstructionUnsupported, finite_symmetry as COMPLETION
 from autotqft.evidence import category_contract as CONTRACT
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import finite_symmetry as RESULT
@@ -351,6 +351,40 @@ class StructuredBoundaryTest(unittest.TestCase):
                     self.assertEqual(VALIDATE.classify(caught.exception)[0], "unresolved")
                     self.assertEqual(VALIDATE.stage_of(caught.exception), "completion")
                     self.assertIs(caught.exception.__cause__, failure)
+
+    def test_construction_domain_stops_have_no_message_or_refutation_authority(self):
+        from dataclasses import replace
+        from itertools import product
+        from autotqft.completion import representations as REP
+
+        ty = COMPLETION.BRAIDED_TY
+        for operation, arguments in ((ty._root_of_unity, (1, 3)),
+                                     (ty._inverse_sqrt_value, (3, 0, 1))):
+            with self.assertRaises(ConstructionUnsupported) as caught:
+                operation(*arguments)
+            self.assertEqual(VALIDATE.classify(caught.exception)[0], "unsupported")
+            self.assertEqual(VALIDATE.stage_of(caught.exception), "completion")
+
+        coordinates = tuple(product(range(5), repeat=2))
+        profile = replace(COMPLETION.POINTED_QUADRATIC.V4._profile, moduli=(5, 5),
+                          labels=tuple(map(str, range(25))), coordinates=coordinates)
+        with self.assertRaises(ConstructionUnsupported):
+            COMPLETION.POINTED_QUADRATIC.PointedQuadraticConstructor(profile)
+
+        # Only the parent-domain guard is isolated, not a fake proof of gauging.
+        # A valid complete but different parent must stop before child construction.
+        parent = z2(semion=True)
+        request = COMPLETION.A4_QUOTIENT_GAUGING.build_parameter(
+            "parent", parent, [0, 1, 3, 2])
+        with patch.object(REP, "_double_modules", return_value="original-parent") as modules, \
+                patch.object(REP, "_cyclic_double_twist", return_value=("original-parent", None)), \
+                patch.object(REP, "_complete_double", return_value=z2()), \
+                self.assertRaises(ConstructionUnsupported) as caught:
+            COMPLETION.complete_parameter(request)
+        modules.assert_called_once_with("A4")
+        self.assertEqual(VALIDATE.classify(caught.exception)[0], "unsupported")
+        self.assertEqual(VALIDATE.stage_of(caught.exception), "completion")
+        self.assertEqual(parent, z2(semion=True))
 
     def test_malformed_native_payload_is_not_parameter_input(self):
         quantum = COMPLETION.QUANTUM_GROUP

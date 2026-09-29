@@ -199,8 +199,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **451 executable sources /215,440 lines**, including
-tests, against **300 /120,000**. The outstanding **151-file /95,440-line** gap has no
+The current census is **451 executable sources /215,441 lines**, including
+tests, against **300 /120,000**. The outstanding **151-file /95,441-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;

@@ -446,8 +446,9 @@ cyclic_near_group_b_equation_residuals(invariants; progress=nothing) =
 """Check the exact Evans--Gannon `n'=n` finite abelian source invariants.
 
 This proves only that the supplied low-dimensional invariant tuple satisfies
-the compiler's exact source equations.  It does not prove the emitted F data;
-that remains the job of the general matrix pentagon verifier.
+the compiler's exact source equations. It does not bind the emitted F data.
+Complete verification uses either the general matrix predicates or the
+qualified source-theorem entrypoint with its full actual-N/F binding.
 """
 function validate_cyclic_near_group_invariants(invariants; progress=nothing)
     _require_invariant_fields(invariants)

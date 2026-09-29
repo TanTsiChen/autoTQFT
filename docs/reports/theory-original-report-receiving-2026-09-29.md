@@ -37,6 +37,17 @@ environment and job-local threading:
 | Original-parent pair contract controls | Pass; 1.12 s |
 | Complete native selected-matrix comparison | Pass; 781.18 s whole process |
 
+The later combined DSH check exposed one stale test expectation that reports
+must originate in the current run. The authorized historical-report interface
+correctly refuses an unselected report. The fixture now checks that diagnostic
+without encoding the obsolete origin restriction, retaining its exact
+no-registration/no-attempt accounting assertions. All three actual host reuse
+controls pass after this adjustment (11.99 s). Separately, the older numerical
+environment lacks the newly declared base dependency `igraph`; the combined
+environment is installed from the exact base and MPS requirement files before
+repeating category identity/host checks. This operational availability issue
+does not change the category proof or become a refutation.
+
 The native control exercises complete NF and NFR parents, selected matrix
 comparison, a valid original-proof self-map, a wrong self-map, and reuse of
 an authorized original report as the exact witness. It retains the independent

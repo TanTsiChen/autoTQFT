@@ -136,7 +136,7 @@ describe('autotqft-run composition smoke (real dsh, real bundle, real worker, sc
       expect(worker.errors).toEqual([{
         method: 'method-development.apply_method', class: 'invalid_request',
         reason: failure === 'missing report'
-          ? 'input_files selects unavailable complete evidence or a report not produced in this run'
+          ? expect.stringContaining('unavailable complete evidence')
           : 'method input unavailable: UnicodeDecodeError',
       }])
     } finally {

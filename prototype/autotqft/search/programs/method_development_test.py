@@ -2346,9 +2346,35 @@ def construct(p):
             self.assertNotIn("supplied_witness", rejected)
             self.assertEqual(worker.ledger["matrix_comparisons"][rejected["ordinal"] - 1]["supplied_witness"], wrong)
             identical = _call(worker, "compare_matrix", dict(request, presentation_ids=[keys[1]]*2, supplied_witness=witness))
-            self.assertEqual((identical["outcome"], identical["stage"]), ("unresolved", "parents"))
+            self.assertEqual((identical["outcome"], identical["stage"]), ("unresolved", "C7"))
+            self.assertIn("F equation", identical["detail"])
+            self_witness = dict(witness, target_basis_gauge={"|".join((a,b,c)):
+                [[{"rat": [int(i == j), 1]} for j in range(n)] for i in range(n)]
+                for a,b,c,n in base["N"] if n})
+            with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("self-map repeated C4")):
+                self_map = _call(worker, "compare_matrix", dict(request,
+                    presentation_ids=[keys[1]]*2, supplied_witness=self_witness))
+            self.assertEqual((self_map["outcome"], self_map["proof_kind"]),
+                             ("EQUIVALENT", "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"), self_map)
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("self-map read ran algebra")):
+                opened = VALIDATE.read_matrix_comparison(tmp, self_map)
+            self.assertEqual(opened["evidence"]["witness_search_route"], "SUPPLIED_EXACT_WITNESS_REPLAY")
+            self.assertEqual(opened["evidence"]["target_basis_gauge"], self_witness["target_basis_gauge"])
+            if not braided:  # This lower-level partition interface explicitly owns NF.
+                parent = CLOSED.reopen_closed_execution(Path(tmp)/"verification/0002")
+                self_artifacts = {key:parent.artifact_bytes(key) for key in parent.artifact_ids}
+                self_artifacts.update({key:(Path(tmp)/path).read_bytes()
+                                       for key,path in self_map["artifacts"].items()})
+                self_selection = [dict(subject=parent.receipt["body"]["subject"],
+                                       parent_receipt=RECEIPT.document_reference(parent.receipt))]
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("self partition ran algebra")):
+                    self_plan = PAIR.plan_matrix_partition(self_selection,[self_map["record"]],self_artifacts)["plan"]
+                    self.assertEqual((self_plan["status"],self_plan["selected_member_count"],
+                                      self_plan["terminal_input_pair_count"]), ("COMPLETE",1,0))
+                    with self.assertRaises(PAIR.MatrixPairEquivalenceRejected):
+                        PAIR.plan_matrix_partition(self_selection,[self_map["record"]]*2,self_artifacts)
             feedback = _call(worker, "feedback", {"name":"matrix-pair"})
-            self.assertEqual(len(feedback["matrix_comparisons"]), 9)
+            self.assertEqual(len(feedback["matrix_comparisons"]), 10)
             self.assertTrue(all("supplied_witness" not in row for row in feedback["matrix_comparisons"]))
             self.assertEqual(feedback["matrix_comparisons"][failed["ordinal"] - 1]["reason"], failed["reason"])
             self.assertEqual(feedback["matrix_comparisons"][rejected["ordinal"] - 1]["detail"], rejected["detail"])
@@ -2367,7 +2393,7 @@ def construct(p):
             self.assertEqual(len(view["required_pairs"]), 3)  # two C7 edges and one exact-subject equality
             self.assertIsNone(view["next_pair"])
             self.assertEqual(view["terminal_comparison_ordinals"],
-                             [r["ordinal"] for r in (equivalent, distinct, same, supplied)])
+                             [r["ordinal"] for r in (equivalent, distinct, same, supplied, self_map)])
             self.assertEqual(view["nonterminal_comparison_ordinals"],
                              [r["ordinal"] for r in (exhausted, stopped, failed, rejected, identical)])
             self.assertTrue(view["selected_scope_only"])

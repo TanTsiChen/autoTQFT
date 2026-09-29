@@ -258,6 +258,13 @@ both complete parent proofs and every witness equation are checked at the
 requested NF/NFR scope. A failed witness is unresolved, not inequivalence.
 The witness's `target_presentation_id` names one of the selected IDs; all
 object maps and gauge blocks keep that target's original coordinate basis.
+Select the same original proof twice to check a proposed tensor autoequivalence
+in its original gauge. The complete witness still passes the same C7 equations
+and certificate replay; equality of the parent with itself does not validate
+the supplied map. No relabelled category, second parent proof, or new verifier
+is needed. Without a supplied witness, identical complete subjects still use
+the algebra-free equality result. A checked self-map does not enumerate the
+symmetry group, provide coherent group-action data or separate new categories.
 Later proof reading uses retained comparison evidence, not a mutable report.
 Nonterminal comparisons retain the native reason and diagnostic detail;
 certificate-replay failures preserve their explanation through worker feedback.

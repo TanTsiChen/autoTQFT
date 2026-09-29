@@ -868,7 +868,11 @@ and the resolved witness must use exact JSON. The comparison's elapsed budget
 includes reading that input. No report verdict substitutes for parent proofs,
 full witness checking or certificate replay. A budget stop, unavailable runtime, unsupported
 profile or failed certificate gives `unresolved`, not distinctness. Complete
-identical presentations need no new algebra and accept no supplied witness.
+identical presentations need no new algebra when no witness is supplied.
+To check a particular tensor autoequivalence, select the same original proof
+twice and supply its full gauge and object map. This checks the witness and
+replays its certificate; equality with itself is not substituted for that
+calculation. No copied/relabelled category or new parent verification is needed.
 This interface does not forget R
 implicitly: a braided proof is not an accepted fusion-only input here.
 Completed comparisons still need their original proof dependencies available

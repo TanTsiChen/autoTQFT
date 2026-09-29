@@ -558,19 +558,21 @@ def compare_matrix(params, worker, program):
         members = [{"subject_reference": p.receipt["body"]["subject"],
                     "subject_bytes": p.artifact_bytes(p.receipt["body"]["subject"]["artifact_id"]),
                     "receipt": p.receipt} for p in parents]
-        if members[0]["subject_reference"] == members[1]["subject_reference"]:
-            if witness is not None:
-                raise ValueError("identical complete subjects need no supplied witness; no witness was checked")
+        if witness is None and members[0]["subject_reference"] == members[1]["subject_reference"]:
             entry.update(outcome="EQUIVALENT", proof_kind="IDENTICAL_COMPLETE_PRESENTATION", stage="complete")
         else:
-            family = RECEIPT.SuppliedParents(_MATRIX_PROPOSITIONS[profile], members)
+            # A chosen self-map still needs every witness equation. Reuse
+            # the one original proof, not a relabelled category or fresh C4.
+            unique = {member["receipt"]["receipt_id"]: member for member in members}
+            family = RECEIPT.SuppliedParents(_MATRIX_PROPOSITIONS[profile], list(unique.values()))
             supplied = None if witness is None else {
                 "target_artifact_id": members[ids.index(witness["target_presentation_id"])]["subject_reference"]["artifact_id"],
                 "target_to_source_labels": witness["target_to_source_labels"],
                 "target_basis_gauge": witness["target_basis_gauge"]}
             entry["stage"] = "C7"
             worker.checkpoint()
-            execution, produced = PAIR.execute_exact_matrix_presentation_pair(family, *family.member_ids, profile,
+            endpoints = [member["subject_reference"]["artifact_id"] for member in members]
+            execution, produced = PAIR.execute_exact_matrix_presentation_pair(family, *endpoints, profile,
                 parent_artifacts=artifacts, operational_timeout_seconds=remaining(), supplied_witness=supplied)
             retain(produced)
             entry["execution"] = {key: execution[key] for key in ("pair", "kernel", "runtime")}

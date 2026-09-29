@@ -3596,3 +3596,29 @@ categories or running a new model study. There is no lattice/numerical protocol
 change or newly claimed high-multiplicity algorithm. Actual acceptance remains
 with the receiver; this later increment does not expand the fixed `2263c376`
 cutoff or convert source synchronization into acceptance.
+
+## Original-proof self-map witnesses — 2026-09-29
+
+The later theory-only [self-map increment](method-development-loop-2026-09-17.md#original-proof-tensor-autoequivalences--2026-09-29)
+lets a research caller select the same original complete proof twice and
+check a supplied tensor autoequivalence through the existing C7 owner.
+Previously the worker refused it before mathematics, requiring a separately
+relabelled category for such a study. Full witness checking and recorded replay
+are mandatory; parent equality never accepts the requested map. No new
+category schema, lattice input, numerical meaning, solver or authorization is
+introduced. NF/NFR and the lower-level NF-only partition remain distinct.
+
+Receive the Python presentation-pair owner, shared worker comparison consumer,
+native `MatrixEquivalence` pair intake, focused controls, method description
+and operator/design instructions together. The original D(A4) rank-14/max-2
+cohomological self-map and a wrong invertible witness exercise the real
+consumer. The broader native NF/NFR regression is recorded in the linked
+report; receiving must use its final qualification state, not assume that a
+newly synchronized source is accepted.
+
+The receiver checks actual public same-proof calls and recorded-result reads
+on the combined source, including a failed witness and unchanged ordinary
+two-parent comparisons. Do not re-complete the old categories, start a new
+model campaign or change the pending numerical handoff. This is a later
+reviewable increment, not an expansion of the fixed `2263c376` receiving
+cutoff. An accepting commit has not yet been supplied.

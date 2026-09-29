@@ -1,8 +1,9 @@
 {
   "schema": "checkpoint@v0",
   "task": "T-FULLCHAIN-NUMERICAL-QUANTITIES-20260929",
-  "base_commit": "18df0e31",
+  "base_commit": "fbd497fd9b44a4c10506e1ea14ff915f48597846",
   "done": [
+    "Full-chain receives numerical scientific d7a8fa324 with current PR98/PR99 lifecycle in 3baca1b0. All 746 affected Python and 42 actual DSH/Worker controls pass. Three real gpt-6-astra/max roles reuse the original positive study in 1575.61 seconds: numerical interpretation supports intrinsic Z2 order at the exact point, comparison retains 12 deterministic quantities and SUPPORTS_TARGET, lattice proposer completes the episode with the candidate unchanged. No new solve/measurement or initial construction, no copied state arrays or DB admission. Five invalid comparator requests recover; original uncertainties and nonresults survive. Public receiving preserves 249 JSON files and passes after retiring 107.3 MiB identical task staging. The common gate fixes an obsolete selector in fbd497fd and passes with scientific runtime unchanged. See docs/reports/fullchain-topological-study-receiving-2026-09-29.md. No remote publication.",
     "Post-merge real-agent E2E atb81dd3d2 completes ten gpt-6-astra/max invocations, one retained toric-code numerical feedback round and two construction-check/response rounds in7929.969seconds. The lattice proposer pauses with the model unchanged and no phase/admission verdict. Six successful measurements and one original malformed-input nonresult preserve all conditional/finite-size limits; no new eigensolve or novel model. Original episode and all roles reopen before and after retiring nine identical task-preparation copies (218.4MiB), the recoverable frozen checkout and owned temporary material. No identified storage/handoff regression; four C jobs still stage about1GiB repeated state input. Report: docs/reports/fullchain-post98-e2e-2026-09-28.md. No production fix or new remote publication.",
     "PR98 receiving combines numerical317b0c1c with main5013dbf9 and preserves original numerical/non-numerical owners and the official ledger prefix. All444Python controls, three independent lifecycle probes and nine scripted DSH/Worker/C controls pass. Native publication gate passes in849seconds; publication8c17ff6e merges asb81dd3d2 with the qualified tree. Report: docs/reports/numerical-storage-root-cause-receiving-2026-09-28.md.",
     "Remote PR98 head remains317b0c1c. Supplementary independent audit passes three tiny dense/matrix-free/native-MPS lifecycle probes (8.959 test seconds) and one actual scripted DSH host review/collect control (4.985 test seconds), plus TypeScript/lifecycle/whitespace checks. Producer retirement after restoration works; post-restoration archive corruption prevents first collection/new measurement/reopening, then restored original bytes allow the same request to complete and export unchanged. No additional actionable defect; main5013dbf9 integration conflicts remain. Report: docs/reports/numerical-storage-root-cause-receiving-2026-09-28.md. No numerical production change, push, comment or merge.",
@@ -81,11 +82,11 @@
     "After this increment, review measured S/spin/dimension-to-target consumption with explicit conventions and unresolved branches, then qualify missing consequential accuracy/refinement/stopping decisions before numerical version closure. Existing typed GSD/TEE comparisons and finite controls do not establish the complete release capability."
   ],
   "scientific_focus_review": {
-    "outcome": "Receive complete numerical topological study and deterministic modular comparison on the current full-chain/storage head; qualify the interpretation and lattice feedback with actual retained evidence and real agents.",
-    "alternative": "Another autonomous lattice construction round before consuming available numerical evidence.",
-    "choice": "Resolve the observed loss of meaningful positive finite topological judgments first; preserve original data and the numerical strict-release obligations.",
-    "ending": "Affected scientific/lifecycle controls and a combined-head real-agent comparison/feedback episode reopen with explicit quantity coverage, positive/adverse evidence and no target exposure to the numerical role.",
-    "reconsideration": "A reproduced kernel or evidence-lifecycle defect is fixed before qualification. Separate incomplete interacting endpoints and later C/storage owner changes remain outside this receipt.",
-    "theory_checkpoint": "Theory c61513da observed separately; no unpublished theory source is included."
+    "outcome": "Complete bounded receiving of numerical quantity extraction, comparison and scientific feedback with the current lifecycle; do not infer whole numerical release from the positive control.",
+    "alternative": "Another same-point toric-code formal reconstruction or repeated eigensolve.",
+    "choice": "The actual agents judge the exact-point evidence sufficient and complete the episode. Return full-chain development to lattice proposer construction and parameter-family feedback; separate the numerical owner interacting-endpoint and release obligations.",
+    "ending": "746 affected Python tests, 42 host controls, complete common gate, actual three-role receiving and post-cleanup original-evidence reopening pass.",
+    "next_decision": "Choose a consequential open construction or parameter-family question, including noncommuting candidates, rather than automatically repeating this calibration. Receive later numerical or theory increments at their own qualified boundary.",
+    "theory_checkpoint": "Concurrent theory advanced to fbe5d855 during receiving; unpublished theory and later numerical C/storage owner changes were excluded."
   }
 }

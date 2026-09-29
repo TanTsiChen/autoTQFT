@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-27 (numerical scope; other lanes retain their recorded reviews).
+Reviewed: 2026-09-29 (full-chain numerical receiving; other lanes retain their recorded reviews).
 This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
@@ -963,8 +963,14 @@ The [topological-study receiving](docs/reports/fullchain-topological-study-recei
 combines numerical scientific cutoff `d7a8fa324` with the current PR #98/#99
 lifecycle. Its scope is complete numerical scientific responsibility,
 deterministic modular comparison and useful lattice proposer feedback, including
-supported positive finite-size interpretations. Focused receiving is in progress;
-the numerical owner's remaining strict-release obligations stay open.
+supported positive finite-size interpretations. Receiving runtime `3baca1b0`
+passes 746 affected Python and 42 actual host controls. Three real agents consume
+the complete retained toric-code study, create 12 quantity comparisons and end
+with a scoped positive interpretation plus `complete_episode`, keeping the
+candidate unchanged. No new solve, measurement, initial construction or phase
+admission is claimed. The corrected common gate passes at `fbd497fd`; the
+scientific runtime is unchanged. The numerical owner's remaining strict-release
+obligations stay open.
 
 The earlier PR #41/#42 published baseline is `cc8cf0a6`.
 The [publication and E2E review](docs/reports/fullchain-publication-baseline-2026-09-16.md)

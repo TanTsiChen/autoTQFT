@@ -42,27 +42,83 @@ proof or complete microscopic F/R reconstruction is not its prerequisite.
 
 ## Receiver validation
 
-The first affected group passes **268 tests** covering public study handoffs,
-modular comparisons, numerical studies, topological extraction and finite-size
-analysis. A further **356 tests** pass for native ED/MPS, persistent execution,
-sector reductions and spectral controls: **624 affected tests** in total.
-TypeScript compilation, source lifecycle, ledger validation and privacy checks
-pass. Actual DSH host checks and the real-agent receiving episode remain open.
+The receiving runtime is **`3baca1b0`**. The later **`fbd497fd`** changes only
+common-gate test selection; all scientific Python, DSH, role instructions and
+contracts are byte-identical to the real-agent tested runtime.
 
-The original numerical owner's completed positive control reopens through the
-current public reader: **68 resources /122 JSON files**, all original JSON
-bytes unchanged. A fresh local numerical task refers to its retained state
-owners and copies **zero state arrays**. The original proved category is
-reopened independently. A deterministic registration of the original physical
-Hamiltonian prepares the receiving fixture; it is not a new lattice proposal,
-autonomous construction or novelty result.
+- **746 affected Python tests pass**: 268 study/quantity/handoff controls,
+  356 native ED/MPS/execution/sector controls and 100 observable, interpretation
+  and construction-consumer controls, plus 22 shared geometry/size-qualification
+  controls (5.526 s).
+- **42 actual DSH/Worker integration controls pass**, including retained jobs,
+  archive recovery, model configuration, input isolation and output delivery.
+- TypeScript compilation, source lifecycle, ledger validation and privacy
+  checks pass. The first common gate exposed an obsolete selected test name
+  for the replaced informed-input override. The gate now selects the current
+  packet-refusal, permitted general-context continuation and informed-history
+  isolation controls. All three pass in 0.282 s; no test or assertion is removed. The complete
+  normal development gate then passes on `fbd497fd` in 829.68 s; the explicit
+  theory-specialized expansion is not selected.
+- The original positive study reopens: **68 resources /122 JSON files**,
+  original bytes unchanged. Ordered and disordered Ising controls also reopen
+  unchanged: **47/49 resources and 82/94 JSON files**. This is receiver evidence
+  for read and report paths, not new independent numerical replication.
+- Additional checks preserve all four modular vacuum branches, including the
+  distinction between `computed_conditional` and the zero weaker-estimate
+  count. The two complete S/relative-T records match the original target under
+  common correspondence hypotheses within **1.34e-15**, while the separately
+  constructed semion-product control has no simultaneous match over all 24
+  common label permutations. The original nonwinding entropy subtractions
+  agree with ln(2) within **1e-15**. Evaluator permutations are not supplied to
+  the scientific agents or claimed as a physical label identification.
 
-The planned real-agent episode uses the complete retained numerical study,
-then target comparison and lattice proposer feedback. It must record actual
-decisions and missing evidence rather than prescribe a favorable conclusion.
-The original study began without supplied target answers; the new numerical
-role receives only that physical study, while comparison receives the target.
-This is retained-study integration, not a cold from-Hamiltonian qualification.
+## Real-agent scientific receiving
+
+Three actual **gpt-6-astra / max** roles complete on the frozen receiving
+runtime in **1,575.61 s** overall. They use the existing independent role
+interfaces and original evidence; no result is prescribed.
+
+| Role | Actual work and conclusion | Retained limits |
+| --- | --- | --- |
+| Numerical research, 508.59 s including launch | Reads the complete retained study, accounts for the applicable quantities and supports intrinsic Z2 topological order / the toric-code low-energy TQFT at the zero-field point. Selects no redundant new solve or measurement. | No new observation or independent replication. The numerical role receives prior numerical reasoning but no category/proposal target packet. |
+| Target comparison, 725.86 s | Creates 12 deterministic comparisons: five spectral, three modular and four entropy. Its scoped judgment is `SUPPORTS_TARGET`, adequate and robust for the retained finite protocols. | Distinction is within the tested explanatory set: ordinary local symmetry breaking and competing ground-prefix interpretations. It is not an exhaustive competing-category comparison or prospective registration claim. |
+| Lattice proposer feedback, 340.07 s | Records `stop / complete_episode`, keeps the original candidate unchanged and retains the positive interpretation. It does not request another same-point computation or formal construction. | Completing this question is neither candidate abandonment nor phase/DB certification. Perturbed couplings, topology-changing geometry and absolute/adiabatic response remain separate questions. |
+
+The numerical agent used no new solve slots and explicitly stopped because the
+present question was answered, not because of an operational limit. It
+separated the p0003/p0004 identical state arrays, the latter's counted
+four-state interval, the remaining overall spectral-coverage limitation and
+p0005's restricted block with an analytic excluded-sector supplement.
+It retained the width-two winding local witness and the non-disk 3x3 entropy
+counterexample. Nonwinding controls support the entropy interpretation;
+independent loop signs support the stated vacuum and label correspondence.
+S-derived dimensions are not counted as independent entropy data. The logical
+loop-circuit twist is distinguished from an unperformed adiabatic metric shear.
+
+The comparison preserved all conditional branches and null uncertainties. Five
+invalid requests (one absent JSON key and four modular-only tolerance arguments
+on other quantities) were explicitly refused and recovered before the frozen
+assessment. Numerical and lattice feedback roles recorded no request errors.
+All three host manifests complete and their access-denial controls pass.
+Public reopening preserves **249 JSON files**, all 12 quantity records, both
+required feedback analyses and all five generated report links. The selected
+response addresses the exact original model and comparison.
+
+This is a **retained-study integration test**, not a cold full-chain search.
+The initial physical model was registered deterministically from the original
+numerical Hamiltonian and joined to an original proved category. No new initial
+lattice proposal, source-conformance check, category construction, eigensolve,
+novelty result or scientific admission is claimed. The receiving code uses the
+public numerical/comparison/feedback readers; it does not fabricate an
+independent proposal check merely to fill the broader episode interface.
+No state arrays were copied. Original numerical state owners remain receiver
+dependencies. Evidence is retained under the local work-unit record; preparation
+copies and temporary material are retired only after their consumers finish.
+Three byte-identical preparation trees (112,528,122 bytes, approximately
+107.3 MiB) and disposable merge/test staging are removed. Public reopening
+passes again after cleanup. The original numerical frame-transfer preparation
+is retained because it is not an identical tree. No separate source clone was
+created; the receiving commits preserve the actual executable source.
 
 ## Remaining boundaries
 

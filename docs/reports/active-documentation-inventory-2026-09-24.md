@@ -291,14 +291,14 @@ pass or a requirement to change the file.
 | Document | Baseline lines | Disposition / review focus |
 | --- | ---: | --- |
 | [docs/design/examples/binary-cell-model.md](../../docs/design/examples/binary-cell-model.md) | 47 | Historical candidate-format view retained; see the subsequent generated-view disposition below. |
-| [docs/design/examples/cyclic-double-proposal-review.md](../../docs/design/examples/cyclic-double-proposal-review.md) | 211 | Maintained calibration, despite review in name; preserve mathematical scope and actual consumer checks. |
+| [docs/design/examples/cyclic-double-proposal-review.md](../../docs/design/examples/cyclic-double-proposal-review.md) | 211 | [Corrected](#category-to-research-example-guidance--2026-09-29): current pointed constructor and actual proposer tools; calibration does not prove a general mechanism or phase. |
 | [docs/design/examples/edge-qubit-family.md](../../docs/design/examples/edge-qubit-family.md) | 122 | Check physical family/convention example against the authoring and numerical consumers. |
-| [docs/design/examples/first-open-lattice-proposal-task.md](../../docs/design/examples/first-open-lattice-proposal-task.md) | 219 | Separate reusable task guidance from original pilot bindings; do not turn pilot history into current priority. |
+| [docs/design/examples/first-open-lattice-proposal-task.md](../../docs/design/examples/first-open-lattice-proposal-task.md) | 219 | [Corrected](#category-to-research-example-guidance--2026-09-29): historical pilot bindings remain explicit; current tools, retained interpretation owner and category-reference submission replace obsolete instructions. |
 | [docs/design/examples/honeycomb-fermion-conversion.md](../../docs/design/examples/honeycomb-fermion-conversion.md) | 719 | Preserve exact physical conversion assumptions and evidence scope. |
 | [docs/design/examples/honeycomb-lattice-model.md](../../docs/design/examples/honeycomb-lattice-model.md) | 65 | Historical candidate-format view retained; see the subsequent generated-view disposition below. |
 | [docs/design/examples/local-action-boundary-cases.md](../../docs/design/examples/local-action-boundary-cases.md) | 197 | Check maintained physical/action boundary controls against current interpreter. |
-| [docs/design/examples/operator-algebra-research-guide.md](../../docs/design/examples/operator-algebra-research-guide.md) | 113 | Check practical research-tool guidance without a parallel symbolic framework. |
-| [docs/design/examples/pointed-target-study.md](../../docs/design/examples/pointed-target-study.md) | 113 | Keep a calibration/example, not the ceiling of category-conditioned research. |
+| [docs/design/examples/operator-algebra-research-guide.md](../../docs/design/examples/operator-algebra-research-guide.md) | 113 | [Reviewed](#category-to-research-example-guidance--2026-09-29): finite exact scope, spans, parity and budgets agree with the kernel; link the existing adapters, no new symbolic framework. |
+| [docs/design/examples/pointed-target-study.md](../../docs/design/examples/pointed-target-study.md) | 113 | [Reviewed, unchanged](#category-to-research-example-guidance--2026-09-29): bounded target/center relation and unexecuted numerical requests remain explicit; original generated view and inputs preserved. |
 | [docs/design/examples/reference-cell-supports.md](../../docs/design/examples/reference-cell-supports.md) | 311 | Check finite support/index conventions and maintained examples. |
 | [docs/design/examples/spinless-fermion-family.md](../../docs/design/examples/spinless-fermion-family.md) | 135 | Check physical/fermionic conventions and current authoring consumers. |
 | [docs/design/examples/square-boson-model.md](../../docs/design/examples/square-boson-model.md) | 54 | Historical candidate-format view retained; see the subsequent generated-view disposition below. |
@@ -1709,3 +1709,41 @@ The only added executable lines are two regression assertions, not a claimed
 contraction. Close this consistency unit without creating an extra method
 archive, compatibility layer or gate. Broader all-owner semantic receiving
 and the joint P1-R plan remain open.
+
+## Category-to-research example guidance — 2026-09-29
+
+The theory-side review on `0f76bf99` follows four maintained examples through
+`search.pointed_quadratic`, `realization.reference_study`, the lattice research
+program and the finite operator kernel. It distinguishes the original pilot's
+bindings from reusable instructions. It is not a numerical implementation
+review or acceptance by the full-chain owner.
+
+The cyclic-double guide now uses the maintained `Z3_Z3` constructor and no
+longer says that a general proposer is absent. The open-proposal brief links
+the current pointed-interpretation owner, describes the existing research and
+feedback tools, and identifies the prepared category reference instead of
+an embedded payload in each current revision. The finite algebra guide
+links its actual adapters. None of these tools establishes a microscopic
+mechanism, phase or novelty merely by accepting an input. Complete N/F/R,
+the additional positive ribbon interpretation, input-versus-center relation,
+target-aware proposal and blind numerical input retain their distinct scopes.
+
+All **36** selected controls pass in **8.496 s** (whole process **9.39 s**,
+maximum RSS **131,399,680 bytes**, zero swaps): the sixteen operator-algebra
+tests, four cyclic-double category-relation tests, twelve target-handoff tests
+and four lattice-program controls for reference-only revisions, generated-file
+submission, invalid-proposal correction/feedback and role restrictions. These
+include wrong R, missing coordinates, nonmodular input, target-dependent solver
+input, physical-action corruption and malformed/unsupported algebra controls.
+They are not a fresh complete category proof, model trial or numerical study.
+
+The generated pointed study and its original JSON inputs remain unchanged;
+its requests still do not claim executed numerical observations. No executable
+source, schema, category data, mathematical predicate or other session's
+worktree is modified. The fixed implementation receiving candidate remains `2263c376`
+with its existing ordinary G0/G1 qualification; prose correction does not
+require repeating that gate. The four inventory rows above record this finite
+coverage, not semantic approval of every maintained document. Remaining shared
+physical/numerical guides require their own owner review. Reuse the closed A2
+algebra/local-module/ribbon studies rather than launching the same research
+again as a new work unit.

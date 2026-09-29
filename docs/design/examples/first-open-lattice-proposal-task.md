@@ -1,10 +1,11 @@
 # First open lattice-proposal task
 
-Status: concrete research-task draft for review. The proposed first target is
-the already verified bosonic Z2 anyon theory, with an open search for microscopic
-realizations. Target selection and microscopic restrictions are pilot choices,
-not universal proposer requirements. No Hamiltonian, model vendor or new phase
-has been selected by this document.
+Status: maintained pilot brief with explicit historical input bindings. Its
+target is the already verified bosonic Z2 anyon theory, with an open search for
+microscopic realizations. Reuse the task pattern with an actual prepared input;
+this is not the next-task priority or the capability ceiling. Target selection
+and microscopic restrictions are pilot choices, not universal proposer
+requirements. No Hamiltonian, model vendor or new phase is selected by this brief.
 
 The [first actual research episode](../../reports/open-lattice-research-and-scoped-stop-2026-09-09.md)
 used the ready-to-use instruction below with the later P0/A category artifact
@@ -47,7 +48,8 @@ starting point; identify that role and any claimed microscopic change honestly.
 The actual retained inputs were reopened through
 `realization.category_input.export_category_input` with subprocess launch
 disabled. Each retained root contains 13 files, all unchanged by the read.
-The existing bounded `lattice.target_handoff_example.derive_pointed_data`
+The existing bounded
+[`realization.reference_study.derive_pointed_data`](../../../prototype/autotqft/realization/reference_study.py)
 consumer checks this supplied positive pointed interpretation. The exported
 input is not a new category-verification result or a measured lattice result.
 
@@ -161,46 +163,51 @@ fields or a new artifact schema.
 | `model-source.md` | The complete microscopic Hamiltonian formula and definitions |
 | `model.json` | Its physical definition in `lattice-model@v2` |
 | `model-view.md` | The interpreter-generated view, including resolved supports where useful |
-| `proposal.json` | The existing `prepare_proposal` view binding source, model and assembly notes |
+| `proposal.json` | The existing `propose` record binding source, model, assembly notes and the prepared category resource; no duplicate category payload per revision |
 | `checks/` | Actual calculation inputs/results and the scope of definition, fidelity, physical or mechanism checks; no fabricated receipts |
 
 The first scientific review examines the formula and actual local operators,
 not only the route name or prose rationale. Proposed extensions of the grammar
 must point to a physical term that the existing grammar cannot express.
 The physical-only handoff and the numerical agent's study plan are reviewed
-separately. `proposal.json` embeds category data and is never a numerical input.
+separately. `proposal.json` is target-aware and is never a numerical input,
+whether an earlier record embeds category data or the current worker binds
+`inputs/category.json` through `category_resource`.
 Even `model.json` must pass the metadata/reference review: an optional
 `source_map` or revealing identifier can leak the target without changing H.
 Preserve provenance outside the blind view and verify physical-action agreement.
 
 ## Concrete DSH implementation cut
 
-| Capability needed for this task | Reuse and smallest missing connection |
+The [current research program](../../../prototype/autotqft/realization/lattice_program.py)
+already supplies the following tools. These are executable research interfaces,
+not an unimplemented backlog or proof of a candidate's physics.
+
+| Capability needed for this task | Existing entry and scientific boundary |
 | --- | --- |
-| Read target, prior work and literature | Reuse the prepared catalogue and public evidence reader; the first `search`/`fetch` connection retrieves public arXiv metadata and article bytes, with available HTML/PDF text extraction |
-| Author and calculate | Reuse draft writing; `calculate` copies explicit inputs into a confined, fresh Python diagnostic process and retains its outputs and nonresults |
-| Interpret and inspect H | Reuse `python -m autotqft.lattice validate model.json` and `python -m autotqft.lattice model model.json --render --resolved`; these check definition, not phase or arbitrary source fidelity |
-| Bind the proposal | Reuse `realization.proposal.prepare_proposal`; add a thin worker entry only when the actual invocation requires it |
-| Hand off and receive feedback | Submit a checked physical-only view through the router; the independent numerical role owns the study, and target-aware analysis joins its frozen results before feedback returns to the proposer |
+| Read target, prior work and literature | `describe`, `category_data`, `read` and `recall` expose the prepared input and allowed history; `search`/`fetch` retrieve public arXiv material when permitted by the task's research policy |
+| Author and calculate | `write` retains drafts/notes; `calculate` runs explicit Python inputs in confinement. Optional `algebra_check`, `algebra_solve` and `algebra_expand` answer [finite operator questions](operator-algebra-research-guide.md), not phase questions |
+| Interpret and inspect H | `check` interprets/renders lattice v2; `action` evaluates selected exact columns. Neither establishes arbitrary source fidelity, a complete spectral result or a phase |
+| Bind the proposal | `propose` uses `realization.proposal.prepare_proposal` and records the source, model and prepared category reference; the actual category data remains accessible through its ordinary input owner |
+| Hand off and receive feedback | The router supplies a checked physical-only view to the independent numerical role; target-aware analysis joins its frozen results. `respond` binds the supplied feedback to a revision, further research or a scoped stop, not a scientific verdict |
 
-Changing the DSH profile requires its declared tool set, worker dispatch and
-program/run accounting to describe lattice research honestly. Preserve existing
-category programs; do not serialize numerical evidence as a category-verifier
-terminal. Isolate the proposer, numerical and target-aware analysis sessions;
-use deterministic dispatch for routine handoffs without a scientific main agent.
+Keep the declared tool set, worker dispatch and program/run accounting aligned.
+Preserve existing category programs; do not serialize numerical evidence as a
+category-verifier terminal. The proposer, numerical and target-aware analysis
+roles retain their separate contexts; routine handoffs use deterministic dispatch.
 
-First exercise input retrieval, scratch authoring, interpretation, malformed
-input handling and result recording with a scripted model. Then run the real
-LLM research instruction and review actual outputs. Scripted control success
-does not establish LLM research capability. LLM-generated diagnostic code does
-not become a qualified numerical backend through successful execution alone.
+When qualifying a changed research boundary, first exercise affected input
+retrieval, authoring, interpretation, malformed-input handling and result
+recording with scripted controls; use actual LLM outputs for claims about LLM
+research capability. Reuse adequate unchanged qualification rather than rerun
+the pilot automatically. LLM-generated diagnostic code does not become a
+qualified numerical backend through successful execution alone.
 Qualify the proposer's actual tool and workspace scope before its runs.
 Before a numerical session is treated as blind, exercise cross-role file/tool
 denials and verify that changing only the private target leaves its input
 unchanged. Proposer development need not wait for every numerical capability.
-The target-aware
-analyst may retain a separate reanalysis; it must not overwrite the initial
-blind output. Stronger scientific DB admission is not a proposer decision;
+The target-aware analyst may retain a separate reanalysis; it must not overwrite
+the initial blind output. Stronger scientific DB admission is not a proposer decision;
 adequacy and grading of numerical evidence require a later dedicated study,
 not a universal score or threshold chosen by this pilot.
 
@@ -209,7 +216,7 @@ tool semantics and study policy are qualified, ordinary candidate iterations
 within that scope should proceed autonomously. Human review is not a mandatory
 per-candidate step in the intended automated research loop.
 
-The first execution consumer is macOS Seatbelt, with explicit runtime/input
+The qualified execution backend is macOS Seatbelt, with explicit runtime/input
 reads, declared output writes, a clean environment, and denied networking and
 child processes. Other platforms currently return unavailable. This is a
 scoped backend, not a claim of portable arbitrary-code isolation. The installed

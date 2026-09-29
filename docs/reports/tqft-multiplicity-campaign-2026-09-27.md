@@ -2038,6 +2038,61 @@ source orbit). Explicit F-symbols of these rank-12 extensions were not found
 in the literature. The extension solve is the next unit (session 48): p = 3 as
 the control against Ostrik's V, then the two C5 sources with trivial Out.
 
+## Session 46 (2026-09-29): the multiplicity-four model, complete
+
+Run `tqft-mult-46-20260929-203501`, line 2, 6 of 10 slots, exit 0; longest
+execution 783 s, peak 281 MB, under the operating rule adopted after the
+session-44 stop. Everything is exact (no diagonalization, no numerics, no
+ED); "PASSED" is a retained research check, not owner certification. The
+session re-derived session 44's state and finished the excitation theory of
+the Z4+4 string-net.
+
+- **Input and tube algebra (PASSED).** 29 source checks, 65 Cuntz checks, 698
+  F coordinates, 17,653 pentagon entries, 816 unitarity entries in 177 blocks,
+  5 caps; tube dimension 88 with 2,176 products and 11,332 structure
+  constants; centre dimension 28.
+- **Idempotents and half-braidings (PASSED).** 28 primitive idempotents (784
+  pairwise products, 28 rank-one corners, one sum-to-unit identity); the two
+  quadratic corners of the 26-part checkpoint split inside the working field
+  E = Q(zeta_96, t), t^2 = 2 + 2 sqrt 2, degree 64, without enlargement; 700
+  half-braiding blocks with 58,368 entries; 784 Schur pairs; 28 ribbon twists
+  matching the inverse rotation.
+- **Modular data (PASSED).** Exact S and T with minimal field Q(zeta_32) of
+  degree 16; S-unitarity, S^2 = C and (S T^{-1})^3 = C on 784 entries each with
+  scalar 1; both Gauss sums 16 + 8 sqrt 2; central charge 0 mod 8; all 21,952
+  Verlinde coefficients non-negative integers (18,696 zeros, 3,136 ones, 120
+  twos). With d = 2 + 2 sqrt 2 the 28 anyons are: dimension 1 four times
+  (twists 1, 1, i, i), d fourteen times (twist orders 2, 4, 8, 8, 32 x 4 with
+  exponents 1; 3; 3, 5; 5, 13, 21, 29, each order-32 class twice), 1 + d four
+  times (1, 1, i, i) and 2 + d six times (1, 1, 1, -1, -1, and order 4
+  exponent 3). The four simple currents form Z4 with twists (1, i, 1, i) and
+  both its metric and the conjugate metric have radical {0, 2} (32 checks),
+  confirming session 27. Every non-invertible anyon contains X; the bulk
+  fusion multiplicity is 2 while the input register has multiplicity 4.
+- **Z2 condensation control (PASSED).** Condensing the boson g^2 gives rank
+  14 with dimensions 1 (x2), 1 + sqrt 2 (x4), 2 + sqrt 2 (x4), d (x2),
+  1 + d (x2), the dimensions of C(Z2, q) x SU(3)_5^ad, as arXiv:2412.20763
+  Example 2.3.1 states; this is a dimension-level agreement, not a braided
+  equivalence proof.
+- **Hamiltonian (PASSED on declared patches).** Five-state edges and an XXX
+  ququart; H = sum_v (1 - A_v) + sum_p (1 - B_p) with
+  B_p = (sum_j B_p^{g^j} + d B_p^X)/(16 + 8 sqrt 2). Hexagon with boundary
+  XX1111: 24 states, 144 nonzero B entries, 25 loop identities on 14,400
+  entries, projector and Hermiticity checks on 576 entries, 6 vertex-face
+  pairs. Adjacent patch with unit boundary: 44 states, 244 nonzeros per face,
+  idempotence and commutator on 1,936 entries each, Hermiticity on 3,872, 20
+  vertex-face pairs; joint projector dimensions (1, 4, 4, 35) give
+  face-penalty gap 1 on the patch. The unrestricted hexagon count (474,496
+  admissible states, 415,248,384 potential positions over 15,625 colourings)
+  was given up.
+
+Retained table, exact S and T, fusion rules and ledger:
+`method-experiments/four-portable-ledger/v0001/experiments/0001`. With
+sessions 24, 29 and 32 the campaign now holds exact multiplicity string-nets
+with complete excitation data at m = 2, 3 and 4. The proposer's own
+assessment: the explicit exact m = 4 model and certificate are the
+contribution; the modular data and the identification are known.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

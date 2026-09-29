@@ -2847,6 +2847,53 @@ its Hamiltonian certificates; the complete splitting of the centre over the
 degree-72 field, and any idempotent of the register-9 model, are the open
 line-2 items.
 
+## Session 62 (2026-09-30): the centre of the half-E6 near-group as a fusion category, and a corrected premise
+
+Run `tqft-mult-62-20260930-030848`, seven executions in seven of twelve
+slots, exit 0; largest execution 18 s, peak 0.11 GB; exact arithmetic only.
+Line 2's task was the explicit F of the rank-10 centre B = Z(Z2+2) as a
+fusion category, the string-net input for the mirror bilayer of the half-E6
+phase, on the operator's premise that N_max(B) = 1 (the campaign's old
+"m = 2 gives 1" entry). The premise was false.
+
+- **The fusion ring of Z(Z2+2), exact.** From session 29's tube idempotents
+  and half-braidings (90 tensor blocks, 30 unitary half-braidings replayed):
+  all 1,000 direct central Hom dimensions agree with the Verlinde
+  coefficients, independently replayed in a second arithmetic
+  implementation; histogram 762 zeros, 232 ones, 6 twos, so **N_max = 2**,
+  with witness s_7 s_9 = s_1 + s_2 + s_3 + 2 s_9 where s_7, s_9 underlie
+  g + rho and 1 + g + rho (Hom system of 52 equations in 9 variables, rank
+  7); 10,000 ring-associativity identities pass. This agrees with the
+  Hong-Rowell-Wang / Izumi fusion table (U W = X_1 + X_2 + X_3 + 2 W, W W =
+  1 + Y + X_4 + X_5 + 2 U + 2 V) and with session 61's audit.
+- **The centre-F extractor, stopped at a field obstruction.** All 244 raw
+  channel injections retained; 228 isometries and 89 of 100 product
+  resolutions normalized; 16 normalization radicals unresolved, the first
+  being a 5 x 3 injection with Gram scalar (22 + 12 sqrt 3)/13 whose
+  square-root polynomial is irreducible over the measured degree-32 working
+  field Q(3^{1/4}, sqrt 2, i, sqrt(1 + sqrt 3)), so the normalization needs
+  degree 64 and the minimal F field is unknown. Of the 16,125 non-unit F
+  coordinates required (largest block 12 x 12), none was assembled; no
+  candidate, no validation, no R. Gave up at the six-slot cutoff.
+- **The mirror-bilayer model.** Multiplicity-aware theta space 256 and tube
+  dimension 792 (combinatorial counts); the centre rank 100 is Mueger's
+  theorem, not a measured commutator rank; no plaquette, projector,
+  Hermiticity, face-gap or hexagon certificate reached. The register trade
+  the brief proposed (two dimension-2 layer registers against ten labels
+  with none) is not achieved with this input: the multiplicity-two channels
+  of B keep a dimension-2 register, which is exactly session 61's exact
+  floor 2 for this bilayer. Another Morita representative is not excluded.
+- **Provenance audit of session 59 (the correction recorded above).** The
+  fifteen split idempotents come from the rank-18 register-free D9 tube,
+  not from the register-9 tube; the two routes agree on the bulk rank 108
+  and the global dimension only.
+
+Method lesson: neither modularity nor mirror pairing implies a
+multiplicity-free centre; compute the Verlinde maximum before promising a
+register-free model. Durable ledger: `mirror-bilayer-stop-ledger` v1,
+report v0001/0001; ring and projections in `centre-multiplicity-audit` v1,
+report v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

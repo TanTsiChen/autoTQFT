@@ -530,7 +530,12 @@ the folded model), and, inside the register-free model itself, 15 of the
 108 central idempotents (the nine currents and the six vacuum sectors of
 dimensions delta + 1 and delta + 2); the register-9 model has no idempotent
 yet, so the two routes are compared only by sizes, and the full splitting
-needs a degree-72 field.
+needs a degree-72 field. Session 62 (line 2) computed the exact fusion ring of the
+rank-10 centre of the half-E6 near-group (Verlinde maximum 2, agreeing with
+Hong-Rowell-Wang), stopped its centre-F extraction at a degree-64
+normalization obstruction with none of the 16,125 F coordinates assembled,
+and found that the mirror-bilayer string-net with that input keeps a
+dimension-2 register.
 
 ### Repository contraction and scientific evidence
 

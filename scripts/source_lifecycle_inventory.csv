@@ -396,10 +396,12 @@ prototype/lean_budget/CyclotomicTrace.lean,claim-scoped
 prototype/lean_budget/CyclotomicTwo.lean,claim-scoped
 prototype/lean_budget/FPDimExists.lean,claim-scoped
 prototype/lean_budget/FibonacciIndicator.lean,claim-scoped
+prototype/lean_budget/FusionSubring.lean,claim-scoped
 prototype/lean_budget/MultiplicityBudget.lean,claim-scoped
 prototype/lean_budget/NearIntegralCyclotomic.lean,claim-scoped
 prototype/lean_budget/NearIntegralIndicator.lean,claim-scoped
 prototype/lean_budget/PerronFrobenius.lean,claim-scoped
+prototype/lean_budget/Pivotal.lean,claim-scoped
 prototype/lean_budget/TrivialRealization.lean,claim-scoped
 prototype/metamorphic_test.py,claim-scoped
 prototype/mult_control_test.py,claim-scoped

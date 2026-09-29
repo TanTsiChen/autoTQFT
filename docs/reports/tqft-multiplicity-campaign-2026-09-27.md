@@ -1652,6 +1652,18 @@ and `#print axioms`.
   spherical fusion categories with M <= 15 (T3.20(c)), subject to a human
   specialist's reading of that reduction. Not formalized in Lean.
 
+- **Third round (same day).** `Pivotal.lean`: pivotal structures on
+  Mathlib's rigid categories (natural X ~ X** with explicit unit and tensor
+  comparisons), the two pivotal traces, dimensions, spherical structures;
+  proved cyclicity, conjugation and isomorphism invariance, dim 1 = 1,
+  additivity and C-linearity of the trace, and dim (X (x) Y) = dim X dim Y
+  under the spherical axiom (the purely pivotal multiplicativity was not
+  closed). `FusionSubring.lean`: fusion subrings are fusion rings (ring
+  level); the categorical closure of `Categorifiable` under subrings is open,
+  with the blockers recorded (closure of the supported full subcategory under
+  kernels, cokernels, finite products; rigidity). Eleven modules; 94 audited
+  declarations report only the three standard axioms.
+
 
 ## The multiplicity budget conjecture (2026-09-28)
 

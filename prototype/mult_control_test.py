@@ -346,7 +346,7 @@ def reynolds_controls():
         change = S.Matrix([[1,1 if field == S.QQ else S.I],[0,1]])
         simple = [REP.DM.from_Matrix(change.inv()*modules["C"]["actions"][g].to_Matrix()*change)
                   .convert_to(field).to_sparse() for g in group]
-        repeated = [REP._kron(REP._eye(3,field),m) for m in simple]
+        repeated = [REP.TENSOR.kronecker(REP._eye(3,field),m) for m in simple]
         for projections in (True, False):
             target,source = (simple,repeated) if projections else (repeated,simple)
             expected = full_basis(target,source,inverses,3,projections=projections)
@@ -355,8 +355,8 @@ def reynolds_controls():
             assert all(a*t == t*b for t in actual for a,b in zip(target,source))
             # Whole linear intertwining equations independently give dim Hom=3.
             rows,columns = actual[0].shape
-            equations = REP.DM.vstack(*(REP._kron(REP._eye(columns,field),a) -
-                REP._kron(b.transpose(),REP._eye(rows,field)) for a,b in zip(target,source)))
+            equations = REP.DM.vstack(*(REP.TENSOR.kronecker(REP._eye(columns,field),a) -
+                REP.TENSOR.kronecker(b.transpose(),REP._eye(rows,field)) for a,b in zip(target,source)))
             assert rows*columns-equations.rank() == 3
             try:
                 REP._reynolds_basis(target,source,inverses,4,projections=projections)
@@ -546,8 +546,8 @@ def group_controls():
         for factor in ([[domain.zero],[scalar]], [[domain.zero],[domain.zero]]):
             right = REP._dm(factor,domain)
             expected = S.kronecker_product(left.to_Matrix(),right.to_Matrix())
-            assert REP._kron(left,right).to_Matrix() == expected
-            assert REP._column(REP._kron(left,right)).to_Matrix() == S.Matrix(list(expected))
+            assert REP.TENSOR.kronecker(left,right).to_Matrix() == expected
+            assert REP.TENSOR.column(REP.TENSOR.kronecker(left,right)).to_Matrix() == S.Matrix(list(expected))
         assert REP._eye(3,domain).to_Matrix() == S.eye(3)
     # Full Hom bases in both retained variable orders. In a one-dimensional
     # nullspace the last nonzero free coordinate fixes the old exact gauge.
@@ -586,13 +586,13 @@ def group_controls():
     matrix = lambda rows: REP._dm([[field.from_sympy(S.sympify(v)) for v in row] for row in rows],field)
     right,change = matrix([[0,1],[1,0],[1,2]]),matrix([[1,S.I],[0,-2]])
     left = right*change
-    assert REP._basis_change(right,left)==change
+    assert REP.TENSOR.basis_change(right,left)==change
     off_span = left.to_list()
     off_span[-1][1] += field.one
     for r,l in ((right.extract([0,1,2],[0,0]),left),
                 (right,REP._dm(off_span,field)),(right,left.extract([0,1],[0,1]))):
         try:
-            REP._basis_change(r,l)
+            REP.TENSOR.basis_change(r,l)
         except (AssertionError,IndexError):
             pass
         else:

@@ -232,6 +232,17 @@ not another category format or verifier auxiliary input. Experimental code
 must check the premises of its use, and every emitted category still requires
 fresh complete verification.
 
+Python research can reuse `autotqft_method_kit.tensor_basis()` for exact
+tensor-tree recoupling from supplied finite-dimensional splitting maps. It
+loads the same pure `completion.tensor_basis` mathematics used by production
+constructors, frozen into the existing helper source when the method is
+defined. No host checkout or new filesystem permission is needed, and reuse
+keeps the recorded helper. Caller-specific group/intertwiner/cyclic premises,
+encoding and complete-spec assembly remain outside this kernel. Complete
+vector equations are the default; returned F/R are still untrusted candidates
+for the independent verifier. This is reusable mathematics, not a second
+constructor catalogue, completion protocol or proof path.
+
 The same report output can supply an exact matrix-equivalence witness.
 `compare_matrix.supplied_witness` accepts either the complete witness object
 or a research-report experiment path from this run. The existing report reader

@@ -64,6 +64,14 @@ qualification are separate claims; never self-approve them.
   Normalized matrix unit blocks are Kronecker
   identities, not all-ones matrices. Forbidden coordinates remain invalid.
   Helpers neither fill missing data nor prove coherence.
+- For supplied finite-dimensional tensor bases, Python methods can reuse
+  `autotqft_method_kit.tensor_basis().recouple` instead of rewriting tree
+  changes. Read `describe.conventions.tensor_basis` for the exact signature,
+  injections/projections, ambient associator and source-row conventions.
+  The helper is frozen with the method, loads SymPy only when requested and
+  cannot read the host checkout. Full vector equations are the default;
+  cyclic evaluation needs separately checked premises. Its output is candidate
+  F/R, not proof; assemble complete data and verify it normally.
 - For matrix proposals, read the applicable `describe.conventions` before
   supplying optional `splitting_basis`, `coefficient_coordinates` or
   `near_group_source` alongside the complete spec. These expose qualified

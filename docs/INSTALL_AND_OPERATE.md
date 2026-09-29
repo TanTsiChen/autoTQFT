@@ -1649,6 +1649,13 @@ Select inputs without copying databases or opening the host filesystem:
   ID selections keep the `{spec, ...}` shape. Missing records are unavailable,
   not reconstructed. These are research inputs, not a categorical symmetry
   action or proof; do not return them as a verifier auxiliary input.
+- For finite-dimensional tensor bases, Python methods can call
+  `autotqft_method_kit.tensor_basis()` and then `recouple(...)` to construct
+  full nonunit F/R. `describe.conventions.tensor_basis` gives the signature,
+  exact matrix/field conventions and optional associator. This loads the
+  method's frozen shared helper, not the host repository; SymPy is needed only
+  if selected. Assemble a complete spec from the resulting data and validate
+  it normally. Caller-specific premises and encoding are not inferred.
 
 State what information was supplied. Externally informed inputs are not
 source-blind research merely because access is confined. A parent's proof does

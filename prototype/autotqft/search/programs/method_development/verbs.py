@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 from contextlib import contextmanager
+from importlib.resources import files as resource_files
 import json
 import os
 from pathlib import Path
@@ -51,7 +52,10 @@ DEFAULT_SECONDS = 30
 STDERR_TAIL = 2000
 STREAM_TAIL = 65536
 _NAME = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
-_KIT_SOURCE = (Path(__file__).with_name("kit.py")).read_text(encoding="utf-8")
+# Freeze the shared pure mathematics in the existing helper, without granting
+# the confined process access to a checkout or today's implementation on reuse.
+_KIT_SOURCE = ("_TENSOR_BASIS_SOURCE = %r\n\n" % resource_files("autotqft.completion").joinpath("tensor_basis.py").read_text(encoding="utf-8")
+               + Path(__file__).with_name("kit.py").read_text(encoding="utf-8"))
 _JULIA_CODECS = ("SpecIO.jl", "Exact.jl")
 _JULIA_SOURCE = Path(__file__).resolve().parents[4] / "jl" / "src"
 _PRESENTATIONS = {FUSION.PRESENTATION_PROFILE: FUSION,
@@ -114,6 +118,7 @@ STATEMENT_SCHEMA = {
 }
 
 CONVENTIONS = {
+    "tensor_basis": "Python methods may call autotqft_method_kit.tensor_basis() to load the version's frozen shared exact recoupling module (SymPy, no repository access). recouple(labels, dimensions, maps, fusion, field, encode=..., braid=None, projections=False, associator=None, cyclic_evaluation=False, observe=None) returns complete nonunit (F,R) tables including zeros. labels[0] is the strict unit; maps[(a,b,c)] contains ordered DomainMatrix injections V_c -> V_a tensor V_b (or reverse projections); fusion[(a,b,c)] is N_ab^c. All matrices use one exact field, left tensor index first. braid(a,b) is the full V_a tensor V_b -> V_b tensor V_a operator; omit it for NF. associator(a,b,c) is the ambient associator, not its inverse. encode converts a field value to a canonical exact literal. Full vector equations are the default; cyclic_evaluation requires separately checked intertwining/cyclicity premises and is not a verifier shortcut. observe(phase, completed, total) can emit internal progress. basis_change(right,left), kronecker(a,b) and column(matrix) are also available. Supplied representations, bases and these calculations are untrusted: assemble a complete spec and use ordinary fresh verification.",
     "input_files": "Keep parameters small. run_method/apply_method input_files maps names such as parent.json and algebra.json to a retained result/receipt ID from the authorized canon, or this run's research-report experiment path. A retained input has spec plus recorded splitting_basis, coefficient_coordinates and near_group_source, using the same shape as a complete method output. Full results also supply an existing construction splitting basis when the original proof supplied neither basis nor near-group source; no modules or missing basis are reconstructed. Proof-only roots expose only their recorded inputs. Read value['spec'] for category data; return the whole value only if its mathematical inputs still apply. Auxiliary values are untrusted, not certified facts: a basis may never have been checked or may have led to generic verification. The original proof and its input selection remain unchanged. Reports keep their own JSON shape and remain untrusted. Every new category output is verified afresh, including all auxiliary premises; neither a parent proof nor a report certifies a method. IDs and report selections remain provenance, not source locks. Files are scoped copies, not host filesystem permission. Do not supply externally informed material to a source-blind run.",
     "representation_data": "To use a retained construction's group, simple modules and fusion bases, select input_files={'modules.json': {'result_id': ID, 'component': 'representation_data'}}. The separate file contains that recorded object unchanged, including exact action/grading/metric coordinates where present. The ordinary ID selector still returns only spec and proof auxiliary inputs. This never reconstructs missing data or infers an ordinary representation for a twisted construction or proof-only root. Recorded modules are untrusted research inputs: they do not establish a categorical symmetry action, compatible unitarity, physical qualification or a new output's validity. Check the construction's conventions and scope, and return complete spec with only the applicable verifier auxiliary inputs, not representation_data, for fresh exact validation.",
     "research_scope": (

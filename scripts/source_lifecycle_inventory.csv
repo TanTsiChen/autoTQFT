@@ -55,6 +55,7 @@ prototype/autotqft/completion/representations.py,live-core
 prototype/autotqft/completion/scalar.py,claim-scoped
 prototype/autotqft/completion/scalar_test.py,claim-scoped
 prototype/autotqft/completion/tambara_yamagami.py,live-core
+prototype/autotqft/completion/tensor_basis.py,live-core
 prototype/autotqft/dshworker.py,live-core
 prototype/autotqft/dshworker_test.py,claim-scoped
 prototype/autotqft/evidence/__init__.py,live-core

@@ -261,6 +261,58 @@ def _statement_with_schema(schema):
 
 
 class MethodCoordinateKitTest(unittest.TestCase):
+    def test_frozen_tensor_basis_matches_complete_constructor_coordinates(self):
+        namespace = {}
+        exec(VERBS._KIT_SOURCE, namespace)
+        frozen = namespace['tensor_basis']()
+        owner = REPRESENTATIONS.TENSOR.recouple
+        for twisted in (False, True):
+            with self.subTest(twisted=twisted), patch.object(
+                    REPRESENTATIONS.TENSOR, 'recouple', wraps=owner) as calls:
+                expected = REPRESENTATIONS.alternating_four(twisted=twisted)
+            self.assertEqual(calls.call_count, 1)
+            args, kwargs = calls.call_args
+            before = repr(args[2])
+            F, R = frozen.recouple(*args, **kwargs)
+            self.assertEqual((F, R), (expected['F'], expected['R']))
+            sparse_args = (*args[:3], {key: n for key, n in args[3].items() if n}, *args[4:])
+            self.assertEqual(frozen.recouple(*sparse_args, **kwargs), (F, R))
+            self.assertEqual(repr(args[2]), before)
+            self.assertTrue(any(v == {'rat': [0, 1]} for v in F.values()))
+            self.assertEqual(expected['indexing'], 'multiplicity@v2')
+
+    def test_confined_tensor_basis_reuse_keeps_its_recorded_helper(self):
+        source = '''from itertools import product
+import sympy as S
+from sympy.polys.matrices import DomainMatrix as DM
+from autotqft_method_kit import tensor_basis, rational, presentation
+def construct(p):
+    tensor = tensor_basis()
+    labels = ['0', '1']
+    fusion = {(a,b,c):int((int(a)+int(b))%2 == int(c))
+              for a,b,c in product(labels, repeat=3)}
+    maps = {key:[DM.eye(1, S.QQ)] for key,n in fusion.items() if n}
+    F, R = tensor.recouple(labels, dict.fromkeys(labels,1), maps, fusion, S.QQ,
+        encode=lambda v:rational(int(v.numerator), int(v.denominator)),
+        braid=lambda a,b:DM.eye(1,S.QQ)*S.QQ((-1)**(int(a)*int(b))))
+    return presentation(labels, '0', [[*key,n] for key,n in fusion.items() if n], F, R)
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp) / 'producer', PROGRAM)
+            _propose(producer, source, name='tensor-bases')
+            run, validations = _run_and_validate(producer, 'tensor-bases', [{'n': 2}])
+            self.assertEqual(validations[0]['verification_outcome'], 'PROVED')
+            self.assertEqual(run['experiments'][0]['classification'], 'candidate_written')
+            receiver = WORKER.Worker(Path(tmp) / 'receiver', PROGRAM)
+            with patch.dict(os.environ, {'AUTOTQFT_METHOD_ROOTS': str(producer.run_root)}), \
+                    patch.object(VERBS, '_KIT_SOURCE', 'raise RuntimeError("unselected current helper")'), \
+                    patch.object(VERBS, 'resource_files', side_effect=AssertionError('reuse read current code')):
+                reused = _call(receiver, 'apply_method', {'method_root': 'producer',
+                    'name': 'tensor-bases', 'version': 1, 'slots': 1, 'parameters': [{'n': 2}]})
+            self.assertEqual(reused['experiments'][0]['classification'], 'candidate_written')
+            result = _call(receiver, 'validate', {'candidate_record_id': reused['candidates'][0]['candidate_record_id']})
+            self.assertEqual(result['verification_outcome'], 'PROVED')
+
     def test_exact_integer_indices_from_symbolic_matrix_callbacks(self):
         import sympy
         values = {"x|x|x|1|1": 0, "x|x|x|1|2": 1,

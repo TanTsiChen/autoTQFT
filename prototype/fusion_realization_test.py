@@ -27,20 +27,20 @@ def _basis_change_controls():
                 calls.append(value.shape)
                 return original(value, *args, **kwargs)
             with patch.object(DM, "rref", observed):
-                assert FR.REP._basis_change(right, left) == expected
+                assert FR.REP.TENSOR.basis_change(right, left) == expected
             assert bool(calls) is not structural
             # The changed row is not used to determine any coefficient.
             # A check of pivot rows alone would accept this false equation.
             bad = left + matrix([[0,0],[0,0],[0,0],[1,0]])
             try:
-                FR.REP._basis_change(right, bad)
+                FR.REP.TENSOR.basis_change(right, bad)
             except AssertionError:
                 pass
             else:
                 raise AssertionError("basis change omitted a non-pivot equation")
         singular = matrix([[1,1],[2,2]])
         try:
-            FR.REP._basis_change(singular, matrix([[1,0],[0,1]]))
+            FR.REP.TENSOR.basis_change(singular, matrix([[1,0],[0,1]]))
         except AssertionError:
             pass
         else:

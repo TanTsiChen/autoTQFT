@@ -2,8 +2,9 @@
 
 The worker embeds this file's text into every method program as the module
 ``autotqft_method_kit``; nothing from the repository is importable there.
-The helpers produce exact literals, optionally enumerate coordinates, and
-assemble ``spec@v3`` data. Complete accounting belongs to the worker's shared
+The helpers produce exact literals, optionally enumerate coordinates, load
+shared tensor-basis mathematics, and assemble ``spec@v3`` data.
+Complete accounting belongs to the worker's shared
 intake; coherence belongs to the exact verifier. Neither is a helper verdict.
 """
 
@@ -12,6 +13,20 @@ from itertools import product
 from operator import index
 
 ROOT_ORDER = "real_imag_lex_exact@v1"
+
+
+def tensor_basis():
+    """Load the frozen exact tensor-basis mathematics for this method version.
+
+    Returns a module with recouple, basis_change, kronecker and column.
+    SymPy is loaded only on request. The worker embeds its shared source in
+    this helper; no checkout is read inside confinement or during later reuse.
+    These functions generate candidate data, never verification evidence.
+    """
+    import types
+    module = types.ModuleType("autotqft_tensor_basis")
+    exec(compile(_TENSOR_BASIS_SOURCE, "autotqft_tensor_basis.py", "exec"), module.__dict__)
+    return module
 
 
 def rational(numerator, denominator=1):

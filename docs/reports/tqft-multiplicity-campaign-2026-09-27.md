@@ -1794,7 +1794,15 @@ and `#print axioms`.
   integer |t| <= N. This is item (a) of the square-moment plan; the
   Galois-averaged coordinates (uniform in M), the tail bound and the per-ring
   certificate checks remain on paper. Twenty-six modules; 298 audited
-  declarations (295 on the three standard axioms, three on fewer).
+  declarations (295 on the three standard axioms, three on fewer). A fifth
+  gpt-6-astra read-only review of the top-level narrative (STATUS subsection,
+  roadmap checkpoint, report status rows and axiom ledger) confirmed the
+  counts and the conditional statements and led to wording corrections:
+  Theorem 3.19 is an equivalence, the odd-parity budget quantifies over all
+  rank-one maximizers, the square-moment weights are those of the remaining
+  centre labels, weak duality is no longer listed as remaining, the axiom
+  ledger names its three exceptions, and the audit covers the listed
+  declarations rather than every definition.
 
 
 ## The multiplicity budget conjecture (2026-09-28)

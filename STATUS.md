@@ -389,14 +389,18 @@ linear monoidal API with relabelling, based-ring-isomorphism transport and
 closure under fusion subrings, a pivotal/spherical layer with the dimension
 character and rank-one absorption, Corollary 4.5 and Theorem 4.4 for spherical
 realizations conditional on an explicit Drinfeld-centre interface
-(`CentreData`), hence MB for spherical realizations with odd parameters
-conditional on that interface, the even-parity square-moment problem
-conditional on `CentreDataEven`, the first-moment triangle bound, and
-Theorem 3.19 (the sharp form `κ ≤ 2N`) with Dong–Schopieray Lemma 4.3 as a
-named hypothesis. Not formalized: the construction of the centre interfaces
-from a realization, Lemma 4.3 itself, and the Galois-averaged certificates and
-tail bound of the even-parity exclusions (on paper, checked by exact rational
-arithmetic). Every interface field is classified as a literature input, a
+(`CentreData`), hence MB for a spherical realization whose rank-one
+maximizers all have odd parameters and available centre data, the even-parity
+square-moment problem conditional on `CentreDataEven` (moments and mass of
+the weights on the centre labels other than the unit and the induced-unit
+summand), the first-moment triangle bound, weak duality against rational
+certificate functionals, and Theorem 3.19 as an equivalence: the conjecture
+holds iff the sharp bound `κ ≤ 2N` holds for every categorifiable rank-one
+extension with irrational FP dimension, conditional on Dong–Schopieray
+Lemma 4.3 as a named hypothesis (the bound itself is not proved). Not formalized: the construction of the centre interfaces
+from a realization, Lemma 4.3 itself, and the Galois-averaged certificate
+functionals and tail bound of the even-parity exclusions (on paper, checked by
+exact rational arithmetic). Every interface field is classified as a literature input, a
 consequence, or an auxiliary convention; the conditional theorems assert
 nothing about the existence of those data. Development subagents (gpt-6-astra)
 wrote and reviewed packages; the main workflow re-verified each by

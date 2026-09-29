@@ -1729,13 +1729,17 @@ The Lean track under `prototype/lean_budget/` (state in
 plan in the report's [§11.5](reports/multiplicity-budget-conjecture-2026-09-28.md#115-ordered-lemma-plan))
 proceeds by uniform theorems, not per-ring case studies. Remaining
 boundaries, in order: (1) a human specialist's reading of the categorical
-reduction of the even-parity exclusions (§4.4); (2) the weak-duality lemma and
-the Galois-averaged coordinates of roots of unity in `ℚ(√s)`, then the tail
-bound and per-ring certificate checks, so that a conditional even-parity
-exclusion (emptiness of `CentreDataEven`) is machine-checked; (3) a Lean
-construction of the centre interfaces from a spherical realization, which needs
-a Mathlib theory of the Drinfeld centre, twists and indicators that does not
-exist yet; (4) Dong–Schopieray Lemma 4.3. Universal MB remains an open
+reduction of the even-parity exclusions (§4.4); (2) the Galois-averaged
+coordinates of roots of unity in `ℚ(√s)` as certificate functionals uniform in
+the modulus, then the tail bound and per-ring certificate checks, so that a
+conditional even-parity exclusion (emptiness of `CentreDataEven`) is
+machine-checked (weak duality, the rational weights and the second-moment
+branch are already proved); (3) a Lean construction of the centre interfaces
+from a spherical realization, extending Mathlib's Drinfeld centre (object,
+monoidal structure, forgetful functor and braiding exist; simples, twists,
+indicators and the induced unit do not), with the divisibility `N ∣ κ` of
+Lemma 4.3 as a prerequisite or an explicit hypothesis of the `CentreDataEven`
+construction; (4) Dong–Schopieray Lemma 4.3 itself. Universal MB remains an open
 conjecture; no item here mints a categorical exclusion by itself.
 
 ### P1-R — physical repository focus and usability

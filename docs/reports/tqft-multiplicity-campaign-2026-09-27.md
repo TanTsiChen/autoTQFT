@@ -2567,6 +2567,71 @@ Morita duality; the campaign's deliverables are the explicit verified cyclic F,
 its explicit verified multiplicity-free partner and the measured first odd
 test, with literature novelty unadjudicated.
 
+## Session 57 (2026-09-30): is bulk multiplicity register-essential?
+
+Run `tqft-mult-57-20260930-011735`, 14 of 14 slots, exit 0; largest execution
+53 s, largest validation 178 s. The register floor was extended from
+near-group doubles to the campaign's genuinely modular multiplicity-2
+categories, whose multiplicity comes from fixed-point resolution rather than
+from a vertex register. For a modular B the bulk is B x B^rev (Mueger) and its
+Morita representatives are the duals End_B(M) over module categories M
+(Ostrik). The session re-proved the three parents in-run and rederived their
+exact ribbon data before enumerating.
+
+- **SU(3)_6/Z3 (rank 6, multiplicity 2; session 07): floor 2.** Double of
+  rank 36, twist-one support 12, exactly six necessary vectors, all
+  graph-type (the S3 of relabellings of the three resolved fixed-point
+  labels m1, m4, m5, one of them the canonical diagonal), each of rank sum 6
+  and each forcing B's own ring, dimensions and single invertible. No
+  non-graph vector survives.
+- **The reversed A1 level-20 local modules (rank 7, multiplicity 2; session
+  10): floor 2.** Double of rank 49, support 9, two vectors, both graph-type
+  (identity and the swap of the two resolved labels), rank sum 7, forcing B's
+  ring.
+- **The rank-14 bilayer neutral sector (sessions 02/03): not a modular bulk.**
+  Fresh R-derived data show a nontrivial transparent boson with twist 1 and
+  S of rank 10; the sector is premodular (the neutral equivariantization,
+  not the full rank-22 gauging), so no double enumeration applies. The
+  operator's brief was wrong to list it.
+- **Control, Z(C_0) = C(Z2, q) x SU(3)_5^ad (rank 14; session 54): floor 1.**
+  Support 4, one vector of rank sum 4 forcing exactly C_0's ring
+  (g^2 = 1, g x = x^* , x^2 = g + x + x^*, x x^* = 1 + x + x^*), realized by
+  C_0's vacuum; the semion maps to g. The crossed product D' of session 53 is
+  not a Morita partner of C_0 (centre ranks 28 and 14).
+- **Control double, SU(3)_5^ad x its reverse (rank 49): floor 2.** Support
+  13, three vectors: two graph-type of rank sum 7 and one non-graph vector
+  L = (1 + X_22) x (1 + X_22) + (X_03 + X_30) x (X_03 + X_30) of rank sum 8,
+  whose Gram-forced partner has dimensions 1, 1, d, d, d, d, d^2, d^2 with
+  d = 1 + sqrt 2 and a coefficient 2 in c^2 = 1 + a + ga + b + gb + 2c + 2gc,
+  so it does not lower the multiplicity; the theorem-specified partner is the
+  diagonal Z2 quotient of C_0 x C_0^op (ring matched exactly, no new F
+  certified).
+
+All S L = L, T L = L and rank-one commutator residuals vanish (216, 98, 14 and
+147 vector entries; 7,776, 4,802, 196 and 7,203 commutator entries). Lower
+bounds use adjunction (rank D = sum L_a^2), invertible images, dimension
+exhaustion and a strengthened norm-one Gram peeling; upper bounds are known
+representatives. Results: m_ess(B x B^rev) = 2 for all three modular
+multiplicity-2 categories, while m_ess(B x semion) = 1 for B = SU(3)_5^ad
+because stacking a pointed category changes the Morita class, not the register
+inside the old bulk (C_0 has dimension 8 + 4 sqrt 2, SU(3)_5^ad x semion as a
+fusion category 96 + 64 sqrt 2). The session states a sufficient rigidity
+criterion: a pseudo-unitary modular B with no nontrivial connected etale
+algebra has only graph-type Lagrangian algebras in B x B^rev, hence
+m_ess = N_max(B), independently of the fixed-point origin of the multiplicity;
+along resolved WZW families the register is conjectured to persist except at
+exceptional quantum-subgroup boundaries whose forced rings actually lower
+N_max. Sharpest next test, costed: SU(3)_9/Z3 (rank 9, multiplicity 5) with
+the E9 exceptional quantum subgroup: double of rank 81, support 25, eleven
+affine directions after the vacuum fix; the enumeration fits one short slot,
+while a full recoupling validation would carry about 297 million pentagon
+entries.
+
+Assessment: Mueger, Ostrik, the Lagrangian correspondence and Ocneanu's
+exceptional quantum subgroups are known; the exact floors 2, 2, 2, 1 and the
+reusable Gram-floor sieve are the campaign's evidence, with no novelty or
+owner floor certificate claimed.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

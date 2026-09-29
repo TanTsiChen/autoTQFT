@@ -502,7 +502,16 @@ order-3 subgroup algebra (nine invertibles, nine simples of dimension
 Z(Z9+9) has register floor 1; the law "a near-group register is removable
 exactly when its dimension is a square" is now verified at n = 4 and n = 9
 and refuted nowhere, with the non-square obstruction proved at n = 2, 3 and
-conditional on Evans-Gannon's data for odd n up to 15.
+conditional on Evans-Gannon's data for odd n up to 15. Session 57 (line 1)
+then showed that genuine bulk multiplicity behaves differently: the doubles of
+the campaign's fixed-point-resolved modular categories SU(3)_6/Z3, the A1
+level-20 reverse and SU(3)_5^ad have register floor 2 by exact enumeration
+(every Lagrangian vector is graph-type or Gram-forces multiplicity 2), while
+stacking a semion on SU(3)_5^ad gives the floor-1 bulk Z(C_0); a sufficient
+rigidity criterion (no nontrivial connected etale algebra) explains the
+modular cases, and SU(3)_9/Z3 with its E9 quantum subgroup is the costed
+next test. Session 56 (line 2) is building the 18-label register-free model
+of the Z9+9 partner.
 
 ### Repository contraction and scientific evidence
 

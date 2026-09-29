@@ -18,7 +18,7 @@ from unittest.mock import patch
 import sympy as S
 from autotqft.evidence import category_contract as db_schema
 from autotqft.backends import exact_algebraic as ALGEBRAIC
-from autotqft.completion import representations as REP
+from autotqft.completion import ConstructionUnsupported, representations as REP
 import solver_verifier_causal_product_modular_projection_independent as INDEPENDENT
 
 FIXTURE = Path(__file__).resolve().parent/"fixtures"/"mult_control_a4.spec.json"
@@ -695,7 +695,7 @@ def quotient_parent_encoding_controls():
                 raise AssertionError("gauging did not bind the same complete parent")
             assert changed == original
         zero = zeros[0]
-        variants = [dict(parent_spec, N=rows + extra) for extra in (
+        variants = [(dict(parent_spec, N=rows + extra), ValueError) for extra in (
             [zero, zero], [zero, [*zero[:3], 1]], [["unknown", *zero[1:]]],
             [[*zero[:3], False]], [[*zero[:3], 0.0]], [[*zero[:3], -1]])]
         for field in ("F", "R", "N"):
@@ -704,11 +704,11 @@ def quotient_parent_encoding_controls():
                 bad[field][0][3] = 0
             else:
                 bad[field][next(iter(bad[field]))] = {"rat":[17,1]}
-            variants.append(bad)
-        for bad in variants:
+            variants.append((bad, ConstructionUnsupported))
+        for bad, rejection in variants:
             try:
                 REP.a4_quotient_gauging(bad,section)
-            except ValueError:
+            except rejection:
                 pass
             else:
                 raise AssertionError("a different or malformed parent reached the quotient operation")

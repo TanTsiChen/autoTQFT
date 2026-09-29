@@ -18,6 +18,7 @@ import subprocess
 import sys
 
 from autotqft.realization import category_handoff, construction_research, proposal_check_program, study_handoff
+from autotqft.realization import numerical_storage
 from autotqft.realization.category_input import check_category_input, export_category_input
 from autotqft.realization.lattice_task import binding, definition_or_source_defects, freeze_task, json_text, prepare_lattice_task, read_task, reference_name, REFERENCES
 from autotqft.realization.tqft_interpretation import PROFILE, InterpretationUnavailable
@@ -158,8 +159,11 @@ def continue_completed_step(output, *, step, launch):
     owners.extend(value for key, value in sources.items()
                   if key.endswith("_run") or key == "category_root")
     owners.extend(stage["run"] for stage in inspected["stages"].values() if "run" in stage)
-    if root.exists() or any(root.is_relative_to(Path(owner).resolve()) for owner in owners):
+    sources["numerical_run"] = inspected["stages"]["numerical-study"]["run"]
+    owners.extend(numerical_storage.study_owners(sources["numerical_run"]))
+    if root.exists():
         raise ValueError("Continue into a fresh root outside the original evidence.")
+    numerical_storage.require_external_output(root, owners)
     category, category_root = category_handoff.select_category(**{
         k: sources[k] for k in ("category_run", "validation", "category_root") if k in sources})
     if category_root is None:
@@ -170,7 +174,6 @@ def continue_completed_step(output, *, step, launch):
             stream.write(json_text(value))
     store("selection.json", selection)
     store("route.json", json.loads(study_handoff.read_file(old, "route.json")))
-    sources["numerical_run"] = inspected["stages"]["numerical-study"]["run"]
     store("numerical-study.json", {"program": "numerical-study", "run": sources["numerical_run"], "completed_input": True})
     stage = "prepare_comparison"
     try:
@@ -581,12 +584,12 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
         raise ValueError("Place the loop outside the supplied research archive.")
     if completed_numerical_run is not None:
         completed_numerical_run = Path(completed_numerical_run).resolve()
-        if root.is_relative_to(completed_numerical_run):
-            raise ValueError("Place the loop outside the completed numerical input.")
     if previous_numerical_run is not None:
         previous_numerical_run = Path(previous_numerical_run).resolve()
-        if root.is_relative_to(previous_numerical_run):
-            raise ValueError("Place the loop outside the previous numerical input.")
+    for run in (current.get('numerical_run'), completed_numerical_run, previous_numerical_run):
+        if run is not None:
+            owners = numerical_storage.study_owners(run) if Path(run).is_dir() else {Path(run)}
+            numerical_storage.require_external_output(root, owners)
     episode = None if initial else study_handoff.inspect_episode(**current)
     root.mkdir(parents=True, exist_ok=False)
 
@@ -879,8 +882,11 @@ def run_cohort(output, *, requests, launch):
         owners += list(sources.get('checks', ()))
         owners += list(request.get('successor_checks', ()))
         owners += [path for _, path in request.get('proposal_resources', ())]
-        if any(root.is_relative_to(Path(owner).resolve()) for owner in owners):
-            raise ValueError('Place the cohort outside all original evidence and prepared inputs.')
+        for run in (sources.get('numerical_run'), request.get('completed_numerical_run'),
+                    request.get('previous_numerical_run')):
+            if run is not None and Path(run).is_dir():
+                owners.extend(numerical_storage.study_owners(run))
+        numerical_storage.require_external_output(root, owners)
     root.mkdir(parents=True, exist_ok=False)
     (root/'requests.json').write_text(json_text(declared))
     entries = []

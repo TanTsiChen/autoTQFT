@@ -795,6 +795,19 @@ job/resource-estimation tool. Runtime scientific roles retain their separate inp
 authority. The two PR #53 follow-ups below have numerical implementation and
 full-chain receiving owners; unrelated theory and lattice research can continue.
 
+The [numerical result/state lifecycle](docs/reports/numerical-state-lifecycle-2026-09-28.md)
+now keeps one owner for unfinished research and exports complete scientific
+results with explicitly selected ED/MPS states. Occupied continuations and
+missing retained evidence are refused; results-only archives remain readable
+by comparison and feedback. [Full-chain receiving](docs/reports/numerical-storage-root-cause-receiving-2026-09-28.md)
+combines the delivery with main's original-evidence protection: 444 Python
+controls, three independent lifecycle probes and nine actual scripted
+DSH/Worker/C controls pass. Archived results remain usable after completed
+producers retire; pending jobs retain their original execution dependencies.
+This is the numerical replacement for closed, unmerged PR #95.
+It does not complete autonomous benchmark qualification or the numerical
+first-release goal.
+
 Complete public category outputs, optional N-derived construction context and
 separately checked physical interpretation reach the lattice proposer. The
 physical `lattice-model@v2` contract remains a lattice/Hamiltonian definition.

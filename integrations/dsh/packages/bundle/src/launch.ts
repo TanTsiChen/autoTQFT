@@ -266,6 +266,18 @@ function main(): number {
   const dshPatch = args.dshPatch === '' ? '' : resolve(args.dshPatch)
   const dshHome = args.dshHome !== '' ? resolve(args.dshHome) : join(runRoot, 'dsh-home')
   if (separateRole && existsSync(dshHome)) { console.error('separate roles require a fresh DSH home'); return 2 }
+  if (numerical) {
+    // The host writes workspace/home files before starting its worker. Use the
+    // same owner check here, without loading states or duplicating it in JS.
+    const check = spawnSync(python, ['-B', '-c',
+      'import sys\nfrom autotqft.realization.numerical_program import check_invocation_root\n' +
+      'check_invocation_root(sys.argv[1], sys.argv[2], execution=sys.argv[3] or None, context=sys.argv[4] or None, extra_outputs=[sys.argv[5]])',
+      runRoot, resolve(args.numericalTask), process.env.AUTOTQFT_NUMERICAL_EXECUTION ?? '',
+      args.numericalContext === '' ? '' : resolve(args.numericalContext), dshHome], {
+      cwd: checkout, env: { ...process.env, PYTHONPATH: join(checkout, 'prototype') }, encoding: 'utf8',
+    })
+    if (check.status !== 0) { console.error(check.error?.message ?? check.stderr); return 2 }
+  }
   const workspace = join(runRoot, 'workspace')
   mkdirSync(workspace, { recursive: true })
   mkdirSync(dshHome, { recursive: true })

@@ -26,7 +26,31 @@ class NumericalMock extends LlmAdapter {
       for (const study of history) call('read', { resource: study.analysis_resource, characters: 200000 })
       if (history.length) call('read', { resource: 'inputs/comparison.json' })
     }
-    if (process.env.AUTOTQFT_MOCK_RETAINED_JOB === '1') {
+    if (process.env.AUTOTQFT_MOCK_ARCHIVED_REVIEW === '1') {
+      const pending = Object.values(direct?.jobs ?? {}).find(job => job.collection === null)
+      switch (this.step++) {
+        case 0: call('describe', {}); break
+        case 1: break // Yield to the actual host's periodic review, without inspecting first.
+        case 2:
+          if (!pending || !options.messages.some(m => m.content.some(b =>
+            b.type === 'text' && b.text.includes('Numerical job review is due')))) {
+            throw new Error('The host did not request review of the remaining execution')
+          }
+          call('inspect', {}); break
+        case 3:
+          if (values.at(-1)?.jobs.p0001.observation !== 'retained_collection') {
+            throw new Error('The retired producer was not represented by its retained collection')
+          }
+          call('collect', { job: pending.job }); break
+        case 4:
+          if (values.at(-1)?.status !== 'computed') throw new Error('The original pending measurement did not collect')
+          call('read', { resource: values.at(-1).measurement.resource }); break
+        case 5:
+          call('analyze', { observations: 'The remaining measurement was collected after a host-initiated review.',
+            limitations: 'Scripted storage and execution qualification, not autonomous scientific interpretation.',
+            next_questions: 'Further physics is selected separately.' }); break
+      }
+    } else if (process.env.AUTOTQFT_MOCK_RETAINED_JOB === '1') {
       const request = JSON.parse(process.env.AUTOTQFT_MOCK_MEASUREMENT_REQUEST ??
         '{"experiment_id":"history/s0001/p0001","kind":"entanglement","qs":[1],"regions":[[0]],"reason":"Saved-state execution/manifest control; no new eigensolve or phase inference."}')
       if (this.step === 0) call('describe', {})

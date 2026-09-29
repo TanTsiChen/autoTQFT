@@ -280,6 +280,11 @@ export PYTHONPATH=prototype
 
 The local environment, external-source paths, depots, caches, sysimages,
 credentials, and provider settings are machine-local and never committed.
+Apply the repository-wide [local configuration boundary](docs/PRIVACY_AND_INFORMATION_POLICY.md#local-configuration-boundary):
+account/profile names, their selection order and concrete host settings stay in
+local configuration, including when preparing reports, task records, agent
+instructions, output names, handoffs or remote configuration. Shared examples
+use placeholders and runtime configuration interfaces.
 
 ## Validation
 
@@ -308,13 +313,13 @@ release, external-union result, writer state, or product authority.
 
 ### Classify before launch
 
-Use the current approximately 32 GB development memory budget; the 8 GiB
-toy-machine profile is only a preferred lightweight diagnostic. Small,
-controlled overruns are acceptable with measured host headroom. Do not turn
-either target, or an older 3/8/12-GiB benchmark, into an automatic launch veto
-or kill threshold. Review aggregate worker memory and growth; keep scientific
-validity separate from cost. See the [resource policy](docs/INSTALL_AND_OPERATE.md#memory-budget-and-host-safety).
-Within that budget, prioritize time complexity and complete-path elapsed time
+Read allowed memory and thread capacity from the local execution configuration.
+Synthetic small-resource profiles are lightweight diagnostics, not workstation
+defaults. Resource estimates coordinate concurrent work; exceeding an estimate
+requires review of actual memory use and physical capacity, not an automatic
+launch veto or kill threshold. Review aggregate worker memory and growth; keep
+scientific validity separate from cost. See the [resource policy](docs/INSTALL_AND_OPERATE.md#memory-budget-and-host-safety).
+Within the allowed allocation, prioritize time complexity and complete-path elapsed time
 over lower memory use. A measured space-for-time improvement is welcome;
 do not sacrifice substantial time merely to lower an already safe RSS peak.
 
@@ -481,8 +486,10 @@ cross-side dependencies and validation of the actual proposed head.
 
 Do not persist credentials, personal paths, private endpoints, raw conversation
 content, or unnecessary host/process details. Run the privacy self-test and
-scan. If sensitive content enters history, a later deletion commit is not
-remediation; repair the affected history and rotate credentials where needed.
+scan, and inspect outgoing content and filenames for local configuration that
+the scanner cannot recognize. If sensitive content enters history, a later
+deletion commit is not remediation; repair the affected history and rotate
+credentials where needed.
 
 Create a local commit only for one coherent focused-tested change. Inspect
 staged and outbound bytes. Push only at a reviewed milestone through the

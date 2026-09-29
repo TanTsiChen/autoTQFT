@@ -168,6 +168,20 @@ def _cpu_sample(groups, *, processes=None):
     return rows
 
 
+def stop_requested():
+    """An explicit C stop accepted by the driver, for cooperating workers.
+
+    The worker chooses a valid completion point and retains its output. Missing
+    observations, elapsed time and memory estimates never set this signal.
+    Outside a C stage there is no request.
+    """
+    path = os.environ.get("AUTOTQFT_EXECUTION_STOP_REQUEST")
+    try:
+        return path is not None and Path(path).is_file()
+    except OSError:
+        return False  # An unreadable optional signal is not a stop decision.
+
+
 @contextmanager
 def observe_worker_memory():
     """Optional compute-side telemetry where cross-process USS is restricted.
@@ -319,6 +333,7 @@ def _environment(job, threads, memory_bytes):
             "TMPDIR": str(job / "tmp"), "AUTOTQFT_EXECUTION_THREADS": str(threads),
             "AUTOTQFT_EXECUTION_MEMORY_BYTES": str(memory_bytes),
             "AUTOTQFT_EXECUTION_OBSERVATIONS": str(job / "observations"),
+            "AUTOTQFT_EXECUTION_STOP_REQUEST": str(job / "controls" / "stop.requested"),
             **{name: str(threads) for name in THREAD_ENV}}
 
 
@@ -695,21 +710,24 @@ class LocalExecution:
         reservation = _read(job / 'reservation.json') if (job / 'reservation.json').exists() else {}
         estimate = reservation.get('memory_bytes', state.get('memory_estimate_bytes', request['memory_bytes']))
         review_at, review_kind = None, None
-        if state['state'] == 'PREPARED':
-            review_at, review_kind = request['created_at'], state.get('reason', 'prepared')
-        if state["state"] not in TERMINAL and (job / "dispatch.json").exists():
+        review_interval = request.get('review_after_seconds') or DEFAULT_REVIEW_SECONDS
+        if state["state"] not in TERMINAL:
             # A review is an attention request. No agent heartbeat, acknowledgement
             # or decision is required for deterministic stages to keep running.
-            review_at = _read(job / "dispatch.json").get("submitted_at", request["created_at"])
-            review_kind = "startup"
-            reviewed = [c["result"] for c in controls
+            dispatched_at = (_read(job / "dispatch.json").get("submitted_at", request["created_at"])
+                             if (job / "dispatch.json").exists() else None)
+            review_at = request['created_at'] if dispatched_at is None else dispatched_at
+            review_kind = state.get('reason', 'prepared') if dispatched_at is None else 'startup'
+            reviewed = [c for c in controls
                         if c["request"]["action"] == "review" and c["result"] is not None
-                        and c["result"].get("outcome") == "applied"]
+                        and c["result"].get("outcome") == "applied"
+                        and (dispatched_at is None or c['result']['observed_at'] >= dispatched_at)]
             if reviewed:
-                review_at = max(reviewed, key=lambda r: r["observed_at"])["next_review_at"]
-                review_kind = "periodic"
-        if state["state"] in TERMINAL:
-            review_at, review_kind = None, None
+                latest = max(reviewed, key=lambda c: c['result']['observed_at'])
+                review_at = latest['result']['next_review_at']
+                review_interval = latest['request']['review_after_seconds']
+                if dispatched_at is not None:
+                    review_kind = 'periodic'
         startup = {"driver_started": (job / "started.json").exists(),
                    "stage_started": state.get("stage_process_group") is not None or bool(state.get("stages"))}
         return {"job": job_id, "request": _binding(job / "request.json"), "last_observation": state,
@@ -720,7 +738,7 @@ class LocalExecution:
                 "estimate_policy": request.get('estimate_policy', request.get('budget_policy', 'legacy_termination_thresholds')),
                 "review": {"due": review_at is not None and time.time() >= review_at,
                            "kind": review_kind, "next_review_at": review_at,
-                           "interval_seconds": request.get("review_after_seconds") or DEFAULT_REVIEW_SECONDS},
+                           "interval_seconds": review_interval},
                 "startup": startup,
                 "logs": [{"stage": int(path.stem), "byte_count": path.stat().st_size} for path in logs],
                 "capabilities": {"stop": "completed_stage_boundary", "cancel": "owned_process_group",
@@ -817,14 +835,10 @@ class LocalExecution:
                     _write(reply, {"outcome": "rejected", "reason": "unsupported_action_or_terminal_job",
                                    "request": _binding(path), "observed_at": time.time()})
                 elif action == "review":
-                    if not (job / "dispatch.json").exists() and not (job / "result.json").exists():
-                        _write(reply, {"outcome": "rejected", "reason": "job_not_submitted",
-                                       "request": _binding(path), "observed_at": time.time()})
-                    else:
-                        now = time.time()
-                        _write(reply, {"outcome": "applied", "reason": "observation_reviewed",
-                                       "request": _binding(path), "observed_at": now,
-                                       "next_review_at": None if (job / "result.json").exists() else now + review_after_seconds})
+                    now = time.time()
+                    _write(reply, {"outcome": "applied", "reason": "observation_reviewed",
+                                   "request": _binding(path), "observed_at": now,
+                                   "next_review_at": None if (job / "result.json").exists() else now + review_after_seconds})
                 elif not (job / "reservation.json").exists() and not (job / "dispatch.json").exists():
                     self._not_started(job, "CANCELLED" if action == "cancel" else "STOPPED", "explicit_control_before_dispatch")
                     _write(reply, {"outcome": "applied", "reason": "job_not_started",
@@ -863,6 +877,14 @@ def _pending(job):
                 if not accepted.exists():
                     _write(accepted, {"outcome": "accepted", "request": _binding(path),
                                       "configuration": control["request"], "observed_at": time.time()})
+                if control["action"] == "stop":
+                    try:
+                        if not (job / "controls" / "stop.requested").exists():
+                            _write(job / "controls" / "stop.requested", True)
+                    except OSError:
+                        # Retry cooperation on the next poll. The accepted
+                        # whole-stage stop still applies if this signal fails.
+                        pass
             requests.append((path, control))
     return requests
 
@@ -1034,11 +1056,15 @@ def _drive(root, job_id):
                       "stages": stages, "outputs": outputs, "groups": groups, "processes_stopped": stopped}
             with _lock(executor.root / "admission.lock"):
                 for path, control in _pending(job):
+                    # Finishing the last stage also fulfils a boundary stop.
+                    # Only the producer can say whether it returned early at
+                    # an internal checkpoint; C does not infer that claim.
+                    boundary_stop = control["action"] == "stop" and state in {"STOPPED", "SUCCEEDED"}
                     applied = (control["action"] == "cancel" and state == "CANCELLED" or
-                               control["action"] == "stop" and state == "STOPPED")
+                               boundary_stop)
                     _write(path.with_name(path.name.replace(".request.", ".result.")),
                            {"outcome": "applied" if applied else "not_applied", "request": _binding(path),
-                            "reason": reason, "safe_point": "stage_boundary" if state == "STOPPED" else None,
+                            "reason": reason, "safe_point": "stage_boundary" if boundary_stop else None,
                             "observed_at": time.time()})
                 _write(job / "result.json", result)
                 _write(job / "state.json", result, replace=True)
@@ -1051,7 +1077,7 @@ def numerical_sources(checkout):
              "integrations/dsh/contracts/autotqft-program.v1.schema.json",
              "integrations/dsh/programs/numerical-study/program.json"]
     paths += ["prototype/autotqft/realization/" + name + ".py" for name in
-              ("numerical_program", "numerical_input", "numerical_precision", "numerical_execution", "numerical_storage", "resource_read", "dense_reference", "mps", "mps_observables", "observables", "topological_observables", "finite_size",
+              ("numerical_program", "numerical_input", "numerical_precision", "product_indices", "numerical_execution", "numerical_storage", "resource_read", "dense_reference", "mps", "mps_observables", "observables", "topological_observables", "finite_size",
                "low_energy", "matrix_free", "conserved_sectors", "translation_sectors", "low_energy_run", "slepc_solver", "pauli_count", "pauli_reference", "pauli_block_counts", "majorana_reference", "spectral_window", "spectral_guard")]
     paths += [p.relative_to(root).as_posix() for p in (root / "prototype/autotqft/lattice").glob("*.py")
               if not p.name.endswith("_test.py") and p.name not in

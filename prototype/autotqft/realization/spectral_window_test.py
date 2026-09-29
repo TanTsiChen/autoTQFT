@@ -8,6 +8,67 @@ import numpy as np
 from autotqft.realization import spectral_window as window
 
 
+class PolynomialReassessmentTest(unittest.TestCase):
+    def evidence(self):
+        parameters = dict(dimension=1_000_000, deflated_count=8, probe_count=8,
+            max_degree=6000, operator_scale=4., boundary_energy=3., boundary_residual=0.,
+            conversion=0., retained_lower=0., retained_upper=1., coupling_frobenius=0.,
+            orthogonality_frobenius=0., tolerance=1e-8, failure_probability=1e-12,
+            seed=[0, window.PROBE_DOMAIN, 0])
+        observations = [dict(degree=d, log_max_polynomial_norm=8., rayleigh_upper=4.,
+                             constraint_overlap=0.) for d in (16, 256, 6000)]
+        return window.polynomial_evidence(parameters, observations, 'degree_allocation')
+
+    def report(self, evidence):
+        return window.gap_report({'energies': [0., 1.],
+            'window': {'search_assessment': {'complement_search': evidence}},
+            'quality': {'status': 'passed_returned_pair_checks', 'residuals': [0., 0.],
+                        'orthonormality_frobenius_error': 0.},
+            'costs': {'operator': {'conversion_operator_norm_error_estimate': 0.}}})
+
+    def test_reassessment_keeps_stronger_middle_degree_and_its_roundoff(self):
+        original = self.evidence()
+        before = json.dumps(original, sort_keys=True)
+        result = window.reassess_polynomial(original, boundary_energy=0., boundary_residual=0.)
+        self.assertEqual(result['status'], 'checked_no_missing_state_observed')
+        self.assertEqual(result['observations'], original['observations'])
+        bounds = [r['lower_estimate']-r['uncertainty_margin'] for r in result['history']]
+        self.assertGreater(bounds[1], max(bounds[0], bounds[2]))
+        self.assertEqual(self.report(result)['complement_lower_estimate'], bounds[1])
+        self.assertFalse(result['floating_point_certified'])
+        self.assertEqual(result['lowest_index_coverage'], 'unresolved')
+        self.assertEqual(json.dumps(original, sort_keys=True), before)
+        # The native probe still stops at a decision; only scalar reassessment
+        # may consume observations collected at a different threshold.
+        with self.assertRaisesRegex(ValueError, 'terminal decision'):
+            window.polynomial_evidence(result['parameters'], result['observations'], 'decision')
+
+    def test_any_observed_low_direction_prevents_positive_reassessment(self):
+        for contrary in (0, 2):
+            original = self.evidence()
+            original['observations'][contrary]['rayleigh_upper'] = -2.
+            result = window.reassess_polynomial(original, boundary_energy=0., boundary_residual=0.)
+            self.assertEqual(result['status'], 'additional_low_direction_observed')
+            self.assertEqual(result['observations'], original['observations'])
+            self.assertIsNone(self.report(result)['complement_lower_estimate'])
+
+    def test_constraint_failure_cannot_tighten_the_exterior_gap(self):
+        original = self.evidence()
+        original['observations'][1]['constraint_overlap'] = 1e-4
+        result = window.reassess_polynomial(original, boundary_energy=0., boundary_residual=0.)
+        self.assertEqual(result['status'], 'checked_no_missing_state_observed')
+        bounds = [r['lower_estimate']-r['uncertainty_margin'] for r in result['history']]
+        self.assertGreater(bounds[1], max(bounds[0], bounds[2]))
+        self.assertEqual(self.report(result)['complement_lower_estimate'], max(bounds[0], bounds[2]))
+
+    def test_failed_probe_does_not_acquire_positive_evidence_from_its_history(self):
+        for termination in ('numerical_failure', 'workspace_unavailable'):
+            original = self.evidence()
+            original['termination'] = termination
+            self.assertIsNone(window.reassess_polynomial(original,
+                boundary_energy=0., boundary_residual=0.))
+
+
 class GapEvidenceTest(unittest.TestCase):
     def test_selected_gap_rows_keep_the_entire_frame_uncertainty(self):
         options = dict(conversion=1e-9, orthogonality=1e-8, indexed_count=6)

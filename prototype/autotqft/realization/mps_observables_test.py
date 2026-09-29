@@ -49,6 +49,82 @@ def values(record):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSObservableControls(unittest.TestCase):
+    def test_native_chain_inversion_matches_complete_physical_actions(self):
+        from tenpy.networks.mps import MPS
+        rng = np.random.default_rng(91827)
+        for family in FAMILIES:
+            doc = document(family, n=4)
+            model = interpret(doc)
+            columns = rng.normal(size=(model.dimension, 2))+1j*rng.normal(size=(model.dimension, 2))
+            columns /= np.linalg.norm(columns, axis=0)
+            results = from_columns(doc, columns)
+            d = model.spaces[model.assignment[0]].dimension
+            gate = np.diag(np.exp(.37j*np.arange(d)))
+            action = [{'factor_indices': [0], 'matrix': gate}, {'factor_permutation': [3, 2, 1, 0]}]
+            exact = obs.unitary_action(model, columns, action, memory_bytes=MEMORY)
+            ungraded = not any(-1 in model.spaces[s].parities for s in model.assignment)
+            native, calls = MPS.spatial_inversion, []
+            def invert(state):
+                calls.append(list(state.chi))
+                return native(state)
+            for cap in (None, max(results[0].state.chi)):
+                calls.clear()
+                with self.subTest(family=family, cap=cap), patch.object(MPS, 'spatial_inversion', invert):
+                    measured_action = measured.mapping_class(results, operations=action,
+                        permutation_max_bond=cap, memory_bytes=MEMORY)
+                    np.testing.assert_allclose(obs.matrix_from_record(measured_action['matrix']),
+                                               columns.conj().T @ exact, atol=2e-12)
+                    self.assertEqual(len(calls), 2 if ungraded else 0)
+                    for result, expected in zip(results, exact.T):
+                        state, diagnostic = measured._physical_action(result, action, None, cap)
+                        np.testing.assert_allclose(state.norm*ket(state), expected, atol=2e-12)
+                        if ungraded:
+                            self.assertEqual(list(state.chi), list(result.state.chi)[::-1])
+                            self.assertEqual(diagnostic['steps'][-1]['adjacent_swaps'], 0)
+                            self.assertEqual(diagnostic['steps'][-1]['discarded_weight_sum'], 0.)
+                    np.testing.assert_allclose(np.column_stack([ket(r.state) for r in results]), columns, atol=2e-12)
+
+    def test_native_inversion_preserves_charge_norm_and_binding_cap_semantics(self):
+        from tenpy.networks.mps import MPS
+        from autotqft.realization.mps_test import OPTIONS
+        from autotqft.realization.numerical_program import progress_event
+        doc = document('hardcore_boson', complex_action=True, n=6)
+        charges = [{'kind': 'sum', 'local_values': [[0, 1]]*6}]
+        result = mps.solve(doc, options=OPTIONS, sector={'charges': charges, 'label': [2]}, memory_bytes=MEMORY)
+        column = ket(result.state)
+        order = list(reversed(range(6)))
+        action = [{'factor_permutation': order}, {'factor_permutation': order}]
+        events = []
+        restored, diagnostic = measured._physical_action(result, action, events.append)
+        np.testing.assert_allclose(restored.norm*ket(restored), column, atol=2e-12)
+        self.assertTrue(all(step['adjacent_swaps'] == 0 for step in diagnostic['steps']))
+        self.assertTrue(all(progress_event(event) is not None for event in events))
+        result.state.norm = .5
+        changed, _ = measured._physical_action(result, action[:1], None)
+        self.assertAlmostEqual(changed.overlap(changed).real, 1., places=12)
+        self.assertEqual(result.state.norm, .5)
+        self.assertGreater(max(result.state.chi), 1)
+        with patch.object(MPS, 'spatial_inversion', side_effect=AssertionError('A binding cap needs native swaps.')):
+            coarse = measured.mapping_class([result], order=order, memory_bytes=MEMORY, permutation_max_bond=1)
+        self.assertEqual(coarse['status'], 'approximate_physical_projection')
+        self.assertGreater(coarse['action_approximation']['discarded_weight_sums'][0], 0.)
+
+    def test_native_inversion_forecast_does_not_invent_exponential_intermediate_bonds(self):
+        n = 72
+        model = interpret(document('hardcore_boson', n=n))
+        bonds = [min(256, 2**i, 2**(n-i)) for i in range(1, n)]
+        action = [{'factor_permutation': list(reversed(range(n)))}]
+        resident = 2*16*sum(a*2*b for a, b in zip([1]+bonds, bonds+[1]))
+        exact = measured.action_estimate_layouts(model, [bonds, bonds], resident, action)
+        capped = measured.action_estimate_layouts(model, [bonds, bonds], resident, action, permutation_max_bond=256)
+        identity = measured.action_estimate_layouts(model, [bonds, bonds], resident,
+                                                  [{'factor_permutation': list(range(n))}])
+        self.assertEqual(exact['estimated_peak_bytes'], capped['estimated_peak_bytes'])
+        self.assertEqual(exact['estimated_peak_bytes'], identity['estimated_peak_bytes'])
+        self.assertLess(exact['estimated_peak_bytes'], 32_000_000_000)
+        self.assertGreater(exact['workspace_bytes_upper'], resident)
+        self.assertEqual(exact['retained_state_bytes'], resident)
+
     def test_nonorthogonal_candidate_correlations_preserve_inherited_roundoff(self):
         from copy import deepcopy
         from autotqft.realization.mps_test import MPSControls
@@ -252,9 +328,10 @@ class MPSObservableControls(unittest.TestCase):
                         original = [result.state.get_B(i).to_ndarray().copy() for i in range(result.state.L)]
                         frame = ed_frame(doc, column[:, None])
                         frame.quality['tolerance'] = tolerance
-                        expected = obs.ordinary_entanglement(frame, [1], regions=[[0], [0, 2]])
+                        regions = [[0], [0, 2], [1, 3], [1, 2, 3]]
+                        expected = obs.ordinary_entanglement(frame, [1], regions=regions)
                         with patch.object(MPS, 'get_theta', bounded):
-                            actual = measured.entanglement(result, regions=[[0], [0, 2]],
+                            actual = measured.entanglement(result, regions=regions,
                                 memory_bytes=MEMORY, tolerance=tolerance)
                         parity = actual['parity']
                         self.assertEqual(parity['status'], 'resolved' if amplitude <= tolerance else 'mixed')
@@ -500,7 +577,7 @@ class MPSObservableControls(unittest.TestCase):
                 _, vectors = linalg.eigh(dense(doc))
                 result = from_columns(doc, vectors[:, :1])[0]
                 original = ket(result.state).copy()
-                regions = [[0], [0, 1], [0, 2], [1, 3], [0, 1, 3]]
+                regions = [[0], [0, 1], [0, 2], [1, 3], [0, 1, 3], [1, 2, 3], [2, 3]]
                 answer = measured.entanglement(result, regions=regions, memory_bytes=MEMORY)
                 for region, row in zip(regions, answer['regions']):
                     matrix = obs.subsystem_columns(result.model, vectors[:, :1], region)[:, :, 0]
@@ -513,7 +590,49 @@ class MPSObservableControls(unittest.TestCase):
                     np.testing.assert_allclose(np.pad(actual, (0, extent-len(actual))),
                                                np.pad(reference, (0, extent-len(reference))), atol=2e-12)
                     self.assertEqual(row['rearrangement']['discarded_weight_sum'], 0.)
+                    if region in ([1, 2, 3], [2, 3]):
+                        self.assertEqual(row['rearrangement']['adjacent_swaps'], 0)
+                        self.assertEqual(row['rearrangement']['schmidt_factor_indices'],
+                                         [i for i in range(4) if i not in region])
+                    self.assertEqual(row['factor_indices'], region)
                 np.testing.assert_array_equal(ket(result.state), original)
+
+    def test_multi_region_entropies_restore_one_noncanonical_source_without_mutation(self):
+        rng = np.random.default_rng(61284)
+        regions = [[0], [0, 1], [1, 3], [0, 1, 2]]
+        for family in ('spin_half', 'spinful_fermion'):
+            with self.subTest(family=family):
+                doc = document(family)
+                model = interpret(doc)
+                vector = rng.normal(size=model.dimension)+1j*rng.normal(size=model.dimension)
+                dimensions = [model.spaces[s].dimension for s in model.assignment]
+                digits = np.array(np.unravel_index(np.arange(model.dimension), dimensions)).T
+                parity = np.ones(model.dimension, np.int64)
+                for i, space in enumerate(model.assignment):
+                    parity *= np.asarray(model.spaces[space].parities)[digits[:, i]]
+                vector[parity < 0] = 0
+                vector /= linalg.norm(vector)
+                result = from_columns(doc, vector[:, None])[0]
+                # Change only the internal gauge, leaving the physical ket
+                # fixed. Saved Schmidt values cannot be used before repair.
+                result.state.set_B(0, result.state.get_B(0, form='B')*2., form='B')
+                result.state.set_B(1, result.state.get_B(1, form='B')*.5, form='B')
+                before = [result.state.get_B(i, form=None).to_ndarray().copy() for i in range(result.state.L)]
+                defect = result.state.norm_test().copy()
+                self.assertGreater(linalg.norm(defect), .1)
+                np.testing.assert_allclose(ket(result.state), vector, atol=1e-12)
+                answer = measured.entanglement(result, regions=regions, memory_bytes=MEMORY)
+                for region, row in zip(regions, answer['regions']):
+                    reference = obs.schmidt_data(obs.subsystem_columns(model, vector[:, None], region)[:, :, 0],
+                                                 tolerance=1e-10)
+                    for key in ('entropy_nats', 'renyi2_nats', 'purity'):
+                        self.assertAlmostEqual(row[key], reference[key], places=11)
+                    side = row['rearrangement']['schmidt_factor_indices']
+                    self.assertIn(side, [region, [i for i in range(result.state.L) if i not in region]])
+                    self.assertEqual(row['rearrangement']['discarded_weight_sum'], 0.)
+                for i, tensor in enumerate(before):
+                    np.testing.assert_array_equal(result.state.get_B(i, form=None).to_ndarray(), tensor)
+                np.testing.assert_array_equal(result.state.norm_test(), defect)
 
     def test_kp_lw_combinations_and_parity_scope_match_ed(self):
         rng = np.random.default_rng(281)
@@ -552,7 +671,7 @@ class MPSObservableControls(unittest.TestCase):
             columns = linalg.qr(columns, mode='economic')[0]
             columns[:, 1] = .3*columns[:, 0]+math.sqrt(1-.3**2)*columns[:, 1]
             results = from_columns(doc, columns)
-            for region in [[0, 1], [0, 2]]:
+            for region in [[0, 1], [0, 2], [1, 3], [1, 2, 3]]:
                 objective = measured.PurityFunctional(results, region, memory_bytes=MEMORY)
                 for _ in range(3):
                     coordinates = rng.normal(size=4)
@@ -585,6 +704,23 @@ class MPSObservableControls(unittest.TestCase):
             self.assertLess(obs.schmidt_data(obs.subsystem_columns(results[0].model, actual[:, None], [0, 2])[:, :, 0], tolerance=1e-9)['entropy_nats'], 1e-10)
         self.assertGreater(abs(obs.matrix_from_record(answer['candidate_gram_matrix'])[0, 1]), .29)
 
+    def test_shallow_mes_refinement_preserves_native_physical_coordinates(self):
+        theta = .0005
+        local = np.array([np.cos(theta), np.sin(theta)], np.float64)
+        products = np.column_stack((np.eye(16)[:, 0], np.kron(np.kron(local, local), np.eye(4)[:, 0])))
+        rng = np.random.default_rng(914829)
+        rotation = linalg.qr(rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)))[0]
+        columns = linalg.qr(products, mode='economic')[0] @ rotation
+        result = measured.mes(from_columns(document('spin_half'), columns), region=[0],
+                              starts=12, seed=9315, max_iterations=600, memory_bytes=MEMORY)
+        self.assertEqual(result['status'], 'finite_overlap_bases_found', result)
+        self.assertEqual(len(result['minima']), 2)
+        recovered = columns @ obs.matrix_from_record(result['bases'][0]['coefficients'])
+        for ray in recovered.T:
+            self.assertLess(min(linalg.norm(ray-p*np.vdot(p, ray)) for p in products.T), 2e-8)
+        self.assertTrue(any(a.get('refinement', {}).get('selected') == 'refined' for a in result['attempts']))
+        self.assertGreater(result['bases'][0]['orthogonality_error'], 1.)
+
     def test_physical_permutations_match_ed_and_retain_leakage_and_finite_overlap(self):
         rng = np.random.default_rng(390)
         for family in ['spin_half', 'spinless_fermion']:
@@ -606,6 +742,21 @@ class MPSObservableControls(unittest.TestCase):
         self.assertGreater(answer['source_orthogonality_error'], .2)
         precise = measured.mapping_class(from_columns(doc, columns), order=list(range(4)), memory_bytes=MEMORY, tolerance=1e-10)
         self.assertEqual(precise['status'], 'failed_subspace_checks')
+
+    def test_loose_projection_preserves_native_span_and_physical_gate_checks(self):
+        columns = np.eye(16)[:, :2]
+        columns[:, 1] = np.sqrt(1-.01**2)*columns[:, 0]+.01*columns[:, 1]
+        results = from_columns(document('spin_half'), columns)
+        values = [measured.mapping_class(results, order=list(range(4)),
+            memory_bytes=MEMORY, tolerance=t) for t in (1e-6, .02)]
+        for value in values:
+            self.assertEqual(value['span_rank'], 2)
+            np.testing.assert_allclose(obs.matrix_from_record(value['matrix']), columns.T @ columns, atol=1e-12)
+        self.assertEqual(values[0]['span_rank_tolerance'], values[1]['span_rank_tolerance'])
+        bad_gate = np.diag([1.0001, 1.])
+        with self.assertRaisesRegex(ValueError, 'unitary'):
+            measured.mapping_class(results, operations=[{'factor_indices': [0], 'matrix': bad_gate}],
+                memory_bytes=MEMORY, tolerance=.02)
 
     def test_cost_and_dependent_candidates_fail_before_unbounded_work(self):
         doc = document('spin_half')
@@ -720,14 +871,15 @@ class MPSObservableControls(unittest.TestCase):
                 measured.mapping_class(results, operations=[{'factor_indices': [0], 'matrix': bad}], memory_bytes=MEMORY)
         # Each gate passes its local numerical tolerance, but accumulated norm
         # drift must survive intermediate permutations and fail the whole map.
-        tolerance = 1e-6
-        gate = (1+tolerance/10)*np.eye(2)
+        tolerance, gate_error = 1e-9, 1e-10
+        gate = (1+gate_error)*np.eye(2)
         operations = [step for _ in range(12) for step in [
             {'factor_indices': [0], 'matrix': gate}, {'factor_permutation': list(range(4))}]]
         trial = from_columns(document('spin_half'), np.eye(16, dtype=np.float64)[:, :1])
         answer = measured.mapping_class(trial, operations=operations, memory_bytes=MEMORY, tolerance=tolerance)
         self.assertEqual(answer['status'], 'failed_subspace_checks')
-        self.assertAlmostEqual(answer['normalization_error'], (1+tolerance/10)**24-1, places=13)
+        self.assertGreater(answer['normalization_error'], tolerance)
+        self.assertAlmostEqual(answer['normalization_error'], (1+gate_error)**24-1, places=13)
 
     def test_optional_permutation_compression_keeps_physical_error_explicit(self):
         rng = np.random.default_rng(925211)
@@ -749,7 +901,7 @@ class MPSObservableControls(unittest.TestCase):
                 self.assertEqual(exact['action_approximation']['discarded_weight_sums'], [0., 0.])
                 coarse = measured.mapping_class(results, operations=action, coefficients=c, memory_bytes=None,
                                                 permutation_max_bond=2)
-                images = [measured._physical_action(r, action, 1e-6, None, 2)[0] for r in results]
+                images = [measured._physical_action(r, action, None, 2)[0] for r in results]
                 # get_theta returns normalized tensors; physical overlap also
                 # includes the norm kept by native canonicalization.
                 changed = np.column_stack([s.norm*ket(s) for s in images])
@@ -900,6 +1052,14 @@ class MPSMeasurementPublicControls(unittest.TestCase):
                     point['diagnostic_value_nats'] = None
             old_ref = session.store('size-analyses/f0002.json', numerical.encoded(old))
             session.ledger['size_analyses'].append(old_ref)
+            renyi = call('compare_measurements', samples=samples, **{**options, 'quantity': 'renyi2_nats'})
+            for family in json.loads(session.resources[renyi['resource']])['result']['families']:
+                self.assertFalse(family['complete_selected_values'])
+                for point in family['points']:
+                    self.assertEqual(point['status'], 'diagnostic_only_parity_mixed')
+                    self.assertIsNone(point['value_nats'])
+                    self.assertAlmostEqual(point['diagnostic_value_nats'], -math.log(.64**2+.36**2))
+                    self.assertIsNone(point['state_error_allowance_nats'])
             call('analyze', observations='Injected mixed-parity measurement is diagnostic only.',
                 limitations='No solver accuracy claim from this consumer control.', next_questions='None for this control.')
             worker.checkpoint()
@@ -983,6 +1143,28 @@ class MPSMeasurementPublicControls(unittest.TestCase):
                 overlap = call('measure', **base, kind='modular_s', mes_bases=selections)
             self.assertEqual(overlap['status'], 'computed')
             self.assertEqual(overlap['resource_estimate']['retained_state_load_bytes'], 0)
+            with patch.object(mps, 'load_result', side_effect=AssertionError('Cut comparisons use retained matrices')):
+                permuted = call('measure', **base, kind='modular_s',
+                    mes_bases=[{**selection, 'column_order': [1, 0]} for selection in selections])
+                compared = call('compare_measurements', quantity='modular_s', comparison='size', tolerance=1e-8,
+                    samples=[{'measurement': overlap['resource']}, {'measurement': permuted['resource'],
+                        'basis_column_orders': [[1, 0], [1, 0]]}],
+                    correspondence='Same measured rays with explicitly reversed order in both cuts.',
+                    reason='A zero anchor remains unresolved after native-MPS retained-data comparison.')
+            comparison = json.loads(worker.numerical_session.resources[compared['resource']])['result']
+            self.assertIsNone(comparison['within_tolerance'])
+            self.assertEqual(comparison['comparisons_to_first'][0]['status'], 'unresolved_overlap_anchor')
+            self.assertEqual(len(comparison['geometry']['points']), 1)
+            with patch.object(mps, 'load_result', side_effect=AssertionError('Refinement reuses physical candidate metrics')):
+                refined = call('compare_measurements', quantity='modular_s', comparison='refinement', tolerance=1e-8,
+                    samples=[{'measurement': overlap['resource']}, {'measurement': permuted['resource']}],
+                    correspondence='Match both cuts using their retained physical MPS overlaps.',
+                    reason='A matched source does not resolve a vanishing overlap anchor.')
+            refinement = json.loads(worker.numerical_session.resources[refined['resource']])['result']
+            self.assertIsNone(refinement['within_tolerance'])
+            self.assertEqual(refinement['status'], 'unresolved_overlap_anchor')
+            self.assertTrue(all(row['status'] == 'aligned' for row in refinement['frame_comparisons']))
+            self.assertEqual([row['candidate_column_order'] for row in refinement['frame_comparisons']], [[1, 0]]*2)
             action = call('measure', **base, kind='mapping_class',
                 mes_bases=selections[:1],
                 action=[{'factor_permutation': [0, 1, 2, 3]}], mapping_class='identity', cycle_action=[[1, 0], [0, 1]],

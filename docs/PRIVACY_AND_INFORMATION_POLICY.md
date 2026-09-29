@@ -13,8 +13,10 @@ lint is only the first of them.
 
 - **Secret:** credentials, private keys, session material and authentication
   tokens. These never belong in repository or scientific artifacts.
-- **Private operational information:** personal paths, personal addresses,
-  private endpoints, internal hosts and raw environment or command dumps.
+- **Private operational information:** local account/profile aliases and their
+  selection or fallback order, authentication locations, personal paths and
+  addresses, private endpoints, internal hosts, machine-specific deployment
+  settings, and raw environment or command dumps.
 - **Restricted scientific information:** embargoed data, licensed inputs or
   collaborator material whose distribution is not authorized.
 - **Public:** information reviewed and admitted for its intended publication
@@ -23,6 +25,37 @@ lint is only the first of them.
 Classification depends on both content and destination. A value safe in a
 private runtime is not automatically safe in Git, logs, an export or a public
 database view.
+
+## Local configuration boundary
+
+This rule applies to every development session and repository component.
+Concrete local configuration stays in the local environment or ignored local
+configuration files. It must not enter source defaults, agent instructions,
+documentation, reports, task records, committed templates, or configuration
+published to a remote repository or service. Local account aliases are private
+operational information even when they contain no credential.
+
+Versioned configuration and documentation describe supported keys, how values
+are supplied, portable project defaults, and synthetic examples or explicit
+placeholders. Runtime code reads the configured values through those interfaces;
+it must not embed a developer's account list, fallback order, directory layout,
+private service address, or host resource allocation. Review templates and
+generated configuration as carefully as handwritten source.
+
+Use neutral experiment/run identifiers in output paths and evidence references.
+Keep any mapping to local accounts or infrastructure in local configuration.
+Retain scientifically relevant provenance such as source/dependency versions,
+effective model and method, precision, simulation parameters, thread counts,
+and measured cost without identifying the local authentication configuration.
+
+Before a commit, handoff, issue/PR comment, upload, or remote configuration
+update, inspect both content and names, including generated reports, linked
+artifacts and attachments. An ignored or external work directory is local
+storage, not permission to publish its contents. Raw operational archives remain
+local unless reviewed and sanitized for the intended recipient; preserve
+original scientific evidence and identify sanitized exports as derivatives.
+The existing scanner supports this review but does not recognize every possible
+local alias or configuration value.
 
 ## Repository profile
 

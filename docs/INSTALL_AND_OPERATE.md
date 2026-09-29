@@ -241,8 +241,12 @@ source .autotqft/env.local
 export PYTHONPATH=prototype
 ```
 
-Run focused tests for the proposition changed. The active finite-symmetry
-vertical can be checked with:
+Run focused tests for the proposition changed. For numerical development,
+apply the [test-selection and autonomous-acceptance boundary](design/first-round-numerical-protocol.md#numerical-test-selection-and-autonomous-acceptance):
+local correctness, actual integration and independent research decisions need
+different evidence. Record why a complete autonomous episode is needed or why
+existing evidence remains applicable; elapsed time alone does not decide this.
+The active finite-symmetry vertical can be checked with:
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
@@ -1785,7 +1789,11 @@ this adapter never rotates refresh tokens or writes the source file.
 
 Account paths, provider details, model overrides and any backup-account order
 are machine-local settings. Keep them outside version control (for example
-in the ignored `.autotqft/env.local`). Never copy auth into a checkout, task
+in the ignored `.autotqft/env.local`) and follow the
+[local configuration boundary](PRIVACY_AND_INFORMATION_POLICY.md#local-configuration-boundary).
+Use neutral run names; account aliases and their order must not appear in
+reports, task records, agent instructions or remote configuration.
+Never copy auth into a checkout, task
 input, run home or report. An operator may retry a quota-exhausted attempt with
 another explicitly selected local home and a fresh run root; there is no hidden
 account rotation. Preserve the failed attempt as an operational failure.
@@ -2062,35 +2070,22 @@ and authentication outside Git. The pinned DSH and pnpm executables must be
 on the launch environment's `PATH`, including inside tmux.
 
 An input root contains `model.json` and `policy.json`, with optional
-`research.json` and the preparer's `history.json`. The research file contains a
-`question`, a `resources` mapping and a `target_answers` declaration
-(`not_supplied` or `supplied`; omission in older packets means unknown). Each resource has a flat JSON/Markdown/text
-filename and exactly `kind` and `text`; supported kinds are `category`,
-`physical_interpretation`, `reference` and `target_aware_analysis`. Use the
-preparation CLI's `--research FILE` or `prepare_task(..., research=packet)`;
-do not modify prepared inputs in place. The ordinary full-chain handoff supplies
-no research packet and does not copy upstream category, proposal or feedback.
-An explicitly selected packet carries only the question and relevant resources.
-The declaration is the supplier's statement, not an automated content audit. Hypotheses guide research but confer no numerical
-coverage, precision or phase evidence.
+`research.json` and the preparer's `history.json`. A new research packet has a
+`question`, `resources`, and `target_answers: not_supplied`. Each flat
+JSON/Markdown/text resource has exactly `kind: reference` and `text`. Use
+`--research FILE` or `prepare_task(..., research=packet)`; do not edit prepared
+inputs. Supply general questions, physical observations and method references,
+not preset TQFT answers or target-aware interpretations. The supplier must
+review the actual text; declarations are not automated content certification.
 
-The history retains each original study's inputs and exposure, including earlier
-research packets. `describe` lists the research question and resource selectors;
-`read.json_path` reads selected parts. Full-chain preparation defaults to
-`target_blind=True` / `--target-blind`: selected general research must declare
-`not_supplied`; supplied or unknown historical packet exposure is refused.
-Use `--numerical-research FILE` (Python `research=packet` for handoffs,
-`numerical_research=packet` for the loop) to select a packet. Use
-`--allow-target-context` (Python `target_blind=False`) for a selected hypothesis
-or informed/unknown history. The allowance itself imports no target material.
-A loop supplies the selected packet to its first numerical task only; subsequent
-unchanged-model tasks retain it in original history. To select another question,
-prepare a fresh continuation. No baseline ED or later disclosure is mandatory.
-Omission never certifies that an older unrecorded context was blind. The launcher still supplies a fixed
-generic task and refuses ambient category slots or a free-form replacement.
-It creates a fresh home/session and copies only the
-numerical skill. The bundle also disables ambient user/project skill roots
-and automatic AGENTS/CLAUDE loading.
+Both direct worker intake and full-chain preparation reject supplied/unknown
+exposure and target-aware resource kinds, including original packets inside
+history. The former disclosure switches are removed. Historical readers still
+preserve original exposure for independent comparison, without relabelling it
+blind. The ordinary handoff copies no upstream target material. The launcher
+supplies the fixed general task, refuses ambient category slots or a free-form
+replacement, and creates a fresh home/session with only the numerical skill.
+Ambient user/project skills and automatic AGENTS/CLAUDE loading remain disabled.
 
 `guide` lists operations, experiments and attempts without choosing a research order.
 Each experiment retains its physical instance and frozen numerical options; every
@@ -2223,6 +2218,10 @@ the same `measure` tool:
   general local indistinguishability or ground-space completeness.
 - `kind="entanglement"` with `regions` selects physical regions, including
   disconnected ones; omitting regions retains the chain-prefix interface.
+  Native entropy and MES contractions can use the equivalent complementary
+  Schmidt side to reduce site swaps, recording `schmidt_factor_indices` while
+  keeping the requested region/cycle. No singular-value truncation is added.
+  Fermionic parity-unresolved diagnostics keep the original partition.
 - `kind="tee"` takes three disjoint elementary `regions` and
   `construction="kitaev_preskill"` or `"levin_wen"`. It retains all entropy
   terms and a finite estimate, with explicit geometry/length-scale obligations.
@@ -2231,7 +2230,14 @@ the same `measure` tool:
   charge sector. Their actual Gram metric is retained. `boundary_cycle` is an
   optional declared torus-cut convention, needed for later MES interferometry.
 - `kind="modular_s"` reuses two or three bound `mes_bases` and the identical
-  ordered candidates. `kind="mapping_class"` accepts those candidates and an
+  ordered candidates. Retained cut measurements can be compared with
+  `compare_measurements(quantity="modular_s", comparison="size")`; each later
+  sample supplies `basis_column_orders`, one declared correspondence per cut.
+  Raw overlaps are aligned before the original phase convention is applied.
+  Two-cut data retains its unresolved S interpretation. This differs from the
+  single `column_order` used for saved physical-generator decompositions; see
+  the [comparison contract](design/first-round-numerical-protocol.md#finite-size-analysis-of-topological-data).
+  `kind="mapping_class"` accepts those candidates and an
   explicit physical circuit, plus `mapping_class`, `cycle_action` and `framing`.
   Use a retained MES basis or explicit `state_coefficients` to change the
   measurement frame. Gates currently require contiguous ordered support,
@@ -2558,7 +2564,7 @@ Use one explicitly configured shared local pool for this host's numerical
 jobs. Pool capacity and per-job allocations are local operating choices;
 they do not enter the lattice contract or define a production size ceiling.
 The preparer connects an ordinary numerical task to the pool. It creates
-no job until the numerical role selects and submits a plan:
+no job until the numerical role selects and submits an experiment:
 
 ```sh
 # Create this shared pool once, using locally selected positive capacities.
@@ -2595,21 +2601,29 @@ Exceeding either estimate is recorded without interrupting the calculation.
 The review interval defaults to 300 seconds and is independent of completion
 time. A startup review is due immediately after submission.
 
-For an ordinary research task, call `submit` with a selected plan and optional
-per-experiment allocation. Use `inspect`, `progress`, `control` and `collect`
-with that plan identifier; `inspect` without a plan lists the known jobs and
+For an ordinary research task, call `submit` with a selected `experiment_id`
+and optional per-experiment requirements. Use `inspect`, `progress`, `control`
+and `collect` with that identifier; `inspect` without an identifier lists the known jobs and
 resources. `guide` describes available operations without selecting research.
-The connection receipt's `threads` is the default for new jobs: an explicit
-`submit(..., threads=...)` replaces it, subject to the shared pool's capacity
-and reservations. The receipt's `memory_bytes` additionally bounds each job's
-memory request. A connection thread default is not a separate session ceiling;
-use the pool to limit the shared thread budget. Prepared job requests remain
-immutable. These settings apply to the compute child's environment.
+An explicitly supplied connection `threads` is both the default and a per-job
+ceiling: `submit(..., threads=...)` may select a smaller allocation. If omitted,
+C resolves the default from current capacity, and the connection adds no thread
+restriction. Shared pool capacity and reservations still govern admission.
+An explicitly supplied receipt `memory_bytes` declares a
+separate execution capacity restriction; it is not the numerical task's memory
+estimate. Concurrent jobs share the pool rather than a separate session total.
+Prepared scientific requests remain immutable. Numerical thread settings apply
+to the compute child's environment.
 A temporarily deferred submission stays `PREPARED` without a reservation or
-terminal result. It is not queued: end the pending session, then explicitly
-`submit` the same prepared job when resources permit. Reconnection and
-inspection alone never launch it. A request beyond the configured pool is a
-terminal `RESOURCE_REFUSED`; changing its allocation requires fresh preparation.
+terminal result. During an active numerical run, the harness observes capacity
+and retries the same authorized request without a model turn while it remains
+temporarily waiting. Changed requirements, startup and terminal transitions
+still reach the agent. Outside that run, explicitly `submit` the same prepared
+job when resources permit; reconnection and inspection alone never launch it.
+Requirements exceeding configured capacity remain `PREPARED` for review.
+Before dispatch, resubmit the same job with a revised `memory_bytes` estimate
+when justified by the actual requirement evidence; no new scientific request
+is needed and its physical settings do not change.
 A session can end while computation
 continues. Relaunch into a fresh run root with the **same task and receipt**
 and `--numerical-context "$AUTOTQFT_WORK/previous-numerical-run"` to retain
@@ -2621,8 +2635,11 @@ uncheckpointed output files require an explicit audit, not automatic replay.
 An entirely collected context can be continued without a C connection.
 Do not rerun preparation to recover an unknown submission. Poll
 loss preserves uncertainty and reservation ownership. Completed session status
-is not completed-job status. `inspect` exposes typed progress and control
-outcomes. Use `progress(stage, offset)` to inspect relevant numerical log pages;
+is not completed-job status. `inspect` exposes typed progress, the latest applied
+review, all interventions and unresolved or failed reviews. Earlier applied
+reviews remain retained; `earlier_reviews_omitted` counts those omitted from the
+default view. Use `inspect(include_control_history=true)` with an optional
+experiment/job identifier to retrieve them. Use `progress(stage, offset)` to inspect relevant numerical log pages;
 `inspect`'s short tail does not contain the entire convergence history. Raw logs
 stay available through the trusted `LocalExecution.log_page` API; blind pages
 retain registered numeric events and count unparsed lines without exposing
@@ -2634,10 +2651,19 @@ the actual pages inspected and any missing diagnostics. The numerical agent perf
 C's independent process sampling does not replace it. Review reminders remain
 due if no agent responds, while scientific work continues. During an active
 numerical DSH run, the existing harness prompts its idle agent at the due
-time and checks operational state at most 30 seconds apart for terminal
-transitions. It neither assesses output nor records reviews automatically.
-Provider failure ends this reviewing session without cancelling its jobs;
-relaunch explicitly with the retained context when inference is available.
+time and checks operational state at most 30 seconds apart while awaiting
+attention or resource availability, apart from time spent in tool/model calls.
+It neither assesses output nor records reviews automatically. Review meaningful
+startup and recent numerical diagnostics; reading every progress page is not a
+convergence criterion.
+With pending jobs, an inference-error ending retains this host's supervision
+and admission retry. Reasoning retries after 30 seconds, backing off to at most
+five minutes; the next turn re-reads the current ledger without replaying tool
+writes. The host logs unavailable inference explicitly. This does not certify
+that a due scientific review occurred. Explicit interruption, abort or a
+blocked/unclassified ending is not retried. If the host exits, relaunch an
+unfinished study explicitly with its retained context and C connection.
+Account/credential changes remain local operator choices.
 `control` also supports whole-stage stop or explicit cancellation; the current
 whole study is one stage. There is no
 solver resume, live retuning or host-reboot recovery.
@@ -2809,7 +2835,7 @@ numerical pool; the driver calls `numerical_jobs.prepare` for each new task,
 with the policy's required `memory_bytes` and per-call thread allocation. It
 never reuses an earlier task's execution receipt or research context. The
 numerical policy remains numerical-side input.
-The driver's `--threads` supplies the connection default described above;
+The driver's `--threads` supplies the connection default and per-job ceiling described above;
 the numerical agent may explicitly allocate a different thread count to an
 individual job within the existing pool.
 
@@ -2871,8 +2897,8 @@ and `--feedback-run`. Keep the category validation, proposal/revision, scoped
 checks and independently supplied numerical policy. The driver reopens the
 category/candidate/check joins, creates the first physical input without supplied
 target answers or invented history, and runs numerical study, comparison and
-lattice proposer feedback. Selected hypothesis-assisted research uses
-`--numerical-research FILE --allow-target-context`; it is optional.
+lattice proposer feedback. An optional general research question uses
+`--numerical-research FILE`, subject to the same no-target input boundary.
 Its first stage is `step-0000`; `round-0000.json` appears only when all three
 outputs reopen. `initial-request.json` retains the requested source selectors,
 policy and optional completed-study path even if preparation or the first
@@ -3155,6 +3181,12 @@ this cleanup. Retain numerical states needed for further measurements, solver
 initialization or rechecks under the
 [numerical lifecycle contract](design/numerical-input.md#numerical-result-and-state-lifecycle).
 
+Storage reuse must preserve input isolation as well as bytes. Use independent
+copies, including filesystem copy-on-write clones where supported, for private
+execution inputs. Hardlinks can invalidate admission even when ordinary readers
+still reopen the data. After changing archive storage, check the consuming
+preparation/submission boundary as well as public readers.
+
 At work-unit completion, handoff or PR preparation, record five short items in
 the existing note: retained evidence location; source/environment; validation
 and failures; remaining consumers; temporary-material disposition. A receiver
@@ -3198,23 +3230,23 @@ it cannot repeat a measurement or initialize DMRG from an omitted state.
 
 ### Memory budget and host safety
 
-Use approximately **32 GB** as the current local development/test budget for
-one complete heavy task and its worker tree. The **8 GiB** toy-machine profile
-is a preferred lightweight diagnostic, not an admission or automatic-stop limit.
-Small controlled overruns of the design budget are acceptable when memory
-growth and measured host headroom remain safe. Do not replace the old threshold
-with a mechanical kill at exactly 32 GB, or treat the budget as unlimited.
+Configure allowed host memory and thread capacity in the local execution
+configuration. Repository documentation and shared defaults do not encode a
+developer's workstation capacity or a planned deployment machine. Explicitly
+synthetic small-resource controls remain useful diagnostics, not production
+admission or automatic-stop limits.
 
-The planned production research machine has approximately **1 TB of RAM**.
-This is deployment context, not a portable default or a per-job reservation.
-Production numerical planning uses the granted execution-node allocation and
-actual available memory, accounting for the complete solver/measurement path,
-concurrent jobs and overhead. Configure that allocation through the existing
-job-local resource inputs; do not increase local test budgets or encode this
-machine capacity in the lattice contract. Local budget exhaustion does not
-establish production infeasibility or reject a candidate. Before a production
-launch, reassess the complete workload against its actual allocation; local
-implementation tests need not reproduce the production size.
+Numerical planning uses the granted execution-node allocation and actual
+physical capacity, accounting for the complete solver/measurement path,
+concurrent jobs and overhead. Resource estimates coordinate concurrent work;
+they are not scientific stopping criteria or automatic kill thresholds.
+Temporarily occupied resources cause otherwise runnable jobs to wait. Review
+an exceeded estimate against actual memory use and available capacity rather
+than declaring the scientific task infeasible. Configure each request through
+the existing job-local resource inputs, without encoding machine capacity in
+the lattice contract. Before a production launch, reassess the complete
+workload against its actual allocation; local implementation tests need not
+reproduce the production size.
 
 Within the selected allocation, prioritize time complexity and complete-workload
 elapsed time over a smaller RSS peak. Use additional memory when a fixed-workload

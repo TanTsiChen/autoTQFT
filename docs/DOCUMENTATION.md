@@ -119,9 +119,11 @@ language. Preserve external scientific source material in its original form.
 ## Paths, commands, and privacy
 
 - Current operational paths must name the live owner, not a deleted predecessor.
-- Historical paths may remain in dated reports and ADRs.
-- Avoid machine-local absolute paths, usernames, hostnames, PIDs, tokens, and
-  private service details in committed prose.
+- Historical project paths may remain in dated reports and ADRs, subject to
+  the [local configuration boundary](PRIVACY_AND_INFORMATION_POLICY.md#local-configuration-boundary).
+- Document configuration keys and portable examples; keep concrete local
+  values, account aliases and selection order out of prose, evidence names,
+  task records and remote configuration. Historical status is no exception.
 - Commands must be safe to copy. Destructive or release commands require a
   clearly stated scope and authority boundary.
 - Link to repository files with relative Markdown links.

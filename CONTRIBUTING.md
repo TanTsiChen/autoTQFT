@@ -124,9 +124,10 @@ Current-facing docs must name the live owner.
 
 ## Privacy
 
-Do not commit credentials, personal machine paths, private endpoints, raw
-conversation content, or unnecessary local process details. Use synthetic
-examples and run:
+Follow the repository-wide [local configuration boundary](docs/PRIVACY_AND_INFORMATION_POLICY.md#local-configuration-boundary).
+Keep concrete local settings out of code, documentation, task records and
+remote configuration; use neutral run names and portable examples. Inspect
+generated artifacts and outgoing comments as well as the source diff, then run:
 
 ```sh
 ./scripts/test_privacy_scan.sh

@@ -12,6 +12,7 @@ import math
 from types import SimpleNamespace
 
 import numpy as np
+from autotqft.realization import product_indices
 from autotqft.realization.numerical_precision import double_array, coordinate_overlap_roundoff
 
 
@@ -136,19 +137,14 @@ def compressed_subsystem_blocks(model, states, indices, region, *, memory_bytes)
     if memory_bytes is not None and (type(memory_bytes) is not int or memory_bytes < 1):
         raise ValueError('A supplied memory estimate must be a positive integer.')
     states = double_array(states, 'Compressed physical state columns')
-    indices = np.asarray(indices)
+    indices = product_indices.array(indices, model.dimension)
     region = selected_regions(model, [region])[0]['factor_indices']
-    if (indices.ndim != 1 or indices.dtype.kind not in 'iu' or not len(indices) or
-            np.any(indices < 0) or np.any(indices >= model.dimension) or
-            np.any(indices[1:] <= indices[:-1]) or states.ndim != 2 or not states.shape[1] or
+    if (states.ndim != 2 or not states.shape[1] or
             states.shape[0] != len(indices) or not np.all(np.isfinite(states))):
         raise ValueError('Use finite columns on sorted unique physical product indices.')
     dimensions = [model.spaces[s].dimension for s in model.assignment]
-    if model.dimension-1 > np.iinfo(np.int64).max:
-        raise ReferenceUnavailable('Compressed physical indices exceed int64 coordinates.')
-    indices = indices.astype(np.int64, copy=False)
     m, q = states.shape
-    estimate = 128*2**20 + _compressed_index_bytes(m, q)
+    estimate = 128*2**20 + _compressed_index_bytes(m, q) + 6*product_indices.storage_bytes(model.dimension, m)
     complement = [i for i in range(len(dimensions)) if i not in region]
     parities = [model.spaces[s].parities for s in model.assignment]
     mapped, signs = _reordered_indices(dimensions, parities, indices, list(region)+complement)
@@ -195,29 +191,32 @@ def unitary_action(model, states, operations, *, memory_bytes, tolerance=1e-9):
     from autotqft.realization.dense_reference import ReferenceUnavailable
     states = double_array(states, 'Physical action states')
     if not isinstance(operations, list) or not operations or not math.isfinite(tolerance) or tolerance <= 0:
-        raise ValueError('Supply a nonempty explicit circuit and positive tolerance.')
+        raise ReferenceUnavailable('Supply a nonempty explicit circuit and positive tolerance.')
     dimensions = [model.spaces[s].dimension for s in model.assignment]
     parities = [model.spaces[s].parities for s in model.assignment]
     n = len(dimensions)
     if states.ndim != 2 or states.shape[0] != model.dimension or not np.all(np.isfinite(states)):
         raise ValueError('The circuit requires finite physical state columns.')
     parsed, largest, gate_bytes = [], 0, 0
+    # Intentional action rejections use the existing unavailable-result path
+    # so the research agent can correct its request. Unexpected errors keep
+    # their separate implementation-failure handling.
     for step in operations:
         if set(step) == {'factor_permutation'}:
             order = step['factor_permutation']
             if (any(type(i) is not int for i in order) or sorted(order) != list(range(n)) or
                     any(model.assignment[i] != model.assignment[j] for i, j in enumerate(order))):
-                raise ValueError('A physical factor permutation must preserve the declared local spaces.')
+                raise ReferenceUnavailable('A physical factor permutation must preserve the declared local spaces.')
             parsed.append(('permutation', order, None))
         elif set(step) == {'factor_indices', 'matrix'}:
             region = step['factor_indices']
             if (not region or any(type(i) is not int or not 0 <= i < n for i in region) or
                     sorted(set(region)) != region):
-                raise ValueError('Gate support must follow the physical factor order.')
+                raise ReferenceUnavailable('Gate support must use distinct increasing physical factor indices; express the gate matrix in that order.')
             matrix = double_array(step['matrix'], 'Physical unitary gate')
             d = math.prod(dimensions[i] for i in region)
             if matrix.shape != (d, d) or not np.all(np.isfinite(matrix)):
-                raise ValueError('Gate matrix dimensions must match its ordered physical support.')
+                raise ReferenceUnavailable('Gate matrix dimensions must match its ordered physical support.')
             # Check before dense unitarity multiplication or graded state copies.
             largest, gate_bytes = max(largest, matrix.nbytes), gate_bytes+matrix.nbytes
             estimate = 128*2**20 + 16*8*states.size + 6*largest + gate_bytes
@@ -226,10 +225,10 @@ def unitary_action(model, states, operations, *, memory_bytes, tolerance=1e-9):
                 parity = np.kron(parity, np.asarray(parities[i], np.int8))
             if (np.linalg.norm(matrix.conj().T @ matrix-np.eye(d), 'fro') > tolerance or
                     np.linalg.norm(matrix*(parity[:, None] != parity[None, :]), 'fro') > tolerance):
-                raise ValueError('Each physical gate must be unitary and parity even; no polar repair is applied.')
+                raise ReferenceUnavailable('Each physical gate must be unitary and parity even; no polar repair is applied.')
             parsed.append(('gate', region, matrix))
         else:
-            raise ValueError('Declare a factor permutation or one explicit local unitary matrix per circuit step.')
+            raise ReferenceUnavailable('Declare a factor permutation or one explicit local unitary matrix per circuit step.')
     estimate = 128*2**20 + 16*8*states.size + 6*largest + gate_bytes
     changed = states.copy()
     for kind, support, matrix in parsed:
@@ -254,13 +253,11 @@ def factor_permutation_indices(model, indices, order, *, graded=True):
     """
     dimensions = [model.spaces[s].dimension for s in model.assignment]
     parities = [model.spaces[s].parities for s in model.assignment]
-    rows = np.asarray(indices)
-    if (rows.dtype != np.int64 or rows.ndim != 1 or
-            any(type(i) is not int for i in order) or
+    rows = product_indices.array(indices, model.dimension, ordered=False)
+    if (any(type(i) is not int for i in order) or
             sorted(order) != list(range(len(dimensions))) or
-            any(model.assignment[i] != model.assignment[j] for i, j in enumerate(order)) or
-            np.any(rows < 0) or np.any(rows >= model.dimension)):
-        raise ValueError('Use physical int64 indices and a permutation preserving local spaces.')
+            any(model.assignment[i] != model.assignment[j] for i, j in enumerate(order))):
+        raise ValueError('Use physical indices and a permutation preserving local spaces.')
     return _reordered_indices(dimensions, parities, rows, order, graded=graded)
 
 
@@ -272,7 +269,7 @@ def _reordered_indices(dimensions, parities, rows, order, *, graded=True):
     Both use precisely the same graded coordinate arithmetic here.
     """
     strides = [math.prod(dimensions[i+1:]) for i in range(len(dimensions))]
-    destinations = np.zeros(len(rows), np.int64)
+    destinations = np.zeros(len(rows), product_indices.dtype(math.prod(dimensions)))
     for axis in order:
         destinations *= dimensions[axis]
         destinations += rows//strides[axis] % dimensions[axis]
@@ -286,8 +283,8 @@ def _reordered_indices(dimensions, parities, rows, order, *, graded=True):
         for i, following in inversions.items():
             crossing = np.zeros(len(rows), np.bool_)
             for j in following:
-                crossing ^= np.asarray(parities[j], np.int8)[rows//strides[j] % dimensions[j]] == -1
-            odd = np.asarray(parities[i], np.int8)[rows//strides[i] % dimensions[i]] == -1
+                crossing ^= np.asarray(parities[j], np.int8)[product_indices.digits(rows, strides[j], dimensions[j])] == -1
+            odd = np.asarray(parities[i], np.int8)[product_indices.digits(rows, strides[i], dimensions[i])] == -1
             signs *= 1-2*(odd & crossing)
     return destinations, signs
 
@@ -302,14 +299,11 @@ def compressed_unitary_action(model, states, indices, operations, *, memory_byte
     """
     from autotqft.realization.dense_reference import ReferenceUnavailable
     states = double_array(states, 'Compressed physical action states')
-    indices = np.asarray(indices)
+    indices = product_indices.array(indices, model.dimension)
     dimensions = [model.spaces[s].dimension for s in model.assignment]
     parities = [model.spaces[s].parities for s in model.assignment]
     n = len(dimensions)
-    if (model.dimension is None or model.dimension-1 > np.iinfo(np.int64).max or
-            indices.ndim != 1 or indices.dtype.kind not in 'iu' or not len(indices) or
-            np.any(indices < 0) or np.any(indices >= model.dimension) or
-            np.any(indices[1:] <= indices[:-1]) or states.ndim != 2 or not states.shape[1] or
+    if (states.ndim != 2 or not states.shape[1] or
             states.shape[0] != len(indices) or not np.all(np.isfinite(states)) or
             not isinstance(operations, list) or not operations):
         raise ValueError('Use finite columns on sorted unique physical indices and an explicit circuit.')
@@ -322,8 +316,9 @@ def compressed_unitary_action(model, states, indices, operations, *, memory_byte
                 any(model.assignment[i] != model.assignment[j] for i, j in enumerate(order))):
             raise ValueError('A physical factor permutation must preserve the declared local spaces.')
         orders.append(order)
-    estimate = 128*2**20+_compressed_index_bytes(len(indices), states.shape[1])
-    rows, changed = indices.astype(np.int64, copy=True), states.copy()
+    estimate = (128*2**20+_compressed_index_bytes(len(indices), states.shape[1]) +
+                6*product_indices.storage_bytes(model.dimension, len(indices)))
+    rows, changed = indices.copy(), states.copy()
     for order in orders:
         destinations, signs = factor_permutation_indices(model, rows, order)
         sorting = np.argsort(destinations)
@@ -342,14 +337,11 @@ def align_physical_frames(frames, indices, *, memory_bytes):
     if not frames or len(frames) != len(indices):
         raise ValueError('Supply one physical-index array per frame.')
     frames = [double_array(f, 'Physical coordinate alignment') for f in frames]
-    indices = [np.asarray(i) for i in indices]
+    indices = [product_indices.array(i) for i in indices]
     for frame, rows in zip(frames, indices):
-        if (frame.ndim != 2 or not frame.shape[1] or rows.ndim != 1 or rows.dtype.kind not in 'iu' or
-                len(rows) != len(frame) or not len(rows) or np.any(rows < 0) or
-                np.any(rows[1:] <= rows[:-1]) or int(rows[-1]) > np.iinfo(np.int64).max or
+        if (frame.ndim != 2 or not frame.shape[1] or len(rows) != len(frame) or
                 not np.all(np.isfinite(frame))):
             raise ValueError('Align finite frames on sorted unique physical indices.')
-    indices = [rows.astype(np.int64, copy=False) for rows in indices]
     rows_upper = sum(len(i) for i in indices)
     estimate = 128*2**20+rows_upper*(64+32*sum(f.shape[1] for f in frames))
     union = np.unique(np.concatenate(indices))
@@ -461,6 +453,7 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
         raise ValueError("A finite frame size and physical prefixes are required.")
     workspace = 16 * 6 * n * q
     if coordinate_count is not None:
+        workspace += 6*product_indices.storage_bytes(model.dimension, n)
         workspace += (_compressed_index_bytes(n, q) if kind in {
             'entanglement', 'tee', 'mes', 'mapping_class', 'modular_s', 'transport', 'chern', 'products'}
             else n*(1024+32*len(dimensions)+64*q))
@@ -926,15 +919,14 @@ def region_density_matrices(result, count, region, *, memory_bytes):
     if indices is None:
         columns = states[:, None, :] if len(region) == len(dimensions) else subsystem_columns(model, states, region)
         return np.einsum('acn,bcm->mnab', columns, columns.conj(), optimize=True)
-    indices = np.asarray(indices)
-    if (indices.dtype != np.int64 or indices.shape != (m,) or np.any(indices < 0) or
-            np.any(indices >= model.dimension) or np.any(indices[1:] <= indices[:-1])):
+    indices = product_indices.array(indices, model.dimension)
+    if indices.shape != (m,):
         raise ValueError('Use ordered unique physical product indices.')
-    digits = [indices//math.prod(dimensions[i+1:]) % dim for i, dim in enumerate(dimensions)]
+    digits = [product_indices.digits(indices, math.prod(dimensions[i+1:]), dim) for i, dim in enumerate(dimensions)]
     complement = [i for i in range(len(dimensions)) if i not in region]
     coordinates = []
     for axes in (region, complement):
-        values = np.zeros(m, np.int64)
+        values = np.zeros(m, product_indices.dtype(math.prod(dimensions[i] for i in axes)))
         for axis in axes:
             values = values*dimensions[axis]+digits[axis]
         coordinates.append(values)
@@ -1101,10 +1093,7 @@ def column_parities(model, states, tolerance, *, physical_indices=None):
     """
     states = double_array(states, "Entanglement state columns")
     tolerance = float(double_array(tolerance, "Parity amplitude tolerance", real=True))
-    indices = None if physical_indices is None else np.asarray(physical_indices)
-    if indices is not None and (indices.ndim != 1 or indices.dtype.kind not in 'iu' or
-            np.any(indices < 0) or np.any(indices >= model.dimension) or np.any(indices[1:] <= indices[:-1])):
-        raise ValueError('Use sorted unique physical parity coordinates.')
+    indices = None if physical_indices is None else product_indices.array(physical_indices, model.dimension)
     if (states.ndim != 2 or states.shape[0] != (model.dimension if indices is None else len(indices)) or
             not np.all(np.isfinite(states)) or not math.isfinite(tolerance) or tolerance <= 0):
         raise ValueError("Finite physical columns and a positive state tolerance are required.")
@@ -1120,7 +1109,7 @@ def column_parities(model, states, tolerance, *, physical_indices=None):
                 axis_shape[i] = len(values)
                 signs *= np.asarray(values, dtype=np.int8).reshape(axis_shape)
             else:
-                digits = indices//math.prod(shape[i+1:]) % len(values)
+                digits = product_indices.digits(indices, math.prod(shape[i+1:]), len(values))
                 signs *= np.asarray(values, dtype=np.int8)[digits]
     odd = signs.reshape(-1) == -1
     del signs

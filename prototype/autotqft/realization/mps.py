@@ -21,7 +21,7 @@ import numpy as np
 
 from autotqft.lattice.model import interpret
 from autotqft.realization.matrix_free import compile_local_products, ReferenceUnavailable
-from autotqft.realization import conserved_sectors
+from autotqft.realization import conserved_sectors, product_indices
 from autotqft.realization.numerical_precision import double_array, require_double_dtype
 from autotqft.realization.observables import product_document
 
@@ -555,13 +555,19 @@ def _storage_estimate(products, native, options, initial, sector, orthogonal_to=
                    if method in ('default', 'lanczos') else 0)
         # Default switches on the actual local dimension; earlier/smaller bonds
         # can use dense ED even when the planned maximum needs Lanczos.
-        dense_n = (min(n, max(0, threshold-1)) if method == 'default' else
+        dense_n = (min(n, threshold-1) if method == 'default' and dimensions[i]*dimensions[i+1] < threshold else
                    n if method in ('ED_block', 'ED_all') else 0)
         dense = 12*item*dense_n*dense_n
-        if dense_n:
-            # to_matrix can form a pre-RP contraction larger than H_eff itself.
-            dense += 2*item*max(left*left*mpo_bonds[i+1],
-                left*left*dimensions[i+1]**2*mpo_bonds[i+2])
+        if dense_n and not options.get('combine', False):
+            # Native uncombined to_matrix contracts LP-W0-W1 before RP.
+            # Default uses this branch only when chi_L*d0*d1*chi_R < threshold.
+            # Bound its earlier/smaller bonds under that condition, instead of
+            # combining a small dense solve with the eventual Lanczos bond cap.
+            dense_left = min(left, dense_n//(dimensions[i]*dimensions[i+1])*dimensions[i])
+            dense += 2*item*max(dense_left*dense_left*mpo_bonds[i+1],
+                dense_left*dense_left*dimensions[i+1]**2*mpo_bonds[i+2])
+        # With combine=True, native to_matrix directly contracts the LHeff and
+        # RHeff already counted above into the dense matrix; no pre-RP tensor.
         # Native economy SVD plus input/output copies, LAPACK work and its
         # standard gesvd fallback. No full physical ket is formed.
         decomposition = item*(5*n+6*rank*rank)+8*(8*rank*rank+10*rank)
@@ -809,13 +815,21 @@ class MPSResult:
         diagnostic does not qualify physical fermion parity; the entanglement
         measurement owns that check, without changing the saved pure state.
         """
-        probabilities = [np.sort(double_array(self.state.get_SR(i), 'Schmidt values', real=True)**2)[::-1]
-                         for i in range(self.state.L-1)]
-        return {'prefix_lengths': list(range(1, self.state.L)),
+        # A native return with an active mixer can retain noncanonical tensors.
+        # Their stored S values are not yet the physical Schmidt spectrum. Use
+        # native QR/SVD on a copy, also for historical retained states, without
+        # changing the candidate, its gauge or its recorded convergence evidence.
+        state = self.state.copy()
+        if state.L > 1:
+            state.canonical_form_finite(renormalize=False, cutoff=0.)
+        probabilities = [np.sort(double_array(state.get_SR(i), 'Schmidt values', real=True)**2)[::-1]
+                         for i in range(state.L-1)]
+        return {'prefix_lengths': list(range(1, state.L)),
                 'probability_order': 'descending',
+                'canonical_norm_defect': float(np.linalg.norm(state.norm_test())),
                 'scope': 'Pure-MPS chain-prefix Schmidt diagnostics; no physical fermion-parity check. Use the entanglement measurement for physical entropy qualification; no TEE or MES.',
                 'probabilities': probabilities,
-                'entropy': double_array(self.state.entanglement_entropy(), 'Entropy', real=True)}
+                'entropy': double_array(state.entanglement_entropy(), 'Entropy', real=True)}
 
     def overlap(self, other):
         """Normalized physical overlap for the same model and declared sector."""
@@ -976,9 +990,10 @@ def ed_overlap_estimate(result, reference, qs):
     rows = full if indices is None else len(indices)
     if not 0 < len(reference.energies) <= rows or reference.states.shape != (rows, len(reference.energies)):
         raise ValueError('ED states do not use the declared physical coordinates.')
-    if indices is not None and (indices.ndim != 1 or indices.dtype.kind not in 'iu' or
-            len(np.unique(indices)) != len(indices) or np.any(indices < 0) or np.any(indices >= full)):
-        raise ValueError('Invalid ED physical coordinates.')
+    if indices is not None:
+        indices = product_indices.array(indices, full, ordered=False)
+        if len(np.unique(indices)) != len(indices):
+            raise ValueError('Invalid ED physical coordinates.')
     # Retain only prefixes present in the original ED coordinate set. Native
     # canonicalization does not increase the source bonds; dense local arrays
     # and overlap/SVD work still need space even for charge-sparse MPS tensors.
@@ -989,11 +1004,12 @@ def ed_overlap_estimate(result, reference, qs):
     item = np.dtype(np.result_type(result.state.dtype, reference.states.dtype)).itemsize
     retained = state_bytes(result.state) + reference.states.nbytes + reference.energies.nbytes
     if indices is not None:
-        retained += indices.nbytes
+        retained += product_indices.storage_bytes(full, len(indices))
     q = max(qs)
     bonds = [1]+list(map(int, result.state.chi))+[1]
     native_workspace = item*24*max(a*d*b for a, d, b in zip(bonds, dimensions, bonds[1:]))
     coordinate_bytes = 8*rows*(len(dimensions)+12)+item*(8*largest+4*rows)+native_workspace
+    coordinate_bytes += 4*product_indices.storage_bytes(full, rows)
     svd_bytes = item*(12*rows*q+8*q*q+8*rows)
     peak = RUNTIME_ALLOWANCE_BYTES + 3*retained + coordinate_bytes + svd_bytes
     headroom = (peak+3)//4
@@ -1017,7 +1033,8 @@ def _ed_coordinate_amplitudes(source, indices, rows):
     state.canonical_form_finite(renormalize=False, cutoff=0.)
     dimensions = [int(site.dim) for site in state.sites]
     order = np.arange(rows) if indices is None else np.argsort(indices)
-    values = order.astype(np.uint64) if indices is None else indices[order].astype(np.uint64)
+    values = order.astype(np.int64) if indices is None else product_indices.array(
+        indices, math.prod(dimensions), ordered=False)[order].copy()
     digits = np.empty((rows, state.L), dtype=np.int64)
     for site in range(state.L-1, -1, -1):
         digits[:, site] = values % dimensions[site]
@@ -1080,7 +1097,8 @@ def ed_overlap(result, reference, *, qs, memory_bytes):
         'scope': 'Normalized MPS overlap with original selected ED spans. SVD determines span rank and projector without replacing the original ED columns. ED convergence, lowest-index coverage, sector completeness and physical manifold selection remain separate; no GSD or gap certificate.'}
 
 
-def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0, observer=None, orthogonal_to=()):
+def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0, observer=None, orthogonal_to=(),
+          stop_requested=None):
     """One explicit finite DMRG experiment using native TeNPy options.
 
     Require a bond cap and sweep allocation. Native precision tolerances remain
@@ -1097,10 +1115,15 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
     ``memory_bytes`` is an optional prior estimate, never an execution limit.
     Complete-path and native RAM estimates are returned as diagnostics; the
     caller owns admission. This method does not own C or a research policy.
+    An optional ``stop_requested`` callable represents an explicit external
+    decision. After a completed native sweep iteration it can request ordinary
+    native cleanup and return of the current MPS, without declaring convergence.
     """
     from tenpy.algorithms.dmrg import TwoSiteDMRGEngine
     from tenpy.networks.mps import MPS
 
+    if stop_requested is not None and not callable(stop_requested):
+        raise TypeError('stop_requested must be a callable or None.')
     options = _options(options)
     sector = _sector(sector, options)
     products, native = compile_mpo(document, memory_bytes=memory_bytes,
@@ -1157,7 +1180,24 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
     native_logger.addHandler(warnings)
     try:
         constraints = [r.state.copy() for r in orthogonal_to]
-        engine = TwoSiteDMRGEngine(state, native, options, orthogonal_to=constraints)
+        explicitly_stopped = False
+        engine_type = TwoSiteDMRGEngine
+        if stop_requested is not None:
+            class ControlledDMRG(TwoSiteDMRGEngine):
+                # Extend the public native stopping hook, not its iteration or
+                # eigensolver. run() still owns cleanup, canonicalization and
+                # return of its completed iteration's result.
+                def stopping_criterion(self, iteration_start_time):
+                    nonlocal explicitly_stopped
+                    if super().stopping_criterion(iteration_start_time):
+                        return True
+                    if self.sweeps > 0 and stop_requested():
+                        explicitly_stopped = True
+                        _emit(observer, 'dmrg_stop_requested', sweep=self.sweeps)
+                        return True
+                    return False
+            engine_type = ControlledDMRG
+        engine = engine_type(state, native, options, orthogonal_to=constraints)
         estimate = float(engine.estimate_RAM(mem_saving_factor=1.0))
         _emit(observer, 'dmrg_initialize_return', native_ram_estimate_MB=estimate)
 
@@ -1192,6 +1232,8 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
             'options': engine.options.as_dict(), 'sweep_stats': deepcopy(engine.sweep_stats),
             'update_stats': deepcopy(engine.update_stats),
             'native_sweep_stable': bool(engine.is_converged()),
+            'termination_reason': ('explicit_stop_at_native_checkpoint' if explicitly_stopped
+                                   else 'native_stopping_criterion'),
             'native_local_energy': float(np.real(native_energy))-shift,
             'projection_energy_shift': shift,
             'projection_norm_upper_estimate': products.projection_norm_upper_estimate,

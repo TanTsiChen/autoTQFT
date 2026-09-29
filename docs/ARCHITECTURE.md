@@ -577,13 +577,21 @@ TEE combinations through the same derived-evidence/history owner. It loads no
 state, keeps fixed-problem refinement, same-state region contrasts and separate
 boundary/size families distinct, and retains the original precision and sector
 context. Empirical agreement is not a convergence or thermodynamic certificate.
+The same owner compares retained physical actions, relative twists and generator
+S candidates. Fixed geometry uses measured ray overlaps; cross-size modular data use an explicit
+caller-justified column correspondence, preserving all vacuum branches and
+original physical-action limitations. It never constructs overlaps between
+different Hilbert spaces or fits labels to target modular data.
 `analyze_correlations` consumes retained literal first and second moments in
 the same owner. `observables` computes raw/connected finite structure factors
 and optional conditional directional second moments, with explicit pure-state
 or normalized-projector selection. Geometry supplies the physical positions;
 no state loading, Hamiltonian compilation or automatic decay fit is involved.
 `spectral_window` owns complete/partial prefix evidence; `finite_size` owns
-geometry comparison and conditional extrapolation. `observables` owns
+geometry comparison, conditional spectral extrapolation and optional empirical
+entropy area-law fitting through `compare_measurements`. The latter retains
+original scalar/quality records and fit-range sensitivity without identifying
+the intercept as TEE. `observables` owns
 parity-even local/pair projections and ordinary EE/ES, including ordered
 supports and fermionic grading. Measurements bind original run evidence;
 selecting a prefix never certifies a complete ground manifold.
@@ -667,7 +675,10 @@ The existing DSH run surface follows C's due times and requests output review
 from the same numerical agent. It retries an unchanged prepared request after
 temporary resource occupation; it does not select experiments, revise estimates,
 acknowledge, collect or cancel jobs itself. Accepted computation survives
-provider/session failure; there is no separate agent dispatcher.
+provider failure. While uncollected jobs remain, error-ended inference retries
+with capped backoff in this same host; explicit interruption does not retry.
+Host loss still requires a trusted relaunch from retained context. No separate
+agent dispatcher is introduced.
 Synchronous `run` remains available for bounded experiments. Each submitted
 calculation is one whole stage for `stop`; there
 is no solver resume, live parameter edit or reboot recovery. Subsequent
@@ -684,9 +695,10 @@ This connection does not choose scientific shape families or forecast runtime.
 without full-vector addressability. The optional `mps` adapter consumes it
 through TeNPy's MPO, two-site DMRG, contractions and native HDF5 persistence.
 It owns no second physical compiler, convergence policy or scheduling layer.
-ED retains full-vector indexing checks. MPS measurements currently cover
-ordered products and physical-chain prefixes; sweep stability is a native
-diagnostic. This method API is not yet a numerical-study tool route.
+ED retains full-vector indexing checks. The numerical study exposes native
+MPS solving and the physical-region, candidate-span and action measurements
+described above. Sweep stability remains a native diagnostic, distinct from
+state accuracy, spectral coverage and measured-observable convergence.
 
 The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
 D action, adaptive solver and original returned-state archive. Monomial action
@@ -695,6 +707,9 @@ grant; event pacing and worker counts remain observations, not spectral evidence
 The same compiled local products can materialize a full standard SciPy CSR
 matrix. Generic sparse assembly lives in `matrix_free.ProductOperator`, shared
 by Hamiltonians, explicit conserved blocks and final observable restrictions.
+`product_indices` owns exact physical product labels and their lossless archive
+encoding, separately from native row indices of allocated selected matrices.
+ED sectors, physical measurements and ED/MPS overlaps share that representation.
 `low_energy.solve_iterative` retains one adaptive algorithm for both action
 representations. The public auto choice uses assembly and native-workspace
 estimates, including possible allocator retention and centered actions.
@@ -802,18 +817,19 @@ bound predecessor. It can record a research decision without resubmitting an
 unchanged model. These joins establish correspondence and integrity, not phase
 identification, upstream access isolation or scientific admission.
 `study_handoff` also reopens complete category-to-decision episodes and prepares
-continue/revise/stop transitions. New numerical tasks withhold supplied target
-answers by default. Explicitly selected research uses the existing question and
-resource packet; no category, proposal or comparison material is imported
-automatically. Its supplier declaration distinguishes general research from
-supplied target answers; older undeclared packets retain unknown exposure.
-An unchanged model retains complete original numerical history and eligible
-states. Supplied or unknown historical exposure needs explicit allowance and
-cannot be relabelled blind. No preliminary ED or later disclosure stage is
-required. Conditional q can guide a selected request but cannot establish
-coverage, a ground space or a gap. Comparison retains separate original-target
-and alternative assessments using the same axes. The execution backend and
-solver methods keep their separate numerical owners.
+continue/revise/stop transitions. New numerical research must exclude preset
+target answers and target-aware feedback; category predictions belong to the
+separate comparison role. Preparation and direct worker intake enforce the
+[first-release policy](ROADMAP.md#numerical-topological-extraction-release):
+optional research packets explicitly declare no supplied target answers and
+carry general references only. The disclosure override is removed, including
+continuations. Question/resource packets and eligible numerical history carry
+physical inputs and observed evidence. Retain historical exposure as declared; do not
+turn informed history into blind evidence by changing its label. No
+preliminary ED or later disclosure stage is required. Self-generated hypotheses
+do not establish coverage, a ground space or a gap. Comparison retains separate
+original-target and alternative assessments using the same axes. The execution
+backend and solver methods keep their separate numerical owners.
 `research_loop` is a bounded driver over these public handoffs and the shared
 DSH launcher. It can start from an explicitly selected checked candidate via
 `prepare_initial_task`, or continue a completed episode. Initial requests are

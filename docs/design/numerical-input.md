@@ -12,8 +12,8 @@ The trusted handoff side supplies the original physical model. The function
 validates it, returns a separate v2 document and validates that document.
 This return value and views generated from it form the physical numerical
 input. A `prepare_proposal` envelope is not a physical model and must not be
-passed through as one. Hypotheses enter through the separate explicit research
-packet described below.
+passed through as one. General methods and research questions may enter through
+the separate research packet below; preset target answers may not.
 
 The transformation removes the optional model `id` and `source_map`. It
 replaces user-defined identifiers and all their references with neutral,
@@ -51,6 +51,14 @@ candidate versions. The router must bind each numerical request and returned
 observation to its actual model version. This function supplies no new lineage
 or feedback schema.
 
+Model names that reveal a known answer, paper titles, benchmark labels and
+answer-bearing descriptions also stay on the handoff/evaluator side. Removing
+the structured identifiers does not sanitize a free-text question or reference;
+the caller must review those inputs too. Preserve the complete physical
+definition and necessary geometry, filling, symmetry and unit information.
+An agent may recognize the Hamiltonian and develop a hypothesis from it, but
+recognition does not replace the requested numerical evidence.
+
 Validation happens on the trusted side: an invalid source can produce an error
 containing its original names. Do not send those errors or the original input
 path into the numerical context. The CLI refuses to overwrite an existing
@@ -79,7 +87,8 @@ the module responsibilities and runtime information boundaries remain separate.
 The separate role connects those physical inputs to a registered consumer.
 The downstream [frozen comparison and continuation](lattice-proposer.md#frozen-comparison-and-proposer-continuation)
 reopens the original proposal and all numerical attempts before joining the
-target. Subsequent studies retain original numerical evidence. A selected research packet may supply a specific hypothesis; target answers and comparison feedback are withheld by default.
+target. Subsequent studies retain original numerical evidence. Research packets
+must not supply preset topological answers or target-aware comparison feedback.
 
 ## Local resource planning
 
@@ -621,14 +630,23 @@ qualification recorded in [status](../../STATUS.md). Connecting a research
 task validates its resources without selecting or preflighting an experiment;
 the agent's explicit experiment determines the method and actual compute estimate.
 
-The independent C driver continues periodic process/resource sampling. A
-submission immediately requests a startup review: confirm driver and stage
+The independent C driver continues periodic process/resource sampling. Prepared
+requests also have a review clock: elapsed waiting time, resource estimates,
+scientific priorities and useful independent work may need reconsideration even
+when state and logs have not changed. Admission immediately requests a startup
+review, overriding any later waiting-review time: confirm driver and stage
 launch, then inspect numerical initialization output and actual parameters.
 Process launch alone is not successful numerical initialization. Routine review
 has a configurable 300-second default cadence, independent of estimated finish
 time. This is an attention interval, not a convergence parameter. `inspect`
 retains a due startup/periodic review until an explicit review is recorded; a
 missing agent does not cancel work, release capacity or permit duplicate launch.
+Routine numerical `inspect` returns the latest applied review (by application
+time), all interventions and unresolved or failed review requests. It reports
+the number of earlier applied reviews omitted from this view; request
+`include_control_history=true` to read the complete history for one or all known
+jobs. This avoids repeating a growing review transcript on every status check.
+C retains the full control records and uses them for the same review clock.
 
 Numerical review belongs to the numerical agent, which has the solver context.
 Use `progress` to inspect relevant stage output, including initialization and
@@ -643,9 +661,10 @@ uses retained sweep energies/changes, discarded weights, bond dimensions and
 native stability/canonical-form diagnostics. Do not fabricate
 unavailable solver diagnostics or infer a hang from elapsed time alone.
 
-`control(action="review")` records inspected output/log references,
-observations and the reason to continue in `review_notes`, and schedules the
-next review for a running job. A terminal job can receive a final review note
+`control(action="review")` records inspected evidence, observations and the
+reason for the next decision in `review_notes`, and schedules the next review
+for a waiting or running job. The chosen interval is retained across reconnection
+and also paces reminders when a due review is ignored. A terminal job can receive a final review note
 without scheduling another review or changing its result. It does not alter
 numerical settings. Confirmed failure or an
 explicitly justified intervention uses the separate stop/cancel actions.
@@ -664,12 +683,17 @@ observations. Solver interpretation and scientific history belong to the
 numerical agent and its retained study records.
 
 The existing DSH run surface follows `next_review_at` while the numerical
-agent is idle. It polls at most 30 seconds apart to notice terminal transitions,
-then prompts the same agent for startup, periodic or uncollected terminal
-review. The agent reads numerical output and records its assessment through
+agent is idle. It polls at most 30 seconds apart, retries unchanged requests
+waiting for temporary resources, and prompts the same agent for due waiting,
+startup, periodic or uncollected terminal review. A time-based review does not
+require new output or a state change. The agent assesses progress or lack of
+progress, elapsed time, requirements and research priorities, then records its
+decision through
 the existing tools. A shorter chosen review interval takes effect immediately;
 an ignored unchanged reminder waits for the declared cadence instead of
-spinning. The harness performs no scientific operation on the agent's behalf.
+spinning. Waiting for one experiment does not impose a dependency on other
+experiments; choosing independent work remains the agent's decision. The harness
+performs no scientific operation on the agent's behalf.
 This is an active-session timer, not a service that restarts exited agents.
 Provider failure ends the reviewing turn and retains the unfinished context;
 accepted calculations continue independently. A trusted relaunch with the same
@@ -780,8 +804,19 @@ feasible numerical attempts cannot manufacture that analysis.
 The pool serializes its CPU/memory reservations and checks fresh host headroom.
 Its progress is observational, and its reservation covers only its own jobs.
 Each selected experiment, or explicitly prepared batch, is one stage;
-`stop` therefore waits for that whole stage, while `cancel` terminates its
-owned process group. Solver resume, changing live parameters, reboot recovery,
+`stop` requests completion at that boundary, while `cancel` terminates its
+owned process group. A cooperating finite-DMRG worker can finish its stage
+early: after a completed native sweep iteration, it uses TeNPy's stopping
+criterion and ordinary cleanup to return and retain the current MPS. It
+records `explicit_stop_at_native_checkpoint` separately from native sweep
+stability. Initialization and an in-progress iteration finish first; the
+configured native check interval still applies. This is an explicit decision,
+never a response to a memory estimate, walltime or missing observation.
+Other workers keep their whole-stage behavior. C acknowledges the completed
+stage boundary, including a successfully finished last stage; only the
+numerical result says whether an internal early return occurred. A subsequent
+experiment can use the saved MPS through the existing warm-start interface.
+Partial-iteration solver resume, changing live parameters, reboot recovery,
 PBS/Slurm adapters and scientific size/window decisions are not implemented by
 C. A new experiment has its own frozen numerical experiment and allocation; an uncertain status never creates one automatically. See the
 [integration report](../reports/numerical-execution-integration-2026-09-09.md)
@@ -998,24 +1033,24 @@ for a phase. Original source/model correspondence stays with the trusted caller.
 The input loader refuses extra files, links, source metadata and non-normalized
 model identifiers inside the physical model. Optional `research.json` carries
 one `question`, a `resources` mapping from flat text filenames to `{kind,
-text}`, and a supplier declaration `target_answers`: `not_supplied` or `supplied`.
-Older packets without that declaration retain unknown exposure. Kinds reuse `category`, `physical_interpretation`, `reference` and
-`target_aware_analysis`. The standard full-chain handoff omits this packet. It does not copy category
-answers, proposal rhetoric, references or comparison feedback into numerical access.
-Explicitly selected general research can declare `not_supplied`; the supplier
-must check the entire question and accessible resources, including indirect answers.
-This declaration records responsibility, not machine verification of prose. It grants no arbitrary path or
-other-role tool access and makes no claim that its hypotheses are true.
-`describe.research` records current and historical input exposure.
-`describe.research_question` and `research_resources` expose the question and
-exact JSON-path selectors for the supplied text. The numerical
-agent develops its own explanations from physical inputs, general knowledge and
-eligible evidence. A relevant selected hypothesis can guide a particular
-question; q does not prove coverage, GSD or a gap. No later disclosure or pilot
-ED is compulsory. The default `target_blind=True` (also `--target-blind`) refuses
-supplied or unknown packet exposure. `target_blind=False` /
-`--allow-target-context` explicitly permits that context without importing any
-upstream material. Informed history remains informed even with no new packet.
+text}`, and `target_answers: not_supplied`. New research accepts general
+`reference` resources only. Category, physical-interpretation and target-aware
+resources stay with independent comparison. The standard handoff omits this
+packet and never copies category answers, proposal rhetoric or comparison
+feedback into numerical access. The supplier checks the entire question and
+accessible references, including indirect answers; a declaration or resource
+kind cannot certify arbitrary prose. No keyword classifier is used.
+
+Public preparation and direct worker intake enforce the same restriction on
+current packets and every included historical packet. Informed or unknown
+history cannot become a new research input by omitting the current packet.
+Existing evidence readers still retain original `supplied` or unknown exposure
+and historical resource kinds; reading evidence is not permission to disclose
+it to a research agent. There is no disclosure override or later target stage.
+`describe.research` records exposure, and `research_question`/
+`research_resources` expose the selected general text through exact selectors.
+The numerical agent develops its own explanations from H, general physics and
+observations; a hypothesis establishes neither coverage, GSD nor a gap.
 
 These three explicit study limits have distinct purposes: `max_cells` checks
 geometry before expanding it, `max_dimension` bounds the actual solved space
@@ -1104,7 +1139,8 @@ The retained evidence format keeps its original `plan`/`plans` fields, `plans/`
 paths and opaque `pNNNN` IDs. The numerical tool boundary exposes the current
 names; `read` returns original artifact bytes. No archive is rewritten, no new
 ID namespace is introduced, and the old tool/argument names are not live aliases.
-Physical parameter and operator names are never renamed. This preserves current
+This tool-argument migration does not rename the already prepared physical
+parameter and operator identifiers. This preserves current
 history and C-result consumers without a second archive format or migration.
 
 | Verb | Responsibility |
@@ -1159,7 +1195,11 @@ inside one source prefix. TEE uses three explicit disjoint elementary regions
 and a KP/LW construction; MES uses one cut and declared optimizer starts/seed.
 Both reuse the same physical Schmidt convention. A finite TEE combination is
 not a thermodynamic gamma, and MES optimizer convergence is not a completeness
-or topological-order certificate. `modular_s` reads two or three retained MES
+or topological-order certificate. Native-MPS chain-prefix diagnostics use
+native QR/SVD on a copy before reading Schmidt values: an active mixer can
+leave a noncanonical returned state. This also applies to historical MPS
+archives, preserving the original state and its convergence diagnostics.
+`modular_s` reads two or three retained MES
 measurements from the same span, with explicit branch/column selection and
 oriented cycle conventions. This step uses saved coefficient matrices and,
 for MPS, their consistent normalized-candidate Gram metric, without loading
@@ -1210,7 +1250,9 @@ into a scientific size series.
 
 ED can screen candidates before larger calculations without deciding a
 thermodynamic phase at every accessible size. The initial numerical task
-defaults to research without supplied target answers and may use a selected hypothesis for a concrete question. After its evidence freezes, `target-comparison.compare_quantity`
+uses the physical input without supplied target answers; hypotheses develop
+from the Hamiltonian and observed evidence. After its evidence freezes,
+`target-comparison.compare_quantity`
 can test a conditional closed-surface multiplicity on either an original
 prefix catalogue or an original size analysis. It reports the proposed
 prefix's internal splitting, exterior gap, ordered-spectrum support and state
@@ -1221,7 +1263,7 @@ The `candidate_q` allocation heuristic does not decide which hypotheses
 may be examined. Accurate eigenstates are required for state observables,
 not for an already supported ordered-energy estimate.
 
-Target information supplies a research question and conditional predictions.
+Target information supplies the separate comparison question and conditional predictions.
 It does not establish spectral completeness or justify selecting favorable sizes.
 A finite positive gap, missing spectrum, failed allocation heuristic or
 requested multiplicity alone neither accepts nor rejects a TQFT candidate.
@@ -1246,9 +1288,9 @@ For the present ED-before-larger-method scope, use the existing boundaries:
 
 | Stage | Use of category information | Output and authority |
 | --- | --- | --- |
-| Initial numerical planning and analysis | Use the physical model, general knowledge, resource allocation and eligible original history; target answers are withheld by default | Competing finite subspaces, spectral/precision evidence and unresolved size dependence |
+| Initial numerical planning and analysis | Use the physical model, general knowledge, resource allocation and eligible original history; no supplied target answers | Competing finite subspaces, spectral/precision evidence and unresolved size dependence |
 | Frozen conditional comparison | Use the predictions and assumptions relevant to the selected question; full category data remain available for correspondence questions | Evidence about each tested hypothesis, with the original observations unchanged |
-| Hypothesis-directed follow-up | Record exposure and preserve original data/analyses through the same-model continuation | New hypothesis-conditioned evidence; requested state count cannot establish achieved coverage or GSD |
+| Further numerical research | Preserve eligible original numerical evidence through same-model continuation, without supplied target answers | New observations and agent-developed hypotheses; requested state count cannot establish achieved coverage or GSD |
 | Decision about further research | The lattice proposer receives both the original numerical findings and separate comparison | Continue, revise, pause or stop the scoped research; inconclusive ED is neither automatic rejection nor an obligation to run a larger method |
 
 These are context and evidence boundaries, not additional schedulers or a fixed

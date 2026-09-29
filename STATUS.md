@@ -542,7 +542,13 @@ the folded model), and, inside the register-free model itself, 15 of the
 108 central idempotents (the nine currents and the six vacuum sectors of
 dimensions delta + 1 and delta + 2); the register-9 model has no idempotent
 yet, so the two routes are compared only by sizes, and the full splitting
-needs a degree-72 field. Session 62 (line 2) computed the exact fusion ring of the
+needed a degree-72 field. Session 64 (line 2) then split the register-9
+model's centre completely from the cyclic F (108 primitives: 9 currents, 9
+of dimension delta + 1, 36 of delta + 2, 54 of delta with 13th-root
+twists, the residual 54 over a rank-6 extension of the degree-24 tube
+field), found the near-group's own vacuum vector of rank sum 10, and
+matched 27 sectors and 243 S-matrix entries between the two routes with no
+mismatch. Session 62 (line 2) computed the exact fusion ring of the
 rank-10 centre of the half-E6 near-group (Verlinde maximum 2, agreeing with
 Hong-Rowell-Wang), stopped its centre-F extraction at a degree-64
 normalization obstruction with none of the 16,125 F coordinates assembled,

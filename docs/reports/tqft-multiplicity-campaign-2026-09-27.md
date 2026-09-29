@@ -2993,6 +2993,50 @@ the Z2 x Z4 + 8 tower from its retained checkpoint
 Z2 partner. At n = 16 the parent needs 94,370 F coordinates with a
 272-dimensional largest register block.
 
+## Session 64 (2026-09-30): the register-9 model's own centre, split completely, and the two-route check
+
+Run `tqft-mult-64-20260930-033514`, twelve executions in all twelve slots,
+exit 0; largest execution 797 s (an early dense attempt at the operating
+guard), peak 3.5 GB; exact arithmetic only. Line 2's correction task after
+session 62's provenance audit: the cyclic register-9 model of Z9+9 (session
+55's PROVED F, 11,693 coordinates) had sizes only. Two dense attempts at the
+splitting hit the 790 s guard at the first endpoint projector; a small-corner
+reduction (corner dimensions ten times 10 plus 99) then split the centre.
+
+- **The complete inventory of the rank-108 centre, from the cyclic F.**
+  Theta 189, tube 423, centre 108 rebuilt; tube field of degree 24, K =
+  Q(z, s, v) with z = zeta_9, s = sqrt 13 and 2 v^2 = 6 - 2z + 8z^3 - 8z^4
+  - 29z^5 + s (2 + 2z^3 - 2z^4 - 9z^5). With delta = (9 + 3 sqrt 13)/2:
+  nine currents J_h of dimension 1 and twist z^{7 h^2}; nine sectors A_h of
+  dimension delta + 1 and twist z^{7 h^2}; thirty-six sectors B_{h,k}
+  (unordered distinct h, k mod 9) of dimension delta + 2 and twist
+  z^{7 h k}; fifty-four sectors C_{h,a} (a in {2, 5, 6, 7, 8, 11}) of
+  dimension delta and twist z^{7 h^2} r^a with r a primitive 13th root.
+  The first 54 split over K; the residual 54 split in 481 s over K[r]/psi_13
+  (rank 6 over K, ambient rational rank 144, minimal compositum degree not
+  claimed), with X^9 e = e, W^117 e = e, commutation and Phi_13(W^9) e = 0
+  checked, 54 rank-one and 63 zero Fourier projectors, total dimension and
+  the positive Gauss sum replayed. This is Evans-Gannon's predicted
+  inventory 1 (9), delta + 1 (9), delta + 2 (36), delta (54) with the
+  zeta_13 sectors, now derived from the verified F.
+- **The near-group's own vacuum vector** is J_0 + A_0 + sum_{h=1}^{8}
+  B_{0,h}: ten entries of coefficient 1, rank sum 10, the vector session 52
+  identified as the Z9+9 vacuum under Evans-Gannon's labelling.
+- **Two-route check.** All fifteen sectors previously split in the
+  register-free model (session 59: the nine J_h, A_0, A_3, A_6, B_{0,3},
+  B_{0,6}, B_{3,6}) match in dimension and twist; the exact current action
+  (pairing with J_1: z^{5h} on J_h and A_h, z^{7(h+k)} on B_{h,k}; the D9
+  transport passing 161,109 compatible-product checks) extends the sector
+  bijection to 27: all J_h, all A_h and the nine B_{h,h+3}. 243 exact
+  S-matrix entries compared (the nine current rows against the 27 matched
+  sectors), no mismatch. Unmatched, not disproved: the other 27 B sectors
+  and the 54 C sectors, whose full S rows were not reconstructed.
+
+The rank-108 bulk of the cyclic Z9+9 now has one complete exact centre
+inventory from the register-9 route and a 27-sector, 243-entry agreement
+with the register-free route. Durable ledger: `register-nine-final-ledger`
+v1, report v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

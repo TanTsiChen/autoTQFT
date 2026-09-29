@@ -1777,9 +1777,14 @@ SU(3)_21/Z3 (sessions 58 and 60, floors 5 and 17), while the concentration
 law (multiplicity non-increasing in rank) was refuted with its prediction on
 file (session 60); line 2 built the 18-label register-free string-net of the
 Z9+9 partner with its vacuum-sector, hexagon and register-9 certificates
-(sessions 56 and 59). Next: the sharpest tests named by the sessions (an
-owner-level E6 transport of SU(2)_10, or the exact splitting of the rank-108
-centre) or a fresh wild guess, recorded before launch. Ending condition: a survivor whose novelty passes the
+(sessions 56 and 59) and split the register-9 model's own centre
+completely with a 27-sector two-route match (session 64); registers under
+stacking gave one strict drop (the Z3+3 mirror bilayer, session 61) and no
+ancilla absorption; the square-free law (session 63) produced the PROVED
+even near-group Z2 x Z4 + 8 whose isotropic-Z2 partner is under
+validation (session 65) as the first partial register removal. Next: the
+partial-removal verdict at n = 8, then n = 12 or 16, each recorded before
+launch. Ending condition: a survivor whose novelty passes the
 operator's literature check and whose reach is measured on at least one
 verified category, or the user's redirection. A deck that returns only known
 or reducing cards is evidence about the closure K, not a reason to redraw the

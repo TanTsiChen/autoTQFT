@@ -13,6 +13,11 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
+For the selected head `1a54a203`, use the concise
+[full-chain receiving and closeout note](theory-receiving-closeout-2026-09-29.md)
+for integration order, affected consumer checks, retained dependencies and the
+receiving response. This packet retains the detailed source-specific evidence.
+
 The selected current implementation is **`667a9f62`**, including the received
 shared main **`b81dd3d2`**. This is an explicit successor to the earlier
 `2263c376` candidate and its separately documented increments, not an

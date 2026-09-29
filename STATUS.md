@@ -445,8 +445,20 @@ inversion-symmetric Z5+5 source, trivial otherwise); with Izumi's
 self-duality this makes Grossman-Jordan-Snyder's two Z2-extensions of each
 trivial-Out Z5+5 (rank 12, multiplicity 5, FP dimension 45 + 15 sqrt 5) a
 known existence result whose explicit F-symbols session 48 is solving.
-All of this is untrusted research output plus owner-verified N/F receipts;
-no new construction principle has been established yet.
+Session 48 left the explicit extension F-symbols unresolved (345 of 2,100
+coordinates at p = 3, 1,883 of 11,158 at p = 5, all replayed pentagon blocks
+passing; the odd-odd blocks need a different parametrization). Session 45
+found no braided soft symmetry on any tested non-group-theoretical category.
+Session 49 reached multiplicity nine: the Haagerup category derived and
+PROVED in-session, its Z3-equivariantization (the pointed-relative centre)
+giving the near-group (Z3 x Z3) + 9 with 11,693 F-symbols over a degree-16
+field, PROVED, and an independent Izumi-Cuntz reconstruction also PROVED
+(their equivalence comparison timed out); the string-net of that category
+has tube dimension 423 and centre dimension 108. All of this is untrusted
+research output plus owner-verified N/F receipts; the existence theorems
+behind sessions 47 to 49 are Grossman-Jordan-Snyder's, Izumi's and
+Gannon-Schopieray-Yadav's, and no new construction principle has been
+established yet.
 
 ### Repository contraction and scientific evidence
 

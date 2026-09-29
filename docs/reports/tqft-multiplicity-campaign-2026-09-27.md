@@ -2173,6 +2173,59 @@ diagnostics; a second attempt needs a different parametrization of the
 odd-odd blocks (for example through the Z2-de-equivariantization relation or
 a conformal-embedding realization for p = 3) rather than more elimination.
 
+## Session 49 (2026-09-29): multiplicity nine from the Haagerup island
+
+Run `tqft-mult-49-20260929-214546`, 14 of 14 slots, exit 0; longest
+construction execution 98 s, peak 224 MB. The physical guess: gauging the
+invertible-line symmetry of an island turns its exotic associativity into
+fusion multiplicity. Known background: Izumi (arXiv:1512.04288, Theorem 12.9
+and Remark 12.10) and Gannon-Schopieray-Yadav (arXiv:2609.25185, Theorem 6.3)
+prove that the Z3-equivariantization of a Haagerup category, the relative
+centre with respect to its pointed part, is the near-group (Z3 x Z3) + 9;
+Evans-Gannon give exactly one such system; the Haagerup F-symbols are
+published (Osborne-Stiegemann-Wolf, Huang-Lin). No explicit F-symbols of the
+multiplicity-9 near-group were found by the operator. Write s = sqrt 13 and
+v = sqrt(6 + 6 s).
+
+- **Haagerup control, PROVED (`verification/0001`).** Derived from the
+  fusion rules and the transparent-ansatz pentagons without external tables:
+  rank 6, multiplicity-free, 1,259 non-unit F coordinates over
+  Q(sqrt((s - 3)/2), v) of degree 8; 46,494 pentagon entries and 594 unitary
+  blocks replayed; the three non-invertible second indicators are +1; the
+  exact associativity test excludes the algebras 1 + a^i r, which with the
+  Grossman-Snyder classification identifies H3 (a research identification,
+  not an owner equivalence).
+- **The fold, PROVED (`verification/0002`).** The strict inner Z3-action
+  read from the transparent F and the complete equivariant binary bases
+  relative to Vec(Z3) only give (Z3 x Z3) + 9: rank 10, maximal multiplicity
+  9, d_R = (9 + 3 s)/2, 11,693 F coordinates with 14 distinct values, largest
+  block 90 x 90, field K_9 = Q(s, v, sqrt((s - 3)/6), sqrt(-3)) of degree 16;
+  1,190,013 pentagon entries and 1,252 unitary blocks replayed exactly before
+  submission. This is the campaign's largest verified multiplicity (the
+  previous maximum was 5 at preflight and 4 verified).
+- **Independent route, PROVED (`verification/0003`).** Session 17's exact
+  Izumi solver extended to F_3^2: the split bicharacter diag(1, 2) with c = 1
+  gives four exact source presentations over a degree-8 field, each passing
+  109 source equations; session 18's Cuntz evaluation reconstructs a complete
+  N/F with 11,693 coordinates (31 distinct values) over K_9, with 325 Cuntz
+  image relations checked and the same pentagon replay. The `compare_matrix`
+  of the two routes hit its 300 s limit, and a restricted gauge matched the
+  pointed data but failed the RRR -> R preflight: no EQUIVALENT or DISTINCT
+  claim yet. The nonsplit chart sweep stopped at a solver API error, which
+  does not affect the split-form proof.
+- **Register-to-bulk structure (research report
+  `nine-register-bulk-audit/v0001/experiments/0001`).** Theta-graph state
+  count 189, tube algebra dimension 423, central commutator rank 81 on 189
+  diagonal variables, centre dimension 108 = 9 (9 + 3), as Evans-Gannon's
+  rank formula predicts. The measured centre fusion maxima are 1, 2, 2 at
+  m = 2, 3, 4 and unmeasured at m = 9; the proposer's tentative bound
+  max N_{Z(C)} <= ceil(m/2) predicts 5 there, the sharp test for session 50.
+
+The proposer's assessment, which the operator shares: the existence theorems
+are known; the contribution is an executable, measured route to explicit
+verified multiplicity-9 data from an island, with the two-route equivalence,
+the bulk fusion maximum and any novelty still open.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

@@ -1369,6 +1369,114 @@ def construct(p):
                 _refused(self, consumer, 'apply_method', dict(reuse, input_files=selected), 'invalid_request')
             self.assertEqual(originals, {p.name:p.read_bytes() for p in parent_root.iterdir()})
 
+    def test_prior_report_inputs_share_selection_without_execution_or_authority(self):
+        statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+        statement.pop("max_rank")
+        value = {"integer": 2**120, "zero": {"rat": [0, 1]},
+                 "matrix": [[{"rat": [1, 3]}, {"rat": [0, 1]}]], "claimed_verdict": "PROVED"}
+        reader_source = 'import json\ndef construct(p):\n    with open("prior.json") as f: return json.load(f)\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp)/"producer", PROGRAM)
+            consumer = WORKER.Worker(Path(tmp)/"consumer", PROGRAM)
+            _propose(producer, 'def construct(p):\n    return ' + repr(value),
+                     name="report", statement=statement)
+            report, = _call(producer, "run_method", {"name": "report", "slots": 1,
+                                                     "parameters": [{"n": 2}]})["experiments"]
+            _propose(producer, reader_source, name="reader", statement=statement)
+            producer.checkpoint()
+            original = {p:p.read_bytes() for p in producer.run_root.rglob('*') if p.is_file()}
+            selected = {"method_root": "producer", "report_path": report["path"]}
+            request = {"method_root": "producer", "name": "reader", "version": 1,
+                       "slots": 1, "parameters": [{"n": 2}], "input_files": {"prior.json": selected}}
+            directory = consumer.run_root/"method-experiments/reused/producer/reader/v0001"
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}):
+                inspected = _call(consumer, "read_method", {"method_root": "producer", "name": "report",
+                    "version": 1, "report_reference": report["reference"]})
+                self.assertEqual(inspected["experiments"][0]["path"], selected["report_path"])
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("report selection ran code")), \
+                        patch.object(VERBS, "retained_roots", side_effect=AssertionError("report became a category")):
+                    selected_raw = VERBS._input_files(consumer, request["input_files"])["prior.json"]
+                report_file = producer.run_root/report["path"]/"report.json"
+                self.assertEqual(selected_raw, report_file.read_bytes())
+                for bad in (dict(selected, method_root="ungranted"),
+                            dict(selected, method_root=str(producer.run_root)),
+                            dict(selected, report_path=str(report_file)),
+                            dict(selected, report_path=report["path"] + "/../other"),
+                            dict(selected, report_path="missing"), dict(selected, report_path=True),
+                            {"method_root": "producer"}, dict(selected, extra="ignored")):
+                    with patch.object(CONFINED, "isolated_python", side_effect=AssertionError("bad report executed")):
+                        _refused(self, consumer, "apply_method", dict(request, input_files={"prior.json": bad}), "invalid_request")
+                raw = report_file.read_bytes()
+                for bad in (b'{"value":NaN}', b'[]', b'{"x":1,"x":2}'):
+                    report_file.write_bytes(bad)
+                    _refused(self, consumer, "apply_method", request, "invalid_request")
+                report_file.write_bytes(raw)
+                ledger_file = producer.run_root/"worker/ledger.json"
+                saved_ledger = ledger_file.read_bytes()
+                for bad in (b'[]', b'{}', b'{"method_development":null}'):
+                    ledger_file.write_bytes(bad)
+                    _refused(self, consumer, "apply_method", request, "invalid_request")
+                    with self.assertRaises(WORKER.WorkerRefused):
+                        VERBS.read_selected_report(consumer, selected)
+                    if bad == b'[]':
+                        _refused(self, consumer, "read_method", {"method_root": "producer", "name": "reader",
+                            "version": 1}, "invalid_request")
+                        _refused(self, consumer, "list_methods", {}, "invalid_request")
+                ledger_file.write_bytes(saved_ledger)
+                report_file.unlink()
+                _refused(self, consumer, "apply_method", request, "invalid_request")
+                report_file.write_bytes(raw)
+                with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)+":"+str(Path(tmp)/"other/producer")}):
+                    _refused(self, consumer, "apply_method", request, "invalid_request")
+                self.assertFalse(directory.exists())
+                self.assertEqual(consumer.ledger["method_development"]["experiments"], [])
+                self.assertEqual(consumer.ledger["method_development"]["reuses"], [])
+                reused = _call(consumer, "apply_method", request)
+                self.assertEqual((reused["inputs"], reused["experiments"][0]["classification"]), (1, "research_report"))
+                self.assertEqual(VERBS.read_report(consumer.run_root, reused["experiments"][0])[1], value)
+                _propose(consumer, reader_source, name="reader", statement=statement)
+                local = _call(consumer, "run_method", {"name": "reader", "slots": 1,
+                    "parameters": [{"n": 2}], "input_files": request["input_files"]})
+                self.assertEqual(VERBS.read_report(consumer.run_root, local["experiments"][0])[1], value)
+                for result in (local, reused):
+                    self.assertEqual(result["experiments"][0]["input_files"], request["input_files"])
+                    self.assertEqual(result["candidates"], [])
+                self.assertEqual(consumer.ledger["validations"], [])
+                # Original and reused histories can produce reports with the
+                # same short reference; the recorded path selects one occurrence.
+                with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(consumer.run_root)}):
+                    for result in (local, reused):
+                        chosen = {"method_root": "consumer", "report_path": result["experiments"][0]["path"]}
+                        self.assertEqual(VERBS.read_selected_report(producer, chosen)[1], value)
+            self.assertEqual(original, {p:p.read_bytes() for p in producer.run_root.rglob('*') if p.is_file()})
+
+    def test_prior_witness_report_still_requires_exact_original_parents(self):
+        witness = {"target_presentation_id": "verification-receipt-sha256-" + "0"*64,
+                   "target_to_source_labels": {"x": "x"},
+                   "target_basis_gauge": {"x|x|x": [[{"rat": [1, 1]}]]}}
+        statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+        statement.pop("max_rank")
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp)/"producer", PROGRAM)
+            consumer = WORKER.Worker(Path(tmp)/"consumer", "free-exploration")
+            _propose(producer, 'def construct(p):\n    return ' + repr(witness), name="gauge", statement=statement)
+            report, = _call(producer, "run_method", {"name": "gauge", "slots": 1,
+                "parameters": [{"n": 2}]})["experiments"]
+            request = dict(presentation_ids=[witness["target_presentation_id"]]*2,
+                categorical_profile="fusion_category", seconds=1,
+                supplied_witness={"method_root": "producer", "report_path": report["path"]})
+            VERBS.jsonschema.Draft202012Validator(VALIDATE.compare_matrix.parameters).validate(request)
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                    patch.object(VALIDATE, "retained_roots", return_value=[]), \
+                    patch.object(subprocess, "Popen", side_effect=AssertionError("report supplies no parent proof")):
+                result = _call(consumer, "compare_matrix", request)
+            self.assertEqual((result["outcome"], result["stage"], result["record"]), ("unresolved", "parents", None))
+            self.assertEqual(consumer.ledger["matrix_comparisons"][0]["supplied_witness"], witness)
+            before = copy.deepcopy(consumer.ledger)
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": ""}):
+                _refused(self, consumer, "compare_matrix", request, "invalid_request")
+            self.assertEqual(consumer.ledger, before)
+
     def test_refused_first_reuse_can_retry_without_phantom_execution(self):
         with tempfile.TemporaryDirectory() as tmp:
             producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
@@ -2303,19 +2411,24 @@ def construct(p):
             'target_to_source_labels':{label:label for label in spec['labels']},
             'target_basis_gauge':gauge}
 '''
-            _propose(worker, report_source, name="basis-witness", statement=report_statement)
-            reports = _call(worker, "run_method", {"name": "basis-witness", "slots": 2,
-                "parameters": [{"target": keys[1]}, {"target": keys[1], "bad": True}],
-                "input_files": {"parent.json": validations[0]["retained_root_reference"]}})["experiments"]
+            report_worker = WORKER.Worker(Path(tmp)/"report-producer", PROGRAM) if braided else worker
+            _propose(report_worker, report_source, name="basis-witness", statement=report_statement)
+            with patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": str(Path(tmp)/"verification")}):
+                reports = _call(report_worker, "run_method", {"name": "basis-witness", "slots": 2,
+                    "parameters": [{"target": keys[1]}, {"target": keys[1], "bad": True}],
+                    "input_files": {"parent.json": validations[0][
+                        "verification_receipt_id" if braided else "retained_root_reference"]}})["experiments"]
             self.assertEqual([row["classification"] for row in reports], ["research_report"] * 2)
-            # Keep direct NF and generated-report NFR consumers in one existing
-            # complete pair qualification, not another set of parent proofs.
-            supplied = _call(worker, "compare_matrix", dict(request,
-                supplied_witness=reports[0]["path"] if braided else witness))
+            selections = [{"method_root": "report-producer", "report_path": row["path"]}
+                          if braided else row["path"] for row in reports]
+            # Keep current-run NF and authorized-prior NFR report consumers in
+            # one existing pair qualification, not another set of parent proofs.
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(report_worker.run_root)}):
+                supplied = _call(worker, "compare_matrix", dict(request, supplied_witness=selections[0]))
             self.assertEqual(supplied["outcome"], "EQUIVALENT", supplied)
             self.assertNotIn("supplied_witness", supplied)
             self.assertEqual(worker.ledger["matrix_comparisons"][supplied["ordinal"] - 1]["supplied_witness"], witness)
-            report_file = Path(tmp) / reports[0]["path"] / "report.json"
+            report_file = report_worker.run_root / reports[0]["path"] / "report.json"
             original_report = report_file.read_bytes()
             report_file.write_bytes(b'{"outcome":"DISTINCT"}')
             with patch.object(subprocess, "Popen", side_effect=AssertionError("supplied original read ran algebra")):
@@ -2334,8 +2447,8 @@ def construct(p):
             self.assertEqual(recorded_matrix_controls(supplied["record"], parent_artifacts), 19)
             wrong = CI.copy_exact(witness)
             wrong["target_basis_gauge"]["3|3|3"][0] = wrong["target_basis_gauge"]["3|3|3"][1]
-            rejected = _call(worker, "compare_matrix", dict(request,
-                supplied_witness=reports[1]["path"] if braided else wrong))
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(report_worker.run_root)}):
+                rejected = _call(worker, "compare_matrix", dict(request, supplied_witness=selections[1]))
             self.assertEqual(rejected["outcome"], "unresolved", rejected)
             self.assertEqual(rejected["kernel_outcome"], "INDETERMINATE")
             kernel = CI.loads_canonical_document((Path(tmp) / rejected["artifacts"][

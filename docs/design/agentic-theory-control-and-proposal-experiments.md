@@ -251,7 +251,14 @@ re-proposing or re-verifying the old parent. Missing complete proof dependencies
 remain unavailable, even if a category summary exists. No parent archive is
 copied or candidate occurrence created by comparison.
 `compare_matrix.supplied_witness` accepts either the complete witness object
-or a research-report experiment path from this run. The existing report reader
+or a research-report experiment path from this run. An authorized prior report
+uses `{method_root, report_path}`: a listed root name and the recorded experiment
+path, which distinguishes original and reused reports even when their short
+experiment references coincide. The same selection and read owner serves
+`run_method`/`apply_method.input_files` and `compare_matrix`; it does not execute
+the prior method, reconstruct its result or introduce another report store.
+Authorization follows the existing method roots, not arbitrary host paths.
+The existing report reader
 delivers its data to the existing comparison owner, without model transcription,
 new proof formats or arbitrary filesystem access. The report is not a verdict:
 both complete parent proofs and every witness equation are checked at the

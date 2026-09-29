@@ -3631,3 +3631,22 @@ a complete symmetry classification. Its complete denominators and independent
 certificate are recorded in the linked report. This is additional research
 evidence, not a new receiving batch, lattice input, compulsory rerun or extension
 of the fixed cutoff.
+
+## Later increment: original report inputs — 2026-09-29
+
+The [original-report input qualification](method-development-loop-2026-09-17.md#original-reports-as-research-inputs--2026-09-29)
+connects an authorized historical report directly to confined method inputs
+and supplied matrix witnesses. Receive the shared report selector, both
+consumers, their public descriptions and focused controls together. It uses
+the existing method-root permission and original report reader, without a
+new memory service, hash lock, retained-category format or mathematical
+acceptance rule. Reports remain untrusted; a comparison still needs original
+complete positive parents and full exact witness checking.
+
+The receiver should check a prior-report selection through the real worker,
+bad-selection refusal before accounting, and a completed comparison read on
+the combined source. The sender's original D(A4) consumer and native NF/NFR
+regression are recorded in the linked report; they do not constitute independent
+receiving. No new model campaign, parent re-completion or numerical change is
+requested. This is a later selectable increment, not an extension of the fixed
+`2263c376` cutoff; no accepting commit has been supplied.

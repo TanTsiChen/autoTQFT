@@ -862,8 +862,11 @@ positive `seconds` budget for C7 plus certificate replay. Optional
 identifier above. Pass that object directly, or pass the `path` returned by
 `run_method`/`apply_method` for a `research_report` experiment containing it.
 This lets a confined method compute a large gauge from selected `input_files`
-without copying matrices through the model. Only reports recorded in this run
-are selectable; the report reader preserves the existing size/privacy bounds,
+without copying matrices through the model. For an authorized prior run, pass
+`{"method_root": "listed-root-name", "report_path": "recorded-experiment-path"}`;
+use the root name from `list_methods` and the experiment `path` from
+`read_method`, not a host path or the short experiment reference alone.
+The same selector works in `input_files`. The report reader preserves size/privacy bounds,
 and the resolved witness must use exact JSON. The comparison's elapsed budget
 includes reading that input. No report verdict substitutes for parent proofs,
 full witness checking or certificate replay. A budget stop, unavailable runtime, unsupported
@@ -1652,11 +1655,16 @@ Select inputs without copying databases or opening the host filesystem:
   directories of retained results/proofs. In free exploration, use the served
   `list_retained` tool to obtain the selected result/receipt IDs.
 - `--method-roots a:b` (or `AUTOTQFT_METHOD_ROOTS`) selects earlier run roots
-  for optional source inspection, derivation or unchanged reuse. It is not a
+  for source/report inspection, selected report inputs, derivation or unchanged reuse. It is not a
   required memory system or a qualification of the methods.
 - `run_method` / `apply_method` `input_files` maps flat JSON filenames
   other than `parameters.json` to those IDs or to this run's selected report
-  references. Retained inputs are `{spec, ...}`, preserving any recorded
+  experiment paths. For an authorized earlier report, use
+  `input_files={"prior.json": {"method_root": "listed-root-name", "report_path": "recorded-experiment-path"}}`.
+  The report is read in place, then its original bytes are supplied to the
+  confined call; no method execution or category re-verification is involved
+  in reading it. Root permission is required even when reusing another method.
+  Retained inputs are `{spec, ...}`, preserving any recorded
   `splitting_basis`, `coefficient_coordinates` and `near_group_source`.
   A full result also exposes its recorded construction basis if its proof
   selected neither a basis nor a near-group source; a proof-only root cannot

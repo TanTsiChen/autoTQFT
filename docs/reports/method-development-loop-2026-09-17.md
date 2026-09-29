@@ -3028,3 +3028,82 @@ into the next unit. Trusted production code and the 451-file/215,461-line
 census are unchanged; this scientific result is not P1-R contraction, a new
 receiver requirement or whole P1-A/P1-R closeout. The fixed receiving cutoff
 and all fourteen remaining duties are preserved.
+
+## Original reports as research inputs — 2026-09-29
+
+This unit addresses a concrete research-chain gap instead of continuing the
+A2 ansatz automatically. On `888ecac1`, an authorized later worker can read an
+original report with `read_method`, but cannot select it directly as a method
+input or a supplied matrix witness. Transcribing large matrices into a tool
+call or rerunning their producer is unnecessary work.
+
+One shared selection/read owner now serves `run_method`/`apply_method.input_files`
+and `compare_matrix.supplied_witness`. A local report uses its experiment path;
+an earlier report uses `{method_root, report_path}`, selecting a permitted root
+name and its recorded experiment path. This distinguishes original and reused
+occurrences, unlike the short `v0001/0001` reference alone. No new store, memory
+layer, report proof, source/version lock or authorization scheme is introduced.
+Reports keep their original JSON bytes for confined inputs; the comparison
+records its resolved exact witness through the existing evidence owner.
+Completed comparison reading does not depend on later report contents.
+
+Focused controls cover exact large integers and matrix values, local and
+reused consumers, distinct occurrences, unauthorized/ambiguous roots, host
+paths, unreadable/non-object/nonfinite/duplicate-key reports and malformed
+indexes. Refused inputs leave no experiment or reuse accounting and can be
+retried. The shared JSON-object reader also makes non-object historical indexes
+a typed refusal for method listing/inspection/reuse instead of an internal
+attribute error. A report claiming `PROVED` without original positive parents
+cannot establish a comparison.
+
+The actual consumer uses the earlier D(A4) rank-14/max-2 cocycle report: a
+confined Python method removes its declared target-label prefix and selects
+the original receipt, without changing matrix entries. A separate later worker
+reads that report through the new selector and checks the complete braided
+self-map. All **497 channel blocks**, including **23 dimension-two blocks**,
+reach exact C7. The valid witness passes in **32.210 s**; the wrong invertible
+control remains `unresolved`, with its failed F equation, in **28.585 s**.
+Whole consumer cost is **62.88 s**, maximum RSS **2,128,527,360 bytes**, zero
+swaps. No new category or parent proof is generated; all **27 original
+proof/history files** remain unchanged. Recorded comparison reading succeeds
+with backend execution and current-source snapshots forbidden. This qualifies
+input reuse, not a new mathematical discovery or measured algorithmic speedup.
+
+The initial local driver used the collection name as a tool namespace and was
+refused before comparison; the corrected driver uses the existing
+`method-development.compare_matrix` entry in free exploration. That attempt is
+not a scientific negative. Logs, source increments and the actual consumer are
+retained in `WORK/theory-report-input.k1FDbga2`.
+
+The native worker regression reuses its existing complete Rep(A4) NF/NFR
+subjects. NF checks a local generated report; NFR checks a separately
+authorized producer, including a singular witness and the same original-read
+and partition controls. The first NFR fixture incorrectly selected a result ID
+from a proof-only directory; refusal before report execution was correct.
+The fixture now names the original receipt ID. No production intake boundary
+was relaxed. The failed log and exact source increment are retained, separately
+from the corrected qualification.
+
+Final qualification: **27 focused controls pass** in **4.392 s**. The complete
+native NF/NFR regression passes in **800.003 s** (**801.30 s** whole process),
+maximum RSS **2,374,107,136 bytes**, zero swaps. Its frozen production/test bytes
+match the final changed source. Lifecycle coverage and self-tests, 77 registered
+scientific references and their controls, 20 privacy controls and scoped diff
+checks pass. This is affected-chain qualification, not a full release-gate or
+live-model rerun, independent receiving or whole-repository closeout.
+
+The shared owner removes duplicated report selection while adding a useful
+input path: **31 more production lines and 113 more test lines**, no new
+executable file. The census is **451 sources /215,605 lines**; this is research
+usability and responsibility unification, not physical contraction or a
+solution of the joint P1-R scale gap. Conclude this intake unit; no report
+framework or automatic continuation of the A2/D(A4) case is selected.
+
+After terminal success and a no-consumer check, the owned 93 MiB snapshot,
+empty temporary directory, failed setup copies and finished observer are
+removed. The source remains recoverable from Git and the exact increments;
+compact evidence remains under the named work root. Before/after-cleanup
+reads preserve all **26 producer/comparison/original-proof files**, launching
+neither a backend nor a current-source check. Other-owner processes, original
+DBs and proofs are untouched. The fixed receiving cutoff and fourteen
+remaining release duties are unchanged; no accepting commit is implied.

@@ -1,5 +1,13 @@
 """Method research: propose, execute, diagnose, revise and reuse untrusted source."""
 
+PRIOR_REPORT_SELECTION = {
+    "type": "object", "additionalProperties": False,
+    "properties": {"method_root": {"type": "string", "minLength": 1},
+                   "report_path": {"type": "string", "minLength": 1}},
+    "required": ["method_root", "report_path"],
+    "description": "An original research report from an authorized prior method root: use its listed root name and the experiment path returned by read_method. This selects recorded untrusted data, not a host path, executable method or proof.",
+}
+
 
 def candidate_outcome(validations):
     """Classify recorded worker validations; return the class and deciding row.

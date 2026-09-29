@@ -40,6 +40,11 @@ The original rank-7/max-2 A2 [support study](docs/reports/method-development-loo
 now excludes every invertible diagonal tensorator for the selected conjugation
 in that stored basis, not general matrix symmetries. This finite research
 question is closed without adding a solver or a first-release obligation.
+The [original-report input chain](docs/reports/method-development-loop-2026-09-17.md#original-reports-as-research-inputs--2026-09-29)
+now connects authorized prior reports directly to confined methods and exact
+matrix witness checking through one reader. The actual D(A4) consumer preserves
+all 497 channel blocks and distinguishes a valid witness from an invertible
+but wrong one, without rebuilding the parent or treating a report as proof.
 
 ## Current code state
 
@@ -207,8 +212,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **451 executable sources /215,461 lines**, including
-tests, against **300 /120,000**. The outstanding **151-file /95,461-line** gap has no
+The current census is **451 executable sources /215,605 lines**, including
+tests, against **300 /120,000**. The outstanding **151-file /95,605-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;

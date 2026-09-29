@@ -835,8 +835,16 @@ now delivers physically selected S/relative twists through the existing
 analysis, history and comparison owners. All 289 affected tests, fourteen
 final reader controls and the original physical-reference/public-reader
 controls pass. The prior candidate matrices and quality limits remain intact.
-Actual general-agent entropy follow-through and the six-case acceptance remain
-unqualified; this result does not close the numerical release.
+Two actual general-role controls now complete: a retained positive continuation
+autonomously measures independent finite TEE, corrects winding contamination,
+selects physically interpreted modular data and reaches a useful conclusion;
+a fresh ordered-Ising study identifies conventional order and stops costly
+topological extraction. Independent entropy, small full-spectrum/span and
+modular-data checks pass. Their actual decisions also exposed a count-parameter
+ambiguity and an overly pessimistic compressed-state entropy forecast, now
+corrected through the existing interfaces. These are focused qualifications;
+the fresh common-head four-Hu/two-Ising acceptance and numerical release remain
+open.
 
 Complete public category outputs, optional N-derived construction context and
 separately checked physical interpretation reach the lattice proposer. The

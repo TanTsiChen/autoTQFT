@@ -528,6 +528,35 @@ class ObservablesTest(unittest.TestCase):
                     self.assertAlmostEqual(av, bv, places=12)
                     np.testing.assert_allclose(ag, bg, atol=2e-12)
 
+    def test_many_charge_entropy_estimate_bounds_actual_schmidt_blocks(self):
+        from types import SimpleNamespace
+        from autotqft.realization.ed_qualification import _document
+        # Fourteen independent pair parities exceed the optional charge-table
+        # crossover. Their complete selected basis is only 2**14 coordinates,
+        # even though either half of the physical product space has that size.
+        pairs = 14
+        model = interpret(_document(2*pairs, []))
+        selection = {'charges': [{'kind': 'product', 'local_values': [
+            [1, -1] if site//2 == pair else [1, 1] for site in range(2*pairs)]}
+            for pair in range(pairs)], 'label': [1]*pairs}
+        labels = np.arange(1 << pairs, dtype=np.uint64)
+        indices = np.zeros(len(labels), np.uint64)
+        for pair in range(pairs):
+            indices |= ((labels >> (pairs-1-pair)) & 1)*np.uint64(3 << (2*(pairs-1-pair)))
+        states = np.full((len(indices), 1), 1/math.sqrt(len(indices)), np.float64)
+        frame = SimpleNamespace(model=model, states=states, physical_indices=indices,
+                                energies=np.zeros(1), quality={'tolerance': 1e-10})
+        for region, expected in ((list(range(pairs)), 0.),
+                                 (list(range(0, 2*pairs, 2)), pairs*math.log(2))):
+            estimate = obs.storage_estimate(model, [1], 'entanglement', frame_bytes=states.nbytes,
+                regions=[region], coordinate_count=len(indices), sector=selection)
+            self.assertLess(estimate['estimated_peak_bytes'], 512*2**20)
+            measured = obs.ordinary_entanglement(frame, [1], regions=[region])['regions'][0]
+            self.assertAlmostEqual(measured['states'][0]['entropy_nats'], expected, places=11)
+            actual = measured['compressed_coordinates']
+            self.assertEqual(actual['allocated_coefficient_elements'], len(indices))
+            self.assertGreaterEqual(estimate['estimated_peak_bytes'], actual['estimated_peak_bytes'])
+
     def test_large_fermion_entropy_uses_compressed_physical_coordinates(self):
         from types import SimpleNamespace
         from autotqft.lattice.operators import standard_local_space

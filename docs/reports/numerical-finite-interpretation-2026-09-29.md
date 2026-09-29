@@ -68,7 +68,7 @@ One reused test driver initially attempted to write its report into an already
 occupied prior output. Fresh output fixes that driver error; no original
 report was overwritten and no product defect is attributed to that refusal.
 
-## Planned focused general-role behavior tests
+## Actual focused general-role behavior tests
 
 Two focused cases use the same unprescribed research question and shared role:
 
@@ -82,8 +82,76 @@ Model names, expected target data, evaluator conclusions and case-specific
 measurement instructions do not enter the new research question or role.
 The continuation retains the complete prior scientific history; it is not
 a fresh blind study. Neither case constitutes the final six-model campaign.
-An interruption, omitted useful measurement or unjustified abstention remains
-an observed limitation rather than an acceptance success.
+Both completed autonomously on clean source `3fe10b1c`, without developer
+scientific steering. The positive continuation took 1,482 seconds and the
+fresh adverse case 746 seconds. Both frozen analyses reopen through the public
+reader and produce reports. All submitted jobs were collected. These elapsed
+times describe two focused controls, not general model-search throughput.
+
+The positive continuation made three solve attempts, ten measurements and
+seven comparisons. It independently requested the missing KP subtraction.
+Its first proposed region on the 3-by-3 torus contained dual winding support;
+correct entropy arithmetic therefore gave a contaminated, state-dependent
+value near `3 log(2)`. The agent identified and withdrew its own incorrect
+geometry claim. A smaller nonwinding region gave `log(2)`. It then used a
+4-by-4 selected flux sector of dimension 131,072, retaining both logical
+holonomies, to check larger nonwinding regions. Four-, nine- and twelve-edge
+regions gave the same finite subtraction. Independent full Schmidt SVDs on
+3-by-3 and exact stabilizer-rank/support checks on 4-by-4 confirm those values
+and the original winding contamination. No full `2^32` vector was allocated.
+
+Unrestricted 3-by-3 spectroscopy supplies a separately counted four-state
+ground interval and gap near four, without claiming that its 24 returned
+columns complete the excited shell. The 4-by-4 selected-sector result preserves
+weaker coverage and a failed retained-window expansion: native recovery and
+an independent start subsequently converged. It is not an unrestricted
+4-by-4 spectral certificate.
+
+The agent measured MES, the explicit rotation/shear circuit and microscopic
+loop/defect products. It selected the no-charge vacuum using an explicitly
+stated defect-free capping convention, independently of matching S or twists.
+Its final structured interpretation supplies S, relative twists and S-derived
+dimensions, preserving all original branches and qualifications. Independent
+canonical-order checks give Frobenius discrepancies `9.60e-14` for S and
+`8.88e-14` for relative twists. The analysis makes a useful, positive finite
+physical assessment and explains why further computation is unnecessary for
+that question; it does not substitute numerical agreement for thermodynamic
+or absolute-framing evidence.
+
+The ordered-Ising case made six solve attempts, eight measurements and three
+analyses. It compared periodic 3-by-3, 3-by-4 and 4-by-4 data and an open
+3-by-3 control. It retained a failed overly strict complete-spectrum check,
+then retried at a justified double-precision tolerance. Full projected local
+operators distinguish the low doublet even where diagonal expectations vanish.
+The agent identifies conventional magnetic order, separates its tunnelling
+splitting from the exterior gap, and stops without unnecessary TEE/MES/S/T.
+An independently constructed complete small Hamiltonian reproduces the spectrum
+and ground span; direct saved-state local/global contractions at the selected
+sizes confirm the order evidence. The larger incomplete spectrum and its
+separate conservative min-max argument remain correctly distinguished.
+
+### Improvements exposed by actual research
+
+Both agents initially lowered the optional `count_max_sectors` and subsequently
+repeated unchanged solves to increase it. One explicitly confused Pauli joint
+characters with connected product-coordinate components. The existing tool
+parameter now explains its reference enumeration, default, applicability and
+cost. No new coverage framework or eigensolver was added.
+
+The twelve-edge compressed-state entropy forecast was about 140 GB, despite
+the actual contraction requiring far less memory. The agent independently
+revised its execution requirement using a smaller actual contraction and
+matrix-size reasoning; this enabled the scientifically useful measurement.
+The underlying estimate now uses the general complete-charge-block identity:
+rectangular coefficient blocks have `N` entries in total, and summed squared
+Schmidt ranks are at most `N`. This bound needs no expensive charge enumeration
+and no model-specific rule. General compressed supports retain their broader
+bound. The same public retained-state measurement now estimates 564 MB and
+uses a measured process peak of 372 MB, with unchanged entropy terms. Estimates
+remain scheduling requirements with headroom, not scientific admission or
+termination criteria. All 125 affected observable and charge/momentum tests
+and 190 numerical-program/job consumer tests pass, including a many-charge
+Bell-pair control with independent cut entropies and real retained ED/MPS jobs.
 
 The frozen test source and independent output roots allow further focused
 development while a research invocation runs. Operational interruptions use
@@ -93,9 +161,10 @@ observer does not replace that responsibility.
 
 ## Remaining release boundary
 
-Qualify the shared role's consequential measurement, refinement, cross-size,
-resource-review and stopping decisions. Correct demonstrated failures with
-focused positive/adverse controls. Then run the four Hu physical models and
+The focused controls qualify independent entropy follow-through, conditional
+modular delivery, conventional-order screening and useful stopping at their
+actual scopes. Broader non-exact ED/DMRG research, accuracy choices and management
+remain part of the fresh campaign. Run the four Hu physical models and
 two gapped Ising controls afresh from one clean qualified head, without target
 or benchmark-name disclosure. Applicable entropy and modular extraction must
 not be silently omitted, and finite useful results must not be withheld merely

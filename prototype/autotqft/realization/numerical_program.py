@@ -56,7 +56,14 @@ LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
         "seed": {"type": "integer", "minimum": 0},
         "solver": {"enum": ["default", "robust"], "type": "string"},
         "preconditioner": {"enum": ["auto", "none"], "type": "string"},
-        "count_max_sectors": {"type": "integer", "minimum": 0},
+        "count_max_sectors": {"type": "integer", "minimum": 0, 'description':
+            'Maximum reference configurations enumerated by independent interval-count checks; '
+            'the shared default is 262144 and zero disables them. For the commuting Pauli route '
+            'these are all 2^r joint characters of r independent reference generators, not '
+            'product-basis connected components, requested eigenvectors or selected physical charge sectors. '
+            'Eligible Majorana references instead count their gauge sectors. A smaller limit can leave '
+            'count evidence unavailable without saving eigensolver work. Omit unless a change is justified; '
+            'enabled checks can still be inapplicable or inconclusive.'},
         "independent_starts": {"type": "integer", "minimum": 2},
         "subspace_tolerance": {"type": "number", "exclusiveMinimum": 0},
         "allow_empirical_observables": {"type": "boolean"},

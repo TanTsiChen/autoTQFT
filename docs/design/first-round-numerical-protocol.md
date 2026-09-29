@@ -1270,7 +1270,14 @@ For entanglement and MES, subsystem charge cardinalities give the complete
 rectangular Schmidt-block dimensions. Cost follows these blocks, including
 their full singular spectra and measurement output; it need not allocate a
 dense full-product bipartition. An unavailable optional count retains the
-conservative measurement estimate.
+conservative measurement estimate. For a complete diagonal-charge basis of
+size `N`, each left charge fixes the complementary charge, so the rectangular
+coefficient blocks contain `N` entries in total and the sum of their squared
+Schmidt ranks is at most `N`. These bounds remain available without enumerating
+the optional charge tables. Momentum frames use their complete parent charge
+coordinates. Arbitrary compressed supports or unions without a single selected
+charge sector retain the general coordinate bounds; a small number of nonzero
+amplitudes alone does not establish the rectangular-block identity.
 
 ### Small full spectra as pilot studies
 
@@ -1757,7 +1764,13 @@ supported prefix as well as cost.
 ### Independent finite interval counts
 
 `count_max_sectors` defaults to 262144 in the shared policy; zero disables the
-counter. For rational Pauli tensor Hamiltonians on a complete qubit space,
+counter. The limit counts the reference configurations enumerated by a count
+method. For a commuting Pauli reference of independent rank r it means all
+`2^r` joint characters, not product-basis connected components, requested
+eigenvectors or selected physical charge sectors. Eligible Majorana references
+use gauge-sector enumeration instead. Changing this option in a new experiment
+currently repeats the solve, so unnecessarily small allocations can cause
+extra work before obtaining the same count evidence. For rational Pauli tensor Hamiltonians on a complete qubit space,
 `pauli_count` chooses a deterministic commuting reference from physical terms.
 It enumerates every reference character, including dependent-product signs
 and physical multiplicities. The exact norm bound for the remaining terms

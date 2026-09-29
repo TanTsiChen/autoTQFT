@@ -2356,6 +2356,59 @@ reading and the sieve (twist-one columns, bounded integer search, rank and
 invertible-image constraints, construct only register-lowering duals) are the
 candidate contributions; literature novelty is not established.
 
+## Session 51 (2026-09-29/30): the multiplicity-nine model, resumed
+
+Run `tqft-mult-51-20260929-230444`, 6 of 12 slots, exit 0; largest execution
+423 s, peak 4.0 GB; no F revalidation, no numerics, no ED. Line 2's exact
+string-net of the near-group (Z3 x Z3) + 9 (session 49's F, 11,693
+coordinates over the degree-16 field K_9) with its test rewritten after the
+operator's literature check: the centre is predicted to be Z(H) x D(Z3) (GSY
+Corollary 6.6) with fusion maximum 2 (Evans-Gannon), not 5.
+
+- **Sizes and plaquette algebra, PASSED.** Theta space 189, tube algebra 423,
+  centre 108 (session 50). All 100 loop-fusion identities
+  B^s B^t = sum_u N_st^u B^u over 3,572,100 entry positions, B^2 = B on
+  35,721 positions, trace B = rank B = 108. The tube structure constants live
+  in the degree-8 subfield Q(s, v, q) with s^2 = 13, v^2 = 6 + 6 s, q^2 = -3
+  (92 distinct values, 62,946 nonzero constants).
+- **Pointed sector, PASSED.** Exactly nine simple currents forming Z3 x Z3
+  with metric q(x, y) = omega^{xy}: hyperbolic (trivial radical, five
+  isotropic elements), the twists of D(Z3), as GSY Corollary 6.5 predicts for
+  an untwisted fold. Nondegenerate monodromy forces a free action: twelve
+  orbits of size nine (1,701 half-braiding entries, 810 tensor
+  coefficients).
+- **Central splitting, 54 of 108 PASSED; inventory complete.** Fifty-four
+  primitive idempotents isolated over the degree-8 tube field (3,025
+  orthogonality products, 55 parts summing to the unit); the residual part
+  has central and regular dimension 54, supported on R only, so its 54 simples
+  all have dimension delta. Dimension inventory exactly 1 (9), delta + 1 (9),
+  delta + 2 (36), delta (54) with delta = (9 + 3 sqrt 13)/2, and the full twist
+  multiset 1 (24), omega (15), omega^2 (15) and, for each r in
+  {2, 5, 6, 7, 8, 11}, zeta_13^r (5), omega zeta_13^r (2), omega^2 zeta_13^r
+  (2), obtained from exact polynomial identities and ranks 30, 12, 12 on the
+  residual, not from diagonalization. All 108 dimensions and twists are
+  nine-current products of a rank-12 inventory, as the factorization
+  predicts; the specific identification with Z(H), the tensor-structure
+  factorization, S and the modular identities were not reached.
+- **Centre fusion maximum, NOT REACHED.** The residual rotation has two
+  irreducible degree-6 factors over the tube field; the primitive 13th roots
+  need a degree-48 compositum, and no enlarged-field tensor-fusion
+  computation was attempted at moderate effort. The sequence stays
+  m = 2, 3, 4, 9 -> 1, 2, 2, ?, with 2 the literature prediction.
+- **Hamiltonian patch, PASSED (fixed-boundary scope).** Ten-state edges,
+  nine-state registers at R-R-R vertices, H = sum_v (1 - A_v) +
+  sum_p (1 - B_p) with B_p = (sum_g B_p^g + delta B_p^R)/D and
+  D = (117 + 27 sqrt 13)/2; the RR1111 hexagon has 99 admissible states, 100
+  loop identities, 9,801 projector and Hermiticity checks, projector rank 1,
+  face-penalty rank 98 and exact face gap 1 from the projector identities.
+
+The operator's conclusion: the m = 9 model is exact and certified up to the
+centre splitting, and the bulk is confirmed to be a stack of Z(H) with D(Z3)
+at the level of dimensions, twists and the free current action. The missing
+fusion maximum is cheaper to obtain on the rank-12 island double Z(H) itself,
+transferred through the known ribbon equivalence, than by a degree-48
+splitting of the folded tube algebra; that is the next line-2 unit.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

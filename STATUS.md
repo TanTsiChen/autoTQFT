@@ -465,7 +465,11 @@ coefficients bound every odd-n near-group double by multiplicity 2, so the
 tentative bound ceil(m/2) is refuted at m = 9 by known theory and the
 register multiplicity of a folded island is invisible in the bulk. Session 50
 (line 2) confirmed the m = 9 sizes and re-proved the F before a relay error
-stopped it; session 51 resumes that model with the prediction 2 as its test,
+stopped it; session 51 completed the exact m = 9 model up to the centre
+splitting (plaquette algebra, hyperbolic Z3 x Z3 pointed sector acting
+freely, 54 of 108 idempotents, the complete dimension and twist inventory
+matching Z(H) x D(Z3), a hexagon patch with face gap 1) and gave up on the
+centre fusion maximum, which needs a degree-48 field,
 and session 52 (line 1) introduced the register floor of a Morita class, the
 minimal string-net multiplicity of a bulk, and proved by exact
 Lagrangian-vector enumeration and ring forcing that Z(Z2+2) has floor 2 and

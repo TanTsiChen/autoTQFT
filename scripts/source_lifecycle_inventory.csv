@@ -399,6 +399,7 @@ prototype/lean_budget/DimNeZero.lean,claim-scoped
 prototype/lean_budget/FPDimExists.lean,claim-scoped
 prototype/lean_budget/FibonacciIndicator.lean,claim-scoped
 prototype/lean_budget/FusionSubring.lean,claim-scoped
+prototype/lean_budget/GaloisExchange.lean,claim-scoped
 prototype/lean_budget/MultiplicityBudget.lean,claim-scoped
 prototype/lean_budget/NearIntegralCyclotomic.lean,claim-scoped
 prototype/lean_budget/NearIntegralIndicator.lean,claim-scoped
@@ -407,7 +408,9 @@ prototype/lean_budget/Pivotal.lean,claim-scoped
 prototype/lean_budget/RankOneAbsorption.lean,claim-scoped
 prototype/lean_budget/RankOneSpherical.lean,claim-scoped
 prototype/lean_budget/SphericalBridge.lean,claim-scoped
+prototype/lean_budget/SphericalBudget.lean,claim-scoped
 prototype/lean_budget/SphericalRealization.lean,claim-scoped
+prototype/lean_budget/SquareMoment.lean,claim-scoped
 prototype/lean_budget/SubringRealization.lean,claim-scoped
 prototype/lean_budget/TrivialRealization.lean,claim-scoped
 prototype/metamorphic_test.py,claim-scoped

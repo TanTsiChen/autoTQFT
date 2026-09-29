@@ -1715,6 +1715,33 @@ and `#print axioms`.
   Eighteen modules; 233 audited declarations (231 on the three standard
   axioms, two definitions on propext alone).
 
+- **Eighth round (same day).** `SphericalBudget.lean` joins the two halves
+  of the Lean track. `violation_isRankOneExtension` repackages the
+  Lean-checked Theorem 3.9: a violator has a maximizer X that is a rank-one
+  extension with 2N + 1 <= kappa. `no_centreData_of_violation` and
+  `budget_of_centreData_odd`: a spherical realization of a violator with odd
+  N and kappa admits no centre data, since Corollary 4.5 would force
+  kappa = N; hence MB holds for every spherical realization whose rank-one
+  maximizers have odd parameters and centre data. `one_le_coeff` packages
+  positivity of the absorption coefficients from associativity, and
+  `rankOne_budget_iff` gives Theorem 3.9 in both directions in the rank-one
+  vocabulary (MB iff kappa <= 3N - rank K). `SquareMoment.lean` (delegated
+  to gpt-6-astra, re-verified) proves the algebraic core of the even-parity
+  square-moment reduction: B_j = kappa t_j, A_j = 2N t_j from Galois
+  equivariance, the completed-square moment P_j and the total mass W with the
+  two twist-one summands removed. `GaloisExchange.lean` (same route)
+  constructs the automorphism of a cyclotomic field exchanging the two roots
+  of the dimension quadratic, with its exponent on the primitive root.
+  Twenty-one modules; 258 audited declarations (255 on the three standard
+  axioms, three on fewer). Even-parity exclusions and the construction
+  of the centre data remain outside Lean. A second, narrowed gpt-6-astra
+  review (completed) found no Lean issue in SubringRealization, BasedRingIso,
+  the remaining CentreData fields or the new module, classified every
+  CentreData field against Ng-Schauenburg, and listed report sentences that
+  overstated "conditional only on CentreData"; the wording now states the
+  rank-one and parity hypotheses separately and that the existence of the
+  centre data is not formalized.
+
 
 ## The multiplicity budget conjecture (2026-09-28)
 

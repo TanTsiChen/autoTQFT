@@ -108,6 +108,29 @@ theorem isSubring_compl : R.IsSubring (fun c => c ≠ X) where
     rw [R.frob_right c c' X, h.absorb_right (R.dual c') hd c]
     simp [hc]
 
+/-- The absorption coefficients are positive: for `c ≠ X`, associativity of `(c X) X = c (X X)`
+at the coefficient of `c` gives `d_c² = ∑_e N_{XX}^e N_{ce}^c ≥ N_{XX}^1 N_{c1}^c = 1`. -/
+theorem one_le_coeff (c : ι) (hc : c ≠ X) : 1 ≤ R.N X X c := by
+  have hassoc := R.assoc c X X c
+  have hL : ∑ e, R.N c X e * R.N e X c = R.N X X c * R.N X X c := by
+    rw [Finset.sum_eq_single X]
+    · rw [h.absorb_left_coeff c]
+    · intro e _ he
+      rw [h.absorb_left c hc e, ite_eq_right he, zero_mul]
+    · intro habs
+      exact absurd (Finset.mem_univ X) habs
+  have hR : 1 ≤ ∑ e, R.N X X e * R.N c e c := by
+    calc 1 = R.N X X R.unit * R.N c R.unit c := by
+          rw [R.pairing, h.self_dual, ite_eq_left rfl, R.unit_right, ite_eq_left rfl]
+      _ ≤ ∑ e, R.N X X e * R.N c e c :=
+          Finset.single_le_sum (f := fun e => R.N X X e * R.N c e c)
+            (fun _ _ => Nat.zero_le _) (Finset.mem_univ _)
+  have hsq : 1 ≤ R.N X X c * R.N X X c := by rw [← hL, hassoc]; exact hR
+  rcases Nat.eq_zero_or_pos (R.N X X c) with h0 | hpos
+  · rw [h0] at hsq
+    omega
+  · exact hpos
+
 end IsRankOneExtension
 
 end FusionRingData
@@ -160,5 +183,7 @@ end AutoTQFT
 #print axioms AutoTQFT.FusionRingData.IsRankOneExtension.absorb_right_coeff
 #print axioms AutoTQFT.FusionRingData.IsRankOneExtension.absorb_left
 #print axioms AutoTQFT.FusionRingData.IsRankOneExtension.absorb_right
+#print axioms AutoTQFT.FusionRingData.IsRankOneExtension.isSubring_compl
+#print axioms AutoTQFT.FusionRingData.IsRankOneExtension.one_le_coeff
 #print axioms AutoTQFT.SphericalRealization.dimS_eq_of_absorb
 #print axioms AutoTQFT.SphericalRealization.dimS_X_sq

@@ -185,6 +185,12 @@ also require research usability, maintainability and practical extension;
 necessary added structure can advance those properties without lowering counts.
 The smaller running core and the physical whole repository are different
 measurements. Neither lifecycle labels nor shorter status prose closes P1-R.
+The [public-input layout review](docs/reports/p1r-release-target-review-2026-09-21.md#public-input-layout-and-unpaged-navigation-metadata--2026-09-29)
+preserves original proposal/proof roles but reproduces unpaged key metadata:
+a one-character F-table query returns about 318 KB. Shared-reader repair is
+pending with the full-chain owner already modifying that file; theory provides
+the exact-data reproduction. No production fix, layout migration or physical
+source contraction is claimed.
 The [completed-unit publication repair](docs/reports/method-development-loop-2026-09-17.md#completed-research-units-survive-later-input-interruption--2026-09-28)
 keeps earlier finished research readable across a later-input interruption.
 Local/reused methods and both proposal paths use the existing ledger; actual

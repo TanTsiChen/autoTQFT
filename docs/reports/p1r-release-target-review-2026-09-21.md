@@ -2037,6 +2037,100 @@ receiving, shared semantic review and a sufficient owner-coordinated whole-P1-R
 structure/scale decision remain open; this preservation decision neither
 supplies that plan nor closes the first-release goal.
 
+### Public input layout and unpaged navigation metadata — 2026-09-29
+
+On `f37ef1e3`, trace supplied proposal, completion, original proof/result,
+`category_input`, task preparation and actual lattice-worker reads. Use the
+already completed rank-7/max-2 [Galois category](theory-search-campaign-review-2026-09-22.md#galois-transport-versus-unitarizability--2026-09-29),
+with **133 N /9,360 F /148 R**; no new category construction or verification.
+Subprocess creation and fresh closed-object execution are forbidden. The
+complete-result and proof-only roots retain all **13 original files** unchanged.
+
+| Measured public path | Complete result | Complete proof only |
+| --- | ---: | ---: |
+| Compact exported JSON | 2,399,274 bytes | 985,338 bytes |
+| Prepared `category.json` | 6,477,591 bytes | 1,930,439 bytes |
+| All prepared task payloads | 8,945,382 bytes /14 resources | 2,976,922 bytes /9 resources |
+| Public export, median of three | 0.129 s | 0.031 s |
+| Task preparation, one observation | 0.213 s | 0.071 s |
+| Actual exact 2-by-2 R query, median of five | 0.014 s | 0.005 s |
+
+The result's `source_parameter` occupies **1,411,621 compact bytes**, including
+the same **974,690-byte** presentation and **436,450-byte** arithmetic proposal.
+`lattice_task` also stages the original parameter as a separately indexed
+resource. This is genuine repeated representation, not an independent proof.
+It is not equivalent to removable evidence: the public view promises the
+original parameter, the pointed reference-study consumer uses it, and prepared
+task reopening checks it. Other construction parameters need not contain the
+output category at all. The proof-only path deliberately lacks this provenance;
+its smaller size does not justify silently substituting it for a complete result.
+
+**Do not change the public layout for this workload.** Original source and
+proved subject have different roles. Actual R-block and single-coefficient
+responses are only **1,226** and **533 bytes**, and lattice revisions already
+reference rather than copy the category. These measurements do not demonstrate
+a whole-path bottleneck warranting a new reference protocol or historical-task
+migration. They are bounded observations, not a general scaling guarantee or
+exclusive physical-storage accounting.
+
+There is, however, a concrete research-usability defect in the shared
+`realization/resource_read.py::text_page`: selected dictionaries return **every
+key** in `member_keys`, outside the text page allowance. Through the actual
+lattice worker, selecting `complete_presentation.F` with `characters=1`
+returns one text character and **9,360 keys /318,554 total response bytes**.
+Selecting an N array returns its count, not all entries; a direct exact R leaf
+also remains small. The issue is unpaged dictionary navigation metadata, not
+failure to preserve the complete mathematical data or an expensive verifier.
+
+A second bounded reproduction invokes the shared reader directly on original
+spec bytes. It reproduces **318,436 bytes** for one selection and **2,547,608
+bytes** for eight selections even with an eight-character aggregate text
+allowance. The same behavior occurs in the observed full-chain working tree
+at `64e99a6e` with its uncommitted `resource_read` changes. That is a narrowly
+observed dirty-source result, not acceptance of those changes or a claim about
+remote freshness. Its ongoing storage-snapshot work does not alter the paging
+function. Source inspection identifies the same reader in lattice proposal,
+comparison, proposal checking and numerical study; only the category/lattice
+worker and shared function were dynamically exercised here.
+
+**Bounded handoff, not a parallel implementation:** full-chain owns the shared
+reader and is already editing it. Theory supplies this reproduction and the
+original matrix data. Agree the coupled change there before editing shared
+source. Enumerate keys as a selectable paginated value through the existing
+reader; keep response metadata bounded to structural information such as the
+container type/count. Reuse the existing pagination and authorization boundary,
+without a new category schema, per-role workaround, arbitrary key truncation,
+filesystem lookup or mathematical limit. Complete keys and exact values must
+remain obtainable. Controls should cover a large F map, empty/small maps,
+long/Unicode keys, multiple selections, malformed JSON, exact large integers
+and unchanged original/task bytes. Receiving checks the actual role consumer;
+small text alone is not a bounded complete response. This finding adds a
+concrete P1-R repair, not another generic audit or fresh science campaign.
+
+The analogous theory `method-development.read_method` intentionally returns a
+whole selected method, not a paged document. Reading the retained D(A4) C2-action
+method gives **33,473 bytes**, or **65,096 bytes** with its selected **31,566-byte**
+report, including **15,630 helper bytes** and **9,845 source bytes**. All
+**27 original method files** remain unchanged. An initial probe confused the
+experiment's file path with its public reference and was correctly refused;
+the corrected public-reference read succeeds. This is not the same page-limit
+defect, and no new method-read wrapper or blanket pagination obligation follows.
+
+Evidence is `WORK/theory-input-layout.uAdJDNOU`: three small drivers and their
+JSON results. The main read-only probe takes **2.30 s**, with **180,109,312-byte**
+maximum RSS and zero swaps. Disposable tasks/workers are removed on exit; no
+source/environment copy or background computation is created. Executable
+source remains **450 /212,472**. No proof, stored category, public layout,
+fixed receiving cutoff, production code or other-owner worktree is changed.
+The navigation repair and owner acceptance remain open; this audit does not
+close whole P1-R or establish a sufficient structure/scale plan.
+
+All **eight** existing selected navigation, role-isolation and category-reference
+controls pass; they do not cover the reproduced large key-list expansion.
+The ledger, lifecycle inventory, four added links/anchors, checkpoint JSON,
+20 privacy self-tests and six changed-file privacy checks pass. No full G0/G1
+rerun is needed or claimed for this documentation-only repository delta.
+
 ## Direct quantum-group construction data — 2026-09-27
 
 Source `896408d6`, against `0cc4c372`, retires the complete A1/SO(5) primary-output

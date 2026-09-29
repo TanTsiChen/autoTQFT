@@ -50,6 +50,15 @@ fixed receiving cutoff. Its exact dimension obstruction is separate research
 evidence; the public physical profile still returns `unsupported`. No new
 receiving test, automatic physical qualification or M3 gate is requested.
 
+The later [public-input audit](p1r-release-target-review-2026-09-21.md#public-input-layout-and-unpaged-navigation-metadata--2026-09-29)
+does identify a shared-reader repair: dictionary `member_keys` bypasses text
+paging, returning about 318 KB for a one-character query of the complete F
+table. Full-chain is already editing `resource_read.py`; please handle the
+shared paging change in that owned batch, using the supplied matrix-data
+reproduction and complete-key/value controls. Theory has not edited the shared
+implementation or expanded the fixed cutoff. This is an unresolved usability
+finding, not a category/proof defect or a request to delete source provenance.
+
 The current candidate is locally qualified increment by increment; its ordinary
 G0/G1 run and remaining release conditions are recorded below. Independent
 full-chain acceptance of the later theory delta is still outstanding. Earlier

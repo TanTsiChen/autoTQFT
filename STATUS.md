@@ -177,8 +177,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **450 executable sources /212,465 lines**, including
-tests, against **300 /120,000**. The outstanding **150-file /92,465-line** gap has no
+The current census is **450 executable sources /212,472 lines**, including
+tests, against **300 /120,000**. The outstanding **150-file /92,472-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;
@@ -333,9 +333,12 @@ cutoff; review its actual delta and qualification before extending delivery. The
 [ordinary-failure follow-through](docs/reports/method-development-loop-2026-09-17.md#ordinary-failure-stage-preservation--2026-09-29)
 is a required scoped correction before closing that receiving: ordinary
 allocation/arithmetic failures now retain their actual execution stage, and the
-handoff fixture uses the typed construction-domain nonresult. Its 35 focused
-controls and complete evidence suite pass; the earlier gate does not qualify
-this later increment. Mathematical predicates and retained categories are unchanged.
+handoff fixture uses the typed construction-domain nonresult. Its focused
+controls and complete evidence suite pass. The ordinary gate on `df0eb29d`
+then exposed two stale raw-memory-exception assertions in the presented-input
+control; their [migration and same-cause review](docs/reports/method-development-loop-2026-09-17.md#gate-consumer-correction)
+pass 36 focused tests and the evidence suite. The repaired-source ordinary
+gate is pending. Mathematical predicates and retained categories are unchanged.
 The [three receiving batches](docs/reports/theory-incremental-receiving-2026-09-24.md#receiving-batches)
 separate complete method research, whole-responsibility replacements and
 remaining shared guidance. They are review boundaries, not independent

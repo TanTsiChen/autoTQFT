@@ -227,7 +227,7 @@ class StructuredBoundaryTest(unittest.TestCase):
             legacy[field][next(iter(legacy[field]))] = "("
             predicate = SCALAR.check if stage == "F" else SCALAR.check_braiding_after_fusion
             self.assertEqual(predicate(legacy)["outcome"], "INPUT_INVALID")
-            for error in (MemoryError, RuntimeError):
+            for error in (MemoryError, ArithmeticError, RuntimeError):
                 with self.subTest(stage=stage, error=error.__name__), tempfile.TemporaryDirectory() as tmp:
                     failure = error("injected exact decoder failure")
                     def fail_at_selected_value(item):
@@ -238,17 +238,22 @@ class StructuredBoundaryTest(unittest.TestCase):
                     parameter = BRAIDED.build_parameter(METHOD, {}, spec)
                     write_candidate(root, "input", parameter)
                     with patch.object(SCALAR, "exact_value", side_effect=fail_at_selected_value):
-                        with self.assertRaises((MemoryError, RESULT.FiniteSymmetryVerifiedCategoryRejected)) as caught:
+                        with self.assertRaises(RESULT.FiniteSymmetryVerifiedCategoryRejected) as caught:
                             RESULT.run_real("input-candidate.json", source_root=root,
                                             output_directory=root / "category",
                                             verification_output_directory=root / "verification")
                     self.assertEqual(VALIDATE.classify(caught.exception)[0], "unresolved")
+                    self.assertEqual(VALIDATE.stage_of(caught.exception), "verification")
                     self.assertFalse((root / "category").exists())
-                    if error is RuntimeError:
+                    self.assertFalse(list(root.glob(".autotqft-finite-symmetry-*")))
+                    if error is MemoryError:
+                        # The evidence owner adds stage context without losing
+                        # the original resource failure or fabricating a receipt.
+                        self.assertIs(caught.exception.__cause__, failure)
+                        self.assertFalse((root / "verification").exists())
+                    else:
                         receipt = CLOSED.reopen_closed_execution(root / "verification").receipt
                         self.assertEqual(receipt["body"]["outcome"], "IMPLEMENTATION_FAILURE")
-                    else:
-                        self.assertIs(caught.exception, failure)
 
     def test_presented_result_survives_catalogue_retirement(self):
         from autotqft.realization.category_input import export_category_input

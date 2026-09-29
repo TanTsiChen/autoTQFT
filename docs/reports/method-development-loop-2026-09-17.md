@@ -2555,3 +2555,37 @@ it does not silently advance that candidate to the whole development HEAD.
 Independent receiving, the joint structural/scale decision and whole M3
 closeout remain open. Do not expand exception management or repeat unrelated
 mathematical cases to compensate for this feedback repair.
+
+### Gate consumer correction
+
+The subsequent ordinary G0/G1 on frozen `df0eb29d` stops with two failures
+in the 15-test `presented_test` module: **516.94 s**, exit **1**, maximum RSS
+**2,147,139,584 bytes**, zero swaps. Both are the F/R decoder control's old
+assertion that a resource exception leaves the outer evidence bridge unchanged.
+The bridge now correctly preserves it as the cause of the stage-bearing error.
+This is a missed qualification-consumer migration, not a changed mathematical
+verdict; neither failure is omitted from the run record.
+
+Review of the direct bridge callers, worker classification, closed-object
+scalar boundary and adjacent fault controls finds no additional raw-memory
+exception dependency. The lower verifier still propagates allocation failure
+without fabricating a receipt; ordinary arithmetic/runtime predicate failure
+can retain an `IMPLEMENTATION_FAILURE` receipt. Both remain unresolved at the
+outer verification stage. Existing direct bounded-search/batch resource tests
+exercise different owners and keep their original exception semantics.
+
+The presented control now checks the single existing bridge contract, original
+resource cause, actual stage, absent invented receipt and staging cleanup. It
+also covers arithmetic failures at both F and R. All 21 existing evidence-stage
+faults now explicitly check that the original exception/cause survives; the
+two process-interruption controls remain unchanged. No production code,
+exception layer, mathematical predicate or data format changes.
+
+Focused qualification passes: all **15 presented tests** in **0.762 s**
+(whole **1.64 s**, RSS **115,736,576 bytes**), **20 worker/handoff tests** in
+**1.140 s** (whole **2.11 s**, RSS **128,991,232 bytes**), the existing method
+outcome-feedback control, and the complete evidence script in **5.94 s**
+(RSS **124,649,472 bytes**). All measured processes have zero swaps.
+The executable delta is seven control lines, no new source file. The failed
+gate and focused logs remain at `WORK/theory-stage-gate.s1r94PQB`; its observer
+is closed. The repaired-source ordinary gate is still due at this checkpoint.

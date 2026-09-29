@@ -654,6 +654,8 @@ def main():
                     except RESULT.FiniteSymmetryVerifiedCategoryRejected as exc:
                         assert exc.stage_reached == VALIDATE.stage_of(exc) == stage
                         assert VALIDATE.classify(exc)[0] == "unresolved"
+                        assert (exc if isinstance(error, RESULT.FiniteSymmetryVerifiedCategoryRejected)
+                                else exc.__cause__) is error
                     else:
                         raise AssertionError("failed owning stage became a positive result")
                 assert not output.exists()

@@ -1822,3 +1822,51 @@ plus the evidence suite. No scientific rejection was caused by the stage bug;
 the affected ordinary failure already remained unresolved. This is a concrete
 post-cutoff implementation increment, not documentation-only receiving or
 blanket approval of the shared guides.
+
+## Measured-constraint category hypotheses — theory co-review, 2026-09-29
+
+The full-chain worktree based on `64e99a6e` contains an uncommitted
+`realization-protocol.md` section, **Category hypotheses from measured
+constraints**. This review covers that section together with its existing
+physical-assessment/modular-data caveats. It neither receives the dirty
+implementation nor approves the whole numerical workflow. No actionable
+scientific defect is identified within this bounded design scope.
+
+The proposed use of observations as candidate constraints is consistent with
+the existing theory chain, subject to the premises already stated in the draft:
+
+- Cylinder degeneracy depends on boundary conditions; it is not a universal
+  bulk-rank measurement. [Wang and Wen](https://arxiv.org/abs/1212.4863v3)
+  supply the relevant boundary-dependent construction and examples.
+- Exact modular data constrain fusion through Verlinde with the stated
+  normalization, vacuum and conjugation conventions. They do not make noisy
+  estimates exact. See [Rowell, Stong and Wang, Section 2](https://arxiv.org/abs/0712.1377v4).
+  Nor do exact S/T identify every category: the draft's existing
+  [Mignard–Schauenburg reference, Lemma 3.1 and Corollary 4.2](https://arxiv.org/abs/1708.02796v2)
+  explicitly leaves braided-inequivalent possibilities. This caveat is already
+  present; it is not a newly found omission.
+- Algebraic fusion/modular systems require their complete equations and
+  invertibility conditions; their existence as finite algebraic problems does
+  not promise an affordable completion algorithm. See
+  [Davidovich, Hagge and Wang, Definitions 4.1–4.2](https://arxiv.org/abs/1305.2229).
+  A new positive candidate still needs complete N/F or N/F/R proof and the
+  additional structures required by its physical claim.
+
+Five existing controls pass on theory `df0eb29d`: **4.038 s** test time,
+**4.97 s** whole process, maximum RSS **147,095,552 bytes**, zero swaps.
+They are the `tqft_interpretation_test` controls for all vacuum candidates,
+non-self-dual complex Verlinde, operational failure, incompatible metric/near-unit
+R, and closed-surface versus finite-lattice degeneracy. They preserve ambiguous
+vacua, unknown measurement allowances and original inputs. This checks current
+forward interpretation/comparison boundaries, not a new inverse algorithm or
+physical realization. This co-review changes no executable source, mathematical
+data or test.
+
+**Handoff:** the full-chain owner can use this bounded theoretical assessment
+when developing the optional input route. Its actual consumer qualification
+must preserve observation uncertainties/branches and original targets, keep
+candidate compatibility distinct from identification/realization, and retain
+unsupported/unresolved outcomes. Reuse the current proposal, verification and
+research records; this review does not justify a separate classifier, universal
+F/R solver, new protocol or new M3 prerequisite. Continue to distinguish design
+review, implementation delivery and an explicit receiving commit.

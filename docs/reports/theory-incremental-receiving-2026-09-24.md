@@ -22,8 +22,9 @@ not a new runtime source/version lock.
 
 Before closing this receiving, include the scoped
 [ordinary-failure stage correction](method-development-loop-2026-09-17.md#ordinary-failure-stage-preservation--2026-09-29)
-over `1ac27377`. It repairs actual-stage feedback and the typed nonresult
-consumer fixture; it changes no category predicate or retained data. Its focused
+at `df0eb29d` and its [gate-consumer correction](method-development-loop-2026-09-17.md#gate-consumer-correction).
+Together they preserve actual-stage feedback, the original error cause and
+typed nonresults; they change no category predicate or retained data. Their
 qualification is separate from the fixed candidate's earlier G0/G1, and does
 not request adoption of every intervening documentation/scientific record.
 
@@ -38,6 +39,12 @@ The current candidate is locally qualified increment by increment; its ordinary
 G0/G1 run and remaining release conditions are recorded below. Independent
 full-chain acceptance of the later theory delta is still outstanding. Earlier
 dated entries retain their actual source, evidence and nonclaims.
+
+The optional measured-constraint input draft has a separate
+[bounded theory co-review](active-documentation-inventory-2026-09-24.md#measured-constraint-category-hypotheses--theory-co-review-2026-09-29).
+It is design feedback to the full-chain owner, not an implemented inverse
+classifier, accepted dirty worktree, change to these implementation batches or
+new M3 prerequisite.
 
 ### Reference-output delta and current qualification — 2026-09-28
 

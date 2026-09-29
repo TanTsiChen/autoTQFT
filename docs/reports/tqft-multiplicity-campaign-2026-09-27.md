@@ -2226,6 +2226,58 @@ are known; the contribution is an executable, measured route to explicit
 verified multiplicity-9 data from an island, with the two-route equivalence,
 the bulk fusion maximum and any novelty still open.
 
+## Session 50 (2026-09-29): the multiplicity-nine model, stopped by the relay
+
+Run `tqft-mult-50-20260929-223745`, exit 1 (the relay returned "server
+overloaded" in the middle of the proposer's second method revision; the run is
+a valid input, not a result). Before the stop the session had, in an 8 s
+execution, rebuilt the theta-graph model from the session-49 F of
+(Z3 x Z3) + 9 and confirmed the register-to-bulk sizes exactly: admissible
+theta space 189, tube algebra 423, central commutator rank 81 on the 189
+diagonal variables, centre dimension 108. It also re-validated the session-49
+F as a control (PROVED in 48 s, `verification/0001`). No plaquette, pointed
+sector or idempotent certificate was reached. Relaunched as session 51 with
+session 50 attached.
+
+### Operator literature check before sessions 51 and 52
+
+The sharp test written into session 50's brief, a centre fusion maximum of 5
+at m = 9 from the tentative bound max N_{Z(C)} <= ceil(m/2), is settled by
+known theory, so the briefs were rewritten before relaunch:
+
+- Gannon-Schopieray-Yadav (arXiv:2609.25185, Corollary 6.6) prove the ribbon
+  equivalence Z(C^G) = Z(C) x Z(Vec_G) for an untwisted pseudo-unitary
+  Haagerup-Izumi category C with G = Z/N odd: the crossed product C x| G is
+  tensor equivalent to C x Vec_G through (X, g) -> (X alpha_g) x g because the
+  action is conjugation and the pointed associator is trivial, and the centre
+  is Morita invariant (Izumi, arXiv:1512.04288, Remark 12.10, observed the
+  same factorization). For the session-49 near-group this reads
+  Z((Z3 x Z3) + 9) = Z(H) x D(Z3): rank 12 x 9 = 108, the nine currents with
+  the hyperbolic twists of D(Z3), and every dimension of the Haagerup double
+  (1, 3 d_r + 1, 3 d_r + 2 four times, 3 d_r six times, 3 d_r = d_R) nine
+  times; the modular data are Evans-Gannon's MD_{E,H} with E = G x G^ and
+  |H| = 13.
+- Evans-Gannon (arXiv:1208.1500, Proposition 7(b)) give every fusion
+  coefficient of MD_{G,G'} in closed form; the largest possible value is 2
+  (in N_{b,c,c} and N_{c,c,c}). Under their Conjecture 2, which GSY prove
+  realized for the constructed ((Z/N)^2, N^2) family, the centre fusion
+  maximum of every odd-n near-group double is at most 2.
+
+Consequences recorded before any new measurement: the ceil(m/2) conjecture is
+refuted at m = 9 by known theory (prediction 2, not 5); the register
+multiplicity 9 of the folded island is invisible in the bulk beyond a
+decoupled D(Z3) layer; the folded-island route therefore produces
+high-multiplicity fusion categories and string-nets whose bulk is a stack of
+known theories. Session 51 measures the centre maximum exactly from the tube
+algebra as the test of the factorization at the level of fusion
+multiplicities. The register-only lesson also motivates session 52 (the
+register floor of a Morita class, below).
+
+The operator's literature search for explicit F-symbols of the even-order
+islands 3^{Z4} and 3^{Z2 x Z2} (Izumi, arXiv:1609.07604; Grossman-Izumi,
+arXiv:1501.07679 for their centres' modular data) found none published; the
+m = 16 folds stay a costed but unlaunched option.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

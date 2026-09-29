@@ -458,7 +458,17 @@ has tube dimension 423 and centre dimension 108. All of this is untrusted
 research output plus owner-verified N/F receipts; the existence theorems
 behind sessions 47 to 49 are Grossman-Jordan-Snyder's, Izumi's and
 Gannon-Schopieray-Yadav's, and no new construction principle has been
-established yet.
+established yet. The operator's literature check after session 49 found the
+bulk of the fold known as well: Gannon-Schopieray-Yadav's Corollary 6.6 gives
+Z((Z3 x Z3) + 9) = Z(H) x D(Z3), and Evans-Gannon's closed-form fusion
+coefficients bound every odd-n near-group double by multiplicity 2, so the
+tentative bound ceil(m/2) is refuted at m = 9 by known theory and the
+register multiplicity of a folded island is invisible in the bulk. Session 50
+(line 2) confirmed the m = 9 sizes and re-proved the F before a relay error
+stopped it; session 51 resumes that model with the prediction 2 as its test,
+and session 52 (line 1) opens the register floor of a Morita class, the
+minimal string-net multiplicity of a bulk, with the near-group doubles
+Z(Z_n + n), n and n + 4 prime, as the candidate register-essential bulks.
 
 ### Repository contraction and scientific evidence
 

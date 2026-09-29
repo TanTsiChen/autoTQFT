@@ -953,6 +953,12 @@ archive or permanent identity, and does not alter the full experiment/cost
 accounting returned by feedback. `COMPLETE` means only the selected finite set
 is partitioned, not that the method domain or scientific search is exhausted.
 
+`feedback` can record diagnostics and checkpoints the current worker ledger;
+it is not a read-only command for an archived run. Use `read_method` with an
+authorized `method_root` for historical method inspection. The existing
+`autotqft.search.programs.validate.read_matrix_partition` reads a recorded
+finite selection directly without modifying that run or launching algebra.
+
 For complete near-group source-theorem parents, select the existing alternate
 identity method explicitly in that same feedback request:
 

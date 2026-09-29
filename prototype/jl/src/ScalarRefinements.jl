@@ -37,7 +37,7 @@ function _verified_parent(document)
         prepared.braided[1] == :PROVED && prepared.object !== nothing ||
         error("refinement parent did not pass complete exact N/F/R verification")
     labels, unit, Nd, F, R = prepared.object.loaded.data
-    fkeys, rkeys = GaugeClasses._scalar_parent_key_universe(labels, unit, Nd)
+    fkeys, rkeys = GaugeClasses.scalar_coordinates(labels, unit, Nd)
     all(haskey(F, k) for k in fkeys) && all(haskey(R, k) for k in rkeys) ||
         error("verified parent lacks explicit complete scalar F/R coordinates")
     # Lift the completely checked scalar parent once. All refinement predicates

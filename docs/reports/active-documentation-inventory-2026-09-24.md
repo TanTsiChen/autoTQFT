@@ -192,7 +192,7 @@ pass or a requirement to change the file.
 | [docs/ROADMAP.md](../../docs/ROADMAP.md) | 2125 | [Theory execution owner reconciled](#one-theory-execution-and-acceptance-owner--2026-09-27): consolidate repeated sequence/acceptance instructions, preserve every task route and release condition. The full-chain/numerical block is unchanged and still requires owner co-review. |
 | [docs/SCIENCE_OVERVIEW.md](../../docs/SCIENCE_OVERVIEW.md) | 347 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): complete validity is usable without identity; partial research is not positive category yield. |
 | [docs/SCIENTIFIC_CLAIMS_AND_EVIDENCE.md](../../docs/SCIENTIFIC_CLAIMS_AND_EVIDENCE.md) | 1143 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): current evidence owners, complete predicates and qualified reductions; no mandatory duplicate envelopes. |
-| [docs/SCIENTIFIC_REFERENCES.md](../../docs/SCIENTIFIC_REFERENCES.md) | 581 | [Matrix stabilizer dependency corrected](theory-scientific-architecture-review-2026-09-25.md#fusion-stabilizer-dependency-correction--2026-09-28) using primary sources and an exact counterexample; [positive-metric dependencies reviewed](theory-scientific-architecture-review-2026-09-25.md#positive-metric-theorem-dependencies--2026-09-29) against the supplied-parent predicates. Neither bounded review approves all 75 entries. |
+| [docs/SCIENTIFIC_REFERENCES.md](../../docs/SCIENTIFIC_REFERENCES.md) | 581 | [Matrix stabilizer dependency corrected](theory-scientific-architecture-review-2026-09-25.md#fusion-stabilizer-dependency-correction--2026-09-28) and [positive-metric dependencies reviewed](theory-scientific-architecture-review-2026-09-25.md#positive-metric-theorem-dependencies--2026-09-29); [current proof/subcategory/pair roles reconciled](#current-theorem-consumers-and-historical-reads--2026-09-29). These bounded reviews do not approve all 75 entries. |
 | [docs/SCIENTIFIC_REFERENCE_POLICY.md](../../docs/SCIENTIFIC_REFERENCE_POLICY.md) | 161 | [Reviewed unchanged](#research-versus-product-governance--2026-09-26): actual external theorem dependencies versus direct local proofs; structural checker is not semantic qualification of every reference. |
 | [docs/SYSTEM_OVERVIEW.md](../../docs/SYSTEM_OVERVIEW.md) | 240 | Corrected here: actual untrusted method reuse; remove duplicated pilot chronology. |
 | [docs/THEORY_AND_REALIZATION_CONTRACTS.md](../../docs/THEORY_AND_REALIZATION_CONTRACTS.md) | 880 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): block invertibility, genuine-multiplicity gauge scope and current versus proposed contracts. |
@@ -1870,3 +1870,52 @@ unsupported/unresolved outcomes. Reuse the current proposal, verification and
 research records; this review does not justify a separate classifier, universal
 F/R solver, new protocol or new M3 prerequisite. Continue to distinguish design
 review, implementation delivery and an explicit receiving commit.
+
+## Current theorem consumers and historical reads — 2026-09-29
+
+On `212def7d`, the reference index retained three earlier implementation
+descriptions: near-group source proof was called unintegrated, the centralizer
+entry described only scalar child construction, and the matrix quotient entry
+described only the earlier witness consumer. The maintained owners instead
+provide unified closed-object source proof/retention, explicit scalar/matrix
+full-subcategory profiles, and scoped matrix pair decisions with checked
+positive or negative evidence. The index now names those responsibilities and
+links their scientific contracts; a Cuntz source-validation docstring is also
+corrected. No mathematical predicate, theorem domain or executable statement
+changes. The geometric quotient remains distinct from an executable decision
+algorithm; a structural query remains conditional on complete parent validity.
+
+The pinned Evans--Gannon Proposition 1/Corollary 5, EGNO Definition 8.20.1 and
+Corollary 8.20.10, and Hagge--Titsworth Theorem 1.5 were checked against these
+limited uses. Adjacent active near-group instructions already describe the
+complete source/N/F binding and separate R checks. Existing full native
+qualification remains evidence; it is not rerun for a prose change.
+
+Fourteen existing Python controls pass in **0.921 s**, covering complete source
+orbits/binding, matrix subcategory coordinates/profiles, independent monodromy
+and unavailable arithmetic. Three separate pair-parent/contract/replay-boundary
+control groups also pass. Eight original near-group readers and three selected
+partitions match the prior retained consumer; these include four rank-17/
+maximum-multiplicity-16 inputs. The actual historical method reader preserves
+three experiments, and the selected partition still has classes of sizes
+one and two. All **153 original files /138,466,769 bytes** are unchanged:
+**20.09 s**, maximum RSS **487,522,304 bytes**, zero swaps, no backend launch.
+The originals and reusable comparison driver remain at the locations recorded
+in the [earlier unified-proof qualification](p1r-release-target-review-2026-09-21.md#one-retained-near-group-proof--2026-09-27).
+
+The strict read probe first refused the worker's harmless existing-directory
+`mkdir`, then exposed an incorrect audit choice: active-run `feedback` checkpoints
+its worker ledger, even though partition derivation itself is read-only. Both
+attempts stopped before any write. The successful check uses `read_method` and
+`read_matrix_partition`, with Python writes/new directories/mutations and backend
+launches prohibited; this is not an OS-sandbox claim. The operator guide now
+states that boundary. No production change or new reader is needed, and the
+earlier byte-equality result is not upgraded to a no-write-call result.
+
+Scientific-reference bindings, lifecycle, privacy self-controls and scoped
+link/diff checks pass. No new evidence archive, frozen checkout or background
+worker is retained. This closes the three current-role descriptions and the
+historical-read instruction gap, not all-reference scientific qualification,
+other-owner semantic acceptance, whole P1-R or M3. Receive these instructions
+with their already qualified consumers; do not restart a closed scientific
+case or add a native regression campaign merely to qualify the wording.

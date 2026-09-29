@@ -2894,6 +2894,56 @@ register-free model. Durable ledger: `mirror-bilayer-stop-ledger` v1,
 report v0001/0001; ring and projections in `centre-multiplicity-audit` v1,
 report v0001/0001.
 
+## Session 61 (2026-09-30): registers under stacking
+
+Run `tqft-mult-61-20260930-030848`, twelve executions, exit 0; every
+execution under 3 s, peak 0.10 GB; no F constructed. Three guesses with
+their predictions on file before the enumerations, on the two PROVED
+register-essential near-group bulks B2 = Z(Z2+2) (rank 10, floor 2) and
+B3 = Z(Z3+3) (rank 18, floor 3), with exact S and T replayed from sessions
+29 and 24 and the abelian doubles D^omega(Z_n) in Dijkgraaf-Pasquier-Roche
+closed form. (A) Mirror cancellation: since B x B^rev = Z(B) (Mueger), the
+floor of the mirror bilayer is at most N_max(B), the Verlinde maximum of
+the bulk as a fusion category. (B) Ancilla absorption: a register is a
+gauge charge that an abelian gauge-theory layer can absorb when it carries
+an anyon pairing with the bulk's current into a boson. (C) Distinct
+registers multiply.
+
+- **The premise of (A) fails at n = 2.** The exact Verlinde audit gives
+  N_max(B2) = 2 (six of 1,000 coefficients, witness N_{7,9}^9 = 2; the
+  campaign's old "m = 2 gives 1" entry is corrected above) and N_max(B3) =
+  2; both S nondegenerate; the same-chirality stack B2 x B2 is a different
+  bulk from the mirror (different twist multisets).
+- **The floor table, all vectors enumerated on the twist-one support and
+  Gram-forced** (P/NP = product/non-product vectors; pairs = (partner rank,
+  maximal multiplicity)): B2 x B2^rev: rank 100, support 20, 4 vectors
+  (1/3), two graph shadows (10, 2) and one (12, 2), floor **2**; B2 x B2:
+  rank 100, support 13, 2 vectors, the non-product (12, 2) realized by the
+  diagonal algebra 1 + (g, g) in (Z2+2) x (Z2+2), floor **2**; B3 x B3^rev:
+  rank 324, support 48, affine dimension 4, field degree 12, 5 vectors
+  (1/4), two graph shadows (18, 2) and two (24, [3, 4]), floor **2**, the
+  first strict register decrease under stacking (3 per layer); B2 x toric
+  code: 3 vectors (2/1), the fermion-pairing partner (6, 2), floor **2**;
+  B2 x double semion: product only, floor 2; B3 x D(Z3): 4 vectors (2/2),
+  partners (12, 3), floor **3**; B3 x D^omega(Z3), both twists: product
+  only, floor 3; B2 x B3: rank 180, one vector, floor **6**. The half-E6
+  rank-12 partners needed residual factorization, dimension exhaustion and
+  a parity argument beyond ordinary peeling to force maximum 2.
+- **Predictions.** (A) fails at n = 2 and holds as a strict drop 3 -> 2 at
+  n = 3; (B) the twist-and-order pairing rule predicted the existence of
+  non-product vectors correctly in all five ancilla stacks, but no ancilla
+  lowered a floor; (C) held for the one mixed pair, not as a theorem.
+
+What survives: m_ess(B x C) <= m_ess(B) m_ess(C) and m_ess(B x B^rev) <=
+N_max(B), with strict submultiplicativity in one case and no absorption.
+The construction reading: for a mirror stack use the fusion category
+underlying B as the string-net input (register 2 here, not 0); for B2 x B2
+use the diagonal-subgroup bimodule dual. A register-free construction needs
+a realized multiplicity-free partner, and none occurs here. Next test named
+by the session: B2 x D(Z2 x Z2) (rank 160, support 42, affine dimension 9,
+preflighted). Durable report: `stacking-law-research-report` v1, report
+v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

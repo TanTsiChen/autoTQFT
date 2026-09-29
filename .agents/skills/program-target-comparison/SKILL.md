@@ -38,7 +38,13 @@ maps each measured column to a target label index jointly for S, twists and
 dimensions. Supply its reasoning and any justified `s_direction` /
 `twist_direction` (`forward` or `inverse`); omitted directions remain unresolved.
 Every vacuum branch remains visible. The optional `tolerance` tests finite
-complex discrepancies, not state accuracy or physical applicability. Read the returned resource: every prefix
+complex discrepancies, not state accuracy or physical applicability. Any
+`numerical_interpretations` retain the numerical agent's prior physical
+selection, source quality and reasoning. Read these alongside all branches;
+do not replace a supported physical vacuum with a different branch just to
+match the target. A disagreement needs a convention or physical explanation,
+not silent reselection. Different earlier interpretations remain distinguishable
+by their frozen analysis references. Read the returned resource: every prefix
 or state, unavailable prerequisite, uncertainty and shared data dependency stays
 visible. A matching finite count is not an inferred topological degeneracy;
 an entropy difference has neither automatic geometric validity nor a bulk limit.
@@ -96,6 +102,14 @@ Geometry and protocol determine whether a modular measurement is available;
 absence of S/T or TEE does not itself refute a target. Do not invent alternative
 TQFT identifications from a mismatch. Separate observed support/tension, missing
 evidence, applicability limits and possible alternative explanations.
+Assess compatibility with the supplied target separately from the numerical
+evidence for intrinsic order. An unresolved type or lack of a catalogue match
+does not invalidate a supported numerical conclusion or require more numerical
+work solely to obtain a category name. Conversely, a physical discrepancy can
+require further numerical investigation. Explain which measured uncertainty or
+applicability issue that work would resolve; mathematical completion,
+classification and novelty questions belong to the theory side. A catalogue
+miss alone proves neither nonexistence nor novelty.
 
 The current role reads frozen text results; it has no numerical execution,
 raw-state estimator, filesystem or code tool. Raw arrays remain bound in the

@@ -410,7 +410,7 @@ Path('answer').write_text('provider-independent')
         self.assertEqual(view["last_observation"]["state"], "RUNNING")
         self.assertEqual(view["last_observation"]["stage"], "calculate")
 
-    def test_lost_compute_driver_remains_unresolved_and_holds_capacity(self):
+    def test_lost_compute_driver_holds_capacity_until_explicit_stopped_cancel(self):
         job = self.prepare("import time\nfrom pathlib import Path\nPath('entered').touch()\ntime.sleep(30)")
         self.pool.submit(job)
         wait_for(lambda: (self.work(job) / 'entered').exists())
@@ -432,6 +432,11 @@ Path('answer').write_text('provider-independent')
             with self.assertRaises(ValueError):
                 self.pool.collect(job)
             self.assertTrue(self.pool.submit(job)['reservation_held'])
+            control = dict(control_id=uuid.uuid4().hex, action='cancel',
+                           expected_request=view['request'], observed_at=view['last_observation']['observed_at'])
+            self.assertEqual(self.pool.control(job, **control)['result']['outcome'], 'requested')
+            self.assertFalse((self.pool._job(job)/'result.json').exists())
+            self.assertTrue(self.pool.reconcile(job)['reservation_held'])
         finally:
             # Fault cleanup is explicit and restricted to this disposable stage.
             try:
@@ -439,6 +444,29 @@ Path('answer').write_text('provider-independent')
             except ProcessLookupError:
                 pass
             wait_for(lambda: not any(g == state['stage_process_group'] for _, g, _ in execution._processes()))
+        # An unavailable poll, a held execution lock or even a reused recorded
+        # PID cannot be taken as proof that all original processes stopped.
+        with patch.object(execution, '_backend', side_effect=OSError('poll unavailable')):
+            self.assertEqual(self.pool.control(job, **control)['result']['outcome'], 'requested')
+        with execution._lock(self.pool._job(job)/'driver.lock'):
+            self.assertEqual(self.pool.control(job, **control)['result']['outcome'], 'requested')
+        with patch.object(execution, '_processes', return_value=[(state['driver_pid'], 1, 1024)]):
+            self.assertEqual(self.pool.control(job, **control)['result']['outcome'], 'requested')
+        self.assertFalse((self.pool._job(job)/'result.json').exists())
+        self.assertEqual(self.pool.control(job, **control)['result']['outcome'], 'applied')
+        self.assertEqual(self.done(job)['last_observation']['state'], 'CANCELLED')
+        result = self.pool.collect(job)['result']
+        self.assertEqual(result['stages'], [])
+        self.assertEqual(result['outputs'], execution._inventory(self.work(job)))
+        self.assertIn('entered', result['outputs'])
+        self.assertEqual(result['reason'], 'explicit_cancel_after_driver_exit')
+        before = (self.pool._job(job)/'result.json').read_bytes()
+        self.assertEqual(self.pool.control(job, **control)['result']['outcome'], 'applied')
+        self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'CANCELLED')
+        self.assertEqual((self.pool._job(job)/'result.json').read_bytes(), before)
+        next_job = self.prepare(threads=2)
+        self.pool.submit(next_job)
+        self.assertEqual(self.done(next_job)['last_observation']['state'], 'SUCCEEDED')
 
     def test_concurrent_admission_counts_threads_and_releases_after_exit(self):
         from concurrent.futures import ThreadPoolExecutor
@@ -459,6 +487,35 @@ Path('answer').write_text('provider-independent')
         self.assertEqual(self.done(deferred)['last_observation']['state'], 'SUCCEEDED')
         self.assertEqual((self.pool._job(deferred)/'request.json').read_bytes(), before)
         self.assertFalse(list(self.pool.root.glob('queue*')))
+
+    def test_lost_multi_stage_driver_does_not_assume_complete_process_accounting(self):
+        (self.source/'first.py').write_text(
+            "import time\nfrom pathlib import Path\nPath('entered').touch()\ntime.sleep(30)\n")
+        (self.source/'second.py').write_text("from pathlib import Path\nPath('answer').touch()\n")
+        request = self.pool.prepare(source_root=self.source, source_paths=['first.py', 'second.py'], inputs={},
+            stages=[{'id': 'first', 'argv': ['python', '../source/first.py'], 'required_outputs': ['entered']},
+                    {'id': 'second', 'argv': ['python', '../source/second.py'], 'required_outputs': ['answer']}],
+            threads=1, memory_bytes=256*MIB)
+        job = request['job']; self.jobs.append(job)
+        self.pool.submit(job)
+        state = wait_for(lambda: (v['last_observation'] if v['last_observation']['state']=='RUNNING' else None)
+                         if (v := self.pool.inspect(job)) else None)
+        try:
+            os.kill(state['driver_pid'], signal.SIGKILL)
+            wait_for(lambda: self.pool.inspect(job)['backend'] != 'running')
+        finally:
+            try:
+                os.killpg(state['stage_process_group'], signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            wait_for(lambda: not any(g == state['stage_process_group'] for _, g, _ in execution._processes()))
+        # The last durable stage is not an inventory of every possible later
+        # stage after a write failure. Explicit cancellation cannot fill it in.
+        self.assertEqual(self.intervene(job, 'cancel')['result']['outcome'], 'requested')
+        self.assertTrue(self.pool.reconcile(job)['reservation_held'])
+        self.assertFalse((self.pool._job(job)/'result.json').exists())
+        with self.assertRaises(ValueError):
+            self.pool.collect(job)
 
     def test_memory_reservation_and_fresh_host_headroom_are_independent(self):
         job = self.prepare(memory=1025 * MIB)

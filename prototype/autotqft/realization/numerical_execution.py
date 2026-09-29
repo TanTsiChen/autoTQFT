@@ -843,7 +843,44 @@ class LocalExecution:
                     self._not_started(job, "CANCELLED" if action == "cancel" else "STOPPED", "explicit_control_before_dispatch")
                     _write(reply, {"outcome": "applied", "reason": "job_not_started",
                                    "request": _binding(path), "observed_at": time.time()})
+            if action == "cancel" and not reply.exists() and self._cancel_stopped(job):
+                _write(reply, {"outcome": "applied", "reason": "cancelled_after_driver_exit",
+                               "request": _binding(path), "observed_at": time.time()})
         return {"control": control_id, "result": _read(reply) if reply.exists() else {"outcome": "requested"}}
+
+    def _cancel_stopped(self, job):
+        """Finish explicit cancellation after a lost driver and its one known stage.
+
+        Absence alone never restarts work or supplies a successful result. The
+        one-use started claim and driver lock exclude another execution owner;
+        both the backend and the stage must have stopped. A multi-stage driver
+        might have started another group after its last durable observation.
+        """
+        if not (job / 'started.json').exists() or (job / 'result.json').exists():
+            return False
+        if len(_read(job / 'request.json')['stages']) != 1:
+            return False
+        try:
+            with _lock(job / 'driver.lock', blocking=False):
+                if _backend(job, self.config['tmux']) not in {'dead', 'absent'}:
+                    return False
+                state = _read(job / 'state.json')
+                driver = _read(job / 'started.json')['pid']
+                stage = state.get('stage_process_group')
+                if state.get('driver_pid') != driver or type(stage) is not int or stage <= 0:
+                    return False  # A never-observed stage has no complete process accounting.
+                groups = sorted({driver, stage})
+                if any(pid in groups or group in groups for pid, group, _ in _processes()):
+                    return False
+                result = {**state, 'state': 'CANCELLED', 'reason': 'explicit_cancel_after_driver_exit',
+                          'observed_at': time.time(), 'request': _binding(job / 'request.json'),
+                          'processes_stopped': True, 'groups': groups, 'stages': [],
+                          'outputs': _inventory(job / 'work')}
+                _write(job / 'result.json', result)
+                _write(job / 'state.json', result, replace=True)
+                return True
+        except (OSError, subprocess.SubprocessError):
+            return False  # Unknown process observations keep the original reservation.
 
     def collect(self, job_id):
         """Reopen the complete output inventory; never rerun a stage or infer numerical quality."""

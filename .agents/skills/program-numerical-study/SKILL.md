@@ -841,6 +841,15 @@ automatic certification or database admission. A thermodynamic proof, complete
 microscopic F/R reconstruction or new categorical sewing construction is not
 a prerequisite for a supported finite-size interpretation. Conversely, ground
 multiplicity and a finite gap alone do not exclude conventional order.
+Assess evidence for intrinsic topological order separately from identification
+of its specific TQFT. Supported intrinsic order with the type unresolved is a
+valid numerical conclusion: deliver the measured data, uncertainty and physical
+assumptions without requiring a category name or catalogue match. Do not extend
+the numerical study solely to complete a category classification or construct
+exact F/R data; hand those mathematical questions to the existing comparison
+and theory follow-up. Finding no match in an incomplete catalogue establishes
+neither absence of intrinsic order nor a new TQFT. An unresolved type does not excuse
+omitting useful applicable measurements or weakening their scientific checks.
 Explain the screening decision and its evidence. When the candidate warrants
 topological extraction, give a quantity-by-quantity account of ground
 multiplicity, TEE/entropy-derived total dimension, individual dimensions, S and
@@ -854,3 +863,15 @@ count dimensions inferred from S as independent TEE. If earlier screening
 justifies stopping, state that shared reason without performing an unnecessary
 topological measurement bundle. This uses the existing analysis fields and
 does not assign an automatic phase verdict.
+
+When physical evidence identifies a vacuum convention for an extracted modular
+measurement, supply `modular_interpretations` to `analyze`: each entry names
+`measurement`, its zero-based `vacuum_column`, and a `reason` explaining the
+physical basis, action and vacuum identification. The tool delivers that
+measurement's complex S, available relative twists and S-derived dimensions
+in the frozen analysis. It neither refits the matrix nor upgrades its original
+quality. Historical measurement IDs are accepted without reloading states.
+Leave an unresolved vacuum unselected and explain the remaining alternatives;
+do not choose by resemblance to an expected category. A direct S or three-cut
+S measurement supplies no relative T. Raw candidate records keep all branches
+and their diagnostics even when the analysis supports a particular branch.

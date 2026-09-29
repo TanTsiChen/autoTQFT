@@ -56,7 +56,14 @@ LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
         "seed": {"type": "integer", "minimum": 0},
         "solver": {"enum": ["default", "robust"], "type": "string"},
         "preconditioner": {"enum": ["auto", "none"], "type": "string"},
-        "count_max_sectors": {"type": "integer", "minimum": 0},
+        "count_max_sectors": {"type": "integer", "minimum": 0, 'description':
+            'Maximum reference configurations enumerated by independent interval-count checks; '
+            'the shared default is 262144 and zero disables them. For the commuting Pauli route '
+            'these are all 2^r joint characters of r independent reference generators, not '
+            'product-basis connected components, requested eigenvectors or selected physical charge sectors. '
+            'Eligible Majorana references instead count their gauge sectors. A smaller limit can leave '
+            'count evidence unavailable without saving eigensolver work. Omit unless a change is justified; '
+            'enabled checks can still be inapplicable or inconclusive.'},
         "independent_starts": {"type": "integer", "minimum": 2},
         "subspace_tolerance": {"type": "number", "exclusiveMinimum": 0},
         "allow_empirical_observables": {"type": "boolean"},
@@ -4084,9 +4091,83 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                         [d['resource'] for d in dependencies] != [s['measurement'] for s in selections]):
                     raise ValueError('A physical action in a MES frame must retain its source measurement binding.')
             known[ref['resource']] = {k: ref[k] for k in ('resource', 'sha256', 'byte_count')}
+    if analysis is not None and 'modular_interpretations' in analysis:
+        try:
+            selections = [{'measurement': row['measurement']['resource'],
+                           'vacuum_column': row['vacuum_column'], 'reason': row['reason']}
+                          for row in analysis['modular_interpretations']]
+        except (KeyError, TypeError) as exc:
+            raise ValueError('The analysis lost its modular measurement selection.') from exc
+        expected = interpreted_modular_data(selections, known, read)
+        for retained, original in zip(analysis['modular_interpretations'], expected):
+            # Check the selected science, not today's explanatory wording.
+            if any(retained.get(k) != original[k] for k in
+                   ('measurement', 'vacuum_column', 'S', 'relative_twist', 'source_status')):
+                raise ValueError('The analysis changed its selected modular data or source binding.')
+            dimension_values = lambda row: {k: v for k, v in row.get('dimensions', {}).items()
+                                            if k not in {'scope', 'error_scope'}}
+            if dimension_values(retained) != dimension_values(original):
+                raise ValueError('The analysis changed its selected S-derived dimensions.')
 
 
-@verb({"observations": TEXT, "limitations": TEXT, "next_questions": TEXT},
+MODULAR_INTERPRETATIONS = {'type': 'array', 'minItems': 1, 'items': {
+    'type': 'object', 'additionalProperties': False,
+    'required': ['measurement', 'vacuum_column', 'reason'],
+    'properties': {'measurement': TEXT, 'vacuum_column': {'type': 'integer', 'minimum': 0}, 'reason': TEXT}},
+    'description': 'Optional physical interpretations of retained modular measurements. Identify the vacuum '
+        'column and explain the physical evidence for the basis, action and vacuum convention, independently '
+        'of expected TQFT data. Leave unresolved choices unselected. Selection does not certify source quality.'}
+
+
+def interpreted_modular_data(selections, known, read):
+    """Deliver selected finite matrices without recalculation or target fitting.
+
+    The agent owns the physical interpretation. This function only selects an
+    existing matrix and binds it to its measurement; every candidate, original
+    defect and convention stays readable in that measurement. In particular,
+    selecting a diagnostic decomposition does not make its projection valid.
+    """
+    error = next(jsonschema.Draft202012Validator(MODULAR_INTERPRETATIONS).iter_errors(selections), None)
+    if error is not None:
+        raise ValueError('Invalid modular interpretations: ' + error.message)
+    answer, seen = [], set()
+    for selection in selections:
+        key, vacuum = selection['measurement'], selection['vacuum_column']
+        if key in seen or key not in known:
+            raise ValueError('Select each retained modular measurement at most once.')
+        seen.add(key)
+        ref = known[key]
+        observation = read(ref)
+        request, result = observation.get('request', {}), observation.get('result', {})
+        if observation.get('status') != 'computed':
+            raise ValueError('A modular interpretation requires a computed measurement.')
+        if (request.get('kind') == 'mapping_class' and result.get('word') in {'S', 'U*S^-1'}
+                and request.get('generator_product') == result['word']):
+            branch = next((c for c in result.get('candidates', []) if c['vacuum_column'] == vacuum), {})
+            dimensions = branch.get('dimensions')
+        elif request.get('kind') == 'modular_s':
+            branch = result
+            dimensions = next((c for c in result.get('dimension_candidates', [])
+                               if c['vacuum_column'] == vacuum), None)
+        else:
+            raise ValueError('Select extracted S or a retained S/U*S^-1 interpretation, not an arbitrary action.')
+        if branch.get('S') is None:
+            raise ValueError('This measurement has no extracted S with the selected vacuum column.')
+        if dimensions is None:
+            from autotqft.realization.observables import matrix_from_record
+            from autotqft.realization.topological_observables import dimensions_from_s
+            dimensions = dimensions_from_s(matrix_from_record(branch['S']), vacuum_column=vacuum)
+        answer.append({'measurement': deepcopy(ref), 'vacuum_column': vacuum, 'reason': selection['reason'],
+            'S': deepcopy(branch['S']), 'relative_twist': deepcopy(branch.get('relative_twist')),
+            'dimensions': deepcopy(dimensions), 'source_status': branch['status'],
+            'scope': 'Agent physical interpretation of finite measured data. Original source quality, '
+                'projection defects, basis/action assumptions and finite-size limits remain. '
+                'Relative twists remove a common phase; no absolute framing phase or central charge is inferred.'})
+    return answer
+
+
+@verb({"observations": TEXT, "limitations": TEXT, "next_questions": TEXT,
+       "modular_interpretations": MODULAR_INTERPRETATIONS},
       ("observations", "limitations", "next_questions"))
 def analyze(params, session):
     """Freeze analysis with all attempts and original history; a new computation is optional."""
@@ -4099,7 +4180,12 @@ def analyze(params, session):
     record = {"role": "numerical_initial_analysis", "input_bindings": session.ledger["input_bindings"],
               "runs": [{"resource": r["resource"], "sha256": r["sha256"], "byte_count": r["byte_count"]}
                        for r in session.runs.values()], **params,
-              "authority": "agent_interpretation_of_frozen_results_not_a_phase_verdict"}
+              "authority": "agent_physical_assessment_of_finite_evidence_not_exact_verification"}
+    if 'modular_interpretations' in params:
+        known = evidence_sources(session.ledger, session.history)
+        known.update((r['resource'], r) for r in session.ledger.get('measurements', []))
+        record['modular_interpretations'] = interpreted_modular_data(
+            params['modular_interpretations'], known, evidence_reader(session))
     for name in ("measurements", "size_analyses", "sector_analyses", "jobs"):
         if name in session.ledger:
             record[name] = deepcopy(session.ledger[name])

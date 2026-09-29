@@ -16,6 +16,7 @@ import { basename, join, resolve } from 'node:path'
 import { setImmediate } from 'node:timers/promises'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { numericalTurnOutcome, reviewNumericalJobs } from '../src/run-surface.js'
+import { WorkerError } from '../src/worker.js'
 
 const ROOT = resolve(import.meta.dirname, '..', '..', '..')
 const LAUNCH = join(ROOT, 'packages', 'bundle', 'lib', 'launch.js')
@@ -748,6 +749,74 @@ assert contract_errors(document,RUN_SCHEMA), 'unresolved identity promoted to di
     }, async ms => { expect(ms).toBeLessThanOrEqual(30_000); now += ms }, () => now)
     expect(times).toEqual([100_000, 130_000, 190_000])
     expect(submissions).toBe(3)
+  })
+
+  it('keeps other numerical work supervised after a refused automatic submission', async () => {
+    let now = 100_000
+    let turns = 0
+    const submissionTimes: number[] = []
+    const refusal = 'Numerical request refused: The execution environment changed after preparation.'
+    const jobs = {
+      p0001: { job: 'nexec-' + 'a'.repeat(32), computation_collected: false,
+        last_observation: { state: 'PREPARED', reason: 'waiting_for_resources' },
+        review: { next_review_at: 3600 as number | null, interval_seconds: 120, kind: 'waiting_for_resources' as string | null } },
+      p0002: { job: 'nexec-' + 'b'.repeat(32), computation_collected: false,
+        last_observation: { state: 'RUNNING', reason: '' },
+        review: { next_review_at: 110 as number | null, interval_seconds: 10, kind: 'periodic' as string | null } },
+    }
+    await reviewNumericalJobs(async (method, params) => {
+      if (method === 'ledger') return { numerical_study: { analysis: null,
+        jobs: Object.fromEntries(Object.entries(jobs).map(([key, job]) => [key, { collection: job.computation_collected ? {} : null }])) } }
+      if (method === 'numerical-study.inspect') return { jobs }
+      expect(method).toBe('numerical-study.submit')
+      expect(params).toEqual({ job: jobs.p0001.job })
+      submissionTimes.push(now)
+      if (submissionTimes.length === 1) throw new WorkerError({ class: 'invalid_request', reason: refusal }, -32000)
+      jobs.p0001.last_observation = { state: 'SUCCEEDED', reason: 'finished' }
+      jobs.p0001.review = { next_review_at: null, interval_seconds: 120, kind: null }
+      return jobs.p0001
+    }, async message => {
+      turns++
+      if (turns === 1) {
+        expect(now).toBe(100_000) // A new refusal needs attention before the old capacity-review clock.
+        expect(message).toContain(refusal)
+        expect(message).toContain('submission_refused')
+        return 'failed' // Inference trouble must not disable observation or the same-job retry.
+      }
+      if (!jobs.p0002.computation_collected) {
+        expect(now).toBe(130_000)
+        expect(message).toContain('p0002 (SUCCEEDED)')
+        expect(jobs.p0001.last_observation.state).toBe('PREPARED')
+        jobs.p0002.computation_collected = true
+      } else {
+        expect(now).toBe(220_000)
+        expect(message).toContain('p0001 (SUCCEEDED)')
+        expect(message).not.toContain(refusal)
+        jobs.p0001.computation_collected = true
+      }
+      return 'completed'
+    }, async ms => {
+      expect(ms).toBeGreaterThan(0); expect(ms).toBeLessThanOrEqual(30_000)
+      now += ms
+      if (now >= 110_000 && !jobs.p0002.computation_collected) {
+        jobs.p0002.last_observation.state = 'SUCCEEDED'
+        jobs.p0002.review = { next_review_at: null, interval_seconds: 10, kind: null }
+      }
+    }, () => now)
+    expect(submissionTimes).toEqual([100_000, 220_000])
+    expect(turns).toBe(3)
+    expect(Object.values(jobs).every(job => job.computation_collected)).toBe(true)
+  })
+
+  it('does not conceal an untyped worker failure as a submission refusal', async () => {
+    const failure = new Error('worker process vanished')
+    const job = { computation_collected: false, last_observation: { state: 'PREPARED', reason: 'waiting_for_resources' },
+      review: { next_review_at: 0, interval_seconds: 300, kind: 'waiting_for_resources' } }
+    await expect(reviewNumericalJobs(async method => {
+      if (method === 'ledger') return { numerical_study: { analysis: null, jobs: { p0001: { collection: null } } } }
+      if (method === 'numerical-study.inspect') return { jobs: { p0001: job } }
+      throw failure
+    }, async () => { throw new Error('No fabricated operational review after losing the worker') })).rejects.toBe(failure)
   })
 
   it('keeps requested numerical evidence complete through the pressure-pruning seam', () => {

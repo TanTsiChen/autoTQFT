@@ -214,6 +214,28 @@ class ModularQuantityTest(unittest.TestCase):
         self.assertFalse(wrong_labels['branches'][0]['S']['within_comparison_tolerance'])
         self.assertFalse(wrong_labels['branches'][0]['relative_twist']['within_comparison_tolerance'])
 
+    def test_physical_selection_reuses_original_matrices_without_stored_dimensions(self):
+        from autotqft.realization import numerical_program as numerical, observables as obs
+        for target in self.targets:
+            s, t = self.arrays(target)
+            order = list(reversed(range(len(t))))
+            vacuum = order.index(target['derived_data']['vacuum_index'])
+            measured = self.measurement(target, order)
+            for candidate in measured['result']['candidates']:
+                candidate.pop('dimensions', None)
+            before = deepcopy(measured)
+            ref = {'resource': 'measurements/m0001.json', **numerical.binding(numerical.encoded(measured))}
+            selected = numerical.interpreted_modular_data([{'measurement': ref['resource'],
+                'vacuum_column': vacuum, 'reason': 'Known physical basis order in the independent algebra control.'}],
+                {ref['resource']: ref}, lambda _: measured)[0]
+            np.testing.assert_allclose(obs.matrix_from_record(selected['S']), s[np.ix_(order, order)], atol=1e-12)
+            np.testing.assert_allclose(obs.matrix_from_record(selected['relative_twist']), np.diag(t[order]), atol=1e-12)
+            expected_d = s[0, order]/s[0, 0]
+            np.testing.assert_allclose(obs.matrix_from_record(selected['dimensions']['quantum_dimensions'])[:, 0],
+                                       expected_d, atol=1e-12)
+            self.assertEqual(selected['source_status'], 'computed_conditional')
+            self.assertEqual(measured, before)
+
     def test_target_vacuum_need_not_be_first_and_target_order_is_not_measured_order(self):
         target = deepcopy(self.targets[-1])
         original = target['derived_data']
@@ -248,6 +270,14 @@ class ModularQuantityTest(unittest.TestCase):
         self.assertEqual(answer['branches'][0]['source_status'], 'finite_decomposition_only')
         np.testing.assert_array_equal(obs.matrix_from_record(answer['branches'][0]['S']['observed']),
                                       obs.matrix_from_record(record['result']['candidates'][0]['S']))
+        from autotqft.realization.numerical_program import interpreted_modular_data, encoded, binding
+        ref = {'resource': 'measurements/m0001.json', **binding(encoded(record))}
+        interpreted = interpreted_modular_data([{'measurement': ref['resource'], 'vacuum_column': 0,
+            'reason': 'Diagnostic branch only: physical leakage is unresolved.'}],
+            {ref['resource']: ref}, lambda _: record)[0]
+        self.assertEqual(interpreted['source_status'], 'finite_decomposition_only')
+        self.assertEqual(interpreted['S'], record['result']['candidates'][0]['S'])
+        self.assertEqual(interpreted['measurement'], ref)
         self.assertEqual(record, original)
 
     def test_three_cut_dimensions_keep_complex_finite_errors_and_zero_anchor(self):
@@ -530,7 +560,10 @@ class StudyHandoffTest(unittest.TestCase):
             self.assertIsNone(ratios['entry_error_bound'])
         analysis = {'observations': 'Finite one-column overlaps and action.', 'limitations': 'No bulk or topological claim.',
                     'next_questions': 'Test retained-data comparison and feedback.'}
-        call('analyze', **analysis); numerical.checkpoint()
+        interpretations = [{'measurement': ref['resource'], 'vacuum_column': 0,
+            'reason': 'The scalar control fixes the only column; its physical action is a protocol control, not a bulk claim.'}
+            for ref in measurements]
+        call('analyze', **analysis, modular_interpretations=interpretations); numerical.checkpoint()
         physical = numerical.numerical_session.document
         before = {p: p.read_bytes() for p in numerical.run_root.rglob('*') if p.is_file()}
         trivial = {'schema': 'spec@v3', 'indexing': 'scalar@v1', 'ring': 'trivial', 'cat': 'test',
@@ -545,7 +578,15 @@ class StudyHandoffTest(unittest.TestCase):
             prepare_task(model, self.root/'text-history-input', {**policy, 'max_runs': 0},
                          history=handoff.blind_history(retained, physical))
             later = Worker(self.root/'text-history', 'numerical-study', numerical_task=self.root/'text-history-input')
-            later.dispatch('numerical-study.analyze', analysis); later.checkpoint()
+            later.dispatch('numerical-study.analyze', {**analysis, 'modular_interpretations': [
+                {**row, 'measurement': 'history/s0001/'+row['measurement']} for row in interpretations]})
+            later.checkpoint()
+            from autotqft.realization.research_report import numerical_report
+            report = numerical_report(later.run_root, base=self.root)
+            self.assertIn('complex S retained', report)
+            self.assertIn('relative twists not extracted', report)
+            self.assertIn('relative twists retained', report)
+            self.assertIn('numerical/inputs/history.json', report)
             worker = self.quantity_worker(numerical_run=later.run_root, prediction=target)
             session = worker.comparison_session
             for ref in measurements:
@@ -559,6 +600,12 @@ class StudyHandoffTest(unittest.TestCase):
                 self.assertEqual(record['status'], 'compared')
                 self.assertTrue(record['branches'][0]['S']['within_comparison_tolerance'])
                 self.assertEqual(record['physical_regime'], 'not_established_by_this_comparison')
+                self.assertEqual(len(record['numerical_interpretations']), 2)
+                for retained in record['numerical_interpretations']:
+                    self.assertEqual(retained['measurement']['resource'], 'history/s0001/'+ref['resource'])
+                    self.assertEqual(retained['vacuum_column'], 0)
+                    np.testing.assert_allclose(obs.matrix_from_record(retained['S']), [[1.]], atol=1e-10)
+                self.assertEqual(len(record['branches']), 1)
             args = comparison_args(worker)
             args['comparisons'][0]['evidence_resources'].append(answer['resource'])
             worker.dispatch('target-comparison.assess', args); worker.checkpoint()

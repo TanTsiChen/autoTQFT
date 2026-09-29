@@ -1013,6 +1013,33 @@ continuation control, not new-model yield, coupling-search qualification or a
 general efficiency result; execution staging still retains about 1 GiB of
 repeated state inputs.
 
+The [numerical-side receiving](docs/reports/numerical-fullchain-receiving-2026-09-29.md)
+accepts published main `b81dd3d2` and the full-chain closeout `18df0e31` locally.
+All 493 affected Python tests, three independent lifecycle executions, eight
+scripted DSH/Worker/C controls and the original ten-role public-reader check
+pass. This establishes the integration baseline, not scientific release.
+The subsequent [scientific receiving](docs/reports/numerical-science-receiving-2026-09-29.md)
+integrates the prior staged-research, per-quantity extraction, finite-data
+comparison and periodic-review increments while retaining this lifecycle.
+Scientific release remains open: independent TEE follow-through, physically
+calibrated modular delivery, useful actual-agent decisions and the fresh
+common-head six-case acceptance retain their explicit obligations.
+The [finite modular interpretation increment](docs/reports/numerical-finite-interpretation-2026-09-29.md)
+now delivers physically selected S/relative twists through the existing
+analysis, history and comparison owners. All 289 affected tests, fourteen
+final reader controls and the original physical-reference/public-reader
+controls pass. The prior candidate matrices and quality limits remain intact.
+Two actual general-role controls now complete: a retained positive continuation
+autonomously measures independent finite TEE, corrects winding contamination,
+selects physically interpreted modular data and reaches a useful conclusion;
+a fresh ordered-Ising study identifies conventional order and stops costly
+topological extraction. Independent entropy, small full-spectrum/span and
+modular-data checks pass. Their actual decisions also exposed a count-parameter
+ambiguity and an overly pessimistic compressed-state entropy forecast, now
+corrected through the existing interfaces. These are focused qualifications;
+the fresh common-head four-Hu/two-Ising acceptance and numerical release remain
+open.
+
 Complete public category outputs, optional N-derived construction context and
 separately checked physical interpretation reach the lattice proposer. The
 physical `lattice-model@v2` contract remains a lattice/Hamiltonian definition.
@@ -1083,11 +1110,13 @@ The [runtime/interface review](docs/reports/fullchain-runtime-and-public-input-r
 records the original source-specific checks; merged-source checks are recorded
 separately in the session integration review.
 
-Numerical research defaults to no supplied target answers. Optional selected
+Numerical research receives no supplied target answers. Optional general
 research packets are separate from the physical model and preserve actual
-current and historical exposure. Expected multiplicity can motivate a question
-or window; it cannot establish coverage, define a measured ground manifold or
-relax accuracy. Frozen comparisons retain the original target and explicitly
+current and historical exposure. The agent develops candidate multiplicities
+from the physical problem and observations; a hypothesis cannot establish
+coverage, define a measured ground manifold or relax accuracy. Historical
+informed records remain independently readable, outside new blind research.
+Frozen comparisons retain the original target and explicitly
 labelled alternatives. Bound historical states support new measurements and
 analyses without repeating ED, and failures remain visible.
 

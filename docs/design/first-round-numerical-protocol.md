@@ -517,6 +517,17 @@ task requirements remain binding; target agreement or computational inconvenienc
 alone does not justify relaxing them. Assess support for intrinsic order and
 discrimination among relevant interpretations at the resolution actually
 achieved; do not demand a unique classification when the data cannot supply it.
+In particular, evidence supporting intrinsic topological order with its
+specific TQFT unresolved is a valid completed numerical assessment. Record the
+observations, uncertainties, physical premises and remaining identification
+question through the existing analysis fields; no category name or catalogue
+match is required. Missing identification alone must not block numerical
+delivery, require additional sizes or make exact F/R construction a numerical
+task. Useful applicable measurements remain subject to the same extraction and
+stopping criteria. A classification question goes to comparison/theory;
+unresolved state accuracy, geometry or measurement interpretation remains a
+numerical question. Completion of the numerical study does not complete either
+category identification or mathematical verification.
 
 Size planning is sequential scientific reasoning, not a preset ladder or a
 requirement to finish every preflighted instance. Begin with affordable small
@@ -1269,7 +1280,14 @@ For entanglement and MES, subsystem charge cardinalities give the complete
 rectangular Schmidt-block dimensions. Cost follows these blocks, including
 their full singular spectra and measurement output; it need not allocate a
 dense full-product bipartition. An unavailable optional count retains the
-conservative measurement estimate.
+conservative measurement estimate. For a complete diagonal-charge basis of
+size `N`, each left charge fixes the complementary charge, so the rectangular
+coefficient blocks contain `N` entries in total and the sum of their squared
+Schmidt ranks is at most `N`. These bounds remain available without enumerating
+the optional charge tables. Momentum frames use their complete parent charge
+coordinates. Arbitrary compressed supports or unions without a single selected
+charge sector retain the general coordinate bounds; a small number of nonzero
+amplitudes alone does not establish the rectangular-block identity.
 
 ### Small full spectra as pilot studies
 
@@ -1756,7 +1774,13 @@ supported prefix as well as cost.
 ### Independent finite interval counts
 
 `count_max_sectors` defaults to 262144 in the shared policy; zero disables the
-counter. For rational Pauli tensor Hamiltonians on a complete qubit space,
+counter. The limit counts the reference configurations enumerated by a count
+method. For a commuting Pauli reference of independent rank r it means all
+`2^r` joint characters, not product-basis connected components, requested
+eigenvectors or selected physical charge sectors. Eligible Majorana references
+use gauge-sector enumeration instead. Changing this option in a new experiment
+currently repeats the solve, so unnecessarily small allocations can cause
+extra work before obtaining the same count evidence. For rational Pauli tensor Hamiltonians on a complete qubit space,
 `pauli_count` chooses a deterministic commuting reference from physical terms.
 It enumerates every reference character, including dependent-product signs
 and physical multiplicities. The exact norm bound for the remaining terms
@@ -2342,6 +2366,15 @@ Repeated successful reruns of one exposed route cannot supply that evidence.
 Review total experiment cost separately from correctness: numerical computation,
 agent decisions and orchestration overhead. Reduce redundant polling, duplicate
 work and unnecessary copies, and choose informative representative inputs.
+On one host, stage whole-study benchmark invocations according to the actual
+compute capacity and expected jobs. A shared C pool preventing over-allocation
+does not make simultaneous launch of every research role useful. The ordinary
+full-chain cohort already runs sequentially; local qualification can use the
+same sequencing without adding a cross-study scheduler. Independent jobs inside
+one research episode can still overlap. Retain operationally interrupted
+episodes as continuations of their original science, with explicit intervention
+and no added scientific steering. Historical prepared records without a live
+retry owner are not an active execution queue.
 Memory estimates coordinate concurrent execution; temporary occupation causes
 waiting, not a negative scientific result. Walltime prompts review, not an
 automatic kill or successful stopping decision. If an explicit operational
@@ -3011,11 +3044,29 @@ complex S and conditional dimension estimates, but no U, T or spins. For
 U*S^-1, the additional diagonal-U premise supplies a conditional decomposition
 for every possible vacuum anchor. Zero anchors and failed symmetry/unitarity checks remain
 unresolved diagnostics. Relative twist candidates do not determine a physical
-vacuum, anyon labels, chirality or the common phase of U. Top-level S/T remain
-unset. Establish the action direction: a transformed bra corresponds to the
+vacuum, anyon labels, chirality or the common phase of U. In this raw candidate
+record top-level S/T remain unset. Establish the action direction: a transformed bra corresponds to the
 inverse ket action. The honeycomb rotation route of
 [Zhu, Sheng and Haldane](https://arxiv.org/html/1305.2255) supplies one physical
 application of a generator word, not a generic interpretation of any rotation.
+
+The research agent can deliver a physically supported choice through the
+existing `analyze(modular_interpretations=[...])` interface. Each entry selects
+one retained `measurement` and `vacuum_column`, with a `reason` for its physical
+basis, action and vacuum convention. The frozen analysis retains the source
+binding, selected complex S, relative twists when measured, conditional
+S-derived dimensions and original source status. It performs no new state
+load, solve, target fit or projection repair. The raw measurement and all its
+branches remain unchanged. An unresolved vacuum can stay unselected; source
+failure or a diagnostic-only decomposition does not become qualified merely
+by selection. Direct S and three-cut S still deliver no twists or absolute T.
+
+Analysis and history readers check this selection against the original small
+measurement record at their existing evidence boundary. Target comparison
+keeps prior interpretations next to all raw branches and binds their original
+analyses; it neither chooses a vacuum from the target nor silently discards a
+conflicting physical interpretation. This is a physical assessment of finite
+evidence, not exact category verification or automatic scientific admission.
 
 For nonorthogonal MES, physical span leakage is the distance of the transformed
 columns from the original span, obtained through standard SVD. Report the

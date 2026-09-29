@@ -486,7 +486,7 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
         cuts = selected_regions(model, regions)
         ranks = [min(math.prod(dimensions[i] for i in cut["factor_indices"]),
                      model.dimension // math.prod(dimensions[i] for i in cut["factor_indices"]), n) for cut in cuts]
-        shapes = None
+        shapes, charge_blocks = None, False
         if coordinate_count is not None and sector is not None:
             from autotqft.realization.conserved_sectors import (
                 schmidt_dimensions, charge_table_size_bound, SCHMIDT_COUNT_CROSSOVER)
@@ -497,24 +497,35 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
                 raise ValueError('A supplied memory estimate must be a positive integer.')
             from autotqft.realization.dense_reference import ReferenceUnavailable
             try:
-                if charge_table_size_bound(dimensions, sector['charges']) <= SCHMIDT_COUNT_CROSSOVER:
+                counter_bound = charge_table_size_bound(dimensions, sector['charges'])
+                charge_blocks = True
+                if counter_bound <= SCHMIDT_COUNT_CROSSOVER:
                     shapes = [schmidt_dimensions(dimensions, sector, cut['factor_indices'], memory_bytes=memory_bytes)
                               for cut in cuts]
             except ReferenceUnavailable:
                 # Unsupported optional tightening preserves the conservative
                 # coordinate/rank bounds; it cannot veto the measurement.
-                shapes = None
+                shapes, charge_blocks = None, False
             if shapes:
                 if any(s['coefficient_elements'] != coordinate_count for s in shapes):
                     raise ValueError('Measurement coordinates differ from the complete selected charge sector.')
                 ranks = [s['schmidt_rank_upper_bound'] for s in shapes]
                 workspace += max(s['estimated_counter_peak_bytes'] for s in shapes)
         squares = max((s['schmidt_square_elements'] for s in shapes), default=0) if shapes else max(ranks, default=0)**2
+        if charge_blocks:
+            # coordinate_count is the complete selected diagonal-charge basis,
+            # including the parent coordinates of a momentum block. Each left
+            # charge fixes its right charge, so the rectangular Schmidt blocks
+            # together contain exactly n coefficients. This remains an upper
+            # bound when the support graph splits them further. Consequently
+            # sum min(left, right)**2 <= sum left*right = n, even when optional
+            # exact charge-table enumeration would be too costly.
+            squares = min(squares, n)
         # Total-parity signs/mask and one selected complex column. These are
         # released before Schmidt work; count them conservatively here too.
         workspace += 18*n + 16 * (4*n + 8*squares)
         if coordinate_count is not None:
-            elements = max(s['coefficient_elements'] for s in shapes) if shapes else max((min(n, math.prod(dimensions[i] for i in cut['factor_indices']))*
+            elements = n if charge_blocks else max((min(n, math.prod(dimensions[i] for i in cut['factor_indices']))*
                             min(n, model.dimension//math.prod(dimensions[i] for i in cut['factor_indices']))
                             for cut in cuts), default=0)
             workspace += 16*(q+12)*elements

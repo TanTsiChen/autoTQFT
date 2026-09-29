@@ -26,6 +26,7 @@ import { CANARY_TOOL } from './policy.js'
 import type {} from './policy.js'
 import type {} from './accounting.js'
 import type {} from './run-startup.js'
+import { WorkerError } from './worker.js'
 
 export const name = 'autotqft-run-surface'
 export const inject = ['agentDefaultModel', 'agents', 'sessions', 'tools', 'autotqftWorker', 'autotqftPolicy', 'autotqftAccounting', 'autotqftRunStartup']
@@ -212,6 +213,7 @@ export async function reviewNumericalJobs(
   // If a model ignores a due review, remind it at the declared cadence rather
   // than issuing consecutive inference turns against the same observation.
   const reminded = new Map<string, { token: string; at: number }>()
+  const refused = new Map<string, { reason: string; retryAt: number }>()
   let retryAt: number | null = null
   let failures = 0
   for (;;) {
@@ -232,7 +234,19 @@ export async function reviewNumericalJobs(
     // C remains a job tool; it does not gain a queue or scientific policy.
     for (const [key, job] of Object.entries(view.jobs)) {
       if (!job.computation_collected && temporarilyWaiting(job)) {
-        view.jobs[key] = await call('numerical-study.submit', job.job ? { job: job.job } : { experiment_id: key }) as typeof job
+        if (now() < (refused.get(key)?.retryAt ?? 0)) continue
+        try {
+          view.jobs[key] = await call('numerical-study.submit', job.job ? { job: job.job } : { experiment_id: key }) as typeof job
+          refused.delete(key)
+        } catch (error) {
+          if (!(error instanceof WorkerError) || !['invalid_request', 'unsupported', 'unresolved'].includes(error.data.class)) throw error
+          // A refused request remains refused. Other jobs still need attention,
+          // and retrying this same identity must not require successful inference.
+          refused.set(key, { reason: error.data.reason,
+            retryAt: now() + Math.max(30_000, job.review.interval_seconds * 1000) })
+        }
+      } else {
+        refused.delete(key)
       }
     }
     const pending = Object.entries(view.jobs).filter(([, job]) => !job.computation_collected)
@@ -242,18 +256,22 @@ export async function reviewNumericalJobs(
     for (const [key, job] of pending) {
       // Elapsed waiting or computation time merits review even without new
       // output. The same durable review clock covers every pending request.
-      const token = `${job.review.kind ?? job.last_observation.state}:${String(job.review.next_review_at)}`
+      const refusal = refused.get(key)
+      const kind = refusal ? 'submission_refused' : job.review.kind ?? job.last_observation.state
+      const token = refusal ? `${kind}:${refusal.reason}` : `${kind}:${String(job.review.next_review_at)}`
       const previous = reminded.get(key)
-      const at = Math.max((job.review.next_review_at ?? 0) * 1000, previous?.token === token ? previous.at : 0)
+      const at = Math.max(refusal ? 0 : (job.review.next_review_at ?? 0) * 1000, previous?.token === token ? previous.at : 0)
+      if (refusal) delay = Math.min(delay, Math.max(1, refusal.retryAt - now()))
       if (at <= now()) {
-        due.push(`${key} (${job.review.kind ?? job.last_observation.state})`)
+        due.push(`${key} (${kind})`)
         reminded.set(key, { token, at: now() + job.review.interval_seconds * 1000 })
       } else delay = Math.min(delay, at - now())
     }
     if (retryAt !== null) delay = Math.min(delay, Math.max(1, retryAt - now()))
     if ((due.length > 0 || retryAt !== null) && now() >= (retryAt ?? 0)) {
       const recovery = retryAt === null ? '' : 'The previous inference turn failed. Re-read retained job and evidence state before continuing; do not duplicate already accepted work. '
-      const outcome = await followup(`${recovery}Numerical job review is due: ${due.length ? due.join(', ') : pending.map(([key]) => key).join(', ')}. Review the study even if job state or output has not changed. Inspect relevant execution evidence, elapsed waiting/computation time, resource estimates and the remaining scientific questions. For PREPARED work, retain the request while reassessing requirements, priorities and useful independent work; this harness retries temporary resource waits. Revise memory_bytes only when cost evidence justifies it, preserving scientific settings. For running work, assess initialization, numerical progress and whether continued computation remains justified. Record the evidence, decision and next review interval for waiting or running jobs; use a short interval until numerical initialization is confirmed. For terminal jobs, collect and assess the original output. Scientific correctness and accuracy come first; elapsed time, estimate overruns or silence alone do not justify cancellation or a physical conclusion. Choose subsequent work or a supported stopping decision yourself.`)
+      const refusals = [...refused].map(([key, error]) => `${key}: ${error.reason}`).join('\n')
+      const outcome = await followup(`${recovery}Numerical job review is due: ${due.length ? due.join(', ') : pending.map(([key]) => key).join(', ')}. Review the study even if job state or output has not changed. Inspect relevant execution evidence, elapsed waiting/computation time, resource estimates and the remaining scientific questions. For PREPARED work, retain the request while reassessing requirements, priorities and useful independent work; this harness retries temporary resource waits. Revise memory_bytes only when cost evidence justifies it, preserving scientific settings. For running work, assess initialization, numerical progress and whether continued computation remains justified. Record the evidence, decision and next review interval for waiting or running jobs; use a short interval until numerical initialization is confirmed. For terminal jobs, collect and assess the original output. Scientific correctness and accuracy come first; elapsed time, estimate overruns or silence alone do not justify cancellation or a physical conclusion. Choose subsequent work or a supported stopping decision yourself.${refusals ? '\nAutomatic submission refusals (original jobs and execution checks are unchanged; these are operational issues, not scientific results):\n'+refusals : ''}`)
       if (outcome === 'interrupted') return
       if (outcome === 'failed') {
         const backoff = Math.min(300_000, 30_000 * 2 ** Math.min(failures++, 4))

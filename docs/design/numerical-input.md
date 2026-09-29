@@ -816,6 +816,12 @@ Other workers keep their whole-stage behavior. C acknowledges the completed
 stage boundary, including a successfully finished last stage; only the
 numerical result says whether an internal early return occurred. A subsequent
 experiment can use the saved MPS through the existing warm-start interface.
+If a single-stage driver dies before writing a terminal record, an explicit
+`cancel` can finish only after the backend, driver lock and recorded driver/stage
+processes establish that execution has stopped. C retains existing output as a
+cancelled attempt, never as successful numerical evidence. Unavailable polling,
+an unobserved stage or incomplete multi-stage process accounting leaves the
+attempt unresolved and reserved; absence alone never authorizes redispatch.
 Partial-iteration solver resume, changing live parameters, reboot recovery,
 PBS/Slurm adapters and scientific size/window decisions are not implemented by
 C. A new experiment has its own frozen numerical experiment and allocation; an uncertain status never creates one automatically. See the

@@ -2133,6 +2133,46 @@ census tool (small-block stabilizer elimination, exact finite solving, a Lie
 layer through rank 22). The F1 door is closed for every tested case, with the
 finite groups of the rank-22 gauging as the remaining unknown.
 
+## Session 48 (2026-09-29): the extension solve, unresolved
+
+Run `tqft-mult-48-20260929-211948`, 14 of 14 slots, exit 0; every execution
+under 900 s and 4 GiB. The brief asked for explicit F-symbols of the
+Z2-extensions E_p = C_p + M_p predicted by Grossman-Jordan-Snyder with
+Izumi's self-duality: p = 3 as the control (Ostrik's V) and the two
+trivial-Out Z5+5 sources. No complete presentation was obtained.
+
+- **p = 3, both orientations, both signs epsilon.** 345 of 2,100 unknown
+  coordinates derived directly (283 (C,C,M) blocks, 46 (C,M,g), 16 (M,g,h));
+  4,424 (C,C,C,M) pentagon entries and 690 pointed-right entries replayed
+  exactly; 1,755 coordinates remain. Target ring: rank 8, odd dimensions
+  sqrt 3 and (sqrt 3 + sqrt 7)/2, maximal multiplicity 3.
+- **p = 5, sources 1 and 2, both signs.** 1,883 of 11,158 coordinates per
+  sign (1,551 (C,C,M), 236 (C,M,C), 96 (M,C,C) pointed-right blocks); module
+  coherence and 7,532 pointed-right pentagon entries passed; 9,275 remain.
+  Target rings: rank 12, FP dimension 45 + 15 sqrt 5, odd dimensions sqrt 5
+  and (3 + sqrt 5)/2, maximal multiplicity 5. Source 0 (Out = Z2) was not
+  attempted.
+- **Where it stops.** The even block stays fixed; module injections use an
+  explicit kernel basis with positive unitary normalization; the invertibles
+  act on the right by character twists, which induces the Tambara-Yamagami
+  seed beta = chi^epsilon; the right-X tensorators and the odd-odd bases with
+  their residual gauge are unresolved. The affine elimination seeded by
+  Tambara-Yamagami data stopped at nonlinear systems (816,582 remaining-family
+  entries scanned per seed at p = 5); some seed and gauge branches gave scoped
+  contradictions that establish no global obstruction for either sign. No
+  H^3(Z2, C^x) torsor class was obtained. Partial coordinates live in the
+  tower K(r, t, sqrt p) with r^2 = D and t^2 = d, degree bound 32, not a
+  minimal field. The final consolidation execution failed a 32 KB output
+  assertion, so the earlier per-execution reports are the retained evidence
+  (`extension-module-blocks/v0001/experiments/0001` to `0004`,
+  `extension-right-pointed/v0001/experiments/0001`,
+  `extension-affine-bootstrap/v0001` and `v0002`).
+
+The extension route is parked with its partial recouplings and solver
+diagnostics; a second attempt needs a different parametrization of the
+odd-odd blocks (for example through the Z2-de-equivariantization relation or
+a conformal-embedding realization for p = 3) rather than more elimination.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

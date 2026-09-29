@@ -2718,6 +2718,69 @@ enumeration and Gram forcing only, since a recoupling validation would carry
 23.8 billion F coordinates. Physically, this Morita class cannot remove its
 vertex registers.
 
+## Session 60 (2026-09-30): the concentration law, refuted at E21, E6 and E8
+
+Run `tqft-mult-60-20260930-022757`, twelve executions, exit 0; largest
+execution 30 s (the level-28 modular checks, which hit the operating guard
+once and were resumed from a checkpoint) and 3.6 GB peak; no F constructed.
+A wild guess with its prediction fixed before the decisive computation. The
+guess (the concentration law): within one Morita class the global dimension
+is fixed, so a member of lower rank has larger objects and more channels per
+triple; vertex registers are concentrated channels, hence the maximal fusion
+multiplicity should be non-increasing in the rank, the register floor should
+sit at a Lagrangian vector of maximal rank sum, and an exceptional vector of
+rank sum below rank B should never lower the register. Every campaign case
+up to session 58 was consistent (Z4+4: 5 -> 4, 8 -> 1; Z9+9: 10 -> 9,
+18 -> 1; E9: 8 -> 6, 9 -> 5).
+
+- **E21, conditional on the A2 generator and the Z3 resolution.** B21 =
+  SU(3)_21/Z3 (28 free triality-zero orbits plus the resolved (7,7)): rank
+  31, N_max 17, field Q(zeta_24) of degree 8 (not the naive degree 32);
+  unitarity, S^2, the modular relation, the dimension character, 923,521
+  associativity entries and 29,791 Verlinde coefficients with zero residual.
+  The rank-961 double, enumerated on its 109 twist-one coordinates (2,352
+  exact rows, affine dimension 11, no 961 x 961 cyclotomic S built): exactly
+  13 necessary vectors, twelve graph-type of rank sum 31 and one non-graph
+  vector of rank sum 32 with diagonal overlap 8, the descended (E7)_1 vacuum
+  A = [(0,0)] + [(4,4)] + [(6,6)] + [(10,10)] (connected, twist-free,
+  dim(A)^2 = dim B21 / 2, local modules the pointed rank-2 (E7)_1 with twist
+  -i). **Prediction recorded before forcing: 32 > 31, so the law predicts
+  partner N_max <= 17.** Result: eight right modules (dimensions 1, a, b, c
+  each twice in w = 2 cos(pi/12), N_max 3), and the A-A-bimodule ring fully
+  forced with 32 simples and two invertibles, 1,048,576 associativity and
+  923,521 Gram entries passing, an independent diagonal-Z2 quotient matching
+  all 32^3 coefficients: **N_max = 18**, visibly 3 x 3 + 3 x 3. The
+  conditional floor of the multiplicity-17 bulk is 17, attained at rank 31,
+  while its unique maximal-rank vector forces 18.
+- **SU(2) calibration (A1 generator hypothesis).** The E6 partner of
+  SU(2)_10 has 6 right modules and 12 bimodule simples with N_max 2 against
+  the bulk's (11, 1); the E8 partner of SU(2)_28 has 8 right modules and 32
+  bimodule simples with N_max 8 against (29, 1); both violate the law. The
+  D-type vector at level 4m has rank sum 4m + 4 against the diagonal 4m + 1
+  and 2m + 2 right modules.
+- **PROVED-bulk controls (no hypothesis).** Z(Z4+4): (5, 4), (8, 1);
+  Z(Z9+9): (10, 9), (18, 1); Z(C_0): (4, 1) unique; the folded bulk
+  Z(H) x D(Z3): (10, 9) twice, (12, 2) twice, (18, 1) four times; E9
+  (conditional): (8, 6), (9, 5). No violation among the proved controls. Two
+  scope corrections: session 55 proves the Z9+9 / D9 pair and floor 1 but
+  not an exhaustive binding of the Evans-Gannon chart to the tube algebra;
+  and the SU(3)_5^ad double of session 57 is not graph-only, its vectors
+  being (7, 2) twice and (8, 2) once.
+
+Verdict: the concentration law is false in three independent cases; rank
+controls neither the peak multiplicity nor the floor, and maximal-rank-only
+screening for register-free partners is unsound. Channel overlap and
+quotient identifications can raise the register while the rank grows. The
+narrower assertion that lower-rank exceptional vectors never lower registers
+is untested by a counterexample and stays open. What survives as the search
+method: certify an intrinsic register by auditing every necessary vector
+with Gram forcing, never by rank; the reverse moves D9 -> Z9+9 and
+D' -> Z4+4 remain constructions of high multiplicity, but a rank drop is not
+what makes them work. Sharpest next test named by the session: owner-level
+transport of the SU(2)_10 / E6 algebra with an N/F verification of the E6
+dual (17,763 non-unit F, 1,422,161 pentagon entries). Durable report:
+`e-twenty-one-independent-audit` v2, report v0002/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

@@ -514,7 +514,14 @@ A2 generator data, the double of the rank-9 multiplicity-5 category
 SU(3)_9/Z3 has 49 Lagrangian vectors, 48 graph-type and one from the E9
 conformal embedding whose forced rank-8 partner has multiplicity 6, so the
 register floor of that bulk is 5 and the exceptional quantum subgroup raises
-rather than lowers the register. Session 56 (line 2) built the 18-label register-free model of the
+rather than lowers the register. Session 60 (line 1) tested the concentration law, that
+fusion multiplicity is non-increasing in rank within a Morita class, with
+the prediction fixed before the computation: it is refuted by the E21
+partner of SU(3)_21/Z3 (rank 32 against 31, multiplicity 18 against 17,
+conditional floor 17) and by the E6 and E8 partners of SU(2)_10 and
+SU(2)_28 (ranks 12 and 32, multiplicities 2 and 8), so rank-based screening
+for register-free partners is unsound and only a full Gram audit of every
+Lagrangian vector certifies an intrinsic register. Session 56 (line 2) built the 18-label register-free model of the
 Z9+9 partner up to its plaquette algebra and pointed sector (theta 405, tube
 1,539, centre 108; 324 loop identities; nine currents forming the cyclic Z9
 acting freely, which distinguishes this bulk from the folded stack) and

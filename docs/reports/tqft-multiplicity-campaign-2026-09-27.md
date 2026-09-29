@@ -2217,9 +2217,13 @@ v = sqrt(6 + 6 s).
   `nine-register-bulk-audit/v0001/experiments/0001`).** Theta-graph state
   count 189, tube algebra dimension 423, central commutator rank 81 on 189
   diagonal variables, centre dimension 108 = 9 (9 + 3), as Evans-Gannon's
-  rank formula predicts. The measured centre fusion maxima are 1, 2, 2 at
-  m = 2, 3, 4 and unmeasured at m = 9; the proposer's tentative bound
-  max N_{Z(C)} <= ceil(m/2) predicts 5 there, the sharp test for session 50.
+  rank formula predicts. The centre fusion maxima carried in the brief were
+  1, 2, 2 at m = 2, 3, 4 and unmeasured at m = 9; the proposer's tentative
+  bound max N_{Z(C)} <= ceil(m/2) predicts 5 there, the sharp test for
+  session 50. (Correction, 2026-09-30: the m = 2 entry was an unmeasured
+  operator-side value; session 61's exact Verlinde audit of the session-29
+  centre gives 2, six coefficient-2 entries among 1,000, in agreement with
+  Hong-Rowell-Wang arXiv:0710.5761 Section 2. The sequence is 2, 2, 2, 2.)
 
 The proposer's assessment, which the operator shares: the existence theorems
 are known; the contribution is an executable, measured route to explicit
@@ -2479,7 +2483,8 @@ two loose ends of sessions 51 and 53 on the small side of the Morita moves.
   coefficients 447 vanish, 1,241 equal 1 and 40 equal 2: **maximum 2**. The
   known ribbon equivalence Z((Z3 x Z3) + 9) = Z(H) x D(Z3) (GSY Corollary 6.6)
   transfers this to the fold: the centre fusion maximum at m = 9 is 2, the
-  sequence is m = 2, 3, 4, 9 -> 1, 2, 2, 2, and all 108 dimensions and twists of
+  sequence is m = 2, 3, 4, 9 -> 1, 2, 2, 2 as the brief carried it (the m = 2
+  entry is corrected to 2 by session 61), and all 108 dimensions and twists of
   session 51 are the nine-current products of this rank-12 inventory (PASSED).
   This is the exact measurement session 51 could not reach on the folded tube
   algebra, obtained where it is cheap.

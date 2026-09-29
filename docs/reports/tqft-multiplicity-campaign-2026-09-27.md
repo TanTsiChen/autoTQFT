@@ -1760,11 +1760,30 @@ and `#print axioms`.
   the exact Python check. A third gpt-6-astra review (read-only, complete)
   found no Lean issue in the four even-parity modules, classified every new
   field (literature input, consequence, or convention) and led to these
-  wording corrections and to reclassified field docstrings. `MomentBound.lean` (main workflow): the weights are
+  wording corrections and to reclassified field docstrings.
+  `MomentBound.lean` (main workflow): the weights are
   quarter squares of integers and the twists have modulus one, so the first
   moment gives the necessary condition (k/2)|2d - kappa + k| <= W, the
   triangle-inequality certificate. Twenty-three modules; 275 audited
   declarations (272 on the three standard axioms, three on fewer).
+
+- **Tenth round (same day).** `SharpForm.lean` (main workflow): Theorem 3.19
+  as a conditional Lean theorem. For a rank-one extension with kappa = N k
+  the budget fails iff k >= 3, and with N | kappa it holds iff kappa <= 2N
+  (from `rankOne_budget_iff` and 1 <= rank K <= N). `conjecture_iff_sharp`
+  carries Dong-Schopieray Lemma 4.3 as a named hypothesis and shows the
+  budget conjecture equivalent to the sharp bound kappa <= 2N for every
+  categorifiable rank-one extension with irrational d_X; the half from the
+  sharp bound to the conjecture needs no divisibility. `dimS_not_rational`
+  transfers irrationality from the FP dimension to the spherical dimension,
+  the hypothesis of the even-parity bridge. `EvenBudget.lean` composes the
+  chain for violators: irrational spherical dimension, the moment identities
+  and the first-moment bound for every supplied interface, and emptiness of
+  the interface for a realization in which the bound fails. A fourth
+  gpt-6-astra read-only review found no Lean issue in SharpForm and
+  EvenBudget and confirmed hDS as an honest rendering of DS Lemma 4.3.
+  Twenty-five modules; 288 audited
+  declarations (285 on the three standard axioms, three on fewer).
 
 
 ## The multiplicity budget conjecture (2026-09-28)

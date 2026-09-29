@@ -33,13 +33,13 @@ namespace FPDim
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {R : FusionRingData ι} (F : FPDim R)
 
 /-- **Theorem 3.9, repackaged.** A violator has a distinguished maximizer `X` that is a
-rank-one extension in the sense of `IsRankOneExtension`, and its parameters satisfy
-`2 N + 1 ≤ κ`. The bound follows from the threshold `3 FPdim K - (rank R - 1) + 1 ≤ M`
+rank-one extension in the sense of `IsRankOneExtension`, its parameters satisfy
+`2 N + 1 ≤ κ`, and its FP dimension `d_X` is irrational. The bound follows from the threshold `3 FPdim K - (rank R - 1) + 1 ≤ M`
 of `violation_structure` and `rank R - 1 = rank K ≤ FPdim K = N` (every `d_c ≥ 1`). -/
 theorem violation_isRankOneExtension (hviol : ¬ MultiplicityBudget R F) :
     ∃ X, R.IsRankOneExtension X ∧ R.N X X X = R.maxMult ∧
-      2 * R.rankOneN X + 1 ≤ R.rankOneKappa X := by
-  obtain ⟨X, -, hmax, hM3, -, hsq, -, hcX, -, hthr, -, -⟩ := F.violation_structure hviol
+      2 * R.rankOneN X + 1 ≤ R.rankOneKappa X ∧ Irrational (F.d X) := by
+  obtain ⟨X, -, hmax, hM3, -, hsq, -, hcX, -, hthr, hirr, -⟩ := F.violation_structure hviol
   have hXu : X ≠ R.unit := by
     rintro rfl
     rw [R.N_unit_unit_unit] at hmax
@@ -50,7 +50,7 @@ theorem violation_isRankOneExtension (hviol : ¬ MultiplicityBudget R F) :
         have hce := hcX c e hc
         rw [ite_eq_right he] at hce
         exact_mod_cast hce }
-  refine ⟨X, h, hmax, ?_⟩
+  refine ⟨X, h, hmax, ?_, hirr⟩
   have hN : ((R.rankOneN X : ℕ) : ℝ) = ∑ c ∈ univ.erase X, F.d c ^ 2 := by
     rw [FusionRingData.rankOneN]
     push_cast
@@ -93,7 +93,7 @@ theorem no_centreData_of_violation (E : SphericalRealization R) (F : FPDim R)
     ∃ X, R.IsRankOneExtension X ∧ R.N X X X = R.maxMult ∧
       R.rankOneN X < R.rankOneKappa X ∧
       (Odd (R.rankOneN X) → Odd (R.rankOneKappa X) → IsEmpty (CentreData E X)) := by
-  obtain ⟨X, h, hmax, hle⟩ := F.violation_isRankOneExtension hviol
+  obtain ⟨X, h, hmax, hle, -⟩ := F.violation_isRankOneExtension hviol
   refine ⟨X, h, hmax, by omega, fun hN hκ => ⟨fun D => ?_⟩⟩
   have := D.kappa_eq_N h hN hκ
   omega

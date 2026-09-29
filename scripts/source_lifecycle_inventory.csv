@@ -397,6 +397,7 @@ prototype/lean_budget/CyclotomicTrace.lean,claim-scoped
 prototype/lean_budget/CyclotomicTwo.lean,claim-scoped
 prototype/lean_budget/DimNeZero.lean,claim-scoped
 prototype/lean_budget/EvenBridge.lean,claim-scoped
+prototype/lean_budget/EvenBudget.lean,claim-scoped
 prototype/lean_budget/FPDimExists.lean,claim-scoped
 prototype/lean_budget/FibonacciIndicator.lean,claim-scoped
 prototype/lean_budget/FusionSubring.lean,claim-scoped
@@ -409,6 +410,7 @@ prototype/lean_budget/PerronFrobenius.lean,claim-scoped
 prototype/lean_budget/Pivotal.lean,claim-scoped
 prototype/lean_budget/RankOneAbsorption.lean,claim-scoped
 prototype/lean_budget/RankOneSpherical.lean,claim-scoped
+prototype/lean_budget/SharpForm.lean,claim-scoped
 prototype/lean_budget/SphericalBridge.lean,claim-scoped
 prototype/lean_budget/SphericalBudget.lean,claim-scoped
 prototype/lean_budget/SphericalRealization.lean,claim-scoped

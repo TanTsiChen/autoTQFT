@@ -2093,6 +2093,46 @@ with complete excitation data at m = 2, 3 and 4. The proposer's own
 assessment: the explicit exact m = 4 model and certificate are the
 contribution; the modular data and the identification are known.
 
+## Session 45 (2026-09-29): soft symmetries of non-group-theoretical categories
+
+Run `tqft-mult-45-20260929-201728`, 12 of 12 slots, exit 0. The brief
+escalated deck-F card F1: does any campaign multiplicity category that is
+neither group-theoretical nor covered by Edie-Michell's planar-algebra
+results carry a nontrivial soft (braided) autoequivalence, that is an
+invisible holonomy acting only on multiplicity spaces (Davydov
+arXiv:1312.7466; Kobayashi-Barkeshli arXiv:2501.03314)? Four regenerated
+parents received owner PROVED receipts (the reversed A1_16 local-module
+category, both Ising^2/Z2 torsors, the twisted A4 doubles); the symmetry
+computations are exact research reports. Format below: (fusion-level soft
+group, braided soft group); Lie-algebra quotient dimension; field; F/R
+equation counts.
+
+| Case | Result |
+|---|---|
+| Vec(V4) | (Z2, -); 0; Q; 27/0: the expected H^2(V4, C^x), positive control |
+| D(V4) | (order 64, trivial); 0; Q; 3,375/225: braided trivial as Davydov predicts |
+| Rep(A4) | (Z2, trivial); 0; Q(zeta_12); 123/15: diag(-i, i) on the repeated 3 x 3 -> 3 channel is a nonnatural tensor autoequivalence that fails the braiding; Out_cl(A4) = 1 governs only the braided part |
+| D(A4) | (open, trivial); 0; Q(zeta_12); 62,317/539: braided triviality from computed Out_2cl(A4) and the Bogomolov kernel |
+| Z2+2 | (trivial, -); 0; 66/0: agrees with Edie-Michell |
+| C3+3, both orientations | (trivial, -); 0; 263/0 each: small-block elimination forces U = tI with t^2 = 1, both signs natural; a presentation-specific certificate |
+| reversed A1_16 local modules (s07) | (trivial, trivial); 0; Q(zeta_72); 5,525/97; identification with SU(3)_6/Z3 conditional |
+| Ising^2/Z2 torsors (s04), both | (Z2, trivial); 0; Q(zeta_32); 17,276/371 each: the grading sign u_ab^c = (-1)^{g_1(a) g_2(b)} fixes all F, violates 96 R entries, is nonnatural at i07 x i11 -> i13; dimensions include 2 sqrt 2, so not group-theoretical |
+| rank-22 A1_3^2/Z2 torsors (s03), both | (open, open); 0; Q(zeta_80), reduction mod 8081; 183,725/1,217: Lie minor rank 1,196 against natural dimension 21; finite groups not computed |
+| A4 inflation torsors k = 1, 2 | (open, trivial); 0; Q(zeta_36); 62,317/539 each: conditional on the declared DPR/Lagrangian reduction |
+| Z(C3+3) (s19, emitted) | NOT REACHED |
+
+No nontrivial braided soft symmetry was found, so no gauging, isotope
+candidate or SPT-decorated lattice model followed. The tensor-level Z2's on
+Rep(A4) and the Ising^2/Z2 torsors are grading-induced and break the braiding;
+they are not the object sought. For the unreached case the literature
+decides: BrPic(C3+3) = Z2 (Grossman-Jordan-Snyder, Remark 4.11), and since
+Z(C3+3) has the modular data of G2_3 x E6_1^rev the nontrivial braided
+autoequivalence is inversion on the pointed Z3 factor, which permutes simple
+currents and is therefore not soft. The executable gain is a soft-symmetry
+census tool (small-block stabilizer elimination, exact finite solving, a Lie
+layer through rank 22). The F1 door is closed for every tested case, with the
+finite groups of the rank-22 gauging as the remaining unknown.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

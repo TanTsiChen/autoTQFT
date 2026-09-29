@@ -1670,10 +1670,11 @@ node integrations/dsh/packages/bundle/lib/launch.js --mode web --port 3081 --pro
 Dispatched roles run `launch.js` in their own tmux sessions
 (`autotqft-<program>-<stamp>-NNNN`, windows `compute` and `progress`) with the
 operator launch's route, model and effort, under
-`<run root>/operator/runs/`. Set `AUTOTQFT_NUMERICAL_POOL` and
-`AUTOTQFT_JOB_MEMORY_BYTES` (optionally `AUTOTQFT_JOB_THREADS`,
-`AUTOTQFT_JOB_REVIEW_SECONDS`) so numerical dispatches connect to the shared
-pool. The inventory reads current formats only; older run roots are listed as
+`<run root>/operator/runs/`. Set `AUTOTQFT_NUMERICAL_POOL` so numerical
+dispatches connect to the shared pool. Optional `AUTOTQFT_JOB_MEMORY_BYTES`
+and `AUTOTQFT_JOB_THREADS` supply explicit per-job ceilings; omission leaves
+those ceilings absent. `AUTOTQFT_JOB_REVIEW_SECONDS` sets the review interval.
+The inventory reads current formats only; older run roots are listed as
 `unreadable`. See the [operator guide](../integrations/dsh/docs/OPERATOR_GUIDE.md#24-the-operator-surface).
 
 ### Category-program handoff

@@ -2612,6 +2612,37 @@ time.sleep(60)
                 self.assertEqual(allocation['memory_bytes'], ceiling)
                 self.assertIsNone(allocation['threads'])
 
+    def test_cli_preserves_optional_connection_limits(self):
+        from contextlib import redirect_stdout
+        import io
+        import sys
+        task = self.root / 'cli-task'
+        numerical.prepare_task(self.source, task, POLICY)
+        original = numerical.task_inputs(task)
+        base = ['numerical-jobs', '--task', str(task), '--pool', str(self.pool.root)]
+        host = {'threads': 2, 'available_memory_bytes': 1024*MIB, 'observed_at': 1.0}
+        for ordinal, (threads, memory) in enumerate(((None, None), (1, None), (None, 256*MIB), (1, 256*MIB))):
+            with self.subTest(threads=threads, memory=memory):
+                flags = ([] if threads is None else ['--threads', str(threads)])
+                flags += ([] if memory is None else ['--memory-bytes', str(memory)])
+                output = io.StringIO()
+                with patch.object(sys, 'argv', base+flags+['--preview']), redirect_stdout(output), \
+                        patch.object(execution, 'host_headroom', return_value=host):
+                    jobs.main()
+                preview = json.loads(output.getvalue())
+                self.assertEqual(preview['policy'], POLICY)
+                self.assertEqual(preview['allocation'], {'threads': threads, 'memory_bytes': memory, 'wall_seconds': None})
+                receipt = self.root / ('cli-receipt-%d.json' % ordinal)
+                with patch.object(sys, 'argv', base+flags+['--output', str(receipt)]), redirect_stdout(io.StringIO()):
+                    jobs.main()
+                connected = json.loads(receipt.read_bytes())
+                self.assertEqual(connected['allocation']['threads'], threads)
+                self.assertEqual(connected['allocation']['memory_bytes'], memory)
+                self.assertEqual(connected['input_bindings'], preview['input_bindings'])
+                self.assertEqual(connected['jobs'], {})
+        self.assertEqual(numerical.task_inputs(task), original)
+        self.assertEqual(list((self.pool.root / 'jobs').iterdir()), [])
+
     def test_preview_cannot_silently_reduce_an_explicit_allocation(self):
         task = self.root / 'requested-task'
         numerical.prepare_task(self.source, task, POLICY)

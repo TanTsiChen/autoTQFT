@@ -225,6 +225,29 @@ class SessionTest(unittest.TestCase):
         rows = {r["name"]: r for r in self.session.rows()}
         self.assertEqual(rows[task.name]["kind"], "numerical_task")
 
+    def test_numerical_pool_connection_keeps_caller_ceilings_optional(self):
+        from autotqft.realization.numerical_execution import LocalExecution
+        pool = LocalExecution.create(self.root / 'pool', threads=2, memory_bytes=512*2**20)
+        check = self.check_run('pool-check')
+        policy_path = self.root / 'policies' / 'tiny.json'
+        original = policy_path.read_bytes()
+        for ordinal, (memory, threads) in enumerate((('', ''), ('', '1'), (str(256*2**20), ''), (str(256*2**20), '1'))):
+            with self.subTest(memory=memory, threads=threads):
+                session = OP.Session(self.root / ('capacity-%d' % ordinal), [self.fixture],
+                    policies=self.root / 'policies', settings={
+                        **self.session.settings, 'pool': str(pool.root), 'memory_bytes': memory, 'threads': threads})
+                prepared = session.prepare({
+                    'transition': 'numerical_initial', 'proposal_run': str(self.fixture / 'proposal'),
+                    'revision': 'r0001', 'category_root': str(self.fixture / 'proposal-input'),
+                    'checks': [str(check)], 'policy': 'tiny.json'})
+                receipt = json.loads(Path(prepared['execution_receipt']).read_bytes())
+                self.assertEqual(receipt['allocation']['memory_bytes'], int(memory) if memory else None)
+                self.assertEqual(receipt['allocation']['threads'], int(threads) if threads else None)
+                self.assertEqual(receipt['jobs'], {})
+                self.assertEqual(json.loads((Path(prepared['task']) / 'policy.json').read_bytes()), json.loads(original))
+        self.assertEqual(policy_path.read_bytes(), original)
+        self.assertEqual(list((pool.root / 'jobs').iterdir()), [])
+
     def test_tmux_spawn_assembles_a_quoted_shell_command_without_model_text(self):
         plan = {"program": "proposal-check", "run_root": os.fspath(self.root / "runs/0001-proposal-check"),
                 "argv": ["node", "launch.js", "--program", "proposal-check", "--check-task", "/t/x y"],

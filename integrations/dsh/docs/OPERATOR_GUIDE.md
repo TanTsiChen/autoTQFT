@@ -203,9 +203,11 @@ of `worker/ledger.json`. The approval itself is in the dsh session log. No run
 manifest is written for the operator session.
 
 Numerical dispatches connect to the shared local pool when
-`AUTOTQFT_NUMERICAL_POOL` and `AUTOTQFT_JOB_MEMORY_BYTES` are set (optional
-`AUTOTQFT_JOB_THREADS`, `AUTOTQFT_JOB_REVIEW_SECONDS`); the receipt is written
-next to the prepared task and passed as `AUTOTQFT_NUMERICAL_EXECUTION`.
+`AUTOTQFT_NUMERICAL_POOL` is set. Optional `AUTOTQFT_JOB_MEMORY_BYTES` and
+`AUTOTQFT_JOB_THREADS` supply explicit per-job ceilings; omission preserves
+their absence. `AUTOTQFT_JOB_REVIEW_SECONDS` sets the review interval. The
+receipt is written next to the prepared task and passed as
+`AUTOTQFT_NUMERICAL_EXECUTION`.
 Without a pool the numerical role runs its in-process dense pilots only.
 
 ## 3. Accounted runs (`--mode run`)
@@ -398,7 +400,7 @@ Exit code 0 means every program passed.
 | `AUTOTQFT_METHOD_EXECUTION` | category research launch owner; local environment | Optional JSON with `backends`, `seconds`, `memory_bytes`, `output_bytes`; explicit Python/Julia execution allocation. No shared diagnostic default, source-writing, network or child-process expansion. Destination reuse needs its own grant. |
 | `AUTOTQFT_IDENTITY_WALL_SECONDS` | operator (`--identity-budget`) | declared identity wall budget |
 | `AUTOTQFT_OPERATOR_ROOTS`, `AUTOTQFT_OPERATOR_BRIEFS`, `AUTOTQFT_OPERATOR_POLICIES` | operator (`--operator-roots`, `--operator-briefs`, `--operator-policies`) | colon-separated directories the operator surface scans; optional brief and numerical-policy catalogues |
-| `AUTOTQFT_NUMERICAL_POOL`, `AUTOTQFT_JOB_THREADS`, `AUTOTQFT_JOB_MEMORY_BYTES`, `AUTOTQFT_JOB_REVIEW_SECONDS` | env.local / shell | shared local numerical pool and per-job allocation the operator passes to `numerical_jobs.prepare` for numerical dispatches |
+| `AUTOTQFT_NUMERICAL_POOL`, `AUTOTQFT_JOB_THREADS`, `AUTOTQFT_JOB_MEMORY_BYTES`, `AUTOTQFT_JOB_REVIEW_SECONDS` | env.local / shell | shared local numerical pool, optional per-job ceilings and review interval passed to `numerical_jobs.prepare` |
 | `AUTOTQFT_CHECKOUT`, `AUTOTQFT_RUN_ROOT`, `AUTOTQFT_PROGRAM`, `AUTOTQFT_DSH_PROFILE`, `AUTOTQFT_WORKSPACE`, `AUTOTQFT_POLICY_MODE`, `AUTOTQFT_TMUX_SESSION` | launcher | consumed by the bundle patches and the worker |
 | `DSH_HOME`, `DSH_TELEMETRY_DISABLED=1` | launcher | per-run harness home under the run root; telemetry off |
 

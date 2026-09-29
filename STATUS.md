@@ -830,6 +830,13 @@ comparison and periodic-review increments while retaining this lifecycle.
 Scientific release remains open: independent TEE follow-through, physically
 calibrated modular delivery, useful actual-agent decisions and the fresh
 common-head six-case acceptance retain their explicit obligations.
+The [finite modular interpretation increment](docs/reports/numerical-finite-interpretation-2026-09-29.md)
+now delivers physically selected S/relative twists through the existing
+analysis, history and comparison owners. All 289 affected tests, fourteen
+final reader controls and the original physical-reference/public-reader
+controls pass. The prior candidate matrices and quality limits remain intact.
+Actual general-agent entropy follow-through and the six-case acceptance remain
+unqualified; this result does not close the numerical release.
 
 Complete public category outputs, optional N-derived construction context and
 separately checked physical interpretation reach the lattice proposer. The

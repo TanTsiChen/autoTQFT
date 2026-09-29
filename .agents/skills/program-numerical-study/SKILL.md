@@ -832,7 +832,10 @@ need a fresh context with the complete original history and explicit research
 inputs. Distinguish hypothesis-conditioned interpretations from numerical
 facts. Frozen evidence goes to a separate comparison that retains the original
 target and exploratory alternatives. The analysis
-changes no numerical quality or coverage and admits no phase or database record.
+changes no numerical quality or coverage and admits no database record. It
+should give the strongest useful finite-system physical assessment supported
+by the evidence; it need not withhold that assessment merely because it is not
+an exact categorical verification or a thermodynamic proof.
 Explain the screening decision and its evidence. When the candidate warrants
 topological extraction, give a quantity-by-quantity account of ground
 multiplicity, TEE/entropy-derived total dimension, individual dimensions, S and
@@ -846,3 +849,15 @@ count dimensions inferred from S as independent TEE. If earlier screening
 justifies stopping, state that shared reason without performing an unnecessary
 topological measurement bundle. This uses the existing analysis fields and
 does not assign an automatic phase verdict.
+
+When physical evidence identifies a vacuum convention for an extracted modular
+measurement, supply `modular_interpretations` to `analyze`: each entry names
+`measurement`, its zero-based `vacuum_column`, and a `reason` explaining the
+physical basis, action and vacuum identification. The tool delivers that
+measurement's complex S, available relative twists and S-derived dimensions
+in the frozen analysis. It neither refits the matrix nor upgrades its original
+quality. Historical measurement IDs are accepted without reloading states.
+Leave an unresolved vacuum unselected and explain the remaining alternatives;
+do not choose by resemblance to an expected category. A direct S or three-cut
+S measurement supplies no relative T. Raw candidate records keep all branches
+and their diagnostics even when the analysis supports a particular branch.

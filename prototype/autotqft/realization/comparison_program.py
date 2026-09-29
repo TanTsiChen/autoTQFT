@@ -474,6 +474,7 @@ def compare_quantity(params, session):
     history = read_numerical({'resource': 'inputs/history.json'}) if 'inputs/history.json' in mapping else None
     size_refs = list(session.index['numerical'].get('size_analyses', []))
     measurement_refs = list(session.index['numerical'].get('measurements', []))
+    analysis_refs = [session.index['numerical']['analysis']]
     for ordinal, old in enumerate(history['studies'] if history else [], 1):
         prefix = 'history/s%04d/' % ordinal
         for ref in old['runs']:
@@ -487,6 +488,7 @@ def compare_quantity(params, session):
                    ('model', 'arrays', 'summary', 'prefixes') if record.get(field)}})
         size_refs.extend(experiment_reference(prefix, ref) for ref in old.get('size_analyses', []))
         measurement_refs.extend(experiment_reference(prefix, ref) for ref in old.get('measurements', []))
+        analysis_refs.append(experiment_reference(prefix, old['analysis']))
     predicted = json.loads(session.resources[prediction])
     category = json.loads(session.resources["inputs/category.json"])
     if (not predicted.get("complete_presentation_reference") or not predicted.get("retained_result_reference")):
@@ -583,6 +585,18 @@ def compare_quantity(params, session):
                         for i, row in enumerate(sources) for k in ('model', 'arrays', 'summary', 'prefixes') if k in row}
     else:
         raise ValueError("Select an original prefix catalogue, size analysis or bound TEE/modular measurement from this study.")
+    if params['quantity'] == 'modular_data':
+        # Physical interpretations were made before this target-aware context.
+        # Retain every recorded selection without using the target to replace
+        # it or suppress the original alternative vacuum branches.
+        result['numerical_interpretations'] = []
+        for ref in analysis_refs:
+            for interpretation in read_numerical(ref).get('modular_interpretations', []):
+                measured = experiment_reference(ref['resource'], interpretation['measurement'])
+                if 'inputs/'+mapping[measured['resource']]['name'] == observation:
+                    result['numerical_interpretations'].append({**deepcopy(interpretation),
+                        'measurement': measured, 'analysis': deepcopy(ref)})
+                    dependencies['interpretation:'+ref['resource']] = ref
     result.update(request=deepcopy(params),
         observation={"resource": observation, **binding(session.resources[observation])},
         prediction={"resource": prediction, **binding(session.resources[prediction])},

@@ -671,10 +671,43 @@ class NumericalProgramTest(unittest.TestCase):
             np.testing.assert_allclose(obs.matrix_from_record(candidate['common_action_phase']), [[-1.]], atol=1e-12)
             self.assertNotIn('relative_twist', candidate)
             self.assertNotIn('U', candidate)
-        self.call('analyze', observations='Measurement dependencies and phases retained.',
-                  limitations='One-state protocol test, not modular physics.', next_questions='Physical finite-model qualification.')
+        analysis = {'observations': 'Measurement dependencies and phases retained.',
+                    'limitations': 'One-state protocol test, not modular physics.',
+                    'next_questions': 'Physical finite-model qualification.'}
+        selected = {'measurement': generator['resource'], 'vacuum_column': 0,
+                    'reason': 'The one-dimensional control has one column; no physical phase claim.'}
+        for invalid in ([{**selected, 'measurement': two['resource']}],
+                        [{**selected, 'measurement': mapping['resource']}],
+                        [{**selected, 'vacuum_column': 2}], [selected, selected]):
+            with self.assertRaises(WorkerRefused):
+                self.call('analyze', **analysis, modular_interpretations=invalid)
+            self.assertFalse(session.frozen)
+        original = session.resources[generator['resource']]
+        self.call('analyze', **analysis, modular_interpretations=[selected,
+            {**selected, 'measurement': direct['resource']}])
+        interpreted = json.loads(session.resources['analysis.json'])['modular_interpretations']
+        np.testing.assert_allclose(obs.matrix_from_record(interpreted[0]['S']), [[1.]], atol=1e-12)
+        np.testing.assert_allclose(obs.matrix_from_record(interpreted[0]['relative_twist']), [[1.]], atol=1e-12)
+        self.assertIsNone(interpreted[1]['relative_twist'])
+        self.assertEqual(session.resources[generator['resource']], original)
         self.worker.checkpoint()
         self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 9)
+        from autotqft.realization.study_handoff import blind_history
+        history = blind_history(reopen_numerical(self.worker.run_root, session.document), session.document)
+        old = history['studies'][0]
+        changed = json.loads(old['files']['analysis.json'])
+        changed['modular_interpretations'][0]['scope'] = 'Original finite interpretation; source defects remain.'
+        changed['modular_interpretations'][0]['dimensions']['scope'] = 'Original ratios, not independent entropy.'
+        raw = numerical.encoded(changed)
+        old['files']['analysis.json'] = raw.decode()
+        old['analysis'].update(numerical.binding(raw))
+        numerical.validate_history(history, session.document)
+        changed['modular_interpretations'][0]['S'] = obs.matrix_record(np.array([[-1.]]))
+        raw = numerical.encoded(changed)
+        old['files']['analysis.json'] = raw.decode()
+        old['analysis'].update(numerical.binding(raw))
+        with self.assertRaisesRegex(ValueError, 'changed its selected modular data'):
+            numerical.validate_history(history, session.document)
         with np.load(session.root/computed['arrays']['resource']) as arrays:
             self.assertEqual(arrays['states'].dtype, np.dtype('float64'))
 

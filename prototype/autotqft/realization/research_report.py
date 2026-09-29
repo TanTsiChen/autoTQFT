@@ -122,6 +122,16 @@ def numerical_report(run, *, base):
                     ('plan', 'plans', 'sector_analysis', 'sector_analyses', 'candidate_plans', 'mes_bases') if k in request), None))+
                 ', prefixes '+text(request.get('qs', 'all returned'))+', outcome '+
                 text(value.get('status', value.get('result', {}).get('status')))+'.\n')
+    for interpretation in analysis.get('modular_interpretations', []):
+        source = interpretation['measurement']['resource']
+        path = root/source
+        if not path.is_file() and source.startswith('history/'):
+            path = data/'inputs/history.json'
+        result.append('- Physical modular interpretation of '+link(path, source, base)+
+            ': vacuum column '+text(interpretation['vacuum_column'])+', complex S retained; relative twists '+
+            ('retained' if interpretation['relative_twist'] is not None else 'not extracted')+
+            ', original quality '+text(interpretation['source_status'])+'. '+text(interpretation['reason'])+
+            ' Matrices and S-derived dimensions are in the frozen analysis; original diagnostics remain in the source.\n')
     result += ['#### Numerical interpretation and limits\n', text(analysis['observations'])+'\n',
                text(analysis['limitations'])+'\n', '**Next numerical questions:** '+text(analysis['next_questions'])+'\n']
     return '\n'.join(result)

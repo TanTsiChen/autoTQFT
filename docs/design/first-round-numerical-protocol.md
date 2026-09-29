@@ -3011,11 +3011,29 @@ complex S and conditional dimension estimates, but no U, T or spins. For
 U*S^-1, the additional diagonal-U premise supplies a conditional decomposition
 for every possible vacuum anchor. Zero anchors and failed symmetry/unitarity checks remain
 unresolved diagnostics. Relative twist candidates do not determine a physical
-vacuum, anyon labels, chirality or the common phase of U. Top-level S/T remain
-unset. Establish the action direction: a transformed bra corresponds to the
+vacuum, anyon labels, chirality or the common phase of U. In this raw candidate
+record top-level S/T remain unset. Establish the action direction: a transformed bra corresponds to the
 inverse ket action. The honeycomb rotation route of
 [Zhu, Sheng and Haldane](https://arxiv.org/html/1305.2255) supplies one physical
 application of a generator word, not a generic interpretation of any rotation.
+
+The research agent can deliver a physically supported choice through the
+existing `analyze(modular_interpretations=[...])` interface. Each entry selects
+one retained `measurement` and `vacuum_column`, with a `reason` for its physical
+basis, action and vacuum convention. The frozen analysis retains the source
+binding, selected complex S, relative twists when measured, conditional
+S-derived dimensions and original source status. It performs no new state
+load, solve, target fit or projection repair. The raw measurement and all its
+branches remain unchanged. An unresolved vacuum can stay unselected; source
+failure or a diagnostic-only decomposition does not become qualified merely
+by selection. Direct S and three-cut S still deliver no twists or absolute T.
+
+Analysis and history readers check this selection against the original small
+measurement record at their existing evidence boundary. Target comparison
+keeps prior interpretations next to all raw branches and binds their original
+analyses; it neither chooses a vacuum from the target nor silently discards a
+conflicting physical interpretation. This is a physical assessment of finite
+evidence, not exact category verification or automatic scientific admission.
 
 For nonorthogonal MES, physical span leakage is the distance of the transformed
 columns from the original span, obtained through standard SVD. Report the

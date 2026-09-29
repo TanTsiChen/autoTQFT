@@ -37,6 +37,12 @@ Original categories and proofs stay at their existing roots. No transfer
 archive, new environment, fresh model campaign or reproof of unchanged
 categories is required merely to receive the implementation.
 
+Retain both the original complete-execution roots and category results where
+delivered: the [measured retention review](p1r-release-target-review-2026-09-21.md#separate-result-and-complete-proof--2026-09-29)
+confirms their different closure/provenance roles. They contain one shared
+mathematical verdict, not independent corroboration. This review introduces no
+new artifact, implementation increment or acceptance gate.
+
 The current candidate is locally qualified increment by increment; its ordinary
 G0/G1 run and remaining release conditions are recorded below. Independent
 full-chain acceptance of the later theory delta is still outstanding. Earlier

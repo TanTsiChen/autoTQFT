@@ -1984,6 +1984,59 @@ Lifecycle coverage, 74 scientific-reference bindings, task-ledger validation,
 the two new report links, 20 privacy controls, the five-file intended diff and
 the retained driver/summary privacy scans pass. No full gate is rerun.
 
+### Separate result and complete proof — 2026-09-29
+
+Against `a6efafeb`, inspect the existing genuine-multiplicity method study at
+`WORK/theory-tensor-basis.TE72fbzj/worker`, not a new constructor run. Its positive
+D(A4) output has rank 14, maximum multiplicity 2 and complete
+**497 N /62,317 F /539 R**. Reopen the positive category result, positive complete
+execution and negative complete execution through their current owners; also
+read both positive public category views. Subprocess creation is forbidden.
+The read-only check takes **1.408 s** and preserves all **32 original files**
+byte for byte. This is recorded-evidence qualification, not fresh algebra.
+
+| Existing output | Files | Logical bytes | Distinct responsibility |
+| --- | ---: | ---: | --- |
+| `validations/0001` | 7 | 10,528,694 | Complete category with candidate, parameter and construction provenance; identity remains uncomputed |
+| `verification/0001` | 6 | 6,251,873 | The same positive execution with its full recorded implementation/runtime and auxiliary proof inputs |
+| `verification/0002` | 6 | 6,251,845 | The original discriminating negative execution, with no successful category result |
+
+The two positive roots share exactly three whole artifact members—spec,
+receipt and kernel—totalling **5,019,385 bytes**. Their receipt and complete
+subject bytes agree. The proof root additionally supplies the recorded
+implementation (**743,768 bytes**), runtime observation (**1,278 bytes**) and
+standalone splitting basis (**487,442 bytes**). The result's four other members
+total **5,509,309 bytes**, including original proposal/construction context;
+the public proof-only view correctly does not invent that provenance.
+Auxiliary mathematical values can also occur nested in the proposal. These
+are logical byte totals, not exclusive physical allocation or reclaimable space.
+
+This is not two independent mathematical validations. `run_real` retains the
+complete execution before identity/result publication; negative outcomes and
+later-stage failures need not produce a successful result. The worker records
+that original proof separately, and retained matrix comparison requires its
+complete execution closure. The compact result is independently useful to
+category/task consumers but is not a substitute for that closure. Conversely,
+a proof-only input does not recreate the result's construction provenance.
+These roles are exercised by the existing matrix method/retained-parent
+controls, not inferred merely from directory names.
+
+**Decision: preserve the current two bounded outputs.** Content overlap alone
+does not establish duplicate responsibility or justify a new cross-root
+resolver, writable hard links, delayed proof retention, deletion of original
+proofs or removal of source evidence. No demonstrated whole-path cost warrants
+that protocol change here. This does not prove every future output copy useful;
+reopen the decision for a measured workload or a complete replacement that
+preserves both consumers and failure boundaries.
+
+Conclude this check without another gate, source copy, persistent probe output
+or known-family campaign. Executable source remains **450 /212,472**. The
+near-group braiding obstruction and original D(A4) C2-action questions already
+have scoped results and are not substitute release work. Fixed-candidate
+receiving, shared semantic review and a sufficient owner-coordinated whole-P1-R
+structure/scale decision remain open; this preservation decision neither
+supplies that plan nor closes the first-release goal.
+
 ## Direct quantum-group construction data — 2026-09-27
 
 Source `896408d6`, against `0cc4c372`, retires the complete A1/SO(5) primary-output

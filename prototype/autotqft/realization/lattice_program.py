@@ -140,7 +140,19 @@ class Session(lattice_research.ResearchRecords):
                     raise ValueError("Lattice continuation cannot import linked directories.")
                 if not source.exists():
                     continue
-                for path in sorted(source.rglob("*")):
+                if directory == "research":
+                    # Only the checkpoint's complete units belong to the restored
+                    # resource set. An interrupted write may leave the next slot
+                    # on disk without having registered it in that checkpoint.
+                    paths = []
+                    for reference in self.ledger["research"]:
+                        path = context / "lattice" / reference["resource"]
+                        paths.append(path)
+                        paths.extend(context / "lattice" / item["resource"]
+                                     for item in json.loads(path.read_bytes())["files"])
+                else:
+                    paths = sorted(source.rglob("*"))
+                for path in paths:
                     if path.is_symlink() or not (path.is_file() or path.is_dir()):
                         raise ValueError("Lattice continuation cannot import linked or special files.")
                     if path.is_file():

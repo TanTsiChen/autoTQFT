@@ -1851,7 +1851,9 @@ with the same model, effort and route. Do not supply a new task message. The
 launcher uses the original task, checks retained records, restores drafts and
 resource names, and loads the native DSH session with its complete conversation
 and original session ID into a fresh private home. It preserves the failed run
-and records the continuation separately. Completed calculations are reused as
+and records the continuation separately. Only checkpoint-registered research
+units are restored; unfinished writes remain in the original attempt, while
+editable drafts remain available. Completed calculations are reused as
 retained research; no partial verifier or solver state is resumed and no new
 scientific authority follows. Changed inputs, corrupt evidence, a different
 role/model or a completed run cannot use this recovery path. A deliberate new

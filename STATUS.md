@@ -167,8 +167,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **450 executable sources /212,221 lines**, including
-tests, against **300 /120,000**. The outstanding **150-file /92,221-line** gap has no
+The current census is **450 executable sources /212,223 lines**, including
+tests, against **300 /120,000**. The outstanding **150-file /92,223-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;
@@ -323,16 +323,17 @@ remaining shared guidance. They are review boundaries, not independent
 cherry-pick lists or authority to merge the entire development branch.
 Local main merge `74d92a2d`, the startup repair received at `50003c08` and
 source-bound integration tests at `198c0fca` do not change that boundary.
-Ordinary G0/G1 passes on `e07ab98a` and the later structural-selection source
-`e21fdd25`; subsequent focused qualifications are listed separately in the
-[packet](docs/reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start).
-Combined ordinary G0/G1 passes on frozen `cb964840`: 800.96 s, exit 0,
-recorded maximum RSS 3,030,384,640 bytes, zero swaps; see the
-[current qualification entry](docs/reports/theory-incremental-receiving-2026-09-24.md#combined-source-m3-qualification--2026-09-28).
-This includes the subsequent primary-N/refinement replacement and corrected
-stabilizer premise, unlike the earlier recorded `cdb17a54` pass. The worker
-and observer are closed, compact logs are retained and the approximately 93 MiB
-temporary source has been removed with its producing commit still reachable.
+Combined ordinary G0/G1 passes on frozen `5b8ea1e2`: **817.18 s**, exit 0,
+maximum RSS **3,032,793,088 bytes**, zero swaps; see the
+[current qualification entry](docs/reports/theory-incremental-receiving-2026-09-24.md#research-chain-gate-and-interface-closeout--2026-09-28).
+This includes the completed-unit, recorded-module and shared tensor-recoupling
+increments: all 37 selected Worker/method controls, 29 common joins and the
+fixed native scientific kernel pass. The later interface-only `2389d978`
+passes 17 affected controls with unchanged execution logic; its capability
+summaries and instructions now reflect existing complete NF/NFR and report
+outputs. This is not a fresh full gate on that later head. The worker and
+observer are closed; 716 KiB of evidence remains and the clean 93 MiB temporary
+source has been removed with its producing commit still reachable.
 Sender tests and baseline synchronization are not accepting commits, release
 approval or grounds to rerun all earlier proofs.
 The full-chain extension recorded at `64e99a6e` tests source `7157bf46`, not

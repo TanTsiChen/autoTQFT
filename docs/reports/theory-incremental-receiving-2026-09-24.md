@@ -148,6 +148,41 @@ P1-R plan and final release-candidate reconciliation remain open. Conclude this
 unit rather than automatically extend the completed A2 study or repeat another
 known-case model campaign.
 
+### Research-chain gate and interface closeout — 2026-09-28
+
+Ordinary **G0/G1 passes on frozen `5b8ea1e2`**, including completed-attempt
+publication, recorded representation inputs and the shared tensor-basis
+research kernel with its final qualification-consumer migration. Command:
+`scripts/prepush_suites.sh`, without `--theory-regressions`, using the existing
+qualified environment and one thread per numerical library. Whole process:
+**817.18 s**, exit **0**, maximum RSS **3,032,793,088 bytes**, zero swaps.
+This is a qualification cost, not a controlled performance comparison.
+
+All **37** selected Worker/method controls pass in **140.657 s** and all
+**29** common category/physical/numerical joins in **10.636 s**, without skips.
+The fixed mathematical/interface suites and final native scientific kernel
+also pass. Their selected predicates and consumers are qualified; this is not
+every specialized theory suite, a new live-model study, a fresh reproof of all
+original high-rank categories, independent receiving or M3 readiness.
+
+The following interface-only source `2389d978` has **17** passing affected
+controls and unchanged execution syntax apart from three argument descriptions.
+Two manifest category-profile labels now use the existing complete-N/F-or-N/F/R
+value; complete-category versus untrusted-report selection still belongs to the
+method statement. Its [bounded semantic review](active-documentation-inventory-2026-09-24.md#research-interface-and-retained-output-alignment--2026-09-28)
+corrects instructions and adds two assertions, not a schema, mathematical
+predicate, category format or new execution path. The full gate above belongs
+to `5b8ea1e2`; it is not relabelled as an execution on the later head.
+
+Evidence remains in `WORK/theory-chain-gate.D1JrHY/{gate.log,exit-code,run.sh}`,
+about **716 KiB**. After terminal exit, clean-source and open-file checks, the
+**93 MiB** detached source and empty temporary directory are removed, and its
+sole passive observer is closed. Source is recoverable from `5b8ea1e2`; the
+shared environment, original category data and other owners' work are unchanged.
+Conclude this qualification unit, not the broader research/receiving or P1-R
+goal. The sufficient joint structural/scale plan and actual accepting source
+remain outstanding; neither is replaced by another routine gate run.
+
 ### Scalar native deadline delta — 2026-09-28
 
 The subsequent [primary N-owner replacement](p1r-release-target-review-2026-09-21.md#one-primary-n-owner-across-identity-and-refinement--2026-09-28)
@@ -3105,7 +3140,7 @@ shared main **`5013dbf9`**, received at **`14554e29`**, as its ancestor. It incl
 `f802ef82`, the cyclic-twisted graded-basis consumer `c8ce7f29`, and the scalar
 native-deadline repair, documentation clarification `0d3c75e1` and combined
 storage/confinement consumer qualification described above. Current source
-**`28b9a501`** also includes the worker-admission and fresh-reference-output
+**`2389d978`** also includes the worker-admission and fresh-reference-output
 repairs, the corrected fusion-stabilizer premise, qualification-only exhaustive
 N reference, and [single primary N owner across identity and refinement](p1r-release-target-review-2026-09-21.md#one-primary-n-owner-across-identity-and-refinement--2026-09-28).
 The later completed-unit publication repair preserves each finished method
@@ -3130,6 +3165,12 @@ positive/negative proof and actual task/worker reads pass. A qualification-only
 function-reference correction follows the implementation; no production
 predicate or original data changes. This is not a new acceptance path or an
 independent receiving batch.
+The [research-interface alignment](active-documentation-inventory-2026-09-24.md#research-interface-and-retained-output-alignment--2026-09-28)
+at `2389d978` corrects method/stacking category-profile summaries and method
+argument/documentation descriptions. Seventeen affected controls pass;
+execution logic, mathematical predicates and original data are unchanged.
+Receive these descriptions and their two regression assertions with the
+existing method/stacking consumer, not as another implementation batch.
 The A2 metric/ribbon studies add scoped evidence, not another production
 implementation or receiving prerequisite. Inspect the
 actual theory head and record its resolved commit when receiving:
@@ -3197,7 +3238,7 @@ number-field tests, and 30 physical-interpretation controls. It removes the
 parallel collision/order branches without changing canonical root indices or
 literal syntax. Receive the shared exact owner and its controls together;
 check affected complete-input and physical-interpretation reads. The combined
-[current-source G0/G1 result](#combined-source-m3-qualification--2026-09-28)
+[current-source G0/G1 result](#research-chain-gate-and-interface-closeout--2026-09-28)
 is recorded above; the separate focused checks do
 not imply additional qualification. No original data conversion or new model
 experiment is claimed.

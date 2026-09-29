@@ -1114,8 +1114,15 @@ def inspect(params, session):
     """Read job progress and control outcomes; observation failure does not stop computation."""
     if session.executor is not None and not params:
         from autotqft.realization.numerical_execution import LocalExecution
-        return {"jobs": {key: job.inspect() for key, job in session.jobs.items()},
-                "resources": LocalExecution(session.executor["config"]["pool"]).resources()}
+        jobs = {key: job.inspect() for key, job in session.jobs.items()}
+        try:
+            resources = LocalExecution(session.executor["config"]["pool"]).resources()
+        except (OSError, ValueError):
+            if any(not job.collected for job in session.jobs.values()):
+                raise
+            resources = {'status': 'unavailable', 'reason': 'execution_pool_unavailable',
+                         'scope': 'Retained collections remain readable; connect an available pool for new execution.'}
+        return {"jobs": jobs, "resources": resources}
     return execution_job(session, params.get("plan"), params.get('job')).inspect()
 
 

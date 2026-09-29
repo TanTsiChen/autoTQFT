@@ -928,6 +928,19 @@ refuse the export before creating any parent or staging directory. Collected
 results and their retained source become local to the exported archive, so they
 no longer require that job's original pool. A mixed research checkpoint therefore
 contains independent collected evidence alongside explicit live dependencies.
+Continuation validates the collected evidence through the ordinary retained
+reader, then restores its accepted job/request identity without reopening the
+original C execution. Only uncollected entries reconnect to C. Aggregate
+inspection must therefore remain usable when a collected producer has retired,
+so a different pending job can still receive its due agent review.
+Restored entries report `retained_collection`, not a new live observation;
+their repeated submit/collect acknowledgements do not rerun computation or
+rescan already accepted states. Historical execution logs are explicitly
+unavailable through that restored handle. Scientific records remain readable
+through the ordinary evidence interface. Corrupt retained evidence and missing
+pending executions still refuse restoration. If all jobs have been collected,
+an unavailable old pool is an operational observation, not loss of the accepted
+results; new execution needs an available connection.
 Equality of reopened scientific records alone does not establish this execution
 property: qualification also exercises operations from exported checkpoints and
 verifies that original jobs remain usable and independent completed results

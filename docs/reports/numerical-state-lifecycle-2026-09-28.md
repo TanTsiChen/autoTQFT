@@ -4,6 +4,13 @@ Date: 2026-09-28. Base: `5ff726a2`. Scope: numerical study continuation,
 calculation inputs, collected ED/MPS evidence and independent exports.
 The PR #98 review repair starts from `a25c9e9b`, which includes main `c802a207`.
 
+The audit at `6a41917c` reopened lifecycle closeout: retiring an independently
+archived producer blocked continuation and whole-study inspection, including
+due agent review. The [repair below](#archived-collection-repair-and-qualification)
+separates restored accepted evidence from live C operations and qualifies the
+actual host continuation. Native publication and the requested fresh remote-head
+review are reported on PR #98. This is not a scientific-release qualification.
+
 ## Decision and boundary
 
 PR #95 was closed without merging. This delivery replaces only its numerical
@@ -456,6 +463,183 @@ Small before/after probes, logs and the tested source diff stay with this work
 unit outside the checkout. Shared environments and other running campaigns are
 unchanged. Focused qualification is complete; publication and independent
 review are tracked separately.
+
+## Archived-collection and live-execution audit
+
+The [independent continuation finding](https://github.com/TanTsiChen/autoTQFT/pull/98#discussion_r4127448653)
+and its two confirmations concern a genuine remaining execution blocker.
+`connect()` constructs `StudyJob` before consulting a restored collection;
+that constructor always opens the original C job. The exported scientific
+evidence is already independent, but the execution connection still treats
+every historical entry as a live producer dependency.
+
+The numerical audit on unchanged `6a41917c` confirms two affected boundaries:
+
+1. **Continuation:** export a collected solve and a pending measurement,
+   retire only the collected solve's original C directory, then continue with
+   the original connection. The archive reopens and the pending job's complete
+   prepared input still validates, but startup raises `Unknown execution job`.
+   The same failure occurs with an archived collected measurement beside a
+   pending solve, and with a pending native MPS warm start.
+2. **Whole-study inspection:** continue while the original producer is still
+   available, then retire it. `numerical-study.inspect({})` visits every
+   `session.jobs` object, including collected ones, and fails on the retired
+   producer. An explicit inspection of the pending job succeeds. This matters
+   beyond an inconvenient query: `reviewNumericalJobs()` requests the whole
+   view before filtering out collected entries, so this exception prevents the
+   pending job from receiving its due agent review.
+
+The second path remains relevant even if startup alone is repaired. The
+retained/live distinction must survive later inspection and operation dispatch;
+requiring all original C directories forever would defeat independent export.
+No new incorrect energy, entropy, eigenstate or phase verdict was observed.
+The proven effects are inability to continue research and interruption of the
+review/reminder loop while valid numerical work remains runnable. These can
+withhold usable results and quality review; they are not eigensolver failures.
+
+### Actual focused evidence
+
+Six disposable public-worker/C chains ran in **16.422 seconds**:
+
+| Accepted evidence and remaining execution | Observed result after independent export and producer retirement |
+| --- | --- |
+| Dense ED solve plus pending entropy measurement | Reconnection and whole-study inspection fail; targeted pending inspection, execution and collection succeed after connecting before retirement. |
+| Matrix-free ED solve plus pending entropy measurement | Same failure boundaries; local and detached entropy reproduce the original retained-state result. |
+| Native MPS solve plus pending entropy measurement | Same failure boundaries; retained MPS remeasurement and original pending measurement collection succeed. |
+| Collected measurement plus pending independent solve | Retiring the measurement producer also blocks reconnection and whole-study inspection; the pending solve itself completes and collects. |
+| Native MPS solve plus pending MPS warm start | The prepared warm start remains intact and completes using its frozen inputs; connection and aggregate inspection still fail on the retired collected producer. |
+| Completed results-only archive with original pool unavailable | Reopening and continuation without the obsolete connection succeed; omitted-state measurement is correctly refused and scientific analysis can still finish. |
+
+The first five chains use repeated exports. Each control first demonstrates
+failed continuation with the producer absent, then restores it solely to
+establish the connection and removes it again before subsequent operations.
+This isolates later operation behavior without patching production code or
+editing the connection index. The retained local entropy is unchanged in all
+five cases. Successful pending measurements equal direct measurements of the
+same retained state. Pending solve/warm-start cases retain both accepted runs.
+Completed archives continue to reopen after the tested producer has retired.
+
+A separate **1.625-second** focused harness control executes the unchanged
+exported `reviewNumericalJobs` function, transpiled from its source AST, against
+a real numerical Worker and real C records. With the collected producer absent,
+the calls stop at `ledger` then `numerical-study.inspect`, with **zero follow-up
+callbacks**. Restoring only that producer makes the same function issue **one
+due-review callback**. This is a real review-function/Worker composition check;
+it is not a full DSH launch, model inference, or autonomous scientific campaign.
+
+**18 selected existing controls also pass**, covering state validation and
+omission, repeated export and owner isolation, pending-location recovery,
+collection read/write failures, cancelled nonresults, measurement retries,
+execution identity, transport reuse and lost-preparation acknowledgement.
+The first test command selected the acknowledgement case from the wrong test
+class: 17 controls passed and the remaining selector failed to load. Running
+that unchanged case from `DirectJobsTest` passed. The original selection error
+and corrected run are retained; no production repair was required for it.
+
+### Responsibility review and repair scope
+
+The common cause is a missing lifecycle distinction in the execution layer,
+not missing state bytes in the independent archive. `session.ledger.jobs`
+retains historical execution facts, while `session.jobs` holds C operations;
+currently a collected entry is restored into both with a live `StudyJob`.
+Export removed the storage dependency, but connection and observation did not
+remove the corresponding execution dependency.
+
+The smallest resulting scientific chain should use the existing accepted
+collection reader for completed evidence and the existing C connection only
+for executions that still need it. A repair must cover:
+
+- Restore archived collections after validating their local evidence and
+  original job/request identity, without calling a retired producer.
+- Reconnect uncollected jobs with their original identities and locations;
+  never silently replace a missing pending job with a new solve.
+- Make aggregate inspection and the due-review loop independent of retired
+  completed producers. Archived terminal facts are not live observations.
+  Absent historical progress logs must not suppress another job's review.
+- Preserve idempotent completed `collect`/submission retries and explicit
+  operation behavior. Avoid a fix that merely removes an entry from startup
+  and makes it disappear or launch again through a later verb.
+- Keep corruption, altered bindings and deliberate state omissions distinct.
+  Do not skip scientific checks to make continuation succeed.
+
+The audit traced preparation, submission/reuse, continuation, collection and
+retry, export/re-export, explicit/aggregate observation, periodic agent review,
+ED/MPS state reuse, MPS warm starts, and downstream retained-result readers.
+No additional actionable defect was established in those inspected paths.
+In-place collections still legitimately depend on their original owner;
+pending executions still depend on C; omitted states cannot support new state
+measurements. Those are not the independent-collected-evidence defect above.
+
+The prior transition tests retired the pool only after every job had been
+collected. They therefore qualified complete archive independence but missed
+partial retirement in a mixed study, and did not check the aggregate view used
+by the review loop. Future qualification must retire each dependency when its
+consumer actually becomes independent, then exercise the next public operation.
+This is a test coverage correction, not a new storage or scheduling framework.
+
+No full scientific E2E was started: these deterministic failures were reproduced
+at the actual Worker/C and review-loop boundaries. A long Hu/Ising campaign
+would add no diagnostic value for this defect. That audit made no production
+repair; the subsequently authorized repair and its controls follow below.
+All audit workers and observers exited; disposable ED/MPS states and C jobs
+were cleaned. Only small scripts, logs and structured observations remain in
+the local work unit, with recoverable source at `6a41917c` and the reused
+qualified numerical runtime. Other campaigns and environments were untouched.
+
+## Archived-collection repair and qualification
+
+`connect()` restores accepted collections from the evidence already checked by
+the ordinary continuation reader. It reconnects only uncollected executions to
+their original C requests. No new storage format, scheduler or validation layer
+is introduced. Collection status is derived from the existing ledger instead
+of a second mutable flag.
+
+Restored jobs stay visible as `retained_collection` facts. Their repeated
+submit/collect calls acknowledge the original result without relaunching or
+reopening its producer. Their historical live logs are explicitly unavailable;
+that does not block another job's progress or review. Original collected states
+remain checked by retained readers and measurement tools. Missing pending jobs,
+changed connection identities and corrupted archived results or arrays still
+refuse restoration. An unavailable pool can be reported without discarding a
+completely collected archive.
+
+The new public Worker/C control covers dense ED, matrix-free ED and native MPS
+with a remaining entropy measurement, a collected measurement with a pending
+independent solve, and a retained MPS with a pending warm start. It exports
+twice, retires only the collected producer, continues through the original
+connection, inspects all jobs, retries accepted operations and finishes the
+same pending request. Entropy agrees exactly with the original control. A final
+results-only archive still permits analysis with the entire old pool unavailable
+and correctly refuses a new measurement requiring omitted states.
+
+The affected Python run executed **363 controls**: 358 passed, while five old
+read-counter controls failed only because they required an additional state
+scan for a restored collection acknowledgement. The initial failure logs remain
+retained. Those assertions now distinguish first collection from already
+validated restoration; their corruption/refusal assertions are unchanged.
+All five and the extended identity/corrupt-array control then passed in
+**20.830 seconds**. The initial six selected continuation controls also passed.
+
+A separate **2.495-second** actual Worker/C probe confirms that a missing
+pending producer is refused without replacement, an archived cancellation stays
+`unavailable` beside a successfully completed solve, and a complete archive can
+continue new research through a different pool after the old pool is retired.
+
+TypeScript compilation and **nine selected actual host composition controls**
+passed; the latter took **29.632 seconds**. The added control launches the real
+DSH host, bundle, Python Worker and C interface with a scripted model. After
+retiring the accepted solve's producer, it yields to the ordinary review loop,
+receives the due-review message, collects the original measurement, compares
+its entropy with the retained direct measurement, and reopens the completed
+study. It creates no replacement job. Existing owner-isolation, historical
+measurement and interrupted-agent/durable-computation controls also pass.
+This is focused execution qualification, not an autonomous physics campaign.
+
+Test workers and observers have exited. Disposable states, C jobs and host
+outputs were removed; small logs, scripts and the tested diff remain in the
+local work unit. Source and runtime are recoverable, and unrelated campaigns
+were not changed. PR #98 records the subsequent native push and independent
+checkout validation of its actual published head.
 
 ## Work-unit retention
 

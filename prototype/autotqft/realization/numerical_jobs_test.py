@@ -916,6 +916,161 @@ class JobsTest(unittest.TestCase):
                 finally:
                     retired.rename(self.pool.root)
 
+    def test_archived_collections_do_not_reconnect_or_block_remaining_jobs(self):
+        from autotqft.realization.mps_test import document, OPTIONS
+        from autotqft.realization.study_handoff import export_numerical
+        cases = [('dense', 'measurement'), ('matrix_free', 'measurement'), ('dmrg', 'measurement'),
+                 ('dense', 'solve'), ('dmrg', 'warm_start')]
+        for method, remaining in cases:
+            with self.subTest(method=method, remaining=remaining):
+                name = method+'-'+remaining
+                source = self.root/(name+'-model.json')
+                source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2])))
+                task, receipt = self.root/(name+'-task'), self.root/(name+'-connection.json')
+                numerical.prepare_task(source, task, {**POLICY, 'max_cells': 4, 'max_runs': 3})
+                jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+                worker = self.worker(name+'-original', task, receipt)
+                self.addCleanup(worker.close)
+                options = {'method': method, 'reason': 'Qualify independent accepted evidence.'}
+                if method == 'dmrg':
+                    options['mps_options'] = OPTIONS
+                elif method == 'matrix_free':
+                    options['low_energy'] = {'dense_pilot_max_dimension': 1, 'initial_count': 2,
+                                            'max_count': 4, 'memory_bytes': 512*MIB}
+                key = self.checkpoint_call(worker, 'create_experiment', **options)['experiment_id']
+                solved = self.checkpoint_call(worker, 'submit', experiment_id=key)['job']
+                self.job_ids.append(solved)
+                self.assertEqual(self.done(solved)['last_observation']['state'], 'SUCCEEDED')
+                self.checkpoint_call(worker, 'collect', experiment_id=key)
+                request = {'experiment_id': key, 'kind': 'entanglement', 'regions': [[0]],
+                           'reason': 'Reuse the original state after its producer retires.'}
+                if method != 'dmrg':
+                    request['qs'] = [1]
+                measured = self.checkpoint_call(worker, 'measure', **request)
+                expected_entropy = self.measured(worker, measured)['result']
+                retired_id = solved
+                if remaining == 'solve':
+                    retired_id = self.launch_measurement(worker, request)['job']
+                    self.checkpoint_call(worker, 'collect', job=retired_id)
+                with patch.object(execution.LocalExecution, 'submit', return_value=None):
+                    if remaining == 'measurement':
+                        pending = self.checkpoint_call(worker, 'submit', measurement=request)['job']
+                    else:
+                        refined = {**options, 'reason': 'Continue one original pending calculation.'}
+                        if remaining == 'warm_start':
+                            refined['initial_experiment_id'] = key
+                        next_key = self.checkpoint_call(worker, 'create_experiment', **refined)['experiment_id']
+                        pending = self.checkpoint_call(worker, 'submit', experiment_id=next_key)['job']
+                self.job_ids.append(pending)
+                physical = worker.numerical_session.document
+                first, archive = self.root/(name+'-first'), self.root/(name+'-archive')
+                export_numerical(worker.run_root, first, physical, stage='research')
+                export_numerical(first, archive, physical, stage='research')
+                expected = reopen_numerical(archive, physical, stage='research')
+                worker.close()
+                producer, retired = self.pool.root/'jobs'/retired_id, self.root/(name+'-retired')
+                producer.rename(retired)
+                try:
+                    self.assertEqual(reopen_numerical(archive, physical, stage='research'), expected)
+                    original_request = self.pool.prepared(pending, load_inputs=False)['request']
+                    continued = Worker(self.root/(name+'-continued'), 'numerical-study',
+                        numerical_task=task, numerical_execution=receipt, numerical_context=archive)
+                    self.addCleanup(continued.close)
+                    views = self.checkpoint_call(continued, 'inspect')['jobs']
+                    retained = next(v for v in views.values() if v['job'] == retired_id)
+                    self.assertEqual(retained['observation'], 'retained_collection')
+                    self.assertTrue(retained['computation_collected'])
+                    self.assertEqual(self.checkpoint_call(continued, 'inspect', job=pending)['last_observation']['state'], 'PREPARED')
+                    before = set((self.pool.root/'jobs').iterdir())
+                    for operation in ('submit', 'collect'):
+                        self.assertTrue(self.checkpoint_call(continued, operation, job=retired_id)['computation_collected'])
+                    self.assertTrue(self.checkpoint_call(continued, 'submit', experiment_id=key)['computation_collected'])
+                    if remaining == 'solve':
+                        self.assertTrue(self.checkpoint_call(continued, 'submit', measurement=request)['computation_collected'])
+                    self.assertFalse(self.checkpoint_call(continued, 'progress', job=retired_id)['available'])
+                    with self.assertRaisesRegex(WorkerRefused, 'already been collected'):
+                        self.checkpoint_call(continued, 'control', job=retired_id, action='cancel', observed_at=0)
+                    self.assertEqual(set((self.pool.root/'jobs').iterdir()), before)
+                    measured = self.checkpoint_call(continued, 'measure', **request)
+                    self.assertEqual(self.measured(continued, measured)['result'], expected_entropy)
+                    self.checkpoint_call(continued, 'submit', job=pending)
+                    self.assertEqual(self.done(pending)['last_observation']['state'], 'SUCCEEDED')
+                    collected = self.checkpoint_call(continued, 'collect', job=pending)
+                    self.assertEqual(collected['status'], 'computed')
+                    self.assertEqual(self.pool.prepared(pending, load_inputs=False)['request'], original_request)
+                    if remaining == 'measurement':
+                        self.assertEqual(self.measured(continued, collected['measurement'])['result'], expected_entropy)
+                    else:
+                        self.assertEqual(len(continued.numerical_session.runs), 2)
+                    completed = self.root/(name+'-results-only')
+                    export_numerical(continued.run_root, completed, physical, stage='research', retain_states=[])
+                    continued.close()
+                finally:
+                    retired.rename(producer)
+                hidden_pool = self.root/(name+'-retired-pool')
+                self.pool.root.rename(hidden_pool)
+                try:
+                    final = Worker(self.root/(name+'-final'), 'numerical-study', numerical_task=task,
+                                   numerical_execution=receipt, numerical_context=completed)
+                    self.addCleanup(final.close)
+                    self.assertEqual(self.checkpoint_call(final, 'inspect')['resources']['status'], 'unavailable')
+                    self.assertTrue(self.checkpoint_call(final, 'submit', job=pending)['computation_collected'])
+                    self.assertTrue(self.checkpoint_call(final, 'collect', job=pending)['computation_collected'])
+                    with self.assertRaisesRegex(WorkerRefused, 'not retained'):
+                        self.checkpoint_call(final, 'measure', **request)
+                    self.finish(final)
+                finally:
+                    hidden_pool.rename(self.pool.root)
+
+    def test_restored_collections_still_check_identity_and_evidence(self):
+        from autotqft.realization.study_handoff import export_numerical
+        task, receipt, worker = self.solved_checkpoint()
+        self.addCleanup(worker.close)
+        physical = worker.numerical_session.document
+        archive = self.root/'identity-archive'
+        export_numerical(worker.run_root, archive, physical, stage='research')
+        worker.close()
+        original = receipt.read_bytes()
+        for index, changed in enumerate(('identity', 'extra', 'null')):
+            connection = json.loads(original)
+            if changed == 'identity':
+                connection['jobs']['p0001']['request']['sha256'] = '0'*64
+            elif changed == 'extra':
+                connection['jobs']['p0001']['unexpected'] = True
+            else:
+                connection['jobs']['p0001'] = None
+            receipt.write_bytes(numerical.encoded(connection))
+            try:
+                with self.assertRaises(ValueError):
+                    Worker(self.root/('bad-connection-%d' % index), 'numerical-study',
+                           numerical_task=task, numerical_execution=receipt, numerical_context=archive)
+            finally:
+                receipt.write_bytes(original)
+        owner, _, result, _ = numerical.storage.collection(numerical.storage.study_root(archive), 'p0001')
+        arrays = owner/'numerical'/worker.numerical_session.runs['p0001']['arrays']['resource']
+        for index, path in enumerate((result, arrays)):
+            raw = path.read_bytes()
+            path.write_bytes(raw+b' ')
+            try:
+                with self.assertRaises(ValueError):
+                    Worker(self.root/('corrupt-archive-%d' % index), 'numerical-study', numerical_task=task,
+                           numerical_execution=receipt, numerical_context=archive)
+            finally:
+                path.write_bytes(raw)
+        # The mutable index may retire a completed entry; the checked scientific
+        # ledger still supplies its identity and accepted result.
+        connection = json.loads(original)
+        connection['jobs'] = {}
+        receipt.write_bytes(numerical.encoded(connection))
+        try:
+            continued = Worker(self.root/'without-retired-index-entry', 'numerical-study',
+                numerical_task=task, numerical_execution=receipt, numerical_context=archive)
+            self.addCleanup(continued.close)
+            self.assertTrue(self.checkpoint_call(continued, 'collect', experiment_id='p0001')['computation_collected'])
+            self.assertEqual(len(continued.numerical_session.runs), 1)
+        finally:
+            receipt.write_bytes(original)
+
     def test_missing_pending_location_can_reconnect_but_cannot_publish_an_unsafe_export(self):
         from autotqft.realization.study_handoff import export_numerical
         task, receipt, job = self.prepare(memory=512*MIB)
@@ -1630,11 +1785,18 @@ time.sleep(60)
                         # scientific records and large arrays are checked once.
                         counts = Counter((str(c.args[0]), c.args[1]) for c in reads.call_args_list
                                          if c.args[1] != 'storage.json')
-                        self.assertTrue(counts)
-                        self.assertEqual(max(counts.values()), 1)
-                        binary_reads = [c for c in reads.call_args_list if c.args[1].endswith(('.npz', '.h5'))]
-                        self.assertTrue(binary_reads)
-                        self.assertTrue(all(c.kwargs.get('check_only') for c in binary_reads))
+                        if boundary == 'first':
+                            self.assertTrue(counts)
+                            self.assertEqual(max(counts.values()), 1)
+                            binary_reads = [c for c in reads.call_args_list if c.args[1].endswith(('.npz', '.h5'))]
+                            self.assertTrue(binary_reads)
+                            self.assertTrue(all(c.kwargs.get('check_only') for c in binary_reads))
+                        else:
+                            # Continuation already validated the accepted archive.
+                            # A repeated acknowledgement is not a new collection
+                            # and must not scan the same state payloads again.
+                            self.assertEqual(kept['observation'], 'retained_collection')
+                            self.assertEqual(counts, {})
                         self.assert_reopen(continued)
                         self.assertEqual(numerical.file_binding(result_path), result_binding)
 

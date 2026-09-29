@@ -184,17 +184,26 @@ def connect(session, receipt, inputs):
     if any(key not in config["jobs"] for key, job in restored.items() if not job.get("collection")):
         raise ValueError("The connection lost an unfinished numerical experiment.")
     session.ledger.setdefault("jobs", {})
-    for key, request in config["jobs"].items():
-        job = StudyJob({"pool": config["pool"], **request}, inputs)
+    for key in dict.fromkeys([*restored, *config["jobs"]]):
+        previous = restored.get(key)
+        request = config['jobs'].get(key)
+        if key in config['jobs'] and (not isinstance(request, dict) or set(request) != {'job', 'request'}):
+            raise ValueError('Unexpected local numerical execution configuration.')
+        if previous is not None and request is not None and any(
+                previous[field] != request[field] for field in ('job', 'request')):
+            raise ValueError("The connection changed a continued experiment's identity.")
+        if previous is not None and previous.get('collection'):
+            # Session restoration already checked the complete retained evidence.
+            # A connection index is not a reason to reopen its retired producer.
+            job = StudyJob(None, inputs, collected=(key, previous))
+        else:
+            job = StudyJob({"pool": config["pool"], **request}, inputs)
         if job.key != key:
             raise ValueError("A recorded numerical job changed its selected experiment.")
         if job.experiment is not None:
             install_experiment(session, **job.experiment)
-        if key in restored:
-            if any(restored[key][field] != job.ledger[field] for field in ("job", "request")):
-                raise ValueError("The connection changed a continued experiment's identity.")
-            job.ledger = restored[key]
-            job.collected = bool(job.ledger.get("collection"))
+        if previous is not None:
+            job.ledger = previous
         _attach_job(session, job)
 
 
@@ -322,8 +331,14 @@ def _submit(session, key, inputs, stages, estimate, allocation):
 
 
 class StudyJob:
-    def __init__(self, receipt, inputs):
+    def __init__(self, receipt, inputs, *, collected=None):
         from autotqft.realization.study_handoff import read_file
+        if collected is not None:
+            self.key, self.ledger = collected
+            self.job = self.ledger['job']
+            self.experiment_id = None if 'measurement_request' in self.ledger else self.key
+            self.experiment = self.measurement = self.pool = None
+            return
         if isinstance(receipt, dict):
             config = receipt
         else:
@@ -372,10 +387,25 @@ class StudyJob:
                        "state": "PREPARED", "collection": None}
         if self.measurement is not None:
             self.ledger['measurement_request'] = deepcopy(self.measurement['request'])
-        self.collected = False
+
+    @property
+    def collected(self):
+        return bool(self.ledger.get('collection'))
+
+    def retained_view(self):
+        """Accepted terminal facts, without manufacturing a live observation."""
+        return {'job': self.job, 'request': deepcopy(self.ledger['request']),
+                'plan': self.experiment_id, 'state': self.ledger['state'],
+                'last_observation': {'state': self.ledger['state']},
+                'observation': 'retained_collection', 'computation_collected': True,
+                'collection': deepcopy(self.ledger['collection']),
+                'source': deepcopy(self.ledger['source']),
+                'scope': 'Previously accepted numerical collection, not a live execution observation or a new numerical check.'}
 
     def inspect(self):
         from autotqft.realization.numerical_program import progress_event
+        if self.pool is None:
+            return self.retained_view()
         view = self.pool.reconcile(self.job)
         self.ledger["state"] = view["last_observation"]["state"]
         fields = {"state", "stage", "completed_stages", "total_stages", "observed_at",
@@ -419,12 +449,17 @@ class StudyJob:
                 "scope": "Operational observation, not convergence, numerical quality or a phase verdict."}
 
     def submit(self, *, memory_bytes=None):
+        if self.collected:
+            return self.retained_view()
         self.pool.submit(self.job, memory_bytes=memory_bytes)
         return self.inspect()
 
     def progress(self, *, stage=0, offset=0):
         """Page every registered numerical event; unknown raw lines stay private."""
         from autotqft.realization.numerical_program import progress_event
+        if self.pool is None:
+            return {**self.retained_view(), 'available': False,
+                    'reason': 'Live execution logs are not attached to this restored collection; read its retained scientific records.'}
         page = self.pool.log_page(self.job, stage=stage, offset=offset)
         events, messages, unparsed = [], [], 0
         for line in page.pop("text").splitlines():
@@ -448,6 +483,8 @@ class StudyJob:
                 "scope": "Live numerical diagnostics, not independently checked results. Native raw logs remain available to the operator."}
 
     def control(self, action, observed_at, review_after_seconds=None, review_notes=None):
+        if self.collected:
+            raise ValueError('This execution has already been collected; no live intervention is needed.')
         if action not in {"stop", "cancel", "review"}:
             raise ValueError("Only the declared review, stop and cancel controls are supported.")
         # A retry of the same intervention/observation has the same identity.
@@ -485,6 +522,8 @@ class StudyJob:
         from autotqft.realization.numerical_program import (encoded, binding, measurement_source,
             measurement_dependencies, evidence_reader)
         from autotqft.realization.study_handoff import reopen_numerical
+        if self.pool is None:
+            return self.retained_view()
         if self.measurement is not None:
             read = evidence_reader(session)
             for key, source in self.measurement['sources'].items():
@@ -537,7 +576,6 @@ class StudyJob:
         session.runs[self.experiment_id] = record
         session.ledger['runs'].append(record)
         self.ledger.update(state=result['state'], collection=binding(raw), source=ref)
-        self.collected = True
         return {'plan': self.experiment_id, 'state': result['state'], 'computation_collected': True,
                 'status': record['status'], 'source': ref}
 
@@ -570,7 +608,6 @@ class StudyJob:
         if ref is not None:
             session.ledger.setdefault('measurements', []).append(ref)
         self.ledger.update(state=result['state'], collection=binding(raw), source=source_ref)
-        self.collected = True
         return {'job': self.job, 'state': result['state'], 'computation_collected': True,
                 'status': measured['status'] if measured is not None else 'unavailable',
                 **({'measurement': ref} if ref is not None else {}), 'source': source_ref}

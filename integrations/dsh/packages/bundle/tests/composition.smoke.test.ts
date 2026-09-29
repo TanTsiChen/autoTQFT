@@ -247,6 +247,103 @@ r=Path(sys.argv[1]); LocalExecution(r/'pool').prepared(json.loads((r/'job.json')
     } finally { cleanup(root) }
   }, SMOKE_TIMEOUT_MS)
 
+  it('reviews and collects a remaining job after an archived producer is retired', () => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-archived-review-'))
+    const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
+      { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
+    try {
+      const prepared = python(`
+from pathlib import Path
+import json, sys, time
+from unittest.mock import patch
+from autotqft.dshworker import Worker
+from autotqft.realization.observables_test import two_spins
+from autotqft.realization.numerical_program import prepare_task, encoded
+from autotqft.realization.numerical_execution import LocalExecution
+from autotqft.realization import numerical_jobs
+from autotqft.realization.study_handoff import export_numerical
+r=Path(sys.argv[1]); (r/'model.json').write_bytes(encoded(two_spins()))
+prepare_task(r/'model.json',r/'task',dict(max_dimension=16,max_cells=2,max_runs=2,quality_tolerance=1e-9))
+pool=LocalExecution.create(r/'pool',threads=2,memory_bytes=512*1024**2)
+numerical_jobs.prepare(r/'task',pool.root,r/'connection.json',threads=2,memory_bytes=512*1024**2)
+def finish(job):
+    deadline=time.monotonic()+60
+    while pool.reconcile(job)['last_observation']['state'] not in {'SUCCEEDED','FAILED','CANCELLED','LOST'}:
+        assert time.monotonic()<deadline, 'Tiny host control did not finish'
+        time.sleep(.02)
+    assert pool.reconcile(job)['last_observation']['state']=='SUCCEEDED'
+w=Worker(r/'original','numerical-study',numerical_task=r/'task',numerical_execution=r/'connection.json')
+p=w.dispatch('numerical-study.create_experiment',dict(reason='A retained finite spectrum for continuation.'))
+producer=w.dispatch('numerical-study.submit',dict(experiment_id=p['experiment_id']))['job']
+finish(producer); w.dispatch('numerical-study.collect',dict(job=producer))
+request=dict(experiment_id=p['experiment_id'],kind='entanglement',qs=[1],regions=[[0]],
+             reason='The same entropy before and after producer retirement.')
+w.dispatch('numerical-study.measure',request)
+with patch.object(LocalExecution,'submit',return_value=None):
+    pending=w.dispatch('numerical-study.submit',dict(measurement=request))['job']
+w.checkpoint(); w.close()
+for source,destination in ((r/'original',r/'first'),(r/'first',r/'second')):
+    export_numerical(source,destination,w.numerical_session.document,stage='research')
+pool.submit(pending); finish(pending)
+(pool.root/'jobs'/producer).rename(r/'retired-producer')
+(r/'pending.json').write_bytes(encoded(dict(job=pending,request=pool.prepared(pending,load_inputs=False)['request'])))
+`)
+      expect(prepared.status, prepared.stderr).toBe(0)
+      const pending = JSON.parse(readFileSync(join(root, 'pending.json'), 'utf8'))
+      const runRoot = join(root, 'run')
+      const launched = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
+        '--numerical-task', join(root, 'task'), '--numerical-context', join(root, 'second'),
+        '--run-root', runRoot, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
+        '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'],
+      { env: { ...process.env, AUTOTQFT_MOCK_ARCHIVED_REVIEW: '1',
+        AUTOTQFT_NUMERICAL_EXECUTION: join(root, 'connection.json') }, encoding: 'utf8',
+        timeout: SMOKE_TIMEOUT_MS - 10_000 })
+      expect(launched.status, launched.stderr).toBe(0)
+      expect(readFileSync(join(runRoot, 'session/session.jsonl'), 'utf8')).toContain('Numerical job review is due')
+      const body = JSON.parse(readFileSync(join(runRoot, 'autotqft-dsh-run.json'), 'utf8')).body
+      expect(body.terminal.state).toBe('completed')
+      expect(body.numerical_study.runs).toHaveLength(1)
+      expect(body.numerical_study.measurements).toHaveLength(2)
+      expect(body.numerical_study.jobs[pending.job].collection).not.toBeNull()
+      expect(readdirSync(join(root, 'pool/jobs'))).toEqual([pending.job])
+      const checked = python(`
+from pathlib import Path
+import json, sys
+from autotqft.realization.study_handoff import reopen_numerical
+from autotqft.realization.numerical_execution import LocalExecution
+r=Path(sys.argv[1]); physical=json.loads((r/'task/model.json').read_bytes())
+study=reopen_numerical(r/'run',physical)
+assert json.loads(study['files']['measurements/m0001.json'])['result'] == json.loads(study['files']['measurements/m0002.json'])['result']
+pending=json.loads((r/'pending.json').read_bytes())
+assert LocalExecution(r/'pool').prepared(pending['job'],load_inputs=False)['request']==pending['request']
+assert json.loads((r/'run/worker/ledger.json').read_bytes())['errors']==[]
+`)
+      expect(checked.status, checked.stderr).toBe(0)
+      expect(spawnSync('pgrep', ['-f', `autotqft.dshworker --run-root ${runRoot}`], { encoding: 'utf8' }).stdout.trim()).toBe('')
+    } finally {
+      const stopped = python(`
+from pathlib import Path
+import sys, time, uuid
+from autotqft.realization.numerical_execution import LocalExecution
+r=Path(sys.argv[1])
+if (r/'pool/pool.json').is_file():
+    pool=LocalExecution(r/'pool')
+    for owner in (pool.root/'jobs').iterdir():
+        if not (owner/'request.json').exists(): continue
+        view=pool.reconcile(owner.name)
+        if view['reservation_held']:
+            pool.control(owner.name,control_id=uuid.uuid4().hex,action='cancel',
+                         expected_request=view['request'],observed_at=view['last_observation']['observed_at'])
+            deadline=time.monotonic()+10
+            while pool.reconcile(owner.name)['reservation_held']:
+                assert time.monotonic()<deadline, 'An owned test execution has not stopped'
+                time.sleep(.02)
+`)
+      expect(stopped.status, stopped.stderr).toBe(0)
+      cleanup(root)
+    }
+  }, SMOKE_TIMEOUT_MS)
+
   it.each(['inline', 'job'])('measures frozen historical states in a fresh blind role with no new ED allocation (%s)', (mode) => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-historical-frames-'))
     const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],

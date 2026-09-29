@@ -1,0 +1,97 @@
+# Later theory code receiving
+
+## Scope and sources
+
+The accepting implementation is **`ab669904`**, based on the previously
+accepted `eac1b44d`. Three separate commits preserve the source authors:
+
+| Sender | Receiving commit | Complete responsibility |
+| --- | --- | --- |
+| `c3d6f340` | `7d25e394` | Freeze the shared exact-algebra helper for generated methods; move scalar alphabet selection with every affected caller. |
+| `14a163f8` | `37c70475` | Carry observed resource-stop causes through the existing confined execution and method-feedback path. |
+| `07e24644` | `ab669904` | Use one canonical witness-generator stream across the four polynomial representations. |
+
+All eleven selected production mathematical/backend owners match sender
+`07e24644` exactly. Shared navigation already delivered by full-chain
+`10835c6d` and received by theory `022d8563` is excluded. No numerical solver,
+full-chain recovery implementation or other session's ledger/checkpoint is
+copied into this branch. Required helper/runtime/witness guidance travels with
+the code; later scientific case reports remain a separate receiving scope.
+
+## Independent qualification
+
+The fixed `ab669904` checkout remains unchanged throughout sequential native
+and public-consumer qualification. The existing qualified environment is reused
+with one thread per numerical library; no source, environment or database copy
+is created. The compute driver and its passive observer run independently in
+one owned tmux session.
+
+| Check | Outcome and scope |
+| --- | --- |
+| Frozen method helpers, public method/feedback surfaces and category input | 76 actual Python tests pass. The first command also requests one nonexistent test module, producing a loader error; that invocation is retained as failed. |
+| Correct existing lattice task/Worker consumer suite | All 26 tests pass in 17.182 s whole-process time. The earlier successful 76 tests are not repeated to repair the selector. |
+| Resource-cause control | One additional real confined-process test passes; 18 advertisement controls in the same invocation also pass and overlap the 76 above. Total unique Python tests: **103**, without skips. |
+| Exact scalar arithmetic | Complete number-field/literal/zero-decision/cyclotomic controls pass, including the 122-element selected alphabet control. |
+| Affected scalar identity/refinement callers | Five selected native transport, lifetime, refinement, explicit-zero and braided-batch controls pass; whole process 159.836 s. |
+| Julia process boundary | Configuration, process-shape and verdict-inert progress controls pass; 4.533 s. |
+| Complete C4 | Pass, including independent literal-stream/mutation checks and full certificate controls; 86.281 s. |
+| Complete positive-completeness suite | Pass; 73.409 s. |
+| Original matrix proof/category to task/Worker reads | Pass; 7.359 s whole process. All **66 original files** remain unchanged. |
+
+An initial standalone stream-control command interpolated a Julia source string
+incorrectly before executing the test. Passing the same source through stdin
+fixes that local probe; the literal control and subsequent complete C4 suite
+pass. Neither test-selector nor probe correction changes production code or
+weakens an assertion.
+
+The original-input check uses the public exporter, lattice task reader and
+actual lattice Worker with process launch and re-verification refused:
+
+| Original subject | Preserved complete data and consumer |
+| --- | --- |
+| D(A4), rank 14 /maximum multiplicity 2 | 497 N, 62,317 F and 539 R entries; original result and proof intake, ordered F/R reads and rejected negative proof. |
+| A2 Galois, rank 7 /maximum multiplicity 2 | 133 N, 9,360 F and 148 R entries; original result and proof intake, ordered F/R reads and rejected negative proof. |
+| Model-generated affine, rank 11 /maximum multiplicity 9 | 131 N, 12,520 F and 190 R entries; original proof intake, 91-by-91 F and 9-by-9 R reads. No negative fixture is selected for this subject. |
+
+Every value and original subject binding survives; unknown identity remains
+unknown. The selected public physical interpretation remains `unsupported` for
+these matrix inputs. Successful receiving does not confer unitarity, modularity,
+novelty or a lattice phase. The canonical encoder shares serialization, not
+independent mathematical reconstruction. Resource signals explain operational
+failure, not category rejection.
+
+Lifecycle and diff checks pass. Privacy self-test/scans, task-ledger and local
+documentation checks are recorded at closeout. This is affected code receiving,
+not a rerun of full G0/G1, TypeScript/CLI or live-agent E2E, an expanded release
+qualification or remote publication. The sender's earlier full gate retains
+its own source and scope.
+
+## Remaining theory handoff
+
+Later D(A4) action, A2 tensorator and Z17 central-lift/rho-lift records remain
+separate scientific deliveries. The latter linear space does not establish its
+remaining quadratic equations or invertibility. Keep the original agent's
+research contribution separate from subsequent checks and interface receiving.
+
+Full-chain's supplied-metric/ribbon interpretation connection needs mathematical
+co-review and actual public-consumer qualification. Reuse the existing native
+checks and original A2 positive evidence; do not rebuild general matrix
+verification or require arbitrary completion, automatic unitarization, full
+centers or global identity first. The earlier verified category inputs remain
+usable while that optional interpretation is developed.
+
+The joint P1-R map supplies full-chain responsibilities and replacement targets;
+whole-owner implementation, shared semantic reconciliation and sufficient
+measured physical savings remain open. Publish these three code units on their
+own theory heads after their prerequisites and exact proposed-head checks;
+local acceptance does not authorize combining them with numerical/full-chain
+implementation or automatically merging them.
+
+## Retention
+
+`WORK/theory-followthrough-receiving-1xle08dn` retains the source/command plan,
+bounded logs, both test-selection outcomes and original-read result. Temporary
+consumer tasks were removed by their creator after checks. Original scientific
+evidence stays at its existing roots; source remains recoverable at the commits
+above. The completed driver and passive observer close without affecting other
+owners or their computations.

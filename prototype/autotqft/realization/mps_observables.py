@@ -130,17 +130,19 @@ def _swap_layout(dimensions, chi, order, sector_cuts=None, *, max_bond=None, cha
     blocks = [dict(row) for row in charge_layout['bonds']] if charge_layout is not None else None
     physical = [dict(row) for row in charge_layout['physical']] if charge_layout is not None else None
     mod = charge_layout['mod'] if charge_layout is not None else ()
-    def tensor():
+    def tensor(i):
         if blocks is None:
-            return sum(a*d*b for a, d, b in zip(bonds, dimensions, bonds[1:]))
-        return sum(mps._charge_outer_bound(blocks[i], blocks[i+1], bonds[i], bonds[i+1], physical[i], mod)
-                   for i in range(n))
+            return bonds[i]*dimensions[i]*bonds[i+1]
+        return mps._charge_outer_bound(blocks[i], blocks[i+1], bonds[i], bonds[i+1], physical[i], mod)
     def layout():
         return None if blocks is None else {'mod': mod, 'bonds': blocks, 'physical': physical}
     canonical, parity = _layout_workspace(dimensions, bonds, layout())
-    largest_tensor, largest_svd, counter_peak, swaps = tensor(), 0, 0, []
+    tensor_sizes = [tensor(i) for i in range(n)]
+    total_tensor = sum(tensor_sizes)
+    largest_tensor, largest_svd, counter_peak, swaps = total_tensor, 0, 0, []
+    positions = list(range(n))
     for destination, source in enumerate(order):
-        position = current.index(source)
+        position = positions[source]
         while position > destination:
             i = position-1
             # After swapping, row=(left bond,new left physical), column=(new
@@ -187,8 +189,15 @@ def _swap_layout(dimensions, chi, order, sector_cuts=None, *, max_bond=None, cha
                 blocks[i+1] = {q: min(value, rank) for q, value in next_blocks.items()}
                 physical[i], physical[i+1] = physical[i+1], physical[i]
             current[i], current[i+1] = current[i+1], current[i]
+            positions[current[i]], positions[current[i+1]] = i, i+1
             dimensions[i], dimensions[i+1] = dimensions[i+1], dimensions[i]
-            largest_tensor = max(largest_tensor, tensor())
+            # Only these two site tensors changed. Rescanning the whole chain
+            # after every adjacent swap made planning needlessly quadratic.
+            for site in (i, i+1):
+                size = tensor(site)
+                total_tensor += size-tensor_sizes[site]
+                tensor_sizes[site] = size
+            largest_tensor = max(largest_tensor, total_tensor)
             # Exactly-zero Schmidt values can trigger native canonicalization
             # after any swap, not only after the final permutation.
             local = None if blocks is None else {'mod': mod, 'bonds': blocks[i:i+3], 'physical': physical[i:i+2]}
@@ -223,14 +232,21 @@ def estimate_layouts(dimensions, bonds, resident, *, orders, superpositions=Fals
         raise ValueError('Finite MPS layouts require one bond between adjacent sites.')
     if not orders:
         orders = [list(range(len(dimensions)))]
+    if any(type(i) is not int for order in orders for i in order):
+        raise ValueError('Supply a complete physical factor permutation.')
     cuts = _sector_cuts(dimensions, sector)
     charge_layouts = charge_layouts if charge_layouts is not None else [None]*len(bonds)
     if len(charge_layouts) != len(bonds):
         raise ValueError('One native charge layout is required per retained MPS.')
-    plans = [[_swap_layout(dimensions, row, order, cuts, charge_layout=layout)
-              for row, layout in zip(bonds, charge_layouts)] for order in orders]
+    identity = tuple(range(len(dimensions)))
     original = [_swap_layout(dimensions, row, list(range(len(dimensions))), charge_layout=layout)
                 for row, layout in zip(bonds, charge_layouts)]
+    # Different regions, notably every chain prefix, can require the same
+    # permutation. Their memory maximum is identical; plan it only once.
+    plans = [original if order == identity else
+             [_swap_layout(dimensions, row, order, cuts, charge_layout=layout)
+              for row, layout in zip(bonds, charge_layouts)]
+             for order in dict.fromkeys(tuple(order) for order in orders)]
     source_copy = sum(p['tensor_bytes'] for p in original)
     workspace, prepared, peak, recycled = 0, 0, 0, 0
     q = len(bonds)
@@ -241,7 +257,9 @@ def estimate_layouts(dimensions, bonds, resident, *, orders, superpositions=Fals
         local = max(max(p['svd_workspace_bytes'], p['counter_workspace_bytes'],
                         p['canonical_workspace_bytes']) for p in rows)
         ordered_dimensions = rows[0]['dimensions']
-        overlap = _overlap_workspace(ordered_dimensions, rows)
+        # Ordinary region entropy reads Schmidt values after canonicalization;
+        # it does not form candidate-pair overlap environments.
+        overlap = _overlap_workspace(ordered_dimensions, rows) if superpositions else 0
         # Region entropies retain the original canonical source and only the
         # current rearranged copy; MES retains one rearranged copy per candidate.
         preparation = saved+local+(0 if superpositions else source_copy)

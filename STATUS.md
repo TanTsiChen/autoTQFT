@@ -782,8 +782,10 @@ The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes
 uses selected symmetry, native block shapes and actual allocation lifetimes.
 It retains configured ED-window/robust-path coverage and explicit allocator
 headroom while removing repeated released workspaces. Retained-MPS planning
-reads actual HDF5 block/operator metadata. Focused native/public-consumer and
-larger retained-state controls qualify these estimates; autonomous scientific
+reads actual HDF5 block/operator metadata. Review follow-through covers mixer
+expansion, repeated ED sector forecasts and repeated MPS permutation/charge
+planning; estimator time is measured alongside numerical execution. The 300
+affected tests and larger retained-state controls pass; autonomous scientific
 benchmark acceptance remains separate. No per-stage reservation system or
 portable development-machine capacity ceiling is added.
 

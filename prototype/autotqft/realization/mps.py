@@ -305,7 +305,7 @@ def _tensor_bytes(tensor):
 
 
 def state_bytes(state):
-    tensors = sum(_tensor_bytes(state.get_B(i)) + np.asarray(state.get_SR(i)).nbytes
+    tensors = sum(_tensor_bytes(state.get_B(i, form=None)) + np.asarray(state.get_SR(i)).nbytes
                   for i in range(state.L))
     operators = sum(_tensor_bytes(site.get_op(name)) for site in state.sites for name in site.opnames)
     return tensors+operators
@@ -558,6 +558,8 @@ def _charge_outer_bound(left, right, left_total, right_total, kernel, mod):
     sparsity fraction or assumed equal population of charge blocks enters.
     """
     def weighted(weights, total):
+        if sum(cap for _, cap in weights) <= total:
+            return sum(weight*cap for weight, cap in weights)
         value = 0
         for weight, cap in sorted(weights, reverse=True):
             take = min(total, cap)
@@ -567,13 +569,26 @@ def _charge_outer_bound(left, right, left_total, right_total, kernel, mod):
                 break
         return value
 
-    rows = {a: [(kernel.get(_charge_add(b, a, mod, -1), 0), n) for b, n in right.items()]
-            for a in left}
+    # Iterate allowed charge differences, not every pair of virtual charges.
+    # Physical/MPO kernels are sparse. Retained populations are known exactly,
+    # so neither row maximization nor sorting is needed in that common case.
+    if sum(left.values()) <= left_total and sum(right.values()) <= right_total:
+        return sum(count*weight*right.get(_charge_add(a, shift, mod), 0)
+                   for a, count in left.items() for shift, weight in kernel.items())
+    rows, columns, exact = {}, {}, 0
+    for a, count in left.items():
+        row = []
+        for shift, weight in kernel.items():
+            b = _charge_add(a, shift, mod)
+            cap = right.get(b, 0)
+            if weight and cap:
+                row.append((weight, cap))
+                columns.setdefault(b, []).append((weight, count))
+                exact += count*weight*cap
+        rows[a] = row
     first = left_total*max((weighted(row, right_total) for row in rows.values()), default=0)
-    second = right_total*max((weighted(
-        [(kernel.get(_charge_add(b, a, mod, -1), 0), n) for a, n in left.items()], left_total)
-        for b in right), default=0)
-    return min(first, second, sum(left[a]*sum(weight*n for weight, n in row) for a, row in rows.items()))
+    second = right_total*max((weighted(column, left_total) for column in columns.values()), default=0)
+    return min(first, second, exact)
 
 
 def _storage_estimate(products, native, options, initial, sector, orthogonal_to=()):
@@ -618,9 +633,16 @@ def _storage_estimate(products, native, options, initial, sector, orthogonal_to=
     bonds[-1] = 1
     for i in range(len(dimensions)-1, -1, -1):
         bonds[i] = min(bonds[i], dimensions[i]*bonds[i+1])
+    if mixer:
+        # Native mixing independently truncates both eigenspaces to chi_max;
+        # its generally rectangular bond matrix is not a Schmidt spectrum.
+        # Use those explicit caps, including temporarily redundant directions.
+        bonds = [1]+[cap]*(len(dimensions)-1)+[1]
     mpo_bonds = list(map(int, native.H_MPO.chi))
     item = products.dtype.itemsize
-    charge_shapes = _charge_shape_bounds(dimensions, sector, bonds)
+    # Mixer-expanded virtual charges also need not have a physical partner on
+    # the other side of this cut. Pure-state charge bounds do not cover them.
+    charge_shapes = None if mixer else _charge_shape_bounds(dimensions, sector, bonds)
     if charge_shapes is not None:
         mod, blocks, physical = charge_shapes
         mpo_charges = _mpo_charge_histograms(native.H_MPO, mod)
@@ -1021,7 +1043,7 @@ def _physical_charge_layout(mod, tensors):
 def state_charge_layout(state):
     tensors = []
     for i in range(state.L):
-        tensor = state.get_B(i)
+        tensor = state.get_B(i, form=None)
         legs = [tensor.get_leg(label) for label in ('vL', 'p', 'vR')]
         if [leg.qconj for leg in legs] != [1, 1, -1]:
             return None

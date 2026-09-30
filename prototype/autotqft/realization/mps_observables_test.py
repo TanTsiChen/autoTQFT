@@ -63,6 +63,26 @@ class MPSObservableControls(unittest.TestCase):
         self.assertEqual(plans[0]['canonical_workspace_bytes'], plans[1]['canonical_workspace_bytes'])
         self.assertGreater(plans[1]['tensor_bytes'], 3*plans[0]['tensor_bytes'])
 
+    def test_charge_prefix_planning_work_does_not_repeat_for_each_cut(self):
+        for n in (16, 128):
+            total = n//2
+            blocks = [{(q,): 1 for q in range(max(0, total-(n-i)), min(i, total)+1)}
+                      for i in range(n+1)]
+            layout = {'mod': (1,), 'bonds': blocks, 'physical': [{(0,): 1, (1,): 1}]*n}
+            bonds = [[len(row) for row in blocks[1:-1]]]
+            identity = list(range(n))
+            with patch.object(mps, '_charge_outer_bound', wraps=mps._charge_outer_bound) as counter:
+                one = measured.estimate_layouts([2]*n, bonds, 100000, orders=[identity],
+                                               charge_layouts=[layout])
+                one_count = counter.call_count
+                counter.reset_mock()
+                all_cuts = measured.estimate_layouts([2]*n, bonds, 100000, orders=[identity]*(n-1),
+                                                    charge_layouts=[layout])
+                self.assertLessEqual(counter.call_count, one_count)
+            self.assertEqual(one, all_cuts)
+        with self.assertRaises(ValueError):
+            measured.estimate_layouts([2]*3, [[2, 2]], 1000, orders=[[0, True, 2]])
+
     def test_native_decompositions_fit_planned_local_workspace(self):
         from tenpy.linalg import np_conserved as npc
         rng = np.random.default_rng(719)

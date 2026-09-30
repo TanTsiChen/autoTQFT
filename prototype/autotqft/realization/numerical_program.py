@@ -130,6 +130,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
     memory = numeric_policy.get("memory_bytes") or (configured or {}).get('memory_bytes')
     dense_estimate = None
     sector_info = None
+    counted = None
     if sector is not None:
         from autotqft.realization import conserved_sectors, matrix_free
         memory = memory or (configured or {}).get('memory_bytes')
@@ -139,11 +140,9 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
                 from autotqft.realization import translation_sectors
                 counted = translation_sectors.count(parent, sector)
                 selected = {'selected_dimension': counted['dimension'], 'charges': counted['invariance']}
-                sector_storage = translation_sectors.storage_estimate(parent, sector, counted=counted)
             else:
                 selected = conserved_sectors.select(parent, sector['charges'], sector['label'],
                     memory_bytes=memory, enumerate_indices=False)
-                sector_storage = parent.sparse_storage_estimate(selected['selected_dimension'], sector=sector)
         except dense_reference.ReferenceUnavailable as exc:
             return {'method': 'complete_sector_reference', 'availability': 'sector_representation_unavailable',
                     'detail': str(exc), 'sector': deepcopy(sector)}
@@ -154,6 +153,12 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
     if configured is None or (method == "auto" and dimension is not None and dimension <= configured["dense_pilot_max_dimension"]):
         if sector is not None:
             from autotqft.realization.low_energy import complete_sector_storage_estimate
+            try:
+                sector_storage = (translation_sectors.storage_estimate(parent, sector, counted=counted)
+                                  if counted is not None else parent.sparse_storage_estimate(dimension, sector=sector))
+            except dense_reference.ReferenceUnavailable as exc:
+                return {'method': 'complete_sector_reference', 'availability': 'sector_representation_unavailable',
+                        'detail': str(exc), 'sector': deepcopy(sector)}
             dtype = parent.dtype
             if ('translation' in sector and not all(2*k % period == 0 for k, period in
                     zip(sector['translation']['momenta'], counted['periods']))):
@@ -241,7 +246,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         try:
             if sector is None:
                 parent = matrix_free.compile_hamiltonian(document, memory_bytes=options['memory_bytes'])
-            choice = low_energy.representation_plan(parent, dimension=dimension, sector=sector,
+            choice = low_energy.representation_plan(parent, dimension=dimension, sector=sector, counted=counted,
                 **{k: options[k] for k in ('representation', 'memory_bytes', 'initial_count', 'max_count',
                     'solver', 'max_iterations', 'chunk_rows', 'tolerance', 'preconditioner', 'count_max_sectors',
                     'exterior_levels')})
@@ -252,7 +257,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         estimate = {**choice['adaptive'], 'representation': choice,
                     'estimated_peak_bytes': choice['estimated_peak_bytes']}
         if sector is not None:
-            estimate['sector_representation'] = sector_storage
+            estimate['sector_representation'] = choice['sparse_assembly']
         result.update(resource_estimate=estimate,
                       resource_scope="complete configured adaptive path: native recovery, retained widths, reference/count setup and complement checks; observables checked separately")
     return result

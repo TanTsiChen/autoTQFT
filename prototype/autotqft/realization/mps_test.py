@@ -462,6 +462,35 @@ class MPSControls(unittest.TestCase):
             result.save(path)
             self.assertEqual(mps.load_result(path).diagnostics['krylov_reconstruction_norms'], [.875676])
 
+    def test_sparse_charge_count_bounds_all_allowed_populations(self):
+        for mod, keys in (((1,), [(-1,), (0,), (2,)]),
+                          ((2,), [(0,), (1,)]),
+                          ((1, 2), [(0, 0), (1, 0), (1, 1)])):
+            left = dict(zip(keys, range(1, len(keys)+1)))
+            right = {q: 2 for q in keys}
+            kernel = {}
+            for a, b in itertools.product(keys, repeat=2):
+                q = tuple(y-x if m == 1 else (y-x) % m for x, y, m in zip(a, b, mod))
+                kernel[q] = 1+sum(abs(v) for v in q)
+            # Compare against independent enumeration of every small feasible
+            # virtual population, including fixed populations and empty sums.
+            for lt, rt in itertools.product((0, 2, sum(left.values())), (0, 2, sum(right.values()))):
+                expected = 0
+                for a in itertools.product(*(range(v+1) for v in left.values())):
+                    if sum(a) > lt:
+                        continue
+                    for b in itertools.product(*(range(v+1) for v in right.values())):
+                        if sum(b) > rt:
+                            continue
+                        value = sum(x*y*kernel.get(tuple(v-u if m == 1 else (v-u) % m
+                            for u, v, m in zip(qa, qb, mod)), 0)
+                            for (qa, x), (qb, y) in itertools.product(zip(left, a), zip(right, b)))
+                        expected = max(expected, value)
+                bound = mps._charge_outer_bound(left, right, lt, rt, kernel, mod)
+                self.assertGreaterEqual(bound, expected)
+                if lt == sum(left.values()) and rt == sum(right.values()):
+                    self.assertEqual(bound, expected)
+
     def test_charge_workspace_bounds_cover_native_sweeps_and_swaps(self):
         from tenpy.algorithms.mps_common import TwoSiteH, Sweep
         from tenpy.linalg import np_conserved as npc
@@ -469,15 +498,16 @@ class MPSControls(unittest.TestCase):
         doc = document('spinless_fermion', n=8, complex_action=True)
         number = {'kind': 'sum', 'local_values': [[0, 1]]*8}
         parity = {'kind': 'product', 'local_values': [[1, -1]]*8}
-        sectors = ({'charges': [number], 'label': [4]},
+        sectors = ({'charges': [number], 'label': [1]},
+                   {'charges': [number], 'label': [4]},
                    {'charges': [parity], 'label': [1]},
                    {'charges': [number, parity], 'label': [4, 1]})
-        for sector, combine in itertools.product(sectors, (False, True)):
-            with self.subTest(sector=sector['label'], combine=combine):
-                options = {**OPTIONS, 'trunc_params': {'chi_max': 16}, 'max_sweeps': 2,
-                           'N_sweeps_check': 1, 'max_N_for_ED': 4, 'combine': combine}
+        for sector, combine, mixer in itertools.product(sectors, (False, True), (False, True)):
+            with self.subTest(sector=sector['label'], combine=combine, mixer=mixer):
+                options = {**OPTIONS, 'trunc_params': {'chi_max': 16}, 'max_sweeps': 3,
+                           'N_sweeps_check': 1, 'max_N_for_ED': 4, 'combine': combine, 'mixer': mixer}
                 plan = mps.storage_estimate(doc, options=options, memory_bytes=MEMORY, sector=sector)
-                self.assertTrue(plan['charge_blocks_counted'])
+                self.assertEqual(plan['charge_blocks_counted'], not mixer)
                 action, update, contract = TwoSiteH.matvec, Sweep.update_env, npc.tensordot
                 actual = []
                 def matvec(effective, theta):
@@ -498,6 +528,8 @@ class MPSControls(unittest.TestCase):
                     stored = sum(int(env.cache[k].size)*env.cache[k].dtype.itemsize
                                  for k in env._LP_keys+env._RP_keys if k in env.cache)
                     self.assertLessEqual(stored, plan['environment_bytes_upper_bound'])
+                    tensors = sum(int(b.size)*b.dtype.itemsize for b in engine.psi._B)
+                    self.assertLessEqual(tensors, plan['mps_bytes_upper_bound'])
                     return answer
                 with patch.object(TwoSiteH, 'matvec', matvec), patch.object(Sweep, 'update_env', update_env):
                     result = mps.solve(doc, options=options, memory_bytes=MEMORY, sector=sector)
@@ -515,6 +547,10 @@ class MPSControls(unittest.TestCase):
         doc = document('spinless_fermion', n=6, complex_action=True)
         sector = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*6}], 'label': [3]}
         result = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector)
+        result.state.convert_form('A')
+        with patch.object(result.state, '_scale_axis_B', side_effect=AssertionError('No gauge conversion in planning')):
+            resident = mps.state_bytes(result.state)
+            layout = mps.state_charge_layout(result.state)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/'state.h5'
             result.save(path)
@@ -526,8 +562,8 @@ class MPSControls(unittest.TestCase):
             with patch.object(h5py.Dataset, '__getitem__', metadata_only), \
                  patch('tenpy.tools.hdf5_io.load_from_hdf5', side_effect=AssertionError('Native load')):
                 planned = mps.retained_storage(path)
-            self.assertGreaterEqual(planned['retained_bytes'], mps.state_bytes(result.state))
-            self.assertEqual(planned['charge_layout'], mps.state_charge_layout(result.state))
+            self.assertGreaterEqual(planned['retained_bytes'], resident)
+            self.assertEqual(planned['charge_layout'], layout)
 
     def test_cost_plans_native_cache_and_optional_dense_workspaces(self):
         doc = document('spin_half', n=12)
@@ -540,6 +576,10 @@ class MPSControls(unittest.TestCase):
             reduced_cache = mps.storage_estimate(doc, options={**options,
                 'lanczos_params': {'N_max': 80, 'N_cache': 4}}, memory_bytes=MEMORY)
             dense_plan = mps.storage_estimate(doc, options={**options, 'diag_method': 'ED_block'}, memory_bytes=MEMORY)
+            more_sweeps = mps.storage_estimate(doc, options={**options, 'max_sweeps': 64}, memory_bytes=MEMORY)
+        for field in ('mps_bytes_upper_bound', 'environment_bytes_upper_bound', 'local_solve_peak_bytes'):
+            self.assertEqual(more_sweeps[field], base[field])
+        self.assertGreater(more_sweeps['native_statistics_bytes'], base['native_statistics_bytes'])
         self.assertEqual(base['bond_dimensions_upper_bound'][0], 1)
         self.assertEqual(base['bond_dimensions_upper_bound'][-1], 1)
         self.assertEqual(base['lanczos_cached_vectors'], 20)

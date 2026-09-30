@@ -10,7 +10,7 @@ Optional CSR assembly consumes exactly these compiled products.
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
-from itertools import product
+from itertools import chain, product
 import math
 import os
 import time
@@ -210,18 +210,22 @@ def _product_norm_squared(terms, dimensions, memory_bytes, observer, phase, memo
     # Linear dependencies between product strings can defeat direct matching.
     # Tr(D†D)/dimension checks their sum without constructing the full operator.
     # Local overlaps are cached; no R-by-R Gram matrix is allocated.
-    rows, overlaps = list(terms.items()), {}
+    rows = [(dict(key), coefficient) for key, coefficient in terms.items()]
+    local_dimensions = {dimensions[axis] for factors, _ in rows for axis in factors}
+    identities = {d: sp.ImmutableMatrix(sp.eye(d)) for d in local_dimensions}
+    overlaps = {}
     total = len(rows) * (len(rows) + 1) // 2
     _emit(observer, phase + "_gram_start", total=total)
     value, completed = sp.Integer(0), 0
-    for i, (left, a) in enumerate(rows):
-        lm = dict(left)
+    for i, (lm, a) in enumerate(rows):
         for j in range(i + 1):
-            right, b = rows[j]
-            rm, inner = dict(right), sp.Integer(1)
-            for axis in sorted(set(lm) | set(rm)):
-                x = lm.get(axis, sp.ImmutableMatrix(sp.eye(dimensions[axis])))
-                y = rm.get(axis, sp.ImmutableMatrix(sp.eye(dimensions[axis])))
+            rm, b = rows[j]
+            inner = sp.Integer(1)
+            # Scalar local overlaps commute. Visit the support union once,
+            # without sorting it or rebuilding identities for every pair.
+            for axis in chain(lm, (axis for axis in rm if axis not in lm)):
+                x = lm.get(axis, identities[dimensions[axis]])
+                y = rm.get(axis, identities[dimensions[axis]])
                 key = x, y
                 if key not in overlaps:
                     overlaps[key] = sp.simplify(sum(sp.conjugate(u) * v for u, v in zip(x, y)) / x.rows)

@@ -2242,7 +2242,8 @@ time.sleep(60)
         before = numerical.file_binding(worker.numerical_session.root/solved['arrays']['resource'])
         request = {'experiment_id': selected['experiment_id'], 'kind': 'tee', 'regions': [[0], [2], [3]],
                    'construction': 'kitaev_preskill', 'reason': 'Exact rearrangement of the retained variational state.'}
-        with patch.object(mps, 'load_result', side_effect=AssertionError('No preflight state loading')):
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No preflight state loading')), \
+             patch.object(mps, 'storage_estimate', side_effect=AssertionError('The solve is already complete')):
             estimate = worker.dispatch('numerical-study.estimate_measurement', request)
             launched = worker.dispatch('numerical-study.submit', {'measurement': request})
         self.job_ids.append(launched['job'])

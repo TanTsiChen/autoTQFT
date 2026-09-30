@@ -642,6 +642,23 @@ class MatrixFreeTest(unittest.TestCase):
             mf.compile_hamiltonian(doc, memory_bytes=MEMORY, observer=events.append)
         self.assertEqual(events[-1]["phase"], "operator_compile_failure")
 
+    def test_local_gram_norm_matches_exact_full_product_matrix(self):
+        import math
+        import sympy as sp
+        dimensions = [2, 3, 2]
+        x = sp.ImmutableMatrix([[0, 1], [1, 0]])
+        raising = sp.ImmutableMatrix([[0, 1], [0, 0]])
+        diagonal = sp.ImmutableMatrix.diag(1, 2, -1)
+        terms = {(): sp.Rational(1, 3), ((0, x), (2, raising)): sp.I/5,
+                 ((1, diagonal),): sp.Rational(-2, 7), ((2, raising.H),): 1-sp.I}
+        full = sp.zeros(math.prod(dimensions))
+        for support, coefficient in terms.items():
+            factors = dict(support)
+            full += coefficient*sp.kronecker_product(*(factors.get(i, sp.eye(d)) for i, d in enumerate(dimensions)))
+        expected = sp.simplify(sp.trace(full.H*full)/math.prod(dimensions))
+        actual = mf._product_norm_squared(terms, dimensions, MEMORY, None, 'test')
+        self.assertEqual(actual, expected)
+
     def test_zero_identity_and_open_boundary_keep_complete_action(self):
         for name in ("binary-cell", "edge-qubits"):
             for kind in ("zero", "identity", "open"):

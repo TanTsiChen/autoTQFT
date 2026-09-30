@@ -138,6 +138,26 @@ class PartialStudyTest(unittest.TestCase):
                                                 local_matrix_bytes=operator.local_matrix_bytes)
         self.assertLess(initial['estimated_peak_bytes'], policy['memory_bytes'])
 
+    def test_sector_preflight_does_not_repeat_assembly_or_momentum_counts(self):
+        from autotqft.realization import conserved_sectors, translation_sectors
+        from autotqft.realization.translation_sectors_test import periodic_model
+        doc, charges = periodic_model('spinless_fermion', (8,), complex_hopping=True)
+        sector = {'charges': charges, 'label': [4]}
+        policy = deepcopy(POLICY)
+        policy['low_energy'].update(initial_count=2, max_count=4, preconditioner='none', count_max_sectors=0)
+        with patch.object(conserved_sectors, 'transition_count', wraps=conserved_sectors.transition_count) as counted:
+            selected = numerical.method_request(doc, policy, method='sparse', sector=sector)
+            self.assertNotIn('availability', selected)
+            self.assertEqual(counted.call_count, 1)
+        sector['translation'] = {'axes': [0], 'momenta': [0]}
+        for method in ('sparse', 'dense'):
+            with patch.object(translation_sectors, 'count', wraps=translation_sectors.count) as counted, \
+                 patch.object(translation_sectors, 'storage_estimate', wraps=translation_sectors.storage_estimate) as stored:
+                selected = numerical.method_request(doc, policy, method=method, sector=sector)
+                self.assertNotIn('availability', selected)
+                self.assertEqual(counted.call_count, 1)
+                self.assertEqual(stored.call_count, 1)
+
     def test_complete_path_estimate_contains_actual_adaptive_and_auxiliary_stages(self):
         from autotqft.realization.matrix_free_test import solve_isolated
         document = noncommuting_model()

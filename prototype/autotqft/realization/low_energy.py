@@ -753,7 +753,7 @@ def adaptive_storage_estimate(model, *, initial_count, max_count, dimension=None
 
 def representation_plan(operator, *, representation, memory_bytes, initial_count, max_count, solver,
                         max_iterations, chunk_rows, tolerance, preconditioner='auto', count_max_sectors=0,
-                        dimension=None, sector=False, exterior_levels=2):
+                        dimension=None, sector=False, exterior_levels=2, counted=None):
     """Choose a full action by allocation, independently of model identities.
 
     Keep native work through the requested ceiling and a possible centered
@@ -767,7 +767,7 @@ def representation_plan(operator, *, representation, memory_bytes, initial_count
         raise ValueError('Choose default or robust standard Hermitian ED.')
     if isinstance(sector, dict) and 'translation' in sector:
         from autotqft.realization import translation_sectors
-        counted = translation_sectors.count(operator, sector)
+        counted = translation_sectors.count(operator, sector) if counted is None else counted
         if n != counted['dimension']:
             raise ValueError('Planned momentum dimension differs from exact character counts.')
         assembly = translation_sectors.storage_estimate(operator, sector, counted=counted)

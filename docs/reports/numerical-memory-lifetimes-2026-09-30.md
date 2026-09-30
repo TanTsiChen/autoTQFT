@@ -64,12 +64,20 @@ allocator headroom. That observation is not a portable RSS theorem.
 
 ### Finite DMRG
 
-For each prefix and charge `q`, unknown future bond populations satisfy
+Without a density-matrix mixer, unknown future bond populations at each
+prefix and charge `q` satisfy
 `chi_q <= min(chi_max, d_L,q, d_R,Q-q)` and `sum(chi_q) <= chi_max`.
 The estimator bounds allowed contractions under both constraints; it never
 assumes the initial product state's sparsity survives future sweeps. Sum,
 parity and joint sectors use the same calculation. If physical charge counting
 is too large, the estimate retains conservative dense/rank bounds.
+
+`DensityMatrixMixer` is a distinct case: it retains expanded left/right
+eigenspaces and a generally rectangular bond matrix. Pure-state Schmidt
+charge bounds do not bound that temporary storage. Mixer requests therefore
+use the explicit native bond caps and dense component bounds. This is a
+conservative fallback for those requests, not a loss of symmetry in the
+actual DMRG calculation or a claim that their estimates are equally tight.
 
 MPS tensors, environments, two-site search vectors, MPO contractions and
 combined effective operators use these allowed blocks. Finite sweeps hold one
@@ -182,14 +190,114 @@ An earlier assessment of five non-exact Hu ED trajectories found at most about
 justify a new negotiation system. Static lifetime correction and a whole-job
 estimate remain the implemented design.
 
+## Review follow-through: estimator work and stage boundaries
+
+The initial passing controls missed mixer-expanded storage and did not compare
+planning time with measurement time. Both were real defects. Corrections also
+cover ED and the shared physical compiler:
+
+* Charge contractions visit nonzero kernel differences instead of all pairs
+  of charge blocks. Known retained populations need neither maximization nor
+  sorting; unknown populations keep conservative total/block caps.
+* Repeated physical orders, including all chain prefixes, share one plan.
+  Adjacent swaps update only their two changed site sizes. Ordinary entropy
+  does not forecast candidate-pair overlap environments it never computes.
+* Stored native tensors are inspected with `get_B(form=None)`. Counting their
+  bytes/charges must not invoke a canonical-gauge conversion.
+* ED preflight constructs a sector assembly forecast once and reuses its
+  momentum count. Twelve real/complex matrix-free, CSR, charge and joint
+  momentum requests retain exactly the same memory estimates. Dimensions
+  range from 4 selected coordinates through 16,777,216 full coordinates; the
+  largest charge-only case has 735,471 coordinates. These are cost forecasts,
+  not new large eigensolves. For 24 sites, joint preflight decreases from
+  0.76 s to 0.56 s; full-space formulas take about 0.04 s.
+* The exact local-product Gram check used by both ED and MPO compilation
+  reuses term dictionaries and identities and visits each support union without
+  sorting it again. Its exact Frobenius result is checked against a full small
+  tensor-product matrix; Hermiticity/reality evidence is preserved.
+
+Stage boundaries are operational: a retained-state measurement does not call
+the completed solve's estimator. A completed DMRG calculation followed by more
+sweeps or a higher bond cap is an ordinary warm continuation, with its source
+MPS, new initialization and solve counted. Fixed-cap sweep extensions preserve
+the principal tensor/environment/local-solve estimates; retained native
+statistics grow separately. The configured bond schedule is covered in the
+original job estimate. No per-sweep resource negotiation or estimation thread
+pool is added.
+
+Any future reduction within one job must retire only permanently completed
+stages and use the precomputed maximum for the remaining stages, retaining
+shared data and allocator headroom. It must not track instantaneous RSS or
+re-estimate after every window, sweep or contraction. This delivery does not
+implement such an intra-job reduction: C currently releases on job completion,
+and a later solve continuation or measurement has its own estimate.
+
+Fresh prefix measurements distinguish the estimator from the remaining
+measurement time (seconds, two configured numerical threads):
+
+| State | Old estimate time | Corrected estimate time | Measurement excluding estimate |
+| --- | ---: | ---: | ---: |
+| Analytic Dicke, 8 sites, bond 5 | 0.0032 | 0.00034 | 0.0017 |
+| Analytic Dicke, 64 sites, bond 33 | 5.01 | 0.0056 | 0.021 |
+| Analytic Dicke, 128 sites, bond 65 | 75.13 | 0.0197 | 0.060 |
+| Retained fermion, 48 sites, bond 256 | 0.303 | 0.0024 | 0.265 |
+| Retained fermion, 48 sites, bond 512 | 0.382 | 0.0025 | 1.138 |
+
+Dicke entropies agree with exact hypergeometric Schmidt probabilities within
+`4.5e-16` nat. The retained-state entropy comparison agrees with native Schmidt
+entropy within `1.4e-15` nat. HDF5 metadata reads take about 0.14 s on the larger
+retained states and are reported separately; these timings are local examples,
+not universal ratios or timing gates.
+
+Four fresh C measurement controls also passed:
+
+| Control | All estimator calls | Remaining measurement | Method estimate / whole-job peak |
+| --- | ---: | ---: | ---: |
+| Bond-256 TEE | 0.246 s | 21.85 s | 2.039 / 1.822 GB |
+| Bond-512 TEE | 0.253 s | 85.45 s | 5.661 / 3.572 GB |
+| Bond-256 MES control | 0.056 s | 7.60 s | 0.808 / 0.660 GB |
+| Bond-256 physical-action control | 0.049 s | 3.38 s | 0.861 / 0.430 GB |
+
+Timing includes internal swap planning; the remaining measurement includes
+state loading. TEE agrees with retained results within `3.8e-15` nat, direct
+MES purity within `3.4e-15`, and the constructed action within `1e-10`. An
+initial timing driver imported a development-only fixture absent from frozen
+numerical sources; after restricting that import to analytic test construction,
+the four C controls completed and released their reservations.
+
+Native mixer allocation traces cover low filling, number/parity/joint sectors,
+combined/uncombined actions and both mixer settings on eight sites. A larger
+24-site, charge-4, bond-cap-128 mixed run checks 176 environment updates:
+observed MPS/environment payloads are 1.889/5.496 MB, below the conservative
+11.543/37.225 MB component bounds. Whole-process peak is 0.213 GB under a
+0.507 GB estimate. This short run qualifies allocations, not convergence.
+
+Not all planning is a cheap scalar formula. Matched earlier large executions
+give current preflight times of 0.033 s versus 221.5 s for million-dimensional
+ED, 6.54 s versus 762 s for warm bond-512 DMRG, and 6.53 s versus 56.9 s for
+bond-256 variance. Profiling attributes the remaining MPS preflight time
+predominantly to shared exact Hamiltonian/MPO compilation, rather than the
+memory formulas. It remains visible overhead, especially for variance; it is
+not hidden by a claim that every estimate is negligible. These comparisons
+reuse matched execution evidence rather than repeating costly solves.
+
+All 300 affected tests pass, covering MPS solve/storage, native observables,
+partial studies, matrix-free compilation, conserved/momentum sectors and C
+jobs. These include a real C measurement path that rejects any attempt to run
+the completed solve's estimator during measurement planning.
+
 ## Evidence and lifecycle
 
 Local evidence is retained under `WORK/numerical-memory-lifetimes-ga8xjqpo/`:
 `validation-summary.local.json`, `recheck-final.json`,
 `publication-measurement-validation.local.json`, focused logs, benchmark
-scripts and C job bindings. All four publication controls collect successfully
-through C and have released their reservations. The original retained eigenstates/MPS, their
-scientific provenance and ongoing six-model E2E source are unchanged. The
+scripts and C job bindings. The review follow-through additionally retains
+`review-measurement-validation.local.json`, `ed-estimator-before.local.json`,
+`ed-estimator-after.local.json`, prefix timing logs, native mixer traces and
+`retained-phase-timing.local.json`. All successful publication and review
+controls collect through C and have released their reservations; the initial
+timing-driver failures remain recorded separately. The original retained
+eigenstates/MPS, their scientific provenance and six-model E2E source are unchanged. The
 measurement controls derive new outputs from saved states; no new ground-state
 search is necessary for them. C owns immutable benchmark inputs and outputs.
 

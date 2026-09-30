@@ -210,9 +210,10 @@ node packages/bundle/lib/launch.js --mode web --port 3081 --program operator \
 
 Its dispatches inherit the launch's route, model and effort; the tmux command
 sources `.autotqft/env.local` itself, so credentials never pass through the
-worker. `AUTOTQFT_NUMERICAL_POOL` with `AUTOTQFT_JOB_MEMORY_BYTES` (and
-optional `AUTOTQFT_JOB_THREADS`, `AUTOTQFT_JOB_REVIEW_SECONDS`) connects
-numerical dispatches to the shared local pool through `numerical_jobs.prepare`.
+worker. `AUTOTQFT_NUMERICAL_POOL` connects numerical dispatches to the shared
+local pool through `numerical_jobs.prepare`. Optional `AUTOTQFT_JOB_MEMORY_BYTES`
+and `AUTOTQFT_JOB_THREADS` supply additional per-job ceilings;
+`AUTOTQFT_JOB_REVIEW_SECONDS` sets the review interval.
 
 It prints the tokenized `dsh web:` URL; open it, start a session in the
 `autoTQFT scratch` workspace, and talk to the `autoTQFT proposer` preset.

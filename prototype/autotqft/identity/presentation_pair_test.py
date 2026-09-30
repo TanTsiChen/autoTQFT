@@ -276,11 +276,15 @@ def pair_contract_controls():
     rejects(
         lambda: EXECUTOR.loads_exact_presentation_pair(pair_raw + b"\n"),
         "noncanonical persisted pair bytes")
-    rejects(
-        lambda: EXECUTOR.build_exact_presentation_pair(
-            resolved, "z3-presentation-a", "z3-presentation-a",
-            "braided_fusion_category"),
-        "a self-pair")
+    self_pair = EXECUTOR.build_exact_presentation_pair(
+        resolved, "z3-presentation-a", "z3-presentation-a", "braided_fusion_category")
+    assert self_pair["body"]["members"] == [pair["body"]["members"][0]] * 2
+    assert EXECUTOR.loads_exact_presentation_pair(CI.canonical_bytes(self_pair)) == self_pair
+    for field in ("subject", "parent_receipt", "parent_receipt_id"):
+        rejects(lambda: EXECUTOR.validate_exact_presentation_pair(_remint_pair(
+            self_pair, lambda body: body["members"][1].__setitem__(field,
+                copy.deepcopy(pair["body"]["members"][1][field])))),
+            "unequal self-pair " + field)
     rejects(
         lambda: EXECUTOR.build_exact_presentation_pair(
             resolved, "z3-presentation-a", "ambient-presentation",

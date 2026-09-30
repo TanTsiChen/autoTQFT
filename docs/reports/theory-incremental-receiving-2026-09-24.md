@@ -13,34 +13,54 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
-The fixed theory receiving candidate is **`2263c376`** against recorded shared
-main **`5013dbf9`**, received locally at `14554e29`. Use the
-[fixed candidate, responsibility batches and M3 reconciliation](#fixed-receiving-candidate--2026-09-29)
-below. Do not substitute a later branch HEAD without selecting its actual
-delta and qualification. This cutoff is a human-readable delivery boundary,
-not a new runtime source/version lock.
+For the selected head `1a54a203`, use the concise
+[full-chain receiving and closeout note](theory-receiving-closeout-2026-09-29.md)
+for integration order, affected consumer checks, retained dependencies and the
+receiving response. This packet retains the detailed source-specific evidence.
 
-The later [theory receipt of main #98](#theory-receives-main-98--2026-09-29)
-updates the local shared baseline to `b81dd3d2`. It does not change this fixed
-outbound candidate, establish reverse acceptance or request adoption of every
-intervening theory commit.
+The selected current implementation is **`667a9f62`**, including the received
+shared main **`b81dd3d2`**. This is an explicit successor to the earlier
+`2263c376` candidate and its separately documented increments, not an
+ever-moving HEAD or a runtime source/version lock. The current packet also
+includes the runtime-skill correction documented in
+[current candidate closeout](#current-candidate-closeout--2026-09-29).
+No new accepting commit has been supplied. Preparing this candidate does not
+accept other sessions' dirty work or authorize a merge or push.
 
-Before closing this receiving, include the scoped
-[ordinary-failure stage correction](method-development-loop-2026-09-17.md#ordinary-failure-stage-preservation--2026-09-29)
-at `df0eb29d` and its [gate-consumer correction](method-development-loop-2026-09-17.md#gate-consumer-correction)
-at `6dd38bbc`.
-Together they preserve actual-stage feedback, the original error cause and
-typed nonresults; they change no category predicate or retained data. Their
-qualification includes [ordinary G0/G1 on `6dd38bbc`](method-development-loop-2026-09-17.md#qualified-follow-through),
-separate from the fixed candidate's earlier gate. This does not request
-adoption of every intervening documentation/scientific record.
+Review the actual source against the receiving branch; the sender's baseline
+comparison is:
 
-The three batches are connected method research, other whole-responsibility
-replacements, and shared guidance/owner decisions. They are review boundaries,
-not independent cherry-pick ranges or permission to merge the entire branch.
+```sh
+git show -s --format='%H %s' 667a9f62
+git merge-base --is-ancestor b81dd3d2 667a9f62
+git diff --name-status b81dd3d2 667a9f62
+```
+
+The [earlier fixed-candidate record](#fixed-receiving-candidate--2026-09-29)
+and dated entries below retain their historical source and qualification.
+Their statements that an increment did not extend the then-current cutoff
+are historical, not exclusions from this explicitly selected successor.
+The sender's ledger/checkpoint are work records, not receiver task state to
+copy wholesale.
+
+The [three existing batches](#receiving-batches) still separate connected
+method research, whole-responsibility replacements and shared guidance.
+They are not independent cherry-pick ranges. The following table identifies
+the later connected changes without creating another batch or protocol:
+
+| Responsibility | Current delta and receiving check |
+| --- | --- |
+| Failure feedback and accounting | `df0eb29d`, `6dd38bbc`, `780c1fce`: actual-stage and complete causal-chain handling, with the migrated typed controls. Preserve operational nonresults, mathematical rejection and every admitted attempt; do not infer the class from diagnostic wording. |
+| Research history and original reports | `3e316ed4`, `212def7d`, `667a9f62` and the runtime-skill correction: bounded views retain complete outcome counts; an authorized original report can supply method inputs or a witness without execution. Exercise selection and refusal before accounting through the actual tool surface. A page is not the full denominator, and a report is not proof. |
+| Original-proof tensor maps | `73b0191e`: a supplied self-map on one original complete parent takes the full C7 witness path. Check a good and a failed witness, original-result reopening and ordinary two-parent comparison. Parent self-equality cannot approve the proposed map. |
+| Scalar mathematical ownership | `fbe5d855`: the shared coordinate/action compiler and its identity, refinement and finite-quotient consumers travel together, following the already qualified Python primary-N replacement. Preserve their distinct mathematical claims and independent C7 implementation. |
+| Scientific studies and guidance | Current S16 metrics, D(A4) symmetries and A2 diagonal obstruction retain their scoped evidence. They introduce no new category/proof format, numerical implementation, universal symmetry operation or physical profile. Receive the applicable instructions with the tools; do not require every study to be rerun. |
+
 Original categories and proofs stay at their existing roots. No transfer
 archive, new environment, fresh model campaign or reproof of unchanged
-categories is required merely to receive the implementation.
+categories is required merely to receive the implementation. The receiver
+records its actual combined source, consumer checks and accepting commit;
+theory's local tests are not that acceptance.
 
 Retain both the original complete-execution roots and category results where
 delivered: the [measured retention review](p1r-release-target-review-2026-09-21.md#separate-result-and-complete-proof--2026-09-29)
@@ -48,21 +68,14 @@ confirms their different closure/provenance roles. They contain one shared
 mathematical verdict, not independent corroboration. This review introduces no
 new artifact, implementation increment or acceptance gate.
 
-The later [A2 Galois study](theory-search-campaign-review-2026-09-22.md#galois-transport-versus-unitarizability--2026-09-29)
-adds a complete, nonunitarizable genuine-multiplicity research result through
-existing input/proof/consumer contracts. It changes no production interface or
-fixed receiving cutoff. Its exact dimension obstruction is separate research
-evidence; the public physical profile still returns `unsupported`. No new
-receiving test, automatic physical qualification or M3 gate is requested.
-
-The later [public-input audit](p1r-release-target-review-2026-09-21.md#public-input-layout-and-unpaged-navigation-metadata--2026-09-29)
-does identify a shared-reader repair: dictionary `member_keys` bypasses text
-paging, returning about 318 KB for a one-character query of the complete F
+The [public-input audit](p1r-release-target-review-2026-09-21.md#public-input-layout-and-unpaged-navigation-metadata--2026-09-29)
+identifies a still-unresolved shared-reader repair: dictionary `member_keys`
+bypasses text paging, returning about 318 KB for a one-character query of the complete F
 table. Full-chain is already editing `resource_read.py`; please handle the
 shared paging change in that owned batch, using the supplied matrix-data
 reproduction and complete-key/value controls. Theory has not edited the shared
-implementation or expanded the fixed cutoff. This is an unresolved usability
-finding, not a category/proof defect or a request to delete source provenance.
+implementation. This is an unresolved usability finding, not a category/proof
+defect or a request to delete source provenance.
 
 The subsequent [complete cause-chain correction](method-development-loop-2026-09-17.md#complete-causal-failure-accounting--2026-09-29)
 at `780c1fce` is a separately scoped failure-feedback delta over `554e6747`: review
@@ -78,6 +91,14 @@ received at `53b17679` over published main `b81dd3d2`; see the
 contains that report. Later theory-owner increments, remote publication and
 whole-release approval remain separate. Earlier dated entries retain their
 actual source, evidence and nonclaims.
+
+The seven [M3 capabilities](#m3-capability-reconciliation) remain the scientific
+acceptance scope; these changes supply usable research, not arbitrary-N
+completion, global classification or demonstrated novelty. Current executable
+scale is **451 sources /215,605 lines**, test-inclusive. A sufficient
+owner-coordinated structural/scale plan, remaining shared semantic review and
+actual downstream acceptance are still open. The ordinary current-source gate
+and original-read checks below cannot close those obligations.
 
 The optional measured-constraint input draft has a separate
 [bounded theory co-review](active-documentation-inventory-2026-09-24.md#measured-constraint-category-hypotheses--theory-co-review-2026-09-29).
@@ -3180,6 +3201,10 @@ No new archive or source/environment/category copy is needed for review.
 Receive source, affected controls, retired declarations and required instructions
 together. Do not transfer the sender's checkpoint or ledger wholesale.
 Original proof roots are dependencies, not material to replace with new copies.
+The 2026-09-29 coordination response confirms no new theory receiving or joint
+P1-R plan yet: full-chain is reviewing numerical increments. Keep this fixed
+source and its named corrections pending; do not infer acceptance, repeatedly
+request the same answer, or block independent theory research on that wait.
 
 #### Receiving batches
 
@@ -3594,3 +3619,112 @@ categories or running a new model study. There is no lattice/numerical protocol
 change or newly claimed high-multiplicity algorithm. Actual acceptance remains
 with the receiver; this later increment does not expand the fixed `2263c376`
 cutoff or convert source synchronization into acceptance.
+
+## Original-proof self-map witnesses — 2026-09-29
+
+The later theory-only [self-map increment](method-development-loop-2026-09-17.md#original-proof-tensor-autoequivalences--2026-09-29)
+lets a research caller select the same original complete proof twice and
+check a supplied tensor autoequivalence through the existing C7 owner.
+Previously the worker refused it before mathematics, requiring a separately
+relabelled category for such a study. Full witness checking and recorded replay
+are mandatory; parent equality never accepts the requested map. No new
+category schema, lattice input, numerical meaning, solver or authorization is
+introduced. NF/NFR and the lower-level NF-only partition remain distinct.
+
+Receive the Python presentation-pair owner, shared worker comparison consumer,
+native `MatrixEquivalence` pair intake, focused controls, method description
+and operator/design instructions together. The original D(A4) rank-14/max-2
+cohomological self-map and a wrong invertible witness exercise the real
+consumer. The broader native NF/NFR regression is recorded in the linked
+report; receiving must use its final qualification state, not assume that a
+newly synchronized source is accepted.
+
+The receiver checks actual public same-proof calls and recorded-result reads
+on the combined source, including a failed witness and unchanged ordinary
+two-parent comparisons. Do not re-complete the old categories, start a new
+model campaign or change the pending numerical handoff. This is a later
+reviewable increment, not an expansion of the fixed `2263c376` receiving
+cutoff. An accepting commit has not yet been supplied.
+
+The subsequent [original-A2 support study](method-development-loop-2026-09-17.md#original-a2-zero-support-obstruction--2026-09-29)
+uses the existing confined report and later-method reader without any production
+interface change. It excludes only invertible diagonal tensorators for one
+object map in the original basis; it neither refutes the category nor supplies
+a complete symmetry classification. Its complete denominators and independent
+certificate are recorded in the linked report. This is additional research
+evidence, not a new receiving batch, lattice input, compulsory rerun or extension
+of the fixed cutoff.
+
+## Later increment: original report inputs — 2026-09-29
+
+The [original-report input qualification](method-development-loop-2026-09-17.md#original-reports-as-research-inputs--2026-09-29)
+connects an authorized historical report directly to confined method inputs
+and supplied matrix witnesses. Receive the shared report selector, both
+consumers, their public descriptions and focused controls together. It uses
+the existing method-root permission and original report reader, without a
+new memory service, hash lock, retained-category format or mathematical
+acceptance rule. Reports remain untrusted; a comparison still needs original
+complete positive parents and full exact witness checking.
+
+The receiver should check a prior-report selection through the real worker,
+bad-selection refusal before accounting, and a completed comparison read on
+the combined source. The sender's original D(A4) consumer and native NF/NFR
+regression are recorded in the linked report; they do not constitute independent
+receiving. No new model campaign, parent re-completion or numerical change is
+requested. This is a later selectable increment, not an extension of the fixed
+`2263c376` cutoff; no accepting commit has been supplied.
+
+## Current candidate closeout — 2026-09-29
+
+This unit explicitly selects **`667a9f62`** as the connected implementation
+candidate, with shared main `b81dd3d2` already integrated. Compared with the
+last ordinary gate on `53b17679`, it includes research-history paging, the
+shared scalar-action compiler, original-proof tensor maps and original-report
+inputs, with their already recorded full-path qualification. The scientific
+studies in between remain scoped evidence, not new interface obligations or
+claims of discovery. The current method-skill correction is the only new
+runtime instruction in this closeout; production mathematics is unchanged.
+
+Ordinary **G0/G1 passes on clean frozen `667a9f62`**, exit **0**, in
+**976.27 s**, maximum RSS **3,037,741,056 bytes**, zero swaps. The qualified
+environment is reused with one thread per numerical library. All **37**
+selected Worker/method controls pass in **164.434 s**, all **29** public
+research joins in **15.991 s**, and the fixed Julia scientific kernel passes.
+The command is `scripts/prepush_suites.sh` without `--theory-regressions`;
+the script owns the unchanged selection. This is not the complete optional
+regression suite or a fresh model campaign. Timing is observed qualification
+cost, not a controlled performance comparison. Terminal evidence remains in
+`WORK/theory-candidate-closeout.BTJH1EVC/{gate.log,exit-code}`.
+
+Current-source original reads pass: **26** theory files remain byte-identical;
+the authorized report remains untrusted, the complete original D(A4)
+comparison remains `EQUIVALENT`, and its failed witness remains `unresolved`.
+The published full-chain control also preserves one complete episode, three
+check reports and five lattice archives across ten recorded roles. The
+combined reader refuses filesystem mutations, backend launch and current
+implementation-snapshot lookup. It takes **3.18 s** whole process, maximum RSS
+**301,891,584 bytes**, zero swaps. No parent is copied, completed or reverified;
+this is original-evidence access, not fresh mathematical verification or
+reverse acceptance of theory by full-chain.
+
+The [bounded instruction reconciliation](active-documentation-inventory-2026-09-24.md#connected-research-entry-and-current-handoff--2026-09-29)
+records twenty method boundary tests and fifteen DSH profile/mount controls.
+Shared key navigation, actual downstream acceptance, sufficient joint
+structure/scale work and remaining all-active semantic reconciliation are
+still open. The current local packet does not activate M3/M4, authorize remote
+publication or declare whole P1-A/P1-R complete.
+
+After terminal exit, process/open-file and clean-source checks found no source
+consumer. The owned **93 MiB** frozen checkout, empty temporary directory and
+one passive observer are removed; source remains recoverable at `667a9f62`.
+Original science and the qualified shared environment are unchanged. The same
+original-read control passes after cleanup in **2.73 s**, maximum RSS
+**294,846,464 bytes**, zero swaps. The bounded work root retains about
+**780 KiB** of logs, launch/read controls, results and closeout notes. No task
+from this unit remains running. Production/test source and the executable
+census are unchanged; clearer research entry and delivery are not a claim of
+whole-repository physical contraction.
+The checkpoint retains the three latest completed units and routes earlier
+completion chronology to the ledger/reports and recoverable `667a9f62` version.
+All fourteen outstanding duties remain, with the receiving boundary updated
+explicitly rather than introducing a second task list.

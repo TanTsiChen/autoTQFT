@@ -450,6 +450,62 @@ def construct(p):
 
 
 class MethodDevelopmentAdvertisementTest(unittest.TestCase):
+    def test_report_and_history_reads_do_not_require_execution_sources(self):
+        grant = {"backends": ["python", "julia"], "seconds": 60,
+                 "memory_bytes": 2 * 1024**3, "output_bytes": 1048576}
+        for language in ("python", "julia"):
+            with self.subTest(language=language), tempfile.TemporaryDirectory() as tmp, \
+                    patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps(grant)}):
+                producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+                statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+                statement.pop("max_rank")
+                source = "def construct(p):\n    return p\n" if language == "python" else "construct(p) = p"
+                _call(producer, "propose_method", {"name": "report", "statement": statement,
+                    language + "_source": source, "rationale": "Read the result independently of execution inputs."})
+                executor = CONFINED if language == "python" else VERBS.JULIA
+                function = "isolated_python" if language == "python" else "isolated_julia"
+                with patch.object(executor, function, return_value=(
+                        {"status": "completed", "exit_code": 0}, {"output-spec.json": b'{"n":2}'})):
+                    run = _call(producer, "run_method", {"name": "report", "slots": 2,
+                        "parameters": [{"n": 2}, {"n": 3}]})
+                reference = run["experiments"][1]["reference"]
+                producer.checkpoint()
+                original = {p: p.read_bytes() for p in producer.run_root.rglob("*") if p.is_file()}
+                consumer = WORKER.Worker(Path(tmp) / "consumer", PROGRAM)
+                consumer_before = copy.deepcopy(consumer.ledger)
+                for worker, selection in ((producer, {"name": "report"}),
+                        (consumer, {"method_root": "producer", "name": "report", "version": 1})):
+                    with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                            patch.object(executor, function, side_effect=AssertionError("inspection executed")):
+                        selected = dict(selection, report_reference=reference, start=50, limit=1)
+                        full = _call(worker, "read_method", dict(selected, include_source=True))
+                        self.assertEqual(full["source"], source)
+                        self.assertTrue(full["helpers"])
+                        self.assertTrue(full["source_included"])
+                        brief = _call(worker, "read_method", selected)
+                        self.assertEqual(brief, {**{k: v for k, v in full.items()
+                            if k not in ("source", "helpers")}, "source_included": False})
+                        self.assertEqual(brief["historical_outcomes"], {"research_report": 2})
+                        self.assertEqual(brief["experiments"][0]["report"]["data"], {"n": 2})
+                        self.assertEqual(_call(worker, "read_method", dict(selection,
+                            report_reference=""))["source"], source)
+                        read = VERBS.EVIDENCE_FILES.read_regular
+                        def unavailable_code(path):
+                            if Path(path).name in {"method.py.txt", "method.jl.txt", "kit.py.txt", "SpecIO.jl"}:
+                                raise OSError("controlled unavailable execution input")
+                            return read(path)
+                        with patch.object(VERBS.EVIDENCE_FILES, "read_regular", side_effect=unavailable_code):
+                            self.assertEqual(_call(worker, "read_method", selected), brief)
+                            history = _call(worker, "read_method", dict(selection, include_source=False, limit=1))
+                            self.assertEqual(history["historical_outcomes"], {"research_report": 2})
+                            self.assertEqual(history["experiments_page"]["total_count"], 2)
+                            self.assertNotIn("source", history)
+                            _refused(self, worker, "read_method", dict(selected, include_source=True), "invalid_request")
+                        for invalid in (0, 1, "false", None, []):
+                            _refused(self, worker, "read_method", dict(selected, include_source=invalid), "invalid_request")
+                self.assertEqual(original, {p: p.read_bytes() for p in producer.run_root.rglob("*") if p.is_file()})
+                self.assertEqual(consumer.ledger, consumer_before)
+
     def test_native_helpers_are_recorded_mathematics_not_the_verifier(self):
         grant = {"backends": ["julia"], "seconds": 60,
                  "memory_bytes": 2 * 1024**3, "output_bytes": 1048576}
@@ -1371,7 +1427,7 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 self.assertEqual(read["concluded"]["outcome"], "withdrawn")
                 self.assertEqual(read["conclusion_rationale"], "Needs a different calculation.")
                 self.assertIsNone(read["conclusion_rationale_unavailable"])
-                self.assertEqual(set(read["helpers"]), {"SpecIO.jl", "Exact.jl"})
+                self.assertEqual(set(read["helpers"]), set(VERBS._JULIA_HELPERS))
                 self.assertEqual(read["source"], "construct(p) = p")
                 _refused(self, receiver, "propose_method", {"name": "derived", "statement": STATEMENT,
                          "julia_source": "construct(p) = copy(p)", "rationale": "Not granted.", "predecessor": selection}, "invalid_request")

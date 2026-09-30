@@ -1415,7 +1415,7 @@ def _authorized_method_root(worker, selection):
     return _selected_method_root(worker, root_name)
 
 
-def _read_method(root, record):
+def _read_method(root, record, *, include_source=True):
     """Read recorded inputs; current execution admission belongs to the caller."""
     relative = "%s/%s/v%04d/" % (ROOT_DIRECTORY, record["name"], record["version"])
 
@@ -1427,12 +1427,13 @@ def _read_method(root, record):
         raise ValueError("unsupported method language")
     extension = "py" if language == "python" else "jl"
     statement = json.loads(read("STATEMENT.json"))
-    source = read("method." + extension + ".txt")
-    kit = read("kit.py.txt") if language == "python" else b""
-    codecs = _julia_helpers(root / relative, read=read) if language == "julia" else {}
-    return {"language": language, "statement": statement, "source_raw": source,
-            "kit_raw": kit, "codecs": codecs, "predecessor": record.get("predecessor"),
-            "addresses": record.get("addresses", [])}
+    result = {"language": language, "statement": statement,
+              "predecessor": record.get("predecessor"), "addresses": record.get("addresses", [])}
+    if include_source:
+        result.update(source_raw=read("method." + extension + ".txt"),
+            kit_raw=read("kit.py.txt") if language == "python" else b"",
+            codecs=_julia_helpers(root / relative, read=read) if language == "julia" else {})
+    return result
 
 
 @parameters({
@@ -1441,16 +1442,20 @@ def _read_method(root, record):
         "name": {"type": "string", "description": "Method to inspect, including explicitly withdrawn research."},
         "version": {"type": "integer", "minimum": 1, "description": "Required for a prior run; defaults to latest for this run."},
         "method_root": {"type": "string", "description": "Authorized prior root from list_methods; omit or use an empty string for this run."},
+        "include_source": {"type": "boolean", "description": "Read and return the recorded source and helpers. Defaults to false when selecting a report, true otherwise. False also allows history inspection without loading code; it does not change execution admission."},
         "report_reference": {"type": "string", "description": "Select just this report experiment instead of the experiment page; its contents remain untrusted. Omit or use an empty string for no report body."}},
     "required": ["name"],
 })
 def read_method(params, worker, program):
-    """Read one method's source and rationale plus a page of recorded outcomes, without execution or proof replay."""
+    """Read recorded outcomes/rationale and optionally source, without execution or proof replay."""
     del program
     start, limit = _page_request(params)
     name = params.get("name")
     root_name = _text(params, "method_root", required=False)
     report_reference = _text(params, "report_reference", required=False)
+    include_source = params.get("include_source", report_reference is None)
+    if type(include_source) is not bool:
+        _refuse("invalid_request", "include_source must be boolean")
     if root_name is not None:
         root = _authorized_method_root(worker, params)
         version, ledger = params["version"], None
@@ -1461,10 +1466,12 @@ def read_method(params, worker, program):
     try:
         if ledger is None:
             ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
-        method = _read_method(root, _version_record(ledger, name, version))
-        source = method["source_raw"].decode("utf-8")
-        helpers = ({"kit.py": method["kit_raw"].decode("utf-8")} if method["language"] == "python"
-                   else {key: raw.decode("utf-8") for key, raw in method["codecs"].items()})
+        method = _read_method(root, _version_record(ledger, name, version), include_source=include_source)
+        source = {}
+        if include_source:
+            source = {"source": method["source_raw"].decode("utf-8"),
+                "helpers": ({"kit.py": method["kit_raw"].decode("utf-8")} if method["language"] == "python"
+                            else {key: raw.decode("utf-8") for key, raw in method["codecs"].items()})}
     except (OSError, ValueError, TypeError, KeyError) as exc:
         _refuse("invalid_request", "method input unavailable: " + type(exc).__name__)
     state = ledger.get("method_development") or {}
@@ -1495,7 +1502,7 @@ def read_method(params, worker, program):
             **notes,
             "concluded": original.get("concluded"), "historical_outcomes": counts, "experiments": experiments,
             "experiments_page": experiment_page,
-            "source": source, "helpers": helpers,
+            "source_included": include_source, **source,
             "note": "Recorded research, not rechecked proof or method certification. Missing recorded diagnostics are not recomputed. "
                     "Use propose_method with predecessor and explicit source/statement to start a local method; "
                     "it uses the current helper kit and launch grant and inherits no outcomes or authority."}

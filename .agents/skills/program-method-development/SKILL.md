@@ -228,6 +228,11 @@ with `autotqft_method_development_read_method`: source, helpers, assumptions,
 rationale and paged outcomes are research evidence, not fresh proof. Its
 `historical_outcomes` counts the complete selected method/version, not just
 the returned page; `report_reference` selects one report directly.
+Selecting a report omits source/helpers by default; request
+`include_source=true` if those are also needed. Without a selected report,
+source/helpers are included by default; `include_source=false` reads history
+without opening execution inputs. The response's `source_included` makes that
+choice explicit. Omitted code is not missing evidence or permission to execute.
 Reading recorded research does not require its statement or source to satisfy
 today's execution contract; applying it does.
 

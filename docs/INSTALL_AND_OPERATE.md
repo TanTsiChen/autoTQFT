@@ -1820,6 +1820,14 @@ Empty optional `method_root`/`report_reference` strings in `feedback` and
 selects no partition. Supplied profile/method names must still be valid;
 nonempty selections must belong to their authorized method/version.
 
+`read_method(report_reference=...)` reads the selected report and its history
+without opening or returning source/helpers by default. Set `include_source=true`
+to retrieve those execution inputs too. Without a report selection, the default
+remains source inspection; `include_source=false` requests history alone.
+`source_included` records the choice, and omitted source/helper keys mean not
+requested, not missing. Unavailable code cannot block an intact report, but
+source inspection and actual execution/reuse still require the recorded inputs.
+
 `feedback`, `read_method` and `list_methods` accept `start` (one-based, default
 1) and `limit` (default 16, maximum 32). Each returned collection has a
 `<collection>_page` with `start`, `returned_count`, `total_count` and `next_start`.

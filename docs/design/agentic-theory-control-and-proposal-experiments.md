@@ -364,8 +364,11 @@ flag means only that the method was not explicitly withdrawn. The same owner exp
 method's source, helper contents, rationale, lineage, recorded method-stop
 rationale and experiment/validation diagnostics through `read_method`; one
 research-report body can be selected explicitly. This read neither executes
-code nor reopens proofs or invents missing historical diagnostics. A fresh run
-may propose a local method with an explicit predecessor reference,
+code nor reopens proofs or invents missing historical diagnostics.
+Reports/history can be inspected without opening execution source: `include_source`
+defaults to false for a selected report and true otherwise. Exact source/helper
+retrieval remains available on request and is still required for execution.
+A fresh run may propose a local method with an explicit predecessor reference,
 source/statement and rationale. It uses current helpers and its own launch
 grant, inherits no prior outcomes or authority, and leaves the predecessor
 unchanged. An unavailable explanatory note is reported, not an execution veto;

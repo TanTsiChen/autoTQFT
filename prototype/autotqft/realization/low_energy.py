@@ -273,6 +273,19 @@ class LowEnergyResult:
         return result
 
 
+def complete_sector_storage_estimate(dimension, *, dtype, assembly_bytes, resident_bytes,
+                                     reconstruction_bytes=0):
+    """Selected-block complete ED: assembly and dense solve are sequential."""
+    require_double_dtype(dtype, 'Complete sector storage estimate')
+    arrays = np.dtype(dtype).itemsize*(12*dimension*dimension+16*dimension)
+    solve = RUNTIME_ALLOWANCE_BYTES+resident_bytes+arrays+reconstruction_bytes
+    return {'estimated_peak_bytes': max(assembly_bytes, solve), 'dimension': dimension,
+            'scalar_dtype': np.dtype(dtype).name, 'assembly_peak_bytes': assembly_bytes,
+            'dense_stage_peak_bytes': solve, 'resident_bytes': resident_bytes,
+            'reconstruction_bytes': reconstruction_bytes,
+            'scope': 'Complete selected symmetry block; maximum of assembly and LAPACK/validation stages.'}
+
+
 def solve_sector_dense(document, *, sector, memory_bytes, tolerance=1e-8, subspace_tolerance=1e-5, observer=None):
     """Complete standard Hermitian ED within an explicitly selected sector."""
     from autotqft.realization import conserved_sectors
@@ -285,8 +298,9 @@ def solve_sector_dense(document, *, sector, memory_bytes, tolerance=1e-8, subspa
     parent = compile_hamiltonian(document, memory_bytes=memory_bytes, observer=observer)
     operator = conserved_sectors.prepare(parent, sector, memory_bytes=memory_bytes)
     n = operator.shape[0]
-    estimate = (operator.assembly_cost['estimated_peak_bytes'] + operator.parent.local_matrix_bytes +
-                16*(12*n*n+16*n) + (32*len(operator.physical_indices)*n if 'translation' in sector else 0))
+    estimate = complete_sector_storage_estimate(n, dtype=operator.dtype,
+        assembly_bytes=operator.assembly_cost['estimated_peak_bytes'], resident_bytes=operator.local_matrix_bytes,
+        reconstruction_bytes=32*len(operator.physical_indices)*n if 'translation' in sector else 0)
     _observe(observer, 'eigensolve_start', representation='dense', kernel='scipy_eigh', dimension=n, requested=n)
     matrix = operator.matrix.toarray()
     origin = float(np.mean(matrix.diagonal().real))
@@ -306,7 +320,7 @@ def solve_sector_dense(document, *, sector, memory_bytes, tolerance=1e-8, subspa
              returned_count=n, dtype=v.dtype.name, elapsed_seconds=time.monotonic()-started)
     return LowEnergyResult(parent.model, operator, e, operator.physical_states(v), quality,
         {'method': 'scipy.linalg.eigh_complete_sector', 'operator': operator.statistics(),
-         'estimate': {'estimated_peak_bytes': estimate}, 'initial_estimate_bytes': memory_bytes,
+         'estimate': estimate, 'initial_estimate_bytes': memory_bytes,
          'wall_seconds': time.monotonic()-started, 'native_energy_shift': origin}, [],
         {'status': 'complete_selected_sector', 'requested_count': n, 'max_count': n,
          'subspace_tolerance': subspace_tolerance,
@@ -611,7 +625,8 @@ def iterative_storage_estimate(model, count, *, previous_count=0, chunk_rows=655
 
     Includes the previous block and a second independent start. Native object
     destruction does not imply that native/BLAS allocators release their pages.
-    The calibrated retention allowance follows the actual double scalar type.
+    The shared native allocator allowance follows the actual double scalar type;
+    it is reused across widths, not added once per earlier call.
     This is a planning upper estimate, not a measured peak or reservation.
     Before action compilation the default reserves complex double vectors.
     Afterwards use the compiler-proved action dtype. Reference transforms and
@@ -650,7 +665,7 @@ def iterative_storage_estimate(model, count, *, previous_count=0, chunk_rows=655
     # start can retain freed buffers and native BLAS packing work. A matched
     # allocation trace confirmed that PETSc-owned live bytes alone understate
     # process RSS. Keep this reserve separate from physical vectors and from
-    # the separately accounted sparse assembly and earlier window widths.
+    # phase maxima for sparse assembly and auxiliary checks.
     # Matched real/complex allocation controls and retained larger requests
     # support half an extra workspace for real arithmetic, two for complex.
     # The complex control needs its larger reserve even at the same n/k and
@@ -659,17 +674,22 @@ def iterative_storage_estimate(model, count, *, previous_count=0, chunk_rows=655
     # not portable RSS certificates (see the memory-planning report).
     native_allocator_reserve = 2*solver if np.dtype(dtype).kind == 'c' else (solver+1)//2
     reference_workspace = 16*n*(4*working_count+2) if reference_bytes else 0
+    # Changing block shapes adds fragmentation beyond repeated calls at one
+    # width. Reserve it once on the largest workspace; do not retain a full
+    # native basis for every previously destroyed EPS object.
+    headroom = (solver+native_allocator_reserve+chunks+reference_workspace+3)//4 if previous_count else 0
     return {"dimension": n, "vector_dtype": np.dtype(dtype).name,
             "vector_bytes": vector, "returned_state_bytes": vector * count,
             "requested_count": count, "working_count": working_count, "previous_count": previous_count,
             "basis_limit": basis_limit,
             "live_vector_columns_estimate": live_columns, "solver_bytes": solver,
             "native_allocator_reserve_bytes": native_allocator_reserve,
+            "allocator_headroom_bytes": headroom,
             "chunk_workspace_bytes": chunks, "local_matrix_bytes": local_matrix_bytes,
             "reference_storage_bytes": reference_bytes, "reference_action_workspace_bytes": reference_workspace,
             "global_matrix_bytes": matrix_bytes, "runtime_allowance_bytes": RUNTIME_ALLOWANCE_BYTES,
             "retained_workspace_bytes": retained_workspace_bytes,
-            "estimated_peak_bytes": (solver + native_allocator_reserve + chunks + local_matrix_bytes + RUNTIME_ALLOWANCE_BYTES +
+            "estimated_peak_bytes": (solver + native_allocator_reserve + headroom + chunks + local_matrix_bytes + RUNTIME_ALLOWANCE_BYTES +
                                      reference_bytes + reference_workspace + retained_workspace_bytes + matrix_bytes),
             "meaning": "full-state, native allocator and working-block planning upper estimate; not measured peak or a reservation"}
 
@@ -680,9 +700,10 @@ def adaptive_storage_estimate(model, *, initial_count, max_count, dimension=None
                               exterior_levels=2, counted_initial=False):
     """Bound all planned widths, standard recovery and complementary checks.
 
-    Previous native shapes may remain in the allocator. Sequential phases
-    share their persistent storage; their live workspaces are maximized rather
-    than added as if simultaneous. This estimate does not choose a physical q.
+    EPS.destroy releases its bases at each call. Freed pages may remain in
+    the native allocator, covered once by the shared allocator allowance.
+    Sequential native/probe phases share persistent storage and take a maximum.
+    This estimate does not choose a physical q.
     """
     from types import SimpleNamespace
     from autotqft.realization import spectral_guard
@@ -711,23 +732,17 @@ def adaptive_storage_estimate(model, *, initial_count, max_count, dimension=None
             widths.append(width)
             width //= 2
         widths.reverse()
-    earlier_native, previous_count = 0, 0
-    for width in widths:
-        earlier = iterative_storage_estimate(model, width,
-            previous_count=previous_count if fixed_ladder else width, **args)
-        earlier_native += (earlier['solver_bytes']+earlier['chunk_workspace_bytes']+
-                           earlier['reference_action_workspace_bytes'])
-        previous_count = width
+    previous_count = widths[-1] if widths else 0
     estimate = iterative_storage_estimate(model, count, previous_count=previous_count,
-        retained_workspace_bytes=retained_workspace_bytes+earlier_native, **args)
-    current_retained = (estimate['solver_bytes']+estimate['chunk_workspace_bytes']+
-                        estimate['reference_action_workspace_bytes']+estimate['native_allocator_reserve_bytes'])
+        retained_workspace_bytes=retained_workspace_bytes, **args)
     descriptor = SimpleNamespace(shape=(n, n), chunk_rows=chunk_rows, local_matrix_bytes=local_matrix_bytes)
     probe = spectral_guard.storage_estimate(descriptor, count, reference_bytes=reference_bytes,
-        retained_workspace_bytes=retained_workspace_bytes+earlier_native+current_retained)
+        retained_workspace_bytes=retained_workspace_bytes+estimate['native_allocator_reserve_bytes'])
+    probe['allocator_headroom_bytes'] = (probe['array_workspace_bytes']+probe['chunk_workspace_bytes']+3)//4
+    probe['estimated_peak_bytes'] += probe['allocator_headroom_bytes']
     native_peak = estimate['estimated_peak_bytes']
     estimate.update(initial_count=initial_count, configured_max_count=max_count,
-        planned_max_count=count, prior_native_workspace_upper_estimate=earlier_native,
+        planned_max_count=count, prior_native_workspace_upper_estimate=0,
         workspace_window_counts=widths+[count],
         window_history_estimate='configured_doubling' if fixed_ladder else 'at_least_doubling_upper_envelope',
         native_window_peak_bytes=native_peak, complement=probe,
@@ -763,12 +778,11 @@ def representation_plan(operator, *, representation, memory_bytes, initial_count
             max_iterations=max_iterations, dtype=dtype, exterior_levels=exterior_levels)
         reconstruction = assembly['reconstruction_bytes_per_state']*max_count
         resident = 2*assembly['matrix_bytes_upper_bound']+assembly['basis_workspace_bytes']
-        retained = max(0, assembly['estimated_peak_bytes']-RUNTIME_ALLOWANCE_BYTES-operator.local_matrix_bytes-resident)
-        peak = max(assembly['estimated_peak_bytes'], adaptive['estimated_peak_bytes']+resident+retained+reconstruction)
+        peak = max(assembly['estimated_peak_bytes'], adaptive['estimated_peak_bytes']+resident+reconstruction)
         return {'requested': representation, 'selected': 'sparse_verified_sector', 'adaptive': adaptive,
             'sparse_assembly': assembly, 'centered_assembly': None,
             'sparse_peak_upper_estimate': peak, 'sparse_resident_upper_estimate': resident,
-            'estimated_peak_bytes': peak, 'assembly_allocator_reserve_bytes': retained+reconstruction,
+            'estimated_peak_bytes': peak, 'assembly_allocator_reserve_bytes': 0,
             'physical_reconstruction_upper_estimate': reconstruction, 'scalar_dtype': dtype.name,
             'memory_bytes': memory_bytes, 'reason': 'exact_joint_symmetry_representation'}
     count = min(max_count, n-1)
@@ -819,15 +833,12 @@ def representation_plan(operator, *, representation, memory_bytes, initial_count
         resident += centered_assembly['matrix_bytes_upper_bound']
         peak = max(workspace+resident, centered_assembly['estimated_peak_bytes']+
                    assembly['matrix_bytes_upper_bound']+operator.local_matrix_bytes)
-    # Released COO/CSR-conversion arrays need not immediately leave the
-    # process allocator. Retaining this bounded assembly workspace avoids
-    # treating logical deallocation as proof of an RSS decrease.
+    # COO lists/concatenations leave scope before the solve. CSR matrices and
+    # sector indices persist; they count here. Native allocator reserve already
+    # covers released pages: do not add the full assembly high-water workspace
+    # to every later solve and probe.
     assembly_retained = 0
-    for action, record in ((operator, assembly), (centered, centered_assembly)):
-        if record is not None:
-            assembly_retained += max(0, record['estimated_peak_bytes']-RUNTIME_ALLOWANCE_BYTES-
-                                     action.local_matrix_bytes-record['matrix_bytes_upper_bound'])
-    peak = max(peak, workspace+resident+assembly_retained+(8*n if sector else 0))
+    peak = max(peak, workspace+resident+(8*n if sector else 0))
     selected = ('sparse' if peak <= memory_bytes else 'matrix_free') if representation == 'auto' else representation
     if sector:
         selected = 'sparse_verified_sector'
@@ -1308,25 +1319,18 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
     def working_size(requested):
         return iterative_working_count(requested)
 
-    native_workspaces = {}
     representation_choice = None
 
     def window_estimate(requested, **options):
-        # Requested-count native calls fit the workspace allowance, but
-        # a sequence of different widths can retain freed native buffers in
-        # the allocator. Keep each earlier allocation shape once instead of
-        # treating those consecutive native calls as a single cold process.
-        retained = sum(value for width, value in native_workspaces.items() if width != requested)
-        if (representation_choice or {}).get('selected') in {'sparse', 'sparse_verified_sector'}:
-            retained += representation_choice['assembly_allocator_reserve_bytes']
         matrix_bytes = ((representation_choice or {}).get('sparse_resident_upper_estimate', 0)
                         if (representation_choice or {}).get('selected') in {'sparse', 'sparse_verified_sector'} else 0)
         if sector is not None and operator is not None:
             # A sector's local storage already includes its CSR and indices.
             matrix_bytes = max(0, matrix_bytes-(operator.local_matrix_bytes-operator.parent.local_matrix_bytes))
         options.setdefault('matrix_bytes', matrix_bytes)
+        options.setdefault('dtype', operator.dtype)
         options["max_iterations"] = 4*options.get("max_iterations", max_iterations)
-        return iterative_storage_estimate(model, requested, dimension=dimension, retained_workspace_bytes=retained, **options)
+        return iterative_storage_estimate(model, requested, dimension=dimension, **options)
 
     if dimension is not None:
         if max_count > dimension:
@@ -1556,9 +1560,6 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
             complete(candidate)
             return best[1] if best is not None else candidate
 
-        native_workspaces[count] = max(native_workspaces.get(count, 0),
-            estimate["solver_bytes"]+estimate["chunk_workspace_bytes"]+
-            estimate["reference_action_workspace_bytes"])
         method = 'gd' if solver == 'robust' or dimension < 5*count else 'lobpcg'
         allocation = 4*max_iterations if method == 'gd' else max_iterations
         first = _iterative_frame(operator, count, **{**args, 'kernel': method, 'max_iterations': allocation})
@@ -1726,9 +1727,10 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
         from autotqft.realization.spectral_guard import probe, storage_estimate as probe_storage
         q = assessment["checked_prefix_count"]
         probe_estimate = probe_storage(operator, len(result.energies), reference_bytes=reference_bytes,
-            retained_workspace_bytes=sum(native_workspaces.values())+
-                (representation_choice.get('assembly_allocator_reserve_bytes', 0)
-                 if getattr(operator, 'matrix_storage_bytes', 0) else 0))
+            retained_workspace_bytes=window_estimate(count)['native_allocator_reserve_bytes'])
+        probe_estimate['allocator_headroom_bytes'] = (probe_estimate['array_workspace_bytes']+
+            probe_estimate['chunk_workspace_bytes']+3)//4
+        probe_estimate['estimated_peak_bytes'] += probe_estimate['allocator_headroom_bytes']
         matrix_bytes = window_estimate(count)['global_matrix_bytes']
         probe_estimate['global_matrix_bytes'] = matrix_bytes
         probe_estimate['estimated_peak_bytes'] += matrix_bytes

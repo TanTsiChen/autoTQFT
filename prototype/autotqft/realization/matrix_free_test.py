@@ -94,6 +94,22 @@ def checked_boundary_result():
 
 
 class MatrixFreeTest(unittest.TestCase):
+    def test_sparse_storage_counts_coalesced_positions_and_native_dtype(self):
+        from autotqft.realization.mps_test import document
+        for complex_action in (False, True):
+            with self.subTest(complex_action=complex_action):
+                doc = document('spin_half', n=4, complex_action=complex_action)
+                operator = mf.compile_hamiltonian(doc, memory_bytes=512*2**20)
+                plan = operator.sparse_storage_estimate()
+                matrix, _ = operator.sparse_matrix(memory_bytes=512*2**20)
+                self.assertEqual(matrix.dtype, np.dtype(np.complex128 if complex_action else np.float64))
+                self.assertLessEqual(matrix.nnz, plan['matrix_entries_upper_bound'])
+                self.assertLess(plan['matrix_entries_upper_bound'], plan['transition_entries_upper_bound'])
+                stored = matrix.data.nbytes+matrix.indices.nbytes+matrix.indptr.nbytes
+                self.assertLessEqual(stored, plan['matrix_bytes_upper_bound'])
+                reference = dense.solve(doc, max_dimension=256, tolerance=1e-10)
+                np.testing.assert_allclose(matrix.toarray(), reference.matrix, atol=1e-13)
+
     def test_optional_normalization_cache_preserves_near_budget_requests(self):
         document = physical('binary-cell')
         reference = dense.solve(document, max_dimension=256, tolerance=1e-10)

@@ -153,13 +153,21 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         pilots = ()  # Full-space pilots do not select a sector study's window.
     if configured is None or (method == "auto" and dimension is not None and dimension <= configured["dense_pilot_max_dimension"]):
         if sector is not None:
-            estimate = sector_storage['estimated_peak_bytes'] + 16*(12*dimension**2+16*dimension)
-            estimate += sector_storage.get('reconstruction_bytes_per_state', 0)*dimension
+            from autotqft.realization.low_energy import complete_sector_storage_estimate
+            dtype = parent.dtype
+            if ('translation' in sector and not all(2*k % period == 0 for k, period in
+                    zip(sector['translation']['momenta'], counted['periods']))):
+                dtype = np.dtype(np.complex128)
+            estimate = complete_sector_storage_estimate(dimension, dtype=dtype,
+                assembly_bytes=sector_storage['estimated_peak_bytes'],
+                resident_bytes=parent.local_matrix_bytes+sector_storage['matrix_bytes_upper_bound']+
+                    sector_storage.get('basis_workspace_bytes', 8*dimension),
+                reconstruction_bytes=sector_storage.get('reconstruction_bytes_per_state', 0)*dimension)
             result = {'method': 'complete_sector_reference', **sector_info,
                 'solver_options': {'sector': deepcopy(sector), 'memory_bytes': memory,
                                    'tolerance': numeric_policy['quality_tolerance'],
                                    'subspace_tolerance': subspace_tolerance},
-                'resource_estimate': {'estimated_peak_bytes': estimate}}
+                'resource_estimate': estimate}
             return result
         dense_request = {"method": "complete_dense_reference", "subspace_tolerance": subspace_tolerance}
         if dimension is None:
@@ -1546,10 +1554,11 @@ def mps_source(session, experiment_id, *, reader=None):
         raise ValueError('Select a computed finite MPS result.')
     path = retained_state_path(session, experiment_id)
     summary = json.loads(read_file(selected.root, record['summary']['resource'], record['summary']))
-    estimate = summary['costs']['estimate']
-    retained = sum(estimate[k] for k in ('mps_bytes_upper_bound', 'schmidt_bytes_upper_bound', 'native_statistics_bytes'))
-    retained += mps.retained_site_operator_bytes(path)
-    return selected, summary, 3*retained
+    storage = mps.retained_storage(path)
+    # Transient planning metadata only; the original scientific summary stays
+    # unchanged on disk and is still validated by the existing owning reader.
+    summary['_retained_charge_layout'] = storage['charge_layout']
+    return selected, summary, 3*storage['retained_bytes']
 
 
 def resident_overhead(session, runtime_bytes, *, observe_process=True):
@@ -2034,13 +2043,14 @@ def _mps_measurement_estimate(params, session, request):
     if kind == 'energy_variance':
         cost = mps.energy_variance_estimate(selected.document, bonds=bonds[0], resident=retained,
             dtype=metadata[0][1]['diagnostics']['scalar_dtype'], sector=selected.request.get('sector'),
-            memory_bytes=params.get('memory_bytes'),
+            charge_layout=metadata[0][1]['_retained_charge_layout'], memory_bytes=params.get('memory_bytes'),
             observer=lambda event: numerical_progress(params['plan'], event))
     elif kind == 'mapping_class':
         operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])} if 'matrix' in step else step
                       for step in params['action']]
         cost = native.action_estimate_layouts(model, bonds, retained, operations, sector=selected.request.get('sector'),
-                                             permutation_max_bond=params.get('permutation_max_bond'))
+                                             permutation_max_bond=params.get('permutation_max_bond'),
+                                             charge_layouts=[row[1]['_retained_charge_layout'] for row in metadata])
     else:
         regions = params.get('regions', [list(range(i)) for i in range(1, len(dimensions))])
         if kind == 'tee':
@@ -2048,7 +2058,8 @@ def _mps_measurement_estimate(params, session, request):
         obs.selected_regions(model, regions)
         orders = [list(region)+[i for i in range(len(dimensions)) if i not in region] for region in regions]
         cost = native.estimate_layouts(dimensions, bonds, retained, orders=orders, superpositions=kind == 'mes',
-            sector=selected.request.get('sector'))
+            sector=selected.request.get('sector'),
+            charge_layouts=[row[1]['_retained_charge_layout'] for row in metadata])
     # A new C process does not inherit the research worker's allocator/cache
     # history. Its serialized context expansion is counted by execution_estimate.
     overhead = resident_overhead(session, mps.RUNTIME_ALLOWANCE_BYTES, observe_process=False)['resident_overhead_bytes']

@@ -109,6 +109,25 @@ memory peaks do not. Reasonable spare capacity covers uncertainty. A close
 prediction of peak RSS is useful, not required; neither exact bounds nor
 same-size calibration are prerequisites for computation.
 
+Use the representation selected by the scientific request: ED sector dimension
+and real/complex arithmetic, or the native MPS/MPO charge blocks. Unknown future
+DMRG bond populations require bounds from physical sector dimensions and the
+requested bond cap; a sparse initial product state is not a future saving
+factor. Retained-state measurements instead use the saved block shapes and
+site operators, read from metadata before deserialization. Dense intermediates
+still count where the native algorithm actually creates them.
+
+An ED estimate continues to cover the configured maximum low-energy window and
+standard robust recovery. Destroyed solver bases and released assembly arrays
+do not accumulate as live data across successive calls. Native allocators may
+retain pages, so count an explicit shared allowance rather than assuming that
+logical deallocation immediately reduces RSS. Measure representative larger
+requests when correcting these allowances; do not require a new calibration
+for each production size. These formulas remain one estimate per submitted
+job, without per-window, per-sweep or per-contraction renegotiation. The
+[native memory audit](../reports/numerical-memory-lifetimes-2026-09-30.md)
+records the implemented scope and its finite validation evidence.
+
 Heavy work such as ED/DMRG uses this complete-task estimate at the existing
 execution boundary. Ordinary correlation and structure-factor postprocessing
 is lightweight work within the calculation: execute it directly without a

@@ -600,8 +600,8 @@ class ProductOperator(LinearOperator):
         dimension = self.shape[0] if dimension is None else dimension
         if type(dimension) is not int or not 1 <= dimension <= self.shape[0]:
             raise ValueError('Sparse assembly requires a nonempty physical subspace dimension.')
-        transitions = 0
-        for _, factors, _ in self.terms:
+        transitions, other_entries, permutations = 0, 0, set()
+        for _, factors, monomial in self.terms:
             # A tensor product's total nonzeros are known from its local
             # factors, including identity axes. A restricted block is bounded
             # both by that full count and by its selected-row fanout. No full
@@ -611,7 +611,16 @@ class ProductOperator(LinearOperator):
                 int(np.count_nonzero(matrix)) for _, matrix in factors)
             row_fanout = math.prod(int(np.max(np.count_nonzero(matrix, axis=1)))
                                   for _, matrix in factors)
-            transitions += min(total, dimension*row_fanout)
+            entries = min(total, dimension*row_fanout)
+            transitions += entries
+            if monomial is None:
+                other_entries += entries
+            else:
+                # Signs/diagonal weights do not create distinct CSR positions.
+                # Terms with the same physical gather coalesce during tocsr().
+                # No cancellation of amplitudes is assumed.
+                permutations.add(tuple((axis, tuple(map(int, columns))) for axis, columns, _ in monomial
+                                       if not np.array_equal(columns, np.arange(len(columns)))))
         counted = None
         if sector is not None:
             from autotqft.realization import conserved_sectors
@@ -621,8 +630,11 @@ class ProductOperator(LinearOperator):
             transitions = min(transitions, counted['transition_entries_upper_bound'])
         tables_bytes = sum(24*matrix.shape[0]*int(np.max(np.count_nonzero(matrix, axis=1)))
                            for _, factors, _ in self.terms for _, matrix in factors)
+        unique = min(dimension*dimension, transitions, dimension*len(permutations)+other_entries)
         result = {'dimension': dimension, 'transition_entries_upper_bound': transitions,
-                'matrix_bytes_upper_bound': 24*min(dimension*dimension, transitions)+8*(dimension+1),
+                'matrix_entries_upper_bound': unique,
+                'matrix_bytes_upper_bound': (self.dtype.itemsize+8)*unique+8*(dimension+1),
+                'assembly_matrix_bytes_upper_bound': 24*unique+8*(dimension+1),
                 'estimated_peak_bytes': 128*2**20 + self.local_matrix_bytes + tables_bytes + 96*dimension + 96*transitions}
         if counted is not None:
             result['sector_transition_count'] = counted
@@ -861,7 +873,7 @@ class Hamiltonian(ProductOperator):
         # COO accumulation can round conjugate entries differently. A checked
         # Hermitian representation may need an adjoint, difference and paired
         # sum while the original matrix remains live.
-        result['hermitian_pairing_workspace_bytes'] = 4*result['matrix_bytes_upper_bound']
+        result['hermitian_pairing_workspace_bytes'] = 4*result['assembly_matrix_bytes_upper_bound']
         # sparse_matrix() returns from ProductOperator before starting these
         # checks: its COO lists, concatenations and row scratch are no longer
         # live. Maximize the two phase peaks. The complete-path planner keeps
@@ -869,7 +881,7 @@ class Hamiltonian(ProductOperator):
         # this is a planning estimate, not a guarantee that freed pages leave RSS.
         result['coo_assembly_peak_bytes'] = result['estimated_peak_bytes']
         result['hermitian_check_peak_bytes'] = (128*2**20 + self.local_matrix_bytes +
-            result['matrix_bytes_upper_bound'] + result['hermitian_pairing_workspace_bytes'])
+            result['assembly_matrix_bytes_upper_bound'] + result['hermitian_pairing_workspace_bytes'])
         result['estimated_peak_bytes'] = max(result['coo_assembly_peak_bytes'],
                                              result['hermitian_check_peak_bytes'])
         return result

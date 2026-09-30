@@ -494,3 +494,72 @@ The 75-entry structural reference check, unchanged lifecycle inventory,
 checkpoint/ledger validation, 20 privacy self-controls, scoped privacy scan
 and whitespace review pass. These checks qualify the documentation change,
 not a fresh execution of the mathematical tests or the full release gate.
+
+## Retained inputs and source-blind claims — 2026-09-30
+
+The completed rank-26/max-25 study prompted a bounded information-boundary
+review on `34797cde`. Its original `near_group_source` explicitly records
+`exact_literature_solution_values_available_to_proposer=true`. Internal
+retention therefore cannot establish source-blindness. The shared retained
+inventory and DSH PRD nevertheless said so; method origin additionally wrote
+`external_records_supplied=false` without observing the source, and ordinary
+category retention defaulted to `source_blind_discovery`.
+
+The repair removes that unobserved Boolean and defaults ordinary category
+retention to `source_mode=research`, using the existing field and both owning
+schema enums. This mode makes no source-blindness or reproduction claim.
+Explicit source modes remain available; their claims require the declared
+study's evidence. No new schema version, input filter, provenance registry,
+permission, method or verifier is introduced. Program `firewall_class` still
+controls tools, not the information supplied in prompts, source, helpers or
+selected parents/reports. Runtime, design and operator guidance now agree.
+The historical DSH decision 43 and historical studies are not rewritten;
+this finding does not by itself demonstrate a leak in those studies.
+
+The trace covers shared method/stacking/gauging listing, selected complete
+inputs, original reports and reuse, the public result writer/reader and actual
+category/task/Worker receiving. Scalar bounded enumeration retains its
+explicit source-mode contract; no enumeration or mathematical predicate
+changes. Original result modes remain readable without relabelling.
+
+Focused qualification:
+
+- Four actual method/input/reuse/consumer tests pass: **2.474 s** test time,
+  **3.36 s** whole process, RSS **152,780,800 bytes**. Authorized report inputs
+  retain explicit literature information through local and reused methods;
+  permissions do not mint an absence-of-exposure assertion.
+- The public retention module passes in **5.69 s**, RSS **122,830,848 bytes**.
+  Default and every explicit source mode preserve complete presentation bytes
+  and the same mathematical identity; unknown modes still refuse. The module
+  includes three real production verticals as well as mocked owner-boundary
+  controls. Initial added assertions used the wrong inspector field and
+  omitted its existing mock context; those test-harness mistakes were fixed,
+  without changing acceptance or the retained data.
+- The actual original rank-26/m25 parent reaches method input and category
+  export unchanged, including all **701 N /500,477 F**, no R, explicit
+  literature source and uncomputed identity. **60 files /36,021,140 bytes**
+  remain unchanged under a no-write/no-backend/no-current-source audit:
+  **3.87 s**, RSS **817,299,456 bytes**. There is no fresh parent proof.
+
+Ordinary G0/G1 passes on immutable **`d2abec0d`** in **744.63 s**, with RSS
+**2,558,001,152 bytes**. This includes all 38 common Worker/method controls,
+29 public research joins and the native scientific kernel. All measured runs
+have zero swaps. Five-mode request/CLI checks, the neutral CLI default,
+309 affected-document links, all 14 unchanged remaining duties, 81 scientific
+reference bindings, lifecycle, privacy and whitespace checks also pass.
+
+`WORK/theory-origin-MtqyBZ` retains the bounded checkers and logs, not a
+parent/database/environment copy. After the worker exits zero, clean Git and
+open-file checks permit removal of its **93-MiB** temporary source; Git
+`d2abec0d` recovers it. The empty test directory and owned worker/observer
+are closed. The final read after cleanup again preserves all 60 original files
+in **3.91 s**, RSS **816,496,640 bytes**, without writes or backend execution.
+Remaining material is about **944 KiB**. The unit adds no executable
+file and 16 net executable lines, mostly qualification/guidance: the census is
+452 /216,380, not whole-repository contraction completion.
+
+Conclude this finite repair. It is sender qualification, not independent
+receiving, remote publication, a novelty result or whole P1-A/P1-R closeout.
+Select the next substantive high-rank/genuine-multiplicity question against
+the remaining structural/release duties; neither this information boundary nor
+the preceding conjugation case warrants automatic further infrastructure.

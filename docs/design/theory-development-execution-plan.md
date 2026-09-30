@@ -118,55 +118,56 @@ science, not today's producer or source hash. Follow the
 
 ### Remaining structural work units
 
-The following implementation plan is grounded in the current owners, not a
-proposal to rebuild the framework. The [roadmap](../ROADMAP.md#next-execution-sequence)
-still owns priority. An engineering defect, missing release qualification and
-unaccepted delivery are different gaps; do not count all three as missing
-scientific algorithms. Each unit ends with the named evidence or an explicit
-unresolved dependency, not another smaller-file target.
+The following plan is grounded in current owners, not a proposal to rebuild the
+framework. The [roadmap](../ROADMAP.md#next-execution-sequence) owns priority.
+An implementation gap, missing qualification, pending integration and remote
+publication are different tasks. Each unit ends at its named evidence, not
+another smaller-file target.
+
+The [fixed delivery is independently accepted](../reports/theory-receiving-closeout-2026-09-29.md):
+connected methods, full NF/NFR public consumers, typed feedback, complete
+history accounting, primary-N/scalar-action owners, original-proof self-maps
+and authorized original reports. The later exact-algebra, resource-feedback
+and witness-stream units are also [received at their recorded sources](../reports/theory-receiving-closeout-2026-09-29.md#later-code-receiving-acknowledged--2026-09-29).
+Do not schedule their receiving again.
+The admission/accounting defects, completed-unit publication and bounded
+37-module/flat-source responsibility review are also closed at their recorded
+scopes. The [disposition evidence](../reports/p1r-release-target-review-2026-09-21.md#remaining-mathematical-responsibilities-and-reference-output--2026-09-28)
+does not establish that the remaining mathematical owners or independent
+controls are obsolete.
 
 | Unit and owner | Source-backed work and boundary | Completion evidence |
 | --- | --- | --- |
-| Later research-input/runtime receiving; theory delivers, shared consumers receive | Same-basename original-root selection `c3d99ab9` and [native cache reuse](../reports/p1r-release-target-review-2026-09-21.md#read-only-package-caches-for-native-research--2026-09-29) are qualified locally through actual research inputs. The latter stays with the existing process owner and changes no verifier predicate. | Actual receiving of affected method/source/report and shared native consumers, with confinement, missing-cache behavior, typed failures and unchanged original outcomes. Existing T1–T3 acceptance does not cover these deltas; unrelated independent science need not wait. |
-| Research admission; theory | `search/programs/validate.py` must use `identity/complete_scalar.py` for the identity-budget rule before changing candidate/attempt state. The duplicated parser admitted nonfinite budgets into the ledger; the [shared-owner repair](../reports/p1r-release-target-review-2026-09-21.md#one-identity-budget-rule-before-worker-accounting--2026-09-28) addresses this defect. Adjacent method grants and matrix-pair budgets have distinct valid domains and remain with their owners. | Bad configuration makes no attempt, backend call or candidate-state change; corrected configuration can retry. Valid whole-category, failed-retry, original-result and task-reader behavior remains intact. No new configuration layer. |
-| Completed research units; theory | The method execution owner and structured/stacking proposal owners must publish each complete attempt or slot through the existing worker ledger before beginning another. A later-input interruption must not hide earlier outputs or nonresults. Keep output, candidate and reuse accounting together; no new recovery service or archive protocol. | Interrupted local/reused methods and structured/product batches retain their complete prefix. A separate reader can inspect completed research while later work runs, without launching mathematics. Incomplete remainder, candidate validity and complete batch accounting remain separate. Qualify ordinary matrix NF/NFR, negative feedback and native revision/reuse on the changed source. |
-| Connected research delivery; theory prepares, full-chain accepts | Receive the [fixed method-research candidate](../reports/theory-incremental-receiving-2026-09-24.md#fixed-receiving-candidate--2026-09-29): method inputs/execution/feedback, completion, closed-object proof, retained evidence, scoped pair comparison and actual `category_input`/`lattice_task` consumers. Later HEAD does not silently enlarge the cutoff. These owners already exist; do not create another runner, method store, verifier or category protocol. | Actual combined-source matrix NF/NFR worker controls, invalid/incomplete/operational and revision feedback, original reads without fresh computation, retained mathematical inputs and an explicit receiving commit. Reuse substantive method studies at their recorded scope; no mandatory fresh model study. |
-| Remaining theory responsibility dispositions; theory | The [bounded disposition review](../reports/p1r-release-target-review-2026-09-21.md#remaining-mathematical-responsibilities-and-reference-output--2026-09-28) covers all 37 native source modules and the flat Python groups, separating current mathematics, selected independent controls and other-owner duties. `Witness`, `GaugeClasses` and `ScalarIdentity` retain different required propositions. It identifies and repairs the external capture/export/reconciliation output boundary, not a speculative mathematical deletion. | This responsibility-mapping unit is complete locally, with current consumers and retained qualifications identified; no whole-group retirement is established. Mathematical/control source is retained, and obsolete output-writing paths are replaced by the shared new-file primitive. This is not the sufficient joint scale plan, a fresh qualification of every predicate or whole-P1-R completion. |
-| Complete large-input navigation; full-chain leads, theory supplies exact-data controls | The [public-input review](../reports/p1r-release-target-review-2026-09-21.md#public-input-layout-and-unpaged-navigation-metadata--2026-09-29) reproduces unpaged dictionary keys in `resource_read.text_page`: an actual matrix-category read requesting one text character returns about 318 KB. Resolve the shared reader and its role consumers together; do not rewrite category provenance or introduce a theory-only pager. The shared file is already under full-chain development. | Complete key/value pagination with bounded navigation metadata, exact matrix/large-integer preservation, malformed-input controls and unchanged original/task bytes through actual consumers. No hidden truncation, new mathematical cap, source lock or duplicate protocol. Implementation and acceptance are still pending; the layout audit alone is not the fix. |
-| Shared structure and scale; full-chain coordinates all three owners | Obtain other owners' actual replacement/retention proposals for `realization`, `lattice`, integrations and operations. Combine only disjoint justified changes with theory's dispositions; preserve the approved test-inclusive scale constraints. The [existing whole-owner input](../reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26) is evidence of the gap, not a sufficient plan or permission for theory to edit those worktrees. | An owner-agreed implementation sequence with real consumers, preserved independence and source-backed net effects that meets the constraints, or an explicit decision on a demonstrated scope/constraint conflict. No invented savings or silently relaxed ceiling. This joint part is not yet agreed. |
-| Release reconciliation; theory and receiving owners | On the actual candidate, join the preceding source changes with the [M3 capabilities](../ROADMAP.md#first-matrix-research-release), selected independent controls, current commands, original reads, storage closeout and active-document semantic review. Earlier evidence remains usable where predicates and consumers are unchanged. | Current-source qualification, ordinary G0/G1 and claim-required additional assurance, actual acceptance and no uncovered advertised domain. A policy/link pass or a successful example cannot close this unit. |
+| T1–T3 code receiving complete; publication separate | `9dabaee5` accepts exact-algebra/scalar routing `c3d6f340`, resource feedback `14a163f8` and witness stream `07e24644` on receiver `ab669904`. Combined compatibility source `d6e7226d` is not a mixed-scope publication head. | Actual affected consumers and original reads pass. Do not repeat receiving or import other-owner task state; separately review subsequent scientific records and qualify any authorized publication against its real prerequisites. |
+| Later research-input/runtime receiving; theory delivers, shared consumers receive | Same-basename original-root selection `c3d99ab9` and [native cache reuse](../reports/p1r-release-target-review-2026-09-21.md#read-only-package-caches-for-native-research--2026-09-29) are locally qualified together on `54e19ff3`. The subsequent [shared retained-parent listing](../reports/method-development-loop-2026-09-17.md#retained-parent-discovery-for-standalone-research--2026-09-29), `8c10da01`, has focused qualification. The later combined `8e708a65` ordinary G0/G1 and original reads now include all three, with owned temporary storage closed. These use existing owners and change no verifier predicate. | Actual method-only launch, source/report/reuse, shared listing and native-consumer receiving, with confinement, missing-cache behavior, typed failures and unchanged original outcomes. [Full-chain receiving](../reports/theory-research-tools-receiving-2026-09-30.md) now covers these deltas at its recorded source; unrelated science need not wait for publication review. |
+| F-R2 optional matrix physical interpretation; full-chain implements, theory co-reviews | Connect supplied exact metric/ribbon witnesses to the existing complete parent, native checks and interpretation/task/comparison owners. The [theory co-review](../reports/theory-receiving-closeout-2026-09-29.md#theory-co-review-of-f-r2) specifies coordinates, scoped outcomes and no duplicate metric call. Native `bdadd009` supplies composite progress and same-call pivotal reuse with unchanged original A2/affine results; public binding and the consuming process deadline still belong to full-chain. Share qualified output assembly without a second verifier or receipt framework. | Original unitary A2 is the complete matrix positive, not the Galois receiving control. Weighted affine metrics exercise non-Euclidean coordinates; symmetric braiding must not acquire UMTC predictions. Wrong/missing witnesses, runtime failures, scalar output equivalence and original read-only inputs are distinct controls. Full-chain qualifies actual task/Worker/comparison consumers before profile promotion; numerical methods reviews affected physical meaning only. |
+| Confined complete near-group construction; theory delivers, shared method consumers receive | [Implementation `8e708a65`](../reports/confined-near-group-construction-2026-09-30.md) separates pure source/construction mathematics from `Verify` acceptance and reuses it in the existing method bundle. In-memory/file matrix assembly has one owner. The rank-26/max-25 report-to-method-to-proof-to-task/Worker control, 575 native source/binding/orbit assertions, original reads and ordinary G0/G1 pass. Sender and full-chain consumer qualifications are recorded in the
+[tool receiving report](../reports/theory-research-tools-receiving-2026-09-30.md); independent PR review remains separate. | Complete source predicates and F binding remain mandatory. Check new methods, original helper reuse, actual shared consumers and typed failures together. No new constructor formulas, orchestration, predicate, arbitrary-N completion, category novelty or numerical work is included; earlier receiving does not cover this unit. |
+| Shared intertwiner construction; theory delivers, shared method consumers receive | [Implementation `0302fd3d`](../reports/p1r-release-target-review-2026-09-21.md#shared-reynolds-intertwiner-owner--2026-09-30) moves the existing Reynolds mathematics from a private constructor function into the shared tensor-basis owner. Four production call sites and confined methods use it directly. Independent controls, actual full rank-14/max-2 reconstruction/verification/task use, original reads and ordinary G0/G1 pass. Sender qualification, temporary-storage closeout and
+[full-chain consumer receiving](../reports/theory-research-tools-receiving-2026-09-30.md) are complete at their recorded scopes; independent PR review remains separate. | Preserve complete Hom dimensions, projective inverse/grading premises, full reconstructed checks and original helper reuse. Receive owner, affected callers/controls and instructions together; no new acceptance, executor, category or numerical implementation. Earlier code receiving is separate. |
+| Complete large-input navigation; locally received by theory, publication separate | The [owner-fix co-review](../reports/p1r-release-target-review-2026-09-21.md#shared-navigation-owner-fix-co-review--2026-09-29) qualifies `10835c6d` on `9ad9055e`. Its [theory integration](../reports/p1r-release-target-review-2026-09-21.md#shared-navigation-integration-on-theory--2026-09-29) carries only the shared reader, four role declarations, affected tests and guidance; no unrelated numerical changes or second pager. | The full original A2 paging evidence is reused. Sixteen focused controls, the augmented comparison-key control and actual rank-18/max-17 NF and rank-17 NFR task/Worker joins pass with original/task bytes unchanged. Local integration is complete; main publication does not require another parent proof or navigation redesign. |
+| Shared structure and scale; full-chain coordinates all three owners | The replacement map in `da943193` supplies concrete owners and F-R2; F-R1/F-R5 are already closed at their scopes, and F-R3/F-R4 require complete-call traces before a cut. Combine qualified disjoint changes with theory/numerical dispositions, preserving the approved test-inclusive constraints. The [whole-owner input](../reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26) is not permission to edit other worktrees. | A sufficient source-backed net outcome meeting the constraints, or an explicit decision on a demonstrated scope/constraint conflict. The supplied map does not yet prove that outcome; no savings are booked for unimplemented units, and necessary mathematics/independent controls are not deletion targets. |
+| Release reconciliation; theory and receiving owners | On the actual candidate, join the preceding changes with [M3 capabilities](../ROADMAP.md#first-matrix-research-release), selected independent controls, current commands, original reads, storage closeout and active-document semantic review. Earlier evidence remains usable when predicates/consumers are unchanged. | Current-source qualification, ordinary G0/G1 and claim-required assurance, actual acceptance and no uncovered advertised domain. A gate, source move, count or successful example alone cannot close this unit. |
 
-The admission repair and bounded theory responsibility disposition are complete
-locally, as is the [completed-unit publication repair](../reports/method-development-loop-2026-09-17.md#completed-research-units-survive-later-input-interruption--2026-09-28).
-Conclude that defect rather than building a general recovery framework. Connected
-receiving and shared-scale planning continue in parallel. Theory owns selection
-and implementation of further concrete gaps within its stages; it need not
-wait for another owner's proposal. Do not repeat the disposition census as a
-default task. Cross-owner decisions constrain only their dependent shared edits
-and final scale claim. Concrete high-rank/multiplicity scientific work remains
-eligible under the roadmap; it must not become a substitute for these finite
-release obligations or an automatic continuation of a completed case.
+Theory owns selection and implementation of concrete gaps within its stages;
+it need not await other owners' plans. Cross-owner decisions constrain only
+dependent shared edits and final joint claims. High-rank/genuine-multiplicity
+research remains the highest scientific priority after concrete P0 defects;
+neither another disposition census nor automatic continuation of a closed case
+is the default next task.
 
-The [current receiving candidate](../reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start)
-joins the later connected increments to the existing seven-capability M3
-reconciliation, with explicit source, evidence and remaining release boundaries.
-It does not replace the roadmap or turn
-pending independent acceptance into missing scientific algorithms. Full-chain's
-workflow audit draft supplies concrete owner input, not delivered fixes or a
-solution of the joint scale gap; its numerical-role changes remain with the
-owning sessions.
+The [common-assurance co-review](../reports/p1r-release-target-review-2026-09-21.md#theory-review-of-common-assurance-responsibilities--2026-09-29)
+maps the necessary complete scalar/matrix coherence, exact-coordinate, scoped
+C7, operational-feedback and receiving guarantees to existing controls.
+It authorizes no test deletion or fresh gate redesign. Numerical co-review and
+whole-owner structural decisions remain with the respective owners.
 
-The [Python primary-N replacement](../reports/p1r-release-target-review-2026-09-21.md#one-primary-n-owner-across-identity-and-refinement--2026-09-28)
-unifies its singleton, batch and scalar-refinement consumers while preserving
-native exact F/R and independent qualification. Receive that responsibility
-change coherently; it is not a sufficient whole-P1-R plan or a prerequisite to
-matrix research. Do not turn it into another default scalar optimization queue,
-all-family implementation list or new audit registry.
-The [shared scalar coordinate/action compiler](../reports/p1r-release-target-review-2026-09-21.md#one-scalar-coordinate-and-gauge-action-owner--2026-09-29)
-also closes one duplicate primary responsibility across identity, finite
-quotients and refinement. It preserves their different mathematical claims
-and independent C7 algorithms; it neither replaces these owners wholesale nor
-solves the joint scale gap. Its complete consumer qualification ends that unit.
+The accepted [Python primary-N replacement](../reports/p1r-release-target-review-2026-09-21.md#one-primary-n-owner-across-identity-and-refinement--2026-09-28)
+and [scalar coordinate/action compiler](../reports/p1r-release-target-review-2026-09-21.md#one-scalar-coordinate-and-gauge-action-owner--2026-09-29)
+preserve their separate mathematical claims, native F/R and independent C7.
+Conclude those ownership units. The later shared exact-algebra addition improves
+method extension but does not solve the joint scale gap. These qualifications
+are not a language-wide rewrite, scalar-optimization queue or all-family gate.
 
 ## Scientific implementation audit
 

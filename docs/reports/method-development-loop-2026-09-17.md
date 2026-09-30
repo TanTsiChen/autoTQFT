@@ -3107,3 +3107,1627 @@ reads preserve all **26 producer/comparison/original-proof files**, launching
 neither a backend nor a current-source check. Other-owner processes, original
 DBs and proofs are untouched. The fixed receiving cutoff and fourteen
 remaining release duties are unchanged; no accepting commit is implied.
+
+## Joint original-gauge D(A4) braided action — 2026-09-29
+
+**Question and selection.** The individually checked outer-automorphism and
+cocycle symmetries need not commute strictly on fusion spaces merely because
+their object permutations commute. Can they be equipped with compatible
+composition maps on the original rank-14/maximum-multiplicity-2 parent?
+Select this finite structural question over an already implemented near-group
+braiding obstruction or automatically extending the A2 ansatz. It uses the
+new report-input capability for substantive science while full-chain reviews
+the fixed delivery; it requires neither receiving completion nor another
+research framework.
+
+[Nikshych–Riepel, Corollary 6.9 and Section 8.3](https://arxiv.org/pdf/1309.5026v1)
+provide the known class-level Klein-four stabilizer and the larger dihedral
+classification (`scientific-ref:Nikshych_Riepel_A4_symmetry_context@arxiv_1309_5026v1`).
+The missing output was exact composition data in this category's recorded
+gauge, not a new existence or classification theorem.
+
+### Complete finite result
+
+Write the four functors as `T_0 = Id`, `T_1 = A`, `T_2 = B`, `T_3 = AB`,
+with group multiplication XOR. Each has all **497 fusion-channel maps**,
+including the **23 multiplicity-two channels** and units. The original A/B
+witnesses are unchanged. Four ordered compositions, `(2,1)`, `(2,3)`, `(3,1)`
+and `(3,3)`, differ from their chosen representative by `-1` on **244**
+channels and `+1` on the other **253**; the other twelve compositions agree.
+Thus the two selected functors do not commute strictly in the recorded gauge.
+
+Let `C_g(a,b;c)` be the column-coordinate fusion map, the transpose of the
+stored witness gauge, and let `p_g` be the object map. With
+`mu[g,h]: T_g T_h -> T_(g XOR h)`, the checked equations are
+
+```text
+mu[g,h](a) mu[g,h](b) C_g(p_h(a),p_h(b);p_h(c)) C_h(a,b;c)
+    = mu[g,h](c) C_(g XOR h)(a,b;c),
+
+mu[g,h](p_k(a)) mu[g XOR h,k](a)
+    = mu[h,k](a) mu[g,h XOR k](a).
+```
+
+These are the selected semisimple coordinate forms of monoidal naturality and
+group-action coherence in [EGNO, Definitions 2.4.8 and 2.7.1](https://math.mit.edu/~etingof/egnobookfinal.pdf)
+(`scientific-ref:EGNO_monoidal_group_action@tensor_categories_2015_definitions_2_4_8_2_7_1`).
+Unit components and compositions with the identity are normalized to one.
+
+Exact inspection shows that every composition discrepancy is a scalar sign.
+The untrusted producer therefore searches sign-valued simple components by
+**8,962 mod-two linear equations in 224 variables**, of rank **224**. Its
+solution has `mu[g,h](a) = -1` exactly for the four ordered pairs above and
+`a` in `{3:0, 3:1, 3:2, 3:3}`; every other component is one. This is a complete
+explicit solution, not a claim to classify arbitrary composition maps.
+
+A separately written expression-matrix checker, without the producer's
+domain matrices or mod-two solver, checks all **9,056 monoidal matrix
+entries** and **896 group-associativity components**. The composite `AB`
+also passes the existing full C7 F/R witness check and persisted replay
+against the **original** complete parent: **62,317 F /539 R** coordinates,
+**24.529 s**, `EQUIVALENT`. No second parent or fresh category proof is made.
+The identity functor is checked as identity on every channel, and the two
+generator proofs are reopened and joined to the exact input maps. Together
+these establish one coherent braided Klein-four action in the stated gauge.
+
+### Discriminating controls and research-chain use
+
+The ordinary confined method Worker produces one untrusted action report and
+five small check reports. Controls mutate in-memory inputs, avoiding four
+redundant full action archives:
+
+- Setting every composition map to identity fails monoidal naturality.
+- Twisting `mu[1,1]` by an explicitly checked fusion character preserves all
+  **9,056** naturality equations but fails group associativity at
+  `(1,1,1; 1:0)`. Pairwise natural isomorphisms are not a coherent action.
+- A zero simple component fails invertibility.
+- Removing one multiplicity-two block is incomplete action input, not a
+  category refutation or a reduced denominator.
+
+Actual feedback preserves these distinct failures and marks the reports
+untrusted. No candidate or category-validation row is fabricated. This is
+developer-authored method research, not a live-LLM comparison or demonstrated
+model advantage. There is no trusted action verifier, new schema, runner,
+general gauging API or production-code change.
+
+The original-proof join initially failed because the driver compared a
+canonical C7 certificate with the input witness in the opposite pair
+orientation. The corrected join checks the full inverse object map and every
+inverse gauge block, then every coordinate of the old target's pure
+relabelling. It neither relaxes a mathematical predicate nor reruns the
+original category. The failed preparation log is retained. An earlier probe
+filename shadowed Python's standard `inspect` module; renaming that local
+probe fixed its startup before scientific execution.
+
+### Cost, retention and ending decision
+
+Source **44947e85** supplies the unchanged production kernels; actual
+experimental source, parameters, inputs' original references and reports are
+under `WORK/theory-joint-action.w2lJ8AGh`. Production source stays at **451
+files /215,605 lines**. The action producer takes **1.375 s**; the complete
+independent diagram check takes **1.207 s**. The complete successful process
+is **36.72 s**, maximum RSS **1,888,714,752 bytes**, zero swaps; the earlier
+preparation failure is separately recorded at **3.56 s**. This is measured
+cost, not a comparative speedup claim.
+
+All **114 original proof/report files** remain byte-identical. Final public
+reads reproduce the new action and complete composite evidence with backend
+execution and current-source lookup forbidden. Reuse the original parent at
+`WORK/theory-double-symmetry.f1pYIbGf/worker/verification/0001`, the generator
+data at `WORK/theory-double-action.TNzggIhj/worker` and
+`WORK/theory-report-input.k1FDbga2/qualified/adapter`, and their existing
+proofs. No source checkout, environment or DB copy is created.
+
+The final read-only control covers **146** original and new files, all six
+reports and the complete composite proof; backend calls, current-source
+lookup and artifact writes are forbidden. The completed worker's single
+passive observer is retired. Scientific-reference validation (**78** indexed
+dependencies), lifecycle coverage, task-ledger checks, **20** privacy controls
+and scoped diff checks pass. Full G0/G1 and live-model trials are not rerun:
+no production or test code changed, and this is a scientific work-unit result,
+not a release qualification.
+
+Conclude this question at the explicit compatible action. It does **not**
+establish all twelve classified symmetries, all coherent actions, a G-crossed
+extension, gauging, physical realization, a new category or novelty. Do not
+automatically continue into those calculations. This adds useful exact
+structural evidence through existing tools, not physical repository
+contraction or whole P1-A/P1-R completion. The fixed **1a54a203** receiving
+delivery and its pending independent acceptance are unchanged; this is a
+separate later scientific increment. All fourteen remaining release duties
+stay visible in the checkpoint.
+
+## Original A2 monomial-channel obstruction — 2026-09-29
+
+On `9f5eaf60`, the selected question is whether **all invertible monomial
+channel maps**, not just diagonal maps, can realize `(a,b) -> (b,a)` on the
+original complete rank-7, maximum-multiplicity-two A2 presentation. This is
+a finite method-selection question on a nonintegral parent, preferred over
+an immediate unrestricted-GL solve or an optional D(A4) gauging extension.
+The five two-dimensional fusion spaces make complete permutation controls
+small. The existing single-channel permutation presearch is deliberately
+incomplete and cannot establish this negative result.
+
+[Edie-Michell, arXiv:2002.03220v2, Corollary 2.7 and the adjoint restriction
+on PDF page 23](https://arxiv.org/pdf/2002.03220v2) motivates looking for the
+type-A charge-conjugation symmetry. That existence result is not a supplied
+matrix witness in the stored basis, a new identity proof for this input, or
+a reason to treat a failed ansatz as symmetry nonexistence.
+
+The general gauge action in [Hagge--Titsworth, Definition 3.1, equation (14)](https://arxiv.org/pdf/1509.03275v1)
+(`scientific-ref:Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1`)
+acts on each fixed-intermediate F subblock by left/right Kronecker products
+of channel maps. If every channel map is monomial, these path maps are
+monomial: they only permute and multiply entries by nonzero scalars. Therefore
+**the number of nonzero entries in each named subblock is invariant**, after
+the specified object pullback. This local consequence does not apply to
+arbitrary GL maps and does not import a multiplicity-free classifier.
+
+The ordinary confined Python method/report/feedback path checks all
+**9,360 F coordinates /6,695 subblocks** and **148 R coordinates /133 blocks**.
+It finds **528 F subblock obstructions**, no R count obstruction. For example,
+the two-entry block
+`0,3|0,3|1,1|2,2|2,2|1,1` has **two** nonzero entries, whereas its pulled
+block `3,0|3,0|1,1|2,2|2,2|1,1` has **one**. No simultaneous channel
+permutations or nonzero scalar factors can repair this mismatch.
+
+Independent Nemo/QQBar reconstruction checks all **756 distinct exact
+literals** and reproduces the complete support-count reports. A separate
+enumeration of **all 32 simultaneous permutations** of the five 2D channels
+checks all **299,520 F support comparisons**: every assignment fails, with
+538--608 mismatches. Sixteen symbolic Kronecker/monomial controls preserve
+support counts; a general invertible 2-by-2 control changes them, preventing
+the negative claim from being widened. Two tampered reports are refused.
+
+The identity-object-map control is only `not_excluded_by_block_support`, not
+a newly proved symmetry. A non-unit-fixing input remains
+`implementation_failure`. Actual feedback and an authorized later Worker
+retain **two untrusted reports and one failed input**, with no candidate,
+category validation or C7 distinctness record. The three method calls take
+**0.103 /0.082 /0.084 s**; the whole study takes **1.56 s**, maximum RSS
+**115,326,976 bytes**. Independent checks and original reads take **4.45 s**,
+maximum RSS **514,326,528 bytes**; both runs report zero swaps. An initial
+native-check driver used an unsupported file-open mode and failed after
+4.60 s; the corrected driver reports via stdout and the existing Python
+evidence writer. This was a harness export failure, not a mathematical result.
+
+All **29 original proof files**, their bound source presentation and the
+**13 new method-record files** remain unchanged through the final reads.
+Reading forbids backend execution, current-source lookup and artifact writes.
+Bounded source, reports and logs remain at `WORK/theory-a2-monomial.g2d1VGY2`
+(about **528 KiB**); execution staging is cleaned. No source checkout,
+environment or DB copy is created, and no worker remains active.
+
+**Conclude the monomial ansatz.** Any realization of this label symmetry in
+the stored basis must use at least one nonmonomial channel matrix. Such a
+global witness remains unresolved; this does not refute the category, its
+general symmetry or a different basis. The existing research chain supports
+this useful method decision without a new production module, verifier rule
+or schema. There is no new category, comparative speedup, model-advantage or
+whole-release claim. Do not automatically launch a dense solve next; select
+its scientific value and applicable method against other work. Fixed receiving
+**1a54a203**, the separate navigation integration and all fourteen remaining
+release duties are unchanged.
+
+## Original near-group invertible central lifts — 2026-09-29
+
+On `ed206174`, the finite question is to construct **every invertible-object
+half-braiding and its tensor closure in the original rank-18/max-17 near-group
+NF gauge**. This is preferred over repeating the already completed A2 algebra
+and local-module construction, or automatically starting unrestricted A2 GL
+solving. The original complete proof remains at
+`WORK/theory-field-owner.Jm359uAl/owner-high-proof`; it is neither copied nor
+reproved. This parent is fusion-only: the study does not supply a braiding
+on its noninvertible object.
+
+[Evans--Gannon, arXiv:1208.1500v1, equation (4.5), proof of Theorem 5(a)
+and Section 4.3](https://arxiv.org/pdf/1208.1500v1)
+(`scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1`)
+supplies the existence/uniqueness context for invertible half-braidings when
+`n'=n`. What this work adds is executable, checked coordinates in the retained
+F gauge, not a new existence theorem or a full Drinfeld center.
+
+For each invertible `c`, crossing any simple `a` has a one-dimensional Hom
+space, so its half-braiding is a nonzero scalar `r(c,a)`. In the stored
+left-to-right F convention, naturality with every fusion channel is
+
+```text
+r(c,a) F(a,c,b;d) r(c,b)
+  = F(c,a,b;d) diag_f(r(c,f)) F(a,b,c;d).
+```
+
+All **19,552 selected parent F coordinates** are used, including zeros and
+every multiplicity index. The scalar crossing spaces do not remove the
+**17-by-17** mixed associator blocks. Actual zero supports and the at-most-one
+nonzero summand reduction are checked before the confined Python method uses
+phase arithmetic. Equations with `(a,rho)` force each invertible component;
+the `rho*rho -> rho` block forces the remaining component after cancelling
+the required nonzero scalar. Thus uniqueness is checked for arbitrary GL1
+components, not merely within a guessed root-of-unity ansatz.
+
+With `zeta=exp(2*pi*i/17)`, the result in this gauge is
+`r(g_a,g_b)=zeta^(a*b)` and `r(g_a,rho)=zeta^(8*a^2)`.
+All **10,693** half-hexagon entries hold (**4,624** zero entries), and all
+**5,202** tensor-product closure entries hold. A separate native checker
+reconstructs the **18** distinct exact literals with QQBar, embeds them in
+`Q(zeta)`, builds dense path matrices from N, and multiplies them directly.
+It does not reuse the producer's monomial contraction. It independently forces
+all **306** components and checks the same entire domain. Changing one
+`r(g1,rho)` yields **34** failed half-hexagon and **46** failed closure entries.
+
+The positive report proposes the complete pointed braided subcategory:
+**rank 17/max-multiplicity 1**, **289 N rows, 4,096 F and 256 R coordinates**,
+with canonical unit entries implicit. An authorized later confined method
+consumes the original report, not a copied parent, and submits the child to
+ordinary exact verification. Its **83,521 pentagon** and **9,826 hexagon**
+predicates pass. Missing one R coordinate is rejected at intake; a complete
+but incorrectly phased R table passes fusion verification and fails hexR.
+Actual feedback preserves these different outcomes. Complete category export,
+task preparation and the real lattice Worker read exact F/R successfully,
+with backend execution and current-source lookup forbidden during receiving.
+Identity stays `not_computed`; no physical interpretation is inferred.
+
+| Executed scope | Whole wall time | Maximum RSS |
+| --- | --- | --- |
+| Confined positive/adverse parent research and feedback | 4.89 s | 825,049,088 bytes |
+| Independent dense exact matrix checks | 17.98 s | 5,054,349,312 bytes |
+| Complete positive child, then harness receiving error | 38.98 s | 2,980,413,440 bytes |
+| Original positive read/actual consumer and complete adverse verification | 39.13 s | 3,023,454,208 bytes |
+| Final original-input read controls | 1.19 s | 301,809,664 bytes |
+
+All report zero swaps. These are whole-path costs for this finite question,
+not a claimed speedup over a different denominator. Two harness failures
+remain recorded: an invalid Julia docstring before imports (0.97 s), and a
+Python consumer selecting `ordinal` from the public result instead of its
+ledger after the complete proof was retained. The follow-through reads that
+original proof; it does not repeat verification. The producing method's
+statement also mistypes the paper version as `v2`; the inspected source is
+**v1**, recorded correctly in the follow-through statement and current driver.
+The original statement/report is not silently rewritten.
+
+Final read controls preserve all **56** original/new scientific and method
+files, two positive proofs, one negative proof and both reports, while refusing
+backend execution, current-source lookup and artifact writes. The native
+checker's complete input file equals the original NF proof's bound subject
+bytes, not merely its selected coordinates. Bounded source,
+proofs and logs remain at `WORK/theory-z17-central.ubEKc1` (about **3.7 MiB**).
+Execution/task staging is cleaned; no source checkout, environment or parent
+DB copy is created, and no worker remains active.
+
+**Conclude this finite central sector.** The child is of known pointed type;
+it is not a new category or a complete center calculation. The parent really
+has multiplicity 17; the child does not. The existing untrusted-method,
+report-input, verification and retained-consumer chain is sufficient without
+a new trusted constructor, schema, solver or framework. No live-model trial,
+comparative model advantage, full release gate or new release obligation is
+claimed. Whole P1-A/P1-R duties remain open; compare a concrete structural or
+scientific alternative before extending this case.
+
+## Original A2 nonmonomial tensorator — 2026-09-29
+
+On `022d8563`, the selected question is to reconstruct charge conjugation
+`(a,b) -> (b,a)` as a **complete braided tensor autoequivalence of the original
+rank-7/max-2 A2 level-5 neutral category**. The complete parent remains at
+`WORK/theory-a2-algebra.z4DQsJ/positive-proof`: 133 nonzero fusion channels,
+9,360 F and 148 R coordinates. The earlier monomial obstruction is retained;
+it rules out that ansatz in these coordinates, not general linear maps.
+This exact-data question is preferred over automatically enlarging the closed
+Z17 central sector or starting a generic product-GL Groebner solve.
+
+[Edie-Michell, Corollary 2.7 and the adjoint restriction on PDF page 23](https://arxiv.org/pdf/2002.03220v2)
+motivate the known type-A symmetry, not a new existence theorem or a supplied
+coordinate witness. The channel-gauge convention follows
+[Hagge--Titsworth, Definition 3.1, equation (14)](https://arxiv.org/pdf/1509.03275v1)
+(`scientific-ref:Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1`)
+and the existing C7 owner: `U_left F_source = F_target U_right`.
+
+There are five two-dimensional channels. In every F subblock containing
+exactly one such channel, the other channel maps are nonzero scalars. Taking
+the wedge of the two-component vectors eliminates those scalars, giving a
+homogeneous linear constraint on the four matrix entries. The five systems
+contain **232, 272, 272, 272 and 300 constraints**; each has exact rank three
+and a one-dimensional nullspace defining an invertible, dense matrix. The
+identity-object-map control also reconstructs five invertible directions.
+These are necessary projective constraints, not yet a tensorator proof.
+
+The next confined method reads that original report and checks proportionality
+of **all 6,695 F subblocks**, including **12 all-zero subblocks**, and **all
+133 R blocks**. It obtains **5,724 distinct character equations in 133 nonzero
+channel scalars**, including unit normalization. The first full rectangular
+Smith approach requires 32,764,176 entries in its left transformation and
+stops without a witness. The successful revision selects 127 independent
+exponent rows over the rationals, then computes Smith form only for the
+127-by-133 matrix: 16,129 left-transform entries, all 127 nonzero diagonal
+entries equal to one. It chooses the six free coordinates to be one and
+**replays every one of the 5,724 original character equations exactly**.
+Rational row rank only proposes a point; it does not discharge omitted integer
+or torsion constraints. A failed replay would leave other points unresolved.
+
+The resulting report supplies every one of the **133 exact invertible channel
+maps**. Existing `method-development.compare_matrix` consumes it against the
+original complete proof on both sides, with the nontrivial label permutation.
+Full C7 returns **EQUIVALENT** in **23.684261 s**, checking the original F/R
+gauge without rebuilding or reproving the parent. Swapping the two rows of
+one dense channel map preserves invertibility but fails an exact F equation:
+the public outcome is **unresolved**, native **INDETERMINATE**, in
+**18.522702 s**. This rejects the proposed witness, not the existence of a
+different symmetry; it produces no DISTINCT proof. Parent re-verification is
+forbidden in this driver.
+
+| Executed scope | Whole wall time | Maximum RSS |
+| --- | --- | --- |
+| Initial projective method, two implementation failures | 53.56 s | 747,683,840 bytes |
+| Revised projective method, one implementation failure | 27.35 s | 741,097,472 bytes |
+| Corrected conjugation and identity projective reports | 54.15 s | 745,734,144 bytes |
+| Full rectangular Smith attempt, resource stop | 152.13 s | 5,720,588,288 bytes |
+| Row-basis completion, full positive/adverse C7, then reader-harness error | 86.28 s | 1,594,327,040 bytes |
+| Final read and rational controls after source cleanup | 1.12 s | 113,377,280 bytes |
+
+The successful confined scalar experiment itself takes **42.903 s** and
+reports sampled peak RSS **1,152,647,168 bytes**. All whole runs in the table
+report zero swaps. These are measured costs and a mathematical reduction in
+the constructed system, **not a speedup ratio against a completed baseline**.
+
+The full Smith stop is **SIGXCPU (exit -24), under a 180-second CPU allowance**.
+Its measured peak is below that experiment's 8-GiB allowance. Earlier
+memory-exhaustion wording in the successor rationale was incorrect; this
+record and the final read result explicitly correct it without rewriting the
+original method. The approximately 32-GB, time-first development policy is
+unchanged. Other failures are retained: explicit Julia broadcasting was
+needed for vector/scalar arithmetic; a fresh Worker does not reload a previous
+run's in-memory ledger, so revision uses the existing cross-run predecessor;
+and the final harness incorrectly sent an operational nonresult to the
+positive-proof reader after both C7 outcomes were already checkpointed.
+The follow-through reads those original results rather than rerunning them.
+
+Independent SymPy rational controls exercise both projective orientations,
+wrong invertible matrices and a torsion-sensitive row-selection counterexample
+(13 checks). They qualify the reduction, not an independent complete A2
+verifier. Original-result reads reopen the parent, three reports and the
+positive C7 evidence; all four method nonresults and the unresolved comparison
+remain explicitly accounted. Both before and after frozen-source retirement,
+all **99 observed files** are unchanged with backend launches, current-source
+lookup and new evidence writes forbidden during reads. The complete original
+spec bytes equal the subject bound by the parent's proof.
+
+Bounded method versions, witnesses, original comparison evidence and failure
+logs remain at `WORK/theory-a2-projective.enHzaO` (about **692 KiB**). The clean
+93-MiB frozen checkout at `022d8563`, empty staging and completed-task observer
+are removed; Git preserves its source. No environment or parent DB copy was
+created. No production implementation changes or new protocol are needed.
+
+**Conclude this coordinate-reconstruction question.** The exact nonmonomial
+autoequivalence is now available through the existing untrusted-method,
+report-input and qualified comparison chain. It is not a new category, full
+symmetry classification, coherent C2 action, gauging, live-model result or
+whole-release qualification. Do not automatically pursue its next extension.
+Later helper receiving, the sufficient joint P1-R structural/scale plan and
+final combined-candidate closeout remain separate open duties.
+
+## Original rho-lift linear space — 2026-09-29
+
+On `70964daa`, the selected independent question is the **complete necessary
+linear space for a noninvertible half-braiding** in the retained rank-18,
+maximum-multiplicity-17 near-group parent, subject to centralizing its already
+checked invertible central sector. This directly reduces a large multiplicity
+ansatz; it was selected over extending the closed A2 tensorator to a group action
+or another local source cut. The user defers joint-plan follow-up until the
+full-chain session's current closeout, not independent theory research or any
+remaining release duty.
+
+The original complete NF proof stays at
+`WORK/theory-field-owner.Jm359uAl/owner-high-proof`; its subject has 341 N rows
+and 118,101 F entries. The original invertible half-braiding report stays at
+`WORK/theory-z17-central.ubEKc1/worker`. Neither is copied or reproved.
+[Evans--Gannon, equation (4.5) and section 4.3](https://arxiv.org/pdf/1208.1500v1)
+supplies the half-braiding context, not a certificate for the new coordinates.
+<!-- scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1 -->
+
+Write `rho` for the noninvertible object. Centralizing each retained invertible
+lift fixes `R(rho,g)` as the inverse of its recorded `R(g,rho)`. The unknown
+`R(rho,rho)` has **17 scalar output blocks and one 17-by-17 block: 306 entries**.
+In the stored path convention, the half-hexagon is
+
+```text
+R(rho,a) F(a,rho,b) R(rho,b)
+  = F(rho,a,b) [direct sum over f of R(rho,f)] F(a,b,rho).
+```
+
+Keep every component with at least one of `a,b` invertible, including units and
+zeros. These are linear in the 306 unknown entries. The confined Python method
+checks the actual mixed F blocks are monomial with seventeenth-root entries
+before reducing their binomial relations by a weighted union-find. It uses
+**15,456 original F coordinates**, covering **901 path blocks /10,693 equation
+entries**: 289 constant identities and 10,404 variable relations. No support
+or equation sample replaces the denominator.
+
+The resulting solution space has **dimension 18**, with an explicit basis over
+`Q(zeta_17)`. The coefficients of those basis vectors remain arbitrary complex
+numbers; this is not a restriction of the unknown entries to roots of unity.
+All 306 coordinates are retained. Thus the selected linear stage eliminates
+288 independent degrees of freedom without changing the remaining problem.
+
+A separate Julia/Nemo checker decodes the original exact literals through
+QQBar into the specified cyclotomic embedding. It assembles the full dense-path
+coefficients without the producer's monomial or union-find reduction, then
+uses exact row elimination. It finds **rank 288**, verifies all equations on
+all 18 supplied basis vectors and checks their rank is 18. The path indices
+were also compared with the canonical `Verify.jl` hexagon convention.
+Discriminating controls separate the claims:
+
+- Changing one basis entry fails 64 equation rows.
+- Duplicating a basis column still satisfies the equations but has rank 17,
+  so it cannot establish completeness of the solution space.
+- Removing a multiplicity coordinate is incomplete input and is refused.
+- Perturbing one proposed invertible crossing fails 46 constant equations;
+  the ordinary method feedback retains that failed proposal as an untrusted
+  report, not a refutation of the parent or of all possible lifts.
+
+The ordinary confined method pair and feedback take **5.22 s** whole process,
+maximum RSS **705,986,560 bytes**; its positive/adverse calls take 1.447/1.422 s.
+The complete independent check takes **17.83 s**, maximum RSS
+**5,113,331,712 bytes**. All have zero swaps. The reduction in variables is
+exact; no completed nonlinear baseline or whole-solver speedup is claimed.
+No live-model study, new trusted kernel, constructor, schema or orchestration
+layer is added. The existing method/report input chain supports this research.
+
+Original reads before and after temporary-source retirement bind the native
+input bytes to the original NF proof, reopen all three selected reports and
+preserve untrusted status through the actual historical-method reader. Backend
+execution, filesystem mutation and current-source lookup are forbidden. All
+**29 observed files** remain unchanged; there are no category candidates or
+validation rows. The final read takes **1.10 s /299,597,824-byte maximum RSS**,
+zero swaps. An initial ledger command used an unsupported option and made no
+ledger change; its corrected writer invocation records the unit.
+
+`WORK/theory-rho-linear.0Qmw1R` retains about **196 KiB** of actual programs,
+method records, reports and checks. The clean 93-MiB frozen checkout, empty
+staging and sole passive observer are removed after terminal/no-consumer
+checks; the actual framework source remains recoverable at `70964daa`.
+No environment or parent DB copy remains, and no worker is active.
+
+**Conclude the necessary linear-stage question.** The quadratic `rho,rho`
+half-hexagon and invertibility are not checked by this result. It is not a
+complete half-braiding, a full center, a new category, a classification or a
+new M3 requirement. Continuing the reduced nonlinear problem needs a new
+scientific/cost choice against another open need, not automatic escalation.
+Production code and the 452-source /215,774-line census are unchanged; this is
+useful independent research through existing tools, not whole P1-R closeout.
+
+## Coherent C2 action on the original A2 parent — 2026-09-29
+
+On `d042c376`, this finite unit completes the **group-action coherence** of
+the separately proved nonmonomial charge-conjugation tensorator on the
+nonintegral rank-7/max-2 A2 level-5 neutral parent. It was selected against
+starting a new nonlinear solver for the completed near-group rho linear space:
+the action question has seven scalar unknowns, original complete inputs and
+a short finite endpoint. Neither this choice nor its success makes optional
+gauging or center calculations an M3 gate.
+
+The original parent stays at `WORK/theory-a2-algebra.z4DQsJ/positive-proof`;
+the complete 133-channel tensorator and positive C7 evidence stay at
+`WORK/theory-a2-projective.enHzaO/scalar-basis`. Public readers reopen both;
+there is no new parent, fresh parent verification or repeated C7 execution.
+For the normalized C-linear action, write p for the object involution and
+C for the column-coordinate maps, the transposes of the stored C7 gauges.
+[EGNO, Definitions 2.4.8 and 2.7.1](https://math.mit.edu/~etingof/egnobookfinal.pdf)
+require the natural isomorphism eta: T-squared -> Id to satisfy
+<!-- scientific-ref:EGNO_monoidal_group_action@tensor_categories_2015_definitions_2_4_8_2_7_1 -->
+
+```text
+eta(a) eta(b) C(p(a),p(b);p(c)) C(a,b;c) = eta(c) I
+eta(p(a)) = eta(a),  eta(unit) = 1.
+```
+
+The confined Julia method decodes all 12 exact tensorator literals and checks
+every one of the 133 channel squares, including the five multiplicity-two
+blocks. All squares equal identity. The full 134-by-7 naturality/unit exponent
+matrix has seven Smith entries equal to one; replay of every row passes.
+It gives **eta(a)=1 for all seven simples, uniquely for this tensorator**.
+This uniqueness does not classify all functors or all actions.
+
+The independent Python method uses explicit exact radical ordering, expression
+matrices and integer Hermite form, not the producer's Nemo arithmetic or Smith
+solver. It checks all four ordered group pairs, **592 naturality matrix
+entries**, and all eight group triples, **56 associativity components**.
+The exponent lattice's Hermite form is the 7-by-7 identity, independently
+checking that no nontrivial monoidal character changes eta. Controls cover:
+
+- A nontrivial rational object rescaling, with the correspondingly changed
+  eta, passes every diagram. Inverting that eta fails 125 naturality entries.
+- Doubling one nonunit eta component fails 45 naturality and two associativity
+  entries; an invertible wrong two-dimensional block fails four entries.
+- Missing an eta component or a multiplicity-two block is invalid input.
+- A separate strict pointed-C3/inversion control has a monoidal character
+  modification satisfying all 36 naturality entries but failing two of 24
+  associativity entries. Naturality alone is not the action criterion.
+
+The existing confined method/report interface returns one action proposal and
+seven independent-check reports, all explicitly untrusted; ordinary feedback
+preserves positive and adverse results. Original category/functor proofs plus
+the separate complete checks support the scoped scientific conclusion, not
+the report status alone. No candidates, validations, new acceptance protocol,
+production kernel or live-model experiment are added.
+
+The whole producer takes **27.59 s /768,032,768-byte maximum RSS**; the seven
+independent checks take **8.67 s /104,480,768 bytes**, all with zero swaps.
+An initial reader-setup error (retained roots configured too late, 1.11 s) and
+a final-read harness error (assuming an unused comparison list existed,
+1.15 s) are retained separately. Both were corrected without repeating
+completed mathematics or changing production behavior.
+
+Original reads pass before and after temporary-source cleanup, with backend
+execution, mutation and current-source lookup forbidden: **86 files unchanged**,
+eight new reports and the original positive/adverse C7 outcomes preserved.
+The actual historical-method consumer reads every new report with untrusted
+status. Final read: **1.15 s /113,704,960-byte maximum RSS**, zero swaps.
+`WORK/theory-a2-action.8ilduv` retains about **340 KiB** of actual source,
+records and checks. The clean 93-MiB frozen checkout, empty staging and passive
+observer are removed after terminal/no-consumer checks; Git retains framework
+source `d042c376`. No environment or parent DB copy remains.
+
+**Conclude this action-data question.** It establishes a coherent C2 braided
+action in the original gauge, not gauging, a new category, novelty, physical
+qualification or full symmetry classification. P1-R gains no fictitious source
+reduction: production remains unchanged at 452 sources /215,774 lines. The
+fourteen remaining release duties, later receiving and deferred joint-plan
+coordination remain unchanged; whole P1-A/P1-R/M3 is not closed.
+
+## Original near-group braiding obstruction — 2026-09-29
+
+On `f3ce4b37`, this finite unit answers a different question from the earlier
+central-lift studies: **does the original complete rank-18/max-17 N/F admit
+any braiding R? No.** The proof concerns that fixed fusion category, including
+gauge-equivalent presentations, not every category with the same fusion ring.
+No completeness/classification or novelty assertion is made about other N/F.
+
+The original complete NF proof remains at
+`WORK/theory-field-owner.Jm359uAl/owner-high-proof`. The public reader reopens
+it without rerunning pentagons or its source theorem. This question was chosen
+before escalating the optional rho nonlinear half-braiding solve: a small
+necessary-condition certificate can exclude an entire impossible R-completion
+route. It does not exclude individual half-braidings or a Drinfeld center.
+
+### Exact local certificate
+
+Use the two braiding hexagons in the existing ordered multiplicity coordinates;
+see [EGNO, Definition 8.1.1](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+<!-- scientific-ref:EGNO_braiding_hexagons@tensor_categories_2015_def_8_1_1 -->
+The following scalar consequence is reconstructed directly from the original
+path spaces, rather than accepted from a literature classification or report.
+Let g be an invertible simple and x a simple with gx=x=xg. Set h=g*g and
+
+```text
+A = F(g,g,x; x)[h,x],  L = F(g,x,g; x)[x,x],
+r = R(g,g; h), y = R(g,x; x), z = R(x,g; x).
+```
+
+All paths in the selected coordinate `(a,b,c,d)=(g,x,g,x)` are one-dimensional.
+The forward and inverse-opposite hexagons respectively require
+
+```text
+E1 = A*y*(r-L) = 0,
+E2 = A*z^(-1)*(r^(-1)-L) = 0.
+```
+
+Invertibility gives **r=L and r^(-1)=L, hence L^2=1**. The independent checker
+also verifies the polynomial ideal certificate, introducing ri, yi, zi with
+Ir=r*ri-1, Iy=y*yi-1, Iz=z*zi-1:
+
+```text
+G1 = (yi/A)*E1 - (r-L)*Iy = r-L,
+G2 = (z/A)*E2 - (ri-L)*Iz = ri-L,
+Ir - ri*G1 - L*G2 = L^2-1.
+```
+
+In the original parent, take `g=g1`, `x=rho`, `h=g2`. Exact decoding gives
+**A=1 and L=exp(2*pi*i/17)**, a primitive seventeenth root, so L^2-1 is nonzero.
+Only these two original F coordinates are needed, despite genuine
+multiplicity 17 elsewhere in the category. The denominator is explicit:
+there are 16 eligible absorbing pairs; the first supplies a contradictory
+pair of necessary equations. This is an existential obstruction certificate,
+not sampled global verification or an assertion that every pair was checked.
+
+### Independent controls and research use
+
+The confined Python method uses the existing frozen exact-algebra helper and
+original complete-proof input. A separate Julia checker rebuilds the selected
+full path contractions over QQBar and checks the polynomial identity; it does
+not call the producer or assume a root-of-unity ansatz for unknown R.
+
+- The original complete affine rank-11/max-9 N/F/R has nine eligible pairs;
+  all nine pass the necessary condition and both equations with its recorded R.
+- The Ising scalar fixture has L=-1 and passes with its recorded R. Requiring
+  L=1 would incorrectly reject it; the criterion is L^2=1.
+- The original complete rank-17 pointed child has no nonunit absorbing pair;
+  the criterion is inapplicable, not a negative verdict on its braiding.
+- Direct producer controls report missing required F as `input_incomplete`
+  and a zero scalar associator as invalid input, not no-braiding evidence.
+  These are method-local statuses, not new verifier receipts. Two altered
+  witness reports (changed L or coordinate) are independently refused.
+- Keeping only the first hexagon allows r=L with all inverses defined;
+  the second then fails. Both orientations are necessary for this certificate.
+
+The ordinary method/report, feedback and historical reader preserve all three
+reports as **untrusted research**, without creating a candidate, validation,
+NF refutation or public proof protocol. Original proof linkage plus the
+separate exact certificate supports the scoped scientific conclusion. Actual
+historical-method and original-proof reads forbid backend execution, writes
+and current-source lookup; **54 files remain unchanged**.
+
+Whole three-input producer/control study: **4.82 s /628,932,608-byte maximum
+RSS**. Independent exact study: **17.61 s /4,996,972,544 bytes**. Readback:
+**1.11 s /296,714,240 bytes**. All have zero swaps. The original NF proof is
+not recomputed; no measured speedup over a full R solve is claimed. An initial
+retained-root setup error is refused before any method experiment and corrected
+without production changes; its duplicate unused method material is removed
+after byte-equality checks against the successful run.
+
+`WORK/theory-absorption-obstruction.9XcoR4` retains the actual small programs,
+three reports, independent log and original-reference/readback summaries.
+Input staging is automatically cleaned; no new source checkout, environment,
+parent DB copy or background process remains. Git retains the unchanged
+framework baseline `f3ce4b37`.
+
+**Conclude the original-parent braiding-existence question.** Do not schedule
+another R-completion solve on this parent; it remains useful as a checked
+negative control for future methods. Center or other
+braided-construction research remains a separate possible question, not an
+automatic continuation or M3 gate. The existing method/field/report owners
+suffice; no new production layer, speculative refactoring or acceptance rule
+is justified by this result. The production census remains 452 sources /
+215,774 lines; whole P1-R, later scientific receiving and release qualification
+remain open. Select the next substantive question against those concrete
+needs, rather than automatically expanding the same case.
+
+## Original A2 equivariant algebra — 2026-09-29
+
+On framework source `1f62616c`, the original nonintegral **rank-7/max-2** A2
+parent's already proved nonmonomial charge-conjugation C2 action is compatible
+with its already checked connected etale algebra **A=1+(2,2)**. The equivariant
+algebra structure is unique for these fixed data. This connects the earlier
+symmetry and condensation constructions; neither object-label stability nor
+the separate existence of those constructions established compatibility.
+The finite question was selected instead of expanding the optional near-group
+nonlinear central-lift problem. No parent, algebra or local-module construction
+is repeated, and no general gauging framework is added.
+
+### Inputs, equations and scope
+
+The original complete N/F/R proof is
+`WORK/theory-a2-algebra.z4DQsJ/positive-proof`. Its original algebra/section
+is also retained as the qualified report in
+`WORK/theory-method-inputs.gwtio9KT/public-worker-output-fixed`.
+The complete 133-channel C7 tensorator is read from
+`WORK/theory-a2-projective.enHzaO/scalar-basis`, and the independently checked
+coherent action from `WORK/theory-a2-action.8ilduv/worker`.
+The public readers preserve the original proof subjects and exact coordinates;
+no family-name inference or freshly generated parent replaces these inputs.
+
+The convention follows
+[Bischoff--Jones--Lu--Penneys, arXiv:1811.00434v2, Notation 2.7 and
+Definition 2.8, equations (2)--(4), p. 8](https://arxiv.org/pdf/1811.00434v2),
+with the algebra-morphism diagrams on pp. 3--4.
+<!-- scientific-ref:BJLP_equivariant_algebra@arxiv_1811_00434v2 -->
+Use lambda:T(A)->A and eta:T^2->Id. In the existing C7 injection-basis
+convention, multiplication columns transform as `m_T=U^(-1)m`, while section
+columns transform as `s_T=U^T s`. On a channel ab->c the complete conditions are
+
+```text
+lambda_c U^(-1) m = lambda_a lambda_b m,
+lambda_a lambda_b U^T s = lambda_c s,
+lambda_a lambda_p(a) = eta_a,   lambda_1=1.
+```
+
+Both simple algebra summands are fixed and occur once, so every unital
+isomorphism is `diag(1,t)`, with t nonzero. The nonzero (2,2)*(2,2)->(2,2)
+multiplication determines the sole possible t from `U^(-1)m=t*m`.
+The native exact method obtains **t=-1**, with the original eta=1, and checks
+all **1 unit, 6 multiplication, 6 section and 8 ordered C2-coherence** scalar
+conditions. It also checks the full 133-channel normalization of the supplied
+action; the original category, algebra and action proofs remain separate
+premises. This is a local coordinate calculation, not an imported classification.
+
+The independent SymPy checker instead enumerates both exact roots of
+`t^2=eta_(2,2)` and checks the cross-multiplied multiplication and inverse-
+transpose section equations. Only -1 survives. It also proves that the fixed
+algebra has no nonidentity unital automorphism: its nonzero xx->1 and xx->x
+products force `t^2=1` and `t^2=t`, whose polynomial gcd is `t-1`.
+No enumeration over other algebras, C2 actions or category gauges is claimed.
+
+### Discriminating checks and recorded corrections
+
+- An equivalent object-cochain rescaling with tau_(2,2)=2 gives
+  `U'_ab^c=(tau_a tau_b/tau_c)U_ab^c`,
+  `eta'_a=eta_a/(tau_a tau_p(a))` and `lambda'_a=lambda_a/tau_a`.
+  The unique solution is **t=-1/2**, eta'_(2,2)=1/4; all 21 conditions pass.
+- The opposite sign satisfies C2 coherence but fails two multiplication and
+  two section coordinates in each gauge. Doubling eta_(2,2) leaves the algebra
+  conditions intact but fails one group-coherence component. Thus neither
+  object stability nor the algebra-map check substitutes for the full result.
+- A nonorthogonal matrix `B=[[1,1],[0,1]]` changes the multiplicity-two channel
+  by `U'=B U B^(-1)`, `m'=B m`, `s'=B^(-T)s`; both gauges pass. Substituting
+  U'^T for U' fails. This tests coordinate covariance, not a new parent proof.
+  Reversing the multiplication transformation fails in the rescaled gauge.
+  Missing/singular lambda and a missing multiplicity entry are refused.
+- The initial experimental producer reversed the two lambda factors in the
+  section equation. The original involutive gauge hid the error; the rescaled
+  input exposed three failures. Its frozen source and both original reports
+  remain intact. A corrected method uses the existing cross-run predecessor
+  relation; it does not overwrite the failed history or alter the verifier.
+- The prior action-only symbolic simplifier could not establish nested-radical
+  zeros introduced by the algebra input. The independent checker now decides
+  zero by the exact minimal polynomial, with a radical-zero and its nonzero
+  1/10^30 perturbation as controls. No tolerance supplies a mathematical verdict.
+  A missing retained-root declaration in the first readback is separately
+  refused and corrected; it is not a category or method failure.
+
+The ordinary report/feedback/history owners preserve all four experiment
+reports as **untrusted research**, including the erroneous predecessor's
+failure. No category candidate, validation or new receipt protocol is created.
+The original-parent/C7 and actual selected-method reads forbid backend launch
+and current-source lookup; **80 observed files remain unchanged**. The corrected
+producer additionally preserves all **135** observed parent/algebra/action and
+predecessor files. These are local research consumers, not independent
+full-chain acceptance or a new trusted algebra-verification API.
+
+Corrected two-input method execution takes **53.86 s**, maximum RSS **745,684,992
+bytes**; the independent exact study takes **1.61 s /93,159,424 bytes** and
+readback **1.09 s /110,510,080 bytes**. All have zero swaps. The initial producer
+took 53.50 s; its failure remains in the total research record. These are
+whole-process costs for this finite additional question, not a speedup claim
+or a repetition of the much longer original category proof.
+
+`WORK/theory-equivariant-algebra.IXk1Gv` retains about 304 KiB of actual
+experimental source, frozen versions, four reports, independent controls and
+readback logs/summaries. Scoped input staging is automatically cleaned; empty
+reader/staging directories are retired after completion. No source checkout,
+environment, parent DB copy or active worker is retained. The production framework
+remains recoverable at `1f62616c` and is unchanged.
+
+Scientific-reference, source-lifecycle, task-ledger, changed local-link, diff
+and privacy checks pass, including all 20 privacy self-tests. No production
+source changed, so the unchanged full runtime gate was not repeated for this
+research-record commit.
+
+**Conclude this compatibility question.** It gives a complete equivariant
+structure on the stated algebra and action, not a new category, an explicit
+induced local-module action, a crossed extension, anomaly-free gauging or
+physical symmetry realization. No new M3 gate follows. Existing methods and
+evidence owners suffice; P1-R has no fictitious source reduction to report.
+Whole-repository structural/scale work, actual later scientific receiving and
+final release qualification remain open. Before another case extension, compare
+a concrete tool/structure gap or independent scientific question rather than
+automatically constructing the next equivariantization.
+
+## Original rho half-braiding normal form — 2026-09-29
+
+On framework `c3d99ab9`, this unit investigates the remaining centralizing-rho
+equations in the **original rank-18/max-17 N/F**. It is selected over automatic
+A2 gauging or further selector refactoring: it can reduce a genuine-multiplicity
+completion problem using already qualified original inputs. The result is a
+necessary exact normal form, **not a completed half-braiding or center**.
+[Evans--Gannon, equation (4.5) and section 4.3](https://arxiv.org/pdf/1208.1500v1)
+gives the half-braiding context, not the coordinates or a certificate here.
+<!-- scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1 -->
+
+The complete parent remains at `WORK/theory-field-owner.Jm359uAl/owner-high-proof`;
+the original necessary 18-dimensional space remains at
+`WORK/theory-rho-linear.0Qmw1R/worker`. Neither is copied or reproved. Its mixed
+equation denominator is 10,693. Write the remaining matrix block as
+`M = B diag(x_0,...,x_16)` and its 17 scalar blocks as `r_g = zeta^e_g u`,
+using precisely that recorded basis. All unknowns are complex numbers, not
+restricted to roots of unity or the displayed coefficient field.
+
+### Complete invertible-output reduction
+
+Every original `rho,rho,rho -> g` associator is `beta H_g`, with one nonzero
+algebraic amplitude and seventeenth-root entries. All 4,913 original entries
+match the 17 exact literals decoded by the confined method. `B` and every
+`H_g` are invertible. The original half-hexagon
+
+```text
+M (beta H_g) M = r_g (beta H_g)^2
+```
+
+is therefore equivalent to `X C_g X = u beta zeta^e_g D_g`, where
+`X=diag(x)`, `C_g=H_g B`, and `D_g=B^-1 H_g^2`. Exact Nemo calculation and a
+separate SymPy rational-cyclotomic calculation find that both transformed
+matrices are monomial, with the same support `j=-i mod 17`. Every nonzero
+ratio `zeta^e_g D_g[i,j]/C_g[i,j]` is the same nonzero `kappa`, across all
+17 blocks; their zero supports also coincide. Thus the **nine independent
+relations** are
+
+```text
+x_i x_(-i) = u beta kappa,     i=0,...,8.
+```
+
+On the required invertible locus they have the complete parametrization
+`u=x_0^2/(beta kappa)`, `x_(17-i)=x_0^2/x_i`, with arbitrary nonzero
+`x_0,...,x_8`. This removes nine more degrees of freedom from the previous
+linear stage. No zero branch of a possible half-braiding is discarded:
+`det(M)=det(B) product(x_i)`, and all scalar crossing blocks must also be
+nonzero. A supplied nonzero point satisfies both the transformed and original
+matrix equation; changing one coordinate fails two pair relations. A singular
+point and a wrong transpose are discriminated. This does not check the remaining
+rho-output half-hexagon.
+
+### Necessary affine matrix pencil
+
+For rho output, the initial intermediate unit and all 289 final multiplicity
+paths give `r x = Cx + v`, where `r=r_unit` is the actual unit-output scalar
+crossing, not `u`. All 17 choices of the last multiplicity index reduce to
+the same 17-dimensional pencil. The producer returns the complete exact
+matrix/vector in the original supplied coefficient tower through the existing
+untrusted report interface; no spectrum or new category is claimed.
+
+A separate path contraction checks **4,913 linear coefficients and 289 constant
+coefficients** against that report. It reuses the original positive-source
+proof's actually selected source/field inputs and normal-gauge binding; this is
+not an independent reproof of that parent theorem or embedding. One changed
+matrix entry produces 17 failures; a transpose produces 4,624. The offset is
+not an eigenvector of `C`, so that possible one-dimensional simplification is
+not available. These checks do not determine the pencil's roots or discharge
+the other **93,347 of 93,636 rho-output components**.
+
+### Costs, failures and scope
+
+| Complete executed unit | Wall seconds | Maximum RSS, bytes |
+| --- | ---: | ---: |
+| Original coefficient inspection through confined Julia | 36.92 | 4,189,143,040 |
+| Independent complete invertible-output normal form | 2.66 | 344,244,224 |
+| First pencil method, missing relative-field package import | 35.63 | 3,791,650,816 |
+| Corrected pencil plus generic spectral attempt, resource stop | 241.67 | 7,197,589,504 |
+| Completed pencil-only method and retention | 122.03 | 6,987,595,776 |
+| Duplicate input-embedding check, deliberately interrupted | 161.99 | 14,029,422,592 |
+| Scoped contraction and adverse controls | 17.89 | 1,640,398,848 |
+
+The generic attempt completed pencil construction but exhausted its 240-second
+allowance during Krylov/rank work; characteristic-polynomial/root completion
+was not established. This is a typed `resource_stop`, not memory exhaustion
+or nonexistence. A successor separates the complete matrix construction from
+optional spectral solving instead of lengthening that timeout or retaining
+partial solver state. Its source and the failed predecessors remain readable.
+The first method's missing Hecke import is an implementation failure. A manual
+phase extrapolation also suggested a false obstruction: inspecting the full
+quadratic phase dependence corrected that reasoning before any assertion was
+retained. The program-derived normal form, not that extrapolation, is the result.
+
+The first separate checker unnecessarily re-proved the unchanged coefficient
+embedding. It was interrupted at that input stage, preserving its source/log.
+The actual new-contraction checker instead uses the bound original premises;
+it changes no production input-validation rule. The two costs do not compare
+equivalent completed algorithms and are **not a speedup ratio**. All runs have
+zero swaps. This study creates no candidate or category-validation row, trusted
+kernel, new schema, source lock, constructor or production framework.
+
+Actual historical Worker/report reads preserve the two reports as untrusted
+and retain both method nonresults. Original proof, selected source/field bytes
+and linear report remain bound; 60 observed files are unchanged with writes,
+backend launches and current-source lookup forbidden during reads. The final
+post-cleanup read passes in 1.16 seconds /307,445,760 bytes RSS, zero swaps.
+Temporary input staging is cleaned by the existing execution owner. Evidence and actual
+experimental programs remain at `WORK/theory-rho-spectrum.I3GhKO`; no parent DB
+or environment copy is made. The native check used only a 124-KiB source
+snapshot, now retired to Trash and recoverable from `c3d99ab9`, not a full
+checkout. Its three paths and execution environment are recorded in the work
+root's `RECOVERY.md`. The completed worker and its one watcher are closed;
+there is no continuing computation for this unit.
+
+**Close this finite reduction unit, leaving the full half-braiding unresolved.**
+The nine-coordinate locus and pencil are usable necessary constraints, not a
+new category, complete center, classification, novelty or extra M3 gate.
+Further spectral/nonlinear work needs a new cost/method choice against another
+scientific or structural need; do not automatically restart generic rank/roots.
+The production source census stays 452 files /215,875 lines. Whole P1-R scale,
+later scientific receiving and final release duties remain open.
+The 79-reference check, 452-source lifecycle check, task-ledger validation,
+20-case privacy self-test, explicit changed-file privacy scan and whitespace
+check pass. No production source changed and no full release gate was rerun.
+
+## Complete rho-sector reduction — 2026-09-29
+
+On framework `3dce1144`, the question is whether the original rank-18/max-17
+centralizing-rho search slice loses other half-braidings. This is selected over
+another generic spectral attempt or a speculative arithmetic-helper interface:
+the original complete NF and all 17 qualified invertible central lifts give a
+finite exact route to a complete search reduction. No spectrum, characteristic
+polynomial or nonlinear solve is launched.
+
+The original parent and lift evidence remain respectively at
+`WORK/theory-field-owner.Jm359uAl/owner-high-proof` and
+`WORK/theory-z17-central.ubEKc1`. The latter's successful `exact-02.log`, not
+its preserved failed first checker invocation, checks all 10,693 half-hexagon
+and 5,202 closure entries. These premises are reused, not reproved or copied.
+New method source, both actual reports, controls and costs remain at
+`WORK/theory-rho-symmetry.aCPg3R`.
+
+### All scalar sectors, not a phase ansatz
+
+Use zero-based indices in `Z/17`, `zeta=exp(2*pi*i/17)`, and write
+`q_h=E_rho(g_h)`. The actual original F entries give every scalar mixed relation
+
+```text
+q_h q_k zeta^(h*k) = q_(h+k),     q_0=1.
+```
+
+The already checked invertible lift has `E_(g_h)(rho)=zeta^(8*h^2)`, so
+`q_h^0=zeta^(9*h^2)` is precisely the centralizing choice. Dividing by this
+nonzero solution makes `q/q^0` a character. The `(h,1)` recurrence and exact
+factorization of `T^17-1` give **all** complex scalar solutions:
+
+```text
+q_h = zeta^(9*h^2 + t*h),         t=0,...,16.
+```
+
+No root-of-unity assumption was imposed on an arbitrary crossing. All 4,913
+equations across those 17 sectors pass exact arithmetic; changing one scalar
+crossing breaks 46 original equations. A scalar solution is not necessarily
+extendible to a full rho half-braiding.
+
+### Complete original-gauge tensor transports
+
+Let `s_h=E_rho(rho)^g_h` and `M_ij=E_rho(rho)^rho_(i,j)`. Tensoring on the left
+by the qualified central object over `g` and using the stored one-dimensional
+identification `g tensor rho -> rho` acts by
+
+```text
+q'_h  = zeta^(2*g*h) q_h
+s'_h  = zeta^(8*g^2+g*h) s_(h-g)
+M'_ij = zeta^(8*g^2+g*(j+g-i)) M_(i,j+g).
+```
+
+All indices are modulo 17. The experimental Python method derives these
+transports from actual path matrices, rather than assuming those formulas.
+The separate Nemo calculation reconstructs the exact phases, uses dense
+associator inverses/products, and checks both the report and displayed formulas
+on **5,491 = 17 x (17+17+289)** coordinates. It reads 10,560 original nonunit F
+coordinates, including zeros. Each transform is an invertible weighted
+permutation; it preserves all coordinates and matrix invertibility, with no
+discarded zero stratum. All **93,347 = 17^2 x 323** group-action coefficient
+identities hold. One changed matrix-transform coefficient fails the independent
+path check and produces 47 group-law failures in the adverse method report.
+This denominator is **not** the coincidentally equal 93,347 unresolved
+rho-output half-hexagon components from the preceding study.
+
+The preservation of full coherence is a theorem application, not a fresh check
+of those unresolved nonlinear equations. We use the tensor product in the
+Drinfeld center: [EGNO, Definition 7.13.1, equation (7.42) and Exercise 7.13.2,
+printed page 162](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+<!-- scientific-ref:EGNO_center_tensor_product@tensor_categories_2015_equation_7_42 -->
+The book uses `gamma_X: X tensor Z -> Z tensor X`; our half-braiding is its
+inverse. Inverting that diagram gives the actually checked row-matrix chain
+`F(g,rho,a) E_rho(a) F(g,a,rho)^-1 E_g(a) F(a,g,rho)`, with all intermediate
+channels retained. The original full NF proof and independently checked full
+invertible half-braidings/closure discharge its premises. It applies to a full
+rho half-braiding; it does not turn a merely necessary ansatz into one.
+
+The action sends `t -> t+2*g`. Since 2 is invertible modulo 17, the unique
+transport to the centralizing sector is `g=-9*t`. Its inverse reconstructs
+the original. Consequently the complete solution set is in bijection with
+`Z/17 x S_0`, where `S_0` denotes the still-uncomputed **full** centralizing
+solutions. This reduces the number of independent sector searches from 17 to
+one; it is not a measured 17-fold end-to-end speedup or a count of solutions.
+
+Different scalar sectors are not isomorphic as half-braidings on the simple
+underlying rho: any invertible underlying intertwiner is a scalar and cannot
+change the `q_h`. They must be reconstructed, not collapsed as gauge duplicates.
+Tensoring by a central invertible object also does not mean a tensor
+autoequivalence of the parent category. No new category, full center, novelty,
+classification or physical interpretation follows.
+
+### Execution, retention and next decision
+
+The ordinary confined method runs a positive and a deliberately wrong transport
+under a local 120-second/4-GiB grant. Both remain untrusted research reports,
+with their different mathematical statuses; there are zero category candidates
+and validations. Their complete producer/feedback path takes **5.43 seconds**,
+maximum RSS **708,919,296 bytes**. Independent exact checks take **18.14 seconds**,
+maximum RSS **4,161,191,936 bytes**. Both report zero swaps. These are costs for
+the complete finite unit, not a comparison with a different solver denominator.
+
+Public historical source/report readers distinguish the two same-named `worker`
+roots and preserve all four old/new positive/adverse report meanings. Before
+cleanup, all 29 observed original files are unchanged with writes, backend
+execution and current-source lookup forbidden; the read takes 1.15 seconds,
+maximum RSS 298,401,792 bytes. No parent, checkout or environment copy is made;
+ordinary input staging is cleaned by the existing execution owner.
+
+The post-cleanup read also passes in **1.18 seconds**, maximum RSS
+**299,417,600 bytes**, zero swaps, with the same 29 files unchanged. The
+completed compute window and its one watcher are closed. The temporary
+2.9-MiB author-final literature download is moved to Trash after inspection;
+its public source, edition and exact locator are recorded above. Actual
+programs, reports and logs retain only 284 KiB; no scientific evidence is
+deleted or moved out of its original proof root.
+
+Conclude this symmetry-reduction unit. The centralizing nonlinear completion,
+its nine-coordinate necessary locus and affine pencil remain research inputs,
+not a required next solver launch or a new M3 gate. The present method/report
+interfaces suffice; no new production helper, registry or acceptance path is
+needed. Production remains 452 source files /215,875 lines. Whole P1-R scale,
+later receiving, current-document reconciliation and release duties remain open.
+The 80-reference check, source-lifecycle check, task-ledger validation,
+20-case privacy self-test, six-file privacy scan and whitespace check pass.
+No production source changed; no full release gate or new model study was run.
+
+## Complete rho-output reduction and bounded completion — 2026-09-29
+
+On framework `a3f2f570`, this finite study asks whether the original
+rank-18/max-17 near-group NF admits a complete centralizing half-braiding on
+rho. It reuses the original proof at `WORK/theory-field-owner.Jm359uAl/owner-high-proof`,
+the mixed basis at `WORK/theory-rho-linear.0Qmw1R/worker`, and the affine pencil
+at `WORK/theory-rho-spectrum.I3GhKO/pencil-output`. The actual programs,
+reports, failures and checks are at `WORK/theory-rho-completion.GIwjwk`.
+No parent, checkout, environment or completed DB is copied or re-proved.
+
+This unit was selected over another generic spectrum calculation and the
+shared-owner F-R2/whole-scale work: a structured finite candidate test was
+independently executable, whereas F-R2 remains owner implementation work.
+[Evans–Gannon, Section 4.3 and Section 4.4, Conjecture 2](https://arxiv.org/pdf/1208.1500v1)
+motivate testing 21 phases. The order-21 pattern is a conjectural lead, not
+an exhaustive theorem for this input; rejected or untested phases do not
+prove nonexistence.
+<!-- scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1 -->
+
+### Complete residual system, not a completed half-braiding
+
+Use indices modulo 17, the original positive dimension `D^2=17D+17`,
+`z=exp(2*pi*i/17)`, `c=source.c`, and exact conjugates `bbar=conj(source.b)`.
+The previously qualified mixed basis gives
+
+```text
+q_g = z^(9g^2),   s_g = r z^(8g^2),
+M_ij = x_j z^(8+9i^2-(i+1)j),   u = r/z^2.
+y_w = x_w z^(-w-8w^2),   W_t = sum_l bbar_l z^(9l^2+t*l).
+```
+
+In these coordinates, every rho-output half-hexagon is equivalent to the
+following **307 residual equations**. No new phase assumption on `r,x` is
+needed for this reduction:
+
+```text
+GG: r^2 - sqrt(17)/D - z^8/c sum_w y_w = 0;                       (1)
+GX: r x_j z^(8j^2-j) - z^-8/D - sum_w y_w bbar_(j-w) = 0;       (17)
+XX: x_i x_j z^(8+ij-i-j) W_(-i-j)
+      - sum_w y_w bbar_(i-w) bbar_(j-w)
+      - z^-8/(sqrt(17) D c) = 0.                               (289)
+```
+
+The denominator is all **93,636 = 306^2** entries: 289 GG, 4,913 GX,
+4,913 XG and 83,521 XX. XG yields the same 17 residuals, and each original
+entry is a nonzero exact factor times its designated residual. Every residual
+occurs. This is equivalence of equation sets, not a claim that the 307 are
+algebraically independent. A separate checker verifies all 3,090,277 phase
+coefficient identities and all 289 Gauss-sum index shifts. Original exact
+constants verify `sum_l z^(9l^2)=+sqrt(17)` and the amplitude
+`beta=c/sqrt(17)`, with `beta != 1`. The source formulas were already bound to
+every original NF coordinate; this study does not substitute a fresh gauge.
+
+The independent checker agrees with the confined producer's complete phase
+arrays. Changing one XX coefficient is detected. Two good finite-field images
+(primes 1429 and 2857) additionally compare every entry of direct dense
+`L F R - F middle F` with its predicted reduced residual, for four diagnostic
+candidates and four nonzero altered candidates per field. All eight positives
+also pass every one of the 4,913 invertible-output equations. Each alteration
+fails 93,636 rho-output and 578 invertible-output entries. A displayed diagonal
+conjugation removes `sqrt(D)` from this finite-field calculation without
+discarding components; the formal phase proof remains characteristic-zero.
+
+The 10,693 mixed equations are covered only by using the exact recorded basis.
+The 4,913 invertible-output equations, matrix/scalar invertibility and specified
+embeddings remain obligations for a full solution. In particular the earlier
+normal form uses `x_0^2=(r/z^2) beta kappa`, not a unit-amplitude Fourier matrix.
+All `x_j` and `r` must be nonzero. The 17-sector transport still reconstructs
+other sectors from a full centralizing solution; none is supplied here.
+
+### Candidate outcome and whole-path cost
+
+The finite-field screen covers all 21 chosen phases in each image. Four
+nonsingular candidates survive the pair equations in each; three singular
+consistent systems are retained as unresolved, not discarded. The surviving
+candidate `r=source.c` motivates one bounded original-field solve. Finite-field
+survival neither lifts a solution to characteristic zero nor proves novelty.
+
+The corrected Julia attempt reaches the 17-dimensional solve but returns
+`resource_stop` after **240.071 seconds**; the whole path takes **242.01 seconds**,
+maximum RSS **7,018,201,088 bytes**, zero swaps. No longer run is launched.
+The earlier wrong-side native solve fails after substantial confined cold
+field-loading/compilation; its failure does not isolate algebraic solve cost.
+The first modular factor sorter also fails, and an attempted revision from a
+fresh, unloaded Worker is refused. These implementation failures remain in the
+original logs/ledgers, not mathematical negatives. A later assertion in the
+new exact diagnostic had omitted `beta`; it was never reached. Its local
+correction is not claimed as an executed positive. The earlier published
+normal-form derivation already included `beta` and is unchanged.
+
+The corrected finite screen takes **3.26 s /561,381,376-byte RSS**. Producing the
+positive/adverse residual reports takes **2.77 s /623,788,032-byte RSS**;
+the complete phase/dense controls take **4.00 s /94,830,592-byte RSS**, and the
+independent exact constants take **2.76 s /527,253,504-byte RSS**. All report
+zero swaps. These are finite workload costs, not a measured completion speedup.
+The reports remain untrusted, with zero category candidates or validations.
+
+### Retention and stopping decision
+
+Original proof and public method/report reads pass before and after cleanup
+with writes, backend execution and current-source lookup forbidden: **64 files
+unchanged**. The final read takes **1.27 s /297,189,376-byte RSS**, zero swaps.
+The completed compute session and its single watcher are closed; empty staging
+is removed. Actual programs, scientific inputs by reference, reports and
+failure logs remain available; no scientific evidence is deleted.
+
+Conclude this finite reduction/completion experiment as **completion unresolved**.
+The useful deliverable is the complete 307-residual problem plus discriminating
+checks and cost evidence, not a new category, center, trusted constructor or
+first-release prerequisite. Before another exact launch, compare the measured
+confined native cold-start/field cost and original-field arithmetic route with
+the open structural/release work; do not automatically enlarge the timeout.
+Existing research interfaces suffice, so production remains **452 sources /
+215,875 lines**. Whole P1-R scale, later receiving, active-document semantics
+and final release qualification remain open. No full gate, model study,
+independent receiver acceptance or remote publication is claimed by this unit.
+
+## Original rho cyclic-subspace stop — 2026-09-29
+
+On `9a2142f9`, test whether the fixed original pencil `(rI-C)x=v`, at
+`r=source.c`, has a small right-hand-side invariant subspace that avoids the
+earlier expensive exact solve. This is a different mathematical algorithm,
+not a longer timeout. It was selected over another construction family and
+owner-dependent structural work because complete original NF, pencil and
+residual premises already exist. A small subspace would justify original-field
+certification and complete half-braiding checks; a large one ends this route.
+
+The confined method reads only the original pencil and prior good-prime report.
+For each image it builds `v,Cv,...` and finds the first linear dependence by
+modular elimination. Both primes, **1429 and 2857**, give cyclic dimension
+**14 out of 17**. The degree-14 annihilator reproduces every component of the
+previous finite-field candidate through the polynomial inverse identity.
+It is an annihilator on this cyclic space, not on the entire matrix.
+
+An independent SymPy domain-matrix calculation checks the full recurrence,
+all 17 solution components and adverse altered relation/solution controls.
+The minors on rows 0--13 of `[v,Cv,...,C^13v]` are respectively **1167 mod 1429**
+and **713 mod 2857**. Every rational denominator is invertible and all monic
+field-defining polynomials vanish in the recorded residue images. Thus a zero
+original minor could not have this nonzero image: the characteristic-zero
+cyclic dimension is **at least 14**. Equality to 14 is not established in
+characteristic zero, nor is any half-braiding or category nonexistence.
+
+This rules out the hoped-for very small cyclic-subspace shortcut for these
+fixed data. Conclude the method as **unresolved** and do not launch another
+original-field solve. Existing native-cache improvements do not change this
+algebraic decision. Full rho completion remains open, not a new M3 gate.
+
+The whole method path takes **1.21 s /101,138,432-byte maximum RSS**; the
+independent check takes **1.12 s /88,768,512 bytes**, both with zero swaps.
+The check's first invocation compared dense/sparse `DomainMatrix` storage and
+failed despite zero entries; the corrected check uses the exact zero predicate.
+This was a checker implementation error, not a mathematical counterexample.
+Original NF and three public method/report reads forbid writes, subprocesses
+and current-source lookup; all 34 observed files remain unchanged before
+conclusion. No category candidate or validation is created. The final read
+also checks the explicit method conclusion without altering earlier outcomes:
+35 files unchanged, **1.12 s /302,907,392-byte RSS**, zero swaps. An initial
+conclusion request from an unloaded Worker is refused without mutation; loading
+the same owned run's recorded ledger then permits the normal conclusion writer.
+
+`WORK/theory-rho-krylov.VyHjku` retains the actual small programs and report,
+with original inputs by reference; no checkout, environment or parent DB copy
+was made, and no long worker/watcher was launched. Production remains
+452 executable sources /215,983 lines. This is a scoped research and stopping
+result, not a reusable new solver, receiving, full gate or whole-goal closeout.
+The next unit must be selected outside this failed shortcut rather than
+automatically extending the same optional rho case.
+
+## Induced coherent action on original A2 local modules — 2026-09-29
+
+On `54a0ab1d`, select a different finite scientific question: what coherent C2
+action does the original rank-7/max-2 nonmonomial braided symmetry induce on
+the already complete local-module category of `A = 1 + (2,2)`? The original
+parent/child proofs, module coordinates, C7 tensorator, coherent parent action
+and unique equivariant algebra map are reused in place. Continuing the rejected
+small rho cyclic shortcut would not supply this output; the owner-dependent
+P1-R interpretation work remains separate. No parent is constructed or proved
+again, and no new production API or M3 prerequisite is introduced.
+
+The construction follows
+[BJLP Definition 4.3, equation (13), and Lemmas 4.5/4.11](https://arxiv.org/pdf/1811.00434v2):
+transport the right-module action by `T(rho) J (id tensor lambda^-1)`, descend
+the parent tensorator through the relative tensor product, and restrict the
+parent group coherence. The C7 injection-row convention makes `J` the inverse
+transpose of its recorded gauge block. The method reuses the retained exact
+module mathematics; it does not repeat free-module splitting or category
+construction. Only the two recorded module objects/actions enter parameters;
+selected original proofs and reports use the existing authorized input owner.
+The theorem supplies the construction, not the explicit exact coordinates below.
+
+Both local simples are fixed as isomorphism classes. Write them as `1,s`, with
+the original complete anti-semion data `s*s=1`, `F_sss=-1`, `R_ss=-i`.
+In the computed normalized gauge the induced injection map and square
+coherence have nonunit components
+
+```text
+u_ss = -(2 + sqrt(2)),        eta_s = 1/(2 + sqrt(2)),
+eta_s * u_ss = -1.
+```
+
+All unit components are one. The underlying module isomorphism on
+`(0,3) + (3,0)` is `diag(2+sqrt(2),1)`; on the algebra it is the original
+`lambda=diag(1,-1)`. Each relevant module Hom space is one-dimensional, also
+checked independently by its nonzero off-diagonal component relation. Rescaling
+the nonunit isomorphism by any nonzero `t` changes `u_ss` to `t^2 u_ss` and
+`eta_s` to `eta_s/t^2`. Thus their product is invariant. After trivializing the
+tensorator, square coherence is **-1**, not the trivial action's +1. The induced
+coherent action is therefore nontrivial despite fixing both object labels.
+This is a conclusion about these fixed categorical data, not a new category,
+novelty, crossed extension, gauging, anomaly or physical symmetry realization.
+
+### Executed assurance and cost
+
+The confined Julia method computes both the original isomorphism and its
+factor-two rescaling. Each report checks the two transported modules, four
+relative tensorators, inherited square maps and complete finite action
+conditions. Both proposed self-maps separately pass the existing full braided
+C7 checker on the **same original child proof**; self-equality is not substituted
+for witness verification. The two native methods take 11.225 and 10.589 seconds;
+their C7 calls take 19.397 and 18.792 seconds. The whole driver takes **61.27 s**,
+maximum RSS **1,588,887,552 bytes**, zero swaps.
+
+An independent SymPy component checker does not use the producer's relative
+quotient/nullspace solver or Nemo arithmetic. In each gauge it checks all
+**562 exact scalar equations**: 12 transported actions, 12 intertwiners,
+4 inherited squares, 112 balanced-product and 112 module-map conditions,
+24 original-parent tensorator bindings, 224 F-compatibility and 24 R-compatibility
+components against all eight F/four R blocks of the original child, plus every
+normalized functor/action condition. Exact radicals
+and minimal polynomials decide equality, never a numerical tolerance.
+The general scalar rescaling law and the actual factor-two control agree.
+
+Altering one intertwiner, projection or tensorator gives respectively
+13, 29 and 9 failed checks; omitting `lambda` gives eight. Reversing `eta_s`
+still satisfies abstract monoidal/group coherence but fails two inherited-square
+components and the recorded invariant. This control is important: a valid
+abstract action or C7 self-map alone does not prove that it is the action
+induced from these original inputs. The complete independent run takes
+**7.03 s /112,099,328-byte maximum RSS**, zero swaps.
+
+An initial driver submission mistakenly included floating timing metadata with
+the module witness and was refused before an experiment; the corrected input
+selects only the exact mathematical fields. The first independent checker
+attempt decoded irrelevant zero-supported braiding terms outside its small
+literal alphabet; exact zero support now removes those terms, with the shared
+SymPy codec available for remaining complex literals. Neither failure was a
+mathematical negative. A read control initially assumed every historical input
+run had no earlier candidates; it now checks that property only for this new
+report-only run, preserving original history.
+
+### Retention, scope and decision
+
+The public historical-method/report readers and both C7 records reopen with
+writes, backend execution and current-source lookup forbidden. All **190
+observed original files** remain unchanged; the final post-cleanup read takes
+**1.12 s /102,645,760-byte maximum RSS**, zero swaps. There are zero new category
+candidates or validity proofs. Original complete N/F/R evidence, action evidence,
+the induced-action reports and the additional independent checks keep their
+separate meanings.
+
+`WORK/theory-a2-module-action.Z2nGBk` retains actual programs, frozen method/helper
+source, reports, C7 records and the useful failure logs. Inputs stay by reference;
+there is no copied checkout, environment or parent DB. Superseded successful
+check output is removed; the final checks and initial failure remain. The
+completed worker and its one observer are closed. The test-inclusive repository
+executable census stays at **452 sources /215,983 lines**.
+
+Conclude this specific induced-action question. Existing research tools suffice;
+do not turn its next possible gauging/extension problem into a release gate or
+automatically continue it. The next unit must again compare an independent
+high-multiplicity question with the remaining actual structural/receiving work.
+Whole P1-A/P1-R, the scale/semantic obligations and final release qualification
+remain open. No full gate, model campaign, receiver acceptance or remote
+publication is claimed by this scientific record.
+
+## Partial Fourier symmetry outside the electric stabilizer — 2026-09-29
+
+**Question and result.** The original rank-14/max-2 D(A4) now has an explicit
+braided autoequivalence that moves its electric subcategory. A confined Python
+method produces all **497 channel maps**, including all **23 multiplicity-two
+blocks** and units. The existing C7 owner checks them against the original
+**62,317 F /539 R coordinates** and returns **EQUIVALENT**. It exchanges
+`0:3 <-> 3:0` and `3:2 <-> 3:3`, fixing the ten other simples.
+
+This reaches outside the earlier group-automorphism/cocycle stabilizer, whose
+generators preserve the electric subcategory. It was selected over another
+multiplicity-one S16 study, optional A2 gauging, or extending the stopped rho
+solve: it supplies a different mathematical construction through the existing
+tools, without another generic gauge solve or a production family module.
+The known classification remains context, not novelty or an implemented full
+symmetry group: [Nikshych–Riepel, Section 8.3](https://arxiv.org/pdf/1309.5026v1)
+(`scientific-ref:Nikshych_Riepel_A4_symmetry_context@arxiv_1309_5026v1`).
+
+### Construction and assurance
+
+[Hu–Wan, equations (4.7), (4.14), (4.15)](https://arxiv.org/pdf/2007.15636v2)
+motivate the partial Fourier transform
+(`scientific-ref:Hu_Wan_partial_Fourier@arxiv_2007_15636v2`). Here the group is
+the split product V4 semidirect C3, with trivial cocycles. The implementation
+checks the decomposition and a nondegenerate invariant V4 pairing, exchanges
+its action/projectors, and identifies the dual group with the original A4.
+The paper's algebra isomorphism is **not** taken as a proof of a braided
+tensor functor in the recorded coordinates.
+
+In the local left-semidirect convention, write a grade as `(n,x)`, with n in
+V4 and x in C3. The adapted tensorator sends
+`v tensor w_(n,x)` to `rho_v(n) v tensor w_(n,x)`. Its inverse is itself in
+this exponent-two case. Exact graded intertwiners and this map transport every
+original binary splitting injection; the source-row convention transposes
+the resulting basis change. All module actions, projector/grade equations,
+invertibility and full vector basis equations are checked. Character matching
+only selects candidate images; it never supplies acceptance.
+
+An independent integer/permutation program, without importing the producer,
+shared recoupling or F/R arithmetic, checks **1,728 associativity, 576 normal
+action, 576 Fourier-grading, 432 quotient-action, 144 braiding and 24 unit
+identities**, plus 116 pairing conditions. These compare formal group-action
+words for every grade tuple, hence apply to arbitrary modules of this fixed
+group; they are not sampled matrix entries. All pass. They qualify the local
+formula/convention, not an independent reproof of the complete category.
+
+Three method inputs exercise distinct outcomes:
+
+- Omitting the tensorator fails the full binary-basis transport, producing
+  `implementation_failure`, not a mathematical negative category result.
+  Independently it fails 144 normal-action, 288 grading and 135 braiding
+  equations, despite still satisfying the abstract associativity checks.
+- The complete map passes full C7 in **29.764 s**.
+- Scaling selected two-dimensional blocks by two leaves them invertible but
+  fails an original F equation. C7 returns **unresolved** in **22.969 s**,
+  retaining that exact failure cause; it does not refute the parent or prove
+  that no other map exists.
+
+Method costs are **1.499 /2.212 /2.224 s**. The complete study takes
+**61.39 s /2,086,043,648-byte maximum RSS**; the independent finite checks take
+**1.43 s /149,061,632-byte maximum RSS**. Both have zero swaps. These are
+whole-path observations, not a benchmark speedup. The method reuses the shared
+exact algebra and tensor-basis helpers rather than another root codec.
+
+### Original evidence and ending decision
+
+The current public readers join the retained construction to every original
+N/F/R value and the original positive proof, then reopen the untrusted reports,
+positive C7 witness and typed failed attempts. All **34 original files** stay
+unchanged with writes, backend execution and current-source lookup prohibited.
+The frozen-source read takes **2.29 s /336,576,512-byte maximum RSS**, zero swaps.
+No new category candidate, validity proof, relabelled parent or DB is created.
+
+Evidence and actual source remain at `WORK/theory-partial-fourier.L9Tp0C`:
+registered method/helpers, driver, reports, independent checks and C7 records.
+The study reuses the combined-delivery frozen source `54e19ff3` and existing
+environment, with a separate output and its own compute/observer pair; it
+creates no checkout, environment or input-DB copy. The shared checkout may be
+retired only after the concurrent combined gate also finishes. That gate now
+passes; clean-tree and process/open-file checks precede retirement of the
+shared 93-MiB checkout. Both completed observers are closed. The final read
+still passes in **2.19 s /335,020,032-byte maximum RSS**, zero swaps, and
+additionally checks the electric subcategory from actual recorded grades,
+not object-label spelling. This root retains about **556 KiB** of necessary
+source/evidence, with original inputs referenced in place.
+
+Conclude this specific symmetry question. It establishes neither coherent
+composition maps for the enlarged symmetry group, gauging, a new category,
+physical realization nor novelty. No production code or API is added; the
+test-inclusive census remains **452 /215,983**. Do not turn a full D(A4)
+symmetry classification into the next release prerequisite. Independent
+receiving, the actual whole-repository P1-R gaps and final M3 qualification
+retain their separate, open scopes.
+
+## Retained-parent discovery for standalone research — 2026-09-29
+
+The public-entry review on `967ca792` found a concrete gap: a standalone
+`method-development` session accepts retained mathematical inputs and original
+proof IDs but cannot list them. Its own `list_retained` call reports an unknown
+verb; borrowing `stacking.list_retained` is refused because that program is not
+served. Earlier generated-method studies obtained these IDs in their outer
+drivers. Free exploration can use stacking/gauging's existing listing, so this
+is an access/ownership gap, not lost matrix verification or missing evidence.
+
+Move the existing listing to `search.programs.retained`, beside its input reader,
+and bind method-development, stacking and gauging directly to it. There is one
+implementation and no wrapper, catalogue index, schema or additional proof
+check. The mathematical structure calculations, complete evidence reads,
+source authorization, sorted occurrence view and operational nonresults are
+unchanged. The runtime skill, `describe`, architecture and operator guide now
+name the standalone input-discovery path. This is selected over another
+optional D(A4) subproblem because it removes a demonstrated dependency on
+developer-only preparation for the already qualified research tools.
+
+Qualification:
+
+- The new public-entry control fails on the preceding source and passes after
+  the change. **Ten affected Python controls pass**: advertisement, all three
+  listing consumers and free exploration, original input/reuse, complete
+  verification and deliberate wrong-F feedback, schema contracts, bounded
+  memory, unreadable evidence and unavailable optional matrix diagnostics.
+  Six existing reader/native controls passed in the initial **87.514 s** batch;
+  a new test's incorrect single-result assumption was corrected without
+  narrowing the catalogue, and the two affected controls pass in **1.766 s**.
+  Two manifest/advertisement controls pass in **0.207 s**.
+- **28 host policy/skill controls pass**; the actual twelve-verb standalone
+  Worker advertisement also compiles through the installed DSH parameter
+  projection. No model allocation is used. A package-manager invocation tried
+  to refresh the existing installation and stopped before testing; the existing
+  installed test executable succeeds without installing dependencies.
+- Twelve original result/proof occurrences, through **rank 32**, give exactly
+  the preceding listing values and identical views from all three programs.
+  The original **rank-18/max-17 N/F** proof has unknown identity and full N
+  structure without invented braiding. Read-only guards reject backend launches
+  and Python writes during these reads.
+- Using the public directory and authorized history, a confined reuse of the
+  original **rank-14/max-2 D(A4)** method reproduces all **497 exact gauge blocks**,
+  including **23 two-dimensional blocks**, in **1.948 s**. The output equals the
+  original partial-Fourier witness; no new C7 call or validity proof is needed
+  for this interface control. The report remains untrusted research output.
+  All **105 original files /174,871,754 bytes** are unchanged. The whole probe
+  takes **24.37 s**, maximum RSS **1,527,201,792 bytes**, zero swaps.
+- After disposing of the successful test worker, the original partial-Fourier
+  proof/report/positive and adverse C7 chain still reopens in **2.17 s**,
+  maximum RSS **338,378,752 bytes**, zero swaps. Its **34 files** are unchanged,
+  with writes, new backends and current-source lookup forbidden. This overlaps
+  the preceding read set; it is not another category count.
+
+The original probe first misread the public report envelope; correcting it to
+`report.data` preserves the report's explicit untrusted/status fields. That
+failure is retained as a diagnostic, not a mathematical negative. Actual
+driver, initial/final logs and summaries remain at
+`WORK/theory-method-parents.r5P9Gx7m` (about **48 KiB**). The disposable **108 KiB**
+worker/source-helper/report copy was removed after termination and open-file
+checks; the original method, proofs and scientific results remain in place.
+No checkout, environment or parent DB was copied.
+
+This closes the standalone discovery-to-method gap, not mathematical discovery,
+independent receiving, full G0/G1 or whole P1-A/P1-R. Executable source count
+stays **452**; one net implementation line and 38 control lines give **216,022**
+test-inclusive lines. Improved responsibility ownership is not a scale-closure
+claim. Receive this code and its instructions separately from scientific-record
+acceptance; do not repeat parent proofs or expand the catalogue architecture
+merely to continue this completed unit.
+
+## First complete original rho half-braiding — 2026-09-29
+
+On framework `8c10da01`, the original **rank-18/max-multiplicity-17 NF** now
+has one explicitly computed, completely checked centralizing half-braiding
+on rho. This closes the selected original-coordinate completion question, not
+classification of all such objects, the full center, a new category or novelty.
+Actual programs, frozen method versions, exact solution coordinates, failures,
+positive/adverse checks and commands are retained at
+`WORK/theory-rho-absolute.DsWtjS8C`. The original parent remains
+`WORK/theory-field-owner.Jm359uAl/owner-high-proof`; the previous mixed-basis,
+pencil, normal-form and complete rho-output reductions are reused in place.
+The parent is neither regenerated nor re-proved.
+
+### Selection and mathematical method
+
+This concrete unanswered question was selected over another saturated D(A4)
+symmetry study or an owner-dependent whole-repository cut. The previous
+240-second relative-field solve and the dimension-at-least-14 Krylov bound
+rule out simply repeating those approaches. The recorded tower has degrees
+`64, 2, 2`: 272 of the 306 pencil coefficients use the top generator, and all
+306 use the middle generator. Deleting either extension is not a valid
+subfield reduction.
+
+The first alternative uses
+[Hecke's absolute-field isomorphism](https://docs.hecke.thofma.com/v0.39/manual/number_fields/fields)
+and its installed experimental `_solve_dixon` routine. Degree-8 known-answer,
+wrong-solution and deliberate execution-failure controls pass. On the original
+input, absolute degree-256 construction returns at 32.99 seconds, but the
+subsequent inverse-map/coefficient round-trip stage consumes the 240-second
+allowance before entering the solver. This `resource_stop` is preserved.
+It does not show the modular solver failed, or that the equations have no solution.
+
+At that complete attempt boundary, the revised method uses **restriction of
+scalars**, not a longer timeout. Over the existing degree-64 cyclotomic base,
+the original two quadratic generators `u,v` give basis `(1, u, v, uv)`. Replace each
+entry `a` by its four-column multiplication matrix, whose column `j` contains
+the original coordinates of `a e_j`. The 17-dimensional system becomes a
+68-dimensional system over that base, retaining the same **4,352 rational
+coordinates**. Every multiplication column and right-hand-side coordinate is
+reconstructed exactly; no projection, extension removal, primitive-element
+inverse, omitted equation or new solver is used. Denominators are cleared
+exactly before the existing library call. The 12-dimensional degree-2-base
+known-answer control exercises all four extension coordinates and discriminates
+a wrong solution and an explicit runtime failure.
+
+For the selected original `r=source.c`, the revised solve returns in
+**21.52 seconds**, including loading, construction, exact original-field
+equation checks, pair relations and the unit-scale condition. The native
+modular call itself takes about **0.48 seconds**. This solves a concrete
+previously unresolved point; it is not a controlled speedup ratio against
+older cold-cache runs or a guarantee for arbitrary number fields. The library
+routine remains an untrusted experimental candidate producer, not a production
+backend or an additional verifier authority.
+
+### Complete conditions and independent qualification
+
+The resulting crossings use the previously qualified original-gauge formulas
+
+```text
+q_g = z^(9g^2),   s_g = r z^(8g^2),
+M_ij = x_j z^(8+9i^2-(i+1)j),   r = source.c.
+```
+
+All indices are modulo 17; `z` is the original positive-orientation primitive
+17th root. Exact root matching checks that embedding, the positive dimension
+and Gauss sum, and the original source conjugates. Fourier orthogonality and
+nonzero `x_j`, `r` prove every crossing is invertible. The unit crossing is one.
+
+- The original complete mixed solution basis covers **10,693 equations**;
+  its qualified basis and phase coordinates are checked, not recomputed by
+  the new solver. That earlier independent exact elimination is reused.
+- A separate method, importing no solver code, reads **all 4,913 actual
+  original invertible-output F entries** and checks all 17 matrix equations
+  directly. Their 17 possible exact atoms are matched with QQBar before
+  conversion into the original tower; there is no numerical recognition.
+- All **307 residual equations** vanish exactly. The previous independently
+  checked 3,090,277 phase identities and 289 Gauss shifts prove that these
+  cover **all 93,636 rho-output components**, including zeros. That symbolic
+  equivalence, not the earlier finite-field diagnostic, supplies coverage.
+- A separately assembled Python/FLINT check uses rational multivariate
+  polynomials and successive remainders by the three original monic
+  triangular relations. It performs no number-field solve, root recognition
+  or Julia call. It checks all 306 pencil coefficients, the 17 original
+  equations, the invertible-output normal form and all 307 denominator-cleared
+  residuals. The checked nonzero clearing factors preserve equivalence.
+  This is a different assembly and arithmetic representation, not independence
+  inferred merely from a language change; low-level exact arithmetic libraries
+  remain shared dependencies.
+- Changing one nonzero `x` coordinate leaves an invertible crossing but fails
+  **578 original invertible-output entries** and **all 307 residuals**. Both
+  exact representations agree on the residual failure counts.
+
+The first complete-condition checker incorrectly assumed that source
+coefficient coordinates enumerate every derived F literal. It stopped with a
+missing-atom error before checking an invertible-output block. Its frozen
+source and typed implementation failure are retained. The corrected finite
+exact-atom mapping changes no original input, mathematical equation or
+acceptance rule. The positive and deliberately failing arithmetic controls
+are likewise retained, rather than hidden from the accounting.
+
+### Cost, delivery and stopping point
+
+The successful restricted method, including its two controls, takes **43.07 s**
+with maximum RSS **4,594,728,960 bytes**. The separate positive/adverse
+complete-condition pair takes **85.10 s /4,786,700,288 bytes**; the independent
+polynomial check takes **10.84 s /166,297,600 bytes**. All have zero swaps.
+The initial absolute-field attempt plus its controls costs
+**280.46 s /11,003,002,880 bytes**; the initial checker failure costs
+**25.47 s /4,844,191,744 bytes**. These unsuccessful paths remain part of this
+study's cost, not evidence of nonexistence. The successful path does not
+depend on retaining or resuming either failed computation.
+
+The ordinary method-only retained-parent listing, original-report inputs,
+revision, bounded execution and feedback owners are used without new
+production code or a framework extension. Both generated reports remain
+explicitly untrusted at their public boundary; the scoped scientific conclusion
+uses the original proof, complete qualified reductions, direct exact checks
+and independent polynomial evidence together. **No category candidate,
+category validation, retained category DB row, generic center API, identity,
+unitarity/ribbon/physical claim or novelty claim is created.**
+
+All compute jobs and passive observers are terminal. After open-file and
+process checks, the owned clean **93 MiB** source checkout and empty staging
+directory were removed; framework source remains recoverable at `8c10da01`.
+Approximately **648 KiB** of necessary new source/evidence remains, not another
+parent or environment copy. Final original reads preserve **99 files /
+66,214,788 bytes**, including old failures and the new records, in
+**1.12 s /296,517,632-byte RSS**, zero swaps, with new backend execution,
+current-source lookup and writes prohibited.
+
+Receive this as a finite scientific-record batch with its original references,
+separately from pending shared-code increments. Actual receiver acceptance,
+remote publication and M3 remain open; no full gate or live-model comparison
+was rerun. Executable repository scale stays **452 files /216,022 lines**.
+Conclude the selected half-braiding question. Do not automatically search every
+phase, compute the full center or promote the experimental solver into the
+trusted framework. At the next work-unit boundary compare a different useful
+high-rank/genuine-multiplicity question with any concrete changed P1-R or
+receiving dependency; this successful point is not whole P1-A/P1-R closeout.

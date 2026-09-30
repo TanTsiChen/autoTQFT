@@ -216,8 +216,8 @@ bibliographic completeness. Its use and review rules are owned by the
 
 - **Source:** David E. Evans and Terry Gannon, [*Near-group fusion categories and their doubles*](https://arxiv.org/abs/1208.1500).
 - **Pin:** arXiv:1208.1500v1.
-- **Locator:** Theorem 1, equations (2.4)--(2.6), for the Cuntz generators and endomorphism action; Proposition 1 for the reconstruction's sufficient premises; Corollary 5, equations (3.2)--(3.6), for the `n'=n` reduction and exact automorphism equivalence. Its following computational paragraph motivates solving linear source equations before the nonlinear remainder. Proposition 6 and Table 2 supply bounded calibration context, not exact input values.
-- **Repository role:** fixes the finite-abelian source convention and normal-gauge F construction. The [complete source-proof boundary](design/multiplicity.md#complete-near-group-source-proof) uses sufficient reconstruction inside ordinary closed-object verification and retention; it is not a separate archive or an unintegrated pilot. The same source convention supports exact branch automorphisms and phase/linear-first proposal research.
+- **Locator:** Theorem 1, equations (2.4)--(2.6), for the Cuntz generators and endomorphism action; Proposition 1 for the reconstruction's sufficient premises; Corollary 5, equations (3.2)--(3.6), for the `n'=n` reduction and exact automorphism equivalence. Its following computational paragraph motivates solving linear source equations before the nonlinear remainder. Proposition 6 and Table 2 supply bounded calibration context, not exact input values. Equation (4.5), the proof of Theorem 5(a) and Section 4.3 specify invertible half-braidings, including their uniqueness for `n'=n`. Section 4.3, equations (4.48)--(4.58), and Section 4.4, Conjecture 2, motivate noninvertible central-lift candidates; the latter's `n+4` pattern is not an exhaustive phase theorem for a stored input.
+- **Repository role:** fixes the finite-abelian source convention and normal-gauge F construction. The [complete source-proof boundary](design/multiplicity.md#complete-near-group-source-proof) uses sufficient reconstruction inside ordinary closed-object verification and retention; it is not a separate archive or an unintegrated pilot. The same source convention supports exact branch automorphisms and phase/linear-first proposal research. The [invertible central-lift study](reports/method-development-loop-2026-09-17.md#original-near-group-invertible-central-lifts--2026-09-29) independently checks actual stored-gauge half-braidings; the existence context does not supply those coordinates or a complete center.
 - **Applicability:** the explicitly selected proof checks the positive dimension root, nondegenerate symmetric unitary pairing, all source equations, complete N/F domain and every supplied normal-gauge F coordinate, including zeros and multiplicity indices. The qualified full basis-change binding discharges invertibility and pentagons; source validation or formula generation alone does not. Bad auxiliary source/gauge is unresolved without implicit generic fallback; R retains its full ordinary checks. The retained source can support the separately scoped Corollary-5 comparison, not automatic identity, family coverage, novelty or physical qualification. The [qualification](reports/source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification) and [unified proof consumer](reports/p1r-release-target-review-2026-09-21.md#one-retained-near-group-proof--2026-09-27) record distinct mathematical and implementation evidence.
 
 ### `Ciamprone_Giannone_Pinzari_KLF@arxiv_2101.10016v15`
@@ -283,6 +283,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Section 2.11, Definition 2.11.1, Example 2.11.2 and Proposition 2.11.3, printed pages 43–44.
 - **Repository role:** identifies invertible simple objects by two-sided tensor inverse and their closure under tensor product and duality. The N-only structural query extracts their complete labelled multiplication and inverse tables for full-subcategory selection; in Rep(G) these are the one-dimensional representations, not generally G itself.
 - **Applicability:** the category interpretation requires a separately verified fusion category. The query checks exact nonnegative integer N, both inverse products without extra summands, and the full extracted group table, including unit and associativity. Abelianity is computed, not assumed from a family label. F/R, the validity of the ambient category, group-isomorphism canonicalization, grading and physical symmetry actions are not established here. Ordinary completion and verification still owns every selected complete child.
+
+### `EGNO_center_tensor_product@tensor_categories_2015_equation_7_42`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), AMS (2015); [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Pin:** published first edition (2015), DOI 10.1090/surv/205; inspected author-final text.
+- **Locator:** Section 7.13, Definition 7.13.1, equation (7.42) and Exercise 7.13.2, printed page 162.
+- **Repository role:** supplies closure of half-braidings under tensor product for the original-gauge rho search reduction. The finite study separately checks every coordinate of the tensor transports and their invertible action.
+- **Applicability:** the parent is a complete proved fusion category and the tensoring objects have separately qualified full half-braidings and tensor closure. The book uses `gamma_X: X tensor Z -> Z tensor X`; the study uses its inverse, expands the inverse of (7.42), and checks the actual source-row F convention. Tensoring reconstructs symmetry-related center objects, not gauge-equivalent half-braidings or tensor autoequivalences of the parent. The theorem supplies no missing rho solution, full center data, category identity, novelty or physical interpretation.
 
 ### `EGNO_centralizer@tensor_categories_2015_section_8_20`
 
@@ -592,7 +600,7 @@ bibliographic completeness. Its use and review rules are owned by the
 
 - **Source:** Shlomo Gelaki, Deepak Naidu and Dmitri Nikshych, [*Centers of graded fusion categories*](https://arxiv.org/pdf/0905.3117v1).
 - **Pin:** arXiv:0905.3117v1, 19 May 2009.
-- **Locator:** Definition 2.10, equation (13), Theorems 3.3 and 3.5, Section 3.4.
+- **Locator:** Section 2.4 for categorical group actions; Definition 2.10, equation (13), Theorems 3.3 and 3.5, Section 3.4 for relative centers.
 - **Repository role:** supplies the relative-center crossed extension and its equivariantization. The implemented case uses Vec(S4) graded by parity, with neutral Vec(A4), at zero or the selected power-one cocycle inflated through S4/V4=S3; not arbitrary symmetry gauging. Definition 2.10 diagrams (10)--(12) fix the crossed-braiding convention; the code uses the inverse tensor structure J:T(XY)->T(X)T(Y).
 - **Applicability:** the local exact module construction checks the split section, relative fusion, conjugation tensorator, crossed phase and actual group-word identities, and all output equivariant structures. The nonzero neutral component binds the original cyclic D(A4) gauge through complete module intertwiners; its full F/R gauge transport is separately qualified. The associator is the inverse DPR cocycle. Final complete N/F/R still needs canonical exact verification; the theorem does not certify a supplied cochain, standalone crossed tensor artifact, identity, novelty, physical qualification or obstruction-vanishing for other inputs.
 
@@ -632,6 +640,30 @@ bibliographic completeness. Its use and review rules are owned by the
 
 - **Source:** Dmitri Nikshych and Brianna Riepel, [*Categorical Lagrangian Grassmannians and Brauer-Picard groups of pointed fusion categories*](https://arxiv.org/pdf/1309.5026v1).
 - **Pin:** arXiv:1309.5026v1.
-- **Locator:** Section 8.3, pp. 14–15, including (37); the center interpretation is (1).
+- **Locator:** Corollary 6.9, p. 10; Section 8.3, pp. 14–15, including (37); the center interpretation is (1).
 - **Repository role:** identifies A4 cocycle symmetries as known mathematical context, not a newly discovered category or classification.
-- **Applicability:** the local study does not implement the full classified group. Its noncoboundary witness and exclusion of group-induced object actions are separate finite exact checks; complete original-gauge tensorators still require the existing F/R verifier.
+- **Applicability:** the local studies do not implement the full classified group. The class-level Klein-four stabilizer is context, not a certificate of compatible composition maps in a chosen gauge. Noncoboundary, object-action and joint-action assertions have separate finite exact checks; complete original-gauge tensorators still require the existing F/R verifier.
+
+### `EGNO_monoidal_group_action@tensor_categories_2015_definitions_2_4_8_2_7_1`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), AMS (2015); [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf). The explicit pointed-source convention is also in their [2009 course notes](https://math.mit.edu/~etingof/tenscat.pdf).
+- **Pin:** published first edition, DOI 10.1090/surv/205; author-final definitions inspected 2026-09-29. Spring-2009 notes, printed pp. 14–16, inspected 2026-09-30.
+- **Locator:** Definition 2.4.8, diagram (2.28), Remark 2.4.9 and Definition 2.7.1; 2009 notes section 1.7, equations (1.7.1)–(1.7.3), Proposition 1.7.1 and Remark 1.7.2 for Vec(G, omega).
+- **Repository role:** fixes monoidal naturality, normalized units and the composition coherence required in addition to individual tensor autoequivalences; the essential-A4 source study specializes these diagrams to exact cochain phases.
+- **Applicability:** the finite studies use C-linear semisimple functors, exact scalar components on every simple and, where claimed, every fusion-space matrix. Existing complete parent/functor proofs are separate premises. The pointed-source study binds the actual original graded associator and checks all cochain/action diagrams, not an original-gauge center matrix witness. The diagrams do not prove gauging, all actions, physical realization or a new category.
+
+### `BJLP_equivariant_algebra@arxiv_1811_00434v2`
+
+- **Source:** Marcel Bischoff, Corey Jones, Yuan-Ming Lu and David Penneys, [*Spontaneous symmetry breaking from anyon condensation*](https://arxiv.org/pdf/1811.00434v2).
+- **Pin:** arXiv:1811.00434v2, 2 March 2019.
+- **Locator:** Notation 2.7 and Definition 2.8, equations (2)--(4), p. 8; algebra compatibility in Section 1, pp. 3--4. Section 4.2 distinguishes the induced action from a crossed extension.
+- **Repository role:** fixes the algebra-map and group-coherence conditions for the selected original-gauge C2 equivariant algebra study.
+- **Applicability:** a supplied C-linear categorical action and an independently checked algebra are separate premises. The local study checks every multiplication/section coordinate, unit and normalized C2 relation; object-label stability is insufficient. It does not construct a crossed extension, prove absence of a gauging anomaly, supply induced local-module coordinates or assert physical symmetry preservation.
+
+### `Hu_Wan_partial_Fourier@arxiv_2007_15636v2`
+
+- **Source:** Yuting Hu and Yidun Wan, [*Electric-Magnetic duality in twisted quantum double model of topological orders*](https://arxiv.org/pdf/2007.15636v2).
+- **Pin:** arXiv:2007.15636v2, 11 August 2020.
+- **Locator:** Section 4, equations (4.7), (4.14), (4.15), pp. 8–9; Section 8, equation (8.1).
+- **Repository role:** motivates the partial Fourier action/projector transform for the original untwisted D(A4) research method.
+- **Applicability:** the local case is split A4 = V4 semidirect C3 with trivial cocycles and a checked invariant pairing. The adapted tensorator has independent finite group-word checks and complete original-gauge F/R verification. An algebra isomorphism alone does not certify that tensorator, a coherent group action, gauging or novelty.

@@ -844,16 +844,27 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                       {"program": program, "task": task.name, "run": str(run),
                        "completed_input": program == "numerical-study" and completed_numerical_run is not None})
                 code = 0 if program == "numerical-study" and completed_numerical_run is not None else launch(program, task, run)
-                if type(code) is not int or code != 0:
+                launch_failed = type(code) is not int or code != 0
+                if program == "numerical-study":
+                    # The accepted pause is a checkpoint handover, not a claim
+                    # that inference/launcher shutdown succeeded. Verify its
+                    # actual inputs and evidence before returning that handover.
+                    try:
+                        checked = study_handoff.reopen_followup(route, run)
+                    except Exception:
+                        if not launch_failed:
+                            raise
+                    else:
+                        if checked["status"] == "numerical_research_paused":
+                            return finish(checked["status"], pending_step=directory.name,
+                                          numerical_context=str(run), numerical_task=str(task),
+                                          research_pause=checked["research_pause"],
+                                          **({"launch_returncode": code if type(code) is int else None}
+                                             if launch_failed else {}))
+                if launch_failed:
                     return finish("stage_incomplete", stage=stage, pending_step=directory.name,
                                   launch_returncode=code if type(code) is int else None)
-                if program == "numerical-study":
-                    checked = study_handoff.reopen_followup(route, run)
-                    if checked["status"] == "numerical_research_paused":
-                        return finish(checked["status"], pending_step=directory.name,
-                                      numerical_context=str(run), numerical_task=str(task),
-                                      research_pause=checked["research_pause"])
-                elif program == "target-comparison":
+                if program == "target-comparison":
                     study_handoff.reopen_comparison(run)
             next_episode = study_handoff.inspect_episode(**selected)
         except (Exception, KeyboardInterrupt) as exc:

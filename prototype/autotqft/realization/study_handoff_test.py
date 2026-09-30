@@ -2831,6 +2831,38 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(calls, ["target-comparison", "lattice-proposal"])
         self.assertFalse(research_loop.inspect_step(step)["can_continue_after_numerics"])
 
+    def test_launch_failure_preserves_only_a_verified_research_pause(self):
+        for corrupt in (False, True):
+            with self.subTest(corrupt=corrupt):
+                calls = []
+                def pause(program, task, run):
+                    calls.append(program)
+                    worker = Worker(run, program, numerical_task=task)
+                    worker.dispatch('numerical-study.pause', {
+                        'reason': 'Preserve accepted research despite a subsequent launcher failure.',
+                        'resources': ['inputs/model.json']})
+                    worker.checkpoint(); worker.close()
+                    if corrupt:
+                        path = worker.numerical_session.root / 'inputs/model.json'
+                        path.write_bytes(path.read_bytes() + b' ')
+                    return 17
+                result = research_loop.run_loop(self.root / ('pause-failure-' + str(corrupt)),
+                    sources=self.sources, max_rounds=1, launch=pause,
+                    policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 2, 'quality_tolerance': 1e-9})
+                self.assertEqual(calls, ['numerical-study'])
+                self.assertEqual(result['launch_returncode'], 17)
+                self.assertEqual(result['additional_rounds_completed'], 0)
+                if corrupt:
+                    self.assertEqual(result['status'], 'stage_incomplete')
+                    self.assertNotIn('numerical_context', result)
+                else:
+                    self.assertEqual(result['status'], 'numerical_research_paused')
+                    resumed = Worker(self.root / 'after-pause-failure', 'numerical-study',
+                        numerical_task=result['numerical_task'], numerical_context=result['numerical_context'])
+                    self.addCleanup(resumed.close)
+                    self.assertIsNone(resumed.numerical_session.ledger.get('research_pause'))
+                    self.assertIsNone(resumed.numerical_session.ledger['analysis'])
+
     def test_initial_repair_or_incomplete_stage_cannot_invent_a_completed_round(self):
         sources = {key: value for key, value in self.sources.items()
                    if key not in {"numerical_run", "comparison_run", "feedback_run"}}

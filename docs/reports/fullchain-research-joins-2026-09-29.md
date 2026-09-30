@@ -1,5 +1,41 @@
 # Full-chain research continuation and navigation receiving
 
+## Pause handover review repair, 2026-09-30
+
+Independent PR #104 reviews reproduced an actual native-host gap: the earlier
+pause control exercised the post-turn job reviewer with a synthetic ledger,
+but did not invoke `pause` through DSH's tool adapter. The adapter concluded
+only `analyze` and `assess`; another inference request could fail after a valid
+pause. The outer research loop then classified the invocation from the process
+exit code before checking its retained handover.
+
+The adapter now concludes a successfully accepted pause. Refused requests
+remain correctable within the same turn. The loop reopens the pause's original
+inputs and evidence before returning its context and task, even if launcher
+shutdown later returned nonzero; that return code remains explicit. Invalid
+evidence remains incomplete. Pausing neither cancels nor collects C jobs, and
+does not establish an analysis or a scientific verdict. The receiving caller
+owns the next review and continuation; no new supervisor or resource manager
+is introduced.
+
+Qualification: **105 Python tests** pass, including actual small ED/C jobs,
+pause-to-original-job continuation, comparison/feedback continuation, and
+changed-evidence refusal after a failed launcher. All **53 DSH/Worker host
+controls** have passing results: 50 in the numerical environment and the three
+exact-category controls in the qualified joint environment. The initial three
+category failures in the numerical-only environment are retained as setup
+failures. The new native pause control first refuses an empty reason, accepts
+a corrected request, forbids another inference, and resumes the same prepared
+job through collection. TypeScript compilation passes.
+
+PR #102 is now merged with its independently reviewed tree unchanged. #104 is
+based on main; this repair must receive independent review before merge. The
+exact publication head and ordinary gate are reported on the PR. Focused
+control outputs and failed reproductions are retained under the work unit's
+local run directory; disposable test inputs and jobs are cleaned. Source is
+Git-recoverable and the existing qualified runtimes are reused. Background
+numerical scientific studies remain independent and unchanged.
+
 ## Scope and ownership
 
 This closes the selected consumer defects after the separately received

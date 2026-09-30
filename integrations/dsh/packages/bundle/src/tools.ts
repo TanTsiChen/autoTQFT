@@ -139,13 +139,16 @@ export async function apply(ctx: Context): Promise<void> {
         async execute(args, exec) {
           try {
             const value = await worker.call(`${program.name}.${verb.name}`, args as Record<string, unknown>, undefined, exec.signal)
-            // Freezing the numerical analysis or comparison completes its turn.
-            // A redundant model request for closing prose can fail after the
-            // complete scientific result has already been retained.
-            if (((program.name === 'numerical-study' && verb.name === 'analyze') ||
-                 (program.name === 'target-comparison' && verb.name === 'assess')) &&
-                value !== null && typeof value === 'object' && 'status' in value && value.status === 'frozen') {
-              exec.concludeTurn()
+            // A retained terminal decision ends this invocation. In particular,
+            // pausing ends the agent turn, not its independent numerical jobs.
+            // A refused tool call must still allow the model to correct it.
+            if (value !== null && typeof value === 'object' && 'status' in value) {
+              const frozen = value.status === 'frozen' && (
+                (program.name === 'numerical-study' && verb.name === 'analyze') ||
+                (program.name === 'target-comparison' && verb.name === 'assess'))
+              const paused = program.name === 'numerical-study' && verb.name === 'pause'
+                && value.status === 'research_paused'
+              if (frozen || paused) exec.concludeTurn()
             }
             return (sourceRead
               ? await attachPdfPage(ctx, worker.config.runRoot, value) : value) as never

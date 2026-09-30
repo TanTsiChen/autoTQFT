@@ -3639,6 +3639,56 @@ ledger: `exact-model-ledger` v1 and `junction-character-audit` v1, report
 v0001/0001. Next: all-boundary n = 9 plaquettes, one adjacent-face overlap
 and an explicit Morita wall to the register-9 model.
 
+## Session 75 (2026-09-30): the non-invertible bosons of a near-group double do not condense
+
+Run `tqft-mult-75-20260930-152659`: 12 executions over 14 slots, exit 0,
+largest execution 314 s (`eight-boson-tube-obstruction` v2), peak 0.23 GB.
+
+- **Frozen guess.** The four radical bosons b_h (h = 0, 3, 6, 9; dimension
+  7 + 4 sqrt 3, twist 1) of Z((Z2 x Z6) + 12) were guessed to be the charge
+  objects of four gauge theories of order 12: 1 + b_0 condensing to the
+  untwisted D(Z2 x Z6) (known, the relative centre) and 1 + b_h for h = 3, 6,
+  9 to twisted or non-abelian doubles of order 12 (P1 etale, P2 nonpointed
+  integral local categories of dimension 144 and rank below 144, P3 h = 6, 9
+  coincide, P4 a non-abelian double occurs). The dimension identity is
+  exact and general: d^2 = nd + n gives n + d^2 = n(d + 2), so an EXISTING
+  algebra 1 + b_g leaves local dimension n^2.
+- **Control, h = 0.** The branching of 1 + b_0 gives rank 144, all simples
+  invertible, pointed group (Z2 x Z6)^2, central charge 0, Frobenius-Schur
+  exponent 6, matching D(Z2 x Z6) exactly under an explicit flux-charge
+  permutation (existence by the relative-centre theorem; no fresh
+  multiplication witness).
+- **Obstruction, h = 3, 6, 9.** For each nonzero h, 48 rows of the branching
+  equation W d_local = 12 S[1 + b_h] equal sqrt 3; positivity and the
+  dimension identities force a local simple restricting to two equal-twist
+  residual parents, and an exhaustive partner test finds, for every possible
+  partner, a confined row with a nonzero S-sum (at h = 3 the forced row
+  r_12/0 against r_1/0/0 gives sums sqrt 3/6, sqrt 3/12, sqrt 3/12), which
+  contradicts S W = W S'. An independent rational Gram system (48 or 72
+  variables, rank one above the variable count) fails as well. No local
+  branching datum survives, so rank, dimensions and identification are
+  undefined rather than inferred. P1, P2, P4 refuted at the conditional
+  research-certificate level; P3 not applicable.
+- **Comparison hypotheses built in-run.** All five untwisted doubles of order
+  12 (the dihedral and dicyclic doubles have rank 32, not the 15 quoted in
+  the brief), all 24 classes of H^3(Z2 x Z6, U(1)) = Z2 x Z6 x Z2 (all
+  pointed of rank 144) and the 12 cyclic classes, plus the order-8 doubles.
+- **n = 8.** On Z((Z2 x Z4) + 8), b_0 reproduces D(Z2 x Z4) (rank 64, all
+  invertible, exponent 4), while the other boson b_(0,2) is obstructed by
+  algebraic integrality: a fresh parent-F and tube calculation (44
+  primitives, 152/336/88) finds 24 rows forcing a local dimension
+  2 sqrt 6 / 3 whose square 8/3 is not an integer. No multiplication was
+  constructed in either case.
+
+Law after this session: in a near-group double only the boson b_0 condenses,
+always to the untwisted D(G); the remaining bosons are non-condensable despite
+their trivial twist and square local dimension, so "one gauge theory per
+boson" fails and a bosonic twist plus a square global dimension does not make
+a condensate. Under the proposer's sign-budget hypotheses, nonzero order-two
+cases could survive only at n = 4 or 12; n = 12 fails, n = 4 is the sharp
+family test. Durable report: `boson-condensation-research-report` v1, report
+v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

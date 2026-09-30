@@ -613,6 +613,13 @@ and n = 8 gauged-core models are coordinate changes on the partners (n = 8
 keeps a multiplicity-2 register), literal register-to-gauge-junction
 isomorphisms fail by dimension, and the smallest certified model of a
 non-abelian campaign phase is the four-edge-state string-net of C_0.
+Session 75 (line 1) then refuted its own guess that the other radical bosons
+b_h of the rank-180 bulk condense to twisted or non-abelian gauge theories of
+order 12: exact branching obstructions (sqrt 3 rows with no admissible
+partner) exclude every condensation of 1 + b_h for h = 3, 6, 9, only 1 + b_0
+condenses (to D(Z2 x Z6), rank 144, matched exactly), and the same holds at n
+= 8 (b_0 to D(Z2 x Z4), the other boson obstructed by algebraic integrality),
+so a bosonic twist with a square local dimension does not make a condensate.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

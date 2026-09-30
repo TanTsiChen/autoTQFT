@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
   "task": "T-FULLCHAIN-MICROSCOPIC-TRANSFER",
-  "base_commit": "da53ed005755124f3e91c55e66ffe9e364006ae8",
+  "base_commit": "33eab761e1c04f228c65ae7fded433fc04564581",
   "done": [
     "P0 publication baseline: PR109 and theory100/101/103/105 merged, with exact-head native gates, remote checks and scoped receiving. Reports retain original test sources and limits.",
     "Numerical102 and full-chain104/106 combine the current execution and memory owners with interpretation, explicit follow-up questions, pause/continuation, exact navigation and native lattice recovery. Source authors and canonical main ledger prefix are preserved; official writer replays incoming events.",
@@ -9,14 +9,16 @@
     "PR106 merged at8bdc2260 after independent clean reviews; current full-chain baseline contains the reviewed lattice recovery, exact attachments and test-runner repair.",
     "PR121 producerf6f6b1b9 is locally received with main8bdc2260 at1fdeeb37. All147 distinct DSH controls pass across the complete numerical-environment suite and selected PDF run. A real maximum-effort agent completes three exact integer experiments, reusing an output as the next structured input; independent original/report/context/slot checks pass. No scientific category or numerical algorithm changes.",
     "Independent PR121 findings are reproduced and repaired atb9c565aa: resolve dependencies through the installed CLI package; return a matched typed nonresult when Python cannot decode an integer token. Four shared Worker controls and all150 distinct DSH cases pass, plus six resolved-CLI controls. A fresh real agent reuses the prior method/report through apply_method with exact input, output and one charged slot; retain its recoverable report-navigation error.",
-    "PR121 merged at da53ed00 after independent review; its exact-integer and native-session recovery changes are now the public receiving baseline."
+    "PR121 merged at da53ed00 after independent review; its exact-integer and native-session recovery changes are now the public receiving baseline.",
+    "Theory dependency joins are prepared separately: PR111 at acf373eb and PR112 at 6510afef pass their ordinary gates and are pushed. PR113 at 33eab761 keeps the original 7ca94e83 scientific-record cutoff. Production deltas and original author/source attribution are preserved.",
+    "The later e67471fb shared intake repair is independently received: reproduce twelve missing diagnostic-file subcases on the predecessor, then pass31 intake/feedback/revision/accounting and exact-transport controls on the repaired source. Retain admitted failure bytes once; do not add candidate/report authority or duplicate success output."
   ],
   "remaining": [
-    "Close the PR111 -> PR112 -> PR113 dependency review on main da53ed00, preserving original authors, received mathematics and current ledger prefix. Receive later e67471fb failed-output retention separately; independent review and merge remain distinct.",
-    "Do not import the whole sender branch, its checkpoint, newer matrix interpretation producer or numerical repairs. Numerical repairs require a subsequent dedicated review; theory records keep their fixed 7ca94e83 cutoff.",
+    "Finish separate publication and independent review of PR111 -> PR112 -> PR113 and the subsequent failed-output repair. No automatic merge; producer and receiver qualification do not replace independent review.",
+    "Keep F-R2 matrix interpretation producer PR125 and its actual task/Worker/comparison receiving separate. Numerical repairs require their own subsequent review and must not be added to this theory receiving stack.",
     "Next scientific interface unit: F-R2 supplied exact matrix metric/ribbon interpretation through current parent/native/interpretation/task/comparison owners, with theory co-review and positive, weighted-metric, degenerate and adverse public-consumer controls. No duplicate verifier/receipt layer or arbitrary completion prerequisite.",
     "Then continue consequential lattice proposer construction and family/parameter research using existing independent check, isolated numerical study, target comparison and feedback. Retain possible other-TQFT evidence, informative nonresults and finite stopping/reconsideration criteria; do not impose a particular construction or numerical recipe.",
     "Numerical methods owns ongoing physical qualification and committed deliveries; full-chain receives them at useful checked boundaries. C remains a small execution tool. P1-R/M3, optional operation, scoped identity, external/product and release obligations remain with their existing roadmap owners and are not closed by this P0 publication."
   ],
-  "scientific_focus_review": "2026-10-01: close the pending theory dependency/publication chain before F-R2 consumers. The only PR111/main conflict is coordination history; actual affected joins are tested without repeating already-qualified producer mathematics. The later intake repair is a separate bounded method-feedback responsibility; numerical repairs remain out of scope."
+  "scientific_focus_review": "2026-10-01: the theory dependency chain has no new scientific-code conflict. Its reproduced method-diagnostic repair is qualified on the receiver; preserve the original record cutoff and test/source attribution. Complete publication/review, then F-R2 and lattice proposer science. Do not restart already qualified mathematical campaigns or mix numerical repairs into this unit."
 }

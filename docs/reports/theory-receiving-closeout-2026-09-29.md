@@ -678,3 +678,115 @@ receiver's one owned source, not a second sender snapshot; retained logs and
 original evidence remain with their creators. Notify creators when selected
 dependencies end and remove only owned temporary material. No remote push,
 merge-to-main or product activation is performed by this acknowledgement.
+
+## Capability reconciliation and failed-output retention — 2026-09-30
+
+The baseline is **`97367ae6`**, with production qualification on `465fe62a`.
+This finite review matches the [first-release capabilities](../ROADMAP.md#first-matrix-research-release)
+to actual stage owners and the already received evidence above. It is not a
+new all-family campaign, blanket code audit or claim that whole M3 is ready.
+
+| Release responsibility | Existing implementation and qualification | Remaining boundary |
+| --- | --- | --- |
+| Complete scalar/matrix inputs and structured construction | `search.presented`, `completion.finite_symmetry` and `category_contract` feed the same complete proof path. Received affine/max-9, D(A4)/max-2 and near-group/max-25 controls retain their distinct domains. | No additional missing first-release constructor/completion algorithm is established by this reconciliation. Arbitrary-N completion and every possible operation remain outside the declared claim. |
+| Method research, useful feedback and revision | Confined methods, selected retained inputs, typed outcomes and fresh verification have source and consumer evidence; the merged-head matrix revision/reuse controls pass. | The focused trace below finds a failed-output retention defect. Correct that shared intake responsibility, not the verifier or the method protocol. |
+| Exact validity, practical costs and independent assurance | The qualified exact scalar/matrix owners retain the full predicates, source-theorem premises, adverse controls and recorded whole-path measurements. | Qualify changed predicates/consumers when they change; there is no universal performance or classification claim and no reason to repeat unaffected campaigns. |
+| Scoped identity and original evidence | `presentation_pair`, retained source-orbit/partition evidence, complete proof readers and actual task/Worker consumers have received qualifications. Original high-multiplicity reads pass on the merged source. | Unknown identity stays unknown. Optional public physical interpretation is the separate F-R2 integration, not an absent category verifier. |
+| Maintainable, extensible whole chain and release | Live stage owners and actual method/kernel extension paths are documented and exercised. | Whole P1-R structural/scale resolution, active-document semantic reconciliation, the actual final candidate and relevant receiving/publication remain open. Passing the earlier gate or this repair cannot close them. |
+
+### One failed-output disposition
+
+The actual path is confined Python/Julia output collection -> shared `_ingest`
+-> candidate or research report -> the existing experiment ledger and feedback.
+The first reproduction returns `invalid_output`, zero candidates and an
+`invalid_output` feedback count, but no diagnostic `spec.json` for an invalid
+auxiliary container. The broader regression reproduces eight missing-output
+failures across local execution and authorized reuse: malformed auxiliary
+containers, unknown outer fields, a non-object `spec`, and a non-finite report.
+The first report-control invocation mistakenly retained a category `max_rank`;
+correcting that test setup exposes the same report-ingestion failure.
+
+Those early returns preceded the existing failed-output `finally` block.
+The corrected block encloses category/report dispatch and every subsequent
+intake check after byte-limit, JSON-object and privacy admission. One owner now
+retains the original bounded failed bytes, without canonicalizing them or
+granting candidate/report authority. Successful candidate/report outputs keep
+their existing single destination; malformed/uninspectable JSON, non-object
+top-level data, over-budget output and rejected private data remain excluded.
+Operational write failures remain accounted ingestion nonresults. Feedback and
+historical reads keep their existing typed interface; this does not introduce
+a new raw-output reader, method store, schema, hash or compatibility path.
+
+**Qualification:** 28 focused tests pass in **2.698 s**, without skips. The two
+new controls cover 20 subcases, including multiplicity-2 N/F and N/F/R
+coordinate-only inputs, local/reused methods, original diagnostic bytes,
+privacy/size/parse exclusions and no duplicate success copies. The matrix
+fixture is an arithmetic oracle, not a claimed category. Existing controls
+cover output-write failures, partial batches, interruption, actual confined
+execution, mathematical failure -> revision -> fresh exact proof, and untrusted
+report reads. A preceding four-test subset passes in 0.462 s. The previously
+qualified native mathematics and original high-rank proofs are unchanged;
+no new high-rank construction, native campaign, live-model study or full G0/G1
+run is claimed for this delta.
+
+Repository checks pass: 20 privacy self-tests, the eight-file privacy scan,
+453-source lifecycle inventory, 82 registered scientific dependencies, 302
+local document links/anchors and the 3,981-event task ledger. The source delta
+is two production lines and 80 test lines, with no new executable file:
+**453 sources /221,957 lines**, including tests. This justified repair supplies
+no contraction savings and does not resolve the joint scale gap.
+
+**Receiving packet:** the production delta is confined to
+`search/programs/method_development/verbs.py`, with its existing tests and
+updated intake documentation. There is no new public field or consumer
+migration. The receiver can run
+`MethodDevelopmentAdvertisementTest.test_failed_output_retention_covers_the_whole_ingestion_boundary`
+and `MethodDevelopmentAdvertisementTest.test_output_retention_preserves_intake_guards_and_single_success_copy`
+in `autotqft.search.programs.method_development_test`, plus its affected
+Worker feedback/revision controls on the actual combined source. Sender tests
+do not count as independent receiving or publication. Test directories are
+automatically disposed; no new frozen source, environment, scientific DB copy
+or background task is retained.
+
+**Disposition: conclude this bounded reconciliation and repair.** No additional
+missing release algorithm was established. Do not turn that statement into a
+claim that there are no undiscovered defects. The next priority remains the
+source-backed whole-chain P1-R outcome and early joint scale decision, alongside
+full-chain's F-R2 implementation; not another optional mathematical case,
+repeated baseline gate or new model demonstration. Preserve the existing 14
+remaining duty buckets and distinguish final qualification, receiving and
+publication.
+
+### Independent intake receiving — 2026-10-01
+
+The small `e67471fb` delivery is independently received after #111–#113 at
+`33eab761`. Its two production/test files have exactly the #112 implementation
+as their parent, so no intervening sender branch or scientific campaign is a
+dependency. Both files remain byte-identical to the original author commit.
+The earlier capability review and 28-test results above are sender evidence,
+not newly executed receiver work or a whole-release conclusion.
+
+Running the two added regression controls against the unpatched receiver
+reproduces 12 missing diagnostic-file subcases. With the repair, all 31 selected
+intake, feedback, revision, original-report, interruption/accounting and shared
+Worker controls pass, with no skips. The new controls include 20 subcases for
+local and reused methods, scalar and matrix output envelopes, report failure,
+privacy/parse/size exclusions and a single successful output copy. Existing
+actual confined failure -> revision -> fresh exact-proof controls pass. No new
+raw-output reader, verifier, schema or protocol is introduced.
+
+The logical correction is one failed-output disposition after the existing
+admission checks and around the complete category/report dispatch. Rejected
+output remains diagnostic; successful candidates and reports keep their
+existing owners and authority. The complete category verifier, mathematical
+methods and numerical methods are unchanged.
+
+The receiver keeps its complete ledger prefix, replays the one source note
+through the official writer, and records receiving separately. It does not
+import the sender's checkpoint, unrelated publication history or source-size
+census. The source's general capability-review statement is not a replacement
+for the receiver's pending F-R2 and release work. #125 and numerical repairs
+remain separate units. Publication and independent review are still distinct.
+Plans, original failure output and repaired test logs are retained in
+`WORK/fullchain-theory-dependency-lhqd48u1` without copying original proofs or
+environments.

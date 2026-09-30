@@ -357,7 +357,12 @@ retain source/helpers, statements and rationale; experiment directories retain
 actual outputs and execution streams, not duplicate version/diagnosis or
 input/result metadata. Preparation or ingestion failure is an
 accounted nonresult; it neither loses earlier attempts nor becomes a category
-refutation. Fresh explicit inputs use new ordinals, including after a failed
+refutation. After byte-limit, JSON-object and privacy admission, failed intake
+retains the original output as diagnostic `spec.json`, including malformed
+auxiliary containers or report contents. It is not a reusable report or a
+category proof. Successful candidates/reports have only their ordinary output
+destination; rejected private, oversized or uninspectable outputs are not
+saved through this path. Fresh explicit inputs use new ordinals, including after a failed
 attempt that could not create its directory. This is not attempt resume.
 The method directory reads each authorized run's existing ledger once, without
 opening individual sources/statements or replaying validation. Its availability

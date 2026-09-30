@@ -894,6 +894,86 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
                     self.assertIn(wrong, row["reason"])
                     self.assertNotIn("coordinate_diagnostics", row)
 
+    def test_failed_output_retention_covers_the_whole_ingestion_boundary(self):
+        from autotqft.search.deligne_test import _z2, MatrixDeligneTest
+
+        spec = _z2()
+        # Coordinate-only multiplicity-2 control, not a verified category.
+        matrix = MatrixDeligneTest._rational_control()
+        cases = (
+            ("auxiliary", {"spec": spec, "splitting_basis": []}, STATEMENT),
+            ("envelope", {"spec": spec, "unexpected": {}}, STATEMENT),
+            ("presentation", {"spec": []}, STATEMENT),
+            ("coordinates", {**spec, "F": {}}, STATEMENT),
+            ("matrix-nfr", {"spec": matrix, "near_group_source": []}, STATEMENT),
+            ("matrix-nf", {"spec": {**matrix, "R": {}}, "coefficient_coordinates": []},
+             dict(STATEMENT, output_profile=VERBS.FUSION.PRESENTATION_PROFILE)),
+            ("report", {"value": float("nan")}, {**{k: v for k, v in STATEMENT.items() if k != "max_rank"},
+                                                   "output_profile": VERBS.REPORT_PROFILE}),
+        )
+        for reused in (False, True):
+            for label, output, statement in cases:
+                with self.subTest(reused=reused, boundary=label), tempfile.TemporaryDirectory() as tmp:
+                    producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+                    _propose(producer, SOURCE_OK, name="intake", statement=statement)
+                    producer.checkpoint()
+                    worker = WORKER.Worker(Path(tmp) / "consumer", PROGRAM) if reused else producer
+                    request = {"name": "intake", "slots": 1, "parameters": [{"n": 2}]}
+                    if reused:
+                        request.update(method_root="producer", version=1)
+                    raw = json.dumps(output, indent=2).encode()
+                    with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                            patch.object(CONFINED, "isolated_python", return_value=(
+                                {"status": "completed", "exit_code": 0}, {"output-spec.json": raw})):
+                        reply = _call(worker, "apply_method" if reused else "run_method", request)
+                    row, = reply["experiments"]
+                    self.assertEqual(row["classification"], "invalid_output")
+                    self.assertEqual(reply["candidates"], [])
+                    diagnostic = worker.run_root / row["path"] / "spec.json"
+                    self.assertEqual(diagnostic.read_bytes(), raw)
+                    self.assertFalse(diagnostic.with_name("report.json").exists())
+                    self.assertEqual(worker.ledger["validations"], [])
+                    feedback_request = {"name": "intake"}
+                    if reused:
+                        feedback_request.update(method_root="producer", version=1)
+                    with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                            patch.object(subprocess, "Popen", side_effect=AssertionError("feedback executed")):
+                        feedback = _call(worker, "feedback", feedback_request)
+                    self.assertEqual(feedback["counts"], {"invalid_output": 1})
+                    self.assertNotIn("report", feedback["experiments"][0])
+                    self.assertEqual(diagnostic.read_bytes(), raw)
+
+    def test_output_retention_preserves_intake_guards_and_single_success_copy(self):
+        from autotqft.search.deligne_test import _z2
+
+        cases = (
+            (b"{", STATEMENT, "invalid_output", None),
+            (b"null", STATEMENT, "invalid_output", None),
+            (b" " * (VERBS.MAX_SPEC_BYTES + 1), STATEMENT, "unsupported_output", None),
+            (json.dumps({"spec": {}, "splitting_basis": [], "private": os.path.expanduser("~")}).encode(),
+             STATEMENT, "invalid_output", None),
+            (CI.canonical_bytes(_z2()), STATEMENT, "candidate_written", None),
+            (b'{"value":4}', {**{k: v for k, v in STATEMENT.items() if k != "max_rank"},
+                                "output_profile": VERBS.REPORT_PROFILE}, "research_report", "report.json"),
+        )
+        for raw, statement, expected, filename in cases:
+            with self.subTest(outcome=expected, bytes=len(raw)), tempfile.TemporaryDirectory() as tmp:
+                worker = WORKER.Worker(tmp, PROGRAM)
+                _propose(worker, SOURCE_OK, statement=statement)
+                with patch.object(CONFINED, "isolated_python", return_value=(
+                        {"status": "completed", "exit_code": 0}, {"output-spec.json": raw})):
+                    reply = _call(worker, "run_method", {"name": "cyclic-pointed", "slots": 1, "parameters": [{"n": 2}]})
+                row, = reply["experiments"]
+                self.assertEqual(row["classification"], expected)
+                directory = Path(tmp) / row["path"]
+                self.assertFalse((directory / "spec.json").exists())
+                if filename:
+                    self.assertEqual((directory / filename).read_bytes(), raw)
+                else:
+                    self.assertFalse((directory / "report.json").exists())
+                self.assertEqual(len(reply["candidates"]), int(expected == "candidate_written"))
+                self.assertEqual(worker.ledger["validations"], [])
+
     def test_execution_grant_is_launch_owned_frozen_and_not_shared_default(self):
         grant = {'backends': ['python', 'julia'], 'seconds': 90,
                  'memory_bytes': 3*1024**3, 'output_bytes': 6*1024**2}

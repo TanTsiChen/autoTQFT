@@ -428,6 +428,15 @@ whole-responsibility plan. No scientific evidence is deleted to meet a count.
 
 ### Receiving and shared baseline
 
+The #111–#113 dependency review now has separate receiving heads `acf373eb`,
+`6510afef` and `33eab761` on merged main `da53ed00`. Their original mathematical
+implementations, scientific-record cutoff and author attribution are preserved.
+The later [method-output intake repair](docs/reports/theory-receiving-closeout-2026-09-29.md#independent-intake-receiving--2026-10-01)
+receives `e67471fb` with 31 passing controls: bounded failed output stays
+diagnostic, and successful output has no duplicate copy. Publication and
+independent review remain distinct. The matrix producer in #125 and numerical
+repairs are separate receiving units; whole P1-A/P1-R is not closed here.
+
 The [independent return](docs/reports/theory-increment-receiving-2026-09-26.md)
 accepts implementation through `ab5a9a7b` and guidance through `447cbc15`,
 published with the explicit-zero N correction on main `a115350a`. Five original

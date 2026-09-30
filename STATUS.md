@@ -800,6 +800,17 @@ octic source quotient with positive embeddings untested, corrected the
 odd-cyclic inventory formula to (n+3)/2 dimension-d simples, and left the c =
 -1 Z5 factor (a separating quadratic that does not split in the tested
 cyclotomic fields) and K's algebra multiplication unresolved.
+Session 92 (line 2) built the register-essential string-nets of the PROVED odd
+cyclic near-groups: the six-label register-5 model of Z5 + 5 (theta 65, tube
+135, centre 40; plaquette, hexagon and gap certificates exact on symbolic
+boundary reductions and explicit 6- and 65-dimensional patches with gap 1; all
+40 endpoint characters, twists and 1,600 categorical closures as pointed times
+E_8; the seven E_8 register corners generating the full 25-dimensional matrix
+algebra on the junction; floor 5 with six labels minimal by exhaustive
+Lagrangian enumeration) and the eight-label register-7 model of Z7 + 7 (sizes
+119, 259, 70; the same local certificates with gap 1; floor 7 with eight labels
+minimal), so the campaign now holds exact models with essential registers of
+sizes 2, 3, 5 and 7; the spatial tailed ribbons remain the open certificate.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

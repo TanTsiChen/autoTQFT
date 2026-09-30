@@ -4683,6 +4683,60 @@ positive embedding, the Z5 discriminant adjunction and K's tensorator as the
 remaining targets. Durable ledger: `odd-cyclic-final-ledger` v1, report
 v0001/0001.
 
+## Session 92 (2026-10-01): the register-5 and register-7 string-nets of Z5 + 5 and Z7 + 7
+
+Run `tqft-mult-92-20260930-234221`: 12 executions over 12 slots, exit 0,
+one failed execution (repaired), largest execution 247 s, peak 0.95 GB;
+exact arithmetic only. Frozen predictions P1-P4 are in the brief.
+
+- **P1 confirmed at n = 5 and n = 7.** From session 89's PROVED F (the
+  c = zeta_3 Z5 system, 1,497 F, 54,917 pentagon and 1,675 unitarity
+  entries replayed; the c = -i Z7 system, 4,811 F) the string-nets have
+  exactly the predicted sizes: theta 65, tube 135, centre 40 for Z5 + 5 and
+  119, 259, 70 for Z7 + 7. Plaquette idempotence, Hermiticity, vertex
+  compatibility, adjacent-face commutation and the face-gap identity pass
+  by symbolic reductions over 46,656 (n = 5) and 262,144 (n = 7) hexagon
+  boundary words (1,640,250 admissible states at n = 5; dense all-boundary
+  matrices not enumerated); explicit unit-boundary patches: one face of
+  dimension 6 (rank 1, one-violation rank 5) and two faces of dimension 65
+  (ranks 6, 6, 1; one-violation rank 10; 8,450 idempotence and Hermiticity
+  entries, 4,225 commutator and gap entries) at n = 5, one face 8/1 and two
+  faces of dimension 119 (ranks 8, 8, 1; one-violation rank 14) at n = 7,
+  face gap 1 in all cases; the local controls also pass for the other two
+  PROVED Z5 systems.
+- **P2 confirmed categorically at n = 5.** 40 of 40 endpoint characters,
+  40 of 40 twists, 12,250 neutral pull-through entries, 325 pointed hexagon
+  entries and 1,600 of 1,600 categorical Hopf closures, factoring as
+  pointed times E_8; the spatial inward-tail matrices were not built. At
+  n = 7 ten neutral diagonal characters and 100 closures were reached; the
+  70 crossing matrices and 4,900 closures NOT REACHED.
+- **P3 confirmed within Morita fusion-category string-nets.** The
+  twist-one Lagrangian enumeration of the rank-40 bulk has 35 dimension
+  candidates and, after 1,400 SL = L equations, exactly one surviving
+  vector, L = A_0 + B_0 + sum over g != 0 of C_(0,g) (forgetting to 1,
+  1 + rho and 1 + a_g + rho), of square norm 6; distinct central
+  invertibles and ring forcing give N_(rho rho)^rho = 5: floor 5 with
+  six fusion labels minimal. At n = 7: 462 candidates, one vector after
+  32,340 equations, floor 7 with eight labels minimal, transferred to the
+  conjugate system by 4,811 exact conjugation checks. The absence of
+  isotropic subgroups alone would not prove the universal floor; the
+  exhaustive enumeration does.
+- **P4 partial.** The seven nontrivial E_8 register corners jointly
+  generate the full 25-dimensional matrix algebra Mat_5 on the rho rho rho
+  junction (25 word pivots, maximum word length 2), but each corner alone
+  generates dimension 5; the pointed crossings are scalars zeta_5^(-g^2),
+  not ordinary characters in g, so the literal character clause fails. The
+  c = -1 control has rotation order 15 against 45 and remains incomplete.
+  T5 (the K model's inward-tail ribbons) NOT REACHED.
+
+Operator's reading: line 2 now has exact models with essential registers of
+sizes 2, 3, 5 and 7 on 3 to 8 labels (Z2 + 2: 3/2; Z3 + 3: 4/3; the
+SU(3)_6/Z3 double host: 6/2; the K host C_rho: 8/3; Z5 + 5: 6/5; Z7 + 7:
+8/7), each with the floor certified by exhaustive Lagrangian enumeration,
+and the same open item in every case above register 3: the spatial (tailed)
+ribbon certificate. Session 94 (line 2) attacks that item on the smallest
+new host first. Durable ledger: `odd-model-ledger` v1, report v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

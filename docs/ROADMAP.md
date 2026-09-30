@@ -1867,16 +1867,18 @@ of the minimal rank-11 model at tube level (ribbon tensors, endpoint characters,
 twists, all closure entries of S, the register's full matrix word algebra) and
 the cyclic dual's register-3 gauged model. Session 90 (line 2) built the tails,
 the endpoint Fourier basis and the explicit patch Hamiltonian of the rank-11
-model but left the spatial ribbon certificates unreached. Next in line 2
-(session 92): the register-essential string-nets of the PROVED odd cyclic
-near-groups Z5 + 5 (6 labels, register 5) and Z7 + 7 (8 labels, register 7) with
-exact plaquette, hexagon, gap and tube-level ribbon certificates, the floor-5
-and floor-7 essentialness certificates, and the K model's inward-tail ribbons as
-an optional target, never the lattice ED verifier; each recorded before launch.
-Ending condition: a survivor whose novelty passes the operator's literature
-check and whose reach is measured on at least one verified category, or the
-user's redirection. A deck that returns only known or reducing cards is evidence
-about the closure K, not a reason to redraw the same cards.
+model but left the spatial ribbon certificates unreached. Session 92 (line 2)
+built the register-5 and register-7 string-nets of Z5 + 5 and Z7 + 7 with exact
+local certificates, categorical ribbons and exhaustive floor certificates
+(floors 5 and 7). Next in line 2 (session 94): the spatial tailed ribbons on the
+six-label register-5 model (all 40 anyons on a patch: off-endpoint commutators,
+spatial characters, framed hexagon twists, spatial closures), then the Z7 + 7
+crossing matrices and the transfer of the tail method to the K host, never the
+lattice ED verifier; each recorded before launch. Ending condition: a survivor
+whose novelty passes the operator's literature check and whose reach is measured
+on at least one verified category, or the user's redirection. A deck that
+returns only known or reducing cards is evidence about the closure K, not a
+reason to redraw the same cards.
 
 ### P1-R — physical repository focus and usability
 

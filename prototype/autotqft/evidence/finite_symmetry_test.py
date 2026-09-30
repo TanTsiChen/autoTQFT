@@ -321,6 +321,9 @@ def main():
         assert events.count("identity-validate") == 2  # One complete staging read per result.
         assert control["disposition"] == (
             "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
+        with _patched_operations(_operations([])):
+            default_result = RESULT.inspect_retained_result(control_output)
+        assert default_result["source_mode"] == "research"
         assert control["braided_category_identity_id"] == guided[
             "braided_category_identity_id"]
         assert control["proposal_artifact_id"] == guided[
@@ -374,6 +377,8 @@ def main():
                                           output_directory=mode_output, source_mode=mode)
                 inspected = RESULT.inspect_retained_result(mode_output)
                 assert inspected["source_mode"] == inspected["result"]["body"]["source_mode"] == mode
+                assert inspected["complete_spec_raw"] == default_result["complete_spec_raw"]
+                assert summary["braided_category_identity_id"] == control["braided_category_identity_id"]
                 assert set(inspected["construction_artifacts"]["references"]) == {"construction"}
                 assert not (mode_output / "SOLVER_REQUEST.json").exists()
                 assert not (mode_output / "PROPOSAL_BUNDLE.json").exists()

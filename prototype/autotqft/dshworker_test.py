@@ -807,6 +807,39 @@ class DshWorkerTest(unittest.TestCase):
             retained.assert_called_with(worker, result_ids=None, unavailable=[], include_representation=False)
             self.assertEqual(worker.ledger["validations"], [])
 
+    def test_retained_catalogue_is_available_in_each_research_program(self):
+        from autotqft.search.deligne_test import _z2
+        from autotqft.search.programs import retained as RETAINED
+        spec = _z2()
+        row = {"result_id": "proved-parent", "spec": spec, "rank": 2,
+               "categorical_profile": "braided-fusion-category-validity@v1",
+               "indexing": spec["indexing"], "complete_proof_only": True,
+               "identity_id": None, "reopened_by_evidence_owner": True}
+        reference = {}
+        for program in ("method-development", "stacking", "gauging", "free-exploration"):
+            entry = "method-development" if program == "free-exploration" else program
+            with self.subTest(program=program):
+                worker = WORKER.Worker(None, program)
+                advertised = worker.registry[entry].advertise()
+                self.assertIn("list_retained", [verb["name"] for verb in advertised["verbs"]])
+                original_ledger = copy.deepcopy(worker.ledger)
+                for structure in (False, True):
+                    with patch.object(RETAINED, "retained_roots", return_value=iter([row])) as reader:
+                        view = worker.dispatch(entry + ".list_retained", {"include_structure": structure})
+                    reader.assert_called_once_with(worker, unavailable=[])
+                    reference.setdefault(structure, view)
+                    self.assertEqual(view, reference[structure])
+                    parent, = view["retained"]
+                    self.assertEqual(parent["result_id"], row["result_id"])
+                    self.assertIsNone(parent["identity_id"])
+                    self.assertEqual("structure" in parent, structure)
+                    self.assertNotIn("F", parent.get("structure", {}))
+                with patch.object(RETAINED, "retained_roots", side_effect=AssertionError("invalid listing read")):
+                    with self.assertRaises(WORKER.WorkerRefused) as failure:
+                        worker.dispatch(entry + ".list_retained", {"include_structure": "true"})
+                self.assertEqual(failure.exception.cls, "invalid_request")
+                self.assertEqual(worker.ledger, original_ledger)
+
     def test_stacking_full_subcategory_structure_selection_and_refusal(self):
         from autotqft.evidence import exact_json as CI
         from autotqft.search import subcategory as SUBCATEGORY

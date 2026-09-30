@@ -37,7 +37,7 @@ def exact_algebraic():
 def tensor_basis():
     """Load the frozen exact tensor-basis mathematics for this method version.
 
-    Returns a module with recouple, basis_change, kronecker and column.
+    Returns reynolds_basis, recouple, basis_change, kronecker and column.
     SymPy is loaded only on request. The worker embeds its shared source in
     this helper; no checkout is read inside confinement or during later reuse.
     These functions generate candidate data, never verification evidence.

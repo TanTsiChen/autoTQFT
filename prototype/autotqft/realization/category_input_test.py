@@ -975,7 +975,7 @@ class CategoryInputTest(unittest.TestCase):
                              {name for name, _kind, _raw in resources})
             self.assertTrue({"retained-solver_request.json", "retained-proposal_bundle.json", "retained-origin.json"}.isdisjoint(
                 row["resource"] for row in index["resources"]))
-            self.assertEqual(exported["source_mode"], "source_blind_discovery")
+            self.assertEqual(exported["source_mode"], "research")
             worker = Worker(self.parent / "construction-reader", "lattice-proposal", task)
             for name, _kind, expected in resources:
                 chunks, offset = [], 0

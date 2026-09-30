@@ -304,8 +304,10 @@ writer can also retain the full verification from its single execution:
 
 Set `--source-mode external_validation_no_ingest` for externally supplied
 construction checks, or `synthetic_regression` for labelled regression inputs;
-the default is `source_blind_discovery` and `source_blind_production` is also
-supported. The API keyword is `source_mode`. This records origin throughout
+the default `research` makes no source-blindness or reproduction claim.
+Use `source_blind_discovery` or `source_blind_production` only for an explicitly
+declared study with the corresponding information boundary and evidence.
+The API keyword is `source_mode`. This records origin throughout
 the request, proposal and retained construction; it grants no scientific or
 ingest authority. A known external construction must not inherit a source-blind
 discovery label. Existing results retain their recorded mode without migration.
@@ -1652,11 +1654,21 @@ failure, consumes a slot; the default validation budget is one per slot.
 Select inputs without copying databases or opening the host filesystem:
 
 - `--retained-roots a:b` (or `AUTOTQFT_RETAINED_ROOTS`) selects parent
-  directories of retained results/proofs. In free exploration, use the served
-  `list_retained` tool to obtain the selected result/receipt IDs.
+  directories of retained results/proofs. Use
+  `autotqft_method_development_list_retained` to obtain the selected
+  result/receipt IDs in method-only or free-exploration sessions. Stacking and
+  gauging expose the same shared listing. Optional `include_structure=true`
+  adds exact fusion and applicable braiding diagnostics; full data reach the
+  method through `input_files`, not the catalogue response. Unreadable inputs
+  remain explicit nonresults, not absent categories.
 - `--method-roots a:b` (or `AUTOTQFT_METHOD_ROOTS`) selects earlier run roots
   for source/report inspection, selected report inputs, derivation or unchanged reuse. It is not a
   required memory system or a qualification of the methods.
+  Use the exact `method_root` selector returned by `list_methods`. Distinct
+  run roots named `worker` are distinguished as, for example, `first/worker`
+  and `second/worker`; unique basenames remain short. These selectors address
+  the launch's authorized roots, not arbitrary host paths. No directory
+  rename, data copy, extra registry or new authorization syntax is needed.
 - `run_method` / `apply_method` `input_files` maps flat JSON filenames
   other than `parameters.json` to those IDs or to this run's selected report
   experiment paths. For an authorized earlier report, use
@@ -1685,9 +1697,18 @@ Select inputs without copying databases or opening the host filesystem:
   method's frozen shared helper, not the host repository; SymPy is needed only
   if selected. Assemble a complete spec from the resulting data and validate
   it normally. Caller-specific premises and encoding are not inferred.
+  The same module exposes `reynolds_basis(...)` for finite-action intertwiners;
+  `describe.conventions.reynolds_basis` specifies action order, projective
+  inverses, grading-compatible seeds and normalization. Establish the complete
+  Hom dimension and check all returned maps/decompositions. It replaces copying
+  an averaging implementation into a method, not those premises or verification.
 
-State what information was supplied. Externally informed inputs are not
-source-blind research merely because access is confined. A parent's proof does
+State what information was supplied. Select retained and method roots under
+the study's information boundary: internal storage, confinement and a tool's
+`source_blind` access class do not make literature-derived inputs source-blind.
+The ordinary category writer defaults to `research`, not a discovery claim;
+its optional source modes are declarations, not an information-content audit.
+A parent's proof does
 not transfer to changed output. Reuse requires a fresh launch grant and fresh
 category verification; explicit withdrawal prevents unchanged application, not
 inspection or a reasoned derivative.
@@ -1726,8 +1747,15 @@ or lattice/numerical execution. Julia additionally needs the configured
 `JULIA_BIN`, `JULIA_VERIFY_PROJECT` and explicit `JULIA_DEPOT_PATH`.
 Generated Python/Julia uses only the supplied files and advertised installed
 libraries: no network, child processes, package installation, host checkout,
-credentials or writes to trusted source. The optional bundled kit and Julia
-exact codec perform assembly/arithmetic, not verification. No backend failure
+credentials or writes to trusted source. The optional Python kit and Julia
+codec, field and construction helpers perform mathematics and assembly, not
+verification. For a finite-abelian near-group source, follow
+`describe.conventions.native_near_group_construction`: the recorded constructor
+accepts the exact source document and emits complete normal-gauge N/F through
+`SpecIO.matrix_spec`. Return the spec and applicable auxiliary source/coordinates,
+then call ordinary `validate`. No host verifier is included or imported by the
+method. Reuse keeps the selected version's actual helper files, not today's
+bundle. No backend failure
 permits an unrestricted fallback. Select resources under the approximately
 32-GB time-first policy, considering concurrent work.
 
@@ -1739,8 +1767,18 @@ per entry); exceeding it is a resource stop, never a mathematical rejection.
 Inputs, installed packages and the host remain read-only. Selecting a Julia
 project selects its already installed packages; it does not permit installation,
 network access or child processes. Qualify a selected optional package through
-the actual confined method before relying on it. Use one selected project with
-the normal exact-verifier dependencies plus the research library; the operator
+the actual confined method before relying on it. Confined Julia uses
+`--compiled-modules=existing --pkgimages=existing`: compatible installed caches
+may be read, but this call does not create or update them. A disposable read-only
+depot view exposes package/artifact trees and the selected manifest packages'
+current-runtime caches, not the whole host depot. Unexposed or absent caches
+fall back to in-process source compilation under the same deadline and limits;
+no precompilation child or unrestricted retry is permitted. Execution records
+report `package_caches=existing_read_only`; this is runtime policy, not proof
+that every import hit a cache, a science-result cache or attempt resume.
+Install/precompile environments outside research execution when needed.
+Use one selected project with the normal exact-verifier dependencies plus the
+research library; the operator
 must not need to switch projects between proposal, construction and validation.
 Import only the library needed by the method. An umbrella package that starts
 unneeded external tools is not a reason to expand execution permissions.
@@ -1781,6 +1819,14 @@ Empty optional `method_root`/`report_reference` strings in `feedback` and
 `read_method` mean absent; an empty `selected_partition.candidate_record_ids`
 selects no partition. Supplied profile/method names must still be valid;
 nonempty selections must belong to their authorized method/version.
+
+`read_method(report_reference=...)` reads the selected report and its history
+without opening or returning source/helpers by default. Set `include_source=true`
+to retrieve those execution inputs too. Without a report selection, the default
+remains source inspection; `include_source=false` requests history alone.
+`source_included` records the choice, and omitted source/helper keys mean not
+requested, not missing. Unavailable code cannot block an intact report, but
+source inspection and actual execution/reuse still require the recorded inputs.
 
 `feedback`, `read_method` and `list_methods` accept `start` (one-based, default
 1) and `limit` (default 16, maximum 32). Each returned collection has a

@@ -83,6 +83,53 @@ const Q = Verify.QQBAR
     @test unitary_child[3]["child_compatible_unitarity"] == "PROVED"
     @test unitary_child[3]["unitary_ribbon_compatibility"] === true
     @test unitary_child[3]["product_authority"] === false
+    empty!(events)
+    observed_child = verify_unitary_ribbon_child_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), scalar_blocks(R, 2), scalar_grams(G),
+        canonical_theta; progress=event -> push!(events, event))
+    failed_child = verify_unitary_ribbon_child_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), scalar_blocks(R, 2), scalar_grams(G),
+        canonical_theta; progress=_ -> error("observer failed"))
+    @test observed_child == unitary_child == failed_child
+    for (phase, total) in (("PIVOTAL_DUALITY_BUBBLES", 3),
+                           ("PIVOTAL_FUSION_DIMENSIONS", 3),
+                           ("PIVOTAL_OPERATORS", 9),
+                           ("BALANCED_MONODROMY", 9),
+                           ("DRINFELD_SCALARS", 3),
+                           ("PIVOTAL_COORDINATES", 9),
+                           ("UNITARY_METRIC_POSITIVITY", 9),
+                           ("UNITARY_ASSOCIATOR_ISOMETRY", 27),
+                           ("UNITARY_BRAIDING_ISOMETRY", 9))
+        selected = filter(event -> event.phase == phase, events)
+        # In particular, Drinfeld lineage must not reconstruct every pivotal
+        # block again merely to test the induced scalar coordinates.
+        @test count(event -> event.state == "STARTED", selected) == 1
+        @test first(selected).completed == 0
+        @test last(selected).state == "RETURNED"
+        @test last(selected).completed == last(selected).total == total
+        @test all(event -> !event.scientific_authority && !event.resume_authority, selected)
+    end
+    empty!(events)
+    dense_N = Dict((a,b,c) => get(Nd, (a,b,c), 0)
+        for a in labels for b in labels for c in labels)
+    @test verify_unitary_ribbon_child_v2(
+        labels, "1", dense_N, scalar_blocks(F, 4), scalar_blocks(R, 2), scalar_grams(G),
+        canonical_theta; progress=event -> push!(events, event)) == unitary_child
+    @test all(event -> event.total == 9, filter(
+        event -> event.phase in ("PIVOTAL_OPERATORS", "PIVOTAL_COORDINATES", "BALANCED_MONODROMY"), events))
+
+    wrong_twist = merge(canonical_theta, Dict("a" => Q(2)))
+    empty!(events)
+    rejected_twist = verify_unitary_ribbon_child_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), scalar_blocks(R, 2), scalar_grams(G),
+        wrong_twist; progress=event -> push!(events, event))
+    @test rejected_twist[1] == :DISPROVED
+    @test last(events).phase == "BALANCED_MONODROMY"
+    @test last(events).state == "FAILED"
+    @test last(events).completed < last(events).total
+    @test verify_unitary_ribbon_child_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), scalar_blocks(R, 2), scalar_grams(G),
+        wrong_twist; progress=_ -> error("observer failed")) == rejected_twist
 
     # The full nonzero vertex gauge is larger than the unitary gauge.  Under
     # F' = u_L F u_R^-1, the same abstract metric has coordinate matrix
@@ -142,10 +189,13 @@ const Q = Verify.QQBAR
     @test occursin("isometry", bad_metric[2])
     unresolved_child = verify_unitary_ribbon_child_v2(
         labels, "1", Nd, scalar_blocks(gauged_F, 4), scalar_blocks(gauged_R, 2),
-        scalar_grams(incompatible_metric), canonical_theta)
+        scalar_grams(incompatible_metric), canonical_theta;
+        progress=event -> push!(events, event))
     @test unresolved_child[1] == :UNRESOLVED
     @test unresolved_child[3]["negative_scope"] ==
           "rejected_candidate_metric_only"
+    @test last(events).phase == "UNITARY_ASSOCIATOR_ISOMETRY"
+    @test last(events).state == "FAILED"
 
     incompatible_R = copy(gauged_R)
     incompatible_R[("a", "b", "1")] *= Q(2)

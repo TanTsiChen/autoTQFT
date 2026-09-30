@@ -4283,6 +4283,70 @@ string-net; the full space is larger by construction). Next line-2 unit
 floor), so the gauged-SET picture must keep the register inside the matter
 layer. Durable ledger: `gauged-model-certificates` v1, report v0001/0001.
 
+## Session 85 (2026-09-30): the rank-8 parent of the rank-11 datum, PROVED, and K rederived exactly
+
+Run `tqft-mult-85-20260930-201313`: 14 executions over 14 slots, exit 0,
+three failed executions (a construction assertion and two checkpoint-boundary
+timeouts, all repaired by the proposer), largest execution 245 s
+(`eight-core-tube` v1), peak 1.84 GB; exact arithmetic only. Frozen
+predictions P1-P4 are in the brief; the brief's core inventory (two
+invertibles and six simples) was the operator's error.
+
+- **P1 confirmed with the corrected inventory.** From the PROVED Z12 + 12
+  (session 77) through its isotropic Z2 = {0, 6}: the Morita dual of rank
+  16 (N_max 3, 66,287 F, 279 distinct values) and the de-equivariantized
+  core C_rho of rank 8 (N_max 3, 8,087 F, 279 distinct values), both in the
+  inherited degree-32 field Q(zeta_24, u), both owner-PROVED
+  (`verification/0003` and `verification/0004`; the earlier receipts 0001
+  and 0002 prove the complex-conjugate presentations, a source-to-target
+  orientation error the proposer found and corrected). C_rho has six
+  invertibles forming Z6 and two simples x_1, x_2 of dimension 3 + 2 sqrt 3
+  (x_1 x_1 = p_3 + p_7 + p_11 + 3 x_1 + 3 x_2, x_1 x_2 = p_0 + p_4 + p_8 +
+  3 x_1 + 3 x_2), dimension 48 + 24 sqrt 3.
+- **P2 confirmed.** The dual carries a faithful Z2 grading with neutral
+  component C_rho; the extension is not a product even at ring level
+  (p_1 x_0 = x_2 while x_0 p_1 = x_1, the core ring being commutative), so
+  the dual is a genuinely coupled crossed product, as at n = 16.
+- **P3 confirmed at modular-data scope.** Charge projection reduces the
+  x-corner to a 64-dimensional neutral algebra with eleven primitive
+  central idempotents (theta 144, tube 384, centre 66), and the F-derived
+  centre is Z(C_rho) = C(Z3, omega^(x^2)) x Sem(i) x K: all 66 dimensions,
+  twists, S in Q(zeta_24) and T in Q(zeta_48) retained; unitarity, S^2 = C,
+  (ST)^3 = S^2, both Gauss sums 48 + 24 sqrt 3 and vacuum S-invariance
+  PASS; Verlinde maximum 3. K has rank 11, dimension 96 (7 + 4 sqrt 3),
+  T-order and Frobenius-Schur exponent 48, central charge 5 mod 8, S-field
+  of degree 8, and its S and T equal session 81's K entrywise under the
+  relabelling [0, 1, 6, 7, 4, 5, 3, 9, 2, 8, 10] with no Galois action.
+  Combined with the operator's exact replay (session 81's record), K equals
+  Ng-Rowell-Wen's 11^(48,634)_(3,1337) exactly in Q(zeta_48) under
+  zeta_48 -> zeta_48^11, now reached by two independent exact routes (the
+  rank-180 centre of the near-group and the rank-66 centre of its small
+  parent). The remaining gaps are unchanged: an owner-level receipt for
+  modular data and a constructed braided equivalence.
+- **P4 unresolved globally; the fixed-bulk floor is exact.** The
+  eight-label register-3 string-net of C_rho passes the all-boundary
+  symbolic reductions and the explicit 144-dimensional unit-exterior
+  two-face identities (idempotence, positive-metric Hermiticity, adjacent
+  commutation, gap 1); the pointed ribbon equations pass; the non-pointed
+  crossing matrices were NOT REACHED. Of 1,386 dimension candidates exactly
+  one necessary Lagrangian vector survives, and adjunction forces rank 8
+  and N_max 3: eight labels with register floor 3 are minimal for this
+  bulk. K itself, having nonzero central charge, is no Drinfeld centre, so
+  a model whose anyons contain K must carry the abelian companion.
+
+Operator's reading: the small-parent route is now the cheaper of the two
+exact routes to K (a 384-dimensional tube algebra against session 81's
+rank-180 centre), and the register-3 model of C_rho is line 2's smallest
+exact model of a phase containing K. Session 86 (running) finds the same
+sizes (rank 8, theta 144, tube 384, 8,087 F) for the core of the
+(Z2 x Z6) + 12 partner; the operator's prediction, frozen before either
+result: session 73's rank-22 remainder of central charge 6 is Sem x K
+(central charges 1 + 5, dimension 2 x 96 (7 + 4 sqrt 3)), so both n = 12
+near-group doubles contain K and session 73's Deligne-primeness claim is
+wrong. Proposer's next test: the multiplication of K's algebra
+1 + (7 + 4 sqrt 3). Durable ledger: `eight-final-ledger` v1, report
+v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

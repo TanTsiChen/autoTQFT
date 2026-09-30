@@ -723,6 +723,18 @@ idempotence, Hermiticity, [A, M] = 0, adjacent-face commutation and local gap 1
 exactly, with its Gauss sector unitarily the string-net plaquette by plaquette;
 the exact global gap is only bounded below by 1 and the full-space Hamiltonian
 equality fails by construction.
+Session 85 (line 1) built the rank-8 parent of the rank-11 datum: the
+de-equivariantization of the PROVED Z12 + 12 by its isotropic Z2 is a rank-8
+category C_rho (six invertibles forming Z6 and two simples of dimension 3 + 2
+sqrt 3, multiplicity 3, 8,087 F, degree-32 field) PROVED as its own category
+together with its rank-16 Morita dual (a coupled crossed product, not a product
+even at ring level); charge projection gives its rank-66 centre exactly as
+C(Z3, q) x Sem(i) x K with K of rank 11 equal entrywise to session 81's K (so
+Ng-Rowell-Wen's 11^(48,634)_(3,1337) is now reached by two independent exact
+routes), and the eight-label register-3 string-net of C_rho passes its symbolic
+and explicit two-face certificates with gap 1, with rank 8 and register 3
+proved minimal for this bulk (one necessary Lagrangian vector of 1,386
+candidates); K's own algebra and a braided equivalence remain open.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

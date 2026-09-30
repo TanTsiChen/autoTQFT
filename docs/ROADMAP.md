@@ -1816,12 +1816,15 @@ a braided equivalence remain). Session 83 (line 1) found no second Z3 x Z3
 near-group, consistent with Evans-Gannon's and Izumi's uniqueness statements, so
 Ng-Rowell-Wen's suggested route to 12^(39,406)_(4,1276) does not exist as stated
 and that datum stays open; its control reproduced the Haagerup double from a
-freshly PROVED F in seconds. Next in line 1 (session 85): the rank-8 parent of
-the rank-11 datum, the de-equivariantization of the PROVED Z12 + 12 by its
-isotropic Z2 (rank 8, multiplicity 3), PROVED as its own category, its centre of
-rank 66 = C(Z3, q) x C(Z2, i) x K by charge projection with K rederived against
-session 81's, and its register-3 string-net as the exact model whose anyons
-contain the rank-11 theory, predictions frozen before launch. Line 2 (session
+freshly PROVED F in seconds. Session 85 (line 1) PROVED the rank-8 parent C_rho
+of the rank-11 datum and its rank-16 dual, derived Z(C_rho) = C(Z3, q) x Sem x K
+exactly by charge projection with K entrywise equal to session 81's, and proved
+rank 8 with register 3 minimal for that bulk. Next in line 1 (session 87): the
+small-parent law across the campaign's near-groups, the Mueger split of the n =
+16 core centre into a pointed part and a rank-10 factor for the operator's
+offline comparison, session 73's rank-66 partial condensation against Z(C_rho)
+(the rank-22 remainder predicted to be Sem x K), and the multiplication of K's
+algebra 1 + (7 + 4 sqrt 3), predictions frozen before launch. Line 2 (session
 74) delivered the decoupled twisted stack at n = 9 (a rank-6 twisted-Haagerup
 string-net times a twisted Z3 gauge layer, no register), a scoped
 non-weak-integrality no-go for free-mode models, and honest coordinate-change

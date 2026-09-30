@@ -1749,48 +1749,51 @@ scheduled unless a later decision reopens the track.
 ### WM — the two-line wild-methods programme (2026-09-29)
 
 After the MB-L freeze the user restated the campaign goal and asked for a new
-branch (`tqft-wild-methods-20260929`). Line 1 is wild research with
-gpt-6-astra toward new ways to find or construct TQFTs, attentive to the
-structure of high multiplicity, in the pattern guess, cases, proof with the
-existing tools; a new theory is not required, a new executable route with
-measured reach is. Line 2 seeks exactly solvable models for the line-1
-outputs with gpt-6-astra and never the lattice ED verifier. Order of work:
-(1) card decks with an operator literature check before launch and a ban list
-of every reduced card (deck F, session 43, done: no new principle); (2)
-escalation of the single open door left by a deck as a dedicated session
-(session 45: soft symmetries of non-group-theoretical categories); (3) line-2
-completion of the highest-multiplicity exact model (session 44: the Z4+4
-string-net, whose centre is a known Z2 gauging of C(Z2, q) x SU(3)_5^ad); (4)
-each record in the [campaign report](reports/tqft-multiplicity-campaign-2026-09-27.md#phase-3-2026-09-29-the-two-line-programme-resumed-on-a-new-branch)
+branch (`tqft-wild-methods-20260929`). Line 1 is wild research with gpt-6-astra
+toward new ways to find or construct TQFTs, attentive to the structure of high
+multiplicity, in the pattern guess, cases, proof with the existing tools; a new
+theory is not required, a new executable route with measured reach is. Line 2
+seeks exactly solvable models for the line-1 outputs with gpt-6-astra and never
+the lattice ED verifier. Order of work: (1) card decks with an operator
+literature check before launch and a ban list of every reduced card (deck F,
+session 43, done: no new principle); (2) escalation of the single open door left
+by a deck as a dedicated session (session 45: soft symmetries of non-group-
+theoretical categories); (3) line-2 completion of the highest-multiplicity exact
+model (session 44: the Z4+4 string-net, whose centre is a known Z2 gauging of
+C(Z2, q) x SU(3)_5^ad); (4) each record in the [campaign
+report](reports/tqft-multiplicity-campaign-2026-09-27.md#phase-3-2026-09-29-the-two-line-programme-resumed-on-a-new-branch)
 before the next launch; (5) after the operator's literature check showed the
 folded-island bulk to be a known stack (GSY Corollary 6.6), the register-floor
-thread: exact Lagrangian-vector enumeration on the campaign's centres
-(session 52: floors 2 and 3 proved for the Z2+2 and Z3+3 bulks), the
-explicit register-lowering Morita partners of Z4+4 (session 53) and cyclic
-Z9+9 (session 55), both multiplicity-free and PROVED, and the register-free
-string-net of the Z4+4 partner with the exact island doubles (session 54);
-then the register floors of the genuinely modular bulks: bulk multiplicity
-from fixed-point resolution is register-essential in three PROVED doubles
-(session 57) and, conditionally on the A2 generator, the E9 and E21
-quantum subgroups raise rather than lower the registers of SU(3)_9/Z3 and
-SU(3)_21/Z3 (sessions 58 and 60, floors 5 and 17), while the concentration
-law (multiplicity non-increasing in rank) was refuted with its prediction on
-file (session 60); line 2 built the 18-label register-free string-net of the
-Z9+9 partner with its vacuum-sector, hexagon and register-9 certificates
-(sessions 56 and 59) and split the register-9 model's own centre
-completely with a 27-sector two-route match (session 64); registers under
-stacking gave one strict drop (the Z3+3 mirror bilayer, session 61) and no
-ancilla absorption; the square-free law (session 63) produced the PROVED
-even near-group Z2 x Z4 + 8 and its PROVED isotropic-Z2 partner of
-multiplicity 2 (session 65), the first partial register removal, with
-the exact floor 2 of that bulk from its own centre (session 67) and both
-of its string-nets (session 66). Next: n = 12 (session 68, predicted
-floor 3), the modular data of the n = 8 bulk (line 2), then n = 16, each
-recorded before launch. Ending condition: a survivor whose novelty passes the
-operator's literature check and whose reach is measured on at least one
-verified category, or the user's redirection. A deck that returns only known
-or reducing cards is evidence about the closure K, not a reason to redraw the
-same cards.
+thread: exact Lagrangian-vector enumeration on the campaign's centres (session
+52: floors 2 and 3 proved for the Z2+2 and Z3+3 bulks), the explicit
+register-lowering Morita partners of Z4+4 (session 53) and cyclic Z9+9 (session
+55), both multiplicity-free and PROVED, and the register-free string-net of the
+Z4+4 partner with the exact island doubles (session 54); then the register
+floors of the genuinely modular bulks: bulk multiplicity from fixed-point
+resolution is register-essential in three PROVED doubles (session 57) and,
+conditionally on the A2 generator, the E9 and E21 quantum subgroups raise rather
+than lower the registers of SU(3)_9/Z3 and SU(3)_21/Z3 (sessions 58 and 60,
+floors 5 and 17), while the concentration law (multiplicity non-increasing in
+rank) was refuted with its prediction on file (session 60); line 2 built the
+18-label register-free string-net of the Z9+9 partner with its vacuum-sector,
+hexagon and register-9 certificates (sessions 56 and 59) and split the
+register-9 model's own centre completely with a 27-sector two-route match
+(session 64); registers under stacking gave one strict drop (the Z3+3 mirror
+bilayer, session 61) and no ancilla absorption; the square-free law (session 63)
+produced the PROVED even near-group Z2 x Z4 + 8 and its PROVED isotropic-Z2
+partner of multiplicity 2 (session 65), the first partial register removal, with
+the exact floor 2 of that bulk from its own centre (session 67) and both of its
+string-nets (session 66). The n = 12 test is done: Z2 x Z6 + 12 and its three
+isotropic-Z2 partners of multiplicity 3 are PROVED (session 68, floor at most 3,
+centre rank 180 measured), and the n = 8 bulk has complete exact modular data
+with Verlinde maximum 2 (session 69). Next: n = 16 (session 70, predicted
+complete removal to multiplicity 1 through an isotropic order-4 subgroup), both
+string-nets of the n = 12 bulk (session 71, line 2), then the exact floor at n =
+12 and the 18 -> 2 test, each recorded before launch. Ending condition: a
+survivor whose novelty passes the operator's literature check and whose reach is
+measured on at least one verified category, or the user's redirection. A deck
+that returns only known or reducing cards is evidence about the closure K, not a
+reason to redraw the same cards.
 
 ### P1-R — physical repository focus and usability
 

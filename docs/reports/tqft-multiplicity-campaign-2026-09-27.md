@@ -3239,6 +3239,58 @@ fusion maximum are independent invariants. Durable reports:
 `eight-full-primitives` v4, `eight-ribbon-modular` v2 (complete S, T),
 `eight-two-route-final` v1.
 
+## Session 68 (2026-09-30): the square-free law at n = 12, three partners of multiplicity 3 PROVED
+
+Run `tqft-mult-68-20260930-064413`, fourteen executions in all fourteen
+slots, exit 0; largest execution 782 s (the bulk splitting at the operating
+guard), peak 0.58 GB; exact arithmetic only. Line 1's test of the
+square-free law at n = 12, with the predictions frozen first
+(`twelve-predictions` v1, report v0001/0001): partner rank 16, eight right
+modules, maximal multiplicity 3 through each isotropic order-two subgroup;
+multiplicity 12 through the non-isotropic order-three subgroup.
+
+- **The source.** Z2 x Z6: 8 labelled nondegenerate bicharacters, 96
+  labelled Gauss charts, 30 automorphism-orbit charts; chart 11 solved,
+  charts 7, 23 and 24 unresolved, the other 26 unit ideals. Z12: 4
+  bicharacters, 24 charts; charts 6, 11, 12 and 17 keep unresolved quartic
+  branches, the other 20 are unit ideals; no positive Z12 source was
+  reached (Evans-Gannon's four Z12 systems must sit in those four charts;
+  unit ideals exclude only their declared charts). The validated source has
+  chi((a, b), (c, e)) = (-1)^(ae + bc) exp(2 pi i be / 3): the even
+  near-group C12 = Z2 x Z6 + 12, rank 13, twelve invertibles, one R with
+  d_R = 6 + 4 sqrt 3 (d^2 = 12 d + 12), **maximal multiplicity 12**, 32,906
+  F coordinates. The scan began over Q(zeta_72) and descended: the source
+  field Q(z, v), z = zeta_12, v^2 = 14 z^3 + 24 z^2 + 14 z, has degree 8;
+  the F field Q(z, v, w), w^2 = 6 + 4 sqrt 3, degree 16. Exact unitarity and
+  pentagon replayed; owner verification **PROVED**, `verification/0001`.
+- **The partners.** Three isotropic order-two generators, (0, 3), (1, 0)
+  and (1, 3), all with trivial restricted cocycle; each gives eight right
+  modules (overlap 12/2 + 2 = 8), a partner of rank 16 with twelve
+  invertibles forming Z2 x Z6 and four simples X_i of dimension 3 + 2 sqrt
+  3, the ring X_i X_j = (three distinct invertibles) + 3 X_u + 3 X_v with
+  u != v, fusion histogram {1: 288, 3: 32}, **maximal multiplicity 3 =
+  12/4**, 66,287 F coordinates in 6,848 blocks; owner verification
+  **PROVED** separately, `verification/0002`, `0003`, `0004`. Global
+  dimension 96 + 48 sqrt 3 on both sides. Equivalence between the three
+  presentations was not computed.
+- **The order-three subgroup.** H = <(0, 2)>: trivial restricted cocycle,
+  the subgroup algebra exists, but H is non-isotropic; the checked
+  projective commutator is M_3(C) rather than nine scalar sectors, giving
+  seven right modules and a rank-13 partner with the ring P X = X P = X,
+  X^2 = sum_P P + 12 X: maximal multiplicity 12, an exact ring derivation
+  without F data, exactly as predicted.
+- **The bulk.** From the verified F of C12: theta 324, tube 744, centre
+  rank 180 (the n (n + 3) pattern of n = 4, 8, 9 continues); 76 primitive
+  supports recorded before the 782-s guard; the twist-one enumeration and
+  the floor certificate were not reached.
+
+The second partial register removal, 12 -> 3, is PROVED with every
+prediction met; the floor of Z(C12) is at most 3, not yet exactly 3.
+Multiplicity 3 is new to the campaign; literature novelty is not claimed.
+Sharpest next test: n = 16 (Z4 x Z4 or Z2 x Z8, an isotropic order-four
+subgroup, predicted complete removal to multiplicity 1), then 18 -> 2.
+Durable report: `twelve-final-report` v1, report v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

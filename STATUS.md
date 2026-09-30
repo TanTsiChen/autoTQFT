@@ -554,6 +554,14 @@ Q(zeta_48)): S, T, unitarity, S^2 = C, (ST)^3 = S^2, Gauss sums 48 + 16 sqrt
 6, and all 681,472 Verlinde coefficients as nonnegative integers with maximum
 2, equal to the register floor; the nine vacuum-supported sectors match the
 partner's transported vacuum, and the mirror-bilayer floor bound drops to 2.
+Session 68 (line 1) tested the square-free law at n = 12: the even near-group
+Z2 x Z6 + 12 (rank 13, multiplicity 12, 32,906 F over a degree-16 field) is
+PROVED, and its three Morita partners through the isotropic order-2 subgroups
+are separately PROVED at rank 16 with maximal multiplicity 3 = 12/4, exactly
+as predicted, while the non-isotropic order-3 subgroup keeps multiplicity 12
+by an exact ring derivation; the bulk's own centre has rank 180 (theta 324,
+tube 744) but its floor certificate stopped at 76 primitive supports, so the
+floor at n = 12 is at most 3, not yet exactly 3.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

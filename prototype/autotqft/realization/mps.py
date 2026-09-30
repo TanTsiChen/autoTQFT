@@ -305,26 +305,40 @@ def _tensor_bytes(tensor):
 
 
 def state_bytes(state):
-    tensors = sum(_tensor_bytes(state.get_B(i)) + np.asarray(state.get_SR(i)).nbytes
+    tensors = sum(_tensor_bytes(state.get_B(i, form=None)) + np.asarray(state.get_SR(i)).nbytes
                   for i in range(state.L))
     operators = sum(_tensor_bytes(site.get_op(name)) for site in state.sites for name in site.opnames)
     return tensors+operators
 
 
-def _variance_estimate(products, mpo, bonds, resident, dtype):
+def _variance_estimate(products, mpo, bonds, resident, dtype, sector=None, charge_layout=None):
     require_double_dtype(np.dtype(dtype), 'MPS variance estimate')
     if len(bonds) != len(products.dimensions)-1 or any(type(b) is not int or b < 1 for b in bonds):
         raise ValueError('MPS variance requires the retained bond dimensions.')
     item = np.dtype(np.result_type(dtype, mpo.dtype)).itemsize
-    # Follow MPO.variance's actual double-MPO environment and each sequential
-    # tensordot intermediate. Use dense leg sizes even for conserved arrays;
-    # reserve old/new tensors and native packing workspaces, never a full ket.
+    # Follow MPO.variance's sequential double-MPO contractions, including
+    # the centering identity. Only old/new tensors plus packing coexist.
     bonds, largest, entries, grids = [1]+bonds+[1], 1, 0, 0
+    shapes = ((charge_layout['mod'], charge_layout['bonds'], charge_layout['physical'])
+              if charge_layout is not None else _charge_shape_bounds(products.dimensions, sector, bonds))
+    if shapes is not None:
+        mod, blocks, physical = shapes
+        mpo_charges = _mpo_charge_histograms(mpo, mod, identity=True)
     for i, d in enumerate(products.dimensions):
         a, b = bonds[i:i+2]
-        u, v = map(int, mpo.chi[i:i+2])
-        largest = max(largest, a*a*u*u, b*b*v*v,
-                      a*b*d*u*u, a*b*d*u*v, a*b*d*v*v)
+        u, v = [int(value)+2 for value in mpo.chi[i:i+2]]
+        if shapes is None:
+            largest = max(largest, a*a*u*u, b*b*v*v,
+                          a*b*d*u*u, a*b*d*u*v, a*b*d*v*v)
+        else:
+            uu = _charge_product(mpo_charges[i], mpo_charges[i], mod)
+            uv = _charge_product(mpo_charges[i], mpo_charges[i+1], mod)
+            vv = _charge_product(mpo_charges[i+1], mpo_charges[i+1], mod)
+            largest = max(largest,
+                _charge_outer_bound(blocks[i], blocks[i], a, a, uu, mod),
+                _charge_outer_bound(blocks[i+1], blocks[i+1], b, b, vv, mod),
+                *(_charge_outer_bound(blocks[i], blocks[i+1], a, b,
+                    _charge_product(physical[i], kernel, mod), mod) for kernel in (uu, uv, vv)))
         entries += u*v*d*d
         grids += u*v
     workspace = 5*item*largest
@@ -337,11 +351,12 @@ def _variance_estimate(products, mpo, bonds, resident, dtype):
         'compiler_workspace_bytes': products.compiler_storage_bytes,
         'double_mpo_workspace_bytes': workspace, 'mpo_bytes': mpo_bytes,
         'scalar_dtype': np.dtype(np.result_type(dtype, mpo.dtype)).name,
-        'scope': 'Uncompressed native centered double-MPO contraction, with dense leg-size and packing allowances; no full physical ket.'}
+        'charge_blocks_counted': shapes is not None,
+        'scope': 'Uncompressed native centered double-MPO contraction, with allowed charge blocks and old/new/packing workspace; no full physical ket.'}
 
 
 def energy_variance_estimate(document, *, bonds, resident, dtype, sector=None,
-                             memory_bytes=None, observer=None):
+                             memory_bytes=None, observer=None, charge_layout=None):
     """Plan the existing variance contraction without loading a retained state.
 
     Compile the physical MPO with its exact scalar offset removed, as in
@@ -350,7 +365,7 @@ def energy_variance_estimate(document, *, bonds, resident, dtype, sector=None,
     """
     products, native = compile_mpo(document, memory_bytes=memory_bytes,
         charges=sector['charges'] if sector else None, remove_scalar_offset=True, observer=observer)
-    return _variance_estimate(products, native.H_MPO, bonds, resident, dtype)
+    return _variance_estimate(products, native.H_MPO, bonds, resident, dtype, sector, charge_layout)
 
 
 def energy_variance(result, *, memory_bytes, observer=None):
@@ -371,7 +386,8 @@ def energy_variance(result, *, memory_bytes, observer=None):
         charges=sector['charges'] if sector else None, remove_scalar_offset=True, observer=observer)
     mpo = native.H_MPO
     bonds = [1]+list(map(int, state.chi))+[1]
-    estimate = _variance_estimate(products, mpo, bonds[1:-1], state_bytes(state), state.dtype)
+    estimate = _variance_estimate(products, mpo, bonds[1:-1], state_bytes(state), state.dtype, sector,
+                                      state_charge_layout(state))
     start = time.monotonic()
     _emit(observer, 'mps_variance_start', estimated_peak_bytes=estimate['estimated_peak_bytes'])
     try:
@@ -473,11 +489,113 @@ def _sector(sector, options):
     return sector
 
 
+def _charge_shape_bounds(dimensions, sector, bonds):
+    """Possible bond blocks, without assuming future Schmidt populations.
+
+    Bound each block by its two physical charge-sector dimensions and the
+    requested total bond. All populations satisfying these bounds remain
+    possible; an initial product state's sparsity is not a future saving factor.
+    """
+    if sector is None:
+        return None
+    charges = sector['charges']
+    if conserved_sectors.charge_table_size_bound(dimensions, charges) > conserved_sectors.SCHMIDT_COUNT_CROSSOVER:
+        return None
+    mod = tuple(1 if c['kind'] == 'sum' else 2 for c in charges)
+
+    def native(values):
+        return tuple(v if m == 1 else (1-v)//2 for v, m in zip(values, mod))
+
+    blocks = [{(0,)*len(mod): 1}]
+    for i in range(1, len(dimensions)):
+        counted = conserved_sectors.schmidt_dimensions(dimensions, sector, list(range(i)), memory_bytes=None)
+        blocks.append({native(b['left_charge']): min(bonds[i], b['left_dimension'], b['right_dimension'])
+                       for b in counted['blocks']})
+    blocks.append({native(sector['label']): 1})
+    physical = []
+    for i, d in enumerate(dimensions):
+        counts = {}
+        for j in range(d):
+            q = native([c['local_values'][i][j] for c in charges])
+            counts[q] = counts.get(q, 0)+1
+        physical.append(counts)
+    return mod, blocks, physical
+
+
+def _mpo_charge_histograms(mpo, mod, *, identity=False):
+    result = []
+    for i in range(mpo.L+1):
+        leg = mpo.get_W(min(i, mpo.L-1)).get_leg('wL' if i < mpo.L else 'wR')
+        counts = _leg_histogram(leg.charges, leg.slices)
+        if identity and 0 < i < mpo.L:
+            counts[(0,)*len(mod)] = counts.get((0,)*len(mod), 0)+2
+        for q, number in list(counts.items()):
+            opposite = _charge_add((0,)*len(mod), q, mod, -1)
+            counts[opposite] = max(counts.get(opposite, 0), number)
+        result.append(counts)
+    return result
+
+
+def _charge_add(left, right, mod, sign=1):
+    return tuple(a+sign*b if m == 1 else (a+sign*b) % m for a, b, m in zip(left, right, mod))
+
+
+def _charge_product(left, right, mod):
+    result = {}
+    for a, x in left.items():
+        for b, y in right.items():
+            q = _charge_add(a, b, mod)
+            result[q] = result.get(q, 0)+x*y
+    return result
+
+
+def _charge_outer_bound(left, right, left_total, right_total, kernel, mod):
+    """Upper count for any bond populations under both total/block caps.
+
+    For a fixed row the largest weighted column sum fills its highest weights
+    first. Maximizing that row and multiplying by the total left population
+    is an upper bound; use the tighter symmetric bound as well. No fitted
+    sparsity fraction or assumed equal population of charge blocks enters.
+    """
+    def weighted(weights, total):
+        if sum(cap for _, cap in weights) <= total:
+            return sum(weight*cap for weight, cap in weights)
+        value = 0
+        for weight, cap in sorted(weights, reverse=True):
+            take = min(total, cap)
+            value += weight*take
+            total -= take
+            if not total:
+                break
+        return value
+
+    # Iterate allowed charge differences, not every pair of virtual charges.
+    # Physical/MPO kernels are sparse. Retained populations are known exactly,
+    # so neither row maximization nor sorting is needed in that common case.
+    if sum(left.values()) <= left_total and sum(right.values()) <= right_total:
+        return sum(count*weight*right.get(_charge_add(a, shift, mod), 0)
+                   for a, count in left.items() for shift, weight in kernel.items())
+    rows, columns, exact = {}, {}, 0
+    for a, count in left.items():
+        row = []
+        for shift, weight in kernel.items():
+            b = _charge_add(a, shift, mod)
+            cap = right.get(b, 0)
+            if weight and cap:
+                row.append((weight, cap))
+                columns.setdefault(b, []).append((weight, count))
+                exact += count*weight*cap
+        rows[a] = row
+    first = left_total*max((weighted(row, right_total) for row in rows.values()), default=0)
+    second = right_total*max((weighted(column, left_total) for column in columns.values()), default=0)
+    return min(first, second, exact)
+
+
 def _storage_estimate(products, native, options, initial, sector, orthogonal_to=()):
     """Count the supported native workspaces from physical/MPO/bond dimensions.
 
-    Dense bond counts bound unknown charge populations. They are deliberately
-    not replaced by a saving factor inferred from an initial product state.
+    Charge-sector dimensions bound unknown bond populations. They are not
+    replaced by a saving factor inferred from an initial product state.
     Runtime and allocator allowances are estimates, not an OS RSS theorem.
     """
     dimensions = products.dimensions
@@ -515,8 +633,19 @@ def _storage_estimate(products, native, options, initial, sector, orthogonal_to=
     bonds[-1] = 1
     for i in range(len(dimensions)-1, -1, -1):
         bonds[i] = min(bonds[i], dimensions[i]*bonds[i+1])
+    if mixer:
+        # Native mixing independently truncates both eigenspaces to chi_max;
+        # its generally rectangular bond matrix is not a Schmidt spectrum.
+        # Use those explicit caps, including temporarily redundant directions.
+        bonds = [1]+[cap]*(len(dimensions)-1)+[1]
     mpo_bonds = list(map(int, native.H_MPO.chi))
     item = products.dtype.itemsize
+    # Mixer-expanded virtual charges also need not have a physical partner on
+    # the other side of this cut. Pure-state charge bounds do not cover them.
+    charge_shapes = None if mixer else _charge_shape_bounds(dimensions, sector, bonds)
+    if charge_shapes is not None:
+        mod, blocks, physical = charge_shapes
+        mpo_charges = _mpo_charge_histograms(native.H_MPO, mod)
     constraint_bytes = constraint_envs = 0
     constraint_bonds = []
     for result in orthogonal_to:
@@ -531,14 +660,25 @@ def _storage_estimate(products, native, options, initial, sector, orthogonal_to=
         other_bonds = [1]+list(map(int, result.state.chi))+[1]
         constraint_bonds.append(other_bonds)
         constraint_envs += 2*item*sum(b*c for b, c in zip(bonds, other_bonds))
-    mps_bytes = item*sum(d*bonds[i]*bonds[i+1] for i, d in enumerate(dimensions))
+    mps_bytes = item*sum(d*bonds[i]*bonds[i+1] if charge_shapes is None else
+        _charge_outer_bound(blocks[i], blocks[i+1], bonds[i], bonds[i+1], physical[i], mod)
+        for i, d in enumerate(dimensions))
     schmidt = 8*sum(bonds) + (item*sum(b*b for b in bonds) if mixer else 0)
     mpo_bytes = sum(_tensor_bytes(native.H_MPO.get_W(i)) for i in range(len(dimensions)))
-    environments = 2*item*sum(b*b*w for b, w in zip(bonds, mpo_bonds))
+    env_sizes = [item*b*b*w if charge_shapes is None else item*_charge_outer_bound(
+        blocks[i], blocks[i], b, b, mpo_charges[i], mod) for i, (b, w) in enumerate(zip(bonds, mpo_bonds))]
+    # Finite Sweep.update_env/free_no_longer_needed_envs deletes the obsolete
+    # center and opposite environment. One set spans the chain, plus the new
+    # environment temporarily coexisting at an update; never two whole sets.
+    environments = sum(env_sizes)+max(env_sizes)
     local = []
     for i in range(len(dimensions)-1):
         left, right = bonds[i]*dimensions[i], dimensions[i+1]*bonds[i+2]
         n, rank = left*right, min(left, right)
+        theta_elements = n
+        if charge_shapes is not None:
+            pair_charges = _charge_product(physical[i], physical[i+1], mod)
+            theta_elements = _charge_outer_bound(blocks[i], blocks[i+2], bonds[i], bonds[i+2], pair_charges, mod)
         # The native matvec contracts a theta-sized array with one MPO leg.
         # Besides the contraction inputs/output, transposed charge blocks are
         # packed into contiguous BLAS operands. Reserve both packed operands:
@@ -547,21 +687,39 @@ def _storage_estimate(products, native, options, initial, sector, orthogonal_to=
         # actual non-mixer sweep. Keep this dimension-dependent reserve separate
         # from the runtime and general allocator allowances.
         intermediate = item*n*max(mpo_bonds[i:i+3])
+        if charge_shapes is not None:
+            intermediate = min(intermediate, item*max(_charge_outer_bound(
+                blocks[i], blocks[i+2], bonds[i], bonds[i+2],
+                _charge_product(pair_charges, charge, mod), mod) for charge in mpo_charges[i:i+3]))
         packing = 2*intermediate
         contraction = 3*intermediate+packing
         heff = (item*(left*left+right*right)*mpo_bonds[i+1]
                 if options.get('combine', False) or mixer else 0)
-        lanczos = (item*(min(steps, cache)+5)*n + 8*(steps*steps+(steps+1)**2) + contraction
+        if heff and charge_shapes is not None:
+            left_blocks = _charge_product(blocks[i], physical[i], mod)
+            negative = {_charge_add((0,)*len(mod), q, mod, -1): value
+                        for q, value in physical[i+1].items()}
+            right_blocks = _charge_product(blocks[i+2], negative, mod)
+            heff = min(heff, item*(
+                _charge_outer_bound(left_blocks, left_blocks, left, left, mpo_charges[i+1], mod)+
+                _charge_outer_bound(right_blocks, right_blocks, right, right, mpo_charges[i+1], mod)))
+        lanczos = (item*(min(steps, cache)+5)*theta_elements + 8*(steps*steps+(steps+1)**2) + contraction
                    if method in ('default', 'lanczos') else 0)
         # Default switches on the actual local dimension; earlier/smaller bonds
         # can use dense ED even when the planned maximum needs Lanczos.
-        dense_n = (min(n, max(0, threshold-1)) if method == 'default' else
+        dense_n = (min(n, threshold-1) if method == 'default' and dimensions[i]*dimensions[i+1] < threshold else
                    n if method in ('ED_block', 'ED_all') else 0)
         dense = 12*item*dense_n*dense_n
-        if dense_n:
-            # to_matrix can form a pre-RP contraction larger than H_eff itself.
-            dense += 2*item*max(left*left*mpo_bonds[i+1],
-                left*left*dimensions[i+1]**2*mpo_bonds[i+2])
+        if dense_n and not options.get('combine', False):
+            # Native uncombined to_matrix contracts LP-W0-W1 before RP.
+            # Default uses this branch only when chi_L*d0*d1*chi_R < threshold.
+            # Bound its earlier/smaller bonds under that condition, instead of
+            # combining a small dense solve with the eventual Lanczos bond cap.
+            dense_left = min(left, dense_n//(dimensions[i]*dimensions[i+1])*dimensions[i])
+            dense += 2*item*max(dense_left*dense_left*mpo_bonds[i+1],
+                dense_left*dense_left*dimensions[i+1]**2*mpo_bonds[i+2])
+        # With combine=True, native to_matrix directly contracts the LHeff and
+        # RHeff already counted above into the dense matrix; no pre-RP tensor.
         # Native economy SVD plus input/output copies, LAPACK work and its
         # standard gesvd fallback. No full physical ket is formed.
         decomposition = item*(5*n+6*rank*rank)+8*(8*rank*rank+10*rank)
@@ -575,6 +733,7 @@ def _storage_estimate(products, native, options, initial, sector, orthogonal_to=
         projection = (4*item*n*len(orthogonal_to) + reference_theta +
                       (4*item*dense_n*dense_n if orthogonal_to else 0))
         local.append({'sites': [i, i+1], 'dimension_upper_bound': n,
+            'charge_allowed_theta_elements_upper': theta_elements,
             'contraction_intermediate_bytes': intermediate,
             'contraction_packing_reserve_bytes': packing,
             'effective_action_bytes': heff, 'lanczos_bytes': lanczos,
@@ -609,7 +768,9 @@ def _storage_estimate(products, native, options, initial, sector, orthogonal_to=
         'bond_dimensions_upper_bound': bonds, 'mpo_bond_dimensions': mpo_bonds,
         'local_workspaces': local, 'scalar_dtype': products.dtype.name,
         'planned_bond_cap': cap, 'lanczos_cached_vectors': min(steps, cache),
-        'scope': 'Finite two-site TeNPy solve, initialization, retained warm start and explicit orthogonality references, final energy/overlaps/prefix entropies and native HDF5 persistence. Dense bond bounds cover unknown charge populations. Runtime/allocator allowances are empirical upper planning margins, not an RSS guarantee or a kill threshold. Selected measurements extend the same finite calculation; combine sequential stage peaks by maximum.'}
+        'charge_blocks_counted': charge_shapes is not None,
+        'environment_lifetime': 'one finite-sweep chain set plus one update environment',
+        'scope': 'Finite two-site TeNPy solve, initialization, retained warm start and explicit orthogonality references, final energy/overlaps/prefix entropies and native HDF5 persistence. Count allowed charge blocks when tractable without fixing their future populations; otherwise retain dense bounds. Runtime/allocator allowances are empirical upper planning margins, not an RSS guarantee or a kill threshold. Selected measurements extend the same finite calculation; combine sequential stage peaks by maximum.'}
 
 
 def storage_estimate(document, *, options, memory_bytes, sector=None, initial=None, observer=None, orthogonal_to=()):
@@ -855,25 +1016,81 @@ class MPSResult:
               elapsed_seconds=time.monotonic()-start)
 
 
-def retained_site_operator_bytes(path):
-    """Account native site operators before loading an owned MPS archive.
+def _leg_histogram(charges, slices):
+    result = {}
+    for q, begin, end in zip(charges, slices, slices[1:]):
+        key = tuple(map(int, q))
+        result[key] = result.get(key, 0)+int(end-begin)
+    return result
 
-    Read operator names and block shapes/dtypes, never tensor payloads or a
-    native object. Logical dataset sizes also cover compressed HDF5 blocks.
-    Count aliases per site/operator, as in state_bytes(), with the same block
-    metadata allowance. Both existing diagnostic formats use this site layout.
-    Runtime and deserialization copies belong to the caller's load estimate.
+
+def _physical_charge_layout(mod, tensors):
+    """Express native virtual charges in the physical prefix convention."""
+    zero = (0,)*len(mod)
+    first = tensors[0][0]
+    if len(first) != 1 or sum(first.values()) != 1:
+        return None
+    shift = _charge_add(zero, next(iter(first)), mod, -1)
+    bonds, physical = [], []
+    for left, site, right, total in tensors:
+        bonds.append({_charge_add(q, shift, mod): n for q, n in left.items()})
+        physical.append(site)
+        shift = _charge_add(shift, total, mod)
+    bonds.append({_charge_add(q, shift, mod): n for q, n in right.items()})
+    return {'mod': mod, 'bonds': bonds, 'physical': physical}
+
+
+def state_charge_layout(state):
+    tensors = []
+    for i in range(state.L):
+        tensor = state.get_B(i, form=None)
+        legs = [tensor.get_leg(label) for label in ('vL', 'p', 'vR')]
+        if [leg.qconj for leg in legs] != [1, 1, -1]:
+            return None
+        tensors.append((*(_leg_histogram(leg.charges, leg.slices) for leg in legs), tuple(tensor.qtotal)))
+    return _physical_charge_layout(tuple(map(int, state.chinfo.mod)), tensors)
+
+
+def retained_storage(path):
+    """Plan deserialization from stored block shapes, not former solve caps.
+
+    Read small charge labels and JSON diagnostics, never tensor amplitudes.
+    HDF5 compression/file length is not the in-memory tensor size. Keep native
+    aliases' operator storage conservative and account for decoded histories.
     """
     import h5py
-
-    total = 0
+    total, operators, tensors = 0, 0, []
     with h5py.File(Path(path), 'r') as handle:
+        def account(name, obj):
+            nonlocal total
+            if name.startswith('state/sites/'):
+                return
+            total += 512  # native objects, labels and container metadata
+            if isinstance(obj, h5py.Dataset):
+                if obj.dtype.kind in 'OSU':
+                    # Native diagnostics/document strings contain serialized
+                    # JSON; decoded Python records exceed their source bytes.
+                    value = obj.asstr()[()]
+                    total += 16*sum(len(str(v).encode()) for v in np.asarray(value).flat)
+                else:
+                    total += int(obj.size)*obj.dtype.itemsize
+        handle.visititems(account)
         for site in handle['state/sites'].values():
             for name in site['opnames'].values():
-                operator = site[name.asstr()[()]]
-                total += sum(int(block.size)*block.dtype.itemsize + 256
-                             for block in operator['blocks'].values())
-    return total
+                operators += sum(int(block.size)*block.dtype.itemsize+256
+                             for block in site[name.asstr()[()]]['blocks'].values())
+        for i in range(len(handle['state/tensors'])):
+            tensor = handle[f'state/tensors/{i}']
+            labels = {value.asstr()[()]: key for key, value in tensor['labels'].items()}
+            legs = [tensor['legs'][labels[label]] for label in ('vL', 'p', 'vR')]
+            if [int(leg.attrs['qconj']) for leg in legs] != [1, 1, -1]:
+                tensors = []
+                break
+            tensors.append((*(_leg_histogram(leg['charges'][()], leg['slices'][()]) for leg in legs),
+                            tuple(map(int, tensor['total_charge'][()]))))
+        layout = (_physical_charge_layout(tuple(map(int, handle['state/chinfo/U1_ZN'][()])), tensors)
+                  if tensors else None)
+    return {'retained_bytes': total+operators, 'site_operator_bytes': operators, 'charge_layout': layout}
 
 
 def load_result(path):

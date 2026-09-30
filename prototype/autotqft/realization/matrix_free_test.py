@@ -94,6 +94,22 @@ def checked_boundary_result():
 
 
 class MatrixFreeTest(unittest.TestCase):
+    def test_sparse_storage_counts_coalesced_positions_and_native_dtype(self):
+        from autotqft.realization.mps_test import document
+        for complex_action in (False, True):
+            with self.subTest(complex_action=complex_action):
+                doc = document('spin_half', n=4, complex_action=complex_action)
+                operator = mf.compile_hamiltonian(doc, memory_bytes=512*2**20)
+                plan = operator.sparse_storage_estimate()
+                matrix, _ = operator.sparse_matrix(memory_bytes=512*2**20)
+                self.assertEqual(matrix.dtype, np.dtype(np.complex128 if complex_action else np.float64))
+                self.assertLessEqual(matrix.nnz, plan['matrix_entries_upper_bound'])
+                self.assertLess(plan['matrix_entries_upper_bound'], plan['transition_entries_upper_bound'])
+                stored = matrix.data.nbytes+matrix.indices.nbytes+matrix.indptr.nbytes
+                self.assertLessEqual(stored, plan['matrix_bytes_upper_bound'])
+                reference = dense.solve(doc, max_dimension=256, tolerance=1e-10)
+                np.testing.assert_allclose(matrix.toarray(), reference.matrix, atol=1e-13)
+
     def test_optional_normalization_cache_preserves_near_budget_requests(self):
         document = physical('binary-cell')
         reference = dense.solve(document, max_dimension=256, tolerance=1e-10)
@@ -625,6 +641,23 @@ class MatrixFreeTest(unittest.TestCase):
         with self.assertRaises(dense.PhysicalCheckFailed):
             mf.compile_hamiltonian(doc, memory_bytes=MEMORY, observer=events.append)
         self.assertEqual(events[-1]["phase"], "operator_compile_failure")
+
+    def test_local_gram_norm_matches_exact_full_product_matrix(self):
+        import math
+        import sympy as sp
+        dimensions = [2, 3, 2]
+        x = sp.ImmutableMatrix([[0, 1], [1, 0]])
+        raising = sp.ImmutableMatrix([[0, 1], [0, 0]])
+        diagonal = sp.ImmutableMatrix.diag(1, 2, -1)
+        terms = {(): sp.Rational(1, 3), ((0, x), (2, raising)): sp.I/5,
+                 ((1, diagonal),): sp.Rational(-2, 7), ((2, raising.H),): 1-sp.I}
+        full = sp.zeros(math.prod(dimensions))
+        for support, coefficient in terms.items():
+            factors = dict(support)
+            full += coefficient*sp.kronecker_product(*(factors.get(i, sp.eye(d)) for i, d in enumerate(dimensions)))
+        expected = sp.simplify(sp.trace(full.H*full)/math.prod(dimensions))
+        actual = mf._product_norm_squared(terms, dimensions, MEMORY, None, 'test')
+        self.assertEqual(actual, expected)
 
     def test_zero_identity_and_open_boundary_keep_complete_action(self):
         for name in ("binary-cell", "edge-qubits"):

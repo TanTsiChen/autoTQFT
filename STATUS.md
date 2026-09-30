@@ -778,6 +778,17 @@ scopes are not a deduplicated internal DB.
 
 ## Full-chain and numerical connection
 
+The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md)
+uses selected symmetry, native block shapes and actual allocation lifetimes.
+It retains configured ED-window/robust-path coverage and explicit allocator
+headroom while removing repeated released workspaces. Retained-MPS planning
+reads actual HDF5 block/operator metadata. Review follow-through covers mixer
+expansion, repeated ED sector forecasts and repeated MPS permutation/charge
+planning; estimator time is measured alongside numerical execution. The 300
+affected tests and larger retained-state controls pass; autonomous scientific
+benchmark acceptance remains separate. No per-stage reservation system or
+portable development-machine capacity ceiling is added.
+
 The earlier PR #41/#42 published baseline is `cc8cf0a6`.
 The [publication and E2E review](docs/reports/fullchain-publication-baseline-2026-09-16.md)
 distinguishes actual open construction research from the separate known-model

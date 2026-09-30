@@ -102,14 +102,13 @@ class PartialStudyTest(unittest.TestCase):
                         starts = range(first, ceiling+1) if counted else (first,)
                         for start in starts:
                             for history in paths(start, ceiling, exterior):
-                                retained, previous = 0, 0
+                                previous = 0
                                 for width in history:
                                     stage = low.iterative_storage_estimate(model, width, previous_count=previous,
-                                        retained_workspace_bytes=retained, max_iterations=800, chunk_rows=17, dtype=dtype)
+                                        max_iterations=800, chunk_rows=17, dtype=dtype)
                                     self.assertLessEqual(stage['estimated_peak_bytes'], experiment_id['estimated_peak_bytes'])
-                                    retained += stage['solver_bytes']+stage['chunk_workspace_bytes']
                                     probe = spectral_guard.storage_estimate(descriptor, width,
-                                        retained_workspace_bytes=retained+stage['native_allocator_reserve_bytes'])
+                                        retained_workspace_bytes=stage['native_allocator_reserve_bytes'])
                                     self.assertLessEqual(probe['estimated_peak_bytes'], experiment_id['estimated_peak_bytes'])
                                     previous = width
                         if not counted and exterior <= first:
@@ -132,12 +131,32 @@ class PartialStudyTest(unittest.TestCase):
                 self.assertEqual(request['solver_options']['initial_count'], 2)
                 self.assertEqual(request['solver_options']['max_count'], 24)
                 self.assertGreater(request['resource_estimate']['estimated_peak_bytes'], policy['memory_bytes'])
-                self.assertGreater(request['resource_estimate']['prior_native_workspace_upper_estimate'], 0)
+                self.assertEqual(request['resource_estimate']['prior_native_workspace_upper_estimate'], 0)
         from autotqft.realization import matrix_free
         operator = matrix_free.compile_hamiltonian(document, memory_bytes=policy['memory_bytes'])
         initial = low.iterative_storage_estimate(operator.model, 2, dtype=operator.dtype,
                                                 local_matrix_bytes=operator.local_matrix_bytes)
         self.assertLess(initial['estimated_peak_bytes'], policy['memory_bytes'])
+
+    def test_sector_preflight_does_not_repeat_assembly_or_momentum_counts(self):
+        from autotqft.realization import conserved_sectors, translation_sectors
+        from autotqft.realization.translation_sectors_test import periodic_model
+        doc, charges = periodic_model('spinless_fermion', (8,), complex_hopping=True)
+        sector = {'charges': charges, 'label': [4]}
+        policy = deepcopy(POLICY)
+        policy['low_energy'].update(initial_count=2, max_count=4, preconditioner='none', count_max_sectors=0)
+        with patch.object(conserved_sectors, 'transition_count', wraps=conserved_sectors.transition_count) as counted:
+            selected = numerical.method_request(doc, policy, method='sparse', sector=sector)
+            self.assertNotIn('availability', selected)
+            self.assertEqual(counted.call_count, 1)
+        sector['translation'] = {'axes': [0], 'momenta': [0]}
+        for method in ('sparse', 'dense'):
+            with patch.object(translation_sectors, 'count', wraps=translation_sectors.count) as counted, \
+                 patch.object(translation_sectors, 'storage_estimate', wraps=translation_sectors.storage_estimate) as stored:
+                selected = numerical.method_request(doc, policy, method=method, sector=sector)
+                self.assertNotIn('availability', selected)
+                self.assertEqual(counted.call_count, 1)
+                self.assertEqual(stored.call_count, 1)
 
     def test_complete_path_estimate_contains_actual_adaptive_and_auxiliary_stages(self):
         from autotqft.realization.matrix_free_test import solve_isolated
@@ -168,7 +187,8 @@ class PartialStudyTest(unittest.TestCase):
             sector={'charges': charges, 'label': [1]})
         self.assertEqual((request['dimension'], request['full_dimension']), (3, 8))
         self.assertEqual(request['resource_estimate']['vector_bytes'], 3*8)
-        self.assertGreater(request['representation_choice']['assembly_allocator_reserve_bytes'], 0)
+        self.assertGreater(request['representation_choice']['sparse_assembly']['estimated_peak_bytes'], 0)
+        self.assertEqual(request['representation_choice']['assembly_allocator_reserve_bytes'], 0)
         result = solve_isolated(document, **request['solver_options'])
         reference = dense.solve(document, max_dimension=8, tolerance=1e-8)
         block = reference.matrix[np.ix_(result.physical_indices, result.physical_indices)]
@@ -178,6 +198,24 @@ class PartialStudyTest(unittest.TestCase):
             self.assertEqual(result.window['native_request_completion'], 'partial_count')
         self.assertTrue(all(a['estimate']['estimated_peak_bytes'] <= request['resource_estimate']['estimated_peak_bytes']
                             for a in result.attempts if 'estimate' in a))
+
+    def test_complete_sector_forecast_covers_execution_in_native_arithmetic(self):
+        from autotqft.realization.mps_test import document
+        for complex_action in (False, True):
+            with self.subTest(complex_action=complex_action):
+                doc = document('spinless_fermion', n=6, complex_action=complex_action)
+                sector = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*6}], 'label': [2]}
+                request = numerical.method_request(doc, POLICY, method='dense', sector=sector)
+                result = low.solve_sector_dense(doc, **request['solver_options'])
+                planned, actual = request['resource_estimate'], result.costs['estimate']
+                self.assertEqual(planned['scalar_dtype'], 'complex128' if complex_action else 'float64')
+                self.assertEqual(planned['dimension'], 15)
+                self.assertGreaterEqual(planned['estimated_peak_bytes'], actual['estimated_peak_bytes'])
+                self.assertEqual(planned['estimated_peak_bytes'],
+                                 max(planned['assembly_peak_bytes'], planned['dense_stage_peak_bytes']))
+                reference = dense.solve(doc, max_dimension=64, tolerance=1e-10)
+                block = reference.matrix[np.ix_(result.physical_indices, result.physical_indices)]
+                np.testing.assert_allclose(result.energies, np.linalg.eigvalsh(block), atol=1e-11)
 
     def test_requested_count_native_option_survives_public_study_and_blind_history(self):
         from autotqft.realization import slepc_solver

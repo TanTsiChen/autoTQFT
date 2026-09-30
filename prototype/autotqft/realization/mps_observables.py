@@ -71,17 +71,78 @@ def _sector_cuts(dimensions, sector):
     return counts
 
 
-def _swap_layout(dimensions, chi, order, sector_cuts=None, *, max_bond=None):
+def _layout_workspace(dimensions, bonds, layout):
+    """Local canonical QR/SVD, norm checks and the dense parity QR route.
+
+    Native canonicalization sweeps in place. Its local input/reblocking,
+    old/new factors and LAPACK workspace coexist, not eight complete chains.
+    The decomposition allowance also covers the standard gesvd fallback.
+    Parity explicitly expands one site, so its bound intentionally is dense.
+    """
+    canonical = parity = 0
+    for i, d in enumerate(dimensions):
+        a, b = bonds[i:i+2]
+        entries, squares = a*d*b, max(min(a*d, b)**2, min(a, d*b)**2)
+        if layout is not None:
+            left, right = layout['bonds'][i:i+2]
+            physical, mod = layout['physical'][i], layout['mod']
+            rows = mps._charge_product(left, physical, mod)
+            negative = {mps._charge_add((0,)*len(mod), q, mod, -1): count for q, count in physical.items()}
+            columns = mps._charge_product(right, negative, mod)
+            entries = mps._charge_outer_bound(left, right, a, b, physical, mod)
+            squares = max(sum(min(rows.get(q, 0), v)**2 for q, v in right.items()),
+                          sum(min(columns.get(q, 0), v)**2 for q, v in left.items()))
+        canonical = max(canonical, 16*(12*entries+8*squares))
+        parity = max(parity, 16*(10*a*d*b+8*(a*a+b*b)))
+    return canonical, parity
+
+
+def _overlap_workspace(dimensions, rows):
+    """One native pair contraction at a time, including its cached LP/RP.
+
+    MPS.overlap's finite full_contraction retains one environment chain;
+    MES get_LP/get_RP(store=False) uses less. Candidate-pair environments do
+    not coexist. MES's retained dense cut matrices are counted separately.
+    """
+    peak = 0
+    for a, b in itertools.product(rows, repeat=2):
+        ba, bb = a['bond_bounds'], b['bond_bounds']
+        la, lb = a['charge_layout'], b['charge_layout']
+        env = [x*y for x, y in zip(ba, bb)]
+        intermediate = max(max(ba[i]*d*bb[i+1], bb[i]*d*ba[i+1]) for i, d in enumerate(dimensions))
+        if la is not None and lb is not None and la['mod'] == lb['mod'] and la['physical'] == lb['physical']:
+            env = [sum(v*y.get(q, 0) for q, v in x.items()) for x, y in zip(la['bonds'], lb['bonds'])]
+            intermediate = max(max(
+                mps._charge_outer_bound(la['bonds'][i], lb['bonds'][i+1], ba[i], bb[i+1], la['physical'][i], la['mod']),
+                mps._charge_outer_bound(lb['bonds'][i], la['bonds'][i+1], bb[i], ba[i+1], la['physical'][i], la['mod']))
+                for i in range(len(dimensions)))
+        peak = max(peak, 16*(sum(env)+4*max(env)+6*intermediate))
+    return peak
+
+
+def _swap_layout(dimensions, chi, order, sector_cuts=None, *, max_bond=None, charge_layout=None):
     """Bound every intermediate rank of the explicit adjacent-swap sequence."""
     n = len(dimensions)
     if any(type(i) is not int for i in order) or sorted(order) != list(range(n)):
         raise ValueError('Supply a complete physical factor permutation.')
     current, dimensions = list(range(n)), list(dimensions)
     bonds = [1]+list(chi)+[1]
-    tensor = lambda: sum(a*d*b for a, d, b in zip(bonds, dimensions, bonds[1:]))
-    largest_tensor, largest_svd, counter_peak, swaps = tensor(), 0, 0, []
+    blocks = [dict(row) for row in charge_layout['bonds']] if charge_layout is not None else None
+    physical = [dict(row) for row in charge_layout['physical']] if charge_layout is not None else None
+    mod = charge_layout['mod'] if charge_layout is not None else ()
+    def tensor(i):
+        if blocks is None:
+            return bonds[i]*dimensions[i]*bonds[i+1]
+        return mps._charge_outer_bound(blocks[i], blocks[i+1], bonds[i], bonds[i+1], physical[i], mod)
+    def layout():
+        return None if blocks is None else {'mod': mod, 'bonds': blocks, 'physical': physical}
+    canonical, parity = _layout_workspace(dimensions, bonds, layout())
+    tensor_sizes = [tensor(i) for i in range(n)]
+    total_tensor = sum(tensor_sizes)
+    largest_tensor, largest_svd, counter_peak, swaps = total_tensor, 0, 0, []
+    positions = list(range(n))
     for destination, source in enumerate(order):
-        position = current.index(source)
+        position = positions[source]
         while position > destination:
             i = position-1
             # After swapping, row=(left bond,new left physical), column=(new
@@ -96,19 +157,59 @@ def _swap_layout(dimensions, chi, order, sector_cuts=None, *, max_bond=None):
                 cut = sector_cuts(tuple(sorted(current[:i]+[current[i+1]])))
                 rank = min(rank, cut['schmidt_rank_upper_bound'])
                 counter_peak = max(counter_peak, cut['estimated_counter_peak_bytes'])
-            # Native SVD workspace depends on matrix shape even at low rank.
-            largest_svd = max(largest_svd, 16*(12*rows*columns+8*min(rows, columns)**2))
+            # Native SVD acts on charge blocks individually. Propagate their
+            # allowed ranks, including roundoff-sized singular directions;
+            # never assume that an input product state's low rank survives.
+            matrix_entries, squared_ranks = rows*columns, min(rows, columns)**2
+            next_blocks = None
+            if blocks is not None:
+                row_blocks = mps._charge_product(blocks[i], physical[i+1], mod)
+                negative = {mps._charge_add((0,)*len(mod), q, mod, -1): count
+                            for q, count in physical[i].items()}
+                column_blocks = mps._charge_product(blocks[i+2], negative, mod)
+                next_blocks = {q: min(value, column_blocks[q]) for q, value in row_blocks.items()
+                               if column_blocks.get(q, 0)}
+                matrix_entries = sum(row_blocks[q]*column_blocks[q] for q in next_blocks)
+                squared_ranks = sum(value*value for value in next_blocks.values())
+                rank = min(rank, sum(next_blocks.values()))
+                if sector_cuts is not None:
+                    allowed = {tuple(b['left_charge']): min(b['left_dimension'], b['right_dimension'])
+                               for b in cut['blocks']}
+                    # Counts use product parity signs; native charge legs use Z2.
+                    allowed = {tuple(v if m == 1 else (1-v)//2 for v, m in zip(q, mod)): v
+                               for q, v in allowed.items()}
+                    next_blocks = {q: min(value, allowed.get(q, 0)) for q, value in next_blocks.items()}
+                    next_blocks = {q: value for q, value in next_blocks.items() if value}
+                    rank = min(rank, sum(next_blocks.values()))
+            largest_svd = max(largest_svd, 16*(12*matrix_entries+8*squared_ranks))
             if max_bond is not None:
                 rank = min(rank, max_bond)
             bonds[i+1] = rank
+            if blocks is not None:
+                blocks[i+1] = {q: min(value, rank) for q, value in next_blocks.items()}
+                physical[i], physical[i+1] = physical[i+1], physical[i]
             current[i], current[i+1] = current[i+1], current[i]
+            positions[current[i]], positions[current[i+1]] = i, i+1
             dimensions[i], dimensions[i+1] = dimensions[i+1], dimensions[i]
-            largest_tensor = max(largest_tensor, tensor())
+            # Only these two site tensors changed. Rescanning the whole chain
+            # after every adjacent swap made planning needlessly quadratic.
+            for site in (i, i+1):
+                size = tensor(site)
+                total_tensor += size-tensor_sizes[site]
+                tensor_sizes[site] = size
+            largest_tensor = max(largest_tensor, total_tensor)
+            # Exactly-zero Schmidt values can trigger native canonicalization
+            # after any swap, not only after the final permutation.
+            local = None if blocks is None else {'mod': mod, 'bonds': blocks[i:i+3], 'physical': physical[i:i+2]}
+            c, p = _layout_workspace(dimensions[i:i+2], bonds[i:i+3], local)
+            canonical, parity = max(canonical, c), max(parity, p)
             swaps.append(i)
             position -= 1
     return {'swaps': swaps, 'bond_bounds': bonds, 'dimensions': dimensions,
             'tensor_bytes': 16*largest_tensor, 'svd_workspace_bytes': largest_svd,
-            'counter_workspace_bytes': counter_peak}
+            'canonical_workspace_bytes': canonical, 'parity_workspace_bytes': parity,
+            'counter_workspace_bytes': counter_peak,
+            'charge_layout': None if blocks is None else {'mod': mod, 'bonds': blocks, 'physical': physical}}
 
 
 def estimate(results, *, orders, superpositions=False):
@@ -121,38 +222,93 @@ def estimate(results, *, orders, superpositions=False):
     model = _validate(results, 1e-8)
     return estimate_layouts([model.spaces[s].dimension for s in model.assignment],
         [list(map(int, r.state.chi)) for r in results], sum(mps.state_bytes(r.state) for r in results),
-        orders=orders, superpositions=superpositions, sector=results[0].diagnostics.get('sector'))
+        orders=orders, superpositions=superpositions, sector=results[0].diagnostics.get('sector'),
+        charge_layouts=[mps.state_charge_layout(r.state) for r in results])
 
 
-def estimate_layouts(dimensions, bonds, resident, *, orders, superpositions=False, sector=None):
+def estimate_layouts(dimensions, bonds, resident, *, orders, superpositions=False, sector=None, charge_layouts=None):
     """The same native contraction estimate, from retained metadata before loading."""
     if not bonds or any(len(row) != len(dimensions)-1 for row in bonds):
         raise ValueError('Finite MPS layouts require one bond between adjacent sites.')
     if not orders:
         orders = [list(range(len(dimensions)))]
+    if any(type(i) is not int for order in orders for i in order):
+        raise ValueError('Supply a complete physical factor permutation.')
     cuts = _sector_cuts(dimensions, sector)
-    plans = [[_swap_layout(dimensions, row, order, cuts) for row in bonds] for order in orders]
-    workspace, prepared = 0, 0
+    charge_layouts = charge_layouts if charge_layouts is not None else [None]*len(bonds)
+    if len(charge_layouts) != len(bonds):
+        raise ValueError('One native charge layout is required per retained MPS.')
+    identity = tuple(range(len(dimensions)))
+    original = [_swap_layout(dimensions, row, list(range(len(dimensions))), charge_layout=layout)
+                for row, layout in zip(bonds, charge_layouts)]
+    # Different regions, notably every chain prefix, can require the same
+    # permutation. Their memory maximum is identical; plan it only once.
+    plans = [original if order == identity else
+             [_swap_layout(dimensions, row, order, cuts, charge_layout=layout)
+              for row, layout in zip(bonds, charge_layouts)]
+             for order in dict.fromkeys(tuple(order) for order in orders)]
+    source_copy = sum(p['tensor_bytes'] for p in original)
+    workspace, prepared, peak, recycled = 0, 0, 0, 0
     q = len(bonds)
     for rows in plans:
         saved = sum(p['tensor_bytes'] for p in rows)
         prepared = max(prepared, saved)
-        workspace = max(workspace, max(max(p['svd_workspace_bytes'], p['counter_workspace_bytes']) for p in rows))
-        # Canonicalization and native environments. Bound dense charge blocks.
-        workspace = max(workspace, 8*saved)
+        recycled = max(recycled, max((p['tensor_bytes'] for p in rows if p['swaps']), default=0))
+        local = max(max(p['svd_workspace_bytes'], p['counter_workspace_bytes'],
+                        p['canonical_workspace_bytes']) for p in rows)
+        ordered_dimensions = rows[0]['dimensions']
+        # Ordinary region entropy reads Schmidt values after canonicalization;
+        # it does not form candidate-pair overlap environments.
+        overlap = _overlap_workspace(ordered_dimensions, rows) if superpositions else 0
+        # Region entropies retain the original canonical source and only the
+        # current rearranged copy; MES retains one rearranged copy per candidate.
+        preparation = saved+local+(0 if superpositions else source_copy)
+        contraction = saved+overlap
+        initial_parity = max(p['parity_workspace_bytes'] for p in original)
+        stage = max(preparation, contraction, initial_parity)
+        workspace = max(workspace, local, overlap, initial_parity)
         if superpositions:
             combined_bonds = [1]+[sum(p['bond_bounds'][i] for p in rows)
                                   for i in range(1, len(dimensions))]+[1]
-            ordered_dimensions = rows[0]['dimensions']
-            combined = 16*sum(a*d*b for a, d, b in zip(combined_bonds, ordered_dimensions, combined_bonds[1:]))
-            workspace = max(workspace, 12*combined,
-                            16*16*max(combined_bonds)**2*max(ordered_dimensions)**2)
-        workspace = max(workspace, 16*(8*q*q*max(max(p['bond_bounds']) for p in rows)**2+8*q**4))
-    base = mps.RUNTIME_ALLOWANCE_BYTES+resident+2*prepared+workspace
+            combined_layout = None
+            if all(p['charge_layout'] is not None for p in rows):
+                first = rows[0]['charge_layout']
+                summed = [dict(first['bonds'][0])]
+                for i in range(1, len(dimensions)):
+                    block = {}
+                    for row in rows:
+                        for charge, value in row['charge_layout']['bonds'][i].items():
+                            block[charge] = block.get(charge, 0)+value
+                    summed.append(block)
+                summed.append(dict(first['bonds'][-1]))
+                combined_layout = {'mod': first['mod'], 'bonds': summed, 'physical': first['physical']}
+            combined = _swap_layout(ordered_dimensions, combined_bonds[1:-1],
+                list(range(len(dimensions))), charge_layout=combined_layout)
+            recycled = max(recycled, combined['tensor_bytes'])
+            # Native add retains its previous sum, assembled Bs and the new
+            # MPS's deep copy during canonicalization. These are three chains,
+            # not twelve. Parity inspection follows the completed addition.
+            addition = max(3*combined['tensor_bytes']+combined['canonical_workspace_bytes'],
+                           combined['tensor_bytes']+combined['parity_workspace_bytes'])
+            # Purity construction really stores dense q-by-q cut matrices.
+            # The cut need not have the largest bond; using that cut's maximum
+            # over the chain covers any region selected by this layout API.
+            total_bond = max(sum(p['bond_bounds'][i] for p in rows) for i in range(len(dimensions)+1))
+            matrices = 16*(2*total_bond**2+4*max(max(p['bond_bounds']) for p in rows)**2+8*q**4)
+            stage = max(stage, saved+max(addition+128*q**4, matrices+overlap))
+            workspace = max(workspace, addition, matrices+overlap)
+        peak = max(peak, stage)
+    # Native/allocator pages can remain resident across changing block shapes.
+    # Large retained-state traces require room for one recycled working-chain
+    # footprint, in addition to the shared 25% margin. Count it once across all
+    # sequential regions/candidates, not as live states or once per swap.
+    base = mps.RUNTIME_ALLOWANCE_BYTES+resident+peak+recycled
     return {'estimated_peak_bytes': (5*base+3)//4, 'retained_state_bytes': resident,
             'prepared_state_bytes_upper': prepared, 'workspace_bytes_upper': workspace,
+            'recycled_workspace_allowance_bytes': recycled,
             'scalar_dtype_bound': 'complex128',
-            'scope': 'Native exact finite MPS rearrangement, overlap environments and optional uncompressed sums; selected-sector Schmidt rank bounds when cheap, unrestricted bounds otherwise, dense workspace and allocator margin, not an RSS guarantee.'}
+            'charge_blocks_counted': all(layout is not None for layout in charge_layouts),
+            'scope': 'Peak of sequential native preparation, contractions and optional uncompressed sums; explicit live MPS copies, local QR/SVD, charge-block environments and dense parity/purity arrays. Complex-double upper bound and allocator margin, not an RSS guarantee.'}
 
 
 def _allocation(results, orders, memory_bytes, *, superpositions=False):
@@ -293,6 +449,7 @@ def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None
                      **({} if applicable else {'schmidt_diagnostic': data}),
                      'normalization_correction': normalization, 'rearrangement': movement,
                      'spectrum_scope': 'native Schmidt values; omitted ambient eigenvalues are zero'})
+        del state  # Release this region before preparing the next one.
     return {'status': 'computed', 'regions': rows, 'resource_estimate': cost,
             'parity': physical_parity,
             'parity_criterion': 'minority-sector amplitude <= state tolerance; no source projection',
@@ -471,6 +628,9 @@ class PurityFunctional(topo.PurityFunctional):
                 checked = parity(result, tolerance=tolerance, factor_order=order)
                 if checked['status'] == 'mixed' or checked['value'] != parities[0]['value']:
                     raise ReferenceUnavailable('MPS MES requires resolved common physical total parity after candidate orthonormalization.')
+                # The orthonormal-column check is finished before retaining
+                # dense pair-cut matrices; do not keep its enlarged sum alive.
+                del state, result
             for i, j in itertools.product(range(q), repeat=2):
                 env = MPSEnvironment(self.states[j], self.states[i])
                 left[j, i] = env.get_LP(self.cut, store=False).transpose(['vR*', 'vR']).to_ndarray()
@@ -551,10 +711,12 @@ def action_estimate(results, operations, *, permutation_max_bond=None):
     model = _validate(results, 1e-8)
     return action_estimate_layouts(model, [list(map(int, r.state.chi)) for r in results],
         sum(mps.state_bytes(r.state) for r in results), operations,
-        sector=results[0].diagnostics.get('sector'), permutation_max_bond=permutation_max_bond)
+        sector=results[0].diagnostics.get('sector'), permutation_max_bond=permutation_max_bond,
+        charge_layouts=[mps.state_charge_layout(r.state) for r in results])
 
 
-def action_estimate_layouts(model, bonds, resident, operations, *, sector=None, permutation_max_bond=None):
+def action_estimate_layouts(model, bonds, resident, operations, *, sector=None, permutation_max_bond=None,
+                            charge_layouts=None):
     """Plan the same circuit from physical dimensions and saved native bonds."""
     if not operations:
         raise ValueError('Supply a nonempty physical circuit.')
@@ -563,8 +725,16 @@ def action_estimate_layouts(model, bonds, resident, operations, *, sector=None, 
     dimensions = [model.spaces[s].dimension for s in model.assignment]
     cuts = _sector_cuts(dimensions, sector)
     bounds = [[1]+list(row)+[1] for row in bonds]
-    tensor_peak = resident
-    workspace = gate_storage = 0
+    layouts = list(charge_layouts) if charge_layouts is not None else [None]*len(bonds)
+    if len(layouts) != len(bonds):
+        raise ValueError('One native charge layout is required per retained MPS.')
+    original = [_swap_layout(dimensions, row, list(range(len(dimensions))), charge_layout=layout)
+                for row, layout in zip(bonds, layouts)]
+    source_copy = sum(p['tensor_bytes'] for p in original)
+    tensor_peak = source_copy
+    recycled = 0
+    workspace = max(p['canonical_workspace_bytes'] for p in original)
+    gate_storage = 0
     for step in operations:
         if set(step) == {'factor_permutation'}:
             order = step['factor_permutation']
@@ -575,9 +745,15 @@ def action_estimate_layouts(model, bonds, resident, operations, *, sector=None, 
                               for c in sector['charges'] for i, j in enumerate(order)):
                 raise ReferenceUnavailable('This native MPS action requires invariant charge tables; cross-sector transport is not implemented.')
             for j, row in enumerate(bounds):
-                planned = _swap_layout(dimensions, row[1:-1], order, cuts, max_bond=permutation_max_bond)
+                planned = _swap_layout(dimensions, row[1:-1], order, cuts, max_bond=permutation_max_bond,
+                                       charge_layout=layouts[j])
+                layouts[j] = planned['charge_layout']
                 bounds[j] = planned['bond_bounds']
-                workspace = max(workspace, planned['svd_workspace_bytes'], planned['counter_workspace_bytes'])
+                # _prepare copies the current image before replacing it. The
+                # caller still owns the previous image until this call returns.
+                workspace = max(workspace, planned['tensor_bytes']+max(planned['svd_workspace_bytes'],
+                    planned['canonical_workspace_bytes'], planned['counter_workspace_bytes']))
+                recycled = max(recycled, planned['tensor_bytes'])
                 tensor_peak = max(tensor_peak, len(bonds)*planned['tensor_bytes'])
         elif set(step) == {'factor_indices', 'matrix'}:
             support = step['factor_indices']
@@ -590,6 +766,9 @@ def action_estimate_layouts(model, bonds, resident, operations, *, sector=None, 
             matrix = double_array(step['matrix'], 'MPS physical gate')
             if matrix.shape != (d, d) or not np.all(np.isfinite(matrix)):
                 raise ValueError('Gate dimensions must match physical support.')
+            # A general supported gate changes block populations. Its next
+            # contractions use the allowed-rank bound, not the input sparsity.
+            layouts = [None]*len(bonds)
             gate_storage += matrix.nbytes
             workspace = max(workspace, 8*matrix.nbytes)
             for row in bounds:
@@ -603,15 +782,20 @@ def action_estimate_layouts(model, bonds, resident, operations, *, sector=None, 
                         workspace = max(workspace, cut['estimated_counter_peak_bytes'])
         else:
             raise ValueError('Use a physical permutation or one explicit local unitary gate.')
-        tensors = 16*sum(sum(x*d*y for x, d, y in zip(row, dimensions, row[1:])) for row in bounds)
-        tensor_peak = max(tensor_peak, tensors)
-    workspace = max(workspace, 12*tensor_peak)
-    base = mps.RUNTIME_ALLOWANCE_BYTES+resident+3*tensor_peak+workspace+gate_storage
+        final = [_swap_layout(dimensions, row[1:-1], list(range(len(dimensions))), charge_layout=layout)
+                 for row, layout in zip(bounds, layouts)]
+        tensor_peak = max(tensor_peak, sum(p['tensor_bytes'] for p in final))
+        if 'factor_indices' in step:
+            recycled = max(recycled, max(p['tensor_bytes'] for p in final))
+        workspace = max(workspace, max(p['canonical_workspace_bytes'] for p in final))
+    workspace = max(workspace, _overlap_workspace(dimensions, original+final))
+    base = mps.RUNTIME_ALLOWANCE_BYTES+resident+source_copy+tensor_peak+workspace+gate_storage+recycled
     return {'estimated_peak_bytes': (5*base+3)//4, 'retained_state_bytes': resident,
             'prepared_state_bytes_upper': tensor_peak, 'workspace_bytes_upper': workspace,
+            'recycled_workspace_allowance_bytes': recycled,
             'gate_bytes': gate_storage, 'scalar_dtype_bound': 'complex128',
             'permutation_max_bond': permutation_max_bond,
-            'scope': 'Whole native finite MPS circuit with intermediate rank bounds, original resident states and full pre-truncation SVD workspace; only an explicitly selected permutation bond cap changes ranks; empirical runtime/allocator margin.'}
+            'scope': 'Whole native finite MPS circuit: original states, canonical sources, retained images, one in-progress image copy and local workspace; full pre-truncation SVD and charge-block overlap environments. Complex-double upper bound and allocator margin.'}
 
 
 def _physical_action(result, operations, tolerance, observer, permutation_max_bond=None):

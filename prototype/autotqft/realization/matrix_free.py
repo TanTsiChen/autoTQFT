@@ -10,7 +10,7 @@ Optional CSR assembly consumes exactly these compiled products.
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
-from itertools import product
+from itertools import chain, product
 import math
 import os
 import time
@@ -210,18 +210,22 @@ def _product_norm_squared(terms, dimensions, memory_bytes, observer, phase, memo
     # Linear dependencies between product strings can defeat direct matching.
     # Tr(D†D)/dimension checks their sum without constructing the full operator.
     # Local overlaps are cached; no R-by-R Gram matrix is allocated.
-    rows, overlaps = list(terms.items()), {}
+    rows = [(dict(key), coefficient) for key, coefficient in terms.items()]
+    local_dimensions = {dimensions[axis] for factors, _ in rows for axis in factors}
+    identities = {d: sp.ImmutableMatrix(sp.eye(d)) for d in local_dimensions}
+    overlaps = {}
     total = len(rows) * (len(rows) + 1) // 2
     _emit(observer, phase + "_gram_start", total=total)
     value, completed = sp.Integer(0), 0
-    for i, (left, a) in enumerate(rows):
-        lm = dict(left)
+    for i, (lm, a) in enumerate(rows):
         for j in range(i + 1):
-            right, b = rows[j]
-            rm, inner = dict(right), sp.Integer(1)
-            for axis in sorted(set(lm) | set(rm)):
-                x = lm.get(axis, sp.ImmutableMatrix(sp.eye(dimensions[axis])))
-                y = rm.get(axis, sp.ImmutableMatrix(sp.eye(dimensions[axis])))
+            rm, b = rows[j]
+            inner = sp.Integer(1)
+            # Scalar local overlaps commute. Visit the support union once,
+            # without sorting it or rebuilding identities for every pair.
+            for axis in chain(lm, (axis for axis in rm if axis not in lm)):
+                x = lm.get(axis, identities[dimensions[axis]])
+                y = rm.get(axis, identities[dimensions[axis]])
                 key = x, y
                 if key not in overlaps:
                     overlaps[key] = sp.simplify(sum(sp.conjugate(u) * v for u, v in zip(x, y)) / x.rows)
@@ -600,8 +604,8 @@ class ProductOperator(LinearOperator):
         dimension = self.shape[0] if dimension is None else dimension
         if type(dimension) is not int or not 1 <= dimension <= self.shape[0]:
             raise ValueError('Sparse assembly requires a nonempty physical subspace dimension.')
-        transitions = 0
-        for _, factors, _ in self.terms:
+        transitions, other_entries, permutations = 0, 0, set()
+        for _, factors, monomial in self.terms:
             # A tensor product's total nonzeros are known from its local
             # factors, including identity axes. A restricted block is bounded
             # both by that full count and by its selected-row fanout. No full
@@ -611,7 +615,16 @@ class ProductOperator(LinearOperator):
                 int(np.count_nonzero(matrix)) for _, matrix in factors)
             row_fanout = math.prod(int(np.max(np.count_nonzero(matrix, axis=1)))
                                   for _, matrix in factors)
-            transitions += min(total, dimension*row_fanout)
+            entries = min(total, dimension*row_fanout)
+            transitions += entries
+            if monomial is None:
+                other_entries += entries
+            else:
+                # Signs/diagonal weights do not create distinct CSR positions.
+                # Terms with the same physical gather coalesce during tocsr().
+                # No cancellation of amplitudes is assumed.
+                permutations.add(tuple((axis, tuple(map(int, columns))) for axis, columns, _ in monomial
+                                       if not np.array_equal(columns, np.arange(len(columns)))))
         counted = None
         if sector is not None:
             from autotqft.realization import conserved_sectors
@@ -621,8 +634,11 @@ class ProductOperator(LinearOperator):
             transitions = min(transitions, counted['transition_entries_upper_bound'])
         tables_bytes = sum(24*matrix.shape[0]*int(np.max(np.count_nonzero(matrix, axis=1)))
                            for _, factors, _ in self.terms for _, matrix in factors)
+        unique = min(dimension*dimension, transitions, dimension*len(permutations)+other_entries)
         result = {'dimension': dimension, 'transition_entries_upper_bound': transitions,
-                'matrix_bytes_upper_bound': 24*min(dimension*dimension, transitions)+8*(dimension+1),
+                'matrix_entries_upper_bound': unique,
+                'matrix_bytes_upper_bound': (self.dtype.itemsize+8)*unique+8*(dimension+1),
+                'assembly_matrix_bytes_upper_bound': 24*unique+8*(dimension+1),
                 'estimated_peak_bytes': 128*2**20 + self.local_matrix_bytes + tables_bytes + 96*dimension + 96*transitions}
         if counted is not None:
             result['sector_transition_count'] = counted
@@ -861,7 +877,7 @@ class Hamiltonian(ProductOperator):
         # COO accumulation can round conjugate entries differently. A checked
         # Hermitian representation may need an adjoint, difference and paired
         # sum while the original matrix remains live.
-        result['hermitian_pairing_workspace_bytes'] = 4*result['matrix_bytes_upper_bound']
+        result['hermitian_pairing_workspace_bytes'] = 4*result['assembly_matrix_bytes_upper_bound']
         # sparse_matrix() returns from ProductOperator before starting these
         # checks: its COO lists, concatenations and row scratch are no longer
         # live. Maximize the two phase peaks. The complete-path planner keeps
@@ -869,7 +885,7 @@ class Hamiltonian(ProductOperator):
         # this is a planning estimate, not a guarantee that freed pages leave RSS.
         result['coo_assembly_peak_bytes'] = result['estimated_peak_bytes']
         result['hermitian_check_peak_bytes'] = (128*2**20 + self.local_matrix_bytes +
-            result['matrix_bytes_upper_bound'] + result['hermitian_pairing_workspace_bytes'])
+            result['assembly_matrix_bytes_upper_bound'] + result['hermitian_pairing_workspace_bytes'])
         result['estimated_peak_bytes'] = max(result['coo_assembly_peak_bytes'],
                                              result['hermitian_check_peak_bytes'])
         return result

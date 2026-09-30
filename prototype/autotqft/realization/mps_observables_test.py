@@ -49,6 +49,69 @@ def values(record):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSObservableControls(unittest.TestCase):
+    def test_regional_workspace_is_local_and_regions_run_sequentially(self):
+        plans = []
+        for n in (24, 72):
+            bonds = [min(64, 2**i, 2**(n-i)) for i in range(1, n)]
+            identity = list(range(n))
+            layout = measured._swap_layout([2]*n, bonds, identity)
+            plans.append(layout)
+            resident = layout['tensor_bytes']
+            one = measured.estimate_layouts([2]*n, [bonds], resident, orders=[identity])
+            repeated = measured.estimate_layouts([2]*n, [bonds], resident, orders=[identity]*7)
+            self.assertEqual(one, repeated)
+        self.assertEqual(plans[0]['canonical_workspace_bytes'], plans[1]['canonical_workspace_bytes'])
+        self.assertGreater(plans[1]['tensor_bytes'], 3*plans[0]['tensor_bytes'])
+
+    def test_charge_prefix_planning_work_does_not_repeat_for_each_cut(self):
+        for n in (16, 128):
+            total = n//2
+            blocks = [{(q,): 1 for q in range(max(0, total-(n-i)), min(i, total)+1)}
+                      for i in range(n+1)]
+            layout = {'mod': (1,), 'bonds': blocks, 'physical': [{(0,): 1, (1,): 1}]*n}
+            bonds = [[len(row) for row in blocks[1:-1]]]
+            identity = list(range(n))
+            with patch.object(mps, '_charge_outer_bound', wraps=mps._charge_outer_bound) as counter:
+                one = measured.estimate_layouts([2]*n, bonds, 100000, orders=[identity],
+                                               charge_layouts=[layout])
+                one_count = counter.call_count
+                counter.reset_mock()
+                all_cuts = measured.estimate_layouts([2]*n, bonds, 100000, orders=[identity]*(n-1),
+                                                    charge_layouts=[layout])
+                self.assertLessEqual(counter.call_count, one_count)
+            self.assertEqual(one, all_cuts)
+        with self.assertRaises(ValueError):
+            measured.estimate_layouts([2]*3, [[2, 2]], 1000, orders=[[0, True, 2]])
+
+    def test_native_decompositions_fit_planned_local_workspace(self):
+        from tenpy.linalg import np_conserved as npc
+        rng = np.random.default_rng(719)
+        columns = rng.normal(size=(256, 2))+1j*rng.normal(size=(256, 2))
+        columns = np.linalg.qr(columns)[0]
+        results = from_columns(document('spin_half', n=8), columns)
+        order = [0, 3, 5, 7, 1, 2, 4, 6]
+        plan = measured._swap_plan(results[0].state, order)
+        workspace = max(plan['canonical_workspace_bytes'], plan['svd_workspace_bytes'])
+        seen = []
+        def traced(fn):
+            def call(matrix, *args, **kwargs):
+                output = fn(matrix, *args, **kwargs)
+                # Actual native input and all returned factors, including
+                # physical charge-block arrays; no dense physical-ket estimate.
+                size = int(matrix.size)*matrix.dtype.itemsize
+                size += sum(int(x.size)*x.dtype.itemsize for x in output if hasattr(x, 'size'))
+                seen.append(size)
+                self.assertLessEqual(size, workspace)
+                return output
+            return call
+        with patch.object(npc, 'svd', traced(npc.svd)), patch.object(npc, 'qr', traced(npc.qr)):
+            state, _ = measured._prepare(results[0], order)
+        self.assertTrue(seen)
+        expected = obs.unitary_action(results[0].model, columns[:, :1],
+                                     [{'factor_permutation': order}], memory_bytes=MEMORY)
+        np.testing.assert_allclose(ket(state), expected[:, 0], atol=3e-12)
+        self.assertLessEqual(sum(int(b.size)*b.dtype.itemsize for b in state._B), plan['tensor_bytes'])
+
     def test_nonorthogonal_candidate_correlations_preserve_inherited_roundoff(self):
         from copy import deepcopy
         from autotqft.realization.mps_test import MPSControls

@@ -109,6 +109,60 @@ memory peaks do not. Reasonable spare capacity covers uncertainty. A close
 prediction of peak RSS is useful, not required; neither exact bounds nor
 same-size calibration are prerequisites for computation.
 
+Use the representation selected by the scientific request: ED sector dimension
+and real/complex arithmetic, or the native MPS/MPO charge blocks. Unknown future
+DMRG bond populations require bounds from physical sector dimensions and the
+requested bond cap; a sparse initial product state is not a future saving
+factor. Retained-state measurements instead use the saved block shapes and
+site operators, read from metadata before deserialization. Dense intermediates
+still count where the native algorithm actually creates them.
+
+An ED estimate continues to cover the configured maximum low-energy window and
+standard robust recovery. Destroyed solver bases and released assembly arrays
+do not accumulate as live data across successive calls. Native allocators may
+retain pages, so count an explicit shared allowance rather than assuming that
+logical deallocation immediately reduces RSS. Measure representative larger
+requests when correcting these allowances; do not require a new calibration
+for each production size. These formulas remain one estimate per submitted
+job, without per-window, per-sweep or per-contraction renegotiation. The
+[native memory audit](../reports/numerical-memory-lifetimes-2026-09-30.md)
+records the implemented scope and its finite validation evidence.
+
+Planning follows the selected operation. Measuring retained ED states or an
+MPS estimates loading and the requested measurement from actual saved shapes;
+it does not run the completed solve's estimator and then subtract that cost.
+After a DMRG job finishes, additional sweeps or a larger bond cap use an
+ordinary continuation job with the previous MPS as its initial state. Estimate
+that continuation's initialization, environments and new solve parameters,
+including concurrently retained source/working states. At fixed bond bounds,
+more sweeps chiefly increase time and retained statistics, not the principal
+tensor/workspace footprint. A running job's already configured sweep and bond
+schedule stays covered by its original estimate; no per-sweep admission is
+introduced.
+
+Stage-based release means retiring a completed stage's reservation, not
+continually estimating memory from RSS, current bond populations or intermediate
+state counts. Plan the stage requirements before execution. A reduction can
+only follow a stage that has finished permanently within that job and whose
+temporary storage is no longer needed; retain shared states and allocator
+headroom, and cover the maximum of the remaining stage requirements. Do not
+subtract sequential stage peaks from one another. An ED window return or a
+DMRG sweep return is not such a boundary while expansion, recovery or further
+sweeps remain possible. The current C implementation releases reservations on
+job completion, with solves and retained-state measurements submitted as
+separate jobs; it does not yet reduce reservations between stages inside a
+running job. No live per-step re-estimation mechanism is implied by this rule.
+
+Qualify the estimator's own elapsed time as well as its memory prediction.
+Use representative small and larger dimensions/bonds, separating metadata I/O,
+necessary Hamiltonian/MPO compilation, estimation and numerical execution.
+Reuse counts within a planning call, plan repeated physical orders once, and
+do not traverse state amplitudes or change their gauge to count storage.
+Cheap metadata formulas do not warrant their own thread pool; parallel
+estimation requires measured benefit after removing redundant work and
+respecting data dependencies. These development controls are not a required
+benchmark of every future production size.
+
 Heavy work such as ED/DMRG uses this complete-task estimate at the existing
 execution boundary. Ordinary correlation and structure-factor postprocessing
 is lightweight work within the calculation: execute it directly without a

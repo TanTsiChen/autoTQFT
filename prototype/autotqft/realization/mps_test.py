@@ -175,7 +175,8 @@ class MPSControls(unittest.TestCase):
                      patch.object(MPO, 'expectation_value', side_effect=AssertionError('No planning contraction')), \
                      patch.object(MPS, 'overlap', side_effect=AssertionError('No planning contraction')):
                     planned = mps.energy_variance_estimate(doc, bonds=list(map(int, result.state.chi)),
-                        resident=mps.state_bytes(result.state), dtype=result.state.dtype, memory_bytes=MEMORY)
+                        resident=mps.state_bytes(result.state), dtype=result.state.dtype, memory_bytes=MEMORY,
+                        sector=result.diagnostics.get('sector'), charge_layout=mps.state_charge_layout(result.state))
                 events = []
                 measured = mps.energy_variance(result, memory_bytes=MEMORY, observer=events.append)
                 self.assertEqual(planned, measured['resource_estimate'])
@@ -461,6 +462,109 @@ class MPSControls(unittest.TestCase):
             result.save(path)
             self.assertEqual(mps.load_result(path).diagnostics['krylov_reconstruction_norms'], [.875676])
 
+    def test_sparse_charge_count_bounds_all_allowed_populations(self):
+        for mod, keys in (((1,), [(-1,), (0,), (2,)]),
+                          ((2,), [(0,), (1,)]),
+                          ((1, 2), [(0, 0), (1, 0), (1, 1)])):
+            left = dict(zip(keys, range(1, len(keys)+1)))
+            right = {q: 2 for q in keys}
+            kernel = {}
+            for a, b in itertools.product(keys, repeat=2):
+                q = tuple(y-x if m == 1 else (y-x) % m for x, y, m in zip(a, b, mod))
+                kernel[q] = 1+sum(abs(v) for v in q)
+            # Compare against independent enumeration of every small feasible
+            # virtual population, including fixed populations and empty sums.
+            for lt, rt in itertools.product((0, 2, sum(left.values())), (0, 2, sum(right.values()))):
+                expected = 0
+                for a in itertools.product(*(range(v+1) for v in left.values())):
+                    if sum(a) > lt:
+                        continue
+                    for b in itertools.product(*(range(v+1) for v in right.values())):
+                        if sum(b) > rt:
+                            continue
+                        value = sum(x*y*kernel.get(tuple(v-u if m == 1 else (v-u) % m
+                            for u, v, m in zip(qa, qb, mod)), 0)
+                            for (qa, x), (qb, y) in itertools.product(zip(left, a), zip(right, b)))
+                        expected = max(expected, value)
+                bound = mps._charge_outer_bound(left, right, lt, rt, kernel, mod)
+                self.assertGreaterEqual(bound, expected)
+                if lt == sum(left.values()) and rt == sum(right.values()):
+                    self.assertEqual(bound, expected)
+
+    def test_charge_workspace_bounds_cover_native_sweeps_and_swaps(self):
+        from tenpy.algorithms.mps_common import TwoSiteH, Sweep
+        from tenpy.linalg import np_conserved as npc
+        from autotqft.realization import mps_observables as native
+        doc = document('spinless_fermion', n=8, complex_action=True)
+        number = {'kind': 'sum', 'local_values': [[0, 1]]*8}
+        parity = {'kind': 'product', 'local_values': [[1, -1]]*8}
+        sectors = ({'charges': [number], 'label': [1]},
+                   {'charges': [number], 'label': [4]},
+                   {'charges': [parity], 'label': [1]},
+                   {'charges': [number, parity], 'label': [4, 1]})
+        for sector, combine, mixer in itertools.product(sectors, (False, True), (False, True)):
+            with self.subTest(sector=sector['label'], combine=combine, mixer=mixer):
+                options = {**OPTIONS, 'trunc_params': {'chi_max': 16}, 'max_sweeps': 3,
+                           'N_sweeps_check': 1, 'max_N_for_ED': 4, 'combine': combine, 'mixer': mixer}
+                plan = mps.storage_estimate(doc, options=options, memory_bytes=MEMORY, sector=sector)
+                self.assertEqual(plan['charge_blocks_counted'], not mixer)
+                action, update, contract = TwoSiteH.matvec, Sweep.update_env, npc.tensordot
+                actual = []
+                def matvec(effective, theta):
+                    if effective.combine:
+                        stored = sum(int(t.size)*t.dtype.itemsize for t in (effective.LHeff, effective.RHeff))
+                        self.assertLessEqual(stored, plan['local_workspaces'][effective.i0]['effective_action_bytes'])
+                    def contraction(*args, **kwargs):
+                        value = contract(*args, **kwargs)
+                        self.assertLessEqual(int(value.size)*value.dtype.itemsize,
+                            plan['local_workspaces'][effective.i0]['contraction_intermediate_bytes'])
+                        actual.append(int(value.size))
+                        return value
+                    with patch.object(npc, 'tensordot', side_effect=contraction):
+                        return action(effective, theta)
+                def update_env(engine, **kwargs):
+                    answer = update(engine, **kwargs)
+                    env = engine.env
+                    stored = sum(int(env.cache[k].size)*env.cache[k].dtype.itemsize
+                                 for k in env._LP_keys+env._RP_keys if k in env.cache)
+                    self.assertLessEqual(stored, plan['environment_bytes_upper_bound'])
+                    tensors = sum(int(b.size)*b.dtype.itemsize for b in engine.psi._B)
+                    self.assertLessEqual(tensors, plan['mps_bytes_upper_bound'])
+                    return answer
+                with patch.object(TwoSiteH, 'matvec', matvec), patch.object(Sweep, 'update_env', update_env):
+                    result = mps.solve(doc, options=options, memory_bytes=MEMORY, sector=sector)
+                self.assertTrue(actual)
+                order = [1, 3, 5, 7, 0, 2, 4, 6]
+                layout = mps.state_charge_layout(result.state)
+                planned = native._swap_layout([2]*8, result.state.chi, order,
+                    native._sector_cuts([2]*8, sector), charge_layout=layout)
+                state, _ = native._prepare(result, order)
+                self.assertLessEqual(sum(int(b.size)*b.dtype.itemsize for b in state._B), planned['tensor_bytes'])
+                self.assertTrue(all(a <= b for a, b in zip(state.chi, planned['bond_bounds'][1:-1])))
+
+    def test_retained_planning_reads_blocks_without_tensor_payloads(self):
+        import h5py
+        doc = document('spinless_fermion', n=6, complex_action=True)
+        sector = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*6}], 'label': [3]}
+        result = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, sector=sector)
+        result.state.convert_form('A')
+        with patch.object(result.state, '_scale_axis_B', side_effect=AssertionError('No gauge conversion in planning')):
+            resident = mps.state_bytes(result.state)
+            layout = mps.state_charge_layout(result.state)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'state.h5'
+            result.save(path)
+            getitem = h5py.Dataset.__getitem__
+            def metadata_only(dataset, selection, **kwargs):
+                if '/blocks/' in dataset.name:
+                    raise AssertionError('Planning must not read tensor amplitudes')
+                return getitem(dataset, selection, **kwargs)
+            with patch.object(h5py.Dataset, '__getitem__', metadata_only), \
+                 patch('tenpy.tools.hdf5_io.load_from_hdf5', side_effect=AssertionError('Native load')):
+                planned = mps.retained_storage(path)
+            self.assertGreaterEqual(planned['retained_bytes'], resident)
+            self.assertEqual(planned['charge_layout'], layout)
+
     def test_cost_plans_native_cache_and_optional_dense_workspaces(self):
         doc = document('spin_half', n=12)
         options = dict(OPTIONS, diag_method='lanczos')
@@ -472,6 +576,10 @@ class MPSControls(unittest.TestCase):
             reduced_cache = mps.storage_estimate(doc, options={**options,
                 'lanczos_params': {'N_max': 80, 'N_cache': 4}}, memory_bytes=MEMORY)
             dense_plan = mps.storage_estimate(doc, options={**options, 'diag_method': 'ED_block'}, memory_bytes=MEMORY)
+            more_sweeps = mps.storage_estimate(doc, options={**options, 'max_sweeps': 64}, memory_bytes=MEMORY)
+        for field in ('mps_bytes_upper_bound', 'environment_bytes_upper_bound', 'local_solve_peak_bytes'):
+            self.assertEqual(more_sweeps[field], base[field])
+        self.assertGreater(more_sweeps['native_statistics_bytes'], base['native_statistics_bytes'])
         self.assertEqual(base['bond_dimensions_upper_bound'][0], 1)
         self.assertEqual(base['bond_dimensions_upper_bound'][-1], 1)
         self.assertEqual(base['lanczos_cached_vectors'], 20)
@@ -828,12 +936,12 @@ class MPSControls(unittest.TestCase):
                               for block in native.get_op(name)._data)
                 getitem = h5py.Dataset.__getitem__
                 def names_only(dataset, selection, **kwargs):
-                    if dataset.dtype.kind not in 'OSU':
+                    if '/blocks/' in dataset.name:
                         raise AssertionError('Preflight read a numeric tensor payload')
                     return getitem(dataset, selection, **kwargs)
                 with patch.object(h5py.Dataset, '__getitem__', names_only), \
                         patch('tenpy.tools.hdf5_io.load_from_hdf5', side_effect=AssertionError('Native load')):
-                    estimate = mps.retained_site_operator_bytes(path)
+                    estimate = mps.retained_storage(path)['site_operator_bytes']
                 self.assertGreaterEqual(estimate, payload)
                 reopened = mps.load_result(path)
                 np.testing.assert_array_equal(ket(reopened.state), ket(state))
@@ -856,7 +964,7 @@ class MPSControls(unittest.TestCase):
                 hdf5_io.save_to_hdf5(handle, {'document': result.model.document,
                     'state': result.state, 'energy': result.energy, 'diagnostics': result.diagnostics})
             reopened = mps.load_result(legacy)
-            self.assertGreater(mps.retained_site_operator_bytes(legacy), 0)
+            self.assertGreater(mps.retained_storage(legacy)['site_operator_bytes'], 0)
             self.assertEqual(json.loads(json.dumps(reopened.summary())),
                              json.loads(json.dumps(result.summary())))
             np.testing.assert_array_equal(ket(reopened.state), original)
@@ -872,8 +980,8 @@ class MPSControls(unittest.TestCase):
             path = Path(tmp)/'long.h5'
             events = []
             result.save(path, observer=events.append)
-            self.assertEqual(mps.retained_site_operator_bytes(path),
-                             mps.retained_site_operator_bytes(legacy))
+            self.assertEqual(mps.retained_storage(path)['site_operator_bytes'],
+                             mps.retained_storage(legacy)['site_operator_bytes'])
             with patch('tenpy.algorithms.dmrg.TwoSiteDMRGEngine', side_effect=AssertionError('no solve')):
                 reopened = mps.load_result(path)
             self.assertEqual(json.loads(json.dumps(reopened.summary())), expected)

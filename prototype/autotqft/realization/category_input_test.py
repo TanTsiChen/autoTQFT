@@ -288,7 +288,7 @@ class RepresentationInputTest(unittest.TestCase):
         brief = self.parent / "brief.md"
         brief.write_text("Inspect original group/module data without assuming a physical symmetry.\n")
         task = self.parent / "lattice-task"
-        with patch.object(representations, "dihedral",
+        with patch.object(representations, "group_representation",
                           side_effect=AssertionError("reconstructed recorded modules")), \
                 patch.object(DIHEDRAL, "construct", side_effect=AssertionError("reconstructed category")), \
                 patch.object(subprocess, "Popen", side_effect=AssertionError("native receiving")):
@@ -328,7 +328,7 @@ class RepresentationInputTest(unittest.TestCase):
     def test_absent_data_is_not_fabricated_and_malformed_data_is_not_refutation(self):
         for mode in ("absent", "malformed"):
             root, original = self.cases[mode]
-            with patch.object(representations, "dihedral",
+            with patch.object(representations, "group_representation",
                               side_effect=AssertionError("source replay")):
                 self.assertEqual(finite_symmetry.reopen(root)["disposition"], "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
                 context = category_input.export_category_input(root)["construction_context"]

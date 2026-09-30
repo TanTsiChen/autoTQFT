@@ -57,11 +57,21 @@ qualification are separate claims; never self-approve them.
   and actual grant before selecting a high-rank/high-multiplicity workload.
 - Return a complete `spec@v3` directly, or use `autotqft_method_kit` for
   exact literals, keys and assembly. Every admissible nonunit F/R coordinate
-  is required, including zero entries and every multiplicity index. The kit
-  omits unit blocks; direct supplied data may record them explicitly and the
-  verifier checks their values. Normalized matrix unit blocks are Kronecker
+  is required, including zero entries and every multiplicity index. Assembly
+  preserves supplied entries; shared intake checks completeness and returns
+  missing-coordinate diagnostics. The optional coordinate generator omits
+  unit blocks, but supplied blocks are preserved for exact verification.
+  Normalized matrix unit blocks are Kronecker
   identities, not all-ones matrices. Forbidden coordinates remain invalid.
   Helpers neither fill missing data nor prove coherence.
+- For supplied finite-dimensional tensor bases, Python methods can reuse
+  `autotqft_method_kit.tensor_basis().recouple` instead of rewriting tree
+  changes. Read `describe.conventions.tensor_basis` for the exact signature,
+  injections/projections, ambient associator and source-row conventions.
+  The helper is frozen with the method, loads SymPy only when requested and
+  cannot read the host checkout. Full vector equations are the default;
+  cyclic evaluation needs separately checked premises. Its output is candidate
+  F/R, not proof; assemble complete data and verify it normally.
 - For matrix proposals, read the applicable `describe.conventions` before
   supplying optional `splitting_basis`, `coefficient_coordinates` or
   `near_group_source` alongside the complete spec. These expose qualified
@@ -79,9 +89,30 @@ qualification are separate claims; never self-approve them.
   assertions remain untrusted. Do not fabricate a category to carry a report.
 - Keep parameters small. `input_files` maps a flat JSON filename to an
   authorized retained result/receipt ID or this run's report-experiment path.
+  A retained input uses the complete-output shape: `spec` plus any recorded
+  `splitting_basis`, `coefficient_coordinates` and `near_group_source`.
+  Full results can also supply their recorded construction basis when the
+  proof selected neither a basis nor a near-group source. Proof-only roots
+  expose only recorded proof inputs; no missing construction is regenerated.
+  Read `value['spec']` for category data. Reuse auxiliary inputs only where
+  their mathematical premises still apply; each new output is verified afresh.
+  Recorded inputs are not separately certified facts: an inapplicable splitting
+  or previously unused basis may accompany a category proved by the generic
+  verification path. The old proof's selected inputs remain unchanged.
+  Absent inputs are not reconstructed. Reports keep their own JSON shape.
   Selected files reach each slot read-only; arbitrary host paths are forbidden.
   A report or algebra still needs its premises checked. Source-blind inputs
   must not acquire externally informed material through this mechanism.
+- To use recorded group actions, graded modules or fusion-basis metrics, select
+  `input_files={"modules.json": {"result_id": ID, "component": "representation_data"}}`.
+  This supplies the existing construction object unchanged as a separate file;
+  the ordinary ID selector and complete-output shape stay unchanged. Missing
+  data, including ordinary representations for a twisted or proof-only input,
+  are not inferred or reconstructed. Read its conventions and scope. Recorded
+  modules are untrusted research inputs, not a categorical symmetry action,
+  compatible-unitarity certificate or physical qualification. Return complete
+  `spec` and only applicable verifier auxiliary inputs for fresh verification,
+  not this construction object as a new proof input.
 - Confinement permits only the advertised installed packages and supplied
   files: no network, child process, host checkout, credential access or package
   installation. For Julia, the advertised exact codec is arithmetic/IO, not
@@ -94,6 +125,15 @@ verifier `DISPROVED` receipt supplies a mathematical counterexample on that
 input. Invalid output, unavailable execution, resource stop, ingestion failure,
 contract rejection, unsupported input and unresolved algebra are nonresults,
 not nonexistence or a counterexample to the mathematics.
+`unsupported` names an explicit construction-domain stop or the complete
+verifier's `UNSUPPORTED` outcome. Other operational failures remain
+`unresolved`; diagnostic wording does not select either class or the stage.
+
+Default feedback reads retained verification failures, including nonresults,
+into `diagnosis` without new algebra. Read the original stage and
+`first_failure` before revising data or auxiliary premises; the field name does
+not imply a failed coherence equation. `read_method` preserves these recorded
+diagnostics for authorized later research without replaying missing ones.
 
 Read `verification_proved`, `verification_outcome`,
 `complete_verification_root` and identity separately. A complete matrix N/F
@@ -103,14 +143,30 @@ qualification is required and no successful experiment certifies a whole
 method domain. A failed presentation does not rule out all completions of N.
 
 Use `autotqft_method_development_compare_matrix` only for a needed pair of
-complete positive matrix proofs in this run/program. Read
+complete positive matrix proofs. Select two `presentation_ids`: this run's
+proved candidate IDs or original receipt IDs from permitted retained proof
+roots (`list_retained` marks these `complete_proof_only`). In free-exploration,
+candidates may come from different proposal programs; first validate each
+through its own producer's verb. A retained RESULT summary alone does not
+supply a missing original proof. Comparison does not copy parents, create
+candidate occurrences or repeat validity proofs. Read
 `describe.selected_equivalence`: select the explicit fusion or braided profile,
 total `seconds` budget and, when known, a complete exact `supplied_witness`.
+Its `target_presentation_id` selects the original target basis from those IDs.
+Supply the witness object directly, or pass the `path` of this run's
+`research_report` experiment containing that same object. A generated method
+can read selected parents with `input_files` and calculate the full gauge;
+the model need not transcribe its matrices. Only recorded reports in this run
+are selectable, not arbitrary paths. Reports remain untrusted inputs: complete
+parent proofs and exact witness checking are still required.
+Comparison, feedback and ledger tool responses omit the matrix payload; the
+on-disk ledger retains the actual supplied witness and proof references.
 Witness checking avoids gauge search; a failed witness is unresolved, not
 `DISTINCT`. Do not launch pair solving merely because validity proofs exist.
 
-For a finite selection, read `describe.selected_partition` and supply that
-selection to `feedback`. It uses checked proofs/comparisons and equivalence
+For a finite selection within this method/version, read
+`describe.selected_partition` and supply that selection to `feedback`.
+It uses checked proofs/comparisons and equivalence
 paths without replaying algebra. The optional source-theorem route needs its
 own complete premises. Missing pair evidence never separates classes; N/F/R
 is never silently projected to N/F. All failed, duplicate and pair costs remain

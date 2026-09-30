@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 from collections import Counter
+from unittest.mock import Mock, patch
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
@@ -17,6 +18,7 @@ from autotqft.completion import quantum_group as MATERIALIZER
 from autotqft.backends import julia_process as JULIA
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.verification import closed_object as CLOSED, environment as ENV
+from autotqft.verification import scalar_spec as SPEC
 from . import quantum_group as QUANTUM_GROUP
 
 METAPLECTIC = QUANTUM_GROUP.SO5
@@ -60,7 +62,15 @@ def _rejects(action, label):
         action()
     except (TypeError, ValueError):
         return
-    raise AssertionError("odd-metaplectic contract accepted " + label)
+    raise AssertionError("quantum-group contract accepted " + label)
+
+
+def _construct_output(constructor, parameter, spec):
+    """Exercise native-return intake without repeating exact construction."""
+    process = Mock(returncode=0)
+    process.communicate.return_value = CI.canonical_bytes(spec), b""
+    with patch.object(MATERIALIZER.subprocess, "Popen", return_value=process):
+        return constructor.construct(parameter)
 
 
 def _write_source(root, parameter):
@@ -91,13 +101,13 @@ def _a1_controls():
     ranks = {row["categorical_rank"]: row for row in canon["rank_files"]}
     rings = {rank: RELEASE.validate_l0_replay(document["replay"])
         for rank, document in documents.items()}
-    observed, primaries, identities = [], [], []
+    observed, specs, identities = [], [], []
 
-    def formula(primary, root):
-        path = root / "primary.json"
-        path.write_bytes(CI.canonical_bytes(primary))
+    def formula(level, spec, root):
+        path = root / "spec.json"
+        path.write_bytes(CI.canonical_bytes(spec))
         return subprocess.run(JULIA.configured_julia_command(os.environ,
-            repo / "prototype/jl/a1_formula_check.jl", str(path), repo=repo),
+            repo / "prototype/jl/a1_formula_check.jl", str(level), str(path), repo=repo),
             cwd=repo, env=ENV.scrub_source_blind(), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
     def identity(spec, expected):
@@ -110,24 +120,25 @@ def _a1_controls():
         root = Path(temporary)
         for level, counts in enumerate(((4, 1, 1), (10, 14, 5), (20, 71, 13), (35, 238, 26)), 1):
             print("A1_COMPLETE_CONTROL START level=%d/4" % level, flush=True)
-            primary = MATERIALIZER.generate_primary(level)
-            primaries.append(primary)
+            spec = MATERIALIZER.generate_a1(level)
+            specs.append(spec)
             for noncanonical in (
                     {"rat": [2, 2]},
                     {"coeffs": [2, 0, 2], "root_order": "real_imag_lex_exact@v1", "root_index": 1},
                     {"coeffs": [-1, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": 1}):
-                bad = copy.deepcopy(primary)
-                bad["standard_zeta"] = noncanonical
-                _rejects(lambda: MATERIALIZER.validate_primary_output(bad),
-                         "noncanonical A1 output literal")
+                bad = copy.deepcopy(spec)
+                bad["R"][next(iter(bad["R"]))] = noncanonical
+                _rejects(lambda: SPEC.validate_complete(bad), "noncanonical A1 coefficient")
             artifact = CI.loads_exact_json(originals[
                 release / ("members/level-%04d/artifact.json" % level)].decode())
             recorded = artifact["construction_replay_identity"]["payload"]["candidate"]
-            for field in ("spec", "standard_zeta", "qfactorial_index_max", "coverage", "producer_checks"):
-                assert primary[field] == recorded[field], (level, field)
-            spec = primary["spec"]
+            assert spec == recorded["spec"], level
+            parameter = QUANTUM_GROUP.A1.build_parameter(level=level)
+            constructed = _construct_output(QUANTUM_GROUP.A1, parameter, spec)
+            assert constructed["body"] == dict(
+                constructor_route=QUANTUM_GROUP.A1.CONSTRUCTOR_ROUTE, spec=spec)
             assert tuple(len(spec[k]) for k in ("N", "F", "R")) == counts
-            checked = formula(primary, root)
+            checked = formula(level, spec, root)
             assert checked.returncode == 0, checked.stderr.decode()
             result = CI.loads_exact_json(checked.stdout.decode())
             assert result == dict(level=level, F_key_count=counts[1], R_key_count=counts[2],
@@ -154,27 +165,24 @@ def _a1_controls():
                                    ("R_key_counts", "R_key_count"), ("modular_classes", "modular_class")):
             assert family["independent_replay"][field] == [r[output_field] for r in observed]
         assert len({CI.canonical_bytes(value) for value in identities}) == 4
-        assert primaries[0]["spec"]["F"] == {"1|1|1|1|0|0": {"rat": [-1, 1]}}
-        assert primaries[0]["spec"]["R"]["1|1|0"]["root_index"] == 2
+        assert specs[0]["F"] == {"1|1|1|1|0|0": {"rat": [-1, 1]}}
+        assert specs[0]["R"]["1|1|0"]["root_index"] == 2
         clean = ENV.scrub_source_blind()
         poisoned = {**clean, **{k: str(repo) for k in ENV.EXTERNAL_SOURCE_ENVIRONMENT | ENV.PRIOR_PRODUCT_ENVIRONMENT}}
-        assert MATERIALIZER.generate_primary(2, environment=poisoned) == primaries[1]
-        assert MATERIALIZER.generate_primary(5)["coverage"]["emitted_all_nonunit_F_key_count"] == 633
+        assert MATERIALIZER.generate_a1(2, environment=poisoned) == specs[1]
+        assert len(MATERIALIZER.generate_a1(5)["F"]) == 633
         for field, reason in (("F", "A1 F table differs"), ("R", "A1 R table differs"),
-                ("missing_F", "A1 F table differs"), ("standard_zeta", "serialized standard root"),
-                ("qfactorial_index_max", "A1 level or q-factorial domain changed")):
-            bad = copy.deepcopy(primaries[0])
+                ("missing_F", "A1 F table differs"), ("N", "A1 fusion table differs")):
+            bad = copy.deepcopy(specs[0])
             if field == "F":
-                bad["spec"]["F"]["1|1|1|1|0|0"] = {"rat": [1, 1]}
+                bad["F"]["1|1|1|1|0|0"] = {"rat": [1, 1]}
             elif field == "R":
-                bad["spec"]["R"]["1|1|0"]["root_index"] = 1
+                bad["R"]["1|1|0"]["root_index"] = 1
             elif field == "missing_F":
-                bad["spec"]["F"].clear()
-            elif field == "standard_zeta":
-                bad[field] = {"rat": [1, 1]}
+                bad["F"].clear()
             else:
-                bad[field] = 0
-            rejected = formula(bad, root)
+                bad["N"].pop()
+            rejected = formula(1, bad, root)
             error = rejected.stderr.decode()
             assert rejected.returncode != 0 and "ArgumentError" in error and reason in error, (field, error)
         # R conjugation fails the selected formula, not category existence.
@@ -197,7 +205,7 @@ def _a1_controls():
         assert cross["unique_exact_joint_f_r_match_pair_ordinal"] == 4
         assert cross["symmetry_phase"]["ordinary_spine_integration"] == family["members"][0]["ordinary_spine_integration"]
     assert all(p.read_bytes() == raw for p, raw in originals.items())
-    print("A1_COMPLETE_CONTROL PASS four_full_NFR/formulas/twists/identities/L0 four_crosspath five_defects originals_unchanged=%d" % len(originals))
+    print("A1_COMPLETE_CONTROL PASS four_full_NFR/formulas/twists/identities/L0 four_crosspath four_defects originals_unchanged=%d" % len(originals))
 
 
 def main():
@@ -219,7 +227,7 @@ def main():
     bad_parameter = METAPLECTIC._document("parameter", bad_parameter["body"])
     _rejects(
         lambda: METAPLECTIC.validate_parameter(bad_parameter),
-        "a self-hashed parameter outside the fixed member")
+        "a parameter outside the fixed member")
 
     if not (
             os.environ.get("JULIA_BIN") and
@@ -230,27 +238,26 @@ def main():
         return
 
     _a1_controls()
-    primary = MATERIALIZER.metaplectic_primary()
-    construction = METAPLECTIC.construct_from_primary(parameter, primary)
+    construction = METAPLECTIC.construct(parameter)
     spec = construction["body"]["spec"]
     assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (58, 725, 47)
     assert spec["F"]["phi1|phi1|phi1|phi1|1|1"] == {"rat": [1, 2]}
     assert spec["R"]["psi+|psi+|1"] == {"rat": [-1, 1]}
 
-    bad_primary = copy.deepcopy(primary)
-    bad_primary["spec"]["R"]["psi+|psi+|1"] = {"rat": [1, 1]}
-    # An output hash is not a verifier. The complete supplied proposal is
+    bad_spec = copy.deepcopy(spec)
+    bad_spec["R"]["psi+|psi+|1"] = {"rat": [1, 1]}
+    # A constructor is not a verifier. The complete supplied proposal is
     # untrusted; the ordinary mathematical checker must catch this R defect.
-    bad = METAPLECTIC.construct_from_primary(parameter, bad_primary)
+    bad = _construct_output(METAPLECTIC, parameter, bad_spec)
     from autotqft.verification import closed_object as CLOSED
     raw = CI.canonical_bytes(bad["body"]["spec"])
     execution = CLOSED.execute_closed_presentation(
         REFERENCE.build("quantum-group-bad-R", "spec@v3", raw), raw,
         "braided_fusion_category", scalar_only=True)
     assert execution.receipt["body"]["outcome"] == "DISPROVED"
-    missing = copy.deepcopy(primary)
-    missing["spec"]["F"].pop(next(iter(missing["spec"]["F"])))
-    _rejects(lambda: METAPLECTIC.construct_from_primary(parameter, missing), "missing admissible F")
+    missing = copy.deepcopy(spec)
+    missing["F"].pop(next(iter(missing["F"])))
+    _rejects(lambda: _construct_output(METAPLECTIC, parameter, missing), "missing admissible F")
 
     with tempfile.TemporaryDirectory(
             prefix="autotqft-metaplectic-test-") as temporary:

@@ -1671,10 +1671,8 @@ function solve_pentagon(labels, unit, Nc)
                 Int,
                 get(ENV, "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES",
                     string(TORIC_MAX_BRANCH_VARIABLES)))
-            1 <= max_branches <= TORIC_MAX_BRANCH_VARIABLES ||
-                error(
-                    "C4 toric proposer branch control is outside the " *
-                    "current implementation range; exact fallback remains available")
+            max_branches >= 0 ||
+                error("C4 toric branch limit must be nonnegative")
             (enabled = enabled_raw == "1",
              max_branch_variables = max_branches)
         catch
@@ -4251,10 +4249,8 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
             Int,
             get(ENV, "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES",
                 string(TORIC_MAX_BRANCH_VARIABLES)))
-        1 <= toric_max <= TORIC_MAX_BRANCH_VARIABLES ||
-            error(
-                "C4 toric proposer branch control is outside the current " *
-                "implementation range; exact fallback remains available")
+        toric_max >= 0 ||
+            error("C4 toric branch limit must be nonnegative")
         (slice_db = sdb, strata_db = tdb, witness_smax = sm, fallback_raw = fb,
          strata_gauge = sg, generator_core_strategy = gcs,
          generator_core_threshold = gct, bounded_gb_engine = bge,
@@ -4340,6 +4336,8 @@ function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyC
                 toric_enabled || return false
                 Int(get(wctx, "smith_transform_limit", 0)) ==
                     TORIC_SNF_TRANSFORM_LIMIT || return false
+                get(wctx, "smith_full_entry_limit", 3_000_000) ==
+                    TORIC_SNF_FULL_ENTRY_LIMIT || return false
                 Int(get(wctx, "max_branch_variables", -1)) ==
                     toric_max_branch_variables || return false
             end

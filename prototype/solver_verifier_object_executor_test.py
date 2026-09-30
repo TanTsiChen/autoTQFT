@@ -45,7 +45,7 @@ def _positive_kernel():
 
 def _exercise_python_scalar():
     scalar = EXECUTOR.SCALAR
-    spec = REPRESENTATIONS.dihedral(3)
+    spec = REPRESENTATIONS.group_representation("dihedral", 3)
     raw = CI.canonical_bytes(spec)
     parsed = scalar.selected_presentation(raw)
     assert parsed is not None
@@ -136,7 +136,7 @@ def _exercise_python_scalar():
     with mock.patch.object(BATCH.PROCESS, "resolve_configured_julia_process",
             side_effect=AssertionError("selected rational rank 7--9 math invoked native")):
         for order in (8, 10, 11, 12):
-            rational = REPRESENTATIONS.dihedral(order)
+            rational = REPRESENTATIONS.group_representation("dihedral", order)
             parsed = scalar.selected_presentation(CI.canonical_bytes(rational))
             assert parsed is not None and run(rational)["outcome"] == "PROVED"
             for table in ("F", "R"):

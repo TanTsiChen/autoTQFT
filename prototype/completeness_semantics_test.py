@@ -39,6 +39,31 @@ def _fixture(name):
         return json.load(fh)
 
 
+def exact_decision_failure_controls():
+    """Actual consumers must retain an unavailable algebraic zero decision."""
+    difference = sympy.sqrt(2)-sympy.sqrt(3)
+    cases = []
+    for table, key, check in (("f_symbols", "1|s|s|1|s|1", FC.check),
+                               ("r_symbols", "1|s|s", FC.check_braided)):
+        spec = _fixture("semion")
+        spec[table][key] = 1+difference
+        assert check(spec)["outcome"] == FC.INPUT_INVALID
+        cases.append((spec, check, table))
+    good = _fixture("semion")
+    assert FC.check_braided(good)["outcome"] == FC.PROVED
+    canonical = META.canonical_spec(good)
+    cases.append((good, FC.check_braided, "braiding_nondegenerate"))
+    with patch.object(NF, "_qqbar_is_zero", return_value=None), \
+            patch.object(sympy, "minimal_polynomial", side_effect=NotImplementedError("exact backend unavailable")), \
+            patch.object(sympy.Expr, "equals", side_effect=AssertionError("heuristic verdict after backend failure")):
+        for spec, check, predicate in cases:
+            result = check(spec)
+            assert (result["outcome"], result["predicate"]) == (FC.UNRESOLVED, predicate)
+        for consumer in (MOD.project, CH.characterize):
+            _assert_raises(MOD.IndependentProductModularProjectionOperationalUnavailable,
+                           lambda: consumer(canonical))
+
+
 def rank_three_ring_controls():
     """All 625 self-dual rank-three tables in the declared coefficient box.
 
@@ -66,11 +91,13 @@ def rank_three_ring_controls():
 def negative_cli_controls():
     # Increasing s*s -> 1 to 2 remains associative but breaks simple-unit
     # pairing. A falsely accepting primary must not be excused as a valid ring.
-    with patch.object(NEGATIVE.BR, "check", return_value={"outcome": "PROVED"}), \
-            patch.object(NEGATIVE, "GOOD", ["semion"]), redirect_stdout(io.StringIO()):
+    with patch.object(NEGATIVE.BR, "check", return_value={"outcome": "PROVED"}), redirect_stdout(io.StringIO()):
         report = NEGATIVE.test_object("semion")
         assert [row["perturbation"] for row in report["sneak_through"]] == ["N[s,s->1]+1"]
         assert not report["valid_alternatives"]
+    # Restore the verifier before the CLI runs its independent qualification.
+    with patch.object(NEGATIVE, "GOOD", ["semion"]), \
+            patch.object(NEGATIVE, "test_object", return_value=report), redirect_stdout(io.StringIO()):
         assert NEGATIVE.main([]) == 1
     good = dict(object="synthetic", n=1, n_rejected=1, valid_alternatives=[],
                 sneak_through=[], results=[])
@@ -172,7 +199,41 @@ def characterization_encoding_controls():
           flush=True)
 
 
+def factorization_stream_controls():
+    """A sufficient factor stops early; prime/unknown require the whole lattice."""
+    labels = ["1", "a", "b", "c"]
+    position = {a: i for i, a in enumerate(labels)}
+    Nc = lambda a, b, c: int(position[a] ^ position[b] == position[c])
+    dual = {a: a for a in labels}
+    # Exact unnormalized S for semion squared and toric code, respectively.
+    dot = lambda i, j: (i & j).bit_count() % 2
+    symplectic = lambda i, j: ((i & 1) * (j >> 1) + (i >> 1) * (j & 1)) % 2
+    original = CH.SPINE.iter_fusion_subrings
+    for pairing, zero_status, expected, count in ((dot, None, False, 3),
+                                                  (symplectic, None, True, 5),
+                                                  (dot, "unknown", None, 5)):
+        visited = []
+        def tracked(*args):
+            for subset in original(*args):
+                visited.append(subset)
+                yield subset
+        S = {(a, b): (-1) ** pairing(position[a], position[b]) for a in labels for b in labels}
+        exact_zero = CH.NF.zero_status
+        with patch.object(CH.SPINE, "fusion_subrings", side_effect=AssertionError("eager factor census")), \
+                patch.object(CH.SPINE, "iter_fusion_subrings", side_effect=tracked), \
+                patch.object(CH.NF, "zero_status", side_effect=lambda value: zero_status or exact_zero(value)):
+            result = CH._factorization(labels, "1", Nc, dual, S)
+        assert result["prime"] is expected, result
+        assert len(visited) == count, visited
+        if expected is False:
+            assert result["factor_labels"] == ["b"]
+        elif expected is None:
+            assert {tuple(row) for row in result["undecided_candidate_subcategories"]} == {("a",), ("b",), ("c",)}
+
+
 def main():
+    exact_decision_failure_controls()
+    factorization_stream_controls()
     characterization_encoding_controls()
     # Resource stops leave a scientific obligation unresolved, even when a
     # historical campaign requests a bounded proposer before exact fallback.
@@ -560,16 +621,9 @@ def main():
     floating_r["r_symbols"]["s|s|1"] = 1.0
     assert FC.check_braided(floating_r)["outcome"] == FC.INPUT_INVALID
 
-    # A legacy Boolean helper must not collapse an undecidable or approximate
-    # equality into False; callers either consume the three-valued result or
-    # receive a typed exception.
+    # Ordinary consumers use the shared three-valued exact decision, not a
+    # second Boolean conversion or a numerical fallback.
     assert NF.zero_status(0.1) == "unknown"
-    try:
-        NF.is_zero(0.1)
-    except NF.ExactDecisionUnknown:
-        pass
-    else:
-        raise AssertionError("is_zero collapsed an unknown exact decision")
 
     print("completeness semantic-boundary regressions: PASS")
 

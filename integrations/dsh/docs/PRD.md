@@ -55,22 +55,24 @@ research or execution gap.
 |---|---|
 | No second framework | dsh is external and pinned; the autoTQFT plugin tree registers on documented dsh extension points only |
 | One owner per stage | stage owners unchanged; the Python worker calls only public entrypoints (`autotqft.evidence.finite_symmetry.run_real`, the candidate envelope, program modules) |
-| Proposal origin has no validity authority | every tool's canonical output carries `authority = untrusted_proposal_only_no_verdict_no_writer`; no tool can write a verifier receipt, identity, retained root, admission, or writer state; the worker exposes no such verb |
+| Proposal origin has no validity authority | tool outputs carry `authority = untrusted_proposal_only_no_verdict_no_writer`; validation delegates to the qualified exact owners, which alone produce proofs, scoped identity and retained categories. No tool accepts a model-supplied verdict or activates a product writer |
 | No generic durable supervisor; `tmux` owns durability | the run surface is one dsh process started inside a named `tmux` session; the plugin tree never spawns supervisors |
-| Never hot-patch a running frozen task | run profiles use `patchReload: startup`; the manifest binds bundle digests, the program manifest digest, the tool roster, and the worker's module digests; drift is the typed terminal `profile_drift` |
+| Never hot-patch a running frozen task | run profiles use `patchReload: startup`; the host compares its installed configuration patches and actual tool exposure with the selected checkout/program declarations. `profile_drift` concerns that host boundary, not a worker/program source-hash lock or proof of source immutability |
 | Fresh external writable roots | one fresh `DSH_HOME` and one empty workspace per run under the work root; the repository is never the workspace |
 | External records never seed a source-blind proposer | empty workspace; base tools for bash, filesystem, search, web, subagents, and workflow disabled by the bundle; `ctx.tools.restrict()` shows only the program's allowlist; `ctx.tools.guard()` denies the rest monotonically; the worker refuses any verb whose declared firewall class exceeds the program's |
 | Python-first control plane (ADR 0052) | **explicit exception recorded in ADR 0054:** control code that lives inside dsh is TypeScript because dsh is; the run manifest, contracts, and every scientific owner remain Python-side or language-neutral JSON |
-| Lifecycle inventory | `.ts` sources under `integrations/dsh/` receive lifecycle classes; the inventory gate learns the extension in Phase 1 |
+| Lifecycle inventory | executable integration sources are classified by the current repository inventory; program manifests are contracts, not executable source-count entries |
 | Privacy | `DSH_HOME` outside the repository; credentials from the machine-local environment; `DSH_TELEMETRY_DISABLED` always set |
-| Trust does not attach to a vendor | the model route is a manifest fact; no DeepSeek model is used on this machine |
+| Trust does not attach to a vendor | the actual route, model and effort are recorded facts, not mathematical authority or a required vendor |
 
 ## 4. Goals and non-goals
 
-Goals G1–G6 stand. Non-goals: no fork or vendoring of dsh; no dynamic
-Cordis toolset in a science profile; no verification, identity, retention,
-admission, release, or novelty inside dsh; no dsh telemetry; no bash in a
-proposing run; no Python-side harness code.
+Expose the current research capabilities through the existing worker and
+host, with explicit information access, complete attempt accounting and useful
+typed feedback. The repository roadmap owns scientific release acceptance.
+Non-goals: no fork or vendoring of dsh, parallel agent harness, dynamic trusted
+tool installation by generated code, scientific acceptance inside dsh,
+telemetry, or unrestricted shell access for a category proposer.
 
 ## 5. Vocabulary
 
@@ -129,9 +131,9 @@ prototype/autotqft/search/programs/<name>/     program.json and verbs.py (all li
 scripts/dsh_yield_report.py, scripts/dsh_allocation_controller.py   yield by method label; allocation per ADR 0051 D3
 ```
 
-Lifecycle: every bundle module, `dshworker.py`, the program manifests and
-verbs, the yield report, and the allocation controller are
-`live-core`; tests, fixtures, and the e2e driver are `claim-scoped`.
+The [lifecycle inventory](../../../scripts/source_lifecycle_inventory.csv)
+owns executable classification. Bundle/worker owners and their controls have
+distinct roles; manifests remain reviewed contracts, not executable modules.
 
 ## 7. Bundle and profiles
 
@@ -226,8 +228,9 @@ program or constructor.
   keeps.
 - **Budget:** the run's proposal budget is the task's slot count
   (`--slots`, default 4); a `propose` call is admitted within the remaining
-  slots and charged for the candidates the worker actually wrote, so a
-  refused call spends nothing; the validation budget defaults to one per
+  slots and charged for the candidates the worker actually wrote, or for
+  declared `slots_charged` in method experiments, including nonresults. A
+  pre-admission refusal spends no slot; the validation budget defaults to one per
   slot. With an allocation document the policy also caps deterministic and
   model-selected proposals separately. Counters are `policy` plugin state,
   checkpointed to `policy/budget.json` after every change, never resumed
@@ -256,14 +259,19 @@ joins the two, copies the session JSONL into the run root, writes
 run root is self-contained. Before writing, the surface asks the worker to
 check the manifest against the committed contract; a missing ledger, an
 undigested patch, or a contract violation is the typed terminal
-`accounting_mismatch`. The manifest binds source commit, dsh version and
-pinned tag, profile, bundle and profile-patch digests, program manifest
-digest, worker module digests, the allowed tool roster and the registry's
-tool names, route, model, and effort, the task digest, firewall facts,
+`accounting_mismatch`. The manifest records observed source commit/dirty-tree/
+kind facts (nullable when unavailable), dsh version and pinned tag, profile,
+installed configuration-patch digests, program name/version, worker
+module/Python version/exit state, the allowed tool roster and the registry's
+tool names, route, model and effort, the task digest, firewall facts,
 budgets (slots, validations, allocation), session facts, validation requests
 with stage, `verification_proved`, and policy decisions, candidates with
 ADR 0051 outcomes and producer rulesets, terminal state, and false
-authority flags.
+authority flags. It does not record or enforce worker/program source digests.
+Configuration-patch equality and a conforming manifest do not certify source
+immutability, complete mathematics or receiving. Completed method attempts and
+category proofs have their own readers; missing final session accounting does
+not invalidate them or supply a resumable session.
 
 ## 11. One candidate, traced
 
@@ -305,7 +313,7 @@ authority flags.
 | FR-12 | Allocation controller per ADR 0051 D3 | C |
 | FR-13 | Method-development loop: confined experimental execution, typed feedback, bounded revision and authorized untrusted-source reuse; every category independently validated | S |
 | NFR-1 | Phase 1 TypeScript under roughly 1,500 lines in one package of subpath modules; Python worker under 400 lines; two contracts | M |
-| NFR-2 | Heavy programs refuse to start outside a frozen snapshot and a named `tmux` session | M |
+| NFR-2 | The launch owner runs known-long workloads from suitable frozen source in named `tmux`, with qualified internal progress. The launcher retains its tmux check, with an explicit override for bounded local probes. A served program's `heavy` flag describes possible work; it neither blocks small calls nor certifies cost or source immutability. Follow the repository's operating rules, not a new source/version lock. | M |
 | NFR-3 | No credentials, endpoints, or personal paths in tracked files; telemetry hard-disabled | M |
 | NFR-4 | Every `.ts` and `.py` source classified; a pin test compares installed dsh versions to `pin.json`; G0/G1 passes; the TypeScript tests are the claim-scoped G2 selector `g2-dsh-bundle-vitest` run explicitly when `integrations/dsh` changes (decision 47) | M |
 | NFR-5 | Package tests per dsh conventions: unit tests over the real tool registry, and a composition smoke that boots the real profile through the pinned CLI with the real bundle, the real worker, and a keyless scripted model, then asserts the worker process tree is disposed | M |

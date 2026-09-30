@@ -24,6 +24,14 @@ exact parent nor a positive result is required.
    An unavailable physical interpretation is explicit nonprediction data; it
    does not invalidate the category or prohibit construction research. Supplied
    interpretations retain their own checks and limitations.
+   Read `presentation_summary.completeness`: complete N/F supplies no braiding;
+   neither N/F nor N/F/R alone establishes the physical premises of a construction.
+   In `construction_context.structures`, distinguish the recorded construction
+   group, invertible objects and universal grading. None alone specifies a
+   categorical action or microscopic symmetry. Recorded module/fusion bases
+   and metrics retain their stated roles; they are not an imposed on-site space.
+   A data-binding check is not an independent representation theorem; an absent
+   optional diagnostic supplies no conclusion about that structure.
    `category_data(kind="fusion", labels=[a,b])`, `kind="F"` with `[a,b,c,d]`,
    and `kind="R"` with `[a,b,c]` expose exact data from scalar or matrix inputs.
    Matrix views include the source/target fusion-space bases and every entry,

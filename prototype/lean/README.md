@@ -1,9 +1,8 @@
 # Lean checks -- E4 / VERIFIED lane (prototype)
 
-Draft prototype. The E4 (Lean-VERIFIED) counterpart of the Python exact engine
-(`../verify_based_ring.py`). The design is **generalizable**: one audited generic
-kernel, and per-candidate certificates **generated from data** -- no candidate is
-ever hand-written in Lean.
+The formal counterpart of the [Python based-ring checker](../autotqft/verification/based_ring.py).
+One generic kernel checks per-candidate theorems generated from data; no
+candidate theorem is hand-written.
 
 The implemented E4 scope is based-ring validity only. It is not an E4 proof of
 the scalar causal family, pentagon/hexagon, exact category equivalence,
@@ -12,7 +11,7 @@ separately graded claims in the roadmap.
 
 ## Architecture
 
-- **`BasedRing.lean` -- the audited kernel (hand-written, reviewed once).**
+- **`BasedRing.lean` -- the generic based-ring kernel.**
   - `Presentation n` -- a candidate as data (fusion table, unit, dual);
   - `Axioms P` -- the based-ring axioms of
     `docs/THEORY_AND_REALIZATION_CONTRACTS.md` section 3.1 as **Props** (the
@@ -39,9 +38,15 @@ separately graded claims in the roadmap.
   candidate may prune; finite ranks-two-through-seven differential evidence
   remains a separate implementation-qualification obligation.
 
+- **`IncrementalAssociativity.lean` -- dependency-based rechecking.**
+  A computation depending only on coordinates outside a changed set is
+  unchanged; a previously true skipped equation therefore stays true.
+  The implementation must separately establish the equation's complete
+  support/watch relation. The theorem is not itself qualification of that code.
+
 - **`../gen_lean_cert.py` -- the generator.** Reads a `BasedRingPresentationSpec@v1`
   JSON, decides the outcome with the exact engine, and emits a
-  `certs/<name>.lean` that builds the `Presentation` literal and proposes:
+  `<output>/<name>.lean` that builds the `Presentation` literal and proposes:
   - PROVED -> `IsBasedRing cand` via `isBasedRing_of_check _ (by decide)`;
   - DISPROVED -> `¬ IsBasedRing cand` via `not_isBasedRing_of_check _ (by decide)`;
   - INPUT_INVALID / INPUT_INCOMPLETE / UNSUPPORTED -> skipped (an input-layer
@@ -58,15 +63,32 @@ separately graded claims in the roadmap.
 
 ## Check
 
-```
-./check_certs.sh        # regenerate every cert from its fixture and check it
-# or manually:
-lake build                       # build both generic kernels
-python3 ../gen_lean_cert.py ../fixtures/fibonacci.json
-lake env lean certs/fibonacci.lean
+From the repository root, after the [local environment setup](../../docs/INSTALL_AND_OPERATE.md#first-installation):
+
+```sh
+./prototype/lean/check_certs.sh
 ```
 
-A green run IS the proof: every generated theorem type-checks.
+This builds the three generic kernels and checks all generated fixture
+theorems. It uses the configured Python and a fresh directory under
+`AUTOTQFT_WORK` (or the system temporary directory). Success removes only that
+disposable directory; failure retains the generated inputs and reports their
+path. Existing `certs/` and completed evidence are never deleted or overwritten.
+Input-layer failures are skipped, not refuted; zero generated theorems fails.
+
+For one selected theorem, use a fresh external output directory and retain its
+actual check output when evidence is needed:
+
+```sh
+"$AUTOTQFT_PYTHON" -B prototype/gen_lean_cert.py \
+  prototype/fixtures/fibonacci.json "$AUTOTQFT_WORK/selected-lean-proof"
+cd prototype/lean
+lake build
+lake env lean "$AUTOTQFT_WORK/selected-lean-proof/fibonacci.lean"
+```
+
+Generation is not a Lean check. A successful Lean check establishes the encoded
+theorem within its declared trust scope, not F/R coherence or release authority.
 
 ## Grading
 

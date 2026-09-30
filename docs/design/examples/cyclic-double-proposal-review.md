@@ -26,9 +26,9 @@ implementation priority.
 
 | Case | Existing category support | What it tests | Role |
 | --- | --- | --- | --- |
-| Untwisted Z3 quantum double | Public `pointed_quadratic_z3_z3.CONSTRUCTOR`, parameter `p00-q1`; complete N/F/R can enter the existing verifier and retained reader | Three-state local space; oriented inverse operators that Z2 cannot distinguish; full group averages; roots and exact normalization | Selected calibration case alongside toric code |
+| Untwisted Z3 quantum double | Public `search.pointed_quadratic.Z3_Z3`, parameter `p00-q1`; complete N/F/R can enter the existing verifier and retained reader | Three-state local space; oriented inverse operators that Z2 cannot distinguish; full group averages; roots and exact normalization | Selected calibration case alongside toric code |
 | Double semion | Public `pointed_quadratic.V4`, parameter `p13-q0`, has twists 1, i, -i, 1 and nontrivial F | Nontrivial associator input, cocycle/string-net construction and a separate input-to-center relation | Optional additional coverage when an associator-sensitive consumer needs it; requires a reviewed microscopic construction and conventions |
-| General direct or mechanism-guided proposal | Existing method-neutral proposal/assembly responsibilities; a general proposer is not implemented | Models beyond the selected exact-construction domain and conditional effective-model arguments | Scientific mainline; qualify a concrete proposal through the existing model and evidence boundaries |
+| General direct or mechanism-guided proposal | Existing [LLM research and proposal tools](../../../prototype/autotqft/realization/lattice_program.py), independent checks and feedback/revision loop | Models beyond the selected exact-construction domain and conditional effective-model arguments | Scientific mainline; tool availability does not establish a proposed mechanism, phase or new realization |
 
 Z3 adds calibration coverage using complete category and group-algebra
 mathematics that already have repository owners. Moving from order two to

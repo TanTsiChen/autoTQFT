@@ -18,8 +18,9 @@ execution order are in [status](../../STATUS.md) and the
 | symmetry | declared construction/assumptions and selected inputs; finite manifest only for coverage | reaches structured/high-rank examples directly | no coverage outside the proved construction scope |
 
 Both coordinates emit complete exact category presentations and meet at the
-same verifier and identity boundary. Neither inherits the other's completeness
-claim.
+same verifier boundary, with identity computed at its supported scope.
+Unresolved identity does not prevent retaining a complete verified category.
+Neither coordinate inherits the other's completeness claim.
 
 ## What symmetry means
 
@@ -37,8 +38,9 @@ of the resulting category or a realized physical symmetry.
 ## Construction scope and family manifests
 
 A submitted construction records its mathematical assumptions, exact inputs,
-output profile and actual program. An exploratory method may change between
-attempts, never silently during an existing run. A new construction need not
+output profile and actual program. Each construction execution uses fixed
+inputs and source; subsequent experiments may explicitly revise the method
+within the same research run. A new construction need not
 come from the current fixed menu, but its output still needs complete checking.
 For family selection or a coverage claim, freeze:
 
@@ -134,8 +136,9 @@ replace complete `F/R` when the claimed profile requires them.
 ### Near-group route
 
 An exact low-dimensional invariant or numerical seed is compiler input. It
-must be revalidated, compiled to every complete `N/F` coordinate, matched to
-the verifier-positive presentation, and then enter exact equivalence. The Z5
+must be revalidated, compiled to every complete `N/F` coordinate and matched to
+the verifier-positive presentation. Exact equivalence is a separate selected
+claim, not a prerequisite to every positive result. The Z5
 selected partition and the larger frozen Z14 target follow this boundary.
 
 The same complete compiler accepts a supplied noncyclic finite-abelian
@@ -307,7 +310,14 @@ The shared Deligne product constructs complete scalar/matrix N/F or N/F/R in
 the lexicographic tensor-product Hom basis. Multiplicities multiply; F/R entries
 are products of the corresponding factor entries, with strict-unit identity
 blocks. An explicit tensor-closed simple-pair selection constructs only that
-complete full subcategory. These are the standard product-category operations
+complete full subcategory. Its fusion owner indexes the two factor tables and
+visits every selected input pair and every product of its factor summands.
+Any output outside the selection rejects closure; it is not dropped. This
+avoids constructing an ambient product table or naming its unselected simples,
+while preserving multiplicities, dual checks, parent-basis order and every
+selected F/R coordinate. Both complete factors remain checked, and the child
+still needs its own ordinary exact proof. These are the standard product-category
+operations
 of [EGNO, Section 4.6](https://math.mit.edu/~etingof/egnobookfinal.pdf), not a
 novelty argument or an exemption from the ordinary exact verifier.
 The proposal's deterministic-construction origin is distinct from its selector
@@ -363,15 +373,24 @@ independently reopened unit under identical attempt bindings. Constructor
 availability does not supply such a boundary. A completed retained result is
 immutable downstream evidence, not a checkpoint.
 
-## Release falsifiers
+## Claim-specific failure conditions
 
-Do not claim family coverage, identity partition, or source-blind discovery if
-any of these holds:
+- **Complete category validity:** every required coordinate and exact predicate
+  for the selected N/F or N/F/R profile must be covered. An incomplete table or
+  a nonresult is not positive category evidence; absent R is not a defect in an
+  explicitly N/F-only output.
+- **Finite construction coverage:** account for every declared parameter and
+  its outcome. Claiming every selected member is a category requires complete
+  positive evidence for each; recording every failure instead proves only that
+  every attempt was accounted for. Neither establishes distinct classes.
+- **Identity partition or distinct yield:** complete the selected equivalence
+  accounting. Unknown pairs remain unknown, without invalidating already proved
+  categories or their construction-parameter accounting.
+- **Source-blind discovery:** preserve the actual input firewall and establish
+  the separately claimed novelty. A constructor, family label, synthetic control
+  or unverified distinctness is insufficient. Source-informed research remains
+  useful but cannot be relabelled as a blind observation.
 
-- the manifest or selected denominator is incomplete;
-- any required `N/F/R` coordinate is missing;
-- a member lacks a terminal exact verifier result;
-- identity/equivalence accounting is partial;
-- source answers leaked into a source-blind proposer;
-- a synthetic control is counted as a real observation; or
-- external or product authority is inferred from the constructor.
+No constructor result grants external-error, product or publication authority.
+These requirements attach to different propositions; do not turn a missing
+stronger claim into a veto on usable complete scientific evidence.

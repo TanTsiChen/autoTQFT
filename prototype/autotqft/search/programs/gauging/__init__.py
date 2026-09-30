@@ -38,7 +38,7 @@ def propose(params, worker, program):
         raise WorkerRefused("invalid_request","no run root for the gauging proposal")
     parent_id = params["parent_id"]
     unavailable = []
-    parents = RETAINED.retained_roots(worker,result_ids={parent_id},unavailable=unavailable)
+    parents = list(RETAINED.retained_roots(worker,result_ids={parent_id},unavailable=unavailable))
     if not parents:
         raise WorkerRefused("unavailable" if unavailable else "invalid_request",
                             "the selected complete retained parent is not available")

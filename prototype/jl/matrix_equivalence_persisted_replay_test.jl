@@ -1,11 +1,11 @@
 #!/usr/bin/env julia
 
-"""Fresh-process controls for persisted matrix candidate-pair replay.
+"""Serialized-certificate controls for matrix candidate-pair replay.
 
 The fixtures are generated in a temporary directory and never enter canonical
-scientific state.  Every CLI invocation starts a new Julia process, so no
-loaded parent, gauge, certificate, or decision-module state can be reused from
-the producer process.
+scientific state. Every replay parses the saved result and reconstructs both
+parents; no producer-loaded gauge or certificate is passed into the checker.
+The actual combined native process is qualified at the Python worker boundary.
 """
 
 include(joinpath(
@@ -15,9 +15,6 @@ using Test
 import JSON, SHA
 
 const ME = MatrixEquivalencePersistedReplay.MatrixEquivalence
-const DRIVER = joinpath(
-    @__DIR__, "matrix_equivalence_replay_driver.jl")
-const PROJECT = dirname(Base.active_project())
 const MATRIX_FIXTURE = joinpath(
     @__DIR__, "..", "fixtures", "mult_control_a4.spec.json")
 const A4_CERTIFICATE = joinpath(
@@ -125,10 +122,10 @@ function exact_pointed_document(
         "multiplicity_free" => true)
 end
 
-function replay_cli(candidate, reference, profile, result, receipt)
-    command = `$(Base.julia_cmd()) --startup-file=no --history-file=no --project=$PROJECT $DRIVER $candidate $reference $profile $result $receipt`
-    run(pipeline(command; stdout = devnull, stderr = stderr))
-    kernel = ME.Verify.load_spec_document(receipt)
+function replay_saved(candidate, reference, profile, result, receipt)
+    kernel = replay_serialized_pair(candidate, reference, profile, result;
+        progress = ME.stderr_progress_callback("PERSISTED_PROVED_PARENT_PAIR_REPLAY"))
+    write_document(receipt, kernel)
     @test Set(keys(kernel)) == Set(["replay_state", "detail", "proof_replay"])
     kernel
 end
@@ -178,7 +175,7 @@ end
     positive_path = write_document(
         joinpath(work, "positive-result.json"), positive)
     positive_receipt_path = joinpath(work, "positive-receipt.json")
-    positive_receipt = replay_cli(
+    positive_receipt = replay_saved(
         candidate_path, renamed_path, "fusion_category",
         positive_path, positive_receipt_path)
     @test positive_receipt["replay_state"] ==
@@ -226,7 +223,7 @@ end
         "EXACT_QQBAR_AND_QQ_GROEBNER"
     route_tampered_path = write_document(
         joinpath(work, "route-tampered-positive.json"), route_tampered)
-    route_tampered_receipt = replay_cli(
+    route_tampered_receipt = replay_saved(
         candidate_path, renamed_path, "fusion_category",
         route_tampered_path,
         joinpath(work, "route-tampered-receipt.json"))
@@ -249,7 +246,7 @@ end
     matrix_positive_path = write_document(
         joinpath(work, "matrix-positive-result.json"),
         matrix_positive)
-    matrix_receipt = replay_cli(
+    matrix_receipt = replay_saved(
         MATRIX_FIXTURE, matrix_reference_path,
         "braided_fusion_category", matrix_positive_path,
         joinpath(work, "matrix-positive-receipt.json"))
@@ -257,6 +254,27 @@ end
           "EXACT_TERMINAL_REPLAY_VALID"
     @test matrix_receipt["proof_replay"]["proof_replay_kind"] ==
           "DUAL_LABEL_BASIS_EXACT_MATRIX_GAUGE_WITNESS"
+
+    # Preserve the checker's mathematical cause through saved-witness replay,
+    # not only through a fresh comparison. None of these refutes a parent.
+    for defect in (:singular, :unit, :wrong_gauge)
+        changed = deepcopy(matrix_positive)
+        blocks = changed["evidence"]["target_basis_gauge"]
+        if defect == :singular
+            blocks["3|3|3"][2] = deepcopy(blocks["3|3|3"][1])
+        elseif defect == :unit
+            blocks["1|1|1"][1][1] = Dict("rat"=>[2,1])
+        else
+            blocks["3|3|3"] = [[Dict("rat"=>[i==j ? 2 : 0,1]) for j in 1:2] for i in 1:2]
+        end
+        rejected = replay_pair_result(MATRIX_FIXTURE, matrix_reference_path,
+            "braided_fusion_category", changed)
+        @test rejected["replay_state"] == "REPLAY_REJECTED"
+        @test startswith(rejected["detail"], "exact gauge witness rejected (")
+        expected = defect == :singular ? "singular on" :
+            defect == :unit ? "convention-fixed unit fusion space" : "F equation failed on"
+        @test occursin(expected, rejected["detail"])
+    end
 
     labels_a4, unit_a4, fusion_a4, source_F_a4, source_R_a4 =
         ME.Verify.load_spec_v2(MATRIX_FIXTURE)
@@ -304,7 +322,7 @@ end
     permutation_positive_path = write_document(
         joinpath(work, "permutation-positive-result.json"),
         permutation_envelope)
-    permutation_receipt = replay_cli(
+    permutation_receipt = replay_saved(
         permutation_candidate_path, twisted_a4_reference_path,
         "fusion_category", permutation_positive_path,
         joinpath(work, "permutation-positive-receipt.json"))
@@ -319,7 +337,7 @@ end
     permutation_as_direct_path = write_document(
         joinpath(work, "permutation-as-direct-result.json"),
         permutation_as_direct)
-    permutation_as_direct_receipt = replay_cli(
+    permutation_as_direct_receipt = replay_saved(
         permutation_candidate_path, twisted_a4_reference_path,
         "fusion_category", permutation_as_direct_path,
         joinpath(work, "permutation-as-direct-receipt.json"))
@@ -367,7 +385,7 @@ end
     groebner_positive_path = write_document(
         joinpath(work, "groebner-positive-result.json"),
         groebner_positive)
-    groebner_receipt = replay_cli(
+    groebner_receipt = replay_saved(
         gauged_candidate_path, matrix_reference_path,
         "braided_fusion_category", groebner_positive_path,
         joinpath(work, "groebner-positive-receipt.json"))
@@ -383,7 +401,7 @@ end
     inverse_route_tamper_path = write_document(
         joinpath(work, "groebner-as-direct-result.json"),
         inverse_route_tamper)
-    inverse_route_receipt = replay_cli(
+    inverse_route_receipt = replay_saved(
         gauged_candidate_path, matrix_reference_path,
         "braided_fusion_category", inverse_route_tamper_path,
         joinpath(work, "groebner-as-direct-receipt.json"))
@@ -396,7 +414,7 @@ end
           "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION"
     negative_path = write_document(
         joinpath(work, "negative-result.json"), negative)
-    negative_receipt = replay_cli(
+    negative_receipt = replay_saved(
         candidate_path, twisted_path, "fusion_category",
         negative_path, joinpath(work, "negative-receipt.json"))
     @test negative_receipt["replay_state"] ==
@@ -473,7 +491,7 @@ end
     @test !haskey(braided_pair["evidence"],"unit_ideal_certificates")
     braided_pair_path = write_document(
         joinpath(work, "braided-distinct-result.json"), braided_pair)
-    braided_receipt = replay_cli(
+    braided_receipt = replay_saved(
         semion_path, antisemion_path, "braided_fusion_category",
         braided_pair_path,
         joinpath(work, "braided-distinct-receipt.json"))
@@ -510,7 +528,7 @@ end
         "unit_ideal_certificates"=>Any[certificate],
         "arithmetic"=>"EXACT_QQ_GROEBNER_WITH_ENGINE_FREE_REPLAY")
     certificate_path = write_document(joinpath(work, "braided-unit-ideal.json"), braided_certificate)
-    @test replay_cli(semion_path, antisemion_path, "braided_fusion_category",
+    @test replay_saved(semion_path, antisemion_path, "braided_fusion_category",
         certificate_path, joinpath(work, "braided-unit-ideal-replay.json"))["replay_state"] == "EXACT_TERMINAL_REPLAY_VALID"
 
     cross_profile = deepcopy(braided_certificate)
@@ -518,7 +536,7 @@ end
     cross_profile_path = write_document(
         joinpath(work, "braided-certificate-as-fusion-result.json"),
         cross_profile)
-    cross_profile_receipt = replay_cli(
+    cross_profile_receipt = replay_saved(
         semion_path, antisemion_path, "fusion_category",
         cross_profile_path,
         joinpath(work, "cross-profile-receipt.json"))
@@ -542,7 +560,7 @@ end
           "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION"
     ring_distinct_path = write_document(
         joinpath(work, "ring-distinct-result.json"), ring_distinct)
-    ring_receipt = replay_cli(
+    ring_receipt = replay_saved(
         candidate_path, z3_path, "fusion_category",
         ring_distinct_path, joinpath(work, "ring-receipt.json"))
     @test ring_receipt["replay_state"] ==
@@ -600,7 +618,7 @@ end
     multi_map_path = write_document(
         joinpath(work, "multi-map-negative-result.json"),
         multi_map_negative)
-    multi_map_receipt = replay_cli(
+    multi_map_receipt = replay_saved(
         z3_omega_path, z3_path, "fusion_category",
         multi_map_path, joinpath(work, "multi-map-receipt.json"))
     @test multi_map_receipt["replay_state"] ==
@@ -612,7 +630,7 @@ end
     pop!(missing_map["evidence"]["unit_ideal_certificates"])
     missing_map_path = write_document(
         joinpath(work, "multi-map-missing-result.json"), missing_map)
-    missing_map_receipt = replay_cli(
+    missing_map_receipt = replay_saved(
         z3_omega_path, z3_path, "fusion_category",
         missing_map_path,
         joinpath(work, "multi-map-missing-receipt.json"))
@@ -624,7 +642,7 @@ end
             "unit_ideal_certificates"][1])
     duplicate_map_path = write_document(
         joinpath(work, "multi-map-duplicate-result.json"), duplicate_map)
-    duplicate_map_receipt = replay_cli(
+    duplicate_map_receipt = replay_saved(
         z3_omega_path, z3_path, "fusion_category",
         duplicate_map_path,
         joinpath(work, "multi-map-duplicate-receipt.json"))
@@ -675,7 +693,7 @@ end
     equal_rank_path = write_document(
         joinpath(work, "equal-rank-ring-distinct-result.json"),
         equal_rank_distinct)
-    equal_rank_receipt = replay_cli(
+    equal_rank_receipt = replay_saved(
         z4_path, v4_path, "fusion_category", equal_rank_path,
         joinpath(work, "equal-rank-ring-distinct-receipt.json"))
     @test equal_rank_receipt["replay_state"] ==
@@ -692,7 +710,7 @@ end
     tampered_negative_path = write_document(
         joinpath(work, "tampered-negative-result.json"),
         tampered_negative)
-    tampered_receipt = replay_cli(
+    tampered_receipt = replay_saved(
         candidate_path, twisted_path, "fusion_category",
         tampered_negative_path,
         joinpath(work, "tampered-negative-receipt.json"))

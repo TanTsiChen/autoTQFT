@@ -12,9 +12,14 @@ import JSON
 include(joinpath(@__DIR__, "..", "src", "Exact.jl"))
 using .Exact: serialize_qqbar
 
-export gauge_tables, exact_matrix_document, relabel_document, write_document, serialize_qqbar
+export gauge_tables, exact_matrix_document, relabel_document, write_document, serialize_qqbar,
+       scalar_blocks, scalar_grams
 
 const Q = Nemo.QQBarField()
+
+"""Present scalar fixture coordinates as one-dimensional multiplicity blocks."""
+scalar_blocks(table, arity) = Dict(key => Dict(ntuple(_ -> 1, arity) => value) for (key, value) in table)
+scalar_grams(table) = Dict(key => matrix(Q, 1, 1, [value]) for (key, value) in table)
 
 function write_document(path, document)
     open(path, "w") do io

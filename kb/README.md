@@ -71,10 +71,12 @@ there is no supported “edit JSON until it passes” workflow. Before regenerat
 a view, authenticate every source artifact and run focused tests for the
 changed schema/derivation.
 
-Never run broad regeneration merely to make a repository refactor green. If a
-current implementation can no longer reopen historical data, preserve both and
-add a proposition-scoped reader/migration only when an explicit consumer
-requires it.
+Never run broad regeneration merely to make a repository refactor green.
+Preserve historical data and their producing implementation. If a current
+consumer needs different packaging, convert the selected data once and check
+complete scientific values, proof subjects and actual reads. Do not add a
+permanent old-format reader; missing proof or changed mathematical conventions
+are not packaging differences.
 
 Current complete categories are read through their retained evidence owner,
 not this historical KB, its derived index or an old green coverage report.

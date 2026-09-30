@@ -11,9 +11,12 @@ authority over scientific acceptance. Current capability is in
 
 Coupled theory development and scientific review remain in the context-bearing
 theory session under the [three-session agreement](../FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation).
-An LLM is one replaceable proposal method. The historical standalone S1/S2
-controls use the local zero-tool response contract. The current DSH search
-surface is a separately labelled tools-on method, including confined generated
+The [P1-R clarification](../../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)
+supports this mode through usable, adaptable tools; it is not a new research
+direction, a deletion objective or a responsibility transfer. An LLM is one
+replaceable proposal method. The historical standalone S1/S2 controls use the
+local zero-tool response contract. The current DSH search surface is a
+separately labelled tools-on method, including confined generated
 scalar/matrix constructions. The policy also permits scoped mathematical case
 studies, as defined below. Complete matrix intake and explicitly granted
 Python/Julia execution share the existing owners; their scientific usefulness
@@ -121,13 +124,25 @@ mandatory case or modifies trusted acceptance.
 
 The purpose is to construct and verify scientifically useful structured
 categories, especially at high rank or multiplicity, not to enlarge a global
-ring census. Begin with a named question, permitted inputs and code area,
-available exact backends, resources and expected evidence. A candidate that
-already has a suitable affordable method needs no compulsory optimization
-study. Related candidates should reuse qualified mathematics. A research system
-does not require a dedicated memory service or a prescribed method lifecycle.
-Use selected code and records directly when they help the actual question;
-do not require a cross-session learning demonstration before other research.
+ring census. Development selects questions under the
+[P1-A allocation](../ROADMAP.md#p1-a-allocation-delivery-and-question-led-research),
+not by requiring every candidate family or output mode to be tried. Distinguish
+a literature-open structural question from missing executable exact data for
+a known construction. Begin with the actual unknown, permitted inputs and code
+area, available exact backends, resources, applicable deterministic baseline
+and expected evidence. Open literature-informed research is valid; a blind or
+comparative claim needs its separately declared information boundary.
+
+A candidate with a suitable affordable method needs no compulsory optimization
+study. Related candidates should reuse qualified mathematics. Full tables,
+compact programs, mathematical reductions and revised ansatze are alternatives
+chosen for the question, not fixed model shares. A scoped obstruction or useful
+diagnosed nonresult can end the study. Only proved evidence supports its scoped
+negative claim; operational failures never become refutations. Neither a new
+category nor resolution of every research question is a release condition.
+Use existing code and records when useful; no dedicated
+memory service, prescribed method lifecycle or cross-session learning
+demonstration is required before other research.
 
 Within that authorization the category research agent may read allowed theory
 source and literature, write or patch experimental construction/completion code,
@@ -191,6 +206,66 @@ saved certificate verdict or reported timing chooses validity. The method's
 `describe` output gives the existing exact coordinate format and operational
 literal/combined-byte limits; there is no new schema or proof authority.
 
+For continuation from an authorized retained parent, `input_files` supplies
+the same `{spec, optional mathematical inputs}` shape, whether the selected ID
+names a proof-only root or a complete retained result. Only inputs recorded
+in that proof are available from a proof-only root. A full result additionally
+supplies its recorded construction splitting basis when the proof supplied
+neither a basis nor a near-group source. This uses the same construction-to-basis
+projection as fresh verification; it does not reconstruct modules, missing
+bases or absent data, and leaves the original proof's selected inputs unchanged. Reports
+keep their own JSON shape. A method must adapt or discard auxiliary inputs
+when changing the category's coordinates or gauge. Every new output crosses
+fresh full verification; a retained parent supplies data, not inherited
+validity or method certification. No parallel legacy bare-spec input format
+or source-version lock is maintained.
+Recorded auxiliary values are not individually certified: an inapplicable
+or previously unused splitting basis can coexist with a positive generic
+category proof. Receiving these coordinates does not establish their premises.
+For recorded group/module calculations, the same `input_files` map accepts
+`{"result_id": ID, "component": "representation_data"}` as a selected file's
+value. It reads the original construction object through the same retained
+owner, separately from the complete-output-shaped parent input. Group actions,
+gradings, injections and metrics retain their recorded conventions and scope;
+missing data are unavailable, not reconstructed. This is an input selection,
+not another category format or verifier auxiliary input. Experimental code
+must check the premises of its use, and every emitted category still requires
+fresh complete verification.
+
+Python research can reuse `autotqft_method_kit.tensor_basis()` for exact
+tensor-tree recoupling from supplied finite-dimensional splitting maps. It
+loads the same pure `completion.tensor_basis` mathematics used by production
+constructors, frozen into the existing helper source when the method is
+defined. No host checkout or new filesystem permission is needed, and reuse
+keeps the recorded helper. Caller-specific group/intertwiner/cyclic premises,
+encoding and complete-spec assembly remain outside this kernel. Complete
+vector equations are the default; returned F/R are still untrusted candidates
+for the independent verifier. This is reusable mathematics, not a second
+constructor catalogue, completion protocol or proof path.
+
+The same report output can supply an exact matrix-equivalence witness.
+The comparison's two `presentation_ids` may name already proved candidates in
+this run or original complete receipt IDs in permitted retained proof roots.
+This supports comparing a new method output with existing science without
+re-proposing or re-verifying the old parent. Missing complete proof dependencies
+remain unavailable, even if a category summary exists. No parent archive is
+copied or candidate occurrence created by comparison.
+`compare_matrix.supplied_witness` accepts either the complete witness object
+or a research-report experiment path from this run. The existing report reader
+delivers its data to the existing comparison owner, without model transcription,
+new proof formats or arbitrary filesystem access. The report is not a verdict:
+both complete parent proofs and every witness equation are checked at the
+requested NF/NFR scope. A failed witness is unresolved, not inequivalence.
+The witness's `target_presentation_id` names one of the selected IDs; all
+object maps and gauge blocks keep that target's original coordinate basis.
+Later proof reading uses retained comparison evidence, not a mutable report.
+Nonterminal comparisons retain the native reason and diagnostic detail;
+certificate-replay failures preserve their explanation through worker feedback.
+Native gauge-checker diagnostics retain the failed channel or F/R equation;
+rejecting a witness does not refute either already-verified parent category.
+Operational causes are bounded and omit host paths, credentials and tracebacks.
+These explanations guide revision, not validity or inequivalence decisions.
+
 An ansatz used to find a witness may deliberately restrict the search. It need
 not exhaust the original solution space. Claiming nonexistence, exhaustive
 coverage or replacing omitted verification equations requires the stronger
@@ -237,22 +312,40 @@ that backend. Source revisions, actual runtime outcomes and copied dependency
 descriptions stay within the existing method record; no child process, host
 checkout, DB or network access is added. The launch fixes backend/time/memory/
 output bounds; tools cannot increase them, and a later method-reuse session
-needs its own grant. The shared process owner preserves ordinary lattice
+needs its own grant. Both runtimes share disposable private temporary storage
+within the existing output-byte budget; it is neither an extra retained output
+nor host write authority. The shared execution owner checks the sampled disk
+charge and removes the workspace on return. The same grant can explicitly set exact-literal
+degree/bit intake limits across the complete category and all auxiliary
+inputs; a fixed default is not a permanent high-rank capability ceiling.
+Canonical algebraic values, full coordinate accounting and verification
+remain unchanged. An intake bound is not a proof or a wall-time guarantee.
+The shared process owner preserves ordinary lattice
 diagnostic defaults. Complete matrix proofs survive unresolved identity;
 they do not count as distinct categories or prove the method's domain.
 Reuse selects untrusted source, kit and assumptions from an authorized root,
 copies them once per receiving run and uses the current small execution driver.
-The directory reads each authorized run's existing index once, not every
-source, statement or validation history. Its availability flag means only that
-the method was not explicitly withdrawn. The same owner exposes a selected
-method's source, helper contents, rationale,
-lineage and recorded experiment/validation diagnostics through `read_method`;
-one research-report body can be selected explicitly. This read neither executes
+The worker ledger owns method versions/lineage, recorded failure diagnoses and
+each attempted input, typed outcome and reuse count. Prior-method inspection,
+lineage and reuse select versions from that same index. Version directories
+retain source/helpers, statements and rationale; experiment directories retain
+actual outputs and execution streams, not duplicate version/diagnosis or
+input/result metadata. Preparation or ingestion failure is an
+accounted nonresult; it neither loses earlier attempts nor becomes a category
+refutation. Fresh explicit inputs use new ordinals, including after a failed
+attempt that could not create its directory. This is not attempt resume.
+The method directory reads each authorized run's existing ledger once, without
+opening individual sources/statements or replaying validation. Its availability
+flag means only that the method was not explicitly withdrawn. The same owner exposes a selected
+method's source, helper contents, rationale, lineage, recorded method-stop
+rationale and experiment/validation diagnostics through `read_method`; one
+research-report body can be selected explicitly. This read neither executes
 code nor reopens proofs or invents missing historical diagnostics. A fresh run
 may propose a local method with an explicit predecessor reference,
 source/statement and rationale. It uses current helpers and its own launch
 grant, inherits no prior outcomes or authority, and leaves the predecessor
-unchanged. An unavailable explanatory note is reported, not an execution veto.
+unchanged. An unavailable explanatory note is reported, not an execution veto;
+it never removes the recorded conclusion or its withdrawal restriction.
 The launch's run allocation and execution grants bound work; there are no
 additional method-count, version-count or per-version experiment quotas.
 Withdrawn methods remain inspectable research; a local derivative
@@ -363,7 +456,16 @@ restarting a saturated model question or assigning a larger method share.
 Selection keeps optional braiding arithmetic separate from fusion structure.
 If the diagnostic is unsupported, `stacking.list_retained` preserves proved
 roots, N-derived structure and stored self-braiding; `list_subcategories`
-still pages the complete selected fusion-subcategory domain. They mark
+still visits the complete selected fusion-subcategory domain on demand.
+The view uses lectic parent-basis order, not rank order. A page enumerates its
+prefix and one lookahead rather than first computing the whole lattice;
+`total_subcategory_count` is `null` until exhaustion. Follow `next_ordinal`;
+`complete_list` means the current response contains the entire list, not merely
+that this is the final page. View ordinals are not persistent category IDs.
+Complete structural-evidence consumers keep their complete rank/basis-sorted
+results through the same closure owner; category data and matrix bases are not
+reordered. No current-code lock, saved cursor or second enumeration algorithm
+is introduced. Optional arithmetic failures mark
 `braiding_transparency.status` as `not_computed`: omitted centers,
 centralizers and nondegeneracy are unknown, not empty or false. Malformed
 inputs and implementation errors remain errors.
@@ -401,6 +503,15 @@ resources and method comparison before a study, retain intermediate outcomes,
 and distinguish adaptive exploration from a held-out evaluation. Do not impose
 a new blind benchmark on every exploratory case or call an exposed case blind.
 Feedback cannot change the scientific question or trusted acceptance silently.
+
+Complete scalar and matrix N/F or N/F/R intake shares one coordinate-accounting
+owner. Incomplete tables return exact missing counts and up to eight missing
+channel examples per table through ordinary method feedback. This bound limits
+display, not the checked domain; zeros are required entries and admissible
+explicit units are not unexpected data. Invalid channel indices are reported
+as input errors. These diagnostics guide a method revision but neither complete
+the table nor refute the proposed category. A repaired output still needs full
+exact verification.
 
 ## Source and authority firewall
 

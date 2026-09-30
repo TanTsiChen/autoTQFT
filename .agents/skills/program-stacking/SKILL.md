@@ -5,7 +5,7 @@ description: Use autotqft_stacking tools for complete scalar/matrix N/F or N/F/R
 
 # Program stacking
 
-You are an untrusted proposer. The exact owners decide every outcome.
+You are an untrusted category proposer. The exact owners decide every outcome.
 
 For a small fixed-budget selection, inspect the necessary structure, submit
 the candidates, validate them and summarize the typed outcomes once. Do not
@@ -29,11 +29,13 @@ accounting.
    data in a retained basis, not a physical symmetry group/action certificate.
    For a complete subcategory-selection question, call
    `autotqft_stacking_list_subcategories` with one permitted `parent_id`.
-   It enumerates all embedded full fusion subcategories using exact closure,
-   then, for braided parents, computes centralizers and internal transparent
-   simples from one ambient double-braiding relation. N/F-only inputs expose
-   no braiding, transparency or nondegeneracy claim. Read `total_subcategory_count`,
-   `complete_list` and `next_ordinal`; pages do not restrict the denominator.
+   It visits exact closed simple sets on demand in lectic parent-basis order,
+   without first finishing the whole census. Follow `next_ordinal` until null;
+   `total_subcategory_count` is null until exhaustion. `complete_list` means the
+   response itself contains the entire list, not merely the last page. Ordinals
+   are view positions, not category IDs. For braided parents, one ambient
+   double-braiding relation supplies centralizers and internal transparent
+   simples. N/F-only inputs expose no braiding or nondegeneracy claim.
    A non-degenerate child has only the unit in its own transparent center;
    this is not a ribbon/modular TQFT certificate. Distinct embedded simple
    sets need not give different category identities. These selection data do
@@ -42,7 +44,7 @@ accounting.
    is `[left_result_id, right_result_id]`; omit `pairs` for deterministic
    enumeration of scalar braided unordered pairs in identity order. Matrix or
    N/F products require explicit pairs; listing such a parent never launches a
-   potentially large product automatically. General products materialize their
+   potentially large product automatically. All products materialize their
    complete data during propose, before the ordinary verifier is called. Allow
    for the full construction cost; each slot's proposal_cost records local wall,
    Python and child CPU cost separately from validation and model cost. Their
@@ -65,11 +67,17 @@ accounting.
    ambient product. It grants no ambient-category validity or coverage.
 4. `autotqft_stacking_validate`: runs the exact verifier, identity, and
    retention on one candidate; budgeted per run.
-5. For selected matrix children with complete positive proofs and unresolved
-   identity, `autotqft_stacking_compare_matrix` uses the shared exact NF/NFR
-   comparison owner. Select two own candidate IDs, an explicit categorical
-   profile and wall allowance; optionally supply a complete exact label/basis
-   witness. Identical complete subjects need no algebra. A failed witness or
+5. When a selected pair of complete positive matrix proofs needs comparison,
+   `autotqft_stacking_compare_matrix` uses the shared exact NF/NFR
+   comparison owner. Select two `presentation_ids`: same-run candidate IDs,
+   including a generated method's candidate in free-exploration, or permitted
+   original receipt IDs (`list_retained` marks these `complete_proof_only`).
+   Select an explicit categorical profile and wall allowance; an optional exact
+   label/basis witness uses `target_presentation_id` for its target basis.
+   Validate each current candidate through its producer's verb first. Original
+   complete proof dependencies are reused without parent copies or new candidate
+   occurrences; a RESULT summary cannot replace missing proof. Identical
+   complete subjects need no algebra. A failed witness or
    interrupted solve is unresolved, not distinctness. This supplies a selected
    pair claim, never a global category identity or novelty.
 
@@ -90,15 +98,16 @@ product labels remain injective. This is not qualification of arbitrary ranks.
 The selected rank-16 pointed product has also reached a retained identity,
 after exact kernel optimizations; the earlier short-budget run was unresolved
 (see `docs/reports/dsh-phase-exit-2026-09-07.md`, section 4). Do not infer a
-uniform rank limit or reuse its timing as an ETA. A `validate` result with `verification_proved: true`,
-`stage_reached: identity`, and outcome `unresolved` means the exact verifier
-proved the product and the identity stage stopped under its declared wall
-budget; report it exactly that way. It is neither a rejection nor a retained
-root.
+uniform rank limit or reuse its timing as an ETA. A `validate` result with
+`verification_proved: true` and identity `not_computed` is a complete positive
+proof, not a rejection or distinct-category claim. Read the reason to distinguish
+unsupported identity from a stopped calculation. A returned `retained_root`
+retains the category and construction even without identity; a
+`complete_verification_root` retains the proof separately.
 
-Call validate directly after propose. Legacy scalar parameters are constructed
-there; general product data already materialized by propose is passed unchanged.
-Both receive ordinary verification, identity and retention. The redundant unverified materialize
+Call validate directly after propose. Complete product data already materialized
+by propose is passed unchanged, with ordinary verification, identity where
+available and retention. The redundant unverified materialize
 verb is retired. A returned complete_verification_root names independently
 reopenable whole verification evidence, even if identity later fails; it is
 not a retained category identity, automatic resume or a database update.

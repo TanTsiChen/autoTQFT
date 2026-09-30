@@ -1,34 +1,39 @@
 ---
 name: witness-replay
-description: Replay emitted witness@v1 certificates engine-free through the SparsePolys chain, flipping their trust annotation from "engine - Singular" to "replayed". Use after any certificate campaign that emitted witnesses, and whenever a completeness claim's trust basis is questioned.
+description: Review and replay exact scalar completeness or emptiness witnesses through the maintained coverage and sparse-arithmetic owners. Use when a selected coverage claim needs certificate replay or its trust basis is questioned; replay does not automatically upgrade independence or classify categories.
 ---
 
-# Engine-free witness replay
+# Exact witness replay
 
-The point (docs/design/replayable-witnesses.md, trust residual T1): a replayed witness removes
-Singular from that claim's trust base — the replayer checks cofactor identities, ideal
-membership, Buchberger S-polynomial reduction and the combinatorial vdim/emptiness claim using
-only rational/cyclotomic arithmetic + SparsePolys. No sampling: the flip is per-certificate
-and total, so replay EVERY witness a campaign emitted.
+Read [the witness contract](../../../docs/design/replayable-witnesses.md)
+for the selected mathematical claim. The owner is
+`prototype/jl/src/Witness.jl` with `SparsePoly.jl`, not a second solver or
+a directory-scanning campaign protocol.
 
-```
-julia --project=prototype/jl prototype/jl/witness_replay.jl <witness_root> <ring_spec_dir> <hex_spec_dir>
-```
+For a current full-family claim, use
+`autotqft.verification.scalar_coverage.FUSION` or `.BRAIDING` and their
+`execute_family_coverage` consumer. Empty fixed-parent R uses
+`BRAIDING.execute_empty_locus`. These bind the request, complete returned
+inventory, positive members, required F parent and every witness. The
+`scalar_coverage_integration_test.py` in that package demonstrates the actual
+atlas, main-slice and empty-locus calls and retained reads.
 
-- Strata witnesses live at `<witness_root>/<ring>/strata_pivot*.json` and replay against the
-  ring's N alone; hexagon witnesses at `<witness_root>/<name>_hex.json` replay against (N, F)
-  of the solved spec.
-- Set `RESULTS_JSONL=<file>` to capture structured rows (logs are never data carriers).
-- Exit 1 means at least one replay FAILED — that is a finding, not a nuisance: the checks dict
-  in the row says which binding/check broke (gens_sha mismatch = the witness doesn't bind to
-  this N/F; buchberger/membership failure = the emitted basis is wrong). Do not re-emit and
-  retry to make it pass; report it and record it in the ledger.
-- A SKIP (no spec found) is a coverage hole, not a pass — account for every skipped item.
+For a selected certificate's mathematical diagnosis, the existing native
+`replay_pentagon`, `replay_pentagon_strata` and `replay_hexagon` methods
+reconstruct the bound equations and check their witnesses. Read their input
+contracts; do not infer family completeness from an arbitrary directory's
+contents. No new scanner, receipt or approval mechanism is needed.
 
-Interpretation caveats (recorded residuals, do not re-litigate): the replayer rebuilds
-generators through the same Solve builders the emitter used (common-mode T2 — E3 dual
-implementation and Lean E4 are the closure paths); radical-path claims remain engine-cited
-until squarefree witnesses land (T1 residual). After a full sweep, feed replay counts into the
-campaign's results/report with its full emitted-certificate denominator and
-every failed or skipped item. The retired debug coverage report is not a
-current campaign gate; replay its historical records at their producing source.
+Preserve the full selected denominator, exact field/embedding, zero strata,
+parent and witness bindings. Missing inputs, failed replay and operational
+failure are not successful coverage. Report the failed predicate and keep the
+original evidence; a corrected proposal is separate, not an in-place repair.
+
+Groebner certificates are checked by exact cofactor identities, reductions and
+S-polynomials. Distinct-point counts use the implemented trace-form replay;
+scheme length alone is not point count. These checks remove trust in the
+corresponding search result, not in shared equation builders or replay
+arithmetic. A fresh process is not an independent implementation, and no
+automatic E3/E4 or category-validity upgrade follows. Completed results keep
+their original proof scope; historical campaign protocols remain recoverable
+at their producing Git revisions.

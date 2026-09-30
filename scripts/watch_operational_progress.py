@@ -12,7 +12,7 @@ With ``--finite-trends``, typed producer elapsed-time observations may instead
 produce bounded whole/trailing-window rate and remaining-work projections.
 Those projections likewise carry no scientific, liveness, or resume meaning.
 ``--analyze NAME=PATH`` summarizes complete persisted observations over several
-windows, with optional configuration-matched historical runtime calibration.
+windows. Opaque algebra has no completion fraction or remaining-time estimate.
 """
 
 from __future__ import annotations
@@ -938,27 +938,6 @@ def _analyze_events(events, *, path, mtime_ns, windows_seconds,
     }
 
 
-def _read_calibrations(paths: list[str]) -> list[dict]:
-    rows = []
-    for path in paths:
-        raw, _mtime_ns = _read_regular(path)
-        pieces = raw.splitlines(keepends=True)
-        if pieces and not pieces[-1].endswith(b"\n"):
-            raise OperationalProgressRejected(
-                "Singular calibration file has an incomplete final row")
-        for line in pieces:
-            try:
-                document = loads_exact_json_bytes(line[:-1])
-                rows.append(
-                    SINGULAR_TELEMETRY.validate_terminal_calibration(document))
-            except (
-                    OperationalProgressRejected,
-                    SINGULAR_TELEMETRY.SingularTelemetryRejected) as exc:
-                raise OperationalProgressRejected(
-                    "Singular calibration row is invalid") from exc
-    return rows
-
-
 def _assignment(token: str) -> tuple[str, str]:
     if "=" not in token:
         raise OperationalProgressRejected(
@@ -974,7 +953,6 @@ def render_analysis(name: str, analysis: dict) -> str:
     worker = analysis.get("latest_worker_stage") or {}
     summaries = analysis["summaries"]
     current = summaries[min(1, len(summaries) - 1)] if summaries else {}
-    estimate = analysis.get("empirical_eta") or {}
     fields = {
         "native_state": current.get("trend_state", "NO_NATIVE_OBSERVATIONS"),
         "confidence": current.get("trend_confidence", "NONE"),
@@ -990,8 +968,7 @@ def render_analysis(name: str, analysis: dict) -> str:
         "freshness": analysis["source_freshness"],
         "process_liveness_inferred": False,
         "completion_fraction": None,
-        "eta_seconds": estimate.get("eta_seconds"),
-        "eta_kind": estimate.get("estimate_kind", "UNAVAILABLE"),
+        "eta_seconds": None,
     }
     for prefix, stage in (("current_stage", worker.get("stage")),
                           ("native_stage", current.get("stage"))):
@@ -1013,35 +990,6 @@ def _analyze(arguments, parser) -> int:
         analyses = {
             name: analyze_file(path) for name, path in assignments
         }
-        configurations = dict(
-            _assignment(token) for token in arguments.configuration)
-        if set(configurations) - set(names):
-            raise OperationalProgressRejected(
-                "Singular configuration names do not match an input")
-        calibrations = _read_calibrations(arguments.calibration)
-        for name, analysis in analyses.items():
-            configuration_id = configurations.get(name)
-            if not analysis["summaries"]:
-                analysis["empirical_eta"] = {
-                    "estimate_kind": "UNAVAILABLE",
-                    "eta_seconds": None,
-                    "matching_terminal_sample_count": 0,
-                    "boundary": (
-                        "no Singular native observation exists for this "
-                        "input"),
-                }
-            elif configuration_id is None:
-                analysis["empirical_eta"] = {
-                    "estimate_kind": "UNAVAILABLE",
-                    "eta_seconds": None,
-                    "matching_terminal_sample_count": 0,
-                    "boundary": "no exact configuration ID was supplied",
-                }
-            else:
-                analysis["empirical_eta"] = SINGULAR_TELEMETRY.empirical_eta(
-                    analysis["summaries"][1],
-                    configuration_id=configuration_id,
-                    terminal_calibrations=calibrations)
         current_summaries = {
             name: analysis["summaries"][1]
             for name, analysis in analyses.items()
@@ -1137,10 +1085,6 @@ def main(argv: list[str] | None = None) -> int:
                         help="analyze persisted NAME=PATH traces instead of following")
     parser.add_argument("--json", action="store_true",
                         help="with --analyze, emit the full multi-window report")
-    parser.add_argument("--configuration", action="append", default=[], metavar="NAME=ID",
-                        help="with --analyze, match an exact runtime configuration")
-    parser.add_argument("--calibration", action="append", default=[], metavar="JSONL",
-                        help="with --analyze, read terminal runtime calibrations")
     arguments = parser.parse_args(argv)
     if arguments.analyze:
         if (not arguments.files or arguments.follow or arguments.discover_under or
@@ -1149,8 +1093,8 @@ def main(argv: list[str] | None = None) -> int:
                 arguments.finite_trends):
             parser.error("--analyze requires named files, without follow/discovery options")
         return _analyze(arguments, parser)
-    if arguments.json or arguments.configuration or arguments.calibration:
-        parser.error("--json, --configuration and --calibration require --analyze")
+    if arguments.json:
+        parser.error("--json requires --analyze")
     if not math.isfinite(arguments.poll_seconds) or arguments.poll_seconds <= 0:
         parser.error("--poll-seconds must be positive")
     if arguments.follow and (

@@ -1956,3 +1956,117 @@ copy were removed after complete equality and dependency checks. The original
 The compute pane ended with exit zero and its sole passive observer is closed.
 No production source, accepted category, executable P1-R count or remote
 publication changes in this bounded performance study.
+
+## Cyclic-twisted constructor bases reach research — 2026-09-28
+
+The increment over `f802ef82` fixes a public mathematical-input gap: the
+cyclic-inflation S3/A4 families discarded the graded splitting basis already
+available in their shared constructor and used by the quotient operation.
+`quantum_double(with_splitting_basis=True)` now exposes that existing output;
+the public twisted families record `splitting_basis`, never ordinary
+`representation_data`. Existing verification, evidence and confined-method
+owners consume it; no schema, proof engine or research framework is added.
+
+Both A4 powers preserve every original complete spec byte: rank 14, maximum
+multiplicity 2, **497 N /62,317 F /539 R**. Fresh proofs check all 497 binary
+channels, 10,100 triple blocks and 2,985,984 scalar tree equalities, with the
+actual associator on all 12 group elements. C1, rigidity and both full hexagons
+remain. This sufficient proof replaces generic pentagon expansion, not its
+mathematical claim. S3 remains scalar; recorded basis data do not select a
+matrix proof or certify ordinary group modules, a metric or physical structure.
+
+| Complete selected run | Observed result |
+| --- | --- |
+| A4 power 1, baseline construction /verification | 7.238 /60.577 s; full generic proof; peak process RSS 3,321,970,688 bytes |
+| A4 power 1, new construction /verification | 7.527 /30.744 s; whole worker validation 38.594 s; peak process RSS 2,727,526,400 bytes |
+| A4 power 2, new whole worker validation | 38.738 s; same complete counts, graded-basis proof, identity uncomputed |
+| S3 power 1, scalar boundary | 20.399 s; all 116 N /2,623 F /101 R unchanged; no matrix proof input |
+
+These are sequential single observations on one reused source/environment,
+not a universal speedup or warm-kernel benchmark. Two comparison-driver errors
+occurred after successful proofs: using the current reader for retired storage,
+and confusing the public unknown-identity projection with its internal value.
+Corrected checks compare original complete spec bytes and new recorded proofs;
+they restore no compatibility and do not recompute the successful cases. The
+current-format generic baseline also reopens after the implementation change.
+
+Full finite-symmetry evidence controls pass in 6.17 s. All 79 native graded-proof
+assertions plus public retention pass in 57.42 s, including the public C3
+constructor's nonreal inverse-cocycle convention and rejection of its opposite
+ambient phase. Existing missing/false basis, group/cocycle/grade, complete
+coordinate, observer and fallback controls remain. Actual confined-method and
+task consumers pass in 84.08 s: the retained A4 spec/basis reaches Python
+confinement and its unchanged output receives a fresh `PROVED` (34.971 s).
+Changing F yields `DISPROVED` with a concrete pentagon witness (32.284 s), not
+inherited validity. This uses the existing explicit execution grant, not a new
+LLM experiment or host permission.
+
+All three actual lattice task/worker reads preserve the recorded associator
+with subprocesses and reconstruction forbidden; the 22 producer-result files
+remain byte-identical during consumption. Physical interpretation remains
+unsupported; A4 identity and novelty remain uncomputed. Sender-side actual
+consumer checks are not independent receiving.
+
+Production adds three net lines and controls nineteen: **447 /211,526**, still
+147 files /91,526 lines above the unchanged P1-R limits. This closes the selected
+P1-A consumer, not the missing whole-gap replacement plan. No further cocycle
+sweep, model pilot or verifier rewrite follows automatically.
+
+`WORK/theory-twisted-basis.NqYQpV` retains about 57 MiB of the two A4 results,
+method positive/negative evidence, summaries, drivers, source patch and logs.
+All workers/observers exit. The reused expanded source returns recoverably to
+its prior local-trash location; duplicate baseline/S3 control outputs also
+move to trash. Original DBs and other-owner source are unchanged. Actual source
+is recoverable from `f802ef82` plus the patch and this increment's commit.
+No full gate, remote publication or whole P1-A/P1-R closeout is claimed.
+
+## Selected cyclic-twisted A4 braided distinction — 2026-09-28
+
+The two complete cyclic-inflation A4 outputs above, at powers one and two,
+are **braided inequivalent**. This is a pair-scoped result for the retained
+rank-14/max-multiplicity-2 N/F/R presentations, not a classification of the
+family, fusion inequivalence, literature novelty or physical qualification.
+Their original category records and unknown global-identity fields stay
+unchanged; the new evidence states the computed relation separately.
+
+The existing exact matrix comparator on `84c6377e` consumes both original
+complete verification receipts. It returns `DISTINCT` with
+`EXACT_SELF_BRAIDING_TRACE_EXCLUSION`, followed by successful native persisted
+replay. It does not repeat category verification, search ring maps or solve
+gauge equations. Under a braided equivalence, every self-channel R block
+changes by conjugation and channels are relabelled. The multiset of
+`(multiplicity, trace)` over all self-channels is therefore invariant; unequal
+counts rule out that equivalence, whereas equal counts would not establish it.
+
+The witness is the root with exact `real_imag_lex_exact@v1` index one of
+`x^6 + x^3 + 1`, on multiplicity-one self-channels. It occurs **zero times at
+power one and four times at power two**. A separate Python/SymPy count checks
+all thirty multiplicity-one self-channels in each original spec. It checks
+primitive irreducible polynomials and exact root indices, without approximate
+complex arithmetic or the producer's native algebraic-number/trace routines.
+All eight encountered exact literals satisfy those premises; the witness
+counts agree. The rational-one control has twelve occurrences in each. This
+is an independent check of the selected obstruction, not an independent full
+category verifier or a test of the multiplicity-two trace path.
+
+The original process took **22.66 s /1,847,115,776 peak RSS bytes**, with zero
+swaps. Those whole-process measurements include a subsequent diagnostic
+failure: after proof, replay and evidence reading succeeded, the study driver
+sent floating-point timings to the exact mathematical JSON encoder. The
+saved proof artifacts were intact. The diagnostic writer was corrected, and
+a separate process-free evidence read plus the independent count completed
+in 0.88 s; no native mathematics was rerun. The original nonzero process exit
+and its cause remain in the summary and log, rather than being relabelled a
+successful process. All 26 original category/proof files remain byte-identical.
+
+`WORK/theory-a4-pair.mcBj0kgJ` retains about 60 KiB: the five new pair/kernel/
+runtime/result/replay artifacts, their execution/index records, diagnostic
+summary, drivers and log. Original parents are reused from
+`WORK/theory-twisted-basis.NqYQpV/candidate/{a4-1,a4-2}` without permanent
+copies. Workers and the observer are closed. The 92 MiB expanded source was
+removed after consumer checks; its exact revision remains recoverable from
+Git. No production source, model allocation or release gate changes.
+
+This ends the selected scientific question. Do not automatically sweep more
+cocycles or escalate to algebraic gauge solving. Whole P1-R structural planning,
+pending receiving and release qualification remain separate open work.

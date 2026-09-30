@@ -1,17 +1,14 @@
 # Source-blind modular projection and AnyonWiki `S+h` comparison
 
-**Status:** accepted claim-scoped projection/comparison design; retained
-implementations have candidate-evidence authority only. Current completion and
-priority are owned by [project status](../../STATUS.md) and the
-[roadmap](../ROADMAP.md).
+**Status:** maintained claim-scoped mathematical design. Current evidence and
+order belong to [status](../../STATUS.md) and the [roadmap](../ROADMAP.md).
 
-**Scope:** one complete scalar braided-category member qualified by the live
-family pipeline, followed by an exact modular-data projection
-and a separate external-source comparison
+**Scope:** one complete scalar braided presentation, full exact category and
+pseudo-unitary modular checks, then a separate exact source-datum comparison.
+This scalar projection is not the general matrix category verifier.
 
-**Authority:** candidate assertion evidence only; no category equivalence,
-admission, product release, source truth, reproduction, error, disposition,
-writer, or union authority
+**Authority:** exact evidence at the computed scope, not category equivalence,
+novelty, source-record disposition, product release or external-union closure.
 
 <!-- scientific-ref: EGNO_modular_S_twist_projective_data@tensor_categories_2015_sections_8_13_8_17 -->
 <!-- scientific-ref: ENO_pseudo_unitary_canonical_pivotal@arxiv_math_0203060v11 -->
@@ -19,48 +16,48 @@ writer, or union authority
 
 ## 1. Scientific purpose
 
-The external databases validate autoTQFT; they do not seed its product
-objects. For the AnyonWiki `S+h` lane this requires two disjoint computations:
+In a source-blind comparison, external answers do not seed the category.
+Explicitly source-informed research is a different permitted method and
+cannot acquire a source-blind label. For the AnyonWiki `S+h` comparison:
 
-1. derive the complete modular datum from one independently verified,
-   source-blind category in the autoTQFT product pipeline; and
-2. compare that frozen projection with one independently parsed source
-   occurrence over the complete exact based-ring-isomorphism fibre.
+1. derive the complete modular datum from the fully checked source-blind
+   category; then
+2. compare it with an exactly parsed source occurrence over every complete
+   unit- and dual-preserving based-ring isomorphism.
 
-The source-datum validity campaign checks whether the source's own `S+h` data
-are internally consistent. It is necessary but cannot replace either step
-above. Conversely, a product match does not make the source true or identify a
-category uniquely.
+The source-datum validity campaign checks whether the source's own data are
+internally consistent. That stronger proposition cannot replace either step
+and is not required merely to compare two exact data rows. Equality of modular
+data does not establish category equivalence, a complete source-record
+disposition or validity of unrelated source fields.
 
 ## 2. Exact product subject
 
-The candidate projection accepts exactly one level-`R` assurance from a freshly
-loaded causal-family qualification package. The package must already bind:
+The maintained mathematical entrypoint is `project(specification)` in
+`prototype/solver_verifier_causal_product_modular_projection_independent.py`.
+It consumes one complete canonical scalar `spec@v3` N/F/R and performs fresh
+complete category checks before projection. A shape-valid file or caller's
+`PROVED` token is not sufficient. No F/R data are solved or inferred from an
+external modular row.
 
-- one complete canonical `spec@v3` `N/F/R` presentation;
-- its exact F parent and R-child relationship;
-- ordinary primary and separate independent-C6 positive receipts;
-- independent C7 category identity and membership evidence;
-- the finite-domain coverage receipt and complete selected-origin accounting;
-- exact component/runtime references carried by those predecessors; and
-- all existing no-release/no-writer/no-product ceilings.
+This operation does not require a family qualification package, exhaustive
+coverage, global identity, F-parent/R-child production history or a released
+product. Those obligations belong to claims that actually need them. Keep
+complete inputs and outputs bound at the caller's retained-evidence boundary;
+the arithmetic result alone does not attest who produced the input.
+Historical causal-package experiments remain recoverable at their producing
+revisions, not as a second current input protocol.
 
-A raw `spec@v3`, a positive R receipt without its F parent, a ring-level
-`S+h` row, a source-derived mapping, or a legacy category label is
-insufficient. The candidate input may remain unreleased; that only permits an
-authority-free projection experiment. Released reproduction later requires a
-separately released subject/package and trust closure.
-
-The projection consumes no external-source root, registry, page, CSV, native
-profile, record ID, or environment variable. A source variable reaching the
-projection process is a firewall failure, not an optional input.
+The projection reads the supplied category only, not external roots, registry,
+pages, CSVs or source records. A source-blind experiment separately enforces
+its allowed-information boundary, including source-environment scrubbing.
+A pure arithmetic call does not certify that experimental firewall.
 
 ## 3. Exact mathematical projection
 
 Let `d_a` be the canonical positive Frobenius--Perron dimensions of the proved
-pseudo-unitary category, let `D` be the positive root of
-`D^2=sum_a d_a^2`, and let `a*` be the unique simple dual derived from `N`.
-For the supplied exact braiding, compute
+pseudo-unitary category, `D` the positive root of `D^2=sum_a d_a^2`, and
+`a*` the unique simple dual derived from N. In the scalar profile, compute
 
 \[
   \theta_a=\frac{1}{d_a}\sum_c N_{aa}^c d_c R_c^{aa},
@@ -80,133 +77,125 @@ and the accepted AnyonWiki-facing convention
   \frac{s_{\mathrm{EGNO}}(a^*,b)}{D}.
 \]
 
-Every value is serialized as an exact rational or primitive integer minimal
-polynomial plus its exact real/imaginary root ordinal. No decimal selector or
-tolerance participates. Each root-of-unity `theta_a` also yields its exact
-rational phase class `[h_a] in Q/Z`; `h_1=0` and dual-twist consistency are
-checked exactly.
+Values use exact rational or canonical algebraic literals with the declared
+root order; no decimal selector or tolerance participates. Finite-order
+twists yield exact rational phase classes `[h_a] in Q/Z`; unit and dual-twist
+consistency are checked exactly.
 
-Before emitting a positive projection, the implementation must prove the
-complete predecessor hypotheses it consumes: pseudo-unitarity, canonical
-positive spherical structure, finite-order twists, trivial Müger centre,
-nondegenerate `S`, and the exact modular consistency identities. A lower-rung,
-typed-unresolved, malformed, or operational result cannot be promoted to a
-modular projection.
+Positive projection requires complete category coherence, pseudo-unitarity,
+the canonical positive spherical structure, finite-order twists, trivial
+Müger centre, nondegenerate S and exact modular consistency identities.
+Shape, missing arithmetic or a lower categorical profile cannot substitute
+for these premises. A complete matrix category needs an applicable
+multiplicity-aware projection; this scalar formula is not that implementation.
 
-## 4. Two implementations and closure
+## 4. Current owners and independent qualification
 
-The primary projection is a new source-blind Julia/Nemo driver over the exact
-qualified `spec@v3`. It may reuse a fully validated process-local category
-receipt but must bind the complete selected qualification/package and rerun
-the modular-data derivation it emits.
+The maintained Python/SymPy projection reconstructs complete N/F/R, duals,
+FP dimensions, squared norms, twists, positive D, both S conventions and
+exact phases. `characterize.py` and exact comparison reuse this owner.
+The replaced string/tolerance modular checker and old package orchestration
+are not parallel production paths.
 
-The independent replay is a separately written Python/SymPy exact derivation.
-It reconstructs `N`, duals, FP dimensions, `theta`, `D`,
-`s_EGNO`, `S_AW`, and `[h]` from the same product bytes; it does not import the
-Julia result or any AnyonWiki parser. The two paths compare canonical exact
-label-indexed projections and all typed boundary fields.
+Its scalar coherence predicates share the Python primary verifier. The word
+`independent` in its historical filename therefore does not establish
+independent C4/C5 assurance for that route. Native C6, scalar-refinement
+controls and separate coordinate sums supply their stated qualification;
+languages or replay alone do not prove algorithmic independence. See the
+[qualified owner replacement](../reports/p1r-release-target-review-2026-09-21.md#one-scalar-modular-projection-with-complete-consumers--2026-09-26).
 
-Both results bind their direct implementation files, exact dependency/runtime
-manifests, selected package/assurance, production spec, parent and child
-receipts, and category identity. Stored replay starts fresh. Process-local
-cache or Julia startup reuse is scheduling only and never serialized as proof.
+The two-path based-ring fibre and comparison owners remain
+`solver_verifier_complete_based_ring_isomorphism` and
+`solver_verifier_exact_modular_datum_comparison`, with their distinct
+independent implementations. Shape/flag validation of a supplied projection
+does not rerun its mathematics or authenticate an external occurrence.
+Callers obtain inputs from the actual projection and selected source
+interpreter and retain the required scientific joins. Fresh stored comparison
+replay checks all mappings and values, not producer execution.
 
 ## 5. Complete relabelling fibre
 
-Comparison is a later component. For source based ring `R` and product
-category `C`, it enumerates every exact unit-preserving based-ring isomorphism
+For source based ring R and category C, enumerate every exact unit-preserving
+based-ring isomorphism
 
 \[
   \sigma:R\longrightarrow K_0(C)
 \]
 
-and additionally requires `sigma(a*)=sigma(a)*`. It retains every map for
-which all source coordinates satisfy
+and require `sigma(a*)=sigma(a)*`. Retain every map for which
 
 \[
   S_{\rm src}(a,b)=S_{\rm AW,C}(\sigma(a),\sigma(b)),\qquad
   h_{\rm src}(a)-h_C(\sigma(a))\in\mathbb Z.
 \]
 
-The fibre is complete, canonically ordered, and occurrence-preserving. It may
-not select the first map or silently quotient by conjugation, Galois action,
-mirror reversal, global sign, or equal content hashes. An empty compatible
-fibre is an assertion-level exact nonmatch only after both complete inputs and
-the enumeration certificate replay. It is not by itself a database-error or
-record-disposition verdict.
+The fibre is complete, canonically ordered and occurrence-preserving. Do not
+select the first map or silently quotient by conjugation, Galois action,
+mirror reversal, global sign or equal content hashes. An empty compatible
+fibre is an assertion-level exact nonmatch only after complete input and
+enumeration checks; it is not a database-error or record-disposition verdict.
 
-## 6. Fail-closed states
+## 6. Typed outcomes
 
-These states remain disjoint:
+Keep these states distinct:
 
-- malformed product/source/closure input: rejected;
-- missing runtime, component, or source bytes: operationally unavailable;
-- valid category below the pseudo-unitary modular profile: inapplicable or
-  typed lower-rung, never inconsistent;
-- exact arithmetic or representation not yet supported: typed unresolved;
+- malformed category/source/closure input: rejected;
+- missing runtime, component or source bytes: operationally unavailable;
+- valid category outside the pseudo-unitary modular profile: inapplicable,
+  not an invalid category;
+- unsupported exact arithmetic or missing certificate: unresolved;
 - source parser disagreement: source-parse unresolved;
-- complete product/source comparison with an empty fibre: exact assertion
-  nonmatch candidate; and
-- complete comparison with one or more maps: compatible-fibre candidate.
+- nonisomorphic complete based rings: `BASED_RING_NONISOMORPHIC`;
+- complete isomorphism fibre but no modular match: `EXACT_ASSERTION_NONMATCH`;
+- one or more fully compatible maps: `COMPATIBLE_FIBRE`.
 
-No result in this design carries an ADR-0031 record disposition.
+None carries an ADR-0031 record disposition.
 
-## 7. Mandatory controls
+## 7. Qualification controls
 
-Focused controls must include:
+Retain the affected scientific controls, not every obsolete packaging test:
 
-- mutation of one `N`, `F`, or `R` value, parent receipt, independent receipt,
-  category identity, package root, component byte, or runtime byte;
-- direct `s_EGNO/D` versus required dual-first-index `S_AW` on a genuinely
-  non-self-dual complex example;
-- wrong/missing dual map, nonpositive choice of `D`, non-root-of-unity twist,
-  nontrivial Müger centre, and a valid non-pseudo-unitary category;
-- exact primary/independent equality and a forced implementation disagreement;
-- poison of every external-source environment/loader in the product process;
-- multiple based-ring isomorphisms with all compatible maps retained;
-- relabelling order permutation with the same normalized complete fibre;
-- global sign, conjugate, Galois, mirror, and one-coordinate mutations that
-  cannot pass unless an allowed exact relabelling really witnesses equality;
-- equal modular data on distinct category identities without category merge;
-  and
-- operational interruption without a partial sealed comparison or smaller
-  denominator.
+- corrupted N/F/R, including invalid F/R whose modular row alone appears
+  consistent;
+- wrong complete subject, dual, source occurrence or retained proof binding;
+- direct `s_EGNO/D` versus dual-first-index `S_AW` on a non-self-dual complex
+  input, with every convention explicit;
+- wrong/missing dual, nonpositive D, nontrivial Müger centre and a valid
+  non-pseudo-unitary category; missing torsion proof stays unresolved;
+- complete two-path fibre/comparison equality and forced disagreement;
+- source-loader/environment poisoning at a selected source-blind execution
+  boundary, not a claim that the arithmetic function audits its caller;
+- multiple isomorphisms with all compatible maps, reordered labels, and
+  sign/conjugate/Galois/mirror/coordinate changes without implicit quotient;
+- equal modular data without an inferred category merge; and
+- interruption without a partial scientific result or smaller denominator.
+
+Causal-package and runtime-reference mutations remain checks where those
+artifacts are actually consumed, not prerequisites for every projection.
 
 ## 8. Efficiency boundary
 
-The projection computes each exact product datum once per category subject and
-reuses it across source occurrences only by its complete subject/projection
-identity. The relabelling engine computes the complete based-ring isomorphism
-fibre once per exact ring pair and tests all source rows against it. It must
-not rerun pentagon/hexagon or reload the same qualification for every `S+h`
-row after those immutable inputs have been validated once.
+Compute an exact projection once per subject within the operation. Reuse the
+complete two-path ring fibre across applicable data rows through the existing
+prepared-input API; do not rerun category coherence for every external row.
+Independent stored replay remains a separate operation. No extra verifier,
+snapshot lock, authority envelope or admission wrapper is needed.
 
-This adds no rank, multiplicity, field-degree, map-count, time, RAM, or record
-cap. Any current 46/97/410 counts are pinned-snapshot integration sentinels,
-not capability boundaries. Exact caches may save repeated work; eviction or
-resource exhaustion is operational and cannot change a scientific result.
+All scientific coordinates and compatible maps remain accounted for. Resource
+exhaustion is a nonresult, not permission to clip the domain. Historical
+46/97/410 counts are pinned-snapshot sentinels, not capability limits.
 
-## 9. Implementation order
+## 9. Use and remaining scope
 
-1. retain the implemented, independently replayed source-blind product
-   projection;
-2. retain both complete unit/dual-preserving based-ring-isomorphism
-   enumerators;
-3. retain the exact two-path source/product comparator and its complete
-   compatible fibre, including the passing real `FR_2_1_0_1` semion/anti-
-   semion sentinel;
-4. retain the passing live join to the actual causal product-projection
-   execution and exact primary/independent source-parser executions, with the
-   external source opened only after the source-blind product freezes;
-5. freeze an explicit current source-blind product denominator, without
-   treating its present size as a capability limit;
-6. stream every applicable assertion in the current 46-record source domain
-   against every product subject, retaining exact covered, nonmatch,
-   inapplicable, and unresolved residuals without a smaller denominator;
-7. expand the source-blind solver/categorifier to close benchmark residuals,
-   then repeat the campaign from clean product state;
-8. introduce assertion admission only when a real downstream trust or
-   assembler consumer needs a durable artifact; a wrapper that merely renames
-   the process-local comparison adds no scientific evidence; and
-9. only after every other native record item is closed may the deterministic
-   complete-record assembler assign one ADR-0031 disposition.
+Reuse the qualified projection, complete two-path comparison and original
+sentinel evidence. A new comparison selects its actual category and
+authenticated source occurrence, preserves all compatible maps and reports
+nonmatches/nonresults. It need not rerun an old package campaign or reconstruct
+every category in the source.
+
+A whole-benchmark claim additionally fixes both complete denominators, covers
+every applicable pair and retains every residual. A historical sentinel
+does not automatically schedule that campaign. Broader reproduction and
+eventual record-disposition/admission work remain separate from the
+[first matrix research release](../ROADMAP.md#first-matrix-research-release).
+Only an actual consumer justifies an additional artifact or assembler.

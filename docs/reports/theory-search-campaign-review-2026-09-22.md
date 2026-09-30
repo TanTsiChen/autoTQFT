@@ -3352,3 +3352,535 @@ or address genuine multiplicity. The next scientific unit returns to that
 unresolved multiplicity bottleneck; neither another rank-22 census nor a new
 identity framework is justified. P1-R's whole physical gap and actual downstream
 receiving remain open.
+
+## Noninvertible electric algebra and twisted descendants — 2026-09-28
+
+On source `03622f97`, the selected question is whether the two complete
+cyclic-twisted D(A4) parents remain braided-distinct after taking local modules
+of the electric algebra `0:1 + 0:3`. Each original parent has rank 14, maximum
+multiplicity 2 and complete 497 N /62,317 F /539 R entries. Unlike the earlier
+sum of invertible electric objects, this algebra uses both `3 tensor 3 -> 3`
+channels. This is subsequent method assimilation, not a result attributed
+retroactively to the original Agentic Theory Research Campaign.
+
+The mathematical lead is the function algebra on A4/C3. Evans and Gannon,
+[*Reconstruction and Local Extensions for Twisted Group Doubles, and
+Permutation Orbifolds*, arXiv:1804.11145v1, section 4.1, pp. 23–24](https://arxiv.org/pdf/1804.11145v1),
+identify the electric function algebra on G/K and its local modules with the
+double of K carrying the restricted cocycle. Here K=C3 need not be normal.
+This supplies a known-construction expectation, not executable acceptance or
+novelty. No explicit equivalence witness to a separate literature presentation
+is claimed. <!-- scientific-ref:Evans_Gannon_electric_local_modules@arxiv_1804_11145v1 -->
+
+`prepare.jl` transports pointwise multiplication and its bimodule section on
+four functions through the **recorded original fusion bases**. The basis
+matrix has rows `(1,1,1,1)`, `(1,1,-1,-1)`, `(1,-1,1,-1)`,
+`(1,-1,-1,1)`. All eight relevant binary channels, including vanishing images
+outside the algebra, are checked. In the original gauge the six multiplication
+coordinates are `(1,1,1,3,1,1)` in channel order
+`11->1, 13->3, 31->3, 33->1, 33->3[1], 33->3[2]`; the six section coordinates
+are all `1/4`, and the unit is `1`. Full algebra equations pass in both parents.
+Setting only the second `33->3` coefficient to zero fails the algebra check.
+
+The existing confined Julia local-module method is reused unchanged through
+`method-development`; no production executable, constructor family, verifier
+or result protocol is added. It checks the supplied algebra, all fourteen free
+modules, local summands, exact splitting, every relative product and the full
+descended associator/braiding. Preflight finds at most twelve endomorphism
+variables and a largest module-associativity block of 48. The adverse input
+returns `implementation_failure` with no candidate: an experimental method
+failure is not a mathematical nonexistence result. Corrected inputs produce:
+
+| Original twist | Complete child | Method wall time | Fresh exact verification | Actual task/worker read |
+| --- | --- | --- | --- | --- |
+| Power 1 | rank 9, multiplicity 1; 81 N /729 F /81 R | 28.213 s | 30.386 s, PROVED | 0.082 s |
+| Power 2 | rank 9, multiplicity 1; 81 N /729 F /81 R | 28.681 s | 30.864 s, PROVED | 0.036 s |
+
+Unit coordinates are included. Each complete public result passes category
+input export, real task preparation and worker reading without a new backend;
+identity initially remains uncomputed. An independent Python/SymPy finite-data
+check tests all 81 products for each of the six generators of order nine,
+establishing the based group C9 in both outputs. It also checks all nine exact
+self-braiding entries. The nonrational values have irreducible polynomial
+`x^6+x^3+1`: power 1 uses exact root indices `{2,3,6}`, power 2 `{1,4,5}`,
+each twice, with three entries equal to one in either case. These are exact
+declared root indices, not numerical root matching.
+
+The public C7 comparison returns `DISTINCT` by
+`EXACT_SELF_BRAIDING_TRACE_EXCLUSION` and passes native persisted replay in
+19.161 s; its selected root occurs zero versus twice. No category proof is
+repeated. A subsequent public recorded-pair read passes with subprocess and
+fresh-verification calls forbidden (0.070 s). This proves braided distinction
+for the two outputs, not fusion inequivalence, global classification, novelty,
+unitarity or physical qualification. The independent finite check is not a
+second complete category verifier. This scripted study is not an LLM trial or
+evidence of model advantage.
+
+The two method calls peak near 1.02 GB sampled RSS; the largest complete proof
+process reaches 2.40 GB, with zero swaps. Internal progress reports free
+modules, 81 products and 729 associators. The selected 180-second method and
+120-second comparison allowances are operational, not category-rank limits.
+One setup used the wrong retained-root level; after the first positive proof,
+the private driver also attempted to read the intentionally removed transient
+`experiment/spec.json`, then used an incorrect ledger field in its first
+continuation. These driver failures are retained. The first complete proof
+was reopened, not recomputed; the public retained reader is the correct input
+owner, and no compatibility path was restored.
+
+`WORK/theory-coset-local.hx2Keg9L` retains 2.3 MiB: exact algebra inputs,
+derivation/drivers, compressed failure/progress logs, summaries and the single
+`public-method/` result tree. Its `validations/0001` and `0002`, original
+`verification/` proofs, method source, worker ledger and `matrix-comparisons/0001`
+are retained together. All 26 original parent files are unchanged; comparison
+also preserves all 24 child proof/result files. The completed worker/observer
+are closed. The 92 MiB expanded checkout is removed after consumer checks;
+source remains recoverable from Git `03622f97`. The redundant failed-setup
+method copy is removed only after byte comparison with the retained copy.
+Existing parent and method-environment roots are reused, not copied or removed.
+
+The selected question is closed. It demonstrates another useful operation on
+genuine-multiplicity input through the existing research chain; it does not
+add a general condensation capability or a new M3 requirement. The next
+structural obligation is the finite source-backed P1-R plan and actual receiving,
+not an automatic A4/cocycle sweep. Full-chain acceptance of later theory
+increments and whole P1-A/P1-R closeout remain separate and open.
+
+## Complete positive metric for the nonintegral A2 parent — 2026-09-28
+
+On source `9e138519`, the selected question is whether the retained A2 level-5
+triality-neutral parent admits a compatible positive Hermitian metric in its
+**stored F/R gauge**. It has rank 7, maximum multiplicity 2 and complete
+133 N /9,360 F /148 R entries. Its existing exact category proof is reopened,
+not recomputed; process creation is forbidden during that read and the proof's
+subject bytes agree exactly with the supplied `spec.json`. This is subsequent
+nonintegral/multiplicity research, not a new result attributed to the original
+Agentic Theory Research Campaign.
+
+The proposed Gram matrix is the identity in every nonzero fusion space,
+including unit channels. The existing
+`Verify.verify_compatible_unitary_witness_v2` checks all **133 metric blocks /
+148 entries**, positivity, Hermitian symmetry and canonical units, followed by
+all **1,635 associator blocks** and **133 braiding blocks**. In the recorded
+coordinate convention it checks `F† H_L F = H_R` and
+`R† G_ab^c R = G_ba^c`, using exact algebraic numbers and standard complex
+conjugation. The result is **PROVED**. No missing-data solve, gauge replacement,
+numerical tolerance or sampled equation set is used.
+
+Joined with the separately complete parent, this is a compatible-unitarity
+witness. The mathematical implication is the unitary-basis criterion in
+[Galindo, Remark 2.2(2)](https://arxiv.org/pdf/1209.2022v3), which points to
+Yamagami's polygonal presentation criterion. A known construction's expected
+unitarity is not used as acceptance of the stored coordinates.
+<!-- scientific-ref:Galindo_unitary_braiding_and_ribbon@arxiv_1209_2022v3 -->
+
+On the genuine two-dimensional `(1,1),(1,1)->(1,1)` channel, replacing the
+metric by `diag(-1,1)` fails positivity; an asymmetric off-diagonal entry fails
+Hermitian symmetry; a missing block is `INPUT_INCOMPLETE`; and the positive
+matrix `diag(2,1)` fails an associator isometry. These reject the proposed
+metric, not the existence of some other metric. All **77 existing** scalar,
+complex-gauge, Rep(A4)/GL2 and Cuntz metric controls also pass. Those controls
+qualify the unchanged checker at their scopes; they are not a second complete
+verifier for this A2 input.
+
+The whole original study, including existing controls, takes **33.62 s** with
+**1,658,290,176 bytes** maximum RSS and zero swaps. The positive metric check
+itself takes 3.161 s; this is not the whole-path time or a speedup over complete
+NF/R verification. Reopening the **saved 133 Gram blocks**, rather than
+regenerating identity matrices, passes the same full finite checks in
+**13.64 s** process time /**1,654,571,008 bytes** maximum RSS, zero swaps.
+This replay establishes persistence, not algorithmic independence. Progress
+exposes the metric, associator and braiding denominators. All 30 original
+parent/spec/proof files are unchanged in the original study.
+
+`WORK/theory-a2-unitarity.m6uP9l` retains the complete metric, parent receipt
+and subject references, exact drivers, adverse results and both terminal logs.
+The completed worker and passive observer are closed; after consumer checks,
+the clean 92 MiB source checkout and temporary environment wrapper are removed.
+Source remains recoverable from Git `9e138519`; the shared qualified environment
+is unchanged. The retained study occupies 104 KiB.
+The original complete parent remains solely in `WORK/theory-a2-algebra.z4DQsJ`;
+it is not copied or rewritten. This result changes no production executable,
+schema, original category receipt, public physical profile or runtime consumer.
+It is not a generic metric solver, new category, complete ribbon/modular data
+delivery, lattice realization, LLM trial or independent receiver acceptance.
+
+The finite question is closed. The direct witness supplied a new applicable
+property of existing genuine-multiplicity data with little work; an additional
+primary-N timing study would not have answered it. A generic unitarization
+solver, automatic family sweep or ribbon continuation is not justified by this
+success. Next compare an actual remaining research-tool or structural gap with
+available scientific questions; whole P1-R and downstream receiving remain
+open, without turning this optional case into a new M3 gate.
+
+## Original A2 ribbon and nondegeneracy — 2026-09-28
+
+On `e9e8ea88`, the finite question is whether the retained nonintegral rank-7 /
+maximum-multiplicity-2 A2 level-5 neutral parent supports explicit compatible
+ribbon data and nondegenerate braiding **on its original exact presentation**.
+Known WZW existence is not an open classification or discovery claim here.
+The useful gap is an executable join from these complete matrix coordinates
+to their additional TQFT properties. Further scalar-primary optimization was
+the compared alternative: after the ownership replacement it had no selected
+whole-path performance need. This study is not an automatic consequence of the
+preceding metric success, a new family implementation or an M3 prerequisite.
+
+The original complete N/F/R receipt is reopened with process creation
+forbidden; its subject is byte-identical to the original `spec.json`.
+The saved 133 Gram matrices are read, not regenerated. The proposal uses
+the SU(3) formula in [Coquereaux--Schieber, section 4.1, printed p.13](https://arxiv.org/pdf/hep-th/0203242),
+dividing their diagonal T by its unit entry to remove the common framing phase:
+
+`theta(a,b) = exp(2*pi*i*(a*a+b*b+a*b+3*a+3*b)/(3*(k+3)))`, with `k=5`.
+
+Literature coordinates are only a proposal. The unchanged
+`Verify.verify_unitary_ribbon_child_v2` checks the complete matrix balancing
+equations, dual-compatible twists, Drinfeld-induced pivotal coordinates and
+positive quantum dimensions, together with the saved metric's exact F/R
+isometries. All **1,635 associator blocks** and **133 braiding blocks** pass.
+The result is **PROVED** relative to the supplied parent. Joined with the
+separate complete category proof, positivity identifies this ribbon child as
+the unitary one by [Galindo, Proposition 3.4 and Theorem 3.5](https://arxiv.org/pdf/1209.2022v3).
+No approximate fit, changed gauge or fresh N/F/R proof is involved.
+<!-- scientific-ref:Galindo_unitary_braiding_and_ribbon@arxiv_1209_2022v3 -->
+
+The exact values, in the original labels, are:
+
+| Labels | Positive quantum dimension | Twist |
+| --- | --- | --- |
+| `(0,0)` | `1` | `1` |
+| `(0,3)`, `(3,0)` | `2+sqrt(2)` | `-i` |
+| `(1,1)` | `2+2*sqrt(2)` | `exp(3*pi*i/4)` |
+| `(1,4)`, `(4,1)` | `1+sqrt(2)` | `-1` |
+| `(2,2)` | `3+2*sqrt(2)` | `1` |
+
+Direct exact products check **133 double-braiding blocks /148 entries**,
+including the canonical units; the only transparent simple is `(0,0)`.
+This is a full matrix identity test, not a trace-only degeneracy test.
+Together with the verified unitary ribbon data it establishes a nondegenerate
+unitary ribbon category on this presentation, hence a unitary modular category
+at this mathematical scope; see Galindo Remark 3.6. It is not a lattice
+realization or activation of the project's public physical profile.
+
+The finite driver also retains all 49 exact S entries and all seven twists.
+It follows the existing scalar owner's oriented convention
+`S[a,b] = trace(double_braiding(dual(a),b))/D` with positive total dimension D.
+The matrix trace agrees entrywise with the independent balancing expression;
+the seven self-braiding trace formulas recover the proposed twists. All 49
+fusion-dimension equations, S symmetry, `S*S=C`, `S*S_dagger=I`,
+`(S*T)^3=anomaly*C`, the Gauss norm and **343 Verlinde equations** pass.
+The exact values are `D^2=16*(3+2*sqrt(2))`, `D=4*(1+sqrt(2))`,
+`anomaly=exp(-pi*i/4)` and `c mod 8=7` in that convention.
+
+A separate Python/SymPy calculation in `Q(sqrt(2),i)` reads the saved values
+and rechecks the modular relations, all 49 dimension and all 343 Verlinde
+equations. A corrupted S entry fails `S*S=C`. This is independent arithmetic
+for those finite identities, **not** an independent complete N/F/R or ribbon
+verifier. The unchanged native predicates retain the preceding 77-control
+qualification; that suite and ordinary G0/G1 are not rerun for this
+research-record-only change.
+
+Adverse original-parent tests distinguish the relevant claims:
+
+- changing the `(1,1)` twist sign fails the balancing equation on
+  `(0,3),(1,1)->(0,3)`, rejecting that proposed child;
+- an omitted twist is `INPUT_INVALID`, not a category nonexistence result;
+- the positive but incompatible `diag(2,1)` Gram matrix on the true
+  two-dimensional `(1,1),(1,1)->(1,1)` channel leaves compatible unitarity
+  `UNRESOLVED`, with `rejected_candidate_metric_only` scope.
+
+### Public consumer boundary and actual cost
+
+The native study's complete positive output is retained before its first
+Python driver makes an incorrect extra assumption: the optional lightweight
+matrix query is not defined on the entire original R alphabet. Its selected
+local exact fields reject an unsupported degree-eight polynomial. This is a
+typed capability limit, not an invalid category or a false native result.
+The actual public subcategory reader preserves the two full fusion
+subcategories (the unit and the whole parent), returns transparency as
+`not_computed`, and invents no center or nondegeneracy field.
+
+The corrected read-only join consumes the already complete native output;
+it does not rerun that mathematics. Actual category export, task preparation
+and worker reading preserve every original N/F/R coordinate. The task carries
+**1,939,755 category bytes**; identity stays `not_computed` and the selected
+public physical interpretation stays `unsupported`. Process creation and
+fresh category verification are forbidden throughout these consumer checks.
+All **32 observed original/input files** remain unchanged, including the
+parent/spec/proof, saved metric and native ribbon output. These are sender-side
+consumer controls, not an independent receiving commit. The two existing
+ordered-matrix/unsupported-field regression controls also pass.
+
+The first whole process takes **17.85 s**, maximum RSS **1,691,385,856 bytes**,
+zero swaps. Its exit is **1 after the complete native result**, solely at the
+unsupported optional query; it is not reported as a successful whole driver.
+The positive native ribbon check takes 1.927 s, excluding startup and loading.
+The successful independent/read/consumer process takes **8.30 s**, maximum RSS
+**144,375,808 bytes**, zero swaps. Two earlier independent-read attempts fail
+at a SymPy expression-wrapper conjugation before any acceptance; the corrected
+finite driver conjugates the explicit field generator and evaluates exact
+coefficient vectors. Both failures are retained. No production arithmetic
+fallback, new public protocol or repeated category computation is introduced.
+
+`WORK/theory-a2-ribbon.wHUwTSFa` retains `ribbon-result.json`, the joined
+`result.json`, finite drivers, the successful read log and initial failure
+logs. The parent remains in `WORK/theory-a2-algebra.z4DQsJ`; the metric remains
+in `WORK/theory-a2-unitarity.m6uP9l/metric-result.json`. Neither is copied or
+rewritten. The exact implementation is recoverable from Git `e9e8ea88`.
+Temporary consumer inputs are removed on exit. The completed compute and
+passive observer are closed, and their expanded source is removed after the
+last consumer check; the shared qualified environment is retained.
+
+The scientific question is closed with explicit compatible ribbon coordinates
+and nondegenerate modular data for a **known** genuine-multiplicity category.
+No new category, generic ribbon solver, matrix physical-profile support,
+LLM advantage or receiver acceptance is claimed. This result does not justify
+an automatic coefficient-field extension, next parameter or another refinement
+case. Next prioritize the existing connected delivery and combined-source
+release qualification against a demonstrated new research/tool question;
+whole P1-R still needs its owner-coordinated structural plan. Do not fill that
+coordination interval by inventing additional mandatory science.
+
+## Galois transport versus unitarizability — 2026-09-29
+
+The selected question on `201f792e` uses the complete nonintegral rank-7 /
+maximum-multiplicity-2 A2 level-5 neutral parent: can a consistent Galois
+transport remain a complete braided category while a gauge-invariant
+obstruction excludes every compatible unitary structure? This tests the
+research chain's separation of category validity from physical qualification.
+It is developer-directed method research, not a live-model trial, a discovery
+claim, another required candidate family or an added M3 gate. The already
+closed near-group/C2/retention questions were not repeated; the pending shared
+P1-R plan and fixed receiving obligations remain independent.
+
+### Mathematical construction and its cost boundary
+
+The retained recognized expressions are first treated as untrusted proposed
+coordinates. Each coefficient has the form of a 16th-root-of-unity phase times
+the square root of an element of `Q(sqrt(2))`. All 133 N rows and every original
+F/R key are preserved. All **756 distinct values**, covering **9,360 F and
+148 R coordinates**, agree exactly with the original complete proof's subject.
+
+A fixed `Q(zeta_16)` base and three quadratic generators suffice. Their
+radicands in that base are `sqrt(2)-1`, `(3+2*sqrt(2))/7` and
+`(2*sqrt(2)-1)/14`. Exact square-class coordinates are constructed in the
+degree-eight base; the resulting degree-64 tower is actually instantiated.
+Every extension polynomial is checked irreducible. The existing coefficient
+owner checks faithful source and target embeddings and every value's image.
+The base target is `zeta_16 -> zeta_16^3`, hence `sqrt(2) -> -sqrt(2)`; the
+three target radical images are selected once for the whole field, not
+independently for each F/R coefficient. Exact encoding round-trips all values.
+
+Two earlier construction attempts remain negative engineering evidence:
+
+- General common-field discovery reached degree 64 but continued factoring
+  individual minimal polynomials; one already-contained value cost 5.256 s.
+  This developer-owned attempt was stopped after its bottleneck was identified,
+  at **201.48 s**, maximum RSS **2,520,940,544 bytes**, zero swaps, without a
+  category verdict or partial arithmetic resume.
+- A degree-32 seed field with bounded power-basis coordinate recognition
+  returned a miss after **298.08 s**, maximum RSS **1,815,183,360 bytes**, zero
+  swaps. This does not prove field nonmembership or category nonexistence.
+
+The structured method closes all coordinates in **2.659 s**, checks the
+faithful tower and all images in **11.258 s**, and serializes exact values in
+**0.384 s**, excluding process startup. No production kernel, acceptance
+predicate, persistent arithmetic cache or new framework is introduced. Since
+the original general attempt was interrupted, no complete-baseline speedup
+ratio is claimed. Full category verification is a separate cost: the original
+parent's retained complete verification took **570.841 s**, not the much
+shorter later ribbon-only check.
+
+### Scientific predicate
+
+The scoped obstruction uses the intrinsic squared norms, reconstructed from
+the inverse product of dual unit-channel associator bubbles in the existing
+matrix pivotal convention. [Bartlett, Definitions 3.1–3.2 and Corollary 4.7](https://arxiv.org/pdf/1502.02882v2)
+specify the positive Frobenius–Perron dimension character and this paired-norm formula.
+An independent exact calculation must bind these values to complete proof
+subjects and check every fusion-product equation, not trust a family label
+or the saved dimension report alone.
+<!-- scientific-ref:Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2 -->
+
+[ENO, Definition 2.2 and section 8.4 immediately before Proposition 8.23](https://arxiv.org/pdf/math/0203060v11)
+give the global dimension as the sum of these norms and require equality with
+Frobenius–Perron dimension for any unitary structure. A mismatch therefore
+excludes unitarizability, rather than merely rejecting one proposed metric.
+This is a conditional theorem application: full category validity and the
+exact dimensions are separate premises. Equality would not itself prove
+unitarizability.
+<!-- scientific-ref:ENO_pseudo_unitary_canonical_pivotal@arxiv_math_0203060v11 -->
+
+### Complete proof, obstruction and actual consumers
+
+The first ordinary supplied-data call did not forward the constructed field
+coordinates. It checked all **820,288 pentagon predicates** in **467.315 s**, but
+the joint F/R phase rediscovered the degree-64 field, with an already-contained
+value costing 7.987 s. The attempt was stopped at **705.62 s**, maximum RSS
+**2,991,947,776 bytes**, zero swaps. Its retained receipt correctly says
+`IMPLEMENTATION_FAILURE`, not a refutation or a complete category proof.
+
+The follow-through uses the **existing** `coefficient_coordinates` input of
+the presented-data contract. The ordinary public bridge receives four field
+levels and 873 exact value coordinates, including all actual conjugates and
+the changed-R control's values. This 436,450-byte arithmetic proposal is emitted
+in 16.162 s. The verifier reconstructs the fields, checks faithful embeddings
+and every actual image, and then checks all original equations. No acceptance
+rule, field-recognition fallback or production source changes.
+
+The complete positive category is **PROVED** and retained through the ordinary
+bridge in **62.360 s**. Its subject is byte-identical to the interrupted
+attempt's input. All 1,635 associator blocks, 820,288 pentagon and 18,720 hexagon
+predicates pass. The pentagon phase takes 20.817 s and the hexagon 0.483 s;
+36,579 exact strict-unit identities remain accounted for. These are measured
+same-subject phase costs, not a complete unassisted-baseline speedup ratio.
+Identity remains uncomputed.
+
+Scaling the whole nonunit `((1,1),(1,1)->(1,1))` R block by two preserves its
+invertibility. Given the same correct arithmetic aid, the fresh full verifier
+rejects it as **DISPROVED** in the right hexagon, after 723 of 18,720 predicates.
+This is a coherence-sensitive negative, not missing data or a bad field hint.
+The positive and negative proofs plus actual 2×2 worker navigation finish
+within one **147.03 s** process, maximum RSS **4,340,744,192 bytes**, zero swaps.
+That driver's final operational-summary write fails because it sends floating
+timings to the exact JSON codec. The exit remains **1**, not relabelled success;
+the already complete proofs and consumer results are not recomputed.
+
+A separate read-only Python/SymPy calculation binds both positive proof
+subjects, computes all seven paired norms in `Q(sqrt(2))`, and checks the
+positive dimension character against **all 49 fusion products**. It establishes
+
+`dim(C_conjugate) = 48-32*sqrt(2) != FPdim(C_conjugate) = 48+32*sqrt(2)`.
+
+By the stated necessary condition this category is **not unitarizable**,
+regardless of gauge or proposed metric. The differing intrinsic dimensions
+also separate it from the named original parent as a complex monoidal
+category. This is a scoped mathematical obstruction, not a canonical identity
+computation or literature/three-database novelty assessment. The construction
+and theorem application supply no claim of a newly discovered category.
+
+The independent arithmetic/read process succeeds in **14.36 s**, maximum RSS
+**220,971,008 bytes**, zero swaps. A damaged subject cannot inherit the positive
+receipt; the refuted R input cannot supply the obstruction's positive premise.
+Actual category export, task preparation and worker paging preserve every
+N/F/R coordinate. The task carries 6,477,591 category bytes, identity stays
+`not_computed`, and the existing physical profile stays `unsupported`. No
+process launch or new category proof is allowed during these reads. All
+**74 observed original/evidence files** remain unchanged. This is sender-side
+consumer testing, not an independent receiving commit or a new public
+unitarity classifier.
+
+### Retention and next allocation
+
+`WORK/theory-a2-galois.pkNOy6QB` retains the original-input references, exact
+Galois data and embeddings, arithmetic proposal, complete positive/negative
+proofs under `coordinated/`, the interrupted operational receipt, finite
+programs, all attempt logs and `invariant-result.json`. Production mathematics
+is recoverable at Git `201f792e`; no original parent or environment is copied.
+After process, clean-source and open-file checks, the owned 93-MiB checkout and
+passive observer are closed; the evidence remains readable independently of
+that checkout. Temporary task roots are removed on exit.
+
+Close this finite question. Do not automatically build another Galois member,
+general conjugation module, new physical profile or fresh model campaign.
+The useful whole-chain lesson is to pass already available exact arithmetic
+coordinates through the existing checked boundary, while preserving separate
+category, identity and physical claims. Next investigate the concrete public
+input-layout question exposed here: the presented source parameter repeats a
+full table also present in `complete_presentation`. Check actual consumers and
+provenance obligations before proposing any change; this does not reverse the
+separate proof/result retention decision or authorize removing evidence.
+Fixed receiving and whole-repository P1-R structure/scale resolution remain
+open. No production code contraction or M3 completion is claimed.
+
+## Original affine projection metric — 2026-09-29
+
+### Question and exact subject
+
+Does the original model-generated `Rep(Aff1(F11))`, rank 11 with maximum
+fusion multiplicity 9, admit a compatible positive metric in its stored
+Fourier projection gauge? This is a later model-method result, not an A2
+quantum-group parent or a retroactive result of the original Agentic Theory
+Research Campaign. Its complete N/F/R proof already exists at
+`WORK/theory-affine-method.6FOS17Nj/worker-01/verification/0001`; the original
+223-line method and input remain in that worker's
+`method-experiments/affine-eleven-derived/v0001/`. The input has 131 positive
+fusion rows, 12,520 stored F entries and 190 stored R entries.
+
+The finite question concerns that exact presentation, not whether the family
+name suggests unitarity. Reuse its complete category proof; do not reconstruct
+the category or solve coherence again. The checked positive-Gram criterion and
+its limits are recorded in [scientific references](../SCIENTIFIC_REFERENCES.md).
+
+### Proposal, basis convention and independent check
+
+For each invertible object `x_j`, the original splitting column for
+`rho tensor rho -> x_j` is `1/10` times the Fourier sum
+`sum_u omega^(j ell(u)) |u,-u>`, where `u` ranges over the ten nonzero elements
+of F11, `omega` is a primitive tenth root and `ell` is the base-two discrete
+logarithm. Its squared norm is `1/10`. The nine `rho`-output channels use
+disjoint ratios and have unit-norm columns, as do the other channels.
+
+The original method uses `F = T_left S_right`, with `T_left S_left = I`.
+Consequently the proposed fusion metrics are the splitting Grams themselves:
+`1/10` on the ten invertible outputs of `rho tensor rho`, and identity on all
+other channels, including the 9-by-9 `rho` block. This is not the
+inverse-transpose convention of the separate injection-F constructor.
+
+The existing confined `untrusted-research-report` method interface emitted
+both an identity-metric guess and this weighted proposal from the selected
+original receipt. Both reports passed the actual method-feedback reader;
+neither report created a category candidate, validation or trusted verdict.
+The existing exact `verify_compatible_unitary_witness_v2` owner then checked
+the supplied witnesses on source `1cd0ece9`:
+
+| Supplied witness | Exact result |
+| --- | --- |
+| Identity on every fusion space | `DISPROVED`: fails the `rho,rho,rho -> rho` associator, whose dimension is 91. This rejects the metric, not unitarizability. |
+| Splitting-norm metric | `PROVED`: all 131 positive metric blocks /211 entries, 1,641 associator blocks and 131 braiding blocks satisfy the complete checks. |
+| Positive metric with one diagonal entry of the multiplicity-nine block changed to 2 | `DISPROVED`: fails an associator isometry. Positivity alone is insufficient. |
+| Missing multiplicity-nine block | `INPUT_INCOMPLETE`, not a negative category result. |
+
+A separate finite Python calculation reconstructed all 400 splitting columns
+and checked all 12,100 Gram entries, including cross-channel orthogonality,
+using rational arithmetic and reduction modulo the tenth cyclotomic
+polynomial. It agrees with the supplied metric. All 131 double-braiding blocks
+/211 entries are exactly identity; all eleven objects are transparent.
+Thus this complete category has a compatible positive metric, but its current
+braiding is symmetric and degenerate, not a UMTC braiding. This does not rule
+out other constructions, centers or lattice uses.
+
+### Cost, persistence and closeout
+
+The two confined report calls took 0.127 and 0.052 seconds. The native check
+process, including loading and adverse controls, took 15.85 seconds with
+maximum RSS 1,728,020,480 bytes and zero swaps. The identity and weighted
+witness calls took 2.900 and 0.462 seconds respectively; different paths and
+compilation make these timings unsuitable for a speedup claim. The separate
+Gram/monodromy/original-read process took 0.87 seconds, maximum RSS
+117,489,664 bytes, zero swaps. No full release gate or fresh model run was
+needed for this unchanged production implementation.
+
+Public complete-category reads retain the original presentation and
+`identity_status=not_computed`. All 29 original input/proof files remain
+unchanged; original proof reopening forbids subprocesses. The exact native
+result is separate from the untrusted reports. No physical-profile promotion,
+explicit ribbon certificate, novelty, general metric solver, autonomous-model
+advantage or new public unitary command is claimed.
+
+`WORK/theory-affine-metric.wfCcYKY1` retains the finite programs, both report
+experiments and witnesses, logs, original subject references, native result
+and independent `result.json`. Preparation logs also retain two corrected
+probe errors: comparing raw input serialization with canonical proof bytes,
+and supplying a proof directory instead of its containing retained root.
+Neither required weakening production checks. After terminal success and
+consumer checks, the owned 1.5-MiB native-only snapshot and duplicate failed
+registration files were removed; source remains recoverable at `1cd0ece9`.
+The worker and its sole passive observer are closed. The retained evidence is
+164 KiB; both method reports and the original proof reopen after cleanup.
+
+Conclude this scientific unit. Existing report tools plus a qualified exact
+kernel answered the original-gauge question without a new framework. Do not
+automatically grow the affine parameter, add a ribbon study or make this case
+another release gate. This result neither expands the fixed receiving cutoff
+nor closes independent receiving, the shared navigation repair or the
+whole-repository P1-R structure/scale obligations.

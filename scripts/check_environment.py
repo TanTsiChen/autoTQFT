@@ -22,19 +22,20 @@ SAT_EVIDENCE_REQUIREMENTS = os.path.join(
 JULIA_PROJECT = os.path.join(REPO, "prototype", "jl")
 LEAN_PROJECT = os.path.join(REPO, "prototype", "lean")
 PYTHON_SERIES = (3, 12)
-EXTERNAL_SOURCE_VARS = (
-    "AUTOTQFT_EXTERNAL_DB_ROOT",
+EXTERNAL_REQUIRED_VARS = (
     "ANYONWIKI_DIR",
     "GANNONHOEHN_DIR",
     "KAC_ARCHIVE",
     "KAC_BIN",
     "KAC_SOURCE_CAPTURE",
-    "KAC_VALIDATION_DERIVED",
 )
-EXTERNAL_REQUIRED_VARS = EXTERNAL_SOURCE_VARS[1:]
+# A legacy derived-cache variable still carries external information into a
+# blind role, but is no longer an input to source authentication or comparison.
+EXTERNAL_SOURCE_VARS = (
+    "AUTOTQFT_EXTERNAL_DB_ROOT", *EXTERNAL_REQUIRED_VARS, "KAC_VALIDATION_DERIVED")
 EXTERNAL_DIR_VARS = {
     "AUTOTQFT_EXTERNAL_DB_ROOT", "ANYONWIKI_DIR", "GANNONHOEHN_DIR"}
-DIRECT_PYTHON_DEPS = {"jsonschema", "mpmath", "numpy", "psutil", "python-flint", "scipy", "sympy"}
+DIRECT_PYTHON_DEPS = {"igraph", "jsonschema", "mpmath", "numpy", "psutil", "python-flint", "scipy", "sympy"}
 SAT_EVIDENCE_PYTHON_DEPS = {"python-sat", "six"}
 EXACT_COMMAND_TIMEOUT = None
 SAT_EVIDENCE_TOOLS = (
@@ -517,7 +518,7 @@ def check_external_sources(report, env):
     usable = True
     # AUTOTQFT_EXTERNAL_DB_ROOT is a convenience root, not a source input.
     # It is still forbidden in blind production, but external validation may
-    # configure the six source inputs directly without defining the helper.
+    # configure the five source inputs directly without defining the helper.
     for variable in EXTERNAL_REQUIRED_VARS:
         value = env.get(variable, "").strip()
         expected_directory = variable in EXTERNAL_DIR_VARS
@@ -555,30 +556,6 @@ def check_external_sources(report, env):
             "external source pin",
             "all three configured source snapshots match the committed manifest",
         )
-
-    derived_check = _command(
-        [
-            sys.executable,
-            os.path.join(REPO, "prototype", "gen_kac_reference.py"),
-            "--check-derived-v1",
-            "--source-input",
-            env["KAC_SOURCE_CAPTURE"],
-            "--output",
-            env["KAC_VALIDATION_DERIVED"],
-        ],
-        cwd=REPO,
-        env=env,
-        timeout=EXACT_COMMAND_TIMEOUT,
-        report=report,
-        name="Kac derived replay",
-        stream=True,
-    )
-    if derived_check is not None and derived_check.returncode == 0:
-        report.passed(
-            "Kac derived replay",
-            "validation-derived artifact exactly replays from source capture",
-        )
-
 
 def check_formal(report, env):
     lake = shutil.which("lake", path=env.get("PATH"))

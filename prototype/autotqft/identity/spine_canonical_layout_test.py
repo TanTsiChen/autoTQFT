@@ -191,6 +191,48 @@ def checked_context(labels, unit, rows):
     return payload
 
 
+def graph_group_controls():
+    # All rank-two binary tensors, not just commutative or associative rings:
+    # ordered ports, zeros and repeated indices must agree with direct cells.
+    permutations = list(itertools.permutations(range(2)))
+    comparisons = 0
+    for values in itertools.product((0, 1), repeat=8):
+        source = [[[values[4*a+2*b+c] for c in range(2)] for b in range(2)]
+                  for a in range(2)]
+        for relabel in permutations:
+            target = [[[source[relabel[a]][relabel[b]][relabel[c]] for c in range(2)]
+                       for b in range(2)] for a in range(2)]
+            for unit in range(2):
+                expected = [p for p in permutations if p[0] == unit and all(
+                    source[a][b][c] == target[p[a]][p[b]][p[c]]
+                    for a,b,c in itertools.product(range(2),repeat=3))]
+                assert SPINE.based_ring_isomorphisms(source,target,0,unit) == expected
+                comparisons += 1
+    # Different exact values must not be equated by their local graph colours.
+    assert SPINE.based_ring_isomorphisms([[[1]]],[[[2**70]]],0,0) == []
+    labels, unit, rows = abelian((2,)*4)
+    SPINE._canonical_based_ring_cached.cache_clear()
+    with patch.object(SPINE.PermutationGroup, "generate_schreier_sims",
+                      side_effect=AssertionError("payload expanded complete Aut(N)")):
+        payload = SPINE.canonical_based_ring(labels,unit,rows)
+        assert payload["automorphism_order"] == 20160
+        payload["N"][0][3] = 999
+        assert SPINE.canonical_based_ring(labels,unit,rows)["N"][0][3] == 1
+    context = SPINE.canonical_based_ring_context(labels,unit,rows)
+    assert len(context["canonical_automorphisms"]) == 20160
+    # Only the group kernel, not full rank-32 lexmin or category verification.
+    labels, unit, rows = abelian((2,)*5)
+    domain = SPINE._based_ring_layout_domain(labels,unit,rows)
+    graph, colours = SPINE._tensor_graph(domain["table"],domain["unit"])
+    group = SPINE._tensor_automorphisms(graph,colours,32)
+    assert group.order() == 9999360  # product(32 - 2**i, i=0..4)
+    for g in group.generators:
+        assert all(domain["table"][g(a)][g(b)][g(c)] == n
+                   for a,plane in enumerate(domain["table"])
+                   for b,row in enumerate(plane) for c,n in enumerate(row))
+    print(f"TENSOR_GRAPH_CONTROLS_PASS complete_fibres={comparisons} compact_order=9999360")
+
+
 def rejects(function, label, contains=None):
     try:
         function()
@@ -703,6 +745,7 @@ def identity_controls():
 
 def main():
     identity_controls()
+    graph_group_controls()
     cases = {
         "Z2": abelian((2,)), "Z3": abelian((3,)), "Z4": abelian((4,)), "V4": abelian((2, 2)), "Z5": abelian((5,)),
         "Z6": abelian((2, 3)), "Z7": abelian((7,)), "Z8": abelian((8,)), "Z2xZ4": abelian((2, 4)), "Z2^3": abelian((2, 2, 2)),
@@ -739,6 +782,7 @@ def main():
             assert checked_context(labels, unit, rows) == exhaustive_layout(labels, unit, rows)
             compared += 1
     labels, unit, rows = abelian((2, 2, 2, 2))
+    SPINE._canonical_based_ring_cached.cache_clear()
     started = time.time()
     rank16 = SPINE.canonical_based_ring_context(labels, unit, rows)["payload"]
     seconds = time.time() - started

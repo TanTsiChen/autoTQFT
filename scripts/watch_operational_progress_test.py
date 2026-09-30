@@ -8,6 +8,7 @@ import io
 import json
 import os
 import tempfile
+from unittest.mock import patch
 
 import watch_operational_progress as WATCH
 
@@ -97,21 +98,6 @@ def check_analysis() -> int:
         heartbeat = os.path.join(temporary, "heartbeat-only.jsonl")
         with open(heartbeat, "wb") as handle:
             handle.write(_heartbeat())
-        calibration_path = os.path.join(temporary, "calibrations.jsonl")
-        calibration = {
-            "schema": "singular-terminal-runtime-calibration@v1-candidate",
-            "configuration_id": "exact-batch16-fixture",
-            "terminal_elapsed_nanoseconds": 30_000 * 10**9,
-            "terminal_observation": "NORMAL_RETURN_REOPENED",
-            "scientific_authority": False,
-            "execution_authority": False,
-            "resume_authority": False,
-            "standalone_authority": False,
-        }
-        with open(calibration_path, "wb") as handle:
-            handle.write(json.dumps(
-                calibration, ensure_ascii=False, sort_keys=True,
-                separators=(",", ":")).encode("utf-8") + b"\n")
         observed = os.stat(first).st_mtime_ns + 10_000_000_000
         analysis = WATCH.analyze_file(
             first, now_nanoseconds=observed)
@@ -177,14 +163,19 @@ def check_analysis() -> int:
             no_native_output.getvalue()
 
         json_output = io.StringIO()
-        with contextlib.redirect_stdout(json_output):
+        with contextlib.redirect_stdout(json_output), patch.object(
+                WATCH.time, "time_ns", return_value=incomplete_now):
             assert WATCH.main(["--analyze",
                 "--json", "batch16=" + first,
                 "batch8_mstd=" + second,
-                "heartbeat_only=" + heartbeat,
-                "--configuration", "batch16=exact-batch16-fixture",
-                "--calibration", calibration_path]) == 0
+                "heartbeat_only=" + heartbeat]) == 0
         report = json.loads(json_output.getvalue())
+        assert report["analyses"] == {
+            name: WATCH.analyze_file(path, now_nanoseconds=incomplete_now)
+            for name, path in (
+                ("batch16", first), ("batch8_mstd", second),
+                ("heartbeat_only", heartbeat))
+        }
         assert report["comparison"]["winner"] is None
         assert report["standalone_authority"] is False
         assert report["native_observation_inputs"] == [
@@ -193,13 +184,6 @@ def check_analysis() -> int:
             "heartbeat_only"]
         assert report["analyses"]["heartbeat_only"]["analysis_state"] == \
             "NO_NATIVE_OBSERVATIONS"
-        estimate = report["analyses"]["batch16"]["empirical_eta"]
-        assert estimate["estimate_kind"] == "HISTORICAL_RUNTIME_ONLY"
-        assert estimate["eta_seconds"] is None
-        assert estimate["confidence"] == "NONE"
-        assert estimate["matching_terminal_sample_count"] == 1
-        assert estimate["completion_fraction"] is None
-
         link = os.path.join(temporary, "linked.jsonl")
         os.symlink(first, link)
         try:

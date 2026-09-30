@@ -13,7 +13,7 @@ operation and [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) for internals.
 | what did the model see and say | `<run root>/session/session.jsonl` (accounted runs) or the **Session log** download in the browser |
 | what was denied or budgeted | `<run root>/policy/budget.json` |
 | how the run was launched | `<run root>/launch.json` |
-| the accounted verdict | `<run root>/autotqft-dsh-run.json` (`terminal.state`, `session.turn_end_kind`) |
+| the one-shot session accounting (not a category verdict) | `<run root>/autotqft-dsh-run.json` (`terminal.state`, `session.turn_end_kind`) |
 | the e2e's view | `<report root>/e2e-report.json`, `screenshots/<ordinal>-<program>/`, `ledgers/<ordinal>-<program>.json` |
 
 A direct probe bypasses dsh entirely and is the fastest way to isolate a
@@ -108,38 +108,51 @@ root is not writable or `AUTOTQFT_RUN_ROOT` was empty.
 **A tool call has no visible return for a long time.** Inspect the worker's
 current stage and native internal progress; elapsed time alone does not
 identify the stage or prove a deadlock. The bridge request timer is
-3,600,000 ms. `--identity-budget` bounds identity, not an earlier completion
-or verification call. Known-long jobs need frozen sources and tmux.
+3,600,000 ms by default; the existing startup overlay can set
+`autotqft-worker.config.requestTimeoutMs`. That timer does not itself stop
+computation. `--identity-budget` bounds identity, not completion or verification;
+the generated-method grant bounds only that execution. See the
+[operating instructions](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research)
+before changing any of them. Known-long jobs need frozen sources and tmux.
+
+**No `autotqft-dsh-run.json`.** Web mode never writes this manifest. For
+one-shot runs inspect the actual process and launch: the run may still be
+live, interrupted or have failed before final accounting. Do not infer a
+category rejection or discard original complete proofs from this absence.
 
 ## Validation outcomes
 
-**`unsupported` with reason "completion has the wrong finite-symmetry
-verifier binding"** after minutes of completion. The constructor's route is
-outside the shared `autotqft.completion.finite_symmetry.FAMILIES` bindings,
-the public program subset, or the verified-category result schema.
-Review whether the complete constructor and verifier domain are actually
-qualified before extending the binding; a registration is not qualification.
-The verifier/evidence route sets are derived, not separate tables to maintain.
+**`unsupported`.** The constructor explicitly reports that the input lies
+outside its implemented domain, or the bound verifier receipt says
+`UNSUPPORTED`. Read the actual stage and diagnostic before choosing a different
+method or representation; this is not a category refutation. Unknown failures
+and malformed bindings remain `unresolved`, even if their message says
+"unsupported". Review constructor/verifier qualification before extending a
+domain; registering a route is not qualification. The shared
+`autotqft.completion.finite_symmetry.FAMILIES` owner supplies the route bindings.
 
-**`unresolved` at stage `identity` with `verification_proved: true`.** The
-exact verifier proved the presentation and the SP2 identity stage stopped:
-either the declared wall budget (`identity_wall_budget_seconds` in the
-ledger entry) or the identity process died (no budget set, the Julia
-process ended after about 30 minutes on the rank-16 product). This is the
-known limit for rank-16 pointed products; it is not a rejection.
+**`unresolved` at stage `identity` with `verification_proved: true`.** Read
+the original complete proof and the separate identity reason. Identity may
+be unsupported, exceed its declared budget or fail operationally; a stage
+name alone does not identify the cause. Complete N/F or N/F/R remains useful
+verified data, without distinctness or novelty.
 
-**`unresolved` at stage `completion`.** Look for `FiniteSymmetryCompletion*`
-in `worker.log`; usually a candidate envelope or parameter that no longer
-matches its bytes, or a run root moved after propose.
+**`unresolved` at stage `completion`.** Inspect the first owner failure in
+`worker.log`: missing runtime dependencies, a resource stop, unsupported
+algebra or an implementation error is not a mathematical negative. Do not
+guess an input-hash mismatch from the stage label.
 
-**`verifier_rejection`.** The exact verifier disproved or refused the
-presentation; the reason carries the receipt outcome (`DISPROVED`,
-`INPUT_INVALID`). Reproduce with the direct probe and inspect the receipt
-in the staging output, or run the verifier owner's own tests.
+**`verifier_rejection`.** This includes typed parameter/contract refusals and
+bound verifier outcomes `DISPROVED` or `INPUT_INVALID`. Only the original
+complete `DISPROVED` receipt supports a mathematical counterexample. Inspect
+`verification_outcome`, the receipt and complete proof before proposing a new
+calculation; method feedback reads the original evidence without rerunning it.
 
-**Completion of a stacked candidate takes minutes.** Rank-32 products spend
-about five minutes in Python (constructor plus schema validation); rank 16
-takes seconds. Prefer the smallest-rank pair.
+**Completion of a stacked candidate takes minutes.** Inspect the actual
+parent ranks, multiplicities, coefficient field, coordinate denominator and
+current construction/proof/identity stages. Use prior comparable whole-path
+measurements. Rank alone is not a cost model; do not replace a required
+high-multiplicity question with an easier low-rank result.
 
 ## Browser surface and e2e
 
@@ -199,9 +212,13 @@ change) and rerun; never hand-edit the manifest.
 **`hello` fails with "program manifest ... does not satisfy autotqft-program@v1".**
 The registry validates every `program.json` at load; fix the manifest.
 
-**`autotqft-run: the worker could not name the checkout commit`.** `git
-rev-parse` failed in the checkout (not a git checkout, or git missing); an
-accounted run refuses rather than write an invalid `source.commit`.
+**`source.commit`, `dirty_tree` or `checkout_kind` is null.** The worker could
+not observe that Git fact. Current startup and accounting allow null; an old
+"could not name the checkout commit" refusal indicates a different executable
+revision. Inspect the selected checkout and installed bundle. Source facts
+neither establish immutability nor replace the launch owner's known-long
+source/lifetime obligations. Do not add a worker-source hash lock to repair
+missing observational metadata.
 
 **`source_lifecycle_inventory` fails with "calls private cross-stage name"
 or "lack lifecycle review".** Classify new sources in the CSV; never call a

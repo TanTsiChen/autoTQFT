@@ -1,5 +1,11 @@
 # Extension points relevant to autoTQFT (condensed from `docs/cookbook/extension-cookbook.md`, `docs/cookbook/adding-a-tool.md`, `packages/mcp/mcp-client/README.md`, `docs/subsystems/skills.md`, `packages/hooks/*/README.md`, `docs/subsystems/subagent.md`, `docs/subsystems/workflow.md`, `packages/extensions/tool-cordis/README.md`, `docs/tool-catalog.md` at `dsh-v0.1.2-rc.1`)
 
+These are upstream capabilities, not the enabled autoTQFT tool roster.
+The [project bundle](../../../../integrations/dsh/packages/bundle/cordis.patch.yml)
+disables generic shell/filesystem/web/delegation/workflow tools and serves
+the selected program through native plugins. Method research uses the
+existing confined Python worker path, not runtime plugin installation.
+
 ## Feature → mechanism map (from the architecture)
 
 | Goal | Mechanism |
@@ -56,24 +62,13 @@ One row per server; tools register as `mcp__<serverName>__<tool>`; only
 tools are bridged, not resources or prompts. `serverName` matches
 `[A-Za-z0-9_-]{1,32}`.
 
-```yaml
-- id: mcp-autotqft
-  name: '@deepseek-ai/dsh-mcp-client'
-  config:
-    serverName: autotqft
-    transport: stdio                 # or streamable-http with url/headers
-    command: python
-    args: ['-m', 'autotqft_dsh.mcp_server']
-    env: { AUTOTQFT_WORK: !!js process.env.AUTOTQFT_WORK }
-    cwd: /abs/checkout
-    toolCallTimeoutMs: 60000
-    failOnStartupError: false
-    reconnect: { enabled: true, initialDelayMs: 500, maxDelayMs: 30000, maxAttempts: 10 }
-```
-
 Each server command is trusted executable code outside the agent sandbox;
 nothing is enabled by default. The CLI ships the client package as a
-dependency for patch layers.
+dependency for patch layers. autoTQFT implements no MCP server and needs no
+MCP bridge for its existing scientific programs. If a separate integration
+actually requires one, use the
+[pinned upstream configuration](https://github.com/deepseek-ai/deepseek-harness/blob/a66e4702047846cdaa10c66c9d3df3951f5ea70d/packages/mcp/mcp-client/README.md),
+not a hypothetical autoTQFT server command.
 
 ## Skills
 

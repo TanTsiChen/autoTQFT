@@ -25,7 +25,7 @@
  "skill": ".agents/skills/program-method-development/SKILL.md",
  "backends": ["julia_process"],
  "denominator": {"kind": "budget"},
- "output_profile": "matrix-N/F/R",
+ "output_profile": "complete-N/F-or-N/F/R",
  "theorem_dependencies": ["each proposed method declares its own theorem dependencies in its statement; the program adds none", "complete coordinate accounting and ordinary exact pentagon/hexagon verification remain mandatory for every emitted presentation"],
  "constructor_state": "exists"
 }

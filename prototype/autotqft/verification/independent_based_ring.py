@@ -1,9 +1,10 @@
 """Independent dense replay of the based-ring proposition for complete N coordinates.
 
 This module deliberately does not import the ordinary ``verify_based_ring``
-checker or the N artifact decoder.  It checks the same exact mathematical
-proposition from a complete dense logical presentation by left-regular fusion
-matrices.  It has no identity, admission, writer, or product authority.
+checker or a presentation decoder. It checks the same exact mathematical
+proposition directly from labels, an explicit dual and the complete dense
+integer tensor by left-regular fusion matrices. It has no identity, admission,
+writer, or product authority.
 """
 
 
@@ -25,31 +26,13 @@ def _is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def replay(logical_payload):
-    """Return PROVED or DISPROVED for one complete logical N presentation."""
-    required = {
-        "schema", "artifact_profile", "basis_labels", "unit_label",
-        "dual_labels", "coordinate_order", "fusion_convention",
-        "value_language", "coefficients",
-    }
-    if (
-            not isinstance(logical_payload, dict) or
-            set(logical_payload) != required or
-            logical_payload.get("schema") !=
-                "atlas-n-logical-coordinate-presentation@v2" or
-            logical_payload.get("artifact_profile") != "n_coordinates" or
-            logical_payload.get("coordinate_order") !=
-                "basis-label-order-a-major-b-middle-c-minor@v1" or
-            logical_payload.get("fusion_convention") !=
-                "N_ab^c=dim_Hom(c,a_tensor_b)@v1" or
-            logical_payload.get("value_language") !=
-                "nonnegative-arbitrary-precision-integers@v1"):
-        raise ValueError("independent N replay received the wrong profile")
+def replay(labels, unit, dual_labels, coefficients):
+    """Check N_ab^c=dim Hom(c,a tensor b), in a/b/c-major dense order.
 
-    labels = logical_payload["basis_labels"]
-    unit = logical_payload["unit_label"]
-    dual_labels = logical_payload["dual_labels"]
-    coefficients = logical_payload["coefficients"]
+    ``dual_labels[i]`` is the dual of ``labels[i]``. Every ordered triple,
+    including zero entries, is required; no labels or duals are inferred.
+    Malformed coordinates raise ValueError, not a mathematical refutation.
+    """
     if (
             not isinstance(labels, list) or not labels or
             any(not isinstance(label, str) or not label for label in labels) or

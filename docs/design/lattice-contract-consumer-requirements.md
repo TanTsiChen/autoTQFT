@@ -1,18 +1,20 @@
 # Lattice contract requirements from numerical consumers
 
 **Audience:** model proposers, theory contributors, numerical maintainers, and reviewers
-**Status:** numerical requirements inventory; physical v2 grammar specified, measurement interfaces remain incremental
+**Status:** maintained consumer requirements; not a current capability inventory
 **Purpose:** determine the information connecting lattice proposal to automated ED
-**Baseline:** integration `abf4c20d`; numerical fork
+**Historical source review:** integration `abf4c20d`; numerical fork
 `liangdonghu/autoTQFT:hu/lattice-numerics-architecture` at
 `f76c64bd20ecd3c07d985f71fd58b497d2cf600e`
 
 The [realization protocol](realization-protocol.md) owns the broader scientific
-requirements. This document supplies the first detailed consumer inventory,
-gap map, target-input cases, and worked handoff. The accompanying
+requirements. This document supplies consumer requirements, target-input
+cases and a worked handoff. The accompanying
 [probe report](../reports/lattice-contract-input-and-consumer-probes-2026-09-04.md)
-records actual read-only checks. ED implementation remains with the numerical
-workstream. DMRG execution remains deferred; its interfaces inform this design.
+records the original read-only checks. ED/MPS implementation and qualification
+remain with the numerical workstream. Current capabilities and accepting
+sources belong to [Status](../../STATUS.md), not this historical source
+baseline; the inventory does not impose its original development sequence.
 
 The broader [physical evidence design](realization-protocol.md#physical-predictions-and-measurement-routes)
 connects low-energy spectra and size/geometry dependence to static, dynamical,
@@ -64,13 +66,30 @@ unresolved optional symmetry does not prevent an unreduced calculation.
 Conversely, a well-formed JSON object or complete Markdown heading list does
 not establish the first question.
 
-## 2. Starting targets and information supplied to proposal
+## 2. Category inputs and worked target cases
 
-Two complete pointed braided categories have now been reopened through the
-existing public reader. Their exact byte and evidence bindings are in the
+The current [category input](category-proposal-input.md) preserves complete
+scalar or matrix N/F and N/F/R, including genuine multiplicities, explicit
+zero coordinates, original gauge and any recorded basis/metric information.
+The public reader reopens the original positive proof; it does not reconstruct
+the category. Uncomputed identity does not discard complete validity. Optional
+group/module data remains construction information, not an established
+categorical action or microscopic symmetry.
+
+A complete fusion N/F input is not a braided target or an identification of its
+center. Complete N/F/R alone also does not establish the unitary, pivotal,
+ribbon or physical interpretation needed by a particular prediction. The
+existing task preparation can explicitly allow uninterpreted research input;
+that choice grants no missing physical claim. Actual receiving sources and
+high-multiplicity consumer evidence are recorded in
+[Status](../../STATUS.md#category-to-lattice-delivery). There is no new
+category-to-model envelope or independent admission step in this inventory.
+
+The two pointed braided cases below were reopened for the original worked
+example. Their exact byte and evidence bindings are in the
 [input report](../reports/lattice-contract-input-and-consumer-probes-2026-09-04.md#retained-category-inputs).
-They are proposed as the first paired theory-input case, not as a complete
-category database or a requirement that every numerical study use rank four.
+They remain useful paired calibration inputs, not the current input-capability
+ceiling, the next theory research task or a requirement to restart that study.
 
 | Input case | Available evidence and useful information | Design purpose and remaining scope |
 |---|---|---|
@@ -274,16 +293,19 @@ value remains in the target input and is used only for subsequent comparison.
 
 ### ED, DMRG and dynamics capability map
 
-The [source and method audit](../reports/numerical-observable-capability-audit-2026-09-07.md)
-checks hu's ED fork, xiao's DMRG branch, and pinned TeNPy/QuSpin interfaces.
+The [2026-09-07 source and method audit](../reports/numerical-observable-capability-audit-2026-09-07.md)
+checked hu's ED fork, xiao's DMRG branch, and pinned TeNPy/QuSpin interfaces.
 The map distinguishes a possible numerical method from an implemented and
 qualified consumer. It expands the
 [early lattice-verifiable inventory](lattice-verifiables.md) using the
-method-specific boundaries above. The inspected hu worker returns energies
+method-specific boundaries above. The inspected hu worker returned energies
 and residuals but no state payload; its general reconstruction and purity
-entries remain specification-only. Xiao retains MPS states and implements a
+entries were specification-only. Xiao retained MPS states and implemented a
 three-cut Renyi-2 MES calculation specialized to a four-state input. Neither
-path currently supplies a qualified TEE estimate or general S/T extraction.
+path at those source revisions supplied a qualified TEE estimate or general
+S/T extraction. Those dated findings do not describe today's integrated
+consumers; [Status](../../STATUS.md) records current ED/MPS implementations,
+their qualification and remaining limits.
 
 | Quantity and possible category/TQFT information | ED method | DMRG/MPS method | Main limit or additional input |
 |---|---|---|---|
@@ -347,13 +369,15 @@ measured absolute chiral response. Its pinned TDVP engines operate on finite
 MPS; extension from ground-state DMRG to dynamics requires a selected evolution
 method and convergence study.
 
-The first ED handoff should retain usable normalized states and demonstrate
-one ordinary region entropy before attempting TEE. The worked request below
-binds that interface without adding physical-model fields.
+The original worked ED handoff retains usable normalized states and requests
+one ordinary region entropy before attempting TEE. The request below binds
+that example's interface without adding physical-model fields or imposing its
+sequence on every subsequent study.
 
 The [roadmap](../ROADMAP.md#parallel-category-to-lattice-development) owns
-execution order. DMRG and dynamics implementations remain later work. The
-audited quantities require state, region, operator, symmetry or path inputs in
+execution order; this inventory does not defer already implemented MPS
+capabilities or activate a future dynamics method. The audited quantities
+require state, region, operator, symmetry or path inputs in
 the numerical request; no missing universal physical-model field was found
 within the reviewed routes.
 
@@ -499,35 +523,25 @@ attempts and false-negative concerns remain visible. Candidate retention must
 permit alternative-TQFT follow-up. Resource failure, unsupported extraction,
 model-definition failure, and physical counterevidence are different returns.
 
-## 7. Gap map against the existing contracts and fork
+## 7. Consumer implementation and source history
 
-Paths beginning `lattice_contract/` or `lattice_numerics/` refer to the pinned
-fork, not files already imported into this branch.
+The [original probe report](../reports/lattice-contract-input-and-consumer-probes-2026-09-04.md)
+and [foundation review](lattice-model-contract-draft.md#foundation-review-against-existing-definitions)
+retain the fork comparison and the old structural-v1 deficiencies. They are
+not an unimplemented work queue for today's structured v2 consumer. The
+requirements in Sections 3–6 remain; current implementation ownership belongs
+to [Architecture](../ARCHITECTURE.md#2-live-owners), operational capabilities to
+[Status](../../STATUS.md), and order to [Roadmap](../ROADMAP.md).
 
-| Boundary | Existing material to preserve | Concrete gap or adaptation for this project |
-|---|---|---|
-| Fork physical definitions | `lattice_contract/hamiltonian_specs/STANDARD.md`, template, local spaces, and geometry definitions are detailed | Preserve their semantics in structured definitions and derive the English view; reference/heading validation alone does not check the conversion |
-| Old local JSON | `harness/contracts/lattice-model.v1.schema.json` and `prototype/lattice_contracts.py` provide a small structural envelope | Operators/selectors/coefficient strings are opaque; finite instances, normalization, and semantic completeness need a stronger reviewed representation |
-| Formula and term authoring | The fork template already pairs each mathematical contribution with coefficient, support, domain, counting and adjoint definitions; the early assembly contract records their mapping | Give these items mechanical semantics and complete bindings, retain formula correspondence and explicit completion/change records, and derive a readable review view. Compact and explicit forms must preserve the same meaning without requiring all family instances to be enumerated |
-| Nonuniform coefficients and disorder | The fork standard already permits support-, orientation- and position-dependent coefficients | Preserve general coefficient fields, explicit additions and frozen realizations in the instance. Sampling/averaging and sample-versus-ensemble symmetry need explicit scopes |
-| Geometry and finite systems | Square distinguishes anchored edge objects; honeycomb defines multiplicity-preserving quotient records; the standard permits orbital/edge assignments | Preserve those meanings when using the library; allow direct factor labels and support tuples, with complete quotient/counting rules. Carrier objects and slot bindings are optional |
-| Family versus instance | The fork's prose names sizes, parameters, and conditional symmetries | Preserve one model-family identity across a campaign while separately binding each size, parameter point, boundary, and physical sector |
-| Snapshot/dependency identity | `lattice_numerics/tools/model_source.jl` captures model prose and directly cited contract documents | Close all definitions and external tensors actually consumed; clarify that a normalized-text hash is not a compiled-H conformance result |
-| Symmetry reduction | The standard allows a justified commuting subset; ED stages describe unreduced fallback and complete sector accounting | Keep reduction optional and conditional. Do not demand a maximum symmetry search before defining or solving H |
-| Reference versus implementation order | The Hamiltonian standard requires explicit fermion ordering; `MODEL_SPEC.md` excludes tensor/one-dimensional orderings; ED basis distinguishes state keys from rows | Apply confirmed F3 ownership: model rule, instance resolution, and compilation ordering with the full basis transformation |
-| Symmetry classification criterion | The standard requires each named term to be invariant; ED `symmetry_validation.md` compares the complete aggregated coefficient map | Retain the ED criterion, which permits transformations exchanging named terms; one changed term alone is not a general breaking witness |
-| Runtime planning | `MethodPlanning.jl` and `Feasibility.jl` organize capabilities, resources, and reconstruction needs | Bind actual model/representation capabilities and measured checks; many ED entries remain specification-only |
-| Low-energy evidence | The fork retains coverage, candidate manifolds, state mappings, and follow-up branches | Fix the earlier review's coverage/summary defects before accepting the affected claims; guard Booleans need underlying evidence |
-| Local and modular measurements | Detailed stage/workflow contracts expose operator, cut, homology, and transport inputs | Retain conditional requirements and unresolved branches; implementation and qualification remain separate work |
-| Theory-to-model relation | Current model topology files are interpretive hints | Bind verified target data, useful construction lineage, actual constructor output, and independent comparison through the existing core contracts |
-| Evidence retention | Run transactions already bind output bytes | Adapt cleanup to preserve the raw states, mappings, analyses, and failed attempts required for replay or reanalysis |
-
-The two existing formats are reconciled at the semantic level in the
-[contract draft](lattice-model-contract-draft.md#1-authority-and-scope).
-The confirmed direction uses structured physical definitions and a derived
-English view. Field names, exact scalar/action grammar, definition packaging,
-and source-to-action checks still require incremental review. The existing
-structural v1 schema is not silently upgraded by this design.
+The existing [v2 contract](lattice-model-contract-draft.md#1-authority-and-scope)
+owns physical definitions and their derived English view. Numerical consumers
+own representation, complete-H conformance, achieved state/sector coverage
+and measurement applicability. Symmetry tests use the complete aggregated H;
+a symmetry may exchange named terms, so one changed term is not a general
+breaking witness. A source hash or a passed structural schema supplies none
+of those results. Theory supplies complete category data and the scope of
+justified interpretation; it does not install a second compiler, numerical
+plan or general capability registry through this inventory.
 
 ## 8. Worked physical handoff and review cases
 
@@ -625,8 +639,9 @@ executable geometry/local-space/coupling format. Its
 contains only information needed to interpret H. Independent components and
 the unified interpreter exercise the square, honeycomb, and ordinary-boson
 inputs, together with the existing geometry and numerical-source cases.
-See the [consumer review](../reports/lattice-interpreter-consumer-review-2026-09-07.md)
-for current hu/xiao source scope and comparison with TeNPy/QuSpin.
+The [original consumer review](../reports/lattice-interpreter-consumer-review-2026-09-07.md)
+records the then-inspected hu/xiao source scope and comparison with TeNPy/QuSpin;
+it is not a current implementation inventory.
 
 The [target-to-lattice walkthrough](examples/pointed-target-study.md) now binds
 the paired category evidence, construction coordinates and derived data to
@@ -643,7 +658,7 @@ A chosen invariant sector or cutoff belongs to the calculation request and
 retains its relation to the parent operator.
 
 The [first concrete consumer mapping](../reports/lattice-ed-input-conformance-2026-09-07.md)
-now executes hu's binary-cell worker with complete matrix comparisons, an
+executed hu's binary-cell worker with complete matrix comparisons, an
 explicit reference-to-worker basis map and scalar conversion. It adds no
 mandatory model fields and does not qualify a general ED backend. Review this
 bounded handoff alongside the concrete target input and staged request.

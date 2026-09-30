@@ -1453,7 +1453,7 @@ tampered_global_replay =
 # branches directly, while cap=1 declines that exponential route.  The latter
 # still closes by an exact identity in the complete transformed ideal.  The
 # same identity route also remains available for 13 residual variables, one
-# beyond the implementation-wide branch cap of 12, and is independently
+# beyond the default branch limit of 12, and is independently
 # replayed against every transformed generator.
 branch_control_generators(nvars) = [
     spterm(nvars, [(1, 1)]),
@@ -1477,6 +1477,10 @@ two_variable_full_cap = Solve._toric_branch_analysis(
 @assert isempty(two_variable_low_cap.branches)
 @assert two_variable_full_cap.certified
 @assert two_variable_full_cap.closed == 4
+@assert Solve._toric_branch_analysis(
+    two_variable_toric; max_branch_variables = 13) == two_variable_full_cap
+@assert !Solve._toric_branch_analysis(
+    two_variable_toric; max_branch_variables = 0).certified
 low_cap_analysis = (
     toric = two_variable_toric,
     branches = two_variable_low_cap)
@@ -1492,6 +1496,11 @@ above_cap_branches = Solve._toric_branch_analysis(
 @assert length(above_cap_branches.branch_variables) == 13
 @assert isempty(above_cap_branches.branches)
 @assert above_cap_branches.survivors == big(2)^13
+above_default_cover = Solve._toric_branch_analysis(
+    above_cap_toric; max_branch_variables = 13)
+@assert above_default_cover.certified
+@assert above_default_cover.closed == length(above_default_cover.branches) == 2^13
+@assert length(Set(row.mask for row in above_default_cover.branches)) == 2^13
 above_cap_analysis = (
     toric = above_cap_toric,
     branches = above_cap_branches)
@@ -2387,6 +2396,60 @@ try
         @assert toric_checks[check] === true
     end
     @assert toric_checks["trace_denominator_clear_boundaries"] >= 1
+
+    # Algorithm choices are recorded inputs to exact reconstruction, not a
+    # release lock. These changes leave this complete proof's analysis intact.
+    for (field, value) in (("smith_transform_limit", 8192),
+                           ("smith_full_entry_limit", 3_000_001),
+                           ("max_branch_variables", 13))
+        changed = deepcopy(toric_doc)
+        changed["context"][field] = value
+        @assert Solve.Witness._replay_toric_branch_pentagon(
+            changed, labels, unit, Nc)["replayed"]
+    end
+    omitted_limit = deepcopy(toric_doc)
+    delete!(omitted_limit["context"], "smith_full_entry_limit")
+    @assert Solve.Witness._replay_toric_branch_pentagon(
+        omitted_limit, labels, unit, Nc)["replayed"]
+    for field in ("smith_transform_limit", "smith_full_entry_limit", "max_branch_variables")
+        invalid_values = field == "max_branch_variables" ?
+            (nothing, true, "12", 12.0, -1) : (nothing, true, "12", 12.0, -1, 0)
+        for value in invalid_values
+            malformed = deepcopy(toric_doc)
+            malformed["context"][field] = value
+            result = Solve.Witness._replay_toric_branch_pentagon(
+                malformed, labels, unit, Nc)
+            @assert !result["replayed"] && !result["checks"]["binding_toric_policy"]
+        end
+    end
+    # A different exact Smith presentation must be emitted and replayed, not
+    # accepted by merely relaxing the metadata checks on a cached analysis.
+    mktempdir() do directory
+        ENV["AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES"] = "13"
+        configured = Solve.solve_pentagon(labels, unit, Nc)
+        @assert configured isa Solve.PentagonEmptyCandidate
+        ctx = configured.proof_context
+        changed_path = joinpath(directory, "slice_empty.json")
+        Solve.Witness.emit_toric_branch_empty(changed_path;
+            red = ctx[:red], trace = ctx[:trace], kept = ctx[:kept],
+            units = ctx[:units], keys = keys, labels = labels, unit = unit, Nc = Nc,
+            gauge_complement = ctx[:gauge_complement],
+            full_snf_entry_limit = 1, max_branch_variables = 13)
+        @assert Solve.Witness.replay_pentagon(changed_path, labels, unit, Nc)["replayed"]
+        changed_doc = JSON.parsefile(changed_path)
+        @assert changed_doc["analysis"] != toric_doc["analysis"]
+        changed_doc["analysis"] = toric_doc["analysis"]
+        mismatched = Solve.Witness._replay_toric_branch_pentagon(changed_doc, labels, unit, Nc)
+        @assert !mismatched["replayed"] && !mismatched["checks"]["binding_analysis"]
+        resume_events = Any[]
+        @assert Solve.certify_no_categorification(
+            labels, unit, Nc, configured, directory;
+            progress = (event, detail) -> push!(resume_events, (event, detail))) isa Solve.PentagonProvedEmpty
+        @assert !( ("slice", "reused") in resume_events)
+        @assert JSON.parsefile(changed_path)["context"]["smith_full_entry_limit"] ==
+            Solve.TORIC_SNF_FULL_ENTRY_LIMIT
+        ENV["AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES"] = "12"
+    end
 
     # Both complete witness routes share sparse trace replay, not the
     # presolver. Progress is observable and has no effect on the proof.

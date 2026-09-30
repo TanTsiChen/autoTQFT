@@ -18,6 +18,8 @@ include(joinpath(@__DIR__, "src", "ScalarIdentity.jl"))
 
 using .SpecIO
 using .ScalarIdentity
+include(joinpath(@__DIR__, "scalar_identity_test_layouts.jl"))
+const L = ScalarIdentityTestLayouts
 
 const REFERENCE_AUTOMORPHISM_LIMIT = 64
 
@@ -61,7 +63,7 @@ function timed_phases(progress_events)
 end
 
 function reference_envelopes(labels, unit, multiplicities, F, R, rows)
-    context = ScalarIdentity._orbit_context(labels, unit, rows)
+    context = L.orbit_context(labels, unit, rows)
     f_signature = ScalarIdentity._f_orbit_signature_reference(F, context)
     joint_signature =
         ScalarIdentity._joint_orbit_signature_reference(F, R, context)
@@ -70,10 +72,10 @@ function reference_envelopes(labels, unit, multiplicities, F, R, rows)
         f_signature = f_signature,
         joint_signature = joint_signature,
         fusion_semantic_parent = ScalarIdentity._mint_spine_identity(
-            "F", ScalarIdentity._mint_based_ring_identity(labels, unit, rows);
+            "F", L.based_ring_identity(labels, unit, rows);
             f_signature = f_signature),
         semantic_subject = ScalarIdentity._mint_spine_identity(
-            "R", ScalarIdentity._mint_based_ring_identity(labels, unit, rows);
+            "R", L.based_ring_identity(labels, unit, rows);
             f_signature = f_signature,
             joint_signature = joint_signature),
     )
@@ -84,12 +86,12 @@ function check_presentation(name, labels, unit, multiplicities, F, R;
     rows = fusion_rows(labels, multiplicities)
     events = Tuple{String,String}[]
     observe, durations = timed_phases(events)
-    elapsed = @elapsed fields = ScalarIdentity.braided_orbit_fields(
+    elapsed = @elapsed fields = L.braided_orbit_fields(
         labels, unit, multiplicities, F, R, rows; progress = observe)
     phase_report = join(
         ("$(phase)=$(round(get(durations, phase, NaN); digits = 3))s"
          for phase in (
-            "SCALAR_COORDINATE_UNIVERSE", "CANONICAL_ORBIT_CONTEXT",
+            "GAUGE_CHARACTER_CONTEXT", "SCALAR_COORDINATE_UNIVERSE",
             "F_CHARACTER_LATTICE", "JOINT_CHARACTER_LATTICE",
             "SP2_ENVELOPE_MINT")),
         " ")
@@ -97,7 +99,7 @@ function check_presentation(name, labels, unit, multiplicities, F, R;
         "  $(name): rank=$(length(labels)) f=$(length(F)) r=$(length(R)) " *
         "aut=$(fields["based_ring_automorphism_order"]) " *
         "total=$(round(elapsed; digits = 3))s $(phase_report)")
-    context = ScalarIdentity._orbit_context(labels, unit, rows)
+    context = L.orbit_context(labels, unit, rows)
     f_orbit = ScalarIdentity._f_orbit_signature(F, context)
     joint_orbit = ScalarIdentity._joint_orbit_signature(F, R, context)
     f_signature, joint_signature = f_orbit.serialized, joint_orbit.serialized
@@ -198,7 +200,7 @@ spec_paths = String[
 function check_spec(path)
     loaded = SpecIO.load(path)
     spec_labels, spec_unit, spec_multiplicities, F, R = loaded.data
-    layout = ScalarIdentity._canonical_based_ring_layout(
+    layout = L.layout(
         spec_labels, spec_unit, fusion_rows(spec_labels, spec_multiplicities))
     retained_path = joinpath(dirname(path), "IDENTITY_KERNEL.json")
     retained = isfile(retained_path) ?
@@ -220,17 +222,17 @@ end
 batch_inputs = [z2_presentation(SpecIO.Exact.QQb(1), SpecIO.Exact.QQb(sign))
                 for sign in (1, -1, 1)]
 events = []
-batched = ScalarIdentity.scalar_orbit_batch(batch_inputs;
+batched = L.scalar_orbit_batch(batch_inputs;
     progress=event -> push!(events, event))
-count(e -> e.phase == "CANONICAL_ORBIT_CONTEXT" && e.state == "STARTED", events) == 1 ||
+count(e -> e.phase == "GAUGE_CHARACTER_CONTEXT" && e.state == "STARTED", events) == 1 ||
     error("same-N batch repeated its complete group context")
 for (input, fields) in zip(batch_inputs, batched)
     labels, unit, Nd, F, R = input
     rows = fusion_rows(labels, Nd)
-    fields == ScalarIdentity.braided_orbit_fields(labels, unit, Nd, F, R, rows) ||
+    fields == L.braided_orbit_fields(labels, unit, Nd, F, R, rows) ||
         error("batch changed full singleton identity fields")
     fields["fusion_semantic_parent"] ==
-        ScalarIdentity.fusion_identity(labels, unit, Nd, F, rows) ||
+        L.fusion_identity(labels, unit, Nd, F, rows) ||
         error("batch changed its complete F-only identity")
 end
 original = deepcopy(batched)
@@ -246,7 +248,7 @@ println("scalar_identity_signature_test: complete group context reuse and docume
 let
     labels, unit, Nd, _, _ = first(batch_inputs)
     rows = fusion_rows(labels, Nd)
-    context = ScalarIdentity._orbit_context(labels, unit, rows)
+    context = L.orbit_context(labels, unit, rows)
     @assert isempty(context.f_bases) && isempty(context.joint_bases)
     for (f, r) in Iterators.product((0, 1, -1, 2), (0, 1, -1, 2))
         _, _, _, F, R = z2_presentation(SpecIO.Exact.QQb(f), SpecIO.Exact.QQb(r))
@@ -264,7 +266,7 @@ let
     end
     @assert all(context.f_bases[key] === value for (key, value) in before_f)
     @assert all(context.joint_bases[key] === value for (key, value) in before_joint)
-    fresh = ScalarIdentity._orbit_context(labels, unit, rows)
+    fresh = L.orbit_context(labels, unit, rows)
     @assert isempty(fresh.f_bases) && isempty(fresh.joint_bases)
     @assert fresh.f_bases !== context.f_bases && fresh.joint_bases !== context.joint_bases
 end

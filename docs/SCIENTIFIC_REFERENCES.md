@@ -298,7 +298,15 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Pin:** AMS first edition (2015), DOI [10.1090/surv/205](https://doi.org/10.1090/surv/205).
 - **Locator:** Definition 4.11.1 and Corollary 4.11.4, printed page 80.
 - **Repository role:** motivates full subcategory selection by a set of simples containing the unit, duals and every tensor-product summand, with inherited associator and braiding.
-- **Applicability:** the constructor accepts only complete scalar N/F/R parents and explicitly checks the selected set and every child coordinate. The ordinary verifier still checks the complete child; no parent validity, physical symmetry action, ambient coverage or novelty follows from the citation. Completeness of generated-subring traversal uses the local monotone-closure argument, separately checked against exhaustive subsets.
+- **Applicability:** complete scalar or matrix N/F and N/F/R parents; the constructor explicitly checks the selected set and every child coordinate. The ordinary verifier still checks the complete child; no parent validity, physical symmetry action, ambient coverage or novelty follows from the citation. Unit/dual/product closure is locally extensive, monotone and idempotent; enumeration of its closed sets uses the separately bound Next-Closure algorithm and exhaustive-subset controls.
+
+### `Borchmann_NextClosure@arxiv_1111_3975v2_theorem_1`
+
+- **Source:** Daniel Borchmann, [*A Generalized Next-Closure Algorithm — Enumerating Semilattice Elements from a Generating Set*](https://arxiv.org/pdf/1111.3975v2).
+- **Pin:** arXiv:1111.3975v2.
+- **Locator:** Section 2, Theorem 1 and the closure-of-empty starting condition, pages 2–3. This section restates Ganter's original finite closure algorithm; the later semilattice generalization is not used.
+- **Repository role:** enumerate every unit/dual/tensor-closed simple set once in lectic parent-basis order, retaining only the current set and trial closure. Agent selection can stop after a requested page; complete structural-evidence consumers sort the same complete iterator in their established rank/basis order.
+- **Applicability:** a finite labelled based ring, separately verified as a category when interpreted as fusion subcategories. The local closure includes the unit and both tensor-product orientations and is extensive, monotone and idempotent. Exhaustive independent controls check the whole closure lattice, including noncommutative support and multiplicity. A page does not give total count before exhaustion, category validity, a category-equivalence quotient or novelty. Enumeration still has output-dependent total cost; no polynomial total-census bound is claimed.
 
 ### `EGNO_graded_group_double@tensor_categories_2015_examples_8_5_4_8_5_6`
 
@@ -328,9 +336,9 @@ bibliographic completeness. Its use and review rules are owned by the
 
 - **Source:** Orit Davidovich, Tobias Hagge, and Zhenghan Wang, [*On Arithmetic Modular Categories*](https://arxiv.org/abs/1305.2229) (2013).
 - **Pin:** arXiv:1305.2229v1.
-- **Locator:** Section 4.1, the displayed gauge and based-ring relabelling actions on fusion and modular systems, the orbit/equivalence correspondence, and the fusion-system stabilizer paragraph.
-- **Repository role:** supplies the simultaneous `F/R` gauge action and the `Aut(R) semidirect G` orbit description of modular-system equivalence, and identifies the full-gauge stabilizer on the valid fusion-system locus as the point-independent scalar coboundary subgroup.
-- **Applicability:** the paper's displayed `R` indices are translated to the repository's source-row/target-column convention, where `R_target = U_ab R_source U_ba^-1`; the relative scalar character row is fixed by that translation and by asymmetric exact gauge controls. The source does not certify the repository's canonical saturated-lattice implementation, enumerate all solutions, or prove a global quotient computation. The multiplicity artifact also records but does not itself verify every theorem hypothesis or the strict-unit-to-full-group bridge; no matrix or census authority follows until those obligations close.
+- **Locator:** Section 3, equations (24)--(26), and Section 4.1, printed pages 46--48: displayed gauge and based-ring relabelling actions and the orbit/equivalence correspondence. The separate stabilizer paragraph is not a full-stabilizer dependency of the implementation.
+- **Repository role:** supplies fusion-coordinate conventions for independent pentagon transcription and the simultaneous `F/R` gauge and finite relabelling actions. Exact pair decisions check those equations directly; they need neither a global quotient nor identification of the full stabilizer.
+- **Applicability:** translate `R` indices to `R_target = U_ab R_source U_ba^-1` and check the complete conventions. Scalar coboundaries fix F/R by local cancellation, but they need not exhaust the fusion stabilizer: the native V4 two-cocycle control verifies a nonsymmetric F-fixing gauge, excluding every coboundary on that abelian group. Infinitesimal rigidity must not erase finite stabilizer components. The stable reference id retains its historical spelling; it does not authorize the former stronger claim. Scalar character-lattice saturation, complete Aut(N), validity and any global coverage remain separate obligations.
 
 ### `Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1`
 
@@ -368,16 +376,16 @@ bibliographic completeness. Its use and review rules are owned by the
 
 - **Source:** Pavel Etingof, Dmitri Nikshych, and Viktor Ostrik, [*On fusion categories*](https://arxiv.org/abs/math/0203060) (2005).
 - **Pin:** arXiv:math/0203060v11.
-- **Locator:** Proposition 8.23.
-- **Repository role:** supplies the unique canonical positive pivotal/spherical structure on a verified pseudo-unitary fusion category.
-- **Applicability:** pseudo-unitarity and the parent-category hypotheses must be proved first; the canonical child does not erase other pivotal or spherical children.
+- **Locator:** Definition 2.2 and Remark 2.5; section 8.4 immediately before Proposition 8.23; Proposition 8.23.
+- **Repository role:** supplies intrinsic global dimension, its Galois transport, the necessary equality `dim(C)=FPdim(C)` for unitarizability, and the unique canonical positive pivotal/spherical structure on a verified pseudo-unitary fusion category.
+- **Applicability:** complete fusion-category hypotheses and the relevant exact dimensions must be established first. Unequal dimensions exclude a compatible unitary structure; equality alone does not prove unitarizability. The canonical pivotal/spherical child requires pseudo-unitarity and does not erase other children. Galois transport requires one consistent field embedding, not unrelated choices of coefficient roots.
 
 ### `Bartlett_pivotal_indicator_and_operator_formula@arxiv_1502_02882v2`
 
 - **Source:** Bruce Bartlett, [*Fusion categories via string diagrams*](https://arxiv.org/abs/1502.02882) (2015).
 - **Pin:** arXiv:1502.02882v2.
-- **Locator:** Section 4, especially the pivotal-indicator and pivotal-operator formulae; Theorem 5.4 for the pivotal-structure equations.
-- **Repository role:** binds the fair-duality/pairing convention used to reconstruct pivotal blocks and the self-dual indicator separating the two `Rep(A4)` lifts.
+- **Locator:** Definitions 3.1–3.2; section 4.2, Corollary 4.7; the remaining section 4 pivotal-indicator/operator formulae; Theorem 5.4 for the pivotal-structure equations.
+- **Repository role:** binds the positive Frobenius–Perron dimension character, inverse dual-bubble product for intrinsic squared norms, fair-duality/pairing convention used to reconstruct pivotal blocks and the self-dual indicator separating the two `Rep(A4)` lifts.
 - **Applicability:** the implementation must translate its `F` convention to Bartlett's pairing convention and independently replay every exact block; a source citation does not establish that translation.
 
 ### `Ng_Schauenburg_pseudo_unitary_FS_invariance@arxiv_math_0503167v2`
@@ -568,17 +576,17 @@ bibliographic completeness. Its use and review rules are owned by the
 
 - **Source:** Shigeru Yamagami, [*Polygonal presentations of semisimple tensor categories*](https://doi.org/10.2969/jmsj/1191593955), *Journal of the Mathematical Society of Japan* 54 (2002), 61--88.
 - **Pin:** published version, DOI 10.2969/jmsj/1191593955.
-- **Locator:** Section 4, the unitary polygonal/associator presentation criterion.
+- **Locator:** Section 4, “Positivity”, printed pp. 83--84: Hilbert triangular spaces, unit vectors for unit constraints, unitary associators and reconstruction of the C*-tensor category. This reconstruction precedes Definition 4.1; it is not that definition.
 - **Repository role:** primary source for the basis-independent positive-Gram witness formulation of compatible unitarity.
-- **Applicability:** the checker verifies a supplied complete positive Hermitian metric and exact `F` isometries; rejection of one metric is not non-unitarizability.
+- **Applicability:** a separately verified complete fusion parent supplies coherence and rigidity. The checker verifies a supplied complete positive Hermitian metric, normalized unit channels and exact `F` isometries; it does not establish the parent predicates or solve metric existence. Rejection of one metric is not non-unitarizability.
 
 ### `Galindo_unitary_braiding_and_ribbon@arxiv_1209_2022v3`
 
 - **Source:** César Galindo, [*On braided and ribbon unitary fusion categories*](https://arxiv.org/abs/1209.2022) (2012; revised 2024).
 - **Pin:** arXiv:1209.2022v3.
-- **Locator:** Remark 2.2(ii), Theorem 3.2, Proposition 3.4, and Theorem 3.5.
+- **Locator:** Remark 2.2(ii), Theorem 3.2, Proposition 3.4, and Theorem 3.5 in the [pinned v3 text](https://arxiv.org/html/1209.2022v3). Remark 3.1 distinguishes equivalence of the unitary and ordinary centers from equality; the revised proof does not require equality.
 - **Repository role:** records the unitary-`F` basis criterion, automatic unitarity of a braiding on a unitary fusion category, the ribbon torsor, and uniqueness of the unitary ribbon structure.
-- **Applicability:** these are theorem applications only after the exact parent metric, braiding, ribbon child, and positivity hypotheses are checked; they do not prove that an arbitrary supplied metric exists or is complete.
+- **Applicability:** the complete parent, positive metric and braiding are premises. For a specific ribbon child, exact lineage and positive simple quantum dimensions identify the unitary child via the sign torsor; parent unitarity alone does not qualify every child. None of these results supplies an arbitrary metric or proves nondegeneracy.
 
 ### `Gelaki_Naidu_Nikshych_relative_center@arxiv_0905_3117v1`
 
@@ -595,6 +603,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Section 3, especially the LRAT clause-ID, deletion, and ordered antecedent format; Section 4 and its certified checker algorithms.
 - **Repository role:** defines the logical LRAT evidence language used by the proposal-v2 based-ring minimality and complete-minimizer refutations. The admitted subset is ASCII LRAT with positive RUP antecedents only; negative RAT antecedents are rejected.
 - **Applicability:** the LRAT trace has meaning only relative to the complete independently reconstructed CNF and exact original clause-ID order. A producer return code, source identity, executable digest, malformed trace, missing trace, or resource failure has no verdict authority.
+
+### `Evans_Gannon_electric_local_modules@arxiv_1804_11145v1`
+
+- **Source:** David E. Evans and Terry Gannon, [*Reconstruction and Local Extensions for Twisted Group Doubles, and Permutation Orbifolds*](https://arxiv.org/pdf/1804.11145v1).
+- **Pin:** arXiv:1804.11145v1, 30 April 2018.
+- **Locator:** Section 4.1, pp. 23–24, the electric function algebra on G/K and the local-module identification; section 4.4 restates this case.
+- **Repository role:** supplies the subgroup-restriction interpretation for the selected noninvertible electric algebra in the two cyclic-twisted D(A4) research parents.
+- **Applicability:** the selected subgroup is C3, with electric algebra Ind(C3 to A4, 1)=1+3 and restricted cocycle. Recorded original-gauge algebra/module computations and complete ordinary N/F/R verification remain independent obligations. This is not a novelty, unrestricted condensation, literature-gauge witness or physical-qualification claim.
 
 ### `Pollitt_Fleury_Biere_CaDiCaL_LRAT@doi_10.4230_LIPIcs_SAT_2023_21`
 

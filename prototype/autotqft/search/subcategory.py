@@ -19,13 +19,16 @@ from autotqft.verification import scalar_spec as SPEC
 from autotqft.identity import spine as SPINE
 from autotqft.search.candidate import ParameterRejected, parameter_body
 
-def subcategory_structure(parent, *, braided=True):
-    """Complete embedded-subcategory selection floor, conditional on validity.
+def subcategory_structure(parent, *, braided=True, start_ordinal=1, limit=None):
+    """On-demand embedded-subcategory selection, conditional on validity.
 
     The existing closure algorithm accounts for every unit/dual/tensor-closed
     simple set. One ambient monodromy computation supplies all centralizers;
     the center of D is D intersect D', not necessarily the ambient center.
-    Unsupported optional arithmetic leaves the full fusion list available,
+    A finite page visits only its prefix and one lookahead, not the whole
+    lattice. Total count is unknown until exhaustion. No saved cursor/cache
+    or category identity is created. Omitting limit requests the full suffix.
+    Unsupported optional arithmetic leaves the selected fusion list available,
     with braiding_transparency explicitly not_computed and no center claims.
     EGNO Corollary 8.20.10 identifies trivial center with non-degeneracy.
     No child is constructed, verified, identified or assigned ribbon data here.
@@ -33,10 +36,23 @@ def subcategory_structure(parent, *, braided=True):
     # scientific-ref:EGNO_centralizer@tensor_categories_2015_section_8_20
     if type(braided) is not bool:
         raise ValueError("subcategory structure needs an explicit braided boolean")
-    subsets = SPINE.full_fusion_subcategories(parent)
-    result = {"subcategories": [{"simple_labels": labels, "rank": len(labels)} for labels in subsets],
-              "total_subcategory_count": len(subsets),
-              "scope": "all embedded full fusion subcategories of this separately verified N/F parent; conditional N structure, not child verification, identity, braiding, physical symmetry or ambient category coverage"}
+    if (type(start_ordinal) is not int or start_ordinal < 1 or
+            (limit is not None and (type(limit) is not int or limit < 1))):
+        raise ValueError("subcategory page needs a positive start and optional positive limit")
+    rows, total, next_ordinal = [], 0, None
+    for ordinal, labels in enumerate(SPINE.iter_full_fusion_subcategories(parent), 1):
+        total = ordinal
+        if ordinal < start_ordinal:
+            continue
+        if limit is not None and len(rows) == limit:
+            next_ordinal, total = ordinal, None
+            break
+        rows.append({"simple_labels": labels, "rank": len(labels)})
+    result = {"subcategories": rows, "total_subcategory_count": total,
+              "enumeration_order": "lectic_parent_basis", "start_ordinal": start_ordinal,
+              "returned_count": len(rows), "next_ordinal": next_ordinal,
+              "complete_list": start_ordinal == 1 and next_ordinal is None,
+              "scope": "selected embedded full fusion subcategories of this separately verified N/F parent; conditional N structure, not child verification, identity, braiding, physical symmetry or ambient category coverage; total count unknown until exhaustion"}
     if not braided:
         return result
     try:
@@ -55,7 +71,7 @@ def subcategory_structure(parent, *, braided=True):
     return {**result,
             "ambient_transparent_simple_labels": view["transparent_simple_objects"],
             "evaluated_nonunit_channel_products": view["evaluated_nonunit_channel_products"],
-            "scope": "all embedded full fusion subcategories of this separately verified braided parent; conditional exact N/R structure, not child verification, identity quotient, ribbon/modular TQFT, physical symmetry or ambient category coverage"}
+            "scope": "selected embedded full fusion subcategories of this separately verified braided parent; conditional exact N/R structure, not child verification, identity quotient, ribbon/modular TQFT, physical symmetry or ambient category coverage; total count unknown until exhaustion"}
 
 
 def _validate_complete(parent, braided):

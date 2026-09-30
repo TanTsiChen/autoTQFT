@@ -356,22 +356,19 @@ def _source_pin_controls():
         with patch.object(KAC_TEST, "BINARY_SHA", FILES.file_sha256(binary)):
             capture = KAC_TEST.KAC_REFERENCE._build_source_capture(
                 capture=KAC_TEST._capture, types_ranks={"A": [1]}, levels=[1, 2], max_primaries=2)
-        derived = KAC_TEST.KAC_REFERENCE._build_validation_derived(capture)
-        capture_path, derived_path = root / "capture.json", root / "derived.json"
+        capture_path = root / "capture.json"
         _write_json(str(capture_path), capture)
-        _write_json(str(derived_path), derived)
         registry["sources"]["kac"] = {
             "archive_sha256": FILES.file_sha256(archive), "archive_member": "Kac8",
             "archive_member_sha256": FILES.file_sha256(binary),
             "pristine_binary_sha256": FILES.file_sha256(binary),
             "source_capture_snapshot": {"schema": "KacSourceCapture@v1",
                 "sha256": FILES.file_sha256(capture_path)},
-            "validation_derived_snapshot": {"sha256": FILES.file_sha256(derived_path)},
             "query_manifest": {"sha256": FILES.file_sha256(sources / "kac_query_manifest_v2.json")},
         }
         environment = {"ANYONWIKI_DIR": str(aw), "GANNONHOEHN_DIR": str(gh),
             "KAC_BIN": str(binary), "KAC_ARCHIVE": str(archive),
-            "KAC_SOURCE_CAPTURE": str(capture_path), "KAC_VALIDATION_DERIVED": str(derived_path)}
+            "KAC_SOURCE_CAPTURE": str(capture_path)}
 
         read_snapshots = SOURCE.check_source_snapshots
 
@@ -394,7 +391,7 @@ def _source_pin_controls():
         # Every configured source byte and both retained source contracts stay bound.
         mutations = [aw / "data/FusionRings/FR_1_1_0_1/qdims.csv",
             aw / "pages/FRPages/FR_1_1_0_1.md", aw / "pages/Lists/losmffr.md",
-            next(gh.rglob("*.body")), binary, archive, capture_path, derived_path,
+            next(gh.rglob("*.body")), binary, archive, capture_path,
             sources / auth_name, sources / "kac_query_manifest_v2.json"]
         for path in mutations:
             path.write_bytes(original[path] + b"\nchanged-source")
@@ -568,8 +565,7 @@ def _full_source_integration():
     source = SOURCE
     started = time.monotonic()
     inputs = {}
-    for name in ("ANYONWIKI_DIR", "GANNONHOEHN_DIR", "KAC_SOURCE_CAPTURE",
-                 "KAC_VALIDATION_DERIVED"):
+    for name in ("ANYONWIKI_DIR", "GANNONHOEHN_DIR", "KAC_SOURCE_CAPTURE"):
         value = os.environ.get(name)
         if not value or not os.path.exists(value):
             raise ValueError(name + " must name a present external input")
@@ -597,7 +593,7 @@ def _full_source_integration():
         generators = (
             (AW.generate, (inputs["ANYONWIKI_DIR"],)),
             (GHY.generate, (inputs["GANNONHOEHN_DIR"],)),
-            (KAC.generate, (inputs["KAC_SOURCE_CAPTURE"], inputs["KAC_VALIDATION_DERIVED"])),
+            (KAC.generate, (inputs["KAC_SOURCE_CAPTURE"],)),
         )
         universes, paths = {}, {}
         for name, (generate, arguments) in zip(SOURCE._SOURCE_IDS[1:], generators):

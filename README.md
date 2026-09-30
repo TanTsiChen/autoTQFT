@@ -15,7 +15,7 @@ fit, or running computation is a released mathematical claim.
 The project contains three cooperating research systems: category/TQFT search
 and verification, lattice construction/full-chain coordination, and numerical
 research. Each should accumulate and improve scientific methods, not just
-dispatch a fixed tool catalogue. We build minimal adaptable mechanisms and
+dispatch a fixed tool catalogue. We build clear, adaptable mechanisms and
 reusable tools; experimental code and reasoning remain distinct from qualified
 acceptance. See the [research-system architecture](docs/ARCHITECTURE.md#research-systems-and-reusable-tools).
 
@@ -65,9 +65,13 @@ After P0 closeout, the highest-priority theory work is high-rank and
 genuine-multiplicity research, development and testing through symmetry/structured
 construction with an LLM category proposer. Repository refactoring accompanies
 that work and remains a release requirement, not its default prerequisite.
-Low-rank examples calibrate the tools, not the discovery objective. The target research
-loop accepts complete data, exact formulas/programs and structured ansatze,
-with candidate-specific mathematical improvements to completion and verification.
+Low-rank examples calibrate the tools, not the discovery objective. The
+[P1-A allocation](docs/ROADMAP.md#p1-a-allocation-delivery-and-question-led-research)
+pursues concrete scientific questions alongside delivery of qualified tools,
+not automatic rank growth or a mandatory list of construction families.
+The target research loop accepts complete data, exact formulas/programs and
+structured ansatze, with candidate-specific mathematical improvements to
+completion and verification.
 Generated complete matrix intake, selected fusion comparison and explicitly
 granted Python/Julia method experiments now use the existing exact owners.
 The completed high-multiplicity generated-method study qualifies its named
@@ -133,10 +137,12 @@ selects useful work against alternatives; an optional case's next subproblem
 does not automatically become the project's next task.
 
 The [first matrix research release](docs/ROADMAP.md#first-matrix-research-release)
-delivers a minimal, extensible agent-facing framework for high-rank/multiplicity
+delivers a usable, extensible agent-facing framework for high-rank/multiplicity
 research: usable methods, complete exact verification, scoped identity, actual
 receiving and whole-repository P1-A/P1-R closeout. It is not a promise to solve
 every category problem or discover a new category on demand.
+P1-R [organizes and improves the supporting implementation](PROJECT_CONTINUITY.md#p1-r-supports-scientific-research);
+it is not a deletion target or a transfer away from the current research mode.
 The [earlier scalar qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md)
 retains its bounded local M3 evidence; it is not qualification of the expanded
 matrix release, remote publication, production activation or refactor completion.

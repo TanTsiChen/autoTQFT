@@ -112,7 +112,7 @@ produced the witness:
 | E0 | `PROPOSED` | asserted with no independent replay — a human/literature/LLM assertion, or an engine reporting "UNSAT/no solution found" with no re-checkable certificate |
 | E1 | `SELF_REPLAYED` | the producing engine rechecks its own serialized result from persisted inputs |
 | E2 | `EXACT_CERTIFIED` | a checker independent of the synthesis re-verifies a re-checkable certificate (`SeparatedExactCertificateCheckerProfile@v1`, assurance level 2) |
-| E3 | `EXACT_CROSS_CHECKED` | an independent representation/implementation differentially confirms the result (`IndependentExactCrossCheckProfile@v1`, level 3). **E3 is defined by the INDEPENDENCE CRITERION, never by an engine name (lead ruling, 2026-07-24): a full E3 cross-check requires an independent implementation path — different language, parser/canonicalization, and arithmetic kernel, process separation preferred.** Under this criterion: the **sympy oracle lane** is full E3 (independent stack); **witness replay** (engine-free SparsePolys re-derivation) is E3-grade or stronger for completeness claims (its own trust annotation is "replayed"); **in-process Singular-vs-Nemo cross-checks are E2-internal hardening, NOT E3** — they share the Julia parsing/canonicalization layer, and VERIFIER_TRUST_RELEASE_AND_INCIDENTS already records that such shared-surface checks cannot supply full independent level-3 evidence. *(Historical reconciliation: "Singular supplies the E3 cross-check" was true in the sympy-primary era, when Singular was the cross-ENGINE; in the Julia era Singular is the primary engine, so R4's independent confirmation comes from witness replay and, where applicable, the sympy oracle.)* The cross-check machinery covers **both** rational-coefficient ideals (`ring r=0`) **and** number-field / algebraic-coefficient ideals, via a `Q(a)`/minpoly ring built from a primitive element of the coefficients, so radical-coefficient hexagons also reach cross-checking, not only the rational ones. R4 completeness counts are certified against `vdim_radical` (the vdim of the radical = the count of **distinct** solutions): an enumeration is complete iff its distinct count equals `vdim_radical` [under the W1 presolve knife the R4 certificate migrates to the reduced ring — localized completeness; see docs/design/ring-pipeline.md], which distinguishes under-enumeration (a missed solution → `UNRESOLVED`) from benign multiplicity (`vdim > vdim_radical`). N-version cross-check is **development-stage error-correction scaffolding**, not permanent architecture; its permanent counterpart is the §7 encoding-common-mode audit ([ADR 0008](decisions/0008-layered-search-tooling-assurance.md) §6) |
+| E3 | `EXACT_CROSS_CHECKED` | A qualified independent representation/implementation confirms the declared result under `IndependentExactCrossCheckProfile@v1`. The evidence names the subject, complete checked proposition, distinct algorithms and shared components; language, engine name or process separation alone assigns no rung. |
 | **E4** | **`VERIFIED` (theory)** | `Lean4FormalKernelProfile@v1` (level 4): kernel proof plus fresh and independent replay, bound to the canonical input |
 
 These rungs describe the evidence achieved by a result; they do not require
@@ -125,7 +125,29 @@ per-result evidence. Qualification evidence is not silently copied onto a
 candidate, and a fresh same-implementation replay does not raise the result to
 E3.
 
-The theory assurance bar is **E4**. E2–E3 are first-class, citable results
+Independence is component- and proposition-specific. The current
+[ordinary receipt](../prototype/autotqft/verification/receipt.py) explicitly
+records non-independent execution; [reopening](../prototype/autotqft/verification/closed_object.py)
+validates stored evidence without claiming another mathematical computation.
+The [Python/Julia based-ring differential](../prototype/rung0_differential.py)
+checks its finite fixture set, not all ranks or a universal encoding theorem.
+[Witness replay](design/replayable-witnesses.md) removes the Groebner search
+engine from its certificate's trust base through separate sparse arithmetic,
+but shares mathematical generator builders and some field/encoding components.
+Those common dependencies need their own review and cannot be counted as
+independently checked merely because the certificate replay succeeds.
+
+Thus neither all SymPy work nor all `replayed` witnesses automatically receive
+E3, much less formal-kernel assurance. Preserve the exact claim's qualified
+independence requirements, including any stricter parser, arithmetic or
+runtime separation. A scoped independent algorithm can be useful in the same
+language; using two languages cannot repair a shared wrong equation compiler.
+Original qualification and campaign reports retain their then-declared
+evidence; this guide does not relabel stored results. Actual completeness
+proof premises belong to the [enumeration/witness owners](design/ring-pipeline.md),
+not a blanket grade attached to a package name.
+
+The proposed theory formal-view bar is **E4**. E2–E3 are first-class, citable results
 labelled "exact, pending formal verification"; they are **not** `VERIFIED` and
 are **not** worthless — for the foreseeable future most hard results (e.g. a
 categorifiability obstruction resting on a Gröbner/Nullstellensatz certificate
@@ -259,24 +281,26 @@ The lane labels `L1`–`L4` are names, not ranks. The assurance levels 1–4 are
 separate within-lane scale; rung `En` achieves assurance level `n`. A grade cites
 its lane and its rung, never a lane number as if it were an assurance level.
 
-## 6. Highest reachable grade and the blocker
+## 6. Higher assurance and the remaining gap
 
-The project goal is to carry every result to the **highest grade it can reach**
-and to make the shortfall actionable. Therefore:
+Report the assurance actually achieved and what remains missing for a selected
+stronger claim. A missing Lean checker, incomplete independent coverage and an
+unavailable artifact are different gaps, not mathematical counterexamples.
+In the proposed product view they may become structured linked records; this
+does not require another blocker registry in the current research loop.
 
-- an autonomous pipeline attempts to climb each result as far up its lane as the
-  released rules allow; and
-- when a result stops below its lane's bar, it records a **blocker** — the exact
-  missing capability (e.g. "no released Lean certificate-checker for
-  Gröbner-UNSAT over this number field") — as a first-class field, not free text.
+Higher assurance is selected by the scientific claim, risk and expected value.
+Do not launch every available checker on every ordinary category or make
+automatic ascent to E4 a first matrix research-release requirement. A stronger
+profile already selected by a claim keeps every required check.
 
-Blockers form a queryable work frontier. When a new checker or profile is later
-released (raising the ceiling), dependency tracking
-([KNOWLEDGE_BASE_AND_GOVERNANCE.md](KNOWLEDGE_BASE_AND_GOVERNANCE.md) §10)
-identifies and re-attempts every result blocked on that capability, so
-raising the ceiling **auto-promotes the affected backlog** across the whole
-database. The reachable ceiling for a lane is itself a function of the released
-rule/checker library, not of compute.
+A later qualified checker may enable a selected reassessment. Promotion still
+requires the new statement-bound evidence to complete; the checker's existence
+does not auto-promote old results or rewrite original DBs. The future
+[dependency-view design](KNOWLEDGE_BASE_AND_GOVERNANCE.md#10-dependency-graph-revalidation-and-invalidation)
+does not authorize an unrequested all-database campaign. Mathematical support,
+practical computational cost, completed evidence and product admission remain
+separate.
 
 ## 7. The encoding common-mode: a permanent, lane-general audit gate
 
@@ -310,10 +334,9 @@ grade vector, including that crosswalk.
 - The **judgment lane, ceiling and blocker** are first-class fields on the claim
   or its linked records, not prose.
 
-Design the full taxonomy now; **implement rungs bottom-up as real results
-appear**. The first based-ring slice needs only E0–E2 and the `VERIFIED`
-derivation; E3–E4, L2 and L3 are added when the results and checkers that
-populate them exist. Building L3's adversarial machinery before any numerical
-result exists would be effort spent on a scope-tangential corner.
-[Historical: this staged build plan completed — the full E2 ladder is
-validated; see docs/reports/verifier-validation-report.md.]
+These are ownership requirements for the proposed uniform product view, not
+new runtime modules or a current construction sequence. Implement only the
+assurance and consumer selected by the [current release scope](ROADMAP.md#first-matrix-research-release),
+using existing scientific owners. The [early verifier report](reports/verifier-validation-report.md)
+retains its bounded historical evidence; it neither qualifies every present
+matrix domain nor establishes a released uniform `VERIFIED` view.

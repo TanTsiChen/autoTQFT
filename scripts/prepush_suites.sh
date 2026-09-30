@@ -183,7 +183,9 @@ handoff_suite=autotqft.realization.study_handoff_test
     "$handoff_suite.StudyHandoffTest.test_alternative_support_cannot_replace_original_target_assessment" \
     "$handoff_suite.StudyHandoffTest.test_target_size_comparison_uses_bound_unions_and_history_without_ed" \
     "$handoff_suite.EpisodeHandoffTest.test_actual_followup_uses_complete_blind_history_without_target_feedback" \
-    "$handoff_suite.EpisodeHandoffTest.test_selected_hypothesis_and_informed_history_need_explicit_allowance" \
+    "$handoff_suite.EpisodeHandoffTest.test_target_packets_are_refused_without_a_research_override" \
+    "$handoff_suite.EpisodeHandoffTest.test_general_research_survives_restricted_continuation_without_target_import" \
+    "$handoff_suite.EpisodeHandoffTest.test_fresh_numerical_research_refuses_original_informed_history" \
     "$handoff_suite.EpisodeHandoffTest.test_default_numerical_inputs_do_not_depend_on_undisclosed_target" \
     "$handoff_suite.EpisodeHandoffTest.test_driver_executes_two_rounds_and_preserves_scoped_exit" \
     "$handoff_suite.EpisodeHandoffTest.test_driver_limit_is_operational_and_never_accepts_the_candidate" \

@@ -1,5 +1,38 @@
 # Native workspace and complete numerical-job costs
 
+## Follow-through: native dense branches
+
+The strict numerical-release review on `945e11e3` removes two provable
+overcounts without changing the contraction-packing reserve below. TeNPy's
+combined two-site dense construction contracts the already counted left/right
+effective actions directly; it does not form the uncombined pre-right-environment
+temporary. For the default solver, earlier dense calls also obey the native
+local-dimension threshold, rather than using the eventual larger Lanczos bond
+cap for that temporary. Unknown charge populations still use dense upper
+dimensions; observed sparse-state savings are not extrapolated to future states.
+
+Four actual native controls cover real/complex arithmetic and combined/uncombined
+contractions. Each uses dense and Lanczos local solves and agrees with small
+complete ED within 8e-15 in energy. The recorded dense constructions have one
+and three contractions respectively, and their native temporaries fit the
+estimate. All 216 affected MPS/program/job tests pass.
+
+On the unchanged current compiler, re-estimating the retained charged 6x6,
+chi=256 request changes 13,912,677,550 bytes to 13,163,320,840 bytes; its dense
+environment allowance remains 7,550,677,504 bytes. No new large solve is needed.
+The earlier four-state-local underestimate control is also replayed through
+the actual C API with its original retained state and three short native sweeps.
+The method estimate is 890,345,800 bytes, complete-job estimate 995,342,840 bytes,
+and sampled job peak 736,395,264 bytes. It waits for occupied thread slots,
+then runs, is collected and reopens successfully. Changes to the compiler since
+the historical experiment mean that its old cost is not a same-version baseline.
+
+Evidence is under `WORK/numerical-strict-release-12e85l9p`: paired retained
+estimates, native traces, focused tests and `cost-public-case`. This qualifies
+the affected cost paths, not future OS peaks or DMRG convergence. Estimates
+remain redundant concurrency requirements, never scientific acceptance or
+automatic termination thresholds.
+
 The full-chain receiving found a real non-mixer DMRG underestimate: a
 3x3, 18-factor, four-state-local-space job at chi=64 used 1,371,095,040
 sampled bytes against a method estimate of 1,118,173,320 bytes. This unit

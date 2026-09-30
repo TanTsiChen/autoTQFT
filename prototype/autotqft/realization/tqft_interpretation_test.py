@@ -529,6 +529,42 @@ class SelfDualInterpretationTest(unittest.TestCase):
 
 
 class TQFTInterpretationTest(unittest.TestCase):
+    def test_explicit_trivial_multiplicity_indices_preserve_physical_predictions(self):
+        from autotqft.evidence.category_contract import validate_complete_spec_v3
+        from autotqft.realization.tqft_interpretation import interpret_category_input
+        cases = [(presentation('0010'), POINTED_PROFILE), (cyclic_four_presentation(), POINTED_PROFILE),
+                 (fibonacci_presentation(), UNITARY_SELF_DUAL_PROFILE),
+                 (ising_presentation(), UNITARY_SELF_DUAL_PROFILE)]
+        for spec, profile in cases:
+            with self.subTest(profile=profile, labels=spec['labels']):
+                # This exercises the pure interpretation of an already checked
+                # coordinate view; it does not manufacture a proof receipt.
+                category = {'complete_presentation': spec,
+                    'presentation_summary': {'completeness': 'complete_N_F_R'},
+                    'retained_result_reference': 'original-retained-reference',
+                    'construction_context': {'subject': 'original-complete-matrix-reference'}}
+                expected = interpret_category_input(category, profile=profile)
+                matrix = deepcopy(spec)
+                matrix['indexing'] = 'multiplicity@v2'
+                for table, suffix in (('F', '|1|1|1|1'), ('R', '|1|1')):
+                    matrix[table] = {key+suffix: value for key, value in matrix[table].items()}
+                validate_complete_spec_v3(matrix, braided=True)
+                category['complete_presentation'] = matrix
+                before = deepcopy(category)
+                measured = interpret_category_input(category, profile=profile)
+                self.assertIn('original coefficients', measured.pop('coordinate_view'))
+                self.assertEqual(measured, expected)
+                self.assertEqual(category, before)
+                self.assertEqual(measured['complete_presentation_reference'], 'original-complete-matrix-reference')
+                # Genuine multiplicity must never be truncated to a scalar
+                # view; the retained evidence owner handles validity separately.
+                matrix['multiplicity_free'] = False
+                matrix['N'][-1][-1] = 2
+                unsupported = interpret_category_input(category, profile=profile)
+                self.assertEqual(unsupported['status'], 'unsupported')
+                self.assertIsNone(unsupported['derived_data'])
+                self.assertNotIn('coordinate_view', unsupported)
+
     def test_all_eight_supported_points_keep_distinct_twist_information(self):
         counts = {0: 0, 4: 0}
         for parameter in pointed_bicharacter.all_parameters():

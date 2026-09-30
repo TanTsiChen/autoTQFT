@@ -295,6 +295,11 @@ export PYTHONPATH=prototype
 
 The local environment, external-source paths, depots, caches, sysimages,
 credentials, and provider settings are machine-local and never committed.
+Apply the repository-wide [local configuration boundary](docs/PRIVACY_AND_INFORMATION_POLICY.md#local-configuration-boundary):
+account/profile names, their selection order and concrete host settings stay in
+local configuration, including when preparing reports, task records, agent
+instructions, output names, handoffs or remote configuration. Shared examples
+use placeholders and runtime configuration interfaces.
 
 ## Validation
 
@@ -497,8 +502,10 @@ cross-side dependencies and validation of the actual proposed head.
 
 Do not persist credentials, personal paths, private endpoints, raw conversation
 content, or unnecessary host/process details. Run the privacy self-test and
-scan. If sensitive content enters history, a later deletion commit is not
-remediation; repair the affected history and rotate credentials where needed.
+scan, and inspect outgoing content and filenames for local configuration that
+the scanner cannot recognize. If sensitive content enters history, a later
+deletion commit is not remediation; repair the affected history and rotate
+credentials where needed.
 
 Create a local commit only for one coherent focused-tested change. Inspect
 staged and outbound bytes. Push only at a reviewed milestone through the

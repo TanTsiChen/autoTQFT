@@ -1837,25 +1837,28 @@ T-order 15), which matches Ng-Rowell-Wen's third Z5-double datum. Session 95
 (line 1) constructed K's algebra 1 + b exactly with pointed rank-6 local
 modules, settled the Z5 + 5 condensation tree (40 -> 25 -> 1, E_8 covering C(Z5,
 q)), left the Z7 + 7 algebra unconstructed and found the tested semilinear
-descent at n = 11 obstructed. Next in line 1 (session 97): the covering law (K's
-local modules identified exactly with the reverse of C(Z3, q) x Sem(i), the
-eight-label core's A-modules as Vec_{Z6}^omega), the Z7 + 7 algebra, the field
-of definition of Z11 + 11 by Frobenius-Schur indicators and the linear descent
-system (emitting a re-gauged candidate if a degree-40 gauge exists), and the
-rank-14 factor at n = 11 as exact research; predictions frozen before launch.
-Line 2 (session 74) delivered the decoupled twisted stack at n = 9 (a rank-6
-twisted-Haagerup string-net times a twisted Z3 gauge layer, no register), a
-scoped non-weak-integrality no-go for free-mode models, and honest
-coordinate-change verdicts at n = 4 and n = 8; session 76 (line 2) delivered the
-exceptional layer exactly (the twisted-Haagerup core's rank-12 modular data,
-provably different from the untwisted double; full commuting-projector
-certificates of the six-label-plus-qutrit stack; the Morita wall's local data).
-Session 78 (line 2) certified the ribbon operators of the six-label-plus-qutrit
-model, nine of 108 wall characters, and the untwisted twin (Haagerup string-net
-times Z3 toric code, exceptional layers provably distinct). Session 79 (line 2)
-built the exact models of the three register-essential phases (Z(Z2 + 2), Z(Z3 +
-3), the SU(3)_6/Z3 double: floors 2, 3, 2, every certificate exact, the register
-an irreducible junction) and stated the reduction criterion with its proved and
+descent at n = 11 obstructed. Session 97 (line 1) confirmed the covering law at
+the modular level (K's local modules, the Z7 algebras), refuted the pointed
+boundary claim, and proved that Z11 + 11 has no real gauge (non-real third
+Frobenius-Schur indicator; common field of degree 80), which makes the degree-64
+ceiling a contract decision for n = 11. Next in line 1 (session 98): the
+real-gauge descent of Z13 + 13 by the linear descent system (a candidate with
+degree-48 coefficients if it exists), the reverse covering sieve for C(Z3, q)
+and C(Z5, q) at bounded rank as a construction method, and the rank-14 factor at
+n = 11; predictions frozen before launch. Line 2 (session 74) delivered the
+decoupled twisted stack at n = 9 (a rank-6 twisted-Haagerup string-net times a
+twisted Z3 gauge layer, no register), a scoped non-weak-integrality no-go for
+free-mode models, and honest coordinate-change verdicts at n = 4 and n = 8;
+session 76 (line 2) delivered the exceptional layer exactly (the
+twisted-Haagerup core's rank-12 modular data, provably different from the
+untwisted double; full commuting-projector certificates of the
+six-label-plus-qutrit stack; the Morita wall's local data). Session 78 (line 2)
+certified the ribbon operators of the six-label-plus-qutrit model, nine of 108
+wall characters, and the untwisted twin (Haagerup string-net times Z3 toric
+code, exceptional layers provably distinct). Session 79 (line 2) built the exact
+models of the three register-essential phases (Z(Z2 + 2), Z(Z3 + 3), the
+SU(3)_6/Z3 double: floors 2, 3, 2, every certificate exact, the register an
+irreducible junction) and stated the reduction criterion with its proved and
 conjectured directions. Session 80 (line 2) found the n = 16 partner to be a
 split Z2 x Z2 crossed product of a PROVED rank-8 generalized-Haagerup core (d =
 2 + sqrt 5) whose centre has rank 40, refuting the decoupled-stack prediction:

@@ -847,6 +847,16 @@ condensation tree as 40 -> 25 -> 1 with E_8 covering C(Z5, q); left the Z7 + 7
 algebra unconstructed; and found the tested GL_11 semilinear descent at n = 11
 obstructed (only scalar solutions), leaving the degree-64 ceiling question to
 the Frobenius-Schur indicators of Z11 + 11.
+Session 97 (line 1) matched K's local modules exactly with the reverse of C(Z3,
+q) x Sem(i) and the whole-centre condensation with the double semion stacked
+with the Z3 toric code (cocycle class of order 2), built both Z7 + 7 algebras 1
++ b_0 (tree 70 -> 49 -> 1 at the algebra level), refuted the operator's claim
+that the boundary module categories are pointed (the forgetful algebras are not
+connected), and proved that Z11 + 11 has no real gauge: its third
+Frobenius-Schur indicator is -zeta_3 and its minimal common coefficient field
+has degree 80, so the degree-64 ceiling is a contract decision for n = 11; at n
+= 13 every tested indicator is real, so a real gauge inside the ceiling may
+exist.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

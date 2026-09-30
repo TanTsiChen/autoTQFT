@@ -4955,6 +4955,76 @@ over the real subfield, i.e. when it is equivalent to its complex conjugate
 with trivial descent obstruction. The Frobenius-Schur indicators of rho
 decide the first condition exactly.
 
+## Session 97 (2026-10-01): the covering law confirmed at the modular level, the Z7 algebra built, and Z11 + 11 proved to have no real gauge
+
+Run `tqft-mult-97-20261001-030407`: 14 executions over 14 slots, exit 0, six
+executions ended on proposer-side defects (five versions of the Z7 algebra
+method before v6 passed; one unreported first version of the invariant
+method), largest execution 253 s, peak 0.91 GB; exact arithmetic only. Frozen
+predictions P1, P2 are in the brief. Durable ledger:
+`covering-law-and-definition-ledger` v1, report v0001/0001 (22,565 bytes).
+
+- **P1, K: the local modules match the reverse of the complementary factors
+  exactly.** From the retained multiplication of A = 1 + b and K's S and T,
+  the local modules have rank 6, all dimensions 1, twists zeta_12^(0, 8, 8,
+  9, 5, 5), q(h, k) = (-i)^(h^2) omega^(-k^2), S = (-1)^(h h')
+  omega^(2 k k') / sqrt 6 in the retained inverse-oriented convention; the
+  comparison with the reverse of C(Z3, omega^(x^2)) x Sem(i) passes with a
+  relabelling and no Galois action (66 branching equations, 36 S entries, 6
+  twists, 216 Verlinde coefficients). The whole-centre local data are the
+  36 anyons of Z(Vec_{Z6}^omega) with omega of class 3 in H^3(Z6, U(1)) =
+  Z6 (order 2: nontrivial on Z2, trivial on Z3), the double semion stacked
+  with the Z3 toric code; explicit local actions and a braided functor
+  remain unconstructed. **The operator's boundary claim is refuted:** the
+  forgetful image of b in C_rho is 1 + x_1 + x_2 (dim x_i = 3 + 2 sqrt 3),
+  so A forgets to 2 * 1 + x_1 + x_2, End_A(A) has dimension 2, the tensor
+  unit of the ordinary-module category is not simple, and that category is
+  not Vec_{Z6}^omega; its simple objects are unresolved (it is a two-corner
+  multifusion category whose corners have dimension 6, operator's reading).
+  Likewise the Z5 and Z7 algebras forget to 2 * 1 + rho, so the "n
+  invertible modules" statement of the brief does not follow.
+- **Z7 + 7 closed at the algebra level.** Both central multiplications of
+  1 + b_0 pass (p = sqrt(1 + d_7), v = sqrt(d_7), section
+  m^dagger/(2 + d_7)): per system 64 half-braiding checks, 152
+  associativity, 21 commutativity and 152 coordinates for each Frobenius
+  identity, plus unit, specialness and separability. The tree 70 -> 49 -> 1
+  is supported as an exact algebra/modular-data construction with
+  exceptional locals C(Z7, zeta_7^(-+ k^2)); full centre certification
+  and explicit local actions open.
+- **P2, Z11 + 11: no real gauge exists.** All 1,815 tested block traces
+  tau are real (the 144 rho rho rho -> rho blocks have degree 2, the rest
+  are rational). The Frobenius-Schur indicators of rho on Hom spaces of
+  dimensions 1, 11, 132, 1,573 are (nu_2, nu_3, nu_4, nu_5) = (1,
+  -zeta_3, 0, (1 + sqrt 5)/2): nu_3 is non-real, so by Ng-Schauenburg
+  gauge invariance with the canonical pseudo-unitary pivotal structure the
+  category is not equivalent to its complex conjugate and admits no real
+  gauge. A gauge-invariant spectral contraction recovers b(1) of degree 80,
+  and an exact generator-span test gives the matching upper bound: the
+  minimal common coefficient field has degree 80. Corrections to the
+  brief: session 95's eta^2 is not real, the identification of the field
+  with Q(zeta_165) is unproved, and a common-field degree of 80 does not by
+  itself prove that every gauge contains an individual coefficient of
+  degree above 64. No candidate, no validate call. At n = 13 the tested
+  indicators are (1, 1, 0, 0), all real; E_14 not reached.
+- **Covering table (all algebras 1 + b):** E_8 (dim b = 1 + d_5) covers
+  C(Z5, zeta_5^(-2 k^2)); E_8' covers C(Z5, zeta_5^(-k^2)); E_10^(+-) (dim
+  b = 1 + d_7) cover C(Z7, zeta_7^(-+ k^2)); K (dim b = 7 + 4 sqrt 3)
+  covers the anti-semion stacked with the reverse Z3 anyons. The direct
+  covering part of P1 is supported; uniqueness of the algebra is
+  unresolved. Reverse construction as stated by the proposer: dimension
+  and branching equations as a sieve, then coherent N/F/R, a constructed
+  multiplication with every identity, and explicit local modules.
+
+Operator's reading. The degree-64 ceiling is now a decision, not a
+diagnostic: Z11 + 11 has no real gauge and its coefficients jointly need a
+degree-80 field, so the candidate can enter the interface only if the
+ceiling is raised to at least 80 or a field-tower literal is added (owner
+contract; theory and integration co-review). At n = 13 the coefficient field
+is an octic extension of Q(zeta_26) of degree 96 and every tested indicator
+is real, so a real gauge may exist and would place all coefficients in the
+degree-48 real subfield, inside the ceiling; session 98 tests this by the
+linear descent system.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

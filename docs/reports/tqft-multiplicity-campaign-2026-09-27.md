@@ -3876,6 +3876,78 @@ categories; the retained novelty is the complete exact certificate set with
 the register and the floor statements. Durable ledger:
 `essential-phase-final-ledger` v1, report v0001/0001.
 
+## Session 77 (2026-09-30): the cyclic near-group Z12 + 12 PROVED, and the semion in the boson quotient
+
+Run `tqft-mult-77-20260930-162103`: 14 executions over 14 slots, exit 0,
+largest execution 850 s (`cyclic-tube-pointed` v1, stopped at its resource
+guard), peak 3.69 GB. Frozen predictions P1-P4 are in the brief.
+
+- **P1 met: Z12 + 12 PROVED.** Session 68's chart 12 solved exactly:
+  c = zeta_24^7, chi(g, h) = zeta_24^(14 g h), a(g) = (-1)^g zeta_24^(-7 g^2);
+  rank 13, N_max 12, d = 6 + 4 sqrt 3, 32,906 F coordinates (271 distinct
+  values) in the degree-32 field Q(zeta_24, u) with u quartic over
+  Q(zeta_24); 577 Cuntz relations, 2,641 unitary F blocks and 5,636,325
+  pentagon entries replayed; owner verification `verification/0001` PROVED
+  (receipt `verification-receipt-sha256-e1bd028f...`, 2,015,821-byte subject,
+  196 s). Session 68's Z12 charts 6, 11, 12 and 17 were quartic
+  obstructions, not exclusions. The translation of (c, m, signs) to
+  Evans-Gannon's Table 2 convention is not established by matching c alone.
+- **P2 met for the visible sector.** From the PROVED F: tube 744, diagonal
+  324, corners 13 x 12 and 168; the 90 small-corner primitives are 12 a_g
+  (dimension 1), 12 b_g (1 + d) and 66 c_(g,h) (2 + d) with twists
+  theta(a_g) = theta(b_g) = zeta_12^(7 g^2), theta(c_(g,h)) = zeta_12^(7 g h);
+  12 rho-corner Fourier projectors of rank 14 each. The 90 d-type
+  primitives were NOT REACHED: the monolithic tube algebra (850 s, 3.69 GB),
+  the small-corner route (span 50 of 90), the rho-corner and the
+  Fourier-sector route (sector 0, span 12 of 14) all stopped at the
+  760-850 s guards, and the span-50 and span-12 bases were not retained.
+  The residual is a 7-dimensional semisimple neutral algebra with a Z2
+  current action; no closed-form hypothesis was used to fill the gap, so S,
+  T, the Gauss sums and the rank-180 measurement are open.
+- **P3 refuted as stated, and the structure matched.** The exact pointed
+  audit gives q(g) = zeta_12^(7 g^2), braiding zeta_12^(7 g h), radical and
+  bosons {0, 6}, the nondegenerate Z3 = {0, 4, 8} (P = C(Z3, omega^(x^2))) and
+  the pointed Z4 = {0, 3, 6, 9} of F with generator twist i; the algebra
+  1 + a_6 is constructed with its multiplication, associativity, braided
+  commutativity and separability checked (not only a branching matrix). Its
+  quotient F_H has dimension 1344 + 768 sqrt 3 but contains the order-two
+  class [a_3] = [a_9] of twist i, a semion, so F_H = C(Z2, i) x K with K of
+  dimension 672 + 384 sqrt 3 and central charge 5 mod 8; F_H has even rank
+  and cannot itself be rank 11. Unlike session 73's rank-22 remainders
+  (bosonic pointed part, same dimension), the cyclic quotient carries a
+  nondegenerate semion. K's rank is bracketed by the exact mass balance
+  (known mass 378 + 216 sqrt 3): rank 11 with three d and two d/2 objects
+  missing, or 14, 17, 20.
+- **P4 refuted.** The maximal pointed Tannakian subgroup is Z2, not Z4;
+  the "Z4 route" to C(Z3, q) x SU(3)_9/Z3 does not exist for this parent.
+
+**Operator's adjudication against Ng-Rowell-Wen (arXiv:2308.09670 v2, text
+extracted 2026-09-30).** Appendix A item 6 states, for Z12 + 12, that
+Z(C) = F x C(Z3, q) has rank 180 and dimension 48^2 (7 + 4 sqrt 3), that the
+boson condensation [F^Z2]_0 "factors as B x C(Z2, q') where B is a modular
+category of dimension 96 (7 + 4 sqrt 3) ~ 1337.1075", and that this is
+evidence for a candidate realization of the potential datum
+11^(48,634)_(3,1337). So the semion split session 77 found is exactly
+NRW's C(Z2, q') factor, and K's dimension 672 + 384 sqrt 3 = 96 (7 + 4 sqrt 3)
+equals B's; the operator's frozen P3 had misread B's dimension by the factor
+2. Table VIII lists the target's invariants: rank 11, T-order 48, central
+charge 3 (K's derived 5 mod 8 is the reverse orientation, -5 = 3 mod 8),
+dimensions 1, 3 + 2 sqrt 3 (twice), 4 + 2 sqrt 3 (twice), 6 + 4 sqrt 3
+(three times), 7 + 4 sqrt 3, 8 + 4 sqrt 3 (twice), whose squares sum to
+672 + 384 sqrt 3 exactly and whose histogram is session 77's rank-11
+bracket; Section VIII D adds that the datum has one potential condensible
+algebra 1 + (7 + 4 sqrt 3, 0) reducing it to a pointed Z2 x Z3 category,
+the analogue of session 75's boson law. NRW's realization is a
+modular-data computation "as in [131]" (Rowell-Solomon-Zhang); the
+campaign's contribution would be the same datum derived from a PROVED F,
+which now needs the 90 d-type primitives, the semion split and K's twists.
+Retained report: `cyclic-realization-report` v2, report v0002/0001 (the
+corrected condensation tree Z = P x F, Z_H = P x F_H, F_H = Sem x K with
+central charges F 6, K 5, P 2, Sem 1). The proposer's next test: the
+7-dimensional neutral residual with a sparse compiled action, 4-8 bounded
+executions, then 4-8 more for the 180 primitives and S; Z5 + 5 (centre rank
+40, tube 135) as a cheaper control.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

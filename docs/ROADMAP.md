@@ -1800,11 +1800,16 @@ the rank-180 bulk: a Z3 x SU(3)_9/Z3 core after the Klein-four Tannakian
 condensation, three rank-66 partials with prime rank-22 remainders, and the
 rank-144 relative centre through the boson 1 + b_0. Session 75 (line 1) refuted
 the guess that the other radical bosons condense: only 1 + b_0 condenses (to
-D(G)) at n = 12 and n = 8, the rest are obstructed exactly. Next in line 1
-(session 77): realize Ng-Rowell-Wen's rank-11 potential modular datum from the
-cyclic near-group Z12 + 12 (solve and PROVE its F with the Evans-Gannon Table 2
-invariants as the chart, split its rank-180 centre as F x C(Z3, q), condense the
-Z2 boson of F exactly, compare the rank-11 result with the declared invariants).
+D(G)) at n = 12 and n = 8, the rest are obstructed exactly. Session 77 (line 1)
+PROVED the cyclic Z12 + 12 (chart 12, degree-32 field), derived the 90 visible
+centre primitives and the exact pointed sector, and found that the Z2-boson
+quotient of F is a semion times a category K of dimension 96 (7 + 4 sqrt 3),
+which is exactly the factorization and dimension Ng-Rowell-Wen state for their
+rank-11 candidate; the 90 d-type primitives and K's rank were not reached. Next
+in line 1 (session 81): finish the neutral residual with a sparse compiled
+action, complete the 180 primitives, S and T, split the semion and measure K's
+rank, twists, T-order and central charge against the published rank-11
+invariants (T-order 48, c = 3, the dimension histogram), all from the PROVED F.
 Line 2 (session 74) delivered the decoupled twisted stack at n = 9 (a rank-6
 twisted-Haagerup string-net times a twisted Z3 gauge layer, no register), a
 scoped non-weak-integrality no-go for free-mode models, and honest

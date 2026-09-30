@@ -653,6 +653,18 @@ junction indices mixed by the half-braidings; the reduction criterion's "if"
 direction is proved from the Morita/Lagrangian correspondence and Izumi's
 construction, its "only if" direction stays a conjecture; the 99 wall
 characters (T5) were not reached.
+Session 77 (line 1) PROVED the cyclic near-group Z12 + 12 (chart 12, c =
+zeta_24^7, rank 13, N_max 12, 32,906 F in a degree-32 field,
+verification/0001), derived the 90 visible primitives of its centre (12 a, 12
+b, 66 c with twists zeta_12^(7g^2) and zeta_12^(7gh)) and the exact pointed
+sector (q(g) = zeta_12^(7g^2), bosons {0, 6}, pointed Tannakian only Z2,
+refuting the Rep(Z4) premise), constructed the algebra 1 + a_6 with its
+multiplication, and found that its quotient contains a semion: F_H = C(Z2, i)
+x K with K of dimension 672 + 384 sqrt 3 = 96 (7 + 4 sqrt 3), exactly the B x
+C(Z2, q') factorization and dimension that Ng-Rowell-Wen's Appendix A item 6
+states for their rank-11 candidate 11^(48,634)_(3,1337) (the operator's frozen
+prediction had misread the dimension by 2); the 90 d-type primitives, S, T and
+K's rank were not reached within the 760-850 s guards.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

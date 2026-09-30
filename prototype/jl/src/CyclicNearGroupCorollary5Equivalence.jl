@@ -9,9 +9,10 @@ For `G = Z_n`, every automorphism is multiplication by one unit modulo `n`, so
 the decision is a finite exact enumeration and never invokes a continuous
 matrix-gauge solver.
 
-The returned object is a theorem-kernel result only.  It does not by itself
-bind a compiled F presentation, a positive category-verification receipt, a
-selected inventory, a category-v2 disposition, or any lifecycle authority.
+This is independent source mathematics, not a second pair-result protocol.
+Decoded-value witnesses and canonical orbits do not by themselves bind a
+complete F presentation or positive category proof. The ordinary Python
+identity owner binds original proofs and selected partitions.
 
 scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1#corollary-5
 """
@@ -23,65 +24,12 @@ using ..CyclicNearGroupInvariantArtifact
 using ..CyclicNearGroupInvariantTarget
 using ..SpecIO
 
-export SCHEMA,
-       decide_exact_invariant_pair,
-       validate_exact_invariant_pair_result,
+export matching_source_automorphisms,
        canonical_exact_invariant_orbit
 
-const SCHEMA =
-    "cyclic-near-group-corollary5-equivalence@v1-candidate"
 const RULESET =
     "evans-gannon-corollary5-cyclic-automorphism-orbit@v1"
-const THEOREM =
-    "Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1#corollary-5"
-const ID_PREFIX =
-    "cyclic-near-group-corollary5-equivalence-sha256-"
-const _DOMAIN = Vector{UInt8}(codeunits(
-    "autoTQFT\0cyclic-near-group-corollary5-equivalence@v1\0"))
-const _FALSE_AUTHORITIES = (
-    "scientific_authority",
-    "execution_authority",
-    "resume_authority",
-    "standalone_authority",
-    "category_validity_authority",
-    "category_identity_authority",
-    "global_quotient_authority",
-    "census_authority",
-    "external_comparison_authority",
-    "novelty_authority",
-    "admission_authority",
-    "release_authority",
-    "writer_authority",
-    "product_authority",
-)
 const Target = CyclicNearGroupInvariantTarget
-
-struct Corollary5EquivalenceRejected <: Exception
-    message::String
-end
-Base.showerror(io::IO, error::Corollary5EquivalenceRejected) =
-    print(io, "cyclic near-group Corollary-5 equivalence: ", error.message)
-
-reject(message) = throw(Corollary5EquivalenceRejected(String(message)))
-
-_canonical_bytes(value) = Vector{UInt8}(codeunits(SpecIO.canonical_json(value)))
-
-function _result_id(body)
-    ID_PREFIX * bytes2hex(SHA.sha256(vcat(_DOMAIN, _canonical_bytes(body))))
-end
-
-_false_authorities() =
-    Dict{String,Any}(field => false for field in _FALSE_AUTHORITIES)
-
-function _pairing_parameter_matches(left_body, right_body, multiplier, order)
-    if order == 1
-        return left_body["pairing_parameter"] == 0 &&
-               right_body["pairing_parameter"] == 0
-    end
-    right_body["pairing_parameter"] == Int(mod(
-        BigInt(left_body["pairing_parameter"]) * multiplier * multiplier,
-        order))
-end
 
 """Canonicalize the complete finite Corollary-5 orbit of one exact input.
 
@@ -129,139 +77,33 @@ function canonical_exact_invariant_orbit(
     )
 end
 
-function _automorphism_row(
-        left, right, left_body, right_body, multiplier, order, c_equal)
-    object_map = Target.cyclic_automorphism_indices(order, multiplier)
-    pairing_equal = all(
-        right.pairing[g + 1, h + 1] ==
-            left.pairing[object_map[g + 1] + 1,
-                         object_map[h + 1] + 1]
-        for g in 0:(order - 1), h in 0:(order - 1))
-    a_equal = all(
-        right.a[x + 1] == left.a[object_map[x + 1] + 1]
-        for x in 0:(order - 1))
-    b_equal = all(
-        right.b[x + 1] == left.b[object_map[x + 1] + 1]
-        for x in 0:(order - 1))
-    parameter_equal = _pairing_parameter_matches(
-        left_body, right_body, multiplier, order)
-    tuple_equal =
-        c_equal && parameter_equal && pairing_equal && a_equal && b_equal
-    Dict{String,Any}(
-        "automorphism_multiplier" => multiplier,
-        "object_map" => object_map,
-        "c_equal" => c_equal,
-        "pairing_parameter_equal" => parameter_equal,
-        "pairing_all_entries_equal" => pairing_equal,
-        "a_all_entries_equal" => a_equal,
-        "b_all_entries_equal" => b_equal,
-        "corollary5_tuple_equal" => tuple_equal,
-    )
-end
+"""Return every multiplier phi with right = left pulled back along phi.
 
-function _canonical_validated_pair(first_document, second_document)
-    first = try
-        CyclicNearGroupInvariantArtifact.validate_exact_invariant_artifact(
-            first_document)
-    catch error
-        error isa InterruptException && rethrow()
-        reject("first exact invariant artifact did not validate: " *
-               sprint(showerror, error))
+This checks decoded exact values, independently of canonical tuple ordering.
+Both complete cyclic source systems are checked first. Identical mathematical
+inputs are allowed; source record identity and ordering do not define this
+question. Source/backend errors propagate without becoming a negative result.
+No result envelope, saved verdict or category-equivalence receipt is emitted.
+"""
+function matching_source_automorphisms(first_document, second_document;
+        progress=nothing, coefficient_arithmetic=:qqbar)
+    validated = [CyclicNearGroupInvariantArtifact.validate_exact_invariant_artifact(
+        document; progress=progress, coefficient_arithmetic=coefficient_arithmetic)
+        for document in (first_document, second_document)]
+    all(row -> row.document["body"]["family"] == "cyclic_near_group_n_equals_order",
+        validated) || throw(ArgumentError("source comparison requires cyclic groups"))
+    left, right = (row.invariants for row in validated)
+    left.order == right.order ||
+        throw(ArgumentError("source comparison requires one group order"))
+    matches = Int[]
+    for multiplier in Target.cyclic_automorphism_multipliers(left.order)
+        indices = Target.cyclic_automorphism_indices(left.order, multiplier) .+ 1
+        if left.c == right.c && left.pairing[indices, indices] == right.pairing &&
+                left.a[indices] == right.a && left.b[indices] == right.b
+            push!(matches, multiplier)
+        end
     end
-    second = try
-        CyclicNearGroupInvariantArtifact.validate_exact_invariant_artifact(
-            second_document)
-    catch error
-        error isa InterruptException && rethrow()
-        reject("second exact invariant artifact did not validate: " *
-               sprint(showerror, error))
-    end
-    first.document["artifact_id"] != second.document["artifact_id"] ||
-        reject("equivalence pair repeats one exact invariant artifact")
-    ordered = sort([first, second]; by=row -> row.document["artifact_id"])
-    left, right = ordered
-    left.invariants.order == right.invariants.order ||
-        reject("Corollary-5 pair must use one cyclic group order")
-    left.invariants.multiplicity == left.invariants.order &&
-        right.invariants.multiplicity == right.invariants.order ||
-        reject("Corollary-5 pair left the n-prime-equals-order profile")
-    left, right
-end
-
-function _decision_body(first_document, second_document)
-    left, right = _canonical_validated_pair(first_document, second_document)
-    left_body = left.document["body"]
-    right_body = right.document["body"]
-    order = left.invariants.order
-    multipliers = Target.cyclic_automorphism_multipliers(order)
-    c_equal = left.invariants.c == right.invariants.c
-    rows = [
-        _automorphism_row(
-            left.invariants, right.invariants, left_body, right_body,
-            multiplier, order, c_equal)
-        for multiplier in multipliers]
-    matches = [
-        row for row in rows if row["corollary5_tuple_equal"] === true]
-    outcome = isempty(matches) ? "DISTINCT" : "EQUIVALENT"
-    proof_kind = isempty(matches) ?
-        "EXACT_EVANS_GANNON_COROLLARY5_AUTOMORPHISM_ORBIT_EXHAUSTION" :
-        "EXACT_EVANS_GANNON_COROLLARY5_AUTOMORPHISM_ORBIT_MATCH"
-    witness = isempty(matches) ? nothing :
-        matches[1]["automorphism_multiplier"]
-    Dict{String,Any}(
-        "ruleset" => RULESET,
-        "theorem" => THEOREM,
-        "source_artifact_ids" => [
-            left.document["artifact_id"], right.document["artifact_id"]],
-        "family" => left_body["family"],
-        "equation_profile" => left_body["equation_profile"],
-        "cyclic_group_order" => order,
-        "fusion_multiplicity" => left.invariants.multiplicity,
-        "theorem_hypotheses" => Dict{String,Any}(
-            "both_exact_invariant_artifacts_validated" => true,
-            "both_equation_3_2_through_3_4_systems_replayed" => true,
-            "both_profiles_have_multiplicity_equal_to_group_order" => true,
-            "group_is_cyclic" => true,
-            "cyclic_group_second_cohomology_hypothesis_satisfied" => true,
-        ),
-        "automorphism_group_model" => "units-modulo-cyclic-order",
-        "automorphism_denominator" => length(multipliers),
-        "automorphism_multipliers" => multipliers,
-        "automorphism_rows" => rows,
-        "all_automorphisms_exhausted" => true,
-        "matching_automorphism_count" => length(matches),
-        "selected_witness_multiplier" => witness,
-        "outcome" => outcome,
-        "proof_kind" => proof_kind,
-        "scope" =>
-            "source_exact_invariant_pair_only_no_compiled_f_or_category_v2_authority",
-        "authorities" => _false_authorities(),
-    )
-end
-
-"""Decide one validated cyclic near-group invariant pair exactly."""
-function decide_exact_invariant_pair(first_document, second_document)
-    body = _decision_body(first_document, second_document)
-    Dict{String,Any}(
-        "schema" => SCHEMA,
-        "result_id" => _result_id(body),
-        "body" => body,
-    )
-end
-
-"""Replay a result from both complete exact invariant artifacts."""
-function validate_exact_invariant_pair_result(
-        result, first_document, second_document)
-    result isa AbstractDict || reject("result must be an object")
-    Set(keys(result)) == Set(["schema", "result_id", "body"]) ||
-        reject("result field set changed")
-    result["schema"] == SCHEMA || reject("result schema changed")
-    expected_body = _decision_body(first_document, second_document)
-    result["body"] == expected_body ||
-        reject("result differs from exact Corollary-5 replay")
-    result["result_id"] == _result_id(expected_body) ||
-        reject("result identity changed")
-    result
+    matches
 end
 
 end

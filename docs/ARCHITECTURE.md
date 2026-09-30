@@ -374,6 +374,10 @@ The constructor emits only unverified complete data; no generation receipt,
 dedicated archive or second identity terminal mediates this chain. Original
 archives still supply their unchanged `verification` child to current readers;
 their retired outer protocol is recoverable at its producing revision.
+The native Corollary-5 control retains independently decoded source-automorphism
+witnesses and canonical orbits. It emits no separate hashed pair verdict or
+replay envelope; original-proof binding and selected partitions have the one
+Python owner above. Source equations and actual retained proof formats remain.
 Global identity, selected partitions, distinct yield and novelty stay separate.
 
 ### Structured construction and composition

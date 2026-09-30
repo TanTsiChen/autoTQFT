@@ -865,6 +865,14 @@ n = 11 and n = 13, and ran a bounded necessary-condition census of one-boson
 covers of C(Z3, q), C(Z5, q) and Sem x reverse Z3 up to rank 10 (161 dimension
 inventories, none yet a modular category; E_6 and E_8 recovered as controls;
 one rank-9 associative ring rejected by module-Gram integrality).
+Session 99 (line 1) fixed the coefficient fields of Z11 + 11 and Z13 + 13
+exactly (Q(zeta_33)[b(1)] of degree 80, not Q(zeta_165); Q(zeta_13)[b(1)] of
+degree 96) and completed the closing-involution census in scope: only the
+inversion involution closes, as a non-split form that identifies the labels g
+and -g, so the split simple-labelled N/F needs a common coefficient field of
+degree 80 and 96 respectively and the degree-64 ceiling is a contract decision
+for the user; the bounded sieve of one-boson covers of the Z3 anyons up to rank
+8 returned only the E_6 pair.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

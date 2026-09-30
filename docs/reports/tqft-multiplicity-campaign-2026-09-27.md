@@ -5075,6 +5075,66 @@ acting trivially on Q(zeta_13) needs only an involutive relabelling. Session
 99 runs this Galois-descent census over all involutions and continues the
 sieve with fusion-ring enumeration and the modular character-table test.
 
+## Session 99 (2026-10-01): the Galois-descent census; only the non-split inversion form closes, and the split field is degree 80 / 96
+
+Run `tqft-mult-99-20261001-045044`: 14 executions over 14 slots, exit 0, four
+executions without a passing status (two hit the proposer's 781 s operating
+guard in the first census version, two key errors in the second; the third
+version passed), largest execution 781 s, peak 0.27 GB; exact arithmetic
+only. Frozen predictions P1-P3 are in the brief. Durable ledger:
+`galois-descent-census-ledger` v1, report v0001/0001.
+
+- **The fields, exactly.** With theta = b(1): at n = 11 the coefficient
+  field is L = Q(zeta_33)[theta] of relative degree 4 and absolute degree
+  80 (the source presentation lived in a degree-160 field; all F
+  generators lie in L); at n = 13 it is Q(zeta_13)[theta] of relative
+  degree 8 and absolute degree 96. L_11 is NOT Q(zeta_165): modulo 67 at
+  zeta_33 = 4 its quartic factors as 2 + 2 while the cyclotomic extension
+  would need degree 4 (the operator's brief assumed Q(zeta_165);
+  corrected). Normality over Q and the full automorphism groups remain
+  unresolved, so the involution table is not asserted exhaustive.
+- **P1, P2 refuted in the form predicted; the closing census is complete
+  in scope.** Let beta fix the cyclotomic base and send b(g) to b(-g), and
+  c be complex conjugation. At n = 11 beta (fixed degree 40) fixes d, nu_2
+  to nu_5, chi(g, h) and the block traces and closes with psi = -1; c and c
+  beta change nu_3 and give no equivalence. At n = 13 beta (fixed degree
+  48) closes with psi = -1; c and c beta fix the indicators but invert
+  zeta_13 and need psi = 5 or 8, which cannot close. The possible-closing
+  subgroup census is complete: only beta can close (a quadratic extension
+  over Q(zeta_33, d) and an irreducible quartic modulo 53 over Q(zeta_13,
+  d)). For beta the permutation gauge P replays all 24,015 / 44,033 nonunit
+  F coordinates with P beta(P) = 1 and lambda = 1; the fixed fields are
+  Q(zeta_33, sqrt 5) (degree 40) and Q(zeta_13, b(1) + b(-1)) (degree 48).
+  But beta permutes the invertible simples g and -g: this is a NON-SPLIT
+  descent, not a split N/F gauge of degree 40 or 48; the retained local
+  Hilbert-90 basis does not split those object orbits. Conditional on the
+  retained research inputs, the gauge-invariant spectral contraction gives
+  minimum SPLIT common coefficient-field degrees 80 and 96. This does not
+  prove a per-coordinate degree-64 obstruction; the minimum non-split
+  fields are unresolved. Candidates 0, validate calls 0.
+- **P3 confirmed at rank <= 8.** All 36 inventories for the target C(Z3,
+  q) were exhausted with N <= 3 and all compatible dualities: rank 5, 2
+  inventories, 0 associative rings; rank 6, 10 inventories, 1 ring, 2
+  modular-data classes; rank 7, 11 inventories, 0 rings; rank 8, 13
+  inventories, 4 rings, all failing the actual formal codegrees (trace 229
+  against the required 324). The rank-6 ring is the E_6 control: six
+  labelled solutions, exactly two conjugate classes after relabelling,
+  twist order 21, Gauss-sum phase +-i, pointed-Z3 branching; symmetry,
+  unitarity, balancing, Vafa relations and the anomaly-aware modular
+  equations pass. No fresh centre-S comparison, braided equivalence or
+  etale-algebra construction is claimed. E_14 and the rank 9-10
+  inventories were not reached.
+
+Operator's reading. The interface question is settled at the level that
+matters for the current contract: the split, simple-labelled N/F of Z11 + 11
+and Z13 + 13 needs a common coefficient field of degree 80 and 96
+respectively, and no real or split subfield form exists; whether every
+individual coefficient could be forced below degree 64 in some gauge is an
+unproved and contrived possibility. The user decides whether to raise the
+ceiling or add a field-tower literal. The bounded sieve now says that up to
+rank 8 the only modular categories covering the Z3 anyons by one
+non-invertible boson are the E_6 pair.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

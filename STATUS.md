@@ -562,6 +562,13 @@ as predicted, while the non-isotropic order-3 subgroup keeps multiplicity 12
 by an exact ring derivation; the bulk's own centre has rank 180 (theta 324,
 tube 744) but its floor certificate stopped at 76 primitive supports, so the
 floor at n = 12 is at most 3, not yet exactly 3.
+Session 71 (line 2) built both string-nets of that rank-180 bulk with exact
+certificates: the register-12 model (theta 324, tube 744) and the register-3
+model (theta 504, tube 1,536) share a degree-8 tube field and 13-dimensional
+vacuum centres, the register-3 plaquette and hexagon identities pass with face
+gap 1, the twelve currents form Z2 x Z6 with a non-free action, and 108 of 180
+primitive supports are split, the rest blocked by an irreducible quartic over
+Q(zeta_48), so S and the Verlinde maximum are not reached.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

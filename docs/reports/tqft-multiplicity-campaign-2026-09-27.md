@@ -3291,6 +3291,54 @@ Sharpest next test: n = 16 (Z4 x Z4 or Z2 x Z8, an isotropic order-four
 subgroup, predicted complete removal to multiplicity 1), then 18 -> 2.
 Durable report: `twelve-final-report` v1, report v0001/0001.
 
+## Session 71 (2026-09-30): two exactly solvable models of the rank-180 n = 12 bulk
+
+Run `tqft-mult-71-20260930-081909`, nine executions in nine of twelve
+slots, exit 0; largest execution 639 s, peak 0.71 GB; exact arithmetic
+only, no diagonalization, no numerical spectra, no lattice ED. Line 2's
+string-nets for session 68's PROVED pair: the register-12 model of C12 =
+Z2 x Z6 + 12 (13 labels) and the register-3 model of its isotropic partner
+P16 through H = {0, (0, 3)} (16 labels). Proposer-side exact research
+certificates; the N/F proofs are session 68's.
+
+- **Sizes.** Register 12: theta 324, tube 744, centre 180 (full commutator
+  rank 564). Register 3: theta 504, tube 1,536, centre 180 (commutator
+  rank 1,356). The tube constants of both models generate K = Q(zeta_12,
+  v) of degree 8 (v^2 = 14 z^3 + 24 z^2 + 14 z, z = zeta_12): the cap root
+  w of the F field disappears; F reconstruction and inverse checks use the
+  degree-16 ambient tower.
+- **Vacuum tests.** The unit-edge tube subalgebras have dimensions 13 and
+  16, the ranks of the two fusion categories, and both have 13-dimensional
+  centres: the two Lagrangian vectors have support 13 each.
+- **Plaquette and hexagon (register 3).** All 256 theta identities B^s B^t
+  = sum N B^u, B^2 = B, trace B = rank B = 180. With d = 6 + 4 sqrt 3 and D
+  = 12 + d^2 = 96 + 48 sqrt 3, the hexagon with six unit boundary labels has
+  16 admissible states; over Q(sqrt 3): 576 local F-entry checks, 256 loop
+  identities, 16 loop-adjoint identities, B^2 = B = B^dagger, rank B = 1,
+  rank (1 - B) = 15, face-penalty gap 1 from projector identities. The
+  register trade: 13 labels with a 12-dimensional R-R-R register against 16
+  labels with 3-dimensional X-X-X registers; no compression claim.
+- **Pointed sector.** Twelve currents forming Z2 x Z6 with chi((a, b),
+  (c, e)) = (-1)^(ae + bc) omega^(be), q(a, b) = omega^(b^2), omega =
+  zeta_3; twists 1 (four) and omega (eight); the metric has a radical of
+  order 4; the action is not free: each order-two current fixes 12 simples,
+  the others none; 18 orbits.
+- **Bulk data, partial.** 108 of 180 primitive supports: 90 over degree 8
+  (reconstructing session 68's 76) and 18 over Q(zeta_48, v) of degree 32.
+  Families: 12 a_g (dimension 1), 12 b_g (1 + d), 66 c_{g,h} (2 + d) with
+  twists chi(g, g), chi(g, g), chi(g, h); 18 of dimension d with twist
+  exponents mod 48 in {12 x 4, 24 x 2, 28 x 8, 40 x 4}. Twist conductor 48,
+  31 twist-one simples; sum d_i^2 = D^2 and both Gauss sums equal D.
+  **S and the Verlinde maximum NOT REACHED**: a separator has an
+  irreducible quartic over Q(zeta_48), which cannot split in the quadratic
+  extension Q(zeta_48, v); the remaining 72 supports sit in 24 rank-2 and
+  six rank-4 blocks (an exact field obstruction, session 69's pattern one
+  degree higher).
+
+Both models of the n = 12 bulk now have exact sizes, vacuum tests and
+certificates on record; the modular data waits on a quartic extension.
+Durable report: `twelve-two-models-final` v1, report v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

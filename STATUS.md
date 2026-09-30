@@ -689,6 +689,17 @@ equals their potential datum 11^(48,634)_(3,1337) under the Galois map zeta_48
 they list as not definitively constructed; K's own algebra multiplication is
 not yet constructed and the identification is a modular-data match, not a
 braided equivalence.
+Session 82 (line 2) certified the gauging picture of the multiplicity-16
+phase: the Z2 x Z2 action on the 40 anyons of the exceptional layer fixes 16
+and pairs 24 (tube-map checks, not S/T permutations), the sector count 304 =
+88 + 3 x 72 closes with the near-group inventory and exact per-sector
+dimensions, the fractionalization is the nonsplit extension of the grading
+group by the Z4 x Z4 currents, the bare edge-permutation gauging of the
+eight-label core fails while the corrected coupling data (tensorators,
+compositors, group coherence, 2,048 unitary transports) pass on all 77,627
+retained F coordinates with the unavoidable F(p_6, p_6, p_6) = -1 carried by
+the coupling; the full-F replay of the corrected gauged plaquette and the
+d-defect modules of the three flux sectors were not reached.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

@@ -4085,6 +4085,68 @@ corrected), Z7 + 7 (259), Z8 + 8 (336) toward NRW's other near-group
 candidates. Durable ledger: `cyclic-final-evidence-ledger` v1, report
 v0001/0001 (checkpoint lineage across seven methods).
 
+## Session 82 (2026-09-30): the multiplicity-16 phase as a gauged SET, exactly
+
+Run `tqft-mult-82-20260930-191027`: 12 executions over 12 slots, exit 0,
+largest execution 276 s (`gauging-core-projectors` v1), peak 3.55 GB; four
+slots went to load-time defects of the compiled-coefficient library before
+the projector rebuild succeeded from its checkpoint. Frozen predictions
+P1-P4 are in the brief.
+
+- **T1, the action on the 40 anyons (P1 met).** The crossed product's
+  conjugation action, lifted to the core's tube algebra (33,280 composable
+  product checks per grade, not S/T permutation tests), fixes the four
+  invertibles, the four anyons of dimension 9 + 4 sqrt 5 and the eight of
+  dimension 8 + 4 sqrt 5 globally, and pairs the 24 anyons of dimension
+  5 + 2 sqrt 5 into twelve orbits of size 2, each nonzero grade fixing 24
+  anyons (cycles g1 = (1 2)(5 6)(8 11)(9 10)(15 18)(16 17)(26 27)(30 31),
+  g2 = (0 3)(4 7)(5 6)(9 10)(14 19)(16 17)(26 27)(34 35), g3 = g1 g2).
+  The core F is NOT invariant under the bare label permutation (264, 264
+  and 96 sign mismatches), so the on-site symmetry acts with a gauge
+  dressing.
+- **T2, the sector count (P2 met; d-defect refinement open).** Trivial flux:
+  16 a + 16 b + 24 c + 32 d = 88; each nonzero flux: 32 c + 40 d = 72 (24
+  defects each, by the fixed-simple rank theorem for a G-crossed extension
+  with nondegenerate neutral component); total 304 with every sector of
+  dimension 11,520 + 5,120 sqrt 5 = 4 dim Z(core). F-derived endpoint
+  characters: theta_a(g) = theta_b(g) = q(g) (four positive, twelve negative
+  in each family), theta_c(g,h) = chi(g, h) (neutral 18 positive, 6 negative;
+  each nonzero flux eight each of 1, i, -1, -i); each nonzero flux has eight
+  G-fixed c-defects (four characters each) and 16 d-defects yielding 40
+  simples whose stabilizer cocycles, orbits and flux twists remain
+  unresolved.
+- **P3 corrected.** The core centre's invertibles already have twists 1, -1,
+  -1, -1 and neutral gauging inherits them, so the sign pattern of the 16
+  currents needs no fractionalization; the nontrivial fractionalization is
+  instead the NONSPLIT current extension 0 -> 2(Z4 x Z4) -> Z4 x Z4 -> Z2 x Z2
+  -> 0 (the bulk currents Z4 x Z4 over the grading group).
+- **T3, the lattice gauging (literal P4 refuted; corrected construction
+  partial).** The bare edge-permutation gauging FAILS (explicit 24-state
+  plaquette patches show sign-opposite entries). The corrected coupling
+  data PASS: 512 tensorator entries, 128 compositors, 512 group-coherence
+  equations, 2,048 unitary binary transports, all 77,627 retained F
+  coordinates agreeing, with the unavoidable F(p_6, p_6, p_6) = -1 carried
+  by the coupling; the factored two-face identities on 2,048 states PASS
+  (ranks 32, 32, 1, one-violation rank 62, gap 1). The corrected model is
+  B_crossed = A_gauge B_matter with tensorator/compositor dressing, Gauss
+  vertices on the dual lattice, 8 matter labels plus two gauge qubits per
+  edge and no register. NOT REACHED: the full 387,167-coordinate replay and
+  the complete gauge-invariant circuit identification.
+- **T4, the principle.** Faithful extensions give gauged exceptional
+  centres; the odd-K n = 9 example decouples, n = 16 does not, and this is
+  not a universal "iff odd" theorem. Table (matter labels / gauge /
+  coupling / register): n = 4: 4 / Z2 / coupled / 0; n = 8: 6 / Z2 / coupled
+  / 2; n = 9: 6 / Z3 / twisted stack / 0; n = 12: 8 / Z2 / unresolved / 3;
+  n = 16: 8 / Z2 x Z2 / gauged SET / 0. T5 (99 wall characters) NOT REACHED.
+  Proposer's assessment: the explicit exceptional action, sector
+  decomposition and coupling obstruction are physically interesting;
+  general gauging is prior art; neither literature novelty nor
+  honeycomb-like simplicity is certified.
+
+Durable reports: `gauging-centre-action` v1 and `gauging-sectors-and-coupling`
+v2, reports v0001/0001 and v0002/0001. Next named: the full F replay of the
+corrected gauged plaquette (2-3 stages) and the d-defect modules.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

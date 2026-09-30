@@ -1833,15 +1833,19 @@ reduction criterion with its proved and conjectured directions. Session 80 (line
 2) found the n = 16 partner to be a split Z2 x Z2 crossed product of a PROVED
 rank-8 generalized-Haagerup core (d = 2 + sqrt 5) whose centre has rank 40,
 refuting the decoupled-stack prediction: the multiplicity-16 phase is genuinely
-coupled (stack centre 640 against 304). Next in line 2 (session 82): the gauging
-picture on the lattice, the Z2 x Z2 action on the 40 anyons, the 304 = 88 + 3 x
-72 sector count, and the exact identification of the 32-label crossed-product
-string-net with the minimally coupled eight-label core plus gauge qubits under a
-Gauss law, never the lattice ED verifier; each recorded before launch. Ending
-condition: a survivor whose novelty passes the operator's literature check and
-whose reach is measured on at least one verified category, or the user's
-redirection. A deck that returns only known or reducing cards is evidence about
-the closure K, not a reason to redraw the same cards.
+coupled (stack centre 640 against 304). Session 82 (line 2) certified the
+gauging picture at n = 16 (the action on the 40 anyons, the 304 = 88 + 3 x 72
+sector count, the nonsplit-extension fractionalization, the corrected coupling
+data passing on all retained F coordinates while the bare permutation gauging
+fails). Next in line 2 (session 84): the complete gauged-SET lattice model, the
+full-F replay of the corrected gauged plaquette against the 32-label
+crossed-product string-net, the d-defect modules and flux twists of the three
+flux sectors, and the model's commuting-projector certificates, never the
+lattice ED verifier; each recorded before launch. Ending condition: a survivor
+whose novelty passes the operator's literature check and whose reach is measured
+on at least one verified category, or the user's redirection. A deck that
+returns only known or reducing cards is evidence about the closure K, not a
+reason to redraw the same cards.
 
 ### P1-R — physical repository focus and usability
 

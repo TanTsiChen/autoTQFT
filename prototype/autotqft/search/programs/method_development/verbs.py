@@ -17,6 +17,7 @@ import re
 import sys
 import tempfile
 import time
+from urllib.parse import quote
 
 import jsonschema
 
@@ -506,7 +507,7 @@ def describe(params, worker, program):
         },
 "selected_equivalence": "compare_matrix selects two presentation_ids: complete positive matrix candidate_record_ids from this run (including different programs), or original verification receipt_ids from permitted retained proof roots (complete_proof_only=true in list_retained). A RESULT summary cannot replace missing proof dependencies. Select an explicit categorical_profile (fusion_category for NF or braided_fusion_category for NFR), and a total seconds budget. Fresh validation remains with each producer; comparison reads original complete proofs in place, never copies or reverifies parents, decides one C7 pair and checks its certificate. Optional supplied_witness is the complete object, a local research-report experiment path, or {method_root, report_path} for an authorized prior report containing that object; use generated reports to avoid transcribing large exact matrices. The object names target_presentation_id, a complete target_to_source_labels bijection and every invertible target_basis_gauge block including unit channels, with exact literals. This route checks all F/R equations without map enumeration or gauge solving; a failed witness is unresolved, never DISTINCT. Select the same original proof twice for a tensor autoequivalence: its supplied witness is fully checked, not accepted by parent equality. Without a witness, identical complete subjects need no algebra; otherwise the existing bounded exact search applies. EQUIVALENT/DISTINCT concerns only the selected profile and pair, not permanent category identity, global partition or novelty. Every attempt and total cost stays in matrix_comparisons; method feedback includes comparisons touching that method's candidates.",
         "selected_partition": "feedback optionally accepts selected_partition with distinct candidate_record_ids from the reported method/version and an explicit categorical_profile. It reads every selected original complete matrix proof and terminal scoped comparison, then returns COMPLETE or PAIR_REQUIRED with next_pair. Equivalence paths and identical complete presentations avoid unnecessary pair solves. Optional identity_method=near_group_source is fusion-only: distinct representatives must carry canonical source/F theorem proofs on the same finite abelian group; finite full source orbits then supply theorem facts without reconstruction or a C7 solve. It is not a fallback for missing premises; automorphism costs depend on the group. Only the explicit finite selection is partitioned; all experiment outcomes and pair costs remain visible. No global identity, family coverage or novelty follows.",
-        "authorized_method_roots": [r.name for r in _method_roots(worker)],
+        "authorized_method_roots": list(_method_roots(worker)),
         "how": "Read the skill. Propose one method with a complete statement and source, run it on in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, or reuse an authorized method as untrusted source. Verify each category output; historical outcomes are feedback, not method certification. Unresolved identity stays explicit. Never self-approve validity, novelty or release.",
     }
 
@@ -805,10 +806,7 @@ def read_selected_report(worker, selection):
             if (set(selection) != {"method_root", "report_path"} or
                     any(type(value) is not str or not value for value in selection.values())):
                 raise ValueError("select method_root and report_path")
-            roots = [r for r in _method_roots(worker) if r.name == selection["method_root"]]
-            if len(roots) != 1:
-                raise ValueError("report root must name exactly one authorized different run")
-            root = roots[0]
+            root = _selected_method_root(worker, selection["method_root"])
             ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
             selection = selection["report_path"]
         if type(selection) is not str or not selection:
@@ -1354,24 +1352,38 @@ def conclude_method(params, worker, program):
 
 # ---- scoped reuse ---------------------------------------------------------
 
-def _method_roots(worker):
-    """Authorized method roots other than this run's own root (a run never reuses itself)."""
-    roots = []
-    own = worker.run_root.resolve() if worker.run_root is not None else None
-    for entry in os.environ.get("AUTOTQFT_METHOD_ROOTS", "").split(":"):
-        if not entry:
-            continue
-        root = Path(entry)
-        if own is not None and root.resolve() == own:
-            continue
-        roots.append(root)
-    return roots
+def _method_roots(worker, *, own=False):
+    """Map advertised shortest unique suffixes to authorized roots, excluding self.
+
+    Selectors name entries in this launch's grant; they are not filesystem
+    paths supplied by the agent. Compute them before excluding self so the
+    same grant has the same names in every reader. own=True lists exclusions.
+    """
+    roots = dict.fromkeys(Path(entry).resolve() for entry in
+                          os.environ.get("AUTOTQFT_METHOD_ROOTS", "").split(os.pathsep) if entry)
+    parts = {root: root.parts[1:] for root in roots}
+    if any(not pieces for pieces in parts.values()):
+        _refuse("invalid_request", "method roots must name run directories, not a filesystem root")
+    current = worker.run_root.resolve() if worker.run_root is not None else None
+    depth = max((len(pieces) for pieces in parts.values()), default=0)
+    selected = {}
+    for root, pieces in parts.items():
+        for size in range(1, depth + 1):
+            suffix = pieces[-size:]
+            if sum(other[-size:] == suffix for other in parts.values()) == 1:
+                break
+        else:
+            _refuse("invalid_request", "authorized method roots need distinguishable directory suffixes")
+        if (root == current) == own:
+            selected["/".join(suffix)] = root
+    return selected
 
 
-def _excluded_roots(worker):
-    own = worker.run_root.resolve() if worker.run_root is not None else None
-    return [Path(e).name for e in os.environ.get("AUTOTQFT_METHOD_ROOTS", "").split(":")
-            if e and own is not None and Path(e).resolve() == own]
+def _selected_method_root(worker, selector):
+    root = _method_roots(worker).get(selector)
+    if root is None:
+        _refuse("invalid_request", "method_root must select one advertised authorized different run")
+    return root
 
 
 def _authorized_method_root(worker, selection):
@@ -1379,10 +1391,7 @@ def _authorized_method_root(worker, selection):
     if (type(root_name) is not str or type(name) is not str or not _NAME.fullmatch(name)
             or type(version) is not int or version < 1):
         _refuse("invalid_request", "method_root, name and positive integer version are required")
-    roots = [r for r in _method_roots(worker) if r.name == root_name]
-    if len(roots) != 1:
-        _refuse("invalid_request", "method_root must name exactly one authorized different run")
-    return roots[0]
+    return _selected_method_root(worker, root_name)
 
 
 def _read_method(root, record):
@@ -1480,7 +1489,8 @@ def list_methods(params, worker, program):
             "concluded": m["concluded"], "subject": m["statement"]["subject"]}
            for m in _state(worker)["methods"]]
     available = []
-    for root in _method_roots(worker):
+    roots = _method_roots(worker)
+    for selector, root in roots.items():
         try:
             ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
         except (OSError, ValueError) as exc:
@@ -1490,17 +1500,18 @@ def list_methods(params, worker, program):
         for version in state.get("versions", []):
             method = methods[version["name"]]
             conclusion = method.get("concluded")
-            available.append({"method_root": root.name, "name": version["name"], "version": version["version"],
+            available.append({"method_root": selector, "name": version["name"], "version": version["version"],
                               "language": version["language"], "concluded": conclusion,
                               "available": (conclusion or {}).get("outcome") != "withdrawn"})
     own, own_page = _page(own, start, limit)
     available, available_page = _page(available, start, limit)
     return {"authority": AUTHORITY, "this_run": own, "this_run_page": own_page,
-            "authorized_method_roots": [r.name for r in _method_roots(worker)],
+            "authorized_method_roots": list(roots),
             "excluded_method_roots": [{"method_root": name, "reason": "use run_method in its own run"}
-                                     for name in _excluded_roots(worker)],
+                                     for name in _method_roots(worker, own=True)],
             "methods": available, "methods_page": available_page,
-            "note": "Index only: available means not explicitly withdrawn, not checked source or a certified method. "
+            "note": "Use the advertised method_root selector, including its parent suffix when basenames repeat; it is not a host path. "
+                    "Index only: available means not explicitly withdrawn, not checked source or a certified method. "
                     "read_method inspects selected inputs and outcomes. Every category output requires ordinary exact validation."}
 
 
@@ -1526,7 +1537,9 @@ def apply_method(params, worker, program):
     seconds = _seconds(params, worker)
     reuse_of = "%s:%s@v%d" % (root_name, name, version)
     state = _state(worker)
-    directory = _root(worker) / "reused" / root_name / name / ("v%04d" % version)
+    # Keep the advertised selector distinct from the one-component local copy
+    # name; a qualified selector must not create nested reuse namespaces.
+    directory = _root(worker) / "reused" / quote(root_name, safe="") / name / ("v%04d" % version)
     reuse = next((r for r in state["reuses"] if r["reuse_of"] == reuse_of), None)
     # Honor explicit withdrawal even when this run already copied the source.
     try:

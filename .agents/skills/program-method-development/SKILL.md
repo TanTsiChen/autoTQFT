@@ -91,9 +91,12 @@ qualification are separate claims; never self-approve them.
   assertions remain untrusted. Do not fabricate a category to carry a report.
 - Keep parameters small. `input_files` maps a flat JSON filename to an
   authorized retained result/receipt ID, this run's report-experiment path,
-  or `{method_root, report_path}` for an authorized prior report. Use the root
-  name and full experiment `path` returned by `read_method`, not its short
-  `reference`: original and reused experiments can share the same reference.
+  or `{method_root, report_path}` for an authorized prior report. Use the exact
+  root selector from `list_methods` and full experiment `path` from `read_method`,
+  not its short `reference`: original and reused experiments can share the same reference.
+  Distinct roots can have the same directory basename; their advertised
+  selectors then include enough parent components to distinguish them.
+  These are keys into the launch's authorized roots, not arbitrary host paths.
   A retained input uses the complete-output shape: `spec` plus any recorded
   `splitting_basis`, `coefficient_coordinates` and `near_group_source`.
   Full results can also supply their recorded construction basis when the

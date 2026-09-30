@@ -1657,6 +1657,11 @@ Select inputs without copying databases or opening the host filesystem:
 - `--method-roots a:b` (or `AUTOTQFT_METHOD_ROOTS`) selects earlier run roots
   for source/report inspection, selected report inputs, derivation or unchanged reuse. It is not a
   required memory system or a qualification of the methods.
+  Use the exact `method_root` selector returned by `list_methods`. Distinct
+  run roots named `worker` are distinguished as, for example, `first/worker`
+  and `second/worker`; unique basenames remain short. These selectors address
+  the launch's authorized roots, not arbitrary host paths. No directory
+  rename, data copy, extra registry or new authorization syntax is needed.
 - `run_method` / `apply_method` `input_files` maps flat JSON filenames
   other than `parameters.json` to those IDs or to this run's selected report
   experiment paths. For an authorized earlier report, use

@@ -1498,6 +1498,94 @@ def construct(p):
                         self.assertEqual(VERBS.read_selected_report(producer, chosen)[1], value)
             self.assertEqual(original, {p:p.read_bytes() for p in producer.run_root.rglob('*') if p.is_file()})
 
+    def test_distinct_same_named_roots_keep_complete_report_and_reuse_selection(self):
+        statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+        statement.pop("max_rank")
+        with tempfile.TemporaryDirectory() as tmp:
+            sources = [WORKER.Worker(Path(tmp)/name/"worker", PROGRAM) for name in ("first", "second")]
+            consumer = WORKER.Worker(Path(tmp)/"consumer", PROGRAM)
+            reports = []
+            for value, producer in enumerate(sources):
+                _propose(producer, 'def construct(p):\n    return {"value": %d}\n' % value,
+                         name="report", statement=statement)
+                reports.append(_call(producer, "run_method", {
+                    "name": "report", "slots": 1, "parameters": [{"n": 2}]})["experiments"][0])
+                producer.checkpoint()
+            original = {p:p.read_bytes() for producer in sources for p in producer.run_root.rglob('*') if p.is_file()}
+            keys = ["first/worker", "second/worker"]
+            selections = [{"method_root": key, "report_path": report["path"]}
+                          for key, report in zip(keys, reports)]
+            grant = os.pathsep.join(str(s.run_root) for s in sources)
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": grant}):
+                listing = _call(consumer, "list_methods", {})
+                self.assertEqual(listing["authorized_method_roots"], keys)
+                self.assertEqual([row["method_root"] for row in listing["methods"]], keys)
+                self.assertEqual(_call(consumer, "describe", {})["authorized_method_roots"], keys)
+                for bad in ("worker", "../first/worker", str(sources[0].run_root), "missing/worker"):
+                    _refused(self, consumer, "read_method", {
+                        "method_root": bad, "name": "report", "version": 1}, "invalid_request")
+                    _refused(self, consumer, "apply_method", {
+                        "method_root": bad, "name": "report", "version": 1,
+                        "slots": 1, "parameters": [{"n": 2}]}, "invalid_request")
+                    with self.assertRaises(WORKER.WorkerRefused):
+                        VERBS.read_selected_report(consumer, dict(selections[0], method_root=bad))
+                self.assertEqual(consumer.ledger["method_development"]["reuses"], [])
+                for value, key in enumerate(keys):
+                    selection = {"method_root": key, "name": "report", "version": 1}
+                    read = _call(consumer, "read_method", dict(selection, report_reference=reports[value]["reference"]))
+                    self.assertEqual(read["experiments"][0]["report"]["data"], {"value": value})
+                    self.assertTrue(read["untrusted"])
+                    derived = _call(consumer, "propose_method", {
+                        "name": "derived-" + ("first" if value == 0 else "second"),
+                        "python_source": "def construct(p): return p", "statement": statement,
+                        "predecessor": selection, "rationale": "Explicit original-source selection."})
+                    self.assertEqual(derived["predecessor"], selection)
+                    reused = _call(consumer, "apply_method", dict(selection, slots=1, parameters=[{"n": 2}]))
+                    entry, = reused["experiments"]
+                    self.assertEqual(VERBS.read_report(consumer.run_root, entry)[1], {"value": value})
+                    self.assertTrue((consumer.run_root/entry["path"]).resolve().is_relative_to(consumer.run_root.resolve()))
+                    repeated = _call(consumer, "apply_method", dict(selection, slots=1, parameters=[{"n": 2}]))
+                    self.assertEqual(repeated["inputs"], 2)
+                    self.assertEqual(_call(consumer, "feedback", selection)["counts"], {"research_report": 2})
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("report read executed code")):
+                    self.assertEqual([VERBS.read_selected_report(consumer, s)[1] for s in selections],
+                                     [{"value": 0}, {"value": 1}])
+                _propose(consumer, 'import json\ndef construct(p):\n    return {n:json.load(open(n)) for n in ("a.json", "b.json")}\n',
+                         name="join", statement=statement)
+                joined = _call(consumer, "run_method", {"name": "join", "slots": 1, "parameters": [{"n": 2}],
+                    "input_files": dict(zip(("a.json", "b.json"), selections))})
+                self.assertEqual(VERBS.read_report(consumer.run_root, joined["experiments"][0])[1],
+                                 {"a.json": {"value": 0}, "b.json": {"value": 1}})
+                self.assertEqual(len(consumer.ledger["method_development"]["reuses"]), 2)
+                copies = consumer.run_root/"method-experiments/reused"
+                self.assertEqual({p.name for p in copies.iterdir()}, {"first%2Fworker", "second%2Fworker"})
+                self.assertEqual(consumer.ledger["candidates"], [])
+                self.assertEqual(consumer.ledger["validations"], [])
+            self.assertEqual(original, {p:p.read_bytes() for producer in sources for p in producer.run_root.rglob('*') if p.is_file()})
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": os.pathsep.join([str(sources[1].run_root),
+                    str(sources[0].run_root), str(sources[0].run_root)])}):
+                self.assertEqual(set(_call(consumer, "list_methods", {})["authorized_method_roots"]), set(keys))
+                own = _call(sources[0], "list_methods", {})
+                self.assertEqual(own["authorized_method_roots"], [keys[1]])
+                self.assertEqual(own["excluded_method_roots"], [{"method_root": keys[0], "reason": "use run_method in its own run"}])
+
+    def test_method_root_selectors_use_only_needed_suffix_and_deduplicate_aliases(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            first, second = (base/name/"shared/worker" for name in ("first", "second"))
+            first.mkdir(parents=True)
+            alias = base/"alias"
+            alias.symlink_to(first, target_is_directory=True)
+            worker = WORKER.Worker(base/"consumer", PROGRAM)
+            roots = [first, second, base/"unique", alias]
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": os.pathsep.join(map(str, roots))}):
+                self.assertEqual(VERBS._method_roots(worker), {
+                    "first/shared/worker": first, "second/shared/worker": second, "unique": base/"unique"})
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": ""}):
+                self.assertEqual(VERBS._method_roots(worker), {})
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(Path(tmp).anchor)}):
+                _refused(self, worker, "list_methods", {}, "invalid_request")
+
     def test_prior_witness_report_still_requires_exact_original_parents(self):
         witness = {"target_presentation_id": "verification-receipt-sha256-" + "0"*64,
                    "target_to_source_labels": {"x": "x"},

@@ -96,6 +96,67 @@ class LatticeProgramTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Changed research artifact"):
             Worker(self.root / "bad", "lattice-proposal", self.task, lattice_context=self.root / "run")
 
+    def test_continuation_preserves_every_catalogue_cursor_across_interleaved_units(self):
+        self.call('write', name='first.md', text='Original research note.', freeze=True)
+        self.write('model.json', EXAMPLE.read_text())
+        self.write('source.md', 'Original physical formula.')
+        self.call('propose', model='model.json', source='source.md', assembly_notes=['No phase claim.'])
+        self.call('write', name='second.md', text='Follow-up research note.', freeze=True)
+        self.call('respond', revision='r0001', decision='continue', reason='Test the next question.',
+                  feedback_resources=['inputs/blind.json', 'inputs/aware.json'])
+        before = self.call('describe', count=50)['resources']
+        self.assertNotIn('resources', self.call('describe', count=1)['feedback'])
+        self.worker.checkpoint()
+        self.worker = Worker(self.root / 'resumed', 'lattice-proposal', self.task,
+                             lattice_context=self.root / 'run')
+        for offset in range(len(before) + 1):
+            with self.subTest(offset=offset):
+                after = self.call('describe', offset=offset, count=50)
+                self.assertEqual(before[:offset] + after['resources'], before)
+                self.assertIsNone(after['next_offset'])
+        self.call('write', name='third.md', text='New research after recovery.', freeze=True)
+        self.assertEqual(self.call('describe', count=50)['resources'][:len(before)], before)
+
+    def test_full_proposal_binding_rejects_explanation_only_changes(self):
+        from autotqft.realization.study_handoff import reopen_lattice_run, reopen_proposal
+        self.write('model.json', EXAMPLE.read_text())
+        self.write('source.md', 'Original physical formula.')
+        self.call('propose', model='model.json', source='source.md', assembly_notes=['Original limitation.'])
+        self.worker.checkpoint()
+        path = self.root / 'run/lattice/revisions/r0001/proposal.json'
+        original = path.read_bytes()
+        for field, name in (('source', 'text'), ('assembly', 'notes')):
+            with self.subTest(field=field):
+                proposal = json.loads(original)
+                proposal[field][name] = 'Altered explanation.' if field == 'source' else ['Altered claim.']
+                path.write_text(lattice_task.json_text(proposal))
+                for read in (lambda: reopen_lattice_run(self.root / 'run'),
+                             lambda: reopen_proposal(self.root / 'run', 'r0001', self.category_root),
+                             lambda: Worker(self.root / ('rejected-' + field), 'lattice-proposal', self.task,
+                                            lattice_context=self.root / 'run')):
+                    with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
+                        read()
+                self.assertFalse((self.root / ('rejected-' + field)).exists())
+        path.write_bytes(original)
+
+    def test_recovery_joins_native_invocation_to_complete_worker_checkpoint(self):
+        self.call('write', name='first.md', text='First committed unit.', freeze=True)
+        self.worker.checkpoint()
+        path = self.root / 'run/worker/ledger.json'
+        earlier = path.read_bytes()
+        self.call('write', name='second.md', text='Second committed unit.', freeze=True)
+        self.worker.checkpoint()
+        latest = path.read_bytes()
+        (self.root / 'run/autotqft-dsh-run.json').write_text(json.dumps({'body': {'session': {
+            'worker_ledger_sha256': lattice_task.binding(latest)['sha256']}}}))
+        restored = Worker(self.root / 'intact', 'lattice-proposal', self.task, lattice_context=self.root / 'run')
+        self.assertEqual(len(restored.lattice_session.ledger['research']), 2)
+        path.write_bytes(earlier)
+        with self.assertRaisesRegex(ValueError, 'checkpoint differs from its retained invocation'):
+            Worker(self.root / 'stale', 'lattice-proposal', self.task, lattice_context=self.root / 'run')
+        self.assertFalse((self.root / 'stale').exists())
+        path.write_bytes(latest)
+
     def test_continuation_leaves_unregistered_partial_research_in_original_run(self):
         from autotqft.realization.study_handoff import reopen_lattice_run
         self.write("draft.md", "Unfinished reasoning remains editable.")
@@ -118,6 +179,26 @@ class LatticeProgramTest(unittest.TestCase):
         self.worker.checkpoint()
         self.assertEqual(len(reopen_lattice_run(self.root / "resumed")["research"]), 2)
         self.assertEqual(original, {p: p.read_bytes() for p in original})
+
+    def test_failed_publication_does_not_change_the_visible_catalogue(self):
+        self.call('write', name='first.md', text='Original note.', freeze=True)
+        before = self.call('describe', count=50)['resources']
+        session = self.worker.lattice_session
+        store = session._store
+        def fail_after_payload(key, raw):
+            store(key, raw)
+            if key == 'research/0002/second.md':
+                raise OSError('Controlled interrupted publication')
+        with patch.object(session, '_store', side_effect=fail_after_payload), self.assertRaises(WorkerRefused):
+            self.call('write', name='second.md', text='Uncommitted payload.', freeze=True)
+        self.assertEqual(self.call('describe', count=50)['resources'], before)
+        with self.assertRaises(WorkerRefused):
+            self.call('read', resource='research/0002/second.md')
+        self.assertTrue((self.root/'run/lattice/research/0002/second.md').exists())
+        self.worker.checkpoint()
+        self.worker = Worker(self.root/'resumed', 'lattice-proposal', self.task,
+                             lattice_context=self.root/'run')
+        self.assertEqual(self.call('describe', count=50)['resources'], before)
 
     def test_continuation_restores_registered_units_after_interrupted_publication(self):
         from autotqft.realization.study_handoff import reopen_lattice_run

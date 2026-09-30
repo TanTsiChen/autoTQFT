@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
+import { commitPreparedImageFile } from '@deepseek-ai/dsh-attachment-local'
+import type { LocalAttachmentStore } from '@deepseek-ai/dsh-attachment-local'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
 
 interface ImageBinding { resource: string; sha256: string; byte_count: number }
@@ -70,13 +72,18 @@ export async function restoreSessionImages(attachments: AttachmentStore | undefi
         const normalized = restoreBytes(page.attachment_image)
         let stored = restored.get(ref.attachmentId)
         if (stored === undefined) {
-          stored = await attachments.saveImage({
-            data: normalized ?? readFileSync(join(root, page.attachment_image.resource)),
-            mediaType: ref.mediaType, ...(ref.name === undefined ? {} : { name: ref.name }),
+          const storageRoot = (attachments as Partial<LocalAttachmentStore>).root
+          if (typeof storageRoot !== 'string') throw new Error('Session image recovery requires the native local attachment store')
+          // These bytes already passed admission in the original invocation.
+          // The native committer checks identity and publishes atomically; the
+          // ordinary reader checks image metadata without normalizing it again.
+          stored = await commitPreparedImageFile(storageRoot, {
+            data: normalized ?? readFileSync(join(root, page.attachment_image.resource)), ref,
           })
+          await attachments.readImage(stored)
           restored.set(ref.attachmentId, stored)
         }
-        // Re-admit already normalized bytes, preserving the original reference,
+        // Preserve the original reference,
         // including per-view name/originalDimensions, in the unchanged transcript.
         if (stored.attachmentId !== ref.attachmentId || stored.mediaType !== ref.mediaType ||
             stored.bytes !== ref.bytes || stored.width !== ref.width || stored.height !== ref.height)

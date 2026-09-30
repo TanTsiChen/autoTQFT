@@ -43,17 +43,67 @@ def reopen_research(root, references, *, reader=None):
     return deepcopy(references)
 
 
+def lattice_checkpoint(run, *, checkpoint=False, reader=None):
+    """Read the owning ledger and its ordered, complete resource commitments.
+
+    Historical completed evidence keeps its recorded format. Attempt recovery
+    requires the current complete checkpoint; it never invents missing bindings
+    or treats a transcript acknowledgement as the worker's commit authority.
+    """
+    from autotqft.realization.resource_read import checked_reader
+    read = reader or checked_reader()
+    raw = read(run, 'worker/ledger.json')
+    worker = json.loads(raw)
+    ledger = worker['lattice_proposal']
+    resources = ledger.get('resources')
+    if checkpoint and resources is None:
+        raise ValueError('This lattice checkpoint lacks the ordered resource bindings required for recovery; use its producing revision.')
+    references = None
+    if resources is not None:
+        if (not isinstance(resources, list) or any(not isinstance(ref, dict) or
+                set(ref) != {'resource', 'sha256', 'byte_count'} or
+                not isinstance(ref['resource'], str) or ref['resource'].startswith('inputs/')
+                for ref in resources)):
+            raise ValueError('Invalid retained lattice resource catalogue.')
+        references = {ref['resource']: ref for ref in resources}
+        if len(references) != len(resources):
+            raise ValueError('Duplicate retained lattice resource.')
+    manifest_path = Path(run) / 'autotqft-dsh-run.json'
+    if checkpoint and manifest_path.exists():
+        manifest = json.loads(read(run, manifest_path.name))
+        if manifest['body']['session'].get('worker_ledger_sha256') != binding(raw)['sha256']:
+            raise ValueError('The lattice checkpoint differs from its retained invocation.')
+    return worker, raw, references
+
+
+def lattice_resource_reader(root, references, reader):
+    """Bind every selected immutable resource at its existing read boundary."""
+    def read(owner, name, expected=None, *, check_only=False):
+        if Path(owner) == root and not name.startswith('inputs/') and references is not None:
+            if name not in references:
+                raise ValueError('A lattice resource is absent from its retained catalogue: ' + name)
+            reference = references[name]
+            if expected is not None and any(expected[k] != reference[k] for k in ('sha256', 'byte_count')):
+                raise ValueError('A lattice resource differs from its recorded binding: ' + name)
+            expected = reference
+        return reader(owner, name, expected, check_only=check_only)
+    return read
+
+
 def reopen_proposal(run, revision, category_root):
     """Reopen a valid physical proposal and its original, publicly checked target."""
     if not re.fullmatch(r"r[0-9]+", revision):
         raise ValueError("Expected an explicit retained revision identifier.")
     root = Path(run) / "lattice"
     manifest, inputs, raw_manifest = read_task(root / "inputs")
-    ledger_raw = read_file(run, "worker/ledger.json")
-    ledger = json.loads(ledger_raw)["lattice_proposal"]
+    from autotqft.realization.resource_read import checked_reader
+    reader = checked_reader()
+    worker, ledger_raw, references = lattice_checkpoint(run, reader=reader)
+    read = lattice_resource_reader(root, references, reader)
+    ledger = worker["lattice_proposal"]
     if ledger["input_binding"] != binding(raw_manifest):
         raise ValueError("Proposal input manifest does not match its ledger.")
-    files = {name: read_file(root, "revisions/" + revision + "/" + name)
+    files = {name: read(root, "revisions/" + revision + "/" + name)
              for name in ("record.json", "model.json", "source.md", "proposal.json")}
     record, proposal = json.loads(files["record.json"]), json.loads(files["proposal.json"])
     records = [r for r in ledger["revisions"] if r["revision"] == revision]
@@ -76,7 +126,7 @@ def reopen_proposal(run, revision, category_root):
     research = record.get("research", [])
     if not isinstance(research, list) or research != ledger.get("research", [])[:len(research)]:
         raise ValueError("Proposal research references differ from its recorded history.")
-    reopen_research(root, research)
+    reopen_research(root, research, reader=read)
     # Research inputs remain on the target-aware side; only physical H enters
     # the numerical view. Content binding supplies no independent-check authority.
     # Physical-only export is checked against the actual numerical input below.
@@ -917,18 +967,21 @@ def reopen_lattice_run(run, *, checkpoint=False):
     """
     root = Path(run) / "lattice"
     from autotqft.realization.resource_read import checked_reader
-    checked_read = checked_reader()
+    reader = checked_reader()
+    worker, ledger_raw, references = lattice_checkpoint(run, checkpoint=checkpoint, reader=reader)
+    checked_read = lattice_resource_reader(root, references, reader)
     files = {}
+    used = set()
 
     def read(owner, name, expected=None, *, check_only=False):
         raw = checked_read(owner, name, expected, check_only=check_only and not checkpoint)
-        if checkpoint and Path(owner) == root and not name.startswith('inputs/'):
-            files[name] = raw
+        if Path(owner) == root and not name.startswith('inputs/'):
+            used.add(name)
+            if checkpoint:
+                files[name] = raw
         return None if check_only else raw
 
     manifest, inputs, raw_manifest = read_task(root / "inputs")
-    ledger_raw = read(run, "worker/ledger.json")
-    worker = json.loads(ledger_raw)
     ledger = worker["lattice_proposal"]
     if ledger["input_binding"] != binding(raw_manifest):
         raise ValueError("Lattice inputs differ from their recorded session.")
@@ -1034,6 +1087,11 @@ def reopen_lattice_run(run, *, checkpoint=False):
         for source in record["sources"]:
             read(root, source["resource"], source, check_only=True)
         decision = {**ref, **record}
+    if references is not None:
+        if set(references) != used:
+            raise ValueError('The lattice catalogue differs from its registered complete units.')
+        if checkpoint:
+            files = {name: files[name] for name in references}
     return {"responses": responses, "revisions": ledger["revisions"],
             "research": research,
             **({'worker_ledger': worker, 'files': files} if checkpoint else {}),

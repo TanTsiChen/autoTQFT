@@ -465,8 +465,15 @@ class StudyHandoffTest(unittest.TestCase):
                 changed = deepcopy(proposal)
                 changed['category_resource'][field] = value
                 path.write_text(json_text(changed))
-                with self.assertRaisesRegex(ValueError, 'target does not match'):
+                with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
                     reopen()
+        # Reconstruct the earlier producer's actual format for legacy semantic
+        # checks. A new bound proposal cannot be repackaged without changing its
+        # recorded identity; ordinary old evidence remains read-only.
+        ledger_path = self.root/'proposal/worker/ledger.json'
+        ledger = json.loads(ledger_path.read_bytes())
+        del ledger['lattice_proposal']['resources']
+        ledger_path.write_text(json_text(ledger))
         legacy = deepcopy(proposal)
         del legacy['category_resource']
         path.write_text(json_text(legacy))
@@ -483,6 +490,16 @@ class StudyHandoffTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'target does not match'):
                 reopen()
         path.write_bytes(original)
+
+    def test_comparison_refuses_changed_proposal_explanation_before_freezing_inputs(self):
+        path = self.root/'proposal/lattice/revisions/r0001/proposal.json'
+        proposal = json.loads(path.read_bytes())
+        proposal['source']['text'] = 'A changed explanation unsupported by the retained source.'
+        proposal['assembly']['notes'] = ['Changed assumptions.']
+        path.write_text(json_text(proposal))
+        with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
+            self.prepare()
+        self.assertFalse((self.root/'comparison-input').exists())
 
     def test_feedback_composition_writes_only_the_final_task(self):
         self.prepare()
@@ -3142,7 +3159,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         response = self.sources["feedback_run"] / "lattice/responses/0001.json"
         row = json.loads(response.read_bytes()); row["decision"] = "stop"
         response.write_text(json_text(row))
-        with self.assertRaisesRegex(ValueError, "differs from its ledger"):
+        with self.assertRaisesRegex(ValueError, "Changed research artifact"):
             handoff.inspect_episode(**self.sources)
 
     def test_feedback_research_payloads_are_reopened_and_stay_target_aware(self):

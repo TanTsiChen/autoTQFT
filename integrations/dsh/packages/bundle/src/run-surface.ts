@@ -531,6 +531,8 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       },
       session: {
         session_id: String(agent.session.header.id ?? agent.session.header), session_log_artifact: logArtifact, session_log_sha256: logSha, event_count: agent.session.seq, assistant_messages: ledger.assistant_messages,
+        ...(worker.config.program === 'lattice-proposal' && existsSync(join(root, 'worker/ledger.json'))
+          ? { worker_ledger_sha256: sha256(readFileSync(join(root, 'worker/ledger.json'))) } : {}),
         tool_calls: ledger.tool_calls.length, policy_denials: policy.budget.policy_denials, turn_end_kind: ledger.turn_end_kind, canary_denied: policy.budget.canary_denied, task_sha256: sha256(config.task),
       },
       validation_requests: validationRequests,

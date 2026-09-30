@@ -2012,23 +2012,41 @@ For a lattice proposer invocation interrupted by an inference/connection failure
 use `--program lattice-proposal --resume-run <interrupted-run> --run-root <fresh-run>`
 with the same model, effort and route. Do not supply a new task message. The
 launcher uses the original task, checks retained records, restores drafts and
-resource names, and loads the native DSH session with its complete conversation
+the original ordered resource catalogue, and loads the native DSH session with
+its complete conversation
 and original session ID into a fresh private home. It preserves the failed run
 and records the continuation separately. For native PDF views, recovery checks
 the transcript's retained renderer and normalized image bytes, restores the
-original attachment references through the native attachment service before
+original attachment references through the native attachment service's exact-byte
+committer before
 inference, and retains those bytes in the successor run. Repeated continuation
 therefore does not depend on an earlier private home or invocation directory.
 Missing or changed bound images refuse recovery; unreferenced partial files
-are not imported. The PDF is not rendered again. Recovery checks and selects the
+are not imported. Already admitted images are neither normalized again nor
+required to meet a soft compression target that the native store could not meet
+originally. The PDF is not rendered again. Recovery checks and selects the
 checkpoint's registered proposal revisions, responses and research units before
 creating the new scientific store. Their checked bytes are restored directly;
 directory discovery does not decide which work was committed. Unregistered
 partial files remain in the original attempt, while editable drafts remain
 available without acquiring evidence authority. Missing or changed registered
-files still refuse recovery. The resumed researcher can publish the next unit
-at the next registered ordinal; completed-run readers retain their strict
-inventory checks. Completed calculations are reused as
+files still refuse recovery. The worker's ordered catalogue binds every complete
+payload, including the entire proposal explanation and assembly notes; the same
+binding reader serves downstream proposal/comparison consumers. Restoring the
+original catalogue order preserves outstanding `describe` cursors. Failed
+publication does not expose unregistered files in the live catalogue.
+
+The invocation manifest binds its final worker checkpoint as well as its native
+transcript. A substituted older checkpoint is refused before restoring the
+scientific store. An accepted tool call whose network acknowledgement was lost
+remains committed work: acknowledgement counts do not replace the checkpoint.
+This recovery path requires those recorded bindings; older interrupted runs
+without them use their producing revision, rather than having missing bindings
+invented during recovery. Ordinary historical completed-result readers retain
+their original evidence checks and do not rewrite those results.
+
+The resumed researcher can publish the next unit at the next registered ordinal;
+completed-run readers retain their strict inventory checks. Completed calculations are reused as
 retained research; no partial verifier or solver state is resumed and no new
 scientific authority follows. Changed inputs, corrupt evidence, a different
 role/model or a completed run cannot use this recovery path. A deliberate new

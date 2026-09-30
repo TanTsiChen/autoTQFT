@@ -1047,6 +1047,11 @@ class CategoryInputTest(unittest.TestCase):
                 del embedded["category_resource"]
                 embedded["category_input"] = copy.deepcopy(data)
                 proposal_path.write_text(lattice_task.json_text(embedded))
+                # The old producer had no complete ordered payload catalogue.
+                # Model its actual recorded format, not a mutation of a newly
+                # bound proposal that the current reader must reject.
+                del author.lattice_session.ledger['resources']
+                author.checkpoint()
             before = {str(p.relative_to(run)): p.read_bytes() for p in run.rglob("*") if p.is_file()}
             with patch.object(subprocess, "Popen", side_effect=AssertionError("native reopen")):
                 reopened = study_handoff.reopen_proposal(run, "r0001", case["root"])
@@ -1073,7 +1078,7 @@ class CategoryInputTest(unittest.TestCase):
             else:
                 changed["category_resource"]["sha256"] = "0" * 64
             proposal_path.write_text(lattice_task.json_text(changed))
-            with self.assertRaisesRegex(ValueError, "target"):
+            with self.assertRaisesRegex(ValueError, "target" if representation == "embedded" else "Changed research artifact"):
                 study_handoff.reopen_proposal(run, "r0001", case["root"])
 
     def test_category_view_compatibility_rejects_changed_science_and_unqualified_context(self):

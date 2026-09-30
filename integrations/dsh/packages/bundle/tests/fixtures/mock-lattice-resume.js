@@ -1,13 +1,15 @@
 /** Native session recovery control; no scientific assertion. */
 import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 class ResumeMock extends LlmAdapter {
   step = 0
   async resolveModel(provider, model) { return { provider, id: model, name: model } }
   async *stream(options) {
-    const values = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-result')
+    const texts = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-result')
       .flatMap(b => b.content.filter(c => c.type === 'text').map(c => c.text)))
-      .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
+    const values = texts.flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
     const calls = []
     const call = (verb, args) => calls.push([`autotqft_lattice_proposal_${verb}`, args])
     const continued = process.env.AUTOTQFT_MOCK_RESUME === '1'
@@ -16,14 +18,27 @@ class ResumeMock extends LlmAdapter {
       if (step === 0) {
         call('write', { name: 'unfinished.md', text: 'Original unfinished reasoning.', freeze: true })
         call('write', { name: 'calculation.txt', text: 'print("retained calculation, execute once")' })
-      } else if (step === 1) call('calculate', { code: 'calculation.txt', seconds: 5 })
+      } else if (step === 1) {
+        writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT, 'early-checkpoint.json'),
+          readFileSync(join(process.env.AUTOTQFT_RUN_ROOT, 'worker/ledger.json')))
+        call('calculate', { code: 'calculation.txt', seconds: 5 })
+      } else if (step === 2) call('describe', { count: 6 })
       else throw new Error('Simulated connection interruption after completed tool calls')
     } else if (step === 0) {
-      if (!values.some(v => v.operation === 'proposal_calculation' && v.status === 'completed'))
+      if (!values.some(v => v.operation === 'proposal_calculation' && v.status === 'completed') &&
+          !texts.some(text => text.includes('Controlled loss of tool acknowledgement')))
         throw new Error('Native recovery lost the prior calculation in model context')
+      const firstPage = values.find(v => v.offset === 0 && v.total_resources)
+      if (firstPage?.next_offset == null) throw new Error('Control needs an unfinished resource page')
+      call('describe', { offset: firstPage.next_offset, count: 50 })
       call('read', { resource: 'drafts/unfinished.md' })
       call('read', { resource: 'research/0002/record.json' })
     } else if (step === 1) {
+      const pages = values.filter(v => v.total_resources)
+      const catalogue = pages.flatMap(page => page.resources.map(ref => ref.resource))
+      if (pages.at(-1).next_offset !== null || new Set(catalogue).size !== pages[0].total_resources ||
+          catalogue.length !== pages[0].total_resources)
+        throw new Error('Native recovery changed the resource order and lost catalogue entries')
       if (!values.some(v => v.resource === 'drafts/unfinished.md' && v.text === 'Original unfinished reasoning.'))
         throw new Error('Native recovery lost the original draft')
       call('research_decision', { decision: 'complete_episode', reason: 'Recovered original context and completed tools.',
@@ -45,5 +60,17 @@ class ResumeMock extends LlmAdapter {
   }
 }
 export const name = 'autotqft-mock-lattice-resume'
-export const inject = ['llm']
-export function apply(ctx) { ctx.llm.registerAdapter(['autotqft-mock'], new ResumeMock()) }
+export const inject = ['llm', 'autotqftWorker']
+export async function apply(ctx) {
+  await ctx.autotqftWorker.ready
+  if (process.env.AUTOTQFT_MOCK_DROP_ACK === '1' && process.env.AUTOTQFT_MOCK_RESUME !== '1') {
+    const call = ctx.autotqftWorker.call.bind(ctx.autotqftWorker)
+    ctx.autotqftWorker.call = async (...args) => {
+      const result = await call(...args)
+      if (args[0] === 'lattice-proposal.calculate')
+        throw new Error('Controlled loss of tool acknowledgement after the worker committed its result')
+      return result
+    }
+  }
+  ctx.llm.registerAdapter(['autotqft-mock'], new ResumeMock())
+}

@@ -1,40 +1,67 @@
 # Full-chain P0 receiving and publication, 2026-09-30
 
-## Native image recovery review repair
+## Recovery integrity and identity review repair
 
-Independent review of #106 at `a4bbd5e3` reproduced a missing native image object
-after a PDF read and interruption. The original run already retained both the
-rendered page and the normalized attachment. Recovery imported the native
-transcript into a fresh private home without restoring these dependencies.
+Review of #106 at `a2e05af5` confirmed three recovery defects. A selected audit
+of the same complete path reproduced a fourth. The source invocations were
+preserved; corruptions were injected into disposable copies.
 
-Fresh PDF views and restored images now use one archive writer. Recovery selects
-the existing byte bindings from the checked transcript, checks and retains each
-distinct image once, and imports the already normalized bytes through the native
-attachment interface before resuming inference. The original attachment identity,
-dimensions and transcript remain unchanged. The successor retains its own images,
-so subsequent recovery does not depend on a retired predecessor. Unregistered
-files stay in the original attempt; missing or changed bound images refuse
-recovery. No PDF rerendering, new storage format or research-tool change is added.
+| Defect | Scientific or operational consequence | Owning repair |
+| --- | --- | --- |
+| Only model/source components were bound, not the entire proposal envelope. | Changed explanations and assembly assumptions could reach both recovery and target comparison. | The existing lattice checkpoint binds complete payload bytes. Recovery and ordinary proposal consumers share its checked reader. |
+| Restoration rebuilt the catalogue in validation order. | An outstanding `describe` cursor skipped resources while reporting completion. | Publication records the original ordered resource references; restoration preserves that order. |
+| Restoring already normalized image bytes called fresh image admission. | A valid image above the native soft compression target was recompressed, changing its identity and refusing an intact session. | Use the pinned native `commitPreparedImageFile` and ordinary image reader to import and validate the exact retained bytes without rerendering or normalization. |
+| Native conversation and worker checkpoint were checked separately. | Substituting an actual earlier checkpoint restored fewer completed units than the retained conversation described. | The native invocation binds its final lattice worker checkpoint; recovery checks that binding before restoring the scientific store. |
 
-The new native regression first failed on the unrepaired implementation with
-`Attachment object is missing.` Both native recovery tests now pass, including
-two successive continuations, repeated references, two distinct normalized page
-images, retirement of the original directory, unchanged original records and
-missing/corrupt image controls. The existing PDF/check-role controls and the
-policy, drift and dependency-pin suites also pass: **36 host tests in total**,
-without skips, plus TypeScript compilation. These use the actual DSH attachment
-store, session persistence and confined PDF worker with a scripted model adapter;
-they qualify recovery, not autonomous scientific decisions or a fresh live-model
-campaign. A package-manager setup attempt stopped before testing; checks reused
-the installed qualified dependencies without changing the shared environment.
+These were incomplete ownership joins, not missing physical criteria. The repair
+adds an ordered reference list to the existing lattice ledger and its digest to
+the existing lattice invocation manifest. It adds no storage service, scheduler,
+new research stage or scientific acceptance rule. Other roles do not acquire
+checkpoint-hashing work from this lattice recovery change. The model still sees
+paged resources rather than a duplicate full catalogue in its feedback field.
 
-Selected consumer review found one current native recovery entrypoint and one
-shared PDF attachment producer for the lattice proposer and check role. Both use
-the same retention owner after the repair. Temporary synthetic runs are removed;
-bounded qualification logs and recoverable source remain in the local work record.
-The exact-head ordinary push gate and remote result are recorded on #106. Its
-updated head still needs independent review. #104 at `3e3504d1` has an independent
-clear review and passing remote checks; neither PR is merged by this repair.
+Successful worker commits remain authoritative if a tool acknowledgement is
+lost. Recovery does not count acknowledged tool results or replay completed
+calculations to infer the checkpoint. Failed publication leaves diagnostic files
+in the original attempt but removes their unregistered entries from the live
+catalogue. Partial drafts remain editable and untrusted. The stale-checkpoint
+control injects mixed evidence; it does not show ordinary network failure rolling
+back an atomic checkpoint.
+
+Ordinary historical completed-result readers preserve their recorded checks and
+bytes. Attempt recovery requires complete recorded bindings; older experimental
+interrupted runs without them use their producing revision. Missing bindings are
+not retroactively invented by hashing whichever files happen to be present.
+
+Qualification covers 249 distinct Python cases across the lattice program,
+handoff, construction research, PDF/research tools and category-input consumers.
+The combined numerical-environment invocation passed with two optional PDF
+skips; both then passed in the existing PDF environment. Four actual native DSH
+recovery controls pass, covering complete and lost acknowledgements, original
+pagination, mixed checkpoints, repeated image references, two successive
+resumptions, soft byte/pixel targets, retired predecessors and damaged images.
+The shared composition control also checks altered proposal explanations through
+the actual launcher before continuing the intact original invocation.
+
+The 55-case composition run initially passed 54 cases and failed one partial-ED
+supervision case. The PDF environment lacks PETSc/SLEPc, so that case correctly
+retained an unavailable solver result. Its focused rerun passed in the existing
+qualified numerical environment, including actual solve, measurement and
+continuation. Both outcomes remain recorded; this is combined coverage, not one
+all-passing invocation. The 32 policy/drift/pin checks and TypeScript compilation
+pass. These are scripted native host/worker tests with actual small numerical
+work, not a fresh autonomous scientific campaign or general release
+qualification. Exact publication-head verification and gate results are recorded
+on PR #106.
+
+The audit also followed the existing research-history, numerical continuation,
+job and comparison consumers. No additional reproducible recovery defect was
+established in those owners; they retain their separate lifecycles. Existing
+qualified environments were reused without modifying another session. Temporary
+synthetic roots are closed after examination; bounded logs and source retain the
+qualification and failures. Theory `d746e0e8` and numerical `9412ece80` were
+observed but are not received by this repair. #104 is already merged at
+`045839e6`; #106 remains open for independent review, with no automatic merge.
 
 ## Combined repair qualification
 
@@ -93,7 +120,8 @@ they are not production defects. TypeScript compilation passes. Combined-head
 qualification and the ordinary publication gate are recorded on PR #106.
 
 PR #102 has merged with its independently reviewed tree unchanged. The repaired
-#104 must be reviewed and merged before #106. This recovery increment preserves
+#104 subsequently merged at `045839e6`; #106 remains the open receiving boundary.
+This recovery increment preserves
 the numerical owner's independent E2E and resource-observation work. Test roots
 are disposable and cleaned; source, qualification logs and original failure
 reproductions remain recoverable in Git and the local work-unit record.
@@ -166,7 +194,7 @@ historical qualifications retain their distinct source and proposition.
 | Delivery | Publication / review boundary |
 | --- | --- |
 | Numerical interpretation and shared execution | PR #102, `d913cfa7`; exact-head ordinary gate passes in 883.317 s. Independently reviewed and merged at `37ce41c7` with unchanged tree. |
-| Questions, pause/continuation and navigation | PR #104, `3e3504d1`; independent review reports 253 Python controls, two actual native pause controls and TypeScript passing. Exact-head ordinary gate and remote checks pass. Clear for an authorized merge; still open. |
+| Questions, pause/continuation and navigation | PR #104, `3e3504d1`; independent review reports 253 Python controls, two actual native pause controls and TypeScript passing. Exact-head ordinary gate and remote checks pass. Merged at `045839e6`. |
 | Lattice conversation recovery and bounded research | PR #106 follows #104. Combined whole-unit controls and original scientific-record reopening pass. The native image recovery repair above adds successive-resume and adverse controls; the exact publication hash and gate are recorded on the PR. Await independent review of the updated head. |
 | Later theory helpers | PR #111, `b2f71f33`; 27 combined method controls and exact-head ordinary gate pass. Separate theory review. |
 | Later theory research tools | PR #112, `3c1bbd1d`; 85 Python tests, ten cyclic controls, affected native suites and original category/task/Worker reads pass. Exact-head ordinary gate passes. Separate theory review. |
@@ -174,7 +202,7 @@ historical qualifications retain their distinct source and proposition.
 
 The user requires independent review for the numerical/full-chain stack.
 Receiver tests and this report do not satisfy that review or authorize merging
-#104/#106. PR #102 is independently reviewed and merged. P0 implementation,
+#106. PRs #102 and #104 are independently reviewed and merged. P0 implementation,
 receiving, validation and publication are delivered; remaining main integration
 waits for independent review of the repairs. Later theory PRs likewise remain
 reviewable, unmerged deliveries.

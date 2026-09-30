@@ -12,7 +12,7 @@ const ROOT = resolve(HERE, '../../..')
 const LAUNCH = join(ROOT, 'packages/bundle/lib/launch.js')
 const hash = (raw: Buffer) => ({ sha256: createHash('sha256').update(raw).digest('hex'), byte_count: raw.length })
 
-it('continues the original session after transport failure without repeating its completed calculation', () => {
+it.each([false, true])('continues the original session and resource cursor without repeating work (lost acknowledgement: %s)', dropAcknowledgement => {
   const root = mkdtempSync(join(tmpdir(), 'autotqft-lattice-resume-'))
   const task = join(root, 'task'), original = join(root, 'original'), resumed = join(root, 'resumed')
   mkdirSync(task)
@@ -27,7 +27,8 @@ it('continues the original session after transport failure without repeating its
     '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--no-tmux-check',
     '--dsh-patch', join(HERE, 'fixtures/mock-lattice-resume.patch.yml')]
   const invoke = (run: string, extra: string[], continued: boolean) => spawnSync(process.execPath,
-    [...args, '--run-root', run, ...extra, ...continued ? [] : ['Exercise operational recovery only.']], { env: { ...process.env, AUTOTQFT_MOCK_RESUME: continued ? '1' : '0' },
+    [...args, '--run-root', run, ...extra, ...continued ? [] : ['Exercise operational recovery only.']], { env: { ...process.env,
+      AUTOTQFT_MOCK_RESUME: continued ? '1' : '0', AUTOTQFT_MOCK_DROP_ACK: dropAcknowledgement ? '1' : '0' },
       encoding: 'utf8', timeout: 110_000 })
   try {
     const first = invoke(original, [], false)
@@ -40,6 +41,8 @@ it('continues the original session after transport failure without repeating its
     expect(existsSync(join(original, 'dsh-home'))).toBe(false)
     const transcript = readFileSync(join(original, 'session/session.jsonl'))
     const worker = readFileSync(join(original, 'worker/ledger.json'))
+    expect(prior.session.worker_ledger_sha256).toBe(hash(worker).sha256)
+    expect(transcript.toString().includes('Controlled loss of tool acknowledgement')).toBe(dropAcknowledgement)
     const result = invoke(resumed, ['--resume-run', original], true)
     expect(result.status, result.stderr.slice(-8000)).toBe(0)
     const body = JSON.parse(readFileSync(join(resumed, 'autotqft-dsh-run.json'), 'utf8')).body
@@ -57,6 +60,13 @@ it('continues the original session after transport failure without repeating its
     expect(readFileSync(join(original, 'autotqft-dsh-run.json'))).toEqual(raw)
     expect(readFileSync(join(original, 'worker/ledger.json'))).toEqual(worker)
     expect(readFileSync(join(original, 'session/session.jsonl'))).toEqual(transcript)
+    const stale = join(root, 'stale'), staleResumed = join(root, 'stale-resumed')
+    cpSync(original, stale, { recursive: true })
+    writeFileSync(join(stale, 'worker/ledger.json'), readFileSync(join(original, 'early-checkpoint.json')))
+    const mixed = invoke(staleResumed, ['--resume-run', stale], true)
+    expect(mixed.status).not.toBe(0)
+    expect(readFileSync(join(staleResumed, 'worker.log'), 'utf8')).toContain('checkpoint differs from its retained invocation')
+    expect(existsSync(join(staleResumed, 'lattice'))).toBe(false)
     const reopened = spawnSync(process.env.AUTOTQFT_PYTHON ?? 'python', ['-B', '-c',
       'from autotqft.realization.study_handoff import reopen_lattice_run; import sys; assert len(reopen_lattice_run(sys.argv[1])["research"]) == 3', resumed],
     { env: { ...process.env, PYTHONPATH: resolve(ROOT, '../../prototype') }, encoding: 'utf8' })
@@ -74,21 +84,34 @@ it('continues the original session after transport failure without repeating its
 const python = process.env.AUTOTQFT_PYTHON ?? 'python'
 const pdfAvailable = spawnSync(python, ['-B', '-c', 'import pymupdf'], { encoding: 'utf8' }).status === 0
 
-it.skipIf(!pdfAvailable)('restores bound PDF images through successive native resumptions and rejects damaged images', () => {
+it.skipIf(!pdfAvailable).each(['pixels', 'bytes'])('restores exact PDF image bytes through successive resumptions (%s limit)', limit => {
   const root = mkdtempSync(join(tmpdir(), 'autotqft-image-resume-'))
   const task = join(root, 'task'), original = join(root, 'original'), resumed = join(root, 'resumed')
   const prepare = spawnSync(python, ['-B', '-c',
     'from pathlib import Path\nimport sys\n' +
     'from autotqft.realization.lattice_research_test import diagram_pdf\n' +
     'from autotqft.realization.lattice_task import freeze_task\n' +
-    'freeze_task(Path(sys.argv[1]),role="lattice_proposer",files={"category.json":("category",b"{}"),"brief.md":("brief",b"Image recovery control."),"diagram.pdf":("reference",diagram_pdf())})\n', task],
+    'pdf=diagram_pdf()\n' +
+    'if sys.argv[2] == "bytes":\n' +
+    ' import numpy as np, pymupdf\n' +
+    ' doc=pymupdf.open()\n' +
+    ' for seed in (1,2):\n' +
+    '  samples=np.random.default_rng(seed).integers(0,256,size=(768,768,3),dtype=np.uint8).tobytes()\n' +
+    '  pix=pymupdf.Pixmap(pymupdf.csRGB,768,768,samples,False)\n' +
+    '  page=doc.new_page(width=768,height=768); page.insert_image(page.rect,pixmap=pix)\n' +
+    ' pdf=doc.tobytes(); doc.close()\n' +
+    'freeze_task(Path(sys.argv[1]),role="lattice_proposer",files={"category.json":("category",b"{}"),"brief.md":("brief",b"Image recovery control."),"diagram.pdf":("reference",pdf)})\n', task, limit],
   { env: { ...process.env, PYTHONPATH: resolve(ROOT, '../../prototype') }, encoding: 'utf8' })
+  const patch = join(root, 'image.patch.yml')
+  writeFileSync(patch, readFileSync(join(HERE, 'fixtures/mock-image-resume.patch.yml'), 'utf8')
+    .replace('./mock-image-resume.js', join(HERE, 'fixtures/mock-image-resume.js'))
+    .replace('normalizedImageMaxPixels: 4096', limit === 'bytes' ? 'normalizedImageMaxBytes: 131072' : 'normalizedImageMaxPixels: 4096'))
   const args = [LAUNCH, '--program', 'lattice-proposal', '--lattice-task', task,
     '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--input-modalities', 'text,image', '--no-tmux-check',
-    '--dsh-patch', join(HERE, 'fixtures/mock-image-resume.patch.yml')]
+    '--dsh-patch', patch]
   const invoke = (run: string, stage: string, prior?: string) => spawnSync(process.execPath,
     [...args, '--run-root', run, ...prior === undefined ? ['Image recovery control.'] : ['--resume-run', prior]],
-    { env: { ...process.env, AUTOTQFT_MOCK_IMAGE_RESUME: stage }, encoding: 'utf8', timeout: 110_000 })
+    { env: { ...process.env, AUTOTQFT_MOCK_IMAGE_RESUME: stage, AUTOTQFT_MOCK_IMAGE_LIMIT: limit }, encoding: 'utf8', timeout: 110_000 })
   const body = (run: string) => JSON.parse(readFileSync(join(run, 'autotqft-dsh-run.json'), 'utf8')).body
   const transcript = (run: string) => readFileSync(join(run, 'session/session.jsonl'))
   const imageBytes = (run: string) => Object.fromEntries(readdirSync(join(run, 'session/images')).sort()

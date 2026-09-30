@@ -12,7 +12,9 @@ class ImageResumeMock extends LlmAdapter {
     for (const image of images) await this.attachments.readImage(image.attachment)
     if (stage !== 'original' || this.step++ > 0) {
       if (images.length !== 3) throw new Error('Original image context is incomplete')
-      if (!images.every(image => image.attachment.originalDimensions !== undefined))
+      if (process.env.AUTOTQFT_MOCK_IMAGE_LIMIT === 'bytes' ?
+          !images.every(image => image.attachment.bytes > 131072) :
+          !images.every(image => image.attachment.originalDimensions !== undefined))
         throw new Error('Control did not exercise normalized images')
       if (stage !== 'completed') throw new Error('Controlled interruption after native image reads')
       yield { type: 'block-start', index: 0, blockType: 'text' }

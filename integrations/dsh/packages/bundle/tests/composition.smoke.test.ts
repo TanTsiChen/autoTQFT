@@ -10,7 +10,7 @@
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { setImmediate } from 'node:timers/promises'
@@ -1708,6 +1708,26 @@ freeze_task(r/'task',role='lattice_proposer',files={
       expect(seed.status, seed.stderr).toBe(1)
       const first = JSON.parse(readFileSync(join(root, 'original/autotqft-dsh-run.json'), 'utf8')).body
       expect(first.terminal.state).toBe('failed')
+      if (kind === 'proposal') {
+        const altered = join(root, 'altered'), rejected = join(root, 'rejected')
+        cpSync(join(root, 'original'), altered, { recursive: true })
+        const resource = 'lattice/revisions/r0001/proposal.json'
+        const original = readFileSync(join(root, 'original', resource))
+        const proposal = JSON.parse(original.toString())
+        proposal.source.text = 'Changed explanation outside the original source.'
+        proposal.assembly.notes = ['Changed claims outside the original record.']
+        writeFileSync(join(altered, resource), JSON.stringify(proposal))
+        const failure = spawnSync(process.execPath, [LAUNCH, '--program', 'lattice-proposal',
+          '--resume-run', altered, '--run-root', rejected, '--route', 'autotqft-mock',
+          '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-lattice.patch.yml'),
+          '--no-tmux-check'], {
+          env: { ...process.env, AUTOTQFT_MOCK_LATTICE_CONTINUATION: 'resume' }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000,
+        })
+        expect(failure.status).not.toBe(0)
+        expect(readFileSync(join(rejected, 'worker.log'), 'utf8')).toContain('Changed research artifact: revisions/r0001/proposal.json')
+        expect(existsSync(join(rejected, 'lattice'))).toBe(false)
+        expect(readFileSync(join(root, 'original', resource))).toEqual(original)
+      }
       // Inject the unregistered files that a stopped publication can leave.
       // Python writer controls separately interrupt _store before registration.
       const interrupted = python(`

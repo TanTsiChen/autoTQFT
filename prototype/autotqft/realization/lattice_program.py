@@ -46,10 +46,15 @@ def verb(properties=None, required=()):
                 raise WorkerRefused("invalid_request", errors[0].message[:300])
             try:
                 return {"authority": AUTHORITY, **function(params, worker.lattice_session)}
-            except (ValueError, KeyError) as exc:
-                raise WorkerRefused("invalid_request", str(exc)) from exc
-            except OSError as exc:
-                raise WorkerRefused("implementation_failure", type(exc).__name__) from exc
+            except BaseException as exc:
+                # A failed publication may leave files for diagnosis, but those
+                # uncommitted bytes must not enter the agent's resource catalogue.
+                worker.lattice_session.discard_unregistered_resources()
+                if isinstance(exc, (ValueError, KeyError)):
+                    raise WorkerRefused("invalid_request", str(exc)) from exc
+                if isinstance(exc, OSError):
+                    raise WorkerRefused("implementation_failure", type(exc).__name__) from exc
+                raise
         call.__doc__ = function.__doc__
         call.parameters = schema
         return call
@@ -100,7 +105,7 @@ class Session(lattice_research.ResearchRecords):
         self.research_policy = research_policy(manifest, inputs)
         self.principles = construction_research.read_history(manifest, self.resources)
         self.ledger = {"input_binding": binding(raw_manifest),
-                       "revisions": [], "responses": [], "research": []}
+                       "revisions": [], "responses": [], "research": [], "resources": []}
         self.last_retrieval = 0.0
         self.drafts = {}
         self.predecessor = None
@@ -155,6 +160,25 @@ class Session(lattice_research.ResearchRecords):
                 key = reference["resource"]
                 if json.loads(self.resources[key])["operation"] == "construction_principle":
                     self.principles.append(construction_research.view(key, self.resources))
+
+    def register_resources(self, names):
+        """Commit a completed unit's full bytes in their original catalogue order.
+
+        Unregistered partial writes stay outside the checkpoint. Bind immutable
+        payloads once, at publication, rather than rehashing them on every read.
+        """
+        self.ledger['resources'].extend(
+            construction_research.reference(name, self.resources) for name in names)
+
+    def record_research(self, operation, result, files):
+        recorded = super().record_research(operation, result, files)
+        self.ledger['resources'].extend(deepcopy(recorded['files'] + [self.ledger['research'][-1]]))
+        return recorded
+
+    def discard_unregistered_resources(self):
+        registered = {ref['resource'] for ref in self.ledger['resources']}
+        self.resources = {key: raw for key, raw in self.resources.items()
+                          if key.startswith('inputs/') or key in registered}
 
     def _draft(self, name):
         artifact_name(name)
@@ -220,7 +244,7 @@ def describe(params, session):
             "previous": {"revision": "previous", "feedback_resources":
                          deepcopy(session.predecessor["required_feedback"])} if session.predecessor else None,
             "usage": "Use these exact resource identifiers in respond. Initially select a submitted candidate with continue on its revision and cite its record. In feedback, address previous and every required check or both analyses. Use research to investigate before choosing a model continuation or revision; reason carries your intent and optional principle.check_request selects independent questions. For revise, submit a direct successor with predecessor=previous, then explicitly select successor_revision for fresh checks. Checks must match their subject; construction checks belong to principle. For stop, specify stop_kind (pause, abandon_candidate or complete_episode) and explain the cause."},
-        "feedback": deepcopy(session.ledger),
+        "feedback": deepcopy({key: value for key, value in session.ledger.items() if key != 'resources'}),
         "capabilities": ["read prepared research inputs", "write drafts and freeze research notes",
                          "check and render physical definitions", "freeze proposals",
                          "evaluate selected exact physical Hamiltonian columns",
@@ -640,6 +664,10 @@ def propose(params, session):
         record["research"] = deepcopy(session.ledger["research"])
     session._store(prefix + "record.json", json_text(record).encode("utf-8"))
     session.ledger["revisions"].append(deepcopy(record))
+    payloads = ['model.json', 'source.md']
+    if status == 'definition_valid_proposal':
+        payloads += ['proposal.json', 'model.md']
+    session.register_resources([prefix + name for name in payloads + ['record.json']])
     names = [prefix + name for name in ("record.json", "model.json", "source.md", "model.md", "proposal.json")]
     return {**record, "read_resources": [construction_research.reference(name, session.resources)
             for name in names if name in session.resources]}
@@ -709,4 +737,5 @@ def respond(params, session):
     key = "responses/%04d.json" % (len(session.ledger["responses"]) + 1)
     session._store(key, json_text(record).encode("utf-8"))
     session.ledger["responses"].append({"resource": key, **record})
+    session.register_resources([key])
     return {"resource": key, **record}

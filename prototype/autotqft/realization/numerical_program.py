@@ -15,6 +15,7 @@ import math
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 import time
 import traceback
@@ -1111,17 +1112,17 @@ def submit(params, session):
 
 @verb({"plan": TEXT, "job": TEXT})
 def inspect(params, session):
-    """Read job progress and control outcomes; observation failure does not stop computation."""
+    """Read jobs independently of optional resource observations; admission belongs to submit."""
     if session.executor is not None and not params:
         from autotqft.realization.numerical_execution import LocalExecution
+        # Job/evidence failures remain errors. A missing capacity observation
+        # must not hide these views or prevent their review and collection.
         jobs = {key: job.inspect() for key, job in session.jobs.items()}
         try:
             resources = LocalExecution(session.executor["config"]["pool"]).resources()
-        except (OSError, ValueError):
-            if any(not job.collected for job in session.jobs.values()):
-                raise
-            resources = {'status': 'unavailable', 'reason': 'execution_pool_unavailable',
-                         'scope': 'Retained collections remain readable; connect an available pool for new execution.'}
+        except (OSError, ValueError, subprocess.SubprocessError):
+            resources = {'status': 'unavailable', 'reason': 'execution_resources_unavailable',
+                         'scope': 'Job observations remain usable. Submission still checks current capacity; no free resources are inferred.'}
         return {"jobs": jobs, "resources": resources}
     return execution_job(session, params.get("plan"), params.get('job')).inspect()
 

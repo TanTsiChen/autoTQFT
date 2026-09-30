@@ -476,6 +476,15 @@ an agent's reading of an energy trend alone is not qualified convergence.
 Monitoring stays read-only and cannot block the solver. Job-control requests
 use a separate path and remain within the numerical role's authorized scope.
 
+Aggregate `inspect` returns checked job observations independently of optional
+pool/host resource diagnostics. An unavailable resource observation remains
+explicit and supplies no inferred capacity; it does not hide valid job states,
+prevent review or collection, or terminate automatic supervision. Errors reading
+the jobs themselves still propagate. `submit` alone admits work against current
+capacity and caller restrictions, retaining the same prepared request while
+required host observations are unavailable. The harness retries that request;
+it neither infers free capacity from missing diagnostics nor duplicates admission.
+
 | Agent decision | Execution behavior |
 | --- | --- |
 | Continue | Leave the existing experiment running. No periodic approval or heartbeat is needed. |

@@ -548,7 +548,7 @@ assert contract_errors(document,RUN_SCHEMA), 'unresolved identity promoted to di
     }
   }, SMOKE_TIMEOUT_MS)
 
-  it('wakes the numerical agent for startup, changed review intervals and terminal output without controlling jobs', async () => {
+  it.each([false, true])('reviews job progress independently of unavailable resources (%s)', async unavailable => {
     let now = 100_000
     let collection: object | null = null
     let reminders = 0
@@ -558,7 +558,7 @@ assert contract_errors(document,RUN_SCHEMA), 'unresolved identity promoted to di
     await reviewNumericalJobs(async method => {
       methods.push(method)
       return method === 'ledger' ? { numerical_study: { analysis: null, jobs: { p0001: { collection } } } }
-        : { jobs: { p0001: job } }
+        : { jobs: { p0001: job }, ...(unavailable ? { resources: { status: 'unavailable', reason: 'execution_resources_unavailable' } } : {}) }
     }, async message => {
       reminders++
       if (reminders === 1) {
@@ -594,17 +594,21 @@ assert contract_errors(document,RUN_SCHEMA), 'unresolved identity promoted to di
     expect(turns).toBe(1)
   })
 
-  it.each([undefined, 'nexec-' + 'a'.repeat(32)])('retries a waiting frozen job %s without a model call or a new experiment', async job => {
+  it.each([
+    [undefined, 'waiting_for_resources'], ['nexec-' + 'a'.repeat(32), 'waiting_for_resources'],
+    [undefined, 'host_observation_unavailable'], ['nexec-' + 'a'.repeat(32), 'host_observation_unavailable'],
+  ])('retries a waiting frozen job %s after %s without a new experiment', async (job, reason) => {
     const key = job ?? 'p0001'
     let collection: object | null = null
     const calls: Array<[string, unknown]> = []
     const waiting = { job, computation_collected: false,
-      last_observation: { state: 'PREPARED', reason: 'waiting_for_resources' },
-      review: { next_review_at: 0, interval_seconds: 300, kind: 'waiting_for_resources' } }
+      last_observation: { state: 'PREPARED', reason },
+      review: { next_review_at: 0, interval_seconds: 300, kind: reason } }
     await reviewNumericalJobs(async (method, params) => {
       calls.push([method, params])
       if (method === 'ledger') return { numerical_study: { analysis: null, jobs: { [key]: { collection } } } }
-      if (method === 'numerical-study.inspect') return { jobs: { [key]: waiting } }
+      if (method === 'numerical-study.inspect') return { jobs: { [key]: waiting },
+        resources: { status: 'unavailable', reason: 'execution_resources_unavailable' } }
       expect(method).toBe('numerical-study.submit')
       expect(params).toEqual(job ? { job } : { experiment_id: 'p0001' })
       return { ...waiting, last_observation: { state: 'SUCCEEDED' },
@@ -616,6 +620,15 @@ assert contract_errors(document,RUN_SCHEMA), 'unresolved identity promoted to di
       return true
     }, async () => { throw new Error('The completed control needs no polling') })
     expect(calls.filter(([method]) => method === 'numerical-study.submit')).toHaveLength(1)
+  })
+
+  it('does not hide worker loss behind an unavailable resource observation', async () => {
+    const failure = new Error('worker process lost')
+    await expect(reviewNumericalJobs(async method => {
+      if (method === 'ledger') return { numerical_study: { analysis: null,
+        jobs: { p0001: { collection: null } } } }
+      throw failure
+    }, async () => { throw new Error('No fabricated review without job observations') })).rejects.toBe(failure)
   })
 
   it('selects a persistent experiment after agent startup and continues research after reconnecting', async () => {

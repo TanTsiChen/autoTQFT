@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import tempfile
 import time
 import unittest
@@ -2567,6 +2568,58 @@ time.sleep(60)
         self.assertEqual(list((self.pool.root/'jobs').iterdir()), [])
         with patch.object(execution, "host_headroom", side_effect=OSError("no observation")), self.assertRaises(OSError):
             jobs.preview(task, self.pool.root, threads=1, memory_bytes=512 * MIB, wall_seconds=20)
+
+    def test_resource_observation_failure_preserves_jobs_and_collection(self):
+        task, receipt, job = self.prepare()
+        worker = self.worker('resource-observation', task, receipt)
+        self.addCleanup(worker.close)
+        original = self.pool.prepared(job)['request']
+        failures = (OSError('Host observation unavailable'), ValueError('Invalid host sample'),
+                    subprocess.TimeoutExpired('host-observation', 1))
+        for failure in failures:
+            with self.subTest(failure=type(failure).__name__), \
+                    patch.object(execution, 'host_headroom', side_effect=failure):
+                waiting = self.checkpoint_call(worker, 'submit', experiment_id='p0001')
+                self.assertEqual(waiting['job'], job)
+                self.assertEqual(waiting['last_observation']['reason'], 'host_observation_unavailable')
+                view = self.checkpoint_call(worker, 'inspect')
+                self.assertEqual(view['jobs']['p0001']['last_observation']['state'], 'PREPARED')
+                self.assertEqual(view['resources']['reason'], 'execution_resources_unavailable')
+                self.assertNotIn('available', view['resources'])
+                self.assertFalse((self.pool.root/'jobs'/job/'reservation.json').exists())
+        self.checkpoint_call(worker, 'submit', experiment_id='p0001')
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        with patch.object(execution, 'host_headroom', side_effect=failures[0]):
+            view = self.checkpoint_call(worker, 'inspect')
+            self.assertEqual(view['jobs']['p0001']['last_observation']['state'], 'SUCCEEDED')
+            self.assertEqual(view['resources']['status'], 'unavailable')
+            collected = self.checkpoint_call(worker, 'collect', experiment_id='p0001')
+            self.assertEqual(collected['status'], 'computed')
+            view = self.checkpoint_call(worker, 'inspect')
+            self.assertTrue(view['jobs']['p0001']['computation_collected'])
+            self.assertEqual(view['resources']['status'], 'unavailable')
+        self.assertEqual(self.pool.prepared(job)['request'], original)
+        self.assertEqual(len(self.finish(worker)['runs']), 1)
+
+    def test_resource_nonresult_does_not_hide_missing_or_invalid_job_evidence(self):
+        task, receipt, job = self.prepare()
+        worker = self.worker('invalid-job-observation', task, receipt)
+        self.addCleanup(worker.close)
+        state = self.pool.root/'jobs'/job/'state.json'
+        original = state.read_bytes()
+        for changed in (None, b'{'):
+            with self.subTest(state=changed), patch.object(execution.LocalExecution, 'resources') as resources:
+                if changed is None:
+                    state.unlink()
+                else:
+                    state.write_bytes(changed)
+                try:
+                    with self.assertRaises(WorkerRefused):
+                        self.checkpoint_call(worker, 'inspect')
+                    resources.assert_not_called()
+                finally:
+                    state.write_bytes(original)
+        self.assertEqual(self.checkpoint_call(worker, 'inspect')['jobs']['p0001']['last_observation']['state'], 'PREPARED')
 
     def test_preview_preserves_omitted_ceilings_across_pool_growth(self):
         # Only the capacity observation/reservation is large. The actual worker

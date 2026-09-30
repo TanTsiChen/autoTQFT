@@ -18,7 +18,7 @@ from unittest.mock import patch
 import sympy as S
 from autotqft.evidence import category_contract as db_schema
 from autotqft.backends import exact_algebraic as ALGEBRAIC
-from autotqft.completion import representations as REP
+from autotqft.completion import ConstructionUnsupported, representations as REP
 import solver_verifier_causal_product_modular_projection_independent as INDEPENDENT
 
 FIXTURE = Path(__file__).resolve().parent/"fixtures"/"mult_control_a4.spec.json"
@@ -327,7 +327,7 @@ def reynolds_controls():
             for g in range(len(inverses)):
                 t += inverse_target[g]*seed*source[g]
             t = t*(field.one/field(len(inverses)))
-            if not t.to_dok() or (basis and REP.DM.hstack(*map(REP._column,basis+[t])).rank() == len(basis)):
+            if not t.to_dok() or (basis and REP.DM.hstack(*map(REP.TENSOR.column,basis+[t])).rank() == len(basis)):
                 continue
             if inner is not None:
                 def product_inner(a,b):
@@ -346,7 +346,7 @@ def reynolds_controls():
         change = S.Matrix([[1,1 if field == S.QQ else S.I],[0,1]])
         simple = [REP.DM.from_Matrix(change.inv()*modules["C"]["actions"][g].to_Matrix()*change)
                   .convert_to(field).to_sparse() for g in group]
-        repeated = [REP._kron(REP._eye(3,field),m) for m in simple]
+        repeated = [REP.TENSOR.kronecker(REP._eye(3,field),m) for m in simple]
         for projections in (True, False):
             target,source = (simple,repeated) if projections else (repeated,simple)
             expected = full_basis(target,source,inverses,3,projections=projections)
@@ -355,8 +355,8 @@ def reynolds_controls():
             assert all(a*t == t*b for t in actual for a,b in zip(target,source))
             # Whole linear intertwining equations independently give dim Hom=3.
             rows,columns = actual[0].shape
-            equations = REP.DM.vstack(*(REP._kron(REP._eye(columns,field),a) -
-                REP._kron(b.transpose(),REP._eye(rows,field)) for a,b in zip(target,source)))
+            equations = REP.DM.vstack(*(REP.TENSOR.kronecker(REP._eye(columns,field),a) -
+                REP.TENSOR.kronecker(b.transpose(),REP._eye(rows,field)) for a,b in zip(target,source)))
             assert rows*columns-equations.rank() == 3
             try:
                 REP._reynolds_basis(target,source,inverses,4,projections=projections)
@@ -546,8 +546,8 @@ def group_controls():
         for factor in ([[domain.zero],[scalar]], [[domain.zero],[domain.zero]]):
             right = REP._dm(factor,domain)
             expected = S.kronecker_product(left.to_Matrix(),right.to_Matrix())
-            assert REP._kron(left,right).to_Matrix() == expected
-            assert REP._column(REP._kron(left,right)).to_Matrix() == S.Matrix(list(expected))
+            assert REP.TENSOR.kronecker(left,right).to_Matrix() == expected
+            assert REP.TENSOR.column(REP.TENSOR.kronecker(left,right)).to_Matrix() == S.Matrix(list(expected))
         assert REP._eye(3,domain).to_Matrix() == S.eye(3)
     # Full Hom bases in both retained variable orders. In a one-dimensional
     # nullspace the last nonzero free coordinate fixes the old exact gauge.
@@ -586,13 +586,13 @@ def group_controls():
     matrix = lambda rows: REP._dm([[field.from_sympy(S.sympify(v)) for v in row] for row in rows],field)
     right,change = matrix([[0,1],[1,0],[1,2]]),matrix([[1,S.I],[0,-2]])
     left = right*change
-    assert REP._basis_change(right,left)==change
+    assert REP.TENSOR.basis_change(right,left)==change
     off_span = left.to_list()
     off_span[-1][1] += field.one
     for r,l in ((right.extract([0,1,2],[0,0]),left),
                 (right,REP._dm(off_span,field)),(right,left.extract([0,1],[0,1]))):
         try:
-            REP._basis_change(r,l)
+            REP.TENSOR.basis_change(r,l)
         except (AssertionError,IndexError):
             pass
         else:
@@ -609,6 +609,13 @@ def group_controls():
     def broken(*_args):
         raise RuntimeError("intentional observation failure")
     assert REP.group_representation("dicyclic",2,stage_observer=broken)==spec
+    for kind,n in (("a4",None),("affine",5),("dicyclic",2)):
+        try:
+            REP.group_representation(kind,n,with_construction_data=True)
+        except ValueError as exc:
+            assert "construction data" in str(exc)
+        else:
+            raise AssertionError("unimplemented construction metadata was promised")
 
 
 def quotient_gauging_controls():
@@ -688,7 +695,7 @@ def quotient_parent_encoding_controls():
                 raise AssertionError("gauging did not bind the same complete parent")
             assert changed == original
         zero = zeros[0]
-        variants = [dict(parent_spec, N=rows + extra) for extra in (
+        variants = [(dict(parent_spec, N=rows + extra), ValueError) for extra in (
             [zero, zero], [zero, [*zero[:3], 1]], [["unknown", *zero[1:]]],
             [[*zero[:3], False]], [[*zero[:3], 0.0]], [[*zero[:3], -1]])]
         for field in ("F", "R", "N"):
@@ -697,11 +704,11 @@ def quotient_parent_encoding_controls():
                 bad[field][0][3] = 0
             else:
                 bad[field][next(iter(bad[field]))] = {"rat":[17,1]}
-            variants.append(bad)
-        for bad in variants:
+            variants.append((bad, ConstructionUnsupported))
+        for bad, rejection in variants:
             try:
                 REP.a4_quotient_gauging(bad,section)
-            except ValueError:
+            except rejection:
                 pass
             else:
                 raise AssertionError("a different or malformed parent reached the quotient operation")

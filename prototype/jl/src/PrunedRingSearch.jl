@@ -6,14 +6,128 @@ lexical equation order and complete leaf check. Canonical pruning
 rejects only a fixed first unequal cell after a completely fixed equal prefix;
 an earlier unknown cell leaves the comparison undecided.
 
-The independent Enumerate recursion remains the complete reference. These
-operations propose rings and grant no exhaustion, release or product authority.
+One current kernel owns the duality/orbit partition and complete subtree search.
+These operations propose rings; Python checks each full ring independently and
+owns recovery, fresh cover replay and finite-release assembly.
 """
 module PrunedRingSearch
 
-import ..Enumerate
+const PREFIX_DEPTH = 8
 
-export enumerate_subtree, prepare_layout, partial_canonical_ok
+function duality_layouts(n::Int)
+    outs = Vector{Vector{Int}}()
+    for p in 0:div(n - 1, 2)
+        s = (n - 1) - 2p
+        d = collect(1:n)
+        base = 1 + s
+        for k in 1:p
+            i = base + 2k - 1; j = base + 2k
+            d[i], d[j] = j, i
+        end
+        push!(outs, d)
+    end
+    outs
+end
+
+function _all_perms(v::Vector{T}) where {T}
+    isempty(v) && return [T[]]
+    outs = Vector{Vector{T}}()
+    for (i, x) in enumerate(v)
+        rest = vcat(v[1:i-1], v[i+1:end])
+        for p in _all_perms(rest)
+            push!(outs, vcat([x], p))
+        end
+    end
+    outs
+end
+
+function duality_stabilizer(n::Int, dual::Vector{Int})
+    selfd = [a for a in 2:n if dual[a] == a]
+    pairs = [(a, dual[a]) for a in 2:n if dual[a] > a]
+    perms = Vector{Vector{Int}}()
+    for sp in _all_perms(selfd), pp in _all_perms(collect(1:length(pairs)))
+        for mask in 0:(2^length(pairs) - 1)
+            σ = collect(1:n)
+            for (i, a) in enumerate(selfd)
+                σ[a] = sp[i]
+            end
+            for (i, (a, b)) in enumerate(pairs)
+                (ta, tb) = pairs[pp[i]]
+                if (mask >> (i - 1)) & 1 == 1
+                    ta, tb = tb, ta
+                end
+                σ[a] = ta; σ[b] = tb
+            end
+            push!(perms, σ)
+        end
+    end
+    perms
+end
+
+function frobenius_orbit(t::NTuple{3,Int}, dual::Vector{Int})
+    seen = Set{NTuple{3,Int}}()
+    stack = [t]
+    while !isempty(stack)
+        x = pop!(stack)
+        x in seen && continue
+        push!(seen, x)
+        (a, b, c) = x
+        push!(stack, (dual[a], c, b))
+        push!(stack, (c, dual[b], a))
+    end
+    sort!(collect(seen))
+end
+
+# ---- per-subtree search state (thread-local by construction: one state per task) ----
+
+mutable struct SState
+    n::Int
+    dual::Vector{Int}
+    orbits::Vector{Vector{NTuple{3,Int}}}
+    stab::Vector{Vector{Int}}
+    Nv::Array{Int8,3}
+    nodes::Int
+    prunes::Int
+    leaves::Int
+    accepts::Int
+    rings::Vector{Tuple{Vector{Int},Dict{NTuple{3,Int},Int},Int}}
+end
+
+function fresh_state(n, dual, orbits, stab)
+    Nv = fill(Int8(-1), n, n, n)
+    for b in 1:n, c in 1:n
+        Nv[1, b, c] = (b == c) ? 1 : 0
+        Nv[b, 1, c] = (b == c) ? 1 : 0
+    end
+    for a in 2:n, b in 2:n
+        Nv[a, b, 1] = (b == dual[a]) ? 1 : 0
+    end
+    SState(n, dual, orbits, stab, Nv, 0, 0, 0, 0,
+           Vector{Tuple{Vector{Int},Dict{NTuple{3,Int},Int},Int}}())
+end
+
+function assoc_ok_full(st::SState)
+    n = st.n; Nv = st.Nv
+    for a in 1:n, b in 1:n, c in 1:n, d in 1:n
+        lhs = sum(Int(Nv[a, b, e]) * Int(Nv[e, c, d]) for e in 1:n)
+        rhs = sum(Int(Nv[b, c, e]) * Int(Nv[a, e, d]) for e in 1:n)
+        lhs == rhs || return false
+    end
+    true
+end
+
+cellvec(st::SState) = Int8[st.Nv[a, b, c] for a in 2:st.n for b in 2:st.n for c in 2:st.n]
+
+function relabeled_vec(st::SState, σ)
+    n = st.n
+    inv = zeros(Int, n)
+    for a in 1:n
+        inv[σ[a]] = a
+    end
+    Int8[st.Nv[inv[a], inv[b], inv[c]] for a in 2:n for b in 2:n for c in 2:n]
+end
+
+export duality_layouts, enumerate_subtree, prepare_layout, partial_canonical_ok
 
 struct PartialCanonicalPlan
     lexical_indices::Vector{Int}
@@ -40,7 +154,7 @@ end
 
 """Return false only when every completion is lexicographically noncanonical."""
 function partial_canonical_ok(
-        st::Enumerate.SState,
+        st::SState,
         plan::PartialCanonicalPlan = _partial_canonical_plan(st.n, st.stab))
     Nv = st.Nv
     for relabelled in plan.relabelled_indices
@@ -168,7 +282,7 @@ function _equation_ok(Nv, n::Int, equation::NTuple{4,Int})
 end
 
 function _assoc_ok_after_orbit!(
-        state::Enumerate.SState,
+        state::SState,
         plan::AssociativityWatchPlan,
         orbit_index::Int,
         counters::SearchCounters)
@@ -186,7 +300,7 @@ function _orbit_cells(n::Int, dual::Vector{Int})
     orbits = Vector{Vector{NTuple{3,Int}}}()
     for a in 2:n, b in 2:n, c in 2:n
         (a, b, c) in seen && continue
-        orbit = Enumerate.frobenius_orbit((a, b, c), dual)
+        orbit = frobenius_orbit((a, b, c), dual)
         union!(seen, orbit)
         push!(orbits, orbit)
     end
@@ -201,9 +315,9 @@ function _incremental_prefixes(
         stabilizer,
         depth::Int,
         associativity::AssociativityWatchPlan)
-    state = Enumerate.fresh_state(n, dual, orbits, stabilizer)
-    Enumerate.assoc_ok_partial(state) ||
-        error("fixed-unit root fails the reference partial associativity check")
+    state = fresh_state(n, dual, orbits, stabilizer)
+    all(eq -> _equation_ok(state.Nv, n, eq), associativity.equations) ||
+        error("fixed-unit root fails associativity")
     counters = SearchCounters(0, 0)
     prefixes = Vector{Vector{Int8}}()
     function walk(orbit_index, prefix)
@@ -233,13 +347,13 @@ end
 function prepare_layout(
         n::Int,
         dual::Vector{Int};
-        prefix_depth::Int = Enumerate.PREFIX_DEPTH)
+        prefix_depth::Int = PREFIX_DEPTH)
     n >= 1 || error("categorical rank must be positive")
     prefix_depth >= 0 || error("prefix depth must be nonnegative")
-    dual in Enumerate.duality_layouts(n) ||
+    dual in duality_layouts(n) ||
         error("duality layout is not canonical for this rank")
     orbits = _orbit_cells(n, dual)
-    stabilizer = Enumerate.duality_stabilizer(n, dual)
+    stabilizer = duality_stabilizer(n, dual)
     depth = min(length(orbits), prefix_depth)
     associativity = build_associativity_watch_plan(n, orbits)
     prefixes, prefix_equation_checks = _incremental_prefixes(
@@ -320,7 +434,7 @@ function _node_progress!(progress, search, counters)
 end
 
 function _recurse!(
-        state::Enumerate.SState,
+        state::SState,
         orbit_index::Int,
         canonical_plan,
         associativity_plan::AssociativityWatchPlan,
@@ -330,11 +444,11 @@ function _recurse!(
     _node_progress!(progress, state, counters)
     if orbit_index > length(state.orbits)
         state.leaves = Base.Checked.checked_add(state.leaves, 1)
-        Enumerate.assoc_ok_full(state) || return
-        vector = Enumerate.cellvec(state)
+        assoc_ok_full(state) || return
+        vector = cellvec(state)
         automorphisms = 0
         for permutation in state.stab
-            relabelled = Enumerate.relabeled_vec(state, permutation)
+            relabelled = relabeled_vec(state, permutation)
             relabelled < vector && return
             relabelled == vector && (automorphisms += 1)
         end
@@ -383,7 +497,7 @@ function enumerate_subtree(
     values in layout.prefixes ||
         error("subtree prefix is inconsistent or absent from the partition")
 
-    state = Enumerate.fresh_state(
+    state = fresh_state(
         layout.n, layout.dual, layout.orbits, layout.stabilizer)
     for (orbit_index, value) in enumerate(values)
         for coordinate in layout.orbits[orbit_index]
@@ -415,9 +529,6 @@ function enumerate_subtree(
         canonical_prunes = counters.canonical_prunes,
         associativity_equation_checks =
             counters.associativity_equation_checks,
-        candidate_activated = false,
-        scientific_authority = false,
-        exhaustion_authority = false,
     )
 end
 

@@ -1,189 +1,131 @@
 # Characterization, derived facts, and construction lineage
 
-**Audience:** verifier, knowledge-base, symmetry-lane, and validation builders
-**Status:** accepted claim-scoped design under ADRs 0025 and 0028–0033. The
-retained proposal mechanisms are not the live theory architecture, released
-validators, writers, citable product views, or product authority. Current
-priority and implementation state are owned by the [roadmap](../ROADMAP.md).
-**Owner:** `T-KB-CHAR`
-**Purpose:** remove the ambiguous catch-all `characterization`/`derived`
-placement before the genesis migration
+This contract distinguishes scientific properties, construction information and
+external assertions. It applies to the current category/TQFT research chain;
+the later product migration has a separate scope below. It does not require a
+claim ledger, global category classification or another storage framework before
+an agent can use a complete verified category. Current execution order belongs
+to the [roadmap](../ROADMAP.md); `T-KB-CHAR` retains the product-migration duties.
 
-## Audit finding
+## Current research boundary
 
-The 2026-07-26 canonical snapshot contains 5,560 object files:
+The [single-construction owner](single-construction-retention-review.md)
+retains the original candidate, mathematical parameter, construction, complete
+presentation, full proof and optional scoped identity. A bare complete proof
+may be used without inventing absent construction provenance. Complete N/F and
+N/F/R remain different profiles, and neither alone is physical qualification.
 
-- 5,235 `kb-entry@v1` and 325 `kb-entry@v2`;
-- 69 entries with `characterization`, all legacy GH-derived family tags
-  written by `kb_ingest.ingest_families` at fingerprint-match strength;
-- 5,029 entries with `derived`, including 200 v2 entries;
-- 18 v2 entries with nonempty history;
-- 225 v2 entries with null `gauge_class`; and
-- all 325 v2 entries with null `spine_id`.
+The [category-input consumer](category-proposal-input.md) exposes the checked
+presentation and available construction information in its original gauge.
+It does not reconstruct missing information, merge unknown identities or turn
+constructor metadata into independently proved category properties. Selected
+method inputs can reuse recorded mathematical data, but a modified output
+requires its own complete verification.
 
-The v2 JSON schema currently permits optional opaque `characterization` and
-`derived` objects. Existing design prose alternatively places
-characterization in the envelope, typed payload, or spine. None is a valid
-single destination because the names conflate different scientific subjects
-and evidence levels.
+## Scientific subjects
 
-## Required semantic split
+| Kind | Subject and evidence boundary |
+| --- | --- |
+| Intrinsic category property | The exact category at the claimed equivalence scope. A presentation-bound result does not imply a global category identity or justify attaching the fact to every matching fusion ring. |
+| Braided, pivotal, spherical, balanced, ribbon or unitary-dependent property | The corresponding structure and conventions, with the required proof; not an unrefined N/F parent. |
+| Presentation-derived exact quantity | The precise presentation, coefficient embedding and gauge from which it was derived. State assumptions and whether it is computed, independently checked or only proposed. |
+| Construction/family lineage | The actual inputs, method and relation to the complete output. Several constructions can yield equivalent categories; construction names do not decide that equivalence. |
+| External-source label or fingerprint match | The source-local record, exact exposure and comparison strength. It is not an intrinsic property, a blind proposal's provenance or exact category identity. |
 
-| Kind | Scientific subject | Product treatment |
-|---|---|---|
-| intrinsic category property | exact category spine under the released equivalence | typed R5 claim, with checker/evidence and precise scope |
-| braided, pivotal, spherical, balanced, ribbon, or unitary-dependent property | the corresponding refinement child, not an unrefined parent | typed profile-specific claim |
-| presentation-derived exact quantity | the precise typed presentation and conventions from which it was derived | typed derived claim or reproducible materialized view; never an unscoped envelope blob |
-| construction/family lineage | a parameterized construction or richer TQFT presentation linked to the category spine | first-class construction edge; multiple lineages may target one spine |
-| external-source family label or fingerprint match | one source-local record and validation mapping | validation annex only; never product characterization |
+A WZW, quantum-group, coset, gauging or condensation construction can retain
+global form, level, anomaly, central-charge lift or realization-seed information
+that is not determined by the bare category. Category equivalence does not
+automatically transfer that extra structure. Conversely, a proved intrinsic
+property is not a property merely of the constructor's label.
 
-A family name is not automatically an intrinsic category property. A WZW,
-quantum-group, coset, gauging, or condensation presentation can retain global
-form, level, anomaly, central-charge lift, or realization-seed information that
-does not survive a category-only merge. Conversely, a proved categorical
-property must not remain duplicated on arbitrary labeled members of an
-equivalence orbit.
+## Data flow and authority
 
-## Authority rules
+1. State each asserted fact's proposition, subject, premises, conventions and
+   actual evidence. A category-coherence proof does not independently certify
+   every auxiliary input, constructor description or proposed interpretation.
+2. Construction groups, invertible objects, universal grading, module data,
+   exact splitting bases and metrics have different meanings. Preserve the
+   original N/F/R gauge and use the
+   [category-input contract](category-proposal-input.md) for their actual fields.
+   They do not supply an arbitrary categorical action, microscopic symmetry,
+   positive metric or physical TQFT by themselves.
+3. Derived summaries and caches are not additional proof authorities. Use
+   checked recorded data and existing public readers, not a second claim store
+   or repeated reconstruction inside the same operation.
+4. Keep lineage and identity separate. A supported exact equivalence may join
+   category results without erasing their different construction information.
+   Unknown identity remains explicit; it does not prevent retaining the
+   complete category, inspecting its data or conducting further research.
+5. Preserve actual source exposure. Literature- or external-source-informed
+   research is useful, but cannot be relabelled source-blind. An independently
+   constructed family instance has its own provenance; a later external match
+   is comparison evidence, not its construction history.
+6. Source-datum reproduction, exact category mapping, compatible fibres,
+   source errors and source integrity remain different external claims.
+   An exact N or S/T match is not automatically category equivalence.
+7. An implementation change alone does not remint a result or invalidate its
+   recorded proof. Reads check the retained mathematical joins, without today's
+   constructor or source/version equality. Corrected scientific results and
+   necessary one-time format conversions preserve originals and qualify their
+   own affected consumers; no permanent legacy branch is implied.
 
-1. R5 characterization remains part of the exact complete-and-verify engine.
-   Each promoted fact names its proposition, subject type, premises, checker,
-   assurance grade, and evidence.
-2. A derived cache is not evidence. It is either reproducible from pinned
-   claims and presentations or retained as an explicitly graded claim.
-3. Construction lineage is many-to-one and never participates in object
-   deduplication by name or modular fingerprint.
-4. External GH/Kac/AnyonWiki assertions stay source-local. The current 69 GH
-   fingerprint tags are debug-era validation data and must migrate to the
-   annex, not to product spines.
-5. A mathematically identical family name may appear in the blind product only
-   when our own frozen constructor or proof establishes the construction edge;
-   the external source is then comparison evidence, not its provenance.
-6. Category-spine equivalence does not merge richer TQFT presentations or
-   transfer realization seeds without the relevant profile-level equivalence
-   proof.
-7. External native-profile reproduction is a validation-annex claim, not
-   product characterization or category identity. A source record may be
-   reproduced by several exact product categories while those categories
-   remain distinct spines; the product itself still has one spine per exact
-   equivalence class.
+The current implementation owners are `completion.finite_symmetry`,
+`evidence.finite_symmetry` and `realization.category_input`, with their
+documented public boundaries. Generated-method selection uses
+`search.programs.retained`. These responsibilities do not imply identical
+software layers for category research, lattice proposal and numerical research.
 
-## Migration obligations
+## Separately authorized product migration
 
-Before archival disposition and the independent empty-state genesis:
+The historical KB's opaque `characterization` and `derived` fields mixed
+the subjects above. The 2026-07-26 audit recorded 69 GH-derived fingerprint
+family tags, not 69 internally proved construction edges. That historical
+population is not a statement about today's research results.
 
-1. inventory every current `characterization` and `derived` shape and bind each
-   row to one semantic kind above;
-2. freeze typed claim/edge contracts and their allowed subjects;
-3. route source-derived tags into the validation annex with their original
-   source record, match level, and common-mode provenance;
-4. independently regenerate product construction edges from the internal
-   symmetry/construction manifests;
-5. migrate refinement-dependent and intrinsic facts to the correct subjects;
-6. make opaque catch-all fields invalid in the released entry schema, or
-   restrict them to typed references whose targets validate;
-7. rebuild the derived index and verify that no information or occurrence was
-   silently dropped; and
-8. add negative tests for source-to-product leakage, parent/child subject
-   confusion, fingerprint-as-identity, and lineage transfer across a
-   category-only collision.
+Before a selected archival/genesis migration of those records:
 
-## Physical-schema contract and retained claim-scoped snapshot
+1. inventory every relevant classification, characterization, derived, family,
+   relation, profile and index occurrence from the actual authoritative roots;
+2. assign each item an explicit current, derived-view, external-annex,
+   historical, invalidated, diagnostic or unresolved disposition;
+3. preserve source tags with their original source, match strength and
+   common-mode provenance, rather than promoting them to product properties;
+4. establish internally claimed construction lineage from its actual inputs
+   and proofs, not by copying external labels;
+5. bind refinement-dependent and intrinsic facts to the appropriate subjects;
+6. replace opaque catch-all fields with the minimum consumed typed data or
+   references, preserving all necessary scientific values and evidence;
+7. check complete inventory/disposition and public-view accounting, including
+   conflicts and permitted unresolved mathematics; and
+8. test source leakage, parent/child confusion, fingerprint-as-identity and
+   unjustified transfer of lineage across a category-only equivalence.
 
+For that selected genesis, no migration item may remain undisposed; genuinely
+unknown mathematics may remain explicitly historical-only. The released
+product scope still requires exactly-once category identity under its declared
+equivalence, while source-native mappings may be many-to-many. Admitted,
+historical, nonterminal and external-annex query scopes stay distinct. These
+obligations are not discharged by a current research-result export; conflicting
+claims cannot be folded into a positive admitted view.
+
+The historical decisions retain the selected product semantics:
 [ADR 0028](../decisions/0028-normalized-immutable-claim-ledger-and-assembled-view.md)
-fixes the canonical storage boundary: typed scientific claims live in an
-immutable normalized claim ledger, primary coordinates and larger witnesses
-remain immutable content-addressed artifacts, and object-centric summaries are
-deterministic assembled views. Cheap deterministic quantities may be exposed
-in those views, but the view is not their scientific authority.
-
+distinguishes claims/artifacts from derived views;
 [ADR 0029](../decisions/0029-stage-i-construction-and-relation-ontology-v1.md)
-fixes the edge boundary: construction and category relations are registered,
-role-typed immutable propositions on exact endpoints; exact equivalence resolves
-identity; and external mappings remain validation-annex records.
-
+distinguishes exact relation endpoints;
 [ADR 0033](../decisions/0033-global-selected-run-edge-catalog-assembly.md)
-fixes their conflict and assembly boundary: the CL remains the edge-record
-identity; every key selected by one finite run has an exact CL/AS/AT
-disposition and enters one global conflict fold; equal proofs remain separate;
-unequal outputs block; product and external-annex projections are disjoint;
-and selected-run accounting does not claim universal relation completeness.
-
+preserves equal evidence and exposes conflicts over the selected finite run;
 [ADR 0030](../decisions/0030-legacy-migration-public-query-and-genesis-validation-sandwich.md)
-fixes the remaining migration and public-view boundary. The ADR 0023 all-root
-inventory must enumerate every historical `classification`,
-`characterization`, `derived`, family, relation, profile, and index occurrence
-as a semantic item separate from any identity remint. Each receives one
-explicit current, derived-view, annex, historical, invalidated, diagnostic, or
-unresolved disposition; genesis requires zero migration-unresolved item, while
-mathematical unknowns may remain honestly historical-only. Product-scope and
-external-union obligations still require independent current evidence.
-
+defines migration and admitted versus historical query boundaries; and
 [ADR 0031](../decisions/0031-native-profile-external-record-reproduction-and-union-closure.md)
-fixes the external validation semantics used by those views. Every source
-record has an immutable native claim profile; reproduction from a complete
-exact blind-product subject, exact category mapping, compatibility-fiber
-coverage, scientific error, and source integrity remain distinct annex claims.
-This non-identifiability never relaxes exactly-once product category identity.
+separates native-source reproduction and stronger mapping/union claims.
+These are not permission to activate a product writer or extra prerequisites
+for ordinary complete-category research.
 
-The successor default query is `current_admitted`; historical assertions,
-nonterminal assessments, and the validation annex are separate opt-in views.
-The old flat classification and opaque catch-all fields retain only
-compatibility or historical authority.
-
-P1-R123 retires the proposal-only MC1--MC4 profile, subject/artifact,
-claim-contract, and validator-component registry cluster. It had no current
-scientific consumer, ordinary gate, retained result, released validator,
-writer, or product path. Its exact subject/parent, ribbon-lineage, same-child,
-artifact-role, and open-world semantics remain in the accepted ADRs and dated
-reports, while executable history and directly owned proposal bytes remain at
-the producing Git revision. Later frozen candidate snapshots keep historical
-meaning only; they are not silently rekeyed or promoted to a current registry.
-
-The immutable identity-domain successor and current category
-proposal/completion/verifier/identity/evidence owners are unchanged. A later
-human-selected product increment must build the minimum content-bound contract
-required by its approved scope from live retained results, not revive this
-proposal framework.
-
-The physical DAG codec remains because upstream flat CR-1 candidate records
-and historical artifacts bind its exact source and schema bytes. It has no
-scientific, writer, or product authority and will be considered only with that
-larger source-closed CR-1 cluster. The obsolete downstream scalar/A1 release
-Runtime and its projection/audit graph were removed in P1-R74 rather than
-refreshed.
-
-P1-R73 retired the separate proposal-only MC-4 claim-record/state layer after
-its claim, admission, validity, dependency-impact, and assembly controls
-passed. The cluster had no current scientific consumer, released validator,
-gate entry, writer, or product authority. Its executable history remains in
-Git; no stored category or database was rewritten.
-
-The proposal-only MC-4 release/assembly and MC-5 edge
-registry/record/catalog layers were retired in the same P1-R73 cluster. Their
-positive A1 control had merely rewrapped an already complete N/F/R,
-pentagon/hexagon, and ordinary-identity result. Those scientific S1 controls
-remain and pass without the retired edge projection. A later human-selected
-product increment must start from live retained results and implement only the
-minimum content-bound claim/admission/current-view/writer path required by its
-approved scope; it must not revive this proposal framework as compatibility
-plumbing.
-
-The former proposal-only MC-6 public-view/count mechanism and its private
-policy registry were retired after their synthetic controls passed but a
-whole-consumer audit found no real-root run, current caller, retained result,
-released component, writer, or product authority. The accepted ADR 0030 keeps
-the historical semantics. P1-R110 also retires ADR 0023's separate
-proposal-only `migration_universe` scanner after its synthetic all-root control
-passed but no current or product consumer was found. ADR 0023's zero-omission
-requirement remains binding: a later human-approved product increment must
-implement the minimum consumed scanner/disposition boundary over every real
-authoritative root and bind its exact view/count scope to live retained results
-and released validators; it does not inherit either retired proposal graph.
-
-No current theory-side module can self-release, issue a product verdict, or
-write the KB. MC-4/MC-5 product work remains unimplemented until a selected
-scope supplies released content-bound validators, complete operational-outcome
-accounting, conflict/current-view semantics, and the actual guarded product and
-annex writers. This open product work is outside the rapid verified-search
-critical path and cannot be satisfied by restoring retired proposal code.
+Proposal-only profile/claim/edge registries, assembly/public-view layers and
+the physical DAG/CR-1 cluster are retired. The latter removal is recorded at
+`983573062`; earlier implementations and their controls remain recoverable
+from Git. They are not pending P1-R removals or current compatibility readers.
+Original categories and DBs were not rewritten. A later approved product
+increment must support its actual consumers with clear, adaptable implementation,
+not restore those frameworks to honor historical filenames or prototypes.

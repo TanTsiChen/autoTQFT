@@ -292,8 +292,9 @@ Completed readers preserve original N/F or N/F/R and evidence, supplied gauge
 and exact values, and absence of optional historical metadata. They do not
 construct missing data. Group/modules, splitting bases and coordinate-metric
 candidates retain their declared status; they do not establish physical symmetry
-actions or the identity-metric physical profile. Unavailable optional scalar
-double-braiding arithmetic does not block an otherwise complete category input.
+actions or the identity-metric physical profile. Unavailable optional
+double-braiding arithmetic does not block an otherwise complete category input;
+its absence means uncomputed, not absent braiding or a trivial transparent sector.
 Physical interpretation and microscopic usefulness require their separate checks.
 
 Numerical methods owns producer-side scientific and public-interface tests;

@@ -112,9 +112,9 @@ validate a finite-symmetry slot and then stack it with itself.
 | outcome | meaning |
 |---|---|
 | `verifier_positive_identity_terminal` | the exact verifier proved the complete presentation, identity was computed, and the evidence owner retained a root under `validations/<n>/`; `retained_root_reference` is its result id |
-| `verifier_rejection` | the exact verifier disproved or refused the presentation itself (a real negative about that candidate) |
-| `unresolved` | a runtime, resource, or budget stop; `stage_reached` says where (`completion`, `verification`, `identity`, `retention`) and `verification_proved` says whether the exact verifier had already returned PROVED |
-| `unsupported` | the candidate's route or family is outside the verifier's declared domain |
+| `verifier_rejection` | a typed parameter/contract refusal or a bound verifier rejection; only a complete `DISPROVED` receipt is a mathematical counterexample |
+| `unresolved` | a runtime, resource, budget or incomplete-input stop, or complete verification with identity not computed; read `stage_reached`, `verification_outcome` and the separately reopened proof indicated by `verification_proved` |
+| `unsupported` | an explicit construction-domain stop or a bound verifier `UNSUPPORTED` receipt; `stage_reached` distinguishes them, and neither refutes the category |
 
 The redundant unverified `materialize` tool is retired. `validate` invokes
 completion once, then verification, identity and retention. `propose` returns
@@ -135,11 +135,17 @@ all parameter points when direct mathematical input suffices. The closed S1
 reopenable proof under `verification/NNNN`. It can survive a later identity
 failure; that does not make an unresolved slot a successful category search.
 An identity stage label by itself never establishes `verification_proved`.
+Method feedback names a complete positive proof with unknown identity
+`complete_verified_identity_unresolved`; it remains usable category input.
+Inspect the typed receipt, not the reason text, to distinguish
+`mathematical_counterexample` from `contract_rejection`.
 
 ### 2.3 The identity budget
 
 `--identity-budget <seconds>` (environment `AUTOTQFT_IDENTITY_WALL_SECONDS`)
-bounds the exact identity subprocess. Exhausting it ends the validation as
+bounds Python canonical-N preparation and native exact identity execution
+under one process deadline, not completion, verification or all later Python
+result checks. Exhausting it ends the validation as
 `unresolved` at stage `identity` with `verification_proved: true` when the
 verifier had already proved the presentation and its proof can be reopened.
 The selected rank-16 V4 product has completed in a qualified roughly
@@ -242,8 +248,11 @@ and apply, or use as explicit predecessors of changed local methods.
 A run uses `run_method` for its own methods; repeated inputs are allowed.
 Historical outcomes are feedback, not method certification; every reused category
 is validated again. Explicit withdrawal blocks unchanged application, not
-inspection and reasoned derivation. See the
-[method guide](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research).
+inspection and reasoned derivation. For symmetry plus generated high-rank/matrix
+research, follow the existing
+[method launch instructions](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research):
+selected inputs, confined Python/Julia grants, the separate request deadline,
+complete N/F versus N/F/R and downstream handoff.
 
 Read the manifest with any JSON tool, or summarize many runs:
 
@@ -312,7 +321,7 @@ validation CPU, not model/provider cost or whole research latency.
   session/session.jsonl       the dsh session log (accounted runs); session/tool-ledger.json
   autotqft-dsh-run.json       the run manifest, written last (accounted runs only)
   web.json                    workspace registration (browser surface only)
-  method-experiments/         <name>/v000k/{VERSION.json, STATEMENT.json, method.py.txt or method.jl.txt, kit.py.txt (Python), RATIONALE.md, experiments/NNNN/}, <name>/CONCLUSION.md, reused/<root>/<name>/v000k/
+  method-experiments/         <name>/v000k/{STATEMENT.json, method.py.txt or method.jl.txt, kit.py.txt (Python), RATIONALE.md, experiments/NNNN/}, <name>/CONCLUSION.md, reused/<root>/<name>/v000k/
   workspace/                  the empty scratch workspace
   dsh-home/                   the per-run harness home (browser surface; accounted runs delete it unless --keep-home)
 ```
@@ -320,9 +329,13 @@ validation CPU, not model/provider cost or whole research latency.
 `worker/ledger.json` is the quickest place to see what happened: candidates
 with their outcomes, validations with stage, seconds, verifier CPU, and
 identity id, program proposals, and typed errors. It also owns method/version
-operational state and conclusions; no separate mutable method/index mirrors
-are written. Sources, statements and experiment evidence remain under
+operational state, lineage, recorded failure diagnoses and conclusions; no
+separate version/index/diagnosis metadata copies are written. Sources,
+statements and experiment evidence remain under
 `method-experiments/`; no qualification or source-hash lifecycle is produced.
+`read_method` also returns `conclusion_rationale` from a stopped method's
+existing `CONCLUSION.md`. Missing explanatory text is reported separately;
+the method's recorded stop and withdrawal restrictions remain in force.
 
 ## 5. The interactive end-to-end test
 
@@ -397,7 +410,7 @@ Exit code 0 means every program passed.
 | `AUTOTQFT_DSH_ROUTE`, `AUTOTQFT_DSH_MODEL`, `AUTOTQFT_DSH_EFFORT` | operator (or launcher flags) | selected route, model, reasoning effort |
 | `AUTOTQFT_RETAINED_ROOTS` | operator (`--retained-roots`) | path-separated original retained roots for parent-consuming programs, including stacking and gauging |
 | `AUTOTQFT_METHOD_ROOTS` | operator (`--method-roots`) | colon-separated earlier run roots whose untrusted method source may be inspected or reused; no additional method/version quota |
-| `AUTOTQFT_METHOD_EXECUTION` | category research launch owner; local environment | Optional JSON with `backends`, `seconds`, `memory_bytes`, `output_bytes`; explicit Python/Julia execution allocation. No shared diagnostic default, source-writing, network or child-process expansion. Destination reuse needs its own grant. |
+| `AUTOTQFT_METHOD_EXECUTION` | category research launch owner; local environment | Optional JSON with `backends`, `seconds`, `memory_bytes`, `output_bytes`, optionally `max_literal_degree` and `max_literal_bits`; explicit Python/Julia allocation and exact-input bounds. See the [method launch contract](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research) for defaults and scope. No shared diagnostic default, source-writing, network or child-process expansion. Destination reuse needs its own grant. |
 | `AUTOTQFT_IDENTITY_WALL_SECONDS` | operator (`--identity-budget`) | declared identity wall budget |
 | `AUTOTQFT_OPERATOR_ROOTS`, `AUTOTQFT_OPERATOR_BRIEFS`, `AUTOTQFT_OPERATOR_POLICIES` | operator (`--operator-roots`, `--operator-briefs`, `--operator-policies`) | colon-separated directories the operator surface scans; optional brief and numerical-policy catalogues |
 | `AUTOTQFT_NUMERICAL_POOL`, `AUTOTQFT_JOB_THREADS`, `AUTOTQFT_JOB_MEMORY_BYTES`, `AUTOTQFT_JOB_REVIEW_SECONDS` | env.local / shell | shared local numerical pool, optional per-job ceilings and review interval passed to `numerical_jobs.prepare` |

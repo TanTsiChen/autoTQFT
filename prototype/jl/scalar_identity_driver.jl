@@ -2,14 +2,22 @@
 
 """Compute exact SP2 identities of upstream-verified scalar spec@v3 inputs.
 
-This driver materializes the complete exact presentation and computes only
-its scalar ``Aut(N) ⋉ Gauge`` identity.  It does not recheck pentagon or
-hexagon equations, solve for symbols, compare a catalogue, or grant any
-admission, release, writer, or product authority.
+This internal driver consumes canonical N layouts from the qualified Python
+identity owner. It materializes the complete exact presentation and computes only
+its scalar ``Aut(N) ⋉ Gauge`` identity without rechecking coherence. The
+scalar-refinement profile additionally checks its parent and complete child
+sets. Neither profile compares a catalogue or grants admission, release,
+writer or product authority.
 """
 
-include(joinpath(@__DIR__, "src", "SpecIO.jl"))
-include(joinpath(@__DIR__, "src", "ScalarIdentity.jl"))
+if length(ARGS) == 4 && ARGS[2] == "scalar_refinements"
+    include(joinpath(@__DIR__, "src", "ScalarRefinements.jl"))
+    const SpecIO = ScalarRefinements.SpecIO
+    const ScalarIdentity = ScalarRefinements.ScalarIdentity
+else
+    include(joinpath(@__DIR__, "src", "SpecIO.jl"))
+    include(joinpath(@__DIR__, "src", "ScalarIdentity.jl"))
+end
 
 using .SpecIO
 using .ScalarIdentity
@@ -65,13 +73,6 @@ function _emit_progress(payload)
     end
 end
 
-function _fusion_rows(labels, multiplicities)
-    Any[
-        Any[a, b, c, get(multiplicities, (a, b, c), 0)]
-        for a in labels for b in labels for c in labels
-        if get(multiplicities, (a, b, c), 0) > 0]
-end
-
 function _braided_kernel(orbit)
     output = Dict{String,Any}(
         "schema" => OUTPUT_SCHEMA,
@@ -87,6 +88,14 @@ function _braided_kernel(orbit)
         "writer_authority" => false,
         "product_authority" => false)
     merge!(output, orbit)
+end
+
+function _refinement_data(value)
+    value isa ScalarIdentity.Nemo.QQBarFieldElem && return SpecIO.Exact.serialize_qqbar(value)
+    value isa NamedTuple && return Dict(String(key)=>_refinement_data(item) for (key,item) in pairs(value))
+    value isa AbstractDict && return Dict(key=>_refinement_data(item) for (key,item) in value)
+    value isa Union{AbstractVector,Tuple} && return [_refinement_data(item) for item in value]
+    value
 end
 
 function _within_root(root, value)
@@ -115,7 +124,7 @@ function _batch(request_path, root; fusion_only=false)
     declared, seen = Set(ids), Set{String}()
     results = Dict{String,Any}()
     for (group_index, group) in enumerate(groups)
-        group isa AbstractDict && Set(keys(group)) == Set(["n_identity_id", "items"]) ||
+        group isa AbstractDict && Set(keys(group)) == Set(["n_identity_id", "items", "layout"]) ||
             error("scalar batch N group fields changed")
         n_id, items = group["n_identity_id"], group["items"]
         n_id isa String && !isempty(n_id) || error("scalar batch N identity is absent")
@@ -145,7 +154,8 @@ function _batch(request_path, root; fusion_only=false)
                     total=hasproperty(payload, :total) ? payload.total : 1)))
             end
         end
-        kernels = ScalarIdentity.scalar_orbit_batch(presentations;
+        kernels = ScalarIdentity.scalar_orbit_batch(presentations,
+            ScalarIdentity.canonical_layout(group["layout"]);
             fusion_only=fusion_only, progress=progress)
         for (id, orbit) in zip(item_ids, kernels)
             results[id] = Dict{String,Any}("occurrence_id" => id,
@@ -180,24 +190,32 @@ function main()
         write(stdout, ScalarIdentity.encode(result))
         return
     end
-    length(ARGS) in (1, 2) ||
-        error("usage: scalar_identity_driver.jl SPEC_V3 [fusion_category|braided_fusion_category] | --batch REQUEST_JSON PRIVATE_ROOT [fusion_category]")
-    profile = length(ARGS) == 2 ? ARGS[2] : "braided_fusion_category"
-    profile in ("fusion_category", "braided_fusion_category") ||
+    length(ARGS) in (3, 4) && ARGS[end-1] == "--canonical-layout" ||
+        error("internal scalar identity driver requires a prepared canonical N layout")
+    profile = length(ARGS) == 4 ? ARGS[2] : "braided_fusion_category"
+    profile in ("fusion_category", "braided_fusion_category", "scalar_refinements") ||
         error("unsupported scalar identity profile")
+    layout = ScalarIdentity.canonical_layout(SpecIO.load_spec_document(last(ARGS)))
+    if profile == "scalar_refinements"
+        _emit_progress((; phase="COMPLETE_SCALAR_REFINEMENTS", state="STARTED"))
+        result = ScalarRefinements.scalar_refinements(first(ARGS), layout)
+        _emit_progress((; phase="COMPLETE_SCALAR_REFINEMENTS", state="RETURNED"))
+        write(stdout, ScalarIdentity.encode(_refinement_data(result)))
+        return
+    end
     loaded = SpecIO.load(first(ARGS); progress = _emit_progress)
     labels, unit, multiplicities, f_table, r_table = loaded.data
     if profile == "fusion_category"
         isempty(r_table) || error("F-only identity requires an explicit empty R table")
         subject = ScalarIdentity.fusion_identity(
             labels, unit, multiplicities, f_table,
-            _fusion_rows(labels, multiplicities); progress=_emit_progress)
+            layout; progress=_emit_progress)
         write(stdout, ScalarIdentity.encode(subject))
         return
     end
     orbit = ScalarIdentity.braided_orbit_fields(
         labels, unit, multiplicities, f_table, r_table,
-        _fusion_rows(labels, multiplicities);
+        layout;
         progress = _emit_progress)
     write(stdout, ScalarIdentity.encode(_braided_kernel(orbit)))
 end

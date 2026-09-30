@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from autotqft.identity import spine as FUSION
+from autotqft.completion import ConstructionUnsupported
 
 import io
 import copy
@@ -266,7 +267,7 @@ class DshWorkerTest(unittest.TestCase):
                     worker = WORKER.Worker(root, "symmetry")
                     row = worker.dispatch("symmetry.propose", {
                         "family": family, "slots": 1, "point_ordinals": [1]})["candidates"][0]
-                    with patch.object(MATERIALIZER, "_native_primary", side_effect=failure):
+                    with patch.object(MATERIALIZER, "_native_spec", side_effect=failure):
                         result = worker.dispatch("symmetry.validate", {
                             "candidate_record_id": row["candidate_record_id"]})
                     self.assertEqual(result["outcome"], "unresolved", result)
@@ -359,12 +360,14 @@ class DshWorkerTest(unittest.TestCase):
             with self.assertRaises(CANDIDATE.ParameterRejected):
                 GAUGING.validate_parameter(incomplete)
             for failure,outcome in ((RuntimeError("backend failed"),"unresolved"),
-                                    (ValueError("parent gauge is unsupported"),"unsupported")):
+                                    (ValueError("parent gauge is unsupported"),"unresolved"),
+                                    (ConstructionUnsupported("outside the original gauge"),"unsupported")):
                 with patch.object(REP,"a4_quotient_gauging",side_effect=failure):
                     try:
                         COMPLETE.complete_parameter(parameter)
-                    except COMPLETE.FiniteSymmetryCompletionUnavailable as exc:
+                    except (COMPLETE.FiniteSymmetryCompletionUnavailable, ConstructionUnsupported) as exc:
                         self.assertEqual(VALIDATE.classify(exc)[0],outcome)
+                        self.assertEqual(VALIDATE.stage_of(exc),"completion")
                     else:
                         self.fail("gauging backend failure became a mathematical result")
             self.assertEqual(worker.ledger["validations"],[])
@@ -564,7 +567,7 @@ class DshWorkerTest(unittest.TestCase):
                 DIHEDRAL.validate_parameter({**parameter, "body": {**parameter["body"], "rotation_order": 13}})
         with tempfile.TemporaryDirectory() as root:
             worker = WORKER.Worker(root, "free-exploration")
-            with patch.object(REP, "dihedral", side_effect=AssertionError("construction during proposal")):
+            with patch.object(REP, "group_representation", side_effect=AssertionError("construction during proposal")):
                 records = worker.dispatch("finite-symmetry.propose", {
                     "family": "dihedral-representation", "slots": 10})["candidates"]
             self.assertEqual([r["point_ordinal"] for r in records], list(range(1, 11)))
@@ -731,6 +734,52 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(len(ledger["errors"]), len(requests))
                 self.assertFalse((Path(root) / "candidates").exists())
 
+    def test_interrupted_proposal_batches_keep_completed_slots(self):
+        from autotqft.search.deligne_test import _z2
+        from autotqft.search.representation import DIHEDRAL
+        from autotqft.search.programs import retained as RETAINED
+        from autotqft.search.programs.stacking import verbs as STACKING
+        from autotqft.search import candidate as CANDIDATE
+
+        parent = {"result_id": "parent", "spec": _z2(), "rational_only": True}
+        for program in ("finite-symmetry", "stacking"):
+            for refused in (False, True):
+                with self.subTest(program=program, refused=refused), tempfile.TemporaryDirectory() as root:
+                    worker = WORKER.Worker(root, program)
+                    if program == "finite-symmetry":
+                        owner, name = DIHEDRAL, "build_parameter"
+                        request = {"family": "dihedral-representation", "slots": 2, "point_ordinals": [1, 2]}
+                    else:
+                        owner, name = STACKING, "_product_parameter"
+                        request = {"slots": 2, "pairs": [["parent", "parent"]] * 2}
+                    original = getattr(owner, name)
+                    calls = []
+
+                    def construct(*args, **kwargs):
+                        calls.append(None)
+                        if len(calls) == 2:
+                            raise KeyboardInterrupt("controlled later-slot interruption")
+                        if refused:
+                            raise ValueError("controlled off-domain first input")
+                        return original(*args, **kwargs)
+
+                    with patch.object(owner, name, side_effect=construct), \
+                            patch.object(RETAINED, "retained_roots", return_value=[parent]):
+                        with self.assertRaises(KeyboardInterrupt):
+                            worker.dispatch(program + ".propose", request)
+                    path = Path(root) / "worker/ledger.json"
+                    saved = json.loads(path.read_text()) if path.exists() else {}
+                    self.assertEqual(len(saved.get("candidates", [])), 1)
+                    row = saved["candidates"][0]
+                    self.assertEqual(row["outcome"], "malformed_or_off_stratum" if refused else "proposed")
+                    self.assertEqual(saved["validations"], [])
+                    if refused:
+                        self.assertNotIn("artifact", row)
+                    else:
+                        envelope = json.loads((Path(root) / row["artifact"]).read_text())
+                        checked, _, _ = CANDIDATE.load_parameter_candidate(envelope, root=Path(root) / "candidates")
+                        self.assertEqual(checked["candidate_record_id"], row["candidate_record_id"])
+
     def test_stacking_admits_exact_algebraic_factors_without_validation_authority(self):
         from autotqft.search.pointed_quadratic import V4
         from autotqft.search.programs import retained as RETAINED
@@ -741,6 +790,7 @@ class DshWorkerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root, \
                 patch.object(RETAINED, "retained_roots", return_value=[row]) as retained:
             worker = WORKER.Worker(root, "stacking")
+            self.assertEqual(worker.dispatch("stacking.describe", {})["output_profile"], "complete-N/F-or-N/F/R")
             candidate = worker.dispatch("stacking.propose", {"slots": 1})["candidates"][0]
             self.assertEqual(candidate["outcome"], "proposed")
             retained.assert_called_with(worker, result_ids=None, unavailable=[], include_representation=False)
@@ -787,7 +837,8 @@ class DshWorkerTest(unittest.TestCase):
             while start is not None:
                 page = worker.dispatch("stacking.list_subcategories", {
                     "parent_id": row["result_id"], "start_ordinal": start, "limit": 2})
-                self.assertEqual(page["total_subcategory_count"], 5)
+                self.assertEqual(page["total_subcategory_count"], None if page["next_ordinal"] else 5)
+                self.assertEqual(page["enumeration_order"], "lectic_parent_basis")
                 self.assertFalse(page["complete_list"])
                 self.assertEqual(page["returned_count"], len(page["subcategories"]))
                 all_rows.extend(page["subcategories"])
@@ -830,6 +881,7 @@ class DshWorkerTest(unittest.TestCase):
     def test_stacking_direct_product_subcategory_keeps_each_selection_and_failure(self):
         from autotqft.evidence import exact_json as CI
         from autotqft.search import deligne as STACKED
+        from autotqft.search.presented import BRAIDED
         from autotqft.search.deligne_test import _z2
         from autotqft.search.programs import retained as RETAINED
         from autotqft.backends import algebraic_products as PRODUCTS
@@ -841,11 +893,12 @@ class DshWorkerTest(unittest.TestCase):
                       dict(valid, simple_pairs=[["x", "x"]]), dict(valid, left_id="unknown")]
         with tempfile.TemporaryDirectory() as root, \
                 patch.object(RETAINED, "retained_roots", return_value=rows) as retained, \
-                patch.object(PRODUCTS, "multiply", side_effect=AssertionError("proposal constructed F/R")):
+                patch.object(PRODUCTS, "multiply", wraps=PRODUCTS.multiply) as arithmetic:
             worker = WORKER.Worker(root, "stacking")
             out = worker.dispatch("stacking.propose", {"slots": len(selections), "product_subcategories": selections})
             self.assertEqual([r["outcome"] for r in out["candidates"]],
                              ["proposed"] * 2 + ["malformed_or_off_stratum"] * 5)
+            self.assertEqual(arithmetic.call_count, 2)
             retained.assert_called_with(worker, result_ids={"left", "right", "unknown"},
                                         unavailable=[], include_representation=False)
             self.assertEqual(len(worker.ledger["candidates"]), len(selections))
@@ -856,8 +909,10 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(row["product_subcategory"], choice)
                 self.assertEqual(row["producer_kind"], "untrusted_worker")
             parameter = CI.loads_exact_json((Path(root)/"candidates/0001-parameter.json").read_text())
-            self.assertEqual(parameter, STACKED.build_parameter("left", rows[0]["spec"], "right", rows[1]["spec"],
-                                                               simple_pairs=valid["simple_pairs"]))
+            self.assertEqual(parameter, BRAIDED.build_parameter(
+                {"method_id": "deterministic-deligne-product@v1", "origin": "deterministic-construction"},
+                valid, STACKED.product_spec(rows[0]["spec"], rows[1]["spec"], simple_pairs=valid["simple_pairs"])))
+            self.assertTrue(all(row["proposal_cost"]["wall_seconds"] > 0 for row in out["candidates"]))
             for extra in ({"pairs": []}, {"subcategories": []}):
                 with self.assertRaises(WORKER.WorkerRefused):
                     worker.dispatch("stacking.propose", {"slots": 1, "product_subcategories": [valid], **extra})
@@ -878,23 +933,15 @@ class DshWorkerTest(unittest.TestCase):
                     OSError("process unavailable"), MemoryError("resource unavailable"))
         for failure in failures:
             with self.subTest(failure=type(failure).__name__), tempfile.TemporaryDirectory() as root, \
-                    patch.object(RETAINED, "retained_roots", return_value=[row]):
+                    patch.object(RETAINED, "retained_roots", return_value=[row]), \
+                    patch.object(PRODUCTS, "_native_products", side_effect=failure):
                 worker = WORKER.Worker(root, "stacking")
                 candidate = worker.dispatch("stacking.propose", {"slots": 1})["candidates"][0]
-                params = {"candidate_record_id": candidate["candidate_record_id"]}
-                with patch.object(WORKER, "Worker", return_value=worker), \
-                        patch.object(PRODUCTS, "_native_products", side_effect=failure):
-                    replies = _serve(root, "stacking", [
-                        {"id": 4, "method": "ledger", "params": {}},
-                        {"id": 2, "method": "stacking.validate", "params": params},
-                        {"id": 3, "method": "ledger", "params": {}},
-                        {"id": 9, "method": "shutdown", "params": {}}])
-                self.assertEqual(replies[2]["result"]["outcome"], "unresolved")
-                self.assertEqual(replies[2]["result"]["stage_reached"], "completion")
-                self.assertFalse(replies[2]["result"]["verification_proved"])
-                self.assertEqual(replies[4]["result"]["candidates"][0]["outcome"], "proposed")
-                self.assertEqual(replies[3]["result"]["candidates"][0]["outcome"], "unresolved")
-                self.assertEqual(replies[2]["result"]["identity"], {"status": "not_computed"})
+                self.assertEqual(candidate["outcome"], "unresolved")
+                self.assertNotIn("candidate_record_id", candidate)
+                self.assertGreater(candidate["proposal_cost"]["wall_seconds"], 0)
+                self.assertEqual(worker.ledger["validations"], [])
+                self.assertFalse(list((Path(root) / "candidates").iterdir()))
                 self.assertFalse(list(Path(root).rglob("RESULT.json")))
 
     def test_selected_retained_reads_do_not_grant_header_authority(self):
@@ -918,11 +965,60 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual([row["result_id"] for row in selected], ["wanted"])
                 reader.assert_called_once_with(Path(root) / "validations" / "wanted")
                 inspected["result"]["result_id"] = "different-checked-result"
-                self.assertEqual(RETAINED.retained_roots(worker, result_ids={"wanted"}), [])
+                self.assertEqual(list(RETAINED.retained_roots(worker, result_ids={"wanted"})), [])
             with patch.object(RETAINED.BRIDGE, "inspect_retained_result", side_effect=ValueError("corrupt selected proof")):
-                self.assertEqual(RETAINED.retained_roots(worker, result_ids={"wanted"}), [])
+                self.assertEqual(list(RETAINED.retained_roots(worker, result_ids={"wanted"})), [])
             with patch.object(RETAINED.BRIDGE, "inspect_retained_result", side_effect=AssertionError("unrequested proof read")):
-                self.assertEqual(RETAINED.retained_roots(worker, result_ids={"absent"}), [])
+                self.assertEqual(list(RETAINED.retained_roots(worker, result_ids={"absent"})), [])
+
+    def test_method_inputs_include_recorded_construction_without_changing_proof_inputs(self):
+        from autotqft.evidence import exact_json as CI
+        from autotqft.search.programs import retained as RETAINED
+        from autotqft.search.programs.method_development import kit, verbs
+        spec = kit.presentation(["1"], "1", [["1", "1", "1", 1]], {}, {}, indexing="multiplicity@v2")
+        basis = {"simple_modules": [{"label": "1", "vector_space_dimension": 1}],
+                 "fusion_basis": {"channels": []}}
+        inspected = {"result": {"result_id": "parent", "body": {}},
+            "complete_presentation_reference": {"artifact_schema": "complete-exact-nfr-presentation@v1"},
+            "complete_spec_raw": CI.canonical_bytes(spec), "proof_inputs": {},
+            "construction_data": {"construction": {"body": {"representation_data": basis}}}}
+        # Mock only the proof reader: these exercise data routing, not a
+        # scientific assertion about the intentionally incomplete basis.
+        with tempfile.TemporaryDirectory() as root, \
+                patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}), \
+                patch.object(RETAINED.BRIDGE, "inspect_retained_result", return_value=inspected):
+            worker = WORKER.Worker(root, "method-development")
+            member = Path(root) / "validations" / "parent"
+            member.mkdir(parents=True)
+            (member / "RESULT.json").write_text('{"result_id":"parent"}')
+            original = copy.deepcopy(inspected)
+            selected = lambda: json.loads(verbs._input_files(worker, {"parent.json": "parent"})["parent.json"])
+            self.assertEqual(selected(), {"spec": spec, "splitting_basis": basis})
+            self.assertEqual(inspected, original)  # Do not rewrite the old proof's input selection.
+            plain, = RETAINED.retained_roots(worker)
+            self.assertNotIn("mathematical_inputs", plain)
+            # Explicit prior inputs retain precedence, even a basis that was
+            # inapplicable and therefore not a positive coherence certificate.
+            for supplied in ({"splitting_basis": {}}, {"near_group_source": {"untrusted": True}}):
+                inspected["proof_inputs"] = supplied
+                with patch.object(RETAINED.BRIDGE, "construction_splitting_basis",
+                                  side_effect=AssertionError("selected input was replaced")):
+                    self.assertEqual(selected(), {"spec": spec, **supplied})
+            inspected["proof_inputs"] = {}
+            body = inspected["construction_data"]["construction"]["body"]
+            projective = {**basis, "graded_associator": {"untrusted": True}}
+            body["splitting_basis"] = projective
+            self.assertEqual(selected(), {"spec": spec, "splitting_basis": projective})
+            body.clear()
+            self.assertEqual(selected(), {"spec": spec})  # No constructor call or guessed basis.
+            inspected["proof_inputs"] = {"coefficient_coordinates": {"values": []}}
+            body["representation_data"] = basis
+            self.assertEqual(selected(), {"spec": spec, "splitting_basis": basis,
+                                         "coefficient_coordinates": {"values": []}})
+            scalar = dict(spec, indexing="scalar@v1")
+            inspected["complete_spec_raw"] = CI.canonical_bytes(scalar)
+            inspected["proof_inputs"] = {}
+            self.assertEqual(selected(), {"spec": scalar})
 
     def test_retained_inventory_reopens_each_observation_and_uses_inspected_bytes(self):
         from autotqft.evidence import exact_json as CI
@@ -950,8 +1046,8 @@ class DshWorkerTest(unittest.TestCase):
                 with patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}), \
                         patch.object(RETAINED.BRIDGE, "inspect_retained_result",
                                      side_effect=outcomes) as inspector:
-                    first = RETAINED.retained_roots(worker)
-                    second = RETAINED.retained_roots(worker)
+                    first = list(RETAINED.retained_roots(worker))
+                    second = list(RETAINED.retained_roots(worker))
                 self.assertEqual(inspector.call_count, 2)
                 good, bad = (first, second) if initially_valid else (second, first)
                 self.assertEqual(bad, [])
@@ -959,6 +1055,95 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(good[0]["result_id"], "inspected-result")
                 self.assertEqual(good[0]["rank"], 4)
                 self.assertEqual(good[0]["spec"], spec)
+
+    def test_retained_listing_does_not_accumulate_complete_presentations(self):
+        import weakref
+        from types import SimpleNamespace
+        from autotqft.evidence import exact_json as CI
+        from autotqft.search.deligne_test import _z2
+        from autotqft.search.programs import retained as RETAINED
+
+        class Presentation(dict):
+            pass
+
+        # Exercise the actual reader/listing flow with routing-only proof mocks.
+        # Liveness, not a tiny fixture's RSS, detects whole-pool accumulation.
+        raw = CI.canonical_bytes(_z2())
+        loads = json.loads
+        for structure in (False, True):
+            references, peaks = [], []
+
+            def decode(value):
+                decoded = loads(value)
+                if isinstance(decoded, dict) and decoded.get("schema") == "spec@v3":
+                    decoded = Presentation(decoded)
+                    references.append(weakref.ref(decoded))
+                    peaks.append(sum(ref() is not None for ref in references))
+                return decoded
+
+            def inspect(path):
+                number = int(path.name)
+                return {"result": {"result_id": "result-%02d" % number, "body": {
+                            "braided_category_identity": {"id": "identity-%d" % (number % 3), "domain": "control"}}},
+                        "complete_spec_raw": raw,
+                        "complete_presentation_reference": {"artifact_schema": "complete-exact-nfr-presentation@v1"}}
+
+            with self.subTest(structure=structure), tempfile.TemporaryDirectory() as root:
+                worker = WORKER.Worker(root, "stacking")
+                members = [Path(root) / str(i) for i in range(12)]
+                for member in members:
+                    member.mkdir()
+                    (member / "RESULT.json").write_text("{}", encoding="utf-8")
+                with patch.object(RETAINED, "_roots", return_value=iter(members)), \
+                        patch.object(RETAINED.BRIDGE, "inspect_retained_result", side_effect=inspect) as reader, \
+                        patch.object(RETAINED, "json", SimpleNamespace(loads=decode)):
+                    listed = worker.dispatch("stacking.list_retained", {"include_structure": structure})
+                self.assertEqual(reader.call_count, len(members))
+                self.assertEqual(listed["unavailable_inputs"], [])
+                self.assertEqual([row["result_id"] for row in listed["retained"]],
+                                 ["result-%02d" % i for i in sorted(range(12), key=lambda n: (n % 3, n))])
+                self.assertTrue(all(("structure" in row) == structure for row in listed["retained"]))
+                self.assertLessEqual(max(peaks), 2)
+                self.assertFalse(any(ref() is not None for ref in references))
+
+    def test_deterministic_pairs_retain_only_the_selected_prefix(self):
+        import weakref
+        from itertools import combinations_with_replacement, islice
+        from autotqft.search.deligne_test import _z2
+        from autotqft.search.programs import retained as RETAINED
+
+        class Presentation(dict):
+            pass
+
+        # Include unsorted identities, a repeated source occurrence and a
+        # nonbraided parent; compare with the original complete-pool ordering.
+        for size, slots in ((2, 3), (8, 1), (8, 3), (8, 9)):
+            references, peaks = [], []
+            identifiers = ["finite-symmetry-verified-category-sha256-%064x" % i for i in range(size)]
+            order = list(reversed(range(size))) + [1]
+            expected = sorted(identifiers, key=lambda key: ("identity-%d" % (identifiers.index(key) % 3), key))
+
+            def roots(*args, **kwargs):
+                for number in order:
+                    spec = Presentation(_z2())
+                    references.append(weakref.ref(spec))
+                    peaks.append(sum(ref() is not None for ref in references))
+                    yield {"result_id": identifiers[number], "identity_id": "identity-%d" % (number % 3),
+                           "spec": spec, "categorical_profile": "braided-fusion-category-validity@v1"}
+                yield {"result_id": "nf-only", "spec": _z2(), "categorical_profile": "fusion-category-validity@v1"}
+                kwargs["unavailable"].append({"input_ordinal": len(order) + 2, "error_type": "ValueError"})
+
+            with self.subTest(size=size, slots=slots), tempfile.TemporaryDirectory() as root, \
+                    patch.object(RETAINED, "retained_roots", side_effect=roots):
+                worker = WORKER.Worker(root, "stacking")
+                result = worker.dispatch("stacking.propose", {"slots": slots})
+                self.assertEqual([row["pair"] for row in result["candidates"]],
+                                 list(map(list, islice(combinations_with_replacement(expected, 2), slots))))
+                self.assertTrue(all(row["outcome"] == "proposed" for row in result["candidates"]))
+                self.assertEqual(len(result["unavailable_inputs"]), 1)
+                self.assertEqual(len(references), len(order))
+                self.assertLessEqual(max(peaks), min(size, slots) + 2)
+                self.assertFalse(any(ref() is not None for ref in references))
 
     def test_retained_matrix_roots_survive_unavailable_braiding_diagnostics(self):
         from autotqft.completion import contract as CONTRACT
@@ -1009,7 +1194,7 @@ class DshWorkerTest(unittest.TestCase):
                     pages = [worker.dispatch("stacking.list_subcategories", {
                         "parent_id": row["result_id"], "start_ordinal": start, "limit": 1}) for start in (1, 2)]
                     self.assertEqual([page["next_ordinal"] for page in pages], [2, None])
-                    self.assertTrue(all(page["total_subcategory_count"] == 2 for page in pages))
+                    self.assertEqual([page["total_subcategory_count"] for page in pages], [None, 2])
                     self.assertTrue(all(page["returned_count"] == 1 and not page["complete_list"] for page in pages))
                     self.assertEqual([page["subcategories"][0]["simple_labels"] for page in pages],
                                      [[spec["unit"]], spec["labels"]])
@@ -1116,7 +1301,7 @@ class DshWorkerTest(unittest.TestCase):
                     self.assertEqual(len(partition["classes"]), 1)
                     with patch.object(WORKER, "Worker", return_value=worker):
                         reply = _serve(root, "stacking", [{"id": 1, "method": "stacking.compare_matrix", "params": {
-                            "candidate_record_ids": ids, "categorical_profile": partition["categorical_profile"],
+                            "presentation_ids": ids, "categorical_profile": partition["categorical_profile"],
                             "seconds": 5}}, {"id": 2, "method": "shutdown", "params": {}}])[1]
                     self.assertNotIn("error", reply, reply)
                     same = reply["result"]
@@ -1129,13 +1314,13 @@ class DshWorkerTest(unittest.TestCase):
             path = next(p for p in original if p.name.endswith(".bin"))
             path.write_bytes(b"damaged test-only evidence")
             failures = []
-            self.assertEqual(RETAINED.retained_roots(worker, result_ids={parents[0][1]}, unavailable=failures), [])
+            self.assertEqual(list(RETAINED.retained_roots(worker, result_ids={parents[0][1]}, unavailable=failures)), [])
             self.assertEqual(len(failures), 1)
             path.write_bytes(original[path])
-            self.assertEqual(len(RETAINED.retained_roots(worker, result_ids={parents[0][1]})), 1)
+            self.assertEqual(len(list(RETAINED.retained_roots(worker, result_ids={parents[0][1]}))), 1)
 
 
-    def test_complete_matrix_products_use_the_existing_presented_proof_consumer(self):
+    def test_complete_products_share_the_presented_proof_consumer(self):
         from autotqft.completion import representations as REP, contract as CONTRACT
         from autotqft.evidence import exact_json as CI
         from autotqft.verification import closed_object as CLOSED
@@ -1151,7 +1336,8 @@ class DshWorkerTest(unittest.TestCase):
             proofs.mkdir()
             identifiers, original = {}, {}
             for name, spec, braided in (("nf", dict(source, R={}), False),
-                                        ("nfr", source, True), ("z2", _z2(), True)):
+                                        ("nfr", source, True), ("z2", _z2(), True),
+                                        ("z2nf", dict(_z2(), R={}), False), ("semion", _z2(semion=True), True)):
                 raw = CI.canonical_bytes(spec)
                 subject = CONTRACT.artifact_reference(raw,
                     "complete-exact-nfr-presentation@v1" if braided else "complete-exact-nf-presentation@v1")
@@ -1165,20 +1351,26 @@ class DshWorkerTest(unittest.TestCase):
             pairs = [[identifiers[name], identifiers["z2"]] for name in ("nf", "nfr", "nfr")]
             candidates = worker.dispatch("stacking.propose", {"slots": 3, "pairs": pairs})["candidates"]
             self.assertEqual([row["outcome"] for row in candidates], ["proposed"] * 3)
-            candidates += worker.dispatch("stacking.propose", {"slots": 1, "product_subcategories": [{
-                "left_id": identifiers["nf"], "right_id": identifiers["z2"],
-                "simple_pairs": [[a, _z2()["unit"]] for a in source["labels"]]}]})["candidates"]
-            self.assertEqual(candidates[-1]["outcome"], "proposed")
+            candidates += worker.dispatch("stacking.propose", {"slots": 2, "product_subcategories": [{
+                "left_id": identifiers[name], "right_id": identifiers["z2"],
+                "simple_pairs": [[a, _z2()["unit"]] for a in source["labels"]]}
+                for name in ("nf", "nfr")]})["candidates"]
+            self.assertTrue(all(row["outcome"] == "proposed" for row in candidates[-2:]))
+            candidates += worker.dispatch("stacking.propose", {"slots": 2, "pairs": [
+                [identifiers[name], identifiers["semion"]] for name in ("z2", "z2nf")]})["candidates"]
             self.assertTrue(all(row["proposal_cost"]["wall_seconds"] > 0 for row in candidates))
             parameters = [CI.loads_canonical_document((Path(root) / "candidates" /
                 (f"{row['ordinal']:04d}-parameter.json")).read_bytes()) for row in candidates]
-            for parameter, braided, rank in zip(parameters, (False, True, True, False), (8, 8, 8, 4)):
+            for parameter, braided, rank, multiplicity in zip(parameters,
+                    (False, True, True, False, True, True, False),
+                    (8, 8, 8, 4, 4, 4, 4), (2, 2, 2, 2, 2, 1, 1)):
                 constructor = PRESENTED.BRAIDED if braided else PRESENTED.FUSION
                 self.assertEqual(parameter["schema"], constructor.PARAMETER_SCHEMA)
                 self.assertEqual(parameter["body"]["method"]["origin"], "deterministic-construction")
-                self.assertEqual(parameter["body"]["spec"]["indexing"], "multiplicity@v2")
+                self.assertEqual(parameter["body"]["spec"]["indexing"],
+                                 "multiplicity@v2" if multiplicity == 2 else "scalar@v1")
                 self.assertEqual(len(parameter["body"]["spec"]["labels"]), rank)
-                self.assertEqual(max(row[3] for row in parameter["body"]["spec"]["N"]), 2)
+                self.assertEqual(max(row[3] for row in parameter["body"]["spec"]["N"]), multiplicity)
                 self.assertEqual(bool(parameter["body"]["spec"]["R"]), braided)
             with patch.object(WORKER, "Worker", return_value=worker), \
                     patch.object(DELIGNE, "product_spec", side_effect=AssertionError("validation reconstructed proposal")):
@@ -1189,7 +1381,8 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertNotIn("error", replies[i], replies[i])
                 result = replies[i]["result"]
                 self.assertTrue(result["verification_proved"], result)
-                self.assertEqual(result["identity"]["status"], "not_computed")
+                if parameter["body"]["spec"]["indexing"] == "multiplicity@v2" or not parameter["body"]["spec"]["R"]:
+                    self.assertEqual(result["identity"]["status"], "not_computed")
                 exported = export_category_input(Path(root) / result["complete_verification_root"])
                 self.assertEqual(exported["complete_presentation"], parameter["body"]["spec"])
             with patch("subprocess.Popen", side_effect=AssertionError("read started a process")), \
@@ -1197,7 +1390,7 @@ class DshWorkerTest(unittest.TestCase):
                     patch.object(PRESENTED.BRAIDED, "construct", side_effect=AssertionError("read constructed proposal")), \
                     patch.object(PRESENTED.FUSION, "construct", side_effect=AssertionError("read constructed proposal")):
                 receiving = HANDOFF.inspect_category_run(root)
-                self.assertEqual(receiving["complete_category_input_ordinals"], [1, 2, 3, 4])
+                self.assertEqual(receiving["complete_category_input_ordinals"], [1, 2, 3, 4, 5, 6, 7])
                 ids = [row["candidate_record_id"] for row in candidates[1:3]]
                 partition = VALIDATE.read_matrix_partition(root, ids, "braided_fusion_category")
                 self.assertEqual(partition["status"], "COMPLETE")
@@ -1276,7 +1469,7 @@ class DshWorkerTest(unittest.TestCase):
             for failure in (AssertionError("unexpected internal error"), MemoryError("resource failure")):
                 with patch.object(RETAINED.BRIDGE, "inspect_retained_result", side_effect=failure):
                     with self.assertRaises(type(failure)):
-                        RETAINED.retained_roots(worker)
+                        list(RETAINED.retained_roots(worker))
 
     def test_unknown_program_refuses_before_any_verb(self):
         with tempfile.TemporaryDirectory() as root:
@@ -1402,11 +1595,15 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertNotIn("retained_root_reference", current)
                 raise MemoryError("retry resource control")
 
-            for owner, function, proved in ((BRIDGE, "run_real", False),
-                                             (BRIDGE.IDENTITY, "_run_kernel", True)):
+            for owner, function, stage, proved in (
+                    (BRIDGE, "_resolve", "completion", False),
+                    (BRIDGE, "_production_verify", "verification", False),
+                    (BRIDGE.IDENTITY, "_run_kernel", "identity", True),
+                    (BRIDGE, "_document", "retention", True)):
                 with patch.object(owner, function, side_effect=fail):
                     result = worker.dispatch("finite-symmetry.validate", request)
                 self.assertEqual((result["outcome"], "MemoryError" in result["reason"]), ("unresolved", True))
+                self.assertEqual(result["stage_reached"], stage)
                 self.assertEqual(result["verification_proved"], proved)
                 self.assertEqual(result["identity"], {"status": "not_computed"})
                 self.assertIsNone(result["retained_root_reference"])
@@ -1435,10 +1632,58 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(category_input.export_category_input(worker.run_root / last["retained_root"])["complete_presentation"],
                              json.loads(original["SPEC.json"]))
             self.assertEqual([row["outcome"] for row in worker.ledger["validations"]],
-                             [category_handoff.POSITIVE, "unresolved", "unresolved", category_handoff.POSITIVE])
+                             [category_handoff.POSITIVE, *(["unresolved"] * 4), category_handoff.POSITIVE])
             self.assertTrue(all(row["seconds"] >= 0 and row["cpu_seconds"] >= 0 and
                                 row["verifier_cpu_seconds"] >= 0 for row in worker.ledger["validations"]))
             self.assertEqual({p.name: p.read_bytes() for p in original_root.iterdir()}, original)
+
+    def test_identity_budget_is_checked_before_validation_accounting(self):
+        from autotqft.evidence import finite_symmetry as BRIDGE
+        from autotqft.identity import complete_scalar as IDENTITY
+
+        for program in ("symmetry", "finite-symmetry"):
+            with self.subTest(program=program), tempfile.TemporaryDirectory() as root:
+                worker = WORKER.Worker(root, program)
+                row = worker.dispatch(program + ".propose", {
+                    "slots": 1, "point_ordinals": [1]})["candidates"][0]
+                params = {"candidate_record_id": row["candidate_record_id"]}
+                worker.checkpoint()
+                ledger_path = Path(root) / "worker/ledger.json"
+                before = copy.deepcopy(worker.ledger)
+                original = ledger_path.read_bytes()
+                for value in ("NaN", "nan", "Infinity", "-inf", "1e999", "0", "-1", "bad"):
+                    with self.subTest(value=value), patch.dict(os.environ, {
+                            "AUTOTQFT_IDENTITY_WALL_SECONDS": value}), \
+                            patch.object(IDENTITY, "wall_budget_seconds",
+                                         wraps=IDENTITY.wall_budget_seconds) as budget, \
+                            patch.object(BRIDGE, "run_real") as backend:
+                        with self.assertRaises(WORKER.WorkerRefused) as caught:
+                            worker.dispatch(program + ".validate", params)
+                        self.assertEqual(caught.exception.cls, "invalid_request")
+                        budget.assert_called_once()
+                        backend.assert_not_called()
+                    self.assertEqual(worker.ledger, before)
+                    self.assertEqual(ledger_path.read_bytes(), original)
+                    self.assertFalse((Path(root) / "validations").exists())
+                    self.assertFalse((Path(root) / "verification").exists())
+
+                # A repaired setting uses the same candidate and starts at the
+                # first ordinal; no poisoned row or manual ledger repair remains.
+                for value, expected in (("", None), ("  ", None), ("0.25", 0.25), ("1e2", 100.0)):
+                    with self.subTest(value=value), patch.dict(os.environ, {
+                            "AUTOTQFT_IDENTITY_WALL_SECONDS": value}), \
+                            patch.object(BRIDGE, "run_real", side_effect=RuntimeError(
+                                "diagnostic stop before scientific computation")) as backend:
+                        result = worker.dispatch(program + ".validate", params)
+                        backend.assert_called_once()
+                    self.assertEqual(result["outcome"], "unresolved")
+                    self.assertFalse(result["verification_proved"])
+                    self.assertEqual(result["identity_wall_budget_seconds"], expected)
+                    worker.checkpoint()
+                    self.assertEqual(json.loads(ledger_path.read_bytes())["validations"],
+                                     worker.ledger["validations"])
+                    json.dumps(worker.ledger, allow_nan=False)
+                self.assertEqual([r["ordinal"] for r in worker.ledger["validations"]], [1, 2, 3, 4])
 
     def test_validation_outcome_classes_follow_the_exception_chain(self):
         from autotqft.search.programs import validate as VALIDATE
@@ -1490,7 +1735,7 @@ class DshWorkerTest(unittest.TestCase):
             self.fail("negative or unbound receipt was accepted")
 
         cases = [
-            (chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected("family is unsupported")), "unsupported"),
+            (chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected("family is unsupported")), "unresolved"),
             (chained(rejected(), IDENTITY.CompleteScalarIdentityUnavailable("the exact survivor identity process did not close; no identity follows")), "unresolved"),
             (chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected("presentation was not exactly proved (receipt outcome UNRESOLVED)")), "unresolved"),
             (receipt_failure("DISPROVED"), "verifier_rejection"),
@@ -1516,20 +1761,101 @@ class DshWorkerTest(unittest.TestCase):
                             {"solver_invoked": True}, {"unknown_coordinates_selected": True}):
                 cases.append((receipt_failure(outcome, changed=changed), "unresolved"))
         cases.extend((receipt_failure(outcome), "unresolved")
-                     for outcome in ("UNRESOLVED", "IMPLEMENTATION_FAILURE", "INPUT_INCOMPLETE", "UNSUPPORTED"))
+                     for outcome in ("UNRESOLVED", "IMPLEMENTATION_FAILURE", "INPUT_INCOMPLETE"))
+        cases.append((receipt_failure("UNSUPPORTED"), "unsupported"))
+        # Only the owning type/receipt selects a classification. Diagnostics
+        # may contain outcome words or misleading stage names without changing it.
+        for message in ("outside the covered domain", "is unsupported", "UNRESOLVED",
+                        "DISPROVED", "candidate parameter publication reopen"):
+            cases.extend((
+                (chained(rejected(), ConstructionUnsupported(message)), "unsupported"),
+                (chained(rejected(), ParameterRejected(message)), "verifier_rejection"),
+                (chained(rejected(), RuntimeError(message)), "unresolved"),
+                (chained(rejected(), ValueError(message)), "unresolved"),
+                (chained(rejected(), type("ConstructionUnsupported", (ValueError,), {})(message)), "unresolved"),
+            ))
+            for outcome, expected in (("DISPROVED", "verifier_rejection"),
+                                      ("UNSUPPORTED", "unsupported"), ("UNRESOLVED", "unresolved")):
+                failure = receipt_failure(outcome)
+                failure.__cause__.args = (message,)
+                cases.append((failure, expected))
         for exc, expected in cases:
             outcome, reason = VALIDATE.classify(exc)
             self.assertEqual(outcome, expected, reason)
             self.assertNotIn("Traceback", reason)
         self.assertEqual(VALIDATE.stage_of(cases[1][0]), "identity")
         self.assertEqual(VALIDATE.stage_of(cases[3][0]), "verification")
-        self.assertEqual(VALIDATE.stage_of(chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected("finite-symmetry result root is unavailable"))), "retention")
+        self.assertEqual(VALIDATE.stage_of(chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected("finite-symmetry result root is unavailable"))), "verification")
         # A result-schema error may mention a proposal/parameter. The actual
         # owning stage wins over wording and does not change the nonresult.
         failure = chained(rejected(), ValueError("candidate parameter schema"))
         failure.stage_reached = "retention"
         self.assertEqual(VALIDATE.stage_of(failure), "retention")
         self.assertEqual(VALIDATE.classify(failure)[0], "unresolved")
+        for stage in ("completion", "verification", "identity", "retention"):
+            for message in ("candidate parameter", "publication reopen", "identity", "UNSUPPORTED"):
+                failure = chained(rejected(), ValueError(message))
+                failure.stage_reached = stage
+                self.assertEqual(VALIDATE.stage_of(failure), stage)
+        for error, stage in ((ConstructionUnsupported("publication"), "completion"),
+                             (ParameterRejected("reopen"), "completion"),
+                             (CLOSED.ClosedObjectRejected("candidate"), "verification"),
+                             (IDENTITY.CompleteScalarIdentityUnavailable("candidate"), "identity")):
+            self.assertEqual(VALIDATE.stage_of(chained(rejected(), error)), stage)
+
+    def test_validation_cause_depth_preserves_nonresults_and_stage(self):
+        from autotqft.search.programs import validate as VALIDATE
+        from autotqft.search.candidate import ParameterRejected
+        from autotqft.evidence import finite_symmetry as BRIDGE
+
+        def wrapped(error, link="__cause__"):
+            for _ in range(16):
+                outer = ValueError("intermediate adapter")
+                setattr(outer, link, error)
+                error = outer
+            return error
+
+        for link in ("__cause__", "__context__"):
+            for failure, outcome in ((OSError("backend unavailable"), "unresolved"),
+                                     (MemoryError("backend exhausted"), "unresolved"),
+                                     (ConstructionUnsupported("outside construction domain"), "unsupported")):
+                with self.subTest(link=link, failure=type(failure).__name__):
+                    outer = ParameterRejected("outer parameter diagnostic")
+                    setattr(outer, link, wrapped(failure, link))
+                    self.assertEqual(VALIDATE.classify(outer)[0], outcome)
+            self.assertEqual(VALIDATE.classify(wrapped(
+                ParameterRejected("invalid parameter"), link))[0], "verifier_rejection")
+
+        for stage in ("completion", "verification", "identity", "retention"):
+            owner = BRIDGE.FiniteSymmetryVerifiedCategoryRejected("stage diagnostic")
+            owner.stage_reached = stage
+            self.assertEqual(VALIDATE.stage_of(wrapped(owner)), stage)
+
+        # A cycle ends by object identity, not by discarding a deep cause.
+        domain = ConstructionUnsupported("unsupported construction")
+        failure = ParameterRejected("outer parameter diagnostic")
+        failure.__cause__ = wrapped(domain)
+        domain.__cause__ = failure
+        self.assertEqual(VALIDATE.classify(failure)[0], "unsupported")
+
+        # Exercise the actual candidate/attempt/ledger consumer, not just the
+        # classifier: an operational failure never produces a negative proof.
+        owner = BRIDGE.FiniteSymmetryVerifiedCategoryRejected("completion unavailable")
+        owner.stage_reached = "completion"
+        owner.__cause__ = OSError("backend unavailable")
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "finite-symmetry")
+            proposal, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
+            with patch.object(BRIDGE, "run_real", side_effect=wrapped(owner)):
+                result = worker.dispatch("finite-symmetry.validate", {
+                    "candidate_record_id": proposal["candidate_record_id"]})
+            self.assertEqual((result["outcome"], result["stage_reached"]), ("unresolved", "completion"))
+            self.assertFalse(result["verification_proved"])
+            self.assertIsNone(result["verification_outcome"])
+            worker.checkpoint()
+            saved = json.loads((Path(root) / "worker/ledger.json").read_bytes())
+            self.assertEqual(saved["validations"], worker.ledger["validations"])
+            self.assertEqual(saved["candidates"][0]["outcome"], "unresolved")
 
     def test_reader_survives_a_nonblocking_stdin_descriptor(self):
         """A backend child that flips the shared stdin to O_NONBLOCK must not end the session."""

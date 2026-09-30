@@ -97,12 +97,12 @@ class BraidedChildUnavailable(RuntimeError):
     """The pinned exact runtime needed by the child checker is unavailable."""
 
 
-def _python_child_kernel(parent_raw, child_raw, python_inputs):
+def _python_child_kernel(python_inputs):
     parent, child = python_inputs
-    # Preserve the native loaded-data join, including explicit zero N
-    # coordinates. The positive parent receipt was checked by this owner.
-    parent_n = {tuple(row[:3]): row[3] for row in CI.loads_exact_json(parent_raw.decode())["N"]}
-    child_n = {tuple(row[:3]): row[3] for row in CI.loads_exact_json(child_raw.decode())["N"]}
+    # The selected input owner already checked all rows and omitted zero N.
+    # Compare coefficient functions, not input row order or sparse encoding.
+    parent_n, child_n = ({(r["a"], r["b"], r["c"]): r["n"]
+                          for r in spec["fusion_coefficients"]} for spec in python_inputs)
     same = (parent["basis_labels"] == child["basis_labels"]
             and parent["unit_label"] == child["unit_label"]
             and parent_n == child_n and parent["f_symbols"] == child["f_symbols"])
@@ -179,7 +179,7 @@ def execute_braided_child_presentation(
         raise BraidedChildUnavailable(
             "the pinned exact braided-child runtime could not be attested") from exc
     runtime_reference, runtime_raw = _runtime_reference(runtime)
-    kernel = _python_child_kernel(parent_raw, child_raw, python_inputs)
+    kernel = _python_child_kernel(python_inputs)
     OBJECT.validate_braided_child_kernel(kernel)
     return OBJECT.BraidedChildExecution.from_validated_kernel(
         parent_execution, parent_state, (child_reference, child_raw), kernel,

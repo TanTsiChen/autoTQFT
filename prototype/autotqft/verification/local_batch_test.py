@@ -525,25 +525,6 @@ catch error
 end
 @assert threw[]
 @assert calls[] == 1
-labels=["1","x"]
-coefficients=Dict(("1","1","1")=>big(1),("1","x","x")=>big(1),
-                  ("x","1","x")=>big(1),("x","x","1")=>big(1))
-loaded=(data=(labels,"1",coefficients,nothing,nothing),)
-certified=Verify._certify_based_ring_domain_loaded(loaded)
-@assert certified.verdict[1]==:PROVED
-saved=certified.domain.key
-@assert saved==Verify._based_ring_domain_key(loaded)
-for row in saved[3]
-    key=row[1:3]
-    haskey(coefficients,key) && @assert row[4] !== coefficients[key]
-end
-coefficients[("x","x","x")]=big(0)
-@assert saved==Verify._based_ring_domain_key(loaded)
-labels[2]="changed"
-@assert saved!=Verify._based_ring_domain_key(loaded)
-labels[2]="x"
-coefficients[("x","x","1")]=big(2)
-@assert saved!=Verify._based_ring_domain_key(loaded)
 '''
     completed = subprocess.run(
         [
@@ -563,14 +544,17 @@ def check_python():
     from autotqft.completion import scalar as COMPLETION
     from autotqft.evidence.scalar_batch_test import category_output
     scalar = OBJECT.SCALAR
-    braided = REP.dihedral(3)
+    braided = REP.group_representation("dihedral", 3)
     fusion = dict(braided, R={})
 
     def item(name, spec, role):
         raw = CI.canonical_bytes(spec)
         return _reference(name, "complete-exact-n%s-presentation@v1" % role, raw), raw
 
-    parents = [item("python-f-" + str(i), fusion, "f") for i in range(2)]
+    n = {tuple(row[:3]): row[3] for row in fusion["N"]}
+    dense_n = [[*key, n.get(key, 0)] for key in product(fusion["labels"], repeat=3)]
+    parents = [item("python-f-" + str(i), spec, "f") for i, spec in enumerate(
+        (fusion, dict(fusion, N=list(reversed(dense_n)))))]
     positive = item("python-r", braided, "fr")
     with patch.object(BATCH.subprocess, "Popen") as launch:
         BATCH._launch_worker(["selected-exact-worker"], environment={})
@@ -621,11 +605,15 @@ def check_python():
         nonunit = next(label for label in braided["labels"] if label != braided["unit"])
         zero["N"].append([braided["unit"], braided["unit"], nonunit, 0])
         children = [positive, item("zero-r", bad, "fr"),
-                    item("changed-f", changed, "fr"), item("explicit-zero-n", zero, "fr")]
+                    item("changed-f", changed, "fr"), item("explicit-zero-n", zero, "fr"),
+                    item("dense-n", dict(braided, N=dense_n), "fr")]
         with patch.object(scalar, "check", side_effect=AssertionError("dependent R repeated C4")):
             verified = BATCH.execute_braided_child_batch(executions[0], children, environment={})
+            sparse_child, = BATCH.execute_braided_child_batch(executions[1], [positive], environment={})
+        assert sparse_child.receipt["body"]["outcome"] == "PROVED"
+        _assert_dependent_evidence(executions[1], sparse_child)
         assert [row.receipt["body"]["outcome"] for row in verified] == [
-            "PROVED", "DISPROVED", "INPUT_INVALID", "INPUT_INVALID"]
+            "PROVED", "DISPROVED", "INPUT_INVALID", "PROVED", "PROVED"]
         for row in verified:
             body = row.receipt["body"]
             assert body["parent_receipt_ids"] == [executions[0].receipt["receipt_id"]]
@@ -1397,28 +1385,37 @@ def check_matrix_child():
     bad_r = dict(spec, R={key: {"rat": [0, 1]} for key in spec["R"]})
     changed_f = copy.deepcopy(spec)
     changed_f["F"][next(key for key, value in spec["F"].items() if value != {"rat": [2, 1]})] = {"rat": [2, 1]}
+    n = {tuple(row[:3]): row[3] for row in spec["N"]}
+    dense_n = [[*key, n.get(key, 0)] for key in product(spec["labels"], repeat=3)]
+    dense_raw = CI.canonical_bytes(dict(spec, R={}, N=list(reversed(dense_n))))
+    dense_parent = _reference("matrix-child-dense-parent", "spec@v3", dense_raw), dense_raw
     items = []
-    for label, document in (("positive", spec), ("zero-r", bad_r), ("changed-f", changed_f)):
+    for label, document in (("positive", spec), ("zero-r", bad_r), ("changed-f", changed_f),
+                            ("dense-n", dict(spec, N=dense_n))):
         raw = CI.canonical_bytes(document)
         items.append((_reference("matrix-child-" + label, "complete-exact-nfr-presentation@v1", raw), raw))
     with BATCH.LocalVerificationCampaignSession() as session:
-        parent, = session.execute_primary_batch([parent_item])
-        assert parent.receipt["body"]["outcome"] == "PROVED"
+        parent, dense_proof = session.execute_primary_batch([parent_item, dense_parent])
+        assert parent.receipt["body"]["outcome"] == dense_proof.receipt["body"]["outcome"] == "PROVED"
+        assert _batch_document(parent)["diagnostics"]["based_ring_evaluation_count"] == 1
         before = {key: parent.artifact_bytes(key) for key in parent.artifact_ids}
         children = session.execute_braided_child_batch(parent, items)
-        assert [row.receipt["body"]["outcome"] for row in children] == ["PROVED", "DISPROVED", "INPUT_INVALID"]
+        assert [row.receipt["body"]["outcome"] for row in children] == ["PROVED", "DISPROVED", "INPUT_INVALID", "PROVED"]
         assert session._request_ordinal == 2
+        sparse_child, = session.execute_braided_child_batch(dense_proof, items[:1])
+        assert sparse_child.receipt["body"]["outcome"] == "PROVED"
         # Public category roots consume a complete primary proof, not a child
         # receipt on its own. Qualify that distinct contract in the same worker.
         primary, = session.execute_primary_batch([items[0]], "braided_fusion_category")
         assert primary.receipt["body"]["outcome"] == "PROVED"
-        assert session._request_ordinal == 3
+        assert session._request_ordinal == 4
+    _assert_dependent_evidence(dense_proof, sparse_child)
     for child in children:
         _assert_dependent_evidence(parent, child)
     diagnostics = _batch_document(children[0])["diagnostics"]
     assert diagnostics["parent_load_count"] == 1
     assert diagnostics["based_ring_evaluation_count"] == diagnostics["fusion_presentation_evaluation_count"] == 0
-    assert diagnostics["braided_presentation_evaluation_count"] == 2
+    assert diagnostics["braided_presentation_evaluation_count"] == 3
     assert all(parent.artifact_bytes(key) == raw for key, raw in before.items())
     from autotqft.realization import category_input, lattice_task
     from autotqft.dshworker import Worker
@@ -1455,7 +1452,7 @@ def check_matrix_child():
              if row["role"] == "double_braiding")["data"]["transparent_simple_objects"] = []
         _rejects(lambda: category_input.check_category_input(forged, exported), ValueError,
                  "forged matrix monodromy in category input")
-    print("MATRIX_DEPENDENT_PASS complete Rep(A4), positive/zero-R/changed-F, exact parent retained; no repeated C1/C4 for children; separate primary public task/worker read PASS", flush=True)
+    print("MATRIX_DEPENDENT_PASS complete Rep(A4), dense/sparse N, positive/zero-R/changed-F, exact parent retained; no repeated C1/C4 for children; separate primary public task/worker read PASS", flush=True)
 
 
 if __name__ == "__main__":

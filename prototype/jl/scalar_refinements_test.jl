@@ -8,6 +8,16 @@ const G = S.GaugeClasses
 const I = S.ScalarIdentity
 const C = I.CanonicalIdentity
 const Q = S.SpecIO.Exact.QQb
+const ScalarIdentity = I
+include(joinpath(@__DIR__, "scalar_identity_test_layouts.jl"))
+const L = ScalarIdentityTestLayouts
+
+function refine(document)
+    document isa AbstractString && (document = S.Verify.load_spec_document(document))
+    layout = L.layout(String.(document["labels"]), String(document["unit"]),
+        [row for row in document["N"] if row[4] > 0])
+    scalar_refinements(document, layout)
+end
 
 ids(groups) = sort!([g["identity"]["id"] for g in groups])
 coordinates(children, labels) = [[S.Verify.Exact.serialize_qqbar(c[l]) for l in labels] for c in children]
@@ -15,7 +25,7 @@ coordinates(children, labels) = [[S.Verify.Exact.serialize_qqbar(c[l]) for l in 
 function compute(directory, name, labels, unit, N, F, R)
     path = joinpath(directory, name * ".json")
     S.SpecIO.emit_spec(labels, unit, N, F, path; rtab=R, ring="refinement-control", cat=name)
-    scalar_refinements(path)
+    refine(path)
 end
 
 @testset "exact residual gauge index" begin
@@ -40,7 +50,7 @@ end
     original_path = joinpath(@__DIR__, "..", "fixtures", "scalar_refinement_z3.artifact.proposal.json")
     original_bytes = read(original_path)
     original = C.loads_exact_json(String(copy(original_bytes)))
-    result = scalar_refinements(original["parent_spec"])
+    result = refine(original["parent_spec"])
     @test result.parents.fusion == original["parent_identities"]["fusion"]["canonical_identity"]
     @test result.parents.braided == original["parent_identities"]["braided"]["canonical_identity"]
     for kind in ("pivotal", "balanced")
@@ -73,7 +83,8 @@ end
 
     parent = S._verified_parent(original["parent_spec"])
     labels, unit, N, F, R = parent.labels, parent.unit, parent.Nd, parent.F, parent.R
-    contexts = I.refinement_identity_context(labels, unit, parent.Nrows, F, R)
+    contexts = I.refinement_identity_context(labels, unit, N, F, R,
+        L.layout(labels, unit, original["parent_spec"]["N"]))
     @test length(contexts.pivotal.minimizers) == 2
     @test length(contexts.balanced.minimizers) == 2
     for (kind, children) in ((:pivotal,result.pivotal), (:balanced,result.balanced))
@@ -89,10 +100,10 @@ end
     @test_throws ErrorException I.refinement_child_identity(:unknown, first(result.pivotal.coordinates), contexts)
     incomplete = deepcopy(original["parent_spec"])
     empty!(incomplete["R"])
-    @test_throws ErrorException scalar_refinements(incomplete)
+    @test_throws ErrorException refine(incomplete)
     incomplete = deepcopy(original["parent_spec"])
     incomplete["multiplicity_free"] = false
-    @test_throws ErrorException scalar_refinements(incomplete)
+    @test_throws ErrorException refine(incomplete)
 
     @test S._check_partition(result.pivotal.groups, result.lineage["induced_pivotal_child_orbits"], 3)
     omitted = deepcopy(result.pivotal.groups)

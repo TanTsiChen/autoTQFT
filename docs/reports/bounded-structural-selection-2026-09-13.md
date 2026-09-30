@@ -984,3 +984,87 @@ scalar versus matrix hypotheses, full kernel outcomes, independent witnesses,
 and actual original-result reads. Closed C8, selected-partition and native
 source-record cuts remain closed. Another model allocation needs a new useful
 scientific question, not another run of an exposed case.
+
+## On-demand subcategory enumeration — 2026-09-27
+
+Baseline `50aa6fc8`; implementation `89080417`. The bounded agent page previously computed and retained
+the entire subcategory lattice before slicing, repeating this prerequisite
+for each page. This is a research-tool obstacle even when only a few complete
+children are needed, not a reason to launch another category census or model
+trial. The existing `identity.spine` now owns one Next-Closure iterator; the
+eager breadth-first traversal and its all-output `seen` set are removed.
+The inspected finite-closure theorem and its hypotheses are bound in
+[Scientific references](../SCIENTIFIC_REFERENCES.md#borchmann_nextclosurearxiv_1111_3975v2_theorem_1).
+Unit, duals and both product orientations remain in the closure operation.
+
+`stacking.list_subcategories` consumes its requested prefix plus one lookahead
+in lectic parent-basis order. `total_subcategory_count` is null before
+exhaustion; `next_ordinal` is the continuation, not a mathematical identity.
+`complete_list` means this response contains every row. Later pages recompute
+their prefix; there is no cursor store, cache or resume protocol. Complete
+structural-evidence callers retain their existing rank/basis-sorted results
+through the same iterator. Original N/F/R, bases, receipts and DBs do not change.
+Optional ambient braiding diagnostics retain their own cost and applicability;
+the change does not promise a constant-time whole query.
+
+The analogous characterization consumer now examines subcategories as they
+arrive: one exactly nondegenerate proper child refutes Deligne primality;
+positive primality and unresolved determinant cases still exhaust the domain.
+A selected valid factor witness may differ with traversal order. Its proof
+meaning does not change, and no old characterization record is rewritten.
+
+Qualification:
+
+The committed controls are in [structural selection](../../prototype/autotqft/search/deligne_test.py),
+[the public worker](../../prototype/autotqft/dshworker_test.py),
+[complete characterization](../../prototype/completeness_semantics_test.py) and
+[independent structure receiving](../../prototype/based_ring_exact_structure_test.py).
+
+- The complete independent structural comparison passes for all 115 retained
+  rank-1–7 ring controls, genuine-multiplicity-two Rep(A4), and noncommutative
+  pointed S3 support: **117 inputs**. Full sorted outputs and streamed sets
+  agree, with no repeated set. The existing complete based-ring structural
+  suite, including independent replay and malformed claims, also passes.
+- The rank-64 elementary-abelian **N-only** page control returns two rows
+  using exactly three closure calls, including lookahead. It does not claim
+  complete rank-64 F/R verification. Paging, terminal/beyond-end counts,
+  invalid page arguments and complete ordering controls pass.
+- Three existing ambient-monodromy/public-worker/retained-matrix controls
+  pass in **108.698 s**, including native positive proofs and unsupported
+  optional-arithmetic semantics. Five matrix restriction, A4 braiding,
+  malformed-parent and centralizer controls pass in **1.112 s**.
+- Exact factorization controls distinguish an early sufficient factor from
+  complete prime/unknown outcomes. No sampled predicate becomes a positive
+  completeness claim. These and the five complete-category characterization
+  encoding controls pass in **2.432 s**, including sparse/dense zero rows and
+  malformed input refusals.
+
+Single-run N-structure measurements, not full-category or model benchmarks:
+
+| Conditional input | Complete subcategories | Old eager page | New two-row page | New complete traversal |
+| --- | ---: | ---: | ---: | ---: |
+| Pointed rank 16 | 67 | 0.006794 s | 0.000237 s | 0.003172 s |
+| Pointed rank 32 | 374 | 0.182015 s | 0.000861 s | 0.084069 s |
+
+Both complete sets equal the baseline, and the complete structural consumer
+retains its original sorted result. No memory or universal speedup claim is
+made. This unit adds no executable file or framework; controls and the bounded
+view add **110 net executable lines**, not a physical P1-R saving.
+
+The focused native control finished with unchanged source; its test-owned
+temporary results were cleaned by their contexts. Once process/tmux access
+was restored, the ordinary G0/G1 gate ran on frozen `e21fdd25` and passed:
+**2,279.24 s**, maximum RSS **2,751,250,432 bytes**, zero swaps. It includes
+45 worker, 14 presented-input and 47 method-research tests and the complete
+development scientific kernel. The earlier `e07ab98a` gate is not substituted
+for this result. Actual receiving remains open.
+
+The skill validator subsequently passes using its own local dependency,
+without adding a project dependency. After the gate and the separate bounded
+seed-library probe finished using this same checkout, terminal/clean-source
+and open-handle checks allowed removal of the owned 92-MiB checkout, empty
+temporary directory and passive observer. `WORK/theory-structural-gate.XnO3K4`
+retains 104 KiB of compressed log, status and launchers; actual source remains
+recoverable at `e21fdd25`. No original proof, DB, environment or other-owner
+task changes. Self-review closes the algorithm exploration here: no larger
+census, cache, model trial or further local tuning is implied.

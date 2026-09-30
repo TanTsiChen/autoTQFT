@@ -242,6 +242,7 @@ def propose(params, worker, program):
         record.update(selection)
         worker.ledger["candidates"].append(dict(record))
         out.append(record)
+        worker.checkpoint()
     result = {"authority": AUTHORITY, "ruleset": ruleset, "candidates": out}
     if program_name == "extension":
         result["extension_group"] = "Z2 x Z4"

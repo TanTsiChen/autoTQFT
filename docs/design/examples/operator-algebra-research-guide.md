@@ -3,7 +3,8 @@
 The implementation is the public `evaluate` function in
 [`backends.operator_algebra`](../../../prototype/autotqft/backends/operator_algebra.py).
 It accepts a caller-supplied exact scalar parser and has no category or
-lattice-family dependency. The DSH verbs are thin research-role adapters.
+lattice-family dependency. The [DSH verbs](../../../prototype/autotqft/realization/lattice_program.py)
+are thin research-role adapters.
 
 These optional operations answer specified algebraic questions. They do not
 require a completed lattice model or a solvable construction. A relation that
@@ -18,7 +19,7 @@ checks it; `algebra_solve(problem=...)` solves for one unknown linear operator;
 operators, including parity strings. All accept `seconds` up to 60, default 30,
 and retain complete inputs, kernel
 source and results through the existing research-record writer. Budget failure
-or unsupported input is a nonresult. Neither operation is compulsory.
+or unsupported input is a nonresult. None of these operations is compulsory.
 
 The problem contains:
 

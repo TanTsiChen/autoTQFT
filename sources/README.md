@@ -3,7 +3,7 @@
 `sources/` contains versioned manifests and query contracts for external
 scientific inputs and validation. The external source bytes remain in a
 machine-local data workspace. They never become answers for a source-blind
-proposer or acquire product-database authority through a source pin.
+category proposer or acquire product-database authority through a source pin.
 
 The [realization design](../docs/design/realization-protocol.md#verified-external-inputs-for-development)
 also permits an explicitly external development target collection. Complete
@@ -44,7 +44,6 @@ GANNONHOEHN_DIR
 KAC_ARCHIVE
 KAC_BIN
 KAC_SOURCE_CAPTURE
-KAC_VALIDATION_DERIVED
 ```
 
 `AUTOTQFT_EXTERNAL_DB_ROOT` is an optional convenience parent and is not a
@@ -57,13 +56,20 @@ source .autotqft/env.validation.local
 "$AUTOTQFT_PYTHON" scripts/check_environment.py external
 ```
 
-The check authenticates configured bytes and replays the validation-derived
-Kac artifact. Missing inputs produce an unavailable environment, not a source
-or category verdict. The source-byte check reads the existing registry: it
+The check authenticates configured source bytes. Missing inputs produce an
+unavailable environment, not a source or category verdict. The source-byte
+check reads the existing registry: it
 does not regenerate three source universes, compare recorded producer hashes
 with current code, or rewrite a completed source pin. Full occurrence/mapping
 replay and independent scientific checks remain separately available through
 the source-specific universe consumers.
+
+The Kac consumer derives its exact comparison fields directly from the pinned
+capture; it does not require a separately generated validation database.
+Original derived caches, decimal diagnostics and mixed-layer legacy records
+remain historical evidence with their producing Git revision, not live inputs
+or exact category proofs. Their old environment variable remains forbidden in
+blind production because it still reveals external information.
 
 ## Capture boundary
 
@@ -82,16 +88,24 @@ capture nonterminal and cannot remove a listed record. Reauthentication
 against a mutable website establishes only whether the live response differs
 from the frozen capture; it is not an external-error verdict.
 
+The local Kac capture entry is
+`prototype/gen_kac_reference.py --write-source-v1 --output <new-capture.json>`.
+`KAC_SOURCE_CAPTURE` may supply the selected path; there is no implicit fixture
+destination. Write mode refuses existing files and guarded repository state
+before invoking Kac. `--check-source-v1` compares a fresh observation with the
+selected existing capture without modifying it; `--dry-run-source-v1` needs no
+output. Both retain source observations, not category-validity authority.
+The new-file rule also applies to selected AnyonWiki exact-candidate exports
+and bounded ring-comparison reports; see the [operating commands](../docs/INSTALL_AND_OPERATE.md).
+
 ## Move a workspace without changing identity
 
 1. Copy the exact external bytes to the new data workspace.
-2. Set the six source paths for that machine.
+2. Set the five source paths for that machine.
 3. With the recorded pin and its retained contracts, run:
 
    ```sh
    "$AUTOTQFT_PYTHON" prototype/source_universe.py --check-sources
-   "$AUTOTQFT_PYTHON" prototype/gen_kac_reference.py --check-derived-v1 \
-     --source-input "$KAC_SOURCE_CAPTURE" --output "$KAC_VALIDATION_DERIVED"
    ```
 
 Do not run a write command to make migration pass. If bytes differ, create a

@@ -6,7 +6,9 @@ import itertools
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
+import time
 from unittest.mock import patch
 
 from autotqft.evidence import reference as REFERENCE
@@ -111,15 +113,20 @@ def check_cli_progress(spec, subject):
         path = Path(temporary) / "complete.spec.json"
         path.write_bytes(CI.canonical_bytes(spec))
         result = subprocess.run(
-            [os.environ["JULIA_BIN"], "--startup-file=no", "--history-file=no",
-             "--project=" + os.environ["JULIA_VERIFY_PROJECT"], IDENTITY.JULIA_DRIVER,
-             os.fspath(path), "fusion_category"], check=True, capture_output=True, text=True)
+            [sys.executable, "-B", "-c",
+             "import os,pathlib,sys; from autotqft.identity import complete_scalar as I; "
+             "from autotqft.evidence import exact_json as C; "
+             "env=dict(os.environ); env.pop('PYTHONPATH',None); "
+             "print(C.canonical_json(I.compute_complete_scalar_fusion_identity(pathlib.Path(sys.argv[1]).read_bytes(),env)))",
+             os.fspath(path)], env={**os.environ, "AUTOTQFT_IDENTITY_WALL_SECONDS": "60"},
+            check=True, capture_output=True, text=True)
     assert CI.loads_exact_json(result.stdout) == subject
     events = [CI.loads_exact_json(line[len("AUTOTQFT_PROGRESS "):])
               for line in result.stderr.splitlines() if line.startswith("AUTOTQFT_PROGRESS ")]
     phases = {event["phase"] for event in events}
     assert phases == {"EXACT_SPEC_VALUE_RECONSTRUCTION", "SCALAR_COORDINATE_UNIVERSE",
-                      "CANONICAL_ORBIT_CONTEXT", "F_CHARACTER_LATTICE", "SP2_ENVELOPE_MINT"}
+                      "CANONICAL_ORBIT_CONTEXT", "GAUGE_CHARACTER_CONTEXT",
+                      "F_CHARACTER_LATTICE", "SP2_ENVELOPE_MINT"}
     for phase in phases:
         rows = [event for event in events if event["phase"] == phase]
         assert rows[0]["state"] == "STARTED" and rows[-1]["state"] == "RETURNED"
@@ -164,6 +171,8 @@ def check_character_support():
 
 def main():
     check_configured_native_transport()
+    check_native_preparation_lifetime()
+    check_refinement_consumer()
     _check_shared_character_validation()
     check_character_support()
     cases = fusion_cases()
@@ -228,16 +237,105 @@ def check_configured_native_transport():
     command = ["test-julia", "-J", "qualified-package-image", "identity-driver", "subject.json"]
     returned = subprocess.CompletedProcess(command, 0, '{"transport":"only"}')
     with patch.object(IDENTITY.PROCESS, "configured_julia_command", return_value=command) as select, \
-            patch.object(IDENTITY.subprocess, "run", return_value=returned) as execute:
+            patch.object(IDENTITY.PROCESS, "capture_process", return_value=returned) as execute:
+        began = time.monotonic()
         assert IDENTITY._run_native(["subject.json"], environment, budget=7) == {"transport": "only"}
-        select.assert_called_once_with(environment, IDENTITY.JULIA_DRIVER, "subject.json", repo=IDENTITY._REPO)
-        execute.assert_called_once_with(command, cwd=IDENTITY._REPO, env=environment, text=True,
-            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=None, check=False, timeout=7)
+        deadline = select.call_args.kwargs["deadline"]
+        assert began + 7 <= deadline <= time.monotonic() + 7
+        select.assert_called_once_with(environment, IDENTITY.JULIA_DRIVER, "subject.json",
+                                      repo=IDENTITY._REPO, deadline=deadline)
+        prepared_command = [sys.executable, "-B", "-m", "autotqft.identity.complete_scalar",
+                            "--prepare-native", CI.canonical_json({
+                                "arguments": ["subject.json"], "command": command})]
+        execute.assert_called_once_with(prepared_command, repo=IDENTITY._PROTOTYPE, environment=environment,
+                                       deadline=deadline, text=True, stderr=None)
     for failure in (ValueError("configuration"), OSError("launch"),
+                    TimeoutError("expired during resolution"),
                     subprocess.TimeoutExpired(command, 7)):
         with patch.object(IDENTITY.PROCESS, "configured_julia_command", side_effect=failure):
             rejects(lambda: IDENTITY._run_native([], environment, budget=7),
                     expected=IDENTITY.CompleteScalarIdentityUnavailable)
+
+    # A real stalled resolver consumes the same deadline as the native call.
+    # It must not return an unbounded fallback or reset the worker's budget.
+    def stalled_resolution(environment, *arguments, repo, deadline=None):
+        IDENTITY.PROCESS.capture_process(
+            [sys.executable, "-c", "import time; time.sleep(5)"],
+            repo=repo, environment=os.environ, deadline=deadline)
+        raise AssertionError("stalled resolver escaped the identity deadline")
+    began = time.monotonic()
+    with patch.object(IDENTITY.PROCESS, "configured_julia_command", side_effect=stalled_resolution):
+        rejects(lambda: IDENTITY._run_native([], environment, budget=0.1),
+                IDENTITY.CompleteScalarIdentityUnavailable)
+    assert time.monotonic() - began < 2
+
+
+def check_native_preparation_lifetime():
+    """The actual N preparation and exec share one bounded process identity."""
+    capture = IDENTITY.PROCESS.capture_process
+    with tempfile.TemporaryDirectory(prefix="autotqft-n-owner-lifetime-") as temporary:
+        root = Path(temporary)
+        path, marker = root / "subject.json", root / "preparation-pid"
+        path.write_bytes(CI.canonical_bytes(fusion_cases()["z3-trivial"]))
+        command = [sys.executable, "-c", "import os,json; print(json.dumps({'pid':os.getpid(),'cwd':os.getcwd()}))"]
+        environment = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        for delay, budget in ((0, 10), (10, 2)):
+            program = (
+                "import os,sys,time; from pathlib import Path; "
+                "from autotqft.identity import complete_scalar as I; "
+                "original=I.SPINE.canonical_based_ring_context\n"
+                "def context(*args):\n"
+                " Path(sys.argv[2]).write_text(str(os.getpid()))\n"
+                " time.sleep(float(sys.argv[3]))\n"
+                " return original(*args)\n"
+                "I.SPINE.canonical_based_ring_context=context\n"
+                "request=I.CI.loads_exact_json(sys.argv[1])\n"
+                "I._prepare_native(request['arguments'],request['command'])\n")
+            def launch(prepared, **kwargs):
+                assert prepared[1:5] == ["-B", "-m", "autotqft.identity.complete_scalar", "--prepare-native"]
+                return capture([sys.executable, "-B", "-c", program, prepared[5],
+                                os.fspath(marker), str(delay)], **kwargs)
+            began = time.monotonic()
+            with patch.object(IDENTITY.PROCESS, "configured_julia_command", return_value=command), \
+                    patch.object(IDENTITY.PROCESS, "capture_process", side_effect=launch):
+                operation = lambda: IDENTITY._run_native(
+                    [os.fspath(path), "fusion_category"], environment, budget=budget)
+                if delay:
+                    rejects(operation, IDENTITY.CompleteScalarIdentityUnavailable)
+                    assert time.monotonic() - began < 5
+                    assert marker.is_file()  # The blocked stage was N, not interpreter startup.
+                else:
+                    result = operation()
+                    assert result["pid"] == int(marker.read_text())
+                    assert Path(result["cwd"]) == IDENTITY._REPO
+            marker.unlink()
+            (root / "canonical-layout.json").unlink()
+    print("N_PREPARATION_LIFETIME_PASS exec_same_pid=true deadline=true", flush=True)
+
+
+def check_refinement_consumer():
+    path = FIXTURES / "scalar_refinement_z3.artifact.proposal.json"
+    original_bytes = path.read_bytes()
+    original = CI.loads_exact_json(original_bytes.decode("utf-8"))
+    parent_raw = CI.canonical_bytes(original["parent_spec"])
+    result = IDENTITY.compute_scalar_refinements(parent_raw)
+    assert result["parents"] == {
+        level: original["parent_identities"][level]["canonical_identity"]
+        for level in ("fusion", "braided")}
+    for kind, property_name in (("pivotal", "spherical"), ("balanced", "ribbon")):
+        side, old = result[kind], original["raw_children"][kind]
+        assert [[row[label] for label in result["labels"]] for row in side["coordinates"]] == [
+            row["coordinates"] for row in old]
+        assert side["groups"] == original["quotient_children"][kind]
+        assert side[property_name] == [row[property_name] for row in old]
+        assert side["point_count"] == original["completeness_identity"]["payload"][kind]["raw_child_count"]
+        assert side["smith_invariants"] == original["completeness_identity"]["payload"][kind]["smith_invariants"]
+    assert path.read_bytes() == original_bytes
+    incomplete = copy.deepcopy(original["parent_spec"])
+    incomplete["F"].pop(next(iter(incomplete["F"])))
+    with patch.object(IDENTITY, "_run_native", side_effect=AssertionError("incomplete refinement launched")):
+        rejects(lambda: IDENTITY.compute_scalar_refinements(CI.canonical_bytes(incomplete)))
+    print("COMPLETE_REFINEMENT_CONSUMER_PASS original_values=true original_bytes=true", flush=True)
 
 
 def check_original_gauge_consumers():
@@ -365,7 +463,7 @@ def check_phase_backend():
         with patch.object(IDENTITY, "_python_kernel", return_value=None):
             native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
         if phase is not None:
-            with patch.object(subprocess, "run", side_effect=AssertionError("phase profile ran native identity")):
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("phase profile ran native identity")):
                 actual = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
             assert CI.canonical_bytes(actual) == CI.canonical_bytes(phase) == CI.canonical_bytes(native)
             check_phase_relabeling(spec, native)
@@ -389,11 +487,13 @@ def check_phase_backend():
     raw = CI.canonical_bytes(parent)
     with patch.object(IDENTITY, "_python_kernel", side_effect=AssertionError("deadline entered an in-process kernel")), \
             patch.object(IDENTITY.PROCESS, "configured_julia_command", return_value=["identity"]), \
-            patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired("identity", 0.01)) as launched:
+            patch.object(IDENTITY.PROCESS, "capture_process", side_effect=subprocess.TimeoutExpired("identity", 0.01)) as launched:
+        began = time.monotonic()
         for budget in ("0.01", "not-a-number"):
             with patch.dict(os.environ, {"AUTOTQFT_IDENTITY_WALL_SECONDS": budget}):
                 rejects(lambda: IDENTITY.compute_complete_scalar_braided_identity_kernel(raw))
-        assert launched.call_count == 1 and launched.call_args.kwargs["timeout"] == 0.01
+        assert launched.call_count == 1
+        assert began + .01 <= launched.call_args.kwargs["deadline"] <= time.monotonic() + .01
 
 
 def check_kernel_boundary(raw, kernel):
@@ -427,7 +527,7 @@ def check_phase_relabeling(spec, expected):
     for level in ("F", "R"):
         changed[level] = {"|".join(names[label] for label in key.split("|")): value
                           for key, value in reversed(list(spec[level].items()))}
-    with patch.object(subprocess, "run", side_effect=AssertionError("relabeling left phase backend")):
+    with patch.object(subprocess, "Popen", side_effect=AssertionError("relabeling left phase backend")):
         assert IDENTITY.compute_complete_scalar_braided_identity_kernel(CI.canonical_bytes(changed)) == expected
 
 
@@ -435,7 +535,7 @@ def check_rational_backend():
     from autotqft.completion import representations as REP
 
     for order in (3, 4, 6, 8, 10, 11):
-        parent = REP.dihedral(order)
+        parent = REP.group_representation("dihedral", order)
         assert any(value == rat(0) for value in parent["F"].values()) == (order != 4)
         weights = {tuple(key.split("|")): Fraction((-1 if i % 2 else 1) * (i % 3 + 1))
                    for i, key in enumerate(parent["R"])}
@@ -457,7 +557,7 @@ def check_rational_backend():
                                                      "complete-exact-nfr-presentation@v1", raw)
             proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
             assert proof.receipt["body"]["outcome"] == "PROVED"
-            with patch.object(subprocess, "run", side_effect=AssertionError("rational SP2 launched native")):
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("rational SP2 launched native")):
                 actual = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
             with patch.object(IDENTITY, "_python_kernel", return_value=None):
                 native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
@@ -468,7 +568,7 @@ def check_rational_backend():
                 assert actual == expected
             expected = actual
             print("COMPLETE_RATIONAL_IDENTITY_PASS", order, variant, flush=True)
-    assert IDENTITY._python_kernel(REP.dihedral(12)) is None
+    assert IDENTITY._python_kernel(REP.group_representation("dihedral", 12)) is None
 
 
 def check_eisenstein_backend():
@@ -534,8 +634,8 @@ def check_ninth_field_backend():
     parent = E3.construct(E3.all_parameters()[0])["body"]["spec"]
     assert tuple(len(parent[k]) for k in ("N", "F", "R")) == (88, 722, 71)
     assert IDENTITY._python_kernel(parent) is None  # Native grouped-batch policy remains.
-    assert IDENTITY._python_kernel(REP.dihedral(12)) is None
-    assert IDENTITY._python_kernel(REP.dihedral(12), single_input=True) is None
+    assert IDENTITY._python_kernel(REP.group_representation("dihedral", 12)) is None
+    assert IDENTITY._python_kernel(REP.group_representation("dihedral", 12), single_input=True) is None
     vertex = next(tuple(row[:3]) for row in parent["N"]
                   if row[0] != parent["unit"] and row[1] != parent["unit"])
     _check_eighth_degree_orbit(parent, vertex, conjugate_distinct=True)
@@ -810,7 +910,7 @@ def check_braided_batch_transport():
 
     # A genuine unselected coefficient field shares one process; selected
     # inputs keep their Python route, and every repeated occurrence is returned.
-    outside = CI.canonical_bytes(A1.generate_primary(3)["spec"])
+    outside = CI.canonical_bytes(A1.generate_a1(3))
     reference = REFERENCE.build("identity-batch-a1-level-three", "spec@v3", outside)
     assert OBJECT.execute_closed_presentation(reference, outside, "braided_fusion_category").receipt["body"]["outcome"] == "PROVED"
     assert IDENTITY._python_kernel(CI.loads_exact_json(outside.decode())) is None
@@ -852,11 +952,11 @@ def check_braided_batch_transport():
             with patch.object(IDENTITY, "_run_native", return_value=damaged):
                 rejects(lambda: IDENTITY.compute_complete_scalar_identity_batch(selected),
                         (IDENTITY.CompleteScalarIdentityDisagreement,))
-        with patch("subprocess.run", return_value=types.SimpleNamespace(
+        with patch.object(IDENTITY.PROCESS, "capture_process", return_value=types.SimpleNamespace(
                 returncode=7, stdout=CI.canonical_json(envelope), stderr=None)):
             rejects(lambda: IDENTITY.compute_complete_scalar_identity_batch(selected),
                     (IDENTITY.CompleteScalarIdentityUnavailable,))
-        with patch("subprocess.run", return_value=types.SimpleNamespace(returncode=0, stdout="not json")):
+        with patch.object(IDENTITY.PROCESS, "capture_process", return_value=types.SimpleNamespace(returncode=0, stdout="not json")):
             rejects(lambda: IDENTITY.compute_complete_scalar_identity_batch(selected),
                     (IDENTITY.CompleteScalarIdentityDisagreement,))
     for value in ("0", "-1", "NaN", "inf", "bad"):
@@ -868,10 +968,12 @@ def check_braided_batch_transport():
     with patch.dict(os.environ, {"AUTOTQFT_IDENTITY_WALL_SECONDS":"0.01"}), \
          patch.object(IDENTITY, "_python_kernel", side_effect=AssertionError("deadline computed in-process")), \
          patch.object(IDENTITY.PROCESS, "configured_julia_command", return_value=["identity"]), \
-         patch("subprocess.run", side_effect=subprocess.TimeoutExpired("identity", .01)) as launches:
+         patch.object(IDENTITY.PROCESS, "capture_process", side_effect=subprocess.TimeoutExpired("identity", .01)) as launches:
+        began = time.monotonic()
         rejects(lambda: IDENTITY.compute_complete_scalar_identity_batch(selected),
                 (IDENTITY.CompleteScalarIdentityUnavailable,))
-        assert launches.call_count == 1 and launches.call_args.kwargs["timeout"] == .01
+        assert launches.call_count == 1
+        assert began + .01 <= launches.call_args.kwargs["deadline"] <= time.monotonic() + .01
     print("COMPLETE_BATCH_TRANSPORT_PASS selected=3 native=3 mixed=4 relabelled=2 no_dedup=true", flush=True)
 
 

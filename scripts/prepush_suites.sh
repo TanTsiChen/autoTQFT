@@ -128,6 +128,7 @@ else
         "$worker_suite.test_finite_parameter_views_preserve_the_whole_denominator" \
         "$worker_suite.test_unknown_program_refuses_before_any_verb" \
         "$worker_suite.test_free_exploration_uses_the_executable_method_loop" \
+        "$worker_suite.test_interrupted_proposal_batches_keep_completed_slots" \
         "$worker_suite.test_refusals_survive_the_module_entry_point" \
         "$worker_suite.test_failed_retries_do_not_borrow_an_earlier_terminal" \
         "$worker_suite.test_validation_outcome_classes_follow_the_exception_chain" \
@@ -135,18 +136,22 @@ else
         "$worker_suite.test_run_manifest_contract_is_enforced_by_the_worker" \
         "$worker_suite.test_program_manifests_are_validated_against_the_contract_at_load" \
         "$method_suite.MethodCoordinateKitTest.test_exact_integer_indices_from_symbolic_matrix_callbacks" \
+        "$method_suite.MethodCoordinateKitTest.test_frozen_tensor_basis_matches_complete_constructor_coordinates" \
+        "$method_suite.MethodCoordinateKitTest.test_confined_tensor_basis_reuse_keeps_its_recorded_helper" \
         "$method_suite.MethodCoordinateKitTest.test_fusion_only_coordinates_do_not_require_commutative_N" \
         "$method_suite.MethodDevelopmentAdvertisementTest.test_program_is_advertised_served_in_free_exploration_and_refuses_without_run_root" \
         "$method_suite.MethodDevelopmentAdvertisementTest.test_proposal_refusals_are_static_and_typed" \
         "$method_suite.MethodDevelopmentAdvertisementTest.test_candidate_outcome_classes_follow_every_validation" \
         "$method_suite.MethodDevelopmentAdvertisementTest.test_execution_grant_is_launch_owned_frozen_and_not_shared_default" \
         "$method_suite.MethodDevelopmentAdvertisementTest.test_backend_failure_reason_reaches_feedback_without_a_candidate" \
-        "$method_suite.MethodDevelopmentLoopTest.test_complete_matrix_public_handoff" \
+        "$method_suite.MethodDevelopmentLoopTest.test_complete_matrix_worker_proofs_and_negative_feedback" \
         "$method_suite.MethodDevelopmentLoopTest.test_controlled_failure_and_successful_revision" \
         "$method_suite.MethodDevelopmentLoopTest.test_typed_nonresults_never_become_candidates_or_verdicts" \
         "$method_suite.MethodDevelopmentLoopTest.test_recorded_nonresults_reach_feedback_and_method_reads" \
         "$method_suite.MethodDevelopmentLoopTest.test_refused_first_reuse_can_retry_without_phantom_execution" \
         "$method_suite.MethodDevelopmentLoopTest.test_reuse_checkpoints_follow_complete_accounting" \
+        "$method_suite.MethodDevelopmentLoopTest.test_interrupted_batch_keeps_each_completed_attempt_readable" \
+        "$method_suite.MethodDevelopmentLoopTest.test_recorded_representation_inputs_reach_local_and_reused_methods" \
         "$method_suite.MethodDevelopmentLoopTest.test_unreadable_reuse_inputs_leave_no_copy_and_can_retry" \
         "$method_suite.MethodDevelopmentConfinementTest.test_native_exact_codec_reuses_selected_sources_without_host_writes" \
         "$method_suite.MethodDevelopmentConfinementTest.test_native_source_has_no_host_write_read_network_or_child_authority" \

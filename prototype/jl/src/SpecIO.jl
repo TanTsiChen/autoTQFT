@@ -305,6 +305,10 @@ function _load_common(path, expected_schema;
         n >= 0 || throw(SpecificationInputError("fusion multiplicity N[$(join(key, ','))] must be nonnegative"))
         Nd[key] = n
     end
+    # Validate every supplied row before taking the mathematical sparse view;
+    # filtering inside the loop would hide repeated zero coordinates. Raw
+    # documents and retained evidence keep their original encoding.
+    filter!(entry -> !iszero(last(entry)), Nd)
 
     j["F"] isa AbstractDict || throw(SpecificationInputError("F must be an object"))
     j["R"] isa AbstractDict || throw(SpecificationInputError("R must be an object"))

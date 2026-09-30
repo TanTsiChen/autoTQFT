@@ -8,6 +8,8 @@ include(joinpath(@__DIR__, "src", "Verify.jl"))
 using .Verify
 using Nemo
 using Test
+include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
+using .MatrixPresentationFixtures: scalar_blocks
 import JSON
 
 const Q = Verify.QQBAR
@@ -73,8 +75,8 @@ end
         write_scalar_spec(labels, "1", Nd, F))[1] == :PROVED
 
     trivial_gamma = Dict(a => Q(1) for a in labels)
-    result = verify_pivotal_refinement(
-        labels, "1", Nd, F, trivial_gamma)
+    result = verify_pivotal_refinement_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), trivial_gamma)
     @test result[1] == :PROVED
     @test result[3]["pivotal"] === true
     @test result[3]["spherical"] === true
@@ -85,8 +87,8 @@ end
     zeta3 = root_of_unity(Q, 3)
     character_gamma = Dict(
         a => zeta3^exponent[a] for a in labels)
-    result = verify_pivotal_refinement(
-        labels, "1", Nd, F, character_gamma)
+    result = verify_pivotal_refinement_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), character_gamma)
     @test result[1] == :PROVED
     @test result[3]["spherical"] === false
 
@@ -101,20 +103,20 @@ end
         gauged_F[key] = value * u(a, b, e) * u(e, c, d) /
                         (u(b, c, f) * u(a, f, d))
     end
-    gauged = verify_pivotal_refinement(
-        labels, "1", Nd, gauged_F, character_gamma)
+    gauged = verify_pivotal_refinement_v2(
+        labels, "1", Nd, scalar_blocks(gauged_F, 4), character_gamma)
     @test gauged[1] == :PROVED
     @test gauged[3]["spherical"] === false
 
     bad_gamma = copy(trivial_gamma)
     bad_gamma["a"] = Q(2)
-    @test verify_pivotal_refinement(
-        labels, "1", Nd, F, bad_gamma)[1] == :DISPROVED
+    @test verify_pivotal_refinement_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), bad_gamma)[1] == :DISPROVED
 
     missing_F = copy(F)
     delete!(missing_F, ("a", "a", "a", "1", "b", "b"))
-    @test verify_pivotal_refinement(
-        labels, "1", Nd, missing_F, trivial_gamma)[1] ==
+    @test verify_pivotal_refinement_v2(
+        labels, "1", Nd, scalar_blocks(missing_F, 4), trivial_gamma)[1] ==
           :INPUT_INCOMPLETE
 end
 
@@ -143,8 +145,8 @@ end
         write_scalar_spec(labels, "1", Nd, F))[1] == :PROVED
 
     gamma = Dict("1" => Q(1), "t" => Q(-1))
-    result = verify_pivotal_refinement(
-        labels, "1", Nd, F, gamma)
+    result = verify_pivotal_refinement_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), gamma)
     @test result[1] == :PROVED
     @test result[3]["spherical"] === true
     @test result[3]["pivotal_indicators"]["t"] == -1
@@ -152,8 +154,8 @@ end
           Q(-1)
 
     wrong = Dict("1" => Q(1), "t" => Q(1))
-    @test verify_pivotal_refinement(
-        labels, "1", Nd, F, wrong)[1] == :DISPROVED
+    @test verify_pivotal_refinement_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), wrong)[1] == :DISPROVED
 end
 
 @testset "multiplicity pivotal block reconstruction" begin
@@ -196,8 +198,8 @@ end
         @test parent[3]["pseudo_unitary"] === true
         labels, unit, Nd, Ftab, _ = Verify.load_spec(path)
         gamma = Dict(a => Q(1) for a in labels)
-        child = verify_pivotal_refinement(
-            labels, unit, Nd, Ftab, gamma)
+        child = verify_pivotal_refinement_v2(
+            labels, unit, Nd, scalar_blocks(Ftab, 4), gamma)
         @test child[1] == :PROVED
         @test child[3]["spherical"] === true
     end
@@ -230,14 +232,14 @@ end
     # q(g+h)/(q(g)q(h))=zeta_3^(2gh), the exact double braiding.
     ribbon_theta = Dict(
         a => zeta3^(exponent[a]^2) for a in labels)
-    result = verify_balanced_refinement(
-        labels, "1", Nd, R, ribbon_theta)
+    result = verify_balanced_refinement_v2(
+        labels, "1", Nd, scalar_blocks(R, 2), ribbon_theta)
     @test result[1] == :PROVED
     @test result[3]["balanced"] === true
     @test result[3]["ribbon"] === true
     @test isempty(result[3]["ribbon_failure_labels"])
-    lineage = verify_balanced_pivotal_lineage(
-        labels, "1", Nd, F, R, ribbon_theta)
+    lineage = verify_balanced_pivotal_lineage_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), scalar_blocks(R, 2), ribbon_theta)
     @test lineage[1] == :PROVED
     @test lineage[3]["ribbon"] === true
     @test lineage[3]["induced_pivotal_spherical"] === true
@@ -251,14 +253,14 @@ end
     nonribbon_theta = Dict(
         a => ribbon_theta[a] * zeta3^exponent[a]
         for a in labels)
-    result = verify_balanced_refinement(
-        labels, "1", Nd, R, nonribbon_theta)
+    result = verify_balanced_refinement_v2(
+        labels, "1", Nd, scalar_blocks(R, 2), nonribbon_theta)
     @test result[1] == :PROVED
     @test result[3]["balanced"] === true
     @test result[3]["ribbon"] === false
     @test Set(result[3]["ribbon_failure_labels"]) == Set(["a", "b"])
-    nonribbon_lineage = verify_balanced_pivotal_lineage(
-        labels, "1", Nd, F, R, nonribbon_theta)
+    nonribbon_lineage = verify_balanced_pivotal_lineage_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), scalar_blocks(R, 2), nonribbon_theta)
     @test nonribbon_lineage[1] == :PROVED
     @test nonribbon_lineage[3]["ribbon"] === false
     @test nonribbon_lineage[3]["induced_pivotal_spherical"] === false
@@ -269,19 +271,19 @@ end
 
     bad_theta = copy(ribbon_theta)
     bad_theta["a"] = Q(1)
-    @test verify_balanced_refinement(
-        labels, "1", Nd, R, bad_theta)[1] == :DISPROVED
+    @test verify_balanced_refinement_v2(
+        labels, "1", Nd, scalar_blocks(R, 2), bad_theta)[1] == :DISPROVED
 
     missing_R = copy(R)
     delete!(missing_R, ("a", "b", "1"))
-    @test verify_balanced_refinement(
-        labels, "1", Nd, missing_R, ribbon_theta)[1] ==
+    @test verify_balanced_refinement_v2(
+        labels, "1", Nd, scalar_blocks(missing_R, 2), ribbon_theta)[1] ==
           :INPUT_INCOMPLETE
 
     zero_theta = copy(ribbon_theta)
     zero_theta["a"] = Q(0)
-    @test verify_balanced_refinement(
-        labels, "1", Nd, R, zero_theta)[1] == :DISPROVED
+    @test verify_balanced_refinement_v2(
+        labels, "1", Nd, scalar_blocks(R, 2), zero_theta)[1] == :DISPROVED
 end
 
 @testset "gauge and relabelling invariance" begin
@@ -304,8 +306,8 @@ end
             zeta3^(exponent[a] * exponent[b])
         for a in labels[2:end] for b in labels[2:end])
     theta = Dict(a => zeta3^(exponent[a]^2) for a in labels)
-    baseline_lineage = verify_balanced_pivotal_lineage(
-        labels, "1", Nd, F, R, theta)
+    baseline_lineage = verify_balanced_pivotal_lineage_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), scalar_blocks(R, 2), theta)
     @test baseline_lineage[1] == :PROVED
 
     # An arbitrary non-unit-modulus scalar vertex-basis change acts by
@@ -328,12 +330,12 @@ end
             value * vertex_gauge(a, b, c) /
             vertex_gauge(b, a, c)
         for ((a, b, c), value) in R)
-    gauged = verify_balanced_refinement(
-        labels, "1", Nd, gauged_R, theta)
+    gauged = verify_balanced_refinement_v2(
+        labels, "1", Nd, scalar_blocks(gauged_R, 2), theta)
     @test gauged[1] == :PROVED
     @test gauged[3]["ribbon"] === true
-    gauged_lineage = verify_balanced_pivotal_lineage(
-        labels, "1", Nd, gauged_F, gauged_R, theta)
+    gauged_lineage = verify_balanced_pivotal_lineage_v2(
+        labels, "1", Nd, scalar_blocks(gauged_F, 4), scalar_blocks(gauged_R, 2), theta)
     @test gauged_lineage[1] == :PROVED
     @test gauged_lineage[3]["drinfeld_scalars"] ==
           baseline_lineage[3]["drinfeld_scalars"]
@@ -349,8 +351,8 @@ end
         (rename[a], rename[b], rename[c]) => value
         for ((a, b, c), value) in gauged_R)
     renamed_theta = Dict(rename[a] => value for (a, value) in theta)
-    renamed = verify_balanced_refinement(
-        renamed_labels, "u", renamed_N, renamed_R, renamed_theta)
+    renamed = verify_balanced_refinement_v2(
+        renamed_labels, "u", renamed_N, scalar_blocks(renamed_R, 2), renamed_theta)
     @test renamed[1] == :PROVED
     @test renamed[3]["ribbon"] === true
 end
@@ -372,16 +374,16 @@ end
     semion_R = Dict(("s", "s", "1") => imaginary_unit)
     semion_theta =
         Dict("1" => Q(1), "s" => imaginary_unit)
-    semion = verify_balanced_pivotal_lineage(
-        labels, "1", Nd, semion_F, semion_R, semion_theta)
+    semion = verify_balanced_pivotal_lineage_v2(
+        labels, "1", Nd, scalar_blocks(semion_F, 4), scalar_blocks(semion_R, 2), semion_theta)
     @test semion[1] == :PROVED
     @test semion[3]["drinfeld_duality_factors"]["s"] == Q(-1)
     @test semion[3]["fair_unit_channel_braidings"]["s"] ==
           imaginary_unit
     @test semion[3]["drinfeld_scalars"]["s"] == -imaginary_unit
     @test semion[3]["induced_pivotal_coordinates"]["s"] == Q(1)
-    @test verify_balanced_pivotal_lineage(
-        labels, "1", Nd, semion_F, semion_R, nothing)[1] ==
+    @test verify_balanced_pivotal_lineage_v2(
+        labels, "1", Nd, scalar_blocks(semion_F, 4), scalar_blocks(semion_R, 2), nothing)[1] ==
           :INPUT_INCOMPLETE
 
     # Fibonacci exercises the nontrivial fusion-dimension factor rather than
@@ -413,9 +415,9 @@ end
         ("t", "t", "t") => zeta10^3)
     fibonacci_theta = Dict(
         "1" => Q(1), "t" => zeta5^2)
-    fibonacci = verify_balanced_pivotal_lineage(
-        ["1", "t"], "1", fibonacci_N, fibonacci_F,
-        fibonacci_R, fibonacci_theta)
+    fibonacci = verify_balanced_pivotal_lineage_v2(
+        ["1", "t"], "1", fibonacci_N, scalar_blocks(fibonacci_F, 4),
+        scalar_blocks(fibonacci_R, 2), fibonacci_theta)
     @test fibonacci[1] == :PROVED
     @test fibonacci[3]["drinfeld_duality_factors"]["t"] == Q(1)
     @test fibonacci[3]["drinfeld_scalars"]["t"] == zeta5^3
@@ -429,11 +431,11 @@ end
     repz2_F = Dict(
         ("s", "s", "s", "s", "1", "1") => Q(1))
     repz2_R = Dict(("s", "s", "1") => Q(1))
-    positive = verify_balanced_pivotal_lineage(
-        labels, "1", Nd, repz2_F, repz2_R,
+    positive = verify_balanced_pivotal_lineage_v2(
+        labels, "1", Nd, scalar_blocks(repz2_F, 4), scalar_blocks(repz2_R, 2),
         Dict("1" => Q(1), "s" => Q(1)))
-    negative = verify_balanced_pivotal_lineage(
-        labels, "1", Nd, repz2_F, repz2_R,
+    negative = verify_balanced_pivotal_lineage_v2(
+        labels, "1", Nd, scalar_blocks(repz2_F, 4), scalar_blocks(repz2_R, 2),
         Dict("1" => Q(1), "s" => Q(-1)))
     @test positive[1] == :PROVED
     @test negative[1] == :PROVED

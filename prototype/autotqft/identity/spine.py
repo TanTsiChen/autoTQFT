@@ -5,8 +5,9 @@ from __future__ import annotations
 import functools
 from collections import Counter
 from itertools import product
-from math import factorial, prod
 import re
+
+from sympy.combinatorics import Permutation, PermutationGroup
 
 from autotqft.evidence import category_contract as CONTRACT, exact_json as CI
 
@@ -126,117 +127,118 @@ def abelian_automorphisms(orders):
 _ISOMORPHISM_PROGRESS_CHUNK = 1 << 14
 
 
+def _tensor_graph(table, unit):
+    """Encode every nonzero ordered tensor cell, without ring assumptions.
+
+    Object vertices have a separate unit colour. Each cell has its exact
+    integer-value colour and three differently coloured ports to its ordered
+    objects. Tensor bijections lift uniquely to colour-preserving graph
+    bijections, including repeated indices; absent cells encode zeros.
+    For two tensors, compare coefficient multisets before using local colours.
+    """
+    from igraph import Graph
+
+    rank = len(table)
+    values = sorted({n for plane in table for row in plane for n in row if n})
+    value_colours = {n: 5 + i for i, n in enumerate(values)}
+    colours = [int(i == unit) for i in range(rank)]
+    edges = []
+    for a, b, c in product(range(rank), repeat=3):
+        value = table[a][b][c]
+        if value:
+            cell = len(colours)
+            colours.extend((value_colours[value], 2, 3, 4))
+            edges.extend(((cell, cell+1), (cell, cell+2), (cell, cell+3),
+                          (cell+1, a), (cell+2, b), (cell+3, c)))
+    return Graph(n=len(colours), edges=edges), colours
+
+
+def _tensor_automorphisms(graph, colours, rank):
+    # Restriction to objects is faithful: each cell/port has a unique lift.
+    generators = [Permutation(g[:rank], size=rank)
+                  for g in graph.automorphism_group(color=colours)]
+    return PermutationGroup(generators or [Permutation(list(range(rank)))])
+
+
+def _product_visit_order(table, unit):
+    """Retain the existing complete-action presentation order, not an identity."""
+    assigned = [unit]
+    while len(assigned) < len(table):
+        remaining = [x for x in range(len(table)) if x not in assigned]
+        assigned.append(next((x for a in assigned for b in assigned for x in remaining
+                              if table[a][b][x] > 0), remaining[0]))
+    return assigned
+
+
 def based_ring_isomorphisms(source, target, source_unit, target_unit, *, progress=None):
     """All unit-preserving exact tensor bijections, as index-image tuples.
 
-    This integer kernel consumes dense N cubes checked by the caller; it is
-    not a based-ring axiom validator or a category-equivalence decision.
-    Every colour is a relabelling invariant. An assigned product selects the
-    next source when possible (particularly useful for pointed rings).
-    Each extension checks precisely the newly determined tensor cells, in
-    all three positions, including repeated indices. Inductively every cell
-    has been checked at a leaf; no commutativity or multiplicity bound is used.
-    Output follows source/product index order and the product-guided search.
-    Observation is best-effort and has no mathematical control role.
+    The caller checks the dense integer cubes. One exact graph isomorphism f
+    and the complete source automorphism group give precisely the fibre fG.
+    Only this full-action consumer expands G; canonical N uses its generators.
+    Neither operation verifies ring axioms or establishes category equivalence.
+    Observer failure has no mathematical control role.
     """
     rank = len(source)
     if rank != len(target):
         return []
-    labels = [index for index in range(rank) if index != source_unit]
 
-    def colours(table, unit):
-        return [(
-            x == unit,
-            tuple(sorted(table[x][b][c] for b in range(rank) for c in range(rank))),
-            tuple(sorted(table[b][x][c] for b in range(rank) for c in range(rank))),
-            tuple(sorted(table[b][c][x] for b in range(rank) for c in range(rank))),
-        ) for x in range(rank)]
-
-    left = colours(source, source_unit)
-    right = left if source is target and source_unit == target_unit else colours(target, target_unit)
-    blocks = Counter(left)
-    if blocks != Counter(right):
-        return []
-    candidates = [[y for y in range(rank) if left[x] == right[y]] for x in range(rank)]
-    image = [None] * rank
-    image[source_unit] = target_unit
-    used = [False] * rank
-    used[target_unit] = True
-    assigned = [source_unit]
-    found = []
-    nodes = 0
-    denominator = prod(factorial(size) for size in blocks.values()) if progress is not None else 0
-
-    def observe(state):
+    def observe(phase, state, **counts):
         try:
             if progress is not None:
-                progress({"phase": "PRIMARY_CONSTRAINT_BACKTRACK", "state": state,
-                          "search_nodes_visited": nodes, "complete_candidates_checked": len(found),
-                          "colour_preserving_candidate_bijection_count": denominator})
+                progress({"phase": phase, "state": state, **counts})
         except Exception:
             pass
 
-    def consistent(x, y):
-        # every fusion cell that involves x together with assigned sources
-        for a in assigned:
-            ia = image[a]
-            for b in assigned:
-                ib = image[b]
-                if (source[a][b][x] != target[ia][ib][y] or
-                        source[a][x][b] != target[ia][y][ib] or
-                        source[x][a][b] != target[y][ia][ib]):
-                    return False
-            if (source[a][x][x] != target[ia][y][y] or
-                    source[x][a][x] != target[y][ia][y] or
-                    source[x][x][a] != target[y][y][ia]):
-                return False
-        return source[x][x][x] == target[y][y][y]
-
-    def next_source():
-        remaining = [x for x in labels if image[x] is None]
-        for a in assigned:
-            for b in assigned:
-                for x in remaining:
-                    if source[a][b][x] > 0:
-                        return x
-        return remaining[0]
-
-    def visit():
-        nonlocal nodes
-        if len(assigned) == rank:
-            found.append(tuple(image))
-            return
-        x = next_source()
-        for y in candidates[x]:
-            nodes += 1
-            if progress is not None and nodes % _ISOMORPHISM_PROGRESS_CHUNK == 0:
-                observe("OBSERVED")
-            if used[y] or not consistent(x, y):
-                continue
-            image[x] = y
-            used[y] = True
-            assigned.append(x)
-            visit()
-            assigned.pop()
-            used[y] = False
-            image[x] = None
-
-    observe("STARTED")
-    if source[source_unit][source_unit][source_unit] == target[target_unit][target_unit][target_unit]:
-        visit()
-    observe("RETURNED")
+    observe("PRIMARY_TENSOR_GRAPH", "STARTED", rank=rank)
+    if (Counter(n for plane in source for row in plane for n in row) !=
+            Counter(n for plane in target for row in plane for n in row)):
+        observe("PRIMARY_TENSOR_GRAPH", "RETURNED", isomorphic=False)
+        return []
+    try:
+        graph, colours = _tensor_graph(source, source_unit)
+        other, other_colours = _tensor_graph(target, target_unit)
+        isomorphic, image, _ = graph.isomorphic_bliss(other, return_mapping_12=True,
+                                                    color1=colours, color2=other_colours)
+    except Exception:
+        observe("PRIMARY_TENSOR_GRAPH", "FAILED")
+        raise
+    observe("PRIMARY_TENSOR_GRAPH", "RETURNED", isomorphic=isomorphic)
+    if not isomorphic:
+        return []
+    observe("PRIMARY_AUTOMORPHISM_GROUP", "STARTED")
+    try:
+        group = _tensor_automorphisms(graph, colours, rank)
+        order = int(group.order())
+    except Exception:
+        observe("PRIMARY_AUTOMORPHISM_GROUP", "FAILED")
+        raise
+    observe("PRIMARY_AUTOMORPHISM_GROUP", "RETURNED", automorphism_order=order,
+            generator_count=len(group.generators))
+    observe("PRIMARY_COMPLETE_FIBRE", "STARTED", completed=0, total=order)
+    found = []
+    try:
+        for sigma in group.generate_schreier_sims(af=True):
+            found.append(tuple(image[x] for x in sigma))
+            if len(found) % _ISOMORPHISM_PROGRESS_CHUNK == 0:
+                observe("PRIMARY_COMPLETE_FIBRE", "OBSERVED", completed=len(found), total=order)
+        visit = _product_visit_order(source, source_unit)
+        found.sort(key=lambda sigma: tuple(sigma[x] for x in visit))
+    except Exception:
+        observe("PRIMARY_COMPLETE_FIBRE", "FAILED", completed=len(found), total=order)
+        raise
+    observe("PRIMARY_COMPLETE_FIBRE", "RETURNED", completed=len(found), total=order)
     return found
 
 
 class _LayoutSearch:
     """Exact lexicographic-minimum canonical layout with stabilizer-orbit and bound pruning."""
 
-    def __init__(self, domain, automorphisms):
+    def __init__(self, domain):
         self.rank = domain["rank"]
         self.unit = domain["unit"]
         self.table = domain["table"]
         self.dual = domain["dual"]
-        self.automorphisms = automorphisms
         rank = self.rank
         self_dual = domain["self_dual"]
         pairs = domain["pairs"]
@@ -357,7 +359,7 @@ class _LayoutSearch:
         for x in sorted(candidates):
             if x in seen:
                 continue
-            orbit = {g[x] for g in stabilizer} & candidates
+            orbit = stabilizer.orbit(x) & candidates
             seen |= orbit
             representatives.append((min(orbit), len(orbit)))
         return representatives
@@ -395,14 +397,14 @@ class _LayoutSearch:
                     continue
                 if verdict == "unknown":
                     next_branch = min(free)
-            substabilizer = [g for g in stabilizer if g[x] == x]
+            substabilizer = stabilizer.stabilizer(x)
             self.search(rest, child, substabilizer, weight * orbit_size, next_branch)
             self.inverse[t] = None
             if partner is not None:
                 self.inverse[partner] = None
 
 
-def _canonical_based_ring_context_uncached(labels, unit, fusion_tensor):
+def _canonical_based_ring_layout(labels, unit, fusion_tensor):
     """Minimize the fusion tensor over unit/duality-compatible relabelings.
 
     The lexicographic minimum is found by a depth-first search over canonical
@@ -415,13 +417,14 @@ def _canonical_based_ring_context_uncached(labels, unit, fusion_tensor):
     count of the search must agree or the layout is refused.
     """
     domain = _based_ring_layout_domain(labels, unit, fusion_tensor)
-    automorphisms = based_ring_isomorphisms(
-        domain["table"], domain["table"], domain["unit"], domain["unit"])
-    search = _LayoutSearch(domain, automorphisms)
+    graph, colours = _tensor_graph(domain["table"], domain["unit"])
+    automorphisms = _tensor_automorphisms(graph, colours, domain["rank"])
+    automorphism_order = int(automorphisms.order())
+    search = _LayoutSearch(domain)
     search.search(frozenset(search.positions), dict(search.initial_domain), automorphisms, 1)
     if search.best_vector is None or search.best_inverse is None:
         raise AssertionError("based-ring canonicalization found no relabeling")
-    if search.best_count != len(automorphisms):
+    if search.best_count != automorphism_order:
         raise AssertionError(
             "based-ring canonicalization minimizer count disagrees with the automorphism group order")
     rank = domain["rank"]
@@ -449,16 +452,11 @@ def _canonical_based_ring_context_uncached(labels, unit, fusion_tensor):
             str(source_to_canonical[dual_labels[inverse[target]]])
             for target in range(1, rank + 1)],
         "canonical_cell_vector": list(search.best_vector),
-        "automorphism_order": len(automorphisms),
+        "automorphism_order": automorphism_order,
         "N": canonical_rows,
     }
-    return {
-        "payload": payload,
-        "canonical_to_source": {str(i): label for i, label in enumerate(inverse[1:], 1)},
-        "canonical_automorphisms": [
-            [str(source_to_canonical[labels[sigma[index]]]) for index in search.best_inverse[1:]]
-            for sigma in automorphisms],
-    }
+    return (payload, search.best_inverse[1:], automorphisms,
+            _product_visit_order(domain["table"], domain["unit"]))
 
 
 def _cache_key(labels, unit, fusion_tensor):
@@ -481,24 +479,31 @@ def _cache_key(labels, unit, fusion_tensor):
 @functools.lru_cache(maxsize=128)
 def _canonical_based_ring_cached(key):
     labels, unit, rows = key
-    return _canonical_based_ring_context_uncached(
+    return _canonical_based_ring_layout(
         list(labels), unit, [list(row) for row in rows])
 
 
 def canonical_based_ring_context(labels, unit, fusion_tensor):
     """Return the complete canonical N, source transport and conjugated Aut(N)."""
     key = _cache_key(labels, unit, fusion_tensor)
-    context = (_canonical_based_ring_context_uncached(labels, unit, fusion_tensor)
-               if key is None else _canonical_based_ring_cached(key))
-    return CI.loads_exact_json(CI.canonical_json(context))
+    payload, inverse, group, visit = (
+        _canonical_based_ring_layout(labels, unit, fusion_tensor)
+        if key is None else _canonical_based_ring_cached(key))
+    indices = {source: str(i) for i, source in enumerate(inverse, 1)}
+    actions = sorted(group.generate_schreier_sims(af=True),
+                     key=lambda sigma: tuple(sigma[x] for x in visit))
+    return {
+        "payload": CI.copy_exact(payload),
+        "canonical_to_source": {str(i): labels[x] for i, x in enumerate(inverse, 1)},
+        "canonical_automorphisms": [[indices[sigma[x]] for x in inverse] for sigma in actions],
+    }
 
 
 def canonical_based_ring(labels, unit, fusion_tensor):
     key = _cache_key(labels, unit, fusion_tensor)
-    if key is None:
-        return _canonical_based_ring_context_uncached(labels, unit, fusion_tensor)["payload"]
-    return CI.loads_exact_json(CI.canonical_json(
-        _canonical_based_ring_cached(key)["payload"]))
+    layout = (_canonical_based_ring_layout(labels, unit, fusion_tensor)
+              if key is None else _canonical_based_ring_cached(key))
+    return CI.copy_exact(layout[0])
 
 
 def mint_based_ring_identity(labels, unit, fusion_tensor):
@@ -617,23 +622,37 @@ def generated_subring(seed, unit, dual, supports):
     return frozenset(current)
 
 
-def fusion_subrings(labels, unit, dual, supports):
-    """All closed sets, in rank/basis order; input must be a validated based ring.
+def iter_fusion_subrings(labels, unit, dual, supports):
+    """Enumerate every closed set once in lectic basis order, without a census.
 
-    Every subring is generated by its simples. Adjoining those simples never
-    leaves it, by monotonicity of closure, so this traverses every subring
-    without enumerating nonclosed subsets or repeated generator descriptions.
+    Unit/dual/product closure is extensive, monotone and idempotent. Starting
+    at closure(empty), Next-Closure gives the immediate lectic successor:
+    adjoin the last possible absent label to the preceding basis prefix, and
+    accept its closure only if that prefix is unchanged. Only the current set
+    and a trial closure survive; neither all subsets nor all outputs are saved.
+    This is conditional structure of a separately validated based ring.
     """
-    trivial = frozenset({unit})
-    subrings, seen = [trivial], {trivial}
-    for subset in subrings:
-        for label in labels:
-            if label not in subset:
-                generated = generated_subring(subset | {label}, unit, dual, supports)
-                if generated not in seen:
-                    seen.add(generated)
-                    subrings.append(generated)
-    return sorted(subrings, key=lambda subset: (
+    # scientific-ref:Borchmann_NextClosure@arxiv_1111_3975v2_theorem_1
+    current = generated_subring((), unit, dual, supports)
+    while True:
+        yield current
+        prefix = set(current)
+        for i in range(len(labels) - 1, -1, -1):
+            label = labels[i]
+            if label in prefix:
+                prefix.remove(label)
+                continue
+            trial = generated_subring(prefix | {label}, unit, dual, supports)
+            if all(a in prefix for a in labels[:i] if a in trial):
+                current = trial
+                break
+        else:
+            return
+
+
+def fusion_subrings(labels, unit, dual, supports):
+    """Complete structural-evidence consumer, retaining rank/basis order."""
+    return sorted(iter_fusion_subrings(labels, unit, dual, supports), key=lambda subset: (
         len(subset), tuple(i for i, label in enumerate(labels) if label in subset)))
 
 
@@ -797,6 +816,13 @@ def full_fusion_subcategories(parent):
     labels, unit, dual, supports = _fusion_supports(parent)
     return [[a for a in labels if a in subset]
             for subset in fusion_subrings(labels, unit, dual, supports)]
+
+
+def iter_full_fusion_subcategories(parent):
+    """Stream the same full subcategories in lectic parent-basis order."""
+    labels, unit, dual, supports = _fusion_supports(parent)
+    for subset in iter_fusion_subrings(labels, unit, dual, supports):
+        yield [a for a in labels if a in subset]
 
 
 def fusion_grading(parent):

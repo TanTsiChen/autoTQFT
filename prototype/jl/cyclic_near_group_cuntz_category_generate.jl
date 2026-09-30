@@ -9,8 +9,6 @@ accepts it. No braiding, equivalence, identity, novelty, admission, census,
 lifecycle, or product authority is claimed.
 """
 
-using SHA
-
 include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantTarget.jl"))
@@ -51,12 +49,6 @@ progress = verifier_progress_callback(
         "persisted-exact-invariant-compiler";
     unit_kind="EXACT_CONSTRUCTION_CHECK")
 
-source_kind = named_control ? "named_calibration_control" :
-    "exact_invariant_artifact"
-source_artifact_id = nothing
-source_artifact_raw = nothing
-source_schema = nothing
-group_name = nothing
 category = if named_control
     conjugate_system = source_argument == "Z3+3-conjugate"
     invariants = z3_plus_3_invariants(
@@ -89,14 +81,6 @@ else
     constructed = construct_category_from_exact_invariant_artifact(
         source_path; progress=progress, coefficient_arithmetic=coefficient_arithmetic,
         proposed_coefficient_home=proposed_home)
-    source_artifact_id = constructed.document["artifact_id"]
-    source_schema = constructed.document["schema"]
-    if source_schema == ABELIAN_SCHEMA
-        orders = constructed.document["body"]["group_orders"]
-        group_name = isempty(orders) ? "Z1" : join(("Z$q" for q in orders), "x")
-    end
-    source_artifact_raw = Vector{UInt8}(
-        codeunits(Verify.SpecIO.canonical_json(constructed.document)))
     constructed.category
 end
 
@@ -116,45 +100,3 @@ CyclicNearGroupCuntzCategory._run_counted_progress_stage(
         coordinate_advance=advance)
 end
 mv(partial, output; force=false)
-
-raw = read(output)
-order = length(category.labels) - 1
-system_name = named_control ? source_argument :
-    "$(group_name === nothing ? "Z$order" : group_name)+$(order)-exact-artifact"
-document = Dict{String,Any}(
-    "schema" => source_schema == ABELIAN_SCHEMA ?
-        "abelian-near-group-cuntz-generation@v1-candidate" :
-        "cyclic-near-group-cuntz-generation@v2-candidate",
-    "system" => system_name,
-    "source_kind" => source_kind,
-    "coefficient_arithmetic" => String(coefficient_arithmetic),
-    "exact_invariant_artifact_id" => source_artifact_id,
-    "exact_invariant_byte_count" =>
-        source_artifact_raw === nothing ? nothing : length(source_artifact_raw),
-    "exact_invariant_sha256" => source_artifact_raw === nothing ? nothing :
-        bytes2hex(SHA.sha256(source_artifact_raw)),
-    "persisted_exact_invariant_replayed" => !named_control,
-    "categorical_profile" => category.categorical_profile,
-    "source_branch" => category.source_branch,
-    "fusion_nonzero_row_count" => length(category.fusion),
-    "F_coordinate_count" =>
-        sum(length(block) for block in values(category.F)),
-    "R_coordinate_count" => 0,
-    "maximum_fusion_multiplicity" => category.maximum_multiplicity,
-    "spec_byte_count" => length(raw),
-    "spec_sha256" => bytes2hex(SHA.sha256(raw)),
-    "complete_Cuntz_invariant_replay" => true,
-    "construction_method" => "complete_normal_gauge_formulas",
-    "complete_F_coordinate_emission" => true,
-    "general_matrix_pentagon_verifier_executed" => false,
-    "unknown_coordinates_selected" => false,
-    "general_solver_invoked" => false,
-    "braiding_constructed" => false,
-    "scientific_authority" => false,
-    "execution_authority" => false,
-    "category_identity_authority" => false,
-    "novelty_authority" => false,
-    "release_authority" => false,
-    "standalone_authority" => false,
-)
-print(stdout, Verify.SpecIO.canonical_json(document), "\n")

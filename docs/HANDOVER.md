@@ -45,7 +45,10 @@ high-rank/multiplicity problems, including complete generators and isolated
 mathematical method research. Small finite-symmetry controls are not the final
 objective. Whole-repository P1-A/P1-R closeout remains the goal; one case study
 or theory-only cut is not completion. “Rapid” never weakens complete N/F or
-N/F/R verification and the declared identity scope.
+N/F/R verification and the declared identity scope. The roadmap's
+[question-led P1-A allocation](ROADMAP.md#p1-a-allocation-delivery-and-question-led-research)
+keeps scientific exploration concurrent with receiving qualified capabilities;
+it does not make a new category or every candidate family a release condition.
 
 The shared construction/result path retains complete scalar and matrix N/F
 or N/F/R through the same closed-object owner, preserving unknown identity.
@@ -125,12 +128,18 @@ batches, existing evidence, affected consumers and the receiver's response.
 The [development-allocation correction](reports/theory-incremental-receiving-2026-09-24.md#development-allocation-correction--2026-09-26)
 is a separate documentation handoff: shared decision semantics, not new runtime
 authority, mathematical qualification or acceptance of optional case results.
+The [P1-R documentation clarification](reports/theory-incremental-receiving-2026-09-24.md#p1-r-documentation-clarification--2026-09-28)
+likewise needs shared-guidance review, not a new scientific run. It changes no
+runtime permission, scientific predicate or release capability.
 Published matrix/method and quotient/comparison receiving is closed through
 main `1daef8c4` at the scopes in [Status](../STATUS.md#receiving-and-shared-baseline).
-Do not reopen those batches or infer acceptance of subsequent changes. The
-packet's current quick start separates later source-native and complete-consumer
-contraction, method admission and shared guidance. It records sender
-qualification, not another owner's acceptance or a whole-branch merge request.
+The later [receiving return](reports/theory-increment-receiving-2026-09-26.md)
+accepts source-native and complete-consumer contraction, method admission and
+shared guidance through implementation `ab5a9a7b` and documentation `447cbc15`.
+PRs #87–#92 publish that scope and the explicit-zero repair on main `a115350a`.
+Do not reopen those batches or infer acceptance of later changes or whole
+P1-A/P1-R closure. The packet's quick start now selects only the bounded delta
+beyond that cutoff, not a whole-branch merge.
 Old task/phase labels are reconciled against the [current release scope](ROADMAP.md#first-release-task-scope),
 not inherited as mandatory experiments or frameworks.
 Review independent batches without waiting for all campaign questions or whole P1-R to finish;
@@ -139,9 +148,9 @@ from transport.
 
 | Owner | Delivery or receiving obligation |
 | --- | --- |
-| Theory | Deliver qualified complete-data/method increments and the current minimality correction separately from numerical changes. Include actual consumers, exact scope, adverse controls and complete costs. Own the all-active documentation inventory and coordinated update; attribute original campaign research separately from later repairs/adoption. |
-| Full-chain | Receive on an explicit combined head through category input, real lattice-task preparation and worker reads. Preserve complete N/F versus N/F/R, bases/metrics, optional symmetry data and unresolved identity. Its independent audit also reports unchanged resource waits triggering repeated inference; repair that harness issue under its own ownership, without changing a running frozen episode. |
-| Numerical | Assess the ongoing general-task episode and select an actual method-development obstacle; adaptive solver choice is not generated-method capability. Numerical methods owns any confined experimental extension and measurement/precision qualification. Jointly review changed duality, orientation, metric or modular conventions only when the theory increment affects them; do not reopen the already accepted pointed handoff. |
+| Theory | Deliver qualified complete-data/method increments and shared P1-R guidance separately from numerical changes. Include actual consumers, exact scope, adverse controls and complete costs. Own the all-active documentation inventory and coordinated update; attribute original campaign research separately from later repairs/adoption. |
+| Full-chain | Receive on an explicit combined head through category input, actual lattice-task preparation and worker reads. Preserve complete N/F versus N/F/R, bases/metrics, optional symmetry data and unresolved identity. Own shared-consumer integration and harness behavior; current experiments and defects belong in Status and the ledger. |
+| Numerical | Own numerical methods, execution and measurement/precision qualification. Jointly review duality, orientation, metric or modular conventions when the theory increment affects physical inputs or interpretation. Unchanged category storage or research-tool guidance does not require another numerical study. |
 
 Full-chain owns research questions, permitted context, integration and
 target-aware comparison. Isolated numerical roles retain actual method/size
@@ -189,7 +198,12 @@ Start every change from the proposition it must establish. Name the exact
 subject, denominator, output, authority boundary, and focused test before
 adding framework.
 
-Prefer the smallest executable implementation that preserves correctness:
+Improve the whole scientific chain's usability, clarity and adaptability, not
+patch size or deletion totals. Follow the [P1-R clarification](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research).
+Trace a defect through its consumers and analogous boundaries; repair the shared
+responsibility, adding or reorganizing support where needed. Retire predecessors
+only after their remaining responsibilities are obsolete or covered.
+Preserve correctness with:
 
 - one public owner per stage;
 - no predecessor chain or cross-stage private calls;
@@ -209,10 +223,11 @@ Known-long tests and real runs execute from frozen safe copies with fresh
 external output roots, normally in named `tmux` sessions. Keep the primary
 `main` worktree available for development.
 
-Before launch, validate progress on a small representative input and fake
-failure. Instrument the expensive phase itself. Finite work reports an exact
-denominator; opaque symbolic work reports honest internal state and phase
-boundaries. Never invent a percentage or ETA.
+Before the first known-long use of a new or materially changed progress path,
+qualify it on a small representative input and fake failure. Reuse that
+qualification when the path is unchanged. Instrument the expensive phase
+itself: finite work reports an exact denominator; opaque symbolic work reports
+honest internal state and phase boundaries. Never invent a percentage or ETA.
 
 Resume is local to a whole independently validated unit under identical input,
 code, runtime, and rule bindings. Partial solver state is not reusable. A
@@ -245,11 +260,13 @@ privacy, documentation, and scientific-claim review.
 1. Read the root README, status, roadmap, architecture, and ADRs 0051--0053.
 2. Confirm the active worker/watcher inventory before changing or cleaning any
    safe copy.
-3. Run the lifecycle and gate-policy checks.
+3. Select the affected checks under the validation rules above; use the
+   existing gate's declared scope, not a second gate-policy test stack.
 4. Inspect the exact diff; assume unrelated dirty changes belong to the
    existing work until proven otherwise.
-5. Select one roadmap proposition and keep its code/test/document boundary
-   narrow.
+5. Select one complete roadmap work unit with a concrete scientific or
+   whole-responsibility outcome. Check its actual consumers and analogous
+   failure boundaries, without expanding into unrelated framework work.
 6. Record detailed one-off results in a dated report, not by prepending another
    status block to a living document.
 

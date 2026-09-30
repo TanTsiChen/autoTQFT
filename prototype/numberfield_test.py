@@ -9,6 +9,26 @@ import sympy
 from autotqft.backends import exact_algebraic as NF
 
 
+def zero_decision_controls():
+    """No numerical verdict after an unavailable exact decision."""
+    phi = sympy.GoldenRatio
+    for expression, expected in ((0, "zero"), (sympy.Rational(1, 10**80), "nonzero"),
+                                 (phi**2-phi-1, "zero"),
+                                 (sympy.sqrt(2)-sympy.sqrt(3), "nonzero")):
+        assert NF.zero_status(expression) == expected
+    for expression in (0.1, sympy.Symbol("x"), sympy.nan, sympy.oo):
+        assert NF.zero_status(expression) == "unknown"
+    for error in (NotImplementedError, ValueError, TypeError, sympy.PolynomialError,
+                  sympy.polys.polyerrors.NotAlgebraic):
+        with patch.object(NF, "_qqbar_is_zero", return_value=None), \
+                patch.object(sympy, "minimal_polynomial", side_effect=error("exact backend unavailable")), \
+                patch.object(sympy.Expr, "equals", side_effect=AssertionError("heuristic equality is not exact evidence")):
+            assert NF.zero_status(sympy.sqrt(2)-sympy.sqrt(3)) == "unknown"
+            assert NF.zero_status(0) == "zero"
+            assert NF.zero_status(sympy.Rational(-1, 7)) == "nonzero"
+    print("EXACT_ZERO_DECISION_PASS backend_failure_is_unknown=true heuristic_fallback=false")
+
+
 def literal_controls():
     def root(coeffs, index=1, order=NF.ROOT_ORDER):
         return dict(coeffs=coeffs, root_order=order, root_index=index)
@@ -141,6 +161,7 @@ def cyclotomic_coordinate_controls():
 
 
 def main():
+    zero_decision_controls()
     literal_controls()
     cyclotomic_coordinate_controls()
     values = [sympy.Rational(a, 3) + sympy.Rational(b, 2)*sympy.sqrt(3)*sympy.I

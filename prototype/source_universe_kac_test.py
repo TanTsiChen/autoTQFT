@@ -18,12 +18,6 @@ def _sha(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()
 
 
-def _document_sha(document):
-    return hashlib.sha256(json.dumps(
-        document, sort_keys=True, separators=(",", ":"),
-        ensure_ascii=False).encode("utf-8")).hexdigest()
-
-
 def _write(path, document):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
@@ -92,11 +86,8 @@ def main():
         capture = KAC_REFERENCE._build_source_capture(
             capture=_capture, types_ranks={"A": [1]}, levels=[1, 2],
             max_primaries=2)
-        derived = KAC_REFERENCE._build_validation_derived(capture)
         capture_path = os.path.join(root, "source", "capture.json")
-        derived_path = os.path.join(root, "source", "derived.json")
         _write(capture_path, capture)
-        _write(derived_path, derived)
         registry = {
             "schema": "sources-manifest@v3",
             "sources": {
@@ -106,16 +97,12 @@ def main():
                         "schema": "KacSourceCapture@v1",
                         "sha256": _sha(capture_path),
                     },
-                    "validation_derived_snapshot": {
-                        "sha256": _sha(derived_path),
-                        "source_document_sha256": _document_sha(capture),
-                    },
                 },
             },
         }
         artifact_root = os.path.join(root, "artifacts")
         os.makedirs(artifact_root)
-        universe, artifacts = KAC_UNIVERSE.generate(capture_path, derived_path, registry)
+        universe, artifacts = KAC_UNIVERSE.generate(capture_path, registry)
         universe_path = os.path.join(artifact_root, "source_universe.json")
         KAC_UNIVERSE.SOURCE.save_source_universe(
             universe_path, universe, artifacts, artifact_root=artifact_root)
@@ -164,7 +151,51 @@ def main():
         stale_registry["sources"]["kac"]["source_capture_snapshot"][
             "sha256"] = _sha(stale_path)
         _must_fail(lambda: KAC_UNIVERSE.generate(
-            stale_path, derived_path, stale_registry))
+            stale_path, stale_registry))
+
+        # A missing/call-failed field is not an empty exact value or a source
+        # refutation. Keep every query and its source-depth diagnosis.
+        for name in ("header", "display", "central_charge"):
+            for state in ("SOURCE_FIELD_ABSENT", "SOURCE_PARSE_UNRESOLVED",
+                          "SOURCE_NOT_REQUESTED", "SOURCE_CALL_FAILED"):
+                unresolved = copy.deepcopy(capture)
+                source_record = unresolved["records"][0]
+                fields = source_record["observations"][
+                    source_record["canonical_observation"]]["fields"]
+                fields[name]["state"] = state
+                _write(stale_path, unresolved)
+                stale_registry["sources"]["kac"]["source_capture_snapshot"][
+                    "sha256"] = _sha(stale_path)
+                partial, partial_artifacts = KAC_UNIVERSE.generate(stale_path, stale_registry)
+                assert len(partial["body"]["records"]) == 2
+                assert partial["body"]["enumeration"]["unresolved_source_record_count"] == 1
+                assert len(partial_artifacts) == 1
+                assert partial_artifacts.items() <= artifacts.items()
+                record = next(row for row in partial["body"]["records"]
+                              if row["record_id"] == source_record["source_record_id"])
+                assert record["parse_state"] == "SOURCE_PARSE_UNRESOLVED"
+                assert all(row["state"] == "UNAVAILABLE" for row in record["comparison_mappings"])
+                assert record["source_diagnostics"] == [{
+                    "code": "VALIDATION_MAPPING_SOURCE_METADATA_UNRESOLVED",
+                    "raw_item_ids": record["raw_item_ids"],
+                }]
+
+        # No decimal central-charge token is silently promoted to an exact
+        # source field. Its exact comparison value follows the WZW coordinates.
+        changed = copy.deepcopy(capture["records"][0])
+        fields = changed["observations"][changed["canonical_observation"]]["fields"]
+        fields["central_charge"]["token"] = "1.1"
+        assert KAC_UNIVERSE._record_profile(changed) == KAC_UNIVERSE._record_profile(
+            capture["records"][0])
+        fields["display"]["rows"].pop()
+        _must_fail(lambda: KAC_UNIVERSE._record_profile(changed))
+        _must_fail(lambda: KAC_UNIVERSE.generate(stale_path, registry))
+        try:
+            KAC_UNIVERSE.generate(os.path.join(root, "absent.json"), registry)
+        except FileNotFoundError:
+            pass
+        else:
+            raise AssertionError("missing source was not an operational failure")
 
     print(
         "source_universe_kac_test=PASS exact query records, transcript and "

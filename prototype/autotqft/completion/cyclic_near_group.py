@@ -4,52 +4,19 @@ The native constructor checks every source equation and emits every N/F
 coordinate. This boundary supplies no category verdict or source-orbit identity.
 """
 
-import hashlib
+import argparse
 import os
 from pathlib import Path
 import subprocess
 
 from autotqft.backends.julia_process import JuliaProcessRuntime
-from autotqft.evidence import exact_json as CI
+from autotqft.evidence import exact_json as CI, files as FILES
 from autotqft.verification.environment import scrub_source_blind
 
 
 PROTOTYPE = Path(__file__).resolve().parents[2]
 SOURCE_SCHEMA = "cyclic-near-group-exact-invariants@v1-candidate"
-GENERATION_SCHEMA = "cyclic-near-group-cuntz-generation@v2-candidate"
 ABELIAN_SOURCE_SCHEMA = "abelian-near-group-exact-invariants@v1-candidate"
-ABELIAN_GENERATION_SCHEMA = "abelian-near-group-cuntz-generation@v1-candidate"
-
-
-def validate_generation(source_raw, spec_raw, generation):
-    """Check recorded complete source/construction bindings, not fresh algebra."""
-    source = CI.loads_exact_json(source_raw.decode("utf-8"))
-    spec = CI.loads_exact_json(spec_raw.decode("utf-8"))
-    if (CI.canonical_bytes(source) != source_raw or
-            source["schema"] not in {SOURCE_SCHEMA, ABELIAN_SOURCE_SCHEMA} or
-            generation["schema"] != (ABELIAN_GENERATION_SCHEMA
-                if source["schema"] == ABELIAN_SOURCE_SCHEMA else GENERATION_SCHEMA) or
-            generation["source_kind"] != "exact_invariant_artifact" or
-            generation["coefficient_arithmetic"] not in {"qqbar", "relative_field"} or
-            generation["categorical_profile"] != "fusion_category" or
-            generation["exact_invariant_artifact_id"] != source["artifact_id"] or
-            generation["exact_invariant_byte_count"] != len(source_raw) or
-            generation["exact_invariant_sha256"] != hashlib.sha256(source_raw).hexdigest() or
-            generation["spec_byte_count"] != len(spec_raw) or
-            generation["spec_sha256"] != hashlib.sha256(spec_raw).hexdigest() or
-            generation["fusion_nonzero_row_count"] != len(spec["N"]) or
-            generation["F_coordinate_count"] != len(spec["F"]) or
-            generation["R_coordinate_count"] != 0 or spec["R"] or
-            any(generation[field] is not True for field in (
-                "persisted_exact_invariant_replayed", "complete_Cuntz_invariant_replay",
-                "complete_F_coordinate_emission")) or
-            any(generation[field] is not False for field in (
-                "general_matrix_pentagon_verifier_executed", "unknown_coordinates_selected",
-                "general_solver_invoked", "braiding_constructed", "scientific_authority",
-                "execution_authority", "category_identity_authority", "novelty_authority",
-                "release_authority", "standalone_authority"))):
-        raise ValueError("cyclic source/construction binding changed")
-    return source
 
 
 def complete(source_path, output_path, *, coefficient_arithmetic="relative_field",
@@ -59,9 +26,12 @@ def complete(source_path, output_path, *, coefficient_arithmetic="relative_field
     The native owner checks the proposed field, every source image and every
     source equation. The coordinate format is shared with exact verification;
     it changes neither the source contract nor the complete N/F obligation.
+    Return the written, unverified spec bytes. The ordinary verifier binds the
+    selected source and complete presentation; no generation receipt is needed.
     """
     if coefficient_arithmetic not in {"qqbar", "relative_field"}:
         raise ValueError("unsupported exact coefficient arithmetic")
+    source_path, output_path = Path(source_path).absolute(), Path(output_path).absolute()
     arguments = [source_path, output_path, coefficient_arithmetic]
     input_options = {"stdin": subprocess.DEVNULL}
     if coefficient_home_raw is not None:
@@ -79,6 +49,20 @@ def complete(source_path, output_path, *, coefficient_arithmetic="relative_field
         stdout=subprocess.PIPE, stderr=None, check=False)
     if completed.returncode != 0:
         raise RuntimeError("cyclic constructor did not return; no category verdict follows")
-    generation = CI.loads_exact_json(completed.stdout.decode("utf-8"))
-    validate_generation(Path(source_path).read_bytes(), Path(output_path).read_bytes(), generation)
-    return generation
+    return FILES.read_regular(output_path)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source")
+    parser.add_argument("output")
+    parser.add_argument("--arithmetic", choices=("qqbar", "relative_field"), default="relative_field")
+    parser.add_argument("--coefficient-coordinates", type=Path)
+    args = parser.parse_args()
+    complete(args.source, args.output, coefficient_arithmetic=args.arithmetic,
+             coefficient_home_raw=(None if args.coefficient_coordinates is None else
+                                   FILES.read_regular(args.coefficient_coordinates)))
+
+
+if __name__ == "__main__":
+    main()

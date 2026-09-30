@@ -8,7 +8,6 @@ after that independent F result is positive.  It owns no family package,
 archive, solver, identity, admission, release, writer, or product semantics.
 """
 
-import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -23,45 +22,11 @@ from autotqft.verification import scalar_spec as SCALAR_SPEC
 
 INPUT_SCHEMA = "scientific-independent-scalar-c6-input@v1-candidate"
 KERNEL_SCHEMA = "scientific-independent-scalar-c6-kernel@v1-candidate"
-IMPLEMENTATION_SCHEMA = (
-    "scientific-independent-scalar-c6-implementation@v1-candidate")
-F_TRANSPORT_SCHEMA = (
-    "scientific-independent-scalar-c6-nf-transport@v1-candidate")
-R_TRANSPORT_SCHEMA = (
-    "scientific-independent-scalar-c6-nfr-transport@v1-candidate")
-
-INPUT_PREFIX = "independent-scalar-c6-input-sha256-"
-INPUT_TAG = "autotqft-independent-scalar-c6-input@v1"
-KERNEL_PREFIX = "independent-scalar-c6-kernel-sha256-"
-IMPLEMENTATION_PREFIX = (
-    "independent-scalar-c6-implementation-sha256-")
-IMPLEMENTATION_TAG = (
-    "autotqft-independent-scalar-c6-implementation@v1")
 RUNTIME_CONTEXT = "single_closed_presentation_independent_c6_process"
 
 _PROTOTYPE = Path(__file__).resolve().parents[2]
 REPO = _PROTOTYPE.parent
 _DRIVER = _PROTOTYPE / "jl" / "scalar_independent_c6_driver.jl"
-
-_COMPONENT_FILES = (
-    "prototype/autotqft/verification/independent_scalar_c6.py",
-    "prototype/autotqft/verification/environment.py",
-    "prototype/autotqft/verification/scalar_spec.py",
-    "prototype/autotqft/evidence/category_contract.py",
-    "prototype/autotqft/backends/exact_runtime.py",
-    "prototype/autotqft/evidence/exact_json.py",
-    "prototype/autotqft/evidence/reference.py",
-    "prototype/jl/scalar_independent_c6_driver.jl",
-    "prototype/jl/exact_runtime_probe.jl",
-    "prototype/jl/Project.toml",
-    "prototype/jl/Manifest.toml",
-    "prototype/jl/src/Exact.jl",
-    "prototype/jl/src/CanonicalIdentity.jl",
-    "prototype/jl/src/AtlasFIndependent.jl",
-    "prototype/jl/src/AtlasRIndependent.jl",
-    "prototype/schemas/spec_v3.schema.json",
-    "prototype/schemas/exact_runtime_attestation_v1.schema.json",
-)
 
 KERNEL_TRUE_FIELDS = (
     "one_fresh_process",
@@ -85,11 +50,6 @@ KERNEL_FALSE_FIELDS = (
     "product_authority",
 )
 
-ROUTE_PROFILE = {
-    "F": "independent-scalar-matrix-fusion@v1",
-    "R": "independent-scalar-matrix-braided@v1",
-}
-
 _RECEIPT_OUTCOMES = {
     "PROVED", "DISPROVED", "INPUT_INVALID", "INPUT_INCOMPLETE",
     "UNRESOLVED", "UNSUPPORTED", "RESOURCE_STOPPED", "INTERRUPTED",
@@ -98,24 +58,11 @@ _RECEIPT_OUTCOMES = {
 
 
 class IndependentScalarC6Rejected(ValueError):
-    """The exact transport, implementation, or kernel contract failed."""
+    """The exact transport or kernel contract failed."""
 
 
 class IndependentScalarC6Unavailable(RuntimeError):
     """The independent exact runtime or kernel was unavailable."""
-
-
-def copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
-def sha256(value):
-    raw = value if isinstance(value, bytes) else CI.canonical_bytes(value)
-    return hashlib.sha256(raw).hexdigest()
-
-
-def _content_id(prefix, tag, body):
-    return prefix + sha256([tag, body])
 
 
 def reference_matches(reference, raw, label):
@@ -133,32 +80,6 @@ def reference_matches(reference, raw, label):
     return raw
 
 
-def implementation_snapshot(repo=None):
-    """Bind exact implementation bytes from the selected source checkout."""
-    snapshot_repo = REPO if repo is None else Path(repo)
-    if any(relative.endswith("/Verify.jl") for relative in _COMPONENT_FILES):
-        raise IndependentScalarC6Rejected(
-            "independent scalar C6 imported the primary verifier")
-    sources = {relative: (snapshot_repo / relative).read_bytes() for relative in _COMPONENT_FILES}
-    body = {
-        "implementation_profile": "complete-scalar-batched-independent-c6@v1",
-        "components": [],
-        "sources": {name: raw.decode("utf-8") for name, raw in sources.items()},
-    }
-    document = {
-        "schema": IMPLEMENTATION_SCHEMA,
-        "canonicalizer": CI.CANONICALIZER,
-        "digest_algorithm": CI.DIGEST_ALGORITHM,
-        "implementation_id": _content_id(
-            IMPLEMENTATION_PREFIX, IMPLEMENTATION_TAG, body),
-        "body": body,
-    }
-    raw = CI.canonical_bytes(document)
-    reference = REFERENCE.build(
-        document["implementation_id"], IMPLEMENTATION_SCHEMA, raw)
-    return document, raw, reference, [], sources
-
-
 def scrubbed_environment(environment=None):
     return VERIFY_ENVIRONMENT.scrub_source_blind(environment)
 
@@ -168,25 +89,12 @@ def observe_runtime(environment):
         environment, repo=REPO, observation_context=RUNTIME_CONTEXT)
 
 
-def validate_runtime(document, *, repo=REPO):
-    return RUNTIME.validate_recorded(
-        document, repo=repo, expected_context=RUNTIME_CONTEXT)
-
-
-def validate_braided_spec(document):
-    return SCALAR_SPEC.validate_complete(document)
-
-
-def validate_fusion_spec(document):
-    return SCALAR_SPEC.validate_complete_fusion(document)
-
-
 def matrix_transport(spec, *, include_r):
     try:
         if include_r or spec.get("R"):
-            validate_braided_spec(spec)
+            SCALAR_SPEC.validate_complete(spec)
         else:
-            validate_fusion_spec(spec)
+            SCALAR_SPEC.validate_complete_fusion(spec)
     except (KeyError, TypeError, ValueError) as exc:
         raise IndependentScalarC6Rejected(
             "independent C6 source is not a complete scalar presentation") \
@@ -226,7 +134,7 @@ def matrix_transport(spec, *, include_r):
         if transported in f_table:
             raise IndependentScalarC6Rejected(
                 "independent C6 transport repeats an F coordinate")
-        f_table[transported] = copy_exact(spec["F"][key])
+        f_table[transported] = CI.copy_exact(spec["F"][key])
 
     r_table = {}
     if include_r:
@@ -246,7 +154,7 @@ def matrix_transport(spec, *, include_r):
             if transported in r_table:
                 raise IndependentScalarC6Rejected(
                     "independent C6 transport repeats an R coordinate")
-            r_table[transported] = copy_exact(spec["R"][key])
+            r_table[transported] = CI.copy_exact(spec["R"][key])
 
     return {
         "schema": "spec@v3",
@@ -267,23 +175,12 @@ def matrix_transport(spec, *, include_r):
     }
 
 
-def _transport_reference(level, document):
-    raw = CI.canonical_bytes(document)
-    schema = F_TRANSPORT_SCHEMA if level == "F" else R_TRANSPORT_SCHEMA
-    reference = REFERENCE.build(
-        "independent-scalar-c6-%s-transport-sha256-%s" % (
-            level.lower(), sha256(raw)),
-        schema, raw)
-    return reference, raw
-
-
 def build_input(source_id, fusion, braided):
+    """Bind complete source presentations into one immutable native request."""
     if not isinstance(source_id, str) or not source_id:
         raise IndependentScalarC6Rejected("independent C6 source identity is absent")
     f_documents = {}
     f_sources = {}
-    f_references = {}
-    f_raw = {}
     fusion_rows = []
     for row in fusion:
         presentation_id = row["presentation"]["artifact_id"]
@@ -292,11 +189,8 @@ def build_input(source_id, fusion, braided):
         if presentation_id in f_documents:
             raise IndependentScalarC6Rejected("independent C6 repeats an F presentation")
         document = matrix_transport(row["spec"], include_r=False)
-        reference, raw = _transport_reference("F", document)
         f_documents[presentation_id] = document
-        f_sources[presentation_id] = copy_exact(row["presentation"])
-        f_references[presentation_id] = reference
-        f_raw[presentation_id] = raw
+        f_sources[presentation_id] = CI.copy_exact(row["presentation"])
         fusion_rows.append({
             "presentation_id": presentation_id,
             "transport": document,
@@ -305,31 +199,26 @@ def build_input(source_id, fusion, braided):
     if not fusion_rows:
         raise IndependentScalarC6Rejected("independent C6 requires a nonempty F batch")
 
-    r_references = {}
-    r_raw = {}
+    r_ids = set()
     braided_rows = []
     for row in braided:
         presentation_id = row["presentation"]["artifact_id"]
         parent_id = row["parent_fusion_presentation"]["artifact_id"]
         reference_matches(row["presentation"], CI.canonical_bytes(row["spec"]),
                           "independent C6 R source")
-        if presentation_id in r_references:
+        if presentation_id in r_ids:
             raise IndependentScalarC6Rejected("independent C6 repeats an R presentation")
         if (parent_id not in f_sources or
                 CI.canonical_bytes(row["parent_fusion_presentation"]) !=
                 CI.canonical_bytes(f_sources[parent_id])):
             raise IndependentScalarC6Rejected("independent C6 R source changed its F binding")
         document = matrix_transport(row["spec"], include_r=True)
-        projection = copy_exact(document)
-        projection["ring"] = f_documents[parent_id]["ring"]
-        projection["cat"] = f_documents[parent_id]["cat"]
-        projection["R"] = {}
+        projection = dict(document, ring=f_documents[parent_id]["ring"],
+                          cat=f_documents[parent_id]["cat"], R={})
         if projection != f_documents[parent_id]:
             raise IndependentScalarC6Rejected(
                 "independent C6 R transport changed its exact F parent")
-        reference, raw = _transport_reference("R", document)
-        r_references[presentation_id] = reference
-        r_raw[presentation_id] = raw
+        r_ids.add(presentation_id)
         braided_rows.append({
             "presentation_id": presentation_id,
             "parent_fusion_presentation_id": parent_id,
@@ -337,27 +226,12 @@ def build_input(source_id, fusion, braided):
         })
     fusion_rows.sort(key=lambda row: row["presentation_id"])
     braided_rows.sort(key=lambda row: row["presentation_id"])
-    body = {
+    return CI.canonical_bytes({
+        "schema": INPUT_SCHEMA,
         "source_id": source_id,
         "fusion_presentations": fusion_rows,
         "braided_presentations": braided_rows,
-    }
-    document = {
-        "schema": INPUT_SCHEMA,
-        **body,
-    }
-    raw = CI.canonical_bytes(document)
-    reference = REFERENCE.build(
-        _content_id(INPUT_PREFIX, INPUT_TAG, body), INPUT_SCHEMA, raw)
-    return {
-        "document": document,
-        "raw": raw,
-        "reference": reference,
-        "f_references": f_references,
-        "f_raw": f_raw,
-        "r_references": r_references,
-        "r_raw": r_raw,
-    }
+    })
 
 
 def _validate_stage(stage, label):
@@ -469,24 +343,19 @@ def validate_kernel(document, input_document):
     return document
 
 
-def run_kernel(input_state, runtime, environment):
-    # Execute and validate one immutable input, not two independently mutable
-    # views that happen to use the same presentation names.
+def run_kernel(input_raw, runtime, environment):
+    """Execute and validate against the same immutable mathematical request."""
     try:
-        input_raw = input_state["raw"]
-        input_document = CI.loads_canonical_document(input_raw, "independent C6 input")
-        if CI.canonical_bytes(input_state["document"]) != input_raw:
-            raise IndependentScalarC6Rejected("independent C6 input document differs from its bytes")
-        reference_matches(input_state["reference"], input_raw, "independent C6 input")
-        body = {key: input_document[key] for key in (
-            "source_id", "fusion_presentations", "braided_presentations")}
-        if (input_state["reference"]["artifact_schema"] != INPUT_SCHEMA or
-                input_state["reference"]["artifact_id"] !=
-                _content_id(INPUT_PREFIX, INPUT_TAG, body)):
-            raise IndependentScalarC6Rejected("independent C6 input reference changed its identity")
-    except (KeyError, TypeError, ValueError, UnicodeError) as exc:
+        if not isinstance(input_raw, bytes):
+            raise ValueError("request must be immutable bytes")
+        input_document = CI.loads_exact_json(input_raw.decode("utf-8"))
+        if (not isinstance(input_document, dict) or set(input_document) != {
+                "schema", "source_id", "fusion_presentations", "braided_presentations"} or
+                input_document["schema"] != INPUT_SCHEMA):
+            raise ValueError("request must be a complete C6 input document")
+    except (ValueError, UnicodeError) as exc:
         raise IndependentScalarC6Rejected(
-            "independent C6 input state does not bind the bytes to be verified") from exc
+            "independent C6 input is not an exact request") from exc
     julia = environment.get("JULIA_BIN", "").strip()
     project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
     if not julia or not project:
@@ -524,35 +393,6 @@ def run_kernel(input_state, runtime, environment):
             "independent C6 kernel emitted non-exact JSON") from exc
     validate_kernel(document, input_document)
     return document, CI.canonical_bytes(document)
-
-
-def predicate_plan(level):
-    plan = [{
-        "predicate_id": "contract",
-        "cost_class": "C0_contract_bytes",
-        "depends_on": [],
-        "proposition": "exact-independent-scalar-transport-binding@v1",
-    }]
-    if level == "F":
-        plan.append({
-            "predicate_id": "fusion_coherence",
-            "cost_class": "C4_global_coherence",
-            "depends_on": ["contract"],
-            "proposition": "independent-exact-fusion-category-validity@v1",
-        })
-    else:
-        plan.extend([{
-            "predicate_id": "independent_fusion_parent",
-            "cost_class": "C4_global_coherence",
-            "depends_on": ["contract"],
-            "proposition": "reused-independent-exact-fusion-parent@v1",
-        }, {
-            "predicate_id": "braided_coherence",
-            "cost_class": "C5_child_profile",
-            "depends_on": ["independent_fusion_parent"],
-            "proposition": "independent-exact-braided-category-validity@v1",
-        }])
-    return plan
 
 
 def braided_outcome(row):

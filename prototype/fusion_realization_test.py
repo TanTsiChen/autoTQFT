@@ -27,20 +27,20 @@ def _basis_change_controls():
                 calls.append(value.shape)
                 return original(value, *args, **kwargs)
             with patch.object(DM, "rref", observed):
-                assert FR.REP._basis_change(right, left) == expected
+                assert FR.REP.TENSOR.basis_change(right, left) == expected
             assert bool(calls) is not structural
             # The changed row is not used to determine any coefficient.
             # A check of pivot rows alone would accept this false equation.
             bad = left + matrix([[0,0],[0,0],[0,0],[1,0]])
             try:
-                FR.REP._basis_change(right, bad)
+                FR.REP.TENSOR.basis_change(right, bad)
             except AssertionError:
                 pass
             else:
                 raise AssertionError("basis change omitted a non-pivot equation")
         singular = matrix([[1,1],[2,2]])
         try:
-            FR.REP._basis_change(singular, matrix([[1,0],[0,1]]))
+            FR.REP.TENSOR.basis_change(singular, matrix([[1,0],[0,1]]))
         except AssertionError:
             pass
         else:
@@ -59,9 +59,9 @@ def _recorded_representation_controls():
     from sympy.polys.matrices import DomainMatrix as DM
     from autotqft.backends import exact_algebraic as EXACT
     from autotqft.evidence import exact_json as CI
-    for n in range(3, 13):
-        with patch.object(FR.REP, "_dihedral_modules", wraps=FR.REP._dihedral_modules) as modules:
-            _, data = FR.REP.dihedral(n, with_construction_data=True)
+    for n in range(3, 14):
+        with patch.object(FR.REP, "_charge_modules", wraps=FR.REP._charge_modules) as modules:
+            _, data = FR.REP.group_representation("dihedral", n, with_construction_data=True)
         assert modules.call_count == 1
         assert CI.loads_exact_json(CI.canonical_json(data)) == data
         assert data["group"]["order"] == 2*n and data["group"]["rotation_order"] == n
@@ -366,7 +366,7 @@ def _dihedral_complete_controls():
     for n in range(3, 13):
         print("COMPLETE_DIHEDRAL_START", n, flush=True)
         events = []
-        spec, metadata = FR.REP.dihedral(n, stage_observer=lambda *row: events.append(row),
+        spec, metadata = FR.REP.group_representation("dihedral", n, stage_observer=lambda *row: events.append(row),
                                         with_construction_data=True)
         assert len(spec["labels"]) == ((n+3)//2 if n % 2 else n//2+3)
         n_events = []
@@ -431,11 +431,15 @@ def _dihedral_complete_controls():
             print("METRIC_INSUFFICIENT_AND_COHERENT_GAUGE_PASS",flush=True)
     def broken_observer(*_row):
         raise RuntimeError("injected observation failure")
-    assert (FR.REP.dihedral(3, stage_observer=broken_observer, with_construction_data=True)
-            == FR.REP.dihedral(3, with_construction_data=True))
+    assert (FR.REP.group_representation("dihedral", 3, stage_observer=broken_observer, with_construction_data=True)
+            == FR.REP.group_representation("dihedral", 3, with_construction_data=True))
+    ordinary, data = FR.REP.group_representation("dihedral", 3, with_construction_data=True)
+    named, named_data = FR.REP.group_representation("dihedral", 3, name="chosen", with_construction_data=True)
+    assert named == {**ordinary, "ring": "chosen-fusion-ring", "cat": "chosen-deterministic-CG-gauge"}
+    assert named_data == data
     for n in (True, False, None, 2, 1, 0, -3, 3.0, "3"):
         try:
-            FR.REP.dihedral(n)
+            FR.REP.group_representation("dihedral", n)
         except ValueError:
             pass
         else:

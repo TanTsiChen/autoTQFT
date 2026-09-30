@@ -27,7 +27,6 @@ import solver_verifier_causal_product_modular_projection_independent as MOD
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import spine as SPINE
 from autotqft.backends import exact_algebraic as NF
-from autotqft.identity.spine import fusion_subrings
 
 PROFILE = "Characterization@v0-draft"
 
@@ -58,7 +57,9 @@ def _factorization(labels, unit, Nc, dual, S):
     supports = {(a, b): {c for c in labels if Nc(a, b, c)}
                 for a in labels for b in labels}
     undecided = []
-    for subset in fusion_subrings(labels, unit, dual, supports):
+    # One exact nondegenerate proper child refutes primality; do not finish
+    # the entire census before inspecting it. True/unknown still exhaust it.
+    for subset in SPINE.iter_fusion_subrings(labels, unit, dual, supports):
         if not 1 < len(subset) < len(labels):
             continue
         combo = tuple(a for a in labels if a != unit and a in subset)

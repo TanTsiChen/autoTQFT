@@ -13,7 +13,7 @@ finite-size numerics to support, exclude within a stated scope, or leave
 unresolved their proposed low-energy realization. Numerical characterization
 must also be usable on a specified model without a target comparison.
 
-The knowledge base preserves categories, models, observations, analyses,
+Retained research records preserve categories, models, observations, analyses,
 claims, failures, and feedback so that research is inspectable and can improve
 over successive attempts. Scientific yield includes supported realizations,
 informative exclusions, and mechanism knowledge. Reproduction, a new model,
@@ -117,7 +117,7 @@ assurance profile requires it. Fresh same-implementation replay remains useful
 provenance evidence but is not renamed as algorithmic independence. ADR 0046
 owns this distinction and its requalification triggers.
 
-Autonomous operation is controlled by one main agent acting through a
+Within a selected research run, autonomous operation uses a main agent and a
 constrained, mechanically enforced action surface. This fixes where strategic
 planning lives but does not predetermine who generates a particular candidate.
 The main agent may propose directly, call a deterministic producer, or
@@ -126,13 +126,16 @@ proposer is adopted only if controlled experiments show a robust advantage
 over those alternatives; being an “agent system” does not by itself settle
 that method choice.
 
-The production theory search maintains two non-substitutable coordinate
-systems. Category-coordinate enumeration owns global completeness over
+Theory research maintains two non-substitutable coordinate
+systems. Bounded enumeration owns completeness over
 declared finite `(categorical rank, maximum fusion multiplicity)` windows.
 Symmetry-coordinate construction owns
 coverage of declared root-data/family/operation manifests and may retain
-traceable realization seeds. Both must be built, neither inherits the other's
-coverage claim, and they meet only at exact category equivalence.
+traceable realization seeds. Both share the complete category/proof boundary,
+but neither inherits the other's coverage claim. Cross-coordinate identity
+requires exact equivalence at its declared scope. The roadmap selects which
+capabilities and coverage claims are required for each release; a complete
+positive category need not await a global quotient or census.
 
 ### "Verified" is lane-relative
 
@@ -146,13 +149,14 @@ kind of proposition it decides. [Credibility grading](CREDIBILITY_GRADING.md)
 owns the mechanism.
 
 This is a naming and assurance policy, not a universal Stage-I Lean gate.
-ROADMAP I.i explicitly permits exact E2/E3 entries to ship at their achieved,
+The [current research release](ROADMAP.md#first-matrix-research-release)
+permits exact E2/E3 results at their achieved,
 fully disclosed grade and to be upgraded as formal coverage grows. Until an
 E4 theory bar and its view are actually released, current exact results name
 their claim-specific profile and replay/assurance route rather than borrowing
-the bare `VERIFIED` label. Missing E4 therefore cannot delay the causal
-current-view/writer or external-union work unless the selected claim itself
-requires E4.
+the bare `VERIFIED` label. Missing E4 blocks only a claim or release scope
+that actually requires E4; it does not mandate a formalization campaign for
+ordinary exact research or activate a product writer/view.
 
 ### Push judgment into versioned policy
 
@@ -167,10 +171,11 @@ propose or critique such policy, but never issues the verdict.
 ### Grade reflects evidence, not effort
 
 More candidates checked, more compute spent, or an LLM's completion signal do not
-raise a result's grade. Automation accelerates the application of human-reviewed
-rules and the discovery, memory and revalidation around them; it does not lower
-the evidence standard. A result that stops below the highest level it can reach
-records the blocker, so a later released capability can promote it automatically.
+raise a result's grade. Automation applies qualified rules and supports research
+and evidence reuse; it does not lower the evidence standard. Record the achieved
+scope and any missing assurance required by the selected claim. A later
+capability does not automatically regrade or invalidate an old result; a
+stronger claim needs its own completed evidence.
 
 ### Say exactly what the evidence establishes
 
@@ -274,21 +279,22 @@ the claim rather than appended to every verifier invocation. See
 [ADR 0024](decisions/0024-claim-calibrated-verification-lanes.md) and
 [ADR 0047](decisions/0047-three-database-relative-discovery-and-literature-knowledge.md).
 
-A capability already implemented beyond the current milestone is retained as
-a scientific asset. Reclassification is not authorization to delete it,
-specialize away its general behavior, or stop testing it. Audit such a
-capability by recording the exact proposition it proves, its assurance level,
-its known domain and residuals, any empirical routing assumptions, its future
-census/genesis consumers, and the regressions that preserve it. Remove or
-supersede it only through an explicit scientific decision with lossless
-migration of still-valid evidence.
+Preserve applicable scientific capabilities, evidence and necessary independent
+mathematics, not every historical implementation. Review each retirement or
+replacement against its proposition, domain, current consumers and independence
+claims. Keep the tests needed for those responsibilities; retire obsolete paths
+and their exclusive controls together. Git-recoverable producing source can
+support historical experiments without permanent runtime compatibility. A
+current consumer that needs different packaging gets a scoped, scientifically
+checked conversion, not an in-place rewrite. Follow the
+[retirement boundary](../PROJECT_CONTINUITY.md#retire-obsolete-experiments-without-perpetual-compatibility).
 
 The same audit must test adverse coupling into the nearer milestone. A stronger
 checker must not silently turn a valid lower-profile category into a rejection;
 a global quotient or census must not run as an unrelated prerequisite for
 local consistency; and genesis-only identity, provenance, or coverage state
 must not contaminate proposal intake. When such coupling exists, preserve the
-strong capability but separate it behind a typed, fail-closed, on-demand gate.
+strong capability and invoke it only for the claim or consumer that needs it.
 The separation must leave its full proposition and replay path intact. It may
 remove irrelevant work from the discovery hot path, but it may not bypass any
 check actually required by the selected categorical profile or scientific
@@ -359,10 +365,16 @@ replaced without changing historical meaning.
 
 ### Avoid unjustified complexity
 
-Add complexity only for a present obligation or a named long-term integrity
-need, and keep it in the component that owns that need. Do not build speculative
-machinery, but do not use simplicity as an excuse to defer a known database
-foundation.
+Scientific capability, correctness, research usability and maintainability
+determine the implementation. Simplicity constrains how it is built; minimizing
+code, capabilities or human participation is not a scientific objective.
+Address analogous affected boundaries and the whole consumer chain rather than
+optimizing patch size. Necessary interfaces and abstractions may add code,
+including on first use. Retire only confirmed obsolete, duplicate or fully
+replaced responsibilities; neither existing-case tests nor a smaller census
+alone establishes that an interface or mathematical route is unnecessary.
+Future database needs remain explicit, separately scoped work; their names do
+not justify speculative mechanisms in current research.
 
 ### Do not trade scientific adequacy for cost
 

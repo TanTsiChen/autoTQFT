@@ -173,6 +173,11 @@ predicate cannot establish either a positive or negative profile claim.
 Independence is assessed component by component. Two wrappers around the same
 parser, canonicalizer, arithmetic library, or equation enumerator do not provide
 full independent evidence for faults in the shared component.
+Language, engine and process names are not assurance levels. Declare which
+algorithms, representations and input/coverage checks are independent and
+which remain shared. A separated certificate checker and an independent
+verifier differential can discharge different obligations; one is not renamed
+as the other. Existing stricter claim profiles retain their requirements.
 
 ### 5.1 Lean 4 formal-kernel profile
 

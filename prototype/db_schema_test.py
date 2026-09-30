@@ -155,10 +155,20 @@ def _complete_coordinate_controls():
                     count += 1
                     for field in ("F", "R"):
                         if spec[field]:
-                            missing = dict(spec, **{field: dict(spec[field])})
-                            missing[field].pop(next(iter(missing[field])))
-                            _rejects(missing, lambda doc: DBS.validate_complete_spec_v3(doc, braided=braided),
-                                     "missing %s coordinate" % field)
+                            keys = list(spec[field])
+                            for absent in ({keys[0]}, {keys[-1]}, set(keys[::2])):
+                                missing = dict(spec, **{field: {k: v for k, v in spec[field].items() if k not in absent}})
+                                try:
+                                    DBS.validate_complete_spec_v3(missing, braided=braided)
+                                except DBS.IncompletePresentation as exc:
+                                    diagnostic = exc.coordinate_diagnostics
+                                    assert set(diagnostic) == {field}
+                                    assert diagnostic[field]["missing_count"] == len(absent)
+                                    examples = diagnostic[field]["missing_examples"]
+                                    assert len(examples) == len(set(examples)) == min(8, len(absent))
+                                    assert set(examples) <= absent
+                                else:
+                                    raise AssertionError("missing %s coordinates were accepted" % field)
                     unit_entry = dict(spec, F=dict(F))
                     key = "0|0|0|0|0|0" + ("" if scalar else "|1|1|1|1")
                     unit_entry["F"][key] = {"rat": [1, 1]}
@@ -180,8 +190,14 @@ def _complete_coordinate_controls():
                 F={}, R={}, unrecognised=[], multiplicity_free=False)
     try:
         DBS.validate_complete_spec_v3(huge, braided=True)
-    except jsonschema.ValidationError as exc:
+    except DBS.IncompletePresentation as exc:
         assert "F 0/%d, R 0/%d" % (10 ** 32, 10 ** 16) in str(exc)
+        assert exc.coordinate_diagnostics["F"]["missing_count"] == 10 ** 32
+        assert exc.coordinate_diagnostics["R"]["missing_count"] == 10 ** 16
+        assert exc.coordinate_diagnostics["F"]["missing_examples"] == [
+            "x|x|x|x|x|x|1|1|1|%d" % i for i in range(1, 9)]
+        assert exc.coordinate_diagnostics["R"]["missing_examples"] == [
+            "x|x|x|1|%d" % i for i in range(1, 9)]
     else:
         raise AssertionError("an unmaterialized multiplicity block was accepted")
     print("complete_spec_v3: %d complete scalar/matrix NF/NFR coordinate oracles and missing/unit controls pass" % count)

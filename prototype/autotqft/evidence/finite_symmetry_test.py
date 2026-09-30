@@ -21,10 +21,12 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.completion import finite_symmetry as COMPLETION, contract as CONTRACT
 from autotqft.identity import complete_scalar as IDENTITY
+from autotqft.identity import spine as SPINE
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
 from autotqft.search import deligne as STACKED
+from autotqft.search.presented import BRAIDED as PRESENTED
 from autotqft.search import subcategory as SUBCATEGORY
 from autotqft.search.representation import DIHEDRAL, S3_DOUBLE
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE
@@ -154,12 +156,13 @@ def _exercise_receipt_kernel_join():
 
 def _exercise_constructed_splitting_selection():
     """Recorded proof inputs, not today's optimization, govern reopening."""
+    from autotqft.search import representation as REP
     reference = _artifact("subject","spec@v3",b"{}")
     data = {"simple_modules": [{"label":"1","vector_space_dimension":1}],
             "fusion_basis": {"channels":[]}}
     resolved = {"spec":{"indexing":"multiplicity@v2"},
                 "construction_data":{"construction":{"body":{"representation_data":data}}}}
-    witness = RESULT._constructed_splitting_basis(resolved)
+    witness = RESULT.construction_splitting_basis(resolved["spec"], resolved["construction_data"]["construction"])
     assert witness == data
     body = {"subject":reference,"outcome":"PROVED","execution_trace":[{"evidence_artifacts":[]}]}
     # Mock only the already-qualified proof reader to isolate the exact join;
@@ -180,8 +183,15 @@ def _exercise_constructed_splitting_selection():
         # never the ordinary representation/metric contract.
         projective = dict(witness,graded_associator={"unit":0,"multiplication_table":[[0]],
             "object_grades":{"1":[0]},"values":[[[{"rat":[1,1]}]]]})
+        for constructor, group in ((REP.S3_TWISTED_DOUBLE, "S3"), (REP.A4_TWISTED_DOUBLE, "A4")):
+            # Public routing only: constructor mathematics has separate native controls.
+            with patch.object(REP.REP, "quantum_double", return_value=({"labels":["1"]},projective)) as build:
+                construction = constructor.construct(constructor.build_parameter(cyclic_cocycle=1))["body"]
+            build.assert_called_once_with(group=group, cyclic_cocycle=1, with_splitting_basis=True)
+            assert construction["splitting_basis"] == projective and "representation_data" not in construction
+            assert RESULT.construction_splitting_basis({"indexing":"scalar@v1"},{"body":construction}) is None
         resolved["construction_data"]["construction"]["body"] = {"splitting_basis":projective}
-        assert RESULT._constructed_splitting_basis(resolved) == projective
+        assert RESULT.construction_splitting_basis(resolved["spec"], resolved["construction_data"]["construction"]) == projective
         raw = CI.canonical_bytes(projective)
         body["execution_trace"][0]["evidence_artifacts"] = [REFERENCE.build(
             "splitting-basis-sha256-"+hashlib.sha256(raw).hexdigest(),CLOSED.SPLITTING_BASIS_SCHEMA,raw)]
@@ -282,9 +292,10 @@ def main():
         unit_spec = copy.deepcopy(pointed_spec)
         unit = unit_spec["unit"]
         unit_spec.update(labels=[unit], N=[[unit, unit, unit, 1]], F={}, R={})
-        stacked = STACKED.build_parameter(
-            RESULT.ID_PREFIX + "a" * 64, pointed_spec,
-            RESULT.ID_PREFIX + "b" * 64, unit_spec)
+        stacked = PRESENTED.build_parameter(
+            {"method_id": "deterministic-deligne-product@v1", "origin": "deterministic-construction"},
+            {"left_id": RESULT.ID_PREFIX + "a" * 64, "right_id": RESULT.ID_PREFIX + "b" * 64},
+            STACKED.product_spec(pointed_spec, unit_spec))
         control_file, control_candidate = _write_source(
             source, "control", pointed, POINTED,
             "deterministic_enumerator", "pointed-test-control@v1")
@@ -325,6 +336,18 @@ def main():
         assert (control_output / RESULT._SPEC_FILE).read_bytes() == (
             guided_output / RESULT._SPEC_FILE).read_bytes()
         assert all(control[field] is False for field in RESULT._FALSE_AUTHORITIES)
+
+        # A missing/exhausted graph backend leaves the actual complete proof
+        # retainable; neither failure refutes this category or fakes identity.
+        for failure in (ImportError("graph backend absent"), MemoryError("graph allocation")):
+            SPINE._canonical_based_ring_cached.cache_clear()
+            output = parent / type(failure).__name__
+            with patch.object(SPINE, "_tensor_graph", side_effect=failure):
+                unresolved = RESULT.run_real(control_file, source_root=source,
+                                             output_directory=output)
+            assert unresolved["disposition"] == "COMPLETE_VERIFIED_IDENTITY_UNRESOLVED"
+            assert unresolved["identity_unavailable"] == "CompleteScalarIdentityUnavailable"
+            assert RESULT.reopen(output)["disposition"] == unresolved["disposition"]
 
         # A retained proof binds its producer-selected subject address. A new
         # address convention is not a new mathematical acceptance condition.
@@ -590,7 +613,7 @@ def main():
                 ("quadratic-z3-z3",
                  POINTED_QUADRATIC_Z3_Z3.build_parameter([1, 1], 0),
                  POINTED_QUADRATIC_Z3_Z3, (81, 512, 64)),
-                ("stacked", stacked, STACKED, (16, 27, 9)),
+                ("stacked", stacked, PRESENTED, (16, 27, 9)),
                 ("braided-subcategory", SUBCATEGORY.BRAIDED.build_parameter(
                     control["result_id"], pointed_spec, pointed_spec["labels"]),
                  SUBCATEGORY.BRAIDED, (16, 27, 9)),
@@ -614,21 +637,41 @@ def main():
 
         from autotqft.search.programs import validate as VALIDATE
         for stage, owner, method, failure in (
+                ("retention", RESULT, "_fresh_target", ValueError("candidate output unavailable")),
+                ("completion", RESULT, "_load_source", ValueError("publication input unreadable")),
+                ("completion", RESULT, "_resolve", ValueError("reopen construction failed")),
+                ("retention", RESULT.tempfile, "mkdtemp", OSError("candidate staging failed")),
                 ("verification", RESULT, "_production_verify", ValueError("parameter proof failed")),
                 ("identity", IDENTITY, "compute_complete_scalar_braided_identity_kernel",
                  ValueError("candidate identity failed")),
                 ("retention", RESULT, "_document",
                  RESULT.FiniteSymmetryVerifiedCategoryRejected("parameter result schema failed"))):
-            output = parent / (stage + "-failure")
-            with _patched_operations(operations), patch.object(owner, method, side_effect=failure):
+            for error in (failure, MemoryError("allocation failed"), ArithmeticError("exact operation failed")):
+                output = parent / (stage + "-" + type(error).__name__)
+                with _patched_operations(operations), patch.object(owner, method, side_effect=error):
+                    try:
+                        RESULT.run_real(control_file, source_root=source, output_directory=output)
+                    except RESULT.FiniteSymmetryVerifiedCategoryRejected as exc:
+                        assert exc.stage_reached == VALIDATE.stage_of(exc) == stage
+                        assert VALIDATE.classify(exc)[0] == "unresolved"
+                        assert (exc if isinstance(error, RESULT.FiniteSymmetryVerifiedCategoryRejected)
+                                else exc.__cause__) is error
+                    else:
+                        raise AssertionError("failed owning stage became a positive result")
+                assert not output.exists()
+
+        # User/process interruption is not an ordinary research nonresult.
+        for interruption in (KeyboardInterrupt(), SystemExit(2)):
+            output = parent / type(interruption).__name__
+            with _patched_operations(operations), patch.object(RESULT, "_production_verify", side_effect=interruption):
                 try:
                     RESULT.run_real(control_file, source_root=source, output_directory=output)
-                except RESULT.FiniteSymmetryVerifiedCategoryRejected as exc:
-                    assert exc.stage_reached == VALIDATE.stage_of(exc) == stage
-                    assert VALIDATE.classify(exc)[0] == "unresolved"
+                except (KeyboardInterrupt, SystemExit) as exc:
+                    assert exc is interruption
                 else:
-                    raise AssertionError("failed owning stage became a positive result")
+                    raise AssertionError("process interruption became an ordinary result")
             assert not output.exists()
+        assert not list(parent.glob(".autotqft-finite-symmetry-*"))
 
         production_cases = (
                 ("pointed", control_file), ("stacked", "stacked-candidate.json"),
@@ -672,22 +715,22 @@ def main():
                 # Actual closed evidence, not a mocked validity verdict: a
                 # previously good path must not hide later damage or repair.
                 with patch.object(RETAINED, "_roots", return_value=(real_output,)):
-                    inventory = RETAINED.retained_roots(None)
+                    inventory = list(RETAINED.retained_roots(None))
                     assert len(inventory) == 1
                     assert inventory[0]["result_id"] == real["result_id"]
-                    assert RETAINED.retained_roots(None, result_ids={real["result_id"]}) == inventory
+                    assert list(RETAINED.retained_roots(None, result_ids={real["result_id"]})) == inventory
                     leaf = real_output / RESULT._SPEC_FILE
                     original = leaf.read_bytes()
                     try:
                         leaf.write_bytes(original + b" ")
                         unavailable = []
-                        assert RETAINED.retained_roots(None, unavailable=unavailable) == []
+                        assert list(RETAINED.retained_roots(None, unavailable=unavailable)) == []
                         assert len(unavailable) == 1 and set(unavailable[0]) == {"input_ordinal", "error_type"}
-                        assert RETAINED.retained_roots(None, result_ids={real["result_id"]}) == []
+                        assert list(RETAINED.retained_roots(None, result_ids={real["result_id"]})) == []
                     finally:
                         leaf.write_bytes(original)
-                    assert RETAINED.retained_roots(None) == inventory
-                    assert RETAINED.retained_roots(None, result_ids={real["result_id"]}) == inventory
+                    assert list(RETAINED.retained_roots(None)) == inventory
+                    assert list(RETAINED.retained_roots(None, result_ids={real["result_id"]})) == inventory
             assert real["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
             assert real["complete_exact_nfr_materialized"] is True
             # A completed public read must not import the constructor catalogue,

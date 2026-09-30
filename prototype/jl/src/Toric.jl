@@ -994,8 +994,8 @@ end
 function _toric_branch_analysis(
         toric;
         max_branch_variables::Int = TORIC_MAX_BRANCH_VARIABLES)
-    0 <= max_branch_variables <= TORIC_MAX_BRANCH_VARIABLES ||
-        error("toric branch limit exceeds the implementation-wide exact cap")
+    max_branch_variables >= 0 ||
+        error("toric branch limit must be nonnegative")
     toric.applicable ||
         return (
             certified = false,
@@ -1030,7 +1030,7 @@ function _toric_branch_analysis(
             closed = 0,
             survivors = big(2)^length(branch_variables),
             reason = "branch count exceeds the declared exact limit")
-    branch_count = 1 << length(branch_variables)
+    branch_count = big(1) << length(branch_variables)
     rows = NamedTuple[]
     closed_count = 0
     survivor_count = 0
@@ -1038,7 +1038,7 @@ function _toric_branch_analysis(
         nonzero_variables = [
             branch_variables[j]
             for j in eachindex(branch_variables)
-            if !iszero(mask_value & (1 << (j - 1)))]
+            if isodd(mask_value >> (j - 1))]
         zero_variables = [
             variable for variable in branch_variables
             if !(variable in Set(nonzero_variables))]

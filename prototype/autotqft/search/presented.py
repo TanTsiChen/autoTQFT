@@ -54,17 +54,14 @@ class _Presented:
                 raise ValueError("presented method input must be a JSON object")
             if not isinstance(spec, dict):
                 raise ValueError("presented presentation must be a JSON object")
-            try:
-                CONTRACT.validate_complete_spec_v3(spec, braided=self.braided)
-            except (ValueError, jsonschema.ValidationError) as exc:
-                raise ValueError("presentation is not one complete canonical spec@v3: " + str(exc)) from exc
+            CONTRACT.validate_complete_spec_v3(spec, braided=self.braided)
             for name in ("splitting_basis", "coefficient_coordinates", "near_group_source"):
                 auxiliary = body.get(name)
                 if auxiliary is not None and (not isinstance(auxiliary, dict) or spec["indexing"] != "multiplicity@v2"):
                     raise ValueError("%s requires a matrix presentation and a JSON object" % name)
             if body.get("near_group_source") is not None and body.get("splitting_basis") is not None:
                 raise ValueError("select one complete coherence witness")
-        except (KeyError, TypeError, ValueError) as exc:
+        except (KeyError, TypeError, ValueError, jsonschema.ValidationError) as exc:
             raise ParameterRejected("invalid presented parameter: " + str(exc)) from exc
         return document
 

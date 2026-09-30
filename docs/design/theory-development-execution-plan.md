@@ -33,8 +33,11 @@ constructor menu. Coordinate (bounded enumeration or symmetry construction)
 and method (deterministic, LLM, GAP, literature or human) remain separate.
 Neither proposal origin nor experimental code grants validity authority.
 
-Agents may develop authorized isolated methods, inspect useful failures and
-revise research through the existing program/data interfaces. Follow the
+The [P1-R task clarification](../../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)
+supports the present research mode through clear, adaptable implementation.
+It does not add a responsibility-transfer or deletion programme. Agents may
+develop authorized isolated methods, inspect useful failures and revise research
+through the existing program/data interfaces. Follow the
 [case-study policy](agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research);
 do not add a common memory system, optimizer agent, method-approval layer or
 second verifier merely to call this a research framework.
@@ -43,15 +46,35 @@ second verifier merely to call this a research framework.
 
 Use the [shared scientific-focus review](../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
 at complete units, before heavy/model launches and when cost or dependencies
-materially change. Record the missing capability, correctness or maintenance
-outcome; compare a concrete alternative; state the ending/reconsideration
-condition. Choose continue, conclude, defer or switch using the result.
+materially change. Apply the roadmap's
+[question-led P1-A allocation](../ROADMAP.md#p1-a-allocation-delivery-and-question-led-research):
+select a concrete scientific question, missing usable capability or whole-chain
+maintenance outcome, compare an actual alternative, and state the ending or
+reconsideration condition. Do not let a constructor-family list or an unfinished
+case select the next work unit automatically.
+
+For scientific work, identify what is unknown after checking the relevant
+literature and retained results. Distinguish an existence/construction theorem,
+classification up to the required equivalence, and affordable complete exact
+data. Start from an available complete parent or executable construction when
+that shortens the route; state missing premises rather than inheriting them
+from a family name. A larger rank or multiplicity is not itself a research
+question or a reason to continue a costly calculation.
 
 Reuse adequate method studies, independent controls and receiving evidence.
 A known-example demonstration, another optional-case intermediate or a local
 timing gain is not automatically a release gap. An actual scientific defect
 takes precedence. Do not weaken qualification to make a low-value optimization
 appear worthwhile.
+
+Use the existing input/program, feedback/revision and qualified verification
+owners for the selected study; add capability only for a demonstrated need.
+Retain complete categories, proved scoped structural/negative results and typed
+unresolved outcomes as different kinds of evidence. A failed search need not
+mean a failed framework: inspect whether it could express, execute, verify and
+explain the study. Reusable capability still requires actual consumer use.
+New discoveries are not release prerequisites, and receiving existing qualified
+work need not wait for the scientific question to be resolved.
 
 Independent work can proceed while a computation runs, unless its terminal
 output is a required input. Source consumed by that computation stays fixed.
@@ -67,16 +90,22 @@ actual consumers, dynamic bindings, mathematical independence and retained
 reads before replacing a responsibility. A lifecycle label, large file or
 unreferenced wrapper alone proves neither necessity nor redundancy.
 
-Keep Python control/evidence and justified native exact mathematics. Replace a
-whole responsibility with its simpler successor, qualify the affected path,
-and remove the predecessor and its exclusive controls in the same change.
-Do not add a compatibility wrapper, parallel protocol or generic backend for
-a single case. Necessary independent witnesses are not duplicate acceptance.
+Keep Python control/evidence and justified native exact mathematics. Address a
+whole affected responsibility and its consumers: clarify boundaries, reorganize
+code, improve interfaces or replace an implementation as the need warrants.
+Qualify the affected path and extension needs. Remove a predecessor and its
+exclusive controls only when obsolete or fully covered by the qualified
+successor; not every unit must retire code. Avoid duplicate protocols and
+speculative wrappers, but allow a useful first-use abstraction. Necessary
+independent witnesses are not duplicate acceptance.
 
 The [P1-R acceptance](../ROADMAP.md#p1-r--physical-repository-focus-and-usability)
-includes clear minimal responsibilities and the unchanged test-inclusive
-300-file /120,000-line ceilings. Counts constrain maintainability; they do not
-select a safe deletion. Coordinate other owners' actual replacements and
+requires whole-chain scientific modularity, clear data flow, research usability,
+maintainability and practical method/kernel replacement, demonstrated through
+preserved science and actual consumers. Package layout or the unchanged
+test-inclusive 300-file /120,000-line ceilings cannot prove those properties.
+Counts are supporting constraints, not the definition of completion or a way
+to select safe deletions. Coordinate other owners' actual replacements and
 receiving without taking over their implementations. A concrete conflict with
 necessary science requires an explicit decision, not relabelling, compression,
 weaker tests or a silently relaxed target.
@@ -86,6 +115,51 @@ packaging may be converted once with complete values, proof subjects and
 consumers checked; preserve the originals. A completed reader checks recorded
 science, not today's producer or source hash. Follow the
 [retirement boundary](../../PROJECT_CONTINUITY.md#retire-obsolete-experiments-without-perpetual-compatibility).
+
+### Remaining structural work units
+
+The following implementation plan is grounded in the current owners, not a
+proposal to rebuild the framework. The [roadmap](../ROADMAP.md#next-execution-sequence)
+still owns priority. An engineering defect, missing release qualification and
+unaccepted delivery are different gaps; do not count all three as missing
+scientific algorithms. Each unit ends with the named evidence or an explicit
+unresolved dependency, not another smaller-file target.
+
+| Unit and owner | Source-backed work and boundary | Completion evidence |
+| --- | --- | --- |
+| Research admission; theory | `search/programs/validate.py` must use `identity/complete_scalar.py` for the identity-budget rule before changing candidate/attempt state. The duplicated parser admitted nonfinite budgets into the ledger; the [shared-owner repair](../reports/p1r-release-target-review-2026-09-21.md#one-identity-budget-rule-before-worker-accounting--2026-09-28) addresses this defect. Adjacent method grants and matrix-pair budgets have distinct valid domains and remain with their owners. | Bad configuration makes no attempt, backend call or candidate-state change; corrected configuration can retry. Valid whole-category, failed-retry, original-result and task-reader behavior remains intact. No new configuration layer. |
+| Completed research units; theory | The method execution owner and structured/stacking proposal owners must publish each complete attempt or slot through the existing worker ledger before beginning another. A later-input interruption must not hide earlier outputs or nonresults. Keep output, candidate and reuse accounting together; no new recovery service or archive protocol. | Interrupted local/reused methods and structured/product batches retain their complete prefix. A separate reader can inspect completed research while later work runs, without launching mathematics. Incomplete remainder, candidate validity and complete batch accounting remain separate. Qualify ordinary matrix NF/NFR, negative feedback and native revision/reuse on the changed source. |
+| Connected research delivery; theory prepares, full-chain accepts | Receive the [fixed method-research candidate](../reports/theory-incremental-receiving-2026-09-24.md#fixed-receiving-candidate--2026-09-29): method inputs/execution/feedback, completion, closed-object proof, retained evidence, scoped pair comparison and actual `category_input`/`lattice_task` consumers. Later HEAD does not silently enlarge the cutoff. These owners already exist; do not create another runner, method store, verifier or category protocol. | Actual combined-source matrix NF/NFR worker controls, invalid/incomplete/operational and revision feedback, original reads without fresh computation, retained mathematical inputs and an explicit receiving commit. Reuse substantive method studies at their recorded scope; no mandatory fresh model study. |
+| Remaining theory responsibility dispositions; theory | The [bounded disposition review](../reports/p1r-release-target-review-2026-09-21.md#remaining-mathematical-responsibilities-and-reference-output--2026-09-28) covers all 37 native source modules and the flat Python groups, separating current mathematics, selected independent controls and other-owner duties. `Witness`, `GaugeClasses` and `ScalarIdentity` retain different required propositions. It identifies and repairs the external capture/export/reconciliation output boundary, not a speculative mathematical deletion. | This responsibility-mapping unit is complete locally, with current consumers and retained qualifications identified; no whole-group retirement is established. Mathematical/control source is retained, and obsolete output-writing paths are replaced by the shared new-file primitive. This is not the sufficient joint scale plan, a fresh qualification of every predicate or whole-P1-R completion. |
+| Complete large-input navigation; full-chain leads, theory supplies exact-data controls | The [public-input review](../reports/p1r-release-target-review-2026-09-21.md#public-input-layout-and-unpaged-navigation-metadata--2026-09-29) reproduces unpaged dictionary keys in `resource_read.text_page`: an actual matrix-category read requesting one text character returns about 318 KB. Resolve the shared reader and its role consumers together; do not rewrite category provenance or introduce a theory-only pager. The shared file is already under full-chain development. | Complete key/value pagination with bounded navigation metadata, exact matrix/large-integer preservation, malformed-input controls and unchanged original/task bytes through actual consumers. No hidden truncation, new mathematical cap, source lock or duplicate protocol. Implementation and acceptance are still pending; the layout audit alone is not the fix. |
+| Shared structure and scale; full-chain coordinates all three owners | Obtain other owners' actual replacement/retention proposals for `realization`, `lattice`, integrations and operations. Combine only disjoint justified changes with theory's dispositions; preserve the approved test-inclusive scale constraints. The [existing whole-owner input](../reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26) is evidence of the gap, not a sufficient plan or permission for theory to edit those worktrees. | An owner-agreed implementation sequence with real consumers, preserved independence and source-backed net effects that meets the constraints, or an explicit decision on a demonstrated scope/constraint conflict. No invented savings or silently relaxed ceiling. This joint part is not yet agreed. |
+| Release reconciliation; theory and receiving owners | On the actual candidate, join the preceding source changes with the [M3 capabilities](../ROADMAP.md#first-matrix-research-release), selected independent controls, current commands, original reads, storage closeout and active-document semantic review. Earlier evidence remains usable where predicates and consumers are unchanged. | Current-source qualification, ordinary G0/G1 and claim-required additional assurance, actual acceptance and no uncovered advertised domain. A policy/link pass or a successful example cannot close this unit. |
+
+The admission repair and bounded theory responsibility disposition are complete
+locally, as is the [completed-unit publication repair](../reports/method-development-loop-2026-09-17.md#completed-research-units-survive-later-input-interruption--2026-09-28).
+Conclude that defect rather than building a general recovery framework. Connected
+receiving and shared-scale planning continue in parallel. Theory owns selection
+and implementation of further concrete gaps within its stages; it need not
+wait for another owner's proposal. Do not repeat the disposition census as a
+default task. Cross-owner decisions constrain only their dependent shared edits
+and final scale claim. Concrete high-rank/multiplicity scientific work remains
+eligible under the roadmap; it must not become a substitute for these finite
+release obligations or an automatic continuation of a completed case.
+
+The [fixed-candidate reconciliation](../reports/theory-incremental-receiving-2026-09-24.md#m3-capability-reconciliation)
+maps the existing seven M3 capabilities to implemented owners, actual evidence
+and remaining release boundaries. It does not replace the roadmap or turn
+pending independent acceptance into missing scientific algorithms. Full-chain's
+workflow audit draft supplies concrete owner input, not delivered fixes or a
+solution of the joint scale gap; its numerical-role changes remain with the
+owning sessions.
+
+The [Python primary-N replacement](../reports/p1r-release-target-review-2026-09-21.md#one-primary-n-owner-across-identity-and-refinement--2026-09-28)
+unifies its singleton, batch and scalar-refinement consumers while preserving
+native exact F/R and independent qualification. Receive that responsibility
+change coherently; it is not a sufficient whole-P1-R plan or a prerequisite to
+matrix research. Do not turn it into another default scalar optimization queue,
+all-family implementation list or new audit registry.
 
 ## Scientific implementation audit
 
@@ -208,6 +282,8 @@ Its intermediates are not a full category or a default engineering release gate.
 
 Apply the [time-first memory policy](../INSTALL_AND_OPERATE.md#memory-budget-and-host-safety)
 and [observability/lifetime rules](../../AGENTS.md#long-computations).
+Work may address a selected scientific question, concrete tool gap or structural
+need; a production consumer or predecessor to retire is not an entry condition.
 Inspect whole-path cost and potential benefit before implementation or a larger
 CAS/model run. Prefer structure, support, grading, exact fields, linear reduction,
 decomposition or sufficient certificates over tuning a negligible stage.

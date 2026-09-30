@@ -55,9 +55,11 @@ conformance, and observation contracts in
 [Theory and realization contracts](../THEORY_AND_REALIZATION_CONTRACTS.md).
 They do not require a new schema or file for each responsibility.
 
-Category/TQFT inputs separately provide complete verified presentations and
-derived predictions, including total quantum dimension and applicable TEE
-values. They inform proposal and evidence comparison. A study document may
+Category inputs separately provide complete verified N/F or N/F/R. Applicable
+physical interpretations additionally supply conditional predictions, including
+total quantum dimension and TEE values; these do not follow from a completeness
+label alone. Unresolved interpretation does not prevent exploratory proposal.
+These inputs inform proposal and evidence comparison. A study document may
 present target, model and numerical request together, as in the
 [target walkthrough](examples/pointed-target-study.md), but that joint view
 does not add category data, expected answers or measurement plans to this

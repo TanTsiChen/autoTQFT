@@ -190,6 +190,14 @@ views or explicit-domain counts, its minimum consumed implementation starts
 from the live retained-result boundary, every then-authoritative root, and the
 approved scope rather than reviving either retired proposal framework.
 
+The unused identity-domain and subject/artifact declaration versions, and their
+private spine/origin schemas, are also retired. They had no remaining loader;
+the current identity algorithms own their mathematical domains directly.
+Historical A1 provenance and the matrix/refinement mathematical fixtures remain
+unchanged and recover their original declarations from producing Git source.
+An old declaration named `current` or `release-candidate` is not an active
+registry or a reason to restore one. See the [retirement checks](../reports/p1r-release-target-review-2026-09-21.md#retired-identity-declarations-and-engineering-obligations--2026-09-26).
+
 Product activation remains explicitly unimplemented. A selected future scope
 must supply released content-bound validation, complete operational-outcome
 accounting, exact conflict/current-view semantics, real migration

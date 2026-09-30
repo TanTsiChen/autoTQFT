@@ -5,6 +5,8 @@ include(joinpath(@__DIR__, "src", "ScalarRefinements.jl"))
 using .ScalarRefinements
 using Nemo
 using Test
+include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
+using .MatrixPresentationFixtures: scalar_blocks
 
 const V = ScalarRefinements.Verify
 const Q = ScalarRefinements.SpecIO.Exact.QQb
@@ -35,8 +37,8 @@ end
 @testset "all pivotal and balancing children of pointed Z3" begin
     labels, Nd, F, R = pointed_z3()
 
-    pivotal_system = V.pivotal_character_system(
-        labels, "1", Nd, F)
+    pivotal_system = V.pivotal_character_system_v2(
+        labels, "1", Nd, scalar_blocks(F, 4))
     @test pivotal_system[1] == :PROVED
     pivotal = complete_character_system(
         labels, pivotal_system[3]["equations"])
@@ -44,14 +46,14 @@ end
     @test length(pivotal.solutions) == 3
     @test pivotal.evidence["point_count"] == 3
     pivotal_children = [
-        V.verify_pivotal_refinement(
-            labels, "1", Nd, F, gamma)
+        V.verify_pivotal_refinement_v2(
+            labels, "1", Nd, scalar_blocks(F, 4), gamma)
         for gamma in pivotal.solutions]
     @test all(child -> child[1] == :PROVED, pivotal_children)
     @test count(child -> child[3]["spherical"], pivotal_children) == 1
 
-    balancing_system = V.balancing_character_system(
-        labels, "1", Nd, R)
+    balancing_system = V.balancing_character_system_v2(
+        labels, "1", Nd, scalar_blocks(R, 2))
     @test balancing_system[1] == :PROVED
     balanced = complete_character_system(
         labels, balancing_system[3]["equations"])
@@ -59,8 +61,8 @@ end
     @test length(balanced.solutions) == 3
     @test balanced.evidence["point_count"] == 3
     balanced_children = [
-        V.verify_balanced_refinement(
-            labels, "1", Nd, R, theta)
+        V.verify_balanced_refinement_v2(
+            labels, "1", Nd, scalar_blocks(R, 2), theta)
         for theta in balanced.solutions]
     @test all(child -> child[1] == :PROVED, balanced_children)
     @test count(child -> child[3]["ribbon"], balanced_children) == 1
@@ -139,8 +141,8 @@ end
               "braided_stabilizer_label_actions"]
 
     action_lineage =
-        V.verify_balanced_pivotal_action_equivariance(
-            labels, "1", Nd, F, R,
+        V.verify_balanced_pivotal_action_equivariance_v2(
+            labels, "1", Nd, scalar_blocks(F, 4), scalar_blocks(R, 2),
             balanced.solutions,
             forgetful[
                 "braided_stabilizer_label_actions"])
@@ -198,8 +200,8 @@ end
         tampered_orbit_lineage)["replayed"] === false
 
     short_balanced = balanced.solutions[1:2]
-    @test V.verify_balanced_pivotal_action_equivariance(
-        labels, "1", Nd, F, R,
+    @test V.verify_balanced_pivotal_action_equivariance_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), scalar_blocks(R, 2),
         short_balanced,
         forgetful[
             "braided_stabilizer_label_actions"])[1] ==
@@ -248,8 +250,8 @@ end
             labels, "1", Nd)
     @test gauged_forgetful["certified"] === true
     gauged_action_lineage =
-        V.verify_balanced_pivotal_action_equivariance(
-            labels, "1", Nd, gauged_F, gauged_R,
+        V.verify_balanced_pivotal_action_equivariance_v2(
+            labels, "1", Nd, scalar_blocks(gauged_F, 4), scalar_blocks(gauged_R, 2),
             balanced.solutions,
             gauged_forgetful[
                 "braided_stabilizer_label_actions"])
@@ -339,8 +341,8 @@ end
             "forgetful_membership_witnesses"]) == 2
 
     balancing_system =
-        V.balancing_character_system(
-            labels, "1", Nd, R)
+        V.balancing_character_system_v2(
+            labels, "1", Nd, scalar_blocks(R, 2))
     @test balancing_system[1] == :PROVED
     balanced =
         complete_character_system(
@@ -348,8 +350,8 @@ end
     @test balanced.status == :SOLVED
     @test length(balanced.solutions) == 4
     action_lineage =
-        V.verify_balanced_pivotal_action_equivariance(
-            labels, "1", Nd, F, R,
+        V.verify_balanced_pivotal_action_equivariance_v2(
+            labels, "1", Nd, scalar_blocks(F, 4), scalar_blocks(R, 2),
             balanced.solutions,
             forgetful[
                 "braided_stabilizer_label_actions"])
@@ -416,15 +418,15 @@ end
         ("t", "t", "t", "t", "1", "t") => offdiag,
         ("t", "t", "t", "t", "t", "1") => offdiag,
         ("t", "t", "t", "t", "t", "t") => -inverse_d)
-    system = V.pivotal_character_system(labels, "1", Nd, F)
+    system = V.pivotal_character_system_v2(labels, "1", Nd, scalar_blocks(F, 4))
     @test system[1] == :PROVED
     solved = complete_character_system(
         labels, system[3]["equations"])
     @test solved.status == :SOLVED
     @test length(solved.solutions) == 1
     @test solved.solutions[1]["t"] == -1
-    @test V.verify_pivotal_refinement(
-        labels, "1", Nd, F, solved.solutions[1])[3]["spherical"] === true
+    @test V.verify_pivotal_refinement_v2(
+        labels, "1", Nd, scalar_blocks(F, 4), solved.solutions[1])[3]["spherical"] === true
 end
 
 @testset "parent stabilizer is smaller than ring automorphisms" begin
@@ -459,8 +461,8 @@ end
         ring = "V4", cat = "V4-cocycle-control")
     @test V.verify_fusion_category(parent_path)[1] == :PROVED
 
-    system = V.pivotal_character_system(
-        labels, "1", Nd, F)
+    system = V.pivotal_character_system_v2(
+        labels, "1", Nd, scalar_blocks(F, 4))
     @test system[1] == :PROVED
     solved = complete_character_system(
         labels, system[3]["equations"])

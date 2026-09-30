@@ -1,10 +1,12 @@
 # Multiplicity capability (D3 / I.g / #49) — design
 
-**Audience:** theory-track builders; the genesis gate
-**Status:** accepted claim-scoped design for the bounded-multiplicity programme
-under ADR 0018; it is not the live rapid-search path or a released census.
-Current priority and implementation state are owned by the
-[roadmap](../ROADMAP.md). A future public product may select a finite
+**Audience:** theory-track builders and category research agents
+**Status:** current mathematical contracts for complete matrix inputs,
+verification and scoped equivalence, alongside the stronger bounded-multiplicity
+programme under ADR 0018. The implemented candidate-directed research path is
+not a released exhaustive census. Current priority is owned by the
+[roadmap](../ROADMAP.md), and implementation/receiving facts by
+[Status](../../STATUS.md). A future public product may select a finite
 multiplicity window, so every capability required by that frozen window would
 be release-blocking. Local matrix verification,
 candidate-specific equivalence, global quotient exhaustion, matrix solving,
@@ -44,8 +46,8 @@ so matrix-LEVEL F/R validation data must be self-generated (see D3.2).
 
 **Scope correction:** the current L0 enumerator owns only the multiplicity-free
 first quantifier `N in {0,1}`. The stations below mostly address a *given*
-multiplicity-bearing fusion ring. They do not enumerate the ring list. A complete
-multiplicity release additionally needs a finite declared `(rank, maximum fusion
+multiplicity-bearing fusion ring. They do not enumerate the ring list. An exhaustive
+multiplicity-window release additionally needs a finite declared `(rank, maximum fusion
 multiplicity)` window, a sound exhaustive ring generator for that window, and a
 replayed exhaustion certificate. “Includes a multiplicity example” is not
 “complete over multiplicity.”
@@ -85,16 +87,23 @@ index α ∈ {1..N^{ab}_c}:
   fixture has undergone a one-time complete exact-value conversion; historical
   bytes and their producing readers remain recoverable in Git. Legacy scalar
   `spec@v1` still serves external numerical recognition, not matrix acceptance.
+  Explicit zero N rows and omitted zero rows denote the same coefficient
+  function. Input owners check every supplied row before normalizing the
+  mathematical view; duplicate zeros, unknown labels and noninteger or negative
+  coefficients remain invalid. Parent-dependent R verification and process-local
+  C1 reuse compare that function, not row order or sparse/dense encoding. This
+  does not rewrite proof subjects, substitute a requested parent receipt or
+  relax any F/R coordinate or unit-value obligation.
 - `equivalence@v2` (ADR 0016 D6): the catalogue key must decide orbits under
   `prod GL(N^{ab}_c)` together with `Aut(N)`. This is not implemented. In
   particular, an `R^{ab}_c` block for `a != b` maps between two separately
   gauged multiplicity spaces, so its ordinary trace is not intrinsically
   defined as a gauge invariant; a finite collection of convenient traces may
-  also fail to separate orbits. The release needs either an exact orbit-witness
+  also fail to separate orbits. Such a catalogue release needs an exact orbit-witness
   procedure or a proven separating invariant/canonical-form theorem on the
-  admitted solution locus. Existing multiplicity-free keys require a
-  mechanically checked compatibility map; equality of displayed hash strings
-  is not assumed.
+  admitted solution locus. Replacing existing multiplicity-free catalogue keys
+  would require a mechanically checked mathematical mapping, not equality of
+  displayed hash strings or a permanent runtime compatibility layer.
 
   The current pair engine uses only **self**-braiding traces as a cheap
   necessary braided invariant: the complete multiset of `(N_aa^c, tr(R_aa^c))`
@@ -104,7 +113,7 @@ index α ∈ {1..N^{ab}_c}:
   It needs no pivotal/ribbon qualification and is not used at the fusion-only
   profile; it does not settle semilinear/Galois equivalence or global identity.
 
-  A proposal-only supplied-witness replayer now checks one exact positive
+  The supplied-witness replayer checks one exact positive
   membership claim: a unit-fixing fusion-ring automorphism pulls back the
   source parent, one complete invertible matrix is supplied on every nonzero
   fusion space, unit-adjacent matrices are fixed to the identity, and every
@@ -123,16 +132,18 @@ index α ∈ {1..N^{ab}_c}:
   not prove inequivalence, and the primitives supply no global orbit coverage,
   invariant-ring generation, canonical quotient point, or exactly-once count.
 
-  A proposal-only exact CANDIDATE-PAIR orbit decision has now landed
+  The current exact CANDIDATE-PAIR research procedure
   (`docs/design/equivalence-v2-candidate-pair-decision.md`;
-  `prototype/jl/src/MatrixEquivalence.jl`), the D3.4 audit's admissible
+  `prototype/jl/src/MatrixEquivalence.jl`) implements the D3.4 audit's admissible
   pairwise route: for two profile-proved matrix parents and every
   exhaustively enumerated unit-fixing based-ring isomorphism, the full-gauge
   polynomial system with every determinant inverted (adjoined two-sided
   inverses; unit-involving blocks generated with the contract-fixed implicit
   identities, so no strict-unit-to-full-`G` bridge is assumed) evaluates the
-  pair. `EQUIVALENT` is terminal only through an extracted exact witness
-  replayed by the landed independent checker; `DISTINCT` only through one
+  pair when no earlier sufficient proof applies. `EQUIVALENT` is terminal only
+  through a supplied or extracted exact witness replayed by the separate,
+  search-independent checker. `DISTINCT` requires a complete necessary-invariant
+  exclusion or one
   exact unit-ideal cofactor identity per isomorphism, replayed without the
   Gröbner engine against generators rebuilt by the same audited proposition
   compiler; a witness-search miss stays
@@ -144,10 +155,12 @@ index α ∈ {1..N^{ab}_c}:
   controls agree with released scalar `equivalence@v1` classifications.
   This supplies sound proof-carrying terminal branches, not a total pairwise
   decision: the positive proposer is incomplete and the negative proposition
-  compiler is not independently implemented. It is not a released rule and
-  supplies no global quotient, census, exactly-once count, or catalogue re-key;
-  the released candidate-equivalence adapter still fails closed on matrix
-  pairs until the rule-evolution gate.
+  compiler is not independently implemented. It is available through the public
+  `compare_matrix` research verb and retained-evidence readers; the existing
+  `@proposal` ruleset labels do not make that implemented route unavailable.
+  It supplies no global quotient, census, exactly-once count, catalogue re-key
+  or product rule release. An unresolved pair leaves the complete parents'
+  validity intact without counting them as proved distinct.
 
 ### D3.2 Checker first (verify before solve)
 
@@ -164,8 +177,8 @@ vectors (embedding regression + Rep(A4) control). The proposal-only compatible-u
 metric checker also passes Rep(A4)'s exact `N^{3,3}_3=2` witness and rejects
 Hermiticity, positivity, completeness, and associator-isometry mutations; failure of
 one supplied metric never proves non-unitarizability. Independent Kac–Peterson/Verlinde
-recomputations determine the N-level data of both multiplicity rows in the current
-committed external-union snapshot: (G2)_3 has rank 6 and `m_max = 2`; the neutral factor
+recomputations numerically recognize the N-level data of the two historical
+external-union multiplicity controls: (G2)_3 has rank 6 and `m_max = 2`; the neutral factor
 of (A2)_4 has rank 5, `m_max = 2`, and its sole coefficient greater than one is
 \(N^{(1,1),(1,1)}_{(1,1)}=2\). The exact matrix hexagon checker and one
 independently constructed matrix F/R control now exist; general matrix F/R
@@ -180,10 +193,11 @@ scalar `spec@v3` data with `independent_scalar_c6.matrix_transport` and compare
 the full matrix verdict; altered and missing coordinates retain their
 scientific failure semantics. The old regression remains historical evidence,
 not a requirement to restore the v2 reader;
-(2) **external N-level determinations — DONE at the exact modular-data level
+(2) **external N-level recognition — numerical control completed
 (2026-07-25)**: (G2)_3 and the neutral rank-5 factor of (A2)_4 are independently
 recomputed from Kac–Peterson S and Verlinde N at 60 decimal digits with a 1e-30
-admission margin. Their F/R-level data remain a later self-generation target. The
+admission margin. These residual checks are not certified error bounds or exact
+modular/category proofs. Their F/R-level data remain a later self-generation target. The
 `GH:5fieldsx` identity is still rechecked against the pinned source during the lossless
 external-source sweep; the local fixture does not replace native-profile source-record
 validation or any stronger exact category mapping required by the selected claim;
@@ -198,8 +212,10 @@ passes after a non-diagonal `GL(2)` joint F/R gauge change. The control surfaced
 two CONTRACT clauses normative for every matrix
 producer: (i) every in-box entry is EXPLICIT, exact zeros included — absence means
 "not computed", never "zero"; (ii) the unit-slot intertwiner gauge is FIXED at the
-canonical scale-1 identity (the checker's unit-identity convention; normalizing unit
-intertwiners is an illegal gauge and breaks every pentagon threading a unit internal).
+canonical scale-1 identity in this checker's input convention. Rescaling a
+unit intertwiner without correspondingly transforming the category data is
+not a valid presentation change; the full-gauge witness bridge above is a
+separate operation.
 
 A second fusion-only parent for the same based ring is now constructed from
 the nontrivial strictly `Z3`-invariant class in `H^3(V4,U(1))`. Its normalized
@@ -348,6 +364,12 @@ can explicitly return the complete spec and optional basis through the existing
 single-output consumer. Automatic inference is not implemented. Measured
 cost and consumer qualification are recorded in the
 [integration study](../reports/splitting-basis-pentagon-study-2026-09-21.md).
+
+The public cyclic-inflation S3/A4 constructors record this same basis with the
+actual graded associator. A4's matrix verification selects it; the scalar S3
+proof does not. These projective coordinates are not ordinary group/module or
+metric data. Research methods receive recorded inputs through the same retained
+input path; returning them never inherits the parent's proof.
 
 Cost depends on the complete vector dimensions, multiplicities, sparsity,
 field degree and coefficient sizes, not rank alone. Measure certificate
@@ -591,9 +613,11 @@ gauge-fixed ideal. That argument does not automatically extend to general
 matrix gauge orbits. The raw solution space can have positive-dimensional
 orbits, including in multiplicity-free cases; it is not necessarily
 positive-dimensional for every N. Orbit dimension depends on the stabilizer.
-For valid characteristic-zero fusion systems, the cited rigidity and
-closed-orbit results give a finite geometric quotient, not a computed
-exhaustion certificate. Candidate routes for a selected global coverage
+For valid characteristic-zero fusion systems, rigidity gives finitely many
+equivalence classes; the geometric-quotient result additionally needs its
+closed-orbit premises. Neither provides a computed exhaustion certificate.
+Do not infer the entire stabilizer from infinitesimal rigidity or identify it
+with scalar coboundaries. Candidate routes for a selected global coverage
 claim, not gates on candidate-local D3.3 research:
 
 1. **Slice + stabilizer accounting**: fix a partial gauge (echelon form per hom space)
@@ -610,10 +634,9 @@ claim, not gates on candidate-local D3.3 research:
    not that no other orbit was missed. It must be paired with a global algebraic
    degree, quotient, or exhaustive-cover certificate.
 
-**Semantic ruling (2026-07-27):** the terminal object is the geometric quotient
+The terminal object for a D3.4 global-coverage claim is the geometric quotient
 `Spec(O(X(R,B))^G)`, following Hagge--Titsworth's arbitrary-multiplicity
-fusion-scheme theorem and its closed-orbit premise from
-Davidovich--Hagge--Wang. Ocneanu rigidity supplies finiteness, not the missing
+fusion-scheme theorem under its stated hypotheses. Ocneanu rigidity supplies finiteness, not the missing
 computational certificate. The theorem does not select one production
 algorithm: complete invariant algebra, certified localized orbit-component
 decomposition, and an exhaustive slice atlas with complete polynomial orbit
@@ -621,8 +644,15 @@ decision may enter the Rep(A4) mini-trial as mechanically equivalent quotient
 presentations. A finite trace-word set is terminal only if a checked theorem
 proves that it generates or separates on the complete localized solution
 scheme. The theorem audit, proof obligations, and exact Rep(A4) acceptance bar
-are recorded in
+are recorded in the historical
 `docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md`.
+Its identification of the full fusion stabilizer with the scalar-coboundary
+subgroup is not an accepted premise: a complete V4 two-cocycle control in
+`matrix_equivalence_test.jl` disproves that identification. The implemented
+[pair procedure](equivalence-v2-candidate-pair-decision.md#2-the-decision-semantics)
+uses the full gauge equations and only the elementary coboundary subgroup
+for positive search. It does not depend on the disputed identification or
+close the general quotient's remaining proof obligations.
 
 Scientific bindings belong to this quotient research obligation, not an
 artifact's self-declared certification flags:
@@ -630,7 +660,8 @@ artifact's self-declared certification flags:
 - scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1 —
   Theorem 1.5, the geometric quotient under its stated hypotheses.
 - scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1 —
-  Section 4.1, the stabilizer statement on the valid fusion-system locus.
+  Section 4.1, the explicit gauge and relabelling action only, not a complete
+  stabilizer formula.
 - scientific-ref: ENO_Ocneanu_rigidity_fixed_fusion_rules@arxiv_math_0203060v11 —
   Theorem 2.28, finiteness for fixed fusion rules, not a computed quotient.
 
@@ -682,7 +713,8 @@ complete polynomials remain inputs to quotient research, not an
 
 ### D3.5 Window re-close (milestone B)
 
-Release = rules@vNEXT (profiles + equivalence@v2 + the new certificates) through the
+For an explicitly selected exhaustive product window, release = rules@vNEXT
+(profiles + equivalence@v2 + the new certificates) through the
 rule-evolution human gate; then the enlarged union intersected with the declared window
 re-closes at the 100% bar: blind reproduction or refutation, zero leaks. In the current
 pre-preflight union snapshot the two explicitly multiplicity-deferred rows
@@ -690,7 +722,8 @@ were `GH:5fieldsx` and (G2)_3, and both fit the historical hypothesis
 `m_external = 2`. That observation did not census every compatible exact-N
 fibre and is not current window evidence. A regenerated, lossless pinned-
 source census may expose more rows or a larger multiplicity; every such row is
-accounted for before the first release cap is frozen.
+accounted for before that product window's cap is frozen. This is not an
+additional gate on the candidate-directed research release.
 
 ### D3.6 The missing first quantifier
 

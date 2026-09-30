@@ -22,7 +22,6 @@ from typing import Any, Iterable, Mapping
 OBSERVATION_SCHEMA = "singular-native-protocol-observation@v1-candidate"
 STAGE_SCHEMA = "singular-exact-gb-stage@v1-candidate"
 SUMMARY_SCHEMA = "singular-operational-trend-summary@v1-candidate"
-CALIBRATION_SCHEMA = "singular-terminal-runtime-calibration@v1-candidate"
 STAGE_PREFIX = "AUTOTQFT_SINGULAR_PROGRESS "
 
 _FALSE_AUTHORITIES = (
@@ -660,109 +659,4 @@ def compare_summaries(
         "execution_authority": False,
         "resume_authority": False,
         "standalone_authority": False,
-    }
-
-
-def validate_terminal_calibration(
-        document: Mapping[str, Any]) -> dict[str, Any]:
-    """Validate one externally supplied same-configuration terminal timing."""
-    required = {
-        "schema", "configuration_id", "terminal_elapsed_nanoseconds",
-        "terminal_observation", *_FALSE_AUTHORITIES,
-    }
-    if type(document) is not dict or set(document) != required:
-        raise SingularTelemetryRejected(
-            "Singular terminal calibration fields changed")
-    if document["schema"] != CALIBRATION_SCHEMA:
-        raise SingularTelemetryRejected(
-            "Singular terminal calibration schema changed")
-    configuration_id = document["configuration_id"]
-    if (
-            type(configuration_id) is not str or
-            _PORTABLE.fullmatch(configuration_id) is None):
-        raise SingularTelemetryRejected(
-            "Singular terminal calibration configuration is not portable")
-    elapsed = document["terminal_elapsed_nanoseconds"]
-    if type(elapsed) is not int or elapsed <= 0:
-        raise SingularTelemetryRejected(
-            "Singular terminal calibration duration is not positive")
-    if document["terminal_observation"] != "NORMAL_RETURN_REOPENED":
-        raise SingularTelemetryRejected(
-            "Singular terminal calibration is not a reopened normal return")
-    if any(document[field] is not False for field in _FALSE_AUTHORITIES):
-        raise SingularTelemetryRejected(
-            "Singular terminal calibration acquired authority")
-    return dict(document)
-
-
-def empirical_eta(
-        summary: Mapping[str, Any], *, configuration_id: str,
-        terminal_calibrations: Iterable[Mapping[str, Any]],
-        ) -> dict[str, Any]:
-    """Describe labelled historical runtimes; never forecast opaque algebra.
-
-    The existing analysis field/name is retained, but a caller's configuration
-    label does not establish workload equality or independent observations.
-    Neither row count nor a historical median determines remaining work.
-    """
-    if type(summary) is not dict or summary.get("schema") != SUMMARY_SCHEMA:
-        raise SingularTelemetryRejected(
-            "empirical ETA requires a validated trend summary")
-    if (
-            type(configuration_id) is not str or
-            _PORTABLE.fullmatch(configuration_id) is None):
-        raise SingularTelemetryRejected(
-            "empirical ETA configuration is not portable")
-    matched = []
-    for document in terminal_calibrations:
-        row = validate_terminal_calibration(document)
-        if row["configuration_id"] == configuration_id:
-            matched.append(row["terminal_elapsed_nanoseconds"])
-    base = {
-        "schema": "singular-empirical-runtime-estimate@v1-candidate",
-        "configuration_id": configuration_id,
-        "matching_terminal_sample_count": len(matched),
-        "current_elapsed_seconds":
-            summary["latest_elapsed_nanoseconds"] / 1_000_000_000,
-        "completion_fraction": None,
-        "eta_seconds": None,
-        "confidence": "NONE",
-        "scientific_authority": False,
-        "execution_authority": False,
-        "resume_authority": False,
-        "standalone_authority": False,
-    }
-    if not matched:
-        return {
-            **base,
-            "estimate_kind": "UNAVAILABLE",
-            "eta_seconds": None,
-            "confidence": "NONE",
-            "terminal_elapsed_seconds_median": None,
-            "terminal_elapsed_seconds_range": None,
-            "elapsed_over_terminal_median_seconds": None,
-            "boundary": (
-                "no terminal history was supplied for this configuration "
-                "label; remaining work is unknown"),
-        }
-    ordered = sorted(matched)
-    middle = len(ordered) // 2
-    median = (
-        ordered[middle] if len(ordered) % 2 else
-        (ordered[middle - 1] + ordered[middle]) / 2)
-    current = summary["latest_elapsed_nanoseconds"]
-    return {
-        **base,
-        "estimate_kind": "HISTORICAL_RUNTIME_ONLY",
-        "terminal_elapsed_seconds_median": median / 1_000_000_000,
-        "terminal_elapsed_seconds_range": [
-            ordered[0] / 1_000_000_000,
-            ordered[-1] / 1_000_000_000,
-        ],
-        "elapsed_over_terminal_median_seconds": (
-            (current - median) / 1_000_000_000 if current >= median else None),
-        "boundary": (
-            "descriptive timings grouped by caller-supplied label only; "
-            "no workload-equivalence, independent-sample, remaining-time "
-            "or completion-fraction inference"),
     }

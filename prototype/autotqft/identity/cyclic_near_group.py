@@ -8,11 +8,16 @@ No unrestricted GL, braided, global-census or novelty claim follows.
 scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1
 """
 
+import argparse
 import hashlib
+from itertools import combinations, product
 from math import gcd, prod
 
-from autotqft.evidence import exact_json as CI
+from autotqft.evidence import exact_json as CI, reference as REFERENCE
+from autotqft.identity import selected_partition as PARTITION
 from autotqft.identity.spine import abelian_automorphisms
+from autotqft.verification import closed_object as CLOSED, receipt as RECEIPT
+from autotqft.verification import cyclic_near_group as SOURCE_PARENT
 
 
 RULESET = "evans-gannon-corollary5-cyclic-automorphism-orbit@v1"
@@ -78,3 +83,102 @@ def canonical_source_orbit(source):
     return dict(canonical_tuple=CI.loads_exact_json(canonical),
         canonical_sha256=hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
         automorphism_denominator=len(multipliers), orbit_size=len(members))
+
+
+def inspect_source_parent(execution):
+    """Project the original theorem source, orbit and checked invertible coordinates.
+
+    Complete data and their proof remain in the ordinary execution; this is a
+    read-only mathematical view, not a second category archive or global identity.
+    No separately supplied construction metadata contributes a premise.
+    """
+    source = SOURCE_PARENT.source_theorem_parent(execution)
+    receipt = execution.receipt
+    subject = receipt["body"]["subject"]
+    orbit = canonical_source_orbit(source)
+    orders = source["body"].get("group_orders", [source["body"]["order"]])
+    coordinates = [list(reversed(x)) for x in product(*(range(q) for q in reversed(orders)))]
+    data = dict(cyclic_orders=orders, label_coordinates={"g%d" % i: x for i, x in enumerate(coordinates)})
+    structure = None
+    try:
+        check = SOURCE_PARENT.check_cyclic_fusion_structure(
+            execution.artifact_bytes(subject["artifact_id"]), subject, data, "rho")
+    except ValueError:
+        pass  # Optional coordinates do not change the complete category proof.
+    else:
+        structure = dict(kind="finite_abelian_group", role="invertible_objects",
+            data=data, sources=[subject], checks=[check])
+    return dict(subject=subject, parent_receipt=RECEIPT.document_reference(receipt),
+        source=source, source_orbit=orbit, invertible_objects=structure)
+
+
+def selected_source_partition(selected_subjects, executions):
+    """Partition selected complete source-theorem parents without new algebra.
+
+    Each original proof binds every source premise and its full normal-gauge
+    N/F. Corollary 5 then reduces complex-linear equivalence to exact finite
+    source orbits on the same finite abelian group. The C*-structure comes
+    from that qualified proof, not a family label or an unrelated positive
+    pentagon verdict. Reopening uses this same reader; no second premise
+    report, constructor, metric replay or saved-state protocol is involved.
+    This is not a generic C7 proof, global census, braiding or novelty claim.
+    scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1#corollary-5
+    """
+    members = {}
+    for member in selected_subjects:
+        if type(member) is not dict or set(member) != {"subject", "parent_receipt"}:
+            raise ValueError("source partition selection needs exact subject and parent references")
+        for ref in member.values():
+            REFERENCE.validate(ref)
+        key = member["subject"]["artifact_id"]
+        if key in members:
+            raise ValueError("source partition repeats a selected presentation")
+        members[key] = CI.copy_exact(member)
+    inputs = {}
+    for execution in executions:
+        if not isinstance(execution, CLOSED.ClosedObjectExecution):
+            raise ValueError("source partition needs complete resolved parent evidence")
+        receipt = execution.receipt
+        key = receipt["body"]["subject"]["artifact_id"]
+        if key in inputs or members.get(key) != dict(subject=receipt["body"]["subject"],
+                parent_receipt=RECEIPT.document_reference(receipt)):
+            raise ValueError("source partition changed its selected complete parent")
+        inputs[key] = execution
+    if len(members) < 2 or set(inputs) != set(members):
+        raise ValueError("source partition requires the entire selected multi-parent denominator")
+    groups, domains = {}, set()
+    for key, execution in sorted(inputs.items()):
+        source = SOURCE_PARENT.source_theorem_parent(execution)
+        normal = canonical_source_orbit(source)["canonical_tuple"]
+        domains.add(tuple(normal.get("group_orders", [normal["order"]])))
+        groups.setdefault(CI.canonical_json(normal), []).append(key)
+    if len(domains) != 1:
+        raise ValueError("source theorem partition requires the same finite abelian group")
+    classes = sorted(tuple(group) for group in groups.values())
+    edges = [(group[0], key, "EQUIVALENT") for group in classes for key in group[1:]]
+    edges.extend((left[0], right[0], "DISTINCT") for left, right in combinations(classes, 2))
+    planned = PARTITION.check(members, edges, classes)
+    return dict(selected_subjects=[members[key] for key in sorted(members)],
+        mathematical_ruleset="complex-linear-fusion-equivalence@v1",
+        assurance_profile="evans-gannon-corollary5-complete-unitary-parents@v1",
+        plan=planned, pair_facts=sorted(edges), selected_scope_only=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("inspect").add_argument("verification")
+    commands.add_parser("partition").add_argument("verification", nargs="+")
+    args = parser.parse_args()
+    if args.command == "inspect":
+        result = inspect_source_parent(CLOSED.reopen_closed_execution(args.verification))
+    else:
+        executions = [CLOSED.reopen_closed_execution(path) for path in args.verification]
+        selected = [dict(subject=e.receipt["body"]["subject"],
+            parent_receipt=RECEIPT.document_reference(e.receipt)) for e in executions]
+        result = selected_source_partition(selected, executions)
+    print(CI.canonical_json(result))
+
+
+if __name__ == "__main__":
+    main()

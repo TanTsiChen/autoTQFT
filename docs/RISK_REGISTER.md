@@ -38,6 +38,7 @@ neither closes an open obligation nor reopens a completed scoped result.
 | Attempt-resume policy is applied to a completed database | immutable evidence mutated or discarded | completed compiler/verifier/results/databases are downstream inputs, not checkpoints |
 | Historical replay silently reads current source | old claim is reinterpreted | bind exact historical source checkout and reject substitution |
 | Repository contraction deletes source-bound evidence | loss of reproducibility or independence | lifecycle inventory plus source/artifact/dynamic-include review before retirement |
+| P1-R optimizes deletion totals or freezes interfaces to current examples | lost research capability or harder method extension despite passing existing tests | assess scientific responsibilities, actual consumers and needed extension paths; allow justified additions/reorganization; retire only confirmed obsolete or replaced responsibilities |
 | Current code is made permissive to accept old bytes | weakened present proposition | preserve mathematical meaning and original evidence; convert needed packaging once; use a producing reader only for selected historical replay |
 
 ## External sources and product
@@ -56,7 +57,7 @@ neither closes an open obligation nor reopens a completed scoped result.
 | Risk | Consequence | Control |
 |---|---|---|
 | Multiple live owners/wrappers obscure the scientific path | maintenance errors and proof-boundary drift | stage packages, no flat live owner/private cross-call, lifecycle gate |
-| Framework/log/resume machinery outranks science | large codebase with little yield | smallest real-proposition implementation; no generic supervisor; demand-pulled abstractions |
+| Framework/log/resume machinery outranks science | large codebase with little yield | clear support for a concrete scientific/execution need; no generic supervisor or code-minimization target; justified abstractions |
 | Language choice becomes ideology rather than evidence | expensive rewrite or missed backend advantage | consumer-scoped exact differential and measurement |
 | Too many anonymous background tasks | resource contention and unreviewable ownership | one named `tmux` task and one watcher per worker; measured concurrency |
 | Known-long test runs in mutable main worktree | development stalls or result source changes | frozen safe copy, fresh external root, observability preflight |

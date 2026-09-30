@@ -87,10 +87,9 @@ native Git pre-push hook (`scripts/githooks/`, installed through
 `core.hooksPath`) is the vendor-neutral default.  The agent-harness hook
 verifies that it is installed and delegates to it; if it is absent, the
 harness fails closed and asks the contributor to install the native hooks.  It
-never hosts the scientific gate under a harness timeout. A local
-machine-attested harvest commit does not run the push gate; it has its own
-strict whole-set and staged-set predicates, and the later push tests the exact
-final outbound tip snapshot. Thus every supported push proves one push
+never hosts the scientific gate under a harness timeout. Local commits use
+the focused checks above; the later push tests the exact final outbound tip
+snapshot. Thus every supported push proves one push
 proposition once. Scientific-milestone and production
 activation gates remain separate, stronger propositions under
 [ADR 0044](decisions/0044-claim-scoped-validation-gates-and-artifact-lifecycle.md).
@@ -259,5 +258,6 @@ workflow is intentionally short and should remain easy to inspect.
 [Project Continuity](../PROJECT_CONTINUITY.md) preserves durable working
 experience and proof boundaries. It is not a branch-status report. Current
 project coordination, pending work and blockers belong in `docs/ROADMAP.md`
-plus the tasks/ ledger ([Project Status](../STATUS.md) retains finer phase
-history). None of these documents creates scientific authority.
+plus the tasks/ ledger. [Project Status](../STATUS.md) owns current facts;
+dated reports retain detailed evidence. None of these documents creates
+scientific authority.

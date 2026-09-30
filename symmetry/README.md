@@ -15,9 +15,12 @@ unitarity, microscopic realization, or a category-rank window. A matching
 category-L0 leaf is based-ring lineage only; category merging requires exact
 category equivalence.
 
-Do not edit released bytes or run attempt-resume over this tree. A new family
-scope, implementation, or corrected result creates a versioned successor with
-explicit lineage and fresh validation.
+Do not edit released bytes or run attempt-resume over this tree. A newly
+selected family scope or corrected scientific result needs its own evidence
+and authorized publication, preserving the original release. An implementation
+refactor alone neither invalidates completed results nor requires a successor
+DB, reminted identity or repeated construction. Completed reads check recorded
+scientific evidence, not agreement with today's source.
 
 New rapid symmetry work lives under `prototype/autotqft/` and writes retained
 results to external run roots. Current status and priorities are in

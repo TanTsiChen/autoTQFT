@@ -33,16 +33,23 @@ def _roots(worker):
                 yield child
 
 
-def retained_roots(worker, *, result_ids=None, unavailable=None, include_representation=False):
-    """Read allowed roots, optionally selecting exact result IDs before proof reads.
+def retained_roots(worker, *, result_ids=None, unavailable=None, include_representation=False,
+                   include_mathematical_inputs=False, include_execution=False):
+    """Yield checked roots individually; only consumers retain their selected data.
 
     A raw header is only a routing hint. Every selected result still crosses
     the complete evidence boundary, and its checked ID must match the request.
     No path/version cache can hide damage or a repaired result on a later call.
     Optional operational failures contain scan ordinals and exception types,
     never paths, raw exception text or negative category conclusions.
+    Scan order is not scientific ordering; public inventories and deterministic
+    proposal allocation use order_key after projecting/selecting their inputs.
+    Mathematical inputs include recorded construction splittings even when an
+    older proof used generic pentagons. This never changes that proof's inputs
+    or certifies the supplied basis; fresh outputs check all their premises.
+    Selected proof-only roots can also return their original execution for
+    comparison. A complete result alone does not supply a missing proof closure.
     """
-    rows = []
     for ordinal, directory in enumerate(_roots(worker), 1):
         # Each observation crosses the public evidence boundary. A path's old
         # verdict cannot authorize new bytes or permanently hide a repaired root.
@@ -53,7 +60,7 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                 header = json.loads(FILES.read_regular(directory / ("RECEIPT.json" if proof_only else "RESULT.json")))
                 if not isinstance(header, dict) or header.get(identifier_key) not in result_ids:
                     continue
-            representation = None
+            representation, mathematical_inputs, execution = None, {}, None
             if proof_only:
                 execution = CLOSED.reopen_closed_execution(directory)
                 result = execution.receipt
@@ -63,6 +70,16 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                         "fusion-category-validity@v1", "braided-fusion-category-validity@v1"}):
                     raise ValueError("retained input requires a complete positive N/F or N/F/R proof")
                 spec = json.loads(execution.artifact_bytes(body["subject"]["artifact_id"]))
+                if include_mathematical_inputs:
+                    for name, schemas in (
+                            ("splitting_basis", (CLOSED.SPLITTING_BASIS_SCHEMA,)),
+                            ("coefficient_coordinates", (CLOSED.COEFFICIENT_COORDINATES_SCHEMA,)),
+                            ("near_group_source", CLOSED.NEAR_GROUP_SOURCE_SCHEMAS)):
+                        for reference in body["execution_trace"][0]["evidence_artifacts"]:
+                            if reference["artifact_schema"] in schemas:
+                                mathematical_inputs[name] = json.loads(execution.artifact_bytes(reference["artifact_id"]))
+                if not include_execution:
+                    execution = None
             else:
                 inspected = BRIDGE.inspect_retained_result(directory)
                 result = inspected["result"]
@@ -71,8 +88,16 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                     "complete-exact-nfr-presentation@v1": "braided-fusion-category-validity@v1",
                 }[inspected["complete_presentation_reference"]["artifact_schema"]]
                 spec = json.loads(inspected["complete_spec_raw"])
+                if include_mathematical_inputs:
+                    mathematical_inputs = dict(inspected["proof_inputs"])
+                    if not {"splitting_basis", "near_group_source"} & mathematical_inputs.keys():
+                        basis = BRIDGE.construction_splitting_basis(
+                            spec, inspected["construction_data"]["construction"])
+                        if basis is not None:
+                            mathematical_inputs["splitting_basis"] = basis
                 if include_representation and "construction_data" in inspected:
                     representation = inspected["construction_data"]["construction"]["body"].get("representation_data")
+                del inspected
             if result_ids is not None and result.get(identifier_key) not in result_ids:
                 continue
         except (OSError, ValueError) as exc:
@@ -83,7 +108,7 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
             continue
         body = result.get("body", {})
         identity = body.get("braided_category_identity") or {}
-        rows.append({
+        row = {
             "result_id": result.get(identifier_key),
             "reopened_by_evidence_owner": True,
             "directory": os.fspath(directory),
@@ -95,13 +120,21 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
             "categorical_profile": profile,
             "indexing": spec["indexing"],
             "complete_proof_only": proof_only,
-            "rational_only": all(set(v) == {"rat"} for v in list(spec.get("F", {}).values()) + list(spec.get("R", {}).values())),
+            "rational_only": all(set(v) == {"rat"} for table in (spec.get("F", {}), spec.get("R", {})) for v in table.values()),
             "spec": spec,
-        })
+        }
         if representation is not None:
-            rows[-1]["representation_data"] = representation
-    rows.sort(key=lambda r: (r["identity_id"] or "", r["result_id"] or ""))
-    return rows
+            row["representation_data"] = representation
+        if include_mathematical_inputs:
+            row["mathematical_inputs"] = mathematical_inputs
+        if include_execution and execution is not None:
+            row["execution"] = execution
+        yield row
+        del row, spec, execution
+
+
+def order_key(row):
+    return row.get("identity_id") or "", row.get("result_id") or ""
 
 
 def public_view(row):

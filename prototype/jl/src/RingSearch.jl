@@ -1,23 +1,17 @@
 """Exact based-ring partition/subtree worker; Python owns campaigns and files.
 
-Independent reference enumeration and incremental pruned search remain distinct.
-One process
+One qualified incremental kernel produces every complete subtree. One process
 reuses its prepared layout mathematics across selected complete subtrees. The
 line protocol is private transport, not a completeness certificate or resume
-format. Every proposed leaf also passes the ordinary native based-ring check;
-the Python consumer independently checks its full ring and canonical identity.
+format. The Python consumer independently checks every full proposed ring and
+canonical identity before persistence; a kernel return has no release authority.
 """
 module RingSearch
 
 include(joinpath(@__DIR__, "CanonicalIdentity.jl"))
-include(joinpath(@__DIR__, "Enumerate.jl"))
-include(joinpath(@__DIR__, "Verify.jl"))
 include(joinpath(@__DIR__, "PrunedRingSearch.jl"))
 using .CanonicalIdentity: canonical_json, loads_exact_json
 import JSON, SHA
-
-const PROFILES = ("REFERENCE_V1",
-                 "PARTIAL_CANONICAL_INCREMENTAL_ASSOCIATIVITY_V3")
 
 function runtime()
     executable = realpath(joinpath(Sys.BINDIR, Base.julia_exename()))
@@ -30,82 +24,39 @@ function runtime()
          "julia_threads" => Threads.nthreads())
 end
 
-function candidate_runtime()
+function partition(rank, depth)
+    rank isa Int && rank > 0 && depth isa Int && depth >= 0 || error("invalid L0 coordinates")
     realpath(Base.active_project()) == realpath(joinpath(@__DIR__, "..", "Project.toml")) ||
         error("L0 campaign is using the wrong Julia project")
-    length(DEPOT_PATH) == 1 && !islink(only(DEPOT_PATH)) && isdir(only(DEPOT_PATH)) ||
-        error("candidate L0 campaign requires one existing nonlinked depot")
-    LOAD_PATH == ["@", "@stdlib"] || error("L0 campaign requires JULIA_LOAD_PATH=@:@stdlib")
-    1 <= Threads.nthreads() <= 4 &&
-        get(ENV, "JULIA_NUM_THREADS", "") == string(Threads.nthreads()) ||
-        error("candidate L0 campaign requires one to four explicitly allocated threads")
-    all(get(ENV, name, "1") == "1" for name in
-        ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
-         "VECLIB_MAXIMUM_THREADS", "BLIS_NUM_THREADS", "NUMEXPR_NUM_THREADS")) ||
-        error("candidate L0 campaign requires serial library threads")
-    Base.JLOptions().startupfile == 2 && Base.JLOptions().historyfile == 0 ||
-        error("L0 campaign requires startup/history disabled")
-end
-
-function partition(rank, depth, profile)
-    profile in PROFILES || error("unsupported L0 execution profile")
-    rank isa Int && rank > 0 && depth isa Int && depth >= 0 || error("invalid L0 coordinates")
-    profile == first(PROFILES) || candidate_runtime()
     layouts, prepared = Any[], Any[]
-    for dual in Enumerate.duality_layouts(rank)
-        reference = Enumerate.layout_partition(rank, dual; prefix_depth=depth)
-        layout = profile != first(PROFILES) ?
-            PrunedRingSearch.prepare_layout(
-                rank, dual; prefix_depth=depth) : nothing
-        if layout !== nothing
-            layout.prefixes == reference.prefixes &&
-                length(layout.orbits) == length(reference.orbits) &&
-                layout.stabilizer == reference.stabilizer ||
-                error("incremental layout differs from the full reference partition")
-        end
+    for dual in PrunedRingSearch.duality_layouts(rank)
+        layout = PrunedRingSearch.prepare_layout(rank, dual; prefix_depth=depth)
         push!(prepared, layout)
-        push!(layouts, Dict("dual" => dual, "n_orbit_cells" => length(reference.orbits),
-                           "stabilizer_order" => length(reference.stabilizer),
-                           "effective_prefix_depth" => reference.prefix_depth,
-                           "prefixes" => [Int.(prefix) for prefix in reference.prefixes]))
+        push!(layouts, Dict("dual" => dual, "n_orbit_cells" => length(layout.orbits),
+                           "stabilizer_order" => length(layout.stabilizer),
+                           "effective_prefix_depth" => layout.prefix_depth,
+                           "prefixes" => [Int.(prefix) for prefix in layout.prefixes]))
     end
     layouts, prepared
 end
 
 function leaf(rank, dual, tensor, automorphisms)
-    strings = Dict((string(a), string(b), string(c)) => value for ((a,b,c),value) in tensor)
-    Verify.verify_based_ring(string.(1:rank), "1", strings)[1] == :PROVED ||
-        error("proposed L0 ring fails native based-ring verification")
-    key = Enumerate.canonical_key(rank, dual, tensor)
+    # The kernel checks the whole stabilizer at every accepted leaf. Python
+    # independently reconstructs this key from the complete emitted N table.
     Dict("schema" => "l0-accepted-ring@v1", "rank" => rank, "dual" => copy(dual),
-         "aut_order" => automorphisms, "pair_count" => key[1],
-         "canonical_cellvec" => Int.(key[2]),
+         "aut_order" => automorphisms, "pair_count" => count(a -> dual[a] > a, 2:rank),
+         "canonical_cellvec" => [get(tensor, (a,b,c), 0) for a in 2:rank for b in 2:rank for c in 2:rank],
          "N" => [Any[string(a),string(b),string(c),v] for ((a,b,c),v) in sort!(collect(tensor); by=first)])
 end
 
-function subtree(rank, layout, prefix, profile, prepared, progress)
-    dual, depth = Int.(layout["dual"]), layout["effective_prefix_depth"]
-    observed = if profile == first(PROFILES)
-        progress((phase="L0_REFERENCE_SUBTREE", state="STARTED", nodes=0,
-                  associativity_prunes=0, canonical_prunes=0, leaves=0, accepts=0))
-        result = Enumerate.enumerate_subtree(rank, dual, prefix; prefix_depth=depth)
-        progress((phase="L0_REFERENCE_SUBTREE", state="RETURNED", nodes=result.nodes,
-                  associativity_prunes=result.prunes, canonical_prunes=0,
-                  leaves=result.leaves, accepts=result.accepts))
-        result
-    else
-        PrunedRingSearch.enumerate_subtree(prepared, prefix;
-            progress_callback=progress)
-    end
-    state = profile == first(PROFILES) ? observed : observed.state
+function subtree(rank, prefix, prepared, progress)
+    state = PrunedRingSearch.enumerate_subtree(prepared, prefix;
+        progress_callback=progress).state
     leaves = [leaf(rank,d,n,a) for (d,n,a) in state.rings]
     sort!(leaves; by=x -> (x["pair_count"], x["canonical_cellvec"]))
     counters = Dict("nodes" => state.nodes, "leaves" => state.leaves,
                     "accepts" => state.accepts,
-                    (profile == first(PROFILES) ? "prunes" : "associativity_prunes") => state.prunes)
-    profile == first(PROFILES) || (counters["canonical_prunes"] = observed.canonical_prunes)
-    profile == last(PROFILES) && (counters["incremental_associativity_equation_checks"] =
-                                  observed.associativity_equation_checks)
+                    "prunes" => state.prunes)
     Dict("counters" => counters, "accepted_leaves" => leaves)
 end
 
@@ -135,12 +86,12 @@ function serve()
         write(stdout, canonical_json(document), "\n"); flush(stdout)
     end
     layouts, prepared = Any[], Any[]
-    rank, profile = 0, ""
+    rank = 0
     for line in eachline(stdin)
         request = loads_exact_json(line)
         if request["action"] == "partition"
-            rank, profile = Int(request["rank"]), String(request["profile"])
-            layouts, prepared = partition(rank, Int(request["depth"]), profile)
+            rank = Int(request["rank"])
+            layouts, prepared = partition(rank, Int(request["depth"]))
             emit(Dict("layouts" => layouts, "runtime" => runtime(), "depots" => DEPOT_PATH))
         elseif request["action"] == "subtrees"
             isempty(layouts) && error("L0 partition has not been prepared")
@@ -159,12 +110,10 @@ function serve()
                             (observer_active[] = false)
                     end
                 end
-                result = subtree(rank, layouts[li], Int.(layouts[li]["prefixes"][si]),
-                                 profile, prepared[li], progress)
+                result = subtree(rank, Int.(layouts[li]["prefixes"][si]), prepared[li], progress)
                 emit(Dict("ordinal" => row["ordinal"], "result" => result))
             end
-            if Threads.nthreads() == 1 || length(rows) <= 1 ||
-                    (profile == first(PROFILES) && request["context"] == "REPLAY")
+            if Threads.nthreads() == 1 || length(rows) <= 1
                 foreach(run, eachindex(rows))
             else
                 Threads.@threads :greedy for index in eachindex(rows)

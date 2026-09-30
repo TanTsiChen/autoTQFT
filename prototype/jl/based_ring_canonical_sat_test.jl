@@ -4,6 +4,8 @@ include(joinpath(@__DIR__, "src", "SpecIO.jl"))
 include(joinpath(@__DIR__, "src", "ScalarIdentity.jl"))
 include(joinpath(@__DIR__, "src", "BasedRingCanonicalSAT.jl"))
 using .ScalarIdentity
+include(joinpath(@__DIR__, "scalar_identity_test_layouts.jl"))
+const L = ScalarIdentityTestLayouts
 using .BasedRingCanonicalSAT
 
 rank_one_problem = prepare_problem(
@@ -34,7 +36,7 @@ z3_N = Any[
 ]
 
 problem = prepare_problem(["1", "a", "b"], "1", z3_N)
-layout = ScalarIdentity._canonical_based_ring_layout(
+layout = L.layout(
     ["1", "a", "b"], "1", z3_N)
 candidate = BigInt.(layout.payload["canonical_cell_vector"])
 mapping = Int[

@@ -9,13 +9,13 @@ from __future__ import annotations
 
 from types import MappingProxyType
 
+from autotqft.completion import ConstructionUnsupported
 from autotqft.search.candidate import ParameterRejected
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import quantum_group as QUANTUM_GROUP
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search.presented import FUSION as PRESENTED_FUSION, BRAIDED as PRESENTED_BRAIDED
-from autotqft.search import deligne as STACKED_SCALAR
 from autotqft.search import subcategory as SUBCATEGORY
 from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, A4_DOUBLE, S3_TWISTED_DOUBLE, A4_TWISTED_DOUBLE, S4, A4_QUOTIENT_GAUGING
 
@@ -41,7 +41,6 @@ FAMILIES = MappingProxyType({
         (BRAIDED_TY.V4, "braided TY V4"), (BRAIDED_TY.E3, "braided TY E3"),
         (POINTED_QUADRATIC.V4, "pointed quadratic-form V4"),
         (POINTED_QUADRATIC.Z2_Z4, "pointed quadratic-form Z2 x Z4"),
-        (STACKED_SCALAR, "stacked scalar"),
         (SUBCATEGORY.SCALAR, "full scalar fusion subcategory"),
         (SUBCATEGORY.FUSION, "full fusion subcategory"),
         (SUBCATEGORY.BRAIDED, "full braided fusion subcategory"),
@@ -76,7 +75,7 @@ def complete_parameter(parameter):
         # envelopes use scalar/braided defaults even for complete matrix NF;
         # those duplicate hints do not override the parameter or exact proof.
         return constructor.construct(parameter)
-    except ParameterRejected:
+    except (ParameterRejected, ConstructionUnsupported):
         raise
     except Exception as exc:
         raise FiniteSymmetryCompletionUnavailable("constructor did not finish") from exc

@@ -4,8 +4,8 @@
 **Status:** draft exploratory stubs; not released
 **Purpose:** turn the first prose contracts into real machine-readable artifacts that reality-test the ontology
 
-These are the project's first machine-readable schemas. They exist to make the
-prose contracts executable against a real example and to expose where the
+These are early exploratory schema examples, not the current theory interface.
+They make a proposed vocabulary executable against one example and expose where the
 ontology is under- or over-specified before more is built on it. They are **not**
 released contracts: no claim, view or acceptance may cite them as authoritative
 until a released version and its conformance evidence exist.
@@ -34,16 +34,17 @@ JSON Schema (draft 2020-12) is chosen for portability; it is a stub decision, no
 a project commitment to JSON as the canonical wire format. Two limits are
 explicit, not hidden:
 
-- **Canonical bytes are not settled here.** Integer encoding, member ordering and
-  duplicate-key rules that make a payload content-addressable are owned by
-  [WRITE_PROTOCOL_AND_INTEGRITY.md](../docs/WRITE_PROTOCOL_AND_INTEGRITY.md) §7. A
+- **Canonical bytes for these stubs are not settled here.** The future proposal
+  in [WRITE_PROTOCOL_AND_INTEGRITY.md](../docs/WRITE_PROTOCOL_AND_INTEGRITY.md)
+  §7 does not replace any current format's actual byte contract. A
   JSON Schema validates shape, not canonical form; ordering/uniqueness rules noted
   in the schemas are canonicalization requirements a checker must enforce
   separately.
-- JSON has no exact-rational or arbitrary-precision integer type. The based-ring
-  payload uses only nonnegative integers, so this is safe here, but later exact
-  algebraic-number payloads (F/R symbols over a number field) will need an exact
-  representation, not raw JSON numbers.
+- Numeric interoperability must be explicit. The stub uses nonnegative integer
+  fusion coefficients; an implementation must preserve their exact values.
+  Current F/R inputs already use exact rational/algebraic encodings through the
+  category contract below, not floating-point surrogates. These stubs do not
+  postpone that implemented capability or define its encoding.
 
 ## Open design questions surfaced by this stub
 
@@ -61,18 +62,19 @@ Reality-test outcome so far: the based-ring payload encodes Fibonacci cleanly; t
 conditional-required rules — evidence that CORE §2 needs a per-claim-class
 required-field table when it is released.
 
-Live contracts of record: the versioned schemas under `prototype/schemas/` — compatibility-only
-legacy spec@v1/v2 and the accepted production exact-root spec@v3
-(`db_schema.py` validates all three; ADR 0020 was accepted on 2026-07-27), the ring-specific
-and rule-gate-pending
-`a4-neargroup-classification-certificate@proposal-v1`, the proposal-only D3.4
-common source
-`matrix-fusion-scheme-and-gauge-action@proposal-v1`, verdicts@v1, ring_result@v2
-(v1 remains historical-readable), kb-entry@v2
-(`kb_entry_v2.schema.json`; its historical rules@0.2 C4 NOCAT shape remains
-parseable, but all 18 surviving NOCAT rows are `UNDER_REVIEW` because
-consumer-side certificate-content replay and successor remint are absent;
-kb-entry@v1 remains for explicitly stated compatibility) —
-enforced producer-side and defensively consumer-side (ADR 0012 D3). This directory
-remains exploratory stubs. A proposed schema does not become released
-authority merely because its validator and tests exist.
+## Current scientific interfaces
+
+Use the [actual stage owners](../docs/ARCHITECTURE.md#one-complete-category-through-the-actual-owners),
+not this stub registry. `prototype/autotqft/evidence/category_contract.py`
+validates current exact `spec@v3` scalar and multiplicity-bearing coordinates;
+`spec@v1` remains a selected external-recognition input. Shape checking does not
+prove complete coherence. `verification.receipt` and the complete-proof/category
+readers own the current evidence joins. Physical consumer contracts remain
+under `harness/contracts/` with their own interpreters.
+
+The old flat `db_schema.py`, whole ring-result and KB-grade/ingestion protocols
+are retired, not current compatibility APIs. Historical data and schema files
+retain their recorded meaning; a filename under `prototype/schemas/` alone
+does not establish a live consumer or acceptance authority. The
+[KB boundary](../kb/README.md) records their scientific dispositions. No schema
+stub, validator or green shape test releases a writer or proves a category.

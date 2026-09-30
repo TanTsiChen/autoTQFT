@@ -41,6 +41,12 @@ depends on a small named set of `autotqft` packages.
 | `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `recall`, `principle`, `search`, `fetch`, `calculate`, optional `algebra_expand` / `algebra_check` / `algebra_solve` |
 | `operator` | separate web-only role | operations helper: inventory of run roots, fixed transitions through the existing prepared-task writers, human-approved tmux dispatch; no constructor, no science | `describe`, `inventory`, `inspect`, `prepare`, `dispatch` (approval-gated), `status` |
 
+The `heavy` program flag describes a possible workload, not the computation
+selected in a session. It remains visible in run accounting without preventing
+small calls or free exploration. Before executing known-long work, use the
+existing frozen-source and compute-lifetime requirements in
+[AGENTS.md](../../AGENTS.md#long-computations); the launcher retains its tmux check.
+
 The theory [case-study policy](../../docs/design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 targets generated matrix data and isolated mathematical program research.
 The current worker accepts complete matrix outputs and runs confined Python or
@@ -189,7 +195,9 @@ empty workspace, and execs `dsh`. The run root receives `candidates/`,
 `policy/budget.json`, `worker/ledger.json`, `worker.log`,
 `session/session.jsonl`, `session/tool-ledger.json`, and
 `autotqft-dsh-run.json` last; the per-run `DSH_HOME` is then deleted unless
-`--keep-home` is given. A run root without the manifest is a failed attempt.
+`--keep-home` is given. An absent manifest leaves one-shot accounting unknown,
+not necessarily failed: inspect the live process and launch mode. Web launches
+write no such manifest. Existing complete proofs retain their own meaning.
 
 The browser surface:
 
@@ -338,5 +346,7 @@ PYTHONPATH=prototype "$AUTOTQFT_PYTHON" scripts/dsh_yield_report.py "$AUTOTQFT_W
 PYTHONPATH=prototype "$AUTOTQFT_PYTHON" scripts/dsh_allocation_controller.py --program finite-symmetry "$AUTOTQFT_WORK/dsh-runs"   # allocation per ADR 0051 D3
 ```
 
-Nothing here grants scientific, execution, resume, writer, or product
-authority.
+The host and agent do not decide validity or grant release authority. They
+invoke the qualified scientific owners and report their original evidence;
+host completion, complete verification, identity and product release remain
+separate claims.

@@ -319,6 +319,15 @@ z3_batch = Solve.Verify.verify_modular_children(
 @assert z3_batch.children == z3_standalone
 
 z3_doc = JSON.parsefile(z3_path)
+z3_dense_doc = deepcopy(z3_doc)
+z3_dense_doc["N"] = [Any[a,b,c,get(z3_N,(a,b,c),0)]
+    for a in z3_labels for b in z3_labels for c in z3_labels]
+reverse!(z3_dense_doc["N"])
+z3_dense_path = write_json_fixture(z3_dense_doc, "z3_child_dense_n.json")
+@assert Solve.Verify.verify_modular_children(z3_parent_path, [z3_dense_path]).children == z3_standalone[1:1]
+z3_dense_doc["R"] = Dict()
+z3_dense_parent = write_json_fixture(z3_dense_doc, "z3_parent_dense_n.json")
+@assert Solve.Verify.verify_modular_children(z3_dense_parent, [z3_path]).children == z3_standalone[1:1]
 z3_bad_n_doc = deepcopy(z3_doc)
 z3_bad_n_doc["N"][1][4] = 0
 z3_bad_n_path = write_json_fixture(
@@ -533,7 +542,7 @@ broken_progress_home = CoefficientFields.coefficient_home(
 fallback5 = CoefficientFields.coefficient_home(
     [zeta5];
     cyclotomic_route_max_conductor = 4)
-@assert fallback5.route == "embedded_primitive@v1"
+@assert fallback5.route == CoefficientFields.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
 @assert CoefficientFields.embedded_value(
     fallback5.field, fallback5.embedding_root,
     fallback5.val2field[zeta5]) == zeta5
@@ -548,7 +557,7 @@ inverse_sqrt2 = inv(sqrt(Solve.QQBAR(2)))
 nonintegral_home = CoefficientFields.coefficient_home(
     [inverse_sqrt2];
     cyclotomic_route_max_conductor = 2)
-@assert nonintegral_home.route == "embedded_primitive@v1"
+@assert nonintegral_home.route == CoefficientFields.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
 @assert Nemo.leading_coefficient(
     Nemo.defining_polynomial(nonintegral_home.field)) == 1
 nonintegral_primitive =
@@ -598,58 +607,13 @@ for (value, cached_minimal_polynomial) in zip(
         Nemo.coeff(independently_computed, i)
         for i in 0:Nemo.degree(independently_computed)]
 end
-primitive_progress = Any[]
+relative_progress = Any[]
 general_home = CoefficientFields.coefficient_home(
-    [sqrt2, cbrt2];
+    [sqrt2, cbrt2, sqrt2];
     cyclotomic_route_max_conductor = 2,
-    progress = coefficient_progress_recorder(primitive_progress))
-@assert general_home.route == "embedded_primitive@v1"
+    progress = coefficient_progress_recorder(relative_progress))
+@assert general_home.route == CoefficientFields.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
 @assert Nemo.degree(general_home.field) == 6
-primitive_phases = Set(event.phase for event in primitive_progress)
-@assert "COEFFICIENT_HOME_PRIMITIVE_CONTAINMENT" in primitive_phases
-@assert "COEFFICIENT_HOME_PRIMITIVE_MERGE" in primitive_phases
-@assert "COEFFICIENT_HOME_PRIMITIVE_PREIMAGE" in primitive_phases
-@assert "COEFFICIENT_HOME_DESCRIPTOR" in primitive_phases
-@assert "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_SCALING" in primitive_phases
-@assert "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_ADDITION" in primitive_phases
-@assert "COEFFICIENT_HOME_GENERATOR_MINIMAL_POLYNOMIAL" in primitive_phases
-@assert "COEFFICIENT_HOME_NUMBER_FIELD_CONSTRUCTION" in primitive_phases
-@assert "COEFFICIENT_HOME_FIELD_FACTORIZATION" in primitive_phases
-@assert "COEFFICIENT_HOME_EXACT_EMBEDDING_MATCH" in primitive_phases
-for phase in (
-        "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_SCALING",
-        "COEFFICIENT_HOME_PRIMITIVE_CANDIDATE_ADDITION",
-        "COEFFICIENT_HOME_GENERATOR_MINIMAL_POLYNOMIAL",
-        "COEFFICIENT_HOME_NUMBER_FIELD_CONSTRUCTION",
-        "COEFFICIENT_HOME_FIELD_FACTORIZATION",
-        "COEFFICIENT_HOME_EXACT_EMBEDDING_MATCH")
-    starts = [
-        (event.unit_id, event.ordinal, event.count)
-        for event in primitive_progress
-        if event.phase == phase && event.state == "STARTED"]
-    returns = [
-        (event.unit_id, event.ordinal, event.count)
-        for event in primitive_progress
-        if event.phase == phase && event.state == "RETURNED"]
-    @assert !isempty(starts)
-    @assert starts == returns
-end
-generator_minpoly_returns = [
-    event for event in primitive_progress
-    if event.phase == "COEFFICIENT_HOME_GENERATOR_MINIMAL_POLYNOMIAL" &&
-       event.state == "RETURNED"]
-@assert any(
-    event -> occursin("source=provided", event.message),
-    generator_minpoly_returns)
-@assert any(
-    event -> occursin("source=computed", event.message),
-    generator_minpoly_returns)
-@assert all(
-    event ->
-        event.state != "RETURNED" ||
-        (event.message !== nothing &&
-         occursin("elapsed_ns=", event.message)),
-    primitive_progress)
 for (value, minimal_polynomial) in zip(
         classified_general.values,
         classified_general.minimal_polynomials)
@@ -670,27 +634,18 @@ end
     sqrt2 + cbrt2, general_home.field,
     general_home.embedding_root) !== nothing
 
-# The relative-extension candidate is deliberately not the public default.
-# It must nevertheless preserve the same exact coefficient-home contract
-# without constructing every successive primitive generator by QQBar binary
-# arithmetic.  Rigorous Acb enclosures only select one member of complete
+# The public fallback and explicit relative constructor share one algorithm.
+# Rigorous Acb enclosures only select one member of complete
 # finite exact factor/root sets; the returned coordinates remain exact number-
 # field elements and replay through the unchanged descriptor consumer.
-relative_progress = Any[]
-relative_general_home = CoefficientFields.relative_coefficient_home(
-    [sqrt2, cbrt2, sqrt2];
-    progress = coefficient_progress_recorder(relative_progress))
-@assert relative_general_home.route ==
-        CoefficientFields.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE
-@assert Nemo.degree(relative_general_home.field) == 6
 for value in (sqrt2, cbrt2)
     @assert CoefficientFields.embedded_value(
-        relative_general_home.field,
-        relative_general_home.embedding_root,
-        relative_general_home.val2field[value]) == value
+        general_home.field,
+        general_home.embedding_root,
+        general_home.val2field[value]) == value
 end
 relative_general_replay = CoefficientFields.coefficient_home_from_descriptor(
-    [sqrt2, cbrt2], relative_general_home.descriptor)
+    [sqrt2, cbrt2], general_home.descriptor)
 for value in (sqrt2, cbrt2)
     @assert CoefficientFields.embedded_value(
         relative_general_replay.field,
@@ -699,6 +654,8 @@ for value in (sqrt2, cbrt2)
 end
 relative_phases = Set(event.phase for event in relative_progress)
 for phase in (
+        "COEFFICIENT_HOME_GENERATOR_MINIMAL_POLYNOMIAL",
+        "COEFFICIENT_HOME_NUMBER_FIELD_CONSTRUCTION",
         "COEFFICIENT_HOME_FIELD_FACTORIZATION",
         "COEFFICIENT_HOME_CERTIFIED_FACTOR_SELECTION",
         "COEFFICIENT_HOME_CERTIFIED_FACTOR_ROOT_ISOLATION",
@@ -748,11 +705,12 @@ for value in complex_values
 end
 
 # Observation remains fail-open and cannot perturb scientific bytes.
-relative_broken_observer_home = CoefficientFields.relative_coefficient_home(
+relative_broken_observer_home = CoefficientFields.coefficient_home(
     [sqrt2, cbrt2];
+    cyclotomic_route_max_conductor = 2,
     progress = (args...; kwargs...) -> error("observer failed"))
 @assert relative_broken_observer_home.descriptor ==
-        relative_general_home.descriptor
+        general_home.descriptor
 
 # Repeated conjugates share only the factorization, never the selected root.
 # The sqrt(2) extension must invalidate the degree-six factorization before

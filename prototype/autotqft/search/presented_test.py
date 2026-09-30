@@ -14,7 +14,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from autotqft.completion import finite_symmetry as COMPLETION
+from autotqft.completion import ConstructionUnsupported, finite_symmetry as COMPLETION
+from autotqft.evidence import category_contract as CONTRACT
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import finite_symmetry as RESULT
 from autotqft.search import candidate as CANDIDATE
@@ -89,10 +90,14 @@ class PresentedScalarTest(unittest.TestCase):
                 CANDIDATE.load_parameter_candidate(envelope, root=root)
 
     def test_refusals_precede_any_candidate(self):
-        with self.assertRaisesRegex(ValueError, "not one complete canonical spec@v3"):
+        with self.assertRaises(CANDIDATE.ParameterRejected) as rejected:
             incomplete = z2()
             incomplete["F"] = {}
             BRAIDED.build_parameter(METHOD, {}, incomplete)
+        failure = rejected.exception.__cause__
+        self.assertIsInstance(failure, CONTRACT.IncompletePresentation)
+        self.assertEqual(failure.coordinate_diagnostics, {
+            "F": {"missing_count": 1, "missing_examples": ["x|x|x|x|1|1"]}})
         with self.assertRaisesRegex(ValueError, "must be a JSON object"):
             BRAIDED.build_parameter(METHOD, {}, [1, 2])
         for broken in (dict(METHOD, origin="human"), {k: v for k, v in METHOD.items() if k != "origin"},
@@ -222,7 +227,7 @@ class StructuredBoundaryTest(unittest.TestCase):
             legacy[field][next(iter(legacy[field]))] = "("
             predicate = SCALAR.check if stage == "F" else SCALAR.check_braiding_after_fusion
             self.assertEqual(predicate(legacy)["outcome"], "INPUT_INVALID")
-            for error in (MemoryError, RuntimeError):
+            for error in (MemoryError, ArithmeticError, RuntimeError):
                 with self.subTest(stage=stage, error=error.__name__), tempfile.TemporaryDirectory() as tmp:
                     failure = error("injected exact decoder failure")
                     def fail_at_selected_value(item):
@@ -233,17 +238,22 @@ class StructuredBoundaryTest(unittest.TestCase):
                     parameter = BRAIDED.build_parameter(METHOD, {}, spec)
                     write_candidate(root, "input", parameter)
                     with patch.object(SCALAR, "exact_value", side_effect=fail_at_selected_value):
-                        with self.assertRaises((MemoryError, RESULT.FiniteSymmetryVerifiedCategoryRejected)) as caught:
+                        with self.assertRaises(RESULT.FiniteSymmetryVerifiedCategoryRejected) as caught:
                             RESULT.run_real("input-candidate.json", source_root=root,
                                             output_directory=root / "category",
                                             verification_output_directory=root / "verification")
                     self.assertEqual(VALIDATE.classify(caught.exception)[0], "unresolved")
+                    self.assertEqual(VALIDATE.stage_of(caught.exception), "verification")
                     self.assertFalse((root / "category").exists())
-                    if error is RuntimeError:
+                    self.assertFalse(list(root.glob(".autotqft-finite-symmetry-*")))
+                    if error is MemoryError:
+                        # The evidence owner adds stage context without losing
+                        # the original resource failure or fabricating a receipt.
+                        self.assertIs(caught.exception.__cause__, failure)
+                        self.assertFalse((root / "verification").exists())
+                    else:
                         receipt = CLOSED.reopen_closed_execution(root / "verification").receipt
                         self.assertEqual(receipt["body"]["outcome"], "IMPLEMENTATION_FAILURE")
-                    else:
-                        self.assertIs(caught.exception, failure)
 
     def test_presented_result_survives_catalogue_retirement(self):
         from autotqft.realization.category_input import export_category_input
@@ -278,8 +288,6 @@ class StructuredBoundaryTest(unittest.TestCase):
             elif c in (COMPLETION.SUBCATEGORY.SCALAR, COMPLETION.SUBCATEGORY.FUSION,
                         COMPLETION.SUBCATEGORY.BRAIDED):
                 args = ("parent", spec, spec["labels"])
-            elif c is COMPLETION.STACKED_SCALAR:
-                args = ("left", spec, "right", spec)
             elif c is COMPLETION.A4_QUOTIENT_GAUGING:
                 # This only checks the parameter boundary. The constructor
                 # separately checks the actual A4 parent and its full gauge.
@@ -296,7 +304,7 @@ class StructuredBoundaryTest(unittest.TestCase):
                  patch("hashlib.sha256", side_effect=AssertionError("builder hashes input")):
                 p = c.build_parameter(*args, **kwargs)
             parameters.append((c, p))
-        self.assertEqual(len(parameters), 21)
+        self.assertEqual(len(parameters), 20)
         for c, p in parameters:
             with self.subTest(schema=p["schema"]):
                 self.assertNotIn("parameter_id", p)
@@ -328,17 +336,15 @@ class StructuredBoundaryTest(unittest.TestCase):
         pointed = COMPLETION.POINTED_QUADRATIC.V4
         ty = COMPLETION.BRAIDED_TY.V4
         child = COMPLETION.SUBCATEGORY.SCALAR
-        stacked = COMPLETION.STACKED_SCALAR
         # Faults occur after the real parameter checks, including inside the
         # matrix-capable representation path; no costly double is constructed.
         cases = (
             (pointed.build_parameter([0, 0], 0), pointed, "_f_value"),
             (ty.all_parameters()[0], COMPLETION.BRAIDED_TY, "_constructed_spec_for"),
-            (REP.DIHEDRAL.build_parameter(3), REP.REP, "dihedral"),
+            (REP.DIHEDRAL.build_parameter(3), REP.REP, "group_representation"),
             (REP.A4_DOUBLE.build_parameter(), REP.REP, "quantum_double"),
             (child.build_parameter("parent", z2(), ["1", "x"]),
              COMPLETION.SUBCATEGORY, "_restrict_complete_spec"),
-            (stacked.build_parameter("left", z2(), "right", z2()), stacked, "_product_complete_specs"),
         )
         for parameter, owner, operation in cases:
             for error in (ValueError, KeyError, TypeError):
@@ -351,11 +357,45 @@ class StructuredBoundaryTest(unittest.TestCase):
                     self.assertEqual(VALIDATE.stage_of(caught.exception), "completion")
                     self.assertIs(caught.exception.__cause__, failure)
 
+    def test_construction_domain_stops_have_no_message_or_refutation_authority(self):
+        from dataclasses import replace
+        from itertools import product
+        from autotqft.completion import representations as REP
+
+        ty = COMPLETION.BRAIDED_TY
+        for operation, arguments in ((ty._root_of_unity, (1, 3)),
+                                     (ty._inverse_sqrt_value, (3, 0, 1))):
+            with self.assertRaises(ConstructionUnsupported) as caught:
+                operation(*arguments)
+            self.assertEqual(VALIDATE.classify(caught.exception)[0], "unsupported")
+            self.assertEqual(VALIDATE.stage_of(caught.exception), "completion")
+
+        coordinates = tuple(product(range(5), repeat=2))
+        profile = replace(COMPLETION.POINTED_QUADRATIC.V4._profile, moduli=(5, 5),
+                          labels=tuple(map(str, range(25))), coordinates=coordinates)
+        with self.assertRaises(ConstructionUnsupported):
+            COMPLETION.POINTED_QUADRATIC.PointedQuadraticConstructor(profile)
+
+        # Only the parent-domain guard is isolated, not a fake proof of gauging.
+        # A valid complete but different parent must stop before child construction.
+        parent = z2(semion=True)
+        request = COMPLETION.A4_QUOTIENT_GAUGING.build_parameter(
+            "parent", parent, [0, 1, 3, 2])
+        with patch.object(REP, "_double_modules", return_value="original-parent") as modules, \
+                patch.object(REP, "_cyclic_double_twist", return_value=("original-parent", None)), \
+                patch.object(REP, "_complete_double", return_value=z2()), \
+                self.assertRaises(ConstructionUnsupported) as caught:
+            COMPLETION.complete_parameter(request)
+        modules.assert_called_once_with("A4")
+        self.assertEqual(VALIDATE.classify(caught.exception)[0], "unsupported")
+        self.assertEqual(VALIDATE.stage_of(caught.exception), "completion")
+        self.assertEqual(parent, z2(semion=True))
+
     def test_malformed_native_payload_is_not_parameter_input(self):
         quantum = COMPLETION.QUANTUM_GROUP
         for parameter in (quantum.A1.build_parameter(level=1), quantum.SO5.build_parameter()):
             with self.subTest(schema=parameter["schema"]):
-                with patch.object(quantum.MATERIALIZER, "_native_primary", return_value={}), \
+                with patch.object(quantum.MATERIALIZER, "_native_spec", return_value={}), \
                         self.assertRaises(COMPLETION.FiniteSymmetryCompletionUnavailable) as caught:
                     COMPLETION.complete_parameter(parameter)
                 self.assertEqual(VALIDATE.classify(caught.exception)[0], "unresolved")

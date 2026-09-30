@@ -14,7 +14,10 @@ This document defines the maintained search design. Current priorities are in
 The scientific focus is symmetry plus LLM category proposal for nontrivial
 high-rank/multiplicity problems. Low-rank enumeration is a control and bounded
 solving a tool, not a prerequisite census. Whole-repository P1-A/P1-R closeout
-remains distinct from completing any one experiment.
+remains distinct from completing any one experiment. Use the roadmap's
+[question-led allocation](ROADMAP.md#p1-a-allocation-delivery-and-question-led-research)
+to select a concrete unknown or usable capability gap; a larger parameter or
+an unimplemented known construction is not by itself a novelty opportunity.
 
 ## Search contract
 

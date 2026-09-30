@@ -73,12 +73,42 @@ def _isolating_reference(polynomial):
     """The generic complete root-order path, independent of explicit formulas."""
     exact = PRODUCT.EXACT
     roots = exact._exact_root_objects(polynomial)
-    nonreal = [root for root in roots if root.is_real is False]
-    projection = (exact._complex_realpart_polynomial(
-        tuple(map(int, reversed(polynomial.all_coeffs())))) if nonreal else None)
-    ordinals = {root: exact._complex_realpart_ordinal(projection, root) for root in nonreal}
+    if all(root.is_real is True for root in roots):
+        return sorted(roots)
+    projection = exact._realpart_polynomial(
+        tuple(map(int, reversed(polynomial.all_coeffs()))))
+    ordinals = {root: exact._realpart_ordinal(projection, root) for root in roots}
     return sorted(roots, key=functools.cmp_to_key(
-        lambda a, b: exact._compare_roots(polynomial, a, b, ordinals)))
+        lambda a, b: exact._compare_roots(a, b, ordinals)))
+
+
+def check_generic_root_order():
+    """Exact known roots qualify ordering, including real/imaginary ties."""
+    exact, x = PRODUCT.EXACT, PRODUCT.EXACT._X
+    a = sympy.real_root(2, 3)
+    b, c = sympy.sqrt((5+sympy.sqrt(5))/2), sympy.sqrt((5-sympy.sqrt(5))/2)
+    for expression, expected in (
+            (x**3-2, [-a/2-sympy.I*a*sympy.sqrt(3)/2,
+                       -a/2+sympy.I*a*sympy.sqrt(3)/2, a]),
+            (x**4+5*x*x+5, [-sympy.I*b, -sympy.I*c, sympy.I*c, sympy.I*b]),
+            (x**4-5*x*x+5, [-b, -c, c, b]),
+            (x**4-x*x-1, [-sympy.sqrt(sympy.GoldenRatio),
+                          -sympy.I/sympy.sqrt(sympy.GoldenRatio),
+                          sympy.I/sympy.sqrt(sympy.GoldenRatio),
+                          sympy.sqrt(sympy.GoldenRatio)])):
+        polynomial = sympy.Poly(expression, x)
+        with patch.object(exact, "_quadratic_tower_roots", return_value=None):
+            actual = exact.canonical_exact_roots(polynomial)
+        assert len(actual) == len(expected)
+        assert all(polynomial.same_root(a, b) for a, b in zip(actual, expected))
+    with patch.object(sympy, "resultant", side_effect=NotImplementedError("no elimination")):
+        try:
+            exact._realpart_polynomial.__wrapped__((-2, 0, 0, 1))
+        except exact.ProductExactAlgebraicOperationalUnavailable:
+            pass
+        else:
+            raise AssertionError("missing exact projection acquired a root order")
+    print("GENERIC_EXACT_ROOT_ORDER_PASS real_complex=true imaginary_ties=true failure_unresolved=true", flush=True)
 
 
 def check_original_modular_consumers():
@@ -133,10 +163,35 @@ def check_original_modular_consumers():
                       PRODUCT.EXACT.ProductExactAlgebraicOperationalUnavailable("controlled undecidability")):
         _rejects(lambda: COMPARISON.compare(
             _subject(specs[a]), source, _subject(specs[b]), kernels[b]))
+
+    # Search statistics do not belong to the modular mathematical claim.
+    # Actually rerun both complete searches, changing only their telemetry;
+    # positive, empty-fibre and exact-mismatch results must replay unchanged.
+    primary = COMPARISON.FIBRE._complete_primary
+    independent = COMPARISON.FIBRE.INDEPENDENT._reconstruct
+
+    def counted(search):
+        def execute(*args, **kwargs):
+            result = search(*args, **kwargs)
+            result["enumerated_candidate_bijection_count"] += 7
+            return result
+        return execute
+
+    originals = CI.canonical_bytes([specs, kernels, results])
+    with patch.object(COMPARISON.FIBRE, "_complete_primary", side_effect=counted(primary)), \
+            patch.object(COMPARISON.FIBRE.INDEPENDENT, "_reconstruct", side_effect=counted(independent)):
+        for row in results:
+            a, b = row["left"], row["right"]
+            source = _source(kernels[a], {x: x for x in specs[a]["labels"]})
+            assert COMPARISON.replay_result(
+                row["result"], _subject(specs[a]), source,
+                _subject(specs[b]), kernels[b]) == row["result"]
+    assert CI.canonical_bytes([specs, kernels, results]) == originals
     return results
 
 
 def main():
+    check_generic_root_order()
     check_original_modular_consumers()
     labels = ("a", "b")
     values = {(a, b): sympy.sqrt(2) if a == b else -sympy.sqrt(2)
@@ -149,7 +204,7 @@ def main():
     original_last = copy.deepcopy(rows[-1]["exact_value"])
     rows[0]["exact_value"]["coeffs"][0] += 1
     assert rows[-1]["exact_value"] == original_last
-    # Compare every primitive root with the former generic isolating-root
+    # Compare every primitive root with the generic isolating-root
     # algorithm, not numerical phase sorting. All roots in each selected
     # polynomial are included, with both conjugates and equal real parts.
     exact = PRODUCT.EXACT
@@ -181,12 +236,8 @@ def main():
 
     for order in (3, 4, 5, 6, 8, 10, 12, 16, 20, 24):
         polynomial = sympy.Poly(sympy.cyclotomic_poly(order, exact._X), exact._X)
-        roots = exact._exact_root_objects(polynomial)
         coefficients = tuple(int(v) for v in reversed(polynomial.all_coeffs()))
-        projection = exact._complex_realpart_polynomial(coefficients)
-        ordinals = {r: exact._complex_realpart_ordinal(projection, r) for r in roots}
-        reference = sorted(roots, key=functools.cmp_to_key(
-            lambda a, b: exact._compare_roots(polynomial, a, b, ordinals)))
+        reference = _isolating_reference(polynomial)
         actual = exact.canonical_exact_roots(polynomial)
         assert len(actual) == len(reference) == polynomial.degree()
         for index, (a, b) in enumerate(zip(actual, reference), 1):

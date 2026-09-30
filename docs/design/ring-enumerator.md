@@ -15,36 +15,39 @@ reciprocity. Commutativity is not assumed. The separate Python
 `fusion_rings.py` route supports declared larger multiplicity bounds; its
 finite comparisons do not extend the native L0 release's domain.
 
-The reference kernel `prototype/jl/src/Enumerate.jl` works as follows:
+The single current kernel `prototype/jl/src/PrunedRingSearch.jl` works as follows:
 
 1. Select one dual involution per cycle type. Unit-preserving relabeling
    transports every table to such a layout without changing any axiom or
    the coefficient bound.
 2. Fix unit and dual-pairing cells. Partition the remaining triples into
    Frobenius orbits and assign one binary variable per orbit in fixed order.
-3. Reject only when a fully determined associativity equation fails. A
+3. Check the associativity equations affected by each newly assigned orbit;
+   unaffected equations retain the accepted parent's values. Reject when a
+   fully determined equation fails. A
    consistent assignment to a fixed number of initial orbit cells names one
    subtree; the full prefix set partitions the search independently of the
    number of workers.
-4. At a leaf, retain only the lexicographic minimum under the full dual-layout
-   stabilizer and compute its automorphism order. Every accepted table crosses
-   the ordinary native based-ring checker.
+4. Prune a noncanonical partial table only at a fixed first unequal cell
+   following a completely fixed equal prefix. An earlier unknown cell leaves
+   the comparison undecided. At every leaf, check full associativity and the
+   full dual-layout stabilizer; retain its lexicographic minimum and compute
+   its automorphism order.
 
-`PrunedRingSearch.jl` adds separately qualified partial-canonical pruning and
-orbit-affected associativity checks, with full leaf checks. The independent
-reference recursion is retained. The superseded intermediate partial-canonical
-strategy, which rescanned all determined equations at each assignment, is
-retired; historical attempts use their producing Git revision. The incremental
-profile and its counters remain distinct from the reference release profile.
-Neither retirement nor equal small-window outputs activates a broader release
-claim.
+The old reference recursion and separate incremental-candidate protocol are
+retired; revision `9fdcc73c` preserves both. Current qualification uses an
+independent literal binary-tensor oracle at ranks 1--3, the complete original
+rank-1--7 tables, affected-equation/pruning controls and the recorded full
+cross-implementation comparisons. The earlier SAT experiment is independent
+qualification evidence, not a third production engine. Kernel adoption does
+not activate a broader finite release claim.
 
 ## Ownership and execution
 
 `autotqft.search.rings` owns complete plans, filesystem behavior, whole-subtree
 recovery, replay assembly, finite-release construction and completed canon
 reading. `RingSearch.jl` exposes only native partition/subtree operations over
-the reference kernel and incremental pruned search. It owns no persisted files,
+the incremental kernel. It owns no persisted files,
 release state or admission.
 The old `L0Exhaustion` control owner, Julia campaign CLI and fixture CLI are
 retired; historical attempts use their producing Git revision.
@@ -52,21 +55,21 @@ retired; historical attempts use their producing Git revision.
 One Python operation owns one native process. Multi-rank release verification
 shares that process across its ranks; there is no daemon or persistent cache.
 Disjoint subtrees can use native Julia threads because this integer kernel
-does not invoke Singular or share mutable algebraic state. Reference replay
-retains its serial scheduling. Candidate runtime profiles retain their
-declared threading bounds; scheduling does not change the mathematical cover.
+does not invoke Singular or share mutable algebraic state. Run and replay use
+the same recorded thread count; scheduling does not change the
+mathematical cover. Thread count is part of the attempt runtime, not a rank cap.
 
 The Python owner independently verifies each complete accepted ring and its
 canonical identity. This independent check establishes validity/identity, not
 independent search completeness. See the
-[operating commands](../INSTALL_AND_OPERATE.md) for `run`, candidate-profile
-actions, `replay`, `compare-replay`, `status`, `build`, `validate` and `canon-*`.
+[operating commands](../INSTALL_AND_OPERATE.md#finite-based-ring-enumeration-and-canon)
+for `run`, `replay`, `compare-replay`, `status`, `build`, `validate` and `canon-*`.
 
-Progress is verdict-inert. Incremental search exposes its existing
-inner counters; reference enumeration currently reports subtree start/return,
-not internal recursive-node updates. Do not claim that a large reference
-subtree already meets hour-scale internal observability. Before such a run,
-qualify meaningful internal reports under the existing heavy-run rules.
+Progress is verdict-inert. Search reports subtree entry/return and internal
+node, associativity/canonical-prune and leaf/acceptance movement through the
+existing dynamically paced observer. Persisted `prunes` counts associativity
+pruning, not canonical pruning or a total-work denominator. No percentage or
+ETA is inferred from those counters. Apply the existing heavy-run rules.
 Failure of the progress observer does not change scientific output. EOF ends
 an idle native worker normally. A cleanup deadline applies only after the
 owning operation has already refused or been cancelled; it is not a deadline
@@ -87,10 +90,10 @@ runtime-independent mathematical campaign. Stable subtree IDs already bind
 rules, rank, duality and prefix. To compare a completed recorded campaign with
 another runtime or source revision, `compare-replay` reconstructs its full
 partition, checks every non-execution field, and freshly executes every
-subtree. Source revision/components, runtime, historical performance/activation
-annotations and their enclosing plan identity may differ; these are execution
-metadata, not mathematical premises. New plans do not reopen or copy that old
-activation review. The report distinguishes complete accepted-leaf equality
+subtree. Source revision/components, runtime and their enclosing plan identity
+may differ; these are execution metadata, not mathematical premises. Old v1
+records without a runtime field remain comparable; retired candidate-protocol
+attempts use their producing revision. The report distinguishes complete accepted-leaf equality
 from counter equality and includes the new attempt's actual plan. No new
 mathematical-ID service or schema is needed. A different denominator or
 ruleset is refused rather than silently compared as the same workload.
@@ -103,11 +106,10 @@ agreement. Ordinary `replay`, conservative recovery and completed-canon reads
 retain their distinct existing contracts.
 
 An operational limit on new subtrees leaves every unvisited unit pending.
-A partial or merely complete index is not exhaustion evidence. A reference
+A partial or merely complete index is not exhaustion evidence. A current
 replay rebuilds the full plan and freshly reruns every subtree, then compares
 all counters and leaf bytes and checks disjoint union. Only that complete
-comparison yields `REPLAYED_EXHAUSTION`. Candidate profiles keep their own
-non-release scope. A cross-rank reference release additionally checks every
+comparison yields `REPLAYED_EXHAUSTION`. A cross-rank finite release additionally checks every
 manifest member, independent Python based-ring identities and the entire
 canonical output before yielding `REPLAYED_FINITE_WINDOW_EXHAUSTION`.
 

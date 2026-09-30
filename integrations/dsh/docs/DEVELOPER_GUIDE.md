@@ -118,7 +118,11 @@ and on the browser surface `agent-presets.default`.
 The trailing marker is ignored by Python; it lets an operator find the
 process tree by run root. Environment: `PYTHONPATH=<checkout>/prototype`,
 `AUTOTQFT_RUN_ROOT`, `AUTOTQFT_PROGRAM`, `PYTHONDONTWRITEBYTECODE=1`, and
-when set `AUTOTQFT_IDENTITY_WALL_SECONDS` and `AUTOTQFT_RETAINED_ROOTS`.
+when set `AUTOTQFT_IDENTITY_WALL_SECONDS`, `AUTOTQFT_RETAINED_ROOTS` and
+`AUTOTQFT_METHOD_ROOTS`. Method-development/free-exploration additionally
+receive the launch-owned `AUTOTQFT_METHOD_EXECUTION` grant and selected native
+environment. These host settings are not forwarded to generated source; see
+the [method operating boundary](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research).
 For `lattice-proposal`, `AUTOTQFT_LATTICE_TASK` names the prepared resource
 snapshot; the launcher removes category retained-root/identity settings.
 
@@ -132,7 +136,7 @@ end of input.
 
 | method | params | result |
 |---|---|---|
-| `hello` | none | module, module sha256, Python version, checkout commit, dirty flag, selected program, served programs with advertised verbs |
+| `hello` | none | module, Python version, checkout commit/kind, dirty flag, selected program, served programs with advertised verbs; no source hash or immutability certification |
 | `list_programs` | none | every manifest: name, coordinate, constructor state, firewall class, verbs, served flag |
 | `<program>.<verb>` | the verb's JSON arguments | the verb's canonical result (always carries `authority`) |
 | `ledger` | none | candidates, validations, program proposals, typed errors (tracebacks omitted) |
@@ -149,9 +153,18 @@ reason)`; the server recognizes it by shape so the class survives the
 `python -m` entry point (the module runs as `__main__` and re-enters through
 the package module).
 
-The worker checkpoints `worker/ledger.json` after every request and before
-each validation starts; the run surface reads the ledger over the protocol
-and falls back to that file.
+The existing `autotqft-worker.config.requestTimeoutMs` controls the bridge
+timer. Timeout/cancellation drops that reply as `unresolved`; it does not
+itself terminate Python or an exact kernel. This is separate from the confined
+method's execution limit and from the identity subprocess budget.
+
+The worker checkpoints `worker/ledger.json` after every request, before each
+validation starts, and after every completed method experiment or structured
+proposal slot. A later-input interruption therefore does not hide the complete
+prefix. The run surface reads this ledger over the protocol and falls back to
+that file; final session accounting is not required to read completed method
+records or independently retained category proofs. This is not partial-solver
+resume or reconstruction of an interrupted agent session.
 
 ## 4. Programs
 
@@ -171,7 +184,7 @@ description.
 | `verbs[]` | Binding and tool schemas; lattice uses author/check/propose, numerics uses create_experiment/run/analyze, comparison uses assess, and category verification remains separate |
 | `allowed_dsh_tools` | dsh tools the program may see (`skill`, `todo_write`); shell, file, web, delegation, and workflow tools are forbidden by the schema |
 | `skill` | `.agents/skills/program-<name>/SKILL.md` |
-| `denominator`, `output_profile`, `theorem_dependencies`, `backends`, `heavy` | declared scope; a heavy program refuses to run outside a frozen snapshot |
+| `denominator`, `output_profile`, `theorem_dependencies`, `backends`, `heavy` | declared scope; `heavy` advertises possible work, not the selected computation or source immutability. It does not block a session. The launch owner applies known-long rules to every selected workload, including those served by `heavy: false` programs |
 
 Tool names: `autotqft_<program with dashes as underscores>_<verb>`, plus
 `autotqft_list_programs` and the policy canary `autotqft_policy_canary`.
@@ -273,8 +286,10 @@ through the shared complete presented-data profiles: its `run_method` and
 `apply_method` verbs carry role `propose` and write ordinary candidates,
 or return a declared untrusted research report. `validate` uses the shared
 exact owner for a candidate, not a method qualification/revocation workflow.
-Every artifact of a method lives under
-`<run root>/method-experiments/`. Generated code executes only through
+Version source/helpers and experimental outputs live under
+`<run root>/method-experiments/`; method/attempt accounting lives in the worker
+ledger. Emitted categories use the ordinary candidate and proof/evidence
+owners, not a separate method archive. Generated code executes only through
 `autotqft.backends.confined.isolated_python` or the explicitly granted
 `autotqft.backends.julia_process.isolated_julia`; both share one confined process
 lifecycle. `AUTOTQFT_METHOD_EXECUTION` is a launch-owned backend/time/memory/output
@@ -300,7 +315,7 @@ in `worker/ledger.json`; the [method guide](../../../docs/INSTALL_AND_OPERATE.md
 describes retained-parent/report inputs and these public operations.
 The statement selects complete scalar/matrix N/F or N/F/R; successful intake
 does not construct a second expected-coordinate set. Missing-coordinate
-examples remain available for rejected bounded scalar outputs. Full matrix
+examples remain available for incomplete scalar and matrix outputs. Full matrix
 proofs and negative feedback use the existing exact owners. Identity and public
 receiving are not implied. A complete positive proof qualifies its category,
 not an experimental method's domain; unresolved identity is not distinct-category
@@ -351,7 +366,9 @@ tool), then:
 - admits a `propose` call only within the run's remaining proposal slots
   (`slots`, the task's slot count from `AUTOTQFT_SLOTS`; the largest verb
   `slots` maximum is the fallback) and charges it on `tools/result` for the
-  candidates the worker wrote, so a refused or failed call spends nothing;
+  candidates the worker wrote, or the explicit `slots_charged` returned for
+  method experiments, including nonresults. A pre-admission refusal spends no
+  slot; a failed admitted experiment is not a free attempt;
   with an `autotqft-dsh-allocation@v1` document (`allocation`) it also caps
   deterministic and model-selected proposals separately (a call is model
   selection when any argument is an array);
@@ -376,8 +393,8 @@ run unless it is denied.
 (assistant messages, tool calls with seconds and policy decision, turn end
 kind, event count). `autotqft-run-surface` then:
 
-1. waits for the loader and the worker, checks the checkout commit is a
-   40-hex id and no served program is heavy, runs the canary;
+1. waits for the loader and the worker, records the observed checkout facts
+   and served programs, and requires the policy canary to be denied;
 2. creates one agent with the default model selection (provider, model,
    reasoning effort), sends the task, waits for idleness;
 3. exports the in-memory session log to `session/session.jsonl` (plus the
@@ -388,9 +405,9 @@ kind, event count). `autotqft-run-surface` then:
    the registry's tool names (captured at canary time) with the roster plus
    `permittedBaseTools` (`profileDrift`); then builds the
    `autotqft-dsh-run@v1` body: driver, source, dsh (version, pin, profile,
-   bundle and profile-patch digests, roster, registered tools, route, model,
-   effort, worker facts), program and method label (feedback round count =
-   allowed validations), firewall, budget (slots, validations, proposal
+   installed configuration-patch digests, roster, registered tools, route,
+   model, effort, worker module/Python version/exit state), program and method
+   label (feedback round count = allowed validations), firewall, budget (slots, validations, proposal
    counters, allocation), session counters with the task digest,
    `validation_requests` (stage, `verification_proved`), `candidates` (with
    within-run identity `distinct`/`duplicate`, producer ruleset and kind),
@@ -403,24 +420,33 @@ kind, event count). `autotqft-run-surface` then:
    `accounting_mismatch`;
 6. writes `autotqft-dsh-run.json` last and exits 0 only for `completed`.
 
-The launcher deletes the per-run `DSH_HOME` after the manifest exists
-unless `--keep-home`.
+The source commit, dirty-tree flag and checkout kind are observed values,
+possibly null, not a frozen-source attestation. Worker/program source hashes
+are neither emitted nor enforced. Host configuration-patch comparison remains
+implemented; it must not be confused with a version lock on theory code or
+the byte binding of a complete mathematical proof. The launcher deletes the
+per-run `DSH_HOME` after the manifest exists unless `--keep-home`.
 
 ## 7. Validation outcomes
 
 `validate_candidate` calls the public bridge
 `autotqft.evidence.finite_symmetry.run_real` on the frozen candidate with
 `validations/NNNN` as the result directory and `verification/NNNN` for the
-whole closed-object proof. It constructs once. The bridge raises one rejection
-type for every non-terminal end, so the verb recovers the class and stage
-from the exception chain:
+whole closed-object proof. It constructs once. The bridge records its actual
+stage; the verb reads that stage and typed causes, not diagnostic wording.
+The implementation owner is
+[`search.programs.validate`](../../../prototype/autotqft/search/programs/validate.py),
+not this explanatory table. Operational runtime/resource failures take
+precedence over a domain or rejection cause in the same exception chain.
 
 | chain contains | outcome | stage |
 |---|---|---|
-| a domain refusal ("wrong finite-symmetry verifier binding", "family is unsupported") | `unsupported` | verification |
-| any `RuntimeError`/`OSError`/`MemoryError`/`TimeoutError`, or a receipt outcome `UNRESOLVED`/`IMPLEMENTATION_FAILURE`/`UNSUPPORTED`/`INPUT_INCOMPLETE` | `unresolved` | the recorded bridge stage, otherwise the innermost owner exception (`CompleteScalarIdentity*` -> identity, `ClosedObject*`/`ClosedScalar*` -> verification, `FiniteSymmetryCompletion*`/`ParameterRejected` -> completion) |
-| an input owner's `ParameterRejected`, or a bound verifier receipt outcome `DISPROVED` or `INPUT_INVALID` | `verifier_rejection` | as above |
-| anything else (an untyped or contract failure) | `unresolved` | as above |
+| an operational runtime/resource failure, other than the explicit construction-domain type | `unresolved` | actual bridge stage |
+| `ConstructionUnsupported` | `unsupported` | actual bridge stage, normally completion |
+| bound verifier receipt outcome `UNSUPPORTED` | `unsupported` | actual bridge stage, normally verification |
+| bound verifier receipt outcome `UNRESOLVED`, `IMPLEMENTATION_FAILURE` or `INPUT_INCOMPLETE` | `unresolved` | actual bridge stage |
+| an input owner's `ParameterRejected`, or a bound verifier receipt outcome `DISPROVED` or `INPUT_INVALID` | `verifier_rejection` | actual bridge stage |
+| anything else, including an untyped failure whose message says "unsupported" or "DISPROVED" | `unresolved` | actual bridge stage; direct calls fall back to public owner exception types, never message/class-name matching |
 | no exception, with complete proof and computed identity | `verifier_positive_identity_terminal` | retention |
 | no exception, with complete proof but identity not computed | `unresolved` (complete result retained) | identity |
 
@@ -438,10 +464,12 @@ or a pre-existing directory. `complete_verification_root` is retained in the
 worker and run manifests; it conveys neither identity nor a successful search
 terminal. The reason string is the deepest owner-typed message plus the
 foreign exception's class name; it never carries paths or commands. Verifier
-CPU is the delta of `RUSAGE_CHILDREN`. The identity wall budget is enforced
-by the identity owner (`subprocess.run(..., timeout=)` from
-`AUTOTQFT_IDENTITY_WALL_SECONDS`) and surfaces as
-`CompleteScalarIdentityUnavailable`.
+CPU is the delta of `RUSAGE_CHILDREN`. For an explicit
+`AUTOTQFT_IDENTITY_WALL_SECONDS`, the identity owner applies one process
+deadline to Python canonical-N preparation and native exact execution through
+the shared process executor; exhaustion surfaces as
+`CompleteScalarIdentityUnavailable`. It does not bound completion,
+verification or all later Python result checks.
 
 The retained-root inventory (`programs/retained.py`) lists a directory only
 after the evidence owner's `reopen` accepted it; Boolean tokens in
@@ -464,6 +492,10 @@ after the evidence owner's `reopen` accepted it; Boolean tokens in
 | source lifecycle and scientific ownership | `scripts/source_lifecycle_inventory.py --check` | G0 |
 | the whole surface with a real model | `e2e/dsh_e2e.py` | claim-scoped, outside the gate |
 
+The integration selector binds Python fixture and readback imports to its own
+checkout before running the suite. An environment reused from another session
+must not make these consumers silently test a different source revision.
+
 The version pin test reads `.agents/skills/deepseek-harness/references/pin.json`
 and checks the workspace's `@deepseek-ai/dsh-*` devDependencies, the
 launcher's install spec, the run surface's defaults, and, when
@@ -476,10 +508,12 @@ launcher's install spec, the run surface's defaults, and, when
   commit and the post-edit hook flags findings immediately.
 - `DSH_HOME`, run roots, and workspaces live outside the checkout.
 - Every canonical result carries the authority literal
-  `untrusted_proposal_only_no_verdict_no_writer`; no verb writes scientific
-  state; the evidence owner alone publishes retained roots.
+  `untrusted_proposal_only_no_verdict_no_writer`; verbs delegate scientific
+  decisions and proof/retention writes to the qualified owners. A model-written
+  result is not a verifier receipt or authority to publish a category.
 - A typed nonresult is never turned into acceptance or refutation; the
-  classification in section 7 is the only place outcomes are named.
+  classification owner linked in section 7 determines outcomes; this guide
+  does not supply a second classifier.
 - Keep dsh facts in the project skill; when the pinned checkout and a
   reference disagree, the checkout wins and the reference is updated in
   the same change.

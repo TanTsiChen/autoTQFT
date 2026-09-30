@@ -491,7 +491,7 @@ end
     # map. The verifier must obtain that actual conjugate itself, not infer it
     # from isometry or from a category equation it is about to check.
     for simple_home in (CF.coefficient_home([Verify.QQb(0),Verify.QQb(2)/3]),
-                        CF.primitive_coefficient_home([sqrt(Verify.QQb(2))]))
+                        CF.relative_coefficient_home([sqrt(Verify.QQb(2))]))
         encoded=CF.coefficient_home_coordinates(simple_home;encode_scalar=Verify.Exact.serialize_qqbar)
         decoded=CF.coefficient_home_from_coordinates(encoded;decode_scalar=Verify.SpecIO.rebuild_exact)
         @test CF.coefficient_home_coordinates(decoded;encode_scalar=Verify.Exact.serialize_qqbar)==encoded
@@ -634,7 +634,7 @@ end
     # A supplied nonintegral home really reaches the matrix-side change of
     # field, unlike the already reduced default proposal above. Its old image
     # closure must not be reused for the different field parent.
-    supplied=CF.primitive_coefficient_home(collect(values(scaled_values[:control])))
+    supplied=CF.relative_coefficient_home(collect(values(scaled_values[:control])))
     @test !Verify.Hecke.is_defining_polynomial_nice(supplied.field)
     changed_events=Any[]
     changed_image=Verify._matrix_coefficient_image(scaled_values;coefficient_home=supplied,
@@ -817,7 +817,7 @@ end
               hexagon_rows
     end
 
-    spec, _, _ = build_a1_spec(1)
+    spec = build_a1_spec(1)
     _with_spec(spec) do path
         ordinary = Verify.verify_closed_scalar_object(path)
         @test ordinary.fusion[1] == :PROVED
@@ -1131,7 +1131,7 @@ end
 
     # Compare the complete public verifier, including original completeness and
     # rigidity, with QQBar. A supplied image must not select fewer equations.
-    ising,_,_=build_a1_spec(2)
+    ising=build_a1_spec(2)
     ising["indexing"]="multiplicity@v2"
     ising["F"]=Dict(key*"|1|1|1|1"=>value for (key,value) in ising["F"])
     ising["R"]=Dict(key*"|1|1"=>value for (key,value) in ising["R"])

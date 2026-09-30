@@ -1758,6 +1758,19 @@ Empty optional `method_root`/`report_reference` strings in `feedback` and
 selects no partition. Supplied profile/method names must still be valid;
 nonempty selections must belong to their authorized method/version.
 
+`feedback`, `read_method` and `list_methods` accept `start` (one-based, default
+1) and `limit` (default 16, maximum 32). Each returned collection has a
+`<collection>_page` with `start`, `returned_count`, `total_count` and `next_start`.
+The same request pages each collection independently: feedback has experiments
+and matrix comparisons; the method index has local methods and prior versions.
+A position beyond a collection's end returns an empty page. These are row
+positions, not experiment ordinals, which can have gaps. Follow the required
+pages; outcome counts and selected-partition membership always cover the full
+method/version. `report_reference` overrides only experiment paging and returns
+that one experiment with its selected report. Failure diagnostics are read only
+for experiments in the response. Paging does not bound an explicitly selected
+report body or source text, impose an experiment quota or alter saved records.
+
 Read complete verification and identity separately. A complete matrix proof
 with unresolved identity remains usable category evidence; the method-yield
 report calls it `complete_verified_identity_unresolved`, not distinctness or

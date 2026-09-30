@@ -160,6 +160,11 @@ native exact F/R and independent qualification. Receive that responsibility
 change coherently; it is not a sufficient whole-P1-R plan or a prerequisite to
 matrix research. Do not turn it into another default scalar optimization queue,
 all-family implementation list or new audit registry.
+The [shared scalar coordinate/action compiler](../reports/p1r-release-target-review-2026-09-21.md#one-scalar-coordinate-and-gauge-action-owner--2026-09-29)
+also closes one duplicate primary responsibility across identity, finite
+quotients and refinement. It preserves their different mathematical claims
+and independent C7 algorithms; it neither replaces these owners wholesale nor
+solves the joint scale gap. Its complete consumer qualification ends that unit.
 
 ## Scientific implementation audit
 

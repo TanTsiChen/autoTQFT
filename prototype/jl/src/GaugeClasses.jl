@@ -14,8 +14,10 @@ count is UP TO FUSION-RING AUTOMORPHISM; our slice counts labeled gauge classes)
 """
 module GaugeClasses
 import Nemo
+include(joinpath(@__DIR__, "CanonicalGaugeLattice.jl"))
+using .CanonicalGaugeLattice: scalar_coordinates, scalar_gauge_matrix, JOINT_GAUGE_RULESET
 
-export gauge_matrix, joint_gauge_matrix, classify_tables, classify_orbits,
+export scalar_coordinates, classify_tables, classify_orbits,
        classify_braided_orbits, replay_orbit_memberships,
        replay_braided_orbit_memberships, relabel_table, relabel_r_table,
        ring_automorphisms, classify_fusion_refinement_orbits,
@@ -30,8 +32,6 @@ export gauge_matrix, joint_gauge_matrix, classify_tables, classify_orbits,
        verify_matrix_parent_gauge_witness,
        residual_gauge_order, reverse_braiding,
        JOINT_GAUGE_RULESET
-
-const JOINT_GAUGE_RULESET = "equivalence@v1-joint-fr-gauge@2"
 
 """Index `(L_fixed + L_support) / L_fixed` of scalar slice gauge lattices.
 
@@ -85,47 +85,6 @@ function _notify_progress(
         nothing
     end
     nothing
-end
-
-"The keys-x-verts integer gauge-exponent matrix."
-function gauge_matrix(keys, labels, unit, Nc)
-    non = [x for x in labels if x != unit]
-    verts = [(a, b, c) for a in non for b in non for c in labels if Nc(a, b, c)]
-    vidx = Dict(v => i for (i, v) in enumerate(verts))
-    M = Nemo.zero_matrix(Nemo.ZZ, length(keys), max(length(verts), 1))
-    for (r, (a, b, c, d, e, f)) in enumerate(keys)
-        for (vv, s) in (((a, b, e), 1), ((e, c, d), 1), ((b, c, f), -1), ((a, f, d), -1))
-            if vv[1] != unit && vv[2] != unit && haskey(vidx, vv)
-                M[r, vidx[vv]] += s
-            end
-        end
-    end
-    M
-end
-
-"""The joint `(F,R)` gauge-character matrix in the convention used by the exact
-pentagon/hexagon checkers.
-
-The F rows are those of `gauge_matrix`.  For a non-unit fusion vertex,
-
-    R'^{ab}_c = (u^{ab}_c / u^{ba}_c) R^{ab}_c,
-
-so an R row has `+1` in the `(a,b,c)` column and `-1` in the `(b,a,c)`
-column.  Keeping this convention in one shared constructor is essential:
-reversing only the R rows relative to the F rows changes the joint orbits and
-therefore changes braided-category identity.
-"""
-function joint_gauge_matrix(fkeys, rkeys, labels, unit, Nc)
-    MF = gauge_matrix(fkeys, labels, unit, Nc)
-    non = [x for x in labels if x != unit]
-    verts = [(a, b, c) for a in non for b in non for c in labels if Nc(a, b, c)]
-    vidx = Dict(v => i for (i, v) in enumerate(verts))
-    MR = Nemo.zero_matrix(Nemo.ZZ, length(rkeys), max(length(verts), 1))
-    for (r, (a, b, c)) in enumerate(rkeys)
-        haskey(vidx, (a, b, c)) && (MR[r, vidx[(a, b, c)]] += 1)
-        haskey(vidx, (b, a, c)) && (MR[r, vidx[(b, a, c)]] -= 1)
-    end
-    vcat(MF, MR)
 end
 
 """F-table coordinates for the shared complete monomial-invariant core."""
@@ -234,7 +193,7 @@ function _classify(tabs, keys, labels, unit, Nc; progress=nothing)
     _notify_progress(
         progress, "FUSION_GAUGE_MATRIX", "STARTED",
         0, matrix_total, matrix_total)
-    M = gauge_matrix(keys, labels, unit, Nc)
+    M = scalar_gauge_matrix(keys, (), labels, unit, Nc)
     _notify_progress(
         progress, "FUSION_GAUGE_MATRIX", "RETURNED",
         matrix_total, matrix_total, (Nemo.nrows(M), Nemo.ncols(M)))
@@ -301,31 +260,6 @@ function ring_automorphisms(labels, unit, Nd; progress=nothing)
             nodes[], nothing, (length(labels), length(automorphisms)))
     end
     automorphisms
-end
-
-"""Canonical scalar F/R coordinate universes determined by the complete `N`.
-
-Unit-leg F and R coordinates are implicit strict-unit identities.  Every
-non-unit coordinate allowed by `N` is explicit.  Certified quotient APIs use
-this reconstruction to prevent a caller-supplied key subset from silently
-changing the proposition.
-"""
-function _scalar_parent_key_universe(labels, unit, Nd)
-    non = [a for a in labels if a != unit]
-    Nv(a, b, c) = get(Nd, (a, b, c), 0)
-    fkeys = NTuple{6,String}[
-        (a, b, c, d, e, f)
-        for a in non for b in non for c in non
-        for d in labels for e in labels for f in labels
-        if Nv(a, b, e) > 0 &&
-           Nv(e, c, d) > 0 &&
-           Nv(b, c, f) > 0 &&
-           Nv(a, f, d) > 0]
-    rkeys = NTuple{3,String}[
-        (a, b, c)
-        for a in non for b in non for c in labels
-        if Nv(a, b, c) > 0]
-    fkeys, rkeys
 end
 
 function _declares_exact_key_universe(declared, expected)
@@ -949,7 +883,7 @@ function replay_orbit_memberships(
         tabs, keys, labels, unit, Nd,
         claimed_classes, claimed_orbits, claimed_edges; progress=nothing)
     expected_fkeys, _ =
-        _scalar_parent_key_universe(
+        scalar_coordinates(
             labels, unit, Nd)
     checks = Dict{String,Any}()
     out(ok) = Dict{String,Any}(
@@ -990,7 +924,7 @@ fails closed: it means the supplied table set is not closed under the declared e
 quotient-completeness claim is available.  Returned classes/orbits use 1-based input indices."""
 function classify_orbits(tabs, keys, labels, unit, Nd; progress=nothing)
     expected_fkeys, _ =
-        _scalar_parent_key_universe(
+        scalar_coordinates(
             labels, unit, Nd)
     complete_key_universe =
         _declares_exact_key_universe(
@@ -1052,7 +986,7 @@ function _classify_braided(
             progress, "JOINT_GAUGE_MATRIX", "STARTED",
             0, matrix_total, (length(fkeys), length(rkeys)))
     end
-    M = joint_gauge_matrix(fkeys, rkeys, labels, unit, Nc)
+    M = scalar_gauge_matrix(fkeys, rkeys, labels, unit, Nc)
     if progress !== nothing
         _notify_progress(
             progress, "JOINT_GAUGE_MATRIX", "RETURNED",
@@ -1078,7 +1012,7 @@ function replay_braided_orbit_memberships(
         pairs, fkeys, rkeys, labels, unit, Nd,
         claimed_classes, claimed_orbits, claimed_edges; progress=nothing)
     expected_fkeys, expected_rkeys =
-        _scalar_parent_key_universe(
+        scalar_coordinates(
             labels, unit, Nd)
     checks = Dict{String,Any}()
     out(ok) = Dict{String,Any}(
@@ -1132,7 +1066,7 @@ Returned classes/orbits use 1-based input indices.
 """
 function classify_braided_orbits(pairs, fkeys, rkeys, labels, unit, Nd; progress=nothing)
     expected_fkeys, expected_rkeys =
-        _scalar_parent_key_universe(
+        scalar_coordinates(
             labels, unit, Nd)
     complete_key_universe =
         _declares_exact_key_universe(
@@ -1206,7 +1140,7 @@ end
 function _fusion_parent_stabilizer(
         F, fkeys, labels, unit, Nd)
     expected_fkeys, _ =
-        _scalar_parent_key_universe(
+        scalar_coordinates(
             labels, unit, Nd)
     (_declares_exact_key_universe(
          fkeys, expected_fkeys) &&
@@ -1215,7 +1149,7 @@ function _fusion_parent_stabilizer(
         return nothing
     fkeys = expected_fkeys
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
-    M = gauge_matrix(fkeys, labels, unit, Nc)
+    M = scalar_gauge_matrix(fkeys, (), labels, unit, Nc)
     kcache = Dict{Any,Any}()
     base = _signature(F, fkeys, M, kcache)
     automorphisms = ring_automorphisms(labels, unit, Nd)
@@ -1234,7 +1168,7 @@ end
 function _braided_parent_stabilizer(
         F, R, fkeys, rkeys, labels, unit, Nd)
     expected_fkeys, expected_rkeys =
-        _scalar_parent_key_universe(
+        scalar_coordinates(
             labels, unit, Nd)
     (_declares_exact_key_universe(
          fkeys, expected_fkeys) &&
@@ -1248,7 +1182,7 @@ function _braided_parent_stabilizer(
     fkeys = expected_fkeys
     rkeys = expected_rkeys
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
-    M = joint_gauge_matrix(
+    M = scalar_gauge_matrix(
         fkeys, rkeys, labels, unit, Nc)
     QQBAR = Nemo.QQBarField()
     values(F0, R0) = vcat(

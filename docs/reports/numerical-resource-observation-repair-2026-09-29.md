@@ -81,3 +81,87 @@ logs and original validation records are retained under work key
 `fullchain-capacity-receiving-0cvhldan/repair-validation-20260929`.
 Publication-gate and remote-head results are recorded separately after the
 ordinary push; the checks above do not themselves claim a remote update.
+
+
+## Real numerical-agent receiving
+
+A fresh real `gpt-6-astra` / `max` numerical invocation on the published code
+`d004b4c9` completes in 965.927 seconds (963.425 seconds within the recorded
+DSH run). The public numerical role and compiled harness are unchanged. No
+model replies, numerical results or scientific decisions are scripted.
+The physical-only input is the zero-field toric-code Hamiltonian with its
+benchmark name and expected answers withheld. No previous study or states are
+supplied. Recognizing its stabilizer structure from the definition is allowed.
+The task explicitly selects bounded development integration, not an unrestricted
+scientific campaign. Its finite-scope and capacity settings are local test
+choices, not repository defaults or production restrictions.
+
+A local interpreter shim changes only the research worker's host-observation
+function: it raises a controlled OS error for 180 seconds after the first job
+is prepared, then restores the actual observer. It changes neither repository
+bytes, inference, numerical computation nor another session's resources. The
+connection omits an additional memory ceiling and explicitly permits one thread;
+the test pool allows two threads and 4 GiB in aggregate.
+
+During this interval the actual agent receives five successful aggregate
+inspections containing valid job views and an explicit resource nonresult.
+The first job remains prepared without a scientific rejection. After recovery,
+that same request executes and is collected; its original byte binding and
+all physical/policy inputs remain unchanged. This run retries within an active
+agent turn. Automatic retries while the model is idle retain the separate
+scripted Worker/C qualification above; this experiment does not claim to
+independently exercise that distinct timing path.
+
+The agent starts from the input's default 2x2 instance, then chooses subsequent
+geometries, a sector and measurements. No follow-up size sequence or
+model-specific measurement recipe is supplied:
+
+| Experiment | Numerical scope | Retained result |
+| --- | --- | --- |
+| 2x2 periodic lattice | Complete unrestricted dimension 256 | Four lowest states near -8 and the next energy near -4; finite matrix checks pass. |
+| 3x2 periodic lattice | Complete unrestricted dimension 4096 | Four lowest states near -12 and the next energy near -8; finite matrix checks pass. |
+| 3x3 periodic lattice | Complete selected plaquette sector, dimension 1024 within physical dimension 262144 | Four lowest states near -18 and a within-sector separation near 4. The other 255 sectors remain numerically uncomputed. |
+
+Three measurements return computed results: full local-region transition
+algebras on the latter two systems and projected physical products on the 3x3
+span. The agent compares short contractible supports with winding supports,
+retains a size analysis and a sector analysis, and freezes an evidence-bound
+initial assessment. The sector union explicitly retains absent global
+coverage; the analysis does not promote its block gap to a measured global
+gap. Its separate analytic stabilizer bound remains labelled analytic.
+The study measures neither TEE nor S/T and does not establish a thermodynamic
+extrapolation, a perturbed phase, a complete TQFT-data extraction, new model
+construction or database admission. Those are not qualification claims of this
+resource repair.
+
+The run preserves three corrected invalid requests: an allocation above the
+explicit thread ceiling, premature collection, and an attempt to supply frozen
+submission settings again. They are operational errors, not numerical failures
+or independent experiments. There is no `implementation_failure`; all four
+persistent jobs (three solves and one measurement) succeed and are collected.
+The remaining two compressed measurements execute directly. The agent also
+makes repeated foreground polling calls during the outage; this records an
+efficiency limitation of this episode, not evidence that the idle harness was
+used or that another scheduler is required.
+
+Independent public reopening validates 31 logical evidence files and the three
+retained state frames in 0.316 seconds. It preserves the original input and
+first-request bindings, precision, missing-sector scope and request errors.
+The final ledger binding is
+`8205f5d57d7cf5638bb8782fd815838418986a5c0346eaf6dedc0eb35838cbf1`.
+No additional production repair is required by this experiment.
+
+Evidence is retained under work key
+`fullchain-capacity-receiving-0cvhldan/real-agent-20260929`: the original
+`run-001` invocation, complete `retained-study` archive, operational job records,
+fault/decision audit and validation results. The public exporter retains every
+state once. The existing host-only study reference moves the original
+invocation to this independent owner; scientific bytes and the worker ledger
+are unchanged. Both public readers return the identical study after the old
+C pool and invocation staging are retired. This removes 572,967,631 logical
+bytes of staging while retaining the independent result; it is not a measured
+physical disk-space saving. Qualified dependencies are reused. Reviewers and
+future measurement consumers use the original public invocation or complete
+archive; no unfinished job depends on the retired pool. Producing source is
+recoverable at `d004b4c9`; expanded source and runtime caches can retire once
+receiving/publication users end.

@@ -4533,6 +4533,73 @@ tube level and the register's role is now exact; the missing piece is the
 spatial one (tailed ribbons on a two-hexagon patch), which is session 90's
 unit. Durable ledger: `k-anyon-final-ledger` v1, report v0001/0001.
 
+## Session 89 (2026-09-30): Z5 + 5 and Z7 + 7 PROVED, their exceptional factors, and the odd-cyclic split
+
+Run `tqft-mult-89-20260930-223719`: 14 executions over 14 slots, exit 0,
+two failed executions (repaired), largest execution 224 s
+(`odd-centre-resume` v2), peak 3.62 GB, five owner verifications; exact
+arithmetic only. Frozen predictions P1-P4 are in the brief.
+
+- **P1 confirmed.** From Evans-Gannon's Table 2 invariants, a bounded exact
+  chart scan found three source-orbit presentations of Z5 + 5 (c = -1,
+  zeta_3, conj zeta_3; rank 6, N_max 5, 1,497 F each, 34/49/49 distinct
+  values, radical towers over Q(zeta_10) and Q(zeta_15) with degree bounds
+  8, 32, 32) and two of Z7 + 7 (c = -i, +i; rank 8, N_max 7, 4,811 F each,
+  82 distinct values, a tower over Q(zeta_28, sqrt 77) with degree bound
+  96), exactly the counts of Evans-Gannon's Proposition 6; all five are
+  PROVED (`verification/0001` to `0005`).
+- **P2 confirmed for four of five centres.** Charge projection gives the
+  centres of rank n(n+3): rank 40 with inventory (5, 5, 10, 20) and pointed
+  metric q(g) = zeta_5^(2g^2) for the two Z5 systems with c = zeta_3^(+-1);
+  rank 70 with inventory (7, 7, 21, 35) and q(g) = zeta_7^(+-g^2) for both
+  Z7 systems. The Mueger split gives the exceptional factors E_8 (dimensions
+  1, 1 + d, two of 2 + d, four of d; global dimension (315 + 135 sqrt 5)/2;
+  central charge 4; T-order and Frobenius-Schur exponent 45; Verlinde
+  maximum 2; twist exponents mod 45 of 0, 0, 27, 18, 0, 40, 25, 10 and 0,
+  0, 27, 18, 0, 35, 20, 5, Galois conjugate under zeta_45 -> zeta_45^26)
+  and E_10 (dimensions 1, 1 + d, three of 2 + d, five of d; global
+  dimension (693 + 77 sqrt 77)/2; central charges 6 and 2, complex
+  conjugates; T-order 77; Verlinde maximum 2; twist exponents mod 77 of 0,
+  0, 66, 33, 55, 63, 35, 28, 21, 7 and their negatives); all four pass
+  unitarity, S^2 = I, (ST)^3 = xi I, Gauss sums and Verlinde, with closed
+  forms over Q(zeta_45) and Q(zeta_308) retained; all are prime at fusion-
+  data scope. The c = -1 Z5 system's centre is partial: q(g) =
+  zeta_5^(g^2), neutral rotation order 15, and a residual quadratic does
+  not separate four simples without an auxiliary extension. Operator's
+  comparison (text extracted from arXiv:2308.09670): Ng-Rowell-Wen realize,
+  as "condensation reductions" of the Z5 and Z7 near-group doubles, three
+  rank-8 data of dimension (315 + 135 sqrt 5)/2 and one rank-10 datum of
+  dimension (693 + 77 sqrt 77)/2; E_8's dimensions, central charge 4,
+  T-order 45 and twist multiset equal their 8^(45,289)_(4,308.4) exactly,
+  and E_10's dimensions, central charge 6, T-order 77 and twist multiset
+  equal their 10^(77,298)_(6,684.3) exactly (the S matrices were not
+  replayed against the printed closed forms); the partial c = -1 system,
+  with rotation order 15, is the natural candidate for their T-order-15
+  entries.
+- **P3 stated, not proved uniformly.** With central lifts q(g) = chi(g, g)
+  and chi non-degenerate, oddness makes the pointed metric non-degenerate
+  and Mueger's theorem splits the centre without condensation; the rank
+  n(n+3) follows once the standard tube inventory (n, n, n(n-1)/2,
+  n(n+3)/2) is proved, which was done case by case (n = 5, 7 here; n = 3,
+  9 historical), not symbolically for all odd n. The T-orders 21, 45, 77,
+  117 at n = 3, 5, 7, 9 fit n(n + 4), Evans-Gannon's MD_(Z_n, Z_(n+4))
+  indexing.
+- **P4 unresolved.** For K's algebra A = 1 + b only the formal unit
+  normalization of the six-coordinate multiplication ansatz passed;
+  associativity, braided commutativity and separability need the trivalent
+  tube tensorator, which the retained modular tables do not supply; the
+  equation sets are retained. The pointed candidate for the local modules
+  (Z2 x Z3, q(h, k) = (-i)^(h^2) omega^(-k^2), central charge 5, T-order
+  12) passes the modular checks and all 216 Verlinde coefficients.
+
+Operator's reading: the odd-cyclic machine works as predicted at n = 5 and
+7, reproducing from PROVED F the exceptional factors that Ng-Rowell-Wen
+obtained by condensation, and the T-order pattern n(n + 4) points at n = 11
+and 13, whose factors of rank 14 and 16 lie outside the classified range.
+Next line-1 unit (session 91): Z11 + 11 (and Z13 + 13 if slots allow), the
+c = -1 Z5 completion, and K's tensorator. Durable ledger:
+`odd-centre-resume` v2, report v0002/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

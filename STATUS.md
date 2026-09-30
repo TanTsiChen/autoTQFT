@@ -771,6 +771,18 @@ qutrit gate); the cyclic dual's register-3 gauged model passes the same
 certificates as the folded one with the same sign coupling (-, -, +), the two
 models differing in field, core-centre T-order and exceptional factor; the
 tailed two-hexagon ribbon matrices and hexagon twist checks were not reached.
+Session 89 (line 1) solved the odd cyclic near-groups from Evans-Gannon's Table
+2 invariants and PROVED all of them (three Z5 + 5 systems with 1,497 F each,
+two Z7 + 7 systems with 4,811 F each, matching Evans-Gannon's counts), derived
+four of the five centres by charge projection (rank 40 and rank 70) and split
+them by Mueger's theorem into a non-degenerate pointed part and the exceptional
+factors E_8 (dimension (315 + 135 sqrt 5)/2, central charge 4, T-order 45) and
+E_10 (dimension (693 + 77 sqrt 77)/2, central charge 6, T-order 77), which the
+operator's comparison identifies by dimensions, central charge, T-order and
+twist multisets with the two entries Ng-Rowell-Wen realize by condensation of
+those near-group doubles; the c = -1 Z5 centre needs an auxiliary extension,
+the all-odd-n rank formula was checked case by case only, and K's algebra
+multiplication remains unresolved for want of the trivalent tube tensorator.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

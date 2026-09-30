@@ -1824,12 +1824,14 @@ small-parent census: the n = 16 factor is Ng-Rowell-Wen's quantum-group-realized
 rank-10 datum (exact match), the folded rank-22 remainder is not Sem x K, K's
 algebra object is unique but its multiplication is unbuilt, and the uniform
 low-rank law is refuted in favour of the conditional small-parent principle.
-Next in line 1 (session 89): the odd cyclic near-groups Z5 + 5 and Z7 + 7 solved
-from Evans-Gannon's Table 2 charts and PROVED, their rank-40 and rank-70 centres
-by charge projection, the odd-cyclic splitting Z(Z_n + n) = C(Z_n, q) x E_(n+3)
-with the exceptional factors' complete invariants for the operator's comparison,
-and K's algebra multiplication, predictions frozen before launch. Line 2
-(session 74) delivered the decoupled twisted stack at n = 9 (a rank-6
+Session 89 (line 1) PROVED all three Z5 + 5 and both Z7 + 7 systems from
+Evans-Gannon's charts and split four of their centres into pointed parts and the
+exceptional factors E_8 and E_10, which match Ng-Rowell-Wen's condensation
+realizations by dimension, central charge, T-order and twists. Next in line 1
+(session 91): Z11 + 11 and, if slots allow, Z13 + 13, whose exceptional factors
+of rank 14 and 16 lie outside the classified range, the c = -1 Z5 centre's
+completion, and K's trivalent tube tensorator, predictions frozen before launch.
+Line 2 (session 74) delivered the decoupled twisted stack at n = 9 (a rank-6
 twisted-Haagerup string-net times a twisted Z3 gauge layer, no register), a
 scoped non-weak-integrality no-go for free-mode models, and honest
 coordinate-change verdicts at n = 4 and n = 8; session 76 (line 2) delivered the

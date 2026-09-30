@@ -2602,6 +2602,7 @@ time.sleep(60)
         self.assertEqual(len(self.finish(worker)['runs']), 1)
 
     def test_initial_submission_observation_failure_preserves_solves_and_measurements(self):
+        from autotqft.realization.study_handoff import export_numerical
         for measurement in (False, True):
             for threads in (None, 1):
                 with self.subTest(measurement=measurement, threads=threads):
@@ -2649,6 +2650,13 @@ time.sleep(60)
                     study = self.finish(worker)
                     self.assertEqual(len(study['runs']), 1)
                     self.assertEqual(len(study.get('measurements', [])), int(measurement))
+                    archive = self.root/(name+'-independent')
+                    export_numerical(worker.run_root, archive, worker.numerical_session.document)
+                    recorded = json.loads((archive/'numerical/executions'/next(iter(study['jobs']))/
+                                           'execution-result.json').read_bytes())
+                    self.assertEqual(recorded['allocation'], {k: launched['allocation'][k]
+                                                              for k in ('threads', 'memory_bytes')})
+                    self.assertEqual(reopen_numerical(archive, worker.numerical_session.document), study)
                     self.assertEqual(self.pool.prepared(job)['request'], original)
                     self.assertEqual(numerical.task_inputs(task), original_inputs)
 

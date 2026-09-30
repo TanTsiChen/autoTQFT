@@ -156,6 +156,7 @@ while not Path('continue').exists(): time.sleep(.05)
                 (self.work(job)/'continue').touch()
                 self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
                 result = execution.LocalExecution(self.pool.root).collect(job)['result']
+                self.assertEqual(result['allocation'], {'threads': 2, 'memory_bytes': 256*MIB})
                 self.assertEqual([row['returncode'] for row in result['stages']], [0, 0])
                 for name in ('first', 'second'):
                     observed = json.loads((self.work(job)/(name+'.json')).read_text())

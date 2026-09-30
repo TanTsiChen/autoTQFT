@@ -561,6 +561,9 @@ unavailable host observation leaves the same request `PREPARED`, without a
 reservation or terminal result. The agent may explicitly submit it later;
 reading or reconnecting never starts it. Its request and inputs stay frozen;
 after admission its concrete allocation also stays fixed.
+The terminal execution result retains that concrete allocation alongside its
+cost observations, so an independent export remains informative after the
+original pool is retired.
 Planning observations and the selected job's admission result remain separate.
 
 The estimated idle CPU budget is a planning suggestion. Explicit allocations

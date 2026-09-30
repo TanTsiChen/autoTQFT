@@ -887,7 +887,7 @@ def _drive(root, job_id):
         start = time.monotonic()
         state, stages, groups, process = "FAILED", [], [os.getpgrp()], None
         peak = None
-        request = None
+        request = allocation = None
         observation_write_failures = 0
         reason = "driver_failure"
         stopped = True
@@ -895,8 +895,9 @@ def _drive(root, job_id):
             request = executor._frozen(job)
             if _read(job / "dispatch.json")["request"] != _binding(job / "request.json"):
                 raise ValueError("Dispatch does not bind this frozen request.")
-            allocation = _read(job / 'reservation.json')
-            request = {**request, **{key: allocation[key] for key in ('threads', 'memory_bytes')}}
+            reservation = _read(job / 'reservation.json')
+            allocation = {key: reservation[key] for key in ('threads', 'memory_bytes')}
+            request = {**request, **allocation}
             for ordinal, stage in enumerate(request["stages"]):
                 pending = _pending(job)
                 if any(r["action"] in ("stop", "cancel") for _, r in pending):
@@ -1022,6 +1023,7 @@ def _drive(root, job_id):
                 outputs, state, reason = {}, "OUTPUT_INVALID", "unsafe_output_inventory"
             result = {"state": state, "reason": reason, "observed_at": time.time(),
                       "request": _binding(job / "request.json"),
+                      "allocation": allocation,
                       "elapsed_seconds": time.monotonic() - start, "sampled_peak_rss_bytes": peak,
                       "estimate_exceeded": (_estimate_exceeded(request, time.monotonic() - start, peak)
                                           if request is not None else None),

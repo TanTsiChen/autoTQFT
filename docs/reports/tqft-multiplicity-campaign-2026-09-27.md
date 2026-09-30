@@ -4843,9 +4843,10 @@ v1, report v0001/0001.
 ## Session 96 (2026-10-01): the dedicated spatial session; one endpoint binds, the other does not
 
 Run `tqft-mult-96-20261001-014256`: 12 executions over 12 slots, exit 0,
-no failed executions (one checkpoint-guard timeout at 231 s in
-`endpoint-convention-repair` v1, repaired by the proposer in v2), peak
-1.64 GB; exact arithmetic only. Frozen predictions P1-P4 are in the brief.
+no failed executions (two checkpoint-guard timeouts at 231 s, in
+`endpoint-convention-repair` v1, repaired by the proposer in v2, and in
+`endpoint-generation-and-mirror` v1, left unresolved), peak 1.64 GB;
+exact arithmetic only. Frozen predictions P1-P4 are in the brief.
 Declared before launch: this was the one dedicated session for the
 spatial certificate; it did not close it.
 

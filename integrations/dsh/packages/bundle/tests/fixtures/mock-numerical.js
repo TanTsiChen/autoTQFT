@@ -14,6 +14,9 @@ class NumericalMock extends LlmAdapter {
     if (values.some(v => v.status === 'frozen' && v.resource === 'analysis.json')) {
       throw new Error('A model request after numerical analysis froze is unnecessary')
     }
+    if (values.some(v => v.status === 'research_paused')) {
+      throw new Error('A model request after research paused is unnecessary')
+    }
     const calls = []
     const call = (verb, args) => calls.push([`autotqft_numerical_study_${verb}`, args])
     const direct = values.find(v => v.persistent_experiments)
@@ -27,7 +30,14 @@ class NumericalMock extends LlmAdapter {
       for (const study of history) call('read', { resource: study.analysis_resource, characters: 200000 })
       if (history.length) call('read', { resource: 'inputs/comparison.json' })
     }
-    if (process.env.AUTOTQFT_MOCK_ARCHIVED_REVIEW === '1') {
+    if (process.env.AUTOTQFT_MOCK_PAUSE === '1') {
+      switch (this.step++) {
+        case 0: call('pause', { reason: '' }); break // A rejected pause must not end the turn.
+        case 1: call('pause', { reason: 'Keep the original calculation for an explicit research continuation.',
+          resources: ['inputs/model.json'] }); break
+        default: throw new Error('The accepted pause must conclude this invocation')
+      }
+    } else if (process.env.AUTOTQFT_MOCK_ARCHIVED_REVIEW === '1') {
       const pending = Object.values(direct?.jobs ?? {}).find(job => job.collection === null)
       switch (this.step++) {
         case 0: call('describe', {}); break

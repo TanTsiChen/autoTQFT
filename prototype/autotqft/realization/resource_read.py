@@ -56,9 +56,10 @@ def copy_file(source, destination):
 
 JSON_SELECTION = {"type": "array", "items": {"oneOf": [
     {"type": "string"}, {"type": "integer", "minimum": 0}]},
-    "description": "Optional exact JSON object keys and array indices, e.g. [\"files\",0]. An empty path selects the root and reports its member keys or element count. Keep the same path when following next_offset. No search, evaluation or indirect resource access."}
+    "description": "Optional exact JSON object keys and array indices, e.g. [\"files\",0]. An empty path selects the root and reports its member or element count. Use keys_only to page an object's keys. Keep the same path and keys_only when following next_offset. No search, evaluation or indirect resource access."}
 JSON_SELECTIONS = {"type": "array", "items": JSON_SELECTION, "minItems": 1, "maxItems": 8,
     "description": "Read up to eight exact paths in this one JSON resource. Use instead of json_path. Returns ordered selections with individual text, binding and next_offset; characters and offset apply to each. Continue a selection with the ordinary json_path read. Any absent path refuses the whole request."}
+JSON_KEYS = {"type": "boolean", "description": "With json_path or json_paths, page the complete keys of each selected JSON object instead of its values, using the same offset/characters/next_offset. The original resource binding is unchanged. Select a returned key in a later ordinary read to obtain its exact value."}
 
 
 @lru_cache(maxsize=1)
@@ -100,6 +101,9 @@ def text_page(raw, params, *, default_characters, max_characters, total_characte
                 "next_offset": end if end < len(text) else None}
 
     multiple = "json_paths" in params
+    keys_only = params.get("keys_only", False)
+    if keys_only and not ("json_path" in params or multiple):
+        raise ValueError("keys_only requires json_path or json_paths; use [] for the root.")
     if multiple and "json_path" in params:
         raise ValueError("Choose json_path or json_paths, not both.")
     if multiple and (not isinstance(params["json_paths"], list) or
@@ -130,12 +134,17 @@ def text_page(raw, params, *, default_characters, max_characters, total_characte
                         "The requested JSON key or array index is absent at "
                         + json.dumps(path[:index + 1], ensure_ascii=False)
                         + ". Read json_path=" + json.dumps(path[:index], ensure_ascii=False)
-                        + " in this resource to inspect the parent value and its member_keys or element_count.")
+                        + " in this resource to inspect the parent; keys_only pages an object's keys.")
             selection = {"json_path": list(path)}
             if isinstance(value, dict):
-                selection["member_keys"] = list(value)
+                selection["member_count"] = len(value)
             elif isinstance(value, list):
                 selection["element_count"] = len(value)
+            if keys_only:
+                if not isinstance(value, dict):
+                    raise ValueError("keys_only requires a selected JSON object.")
+                value = list(value)
+                selection["keys_only"] = True
             return page(json.dumps(value, ensure_ascii=False, sort_keys=True,
                                    indent=2, allow_nan=False) + "\n", selection)
 

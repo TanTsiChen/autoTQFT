@@ -20,6 +20,8 @@ An optional supplied research question can narrow that task explicitly.
 Use `autotqft_numerical_study_describe` and `read` to inspect the complete
 physical model and numeric resource policy. Follow pagination to the end.
 Only registered resources are available; references are data, not file access.
+For a large JSON object, `read(keys_only=true, json_path=[...])` pages its complete
+key list with the ordinary text offsets; select keys in a later read for values.
 New measurements bind their run's complete original spectral view through
 `spectral_evidence_reference`; read that catalogue resource for prefix and
 coverage uncertainty. Historical measurements may embed that view instead.
@@ -37,6 +39,19 @@ TQFT answers or target-aware interpretation. A declaration is not a content
 audit: if a resource supplies an expected phase or result, identify the exposure
 and do not use it as blind evidence. General methods and hypotheses developed
 from the Hamiltonian and observed data remain appropriate.
+`selection_context: target_aware_lattice_proposer` records that the question was
+chosen upstream after target-aware reasoning, even though preset answers are
+not supplied here. Preserve that provenance; do not call the selected follow-up
+independent blind confirmation.
+
+When there is a justified reason to pause research, use `pause(reason, resources)`
+and end the invocation. It records unfinished research, including when no useful
+experiment has been selected, without manufacturing an analysis. Pending jobs
+keep their original executor and are neither cancelled nor collected by pausing.
+Explain what would make continuation useful. Resume through the original
+numerical input, execution connection and the latest `numerical-context`.
+Use `analyze` for a completed physical assessment with actual retained evidence;
+an operational pause is not a physical conclusion or candidate rejection.
 
 When `describe.history` is nonempty, inspect the original frozen analyses
 and all attempts through the listed `history/s...` resources. Earlier studies

@@ -566,6 +566,91 @@ assert contract_errors(document,RUN_SCHEMA), 'unresolved identity promoted to di
     }
   }, SMOKE_TIMEOUT_MS)
 
+  it('returns normally after a research pause without submitting, collecting or cancelling pending jobs', async () => {
+    const job = { collection: null }
+    const study = { analysis: null, jobs: { p0001: job },
+      research_pause: { reason: 'Await useful capacity without losing the original request.', evidence: [] } }
+    const calls: string[] = []
+    await reviewNumericalJobs(async method => {
+      calls.push(method)
+      return { numerical_study: study }
+    }, async () => { throw new Error('A paused invocation must not request another inference turn') },
+    async () => { throw new Error('A paused invocation must not wait indefinitely') })
+    expect(calls).toEqual(['ledger'])
+    expect(study.jobs.p0001).toBe(job)
+    expect(job.collection).toBeNull()
+  })
+
+  it('concludes an accepted pause through the real host and resumes the original prepared job', () => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-pause-composition-'))
+    const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
+      { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
+    try {
+      const prepared = python(`
+from pathlib import Path
+import sys
+from unittest.mock import patch
+from autotqft.dshworker import Worker
+from autotqft.realization.observables_test import two_spins
+from autotqft.realization.numerical_jobs_test import POLICY
+from autotqft.realization.numerical_program import prepare_task, encoded
+from autotqft.realization.numerical_execution import LocalExecution
+from autotqft.realization.numerical_jobs import prepare
+r=Path(sys.argv[1]); (r/'model.json').write_bytes(encoded(two_spins()))
+prepare_task(r/'model.json',r/'task',POLICY)
+LocalExecution.create(r/'pool',threads=2,memory_bytes=512*1024**2)
+prepare(r/'task',r/'pool',r/'receipt.json',threads=2,memory_bytes=256*1024**2,wall_seconds=120)
+w=Worker(r/'original','numerical-study',numerical_task=r/'task',numerical_execution=r/'receipt.json')
+w.dispatch('numerical-study.create_experiment',{'shape':[1,1],'reason':'Keep one accepted tiny calculation.'})
+with patch.object(LocalExecution,'submit',return_value=None):
+    w.dispatch('numerical-study.submit',{'experiment_id':'p0001'})
+w.checkpoint(); w.close()
+`)
+      expect(prepared.status, prepared.stderr).toBe(0)
+      const receipt = readFileSync(join(root, 'receipt.json'))
+      const original = JSON.parse(readFileSync(join(root, 'original/worker/ledger.json'), 'utf8'))
+      const result = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
+        '--numerical-task', join(root, 'task'), '--numerical-context', join(root, 'original'),
+        '--run-root', join(root, 'paused'), '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
+        '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'], {
+        env: { ...process.env, AUTOTQFT_NUMERICAL_EXECUTION: join(root, 'receipt.json'), AUTOTQFT_MOCK_PAUSE: '1' },
+        encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000,
+      })
+      expect(result.status, result.stderr.slice(-2500)).toBe(0)
+      const manifest = JSON.parse(readFileSync(join(root, 'paused/autotqft-dsh-run.json'), 'utf8')).body
+      const paused = JSON.parse(readFileSync(join(root, 'paused/worker/ledger.json'), 'utf8'))
+      expect(manifest.session.turn_end_kind).toBe('completed')
+      expect(paused.errors).toHaveLength(1)
+      expect(paused.numerical_study.research_pause.reason).toContain('explicit research continuation')
+      expect(paused.numerical_study.analysis).toBeNull()
+      expect(Object.keys(paused.numerical_study.jobs)).toEqual(['p0001'])
+      expect(paused.numerical_study.jobs).toEqual(original.numerical_study.jobs)
+      expect(readFileSync(join(root, 'receipt.json'))).toEqual(receipt)
+      const resumed = python(`
+from pathlib import Path
+import json,sys,time
+from autotqft.dshworker import Worker
+from autotqft.realization.study_handoff import reopen_numerical
+r=Path(sys.argv[1]); w=Worker(r/'resumed','numerical-study',numerical_task=r/'task',
+    numerical_execution=r/'receipt.json',numerical_context=r/'paused')
+w.dispatch('numerical-study.submit',{'experiment_id':'p0001'})
+for _ in range(600):
+    job=w.dispatch('numerical-study.inspect',{'experiment_id':'p0001'})
+    if job['last_observation']['state']=='SUCCEEDED': break
+    time.sleep(.02)
+else: raise AssertionError('The original tiny job did not finish')
+w.dispatch('numerical-study.collect',{'experiment_id':'p0001'})
+w.dispatch('numerical-study.analyze',{'observations':'The original accepted calculation completed.',
+    'limitations':'Scripted lifecycle control only.','next_questions':'No new calculation.'})
+w.checkpoint(); w.close()
+study=reopen_numerical(r/'resumed',json.loads((r/'task/model.json').read_bytes()))
+assert len(study['jobs'])==1 and len(study['runs'])==1
+assert study['attempts']==[{'plan':'p0001','status':'computed'}]
+`)
+      expect(resumed.status, resumed.stderr).toBe(0)
+    } finally { cleanup(root) }
+  }, SMOKE_TIMEOUT_MS)
+
   it.each([false, true])('reviews job progress independently of unavailable resources (%s)', async unavailable => {
     let now = 100_000
     let collection: object | null = null

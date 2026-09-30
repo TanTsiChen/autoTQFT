@@ -982,8 +982,13 @@ integrates numerical `9412ece8` at `9ad591df`: optional physical modular
 interpretations, workspace/count clarifications and existing execution-owner
 corrections pass 276 Python and 44 DSH/Worker controls plus TypeScript compilation.
 Selected draft instructions distinguish intrinsic-order support, original-target
-compatibility and TQFT identification. P0 next-question/pause/navigation work
-and the numerical owner's remaining strict-release obligations stay open.
+compatibility and TQFT identification. The [P0 research joins](docs/reports/fullchain-research-joins-2026-09-29.md)
+now qualify explicit next-question delivery, normal numerical pause/continuation,
+latest research recovery pointers and complete bounded JSON-key navigation.
+All 338 affected Python and 45 actual DSH/Worker controls pass, including the
+host-schema correction found during receiving. These are scripted integration
+controls; autonomous parameter-region research is the next P1 inquiry. The
+numerical owner's remaining strict-release obligations stay separate.
 
 The earlier PR #41/#42 published baseline is `cc8cf0a6`.
 The [publication and E2E review](docs/reports/fullchain-publication-baseline-2026-09-16.md)

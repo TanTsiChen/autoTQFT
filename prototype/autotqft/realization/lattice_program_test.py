@@ -56,6 +56,29 @@ class LatticeProgramTest(unittest.TestCase):
                         if item["resource"].endswith("/output-action.json"))
         return json.loads(self.call("read", resource=resource, characters=200000)["text"])
 
+    def test_large_coordinate_keys_use_the_same_bounded_exact_pages(self):
+        coordinates = {"coordinate-%05d" % i: {"exact": [i, "1/2"]} for i in range(9360)}
+        written = self.write("coordinates.json", json.dumps({"F": coordinates}))
+        resource = written["resource"]
+        first = self.call("read", resource=resource, json_path=["F"], characters=1)
+        self.assertEqual(first["member_count"], len(coordinates))
+        self.assertNotIn("member_keys", first)
+        self.assertLess(len(json.dumps(first)), 512)
+        pages, offset = [], 0
+        while offset is not None:
+            page = self.call("read", resource=resource, json_path=["F"],
+                             keys_only=True, characters=7000, offset=offset)
+            self.assertLessEqual(len(page["text"]), 7000)
+            self.assertEqual(page["sha256"], first["sha256"])
+            pages.append(page["text"])
+            offset = page["next_offset"]
+        self.assertEqual(json.loads("".join(pages)), list(coordinates))
+        exact = self.call("read", resource=resource, json_path=["F", "coordinate-09359"])
+        self.assertEqual(json.loads(exact["text"]), coordinates["coordinate-09359"])
+        for args in ({"keys_only": True}, {"json_path": ["F", "coordinate-09359", "exact"], "keys_only": True}):
+            with self.assertRaises(WorkerRefused):
+                self.call("read", resource=resource, **args)
+
     def test_resource_pages_reuse_only_the_immutable_text_view(self):
         from autotqft.realization import resource_read
         text = "α🙂Z" * 6000
@@ -539,7 +562,9 @@ class LatticeProgramTest(unittest.TestCase):
     def test_json_navigation_preserves_whole_resource_and_complete_selected_values(self):
         # Real manifest semantics differ from an invented resources/key map.
         manifest = self.call("read", resource="inputs/inputs.json", json_path=[], characters=1)
-        self.assertEqual(set(manifest["member_keys"]), {"role", "files"})
+        self.assertEqual(manifest["member_count"], 2)
+        keys = self.call("read", resource="inputs/inputs.json", json_path=[], keys_only=True)
+        self.assertEqual(set(json.loads(keys["text"])), {"role", "files"})
         rows = self.call("read", resource="inputs/inputs.json", json_path=["files"])
         first = self.call("read", resource="inputs/inputs.json", json_path=["files", 0, "name"])
         self.assertEqual(json.loads(first["text"]), json.loads(rows["text"])[0]["name"])

@@ -30,7 +30,7 @@ from autotqft.lattice.model import interpret
 from autotqft.lattice.render import render
 from autotqft.realization import dense_reference, spectral_window, finite_size
 from autotqft.realization.numerical_input import prepare_numerical_input
-from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, text_page
+from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, text_page
 from autotqft.realization import numerical_storage as storage
 
 
@@ -536,7 +536,7 @@ def validate_research(research, *, for_research=False):
     nested citations grant no filesystem or other-role access. Historical
     readers preserve exposure; new research excludes target-aware inputs.
     """
-    if (not isinstance(research, dict) or set(research) - {'target_answers'} != {'question', 'resources'} or
+    if (not isinstance(research, dict) or set(research) - {'target_answers', 'selection_context'} != {'question', 'resources'} or
             not isinstance(research['question'], str) or not research['question'].strip() or
             not isinstance(research['resources'], dict)):
         raise ValueError('Research requires a question and explicit text resources.')
@@ -544,6 +544,9 @@ def validate_research(research, *, for_research=False):
         raise ValueError('Declare target_answers as not_supplied or supplied; omission retains unknown exposure.')
     if for_research and research.get('target_answers') != 'not_supplied':
         raise ValueError('New numerical research requires target_answers=not_supplied; supplied or unknown target context remains comparison evidence only.')
+    if ('selection_context' in research and
+            research['selection_context'] != 'target_aware_lattice_proposer'):
+        raise ValueError('Unknown research-question selection context.')
     seen = set()
     for name, resource in research['resources'].items():
         # Keep this transport check local: detached numerical jobs do not
@@ -563,11 +566,14 @@ def validate_research(research, *, for_research=False):
 def research_context(inputs, history=None, *, research=None):
     """Report recorded input exposure, not inferred model knowledge or validity."""
     current = ({'resource': 'inputs/research.json', **inputs['research.json'],
-                'target_answers': (research or {}).get('target_answers', 'unknown')}
+                'target_answers': (research or {}).get('target_answers', 'unknown'),
+                **({'selection_context': research['selection_context']} if research and 'selection_context' in research else {})}
                if 'research.json' in inputs else None)
     previous = [{'resource': 'history/s%04d/inputs/research.json' % ordinal,
                  **study['input_bindings']['research.json'],
-                 'target_answers': json.loads(study['files']['inputs/research.json']).get('target_answers', 'unknown')}
+                 'target_answers': json.loads(study['files']['inputs/research.json']).get('target_answers', 'unknown'),
+                 **{key: value for key, value in json.loads(study['files']['inputs/research.json']).items()
+                    if key == 'selection_context'}}
                 for ordinal, study in enumerate((history or {}).get('studies', []), 1)
                 if 'research.json' in study['input_bindings']]
     return {'current': current, 'history': previous,
@@ -951,6 +957,9 @@ class Session:
         if restored is not None:
             self.resources.update(restored["files"])
             self.ledger = deepcopy(prior)
+            # A pause ends an invocation, not the study or its durable jobs.
+            # The original invocation retains its reason in its checkpoint.
+            self.ledger.pop("research_pause", None)
             if restored["request_errors"]:
                 # Keep inherited request failures separate from this worker's
                 # new errors. Repeated continuation must not recount them.
@@ -1008,6 +1017,8 @@ class Session:
             raise ValueError('The numerical writer has been released.')
         if self.frozen:
             raise ValueError("Analysis is frozen; further studies require a fresh session.")
+        if self.ledger.get("research_pause") is not None:
+            raise ValueError("Research is paused; continue from this invocation's checkpoint.")
 
     def close(self):
         if getattr(self, '_writer', None) is not None:
@@ -1089,7 +1100,31 @@ def describe(params, session):
             "jobs": deepcopy(session.ledger.get("jobs", {})),
             "prior_request_errors": deepcopy(session.ledger.get("prior_request_errors", [])),
             "persistent_experiments": session.executor is not None,
+            "research_pause": deepcopy(session.ledger.get("research_pause")),
             "analysis_frozen": session.frozen}
+
+
+@verb({"reason": TEXT, "resources": {"type": "array", "items": TEXT, "uniqueItems": True}}, ("reason",))
+def pause(params, session):
+    """End this research invocation without a completed analysis or changing jobs.
+
+    Use for a justified pause, including no useful executable experiment.
+    Pending computations retain their executor, request and collection state.
+    Continue through the existing numerical-context interface when warranted.
+    This is an operational disposition, never a phase or feasibility verdict.
+    """
+    session.mutable()
+    if not params["reason"].strip():
+        raise ValueError("State why research is paused and what would warrant continuation.")
+    references = []
+    for key in params.get("resources", []):
+        if key not in session.resources:
+            raise ValueError("Pause evidence must name an available retained text resource.")
+        references.append({"resource": key, **binding(session.resources[key])})
+    record = {"reason": params["reason"], "evidence": references}
+    session.ledger["research_pause"] = record
+    return {"status": "research_paused", **deepcopy(record),
+            "scope": "No completed analysis or scientific verdict; existing jobs are unchanged."}
 
 
 @verb()
@@ -1201,7 +1236,7 @@ def collect(params, session):
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
        "characters": POSITIVE_INT,
-       "json_path": JSON_SELECTION,
+       "keys_only": JSON_KEYS, "json_path": JSON_SELECTION,
        "json_paths": {**JSON_SELECTIONS, "description": JSON_SELECTIONS['description'] +
            " The numerical response shares an 8000-character page allowance across the selected paths, reusing unused space from short values; follow each next_offset for the complete value."}}, ("resource",))
 def read(params, session):

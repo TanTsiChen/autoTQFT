@@ -488,7 +488,9 @@ class NumericalProgramTest(unittest.TestCase):
         expected = json.loads(before)
         quality = self.call('read', resource=ref['resource'], json_path=['quality'])
         self.assertEqual(json.loads(quality['text']), expected['quality'])
-        self.assertEqual(quality['member_keys'], list(expected['quality']))
+        self.assertEqual(quality['member_count'], len(expected['quality']))
+        keys = self.call('read', resource=ref['resource'], json_path=['quality'], keys_only=True)
+        self.assertEqual(json.loads(keys['text']), list(expected['quality']))
         self.assertEqual(quality['sha256'], ref['sha256'])
         first = self.call('read', resource=ref['resource'], json_path=['energies'], characters=7)
         second = self.call('read', resource=ref['resource'], json_path=['energies'], offset=first['next_offset'])
@@ -510,7 +512,7 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertIn('["quality", "absent"]', str(refused.exception))
         self.assertIn('json_path=["quality"]', str(refused.exception))
         parent = self.call('read', resource=ref['resource'], json_path=['quality'])
-        self.assertEqual(parent['member_keys'], list(expected['quality']))
+        self.assertEqual(parent['member_count'], len(expected['quality']))
         self.assertEqual(json.loads(parent['text']), expected['quality'])
         self.assertEqual(before, self.worker.numerical_session.resources[ref['resource']])
 
@@ -2180,6 +2182,35 @@ class NumericalProgramTest(unittest.TestCase):
         reopened = reopen_numerical(self.worker.run_root, session.document)
         for ref in (failed, corrected, broken):
             self.assertEqual(reopened['files'][ref['resource']], session.resources[ref['resource']])
+
+    def test_research_pause_without_results_resumes_without_a_fake_analysis(self):
+        from autotqft.realization.study_handoff import reopen_numerical
+        original = self.worker
+        reason = "No useful executable experiment is selected yet; resume when that question is resolved."
+        result = self.call("pause", reason=reason, resources=["inputs/model.md"])
+        self.assertEqual(result["status"], "research_paused")
+        original.checkpoint()
+        physical = original.numerical_session.document
+        reopened = reopen_numerical(original.run_root, physical, stage="research")
+        self.assertEqual(reopened["research_pause"]["reason"], reason)
+        self.assertEqual(reopened["runs"], [])
+        self.assertIsNone(reopened["analysis"])
+        with self.assertRaises(ValueError):
+            reopen_numerical(original.run_root, physical)
+        with self.assertRaises(WorkerRefused):
+            self.call("create_experiment", shape=[1, 1], reason="Mutation requires explicit continuation.")
+        original.checkpoint()
+        original.close()
+        self.worker = Worker(self.root / "continued", "numerical-study", numerical_task=self.root / "input",
+                             numerical_context=original.run_root)
+        self.assertIsNone(self.call("describe")["research_pause"])
+        planned = self.call("create_experiment", shape=[1, 1], reason="A useful tiny question is now selected.")
+        self.assertEqual(self.call("run", experiment_id=planned["experiment_id"])["status"], "computed")
+        self.call("analyze", observations="Retained finite evidence.", limitations="No thermodynamic claim.",
+                  next_questions="No further experiment in this control.")
+        self.worker.checkpoint()
+        self.assertIsNotNone(reopen_numerical(self.worker.run_root, physical)["analysis"])
+        self.assertEqual(reopen_numerical(original.run_root, physical, stage="research")["research_pause"]["reason"], reason)
 
     def test_unfinished_context_restores_plans_observations_and_sizes_without_solving(self):
         import hashlib

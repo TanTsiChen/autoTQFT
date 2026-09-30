@@ -91,7 +91,9 @@ class CheckRoleTest(unittest.TestCase):
         raw = json.dumps(value, ensure_ascii=False, separators=(',', ':'))
         resource = self.draft('results.json', raw)
         first = self.call('read', resource=resource['resource'], json_path=[], characters=1)
-        self.assertEqual(set(first['member_keys']), set(value))
+        self.assertEqual(first['member_count'], len(value))
+        keys = self.call('read', resource=resource['resource'], json_path=[], keys_only=True)
+        self.assertEqual(set(json.loads(keys['text'])), set(value))
         self.assertEqual(self.call('read', resource=resource['resource'],
                                    json_path=['cases'])['element_count'], 1)
         pieces, offset = [], 0

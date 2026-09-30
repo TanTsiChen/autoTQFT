@@ -10,7 +10,7 @@ from pathlib import Path
 import jsonschema
 
 from autotqft.backends import exact_algebraic
-from autotqft.realization.lattice_task import JSON_SELECTION, JSON_SELECTIONS, binding, json_text, read_task, text_page
+from autotqft.realization.lattice_task import JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, binding, json_text, read_task, text_page
 
 
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
@@ -134,7 +134,7 @@ def describe(params, session):
 
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
-       "characters": {"type": "integer", "minimum": 1}, "json_path": JSON_SELECTION,
+       "characters": {"type": "integer", "minimum": 1}, "keys_only": JSON_KEYS, "json_path": JSON_SELECTION,
        "json_paths": JSON_SELECTIONS}, ("resource",))
 def read(params, session):
     """Read bound text or selected JSON keys/indices in pages; never follow file paths or references.

@@ -179,7 +179,7 @@ description.
 | manifest field | meaning |
 |---|---|
 | `coordinate` | `category`, `symmetry`, `lattice`, `numerical`, `comparison`, `check` or `operator`; realization roles and the operator run separately |
-| `firewall_class` | `source_blind` or `literature_informed` for category/proposal methods; `target_blind` for numerics and `target_aware` for comparison. Numerical/comparison verbs accept only their own class or `none`, not another role's equally ranked class |
+| `firewall_class` | Tool-access class, not an attestation about prompt or input provenance: `source_blind` or `literature_informed` for category/proposal methods; `target_blind` for numerics and `target_aware` for comparison. Numerical/comparison verbs accept only their own class or `none`, not another role's equally ranked class |
 | `constructor_state` | `exists` for a supplied constructor/consumer; `proposal_only` for unsupported category programs or lattice authoring without a fixed constructor |
 | `verbs[]` | Binding and tool schemas; lattice uses author/check/propose, numerics uses create_experiment/run/analyze, comparison uses assess, and category verification remains separate |
 | `allowed_dsh_tools` | dsh tools the program may see (`skill`, `todo_write`); shell, file, web, delegation, and workflow tools are forbidden by the schema |

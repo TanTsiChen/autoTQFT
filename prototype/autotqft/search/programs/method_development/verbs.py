@@ -130,6 +130,8 @@ CONVENTIONS = {
     "input_files": "Keep parameters small. run_method/apply_method input_files maps names such as parent.json and algebra.json to a retained result/receipt ID from the authorized canon, this run's research-report experiment path, or {method_root, report_path} for an authorized prior report listed by read_method. A retained input has spec plus recorded splitting_basis, coefficient_coordinates and near_group_source, using the same shape as a complete method output. Full results also supply an existing construction splitting basis when the original proof supplied neither basis nor near-group source; no modules or missing basis are reconstructed. Proof-only roots expose only their recorded inputs. Read value['spec'] for category data; return the whole value only if its mathematical inputs still apply. Auxiliary values are untrusted, not certified facts: a basis may never have been checked or may have led to generic verification. The original proof and its input selection remain unchanged. Reports keep their own JSON shape and remain untrusted. Every new category output is verified afresh, including all auxiliary premises; neither a parent proof nor a report certifies a method. IDs and report selections remain provenance, not source locks. Files are scoped copies, not host filesystem permission. Do not supply externally informed material to a source-blind run.",
     "representation_data": "To use a retained construction's group, simple modules and fusion bases, select input_files={'modules.json': {'result_id': ID, 'component': 'representation_data'}}. The separate file contains that recorded object unchanged, including exact action/grading/metric coordinates where present. The ordinary ID selector still returns only spec and proof auxiliary inputs. This never reconstructs missing data or infers an ordinary representation for a twisted construction or proof-only root. Recorded modules are untrusted research inputs: they do not establish a categorical symmetry action, compatible unitarity, physical qualification or a new output's validity. Check the construction's conventions and scope, and return complete spec with only the applicable verifier auxiliary inputs, not representation_data, for fresh exact validation.",
     "research_scope": (
+        "Retained roots, reports and helpers remain subject to the study's declared information boundary. "
+        "Tool access and successful verification do not certify source-blindness; do not expose held-out answers through authorized inputs. "
         "Separate a search restriction from a theorem excluding categories. "
         "Solvable or weakly group-theoretical does not itself mean completely classified or previously identified. "
         "A family match/miss, matching modular data or a Galois orbit of twists does not prove category equivalence or novelty. "
@@ -234,10 +236,9 @@ def _origin():
             "the program-method-development skill", "this program's describe output",
             "worker tool results returned in this session", "the proposer's own prior knowledge",
             "explicitly selected allowed retained presentations and local or authorized prior untrusted research reports"],
-        "external_records_supplied": False,
         "route": os.environ.get("AUTOTQFT_DSH_ROUTE"), "model": os.environ.get("AUTOTQFT_DSH_MODEL"),
         "reasoning_effort": os.environ.get("AUTOTQFT_DSH_EFFORT"),
-        "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+        "note": "firewall_class describes tool access, not the provenance of the prompt, source or selected inputs. It does not establish a source-blind study. The run manifest records the effective route and model; a null value here means the worker environment did not carry it",
     }
 
 

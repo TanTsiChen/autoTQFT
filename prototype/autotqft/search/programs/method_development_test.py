@@ -1507,13 +1507,20 @@ def construct(p):
         statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
         statement.pop("max_rank")
         value = {"integer": 2**120, "zero": {"rat": [0, 1]},
-                 "matrix": [[{"rat": [1, 3]}, {"rat": [0, 1]}]], "claimed_verdict": "PROVED"}
+                 "matrix": [[{"rat": [1, 3]}, {"rat": [0, 1]}]], "claimed_verdict": "PROVED",
+                 "source_firewall": {"exact_literature_solution_values_available_to_proposer": True}}
         reader_source = 'import json\ndef construct(p):\n    with open("prior.json") as f: return json.load(f)\n'
         with tempfile.TemporaryDirectory() as tmp:
             producer = WORKER.Worker(Path(tmp)/"producer", PROGRAM)
             consumer = WORKER.Worker(Path(tmp)/"consumer", PROGRAM)
-            _propose(producer, 'def construct(p):\n    return ' + repr(value),
-                     name="report", statement=statement)
+            proposed = _propose(producer, 'def construct(p):\n    return ' + repr(value),
+                                name="report", statement=statement)
+            # Tool restrictions cannot attest to the information in supplied
+            # source/inputs. Permitted literature-informed work remains usable.
+            self.assertEqual(proposed["origin"]["firewall_class"], "source_blind")
+            self.assertNotIn("external_records_supplied", proposed["origin"])
+            self.assertEqual(producer.ledger["method_development"]["methods"][0]["origin"],
+                             proposed["origin"])
             report, = _call(producer, "run_method", {"name": "report", "slots": 1,
                                                      "parameters": [{"n": 2}]})["experiments"]
             _propose(producer, reader_source, name="reader", statement=statement)

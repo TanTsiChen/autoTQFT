@@ -555,6 +555,16 @@ invariant, source-datum or presentation relation. Category equivalence and
 novelty still need their own evidence. Preserve the experiment's declared
 exposure boundary; this is not permission to relabel an exposed study blind.
 
+Retained categories, source programs, helpers and prior reports are not
+source-blind merely because they are internal or verified. The launch owner
+selects those inputs under the declared study boundary, including derived
+literature data; tool permissions do not audit their information content.
+Ordinary category retention defaults to `source_mode=research`, which makes no
+claim of source-blindness or external reproduction. Explicit source modes
+remain declarations requiring study evidence. Method `firewall_class` records
+tool access, not the absence of external knowledge. No historical outcome is
+relabelled by this default, and literature-informed research remains valid.
+
 The experiment artifacts have proposal/accounting authority only. They do not
 establish:
 

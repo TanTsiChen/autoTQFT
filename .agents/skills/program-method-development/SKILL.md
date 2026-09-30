@@ -131,8 +131,11 @@ qualification are separate claims; never self-approve them.
   verification path. The old proof's selected inputs remain unchanged.
   Absent inputs are not reconstructed. Reports keep their own JSON shape.
   Selected files reach each slot read-only; arbitrary host paths are forbidden.
-  A report or algebra still needs its premises checked. Source-blind inputs
-  must not acquire externally informed material through this mechanism.
+  A report or algebra still needs its premises checked. Retention, confinement
+  and the tool's `source_blind` access class do not establish a source-blind
+  study. Follow the declared information boundary for parents, reports and
+  helpers; never pass held-out answers through this mechanism. Literature-
+  informed research is valid when labelled accordingly.
 - To use recorded group actions, graded modules or fusion-basis metrics, select
   `input_files={"modules.json": {"result_id": ID, "component": "representation_data"}}`.
   This supplies the existing construction object unchanged as a separate file;

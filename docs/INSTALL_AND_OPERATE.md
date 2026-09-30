@@ -304,8 +304,10 @@ writer can also retain the full verification from its single execution:
 
 Set `--source-mode external_validation_no_ingest` for externally supplied
 construction checks, or `synthetic_regression` for labelled regression inputs;
-the default is `source_blind_discovery` and `source_blind_production` is also
-supported. The API keyword is `source_mode`. This records origin throughout
+the default `research` makes no source-blindness or reproduction claim.
+Use `source_blind_discovery` or `source_blind_production` only for an explicitly
+declared study with the corresponding information boundary and evidence.
+The API keyword is `source_mode`. This records origin throughout
 the request, proposal and retained construction; it grants no scientific or
 ingest authority. A known external construction must not inherit a source-blind
 discovery label. Existing results retain their recorded mode without migration.
@@ -1701,8 +1703,12 @@ Select inputs without copying databases or opening the host filesystem:
   Hom dimension and check all returned maps/decompositions. It replaces copying
   an averaging implementation into a method, not those premises or verification.
 
-State what information was supplied. Externally informed inputs are not
-source-blind research merely because access is confined. A parent's proof does
+State what information was supplied. Select retained and method roots under
+the study's information boundary: internal storage, confinement and a tool's
+`source_blind` access class do not make literature-derived inputs source-blind.
+The ordinary category writer defaults to `research`, not a discovery claim;
+its optional source modes are declarations, not an information-content audit.
+A parent's proof does
 not transfer to changed output. Reuse requires a fresh launch grant and fresh
 category verification; explicit withdrawal prevents unchanged application, not
 inspection or a reasoned derivative.

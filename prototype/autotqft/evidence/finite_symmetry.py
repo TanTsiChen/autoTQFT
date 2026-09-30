@@ -832,7 +832,7 @@ def _production_verify(source, resolved, environment):
 
 def run_real(source_candidate_file, *, source_root, output_directory,
              repo=DEFAULT_REPO, environment=None, verification_output_directory=None,
-             source_mode="source_blind_discovery"):
+             source_mode="research"):
     """Complete one proposal, optionally preserving its full verification.
 
     The optional fresh, separate directory receives the same execution's
@@ -843,7 +843,8 @@ def run_real(source_candidate_file, *, source_root, output_directory,
     A matching
     negative or operational verifier result is also retained before rejection;
     neither it nor a positive proof alone establishes successful search.
-    Source mode is provenance, not verification authority. Retained readers use
+    The default research mode makes no source-blindness claim. Explicit source
+    modes are declarations, not verification authority. Retained readers use
     each result's recorded mode, without rewriting existing records.
     """
     configured = os.environ.copy() if environment is None else dict(environment)
@@ -960,7 +961,7 @@ def main(argv=None):
     parser.add_argument("--output")
     parser.add_argument("--verification-output", help="Optional fresh separate root for the same complete verification execution; no recomputation.")
     parser.add_argument("--source-mode", choices=sorted(COMPLETION_CONTRACT.SOURCE_MODES),
-                        default="source_blind_discovery")
+                        default="research")
     parser.add_argument("--repo", default=DEFAULT_REPO)
     arguments = parser.parse_args(argv)
     if not arguments.run_real:

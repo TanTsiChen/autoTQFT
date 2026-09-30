@@ -4,8 +4,9 @@ Sources: the colon-separated directories in ``AUTOTQFT_RETAINED_ROOTS`` (each
 holding retained roots as immediate subdirectories) and the current run
 root's ``validations`` and ``verification``. Complete proof-only N/F and
 N/F/R inputs have receipt IDs and no asserted category identity. Exposes
-only recorded scientific scope, never external status or novelty. Our canon is not an
-external record, so this knowledge is source-blind-safe.
+only recorded scientific scope, never external status or novelty. Retention
+does not establish source-blindness: an allowed root can contain literature
+inputs. The launch owner selects roots under the study's information boundary.
 """
 
 from __future__ import annotations
@@ -147,7 +148,7 @@ def public_view(row):
 @parameters({"type": "object", "properties": {
     "include_structure": {"type": "boolean", "description": "Include labels, unit, full N, invertible group, adjoint/universal grading, stored self-braiding, transparency and centralizers; not full F/R or a physical symmetry certificate. Scalar products may use the configured exact backend. Matrix diagnostics outside the selected local exact fields have braiding_transparency.status=not_computed; the retained category and other structure remain available."}}})
 def list_retained(params, worker, program):
-    """List own retained roots, optionally exact fusion and braiding diagnostics for selection."""
+    """List allowed complete roots and optional structure; access does not establish source-blindness."""
     del program
     include_structure = params.get("include_structure", False)
     if type(include_structure) is not bool:

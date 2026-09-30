@@ -26,19 +26,20 @@ from autotqft.realization.resource_read import read_file
 from autotqft.realization import numerical_storage as storage
 
 
-def reopen_research(root, references):
+def reopen_research(root, references, *, reader=None):
     """Check retained research records and payloads without granting check authority."""
+    read = read_file if reader is None else reader
     if not isinstance(references, list):
         raise ValueError("Expected an ordered research record list.")
     for ordinal, ref in enumerate(references, 1):
         prefix = "research/%04d/" % ordinal
         if ref["resource"] != prefix + "record.json":
             raise ValueError("Invalid or reordered research reference.")
-        material = json.loads(read_file(root, ref["resource"], ref))
+        material = json.loads(read(root, ref["resource"], ref))
         for resource in material["files"]:
             if not resource["resource"].startswith(prefix):
                 raise ValueError("Research payload belongs to a different record.")
-            read_file(root, resource["resource"], resource, check_only=True)
+            read(root, resource["resource"], resource, check_only=True)
     return deepcopy(references)
 
 
@@ -905,15 +906,28 @@ def reopen_comparison(run):
             "input_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
 
 
-def reopen_lattice_run(run):
+def reopen_lattice_run(run, *, checkpoint=False):
     """Reopen every submission and response, including failed and unselected work.
 
     This checks retained records and explicit choices, not the category or the
     science. A selected valid candidate additionally uses reopen_proposal.
+    Checkpoint recovery selects only registered complete units and returns
+    their checked bytes for restoration; uncommitted files stay in the original
+    attempt. Ordinary completed-run readers still require the full inventory.
     """
     root = Path(run) / "lattice"
+    from autotqft.realization.resource_read import checked_reader
+    checked_read = checked_reader()
+    files = {}
+
+    def read(owner, name, expected=None, *, check_only=False):
+        raw = checked_read(owner, name, expected, check_only=check_only and not checkpoint)
+        if checkpoint and Path(owner) == root and not name.startswith('inputs/'):
+            files[name] = raw
+        return None if check_only else raw
+
     manifest, inputs, raw_manifest = read_task(root / "inputs")
-    ledger_raw = read_file(run, "worker/ledger.json")
+    ledger_raw = read(run, "worker/ledger.json")
     worker = json.loads(ledger_raw)
     ledger = worker["lattice_proposal"]
     if ledger["input_binding"] != binding(raw_manifest):
@@ -923,13 +937,26 @@ def reopen_lattice_run(run):
         revision = "r%04d" % ordinal
         prefix = "revisions/" + revision + "/"
         if (record["revision"] != revision or record["ordinal"] != ordinal or
-                json_text(record) != json_text(json.loads(read_file(root, prefix + "record.json")))):
+                json_text(record) != json_text(json.loads(read(root, prefix + "record.json")))):
             raise ValueError("A lattice submission differs from its recorded order or contents.")
         for name, field in (("model.json", "model_binding"), ("source.md", "source_binding")):
-            read_file(root, prefix + name, record[field], check_only=True)
+            read(root, prefix + name, record[field], check_only=True)
+        if record['status'] == 'definition_valid_proposal':
+            proposal = json.loads(read(root, prefix + 'proposal.json'))
+            if (not isinstance(proposal, dict) or
+                    proposal.get('model', {}).get('binding') != record['model_binding'] or
+                    proposal.get('source', {}).get('binding') != record['source_binding'] or
+                    proposal.get('research_input_binding') != ledger['input_binding']):
+                raise ValueError('A lattice proposal changed its recorded model, source or inputs.')
+            category_ref = {'resource': 'inputs/category.json', **binding(inputs['category.json'])}
+            if (proposal.get('category_resource') != category_ref if 'category_resource' in proposal else
+                    proposal.get('category_input') != json.loads(inputs['category.json'])):
+                raise ValueError('A lattice proposal changed its target input.')
+            if read(root, prefix + 'model.md').decode() != proposal['model'].get('readable_definition'):
+                raise ValueError('A lattice proposal changed its readable physical definition.')
         subjects[revision] = record
     directory = root / "revisions"
-    if directory.exists() and {p.name for p in directory.iterdir()} != set(subjects):
+    if not checkpoint and directory.exists() and {p.name for p in directory.iterdir()} != set(subjects):
         raise ValueError("A lattice submission is missing from the recorded history.")
     required = set()
     if "predecessor.json" in inputs:
@@ -946,7 +973,7 @@ def reopen_lattice_run(run):
     responses = []
     for ordinal, entry in enumerate(ledger["responses"], 1):
         key = "responses/%04d.json" % ordinal
-        raw = read_file(root, key)
+        raw = read(root, key)
         record = json.loads(raw)
         if json_text(entry) != json_text({"resource": key, **record}):
             raise ValueError("A lattice proposer response differs from its ledger.")
@@ -972,7 +999,7 @@ def reopen_lattice_run(run):
         if not record["feedback"]:
             raise ValueError("A lattice proposer response needs its frozen references.")
         for ref in record["feedback"]:
-            payload = read_file(root, ref["resource"], ref)
+            payload = read(root, ref["resource"], ref)
             if kinds.get(ref["resource"]) == "proposal_check":
                 read_proposal_check(payload, subject)
             elif (kinds.get(ref["resource"]) not in {"blind_feedback", "numerical_evidence", "target_aware_analysis"} and
@@ -991,12 +1018,12 @@ def reopen_lattice_run(run):
                 raise ValueError("The selected successor is not the bound direct revision.")
         responses.append({"resource": key, **binding(raw), **record})
     directory = root / "responses"
-    if directory.exists() and {p.name for p in directory.iterdir()} != {Path(r["resource"]).name for r in responses}:
+    if not checkpoint and directory.exists() and {p.name for p in directory.iterdir()} != {Path(r["resource"]).name for r in responses}:
         raise ValueError("A lattice proposer response is missing from the recorded history.")
-    research = reopen_research(root, ledger.get("research", []))
+    research = reopen_research(root, ledger.get("research", []), reader=read)
     decision = None
     for ref in research:
-        record = json.loads(read_file(root, ref["resource"], ref))
+        record = json.loads(read(root, ref["resource"], ref))
         if record.get("operation") != "research_decision":
             continue
         if (record.get("decision") not in {"continue", "pause", "complete_episode"} or
@@ -1005,10 +1032,11 @@ def reopen_lattice_run(run):
                 not isinstance(record.get("sources"), list) or not record["sources"]):
             raise ValueError("Invalid or unbound lattice research decision.")
         for source in record["sources"]:
-            read_file(root, source["resource"], source, check_only=True)
+            read(root, source["resource"], source, check_only=True)
         decision = {**ref, **record}
     return {"responses": responses, "revisions": ledger["revisions"],
             "research": research,
+            **({'worker_ledger': worker, 'files': files} if checkpoint else {}),
             **({"research_decision": decision} if decision is not None else {}),
             "request_errors": [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
             "input_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}

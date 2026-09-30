@@ -119,6 +119,88 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertEqual(len(reopen_lattice_run(self.root / "resumed")["research"]), 2)
         self.assertEqual(original, {p: p.read_bytes() for p in original})
 
+    def test_continuation_restores_registered_units_after_interrupted_publication(self):
+        from autotqft.realization.study_handoff import reopen_lattice_run
+        for stop_after in ('revisions/r0002/model.json', 'revisions/r0002/record.json', 'responses/0002.json'):
+            with self.subTest(stop_after=stop_after):
+                original = self.root / ('original-' + stop_after.replace('/', '-'))
+                self.worker = Worker(original, 'lattice-proposal', self.task)
+                self.write('model.json', EXAMPLE.read_text())
+                self.write('source.md', 'Physical formula retained for a recovery control.')
+                proposal = dict(model='model.json', source='source.md', assembly_notes=['No phase claim.'])
+                self.call('propose', **proposal)
+                response = dict(revision='r0001', decision='continue', reason='A checked next question.',
+                    feedback_resources=['inputs/blind.json', 'inputs/aware.json'])
+                self.call('respond', **response)
+                self.worker.checkpoint()
+                session = self.worker.lattice_session
+                store = session._store
+                def interrupted(key, raw):
+                    store(key, raw)
+                    if key == stop_after:
+                        raise KeyboardInterrupt('Interrupted before ledger registration')
+                with patch.object(session, '_store', side_effect=interrupted), self.assertRaises(KeyboardInterrupt):
+                    self.call('respond', **response) if stop_after.startswith('responses/') else self.call('propose', **proposal)
+                before = {p: p.read_bytes() for p in original.rglob('*') if p.is_file()}
+                with self.assertRaisesRegex(ValueError, 'missing from the recorded history'):
+                    reopen_lattice_run(original)
+                self.worker.close()
+                resumed = self.root / ('resumed-' + stop_after.replace('/', '-'))
+                self.worker = Worker(resumed, 'lattice-proposal', self.task, lattice_context=original)
+                self.assertFalse((resumed / 'lattice' / stop_after).exists())
+                # The resumed checkpoint itself is complete, then the next
+                # public operations reuse the uncommitted ordinal safely.
+                self.worker.checkpoint()
+                reopened = reopen_lattice_run(resumed)
+                self.assertEqual((len(reopened['revisions']), len(reopened['responses'])), (1, 1))
+                self.assertEqual(self.call('propose', **proposal)['revision'], 'r0002')
+                self.assertEqual(self.call('respond', **{**response, 'revision': 'r0002'})['resource'], 'responses/0002.json')
+                self.worker.checkpoint()
+                complete = reopen_lattice_run(resumed)
+                self.assertEqual((len(complete['revisions']), len(complete['responses'])), (2, 2))
+                self.assertEqual(before, {p: p.read_bytes() for p in original.rglob('*') if p.is_file()})
+                self.worker.close()
+
+    def test_continuation_requires_every_registered_payload_before_writing(self):
+        self.write('model.json', EXAMPLE.read_text())
+        self.write('source.md', 'Original formula.')
+        self.call('propose', model='model.json', source='source.md', assembly_notes=['Recovery control.'])
+        self.call('respond', revision='r0001', decision='continue', reason='Original question.',
+                  feedback_resources=['inputs/blind.json', 'inputs/aware.json'])
+        self.worker.checkpoint()
+        for resource in ('revisions/r0001/model.json', 'revisions/r0001/source.md',
+                         'revisions/r0001/proposal.json', 'responses/0001.json'):
+            for missing in (False, True):
+                with self.subTest(resource=resource, missing=missing):
+                    path = self.root / 'run/lattice' / resource
+                    raw = path.read_bytes()
+                    if missing:
+                        path.unlink()
+                    else:
+                        path.write_bytes(b'{}')
+                    destination = self.root / ('invalid-' + resource.replace('/', '-') + str(missing))
+                    try:
+                        with self.assertRaises(ValueError):
+                            Worker(destination, 'lattice-proposal', self.task, lattice_context=self.root / 'run')
+                        self.assertFalse(destination.exists())
+                    finally:
+                        path.write_bytes(raw)
+
+    def test_continuation_preserves_a_registered_invalid_definition(self):
+        from autotqft.realization.study_handoff import reopen_lattice_run
+        self.write('model.json', '{}')
+        self.write('source.md', 'An explicitly invalid definition is retained evidence.')
+        original = self.call('propose', model='model.json', source='source.md', assembly_notes=['Invalid control.'])
+        self.worker.checkpoint(); self.worker.close()
+        self.worker = Worker(self.root / 'resumed', 'lattice-proposal', self.task, lattice_context=self.root / 'run')
+        self.assertEqual(self.worker.lattice_session.ledger['revisions'][0]['status'], 'definition_invalid')
+        self.assertEqual(json.loads(self.call('read', resource='revisions/r0001/record.json')['text'])['reason'], original['reason'])
+        self.write('model.json', EXAMPLE.read_text())
+        self.assertEqual(self.call('propose', model='model.json', source='source.md', assembly_notes=['Corrected.'])['revision'], 'r0002')
+        self.worker.checkpoint()
+        self.assertEqual([r['status'] for r in reopen_lattice_run(self.root / 'resumed')['revisions']],
+                         ['definition_invalid', 'definition_valid_proposal'])
+
     def test_large_coordinate_keys_use_the_same_bounded_exact_pages(self):
         coordinates = {"coordinate-%05d" % i: {"exact": [i, "1/2"]} for i in range(9360)}
         written = self.write("coordinates.json", json.dumps({"F": coordinates}))

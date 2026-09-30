@@ -73,15 +73,25 @@ class Session(lattice_research.ResearchRecords):
             raise ValueError("A fresh run root and prepared lattice task are required.")
         manifest, inputs, raw_manifest = read_task(task_root)
         retained = None
+        drafts = {}
         if context is not None:
             from autotqft.realization.study_handoff import reopen_lattice_run
             from autotqft.realization.resource_read import read_file
             context = Path(context).resolve()
             check_invocation_root(run_root, context=context)
-            checked = reopen_lattice_run(context)
+            checked = reopen_lattice_run(context, checkpoint=True)
             if checked["input_binding"] != binding(raw_manifest):
                 raise ValueError("Lattice continuation must preserve its original task.")
-            retained = json.loads(read_file(context, "worker/ledger.json", checked["ledger_binding"]))
+            retained = checked['worker_ledger']
+            # Drafts remain editable, untrusted input. Read them separately from
+            # the checkpoint's accepted units, before creating the new root.
+            directory = context / 'lattice/drafts'
+            if directory.is_symlink():
+                raise ValueError('Lattice continuation cannot import linked directories.')
+            if directory.exists():
+                for path in sorted(directory.iterdir()):
+                    name = artifact_name(path.name)
+                    drafts[name] = read_file(context / 'lattice', 'drafts/' + name)
         Path(run_root).mkdir(parents=True, exist_ok=True)
         super().__init__(Path(run_root) / "lattice")
         for name, raw in {**inputs, "inputs.json": raw_manifest}.items():
@@ -134,40 +144,13 @@ class Session(lattice_research.ResearchRecords):
             # Preserve their resource names: the resumed transcript refers to them.
             self.ledger = deepcopy(retained["lattice_proposal"])
             self.previous_errors = deepcopy(retained["errors"])
-            for directory in ("revisions", "responses", "research", "drafts"):
-                source = context / "lattice" / directory
-                if source.is_symlink():
-                    raise ValueError("Lattice continuation cannot import linked directories.")
-                if not source.exists():
-                    continue
-                if directory == "research":
-                    # Only the checkpoint's complete units belong to the restored
-                    # resource set. An interrupted write may leave the next slot
-                    # on disk without having registered it in that checkpoint.
-                    paths = []
-                    for reference in self.ledger["research"]:
-                        path = context / "lattice" / reference["resource"]
-                        paths.append(path)
-                        paths.extend(context / "lattice" / item["resource"]
-                                     for item in json.loads(path.read_bytes())["files"])
-                else:
-                    paths = sorted(source.rglob("*"))
-                for path in paths:
-                    if path.is_symlink() or not (path.is_file() or path.is_dir()):
-                        raise ValueError("Lattice continuation cannot import linked or special files.")
-                    if path.is_file():
-                        key = path.relative_to(context / "lattice").as_posix()
-                        raw = path.read_bytes()
-                        if directory == "drafts":
-                            name = artifact_name(path.name)
-                            if key != "drafts/" + name:
-                                raise ValueError("Draft names must remain flat.")
-                            target = self.root / key
-                            target.parent.mkdir(exist_ok=True)
-                            target.write_bytes(raw)
-                            self.drafts[name] = raw
-                        else:
-                            self._store(key, raw)
+            for key, raw in checked['files'].items():
+                self._store(key, raw)
+            for name, raw in drafts.items():
+                target = self.root / 'drafts' / name
+                target.parent.mkdir(exist_ok=True)
+                target.write_bytes(raw)
+                self.drafts[name] = raw
             for reference in self.ledger["research"]:
                 key = reference["resource"]
                 if json.loads(self.resources[key])["operation"] == "construction_principle":

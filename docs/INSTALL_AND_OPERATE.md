@@ -2014,9 +2014,15 @@ with the same model, effort and route. Do not supply a new task message. The
 launcher uses the original task, checks retained records, restores drafts and
 resource names, and loads the native DSH session with its complete conversation
 and original session ID into a fresh private home. It preserves the failed run
-and records the continuation separately. Only checkpoint-registered research
-units are restored; unfinished writes remain in the original attempt, while
-editable drafts remain available. Completed calculations are reused as
+and records the continuation separately. Recovery checks and selects the
+checkpoint's registered proposal revisions, responses and research units before
+creating the new scientific store. Their checked bytes are restored directly;
+directory discovery does not decide which work was committed. Unregistered
+partial files remain in the original attempt, while editable drafts remain
+available without acquiring evidence authority. Missing or changed registered
+files still refuse recovery. The resumed researcher can publish the next unit
+at the next registered ordinal; completed-run readers retain their strict
+inventory checks. Completed calculations are reused as
 retained research; no partial verifier or solver state is resumed and no new
 scientific authority follows. Changed inputs, corrupt evidence, a different
 role/model or a completed run cannot use this recovery path. A deliberate new

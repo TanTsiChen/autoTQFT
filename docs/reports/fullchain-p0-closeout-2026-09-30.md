@@ -1,5 +1,40 @@
 # Full-chain P0 receiving and publication, 2026-09-30
 
+## Checkpoint recovery review repair
+
+Independent PR #106 reviews reproduced interruption after writing a proposal or
+response but before registering it in the checkpoint. The existing completed-run
+reader rejected the extra file; simply relaxing that reader would still allow
+the old restoration loop to import the uncommitted file and obstruct the next
+publication. The earlier partial-research control covered only one record kind.
+
+The existing handoff reader now has an explicit checkpoint-recovery mode. It
+checks the original input and all registered units, returns the selected checked
+bytes and worker record, and leaves unregistered work in its original attempt.
+The session restores those bytes without independently rediscovering files or
+rereading them after validation. Editable drafts are separate. Valid proposal
+units also require their model/source/input-consistent proposal and readable
+definition; a recorded invalid definition remains a valid historical nonresult.
+Ordinary completed-run inventory checks remain strict. This introduces no new
+storage format, scheduler, checkpoint service or scientific acceptance rule.
+
+All **191 affected Python tests** pass, including interrupted payload and record
+writes, next-proposal/next-response execution after restoration, unchanged
+originals, missing/corrupt registered evidence, and retained invalid definitions.
+Five selected actual DSH/Worker controls pass. The two new controls begin with
+a real interrupted native session, inject unregistered publication files, resume
+the original session ID and conversation, publish another proposal and response,
+and reopen the complete result. Initial control setup errors (using the numerical
+context flag and a worker-only checkpoint without a native session) were corrected;
+they are not production defects. TypeScript compilation passes. Combined-head
+qualification and the ordinary publication gate are recorded on PR #106.
+
+PR #102 has merged with its independently reviewed tree unchanged. The repaired
+#104 must be reviewed and merged before #106. This recovery increment preserves
+the numerical owner's independent E2E and resource-observation work. Test roots
+are disposable and cleaned; source, qualification logs and original failure
+reproductions remain recoverable in Git and the local work-unit record.
+
 ## Scope
 
 P0 closes the fixed public baseline and its already qualified receiving stacks.
@@ -67,7 +102,7 @@ historical qualifications retain their distinct source and proposition.
 
 | Delivery | Publication / review boundary |
 | --- | --- |
-| Numerical interpretation and shared execution | PR #102, `d913cfa7`; exact-head ordinary gate passes in 883.317 s. Await independent review. |
+| Numerical interpretation and shared execution | PR #102, `d913cfa7`; exact-head ordinary gate passes in 883.317 s. Independently reviewed and merged at `37ce41c7` with unchanged tree. |
 | Questions, pause/continuation and navigation | PR #104, `1b7b5c5f`; combined tree passes 345 Python and 52 actual scripted DSH/Worker controls. The exact-head gate is recorded by the publication check. Await independent review. |
 | Lattice conversation recovery and bounded research | PR #106 follows #104. Current combined recovery controls and original scientific-record reopening pass; the exact publication hash and gate are recorded on the PR. Await independent review. |
 | Later theory helpers | PR #111, `b2f71f33`; 27 combined method controls and exact-head ordinary gate pass. Separate theory review. |
@@ -76,9 +111,9 @@ historical qualifications retain their distinct source and proposition.
 
 The user requires independent review for the numerical/full-chain stack.
 Receiver tests and this report do not satisfy that review or authorize merging
-#102/#104/#106. No such merge has been performed. P0 implementation, receiving,
-validation and publication are delivered; final main integration waits for the
-independent review and any resulting repairs. Later theory PRs likewise remain
+#104/#106. PR #102 is independently reviewed and merged. P0 implementation,
+receiving, validation and publication are delivered; remaining main integration
+waits for independent review of the repairs. Later theory PRs likewise remain
 reviewable, unmerged deliveries.
 
 Review numerical/full-chain PRs in order **#102 → #104 → #106**; review the

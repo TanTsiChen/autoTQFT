@@ -1900,12 +1900,12 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.sources.update(comparison_run=comparison_run, feedback_run=feedback_run)
         return author
 
-    def respond(self, author, decision):
+    def respond(self, author, decision, **extra):
         author.dispatch("lattice-proposal.respond", {
             "revision": "previous", "decision": decision,
             **({"stop_kind": "pause"} if decision == "stop" else {}),
             "reason": "TARGET_AWARE_PROPOSER_CANARY: scoped research decision, not a numerical instruction.",
-            "feedback_resources": author.lattice_session.predecessor["required_feedback"]})
+            "feedback_resources": author.lattice_session.predecessor["required_feedback"], **extra})
         author.checkpoint()
 
     def prepare(self, name="next-input", **kwargs):
@@ -2000,6 +2000,33 @@ class EpisodeHandoffTest(unittest.TestCase):
             with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, 'independent comparison'):
                 self.prepare('rejected-kind', research=packet)
         self.assertFalse((self.root/'rejected-kind').exists())
+
+    def test_lattice_selected_question_reaches_numerics_without_feedback_context(self):
+        packet = {"question": "Which coupling regimes have a stable exterior gap and weak local distinguishability?",
+                  "target_answers": "not_supplied", "resources": {}}
+        self.respond(self.author, "continue", numerical_research=packet)
+        route = self.prepare()
+        worker = self.execute()
+        context = worker.dispatch("numerical-study.describe", {})
+        self.assertEqual(context["research_question"], packet["question"])
+        self.assertEqual(context["research"]["current"]["selection_context"], "target_aware_lattice_proposer")
+        self.assertEqual(handoff.reopen_followup(route, worker.run_root)["status"], "followup_study_frozen")
+        for key, raw in worker.numerical_session.resources.items():
+            self.assertNotIn(b"TARGET_AWARE_", raw, key)
+        with self.assertRaisesRegex(ValueError, "questions differ"):
+            self.prepare("conflicting", research={**packet, "question": "A conflicting external question."})
+        with self.assertRaises(WorkerRefused):
+            self.respond(self.author, "continue", numerical_research={**packet, "target_answers": "supplied"})
+        calls = []
+        result = research_loop.run_loop(self.root / "question-loop", sources=self.sources,
+            policy=worker.numerical_session.policy, max_rounds=1,
+            launch=self.loop_launcher(["stop"], calls,
+                research={**packet, "selection_context": "target_aware_lattice_proposer"}))
+        self.assertEqual(result["status"], "stopped_by_proposer", result)
+        observed = json.loads((self.root / "question-loop/step-0001/numerical-input/research.json").read_bytes())
+        self.assertEqual(observed["question"], packet["question"])
+        self.assertEqual(observed["selection_context"], "target_aware_lattice_proposer")
+        self.assertEqual(handoff.inspect_episode(**result["latest_episode_sources"])["decision"], "stop")
 
     def test_general_research_survives_restricted_continuation_without_target_import(self):
         packet = {'question': 'Assess finite spectral reliability and useful follow-up questions.',
@@ -2464,6 +2491,21 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(len(result["pending_requests"]), 1)
         self.assertEqual(len(calls), before)
 
+    def test_research_only_feedback_records_the_latest_episode_recovery_source(self):
+        self.respond(self.author, "research")
+        calls = []
+        root = self.root / "research-only-stop"
+        result = research_loop.run_loop(root, sources=self.sources,
+            policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
+            max_rounds=0, max_research_rounds=1, launch=self.loop_launcher(["stop"], calls))
+        self.assertEqual(result["status"], "stopped_by_proposer", result)
+        self.assertEqual(calls, ["lattice-proposal"])
+        old = json.loads((root / result["last_completed_round"]).read_bytes())
+        self.assertEqual(old["response"]["decision"], "research")
+        self.assertNotEqual(old["sources"]["feedback_run"], result["latest_episode_sources"]["feedback_run"])
+        self.assertEqual(result["latest_research_run"], result["latest_episode_sources"]["feedback_run"])
+        self.assertEqual(handoff.inspect_episode(**result["latest_episode_sources"])["decision"], "stop")
+
     def test_driver_executes_two_rounds_and_preserves_scoped_exit(self):
         before = {p: p.read_bytes() for name in ("proposal", "numerical", "first-comparison", "first-feedback")
                   for p in (self.root / name).rglob("*") if p.is_file()}
@@ -2756,6 +2798,38 @@ class EpisodeHandoffTest(unittest.TestCase):
             self.assertTrue(broken['checks']['host_tool_schemas'])
             self.assertFalse(broken['checks']['bundle_imports'])
             self.assertEqual(broken['status'], 'not_ready')
+
+    def test_paused_numerics_resume_into_the_original_step_without_repeating_a_solve(self):
+        calls = []
+        def pause(program, task, run):
+            calls.append(program)
+            self.assertEqual(program, "numerical-study")
+            worker = Worker(run, program, numerical_task=task)
+            worker.dispatch("numerical-study.pause", {"reason": "Retain the question until a useful next experiment is selected."})
+            worker.checkpoint(); worker.close()
+            return 0
+        policy = {"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9}
+        root = self.root / "pause-loop"
+        result = research_loop.run_loop(root, sources=self.sources, policy=policy,
+            max_rounds=1, launch=pause)
+        self.assertEqual(result["status"], "numerical_research_paused", result)
+        self.assertEqual(calls, ["numerical-study"])
+        step = root / result["pending_step"]
+        self.assertFalse(research_loop.inspect_step(step)["can_continue_after_numerics"])
+        resumed = Worker(self.root / "resumed", "numerical-study", numerical_task=result["numerical_task"],
+                         numerical_context=result["numerical_context"])
+        resumed.dispatch("numerical-study.create_experiment", {"shape": [1, 1], "reason": "A newly selected finite question."})
+        resumed.dispatch("numerical-study.run", {"experiment_id": "p0001"})
+        resumed.dispatch("numerical-study.analyze", {"observations": "Finite evidence.",
+            "limitations": "No bulk claim.", "next_questions": "No more work in this control."})
+        resumed.checkpoint(); resumed.close()
+        self.assertTrue(research_loop.inspect_step(step, numerical_run=resumed.run_root)["can_continue_after_numerics"])
+        calls.clear()
+        continued = research_loop.continue_completed_step(self.root / "after-pause", step=step,
+            numerical_run=resumed.run_root, launch=self.loop_launcher(["stop"], calls))
+        self.assertEqual(continued["status"], "episode_frozen", continued)
+        self.assertEqual(calls, ["target-comparison", "lattice-proposal"])
+        self.assertFalse(research_loop.inspect_step(step)["can_continue_after_numerics"])
 
     def test_initial_repair_or_incomplete_stage_cannot_invent_a_completed_round(self):
         sources = {key: value for key, value in self.sources.items()

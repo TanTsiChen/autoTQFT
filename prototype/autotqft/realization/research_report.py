@@ -266,6 +266,12 @@ def write_loop_report(loop, output):
     if state['status'] == 'stage_incomplete':
         sections.append('An operational stage remains incomplete. Original attempts and errors are retained; '
                         'there is no scientific outcome for that missing stage.\n')
+    if state['status'] == 'numerical_research_paused':
+        context = Path(state['numerical_context'])
+        numerical_storage.require_external_output(destination, numerical_storage.study_owners(context))
+        sections += ['## Unfinished numerical research\n', text(state['research_pause']['reason'])+'\n',
+                     link(context/'worker/ledger.json', 'Original paused checkpoint', destination.parent)+
+                     '. Existing jobs and evidence remain with their original owners; this pause is not a physical conclusion.\n']
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open('x', encoding='utf-8') as stream:
         stream.write('\n'.join(sections))

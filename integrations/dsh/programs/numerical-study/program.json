@@ -70,6 +70,16 @@
    }
   },
   {
+   "name": "pause",
+   "role": "plan",
+   "firewall_class": "prepared_context",
+   "module": "autotqft.realization.numerical_program",
+   "function": "pause",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
    "name": "submit",
    "role": "execute",
    "firewall_class": "prepared_context",

@@ -4414,6 +4414,75 @@ register-3 string-net of the cyclic core C_rho, with the 66 ribbon operators
 and the register's role in the K ribbons. Durable ledger:
 `twelve-ribbon-ledger` v2.
 
+## Session 87 (2026-09-30): the small-parent census, a rank-10 realization, and the law cut down to a principle
+
+Run `tqft-mult-87-20260930-212526`: 13 executions over 14 slots, exit 0,
+largest execution 29 s, peak 0.78 GB, plus one owner verification of
+1,237 s; exact arithmetic only. Frozen predictions P1-P4 are in the brief.
+
+- **P1 supported at modular-data scope.** The pointed sector of session
+  80's rank-40 core centre at n = 16 is the three-fermion theory (Z2 x Z2,
+  twists 1, -1, -1, -1, central charge 4) and its Mueger centralizer is a
+  rank-10 modular datum of dimension 720 + 320 sqrt 5: simple dimensions 1,
+  six of 5 + 2 sqrt 5, two of 8 + 4 sqrt 5, one of 9 + 4 sqrt 5; twists 1,
+  1, six of -1, zeta_5, zeta_5^4; central charge 4; T-order and
+  Frobenius-Schur exponent 10; S in Q(sqrt 5), T in Q(zeta_5); Verlinde
+  maximum 4; all simples self-dual; unitarity, S^2 = I, (ST)^3 = -I and
+  Gauss sums -(20 + 8 sqrt 5) exact; the product identity holds on all
+  1,600 S entries and 40 twists under an explicit relabelling. Operator's
+  exact comparison (2026-09-30, text extracted from arXiv:2308.09670): the
+  factor's S (times 20 + 8 sqrt 5) and T equal Ng-Rowell-Wen's rank-10
+  entry 10^(10,168)_(4,1435) entrywise in Q(sqrt 5) under the relabelling
+  [0, 3, 4, 5, 6, 7, 8, 9, 2, 1], with no Galois action; they realize that
+  datum as a Z5-boson condensation of SU(5)_5, and realize the other
+  rank-10 datum of the same dimension, 10^(20,676)_(0,1435), as the full
+  condensation of the Z4 x Z4 near-group double. So the n = 16 small parent
+  gives a second exact route, from a PROVED near-group F, to a datum
+  already realized by quantum groups: a check of the machine, not a new
+  datum.
+- **P2 refuted.** Session 73's three folded rank-66 partials agree with the
+  cyclic small-parent centre in dimensions but have twelve twist-one
+  simples against ten, under every Galois automorphism of Q(zeta_48); the
+  folded rank-22 remainder's nonidentity invertible is a boson, not a
+  semion, so it is not Sem x K and session 73's conditional primeness
+  argument survives. The two n = 12 near-group doubles are not gaugings of
+  one rank-66 theory (consistent with session 86's T-order 24 against 48).
+- **P3 unresolved.** Only A = 1 + b with d(b) = 7 + 4 sqrt 3 survives the
+  necessary-object audit in K (connectedness, self-duality, twist
+  triviality, S-column positivity, branching intertwiners, local
+  modular/Verlinde identities pass); the candidate local datum is pointed
+  of rank 6 with q(h, k) = (-i)^(h^2) omega^(-k^2), central charge 5,
+  T-order 12. The multiplication itself was not constructed (unit,
+  associativity, commutativity and separability untested); the proposer's
+  next test is the restricted canonical multiplication in the
+  six-dimensional Hom(A x A, A), 2-4 executions.
+- **P4 refuted as a uniform low-rank law; a conditional principle
+  survives.** Census of the small parents (h = subgroup order, parent
+  rank/multiplicity, centre rank, split pointed part, exceptional factor as
+  rank; dimension; central charge, T-order, Verlinde maximum): n = 4, h = 2,
+  4/1, 14, Sem(i), (7; 48 + 32 sqrt 2; 7, 8, 2); n = 8, h = 2, 6/2, 36,
+  Sem(-i), (18; 480 + 192 sqrt 6; 1, 24, 3), the n = 8 parent freshly
+  PROVED (`verification/0001`, 1,237 s) and its full pointed sector carrying
+  a fermionic radical; n = 9, h = 3, 6/1, 12, trivial, the twisted Haagerup
+  double (12; (1287 + 351 sqrt 13)/2; 0, 117, 2); n = 12 cyclic, 8/3, 66,
+  C(Z3, q) x Sem(i), K (11; 672 + 384 sqrt 3; 5, 48, 3); n = 12 folded,
+  8/3, 66, C(Z3, q), (22; 1344 + 768 sqrt 3; 6, 24, 3); n = 16, h = 4,
+  8/1, 40, three-fermion, (10; 720 + 320 sqrt 5; 4, 10, 4). So n = 4 is not
+  Ising-type, n = 8 has rank 18 with sqrt 6, and n alone does not determine
+  the factor. The surviving principle: construct the small parent, measure
+  a non-degenerate pointed sector, take its centralizer; gauging back needs
+  compatible extension data.
+
+Operator's reading: the census settles what the small-parent route can and
+cannot do. Its one realization of a datum listed as not definitively
+constructed remains K (rank 11); the rank-10 factor at n = 16 is a known
+quantum-group datum reached a second way. Next line-1 unit (session 89): the
+odd cyclic near-groups Z5 + 5 and Z7 + 7 from Evans-Gannon's Table 2 charts,
+whose doubles Ng-Rowell-Wen cite for condensation realizations, with the
+odd-cyclic splitting Z(Z_n + n) = C(Z_n, q) x E_(n+3), and K's algebra
+multiplication. Durable ledger: `small-parent-final-ledger` v1, report
+v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

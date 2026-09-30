@@ -1819,25 +1819,29 @@ and that datum stays open; its control reproduced the Haagerup double from a
 freshly PROVED F in seconds. Session 85 (line 1) PROVED the rank-8 parent C_rho
 of the rank-11 datum and its rank-16 dual, derived Z(C_rho) = C(Z3, q) x Sem x K
 exactly by charge projection with K entrywise equal to session 81's, and proved
-rank 8 with register 3 minimal for that bulk. Next in line 1 (session 87): the
-small-parent law across the campaign's near-groups, the Mueger split of the n =
-16 core centre into a pointed part and a rank-10 factor for the operator's
-offline comparison, session 73's rank-66 partial condensation against Z(C_rho)
-(the rank-22 remainder predicted to be Sem x K), and the multiplication of K's
-algebra 1 + (7 + 4 sqrt 3), predictions frozen before launch. Line 2 (session
-74) delivered the decoupled twisted stack at n = 9 (a rank-6 twisted-Haagerup
-string-net times a twisted Z3 gauge layer, no register), a scoped
-non-weak-integrality no-go for free-mode models, and honest coordinate-change
-verdicts at n = 4 and n = 8; session 76 (line 2) delivered the exceptional layer
-exactly (the twisted-Haagerup core's rank-12 modular data, provably different
-from the untwisted double; full commuting-projector certificates of the
-six-label-plus-qutrit stack; the Morita wall's local data). Session 78 (line 2)
-certified the ribbon operators of the six-label-plus-qutrit model, nine of 108
-wall characters, and the untwisted twin (Haagerup string-net times Z3 toric
-code, exceptional layers provably distinct). Session 79 (line 2) built the exact
-models of the three register-essential phases (Z(Z2 + 2), Z(Z3 + 3), the
-SU(3)_6/Z3 double: floors 2, 3, 2, every certificate exact, the register an
-irreducible junction) and stated the reduction criterion with its proved and
+rank 8 with register 3 minimal for that bulk. Session 87 (line 1) ran the
+small-parent census: the n = 16 factor is Ng-Rowell-Wen's quantum-group-realized
+rank-10 datum (exact match), the folded rank-22 remainder is not Sem x K, K's
+algebra object is unique but its multiplication is unbuilt, and the uniform
+low-rank law is refuted in favour of the conditional small-parent principle.
+Next in line 1 (session 89): the odd cyclic near-groups Z5 + 5 and Z7 + 7 solved
+from Evans-Gannon's Table 2 charts and PROVED, their rank-40 and rank-70 centres
+by charge projection, the odd-cyclic splitting Z(Z_n + n) = C(Z_n, q) x E_(n+3)
+with the exceptional factors' complete invariants for the operator's comparison,
+and K's algebra multiplication, predictions frozen before launch. Line 2
+(session 74) delivered the decoupled twisted stack at n = 9 (a rank-6
+twisted-Haagerup string-net times a twisted Z3 gauge layer, no register), a
+scoped non-weak-integrality no-go for free-mode models, and honest
+coordinate-change verdicts at n = 4 and n = 8; session 76 (line 2) delivered the
+exceptional layer exactly (the twisted-Haagerup core's rank-12 modular data,
+provably different from the untwisted double; full commuting-projector
+certificates of the six-label-plus-qutrit stack; the Morita wall's local data).
+Session 78 (line 2) certified the ribbon operators of the six-label-plus-qutrit
+model, nine of 108 wall characters, and the untwisted twin (Haagerup string-net
+times Z3 toric code, exceptional layers provably distinct). Session 79 (line 2)
+built the exact models of the three register-essential phases (Z(Z2 + 2), Z(Z3 +
+3), the SU(3)_6/Z3 double: floors 2, 3, 2, every certificate exact, the register
+an irreducible junction) and stated the reduction criterion with its proved and
 conjectured directions. Session 80 (line 2) found the n = 16 partner to be a
 split Z2 x Z2 crossed product of a PROVED rank-8 generalized-Haagerup core (d =
 2 + sqrt 5) whose centre has rank 40, refuting the decoupled-stack prediction:

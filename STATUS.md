@@ -746,6 +746,20 @@ Gauss sector, and the core's rank-66 centre (T-order 24, central charge 0)
 splits as Z3 times a rank-22 prime remainder matching session 73's partial
 condensation by twists, so the two n = 12 cores are different categories with
 one fusion ring and the operator's Sem x K prediction is refuted.
+Session 87 (line 1) ran the small-parent census: the n = 16 core centre splits
+exactly as the three-fermion theory times a rank-10 modular datum (dimension
+720 + 320 sqrt 5, central charge 4, T-order 10) that the operator's exact check
+identifies entrywise with Ng-Rowell-Wen's quantum-group-realized
+10^(10,168)_(4,1435), a second route to a known datum; the folded rank-22
+remainder is not Sem x K (its invertible is a boson, and the folded and cyclic
+rank-66 centres differ in twist-one counts under every Galois automorphism);
+K's condensable algebra 1 + b is the unique necessary candidate with a pointed
+rank-6 local datum of central charge 5 but its multiplication is not yet
+constructed; and the census (n = 4: rank 7 with sqrt 2; n = 8: a freshly PROVED
+parent whose centre is an anti-semion times a rank-18 factor with sqrt 6; n =
+9, 12, 12, 16 as recorded) refutes a uniform low-rank law, leaving the
+conditional principle: build the small parent, split its non-degenerate pointed
+sector, keep the centralizer.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

@@ -1823,15 +1823,19 @@ times Z3 toric code, exceptional layers provably distinct). Session 79 (line 2)
 built the exact models of the three register-essential phases (Z(Z2 + 2), Z(Z3 +
 3), the SU(3)_6/Z3 double: floors 2, 3, 2, every certificate exact, the register
 an irreducible junction) and stated the reduction criterion with its proved and
-conjectured directions. Next in line 2 (session 80): the coupled gauge-matter
-model at n = 16, the rank-32 multiplicity-free partner of Z4 x Z4 + 16 as an
-eight-label core with a Z2 x Z2 gauge field that does not decouple, its
-obstruction measured on the PROVED F, its gauged-core model and certificates,
-never the lattice ED verifier; each recorded before launch. Ending condition: a
-survivor whose novelty passes the operator's literature check and whose reach is
-measured on at least one verified category, or the user's redirection. A deck
-that returns only known or reducing cards is evidence about the closure K, not a
-reason to redraw the same cards.
+conjectured directions. Session 80 (line 2) found the n = 16 partner to be a
+split Z2 x Z2 crossed product of a PROVED rank-8 generalized-Haagerup core (d =
+2 + sqrt 5) whose centre has rank 40, refuting the decoupled-stack prediction:
+the multiplicity-16 phase is genuinely coupled (stack centre 640 against 304).
+Next in line 2 (session 82): the gauging picture on the lattice, the Z2 x Z2
+action on the 40 anyons, the 304 = 88 + 3 x 72 sector count, and the exact
+identification of the 32-label crossed-product string-net with the minimally
+coupled eight-label core plus gauge qubits under a Gauss law, never the lattice
+ED verifier; each recorded before launch. Ending condition: a survivor whose
+novelty passes the operator's literature check and whose reach is measured on at
+least one verified category, or the user's redirection. A deck that returns only
+known or reducing cards is evidence about the closure K, not a reason to redraw
+the same cards.
 
 ### P1-R — physical repository focus and usability
 

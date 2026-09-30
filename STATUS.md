@@ -665,6 +665,18 @@ C(Z2, q') factorization and dimension that Ng-Rowell-Wen's Appendix A item 6
 states for their rank-11 candidate 11^(48,634)_(3,1337) (the operator's frozen
 prediction had misread the dimension by 2); the 90 d-type primitives, S, T and
 K's rank were not reached within the 760-850 s guards.
+Session 80 (line 2) resolved the n = 16 structure: session 70's rank-32
+multiplicity-free partner is a split Z2 x Z2 crossed product of a rank-8
+generalized-Haagerup core (four invertibles, four simples of dimension 2 +
+sqrt 5, 5,783 F, independently PROVED, verification/0001) by a conjugation
+action that translates the matter labels, with a single unavoidable mixed
+block F(p_6, p_6, p_6) = -1; the core's centre has rank 40 (S in Q(sqrt 5),
+T-order 10, c = 0 mod 8, Verlinde maximum 4), so the decoupled
+core-times-Vec^omega(Z2 x Z2) stack has centre rank 640 for every omega and is
+a different phase from the rank-304 near-group bulk: unlike n = 9, the
+multiplicity-16 phase is genuinely coupled, consistent with a Z2 x Z2 gauging
+of the rank-40 layer; the core string-net's all-boundary certificates and the
+coupled 32-label model's two-face identities passed (gap 1).
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

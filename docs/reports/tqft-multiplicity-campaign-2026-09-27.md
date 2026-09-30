@@ -3948,6 +3948,76 @@ central charges F 6, K 5, P 2, Sem 1). The proposer's next test: the
 executions, then 4-8 more for the 180 primitives and S; Z5 + 5 (centre rank
 40, tube 135) as a cheaper control.
 
+## Session 80 (2026-09-30): the coupled gauge-matter model at n = 16, and the rank-40 exceptional layer
+
+Run `tqft-mult-80-20260930-175424`: 12 executions over 12 slots, exit 0,
+largest execution 820 s (`sixteen-core-primitives` v2), peak 2.38 GB. Frozen
+predictions P1-P4 are in the brief; P1 and P2 met, P3 and P4 refuted.
+
+- **T1, the core (P1 met; a new PROVED category).** Session 70's rank-32
+  multiplicity-free partner of Z4 x Z4 + 16 carries a faithful universal
+  grading by Z2 x Z2 with four eight-label components. The trivial component
+  is a rank-8 fusion category with four invertibles (Z2 x Z2) and four simples
+  x_g of dimension d = 2 + sqrt 5 obeying g x_h = x_(g+h) and
+  x_g x_h = (g + h) + sum_k x_k, the generalized-Haagerup rules for K = Z2 x Z2;
+  its 5,783-coordinate F (23 distinct literals, field Q(i, w) with
+  w^2 = 8 + 4 sqrt 5, degree 8) is independently PROVED, `verification/0001`
+  (532,842-byte subject). Its own tube data: theta/tube/centre 128/448/40,
+  438,272 pentagon identities and 6,144 unitarity entries replayed. The
+  centre has rank 40 (not the predicted 19): dimensions 1 (four), 5 + 2 sqrt 5
+  (24), 9 + 4 sqrt 5 (four), 8 + 4 sqrt 5 (eight); twists zeta_10^e with
+  multiplicities e = 0: 20, 2: 1, 3: 3, 5: 12, 7: 3, 8: 1; T-order 10; S in
+  Q(sqrt 5) (a 15-value dictionary), T in Q(zeta_5); central charge 0 mod 8;
+  Verlinde maximum 4; 40 primitive idempotents with 1,600 orthogonality
+  checks; unitarity, S^2 = (ST)^3 = C and both Gauss sums passed.
+- **T2, decoupling refuted exactly (P2 met).** The partner's ring is not a
+  product ring (p_1 x_0 = x_4 but x_0 p_1 = x_1): it is a split categorical
+  crossed product in which each nonzero grade fixes the four core
+  invertibles and translates the four matter labels x_g. The minimal mixed
+  obstruction is the single block F(p_6, p_6, p_6; p_6, p_0, p_0) = -1,
+  invariant under every normalized binary gauge; the pointed associator on
+  Z2^4 has class (-1)^(u_1(a) t_1(b) t_1(c) + u_2(a) t_2(b) t_2(c)) while the
+  grading section itself has class 0 after an explicit cochain; an explicit
+  gauge makes 26,606 of 70,920 mixed scalar blocks unit (maximum unresolved).
+  The bulk's 16 currents form Z4 x Z4 with q(a, b) = (-1)^(a^2 + ab + b^2)
+  and radical 2G: a degenerate sector, not a pointed modular double, so it
+  defines no Dijkgraaf-Witten class.
+- **T3, the phase obstruction (P3, P4 refuted).** For every one of the eight
+  classes in H^3(Z2 x Z2, U(1)) the stack core x Vec^omega(Z2 x Z2) has centre
+  rank 40 x 16 = 640, not 304 (2,048 cocycle and 512 slant-symmetry
+  equations), and the near-group inventory 16/16/120/152 is not divisible
+  by 16; an invertible Morita wall to the near-group bulk cannot exist. The
+  decoupled eight-label-plus-two-qubit stack is therefore a model of a
+  different phase, and the multiplicity-16 phase is a genuinely coupled one.
+  Core certificates PASSED: B^2 = B, Hermiticity, adjacent commutation, vertex
+  compatibility and face gap 1 by all-boundary symbolic reductions (262,144
+  boundary words), explicit 128-state two-face matrices (32,768 idempotence
+  and Hermiticity entries, 16,384 commutator entries, ranks 8, 8, 1).
+- **T4, the coupled model.** The rank-32 crossed-product string-net: 32
+  states per edge, no register, one layer, theta/tube 1,472/7,168, centre 304
+  (session 70's retained Morita evidence), largest F block 5, largest
+  hexagon block 23,136; the 2,048-state two-face identities PASSED by exact
+  matrix factorization (ranks 32, 32, 1, gap 1). Other wall cells and T5
+  (the 99 wall characters) NOT REACHED.
+
+Operator's reading (belief): dim Z(near-group) = 16 x dim Z(core) exactly
+((40 + 16 sqrt 5)^2 x 16 = 5 x 2^10 (9 + 4 sqrt 5)), so the rank-304 bulk is
+consistent with the Z2 x Z2 gauging of the rank-40 layer by the crossed
+product's conjugation action, and the counts close if the action fixes the
+four invertibles, the four 9 + 4 sqrt 5 anyons and the eight 8 + 4 sqrt 5
+anyons and pairs the 24 anyons of dimension 5 + 2 sqrt 5 (trivial sector
+16 + 16 + 24 + 32 = 88, three flux sectors of 72 = 32 + 40 each, both of
+dimension 4 dim Z(core)); that is session 82's frozen prediction. Literature
+scope: Izumi's Deligne-product Remark 12.10 (arXiv:1512.04288) is stated for
+the odd-K converse construction of his Theorem 12.9, and Evans-Gannon
+(arXiv:1006.1326) generalize their Haagerup-Izumi modular data only to
+abelian K of odd order; the even case K = Z2 x Z2 here, with its PROVED F and
+exact rank-40 modular data, is outside both, and the existence of the
+rank-8 category itself follows from Izumi's Theorem 12.5 applied to the
+Z4 x Z4 + 16 near-group (Evans-Gannon Table 2; Yu-Zhang arXiv:2412.20763).
+Durable ledgers: `sixteen-local-ledger` v1 (full S and T, local formulas) and
+`sixteen-final-bound-evidence` v1, reports v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

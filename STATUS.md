@@ -569,6 +569,26 @@ vacuum centres, the register-3 plaquette and hexagon identities pass with face
 gap 1, the twelve currents form Z2 x Z6 with a non-free action, and 108 of 180
 primitive supports are split, the rest blocked by an irreducible quartic over
 Q(zeta_48), so S and the Verlinde maximum are not reached.
+Session 70 (line 1) passed the law's n = 16 test: Z4 x Z4 + 16 (chart 15, d_R
+= 8 + 4 sqrt 5, 94,370 F) is PROVED, its unique isotropic order-4 subgroup
+gives a PROVED rank-32 MULTIPLICITY-FREE partner (387,167 F) and two order-2
+subgroups give PROVED rank-20 partners of multiplicity 4, exactly as predicted
+before computation, so the bulk (centre rank 304, theta 560, tube 1,312) has
+floor 1; the measured floors are 4 -> 1, 8 -> 2, 9 -> 1, 12 <= 3, 16 -> 1.
+Session 72 (line 2) completed the exact modular data of the rank-180 n = 12
+bulk: the quartic separator splits after one quadratic step over Q(zeta_48, v)
+into a degree-64 field, all 180 primitives are explicit (12 x 1, 12 x (1 + d),
+66 x (2 + d), 90 x d), S and T have coefficients in Q(zeta_48) and pass
+unitarity, S^2 = C, (ST)^3 = C and the Gauss sums, the Verlinde maximum over
+5,832,000 coefficients is 2 as predicted, both vacuum vectors are explicit
+(norms 13 and 16, overlap 8), and only the independent two-route match is
+missing. A literature check on 2026-09-30 (eight web agents) found the law's
+mechanism in Izumi's de-equivariantization theorem (arXiv:1512.04288, Section
+12) and the floors 3 at Z3 + 3 and 1 at Z9 + 9 as corollaries of published
+work, corrected the Z(Z9 + 9) statement to the twisted stack Z(C_sigma) x
+D^omega(Z3), and left unpublished the explicit verified F tables, the floor
+invariant with its independence from the Verlinde maximum, the exact floor 2
+at n = 8, the rank-180 modular data and the exact string-net certificates.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

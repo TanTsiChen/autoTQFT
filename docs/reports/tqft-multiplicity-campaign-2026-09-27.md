@@ -3339,6 +3339,175 @@ Both models of the n = 12 bulk now have exact sizes, vacuum tests and
 certificates on record; the modular data waits on a quartic extension.
 Durable report: `twelve-two-models-final` v1, report v0001/0001.
 
+## Session 70 (2026-09-30): the square-free law at n = 16, complete removal 16 -> 1 PROVED
+
+Run `tqft-mult-70-20260930-081909`: 14 executions over 14 slots, exit 0,
+largest execution 792 s (`sixteen-cuntz-checkpoint` v1), peak 2.11 GB; the
+owner verification of the rank-32 partner took 1,801 s.
+
+- **Predictions frozen before computation** (`sixteen-predictions` v1, report
+  v0001/0001): isotropic order-4 partner of rank 32 and multiplicity 1,
+  order-2 partners of rank 20 and multiplicity 4, floor 1. All three met.
+- **Source.** Z4 x Z4: 32 nondegenerate bicharacters, 384 labelled Gauss
+  charts, 24 automorphism-orbit charts; chart 15 gave the exact positive
+  source with bicharacter i^(2ac + ad + bc + 2bd); the remaining chart
+  classification is incomplete (software-failed solves unresolved). Z2 x Z8:
+  96 labelled charts, 12 orbits, scan only, no positive source. Parent: rank
+  17, maximal multiplicity 16, d_R = 8 + 4 sqrt 5 with d_R^2 = 16 d_R + 16,
+  94,370 F coordinates, largest block 272; the source and F field is
+  Q(i, sqrt 5, w) with w^2 = 8 + 4 sqrt 5, degree 8 (phase conductor 4, not
+  the naive 96). Exact source, unitarity and pentagon replay; verification/0001
+  PROVED (fusion-category-validity@v1, 4,394,571-byte subject).
+- **Partners.** The solved bicharacter has exactly one isotropic order-4
+  subgroup, 2G = {(0,0), (0,2), (2,0), (2,2)}; no cyclic order-4 option.
+  Through 2G: 8 right modules, rank 32, MAXIMAL MULTIPLICITY 1, 387,167 F,
+  verification/0002 PROVED (37,462,962-byte subject). Through <(0,2)> and
+  <(2,0)>: 10 modules each, rank 20, multiplicity 4, 188,667 F,
+  verification/0003 and 0004 PROVED (11,171,419 bytes each). Through
+  <(2,2)>: the exact ring only (the F table was lost to the report-size cap;
+  its count 188,667 re-enumerated from the re-derived ring). Restricted
+  cocycles and chi on H x H trivial; balanced Hom dimensions computed, not
+  assigned. Order-4 ring: 16 invertibles forming Z2^4 plus 16 simples of
+  dimension 2 + sqrt 5, every noninvertible product one invertible plus four
+  distinct noninvertibles. Order-2 rings: pointed Z4 x Z2 x Z2 plus four
+  simples of dimension 4 + 2 sqrt 5.
+- **Bulk and law.** Own tube of the parent: theta 560, tube 1,312, centre
+  rank 304 = 16 x 19 (commutator rank 256, 1,395,968 kernel checks). Floor 1:
+  the multiplicity-free partner attains the universal lower bound, no
+  twist-one enumeration needed. Measured floors: 4 -> 1, 8 -> 2, 9 -> 1,
+  12 <= 3, 16 -> 1. The proposer's refined construction criterion: isotropy,
+  trivialized cocycles and verified uniform free balanced sectors; its next
+  test: Z3 x Z6 + 18 through an order-3 subgroup (rank 27, nine modules,
+  multiplicity 2). Identity comparisons between the partners were not
+  computed.
+
+The first proved removal of a noncyclic square register: three PROVED
+partners of one PROVED multiplicity-16 category. Durable report:
+`sixteen-final-evidence` v1, report v0001/0001. The literature adjudication
+below places the mechanism of this law in Izumi's de-equivariantization
+theorem.
+
+## Session 72 (2026-09-30): the complete exact modular data of the rank-180 n = 12 bulk
+
+Run `tqft-mult-72-20260930-092115`: 12 executions over 12 slots, exit 0,
+largest execution 381 s (`twelve-central-continuation` v1), peak 0.7 GB.
+
+- **Predictions frozen** (`twelve-bulk-predictions` v1): inventory
+  12 / 12 / 66 / 90 and Verlinde maximum 2. Both met.
+- **The extension.** Session 71's separator quartic, irreducible over
+  Q(zeta_48), factors into quadratics over K_32 = Q(zeta_48, v) with
+  v^2 = 14 z^12 + 24 z^8 + 14 z^4 (z = zeta_48): its relative degree is 2,
+  not 4. The splitting field is L = K_32(s), absolute degree 64, with
+  s^2 = Delta, 12 Delta = -1 - 4z^2 + 2z^4 + 2z^6 - 2z^8 + 4z^10 + z^12 -
+  4z^14 + v(-5 + 5z^2 + 2z^4 - 6z^6 + 7z^8 - 7z^12 + 3z^14); the complete
+  quadratic-tower criterion certifies Delta a nonsquare in K_32, and all
+  four quartic roots satisfy exact substitution and factor-product
+  identities. All remaining blocks (rank-4 blocks 2, 3, 6, 7, 10, 11 and
+  rank-2 blocks 12-35) split after this single quadratic step.
+- **Inventory and checks.** With d = 6 + 4 sqrt 3 and D = 96 + 48 sqrt 3:
+  12 x 1, 12 x (1 + d), 66 x (2 + d), 90 x d (the 72 new primitives all of
+  dimension d, twist exponents mod 48 in {3, 15, 18, 27, 39, 42} x 4 and
+  {7, 10, 19, 31, 34, 43} x 8). PASSED: 180 idempotence and centrality
+  certificates, 32,400 ordered orthogonality identities, completeness,
+  dimension exhaustion D^2 = 16128 + 9216 sqrt 3, unitarity, S^2 = C and
+  (ST)^3 = C on 32,400 entries each, 180 ribbon-twist identities, both Gauss
+  sums equal to D. The closed S and T coefficients lie in Q(zeta_48), degree
+  16. Full twist histogram (exponent mod 48: count): 0: 31, 3: 4, 7: 8,
+  8: 6, 10: 8, 12: 4, 15: 4, 16: 22, 18: 4, 19: 8, 24: 17, 27: 4, 28: 8,
+  31: 8, 32: 10, 34: 8, 39: 4, 40: 10, 42: 4, 43: 8.
+- **Verlinde.** All 5,832,000 coefficients nonnegative integers (8,460 direct
+  exact sums plus current and permutation identities): 5,449,032 zeros,
+  372,672 ones, 10,296 twos; maximum 2.
+- **Vacua and currents.** L_C = a_0 + b_0 + sum_(h = 1..11) c_(0,h) (support
+  13, norm 13) and L_P = a_0 + a_3 + b_0 + b_3 + 2 c_(0,3) + sum_(h in
+  {1, 2, 4, 5}) (c_(0,h) + c_(3,h)) (support 13, norm 16), overlap 8; SL = L
+  and TL = L for both. Each order-two current fixes six c-sectors and six
+  d-sectors; the other nonidentity currents fix none. Twist-one support 31,
+  rank of S - I on it 26, kernel 5, affine dimension 4 after L_0 = 1; the
+  floor enumeration itself was not run.
+- **Unfinished.** The independent two-route match (partner tube against the
+  parent's S and T) was NOT REACHED: the final slot failed before any algebra
+  on a missing accessor, and the corrected version is retained unexecuted at
+  the 12-slot cap. Untrusted exact research certificates; no owner receipt.
+
+The n = 12 bulk joins the n = 8 bulk with complete exact modular data. Durable
+data: `twelve-ribbon-modular` v1 (modular_checkpoint: S, T, sector ordering,
+vectors) and `twelve-full-primitives` v2 (primitive recipes).
+
+## Literature adjudication (2026-09-30): what the campaign's claims add to the record
+
+At the operator's pause an eight-agent web check (four searchers, one per
+claim group, each followed by an adversarial refuter; 469 page reads of arXiv
+texts) adjudicated the campaign's claims. Verdicts, with the sources to cite:
+
+- **The square-free law's mechanism is published.** Izumi, arXiv:1512.04288,
+  Section 12 (orbifold construction I, de-equivariantization) contains it for
+  C* near-groups G + |G|: Theorem 12.5 (an isotropic subgroup H, H inside
+  H^perp, gives n/h + h simples with multiplicity n/h^2), Remark 12.6(2) (the
+  near-group is Morita equivalent to the crossed product, rank n + h^2),
+  Corollary 12.7 (Lagrangian H gives multiplicity-free Haagerup-Izumi-type
+  rules), Examples 12.12 (Z4 + 4), 12.13 ((Z3 x Z3) + 9 to the Haagerup
+  category, Ostrik's observation), 12.14 (Z9 + 9 to twisted-Haagerup rules),
+  Remark 12.10 (Z(C_rho) = Z(C_sigma) x Z(Vec^omega_K)). The closed formulas
+  and the square-free bound are unprinted one-line corollaries; for
+  noncyclic G the existence of an isotropic subgroup of the required order
+  depends on the bicharacter (session 70's Z4 x Z4 has exactly one) and is
+  not examined in print. Gannon-Schopieray-Yadav, arXiv:2609.25185
+  (21 Sep 2026) prove Z(near-group ((Z/N)^2, N^2)) = Z(HI_N) x Z(Vec_(Z/N))
+  and warn that the subgroup alone does not determine the
+  de-equivariantization.
+- **Floors and methods.** Grossman-Jordan-Snyder, arXiv:1211.6414, Remark
+  4.11: the Morita class of Z3 + 3 (the Izumi-Xu category) is a single
+  point, so floor 3 is a corollary and session 52's enumeration an
+  independent check. The necessary Lagrangian-vector conditions are
+  Lan-Wang-Wen's tunneling-matrix conditions (arXiv:1408.6514) and
+  Evans-Gannon's monomial modular invariants (arXiv:1208.1500, Section 4.4,
+  where the Z4 invariant (4.60) anticipates the rank-18 partner); the
+  norm-one Gram peeling is the Coquereaux-Isasi-Schieber modular splitting
+  method (arXiv:math-ph/0609064).
+- **Modular data and categories.** Rowell-Solomon-Zhang, arXiv:2305.09108,
+  print T and the block S of Z((Z2 x Z4) + 8) for one of the four systems,
+  with a notebook; Meng-Yu, arXiv:2608.06064 (Aug 2026), the rank-6
+  multiplicity-2 partner of (Z2 x Z4) + 8 and its Rep(Z2) condensation to
+  D x C(Z2, q) with D of rank 18; Yu-Zhang, arXiv:2412.20763, the
+  (Z4 x Z4) + 16 near-group with session 70's bicharacter (unique for it),
+  its centre of rank 304 and a Rep(Z2 x Z4) condensation to rank 10;
+  Ng-Rowell-Wen, arXiv:2308.09670, Appendix A, the rank n(n + 3) inventory
+  of Z(A + |A|) for every abelian A and a rank-180 centre for the CYCLIC
+  Z12 + 12, F x C(Z3, q); Evans-Gannon, Section 4.3, eq. (4.51), the tube
+  algebra of G + |G| itself (dimension 5n^2 + 2n: 88 at n = 4 and 423 at
+  n = 9, matching sessions 46 and 59) and Proposition 7(b) the odd-n
+  Verlinde bound 2 (verified numerically to n <= 29 by Budinski).
+- **Two corrections to earlier sections.** (1) Sessions 55 and 56 stated that
+  Z(Z9 + 9) is not a stack Z(H) x D(Z3): by Izumi's Remark 12.10 it is the
+  TWISTED stack Z(C_sigma) x D^omega(Z3) with omega nontrivial, whose
+  pointed factor is C(Z9, q), exactly the Z9 metric group measured; only the
+  untwisted stack is excluded. (2) Session 68's (Z2 x Z6) + 12 (chart 11,
+  hyperbolic-times-zeta_3 bicharacter, d = 6 + 4 sqrt 3) is Izumi's Example
+  12.18, one of the two solutions missing from Evans-Gannon's Table 2;
+  Izumi's Theorem 12.17 gives a cocycle-twisted Klein-four algebra whose
+  partner is the near-group Z3 + 6, a register drop 12 -> 6 outside the
+  isotropic law (the isotropic-Z2 partners drop to 3).
+- **Not found in print, the campaign's additions.** Explicit verified
+  F-symbols of any G + |G| with |G| >= 3 (n = 8, 9, 12, 16) or of their
+  partners (ranks 8, 12, 16, 18, 20, 32): every source stops at Cuntz data,
+  and Edie-Michell-Hill (arXiv:2609.26684) tabulate none. The register floor
+  as a named invariant and its independence from the bulk Verlinde maximum
+  (Z(Z9 + 9): maximum 2, floor 1; Z((Z2 x Z4) + 8): maximum 2, floor 2), with
+  the exact floor 2 at n = 8 (session 67's lower bound). The complete modular
+  data of Z((Z2 x Z6) + 12) (session 72) and its quartic obstruction. The
+  exact symbolic string-net certificates of the partner models (tube
+  dimensions 192, 704, 1,536 and 1,539). The gauge-junction reading of the
+  register. The multiplicity of the E9 bimodule category over SU(3)_9/Z3
+  (session 58: 6, conditional on the A2 generator); Coquereaux and
+  collaborators hold the 72-dimensional Ocneanu algebra of E9 unprinted.
+
+Consequence for the ending condition: the isotropic-subgroup law does not
+pass the novelty check as a method; what survives is data (the F tables, the
+rank-88 and rank-180 modular data, the model certificates) and framing (the
+floor). Line 1 therefore turns to targets outside Izumi's theorem, and line 2
+to the user's 2026-09-30 restatement: new, physically simple exact models.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

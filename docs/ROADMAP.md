@@ -1786,13 +1786,24 @@ the exact floor 2 of that bulk from its own centre (session 67) and both of its
 string-nets (session 66). The n = 12 test is done: Z2 x Z6 + 12 and its three
 isotropic-Z2 partners of multiplicity 3 are PROVED (session 68, floor at most 3,
 centre rank 180 measured), and the n = 8 bulk has complete exact modular data
-with Verlinde maximum 2 (session 69). Next: n = 16 (session 70, predicted
-complete removal to multiplicity 1 through an isotropic order-4 subgroup), both
-string-nets of the n = 12 bulk (session 71, line 2), then the exact floor at n =
-12 and the 18 -> 2 test, each recorded before launch. Ending condition: a
-survivor whose novelty passes the operator's literature check and whose reach is
-measured on at least one verified category, or the user's redirection. A deck
-that returns only known or reducing cards is evidence about the closure K, not a
+with Verlinde maximum 2 (session 69). The n = 16 test is done: Z4 x Z4 + 16 and
+its rank-32 multiplicity-free partner are PROVED (session 70, floor 1, centre
+rank 304), and the n = 12 bulk has complete exact modular data with Verlinde
+maximum 2 (session 72). The 2026-09-30 literature check placed the
+isotropic-subgroup law inside Izumi's de-equivariantization theorem
+(arXiv:1512.04288, Section 12), so the law is not the novel method the ending
+condition needs; the unpublished residue is the verified F tables, the floor
+invariant, the exact floor 2 at n = 8, the rank-180 modular data and the exact
+model certificates. Next, under the user's 2026-09-30 restatement: line 1
+(session 73) settles the exact floor at n = 12 from the new S and T and searches
+for new modular categories by exact condensation of the rank-180 bulk (etale
+algebras, local modules, comparison with the classified low-rank data); line 2
+(session 74) seeks new, physically simple exact models, as simple as Kitaev's
+honeycomb where the algebra allows, of the line-1 bulks and never uses the
+lattice ED verifier; each recorded before launch. Ending condition: a survivor
+whose novelty passes the operator's literature check and whose reach is measured
+on at least one verified category, or the user's redirection. A deck that
+returns only known or reducing cards is evidence about the closure K, not a
 reason to redraw the same cards.
 
 ### P1-R — physical repository focus and usability

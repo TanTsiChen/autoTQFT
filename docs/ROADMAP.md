@@ -1760,37 +1760,37 @@ session 43, done: no new principle); (2) escalation of the single open door left
 by a deck as a dedicated session (session 45: soft symmetries of non-group-
 theoretical categories); (3) line-2 completion of the highest-multiplicity exact
 model (session 44: the Z4+4 string-net, whose centre is a known Z2 gauging of
-C(Z2, q) x SU(3)_5^ad); (4) each record in the [campaign
-report](reports/tqft-multiplicity-campaign-2026-09-27.md#phase-3-2026-09-29-the-two-line-programme-resumed-on-a-new-branch)
-before the next launch; (5) after the operator's literature check showed the
-folded-island bulk to be a known stack (GSY Corollary 6.6), the register-floor
-thread: exact Lagrangian-vector enumeration on the campaign's centres (session
-52: floors 2 and 3 proved for the Z2+2 and Z3+3 bulks), the explicit
-register-lowering Morita partners of Z4+4 (session 53) and cyclic Z9+9 (session
-55), both multiplicity-free and PROVED, and the register-free string-net of the
-Z4+4 partner with the exact island doubles (session 54); then the register
-floors of the genuinely modular bulks: bulk multiplicity from fixed-point
-resolution is register-essential in three PROVED doubles (session 57) and,
-conditionally on the A2 generator, the E9 and E21 quantum subgroups raise rather
-than lower the registers of SU(3)_9/Z3 and SU(3)_21/Z3 (sessions 58 and 60,
-floors 5 and 17), while the concentration law (multiplicity non-increasing in
-rank) was refuted with its prediction on file (session 60); line 2 built the
-18-label register-free string-net of the Z9+9 partner with its vacuum-sector,
-hexagon and register-9 certificates (sessions 56 and 59) and split the
-register-9 model's own centre completely with a 27-sector two-route match
-(session 64); registers under stacking gave one strict drop (the Z3+3 mirror
-bilayer, session 61) and no ancilla absorption; the square-free law (session 63)
-produced the PROVED even near-group Z2 x Z4 + 8 and its PROVED isotropic-Z2
-partner of multiplicity 2 (session 65), the first partial register removal, with
-the exact floor 2 of that bulk from its own centre (session 67) and both of its
-string-nets (session 66). The n = 12 test is done: Z2 x Z6 + 12 and its three
-isotropic-Z2 partners of multiplicity 3 are PROVED (session 68, floor at most 3,
-centre rank 180 measured), and the n = 8 bulk has complete exact modular data
-with Verlinde maximum 2 (session 69). The n = 16 test is done: Z4 x Z4 + 16 and
-its rank-32 multiplicity-free partner are PROVED (session 70, floor 1, centre
-rank 304), and the n = 12 bulk has complete exact modular data with Verlinde
-maximum 2 (session 72). The 2026-09-30 literature check placed the
-isotropic-subgroup law inside Izumi's de-equivariantization theorem
+C(Z2, q) x SU(3)_5^ad); (4) each record in the [campaign report](reports/tqft-mu
+ltiplicity-campaign-2026-09-27.md#phase-3-2026-09-29-the-two-line-programme-resu
+med-on-a-new-branch) before the next launch; (5) after the operator's literature
+check showed the folded-island bulk to be a known stack (GSY Corollary 6.6), the
+register-floor thread: exact Lagrangian-vector enumeration on the campaign's
+centres (session 52: floors 2 and 3 proved for the Z2+2 and Z3+3 bulks), the
+explicit register-lowering Morita partners of Z4+4 (session 53) and cyclic Z9+9
+(session 55), both multiplicity-free and PROVED, and the register-free
+string-net of the Z4+4 partner with the exact island doubles (session 54); then
+the register floors of the genuinely modular bulks: bulk multiplicity from
+fixed-point resolution is register-essential in three PROVED doubles (session
+57) and, conditionally on the A2 generator, the E9 and E21 quantum subgroups
+raise rather than lower the registers of SU(3)_9/Z3 and SU(3)_21/Z3 (sessions 58
+and 60, floors 5 and 17), while the concentration law (multiplicity
+non-increasing in rank) was refuted with its prediction on file (session 60);
+line 2 built the 18-label register-free string-net of the Z9+9 partner with its
+vacuum-sector, hexagon and register-9 certificates (sessions 56 and 59) and
+split the register-9 model's own centre completely with a 27-sector two-route
+match (session 64); registers under stacking gave one strict drop (the Z3+3
+mirror bilayer, session 61) and no ancilla absorption; the square-free law
+(session 63) produced the PROVED even near-group Z2 x Z4 + 8 and its PROVED
+isotropic-Z2 partner of multiplicity 2 (session 65), the first partial register
+removal, with the exact floor 2 of that bulk from its own centre (session 67)
+and both of its string-nets (session 66). The n = 12 test is done: Z2 x Z6 + 12
+and its three isotropic-Z2 partners of multiplicity 3 are PROVED (session 68,
+floor at most 3, centre rank 180 measured), and the n = 8 bulk has complete
+exact modular data with Verlinde maximum 2 (session 69). The n = 16 test is
+done: Z4 x Z4 + 16 and its rank-32 multiplicity-free partner are PROVED (session
+70, floor 1, centre rank 304), and the n = 12 bulk has complete exact modular
+data with Verlinde maximum 2 (session 72). The 2026-09-30 literature check
+placed the isotropic-subgroup law inside Izumi's de-equivariantization theorem
 (arXiv:1512.04288, Section 12), so the law is not the novel method the ending
 condition needs; the unpublished residue is the verified F tables, the floor
 invariant, the exact floor 2 at n = 8, the rank-180 modular data and the exact
@@ -1842,15 +1842,20 @@ the multiplicity-16 phase is genuinely coupled (stack centre 640 against 304).
 Session 82 (line 2) certified the gauging picture at n = 16 (the action on the
 40 anyons, the 304 = 88 + 3 x 72 sector count, the nonsplit-extension
 fractionalization, the corrected coupling data passing on all retained F
-coordinates while the bare permutation gauging fails). Next in line 2 (session
-84): the complete gauged-SET lattice model, the full-F replay of the corrected
-gauged plaquette against the 32-label crossed-product string-net, the d-defect
-modules and flux twists of the three flux sectors, and the model's
-commuting-projector certificates, never the lattice ED verifier; each recorded
-before launch. Ending condition: a survivor whose novelty passes the operator's
-literature check and whose reach is measured on at least one verified category,
-or the user's redirection. A deck that returns only known or reducing cards is
-evidence about the closure K, not a reason to redraw the same cards.
+coordinates while the bare permutation gauging fails). Session 84 (line 2)
+completed the gauged-SET model at n = 16 (full-F replay on all 387,167
+coordinates, the flux-sector defects and the 304 twist inventory with central
+charge 0 mod 8, the explicit commuting-projector Hamiltonian with local gap 1
+and its Gauss sector unitarily the string-net). Next in line 2 (session 86): the
+n = 12 row of the construction ledger, the PROVED rank-16 partner as a Z2
+extension of an 8-label register-3 core, its coupling data, the gauged model
+with the register kept in the matter layer, the core's centre by charge
+projection against session 73's rank-66 partial condensation, never the lattice
+ED verifier; each recorded before launch. Ending condition: a survivor whose
+novelty passes the operator's literature check and whose reach is measured on at
+least one verified category, or the user's redirection. A deck that returns only
+known or reducing cards is evidence about the closure K, not a reason to redraw
+the same cards.
 
 ### P1-R — physical repository focus and usability
 

@@ -711,6 +711,18 @@ the first near-group was freshly PROVED (verification/0001) and its rank-108
 centre computed in seconds by charge projection (Q(zeta_39), Verlinde maximum
 2, the rank-12 factor exactly the untwisted Haagerup double
 12^(39,560)_(0,1276)).
+Session 84 (line 2) completed the gauged-SET lattice model of the
+multiplicity-16 phase: the corrected gauged plaquette reproduces all 387,167
+coordinates of the PROVED 32-label crossed-product F with zero discrepancies,
+the three flux sectors each carry eight fixed and four paired d-defects (40
+simples of dimension 8 + 4 sqrt 5 per sector) with the complete 304 twist
+inventory closing to central charge 0 mod 8 with Gauss sums 160 + 64 sqrt 5,
+and the explicit Hamiltonian on 8 matter labels plus two gauge qubits per edge
+(dual-lattice Gauss projector A, matter plaquette M, B = AM) passes
+idempotence, Hermiticity, [A, M] = 0, adjacent-face commutation and local gap 1
+exactly, with its Gauss sector unitarily the string-net plaquette by plaquette;
+the exact global gap is only bounded below by 1 and the full-space Hamiltonian
+equality fails by construction.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

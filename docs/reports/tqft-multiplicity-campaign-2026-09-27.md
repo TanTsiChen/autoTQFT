@@ -4214,6 +4214,75 @@ unit instead: the rank-8 de-equivariantized parent of the rank-11 datum at
 n = 12 (session 85). Durable ledger: `twin-evidence-ledger` v1, report
 v0001/0001.
 
+## Session 84 (2026-09-30): the gauged-SET lattice model at n = 16, complete
+
+Run `tqft-mult-84-20260930-200556`: 12 executions over 12 slots, exit 0,
+largest execution 273 s (`flux-twist-inventory` v2), peak 1.79 GB; exact
+arithmetic only, no lattice verifier. Frozen predictions P1-P4 are in the
+brief.
+
+- **P1 confirmed: the full-F replay.** The corrected gauged plaquette
+  (session 82's tensorators J, compositors gamma and omega) reproduces all
+  387,167 coordinates of the PROVED rank-32 crossed-product F (session 70,
+  verification/0002) across the 64 grade triples, 309,540 of them newly
+  covered, with zero discrepancies; no further cochain or change of J is
+  needed. The binding is through the authorized parent reconstruction and
+  normalization, not a byte comparison with the historical file.
+- **P2 confirmed structurally; P3 confirmed.** With d = 8 + 4 sqrt 5, each
+  nonzero flux sector carries eight G-fixed d-defects of dimension d, each
+  with four ordinary stabilizer characters, plus four exchanged pairs, giving
+  8 x 4 + 4 x 2 = 40 simples of dimension d per sector. The charge action on
+  the 288-dimensional flux corner is explicit (2,240 current-hexagon entries,
+  4,608 action compositions, 1,152 monomial unitarity checks, 288
+  projector-action traces); the cocycle triviality of the stabilizers uses
+  the stated crossed-ribbon radical argument, and the labelled polynomial
+  module packets are retained without expanding individual representation
+  matrices. The complete 304 inventory: neutral 16 a + 16 b + 24 c + 32 d
+  = 88 (a and b twists 1 x 4, -1 x 12; c twists 1 x 18, -1 x 6; neutral d
+  exponents mod 40: 8 x 4, 12 x 12, 28 x 12, 32 x 4); each nonzero flux
+  32 c + 40 d = 72 (each fourth root eight times on c; d exponents 3, 7, 13,
+  17, 23, 27, 33, 37 four times each and 5, 15, 25, 35 twice each). All
+  orders divide 40, the fourth-root closure holds, both exact Gauss sums
+  equal 160 + 64 sqrt 5, and the normalized Gauss phase is 1: central charge
+  0 mod 8, as a Drinfeld centre requires.
+- **P4 confirmed in its local and sector form, refuted in its literal
+  form.** The explicit model on 8 matter labels plus two gauge qubits per
+  edge, H = sum_v (1 - Q_v) + sum_p [(1 - A_p) + (1 - M_p)] with
+  A_p = (1/4) sum_g L_(0, g) (the Gauss projector of the dual vertex, not
+  an additional term), M_p = (40 + 16 sqrt 5)^-1 sum_a d_a L_(a, 0) and
+  B_p = A_p M_p = (160 + 64 sqrt 5)^-1 sum d_a L_(a, g): A^2 = A, M^2 = M,
+  B^2 = B, B = AM, Hermiticity (393,216 unitarity entries with the six
+  negative pointed self-duality phases kept) and [A, M] = 0 PASSED;
+  adjacent-face commutation and Gauss compatibility PASSED by the symbolic
+  arbitrary-boundary reductions; the explicit unit-exterior patches give
+  face ranks 8, 4, 1 on 32 states (one-violation rank 10) and two-face ranks
+  32, 32, 1 on 2,048 states (one-violation rank 62), local gap 1. The
+  plaquette circuit is a genuine unitary (32 edge images and 2,048 vertex
+  phases), and on the Gauss sector A_p = 1 the split Hamiltonian equals the
+  32-label string-net Hamiltonian plaquette by plaquette. Off that sector
+  the equality is FALSE (H_split - (1 - AM) = (1 - A)(1 - M), rank 21 on a
+  face), and the exact global gap is only bounded below by 1.
+- **The construction ledger (T4).** n = 4: 4 matter labels, Z2, register 1,
+  the historical coupled model; n = 8: coupling unresolved, register 2;
+  n = 9: 6 labels, Z3, register 1, the decoupled twisted stack; n = 12:
+  coupling unresolved, register 3; n = 16: 8 labels, Z2 x Z2, register 1,
+  the coupled model with these certificates. The principle stands as
+  stated: gauge a coherent exceptional matter layer; decoupling requires an
+  actual product cochain. The proposer's next cost estimate for n = 12 is
+  6-12 bounded checkpoints. T5 (the 99 wall characters at n = 9) NOT
+  REACHED. The proposer's assessment: the concrete coupling, the resolved
+  flux packets and the register-free circuit are the advance; literature
+  novelty, minimality and a honeycomb-like free-mode mechanism are not
+  established.
+
+Operator's reading: line 2's multiplicity-16 model is complete as a
+commuting-projector Hamiltonian with exact certificates, and the correct
+statement of P4 is the sector one (the model's gauge-invariant sector is the
+string-net; the full space is larger by construction). Next line-2 unit
+(session 86): the n = 12 row, where the register 3 is essential (session 73's
+floor), so the gauged-SET picture must keep the register inside the matter
+layer. Durable ledger: `gauged-model-certificates` v1, report v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

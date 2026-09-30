@@ -209,7 +209,9 @@ selected execution inputs once per receiving run. Missing explanatory notes
 do not block execution. Execute under the current grant and independently
 validate every category output. There is no qualification certificate, source digest comparison or
 historical-proof reopening prerequisite. Prior outcomes remain feedback;
-explicit withdrawal blocks reuse. Generated code never becomes a tool,
+selected original reports may be used as method or exact-witness inputs, without
+executing their producer or inheriting a scientific verdict.
+Explicit withdrawal blocks reuse. Generated code never becomes a tool,
 program or constructor.
 
 ## 9. Firewall and budgets (native)

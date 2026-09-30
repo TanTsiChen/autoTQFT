@@ -1094,10 +1094,10 @@ function _validate_proved_parent_pair(
     end
     ordering == sort(ordering) ||
         _parent_pair_error("proved-parent pair members are not canonical")
-    length(unique(first.(ordering))) == 2 ||
-        _parent_pair_error("proved-parent pair repeats a subject")
-    length(unique(last.(ordering))) == 2 ||
-        _parent_pair_error("proved-parent pair repeats a receipt")
+    if (length(unique(first.(ordering))) != 2 ||
+            length(unique(last.(ordering))) != 2) && members[1] != members[2]
+        _parent_pair_error("repeated pair endpoints must name the same complete parent proof")
+    end
     expected_subjects = sort([
         (filesize(path), _file_sha256(path))
         for path in (candidate_path, reference_path)])

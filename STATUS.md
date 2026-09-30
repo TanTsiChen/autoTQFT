@@ -19,11 +19,11 @@ remain baseline evidence, not acceptance of the expanded matrix release or M4.
 | Capability | Current evidence and limit |
 | --- | --- |
 | Complete matrix verification | Shared exact owners support complete N/F and N/F/R with genuine multiplicities, including rank 11/max-multiplicity 9 affine, rank 14/max-2 D(A4), rank 18/max-17 near-group N/F and selected rank 21/max-2 quotient N/F/R. Supplied complete data are verified, not solved again; arbitrary N completion remains open. |
-| Agent method research | Confined Python/Julia, complete scalar/matrix outputs, retained mathematical inputs, typed failure feedback, explicit revision and fresh verification use the same owners. A [group-induced D(A4) symmetry study](docs/reports/method-development-loop-2026-09-17.md#explicit-group-induced-braided-symmetry--2026-09-29) constructs a full original-gauge autoequivalence with all 497 fusion-space maps; its [coherent C2-action follow-through](docs/reports/method-development-loop-2026-09-17.md#coherent-c2-action-in-original-da4-coordinates--2026-09-29) supplies exact naturality/group-coherence data and discriminating negatives through existing report/reuse tools, without a new trusted action verifier. These and the fixed-N/F braiding/generated affine studies are known-case capabilities, not general completion, complete symmetry classification or demonstrated model advantage. [Fixed input/feedback/comparison changes](docs/reports/fullchain-theory-receiving-2026-09-29.md) are independently received at the stated implementation scope; later owner changes remain separate. |
+| Agent method research | Confined Python/Julia, complete scalar/matrix outputs, retained mathematical inputs, typed failure feedback, explicit revision and fresh verification use the same owners. Original-gauge D(A4) studies supply complete 497-channel [group-induced](docs/reports/method-development-loop-2026-09-17.md#explicit-group-induced-braided-symmetry--2026-09-29) and [cocycle-induced](docs/reports/method-development-loop-2026-09-17.md#cocycle-induced-braided-symmetry-in-original-da4-coordinates--2026-09-29) braided witnesses; the latter lies outside every group-automorphism-induced object action. [Original-proof self-map checking](docs/reports/method-development-loop-2026-09-17.md#original-proof-tensor-autoequivalences--2026-09-29) now uses that existing full C7 witness path without a relabelled category or fresh parent proof; a bad map is not accepted by self-equality. The separate [coherent C2-action follow-through](docs/reports/method-development-loop-2026-09-17.md#coherent-c2-action-in-original-da4-coordinates--2026-09-29) qualifies the former action only, through existing report/reuse tools. These and the fixed-N/F braiding/generated affine studies are known-case capabilities, not general completion, complete symmetry classification or demonstrated model advantage. [Fixed input/feedback/comparison changes](docs/reports/fullchain-theory-receiving-2026-09-29.md) are independently received at their recorded scope; [original-report/self-map receiving](docs/reports/theory-original-report-receiving-2026-09-29.md) now passes its complete native and boundary controls. |
 | Mathematical reductions | Complete splitting/tree proofs and the finite-abelian near-group source theorem check their full sufficient premises and exact F binding. Checked coefficient coordinates preserve faithful embeddings. They do not authorize missing data, unchecked equations or inherited validity. [Full costs and qualifications](#measured-scientific-consumer-costs) remain workload-specific. |
 | Selected construction and algebra research | Original-parent A4-in-S4 quotient gauging covers cyclic powers zero and one, each complete rank 21/max-2 N/F/R. Supplied affine local-module data yield complete rank 7/max-3 N/F/R from the original generated rank 11/max-9 parent. A [noninvertible electric algebra in the two rank-14/max-2 A4 parents](docs/reports/theory-search-campaign-review-2026-09-22.md#noninvertible-electric-algebra-and-twisted-descendants--2026-09-28) yields complete rank-9 children with fusion group C9 and proved braided distinction, using the unchanged experimental method. These [construction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#nonzero-public-operation-qualification) and [local-module](docs/reports/theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category) cases do not establish general gauging/condensation or novelty. Orbifold remains unsupported; extension has only its selected pointed stratum. |
 | Scoped identity | SP2 covers its scalar domain; matrix pairs and selected finite partitions have their own proof domains. [Cross-run comparison](docs/reports/method-development-loop-2026-09-17.md#original-proof-matrix-comparison-across-research-runs--2026-09-29) reads original complete receipt dependencies without re-proposing, re-verifying or copying parents; it does not widen a method's selected partition. Exact self-braiding traces distinguish the two quotient outputs and, separately, the [cyclic-twisted A4 powers 1/2](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#selected-cyclic-twisted-a4-braided-distinction--2026-09-28) as braided categories, not as fusion categories or new discoveries. Selected noncyclic near-group proofs form two classes; global identity can remain uncomputed. Complete positive categories remain usable without a novelty claim. |
-| Campaign assimilation | The [Agentic Theory Research Campaign (2026-09)](#agentic-theory-research-campaign-2026-09) has a disposition for every delivered session/version. All 15 S16 rank-22 subjects have complete validity and eight braided classes within that finite set; literature identity and novelty remain unresolved. Adopted mathematics and repaired matrix interfaces are distinguished from the original contribution. |
+| Campaign assimilation | The [Agentic Theory Research Campaign (2026-09)](#agentic-theory-research-campaign-2026-09) has a disposition for every delivered session/version. All 15 S16 rank-22 subjects have complete validity, checked positive fusion-space metrics and eight braided classes within that finite set; individual literature identity and novelty remain unresolved. Adopted mathematics and repaired matrix interfaces are distinguished from the original contribution. |
 | Partial nonintegral research | The [Haagerup tensor study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#branched-induced-associator) has exact finite algebra/action/selected-associator results, not complete induced F/R or source coherence. Binary tensor maps and original-gauge target binding remain missing. The proved non-real reference is not unitarizable; the original numerical-source embedding fails the same necessary condition. The separate constructor embedding passing that condition proves neither coherence nor unitarity. Optional continuation is not a new release gate. |
 | Unitarity and ribbon research | The retained nonintegral A2 level-5 neutral parent, rank 7/max-2, has a [complete positive metric in its original F/R gauge](docs/reports/theory-search-campaign-review-2026-09-22.md#complete-positive-metric-for-the-nonintegral-a2-parent--2026-09-28). Its [exact ribbon and nondegeneracy study](docs/reports/theory-search-campaign-review-2026-09-22.md#original-a2-ribbon-and-nondegeneracy--2026-09-28) joins that metric with the original complete proof: positive ribbon dimensions, trivial transparent sector and exact modular data with 343 Verlinde checks. A [consistently Galois-conjugated complete N/F/R presentation](docs/reports/theory-search-campaign-review-2026-09-22.md#galois-transport-versus-unitarizability--2026-09-29) is separately verified and proved not unitarizable by its intrinsic/FP dimension mismatch. The [original model-generated affine rank-11/max-9 presentation](docs/reports/theory-search-campaign-review-2026-09-22.md#original-affine-projection-metric--2026-09-29) also has a complete positive metric: all 1,641 F and 131 R blocks pass, although the identity-metric guess fails. Its braiding is symmetric and degenerate, not UMTC. These are scoped research results, not novelty, a general unitarization algorithm or public physical-profile promotion. The optional lightweight matrix query does not cover the Galois parent's coefficient fields; actual complete-category/task/worker reads still pass. |
 | Whole-repository closeout | [P1-R](#repository-contraction-and-scientific-evidence) still lacks a sufficient owner-coordinated refactoring plan for research usability, maintainability and extensibility; later receiving, all-active documentation reconciliation and retained scoped obligations remain open. Completed local cuts, tests and audits do not close these duties. |
@@ -36,6 +36,15 @@ scope. This scoped consistency review is complete locally, not the wider
 scientific/consumer-semantic review, receiver acceptance or release readiness.
 Closed R4/model controls and optional-case subproblems are not a restart queue;
 the [roadmap](docs/ROADMAP.md#sustained-execution-and-self-review) owns next work.
+The original rank-7/max-2 A2 [support study](docs/reports/method-development-loop-2026-09-17.md#original-a2-zero-support-obstruction--2026-09-29)
+now excludes every invertible diagonal tensorator for the selected conjugation
+in that stored basis, not general matrix symmetries. This finite research
+question is closed without adding a solver or a first-release obligation.
+The [original-report input chain](docs/reports/method-development-loop-2026-09-17.md#original-reports-as-research-inputs--2026-09-29)
+now connects authorized prior reports directly to confined methods and exact
+matrix witness checking through one reader. The actual D(A4) consumer preserves
+all 497 channel blocks and distinguishes a valid witness from an invertible
+but wrong one, without rebuilding the parent or treating a report as proof.
 
 ## Current code state
 
@@ -44,8 +53,12 @@ Full-chain independently receives fixed theory source **`53b17679`** on the
 local `receive/theory-research-core-20260929` branch, including the declared
 `2263c376` delivery and `df0eb29d`/`6dd38bbc`/`780c1fce` corrections. The
 [receiving report](docs/reports/fullchain-theory-receiving-2026-09-29.md) records the actual public,
-native, original-proof and DSH consumers. This is local receiving, not remote
-publication, a main merge or whole M3/P1-R qualification.
+native, original-proof and DSH consumers. The core and history receiving batches are published as separate PRs #100
+and #101; no main merge or whole M3/P1-R qualification is implied. The
+[scalar-action batch](docs/reports/theory-scalar-action-receiving-2026-09-29.md)
+and [original-report/self-map batch](docs/reports/theory-original-report-receiving-2026-09-29.md)
+complete the fixed delivery receiving through `44947e85` at their own qualified
+heads. Later theory-owner increments remain separate.
 The [theory receiving review](docs/reports/theory-incremental-receiving-2026-09-24.md#theory-receives-main-98--2026-09-29)
 combines it with `10d7c410` without changing category predicates or taking over
 numerical implementation. All 111 selected Python controls and three actual
@@ -55,14 +68,17 @@ mathematics. This is scoped baseline receiving, not full G0/G1, a fresh model
 study, numerical requalification or reverse acceptance of the fixed theory
 delivery. The shared navigation-metadata defect below remains open.
 
-The subsequent [current-source integration qualification](docs/reports/theory-incremental-receiving-2026-09-24.md#current-source-integration-qualification--2026-09-29)
-passes ordinary **G0/G1 on `53b17679`** in **797.20 s**, maximum RSS
-**3,023,781,888 bytes**, zero swaps. This joins that baseline with the later
-causal-failure repair. Current-source readers also preserve the newly reported
-main-#98 episode, three check reports and five lattice archives before and
-after temporary-source retirement. That pointed control does not qualify high
-multiplicity or reverse acceptance of the later theory delivery. No full
-research campaign or M3 readiness is inferred from the gate.
+The latest [current-candidate qualification](docs/reports/theory-incremental-receiving-2026-09-24.md#current-candidate-closeout--2026-09-29)
+passes ordinary **G0/G1 on `667a9f62`** in **976.27 s**, maximum RSS
+**3,037,741,056 bytes**, zero swaps. It covers the combined implementation,
+including later history/report/self-map and scalar-action changes. The separate
+runtime-skill correction aligns agent guidance with the existing tools; twenty
+method boundary and fifteen DSH profile/mount controls pass. Original D(A4)
+report/comparison data and the published main-#98 episode, three check reports
+and five lattice archives reopen before and after temporary-source retirement,
+with writes and backend execution refused. These are integration/access
+controls, not fresh mathematical proof, model advantage, reverse acceptance of
+the theory delivery or M3 readiness.
 
 Previously, theory received main `5013dbf9` locally at **`14554e29`**.
 The [receiving record](docs/reports/theory-incremental-receiving-2026-09-24.md#theory-receives-main-99--2026-09-28)
@@ -193,6 +209,10 @@ retains rank-15/16 results, all six S13 presentations, specific refutations and
 the Witt partition, not only S16. All fifteen S16 presentations have complete
 validity; seven gauge witnesses and an exact twist lower bound prove
 [eight braided classes in that set](docs/reports/theory-search-campaign-review-2026-09-22.md#s16-finite-braided-partition).
+The [original-gauge metric study](docs/reports/theory-search-campaign-review-2026-09-22.md#original-s16-splitting-metrics--2026-09-29)
+also checks compatible positive metrics against every F/R block of all fifteen
+presentations. This is subsequent rank-22/multiplicity-one research, not a new
+multiplicity qualification or an explicit ribbon/physical-profile promotion.
 Known even-metaplectic family membership does not settle individual literature
 identity, wider coverage or novelty. The 213 Boolean census verdicts are not
 adopted. Reopened receipts are not fresh proofs.
@@ -205,8 +225,8 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **451 executable sources /215,421 lines**, including
-tests, against **300 /120,000**. The outstanding **151-file /95,421-line** gap has no
+The current census is **451 executable sources /215,605 lines**, including
+tests, against **300 /120,000**. The outstanding **151-file /95,605-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;
@@ -396,6 +416,8 @@ The oversized shared `member_keys` response is
 reproduced on both main and this receiving source and remains full-chain-owned
 work. Publication, broader physical consumers and whole P1-A/P1-R closeout
 remain open. A local receiving or gate pass does not close those claims.
+
+The [theory review of the common-coverage draft](docs/reports/common-test-selection-2026-09-28.md#theory-semantic-review-of-the-coverage-proposal) finds its principles aligned with the implemented selection; its older whole-module baseline is not another pending gate redesign. Independent matrix equations, coherence-sensitive negatives, equivalence and completeness remain distinct coverage.
 
 Non-self-dual pointed physical interpretation is already received at its
 separate scope, not pending generic matrix qualification. Other sessions own

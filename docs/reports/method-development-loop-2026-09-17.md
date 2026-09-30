@@ -2740,3 +2740,370 @@ file; the test-inclusive census is 451 /215,440. The gain is one consistent,
 usable read path, not source-count contraction or completion of the joint
 P1-R structure/scale plan. Receive the code and paging instructions together;
 the earlier fixed receiving cutoff is not silently enlarged.
+
+## Cocycle-induced braided symmetry in original D(A4) coordinates — 2026-09-29
+
+**Question and outcome.** Can the existing method/report/verification chain
+construct a braided symmetry beyond group-automorphism pullbacks, on the
+original complete rank-14/max-multiplicity-2 D(A4)? Yes: an untrusted Python
+method produces a full witness with **497 fusion-channel maps**, including
+all **23 two-dimensional channels** and units. The existing exact C7 owner
+accepts it against the original **62,317 F /539 R coordinates**. No production
+source, trusted mathematical predicate, schema or research framework is added.
+
+The construction uses a sign-valued normalized two-cocycle obtained from
+explicit lifts of A4 to SL(2,3). The literature motivation is the center
+transport of a tensorator in [Davydov, Section 2.4, pp. 7–9](https://arxiv.org/pdf/1312.7466v3)
+(`scientific-ref:Davydov_center_tensorator_transport@arxiv_1312_7466v3`).
+[Nikshych–Riepel, Section 8.3](https://arxiv.org/pdf/1309.5026v1) supplies the
+known A4 classification context
+(`scientific-ref:Nikshych_Riepel_A4_symmetry_context@arxiv_1309_5026v1`), not
+authority for the computed witness. This is a newly executable known-case
+construction in the repository, **not a new category or mathematical novelty**.
+
+For an input grade x, the local convention transports the action by
+`rho'(g)|x = beta(g,x) / beta(g*x*g^-1,g) * rho(g)|x`. Exact graded intertwiners
+and the tensorator then transport every original binary splitting basis;
+the existing matrix witness checker sees complete F/R, not character data
+or a family name. The result fixes all electric simple objects and swaps
+`3:0 <-> 3:1` and `3:2 <-> 3:3`. Its object permutation is involutive; a
+coherent C2 action for this new witness is **not** claimed.
+
+Three confined method experiments exercise the actual Worker interface:
+
+- A malformed cochain yields `implementation_failure`, with no candidate
+  or negative category proof.
+- The full valid report yields `EQUIVALENT` through C7 in **25.150 s**.
+- Scaling selected multiplicity-two witness blocks by two preserves their
+  invertibility but breaks an F equation. C7 returns `unresolved` with
+  `WITNESS_REPLAY_FAILED` and the specific failed equation. This rejects
+  the supplied witness, not the category or the existence of another witness.
+  The comparison takes **20.389 s**.
+
+Method times are **0.996 /1.138 /1.132 s**; the whole qualification process
+takes **53.77 s**, maximum RSS **2,211,610,624 bytes**, zero swaps. These are
+complete-path observations, not a speedup benchmark. Feedback still labels
+reports untrusted; the worker creates no new category or validation record.
+
+An independent finite-integer driver checks all **144 cochain values**, 24
+unit conditions, and all **1,728 equations each** for the two-cocycle, action
+law and tensorator equivariance. An asymmetric commuting pair proves this
+cochain is not a coboundary. Substituting the commuting-pair shortcut
+`beta(g,x)/beta(x,g)` into the full noncommuting action instead fails **672**
+action equations. This is a local convention/adaptation check, not an
+external-paper error claim or independent reproof of the entire category.
+
+A second finite check tries all **144 images of a verified generating pair**,
+obtains all **24 group automorphisms**, and checks their complete multiplication
+tables. Original exact graded traces give only **two group-induced object
+permutations**; neither is the new permutation. A concrete trace mismatch
+is retained for every automorphism. This exclusion takes **1.42 s** and
+**151,633,920-byte RSS**, with zero swaps. It does not enumerate all braided
+autoequivalences or construct their coherence data.
+
+The original complete source and relabelled-target proofs are reopened, not
+recomputed or copied. A separate read-only join checks that the source is
+exactly the retained parent and that every target N/F/R value is its stated
+relabeling. Final positive-pair and nonterminal-diagnostic reads run with
+subprocess creation refused. An initial post-cleanup probe omitted the retained
+roots and then selected the positive-proof reader for a failed witness; both
+were correctly refused. The corrected probe uses the existing authorized
+roots and failure view, without changing production readers or proof rules.
+All **74 original files** remain byte-identical. The ordinary finite report,
+typed-failure and pair-evidence paths suffice; experimental checks cannot
+approve themselves or relax acceptance.
+
+Conclude this finite question. Its gain over another scalar micro-optimization
+or repeated finite partition is an executable cohomological construction on
+genuine multiplicities through existing tools. It does not make full D(A4)
+symmetry classification, gauging this action, larger parameters or another
+model trial the next release prerequisite. The current source census remains
+**451 /215,421**, and the source-backed joint P1-R gaps remain open. There is
+no new receiving commit: full-chain is reviewing numerical increments, so
+the answered coordination question does not block independent theory work.
+The fixed theory receiving cutoff remains unchanged.
+
+Evidence and experiment source are under `WORK/theory-cocycle-symmetry.jyum3NMn`:
+`summary.json`, `cocycle-check.json`, `automorphism-check.json`,
+`evidence-join.json`, `closeout-read.json`, the registered method, controls and
+complete C7 records. After terminal and open-file checks, the owned **93 MiB**
+expanded source, empty temporary directory and passive observer were removed;
+**432 KiB** remains. The final read passes after that cleanup. Scientific
+reference validation (**77 dependencies**), **20 privacy controls**, scoped
+privacy, task-ledger and diff checks pass; the new local report links were
+reviewed against their actual targets.
+
+The production source is recoverable from `fbe5d855`; the original proofs
+remain at their existing locations. No remote publication, full G0/G1,
+independent receiving, whole P1-A/P1-R or M3 completion is claimed.
+
+## Original-proof tensor autoequivalences — 2026-09-29
+
+### Scientific selection and finite result
+
+After the original S16 metric unit, the next selected question was whether
+object conjugation `(a,b) -> (b,a)` on the complete nonintegral A2 level-5
+triality-neutral parent has an explicit tensorator in its stored gauge.
+This rank-7/max-2 input uses genuine multiplicity and categorical data alone,
+unlike the earlier group/module-derived witnesses. It was selected over
+another S16 follow-through or a new optional unitarity interface. The finite
+first ansatz was a diagonal sign on every fusion-space basis vector, with
+canonical units; no general existence or classification claim was assumed.
+
+The existing confined Julia method receives the original proved parent through
+`input_files`, without re-completion or re-verification. Its exact coefficient
+comparison and GF(2) constraints return `research_report`, not a candidate or
+verification. The ansatz fails after 197 nonzero F constraints and 13 unit
+constraints, in **21.254 s**, sampled peak RSS **731,807,744 bytes**. The complete
+method driver takes **22.51 s**, maximum RSS **732,250,112 bytes**, zero swaps.
+
+The precise obstruction is the F coordinate
+`0,3|0,3|1,1|2,2|2,2|0,3|1|1|1|1` and its object-conjugate coordinate
+`3,0|3,0|1,1|2,2|2,2|3,0|1|1|1|1`.
+Their original exact literals are respectively roots of
+
+```text
+p(x) = 7x^4 - 6x^2 + 1
+q(x) = 14x^4 - 16x^2 + 1.
+```
+
+An independent rational-polynomial check, without the method's QQBar root
+arithmetic, verifies the Bezout identity
+
+```text
+((78 - 56x^2)/47) p(x) + ((28x^2 - 31)/47) q(x) = 1.
+```
+
+Both polynomials are even. Their selected roots therefore cannot agree up to
+sign, as the diagonal-sign F equation would require. An equal-polynomial
+control does not produce this obstruction. This excludes **only that ansatz
+in the original gauge**, not a general tensorator, a coherent action or the
+already-proved category. Arbitrary diagonal scalars and matrix-valued maps are
+not classified. Broader A2 solving was not selected automatically.
+
+### Concrete tool gap and shared responsibility
+
+The study exposed a more immediate research-tool gap: the public
+`compare_matrix` entry refused a supplied witness when both endpoints were the
+same complete presentation. The existing native full-gauge checker already
+supports this mathematics. Prior symmetry studies worked around the interface
+by validating a separately relabelled presentation. That is unnecessary when
+the scientific question is a specified autoequivalence of one original parent.
+
+The original D(A4) cocycle-induced witness reproduces the refusal on source
+`045e0619`: `unresolved`, stage `parents`, before any native witness check.
+The scoped repair follows the existing whole chain:
+
+- The worker selects the same original proof twice and supplies the complete
+  object map and all invertible channel maps. One original parent enters the
+  supplied-parent collection; the pair has that same checked proof in both
+  endpoint roles. Conflicting proofs or incomplete parents are not collapsed.
+- Python and native pair intake permit identical endpoints only when their
+  complete subject/receipt bindings agree. No new category, proof format,
+  special-purpose verifier or current-code lock is introduced.
+- A supplied witness always traverses full C7 equations and serialized replay,
+  even when the object is equal to itself. Failure remains unresolved and
+  does not trigger gauge search, acceptance or categorical distinctness.
+- Without a supplied witness, identical complete subjects retain their
+  algebra-free equality result. Original evidence reading stays read-only.
+- Selected partitions check self-map evidence, but a positive self-map adds
+  no comparison edge or distinct class. Duplicate records and self-distinctness
+  remain errors. The lower-level NF-only partition keeps its existing profile;
+  the public worker's explicit NF/NFR partition semantics are unchanged.
+
+The distinct-parent supplied-family contract remains unchanged. Callers wanting
+an autoequivalence select **one original proof twice**; this is not a facility
+for silently replacing two unequal proof histories of an identical subject.
+
+### Actual consumer qualification
+
+The retained D(A4) rank-14/max-2 parent and the existing nontrivial cohomological
+object action provide an actual matrix consumer. After removing only the old
+target-label prefix from the proposed witness, the public same-proof call
+passes complete C7 and certificate replay in **24.144 s**. It checks all **497
+channel maps**, including **23 two-dimensional channels**, against the original
+F/R. A wrong but invertible control remains `unresolved` in **19.742 s**, with
+`WITNESS_REPLAY_FAILED` and the failed F equation
+`(0:3,0:3,0:3;0:3)`. Neither comparison constructs a candidate, copies the parent
+archive or runs C4 again.
+
+The first qualification driver then incorrectly passed this NFR parent into
+the deliberately NF-only lower-level partition API. Its refusal was correct.
+That failed driver log is retained; the test was corrected, not the profile
+boundary. Both already-completed C7 results were reopened rather than rerun.
+Recorded self-map and historical A2-method reads pass with process launches
+and current-source snapshot construction refused; **26 original proof/run
+files** remain unchanged. The witness-free equality control also passes
+without a backend call.
+
+The **22 focused interface/partition tests**, three pair/parent/replay contract
+groups, lifecycle check, **77 scientific-reference dependencies** and **20
+privacy controls** pass. The existing complete native NF/NFR worker regression
+also passes: both scientific profiles, ordinary equivalent/distinct pairs,
+wrong and accepted self-maps, timeout/operational controls, generated-report
+witnesses, selected partitions and cross-program/original-proof consumers.
+It takes **647.241 s** inside the test (**648.30 s** whole command), maximum
+RSS **2,382,479,360 bytes**, zero swaps. The six changed executable source/test
+files match the frozen qualified snapshot exactly. No full release gate or
+downstream acceptance is claimed.
+
+Evidence resides at `WORK/theory-a2-conjugation.sYzASAZr`: original method
+report, independent `ansatz-obstruction.json`, before/after same-proof C7
+records, source increment over `045e0619`, and qualification logs. The scientific
+ansatz result is not a new-category or symmetry-nonexistence result. The
+interface repair makes already-supported exact mathematics usable without
+duplicating parent categories; it is not a universal symmetry solver or
+whole P1-A/P1-R closeout.
+
+After terminal, process and open-file checks, the owned **93 MiB** source
+expansion, empty temporary directory and passive observer are removed.
+**932 KiB** remains. The original self-map and historical-method reads pass
+again after cleanup with backend launches and current-source snapshots
+forbidden; the same 26 files remain unchanged. Actual source is recoverable
+from the baseline and retained exact increment, now included in this delivery's
+Git history. No scientific parent or completed proof is removed. The physical
+census is **451 executable files /215,461 lines**: unchanged file count and
+40 additional lines, mostly regression controls. This work simplifies the
+research path; it does not claim whole-repository size or receiving closure.
+
+## Original A2 zero-support obstruction — 2026-09-29
+
+On `73b0191e`, the finite question is whether the original rank-7/max-2 A2
+parent admits **any invertible diagonal channel tensorator** for the object
+map `(a,b) -> (b,a)`. This is broader than the earlier signed-diagonal ansatz,
+not arbitrary matrix symmetry or a new release requirement. It was selected
+against adding an optional unitarity interface or starting a generic matrix
+solve. A cheap support check ends the question before either solver is needed.
+
+For a diagonal channel gauge, both induced path gauges are diagonal, so every
+F entry is multiplied by a nonzero scalar. Zero support must therefore agree
+after the specified object pullback. This follows directly from the matrix
+gauge action in [Hagge--Titsworth, Definition 3.1, equation (14)](https://arxiv.org/pdf/1509.03275v1)
+(`scientific-ref:Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1`)
+and the repository's `GaugeClasses.verify_matrix_parent_gauge_witness`
+convention. No multiplicity-free classification theorem is applied to this
+multiplicity-bearing category. General GL transformations can change support.
+
+The existing confined Julia method/report owner scans every **9,360 F and
+148 R coordinate** using exact algebraic zero decisions. It finds **544 F
+support mismatches**, no R mismatch. One sufficient obstruction is:
+
+```text
+target: 0,3|0,3|1,1|2,2|2,2|1,1|1|2|1|1
+source: 3,0|3,0|1,1|2,2|2,2|1,1|1|2|1|1
+target value: root 1 of 14 x^4 + 4 x^2 - 1
+source value: 0
+```
+
+The polynomial's constant term is -1, so none of its roots is zero; no
+floating-point identification or root-order guess is needed for this
+obstruction. An independent Python rational/integer-polynomial scan agrees on
+the entire F/R denominator. A symbolic 4-by-4 Kronecker calculation checks the
+diagonal specialization, and a non-diagonal invertible matrix control confirms
+why the same support argument cannot exclude general GL maps.
+
+The identity-object-map control has no support mismatch and is reported only
+as `not_excluded_by_support`, not as a newly proved symmetry. A non-unit-fixing
+input produces `implementation_failure`, no candidate or category refutation.
+Tampering with the independent certificate or asserting an obstruction for the
+identity control is refused. The ordinary feedback and an authorized later
+worker read retain both reports as **untrusted research**, with complete
+accounting of two reports and one failed input. They create no category,
+validation, C7 distinctness record, schema or production module.
+
+The three method calls take **20.744 /23.247 /22.566 s**; the complete process
+takes **67.77 s**, maximum RSS **708,460,544 bytes**, zero swaps. This is a
+finite necessary-condition cost, not a measured speedup over a full solver.
+All **29 original proof files** and **20 original method-history files** remain
+unchanged in their respective reads; history reading launches no backend or
+current-source snapshot. No new source checkout or parent copy is retained.
+The compact method, logs and independent certificate are in
+`WORK/theory-a2-support.PWjkCNBQ` (`summary.json`, `independent-check.json`,
+`read.json` and their source drivers), with no remaining process.
+
+Conclude this ansatz. Non-diagonal monomial or dense tensorators remain
+unresolved; the category, general symmetry existence, classification and
+novelty are not refuted. Do not automatically turn those open alternatives
+into the next unit. Trusted production code and the 451-file/215,461-line
+census are unchanged; this scientific result is not P1-R contraction, a new
+receiver requirement or whole P1-A/P1-R closeout. The fixed receiving cutoff
+and all fourteen remaining duties are preserved.
+
+## Original reports as research inputs — 2026-09-29
+
+This unit addresses a concrete research-chain gap instead of continuing the
+A2 ansatz automatically. On `888ecac1`, an authorized later worker can read an
+original report with `read_method`, but cannot select it directly as a method
+input or a supplied matrix witness. Transcribing large matrices into a tool
+call or rerunning their producer is unnecessary work.
+
+One shared selection/read owner now serves `run_method`/`apply_method.input_files`
+and `compare_matrix.supplied_witness`. A local report uses its experiment path;
+an earlier report uses `{method_root, report_path}`, selecting a permitted root
+name and its recorded experiment path. This distinguishes original and reused
+occurrences, unlike the short `v0001/0001` reference alone. No new store, memory
+layer, report proof, source/version lock or authorization scheme is introduced.
+Reports keep their original JSON bytes for confined inputs; the comparison
+records its resolved exact witness through the existing evidence owner.
+Completed comparison reading does not depend on later report contents.
+
+Focused controls cover exact large integers and matrix values, local and
+reused consumers, distinct occurrences, unauthorized/ambiguous roots, host
+paths, unreadable/non-object/nonfinite/duplicate-key reports and malformed
+indexes. Refused inputs leave no experiment or reuse accounting and can be
+retried. The shared JSON-object reader also makes non-object historical indexes
+a typed refusal for method listing/inspection/reuse instead of an internal
+attribute error. A report claiming `PROVED` without original positive parents
+cannot establish a comparison.
+
+The actual consumer uses the earlier D(A4) rank-14/max-2 cocycle report: a
+confined Python method removes its declared target-label prefix and selects
+the original receipt, without changing matrix entries. A separate later worker
+reads that report through the new selector and checks the complete braided
+self-map. All **497 channel blocks**, including **23 dimension-two blocks**,
+reach exact C7. The valid witness passes in **32.210 s**; the wrong invertible
+control remains `unresolved`, with its failed F equation, in **28.585 s**.
+Whole consumer cost is **62.88 s**, maximum RSS **2,128,527,360 bytes**, zero
+swaps. No new category or parent proof is generated; all **27 original
+proof/history files** remain unchanged. Recorded comparison reading succeeds
+with backend execution and current-source snapshots forbidden. This qualifies
+input reuse, not a new mathematical discovery or measured algorithmic speedup.
+
+The initial local driver used the collection name as a tool namespace and was
+refused before comparison; the corrected driver uses the existing
+`method-development.compare_matrix` entry in free exploration. That attempt is
+not a scientific negative. Logs, source increments and the actual consumer are
+retained in `WORK/theory-report-input.k1FDbga2`.
+
+The native worker regression reuses its existing complete Rep(A4) NF/NFR
+subjects. NF checks a local generated report; NFR checks a separately
+authorized producer, including a singular witness and the same original-read
+and partition controls. The first NFR fixture incorrectly selected a result ID
+from a proof-only directory; refusal before report execution was correct.
+The fixture now names the original receipt ID. No production intake boundary
+was relaxed. The failed log and exact source increment are retained, separately
+from the corrected qualification.
+
+Final qualification: **27 focused controls pass** in **4.392 s**. The complete
+native NF/NFR regression passes in **800.003 s** (**801.30 s** whole process),
+maximum RSS **2,374,107,136 bytes**, zero swaps. Its frozen production/test bytes
+match the final changed source. Lifecycle coverage and self-tests, 77 registered
+scientific references and their controls, 20 privacy controls and scoped diff
+checks pass. This is affected-chain qualification, not a full release-gate or
+live-model rerun, independent receiving or whole-repository closeout.
+
+The shared owner removes duplicated report selection while adding a useful
+input path: **31 more production lines and 113 more test lines**, no new
+executable file. The census is **451 sources /215,605 lines**; this is research
+usability and responsibility unification, not physical contraction or a
+solution of the joint P1-R scale gap. Conclude this intake unit; no report
+framework or automatic continuation of the A2/D(A4) case is selected.
+
+After terminal success and a no-consumer check, the owned 93 MiB snapshot,
+empty temporary directory, failed setup copies and finished observer are
+removed. The source remains recoverable from Git and the exact increments;
+compact evidence remains under the named work root. Before/after-cleanup
+reads preserve all **26 producer/comparison/original-proof files**, launching
+neither a backend nor a current-source check. Other-owner processes, original
+DBs and proofs are untouched. The fixed receiving cutoff and fourteen
+remaining release duties are unchanged; no accepting commit is implied.

@@ -27,7 +27,7 @@ from autotqft.identity import presentation_pair as PAIR
 from autotqft.identity import selected_partition as PARTITION
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.programs import AUTHORITY, parameters
-from autotqft.search.programs.method_development import candidate_outcome
+from autotqft.search.programs.method_development import candidate_outcome, PRIOR_REPORT_SELECTION
 from autotqft.search.programs.retained import retained_roots
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
@@ -468,7 +468,7 @@ def matrix_comparison_view(entry):
                            "target_to_source_labels": {"type": "object", "additionalProperties": {"type": "string"}},
                            "target_basis_gauge": {"type": "object"}},
             "required": ["target_presentation_id", "target_to_source_labels", "target_basis_gauge"]},
-            {"type": "string", "description": "The path returned for a research-report experiment in this run; the report must contain the same complete witness object."}],
+            {"type": "string", "description": "The path returned for a research-report experiment in this run; the report must contain the same complete witness object."}, PRIOR_REPORT_SELECTION],
             "description": "Optional full invertible gauge, including unit channels, supplied directly or selected from a generated research report without copying matrices into a tool call. Exact checking only; a failed witness does not trigger search or prove DISTINCT."},
         "seconds": {"type": "number", "exclusiveMinimum": 0,
                     "description": "Explicit total wall budget for this selected C7 decision and certificate replay; exhaustion is unresolved."}},
@@ -488,13 +488,9 @@ def compare_matrix(params, worker, program):
         raise WorkerRefused("invalid_request", "select two presentation ids, an explicit NF/NFR profile and a positive finite wall budget")
     started, cpu0, native0 = time.monotonic(), time.process_time(), _children_cpu_seconds()
     try:
-        if type(witness) is str:
-            from autotqft.search.programs.method_development.verbs import read_report
-            report = next((row for row in (worker.ledger.get("method_development") or {}).get("experiments", [])
-                           if row["path"] == witness and row["classification"] == "research_report"), None)
-            if report is None:
-                raise ValueError("witness selection is not a research report from this run")
-            _raw, witness = read_report(worker.run_root, report)
+        if type(witness) is str or (type(witness) is dict and "method_root" in witness):
+            from autotqft.search.programs.method_development.verbs import read_selected_report
+            _raw, witness = read_selected_report(worker, witness)
         witness = CI.copy_exact(witness)
     except (OSError, TypeError, ValueError, RecursionError) as exc:
         raise WorkerRefused("invalid_request", "exact witness input unavailable: " + type(exc).__name__) from exc
@@ -558,19 +554,21 @@ def compare_matrix(params, worker, program):
         members = [{"subject_reference": p.receipt["body"]["subject"],
                     "subject_bytes": p.artifact_bytes(p.receipt["body"]["subject"]["artifact_id"]),
                     "receipt": p.receipt} for p in parents]
-        if members[0]["subject_reference"] == members[1]["subject_reference"]:
-            if witness is not None:
-                raise ValueError("identical complete subjects need no supplied witness; no witness was checked")
+        if witness is None and members[0]["subject_reference"] == members[1]["subject_reference"]:
             entry.update(outcome="EQUIVALENT", proof_kind="IDENTICAL_COMPLETE_PRESENTATION", stage="complete")
         else:
-            family = RECEIPT.SuppliedParents(_MATRIX_PROPOSITIONS[profile], members)
+            # A chosen self-map still needs every witness equation. Reuse
+            # the one original proof, not a relabelled category or fresh C4.
+            unique = {member["receipt"]["receipt_id"]: member for member in members}
+            family = RECEIPT.SuppliedParents(_MATRIX_PROPOSITIONS[profile], list(unique.values()))
             supplied = None if witness is None else {
                 "target_artifact_id": members[ids.index(witness["target_presentation_id"])]["subject_reference"]["artifact_id"],
                 "target_to_source_labels": witness["target_to_source_labels"],
                 "target_basis_gauge": witness["target_basis_gauge"]}
             entry["stage"] = "C7"
             worker.checkpoint()
-            execution, produced = PAIR.execute_exact_matrix_presentation_pair(family, *family.member_ids, profile,
+            endpoints = [member["subject_reference"]["artifact_id"] for member in members]
+            execution, produced = PAIR.execute_exact_matrix_presentation_pair(family, *endpoints, profile,
                 parent_artifacts=artifacts, operational_timeout_seconds=remaining(), supplied_witness=supplied)
             retain(produced)
             entry["execution"] = {key: execution[key] for key in ("pair", "kernel", "runtime")}

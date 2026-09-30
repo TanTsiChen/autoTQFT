@@ -3884,3 +3884,120 @@ automatically grow the affine parameter, add a ribbon study or make this case
 another release gate. This result neither expands the fixed receiving cutoff
 nor closes independent receiving, the shared navigation repair or the
 whole-repository P1-R structure/scale obligations.
+
+## Original S16 splitting metrics — 2026-09-29
+
+### Question and original contribution
+
+The selected finite question is whether the fifteen original S16 rank-22,
+multiplicity-one presentations admit complete positive Hermitian fusion-space
+metrics in their stored F/R gauges. Their complete braided-category proofs and
+the eight-class within-set partition already exist; neither is recomputed.
+This is subsequent verification of mathematics supplied by the **Agentic
+Theory Research Campaign (2026-09)**, not a replacement attribution or a new
+category announcement. It is high-rank evidence, not a new genuine-multiplicity
+qualification.
+
+The original `odd-cyclic-fourier-descent/v0002` construction retains the
+information needed to propose the metric. Its orbit injections have
+root-of-unity coefficients on their supports, but are not normalized. The
+current experiment uses source `f84265ad`, the original archived proof for
+candidate 0001, and the fourteen proofs retained under
+`WORK/theory-s16-coherence.c1VcEHtr` (0003 uses `0003-after/proof`). The first
+subject's scalar entries are embedded in dimension-one matrix blocks; the
+other subjects already use matrix indexing. No coefficient, gauge or original
+file is changed.
+
+### Proposal and separate checking responsibilities
+
+The identity metric fails an exact F-isometry in all fifteen presentations.
+For original candidate 0001, the first reported failure is the
+`Y1_0,Y1_0,Y1_0 -> Y1_0` associator. Each failure rejects that proposed metric
+only, not the parent category or the existence of a compatible metric.
+
+The supplied construction records injections `V_ab^c`. Their exact Gram is
+`s_ab^c I`, where `s` counts the supported parent-coordinate pairs for any
+fixed output component. A separate calculation reconstructs the inspected
+orbit/splitting functions from the supplied source and checks every column
+inner product in `Z[zeta_8]/(zeta_8^4+1)`: **1,520 columns, 7,680 inner
+products**, including orthogonality and complete spanning for every pair of
+objects. All **932 fusion channels** are accounted for: 652 have `s=1`, and
+280 have `s=2`. This finite support/Gram check does not certify the full
+constructor or its claimed category properties.
+
+The original descent expands each left injection in right injections, so the
+source-row fusion-space metric proposal is the **inverse** splitting Gram,
+`G_ab^c = 1/s_ab^c`, not `s_ab^c`. A short program submitted through the
+existing confined `untrusted-research-report` interface computes these values
+from the original complete input. Its report and ordinary feedback create no
+category candidate, validation or trusted verdict. Full N equality is checked
+before mapping the common proposal to each recorded label order; a family
+name or assumed relabelling does not discharge this binding.
+
+The existing `Verify.verify_compatible_unitary_witness_v2` then checks each
+actual original F/R table: all positive Hermitian metric blocks, canonical
+unit metrics, every `F† H_L F = H_R` and every `R† G_ab^c R = G_ba^c`.
+For a separately proved complete fusion category, the unitary-basis criterion
+in [Galindo, Remark 2.2(2)](https://arxiv.org/html/1209.2022v3), referring to
+Yamagami's Section 4, supplies the mathematical implication. The code checks
+the braiding isometries directly; no expected family property substitutes for
+any equation.
+<!-- scientific-ref:Galindo_unitary_braiding_and_ribbon@arxiv_1209_2022v3 -->
+
+### Exact outcomes and closeout
+
+All **15/15 weighted witnesses are PROVED**. For each original parent the
+checker covers **932 metric blocks, 31,656 associator blocks and 932 braiding
+blocks**, including the canonical unit channels. The check uses the original
+67,725 stored F and 889 stored nonunit R entries. In total, the positive queue
+checks 474,840 complete associator blocks and 13,980 braiding blocks; it does
+not sample equations or infer a result for one gauge from another's success.
+
+Three additional controls on candidate 0001 discriminate failure meanings:
+
+| Changed witness | Exact result |
+| --- | --- |
+| A negative Gram entry | `DISPROVED`, metric positivity failure. |
+| A missing fusion-channel metric | `INPUT_INCOMPLETE`, not a category rejection. |
+| One positive `1/2` weight replaced by `2` | `DISPROVED`, a concrete F-isometry failure. Positivity alone is insufficient. |
+
+The confined proposal took 0.127 seconds; proposal execution, feedback and the
+separate complete splitting-Gram calculation took 0.402 seconds together.
+The fifteen identity-witness checks took **283.27 seconds** overall, with
+maximum RSS **2,765,766,656 bytes**. The complete weighted queue took
+**999.62 seconds**, with maximum RSS **2,873,491,456 bytes**. Both queues
+record zero swaps and exit zero. Individual weighted checker calls range from
+13.681 to 125.806 seconds. A short read-only sample of a slower case finds
+algebraic-number multiplication and polynomial factorization, not a stalled
+worker. This is a finite measured cost, not an algorithmic speedup claim;
+no additional low-level optimization branch was selected.
+
+All 84 loose original proof files are byte-unchanged; the first original is
+read directly from the supplied archive, never rewritten. Before and after
+cleanup, all fifteen complete proofs and the historical method/report view
+reopen with Python writes and process launches refused, without current-source
+snapshot construction or fresh mathematics. These joins take 0.230 and 0.195
+seconds respectively. The scalar embedding and each complete metric remain
+bound to their original proof subject. This read test establishes persistence,
+not a second independent algorithmic proof or downstream acceptance.
+
+`WORK/theory-s16-metric.mpyG45Af` retains approximately **560 KiB**: the
+proposal method and its original-source reference, exact Gram checks, identity
+counterexamples, fifteen positive metric results, subject/proof joins,
+adverse controls, execution environment, logs and compressed diagnostic
+sample. The 93-MiB frozen checkout is removed after terminal and no-consumer
+checks; its source is recoverable at `f84265ad`. Temporary subject staging is
+removed, and the one compute session and passive observer are closed.
+
+Conclude this original-gauge question. The existing report, exact verification
+and retained-read owners suffice; no production implementation, schema or
+parallel metric framework was added. The original contribution's splitting
+information supplied a useful mathematical proposal, while the qualified
+checker decided the actual complete F/R claim. The previously proved finite
+partition is unchanged. Individual literature identity, novelty, an explicit
+unitary ribbon child and physical realization are not claimed. No fresh model
+study, general metric solver, full release gate or receiver acceptance was
+performed. Do not automatically start a broader S16 sweep, a ribbon follow-up
+or performance tuning; these are not new M3 prerequisites. The unchanged
+fourteen-task backlog, fixed receiving boundary and whole-repository P1-R
+structure/scale obligations remain open.

@@ -168,6 +168,12 @@ This keeps one exact codec and separates kernel selection from algebra,
 without adding a method execution or verification path. Recorded method reuse
 keeps its selected helper instead of reading today's kernel.
 
+The existing Julia process owner also owns confined package loading. Its
+disposable read-only depot view reuses installed code and selected compatible
+package caches without a second runner, copied environment or cache writer.
+Missing caches compile in-process under the same confinement; no scientific
+result, verifier state or historical outcome is reused by that mechanism.
+
 Retained method inputs keep recorded mathematics distinct from proof authority.
 `evidence.finite_symmetry.construction_splitting_basis` projects existing
 construction data for fresh verification and research; it does not construct

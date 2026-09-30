@@ -1744,8 +1744,18 @@ per entry); exceeding it is a resource stop, never a mathematical rejection.
 Inputs, installed packages and the host remain read-only. Selecting a Julia
 project selects its already installed packages; it does not permit installation,
 network access or child processes. Qualify a selected optional package through
-the actual confined method before relying on it. Use one selected project with
-the normal exact-verifier dependencies plus the research library; the operator
+the actual confined method before relying on it. Confined Julia uses
+`--compiled-modules=existing --pkgimages=existing`: compatible installed caches
+may be read, but this call does not create or update them. A disposable read-only
+depot view exposes package/artifact trees and the selected manifest packages'
+current-runtime caches, not the whole host depot. Unexposed or absent caches
+fall back to in-process source compilation under the same deadline and limits;
+no precompilation child or unrestricted retry is permitted. Execution records
+report `package_caches=existing_read_only`; this is runtime policy, not proof
+that every import hit a cache, a science-result cache or attempt resume.
+Install/precompile environments outside research execution when needed.
+Use one selected project with the normal exact-verifier dependencies plus the
+research library; the operator
 must not need to switch projects between proposal, construction and validation.
 Import only the library needed by the method. An umbrella package that starts
 unneeded external tools is not a reason to expand execution permissions.

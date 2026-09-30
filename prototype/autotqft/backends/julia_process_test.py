@@ -76,7 +76,7 @@ end
 '''
         result, files = BACKEND.isolated_julia(code, {}, ["value.txt"], seconds=30,
             environment=dict(os.environ, JULIA_VERIFY_PROJECT=str(project), JULIA_SYSIMAGE=""))
-        assert result["status"] == "completed", result
+        assert result["status"] == "completed", (result, files.get("stderr.txt"))
         assert files["output-value.txt"] == b"55"
         assert result["julia_version"] == runtime
         assert files["Manifest.toml"] == manifest
@@ -94,8 +94,89 @@ end
         assert "SIGXCPU" in stopped["reason"] and "30 CPU-seconds" in stopped["reason"], stopped
 
 
+def check_confined_cache_reuse():
+    if sys.platform != "darwin" or not os.environ.get("JULIA_BIN"):
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp).resolve()
+        project, depot = root / "project", root / "depot"
+        package = depot / "packages" / "CacheProbe" / "selected"
+        project.mkdir()
+        (package / "src").mkdir(parents=True)
+        package_source = b'''module CacheProbe
+const PRECOMPILED = ccall(:jl_generating_output, Cint, ()) != 0
+answer() = 6*7
+end
+'''
+        (package / "src/CacheProbe.jl").write_bytes(package_source)
+        uuid = "557ec60e-5a64-4b85-9a8e-562907a81823"
+        (package / "Project.toml").write_text('name = "CacheProbe"\nuuid = "' + uuid + '"\nversion = "0.1.0"\n')
+        (project / "Project.toml").write_text('[deps]\nCacheProbe = "' + uuid + '"\n')
+        (project / "Manifest.toml").write_text(
+            'manifest_format = "2.0"\n[[deps.CacheProbe]]\npath = "' + str(package) +
+            '"\nuuid = "' + uuid + '"\nversion = "0.1.0"\n')
+        environment = dict(os.environ, JULIA_VERIFY_PROJECT=str(project),
+                           JULIA_DEPOT_PATH=str(depot), JULIA_SYSIMAGE="")
+        runtime = BACKEND.JuliaProcessRuntime.from_environment(environment)
+        # Trusted fixture setup writes only this disposable depot. The actual
+        # method must load it without package installation or precompilation.
+        subprocess.run(runtime.command("-e", "using CacheProbe; @assert CacheProbe.PRECOMPILED"),
+                       env=environment, cwd=project, capture_output=True, check=True, timeout=30)
+        cache, = (depot / "compiled").glob("v*/CacheProbe")
+        originals = {p.relative_to(cache): p.read_bytes() for p in cache.rglob("*") if p.is_file()}
+        foreign = cache.with_name("Unselected")
+        foreign.mkdir()
+        (foreign / "private.txt").write_text("unselected canary")
+        # Existing caches are installed-code inputs, not permission to read
+        # another package's cache or to change the selected package/cache.
+        code = ('''
+using CacheProbe
+@assert CacheProbe.PRECOMPILED == EXPECT_CACHED
+@assert CacheProbe.answer() == 42
+denied = 0
+for action in (() -> write(raw"CACHE_WRITE", "changed"),
+               () -> write(raw"SOURCE_WRITE", "changed"),
+               () -> read(raw"FOREIGN_READ", String))
+    try
+        action()
+    catch
+        global denied += 1
+    end
+end
+@assert denied == 3
+write(joinpath(ENV["RESEARCH_OUTPUT"], "value.txt"), string(CacheProbe.answer()))
+'''.replace("CACHE_WRITE", str(cache / "forbidden"))
+           .replace("SOURCE_WRITE", str(package / "forbidden"))
+           .replace("FOREIGN_READ", str(foreign / "private.txt")))
+        for expected in (True, False):
+            result, files = BACKEND.isolated_julia(
+                code.replace("EXPECT_CACHED", str(expected).lower()).encode(), {}, ["value.txt"],
+                seconds=30, environment=environment)
+            assert result["status"] == "completed", (result, files.get("stderr.txt"))
+            assert files["output-value.txt"] == b"42"
+            assert result["package_caches"] == "existing_read_only"
+            assert not (cache / "forbidden").exists()
+            assert not (package / "forbidden").exists()
+            if expected:
+                assert originals == {p.relative_to(cache): p.read_bytes()
+                                     for p in cache.rglob("*") if p.is_file()}
+                # Missing caches must still load source in-process, without
+                # creating a cache or selecting unrestricted execution.
+                cache.rename(cache.with_name("retained-original"))
+            else:
+                assert not cache.exists()
+        assert (foreign / "private.txt").read_text() == "unselected canary"
+        assert (package / "src/CacheProbe.jl").read_bytes() == package_source
+        # An empty TOML key must not select the entire runtime cache tree.
+        (project / "Manifest.toml").write_text('[deps]\n"" = []\n')
+        result, _ = BACKEND.isolated_julia(b'error("must not execute")', {}, [],
+                                         seconds=30, environment=environment)
+        assert result["status"] == "unavailable", result
+
+
 def main():
     check_confined_manifest_provenance()
+    check_confined_cache_reuse()
     # A resolver may launch Julia itself. The shared capture boundary owns the
     # whole process group, and a timeout must never select an unbounded fallback.
     with patch.object(BACKEND.subprocess, "Popen", wraps=subprocess.Popen) as launch:

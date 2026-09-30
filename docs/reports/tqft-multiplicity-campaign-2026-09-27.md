@@ -3747,6 +3747,58 @@ complete wall cells in `wall-cell-retention` v1, reports 0001 and 0002. Next
 named by the proposer: the 108-character linking-tube map, 2-4 checkpointed
 runs.
 
+## Session 78 (2026-09-30): the anyons of the six-label-plus-qutrit model, and its untwisted twin
+
+Run `tqft-mult-78-20260930-162539`: 12 executions over 12 slots, exit 0,
+largest execution 344 s (`cyclic-register-nine-sizes` v4, reused), peak
+1.82 GB.
+
+- **T1, ribbon operators (PASSED as exact local identities).** Twisted Z3
+  layer: nine ribbon types with flux a = h mod 3 and charge k = 2a +
+  2 floor(h/3) mod 3, crossing phase zeta_9^((a + 3k) b) and cocycle
+  dressing at bends, twist zeta_9^(7h^2); 81 cocycle identities, 81
+  pull-through equations, 81 primitive products, 81 endpoint actions, nine
+  twist-eigenvector identities; 3 x 3 edge operators, tube of dimension 9.
+  Cyclic core: twelve types built from the half-braidings; 72 crossing
+  matrices (largest 14 x 14), 432 pull-through identities over 212,706
+  positions, 42 endpoint rotation blocks, 144 central scalar actions; all 144
+  ordered two-ribbon closures reproduce the exact S (largest closure
+  52 x 52); off-endpoint commutation from these identities, the channel
+  support and 46,494 pentagon entries. Stack: the 108 product ribbons cover
+  all 11,664 ordered braiding pairs factorwise. The separately contracted
+  six-edge ribbon-twist patch was NOT REACHED (annular twist operators and
+  categorical twist traces passed instead).
+- **T2, the wall (9 of 108).** Explicit balanced wall transport matches the
+  nine pointed characters, (core vacuum, h) <-> P_(4h mod 9), with all
+  twists matching (1,701 parent tube-character products, 162 transport
+  scalars, 324 balanced-projection entries, 162 product-cochain
+  comparisons). The 99 non-pointed characters (i, h), i = 1..11, need their
+  cross-corner intertwiners; the final endpoint preparation hit a
+  coefficient-pool conjugation defect, repaired in a version that the
+  exhausted slot grant could not run. Not an algebraic obstruction.
+- **T3, the untwisted twin (PASSED at the model level).** From session 49's
+  PROVED rank-6 Haagerup control: theta/tube/centre 45/171/12, twelve
+  primitives, exact S and T in Q(zeta_39) (T-order 39), dimensions 1,
+  1 + 3d, four of 2 + 3d with twists 1, 1, omega, omega^-1, six of 3d with
+  twists zeta_13^(2,5,6,7,8,11), Verlinde maximum 2 over 1,728 entries. The
+  twisted and untwisted centres have equal dimension inventories but
+  neither a relabelling nor any cyclotomic Galois action equates their S:
+  the twisted entry S[3,3] is not fixed by zeta_117 -> zeta_117^40 while
+  every untwisted entry is. The untwisted stack H x Vec(Z3) passes the same
+  local model checks as the twisted one (63 x 63 exceptional and 9 x 9 gauge
+  two-face matrices, commuting Hermitian projectors, face gap 1) and its
+  inventories match session 51's folded data including the 54 split
+  primitives; individual primitive binding and the folded F-level
+  factorization were NOT REACHED, so the identification with the folded
+  near-group remains conditional on Izumi's theorem.
+
+Twin table: cyclic Z9 + 9 = twisted-Haagerup layer (T-order 117) x twisted Z3
+gauge layer, wall 9/108; folded (Z3 x Z3) + 9 = Haagerup layer (T-order 39) x
+untwisted Z3 gauge layer, identification pending. Both decoupled models use six
+labels plus one qutrit per edge and no register. Durable ledger:
+`twin-local-model-ledger` v1, report v0001/0001 (full S dictionaries). Next
+named by the proposer: the remaining wall blocks, 2-4 runs.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

@@ -1812,14 +1812,17 @@ coordinate-change verdicts at n = 4 and n = 8; session 76 (line 2) delivered the
 exceptional layer exactly (the twisted-Haagerup core's rank-12 modular data,
 provably different from the untwisted double; full commuting-projector
 certificates of the six-label-plus-qutrit stack; the Morita wall's local data).
-Next in line 2 (session 78): the anyons of that model through exact ribbon
-operators and the 108-character wall transparency, and the untwisted twin at the
-folded (Z3 x Z3) + 9 (a Haagerup string-net times a Z3 toric code), never the
-lattice ED verifier; each recorded before launch. Ending condition: a survivor
-whose novelty passes the operator's literature check and whose reach is measured
-on at least one verified category, or the user's redirection. A deck that
-returns only known or reducing cards is evidence about the closure K, not a
-reason to redraw the same cards.
+Session 78 (line 2) certified the ribbon operators of the six-label-plus-qutrit
+model, nine of 108 wall characters, and the untwisted twin (Haagerup string-net
+times Z3 toric code, exceptional layers provably distinct). Next in line 2
+(session 79): the register-essential phases, the exact models of Z(Z2 + 2), Z(Z3
++ 3) and the SU(3)_6/Z3 double whose vertex register no Morita move removes,
+with the physical criterion that separates an essential register from a gauge
+junction, never the lattice ED verifier; each recorded before launch. Ending
+condition: a survivor whose novelty passes the operator's literature check and
+whose reach is measured on at least one verified category, or the user's
+redirection. A deck that returns only known or reducing cards is evidence about
+the closure K, not a reason to redraw the same cards.
 
 ### P1-R — physical repository focus and usability
 

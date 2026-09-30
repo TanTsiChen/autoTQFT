@@ -631,6 +631,16 @@ core, the twisted Z3 gauge layer and the stack on arbitrary boundaries with
 face gap 1, and the Morita wall's six modules with the nine-dimensional
 register decomposed into nine Z3 x Z3 character projectors; the 108-character
 wall transparency and the n = 16 stack were not reached.
+Session 78 (line 2) certified the anyons of that model as exact ribbon
+operators (nine twisted-Z3 flux-charge types, twelve core types from the
+half-braidings, 108 products; all 144 ordered core closures reproduce S),
+matched nine of the 108 characters across the Morita wall to the register-9
+model with twists agreeing, and built the untwisted twin from session 49's
+PROVED Haagerup F: the folded (Z3 x Z3) + 9 phase is a six-label Haagerup
+string-net times an ordinary Z3 toric code (T-order 39), and no relabelling or
+Galois action equates its exceptional layer with the twisted one (T-order
+117); the 99 non-pointed wall characters and the folded F-level identification
+were not reached.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

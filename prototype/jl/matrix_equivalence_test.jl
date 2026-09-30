@@ -389,7 +389,7 @@ end
         (a, b, c) ->
             (a == "s" && b == "s" && c == "s") ?
                 Q(-1) : Q(1))
-    fkeys, _ = GaugeClasses._scalar_parent_key_universe(
+    fkeys, _ = GaugeClasses.scalar_coordinates(
         Z2_LABELS, "1",
         Dict(
             (a, b, z2_product(a, b)) => 1
@@ -555,7 +555,7 @@ end
     Nd = Dict(
         (a, b, z3_product(a, b)) => 1
         for a in Z3_LABELS for b in Z3_LABELS)
-    fkeys, _ = GaugeClasses._scalar_parent_key_universe(
+    fkeys, _ = GaugeClasses.scalar_coordinates(
         Z3_LABELS, "1", Nd)
     Nc(a, b, c) = z3_product(a, b) == c
     scalar_omega = pointed_scalar_table(
@@ -614,7 +614,7 @@ end
     Nd = Dict(
         (x, y, v4_product(x, y)) => 1
         for x in labels for y in labels)
-    fkeys, _ = GaugeClasses._scalar_parent_key_universe(
+    fkeys, _ = GaugeClasses.scalar_coordinates(
         labels, unit, Nd)
     Nc(x, y, z) = v4_product(x, y) == z
     scalar_source = pointed_scalar_table(

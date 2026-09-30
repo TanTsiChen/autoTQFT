@@ -205,14 +205,19 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 ### Repository contraction and scientific evidence
 
-The current census is **451 executable sources /215,440 lines**, including
-tests, against **300 /120,000**. The outstanding **151-file /95,440-line** gap has no
+The current census is **451 executable sources /215,421 lines**, including
+tests, against **300 /120,000**. The outstanding **151-file /95,421-line** gap has no
 sufficient owner-coordinated refactoring plan yet. These are recorded scale
 constraints, not a deletion budget. The [P1-R criteria](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 also require research usability, maintainability and practical extension;
 necessary added structure can advance those properties without lowering counts.
 The smaller running core and the physical whole repository are different
 measurements. Neither lifecycle labels nor shorter status prose closes P1-R.
+The [shared scalar action compiler](docs/reports/p1r-release-target-review-2026-09-21.md#one-scalar-coordinate-and-gauge-action-owner--2026-09-29)
+replaces duplicate coordinate/action implementations across identity, finite
+quotients and refinement, preserving their different claims and independent
+C7 mathematics. Complete predecessor comparisons, public original identities
+and affected native consumers pass; no wider matrix domain or speedup is claimed.
 The [method-history view](docs/reports/method-development-loop-2026-09-17.md#paged-method-history-without-changing-research-accounting--2026-09-29)
 now shares paging across feedback, prior-method inspection and method indexes,
 preserving complete outcome counts and partition membership. The bounded view,
@@ -381,9 +386,12 @@ dirty worktree or the separate numerical/full-chain receiving branch.
 
 The [paged-history receiving](docs/reports/theory-history-receiving-2026-09-29.md)
 accepts `3e316ed4`/`212def7d` after `90947a47`, with 20 affected public
-consumer checks passing. Scalar coordinate/action ownership (`fbe5d855`),
-original-proof self-map checking (`73b0191e`) and original research-report
-inputs (`667a9f62`) remain separate receiving units.
+consumer checks passing. The subsequent
+[scalar-action receiving](docs/reports/theory-scalar-action-receiving-2026-09-29.md)
+accepts `fbe5d855` on combined `58c7171a`; all eight affected native invocations
+pass with unchanged proof formats and independent C7 ownership. Original-proof
+self-map checking (`73b0191e`) and original research-report inputs (`667a9f62`)
+remain the next connected receiving unit.
 The oversized shared `member_keys` response is
 reproduced on both main and this receiving source and remains full-chain-owned
 work. Publication, broader physical consumers and whole P1-A/P1-R closeout

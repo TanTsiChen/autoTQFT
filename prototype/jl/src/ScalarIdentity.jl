@@ -11,6 +11,7 @@ module ScalarIdentity
 
 include(joinpath(@__DIR__, "CanonicalIdentity.jl"))
 include(joinpath(@__DIR__, "CanonicalGaugeLattice.jl"))
+using .CanonicalGaugeLattice: scalar_coordinates, scalar_gauge_matrix, JOINT_GAUGE_RULESET
 
 import ..SpecIO: Exact
 import Nemo
@@ -20,7 +21,6 @@ export fusion_identity, braided_orbit_fields, scalar_orbit_batch, encode,
        refinement_child_identity
 
 const QQBAR = Nemo.QQBarField()
-const JOINT_GAUGE_RULESET = "equivalence@v1-joint-fr-gauge@2"
 const SCALAR_GAUGE_SIGNATURE_SCHEMA =
     "scalar-gauge-orbit-signature@v2"
 const BASED_RING_KEY_SCHEMA = "based-ring-canonical-key@v1"
@@ -50,69 +50,6 @@ function _observe(progress, phase, state; details...)
         nothing
     end
     nothing
-end
-
-function _scalar_coordinate_universe(labels, unit, Nd)
-    nonunit = [label for label in labels if label != unit]
-    multiplicity(a, b, c) = get(Nd, (a, b, c), 0)
-    fkeys = NTuple{6,String}[
-        (a, b, c, d, e, f)
-        for a in nonunit for b in nonunit for c in nonunit
-        for d in labels for e in labels for f in labels
-        if multiplicity(a, b, e) > 0 &&
-           multiplicity(e, c, d) > 0 &&
-           multiplicity(b, c, f) > 0 &&
-           multiplicity(a, f, d) > 0]
-    rkeys = NTuple{3,String}[
-        (a, b, c)
-        for a in nonunit for b in nonunit for c in labels
-        if multiplicity(a, b, c) > 0]
-    fkeys, rkeys
-end
-
-function _gauge_matrix(keys, labels, unit, multiplicity)
-    nonunit = [label for label in labels if label != unit]
-    vertices = [
-        (a, b, c)
-        for a in nonunit for b in nonunit for c in labels
-        if multiplicity(a, b, c)]
-    vertex_index = Dict(
-        vertex => index
-        for (index, vertex) in enumerate(vertices))
-    matrix = Nemo.zero_matrix(
-        Nemo.ZZ, length(keys), max(length(vertices), 1))
-    for (row, (a, b, c, d, e, f)) in enumerate(keys)
-        for (vertex, sign) in (
-                ((a, b, e), 1), ((e, c, d), 1),
-                ((b, c, f), -1), ((a, f, d), -1))
-            if vertex[1] != unit && vertex[2] != unit &&
-                    haskey(vertex_index, vertex)
-                matrix[row, vertex_index[vertex]] += sign
-            end
-        end
-    end
-    matrix
-end
-
-function _joint_gauge_matrix(
-        fusion_matrix, rkeys, labels, unit, multiplicity)
-    nonunit = [label for label in labels if label != unit]
-    vertices = [
-        (a, b, c)
-        for a in nonunit for b in nonunit for c in labels
-        if multiplicity(a, b, c)]
-    vertex_index = Dict(
-        vertex => index
-        for (index, vertex) in enumerate(vertices))
-    braiding_matrix = Nemo.zero_matrix(
-        Nemo.ZZ, length(rkeys), max(length(vertices), 1))
-    for (row, (a, b, c)) in enumerate(rkeys)
-        haskey(vertex_index, (a, b, c)) &&
-            (braiding_matrix[row, vertex_index[(a, b, c)]] += 1)
-        haskey(vertex_index, (b, a, c)) &&
-            (braiding_matrix[row, vertex_index[(b, a, c)]] -= 1)
-    end
-    vcat(fusion_matrix, braiding_matrix)
 end
 
 function _canonical_lattice_signature(
@@ -242,7 +179,7 @@ function _orbit_context(layout)
     end
     multiplicity(a, b, c) =
         get(canonical_Nd, (a, b, c), 0) > 0
-    fkeys, rkeys = _scalar_coordinate_universe(
+    fkeys, rkeys = scalar_coordinates(
         canonical_labels, canonical_unit, canonical_Nd)
     commutative = all(
         get(canonical_Nd, (a, b, c), 0) ==
@@ -250,8 +187,9 @@ function _orbit_context(layout)
         for a in canonical_labels
         for b in canonical_labels
         for c in canonical_labels)
-    fusion_matrix = _gauge_matrix(
-        fkeys, canonical_labels, canonical_unit, multiplicity)
+    action = scalar_gauge_matrix(fkeys, commutative ? rkeys : (),
+        canonical_labels, canonical_unit, multiplicity)
+    fusion_matrix = commutative ? action[1:length(fkeys), :] : action
     (
         labels = canonical_labels,
         unit = canonical_unit,
@@ -265,10 +203,7 @@ function _orbit_context(layout)
         # coordinates/invariants/verdicts are never retained here.
         f_bases = Dict{Vector{Int},_SparseKernelBasis{BigInt}}(),
         joint_bases = Dict{Vector{Int},_SparseKernelBasis{BigInt}}(),
-        joint_matrix = commutative ?
-            _joint_gauge_matrix(
-                fusion_matrix, rkeys, canonical_labels,
-                canonical_unit, multiplicity) : nothing,
+        joint_matrix = commutative ? action : nothing,
         automorphisms = [
             Dict(canonical_labels[j] => canonical_labels[sigma[j]]
                  for j in eachindex(canonical_labels))
@@ -816,7 +751,7 @@ function _prepare_fusion_orbit(
     _observe(progress, "SCALAR_COORDINATE_UNIVERSE", "STARTED")
     all(value <= 1 for value in values(Nd)) ||
         error("scalar orbit refuses genuine fusion multiplicity")
-    fkeys, rkeys = _scalar_coordinate_universe(labels, unit, Nd)
+    fkeys, rkeys = scalar_coordinates(labels, unit, Nd)
     length(F) == length(fkeys) && Set(keys(F)) == Set(fkeys) ||
         error("scalar orbit input has an incomplete F universe")
     if braiding !== nothing

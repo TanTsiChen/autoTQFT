@@ -23,6 +23,44 @@ def frame(states, sites, *, twice_spin=1):
 
 
 class ActionFrameComparisonTest(unittest.TestCase):
+    def test_cut_ray_matching_preserves_real_complex_refinement_changes(self):
+        from scipy.linalg import expm
+        rng = np.random.default_rng(47311)
+        cycles = [[1, 0], [0, 1], [1, 1]]
+        def direct(record):
+            fixed = []
+            for raw in record['raw_overlaps']:
+                matrix = obs.matrix_from_record(raw)
+                fixed.append(matrix * (matrix[:, :1].conj()/np.abs(matrix[:, :1])) *
+                    (matrix[:1].conj()/np.abs(matrix[:1])) * (matrix[0, 0]/abs(matrix[0, 0])))
+            return np.linalg.solve(fixed[0], fixed[1] @ fixed[2])
+        for q in (2, 3, 4):
+            common = np.linalg.qr(rng.normal(size=(q+4, q))+1j*rng.normal(size=(q+4, q)))[0]
+            bases = [common @ np.linalg.qr(rng.normal(size=(q, q))+1j*rng.normal(size=(q, q)))[0]
+                     for _ in cycles]
+            changed, expected_orders, matches = [], [], []
+            for basis in bases:
+                perturbation = rng.normal(size=(q, q))+1j*rng.normal(size=(q, q))
+                refined = basis @ expm(.01*(perturbation-perturbation.conj().T))
+                order = rng.permutation(q)
+                refined = refined[:, order]*np.exp(1j*rng.uniform(-np.pi, np.pi, q))
+                match = topo.match_physical_rays(basis.conj().T @ basis, refined.conj().T @ refined,
+                                                 basis.conj().T @ refined)
+                self.assertEqual(match['status'], 'aligned')
+                np.testing.assert_array_equal(match['candidate_column_order'], np.argsort(order))
+                self.assertGreater(max(match['ray_distance_estimates']), .001)
+                changed.append(refined); expected_orders.append(np.argsort(order).tolist()); matches.append(match)
+            reference = topo.modular_s_three_bases(bases, cycles)
+            candidate = topo.modular_s_three_bases(changed, cycles)
+            result = topo.compare_mes_overlaps(reference, candidate,
+                basis_column_orders=[row['candidate_column_order'] for row in matches], tolerance=1e-4)
+            # Known input labels provide a separate physical-coordinate reference.
+            ordered = topo.modular_s_three_bases([b[:, order] for b, order in zip(changed, expected_orders)], cycles)
+            expected = direct(ordered)-direct(reference)
+            np.testing.assert_allclose(obs.matrix_from_record(result['difference']), expected, atol=2e-13, rtol=0)
+            self.assertFalse(result['within_tolerance'])
+            self.assertGreater(result['max_entry_error'], .001)
+
     def test_physical_ray_alignment_retains_nonorthogonality_and_complex_action(self):
         rng = np.random.default_rng(47122)
         for q in (1, 2, 3, 4, 7):
@@ -111,6 +149,9 @@ class ActionFrameComparisonTest(unittest.TestCase):
         self.assertFalse(alignment['within_tolerance'])
         result = topo.compare_relative_twists(records[0], changed, alignment, tolerance=1e-12)
         self.assertTrue(result['within_tolerance'])
+        complete_s = topo.compare_generator_s(records[0], changed, alignment, tolerance=1e-4)
+        self.assertFalse(complete_s['within_tolerance'])
+        self.assertGreater(complete_s['max_entry_error'], .007)
         self.assertTrue(all(row['source_statuses'][1] == 'finite_decomposition_only'
                             for row in result['vacuum_comparisons']))
 
@@ -127,6 +168,9 @@ class ActionFrameComparisonTest(unittest.TestCase):
         alignment = topo.compare_action_frames(a, b, v, v, other)
         result = topo.compare_relative_twists(*records, alignment, tolerance=1e-12)
         self.assertTrue(result['within_tolerance'])
+        complete_s = topo.compare_generator_s(*records, alignment, tolerance=1e-12)
+        self.assertTrue(complete_s['within_tolerance'])
+        self.assertEqual(complete_s['physical_correspondence'], 'measured_ray_overlaps')
         self.assertEqual([r['candidate_vacuum_column'] for r in result['vacuum_comparisons']],
                          np.argsort(order).tolist())
         changed = np.diag(np.exp(1j*np.array([0., np.pi+1e-6, -.8])))@s.conj().T
@@ -155,6 +199,162 @@ class ActionFrameComparisonTest(unittest.TestCase):
             topo.compare_relative_twists(unavailable, {'word': 'T*S'}, alignment)
         with self.assertRaisesRegex(ValueError, 'every original vacuum'):
             topo.compare_relative_twists(unavailable, {**unavailable, 'candidates': []}, alignment)
+        result = topo.compare_generator_s(unavailable, unavailable,
+            topo.compare_action_frames(a, a, a, a, cross), tolerance=1e-6)
+        self.assertEqual(result['status'], 'unresolved_ray_correspondence')
+        self.assertIsNone(result['max_entry_error'])
+        self.assertIsNone(result['within_tolerance'])
+        with self.assertRaisesRegex(ValueError, 'not both'):
+            topo.compare_generator_s(unavailable, unavailable, alignment, column_order=[0, 1])
+
+    def test_final_modular_precision_separates_span_and_mes_direction_errors(self):
+        from scipy import linalg
+        rng = np.random.default_rng(531299)
+        for q in (2, 3, 4):
+            s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+            twists = np.exp(1j*np.arange(q)**2*.7)
+            v = np.eye(2*q, dtype=np.complex128)[:, :q]
+            excited = np.eye(2*q, dtype=np.complex128)[:, q:]
+            action = linalg.block_diag(np.diag(twists) @ s.conj().T,
+                linalg.qr(rng.normal(size=(q, q))+1j*rng.normal(size=(q, q)))[0])
+            energies = np.r_[np.zeros(q), np.arange(1., q+1)]
+            original = topo.modular_generator_candidates(topo.mapping_class_matrix(v, action @ v), word='U*S^-1')
+            generator = rng.normal(size=(q, q))+1j*rng.normal(size=(q, q))
+            generator = (generator+generator.conj().T)/2
+            for mode in ('span', 'MES_direction'):
+                other = (np.sqrt(1-.01**2)*v+.01*excited if mode == 'span' else
+                         v @ linalg.expm(.01j*generator))
+                measured = topo.modular_generator_candidates(topo.mapping_class_matrix(other, action @ other), word='U*S^-1')
+                alignment = topo.compare_action_frames(v.conj().T @ action @ v, other.conj().T @ action @ other,
+                    v.conj().T @ v, other.conj().T @ other, v.conj().T @ other)
+                result = topo.compare_generator_s(original, measured, alignment, tolerance=1e-6)
+                phase = topo.compare_relative_twists(original, measured, alignment, tolerance=1e-6)
+                self.assertFalse(result['within_tolerance'])
+                self.assertGreater(phase['max_phase_chord_error'], 1e-6)
+                self.assertIsNone(alignment['tolerance'])
+                # The declared analytic model has an exactly degenerate ground
+                # span. Internal MES-direction errors cost no energy and do
+                # not change that span, but do change the extracted S/T.
+                energy = np.sum(energies[:, None]*np.abs(other)**2, axis=0)
+                if mode == 'MES_direction':
+                    np.testing.assert_allclose(energy, 0., atol=1e-15)
+                    np.testing.assert_allclose(other @ other.conj().T, v @ v.conj().T, atol=1e-14)
+                else:
+                    np.testing.assert_allclose(energy, .01**2*np.arange(1., q+1), atol=1e-15)
+                for row in result['vacuum_comparisons']:
+                    a = obs.matrix_from_record(original['candidates'][row['reference_vacuum_column']]['S'])
+                    order = alignment['candidate_column_order']
+                    b = obs.matrix_from_record(measured['candidates'][row['candidate_vacuum_column']]['S'])[np.ix_(order, order)]
+                    np.testing.assert_allclose(obs.matrix_from_record(row['difference']), b-a, atol=1e-15)
+                json.dumps(result, allow_nan=False)
+
+    def test_declared_twist_correspondence_never_invents_cross_size_overlaps(self):
+        rng = np.random.default_rng(9273)
+        for q in (2, 3, 4):
+            with self.subTest(q=q):
+                s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+                twists = np.exp(1j*np.arange(q)*.72)
+                action = np.diag(twists) @ s.conj().T
+                order = np.roll(np.arange(q), 1)
+                phases = np.exp(1j*rng.normal(size=q))
+                other = phases.conj()[:, None]*action[np.ix_(order, order)]*phases[None, :]
+                # Actual frames in different Hilbert-space dimensions.
+                records = []
+                for size, matrix in ((q+2, action), (2*q+3, other)):
+                    basis = np.linalg.qr(rng.normal(size=(size, q))+1j*rng.normal(size=(size, q)))[0]
+                    records.append(topo.modular_generator_candidates(
+                        topo.mapping_class_matrix(basis, basis @ matrix), word='U*S^-1'))
+                mapping = np.argsort(order).tolist()
+                result = topo.compare_relative_twists(*records, column_order=mapping, tolerance=1e-12)
+                self.assertIsNone(result['frame_comparison'])
+                self.assertEqual(result['physical_correspondence'], 'caller_declared_not_verified')
+                self.assertTrue(result['within_tolerance'])
+                self.assertEqual(len(result['vacuum_comparisons']), q)
+                self.assertEqual([v['candidate_vacuum_column'] for v in result['vacuum_comparisons']], mapping)
+                # A wrong assignment is retained, not searched away by fitting.
+                wrong = topo.compare_relative_twists(*records, column_order=list(range(q)), tolerance=1e-12)
+                self.assertFalse(wrong['within_tolerance'])
+                with self.assertRaisesRegex(ValueError, 'not both'):
+                    topo.compare_relative_twists(*records, {'status': 'aligned', 'candidate_column_order': mapping},
+                                                 column_order=mapping)
+                for invalid in ([0]*q, [True]+list(range(1, q)), list(range(q+1))):
+                    with self.assertRaises(ValueError):
+                        topo.compare_relative_twists(*records, column_order=invalid)
+                json.dumps(result, allow_nan=False)
+
+    def test_declared_twist_comparison_retains_unavailable_vacua_and_source_failures(self):
+        identity = np.eye(2, dtype=np.complex128)
+        unavailable = topo.modular_generator_candidates(topo.mapping_class_matrix(identity, identity), word='U*S^-1')
+        result = topo.compare_relative_twists(unavailable, unavailable, column_order=[1, 0], tolerance=1e-6)
+        self.assertEqual(result['status'], 'incomplete_relative_twist_comparison')
+        self.assertIsNone(result['within_tolerance'])
+        self.assertEqual(len(result['vacuum_comparisons']), 2)
+        action = np.diag([1., 1j]) @ (np.array([[1., 1.], [1., -1.]])/np.sqrt(2))
+        projection = topo.mapping_class_matrix(identity, action)
+        projection['status'] = 'failed_subspace_checks'
+        record = topo.modular_generator_candidates(projection, word='U*S^-1')
+        result = topo.compare_relative_twists(record, record, column_order=[0, 1], tolerance=1e-12)
+        self.assertTrue(result['within_tolerance'])
+        self.assertTrue(all(row['source_statuses'] == ['finite_decomposition_only']*2
+                            for row in result['vacuum_comparisons']))
+
+    def test_cross_size_complex_s_preserves_phases_and_all_vacuum_branches(self):
+        rng = np.random.default_rng(6941)
+        for q in (2, 3, 4, 5):
+            with self.subTest(q=q):
+                s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+                action = np.diag(np.exp(.72j*np.arange(q))) @ s.conj().T
+                order = np.roll(np.arange(q), 1)
+                phases = np.exp(1j*rng.normal(size=q))
+                changed = np.exp(.61j)*phases.conj()[:, None]*action[np.ix_(order, order)]*phases[None, :]
+                records = []
+                for size, matrix in ((q+2, action), (2*q+3, changed)):
+                    basis = np.linalg.qr(rng.normal(size=(size, q))+1j*rng.normal(size=(size, q)))[0]
+                    records.append(topo.modular_generator_candidates(
+                        topo.mapping_class_matrix(basis, basis @ matrix), word='U*S^-1'))
+                result = topo.compare_generator_s(*records, column_order=np.argsort(order).tolist(), tolerance=1e-12)
+                self.assertTrue(result['within_tolerance'])
+                self.assertEqual(result['physical_correspondence'], 'caller_declared_not_verified')
+                self.assertEqual(len(result['vacuum_comparisons']), q)
+                row = result['vacuum_comparisons'][0]
+                np.testing.assert_allclose(obs.matrix_from_record(row['reference_S']), s, atol=2e-14)
+                np.testing.assert_allclose(obs.matrix_from_record(row['candidate_S']), s, atol=2e-14)
+                json.dumps(result, allow_nan=False)
+
+    def test_complex_s_comparison_detects_chirality_and_retains_finite_defects(self):
+        q = 3
+        s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+        def record(matrix):
+            return topo.modular_generator_candidates(topo.mapping_class_matrix(np.eye(q), matrix), word='U*S^-1')
+        a = np.diag(np.exp(.72j*np.arange(q))) @ s.conj().T
+        b = np.diag(np.exp(.72j*np.arange(q))) @ s.T
+        np.testing.assert_allclose(np.abs(a), np.abs(b), atol=1e-14)
+        result = topo.compare_generator_s(record(a), record(b), column_order=[0, 1, 2], tolerance=1e-6)
+        self.assertFalse(result['within_tolerance'])
+        row = result['vacuum_comparisons'][0]
+        np.testing.assert_allclose(obs.matrix_from_record(row['difference']), s.conj()-s, atol=2e-14)
+        self.assertAlmostEqual(row['max_entry_error'], float(np.max(np.abs(s.conj()-s))))
+        b = a.copy(); b[0, 1] *= 1.01
+        result = topo.compare_generator_s(record(a), record(b), column_order=[0, 1, 2], tolerance=1e-6)
+        self.assertFalse(result['within_tolerance'])
+        self.assertGreater(result['max_entry_error'], .005)
+        same = topo.compare_generator_s(record(b), record(b), column_order=[0, 1, 2], tolerance=1e-12)
+        self.assertTrue(same['within_tolerance'])
+        self.assertTrue(all(row['source_statuses'] == ['finite_decomposition_only']*2
+                            for row in same['vacuum_comparisons']))
+
+    def test_complex_s_comparison_never_drops_unavailable_branches(self):
+        a = np.eye(2, dtype=np.complex128)
+        record = topo.modular_generator_candidates(topo.mapping_class_matrix(a, a), word='U*S^-1')
+        result = topo.compare_generator_s(record, record, column_order=[1, 0], tolerance=1e-6)
+        self.assertEqual(result['status'], 'incomplete_modular_s_comparison')
+        self.assertIsNone(result['within_tolerance'])
+        self.assertEqual(len(result['vacuum_comparisons']), 2)
+        with self.assertRaisesRegex(ValueError, 'every original vacuum'):
+            topo.compare_generator_s(record, {**record, 'candidates': []}, column_order=[0, 1])
+        for invalid in ([0, 0], [True, 0], [0, 1, 2]):
+            with self.assertRaises(ValueError):
+                topo.compare_generator_s(record, record, column_order=invalid)
 
     def test_coordinate_roundoff_preserves_gram_checks_and_raw_differences(self):
         coefficients = np.array([[1., -1/.03], [0., np.sqrt(1+.03**2)/.03]])
@@ -280,7 +480,139 @@ def decoded(record):
     return np.asarray(record['real'], np.float64)+1j*np.asarray(record['imaginary'], np.float64)
 
 
+class MeasuredDimensionsTest(unittest.TestCase):
+    def test_abelian_nonabelian_and_reordered_vacuum_without_target(self):
+        phi = (1+np.sqrt(5.))/2
+        controls = [
+            (np.array([[1., 1.], [1., -1.]])/np.sqrt(2.), [1., 1.]),
+            (np.array([[1., phi], [phi, -1.]])/np.sqrt(1+phi**2), [1., phi]),
+            (np.array([[1., np.sqrt(2.), 1.], [np.sqrt(2.), 0., -np.sqrt(2.)],
+                       [1., -np.sqrt(2.), 1.]])/2, [1., np.sqrt(2.), 1.]),
+            (np.exp(2j*np.pi*np.outer(np.arange(5), np.arange(5))/5)/np.sqrt(5.), [1.]*5)]
+        for s, dimensions in controls:
+            order = np.roll(np.arange(len(s)), 1)
+            v = int(np.flatnonzero(order == 0)[0])
+            before = s.copy()
+            result = topo.dimensions_from_s(s[np.ix_(order, order)], vacuum_column=v)
+            np.testing.assert_allclose(decoded(result['quantum_dimensions'])[:, 0], np.asarray(dimensions)[order], atol=2e-15)
+            np.testing.assert_allclose(decoded(result['total_quantum_dimension']), [[np.linalg.norm(dimensions)]], atol=2e-15)
+            self.assertEqual(result['error_status'], 'not_estimated')
+            self.assertIsNone(result['absolute_error_bounds'])
+            self.assertFalse(result['floating_point_certified'])
+            np.testing.assert_array_equal(s, before)
+            json.dumps(result, allow_nan=False)
+
+    def test_complex_disk_bounds_cover_perturbations_without_erasing_defects(self):
+        rng = np.random.default_rng(438511)
+        for q, v, scale in ((2, 1, 1.), (3, 0, .2), (5, 3, 1e-7)):
+            s = rng.normal(size=(q, q))+1j*rng.normal(size=(q, q))
+            s[v, v] = scale*np.exp(.73j)
+            for relative in (.0, .001, .2, .99):
+                epsilon = relative*abs(s[v, v])
+                result = topo.dimensions_from_s(s, vacuum_column=v, entry_error_bound=epsilon)
+                self.assertEqual(result['error_status'], 'conditional_entry_error_propagation')
+                a = decoded(result['quantum_dimensions'])[:, 0]
+                total = decoded(result['total_quantum_dimension'])[0, 0]
+                self.assertGreater(np.max(np.abs(a.imag)), .1)
+                bounds = result['absolute_error_bounds']
+                self.assertEqual(bounds['quantum_dimensions'][v], 0.)
+                for _ in range(40):
+                    perturbed = s+epsilon*np.exp(1j*rng.uniform(-np.pi, np.pi, (q, q)))
+                    # Independent scalar complex division; the nominal ratios
+                    # and their perturbed vacuum share the same entry.
+                    actual = np.array([complex(x)/complex(perturbed[v, v]) for x in perturbed[v]])
+                    actual_total = 1/complex(perturbed[v, v])
+                    self.assertTrue(np.all(np.abs(actual-a) <= np.asarray(bounds['quantum_dimensions'])+1e-14*np.maximum(1., np.abs(a))))
+                    self.assertLessEqual(abs(actual_total-total), bounds['total_quantum_dimension']+1e-14*max(1., abs(total)))
+                json.dumps(result, allow_nan=False)
+
+    def test_small_or_unresolved_denominator_never_inherits_an_accuracy_claim(self):
+        s = np.array([[1e-9+.0j, .7+.04j], [.7, -.2]])
+        result = topo.dimensions_from_s(s, vacuum_column=0, entry_error_bound=1e-10)
+        self.assertGreater(result['absolute_error_bounds']['total_quantum_dimension'], 1e8)
+        self.assertGreater(result['absolute_error_bounds']['quantum_dimensions'][1], 1e7)
+        for epsilon in (1e-9, 2e-9):
+            result = topo.dimensions_from_s(s, vacuum_column=0, entry_error_bound=epsilon)
+            self.assertEqual(result['error_status'], 'denominator_not_resolved')
+            self.assertIsNone(result['absolute_error_bounds'])
+            self.assertEqual(result['status'], 'conditional_S_ratios')
+            self.assertGreater(decoded(result['quantum_dimensions'])[1, 0].imag, 1e7)
+        for value, status in ((0., 'vacuum_or_nonzero_denominator_unavailable'),
+                              (np.nextafter(0., 1.), 'finite_ratio_unavailable')):
+            s[0, 0] = value
+            result = topo.dimensions_from_s(s, vacuum_column=0)
+            self.assertEqual(result['status'], status)
+            self.assertNotIn('quantum_dimensions', result)
+            json.dumps(result, allow_nan=False)
+
+    def test_invalid_inputs_and_lower_precision_are_rejected(self):
+        from autotqft.realization.numerical_precision import PrecisionError
+        for s in (np.zeros((0, 0)), np.ones((2, 3)), np.array([[np.nan]])):
+            with self.assertRaises(ValueError):
+                topo.dimensions_from_s(s, vacuum_column=0)
+        for v in (True, -1, 2, 0.):
+            with self.assertRaises(ValueError):
+                topo.dimensions_from_s(np.eye(2), vacuum_column=v)
+        for epsilon in (True, -1., np.nan, np.inf, np.float32(.01)):
+            with self.assertRaises(ValueError):
+                topo.dimensions_from_s(np.eye(2), vacuum_column=0, entry_error_bound=epsilon)
+        with self.assertRaises(PrecisionError):
+            topo.dimensions_from_s(np.eye(2, dtype=np.float32), vacuum_column=0)
+
+
 class TopologicalObservablesTest(unittest.TestCase):
+    def test_direct_s_preserves_chirality_labels_and_finite_defects_without_twists(self):
+        rng = np.random.default_rng(91307)
+        d = (1+np.sqrt(5.))/2
+        controls = [np.array([[1., d], [d, -1.]])/np.sqrt(1+d*d)]
+        controls += [np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+                     for q in (3, 4)]
+        for s in controls:
+            q = len(s)
+            physical = np.linalg.qr(rng.normal(size=(16, q))+1j*rng.normal(size=(16, q)))[0]
+            for inverse in (False, True):
+                expected = s.conj().T if inverse else s
+                common = np.exp(.39j)
+                action = common*physical @ expected @ physical.conj().T+np.eye(16)-physical @ physical.conj().T
+                reference = topo.modular_generator_candidates(
+                    topo.mapping_class_matrix(physical, action@physical), word='S')
+                for _ in range(3):
+                    order = rng.permutation(q)
+                    v = physical[:, order]*np.exp(1j*rng.normal(size=q))
+                    projected = topo.mapping_class_matrix(v, action@v)
+                    original = json.dumps(projected)
+                    result = topo.modular_generator_candidates(projected, word='S')
+                    vacuum = int(np.flatnonzero(order == 0)[0])
+                    candidate = result['candidates'][vacuum]
+                    self.assertEqual(candidate['status'], 'computed_conditional')
+                    np.testing.assert_allclose(decoded(candidate['S']), expected[np.ix_(order, order)], atol=2e-14)
+                    np.testing.assert_allclose(decoded(candidate['common_action_phase']), [[common]], atol=2e-14)
+                    np.testing.assert_allclose(decoded(candidate['dimensions']['quantum_dimensions'])[:, 0],
+                                               s[0, order]/s[0, 0], atol=2e-14)
+                    self.assertEqual(json.dumps(projected), original)
+                    self.assertIsNone(result['T'])
+                    self.assertTrue(all('relative_twist' not in c and 'U' not in c for c in result['candidates']))
+                    compared = topo.compare_generator_s(reference, result,
+                        column_order=np.argsort(order).tolist(), tolerance=1e-12)
+                    self.assertTrue(compared['within_tolerance'])
+                    twists = topo.compare_relative_twists(result, result,
+                        column_order=list(range(q)), tolerance=1e-12)
+                    self.assertEqual(twists['status'], 'incomplete_relative_twist_comparison')
+                nonorthogonal = physical.copy()
+                nonorthogonal[:, 1] += .02*physical[:, 0]
+                nonorthogonal[:, 1] /= np.linalg.norm(nonorthogonal[:, 1])
+                finite = topo.modular_generator_candidates(
+                    topo.mapping_class_matrix(nonorthogonal, action@nonorthogonal), word='S')
+                self.assertEqual(finite['status'], 'finite_overlap_estimates')
+                self.assertGreater(finite['candidates'][0]['errors']['S_unitarity_frobenius'], .01)
+                self.assertEqual(finite['conditional_candidate_count'], 0)
+                leaked = action@physical
+                outside = np.linalg.qr(np.column_stack([physical, np.eye(16)]))[0][:, q]
+                leaked[:, 0] = np.cos(.1)*leaked[:, 0]+np.sin(.1)*outside
+                failed = topo.modular_generator_candidates(topo.mapping_class_matrix(physical, leaked), word='S')
+                self.assertEqual(failed['finite_estimate_count'], 0)
+                self.assertEqual(failed['conditional_candidate_count'], 0)
+
     def test_generator_candidates_recover_twists_with_unknown_phases_and_labels(self):
         rng = np.random.default_rng(91406)
         d = (1+np.sqrt(5.))/2
@@ -308,6 +640,9 @@ class TopologicalObservablesTest(unittest.TestCase):
                 candidate = result['candidates'][int(np.flatnonzero(order == 0)[0])]
                 self.assertEqual(candidate['status'], 'computed_conditional')
                 np.testing.assert_allclose(decoded(candidate['S']), s[np.ix_(order, order)], atol=8e-14)
+                np.testing.assert_allclose(decoded(candidate['dimensions']['quantum_dimensions'])[:, 0],
+                                           s[0, order]/s[0, 0], atol=8e-14)
+                self.assertEqual(candidate['dimensions']['error_status'], 'not_estimated')
                 np.testing.assert_allclose(decoded(candidate['relative_twist']), np.diag(twists[order]), atol=8e-14)
                 np.testing.assert_allclose(decoded(candidate['U']), np.diag(common_phase*twists[order]), atol=8e-14)
                 np.testing.assert_allclose(decoded(result['projection']['matrix']), v.conj().T @ action @ v, atol=8e-14)
@@ -373,6 +708,124 @@ class TopologicalObservablesTest(unittest.TestCase):
         self.assertAlmostEqual(measured['source_orthogonality_error'], np.sqrt(2.), places=13)
         with self.assertRaises(ValueError):
             topo.mapping_class_matrix(np.empty((4, 0)), np.empty((4, 0)))
+
+    def test_projection_tolerance_does_not_select_span_rank_or_change_raw_data(self):
+        # Two normalized, almost parallel columns still span the whole plane.
+        v = np.array([[1., np.sqrt(1-.01**2)], [0., .01]], np.float64)
+        gram = v.T @ v
+        for project in (lambda t: topo.mapping_class_matrix(v, v, tolerance=t),
+                        lambda t: topo.mapping_class_overlaps(gram, gram, gram, tolerance=t)):
+            strict, loose = [project(t) for t in (1e-7, .02)]
+            self.assertEqual(strict['span_rank'], 2)
+            self.assertEqual(loose['span_rank'], 2)
+            self.assertEqual(strict['span_rank_tolerance'], loose['span_rank_tolerance'])
+            self.assertEqual(strict['leakage_frobenius'], loose['leakage_frobenius'])
+            np.testing.assert_allclose(decoded(loose['matrix']), gram, atol=1e-14)
+            self.assertEqual(strict['matrix'], loose['matrix'])
+            self.assertEqual(loose['status'], 'finite_overlap_projection')
+
+        # A Gram representation cannot recover directions below its input
+        # precision, even when the original vectors can resolve them.
+        v[0, 1], v[1, 1] = np.sqrt(1-1e-16), 1e-8
+        gram = v.T @ v
+        for tolerance in (1e-7, .02):
+            self.assertEqual(topo.mapping_class_matrix(v, v, tolerance=tolerance)['span_rank'], 2)
+            self.assertEqual(topo.mapping_class_overlaps(gram, gram, gram,
+                tolerance=tolerance)['span_rank'], 1)
+
+    def test_projection_check_keeps_known_leakage_and_gram_validity(self):
+        v = np.eye(3)[:, :2]
+        changed = v.copy()
+        changed[:, 0] = [np.cos(1e-4), 0., np.sin(1e-4)]
+        strict = topo.mapping_class_matrix(v, changed, tolerance=1e-7)
+        loose = topo.mapping_class_matrix(v, changed, tolerance=1e-3)
+        self.assertEqual(strict['status'], 'failed_subspace_checks')
+        self.assertEqual(loose['status'], 'computed_conditional')
+        self.assertEqual(strict['matrix'], loose['matrix'])
+        self.assertAlmostEqual(loose['leakage_frobenius'], np.sin(1e-4), places=14)
+        malformed = np.eye(2)
+        malformed[0, 1] = 1e-5
+        with self.assertRaisesRegex(ValueError, 'Hermitian'):
+            topo.mapping_class_overlaps(malformed, np.eye(2), np.eye(2), tolerance=.02)
+        for invalid in (0., -1., 1., float('nan'), float('inf')):
+            with self.assertRaises(ValueError):
+                topo.mapping_class_matrix(v, v, tolerance=invalid)
+
+    def test_two_cut_comparison_preserves_complex_phases_and_independent_labels(self):
+        q = 3
+        s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+        bases = [np.eye(q, dtype=np.complex128), s.conj().T]
+        cycles = [[1, 0], [0, 1]]
+        original = topo.modular_s_two_bases(bases, cycles)
+        orders = [[2, 0, 1], [1, 2, 0]]
+        changed = [b[:, order]*np.exp(1j*np.array([.3, -1.2, 2.1])*(i+1))
+                   for i, (b, order) in enumerate(zip(bases, orders))]
+        candidate = topo.modular_s_two_bases(changed, cycles)
+        mapping = [np.argsort(order).tolist() for order in orders]
+        result = topo.compare_mes_overlaps(original, candidate, basis_column_orders=mapping, tolerance=1e-12)
+        self.assertTrue(result['within_tolerance'])
+        self.assertEqual(result['compared_quantity'], 'phase_fixed_two_cut_overlap')
+        self.assertEqual(result['physical_correspondence'], 'caller_declared_not_verified')
+        self.assertIsNone(original['S'])
+        np.testing.assert_allclose(decoded(result['reference_matrix']), s, atol=1e-14)
+        # Equal magnitudes do not erase the opposite complex phase.
+        conjugate = topo.modular_s_two_bases([b.conj() for b in bases], cycles)
+        result = topo.compare_mes_overlaps(original, conjugate, basis_column_orders=[list(range(q))]*2,
+                                           tolerance=1e-12)
+        self.assertFalse(result['within_tolerance'])
+        self.assertGreater(result['max_entry_error'], .9)
+        np.testing.assert_allclose(np.abs(decoded(original['raw_overlap'])),
+                                   np.abs(decoded(conjugate['raw_overlap'])), atol=1e-14)
+
+    def test_three_cut_comparison_aligns_intermediate_anchors_before_extraction(self):
+        rng = np.random.default_rng(34112)
+        for q in (2, 3, 4):
+            s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+            t = np.diag(np.exp(1j*np.arange(q)**2*.43))
+            bases = [np.eye(q, dtype=np.complex128), s.conj().T, t @ s.conj().T @ t]
+            cycles = [[1, 0], [0, 1], [1, 1]]
+            for finite_defect in (False, True):
+                with self.subTest(q=q, finite_defect=finite_defect):
+                    physical = [b.copy() for b in bases]
+                    if finite_defect:
+                        physical[1][:, 0] += .02*physical[1][:, 1]
+                        physical[1] /= np.linalg.norm(physical[1], axis=0)
+                    reference = topo.modular_s_three_bases(physical, cycles)
+                    orders = [rng.permutation(q).tolist() for _ in physical]
+                    # A different ambient coordinate dimension supplies no
+                    # cross-size ket overlap to the comparison.
+                    changed = [np.vstack((b[:, order]*np.exp(1j*rng.normal(size=q)), np.zeros((2, q))))
+                               for b, order in zip(physical, orders)]
+                    candidate = topo.modular_s_three_bases(changed, cycles)
+                    result = topo.compare_mes_overlaps(reference, candidate,
+                        basis_column_orders=[np.argsort(order).tolist() for order in orders], tolerance=1e-12)
+                    self.assertTrue(result['within_tolerance'], result)
+                    np.testing.assert_allclose(decoded(result['reference_matrix']), decoded(reference['S']), atol=1e-13)
+                    if finite_defect:
+                        self.assertEqual(result['source_statuses'], ['finite_overlap_estimate']*2)
+                        self.assertGreater(reference['basis_orthogonality_errors'][1], .01)
+                    json.dumps(result, allow_nan=False)
+
+    def test_cut_comparison_retains_unresolved_anchors_conditioning_and_orders(self):
+        identity = np.eye(2)
+        cycles = [[1, 0], [0, 1]]
+        two = topo.modular_s_two_bases([identity]*2, cycles)
+        result = topo.compare_mes_overlaps(two, two, basis_column_orders=[[0, 1]]*2, tolerance=1e-8)
+        self.assertEqual(result['status'], 'unresolved_overlap_anchor')
+        self.assertIsNone(result['within_tolerance'])
+        almost = np.array([[1., 1.], [0., 1e-4]])
+        almost /= np.linalg.norm(almost, axis=0)
+        three = topo.modular_s_three_bases([almost]*3, cycles+[[1, 1]])
+        result = topo.compare_mes_overlaps(three, three, basis_column_orders=[[0, 1]]*3, tolerance=1e-8)
+        self.assertEqual(result['status'], 'unresolved_overlap_conditioning')
+        self.assertIsNone(result['within_tolerance'])
+        for orders in ([[0, 0], [0, 1]], [[False, 1], [0, 1]], [[0, 1]]):
+            with self.assertRaises(ValueError):
+                topo.compare_mes_overlaps(two, two, basis_column_orders=orders)
+        with self.assertRaises(ValueError):
+            topo.compare_mes_overlaps(two, three, basis_column_orders=[[0, 1]]*2)
+        with self.assertRaises(ValueError):
+            topo.compare_mes_overlaps(two, {**two, 'cycles': list(reversed(cycles))}, basis_column_orders=[[0, 1]]*2)
 
     def test_two_cut_overlaps_preserve_independent_labels_and_finite_defects(self):
         rng = np.random.default_rng(106903)
@@ -517,6 +970,75 @@ class TopologicalObservablesTest(unittest.TestCase):
             self.assertAlmostEqual(obs.schmidt_data(column.reshape(2, 2), tolerance=1e-8)['renyi2_nats'], 0., places=10)
         self.assertTrue(all('coefficients' in row for row in output['attempts']))
 
+    def test_shallow_mes_directions_recover_from_retained_standard_solver_endpoints(self):
+        theta = .0005
+        local = np.array([np.cos(theta), np.sin(theta)], np.float64)
+        products = np.column_stack((np.eye(4)[:, 0], np.kron(local, local)))
+        rng = np.random.default_rng(914829)
+        rotation = np.linalg.qr(rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)))[0]
+        physical = frame(np.linalg.qr(products)[0] @ rotation, 2)
+        with patch.object(topo.optimize, 'minimize', wraps=topo.optimize.minimize) as native:
+            output = topo.mes(physical, 2, region=[0], starts=12, seed=9315,
+                              max_iterations=600, memory_bytes=2**29)
+        self.assertEqual(native.call_count, 12)  # Recovery must not repeat the BFGS search.
+        self.assertEqual(output['status'], 'finite_overlap_bases_found', output)
+        self.assertEqual(len(output['minima']), 2)
+        recovered = physical.states @ decoded(output['bases'][0]['coefficients'])
+        for column in recovered.T:
+            self.assertLess(min(np.linalg.norm(column-p*np.vdot(p, column)) for p in products.T), 2e-8)
+        self.assertTrue(any(a.get('refinement', {}).get('selected') == 'refined' for a in output['attempts']))
+        json.dumps(output, allow_nan=False)
+
+    def test_resolved_mes_basis_does_not_run_stationarity_refinement(self):
+        physical = frame(np.eye(4)[:, [0, 3]], 2)
+        with patch.object(topo.optimize, 'root', side_effect=AssertionError('Already resolved.')):
+            result = topo.mes(physical, 2, region=[0], starts=12, seed=9315, memory_bytes=2**29)
+        self.assertTrue(result['bases'])
+        self.assertFalse(any('refinement' in a for a in result['attempts']))
+
+    def test_mes_refinement_keeps_resolved_rays_and_rechecks_native_returns(self):
+        theta = .0025
+        local = np.array([np.cos(theta), np.sin(theta)], np.float64)
+        products = np.column_stack((np.eye(4)[:, 0], np.kron(local, local)))
+        physical = frame(np.linalg.qr(products)[0], 2)
+        exact = physical.states.T @ products
+        uncertain = np.array([np.cos(5e-5), np.sin(5e-5)])
+        saddle = exact[:, 0]+exact[:, 1]
+        saddle /= np.linalg.norm(saddle)
+        for outcome in ('accurate', 'saddle', 'zero', 'direct_disagreement'):
+            with self.subTest(outcome=outcome):
+                native = [SimpleNamespace(x=np.r_[c, np.zeros(2)], nit=1, success=True)
+                          for c in (exact[:, 0], uncertain)]
+                proposed = saddle if outcome == 'saddle' else np.zeros(2) if outcome == 'zero' else exact[:, 1]
+                events = []
+                def root(function, initial, **options):
+                    function(initial)
+                    # Independent physical checks, not native status, decide.
+                    return SimpleNamespace(x=np.r_[proposed, np.zeros(2)], success=outcome != 'accurate')
+                direct_values = [1., 1., .75 if outcome == 'direct_disagreement' else 1.]
+                with patch.object(topo.optimize, 'minimize', side_effect=native), \
+                        patch.object(topo.optimize, 'root', side_effect=root) as refined, \
+                        patch.object(topo.PurityFunctional, 'direct', side_effect=direct_values):
+                    result = topo.mes(physical, 2, region=[0], starts=2, seed=9315,
+                                      observer=events.append, memory_bytes=2**29)
+                self.assertEqual(refined.call_count, 1)
+                self.assertNotIn('refinement', result['attempts'][0])
+                np.testing.assert_allclose(decoded(result['attempts'][0]['coefficients']), exact[:, 0], atol=1e-15)
+                self.assertEqual(bool(result['bases']), outcome == 'accurate')
+                detail = result['attempts'][1]['refinement']
+                self.assertEqual(detail['selected'], 'refined' if outcome == 'accurate' else 'original')
+                self.assertEqual(detail['function_evaluations'], 1)
+                if outcome == 'saddle':
+                    self.assertLess(detail['candidate_tangent_curvature'], 0.)
+                if outcome == 'direct_disagreement':
+                    self.assertGreater(detail['candidate_direct_purity_difference'], .2)
+                phases = [e['phase'] for e in events]
+                self.assertIn('mes_refinement_start', phases)
+                self.assertIn('mes_refinement_progress', phases)
+                self.assertEqual(phases[-1], 'mes_refinement_return')
+                self.assertEqual('mes_refinement_failure' in phases, outcome == 'zero')
+                json.dumps(result, allow_nan=False)
+
     def test_finite_tee_estimate_is_not_a_phase_classifier(self):
         product = frame(np.eye(16)[:, :1], 4)
         for construction in ['kitaev_preskill', 'levin_wen']:
@@ -558,7 +1080,8 @@ class TopologicalObservablesTest(unittest.TestCase):
         physical = frame(np.linalg.qr(products)[0], 2)
         coefficients = [np.array([np.cos(delta), np.sin(delta)]) for delta in [-5e-5, 5e-5]]
         native = [SimpleNamespace(x=np.r_[c, np.zeros(2)], nit=1, success=True) for c in coefficients]
-        with patch.object(topo.optimize, 'minimize', side_effect=native):
+        with patch.object(topo.optimize, 'minimize', side_effect=native), \
+                patch.object(topo.optimize, 'root', side_effect=RuntimeError('Controlled refinement failure.')):
             output = topo.mes(physical, 2, region=[0], starts=2, seed=9315, memory_bytes=2**29)
         self.assertTrue(all(a['status'] == 'isolated_stationary_minimum' for a in output['attempts']))
         self.assertEqual(len(output['minima']), 2)
@@ -566,6 +1089,8 @@ class TopologicalObservablesTest(unittest.TestCase):
         self.assertEqual(output['status'], 'unresolved_basis_direction_precision')
         self.assertEqual(output['rejected_basis_counts']['unresolved_direction_precision'], 1)
         self.assertTrue(output['global_independence_check']['all_combinations_unresolved'])
+        self.assertTrue(all(a['refinement']['selected'] == 'original' for a in output['attempts']))
+        self.assertTrue(all('Controlled refinement failure' in a['refinement']['failure'] for a in output['attempts']))
         self.assertGreater(np.linalg.svd(np.column_stack(coefficients), compute_uv=False)[-1], 1e-8)
 
         # Actual nearby nonorthogonal minima remain eligible when localized.

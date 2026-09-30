@@ -50,12 +50,14 @@ class ComparisonMock extends LlmAdapter {
       if (comparison) {
         if (!values.some(v => v.json_path?.[0] === 'observations' && typeof JSON.parse(v.text) === 'string')) throw new Error('Missing selected original analysis')
         call('assess', assessment)
+        // A same-batch call already submitted before the successful freeze
+        // must still encounter the owner's immutable-assessment check.
+        call('assess', assessment)
       }
       else call('respond', { revision: 'previous', decision: 'continue', reason: 'Retain both original outcomes and the distinct comparison without reauthoring the model.',
         feedback_resources: previous.required_feedback })
     } else if (step === 3 && comparison) {
-      if (!values.some(v => v.status === 'frozen')) throw new Error('Missing frozen assessment')
-      call('assess', assessment)
+      throw new Error('A model request after comparison assessment froze is unnecessary')
     } else {
       if (!comparison && !values.some(v => v.revision === 'previous' && v.subject && v.decision === 'continue')) throw new Error('Missing predecessor response')
       yield { type: 'block-start', index: 0, blockType: 'text' }

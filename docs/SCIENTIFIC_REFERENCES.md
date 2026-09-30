@@ -116,6 +116,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** historical mathematical ingredients of the retired NumPy/SciPy block residual search, with optional positive diagonal or complete-reference preconditioning and soft retention of the working Ritz block. That implementation was not an SLEPc backend or a reproduction of its complete solver; current execution uses the standard native kernels above.
 - **Applicability:** real symmetric or complex Hermitian operator actions and orthonormal search bases. Explicit basis/iteration limits and independent returned-pair checks remain necessary; convergence does not certify missing eigenvalues. SciPy 1.18.0 selects real or complex BLAS products without tall-basis conjugation copies. A preconditioner shift is an iterative choice, not a lower spectral bound.
 
+### `Higham_floating_summation@1993`
+
+- **Source:** Nicholas J. Higham, [*The Accuracy of Floating Point Summation*](https://nhigham.com/wp-content/uploads/2023/10/high93s.pdf), SIAM Journal on Scientific Computing 14(4), 783–799, [DOI 10.1137/0914050](https://doi.org/10.1137/0914050).
+- **Pin:** published 1993 version; inspected 2026-09-25.
+- **Locator:** section 2, equations (2.2)–(2.6), especially the order-independent error bound in terms of actual addends and their absolute magnitudes.
+- **Repository role:** supports counting actual sparse-assembly contributions rather than all Hamiltonian terms. The orbit norm estimate, multiplication-depth accounting and factor 128 are repository choices, not conclusions of this paper.
+- **Applicability:** standard floating arithmetic without overflow or underflow. The production complex projection allowance remains approximate; this reference supplies neither a certified operator enclosure nor spectral-index coverage.
+
 ### `Higham_Gershgorin_inertia@2022_11_22`
 
 - **Source:** Nicholas J. Higham's secondary expositions [*What Is Gershgorin's Theorem?*](https://nhigham.com/2022/11/22/what-is-gershgorins-theorem/) and [*What Is the Inertia of a Matrix?*](https://nhigham.com/2022/12/06/what-is-the-inertia-of-a-matrix/); primary inertia source J. J. Sylvester, *A Demonstration of the Theorem that Every Homogeneous Quadratic Polynomial is Reducible by Real Orthogonal Substitutions to the Form of a Sum of Positive and Negative Squares*, Philosophical Magazine IV (1852), 138–142, [collected-paper reprint](https://webhomes.maths.ed.ac.uk/~aar/sylv/inertia.pdf).

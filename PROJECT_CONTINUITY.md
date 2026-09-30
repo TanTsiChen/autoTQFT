@@ -136,6 +136,24 @@ an optional study. A deferral preserves the task and original results; it is
 not mathematical refutation, deletion authority or cancellation of a release
 obligation. Routine in-scope choices need no human approval per iteration.
 
+Update the existing checkpoint with the conclusion and next unit. Add a ledger
+event only for a changed decision or material result, not an unchanged clock
+tick. Preserve the full remaining backlog. An inconclusive or unfavorable
+matched model result can complete an experiment; advance knowledge without
+requiring an LLM advantage, novelty, unrestricted enumeration or a new framework.
+That endpoint does not by itself complete a research-capability release. Keep
+numerical correctness, physical applicability, autonomous decisions and the
+original acceptance obligations separate. Explicit uncertainty is not evidence
+that a feasible consequential next calculation was evaluated. Do not treat
+terminal jobs, checked contractions or a well-qualified limitation paragraph
+as substitutes for missing positive capability. Reopen a mistaken completion
+at its original scope and preserve the valid evidence; neither shrink the
+goal nor demand a thermodynamic proof as a reaction to the mistake.
+Changing priority does not move an agreed TODO past release. Retained
+pre-release obligations need completion evidence or an explicit user-approved
+scope change; a closed method comparison does not close unfinished capability,
+refactoring, finite coverage, external-validation or receiving obligations.
+
 Before performance implementation, inspect the complete cost and the proposed
 reduction's potential contribution, including preparation, conversion, proof,
 tests and maintenance. A tiny stage cannot materially accelerate the current
@@ -610,11 +628,14 @@ research capability and cost, not by the number of fields, stages or reports.
 
 Repository development coordination differs from the scientific agent runtime.
 The latter uses separate category-proposal, lattice-proposal, numerical
-and target-aware comparison roles. Numerical planning and initial analysis
-withhold target answers by default; a selected research question may receive
-explicitly supplied hypotheses under the numerical input contract. Preserve
-declared exposure and never inherit arbitrary target-aware context, files,
-skills or retrieval access. Deterministic contracts and dispatch connect these roles;
+and target-aware comparison roles. New numerical research receives the complete
+physical definition and general research question without supplied target
+answers, answer-bearing model names or target-aware feedback. The agent may
+develop hypotheses from the physical evidence. Preserve historical exposure;
+informed or unknown history is not input to new blind research. Follow the
+[numerical input contract](docs/design/numerical-input.md#responsibilities-and-limits)
+for structured identifiers, free text and reference access. Deterministic
+contracts and dispatch connect these roles;
 no scientific main agent is required. A human-operation assistant may provide
 oversight without forwarding its full context. Freeze numerical outputs before
 separate target-aware comparison/reanalysis, and keep record retention and stronger

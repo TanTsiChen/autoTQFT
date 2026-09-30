@@ -1,6 +1,6 @@
 """Finite MPS region entropies, candidate-span MES and physical permutations.
 
-TeNPy owns canonicalization, adjacent swaps, overlap environments and sums.
+TeNPy owns canonicalization, chain inversion, adjacent swaps, overlap environments and sums.
 No full ket is constructed. Swaps and sums retain every nonzero singular
 value by default; physical-action permutations may explicitly limit the
 native SVD bond with recorded approximation diagnostics. Finite measurements do not prove
@@ -41,9 +41,21 @@ def _validate(results, tolerance):
     return model
 
 
-def _order(model, region):
+def schmidt_partition(model, region, *, allow_complement=True):
+    """Use the pure-state Schmidt side requiring fewer adjacent swaps.
+
+    Stable order within each side preserves the physical chain convention.
+    Entropy and purity share the nonzero Schmidt spectrum of either side;
+    this does not change a requested region, MES cut or physical action.
+    A graded state needs resolved total parity for this equivalence. Callers
+    retain the original side for parity-unresolved Schmidt diagnostics.
+    """
     obs.selected_regions(model, [region])
-    return list(region)+[i for i in range(len(model.assignment)) if i not in region]
+    complement = [i for i in range(len(model.assignment)) if i not in region]
+    swaps = sum(site-i for i, site in enumerate(region))
+    if allow_complement and len(region)*len(complement)-swaps < swaps:
+        return complement+list(region), len(complement)
+    return list(region)+complement, len(region)
 
 
 def _swap_plan(state, order, max_bond=None):
@@ -316,7 +328,8 @@ def _allocation(results, orders, memory_bytes, *, superpositions=False):
     return cost
 
 
-def _prepare(result, order, *, observer=None, state=None, max_bond=None):
+def _prepare(result, order, *, observer=None, state=None, max_bond=None, canonical_input=False):
+    """Copy and rearrange, optionally reusing this call's canonical source."""
     from tenpy.linalg import np_conserved as npc
 
     started = time.monotonic()
@@ -329,7 +342,8 @@ def _prepare(result, order, *, observer=None, state=None, max_bond=None):
     try:
         state = source.copy()
         # The original remains immutable, including its gauge and norm.
-        state.canonical_form_finite(renormalize=False, cutoff=0.)
+        if not canonical_input:
+            state.canonical_form_finite(renormalize=False, cutoff=0.)
         if normalize_input:
             state.norm = 1.
         current = list(range(state.L))
@@ -421,14 +435,23 @@ def parity(result, *, tolerance=1e-8, factor_order=None):
 
 def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None):
     model = _validate([result], tolerance)
-    orders = [_order(model, region) for region in regions]
+    partitions = [schmidt_partition(model, region) for region in regions]
+    physical_parity = parity(result, tolerance=tolerance)
+    applicable = physical_parity['status'] != 'mixed'
+    if not applicable:
+        partitions = [schmidt_partition(model, region, allow_complement=False) for region in regions]
+    orders = [order for order, _ in partitions]
     cost = _allocation([result], orders, memory_bytes)
     identity = list(range(result.state.L))
     defect = float(np.linalg.norm(result.state.norm_test())) if identity in orders else None
-    physical_parity = parity(result, tolerance=tolerance)
-    applicable = physical_parity['status'] != 'mixed'
+    # Several regions of one state share its initial canonicalization. Keep
+    # each graded rearrangement independent, with no density-matrix shortcut.
+    repeated_preparation = sum(order != identity or defect > tolerance for order in orders) > 1
+    canonical = canonical_movement = None
+    if repeated_preparation:
+        canonical, canonical_movement = _prepare(result, identity, observer=observer)
     rows = []
-    for region, order in zip(regions, orders):
+    for region, (order, cut) in zip(regions, partitions):
         # An already canonical chain prefix needs only its saved Schmidt
         # values. Share the physical/parity semantics with general regions.
         if order == identity and defect <= tolerance:
@@ -436,11 +459,16 @@ def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None
             movement = {'factor_order': order, 'adjacent_swaps': 0,
                 'maximum_bond': int(max(state.chi)), 'discarded_weight_sum': 0.,
                 'canonical_norm_defect': defect, 'truncation': 'all nonzero singular values retained'}
+        elif canonical is not None and order == identity:
+            state, movement = canonical, dict(canonical_movement)
+        elif canonical is not None:
+            state, movement = _prepare(result, order, observer=observer, state=canonical, canonical_input=True)
         else:
             state, movement = _prepare(result, order, observer=observer)
         if movement['canonical_norm_defect'] > tolerance:
             raise FloatingPointError('Rearranged MPS is not canonical at the requested precision.')
-        probabilities = double_array(state.get_SR(len(region)-1), 'MPS Schmidt values', real=True)**2
+        movement['schmidt_factor_indices'] = order[:cut]
+        probabilities = double_array(state.get_SR(cut-1), 'MPS Schmidt values', real=True)**2
         data = obs.schmidt_probabilities(np.sort(probabilities)[::-1], tolerance)
         normalization = data.pop('normalization_correction')
         rows.append({'factor_indices': list(region),
@@ -599,7 +627,7 @@ class PurityFunctional(topo.PurityFunctional):
         from tenpy.networks.mps import MPSEnvironment
 
         model = _validate(results, tolerance)
-        order = _order(model, region)
+        order, cut = schmidt_partition(model, region)
         cost = _allocation(results, [order], memory_bytes, superpositions=True)
         parities = [parity(r, tolerance=tolerance) for r in results]
         if any(p['status'] == 'mixed' for p in parities) or len({p['value'] for p in parities}) != 1:
@@ -607,9 +635,11 @@ class PurityFunctional(topo.PurityFunctional):
         prepared = [_prepare(r, order, observer=observer) for r in results]
         self.states = [p[0] for p in prepared]
         self.movements = [p[1] for p in prepared]
+        for movement in self.movements:
+            movement['schmidt_factor_indices'] = order[:cut]
         if max(p['canonical_norm_defect'] for p in self.movements) > tolerance:
             raise FloatingPointError('MPS candidate canonical precision is unresolved.')
-        self.count, self.cut, self.estimated_peak_bytes = len(results), len(region), cost['estimated_peak_bytes']
+        self.count, self.cut, self.estimated_peak_bytes = len(results), cut, cost['estimated_peak_bytes']
         self.tolerance = tolerance
         q, left, right = self.count, {}, {}
         singular = [double_array(s.get_SR(self.cut-1), 'Schmidt values', real=True) for s in self.states]
@@ -715,6 +745,13 @@ def action_estimate(results, operations, *, permutation_max_bond=None):
         charge_layouts=[mps.state_charge_layout(r.state) for r in results])
 
 
+def _native_inversion(model, order, bonds, max_bond):
+    """Native tensor reversal is exact for an ungraded chain without a binding cap."""
+    return (len(order) > 1 and list(order) == list(reversed(range(len(model.assignment)))) and
+            all(all(p == 1 for p in model.spaces[s].parities) for s in model.assignment) and
+            (max_bond is None or max(bonds, default=1) <= max_bond))
+
+
 def action_estimate_layouts(model, bonds, resident, operations, *, sector=None, permutation_max_bond=None,
                             charge_layouts=None):
     """Plan the same circuit from physical dimensions and saved native bonds."""
@@ -745,6 +782,15 @@ def action_estimate_layouts(model, bonds, resident, operations, *, sector=None, 
                               for c in sector['charges'] for i, j in enumerate(order)):
                 raise ReferenceUnavailable('This native MPS action requires invariant charge tables; cross-sector transport is not implemented.')
             for j, row in enumerate(bounds):
+                if _native_inversion(model, order, row, permutation_max_bond):
+                    bounds[j] = row[::-1]
+                    layout = layouts[j]
+                    if layout is not None:
+                        total = next(iter(layout['bonds'][-1]))
+                        layouts[j] = {'mod': layout['mod'], 'physical': layout['physical'][::-1],
+                            'bonds': [{mps._charge_add(total, q, layout['mod'], -1): value
+                                       for q, value in block.items()} for block in layout['bonds'][::-1]]}
+                    continue
                 planned = _swap_layout(dimensions, row[1:-1], order, cuts, max_bond=permutation_max_bond,
                                        charge_layout=layouts[j])
                 layouts[j] = planned['charge_layout']
@@ -795,16 +841,27 @@ def action_estimate_layouts(model, bonds, resident, operations, *, sector=None, 
             'recycled_workspace_allowance_bytes': recycled,
             'gate_bytes': gate_storage, 'scalar_dtype_bound': 'complex128',
             'permutation_max_bond': permutation_max_bond,
-            'scope': 'Whole native finite MPS circuit: original states, canonical sources, retained images, one in-progress image copy and local workspace; full pre-truncation SVD and charge-block overlap environments. Complex-double upper bound and allocator margin.'}
+            'scope': 'Whole native finite MPS circuit: original states, canonical sources, retained images, one in-progress image copy and local workspace; full pre-truncation SVD and charge-block overlap environments. Ungraded whole-chain inversion preserves ranks. Complex-double upper bound and allocator margin.'}
 
 
-def _physical_action(result, operations, tolerance, observer, permutation_max_bond=None):
+def _physical_action(result, operations, observer, permutation_max_bond=None):
     from tenpy.linalg import np_conserved as npc
 
     state, initial = _prepare(result, list(range(result.state.L)), observer=observer)
     movements = [initial]
     for ordinal, step in enumerate(operations):
         if 'factor_permutation' in step:
+            order = step['factor_permutation']
+            if _native_inversion(result.model, order, state.chi, permutation_max_bond):
+                _emit(observer, 'mps_region_start', total=1)
+                state.spatial_inversion()
+                defect = float(np.linalg.norm(state.norm_test()))
+                movements.append({'factor_order': list(order), 'method': 'native_spatial_inversion',
+                    'adjacent_swaps': 0, 'maximum_bond': int(max(state.chi)),
+                    'discarded_weight_sum': 0., 'canonical_norm_defect': defect,
+                    'truncation': 'none; exact native tensor reversal'})
+                _emit(observer, 'mps_region_return', completed=1, total=1, canonical_norm_defect=defect)
+                continue
             state, movement = _prepare(result, step['factor_permutation'], state=state, observer=observer,
                                        max_bond=permutation_max_bond)
             movements.append(movement)
@@ -813,9 +870,11 @@ def _physical_action(result, operations, tolerance, observer, permutation_max_bo
         parity_values = np.array([1], np.int8)
         for i in support:
             parity_values = np.kron(parity_values, result.model.spaces[result.model.assignment[i]].parities)
-        if (np.linalg.norm(matrix.conj().T @ matrix-np.eye(len(matrix)), 'fro') > tolerance or
-                np.linalg.norm(matrix*(parity_values[:, None] != parity_values[None, :]), 'fro') > tolerance):
-            raise ValueError('MPS physical gates must be unitary and parity even; no matrix repair.')
+        # Match the ED physical-gate check; an empirical projection tolerance
+        # cannot authorize a nonunitary or parity-changing native operation.
+        if (np.linalg.norm(matrix.conj().T @ matrix-np.eye(len(matrix)), 'fro') > 1e-9 or
+                np.linalg.norm(matrix*(parity_values[:, None] != parity_values[None, :]), 'fro') > 1e-9):
+            raise ReferenceUnavailable('MPS physical gates must be unitary and parity even; no matrix repair.')
         sites = [state.sites[i] for i in support]
         labels = ['p'] if len(support) == 1 else [f'p{i}' for i in range(len(support))]
         legs = [site.leg for site in sites]
@@ -848,8 +907,8 @@ def mapping_class(results, *, memory_bytes, order=None, operations=None, coeffic
     operations = operations if operations is not None else [{'factor_permutation': order}]
     cost = action_estimate(results, operations, permutation_max_bond=permutation_max_bond)
     sources = [_prepare(r, list(range(r.state.L)), observer=observer)[0] for r in results]
-    prepared = [_physical_action(r, operations, tolerance, observer, permutation_max_bond) for r in results]
-    if any(not math.isfinite(p[1]['canonical_norm_defect']) or p[1]['canonical_norm_defect'] > tolerance for p in prepared):
+    prepared = [_physical_action(r, operations, observer, permutation_max_bond) for r in results]
+    if any(not math.isfinite(p[1]['canonical_norm_defect']) or p[1]['canonical_norm_defect'] > 1e-6 for p in prepared):
         raise ReferenceUnavailable('Physical-action MPS canonical precision is unresolved.')
     changed = [p[0] for p in prepared]
     gram, image_gram = _gram(sources), _gram(changed)
@@ -860,6 +919,7 @@ def mapping_class(results, *, memory_bytes, order=None, operations=None, coeffic
     gram, image_gram, cross = c.conj().T @ gram @ c, c.conj().T @ image_gram @ c, c.conj().T @ cross @ c
     measured = topo.mapping_class_overlaps(gram, image_gram, cross, tolerance=tolerance,
         coordinate_roundoff=coordinate_overlap_roundoff(c, c))
+    measured.update(physical_gate_tolerance=1e-9, canonical_tolerance=1e-6)
     if permutation_max_bond is not None:
         discarded = [sum(s['discarded_weight_sum'] for s in p[1]['steps']) for p in prepared]
         measured['action_approximation'] = {

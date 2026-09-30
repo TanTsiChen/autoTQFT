@@ -194,9 +194,9 @@ consumer receivers take 19.10 seconds together, with maximum child RSS
 time.
 
 Evidence under `WORK/numerical-p1-measurement-i618bcsa` includes
-`release-affected.json`, `release-gates.json`, `agent-execution-codex-4.json`,
+`release-affected.json`, `release-gates.json`, the agent execution record,
 `role-receiving.json`, `consumer-receiving.json`, `manifest-receiving.json`,
-`manifest-final-checks.json` and original `agent-run-codex-4/`. Producing and
+`manifest-final-checks.json` and the original numerical run. Producing and
 receiving source checkouts and verified runtime references remain explicit.
 Original numerical evidence and useful failure records remain retained.
 The two completed input staging trees are removed only after all their files

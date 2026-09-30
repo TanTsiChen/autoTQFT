@@ -20,8 +20,8 @@ using SHA
 
 using ..CyclicNearGroupCuntzCategory
 using ..CyclicNearGroupInvariantTarget
-using ..Verify
-import ..Verify: CoefficientFields
+using ..SpecIO
+import ..CoefficientFields
 
 export SCHEMA,
        ABELIAN_SCHEMA,
@@ -30,8 +30,7 @@ export SCHEMA,
        validate_exact_invariant_artifact,
        write_exact_invariant_artifact,
        load_exact_invariant_artifact,
-       construct_category_from_exact_invariant_artifact,
-       verify_category_from_exact_invariant_artifact
+       construct_category_from_exact_invariant_artifact
 
 const SCHEMA = "cyclic-near-group-exact-invariants@v1-candidate"
 const ID_PREFIX = "cyclic-near-group-exact-invariants-sha256-"
@@ -161,7 +160,7 @@ function _canonical_group_orders(value, order)
 end
 
 function _canonical_json_bytes(value)
-    Vector{UInt8}(codeunits(Verify.SpecIO.canonical_json(value)))
+    Vector{UInt8}(codeunits(SpecIO.canonical_json(value)))
 end
 
 function _artifact_id(body)
@@ -170,19 +169,19 @@ function _artifact_id(body)
     (abelian ? "abelian-near-group-exact-invariants-sha256-" : ID_PREFIX) * bytes2hex(digest)
 end
 
-_encode_exact(value) = Verify.Exact.serialize_qqbar(value)
+_encode_exact(value) = SpecIO.Exact.serialize_qqbar(value)
 
 function _decode_exact(value, label)
     decoded = try
-        Verify.rebuild_exact(value)
+        SpecIO.rebuild_exact(value)
     catch error
-        if error isa Verify.SpecificationInputError ||
-           error isa Verify.Exact.ExactInputError
+        if error isa SpecIO.SpecificationInputError ||
+           error isa SpecIO.Exact.ExactInputError
             _reject("$label is not a canonical exact algebraic value")
         end
         rethrow(error)
     end
-    Verify.Exact.serialize_qqbar(decoded) == value ||
+    SpecIO.Exact.serialize_qqbar(decoded) == value ||
         _reject("$label does not use the canonical exact algebraic encoding")
     decoded
 end
@@ -377,12 +376,12 @@ function encode_exact_invariant_artifact(
         "order" => order,
         "multiplicity" => invariants.multiplicity,
         "a" => [
-            Verify.Exact.serialize_qqbar(value)
+            SpecIO.Exact.serialize_qqbar(value)
             for value in invariants.a],
         "b" => [
-            Verify.Exact.serialize_qqbar(value)
+            SpecIO.Exact.serialize_qqbar(value)
             for value in invariants.b],
-        "c" => Verify.Exact.serialize_qqbar(invariants.c),
+        "c" => SpecIO.Exact.serialize_qqbar(invariants.c),
         "source_branch" => String(invariants.source_branch),
         "proposal_origin" => Dict{String,Any}(
             "producer_kind" => producer,
@@ -467,9 +466,9 @@ end
 function _load_canonical_document(path)
     raw = read(path)
     document = try
-        Verify.load_spec_document(path)
+        SpecIO.load_spec_document(path)
     catch error
-        error isa Verify.SpecificationInputError || rethrow(error)
+        error isa SpecIO.SpecificationInputError || rethrow(error)
         _reject("artifact is not duplicate-free exact JSON")
     end
     raw == _canonical_json_bytes(document) ||
@@ -574,28 +573,32 @@ function _source_field_parameters(invariants, progress; proposed_coefficient_hom
         conjugate_pairing=mapped(conjugate_pairing), conjugate_b=mapped(conjugate_b))
 end
 
-"""Load one strict artifact and compile it without repeating its equations.
+"""Read a strict source document or path and compile it after checking its equations.
 
 The persisted bytes cross the complete exact invariant checker exactly once
 in this process.  Construction then uses only the immediately returned exact
 tuple; it does not turn the artifact or this bridge into a category verdict.
-Acceptance still requires direct verification or the separate complete-input
-source-theorem entrypoint below.
+Acceptance still requires direct verification or Verify's separate complete-input
+source-theorem entrypoint; this module does not depend on the verifier.
 The opt-in `:relative_field` arithmetic checks all source equations in one
 exact field; `:qqbar` remains the default. Complete F coordinates then use the
 same closed normal-gauge formulas. There is no Cuntz operator expansion or
 partial-context resume, and neither route skips source equations.
 """
 function construct_category_from_exact_invariant_artifact(
-        path; ring=nothing, category=nothing, progress=nothing,
+        source; ring=nothing, category=nothing, progress=nothing,
         coefficient_arithmetic=:qqbar, proposed_coefficient_home=nothing)
     coefficient_arithmetic in (:qqbar, :relative_field) ||
         error("unsupported Cuntz coefficient arithmetic")
     validated = CyclicNearGroupCuntzCategory._run_progress_stage(
             progress, "CUNTZ_INVARIANT_REPLAY", 1) do
-        load_exact_invariant_artifact(path;
-            progress=progress, coefficient_arithmetic=coefficient_arithmetic,
-            proposed_coefficient_home=proposed_coefficient_home)
+        source isa AbstractDict ?
+            validate_exact_invariant_artifact(source;
+                progress=progress, coefficient_arithmetic=coefficient_arithmetic,
+                proposed_coefficient_home=proposed_coefficient_home) :
+            load_exact_invariant_artifact(source;
+                progress=progress, coefficient_arithmetic=coefficient_arithmetic,
+                proposed_coefficient_home=proposed_coefficient_home)
     end
     compiled = CyclicNearGroupCuntzCategory.
         _construct_validated_cyclic_near_group_category(
@@ -606,73 +609,6 @@ function construct_category_from_exact_invariant_artifact(
         invariants=validated.invariants,
         category=compiled,
     )
-end
-
-"""Prove the supplied complete normal-gauge N/F by sufficient reconstruction.
-
-Evans--Gannon Corollary 5 (converse) supplies complete orthonormal binary
-inclusions in a strict endomorphism category. The qualified eight-word formulas
-are their basis changes, so full binding discharges invertibility and every
-pentagon. See the source-theorem coherence qualification in the source-question
-report. Source generation alone is not this check: the original supplied N/F,
-unit coordinates, rigidity, all source equations and every F entry must agree.
-Source equations use the existing faithful common-field arithmetic, whether
-coordinates are supplied or constructed; their exact embedding is always checked.
-
-A bad auxiliary source or different gauge is UNRESOLVED, not refutation of
-the supplied category. There is no implicit generic fallback. Arithmetic or
-implementation failures propagate; no R, identity or novelty is proved here.
-"""
-function verify_category_from_exact_invariant_artifact(
-        loaded, path; based_ring=nothing, progress=nothing,
-        proposed_coefficient_home=nothing)
-    domain = Verify.check_matrix_fusion_domain(loaded, based_ring; progress=progress)
-    domain === nothing || return domain
-    validated = try
-        CyclicNearGroupCuntzCategory._run_progress_stage(
-                progress, "CUNTZ_INVARIANT_REPLAY", 1) do
-            load_exact_invariant_artifact(path; progress=progress,
-                coefficient_arithmetic=:relative_field,
-                proposed_coefficient_home=proposed_coefficient_home)
-        end
-    catch error
-        error isa InvariantArtifactRejected || rethrow()
-        return (:UNRESOLVED, "near-group source theorem premises did not bind; no generic fallback")
-    end
-    labels, unit, N, F, _ = loaded.data
-    replay = validated.coefficient_replay
-    # Only coefficients actually checked above may use the source field, not
-    # unchecked extra entries of an untrusted proposed coefficient home.
-    coordinates = replay.coordinates
-    checked = Dict{NTuple{3,CyclicNearGroupCuntzCategory.Exact},Bool}()
-    total, matched = 0, true
-    expected = visit_normal_gauge_F(validated.invariants;
-            progress=progress, phase="NEAR_GROUP_COMPLETE_F_BINDING") do key, indices, amplitude, phase
-        supplied = get(F, key, nothing)
-        value = supplied === nothing ? nothing : get(supplied, indices, nothing)
-        total += 1
-        if value === nothing
-            matched = false
-        else
-            # The supplied value is part of the key: a later changed channel
-            # cannot inherit the result of another equal expected monomial.
-            matched &= get!(checked, (amplitude, phase, value)) do
-                if haskey(coordinates, amplitude) && haskey(coordinates, phase)
-                    replay.image_equals(coordinates[amplitude] * coordinates[phase], value)
-                else
-                    # Radicals/combined phases absent from the checked source
-                    # keep the original exact arithmetic, never a missing check.
-                    amplitude * phase == value
-                end
-            end
-        end
-    end
-    (labels == expected.labels && unit == expected.unit && N == expected.fusion) ||
-        return (:UNRESOLVED, "near-group source and supplied N/labels differ; no generic fallback")
-    matched || return (:UNRESOLVED,
-        "supplied F is not the complete source normal gauge; no generic fallback")
-    (:PROVED, "complete N/F binds the qualified finite-abelian positive-source theorem; " *
-        "$total F entries; all pentagons follow by complete basis coherence")
 end
 
 end

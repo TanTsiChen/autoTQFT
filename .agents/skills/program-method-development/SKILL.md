@@ -92,6 +92,16 @@ qualification are separate claims; never self-approve them.
   Correct those coordinates or omit them when default arithmetic supports the
   supplied exact values. A native failure ends that verifier process; the
   diagnosis is read from its retained nonresult, not a new algebra run.
+- For finite-abelian `G+|G|` source constructions under a Julia grant, read
+  `describe.conventions.native_near_group_construction`. Reuse the frozen
+  source reader, exact field and complete normal-gauge constructor; do not
+  duplicate its F formulas or import a host verifier. `SpecIO.matrix_spec`
+  assembles the same complete document as its file writer. Return complete
+  `spec`, the applicable `near_group_source` and optional exact coordinates,
+  then validate normally. Source equations are checked during construction;
+  that check neither certifies the returned category nor covers arbitrary N,
+  braiding, identity or physical meaning. Original method reuse preserves its
+  recorded helper set, so an older codec-only method does not gain new helpers.
 - For analysis rather than category data, choose `untrusted-research-report`,
   omit `max_rank` and return a bounded JSON object. Finite numbers are allowed;
   assertions remain untrusted. Do not fabricate a category to carry a report.
@@ -129,8 +139,9 @@ qualification are separate claims; never self-approve them.
   not this construction object as a new proof input.
 - Confinement permits only the advertised installed packages and supplied
   files: no network, child process, host checkout, credential access or package
-  installation. For Julia, the advertised exact codec is arithmetic/IO, not
-  a verifier. Backend failure grants no permission to execute elsewhere.
+  installation. Julia's advertised codec/field/construction helpers are
+  mathematical tools, not a verifier. Backend failure grants no permission to
+  execute elsewhere.
 
 ## Read outcomes at their actual scope
 

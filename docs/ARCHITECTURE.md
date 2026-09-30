@@ -1121,8 +1121,15 @@ a method cannot enlarge it or mutate trusted source, completed DBs, credentials
 or other sessions. Absent a grant, the existing Python-only defaults remain
 60 seconds /2 GiB /1 MiB. These are configurable execution defaults, not a
 mathematical high-rank limit or the development machine budget.
-Julia receives the selected project/package trees and exact codec inputs,
-not arbitrary host-source access. Backend failure never authorizes unconfined
+Julia receives the selected project/package trees and a recorded helper bundle,
+not arbitrary host-source access. The bundle reuses existing exact codecs,
+coefficient fields and finite-abelian near-group construction mathematics.
+The source reader and constructor depend on these mathematical owners, not on
+`Verify`; complete source-to-N/F binding belongs to the verifier. In-memory
+matrix assembly and file output share `SpecIO.matrix_spec`. Generated methods
+still return complete data for ordinary verification; source checks are not
+category verdicts. Reuse reads the original method's actual helpers, including
+older codec-only bundles, without requiring today's source. Backend failure never authorizes unconfined
 execution. The [case-study policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 owns precise grants and experimental-versus-trusted adoption.
 

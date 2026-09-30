@@ -3,6 +3,7 @@
 using Test
 
 include(joinpath(@__DIR__, "src", "Verify.jl"))
+using .Verify: SpecIO, CoefficientFields
 include(joinpath(
     @__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(

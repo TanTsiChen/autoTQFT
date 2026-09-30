@@ -22,6 +22,7 @@ using .Exact, Nemo
 import JSON
 import Hecke
 export verify_based_ring, verify_fusion_category, verify_braided,
+       verify_category_from_exact_invariant_artifact,
        check_matrix_fusion_domain,
        verify_braided_v2,
        verify_modular, verify_modular_children, verify_modular_batch,
@@ -37,6 +38,74 @@ export verify_based_ring, verify_fusion_category, verify_braided,
        load_spec_document
 
 const QQBAR = QQBarField()
+"""Prove the supplied complete normal-gauge N/F by sufficient reconstruction.
+
+Evans--Gannon Corollary 5 (converse) supplies complete orthonormal binary
+inclusions in a strict endomorphism category. The qualified eight-word formulas
+are their basis changes, so full binding discharges invertibility and every
+pentagon. See the source-theorem coherence qualification in the source-question
+report. Source generation alone is not this check: the original supplied N/F,
+unit coordinates, rigidity, all source equations and every F entry must agree.
+Source equations use the existing faithful common-field arithmetic, whether
+coordinates are supplied or constructed; their exact embedding is always checked.
+
+A bad auxiliary source or different gauge is UNRESOLVED, not refutation of
+the supplied category. There is no implicit generic fallback. Arithmetic or
+implementation failures propagate; no R, identity or novelty is proved here.
+"""
+function verify_category_from_exact_invariant_artifact(
+        source, loaded, path; based_ring=nothing, progress=nothing,
+        proposed_coefficient_home=nothing)
+    domain = check_matrix_fusion_domain(loaded, based_ring; progress=progress)
+    domain === nothing || return domain
+    Cuntz = source.CyclicNearGroupCuntzCategory
+    validated = try
+        Cuntz._run_progress_stage(
+                progress, "CUNTZ_INVARIANT_REPLAY", 1) do
+            source.load_exact_invariant_artifact(path; progress=progress,
+                coefficient_arithmetic=:relative_field,
+                proposed_coefficient_home=proposed_coefficient_home)
+        end
+    catch error
+        error isa source.InvariantArtifactRejected || rethrow()
+        return (:UNRESOLVED, "near-group source theorem premises did not bind; no generic fallback")
+    end
+    labels, unit, N, F, _ = loaded.data
+    replay = validated.coefficient_replay
+    # Only coefficients actually checked above may use the source field, not
+    # unchecked extra entries of an untrusted proposed coefficient home.
+    coordinates = replay.coordinates
+    checked = Dict{NTuple{3,Cuntz.Exact},Bool}()
+    total, matched = 0, true
+    expected = Cuntz.visit_normal_gauge_F(validated.invariants;
+            progress=progress, phase="NEAR_GROUP_COMPLETE_F_BINDING") do key, indices, amplitude, phase
+        supplied = get(F, key, nothing)
+        value = supplied === nothing ? nothing : get(supplied, indices, nothing)
+        total += 1
+        if value === nothing
+            matched = false
+        else
+            # The supplied value is part of the key: a later changed channel
+            # cannot inherit the result of another equal expected monomial.
+            matched &= get!(checked, (amplitude, phase, value)) do
+                if haskey(coordinates, amplitude) && haskey(coordinates, phase)
+                    replay.image_equals(coordinates[amplitude] * coordinates[phase], value)
+                else
+                    # Radicals/combined phases absent from the checked source
+                    # keep the original exact arithmetic, never a missing check.
+                    amplitude * phase == value
+                end
+            end
+        end
+    end
+    (labels == expected.labels && unit == expected.unit && N == expected.fusion) ||
+        return (:UNRESOLVED, "near-group source and supplied N/labels differ; no generic fallback")
+    matched || return (:UNRESOLVED,
+        "supplied F is not the complete source normal gauge; no generic fallback")
+    (:PROVED, "complete N/F binds the qualified finite-abelian positive-source theorem; " *
+        "$total F entries; all pentagons follow by complete basis coherence")
+end
+
 const DRINFELD_LINEAGE_CONVENTION =
     "egno-8.30__bartlett-pairing-fair__source-row-r@v1"
 const UNITARY_RIBBON_IDENTIFICATION_PROFILE =

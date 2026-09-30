@@ -1736,8 +1736,15 @@ or lattice/numerical execution. Julia additionally needs the configured
 `JULIA_BIN`, `JULIA_VERIFY_PROJECT` and explicit `JULIA_DEPOT_PATH`.
 Generated Python/Julia uses only the supplied files and advertised installed
 libraries: no network, child processes, package installation, host checkout,
-credentials or writes to trusted source. The optional bundled kit and Julia
-exact codec perform assembly/arithmetic, not verification. No backend failure
+credentials or writes to trusted source. The optional Python kit and Julia
+codec, field and construction helpers perform mathematics and assembly, not
+verification. For a finite-abelian near-group source, follow
+`describe.conventions.native_near_group_construction`: the recorded constructor
+accepts the exact source document and emits complete normal-gauge N/F through
+`SpecIO.matrix_spec`. Return the spec and applicable auxiliary source/coordinates,
+then call ordinary `validate`. No host verifier is included or imported by the
+method. Reuse keeps the selected version's actual helper files, not today's
+bundle. No backend failure
 permits an unrestricted fallback. Select resources under the approximately
 32-GB time-first policy, considering concurrent work.
 

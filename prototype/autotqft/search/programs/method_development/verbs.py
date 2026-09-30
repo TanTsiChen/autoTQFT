@@ -59,7 +59,9 @@ _KIT_SOURCE = (
     "_EXACT_ALGEBRAIC_SOURCE = %r\n\n" % resource_files("autotqft.backends").joinpath("exact_algebraic.py").read_text(encoding="utf-8")
     + "_TENSOR_BASIS_SOURCE = %r\n\n" % resource_files("autotqft.completion").joinpath("tensor_basis.py").read_text(encoding="utf-8")
     + Path(__file__).with_name("kit.py").read_text(encoding="utf-8"))
-_JULIA_CODECS = ("SpecIO.jl", "Exact.jl")
+_JULIA_HELPERS = ("SpecIO.jl", "Exact.jl", "CoefficientFields.jl",
+                  "CyclicNearGroupCuntzCategory.jl", "SparsePoly.jl",
+                  "CyclicNearGroupInvariantTarget.jl", "CyclicNearGroupInvariantArtifact.jl")
 _JULIA_SOURCE = Path(__file__).resolve().parents[4] / "jl" / "src"
 _PRESENTATIONS = {FUSION.PRESENTATION_PROFILE: FUSION,
                   BRAIDED.PRESENTATION_PROFILE: BRAIDED}
@@ -121,6 +123,7 @@ STATEMENT_SCHEMA = {
 }
 
 CONVENTIONS = {
+    "native_near_group_construction": "Julia methods may reuse the frozen finite-abelian G+|G| constructor instead of copying its F formulas. Include SpecIO.jl, CoefficientFields.jl, CyclicNearGroupCuntzCategory.jl, CyclicNearGroupInvariantTarget.jl and CyclicNearGroupInvariantArtifact.jl in that order. The last module supplies encode_exact_invariant_artifact(invariants; source/provenance options) and construct_category_from_exact_invariant_artifact(document; coefficient_arithmetic=:relative_field, proposed_coefficient_home=home, progress=callback). The latter checks all source equations and returns document, invariants and category; it gives no category verdict. Build an optional home with CoefficientFields.coefficient_home_from_coordinates(coordinates; decode_scalar=SpecIO.rebuild_exact). Build the complete spec with SpecIO.matrix_spec(category.labels, category.unit, category.fusion, category.F; ring=category.ring, cat=category.category). Return spec with near_group_source=document and any coefficient_coordinates, then validate normally. The construction covers positive-dimension cyclic or explicit finite-abelian multiplicity-equals-order input, not arbitrary N, R, identity or novelty. All helpers are pure mathematics/IO, not Verify.jl, and execute under the same confinement and resource grant; malformed source or runtime failure is not a category refutation. Original methods reuse their actual recorded helpers, not the current bundle.",
     "exact_algebraic": "Python methods may call autotqft_method_kit.exact_algebraic() for the version's frozen shared SymPy exact mathematics, without repository access. decode(literal) returns the exact selected embedding; serialize(expression) returns a canonical exact literal, and serialize(element, field=K) preserves coordinates in a SymPy exact domain. Field(generators) constructs a common number field; use f(expression) for its elements and f.K as K. This supports tensor_basis.recouple(..., field=K, encode=lambda value: algebra.serialize(value, field=K)) and exact matrix-witness calculations without writing a root codec. Preserve complete zeros, root embeddings and coordinates; no decimal approximation selects roots. Invalid literals and unavailable exact algebra are errors, never category verdicts. Load once per method invocation; cache repeated literal calculations within the finite research workload if useful. Reuse keeps recorded helper source. These shared tools generate data, not independent verification evidence; ordinary full verification or exact comparison remains required.",
     "tensor_basis": "Python methods may call autotqft_method_kit.tensor_basis() to load the version's frozen shared exact recoupling module (SymPy, no repository access). recouple(labels, dimensions, maps, fusion, field, encode=..., braid=None, projections=False, associator=None, cyclic_evaluation=False, observe=None) returns complete nonunit (F,R) tables including zeros. labels[0] is the strict unit; maps[(a,b,c)] contains ordered DomainMatrix injections V_c -> V_a tensor V_b (or reverse projections); fusion[(a,b,c)] is N_ab^c. All matrices use one exact field, left tensor index first. braid(a,b) is the full V_a tensor V_b -> V_b tensor V_a operator; omit it for NF. associator(a,b,c) is the ambient associator, not its inverse. encode converts a field value to a canonical exact literal. Full vector equations are the default; cyclic_evaluation requires separately checked intertwining/cyclicity premises and is not a verifier shortcut. observe(phase, completed, total) can emit internal progress. basis_change(right,left), kronecker(a,b) and column(matrix) are also available. Supplied representations, bases and these calculations are untrusted: assemble a complete spec and use ordinary fresh verification.",
     "input_files": "Keep parameters small. run_method/apply_method input_files maps names such as parent.json and algebra.json to a retained result/receipt ID from the authorized canon, this run's research-report experiment path, or {method_root, report_path} for an authorized prior report listed by read_method. A retained input has spec plus recorded splitting_basis, coefficient_coordinates and near_group_source, using the same shape as a complete method output. Full results also supply an existing construction splitting basis when the original proof supplied neither basis nor near-group source; no modules or missing basis are reconstructed. Proof-only roots expose only their recorded inputs. Read value['spec'] for category data; return the whole value only if its mathematical inputs still apply. Auxiliary values are untrusted, not certified facts: a basis may never have been checked or may have led to generic verification. The original proof and its input selection remain unchanged. Reports keep their own JSON shape and remain untrusted. Every new category output is verified afresh, including all auxiliary premises; neither a parent proof nor a report certifies a method. IDs and report selections remain provenance, not source locks. Files are scoped copies, not host filesystem permission. Do not supply externally informed material to a source-blind run.",
@@ -451,7 +454,7 @@ def _write_version(worker, method, version, statement, source_raw, rationale, pr
         if language == "python":
             (staged / "kit.py.txt").write_bytes(kit_raw)
         else:
-            for filename in _JULIA_CODECS:
+            for filename in _JULIA_HELPERS:
                 (staged / filename).write_bytes((_JULIA_SOURCE / filename).read_bytes())
         (staged / "RATIONALE.md").write_text(rationale, encoding="utf-8")
         _write_json(staged / "STATEMENT.json", statement)
@@ -494,7 +497,7 @@ def describe(params, worker, program):
                    "max_literal_bits": grant.get("max_literal_bits", MAX_LITERAL_BITS),
                    "charging": "every admitted experiment (each parameters object of run_method or apply_method, whatever its class) is one proposal slot of this run"},
         "conventions": CONVENTIONS,
-        "native_source_contract": "When the launch explicitly grants julia, supply julia_source instead of python_source. Define construct(parameters) returning the declared JSON output: complete category data or an untrusted research report. JSON and installed packages in the selected exact environment are readable, with no host checkout, credentials, package installation, child process or network access. include(\"SpecIO.jl\") loads the existing exact JSON codec and its Exact.jl dependency, copied with the method version; it provides arithmetic/IO, not a verifier or validity authority. Generated parsing and top-level code run only in confinement. Backend absence is not permission to execute elsewhere. Emit JSON lines on stderr for meaningful internal phases; observations have no scientific authority.",
+        "native_source_contract": "When the launch explicitly grants julia, supply julia_source instead of python_source. Define construct(parameters) returning the declared JSON output: complete category data or an untrusted research report. JSON and installed packages in the selected exact environment are readable, with no host checkout, credentials, package installation, child process or network access. include(\"SpecIO.jl\") loads the existing exact JSON codec and its Exact.jl dependency. The version also retains shared coefficient-field and finite-abelian near-group construction mathematics; see conventions.native_near_group_construction. These provide arithmetic, assembly and construction, not a verifier or validity authority. Generated parsing and top-level code run only in confinement. Backend absence is not permission to execute elsewhere. Emit JSON lines on stderr for meaningful internal phases; observations have no scientific authority.",
         "statement_template": {
             "subject": "the mathematical object the method constructs",
             "assumptions": ["each mathematical assumption the implementation relies on"],
@@ -886,6 +889,22 @@ def _version_program(directory, language):
     return _program_text(source, kit_source=kit, language=language)
 
 
+def _julia_helpers(directory, *, read=None):
+    """Read this version's actual flat helper sources, not today's bundle.
+
+    Historical methods keep their original mathematics; absence of a later
+    helper is not missing evidence. All native methods retain the exact codec.
+    """
+    paths = {p.name: p for p in directory.glob("*.jl")}
+    if not {"SpecIO.jl", "Exact.jl"} <= paths.keys():
+        raise ValueError("native method's recorded exact codec is incomplete")
+    helpers = {name: read(name) if read is not None else EVIDENCE_FILES.read_regular(path)
+               for name, path in sorted(paths.items())}
+    for raw in helpers.values():
+        raw.decode("utf-8")
+    return helpers
+
+
 def _ingest(worker, record, files, statement, provenance, ruleset, candidates_root, experiment_dir, written):
     """Turn the confined execution's output file into a candidate or a typed class."""
     spec, problem = _decode_output(files["output-spec.json"], _grant(worker)["output_bytes"])
@@ -987,8 +1006,8 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
             record["input_files"] = CI.copy_exact(input_files)
         try:
             experiment_dir.mkdir(parents=True)
-            if language == "julia" and not all(key in copied_inputs for key in _JULIA_CODECS):
-                copied_inputs.update({key: (directory / key).read_bytes() for key in _JULIA_CODECS})
+            if language == "julia" and "SpecIO.jl" not in copied_inputs:
+                copied_inputs.update(_julia_helpers(directory))
             problem = _in_domain(statement, parameters_)
             if problem is not None:
                 record.update(classification="unsupported_input", reason=problem)
@@ -1408,7 +1427,7 @@ def _read_method(root, record):
     statement = json.loads(read("STATEMENT.json"))
     source = read("method." + extension + ".txt")
     kit = read("kit.py.txt") if language == "python" else b""
-    codecs = {filename: read(filename) for filename in _JULIA_CODECS} if language == "julia" else {}
+    codecs = _julia_helpers(root / relative, read=read) if language == "julia" else {}
     return {"language": language, "statement": statement, "source_raw": source,
             "kit_raw": kit, "codecs": codecs, "predecessor": record.get("predecessor"),
             "addresses": record.get("addresses", [])}

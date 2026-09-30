@@ -9,13 +9,14 @@ accepts it. No braiding, equivalence, identity, novelty, admission, census,
 lifecycle, or product authority is claimed.
 """
 
-include(joinpath(@__DIR__, "src", "Verify.jl"))
+include(joinpath(@__DIR__, "src", "SpecIO.jl"))
+include(joinpath(@__DIR__, "src", "CoefficientFields.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantTarget.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantArtifact.jl"))
 include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 
-using .Verify
+using .SpecIO
 using .CyclicNearGroupCuntzCategory
 using .CyclicNearGroupInvariantArtifact
 using .ScientificExactVerifierProgress
@@ -71,9 +72,9 @@ else
                 CyclicNearGroupCuntzCategory._emit_progress(progress, phase, state,
                     state == "STARTED" ? ordinal-1 : ordinal, count, started;
                     coordinate=(kind, id, message))
-            Verify.CoefficientFields.coefficient_home_from_coordinates(
-                Verify.SpecIO.parse_exact_json(read(stdin, String));
-                decode_scalar=Verify.SpecIO.rebuild_exact, progress=observe)
+            CoefficientFields.coefficient_home_from_coordinates(
+                SpecIO.parse_exact_json(read(stdin, String));
+                decode_scalar=SpecIO.rebuild_exact, progress=observe)
         end
     else
         nothing
@@ -91,7 +92,7 @@ partial = output * ".partial-$(getpid())-$(time_ns())"
 CyclicNearGroupCuntzCategory._run_counted_progress_stage(
         progress, "CUNTZ_SPEC_COORDINATE_SERIALIZATION",
         serialization_units) do advance
-    Verify.SpecIO.emit_matrix_spec(
+    SpecIO.emit_matrix_spec(
         category.labels, category.unit, category.fusion,
         category.F, partial;
         rblocks=category.R,

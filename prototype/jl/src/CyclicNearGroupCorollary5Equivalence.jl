@@ -21,7 +21,7 @@ using SHA
 
 using ..CyclicNearGroupInvariantArtifact
 using ..CyclicNearGroupInvariantTarget
-using ..Verify
+using ..SpecIO
 
 export SCHEMA,
        decide_exact_invariant_pair,
@@ -64,7 +64,7 @@ Base.showerror(io::IO, error::Corollary5EquivalenceRejected) =
 
 reject(message) = throw(Corollary5EquivalenceRejected(String(message)))
 
-_canonical_bytes(value) = Vector{UInt8}(codeunits(Verify.SpecIO.canonical_json(value)))
+_canonical_bytes(value) = Vector{UInt8}(codeunits(SpecIO.canonical_json(value)))
 
 function _result_id(body)
     ID_PREFIX * bytes2hex(SHA.sha256(vcat(_DOMAIN, _canonical_bytes(body))))
@@ -118,7 +118,7 @@ function canonical_exact_invariant_orbit(
             "a" => deepcopy(body["a"][indices]),
             "b" => deepcopy(body["b"][indices]),
         )
-        members[Verify.SpecIO.canonical_json(member)] = member
+        members[SpecIO.canonical_json(member)] = member
     end
     canonical = minimum(keys(members))
     (

@@ -435,6 +435,72 @@ def construct(p):
 
 
 class MethodDevelopmentAdvertisementTest(unittest.TestCase):
+    def test_native_helpers_are_recorded_mathematics_not_the_verifier(self):
+        grant = {"backends": ["julia"], "seconds": 60,
+                 "memory_bytes": 2 * 1024**3, "output_bytes": 1048576}
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps(grant)}):
+            worker = WORKER.Worker(Path(tmp), PROGRAM)
+            _call(worker, "propose_method", {"name": "native", "statement": STATEMENT,
+                "julia_source": "construct(p) = p", "rationale": "Frozen construction helper control."})
+            viewed = _call(worker, "read_method", {"name": "native"})
+            self.assertEqual(set(viewed["helpers"]), set(VERBS._JULIA_HELPERS))
+            self.assertNotIn("Verify.jl", viewed["helpers"])
+            for name, raw in VERBS._julia_helpers(Path(tmp) / "method-experiments/native/v0001").items():
+                self.assertEqual(raw, (VERBS._JULIA_SOURCE / name).read_bytes())
+
+    def test_old_native_helpers_reuse_the_actual_recorded_bundle(self):
+        grant = {"backends": ["julia"], "seconds": 60,
+                 "memory_bytes": 2 * 1024**3, "output_bytes": 1048576}
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps(grant)}):
+            producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+            statement.pop("max_rank")
+            _call(producer, "propose_method", {"name": "native", "statement": statement,
+                "julia_source": "construct(p) = p", "rationale": "Original codec-only method."})
+            directory = producer.run_root / "method-experiments/native/v0001"
+            for name in set(VERBS._JULIA_HELPERS) - {"SpecIO.jl", "Exact.jl"}:
+                (directory / name).unlink()
+            producer.checkpoint()
+            original = {p: p.read_bytes() for p in producer.run_root.rglob("*") if p.is_file()}
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                    patch.object(VERBS, "_JULIA_SOURCE", Path("/not-a-current-checkout")), \
+                    patch.object(VERBS.JULIA, "isolated_julia", return_value=(
+                        {"status": "completed", "exit_code": 0}, {"output-spec.json": b'{"n":2}'})) as execute:
+                consumer = WORKER.Worker(Path(tmp) / "consumer", PROGRAM)
+                selection = {"method_root": "producer", "name": "native", "version": 1}
+                viewed = _call(consumer, "read_method", selection)
+                self.assertEqual(set(viewed["helpers"]), {"SpecIO.jl", "Exact.jl"})
+                result = _call(consumer, "apply_method", dict(selection, slots=1, parameters=[{"n": 2}]))
+                self.assertEqual(result["experiments"][0]["classification"], "research_report")
+                supplied = execute.call_args.args[1]
+                self.assertEqual(set(supplied), {"parameters.json", "SpecIO.jl", "Exact.jl"})
+                for name in ("SpecIO.jl", "Exact.jl"):
+                    self.assertEqual(supplied[name], original[directory / name])
+            self.assertEqual(original, {p: p.read_bytes() for p in original})
+
+    def test_malformed_native_helper_refuses_before_reuse_mutation(self):
+        grant = {"backends": ["julia"], "seconds": 60,
+                 "memory_bytes": 2 * 1024**3, "output_bytes": 1048576}
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps(grant)}):
+            producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            _call(producer, "propose_method", {"name": "native", "statement": STATEMENT,
+                "julia_source": "construct(p) = p", "rationale": "Bad native-helper input control."})
+            producer.checkpoint()
+            helper = producer.run_root / "method-experiments/native/v0001/CyclicNearGroupCuntzCategory.jl"
+            helper.write_bytes(b"\xff")
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                    patch.object(VERBS.JULIA, "isolated_julia", side_effect=AssertionError("bad input executed")):
+                consumer = WORKER.Worker(Path(tmp) / "consumer", PROGRAM)
+                _refused(self, consumer, "apply_method", {
+                    "method_root": "producer", "name": "native", "version": 1,
+                    "slots": 1, "parameters": [{"n": 2}]}, "invalid_request")
+                self.assertEqual(consumer.ledger["method_development"]["reuses"], [])
+                self.assertEqual(consumer.ledger["method_development"]["experiments"], [])
+                self.assertFalse((consumer.run_root / "method-experiments/reused").exists())
+
     def test_history_pages_preserve_complete_accounting_and_report_selection(self):
         """Paging changes the view, never the experiment domain or a recorded outcome."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -821,7 +887,7 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             program = replies[1]["result"]["programs"][0]
             self.assertEqual(program["name"], PROGRAM)
             self.assertEqual([v["name"] for v in program["verbs"]],
-                             ["describe", "propose_method", "revise_method", "run_method", "validate", "compare_matrix", "feedback",
+                             ["describe", "list_retained", "propose_method", "revise_method", "run_method", "validate", "compare_matrix", "feedback",
                               "conclude_method", "list_methods", "read_method", "apply_method"])
             roles = {v["name"]: v["role"] for v in program["verbs"]}
             self.assertEqual(roles["run_method"], "propose")
@@ -1720,7 +1786,7 @@ def construct(p):
                     directory = worker.run_root / "method-experiments" / (
                         "reused/producer/probe/v0001" if reused else "probe/v0001")
                     failed = directory / "experiments" / ("%04d" % failed_ordinal)
-                    write_json, mkdir, read_bytes, write_bytes = VERBS._write_json, Path.mkdir, Path.read_bytes, Path.write_bytes
+                    write_json, mkdir, read_bytes, write_bytes = VERBS._write_json, Path.mkdir, VERBS.EVIDENCE_FILES.read_regular, Path.write_bytes
 
                     def write(path, document):
                         if path.name in ("input.json", "result.json"):
@@ -1750,7 +1816,7 @@ def construct(p):
                             patch.object(executor, entry, return_value=(
                                 {"status": "completed", "exit_code": 0}, {"output-spec.json": output})):
                         with patch.object(VERBS, "_write_json", side_effect=write), \
-                                patch.object(Path, "mkdir", make), patch.object(Path, "read_bytes", read), \
+                                patch.object(Path, "mkdir", make), patch.object(VERBS.EVIDENCE_FILES, "read_regular", read), \
                                 patch.object(Path, "write_bytes", output_write), \
                                 patch.object(WORKER, "Worker", return_value=worker):
                             reply = _serve(str(worker.run_root), PROGRAM, [
@@ -3554,6 +3620,64 @@ end
 
     @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_DEPOT_PATH'),
                          'Selected native runtime is required; never substitute plain execution.')
+    def test_native_complete_constructor_requires_ordinary_verification(self):
+        source = r'''
+include("SpecIO.jl")
+include("CoefficientFields.jl")
+include("CyclicNearGroupCuntzCategory.jl")
+include("CyclicNearGroupInvariantTarget.jl")
+include("CyclicNearGroupInvariantArtifact.jl")
+function construct(p)
+    @assert !isdefined(@__MODULE__, :Verify)
+    C, A = CyclicNearGroupCuntzCategory, CyclicNearGroupInvariantArtifact
+    document = A.encode_exact_invariant_artifact(C.z3_plus_3_invariants();
+        pairing_parameter=1, ansatz_key="confined-construction-control",
+        producer_kind="untrusted_worker", producer_ruleset="complete-construction-control")
+    observe = e -> begin
+        JSON.print(stderr, Dict("phase"=>e.phase, "completed"=>e.completed, "total"=>e.total))
+        println(stderr)
+    end
+    category = A.construct_category_from_exact_invariant_artifact(document;
+        coefficient_arithmetic=:relative_field, progress=observe).category
+    spec = SpecIO.matrix_spec(category.labels, category.unit, category.fusion, category.F;
+        ring=category.ring, cat=category.category)
+    if p["alter"]
+        key = first(k for k in sort(collect(keys(spec["F"])))
+            if startswith(k,"rho|rho|rho|rho|rho|rho|") &&
+                !iszero(SpecIO.rebuild_exact(spec["F"][k])))
+        spec["F"][key] = Dict("rat"=>[0,1])
+    end
+    return Dict("spec"=>spec, "near_group_source"=>document)
+end
+'''
+        statement = dict(STATEMENT, subject="Complete Z3+3 normal-gauge construction control",
+            assumptions=["Positive-dimension source with multiplicity equal to group order"],
+            theorem_dependencies=["Evans-Gannon Corollary 5; all premises checked afresh"],
+            output_profile=VERBS.FUSION.PRESENTATION_PROFILE, max_rank=4,
+            intended_benefit="Reuse construction mathematics without importing or approving a verifier",
+            input_domain={"description":"Known construction and deliberately altered F control",
+                "parameter_schema":{"type":"object", "required":["alter"],
+                    "properties":{"alter":{"type":"boolean"}}, "additionalProperties":False}})
+        grant = {"backends":["julia"], "seconds":180,
+                 "memory_bytes":4*1024**3, "output_bytes":4*1024**2}
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
+                "AUTOTQFT_METHOD_EXECUTION":json.dumps(grant)}):
+            worker = WORKER.Worker(Path(tmp), PROGRAM)
+            advertised = _call(worker, "describe", {})
+            self.assertIn("native_near_group_construction", advertised["conventions"])
+            _call(worker, "propose_method", {"name":"source-construction", "statement":statement,
+                "julia_source":source, "rationale":"Existing exact constructor, not a duplicated F implementation."})
+            for altered, expected in ((False, "PROVED"), (True, "UNRESOLVED")):
+                run = _call(worker, "run_method", {"name":"source-construction", "slots":1,
+                    "parameters":[{"alter":altered}], "seconds":180})
+                self.assertEqual(run["experiments"][0]["classification"], "candidate_written", run)
+                proof = _call(worker, "validate", {
+                    "candidate_record_id":run["candidates"][0]["candidate_record_id"]})
+                self.assertEqual(proof["verification_outcome"], expected, proof)
+                self.assertEqual(proof["verification_proved"], not altered, proof)
+
+    @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_DEPOT_PATH'),
+                         'Selected native runtime is required; never substitute plain execution.')
     def test_native_matrix_method_revision_and_reuse(self):
         spec = REPRESENTATIONS.alternating_four()
         spec['R'] = {}
@@ -3604,7 +3728,7 @@ end
                 self.assertTrue(available['methods'][0]['available'], available)
                 fresh = _call(consumer, 'apply_method', {'method_root':'native', 'name':'exact-matrix',
                     'version':2,'slots':1,'parameters':[{'trial':2}],'seconds':180})
-                for filename in VERBS._JULIA_CODECS:
+                for filename in VERBS._JULIA_HELPERS:
                     self.assertEqual((root/'method-experiments/exact-matrix/v0002'/filename).read_bytes(),
                         (Path(tmp)/'fresh/method-experiments/reused/native/exact-matrix/v0002'/filename).read_bytes())
                 self.assertEqual(fresh['experiments'][0]['classification'], 'candidate_written', fresh)

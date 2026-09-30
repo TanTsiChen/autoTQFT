@@ -84,6 +84,15 @@ after fixing.
 
 ## Worker
 
+**An exact argument is refused as a JavaScript number or has the wrong type.**
+Read the tool's current schema. Method `parameters` and a directly supplied
+`target_basis_gauge` require JSON text, decoded only by Python. Do not stringify
+an already-rounded JavaScript number: supply the original decimal digits or
+select the existing input/report file. Ordinary approximate numeric fields are
+unchanged. The [worker protocol](DEVELOPER_GUIDE.md#3-the-worker-protocol) keeps
+successful responses as JSON text through host snapshots and rendering;
+updating only the Python worker or only the bundle is not supported.
+
 **A tool result reads `implementation_failure: worker verb failed:
 WorkerRefused`.** A typed refusal was not recognized because the worker's
 module was imported twice (as `__main__` and as the package). Fixed: the

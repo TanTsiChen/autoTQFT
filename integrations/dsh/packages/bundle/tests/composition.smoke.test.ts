@@ -63,6 +63,52 @@ function cleanup(runRoot: string): void {
 }
 
 describe('autotqft-run composition smoke (real dsh, real bundle, real worker, scripted model)', () => {
+  it('preserves exact integers through a real method, feedback and durable host events', () => {
+    // The F literal is a selected HI26 coordinate; this checks transport only,
+    // not the category proof or the defining polynomial's mathematical origin.
+    const inputs = '[{"rat":[9007199254740993,9007199254740995],"negative":-1180591620717411303421,"F":{"coeffs":[1,0,625,0,406250,0,263671875,0,171142578125,0,-4119873046875,0,99182128906250,0,-2384185791015625,0,59604644775390625],"root_index":6,"root_order":"real_imag_lex_exact@v1"}}]'
+    const grant = { backends: ['python'], seconds: 30, memory_bytes: 2 * 1024**3, output_bytes: 1024**2 }
+    const run = launch('exact-integers', 'mock-llm.patch.yml', [], undefined, false, {
+      AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_METHOD_EXECUTION: JSON.stringify(grant),
+      AUTOTQFT_MOCK_EXACT_JSON: inputs,
+    })
+    try {
+      expect(run.status, run.stderr.slice(-4000)).toBe(0)
+      expect(run.workerAlive).toBe('')
+      expect(run.manifest!.body.terminal.state).toBe('completed')
+      expect(run.manifest!.body.candidates).toEqual([])
+      expect(run.manifest!.body.method_development.experiment_count).toBe(1)
+      const checked = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
+import json, pathlib, sys
+root=pathlib.Path(sys.argv[1]); expected=json.loads(sys.argv[2])[0]
+ledger=json.loads((root/'worker/ledger.json').read_bytes())
+assert len(ledger['errors'])==1 and ledger['errors'][0]['class']=='invalid_request'
+record=ledger['method_development']['experiments'][0]
+assert record['input']==expected and record['classification']=='research_report'
+report=json.loads((root/record['path']/'report.json').read_bytes())
+assert report=={'echo':expected,'approximate':1.25}
+views=[]
+for line in (root/'session/session.jsonl').read_text().splitlines():
+ row=json.loads(line)
+ if row['type']!='tool/result': continue
+ for block in row['data']['message']['content']:
+  for item in block.get('content',[block]):
+   if item.get('type')!='text': continue
+   try: value=json.loads(item['text'])
+   except (ValueError,KeyError): continue
+   for experiment in value.get('experiments',[]):
+    if 'report' in experiment and 'data' in experiment['report']:
+     views.append(experiment['report']['data'])
+assert len(views)==2, len(views)
+assert all(view==report for view in views)
+`, run.runRoot, inputs], { encoding: 'utf8', timeout: 10000 })
+      expect(checked.status, checked.stderr).toBe(0)
+      const log = readFileSync(join(run.runRoot, 'session/session.jsonl'), 'utf8')
+      expect(log).toContain('9007199254740993')
+      expect(log).not.toContain('9007199254740992')
+    } finally { cleanup(run.runRoot) }
+  })
+
   it('carries a launch-owned execution grant into the category method worker', () => {
     const grant = { backends: ['python', 'julia'], seconds: 120, memory_bytes: 4 * 1024 ** 3, output_bytes: 8 * 1024 ** 2 }
     const run = launch('method-grant', 'mock-llm.patch.yml', [], undefined, false, {

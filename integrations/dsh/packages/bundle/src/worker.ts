@@ -1,8 +1,8 @@
 /**
  * `ctx.autotqftWorker`: one Python worker per session, spawned through
  * `ctx.subprocess`, speaking newline-delimited JSON-RPC 2.0 on stdio. The
- * service exposes typed `call()` plus the `hello` facts; it owns process
- * lifetime and disposes the child to quiescence with the plugin. The child's
+ * service exposes exact `callText()`, host-control `call()` and `hello`; it
+ * owns process lifetime and disposes the child to quiescence with the plugin. The child's
  * stderr (progress events, tracebacks) goes to `<run root>/worker.log`, never
  * to the terminal that may be rendering a user interface.
  * @module @autotqft/dsh-bundle/worker
@@ -54,10 +54,22 @@ export class WorkerError extends Error {
 }
 
 interface Pending {
-  resolve: (value: unknown) => void
+  resolve: (value: string) => void
   reject: (error: Error) => void
   timer: NodeJS.Timeout
   release: () => void
+}
+
+/** Host-only control views retain opaque exact integer tokens when reserialized.
+ * Model tools snapshot JSON text, never these parsed control views.
+ */
+export function parseWorkerJSON(text: string): unknown {
+  const json = JSON as typeof JSON & { rawJSON(source: string): unknown }
+  return JSON.parse(text, (_key: string, value: unknown, context?: { source?: string }) => {
+    const source = context?.source
+    return typeof value === 'number' && !Number.isSafeInteger(value) &&
+      source !== undefined && /^-?\d+$/.test(source) ? json.rawJSON(source) : value
+  })
 }
 
 /** The worker bridge service. */
@@ -210,9 +222,15 @@ export default class AutotqftWorker extends Service {
    * @param timeoutMs - optional per-call override.
    * @param signal - the caller's cancellation; an abort rejects the call as `unresolved`
    *   (the child finishes or refuses on its own; a late reply is dropped).
-   * @returns the worker's canonical JSON result.
+   * @returns a host control view; opaque large integers can be reserialized,
+   * not used as JS numbers or passed to DSH snapshots. Tools use callText().
    */
   call(method: string, params: Record<string, unknown>, timeoutMs = this.config.requestTimeoutMs, signal?: AbortSignal): Promise<unknown> {
+    return this.callText(method, params, timeoutMs, signal).then(parseWorkerJSON)
+  }
+
+  /** The canonical Python JSON text, safe for DSH snapshots and model rendering. */
+  callText(method: string, params: Record<string, unknown>, timeoutMs = this.config.requestTimeoutMs, signal?: AbortSignal): Promise<string> {
     const stdin = this.handle?.stdin
     if (stdin === undefined || this.exitState !== 'running') {
       return Promise.reject(new WorkerError({ class: 'implementation_failure', reason: 'autotqft worker is not running' }, -32000))
@@ -221,7 +239,7 @@ export default class AutotqftWorker extends Service {
       return Promise.reject(new WorkerError({ class: 'unresolved', reason: `worker request ${method} was cancelled before dispatch` }, -32002))
     }
     const id = this.nextId++
-    return new Promise<unknown>((resolve, reject) => {
+    return new Promise<string>((resolve, reject) => {
       const onAbort = (): void => {
         this.pending.delete(id)
         clearTimeout(timer)
@@ -261,6 +279,8 @@ export default class AutotqftWorker extends Service {
       }, typeof frame.error.code === 'number' ? frame.error.code : -32603))
       return
     }
-    entry.resolve(frame.result)
+    if (typeof frame.result !== 'string') {
+      entry.reject(new WorkerError({ class: 'implementation_failure', reason: 'worker result must be JSON text' }, -32011))
+    } else entry.resolve(frame.result)
   }
 }

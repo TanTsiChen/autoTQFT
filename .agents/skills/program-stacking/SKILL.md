@@ -74,6 +74,8 @@ accounting.
    original receipt IDs (`list_retained` marks these `complete_proof_only`).
    Select an explicit categorical profile and wall allowance; an optional exact
    label/basis witness uses `target_presentation_id` for its target basis.
+   In a direct tool witness, encode `target_basis_gauge` as JSON text to retain
+   exact coefficients; label maps and existing report selectors stay unchanged.
    Validate each current candidate through its producer's verb first. Original
    complete proof dependencies are reused without parent copies or new candidate
    occurrences; a RESULT summary cannot replace missing proof. Identical

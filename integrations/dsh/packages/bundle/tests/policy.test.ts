@@ -7,6 +7,8 @@ import { brandString } from '@deepseek-ai/dsh-brand'
 import type { ToolCallId } from '@deepseek-ai/dsh-llm'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { snapshotJsonValue } from '@deepseek-ai/dsh-util-values'
+import { parseWorkerJSON } from '../src/worker.js'
 import * as tools from '../src/tools.js'
 import * as policy from '../src/policy.js'
 import { CANARY_TOOL, proposalMethod, readAllocation } from '../src/policy.js'
@@ -37,6 +39,43 @@ async function compose(mode: 'deny' | 'ask' = 'deny', budget: { slots?: number |
 const text = (r: { content: Array<{ type: string; text?: string }> }) => r.content.map(b => (b.type === 'text' ? b.text ?? '' : '')).join('')
 
 describe('autotqft policy and tools', () => {
+  it('keeps exact payloads as text through tool schemas, snapshots and rendering', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-exact-tool-'))
+    const ctx = new Context()
+    const raw = '{"rat":[9007199254740993,9007199254740995],"coeffs":[-1180591620717411303421,59604644775390625],"approximate":1.25}'
+    const parameters = { type: 'object', required: ['parameters'], properties: {
+      parameters: { type: 'array', 'x-exact-json': true, items: { type: 'object' } },
+      count: { type: 'integer' }, approximate: { type: 'number' },
+      samples: { oneOf: [{ type: 'array', items: { type: 'number' } }, { type: 'string' }] },
+    } }
+    const { service } = fakeWorker(root, { ...PROGRAM, verbs: [{ ...PROGRAM.verbs[0]!, parameters }] })
+    const calls: Record<string, unknown>[] = []
+    service.callText = async (_method: string, args: Record<string, unknown>) => { calls.push(args); return raw }
+    try {
+      ctx.provide('autotqftWorker', service)
+      await ctx.plugin(SystemPrompt)
+      await ctx.plugin(ToolRuntime, {})
+      await ctx.plugin(tools)
+      const schema = ctx.tools.schemas().find(s => s.name === 'autotqft_finite_symmetry_describe')!
+      expect(schema.parameters.properties!.parameters).toMatchObject({ type: 'string' })
+      const execute = (args: Record<string, unknown>) => ctx.tools.execute({ callId: brandString<ToolCallId>(`exact-${calls.length}`),
+        name: schema.name, arguments: args, signal: new AbortController().signal })
+      const exactInput = `[${raw.replace(',"approximate":1.25', '')}]`
+      const result = await execute({ parameters: exactInput, count: 1, approximate: 1e100, samples: [1e100] })
+      expect(result.isError).not.toBe(true)
+      expect(text(result)).toBe(raw)
+      expect(calls).toEqual([{ parameters: exactInput, count: 1, approximate: 1e100, samples: [1e100] }])
+      expect(snapshotJsonValue({ text: raw })).toEqual({ text: raw })
+      expect(JSON.stringify(parseWorkerJSON(raw))).toBe(raw)
+      // A parsed JS object cannot be repaired by stringifying it afterwards.
+      expect((await execute({ parameters: [{}] })).isError).toBe(true)
+      expect((await execute({ parameters: exactInput, count: 2**53 })).isError).toBe(true)
+      expect(calls).toHaveLength(1)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
   it('shows worker range and nested collection limits in the model-facing schema', async () => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-tool-limits-'))
     const ctx = new Context()

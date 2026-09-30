@@ -46,6 +46,14 @@ matrix witness checking through one reader. The actual D(A4) consumer preserves
 all 497 channel blocks and distinguishes a valid witness from an invertible
 but wrong one, without rebuilding the parent or treating a report as proof.
 
+The DSH boundary now carries exact mathematical results as JSON text through
+host snapshots and rendering. Method parameters and direct matrix gauges use
+declared exact-text inputs, decoded before the ordinary Python validators.
+This repairs transport precision, not category mathematics; retained evidence
+and database bytes are unchanged. The
+[transport qualification](docs/reports/dsh-exact-data-transport-2026-09-30.md)
+records the affected consumers and release scope.
+
 ## Current code state
 
 The shared published baseline is main **`b81dd3d2`** (PR #98, after #99/#97).

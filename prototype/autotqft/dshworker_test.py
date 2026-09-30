@@ -33,6 +33,14 @@ def _z5():
                   for a in range(1, 5) for b in range(1, 5)}}
 
 
+def _reply(line):
+    frame = json.loads(line)
+    if "result" in frame:
+        assert type(frame["result"]) is str
+        frame["result"] = json.loads(frame["result"])
+    return frame
+
+
 def _serve(run_root, program, frames):
     stdin = io.StringIO("".join(json.dumps(f) + "\n" for f in frames))
     stdout = io.StringIO()
@@ -47,10 +55,50 @@ def _serve(run_root, program, frames):
                 os.environ.pop(key, None)
             else:
                 os.environ[key] = value
-    return {frame["id"]: frame for frame in (json.loads(line) for line in stdout.getvalue().splitlines())}
+    return {frame["id"]: frame for frame in (_reply(line) for line in stdout.getvalue().splitlines())}
 
 
 class DshWorkerTest(unittest.TestCase):
+    def test_exact_tool_arguments_decode_once_before_scientific_dispatch(self):
+        value = [{"rat": [2**53 + 1, 1], "coeffs": [1, -(2**76 - 1)], "label": "rho"}]
+        worker = WORKER.Worker(None, "method-development")
+        program = worker.registry["method-development"]
+        for verb in ("run_method", "apply_method"):
+            with self.subTest(verb=verb), patch.object(program, "call", return_value={}) as call:
+                arguments = {"parameters": json.dumps(value), "name": "probe", "slots": 1}
+                worker.dispatch("method-development." + verb, arguments, json_text_arguments=True)
+                self.assertEqual(call.call_args.args[1]["parameters"], value)
+                self.assertEqual(arguments["parameters"], json.dumps(value))
+                call.reset_mock()
+                worker.dispatch("method-development." + verb, {"parameters": value})
+                self.assertEqual(call.call_args.args[1]["parameters"], value)
+                for malformed in (value, '[{"n": 1, "n": 2}]', '[{"n": NaN}]', '[{"n": 1.0}]', '['):
+                    call.reset_mock()
+                    with self.assertRaises(WORKER.WorkerRefused) as caught:
+                        worker.dispatch("method-development." + verb, {"parameters": malformed}, json_text_arguments=True)
+                    self.assertEqual(caught.exception.cls, "invalid_request")
+                    call.assert_not_called()
+
+        for name in ("method-development", "stacking"):
+            worker = WORKER.Worker(None, name)
+            program = worker.registry[name]
+            gauge = {"unit-channel": [[{"rat": [2**53 + 1, 2**53 + 3]}]]}
+            with patch.object(program, "call", return_value={}) as call:
+                for witness in ({"target_basis_gauge": json.dumps(gauge)}, "v0001/0001",
+                                {"method_root": "prior", "report_path": "v0001/0001"}):
+                    worker.dispatch(name + ".compare_matrix", {"supplied_witness": witness}, json_text_arguments=True)
+                    expected = {"target_basis_gauge": gauge} if "target_basis_gauge" in witness else witness
+                    self.assertEqual(call.call_args.args[1]["supplied_witness"], expected)
+
+    def test_wire_results_are_json_text_and_nonfinite_results_are_typed_failures(self):
+        payload = {"rat": [2**53 + 1, 1], "coeffs": [1, -(2**76 - 1)], "approximate": 1.25}
+        with tempfile.TemporaryDirectory() as root, patch.object(WORKER.Worker, "dispatch", return_value=payload):
+            reply = _serve(root, "finite-symmetry", [{"id": 1, "method": "finite-symmetry.describe"}])[1]
+            self.assertEqual(reply["result"], payload)
+        with tempfile.TemporaryDirectory() as root, patch.object(WORKER.Worker, "dispatch", return_value={"bad": float('nan')}):
+            reply = _serve(root, "finite-symmetry", [{"id": 1, "method": "finite-symmetry.describe"}])[1]
+            self.assertEqual(reply["error"]["data"]["class"], "implementation_failure")
+
     def test_checkout_observation_does_not_infer_a_frozen_snapshot(self):
         for branch, kind in (("main", "main-worktree"), ("research", "branch-worktree"),
                              ("HEAD", "detached-worktree")):
@@ -1531,7 +1579,7 @@ class DshWorkerTest(unittest.TestCase):
                 [sys.executable, "-B", "-m", "autotqft.dshworker"], input="".join(json.dumps(f) + "\n" for f in frames),
                 capture_output=True, text=True, env=env, timeout=120, check=False)
             self.assertEqual(completed.returncode, 0, completed.stderr[-500:])
-            replies = {f["id"]: f for f in (json.loads(l) for l in completed.stdout.splitlines() if l.startswith("{"))}
+            replies = {f["id"]: f for f in (_reply(l) for l in completed.stdout.splitlines() if l.startswith("{"))}
             self.assertEqual(replies[1]["result"]["selected_program"], "finite-symmetry")
             self.assertEqual(replies[2]["error"]["data"]["class"], "invalid_request")
             self.assertEqual(replies[3]["error"]["data"]["class"], "invalid_request")
@@ -1888,7 +1936,7 @@ class DshWorkerTest(unittest.TestCase):
                 os.environ.pop("AUTOTQFT_PROGRAM", None)
             else:
                 os.environ["AUTOTQFT_PROGRAM"] = previous
-        replies = {f["id"]: f for f in (json.loads(l) for l in stdout.getvalue().splitlines())}
+        replies = {f["id"]: f for f in (_reply(l) for l in stdout.getvalue().splitlines())}
         self.assertIn(1, replies)
         self.assertEqual(replies[9]["result"], {"ok": True})
 

@@ -56,14 +56,11 @@ class Program:
         verbs = []
         for verb in self.manifest["verbs"]:
             function = self._bind(verb)
-            schema = getattr(function, "parameters", {"type": "object", "properties": {}})
-            if callable(schema):
-                schema = schema(self)
             verbs.append({
                 "name": verb["name"], "role": verb["role"],
                 "firewall_class": verb["firewall_class"],
                 "description": (function.__doc__ or verb["name"]).strip().splitlines()[0],
-                "parameters": schema,
+                "parameters": self.parameter_schema(verb["name"]),
                 "output_schema": verb["output_schema"],
             })
         return {
@@ -79,6 +76,14 @@ class Program:
     def _bind(self, verb):
         module = importlib.import_module(verb["module"])
         return getattr(module, verb["function"])
+
+    def parameter_schema(self, verb_name):
+        from autotqft.dshworker import WorkerRefused
+        verb = self._verbs.get(verb_name)
+        if verb is None:
+            raise WorkerRefused("invalid_request", "unknown verb " + verb_name)
+        schema = getattr(self._bind(verb), "parameters", {"type": "object", "properties": {}})
+        return schema(self) if callable(schema) else schema
 
     def call(self, verb_name, params, worker):
         from autotqft.dshworker import WorkerRefused

@@ -25,9 +25,9 @@ function hello(program: string, env: Record<string, string>): Promise<WorkerHell
       const line = out.split('\n').find(l => l.startsWith('{"id": 1') || l.startsWith('{"error"') || l.includes('"id": 1'))
       if (line !== undefined) {
         child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'shutdown', params: {} }) + '\n')
-        const frame = JSON.parse(line) as { result?: WorkerHello; error?: { message: string } }
+        const frame = JSON.parse(line) as { result?: string; error?: { message: string } }
         if (frame.result === undefined) reject(new Error(frame.error?.message ?? 'no hello'))
-        else resolveHello(frame.result)
+        else resolveHello(JSON.parse(frame.result) as WorkerHello)
       }
     })
     child.stderr.on('data', (chunk: Buffer) => { err += chunk.toString('utf8') })

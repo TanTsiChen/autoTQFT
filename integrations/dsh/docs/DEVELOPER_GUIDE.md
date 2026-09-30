@@ -134,6 +134,30 @@ descriptors before every read because an exact backend child sharing a
 descriptor can flip it to non-blocking, which otherwise reads as a false
 end of input.
 
+Every successful JSON-RPC `result` is a **JSON string containing the Python
+result document**. The table below describes that decoded document. The bridge's
+`callText()` returns the text unchanged; tools retain `{text}` (plus a PDF
+attachment where needed) before DSH snapshots and render that text directly.
+Thus report data, exact retained-parent structures and recorded method inputs
+never pass through JavaScript `Number`. `call()` supplies internal control
+views: its parser preserves unsafe integer tokens for reserialization, not
+JavaScript arithmetic. Those views must not enter DSH's value snapshots;
+native raw-JSON tokens are not preserved by that snapshot operation. The same
+parser covers the run surface's on-disk ledger fallback.
+
+On input, a scientific parameter schema can mark an opaque exact payload with
+`x-exact-json: true`. DSH advertises a string; Python decodes it once before
+ordinary verb validation, rejecting duplicate keys, floats and nonfinite
+tokens in that exact payload. Current fields are method `run_method`/
+`apply_method.parameters` and direct `compare_matrix.supplied_witness`'s
+`target_basis_gauge`. Native Python calls keep their existing typed arguments.
+Use existing authorized `input_files` or report selectors for large data,
+without transcribing or duplicating the file. Other unsafe numeric integer
+arguments are refused before dispatch; explicitly approximate `number` fields
+retain binary64 semantics. This transport repair changes no scientific data
+schema, acceptance predicate, original artifact or database. Deploy the matching
+Python worker and bundle together; no old wire-format adapter is maintained.
+
 | method | params | result |
 |---|---|---|
 | `hello` | none | module, Python version, checkout commit/kind, dirty flag, selected program, served programs with advertised verbs; no source hash or immutability certification |
@@ -191,7 +215,8 @@ Tool names: `autotqft_<program with dashes as underscores>_<verb>`, plus
 The tools plugin projects each verb's parameter schema onto the dsh value
 DSL (keys `type`, `description`, `title`, `enum`, `const`, `items`,
 `properties`, `additionalProperties`, `default`, `examples`; range and
-length constraints stay worker-side). Verb outputs are ids, run-root
+length constraints stay worker-side; `x-exact-json` selects the text transport
+described above). Verb outputs are ids, run-root
 relative paths, typed outcomes, and identity status for category programs.
 The lattice role also returns prepared text, readable physical definitions and
 scoped authoring diagnostics.

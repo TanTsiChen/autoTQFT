@@ -15,6 +15,7 @@ const PARAMETERS = process.env.AUTOTQFT_MOCK_PARAMETERS ? JSON.parse(process.env
 const PREFIX = process.env.AUTOTQFT_PROGRAM === 'symmetry' ? 'autotqft_symmetry' : 'autotqft_finite_symmetry'
 
 function toolCall(id, name, args) {
+  if (name === 'autotqft_method_development_apply_method') args = { ...args, parameters: JSON.stringify(args.parameters) }
   const text = JSON.stringify(args)
   return { id: ToolCallId(id), name, text }
 }
@@ -50,6 +51,25 @@ class AutotqftMockAdapter extends LlmAdapter {
     const record = /theory-candidate-sha256:[0-9a-f]{64}/.exec(text)
     const needsValidation = process.env.AUTOTQFT_MOCK_VALIDATE === '1' && record !== null && !/"outcome": ?"(verifier_positive_identity_terminal|unresolved|verifier_rejection|unsupported)"/.test(text)
     if (process.env.AUTOTQFT_PROGRAM === 'method-development') {
+      if (process.env.AUTOTQFT_MOCK_EXACT_JSON) {
+        const name = 'exact-transport'
+        const calls = [
+          ['propose_method', { name, statement: {
+            subject: 'Exact-data transport control', assumptions: ['No category or theorem claim'],
+            theorem_dependencies: [], input_domain: { description: 'Exact JSON payload', parameter_schema: { type: 'object' } },
+            output_profile: 'untrusted-research-report', intended_benefit: 'Exercise exact data delivery',
+          }, python_source: 'def construct(parameters):\n    return {"echo": parameters, "approximate": 1.25}\n', rationale: 'A disclosed transport fixture.' }],
+          ['run_method', { name, slots: 1, parameters: '[{"duplicate": 1, "duplicate": 2}]' }],
+          ['run_method', { name, slots: 1, parameters: process.env.AUTOTQFT_MOCK_EXACT_JSON }],
+          ['feedback', { name, report_reference: 'v0001/0001' }],
+          ['read_method', { name, report_reference: 'v0001/0001' }],
+        ]
+        if (results.length < calls.length) {
+          const [verb, args] = calls[results.length]
+          yield* callBlocks([toolCall(`exact-${results.length}`, `autotqft_method_development_${verb}`, args)], 0)
+        } else yield* textBlocks('Exact transport fixture completed; no scientific verdict.')
+        return
+      }
       if (results.length === 0) yield* callBlocks([toolCall('method-description', 'autotqft_method_development_describe', {})], 0)
       else if (results.length === 1 && process.env.AUTOTQFT_MOCK_METHOD_REUSE) {
         yield* callBlocks([toolCall('method-reuse', 'autotqft_method_development_apply_method',

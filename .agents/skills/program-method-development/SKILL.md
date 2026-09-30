@@ -26,7 +26,9 @@ qualification are separate claims; never self-approve them.
    `construct(parameters)` returning the declared JSON output; proposing a
    version freezes its source but executes nothing.
 3. Call `autotqft_method_development_run_method` with `name`, `slots` and
-   one in-domain `parameters` object per slot. `seconds` stays within the
+   `parameters` as JSON text encoding one in-domain object per slot, for example
+   `"[{\"n\":2}]"`. Python decodes it before calling `construct`; integers must
+   not pass through JavaScript numbers. `seconds` stays within the
    launch's grant; the tool cannot enlarge backend, memory or output grants.
    Use `input_files` for selected large mathematical inputs as described below.
    Emit meaningful phase/progress JSON lines on stderr, including inside long
@@ -161,6 +163,8 @@ total `seconds` budget and, when known, a complete exact `supplied_witness`.
 Its `target_presentation_id` selects the original target basis from those IDs.
 Supply the witness object directly, this run's report-experiment `path`, or
 the same authorized `{method_root, report_path}` selection used by `input_files`.
+For a direct tool witness, `target_basis_gauge` is JSON text encoding the full
+gauge object; label maps remain ordinary objects. Report selectors are unchanged.
 A generated method can read selected parents and calculate the full gauge;
 the model need not transcribe its matrices. Reading a recorded report does not
 rerun its method or authorize arbitrary host paths. Reports remain untrusted
@@ -207,7 +211,8 @@ A withdrawn approach may motivate a new method without re-enabling the old one.
 
 For unchanged execution in a later run, use
 `autotqft_method_development_apply_method` with the authorized root/name/version,
-new parameters and optional `input_files`. It copies the selected source and
+new `parameters` JSON text (as for `run_method`) and optional `input_files`.
+It copies the selected source and
 original helpers once, under the current grant. Explicitly withdrawn methods
 cannot execute. Validate every new category; read reuse feedback with
 `method_root` and `version`. In the original run, use `run_method`.

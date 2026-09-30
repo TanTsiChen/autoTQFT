@@ -466,7 +466,7 @@ def matrix_comparison_view(entry):
         "supplied_witness": {"oneOf": [{"type": "object", "additionalProperties": False,
             "properties": {"target_presentation_id": {"type": "string"},
                            "target_to_source_labels": {"type": "object", "additionalProperties": {"type": "string"}},
-                           "target_basis_gauge": {"type": "object"}},
+                           "target_basis_gauge": {"type": "object", "x-exact-json": True}},
             "required": ["target_presentation_id", "target_to_source_labels", "target_basis_gauge"]},
             {"type": "string", "description": "The path returned for a research-report experiment in this run; the report must contain the same complete witness object."}, PRIOR_REPORT_SELECTION],
             "description": "Optional full invertible gauge, including unit channels, supplied directly or selected from a generated research report without copying matrices into a tool call. Exact checking only; a failed witness does not trigger search or prove DISTINCT."},

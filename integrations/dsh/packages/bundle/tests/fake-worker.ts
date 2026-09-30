@@ -30,6 +30,9 @@ export function fakeWorker(runRoot: string, program: WorkerProgram = PROGRAM): {
     hello,
     programs: [program],
     workerExitState: 'disposed',
+    async callText(method: string, params: Record<string, unknown>): Promise<string> {
+      return JSON.stringify(await this.call(method, params))
+    },
     async call(method: string, params: Record<string, unknown>): Promise<unknown> {
       calls.push([method, params])
       if (method === 'finite-symmetry.propose') {

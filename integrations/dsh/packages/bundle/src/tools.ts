@@ -1,7 +1,7 @@
 /**
  * Derives one `defineTool` registration per worker verb of the programs the
- * worker serves. Tool bodies forward to the worker and return its canonical
- * value; a worker refusal becomes a typed tool error the model can read; the
+ * worker serves. Tool bodies retain the worker's canonical JSON text before
+ * the host snapshots it; a worker refusal becomes a typed tool error; the
  * dispatch's cancellation signal is forwarded so an aborted call settles.
  * @module @autotqft/dsh-bundle/tools
  */
@@ -15,7 +15,7 @@ import type { AttachmentStore } from '@deepseek-ai/dsh-attachment'
 import { defineTool, parameterSchemaSpecToJsonSchema } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-tools'
 import type { ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
-import { WorkerError } from './worker.js'
+import { parseWorkerJSON, WorkerError } from './worker.js'
 import type {} from './worker.js'
 import { toolName } from './protocol.js'
 import type { WorkerVerb } from './protocol.js'
@@ -28,6 +28,10 @@ const WORKER_LIMITS = new Set(['minimum', 'maximum', 'exclusiveMinimum', 'exclus
 
 /** DSH omits these validation keywords; describe their exact values while the worker enforces them. */
 function projectNode(node: Record<string, unknown>): Record<string, unknown> {
+  if (node['x-exact-json'] === true) return {
+    type: 'string',
+    description: `${String(node.description ?? '')} Supply JSON text encoding the ${String(node.type)}; Python parses exact integers. Do not submit a JavaScript object/array.`,
+  }
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(node)) {
     if (!DSL_KEYS.has(key)) continue
@@ -48,6 +52,26 @@ function projectNode(node: Record<string, unknown>): Record<string, unknown> {
   }
   if (out.type === 'object' && out.additionalProperties === undefined) out.additionalProperties = true
   return out
+}
+
+/** Catch already-rounded integer arguments before a request can change state.
+ * Declared approximate numbers retain their ordinary binary64 semantics.
+ */
+function checkIntegers(value: unknown, schema: Record<string, unknown>): void {
+  const choices = [schema]
+  for (const choice of choices) choices.push(...(choice.oneOf ?? []) as Array<Record<string, unknown>>)
+  if (typeof value === 'number' && Number.isInteger(value) && !Number.isSafeInteger(value) &&
+      !choices.some(choice => choice.type === 'number')) {
+    throw new Error('invalid_request: integer exceeds JavaScript exact precision; use an exact JSON text payload or an existing input file')
+  }
+  if (Array.isArray(value)) {
+    const items = choices.flatMap(choice => typeof choice.items === 'object' ? [choice.items] : [])
+    for (const item of value) checkIntegers(item, { oneOf: items })
+  } else if (value !== null && typeof value === 'object') {
+    const properties = Object.assign({}, ...choices.map(choice => choice.properties)) as Record<string, Record<string, unknown>>
+    const additional = choices.flatMap(choice => typeof choice.additionalProperties === 'object' ? [choice.additionalProperties] : [])
+    for (const [key, item] of Object.entries(value)) checkIntegers(item, properties[key] ?? { oneOf: additional })
+  }
 }
 
 /** Project a verb's JSON-Schema parameters onto the dsh parameter DSL (object root, explicit required). */
@@ -102,10 +126,9 @@ async function attachPdfPage(ctx: Context, runRoot: string, value: unknown): Pro
 }
 
 /** Native image content accompanies source/page metadata; base64 is never a text prompt. */
-function renderResult(value: unknown): ContentBlock[] {
-  const blocks: ContentBlock[] = [{ type: 'text', text: JSON.stringify(value) }]
-  if (value !== null && typeof value === 'object' && 'pdf_attachment' in value)
-    blocks.push({ type: 'image', attachment: value.pdf_attachment as ImageBlock['attachment'] })
+function renderResult(value: { text: string; pdf_attachment?: ImageBlock['attachment'] }): ContentBlock[] {
+  const blocks: ContentBlock[] = [{ type: 'text', text: value.text }]
+  if (value.pdf_attachment !== undefined) blocks.push({ type: 'image', attachment: value.pdf_attachment })
   return blocks
 }
 
@@ -119,9 +142,9 @@ export async function apply(ctx: Context): Promise<void> {
     name: LIST_PROGRAMS_TOOL,
     description: 'List the programs in this role with their coordinate, firewall class, constructor state, verbs, and whether each is served in this session. Category construction, lattice authoring and numerical study have separate capabilities. [no scientific validity authority]',
     parameters: {},
-    output: { schema: { type: 'json' }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
+    output: { schema: { type: 'json' }, render: (_args, value) => renderResult(value as { text: string }) },
     async execute(_args, exec) {
-      return await worker.call('list_programs', {}, undefined, exec.signal) as never
+      return { text: await worker.callText('list_programs', {}, undefined, exec.signal) } as never
     },
   }))
   for (const program of worker.programs) {
@@ -134,15 +157,18 @@ export async function apply(ctx: Context): Promise<void> {
         parameters: parameterSpec(verb),
         output: {
           schema: { type: 'json' },
-          render: (_args, value) => sourceRead ? renderResult(value) : [{ type: 'text', text: JSON.stringify(value) }],
+          render: (_args, value) => renderResult(value as { text: string }),
         },
         async execute(args, exec) {
           try {
-            const value = await worker.call(`${program.name}.${verb.name}`, args as Record<string, unknown>, undefined, exec.signal)
+            checkIntegers(args, verb.parameters)
+            const text = await worker.callText(`${program.name}.${verb.name}`, args as Record<string, unknown>, undefined, exec.signal)
             // A retained terminal decision ends this invocation. In particular,
             // pausing ends the agent turn, not its independent numerical jobs.
             // A refused tool call must still allow the model to correct it.
-            if (value !== null && typeof value === 'object' && 'status' in value) {
+            if ((program.name === 'numerical-study' && ['analyze', 'pause'].includes(verb.name)) ||
+                (program.name === 'target-comparison' && verb.name === 'assess')) {
+              const value = parseWorkerJSON(text) as { status?: string }
               const frozen = value.status === 'frozen' && (
                 (program.name === 'numerical-study' && verb.name === 'analyze') ||
                 (program.name === 'target-comparison' && verb.name === 'assess'))
@@ -150,8 +176,11 @@ export async function apply(ctx: Context): Promise<void> {
                 && value.status === 'research_paused'
               if (frozen || paused) exec.concludeTurn()
             }
-            return (sourceRead
-              ? await attachPdfPage(ctx, worker.config.runRoot, value) : value) as never
+            if (sourceRead) {
+              const value = await attachPdfPage(ctx, worker.config.runRoot, parseWorkerJSON(text)) as { pdf_attachment?: ImageBlock['attachment'] }
+              return { text: JSON.stringify(value), ...value.pdf_attachment === undefined ? {} : { pdf_attachment: value.pdf_attachment } } as never
+            }
+            return { text } as never
           } catch (error) {
             if (error instanceof WorkerError) {
               throw new Error(`${error.data.class}: ${error.data.reason}`)

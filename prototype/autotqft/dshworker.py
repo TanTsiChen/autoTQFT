@@ -1,6 +1,8 @@
 """One-per-session Python worker for the DeepSeek Harness integration.
 
-Speaks newline-delimited JSON-RPC 2.0 on stdio.  Dispatches program verbs to
+Speaks newline-delimited JSON-RPC 2.0 on stdio, with successful result documents
+encoded as JSON text so host number parsing cannot change exact integers.
+Dispatches program verbs to
 ``autotqft.search.programs`` and validation to the public evidence bridge.
 Separate proposal, numerical, comparison and check-production sessions bind
 their realization-owned tools; none is served in the category exploration union.
@@ -195,7 +197,7 @@ class Worker:
         return {"authority": AUTHORITY, "conforms": not errors, "errors": errors[:20],
                 "schema": "autotqft-dsh-run@v1"}
 
-    def dispatch(self, method, params):
+    def dispatch(self, method, params, *, json_text_arguments=False):
         if method == "hello":
             return self.hello(params)
         if method == "list_programs":
@@ -213,7 +215,36 @@ class Worker:
             raise WorkerRefused(
                 "invalid_request", "program not served in this session: " +
                 program_name)
+        if json_text_arguments:
+            params = _decode_arguments(params, program.parameter_schema(verb))
         return program.call(verb, params, self)
+
+
+def _decode_arguments(value, schema):
+    """Decode only declared exact payloads at the JS boundary, before dispatch.
+
+    Native Python callers keep typed values. DSH projects x-exact-json fields
+    to strings; neither the host nor its session snapshots interpret their
+    numbers. Scientific validation remains with the ordinary verb owner.
+    """
+    if schema.get("x-exact-json"):
+        from autotqft.evidence.exact_json import loads_source_json
+        if not isinstance(value, str):
+            raise WorkerRefused("invalid_request", "Exact mathematical arguments require JSON text, not JavaScript numbers.")
+        try:
+            return loads_source_json(value.encode("utf-8"), "exact argument")
+        except (ValueError, RecursionError) as exc:
+            raise WorkerRefused("invalid_request", str(exc)) from exc
+    if isinstance(value, dict):
+        # Object alternatives may describe different keys (e.g. a supplied
+        # gauge or a report reference). Their ordinary owner checks the choice.
+        properties = dict(schema.get("properties", {}))
+        for alternative in schema.get("oneOf", []):
+            properties.update(alternative.get("properties", {}))
+        return {key: _decode_arguments(item, properties.get(key, {})) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_decode_arguments(item, schema.get("items", {})) for item in value]
+    return value
 
 
 def _error(cls, reason, code):
@@ -282,11 +313,12 @@ def serve(stdin=sys.stdin, stdout=sys.stdout):
         if method == "shutdown":
             worker.checkpoint()
             worker.close()
-            _emit(stdout, {"jsonrpc": "2.0", "id": request_id, "result": {"ok": True}})
+            _emit(stdout, {"jsonrpc": "2.0", "id": request_id, "result": '{"ok": true}'})
             return 0
         try:
-            result = worker.dispatch(method, params)
-            reply = {"jsonrpc": "2.0", "id": request_id, "result": result}
+            result = worker.dispatch(method, params, json_text_arguments=True)
+            reply = {"jsonrpc": "2.0", "id": request_id,
+                     "result": json.dumps(result, sort_keys=True, allow_nan=False)}
         except Exception as exc:
             if _is_refusal(exc):
                 # A typed nonresult; the class survives a __main__ import of this module.

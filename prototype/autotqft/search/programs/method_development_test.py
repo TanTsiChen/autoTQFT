@@ -223,7 +223,12 @@ def _serve(run_root, program, frames, env=None):
                 os.environ.pop(key, None)
             else:
                 os.environ[key] = value
-    return {frame["id"]: frame for frame in (json.loads(line) for line in stdout.getvalue().splitlines())}
+    replies = [json.loads(line) for line in stdout.getvalue().splitlines()]
+    for frame in replies:
+        if "result" in frame:
+            assert type(frame["result"]) is str
+            frame["result"] = json.loads(frame["result"])
+    return {frame["id"]: frame for frame in replies}
 
 
 def _call(worker, verb, params):
@@ -778,7 +783,7 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             replies = _serve(root, PROGRAM, [
                 {"jsonrpc": "2.0", "id": 1, "method": "hello", "params": {}},
                 {"jsonrpc": "2.0", "id": 2, "method": "method-development.describe", "params": {}},
-                {"jsonrpc": "2.0", "id": 3, "method": "method-development.run_method", "params": {"name": "nothing", "slots": 1, "parameters": [{}]}},
+                {"jsonrpc": "2.0", "id": 3, "method": "method-development.run_method", "params": {"name": "nothing", "slots": 1, "parameters": '[{}]'}},
                 {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
             ])
             program = replies[1]["result"]["programs"][0]
@@ -1613,7 +1618,7 @@ def construct(p):
                                 patch.object(Path, "write_bytes", output_write), \
                                 patch.object(WORKER, "Worker", return_value=worker):
                             reply = _serve(str(worker.run_root), PROGRAM, [
-                                {"id": 1, "method": PROGRAM + "." + verb, "params": request},
+                                {"id": 1, "method": PROGRAM + "." + verb, "params": {**request, "parameters": json.dumps(request["parameters"])}},
                                 {"id": 2, "method": "shutdown", "params": {}}])[1]
                         count = len(inputs)
                         self.assertEqual(reply["result"]["slots_charged"], count)

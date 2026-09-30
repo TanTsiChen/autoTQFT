@@ -2601,6 +2601,57 @@ time.sleep(60)
         self.assertEqual(self.pool.prepared(job)['request'], original)
         self.assertEqual(len(self.finish(worker)['runs']), 1)
 
+    def test_initial_submission_observation_failure_preserves_solves_and_measurements(self):
+        for measurement in (False, True):
+            for threads in (None, 1):
+                with self.subTest(measurement=measurement, threads=threads):
+                    name = f'initial-{measurement}-{threads}'
+                    task, receipt = self.root/(name+'-task'), self.root/(name+'-connection.json')
+                    numerical.prepare_task(self.source, task, POLICY)
+                    original_inputs = numerical.task_inputs(task)
+                    preview = jobs.preview(task, self.pool.root, threads=threads)
+                    jobs.prepare(task, self.pool.root, receipt, **preview['allocation'])
+                    worker = self.worker(name+'-run', task, receipt)
+                    self.addCleanup(worker.close)
+                    key = self.checkpoint_call(worker, 'create_experiment',
+                        reason='Check initial submission independently of resource observation.')['experiment_id']
+                    params = {'experiment_id': key}
+                    if measurement:
+                        self.assertEqual(self.checkpoint_call(worker, 'run', experiment_id=key)['status'], 'computed')
+                        params = {'measurement': {'experiment_id': key, 'kind': 'entanglement',
+                            'regions': [[0]], 'qs': [1], 'reason': 'Measure original retained states.'}}
+                    failures = (OSError('Unavailable observer'), ValueError('Invalid host sample'),
+                                subprocess.TimeoutExpired('observer', 1))
+                    original = None
+                    for failure in failures:
+                        with patch.object(execution, 'host_headroom', side_effect=failure):
+                            waiting = self.checkpoint_call(worker, 'submit', **params)
+                            job = waiting['job']
+                            self.assertEqual(waiting['last_observation']['reason'], 'host_observation_unavailable')
+                            self.assertFalse(waiting['reservation_held'])
+                            self.assertEqual(waiting['allocation']['threads'], threads)
+                            self.assertEqual(len(json.loads(receipt.read_bytes())['jobs']), 1)
+                            self.assertEqual(len(self.checkpoint_call(worker, 'inspect')['jobs']), 1)
+                            current = self.pool.prepared(job)['request']
+                            if original is None:
+                                original = current
+                                self.job_ids.append(job)
+                            self.assertEqual(current, original)
+                    worker = self.branch(name+'-continued', task, receipt, worker)
+                    self.addCleanup(worker.close)
+                    with patch.object(execution, 'host_headroom', return_value={
+                            'threads': 2, 'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}):
+                        launched = self.checkpoint_call(worker, 'submit', **params)
+                    self.assertEqual(launched['allocation']['threads'], threads or 2)
+                    self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+                    selector = {'job': job} if measurement else {'experiment_id': key}
+                    self.assertEqual(self.checkpoint_call(worker, 'collect', **selector)['status'], 'computed')
+                    study = self.finish(worker)
+                    self.assertEqual(len(study['runs']), 1)
+                    self.assertEqual(len(study.get('measurements', [])), int(measurement))
+                    self.assertEqual(self.pool.prepared(job)['request'], original)
+                    self.assertEqual(numerical.task_inputs(task), original_inputs)
+
     def test_resource_nonresult_does_not_hide_missing_or_invalid_job_evidence(self):
         task, receipt, job = self.prepare()
         worker = self.worker('invalid-job-observation', task, receipt)

@@ -2539,8 +2539,9 @@ reserves capacity.
 `--threads` and `--memory-bytes` are optional connection ceilings. Omitting
 either leaves it `null` in `allocation`, including after preview; it does not
 freeze the pool's observed capacity. Thread defaults are resolved when a job
-is submitted from currently available pool capacity (pool capacity when all
-threads are reserved). There is no default single-thread allocation. The observation includes
+is admitted from currently available pool capacity. Unavailable observations
+or a fully occupied pool leave the original request prepared without assigning
+default threads. There is no default single-thread allocation. The observation includes
 usable logical CPUs, sampled competing load and available RAM. Small numerical
 kernels may use fewer threads than their allocation; check actual CPU time and
 throughput, not just environment variables or process thread counts.
@@ -2671,8 +2672,9 @@ solver resume, live retuning or host-reboot recovery.
 Select the per-job thread allocation with `--threads` or Python's `threads=`
 argument. If omitted, C selects it from the pool as described above. Caller
 thread environment variables, including `AUTOTQFT_EXECUTION_THREADS`, do not
-set or override a C reservation. Preparation records the resolved allocation;
-C derives the compute environment from that record at every stage launch.
+set or override a C reservation. Preparation retains the requested value without
+observing the host; admission records the concrete allocation in the reservation.
+C derives the compute environment from that reservation at every stage launch.
 It sets `AUTOTQFT_EXECUTION_THREADS`, `AUTOTQFT_EXECUTION_MEMORY_BYTES` and the
 supported BLAS/OpenMP variables in a fresh child environment before native
 library initialization. The implementation passes this mapping with
@@ -2685,7 +2687,7 @@ temporarily changing a shared launcher's `os.environ` or exporting thread
 settings for subsequent unrelated shell commands.
 Numerical memory priors are distinct from the C allocation. A resource preview
 preserves explicitly requested thread and memory ceilings and reports current
-admission readiness; submission retains above-capacity requirements for review
+resource observations; submission retains above-capacity requirements for review
 and temporary pressure for later admission without shrinking the request.
 CPU load observations and admissible capacity are separate: a temporary busy sample alone does not reject a fixed
 allocation that fits the shared pool and usable logical CPUs.

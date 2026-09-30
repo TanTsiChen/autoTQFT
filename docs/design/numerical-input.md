@@ -414,7 +414,10 @@ checkpoints and results on compute-side storage for later collection. Export
 only the required execution environment, not the agent's ambient credentials.
 
 Freeze the selected calculation, not the shared pool configuration. Each job
-records its own interpreter, numerical inputs, source and thread allocation.
+records its own interpreter, numerical inputs, source and requested threads.
+An omitted thread request remains `null` until admission selects a concrete
+allocation in the existing reservation; preparing the request requires no host
+observation. Explicit thread requirements remain unchanged.
 Pool thread/memory capacity is current scheduling information: changing it
 must not invalidate an already prepared or running calculation or its completed
 output. Read current capacity at admission; an outstanding request that cannot
@@ -525,9 +528,11 @@ more threads or processes need not improve a memory-bandwidth-limited solve.
 
 For the local adapter, distinguish three quantities: the configured shared-pool
 ceiling, a job's frozen thread allocation, and its observed CPU consumption.
-The preparation argument `threads` selects the job allocation; when omitted,
-the pool supplies it. Caller thread environment variables do not select or
-override that recorded value. C translates it into `AUTOTQFT_EXECUTION_THREADS`
+The preparation argument `threads` specifies a requirement; when omitted,
+admission selects the available pool capacity from its current host observation
+and outstanding reservations. The resulting reservation fixes the allocation
+for every stage. Caller thread environment variables do not select or
+override it. C translates it into `AUTOTQFT_EXECUTION_THREADS`
 and the supported BLAS/OpenMP variables in a fresh environment for each compute
 process, before importing native numerical libraries. This environment belongs
 to the job and its descendants. C does not mutate the agent/caller environment,
@@ -546,15 +551,16 @@ The current local implementation observes usable logical CPU capacity, sampled
 competing CPU load and available RAM through the pinned numerical runtime.
 Existing reservations remain charged while their jobs are running or unknown;
 owned CPU use is discounted from competing load. CPU samples never rewrite a
-thread allocation. Omitting a job thread allocation
-selects the currently available pool budget, or the pool capacity when all
-threads are reserved; an explicit allocation supports
-dividing it between independent jobs. Preparation records that choice, and
-submission checks fresh headroom again. A preview is not a reservation. A
-request beyond the configured pool is refused. Temporary contention or an
+thread allocation. Omitted threads are resolved only on successful admission;
+when all threads are reserved there is no concrete allocation yet. An explicit
+allocation supports dividing capacity between independent jobs. Preparation
+freezes the original request without sampling resources; submission alone
+observes capacity and grants it. A preview is not a reservation. A request
+beyond the configured pool remains prepared for requirement review. Temporary contention or an
 unavailable host observation leaves the same request `PREPARED`, without a
 reservation or terminal result. The agent may explicitly submit it later;
-reading or reconnecting never starts it. Its allocation and inputs stay frozen.
+reading or reconnecting never starts it. Its request and inputs stay frozen;
+after admission its concrete allocation also stays fixed.
 Planning observations and the selected job's admission result remain separate.
 
 The estimated idle CPU budget is a planning suggestion. Explicit allocations

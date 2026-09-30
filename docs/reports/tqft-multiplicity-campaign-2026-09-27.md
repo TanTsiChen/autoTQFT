@@ -5025,6 +5025,56 @@ is real, so a real gauge may exist and would place all coefficients in the
 degree-48 real subfield, inside the ceiling; session 98 tests this by the
 linear descent system.
 
+## Session 98 (2026-10-01): no real form for Z13 + 13 either, and a bounded census of one-boson covers
+
+Run `tqft-mult-98-20261001-041521`: 14 executions over 14 slots, exit 0, no
+failed executions, largest execution 100 s, peak 0.11 GB; exact arithmetic
+only. Frozen predictions P1, P2 are in the brief. Durable ledger:
+`real-obstruction-and-reverse-sieve-ledger` v2, report v0002/0001.
+
+- **P1 refuted: Z13 + 13 has no real gauge.** The coefficient field L =
+  Q(zeta_26)[u]/p_8(u) has degree 96, is closed under complex conjugation,
+  and has a real fixed field of degree 48. The proposer states the
+  vertex-gauge equations as quadratic (350 normalized unknown entries, 377
+  with unit channels, 44,033 nonunit equations). An exact scalar obstruction
+  settles the question before any system is solved: the one-by-one block
+  F^{g_1 rho g_1}_rho equals zeta_13 and its scalar vertex gauges cancel, so
+  conjugation with labels fixed requires (zeta_13 - zeta_13^-1) x = 0 with x
+  nonzero (rank 1, nullity 0). The only relabellings that absorb
+  conjugation are g -> 5g and g -> 8g, both of which square to inversion
+  rather than the identity, so the object-level descent cocycle cannot
+  close. No re-gauged histogram, no candidate, no validate call; the
+  canonical histogram stays 1: 36,528; 2: 219; 4: 338; 12: 2,604; 24: 288;
+  48: 2,172; 96: 1,884 (193 bits). Whether some complex gauge keeps every
+  individual coefficient at degree at most 64 remains unresolved: a common
+  field of degree 96 does not exclude it.
+- **P2 unresolved: the bounded reverse sieve.** Over quadratic fields with
+  D in {2, 3, 5, 6, 7, 10, 13, 17, 21} and dimensions a + b w with -2 <= a
+  <= 8, 0 <= b <= 4, after Galois, formal-codegree and elementary fusion
+  filters the surviving dimension inventories are: target C(Z3, q), ranks
+  5-8: 2, 10, 11, 13; target C(Z5, q), ranks 7-8: 4, 9; target C(Z3, q),
+  ranks 9-10: 26, 27; target Sem x reverse Z3, ranks 9-10: 18, 41. These
+  161 inventories pass necessary conditions only; none is a modular
+  category. E_6 survives as the dimension control; E_8 and E_8' share one
+  inventory whose retained modular branching was replayed. A rank-9 ring
+  with three simples each of dimension 1, 1 + sqrt 3 and 2 + sqrt 3 passed
+  all 6,561 associativity equations, but its proposed cover fails: the
+  ordinary-module Gram matrix forces a module of dimension (1 + sqrt 3)/2,
+  not an algebraic integer. No N/F/R candidate. Corrections: the free-module
+  functor does not in general land in local modules; K's retained cover is
+  Sem(-i), not Sem(i), stacked with the reverse Z3 anyons.
+- **E_14 not reached.**
+
+Operator's reading. Both large odd near-groups now have exact obstructions
+to a real form: at n = 11 the third Frobenius-Schur indicator is non-real,
+at n = 13 the gauge-invariant block zeta_13 forces a relabelling of order
+four. Neither result excludes descent to a non-real subfield of degree at
+most 64: at n = 11 an involution of the coefficient field that fixes zeta_33
+and inverts zeta_5 preserves d, nu_3 and nu_5, and at n = 13 an involution
+acting trivially on Q(zeta_13) needs only an involutive relabelling. Session
+99 runs this Galois-descent census over all involutions and continues the
+sieve with fusion-ring enumeration and the modular character-table test.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

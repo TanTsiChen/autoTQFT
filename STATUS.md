@@ -857,6 +857,14 @@ Frobenius-Schur indicator is -zeta_3 and its minimal common coefficient field
 has degree 80, so the degree-64 ceiling is a contract decision for n = 11; at n
 = 13 every tested indicator is real, so a real gauge inside the ceiling may
 exist.
+Session 98 (line 1) refuted that hope for Z13 + 13 with an exact scalar
+obstruction (the gauge-invariant block F^{g rho g}_rho = zeta_13 can only be
+conjugated by a relabelling of order four, so no real form exists), leaving
+descent to a non-real subfield of degree at most 64 as the open route for both
+n = 11 and n = 13, and ran a bounded necessary-condition census of one-boson
+covers of C(Z3, q), C(Z5, q) and Sem x reverse Z3 up to rank 10 (161 dimension
+inventories, none yet a modular category; E_6 and E_8 recovered as controls;
+one rank-9 associative ring rejected by module-Gram integrality).
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

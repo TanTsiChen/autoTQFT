@@ -1333,6 +1333,8 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
         return iterative_storage_estimate(model, requested, dimension=dimension, **options)
 
     if dimension is not None:
+        if dimension > np.iinfo(np.intp).max:
+            raise dense_reference.ReferenceUnavailable('Allocated eigensystem exceeds native array indexing; select an affordable sector.')
         if max_count > dimension:
             raise ValueError("Requested window exceeds the complete finite dimension.")
         if initial_count >= dimension:

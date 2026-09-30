@@ -15,6 +15,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import numpy as np
+
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.realization import study_handoff as handoff
 from autotqft.realization.lattice_task import binding, freeze_task, json_text, read_task
@@ -78,6 +80,302 @@ def comparison_args(worker=None):
             "evidence_resources": [analysis]}],
             "alternatives": "Ordinary mechanisms remain unresolved.", "missing_evidence": "Scaling and discriminating observations.",
             "feedback": "Review the candidate without rewriting the original study."}
+
+
+class ModularQuantityTest(unittest.TestCase):
+    """Finite algebra/interpretation controls; physical applicability is separate."""
+
+    @classmethod
+    def setUpClass(cls):
+        from autotqft.realization.tqft_interpretation import derive_pointed, derive_self_dual, POINTED_PROFILE
+        from autotqft.realization.tqft_interpretation_test import (
+            presentation, fibonacci_presentation, ising_presentation, cyclic_four_presentation)
+        cls.targets = [derive_pointed(presentation('0010')), derive_self_dual(fibonacci_presentation()),
+                       derive_self_dual(ising_presentation()),
+                       derive_pointed(cyclic_four_presentation(), profile=POINTED_PROFILE)]
+
+    def compare(self, target, record, **kwargs):
+        from autotqft.realization.comparison_program import finite_quantity_comparison
+        return finite_quantity_comparison('modular_data', target, record, {}, **kwargs)
+
+    def arrays(self, target):
+        from autotqft.backends import exact_algebraic
+        d = target['derived_data']
+        def scalar(value):
+            if isinstance(value, dict) and set(value) == {'rational'}:
+                return value['rational'][0]/value['rational'][1]
+            return complex(value) if type(value) is int else complex(exact_algebraic.decode(value))
+        return (np.array([[scalar(v) for v in row] for row in d['normalized_S']]),
+                np.array([scalar(v) for v in d['twists']]))
+
+    def measurement(self, target, order=None, *, inverse_s=False, inverse_t=False, phases=None):
+        from autotqft.realization import topological_observables as topo
+        s, t = self.arrays(target)
+        q = len(t)
+        order = list(range(q)) if order is None else order
+        basis = np.eye(q, dtype=np.complex128)[:, order]
+        if phases is not None:
+            basis *= phases
+        s = s.conj().T if inverse_s else s
+        t = t.conj() if inverse_t else t
+        physical = np.exp(.37j)*np.diag(t)@s.conj().T
+        result = topo.modular_generator_candidates(topo.mapping_class_matrix(basis, physical@basis), word='U*S^-1')
+        return {'status': 'computed', 'request': {'kind': 'mapping_class', 'generator_product': 'U*S^-1',
+            'cycle_action': [[1, 1], [-1, 0]], 'framing': 'Algebra control; no microscopic mapping-class claim.'},
+            'result': result}
+
+    def correspondence(self, order, **kwargs):
+        return {'target_indices': order, 's_direction': 'forward', 'twist_direction': 'forward',
+                'reason': 'Explicit test construction; no target-search alignment.', **kwargs}
+
+    def test_joint_complex_data_nonabelian_dimensions_and_all_vacua(self):
+        from autotqft.realization.observables import matrix_from_record
+        rng = np.random.default_rng(295031)
+        for target in self.targets:
+            q = len(target['derived_data']['labels'])
+            for inverse_s, inverse_t in ((False, False), (True, False), (False, True), (True, True)):
+                order = rng.permutation(q).tolist()
+                record = self.measurement(target, order, inverse_s=inverse_s, inverse_t=inverse_t,
+                    phases=np.exp(1j*rng.normal(size=q)))
+                original = deepcopy(record)
+                answer = self.compare(target, record, tolerance=1e-12,
+                    correspondence=self.correspondence(order,
+                        s_direction='inverse' if inverse_s else 'forward', twist_direction='inverse' if inverse_t else 'forward'))
+                self.assertEqual(answer['status'], 'compared')
+                self.assertEqual(len(answer['branches']), q)
+                v = order.index(target['derived_data']['vacuum_index'])
+                row = answer['branches'][v]
+                self.assertEqual(row['status'], 'compared_conditionally')
+                for name in ('S', 'relative_twist', 'quantum_dimensions', 'total_quantum_dimension'):
+                    self.assertTrue(row[name]['within_comparison_tolerance'], (name, row))
+                self.assertEqual(row['dimension_diagnostics']['error_status'], 'not_estimated')
+                self.assertIsNone(row['dimension_diagnostics']['entry_error_bound'])
+                # The numerical result exists before a target is available;
+                # comparison adds the prediction, not another extraction.
+                for name in ('quantum_dimensions', 'total_quantum_dimension'):
+                    self.assertEqual(row[name]['observed'], record['result']['candidates'][v]['dimensions'][name])
+                for i, other in enumerate(answer['branches']):
+                    if i != v and other['source_status'] != 'unresolved_vacuum_anchor':
+                        self.assertEqual(other['status'], 'vacuum_correspondence_conflict')
+                self.assertEqual(record, original)
+                json.dumps(answer, allow_nan=False)
+        fibonacci = self.targets[1]
+        answer = self.compare(fibonacci, self.measurement(fibonacci), correspondence=self.correspondence([0, 1]))
+        row = answer['branches'][0]
+        phi = (1+math.sqrt(5))/2
+        np.testing.assert_allclose(matrix_from_record(row['quantum_dimensions']['observed'])[:, 0], [1, phi], atol=2e-14)
+        self.assertAlmostEqual(matrix_from_record(row['total_quantum_dimension']['observed'])[0, 0].real, math.sqrt(1+phi*phi))
+        self.assertIsNone(row['S']['within_comparison_tolerance'])
+
+    def test_direct_s_comparison_keeps_every_vacuum_and_has_no_twists(self):
+        from autotqft.realization import topological_observables as topo
+        for target in self.targets:
+            s, _ = self.arrays(target)
+            q = len(s)
+            order = list(reversed(range(q)))
+            basis = np.eye(q, dtype=np.complex128)[:, order]*np.exp(.23j*np.arange(q))
+            projected = topo.mapping_class_matrix(basis, np.exp(.51j)*s@basis)
+            record = {'status': 'computed', 'request': {'kind': 'mapping_class', 'generator_product': 'S'},
+                      'result': topo.modular_generator_candidates(projected, word='S')}
+            original = deepcopy(record)
+            compared = self.compare(target, record, tolerance=1e-12, correspondence=self.correspondence(order))
+            self.assertEqual(compared['status'], 'compared')
+            self.assertEqual(len(compared['branches']), q)
+            vacuum = order.index(target['derived_data']['vacuum_index'])
+            self.assertTrue(compared['branches'][vacuum]['S']['within_comparison_tolerance'])
+            self.assertTrue(compared['branches'][vacuum]['quantum_dimensions']['within_comparison_tolerance'])
+            self.assertTrue(all('relative_twist' not in c for c in compared['branches']))
+            self.assertEqual(record, original)
+
+    def test_unknown_correspondence_and_directions_do_not_fit_target(self):
+        target = self.targets[-1]
+        record = self.measurement(target)
+        answer = self.compare(target, record, tolerance=1e-10)
+        self.assertEqual(answer['status'], 'unresolved')
+        self.assertEqual(len(answer['branches']), 4)
+        for row in answer['branches']:
+            self.assertIsNone(row['S']['predicted'])
+            self.assertIsNone(row['relative_twist']['within_comparison_tolerance'])
+        missing = self.compare(target, record, correspondence={'target_indices': [0, 1, 2, 3], 'reason': 'Labels only.'})
+        self.assertIsNone(missing['branches'][0]['S']['predicted'])
+        self.assertIsNone(missing['branches'][0]['relative_twist']['predicted'])
+        self.assertIsNotNone(missing['branches'][0]['quantum_dimensions']['predicted'])
+
+    def test_wrong_chirality_and_labels_remain_complex_discrepancies(self):
+        target = self.targets[-1]
+        record = self.measurement(target, inverse_s=True, inverse_t=True)
+        answer = self.compare(target, record, tolerance=1e-6, correspondence=self.correspondence([0, 1, 2, 3]))
+        row = answer['branches'][0]
+        self.assertFalse(row['S']['within_comparison_tolerance'])
+        self.assertGreater(row['S']['max_entry_discrepancy'], .9)
+        self.assertFalse(row['relative_twist']['within_comparison_tolerance'])
+        wrong_labels = self.compare(target, self.measurement(target), tolerance=1e-6,
+            correspondence=self.correspondence([0, 2, 1, 3]))
+        self.assertFalse(wrong_labels['branches'][0]['S']['within_comparison_tolerance'])
+        self.assertFalse(wrong_labels['branches'][0]['relative_twist']['within_comparison_tolerance'])
+
+    def test_physical_selection_reuses_original_matrices_without_stored_dimensions(self):
+        from autotqft.realization import numerical_program as numerical, observables as obs
+        for target in self.targets:
+            s, t = self.arrays(target)
+            order = list(reversed(range(len(t))))
+            vacuum = order.index(target['derived_data']['vacuum_index'])
+            measured = self.measurement(target, order)
+            for candidate in measured['result']['candidates']:
+                candidate.pop('dimensions', None)
+            before = deepcopy(measured)
+            ref = {'resource': 'measurements/m0001.json', **numerical.binding(numerical.encoded(measured))}
+            selected = numerical.interpreted_modular_data([{'measurement': ref['resource'],
+                'vacuum_column': vacuum, 'reason': 'Known physical basis order in the independent algebra control.'}],
+                {ref['resource']: ref}, lambda _: measured)[0]
+            np.testing.assert_allclose(obs.matrix_from_record(selected['S']), s[np.ix_(order, order)], atol=1e-12)
+            np.testing.assert_allclose(obs.matrix_from_record(selected['relative_twist']), np.diag(t[order]), atol=1e-12)
+            expected_d = s[0, order]/s[0, 0]
+            np.testing.assert_allclose(obs.matrix_from_record(selected['dimensions']['quantum_dimensions'])[:, 0],
+                                       expected_d, atol=1e-12)
+            self.assertEqual(selected['source_status'], 'computed_conditional')
+            self.assertEqual(measured, before)
+
+    def test_target_vacuum_need_not_be_first_and_target_order_is_not_measured_order(self):
+        target = deepcopy(self.targets[-1])
+        original = target['derived_data']
+        order = [2, 3, 0, 1]
+        target['derived_data'] = {**original, 'vacuum_index': 2,
+            **{key: [original[key][i] for i in order] for key in ('labels', 'twists', 'quantum_dimensions')},
+            'normalized_S': [[original['normalized_S'][i][j] for j in order] for i in order]}
+        measured_order = [3, 1, 0, 2]
+        answer = self.compare(target, self.measurement(target, measured_order), tolerance=1e-12,
+                              correspondence=self.correspondence(measured_order))
+        row = answer['branches'][3]
+        self.assertEqual(row['vacuum_column'], 3)
+        self.assertTrue(row['S']['within_comparison_tolerance'])
+        self.assertTrue(row['relative_twist']['within_comparison_tolerance'])
+
+    def test_finite_overlap_and_leakage_cannot_be_repaired_by_comparison(self):
+        from autotqft.realization import topological_observables as topo, observables as obs
+        target = self.targets[1]
+        s, t = self.arrays(target)
+        v = np.array([[1., .025], [0., math.sqrt(1-.025**2)], [0., 0.]])
+        u = np.eye(3, dtype=np.complex128); u[:2, :2] = np.diag(t)@s.conj().T
+        changed = u@v; changed[2, 0] = .04
+        record = self.measurement(target)
+        record['result'] = topo.modular_generator_candidates(topo.mapping_class_matrix(v, changed), word='U*S^-1')
+        original = deepcopy(record)
+        answer = self.compare(target, record, tolerance=.1, correspondence=self.correspondence([0, 1]))
+        self.assertEqual(answer['source_status'], 'unresolved_modular_interpretation')
+        self.assertGreater(answer['source_diagnostics']['projection']['leakage_frobenius'], .03)
+        self.assertGreater(answer['source_diagnostics']['projection']['source_orthogonality_error'], .03)
+        self.assertEqual(answer['physical_regime'], 'not_established_by_this_comparison')
+        self.assertTrue(answer['branches'][0]['S']['within_comparison_tolerance'])
+        self.assertEqual(answer['branches'][0]['source_status'], 'finite_decomposition_only')
+        np.testing.assert_array_equal(obs.matrix_from_record(answer['branches'][0]['S']['observed']),
+                                      obs.matrix_from_record(record['result']['candidates'][0]['S']))
+        from autotqft.realization.numerical_program import interpreted_modular_data, encoded, binding
+        ref = {'resource': 'measurements/m0001.json', **binding(encoded(record))}
+        interpreted = interpreted_modular_data([{'measurement': ref['resource'], 'vacuum_column': 0,
+            'reason': 'Diagnostic branch only: physical leakage is unresolved.'}],
+            {ref['resource']: ref}, lambda _: record)[0]
+        self.assertEqual(interpreted['source_status'], 'finite_decomposition_only')
+        self.assertEqual(interpreted['S'], record['result']['candidates'][0]['S'])
+        self.assertEqual(interpreted['measurement'], ref)
+        self.assertEqual(record, original)
+
+    def test_three_cut_dimensions_keep_complex_finite_errors_and_zero_anchor(self):
+        from autotqft.realization import observables as obs
+        target = self.targets[1]
+        s, _ = self.arrays(target)
+        s[0, 1] += .02j
+        record = {'status': 'computed', 'request': {'kind': 'modular_s'},
+                  'result': {'status': 'finite_overlap_estimate', 'S': obs.matrix_record(s), 'cycles': [[1, 0], [0, 1], [1, 1]]}}
+        answer = self.compare(target, record, tolerance=1e-4, correspondence=self.correspondence([0, 1]))
+        row = answer['branches'][0]
+        self.assertFalse(row['quantum_dimensions']['within_comparison_tolerance'])
+        self.assertGreater(obs.matrix_from_record(row['quantum_dimensions']['observed'])[1, 0].imag, .03)
+        for value in (0., np.nextafter(0., 1.)):
+            s[0, 0] = value
+            record['result']['S'] = obs.matrix_record(s)
+            answer = self.compare(target, record, correspondence=self.correspondence([0, 1]))
+            self.assertNotIn('quantum_dimensions', answer['branches'][0])
+            json.dumps(answer, allow_nan=False)
+
+    def test_uninterpreted_actions_two_cut_overlaps_and_wrong_rank_stay_unavailable(self):
+        target = self.targets[0]
+        record = self.measurement(self.targets[1])
+        answer = self.compare(target, record, correspondence=self.correspondence([0, 1, 2, 3]))
+        self.assertEqual(answer['status'], 'unresolved')
+        self.assertTrue(all(row['status'] == 'dimension_mismatch' for row in answer['branches']))
+        record['request'].pop('generator_product')
+        with self.assertRaisesRegex(ValueError, 'uninterpreted'):
+            self.compare(target, record)
+        record['request'] = {'kind': 'modular_s'}
+        record['result'] = {'S': None, 'status': 'computed_overlap_with_label_ambiguity', 'raw_overlap': [[1.]]}
+        answer = self.compare(target, record)
+        self.assertEqual(answer['status'], 'observation_unavailable')
+        self.assertEqual(answer['source_diagnostics']['raw_overlap'], [[1.]])
+        unsupported = deepcopy(target); unsupported['physical_scope']['type'] = 'fermionic_spin_TQFT'
+        self.assertEqual(self.compare(unsupported, record)['status'], 'prediction_unavailable')
+
+    def test_invalid_correspondences_and_precision_are_not_silently_ignored(self):
+        target = self.targets[1]
+        record = self.measurement(target)
+        for order in ([0, 0], [0], [0, 2], [False, 1]):
+            with self.assertRaises(ValueError):
+                self.compare(target, record, correspondence=self.correspondence(order))
+        for tolerance in (0., -1., float('inf'), float('nan'), True):
+            with self.assertRaises(ValueError):
+                self.compare(target, record, tolerance=tolerance)
+
+    def test_discrimination_uses_only_predictions_compared_in_the_measured_frame(self):
+        from sympy import conjugate
+        from autotqft.backends import exact_algebraic as exact
+        from autotqft.realization.comparison_program import assessment_facts
+
+        for case in ('distinct_T', 'identical', 'inverse_T', 'S_only', 'directions_absent', 'distinct_S'):
+            with self.subTest(case=case):
+                target = self.targets[-1] if case == 'distinct_S' else self.targets[1]
+                alternative = deepcopy(target)
+                data = alternative['derived_data']
+                if case != 'identical':
+                    def mirror(value):
+                        return exact.serialize(conjugate(value if type(value) is int else exact.decode(value)))
+                    data['twists'] = [mirror(v) for v in data['twists']]
+                    data['normalized_S'] = [[mirror(v) for v in row] for row in data['normalized_S']]
+                # Relabelling metadata supplies no new physical observable.
+                data['labels'] = ['alternative_'+str(i) for i in range(len(data['labels']))]
+                measurement = self.measurement(target)
+                if case in {'S_only', 'distinct_S'}:
+                    measurement = {'status': 'computed', 'request': {'kind': 'modular_s'},
+                        'result': {'status': 'computed_three_cut_S',
+                                   'S': measurement['result']['candidates'][0]['S']}}
+                order = list(range(len(data['labels'])))
+                correspondence = self.correspondence(order)
+                if case == 'directions_absent':
+                    correspondence = {'target_indices': order, 'reason': 'Only dimension ratios compared.'}
+                changed = {**correspondence, **({'twist_direction': 'inverse'} if case == 'inverse_T' else {})}
+                quantities = [self.compare(prediction, measurement, correspondence=given, tolerance=1e-8)
+                    for prediction, given in ((target, correspondence), (alternative, changed))]
+                self.assertTrue(all(q['status'] == 'compared' for q in quantities))
+                for q in quantities:
+                    q['observation'] = {'resource': 'inputs/one-measurement.json'}
+                keys = ['quantities/q0001.json', 'quantities/q0002.json']
+                resources = {key: json_text(value).encode() for key, value in zip(keys, quantities)}
+                resources['inputs/alternative.json'] = json_text(alternative).encode()
+                session = SimpleNamespace(index={'numerical_resources': {}, 'numerical': {}},
+                    resources=resources, kinds={'inputs/interpretation.json': 'physical_interpretation',
+                                                'inputs/alternative.json': 'reference'},
+                    ledger={'quantity_comparisons': [{'resource': key} for key in keys]})
+                args = comparison_args()
+                args['comparisons'][0].update(relation='compatible', evidence_resources=[keys[0]])
+                args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'tension',
+                    'target_resources': ['inputs/alternative.json'], 'evidence_resources': [keys[1]]})
+                args['summary']['assessment']['discrimination'] = 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
+                args['tested_alternatives'] = [{'hypothesis_resource': 'inputs/alternative.json',
+                                               'comparison_indices': [1], 'result': 'disfavored'}]
+                if case in {'distinct_T', 'distinct_S'}:
+                    self.assertEqual(assessment_facts(args, session)['target_comparison_indices'], [0])
+                else:
+                    with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
+                        assessment_facts(args, session)
 
 
 class StudyHandoffTest(unittest.TestCase):
@@ -207,7 +505,7 @@ class StudyHandoffTest(unittest.TestCase):
         feedback.checkpoint()
         self.assertEqual(handoff.reopen_lattice_run(feedback.run_root)['responses'][-1]['decision'], 'continue')
 
-    def quantity_worker(self, numerical_run=None):
+    def quantity_worker(self, numerical_run=None, prediction=None):
         from autotqft.realization.tqft_interpretation import derive_pointed
         from autotqft.realization.tqft_interpretation_test import presentation
         if numerical_run is None:
@@ -217,7 +515,7 @@ class StudyHandoffTest(unittest.TestCase):
                 revision="r0001", category_root=self.root / "category", numerical_run=numerical_run)
         manifest, inputs, _ = read_task(self.root / "comparison-input", role="target_comparison")
         files = {entry["name"]: (entry["kind"], inputs[entry["name"]]) for entry in manifest["files"]}
-        prediction = {**derive_pointed(presentation("0010")), **CATEGORY}
+        prediction = {**(prediction if prediction is not None else derive_pointed(presentation("0010"))), **CATEGORY}
         prediction["complete_presentation_reference"] = CATEGORY["retained_result"]["body"]["artifacts"]["complete_presentation"]
         files["interpretation.json"] = ("physical_interpretation", json_text(prediction).encode())
         other = deepcopy(prediction)
@@ -226,6 +524,106 @@ class StudyHandoffTest(unittest.TestCase):
         files["alternative.json"] = ("reference", json_text(other).encode())
         freeze_task(self.root / "quantity-input", role="target_comparison", files=files)
         return Worker(self.root / "comparison", "target-comparison", comparison_task=self.root / "quantity-input")
+
+    def modular_handoff(self, method):
+        from autotqft.realization import dense_reference, low_energy, mps, observables as obs
+        from autotqft.realization.tqft_interpretation import derive_pointed, POINTED_PROFILE
+        from autotqft.realization.mps_test import OPTIONS
+        policy = {'max_dimension': 32, 'max_cells': 8, 'max_runs': 1,
+                  'memory_bytes': 512*2**20, 'quality_tolerance': 1e-9}
+        model = self.root/'proposal/lattice/revisions/r0001/model.json'
+        prepare_task(model, self.root/'modular-input', policy)
+        numerical = Worker(self.root/'modular-run', 'numerical-study', numerical_task=self.root/'modular-input')
+        call = lambda verb, **params: numerical.dispatch('numerical-study.'+verb, params)
+        plan = call('create_experiment', shape=[2, 1], **({'method': method, 'mps_options': OPTIONS} if method == 'dmrg' else {}))
+        self.assertEqual(call('run', experiment_id=plan['experiment_id'])['status'], 'computed')
+        refs = []
+        for region, cycle in zip([[0], [1], [0]], [[1, 0], [0, 1], [1, 1]]):
+            selection = ({'candidate_experiment_ids': [plan['experiment_id']]} if method == 'dmrg' else
+                         {'experiment_id': plan['experiment_id'], 'qs': [1]})
+            ref = call('measure', kind='mes', **selection, regions=[region], boundary_cycle=cycle,
+                mes_options={'starts': 4, 'seed': 81}, memory_bytes=policy['memory_bytes'], reason='One-column finite consumer control.')
+            self.assertEqual(ref['status'], 'computed')
+            refs.append({'measurement': ref['resource'], 'basis_index': 0, 'column_order': [0]})
+        measurements = [call('measure', kind='modular_s', mes_bases=refs, memory_bytes=policy['memory_bytes'],
+                             reason='Three-cut retained overlap consumer.')]
+        measurements.append(call('measure', kind='mapping_class', mes_bases=refs[:1], generator_product='U*S^-1',
+            action=[{'factor_indices': [0], 'matrix': obs.matrix_record(-np.eye(2))}], mapping_class='U*S^-1',
+            cycle_action=[[1, -1], [1, 0]], framing='Only a finite scalar action control; no topological qualification.',
+            memory_bytes=policy['memory_bytes'], reason='Check common-phase removal and the complete consumer.'))
+        for measurement in measurements:
+            value = json.loads(numerical.numerical_session.resources[measurement['resource']])['result']
+            ratios = (value['candidates'][0]['dimensions'] if 'candidates' in value
+                      else value['dimension_candidates'][0])
+            np.testing.assert_allclose(obs.matrix_from_record(ratios['total_quantum_dimension']), [[1.]], atol=1e-10)
+            self.assertEqual(ratios['error_status'], 'not_estimated')
+            self.assertIsNone(ratios['entry_error_bound'])
+        analysis = {'observations': 'Finite one-column overlaps and action.', 'limitations': 'No bulk or topological claim.',
+                    'next_questions': 'Test retained-data comparison and feedback.'}
+        interpretations = [{'measurement': ref['resource'], 'vacuum_column': 0,
+            'reason': 'The scalar control fixes the only column; its physical action is a protocol control, not a bulk claim.'}
+            for ref in measurements]
+        call('analyze', **analysis, modular_interpretations=interpretations); numerical.checkpoint()
+        physical = numerical.numerical_session.document
+        before = {p: p.read_bytes() for p in numerical.run_root.rglob('*') if p.is_file()}
+        trivial = {'schema': 'spec@v3', 'indexing': 'scalar@v1', 'ring': 'trivial', 'cat': 'test',
+            'labels': ['1'], 'unit': '1', 'multiplicity_free': True, 'unrecognised': [],
+            'N': [['1', '1', '1', 1]], 'F': {}, 'R': {}}
+        target = derive_pointed(trivial, profile=POINTED_PROFILE)
+        self.assertEqual(target['status'], 'interpreted')
+        with patch.object(dense_reference, 'solve', side_effect=AssertionError('No repeated ED')), \
+             patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No repeated sparse ED')), \
+             patch.object(mps, 'load_result', side_effect=AssertionError('No MPS load for comparison')):
+            retained = handoff.reopen_numerical(numerical.run_root, physical)
+            prepare_task(model, self.root/'text-history-input', {**policy, 'max_runs': 0},
+                         history=handoff.blind_history(retained, physical))
+            later = Worker(self.root/'text-history', 'numerical-study', numerical_task=self.root/'text-history-input')
+            later.dispatch('numerical-study.analyze', {**analysis, 'modular_interpretations': [
+                {**row, 'measurement': 'history/s0001/'+row['measurement']} for row in interpretations]})
+            later.checkpoint()
+            from autotqft.realization.research_report import numerical_report
+            report = numerical_report(later.run_root, base=self.root)
+            self.assertIn('complex S retained', report)
+            self.assertIn('relative twists not extracted', report)
+            self.assertIn('relative twists retained', report)
+            self.assertIn('numerical/inputs/history.json', report)
+            worker = self.quantity_worker(numerical_run=later.run_root, prediction=target)
+            session = worker.comparison_session
+            for ref in measurements:
+                self.assertEqual(ref['status'], 'computed')
+                key = 'inputs/'+session.index['numerical_resources']['history/s0001/'+ref['resource']]['name']
+                answer = worker.dispatch('target-comparison.compare_quantity', {'quantity': 'modular_data',
+                    'observation': key, 'prediction': 'inputs/interpretation.json', 'tolerance': 1e-10,
+                    'correspondence': {'target_indices': [0], 's_direction': 'forward', 'twist_direction': 'forward',
+                                       'reason': 'Rank-one conditional comparison; no physical TQFT finding.'}})
+                record = json.loads(session.resources[answer['resource']])
+                self.assertEqual(record['status'], 'compared')
+                self.assertTrue(record['branches'][0]['S']['within_comparison_tolerance'])
+                self.assertEqual(record['physical_regime'], 'not_established_by_this_comparison')
+                self.assertEqual(len(record['numerical_interpretations']), 2)
+                for retained in record['numerical_interpretations']:
+                    self.assertEqual(retained['measurement']['resource'], 'history/s0001/'+ref['resource'])
+                    self.assertEqual(retained['vacuum_column'], 0)
+                    np.testing.assert_allclose(obs.matrix_from_record(retained['S']), [[1.]], atol=1e-10)
+                self.assertEqual(len(record['branches']), 1)
+            args = comparison_args(worker)
+            args['comparisons'][0]['evidence_resources'].append(answer['resource'])
+            worker.dispatch('target-comparison.assess', args); worker.checkpoint()
+            reopened = handoff.reopen_comparison(worker.run_root)
+            self.assertEqual(len(reopened['quantity_files']), 2)
+            handoff.prepare_feedback_task(self.root/'modular-feedback-input', comparison_run=worker.run_root)
+            feedback = Worker(self.root/'modular-feedback', 'lattice-proposal', self.root/'modular-feedback-input')
+            _, files, _ = read_task(self.root/'modular-feedback-input')
+            self.assertTrue(any(raw == session.resources[answer['resource']] for raw in files.values()))
+            feedback.checkpoint()
+        self.assertEqual(before, {p: p.read_bytes() for p in numerical.run_root.rglob('*') if p.is_file()})
+
+    def test_actual_ed_modular_measurements_reach_history_comparison_and_feedback(self):
+        self.modular_handoff('dense')
+
+    @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
+    def test_actual_mps_modular_measurements_reach_history_comparison_and_feedback(self):
+        self.modular_handoff('dmrg')
 
     def test_actual_tee_measurement_reopens_its_source_run_for_comparison(self):
         prepare_task(self.root / "proposal/lattice/revisions/r0001/model.json", self.root / "tee-input",
@@ -353,16 +751,20 @@ class StudyHandoffTest(unittest.TestCase):
             self.assertEqual(handoff.reopen_numerical(numerical.run_root, physical)['attempts'], [])
         self.assertEqual(before, {p: p.read_bytes() for p in before})
 
-    def test_hypothesis_only_reanalysis_preserves_complete_history_without_new_operations(self):
+    def test_legacy_informed_reanalysis_preserves_complete_history_for_comparison(self):
         physical = self.numerical.numerical_session.document
         policy = {**self.numerical.numerical_session.policy, 'max_runs': 0}
         model = self.root/'proposal/lattice/revisions/r0001/model.json'
         history = handoff.study_history(handoff.reopen_numerical(self.numerical.run_root, physical), physical)
         research = {'question': 'Reinterpret the retained spectrum under an explicit hypothesis.',
                     'resources': {'hypothesis.json': {'kind': 'reference', 'text': '{"q":2}'}}}
-        prepare_task(model, self.root/'interpretation-only-input', policy, history=history,
-                     history_run=self.numerical.run_root, research=research)
-        fresh = Worker(self.root/'interpretation-only', 'numerical-study', numerical_task=self.root/'interpretation-only-input')
+        original_validator = numerical_program.validate_research
+        # Reconstruct a legacy record, then use today's unmodified readers.
+        with patch.object(numerical_program, 'validate_research',
+                          side_effect=lambda value, **_: original_validator(value)):
+            prepare_task(model, self.root/'interpretation-only-input', policy, history=history,
+                         history_run=self.numerical.run_root, research=research)
+            fresh = Worker(self.root/'interpretation-only', 'numerical-study', numerical_task=self.root/'interpretation-only-input')
         analysis = {'observations': 'The supplied q is a hypothesis; the original finite evidence and failure remain unchanged.',
                     'limitations': 'No new observation or TQFT identification.', 'next_questions': 'Discriminating evidence remains needed.'}
         before = self.snapshot()
@@ -380,16 +782,15 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertNotIn('Blind interpretation and limits', report)
         self.assertEqual(retained['studies'][0], history['studies'][0])
         self.assertEqual(json.loads(retained['studies'][1]['files']['inputs/research.json']), research)
-        with self.assertRaisesRegex(ValueError, 'cannot be exported as blind'):
+        with self.assertRaisesRegex(ValueError, 'supplied or unknown'):
             handoff.blind_history(reopened, physical)
         comparison = self.quantity_worker(numerical_run=fresh.run_root)
         comparison.dispatch('target-comparison.assess', comparison_args(comparison)); comparison.checkpoint()
         handoff.reopen_comparison(comparison.run_root)
         handoff.prepare_feedback_task(self.root/'interpretation-feedback', comparison_run=comparison.run_root)
-        prepare_task(model, self.root/'next-interpretation-input', policy, history=retained, history_run=fresh.run_root)
-        next_worker = Worker(self.root/'next-interpretation', 'numerical-study', numerical_task=self.root/'next-interpretation-input')
-        next_worker.dispatch('numerical-study.analyze', analysis); next_worker.checkpoint()
-        numerical_program.validate_history(handoff.study_history(handoff.reopen_numerical(next_worker.run_root, physical), physical), physical)
+        with self.assertRaisesRegex(ValueError, 'supplied or unknown'):
+            prepare_task(model, self.root/'next-interpretation-input', policy, history=retained, history_run=fresh.run_root)
+        self.assertFalse((self.root/'next-interpretation-input').exists())
         prepare_task(model, self.root/'empty-input', policy)
         empty = Worker(self.root/'empty-study', 'numerical-study', numerical_task=self.root/'empty-input')
         with self.assertRaises(WorkerRefused):
@@ -621,7 +1022,7 @@ class StudyHandoffTest(unittest.TestCase):
     def test_prepared_hypothesis_can_precede_current_study_without_preceding_history(self):
         physical = self.numerical.numerical_session.document
         history = handoff.study_history(handoff.reopen_numerical(self.numerical.run_root, physical), physical)
-        research = {'question': 'Evaluate a hypothesis derived from the retained pilot.',
+        research = {'question': 'Evaluate a hypothesis derived from the retained pilot.', 'target_answers': 'not_supplied',
                     'resources': {'hypothesis.md': {'kind': 'reference',
                         'text': 'A possible mechanism suggested after the original pilot, before this new study.'}}}
         prepare_task(self.root/'proposal/lattice/revisions/r0001/model.json', self.root/'hypothesis-input',
@@ -1037,6 +1438,61 @@ class StudyHandoffTest(unittest.TestCase):
             worker.dispatch('target-comparison.assess', comparison_args(worker)); worker.checkpoint()
             self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), 5)
         self.assertEqual(original, {p: p.read_bytes() for p in original})
+
+    def test_target_size_comparison_composes_experiments_and_historical_unions(self):
+        numerical, _, _, sizes = self.sector_union_study()
+        physical = numerical.numerical_session.document
+        history = handoff.blind_history(handoff.reopen_numerical(numerical.run_root, physical), physical)
+        prepare_task(self.root / 'proposal/lattice/revisions/r0001/model.json', self.root / 'mixed-input',
+            numerical.numerical_session.policy, history=history, history_run=numerical.run_root)
+        continued = Worker(self.root / 'mixed-run', 'numerical-study', numerical_task=self.root / 'mixed-input')
+        call = lambda verb, **params: continued.dispatch('numerical-study.'+verb, params)
+        direct = call('create_experiment', shape=[1, 1], reason='Complete small physical space.')['experiment_id']
+        self.assertEqual(call('run', experiment_id=direct)['status'], 'computed')
+        unavailable = call('create_experiment', shape=[9, 9], reason='Retain an uncomputed instance.')['experiment_id']
+        comparisons = []
+        for size in sizes:
+            original = json.loads(numerical.numerical_session.resources[size['resource']])
+            union = 'history/s0001/'+original['request']['sector_analyses'][-1]
+            compared = call('compare_sizes', experiment_ids=[direct, unavailable], sector_analyses=[union], qs=[1],
+                reason='Combine an ordinary spectrum and a historical union without changing their coverage.')
+            comparisons.append((compared['resource'], union))
+        call('analyze', observations='Mixed source types at distinct physical sizes.',
+             limitations='No fit, ground manifold or phase claim.', next_questions='Preserve every source downstream.')
+        continued.checkpoint()
+        protected = {p: p.read_bytes() for p in continued.run_root.rglob('*') if p.is_file()}
+        from autotqft.realization import dense_reference, low_energy
+        with patch.object(dense_reference, 'solve', side_effect=AssertionError('No repeated ED')), \
+             patch.object(low_energy, 'solve_sector_dense', side_effect=AssertionError('No repeated sector ED')):
+            worker = self.quantity_worker(numerical_run=continued.run_root)
+            session = worker.comparison_session
+            for (resource, union), expected in zip(comparisons,
+                    ('finite_spectral_estimates_available', 'ordered_spectrum_unresolved',
+                     'prefix_not_returned', 'prefix_not_returned')):
+                result = worker.dispatch('target-comparison.compare_quantity', {
+                    'quantity': 'closed_surface_dimension', 'prediction': 'inputs/interpretation.json',
+                    'observation': 'inputs/'+session.index['numerical_resources'][resource]['name']})
+                record = json.loads(session.resources[result['resource']])
+                points = record['hypothesis_series']
+                self.assertEqual([p['plan'] for p in points], [direct, unavailable, union])
+                self.assertEqual(points[0]['availability'], 'ready')
+                self.assertAlmostEqual(points[0]['hypothesis_analysis']['returned_internal_splitting'], 10.)
+                self.assertEqual(points[1]['run_status'], 'not_run')
+                self.assertNotEqual(points[1]['availability'], 'ready')
+                self.assertEqual(points[2]['availability'], 'retained_sector_union')
+                self.assertEqual(points[2]['hypothesis_analysis']['status'], expected)
+                if expected == 'finite_spectral_estimates_available':
+                    self.assertAlmostEqual(points[2]['hypothesis_analysis']['returned_exterior_gap'], 1.)
+                    self.assertAlmostEqual(points[2]['hypothesis_analysis']['returned_internal_splitting'], 4.)
+                else:
+                    self.assertFalse(points[2]['hypothesis_analysis']['finite_gap_resolved'])
+                deps = record['data_dependencies']
+                self.assertEqual(deps[direct+':prefixes']['resource'], 'runs/'+direct+'/prefixes.json')
+                self.assertEqual(deps[union+':sector_analysis']['resource'], union)
+                self.assertIsNone(record['bulk_gap']); self.assertIsNone(record['ground_state_degeneracy'])
+            worker.dispatch('target-comparison.assess', comparison_args(worker)); worker.checkpoint()
+            self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), 4)
+        self.assertEqual(protected, {p: p.read_bytes() for p in protected})
 
     def test_target_size_comparison_keeps_complete_fixed_charge_unions_restricted(self):
         numerical, anchors, unions, sizes = self.sector_union_study(fixed_charge=True)
@@ -1509,7 +1965,7 @@ class EpisodeHandoffTest(unittest.TestCase):
     def test_actual_followup_uses_complete_blind_history_without_target_feedback(self):
         episode = handoff.inspect_episode(**self.sources)
         self.assertEqual(episode["decision"], "continue")
-        route = self.prepare(target_blind=True)
+        route = self.prepare()
         self.assertTrue(route["task_created"])
         self.assertEqual(route["history_studies"], 1)
         worker = self.execute()
@@ -1529,36 +1985,21 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(done["attempts"], [{"plan": "p0001", "status": "computed"}])
         self.assertEqual(self.author.ledger["lattice_proposal"]["revisions"], [])
 
-    def test_selected_hypothesis_and_informed_history_need_explicit_allowance(self):
-        packet = {'question': 'Test the conditional two-state hypothesis, preserving alternatives.',
-                  'target_answers': 'supplied',
-                  'resources': {'hypothesis.json': {'kind': 'reference', 'text': '{"q": 2, "scope": "unverified finite hypothesis"}'}}}
-        with self.assertRaisesRegex(ValueError, 'Explicitly allow target context'):
+    def test_target_packets_are_refused_without_a_research_override(self):
+        packet = {'question': 'Use a supplied manifold hypothesis.', 'target_answers': 'supplied',
+                  'resources': {'hypothesis.json': {'kind': 'reference', 'text': '{"q": 2}'}}}
+        with self.assertRaisesRegex(ValueError, 'New numerical research'):
             self.prepare('rejected-packet', research=packet)
         self.assertFalse((self.root/'rejected-packet').exists())
-        route = self.prepare(research=packet, target_blind=False)
-        worker = self.execute()
-        research = worker.dispatch('numerical-study.describe', {})['research']
-        self.assertEqual(research['current'], {'resource': 'inputs/research.json',
-            **route['input_bindings']['research.json'], 'target_answers': 'supplied'})
-        self.assertEqual(json.loads(worker.numerical_session.resources['inputs/research.json']), packet)
-        exposed = b'\n'.join(worker.numerical_session.resources.values())
-        self.assertNotIn(b'TARGET_AWARE_COMPARISON_CANARY', exposed)
-        self.assertNotIn(b'TARGET_AWARE_PROPOSER_CANARY', exposed)
-        self.sources['numerical_run'] = worker.run_root
-        self.compare_and_respond('aware', 'continue')
-        episode = handoff.inspect_episode(**self.sources)
-        self.assertEqual(episode['candidate_summary']['research_context'], research)
-        with self.assertRaisesRegex(ValueError, 'cannot be exported as blind'):
-            self.prepare('refused-blind')
-        self.assertFalse((self.root/'refused-blind').exists())
-        self.prepare('aware-next', target_blind=False)
-        later = self.execute(task='aware-next', run='aware-later')
-        exposure = later.dispatch('numerical-study.describe', {})['research']
-        self.assertIsNone(exposure['current'])
-        self.assertEqual(exposure['history'][-1]['target_answers'], 'supplied')
-        self.assertEqual(later.numerical_session.resources['history/s0002/inputs/research.json'],
-                         worker.numerical_session.resources['inputs/research.json'])
+        with self.assertRaises(TypeError):
+            self.prepare('removed-override', target_blind=False)
+        self.assertFalse((self.root/'removed-override').exists())
+        packet['target_answers'] = 'not_supplied'
+        for kind in ('category', 'physical_interpretation', 'target_aware_analysis'):
+            packet['resources']['hypothesis.json']['kind'] = kind
+            with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, 'independent comparison'):
+                self.prepare('rejected-kind', research=packet)
+        self.assertFalse((self.root/'rejected-kind').exists())
 
     def test_general_research_survives_restricted_continuation_without_target_import(self):
         packet = {'question': 'Assess finite spectral reliability and useful follow-up questions.',
@@ -1581,21 +2022,13 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertIn('not\\_supplied', report)
         self.assertNotIn('explicit hypotheses supplied', report)
 
-    def test_allowance_alone_does_not_copy_targets_and_old_packets_remain_unknown(self):
-        self.prepare(target_blind=False)
-        self.assertFalse((self.root/'next-input/research.json').exists())
+    def test_unknown_packets_are_refused_but_historical_format_remains_readable(self):
         for packet in ({'question': 'Legacy unclassified context.', 'resources': {}},
                        {'question': 'Invalid declaration.', 'resources': {}, 'target_answers': 'unknown'}):
             with self.subTest(packet=packet), self.assertRaises(ValueError):
                 self.prepare('refused-context', research=packet)
-        packet = {'question': 'Legacy unclassified context.', 'resources': {}}
-        self.prepare('legacy-input', research=packet, target_blind=False)
-        worker = self.execute(task='legacy-input', run='legacy-run')
-        self.assertEqual(worker.dispatch('numerical-study.describe', {})['research']['current']['target_answers'], 'unknown')
-        self.sources['numerical_run'] = worker.run_root
-        self.compare_and_respond('legacy', 'continue')
-        with self.assertRaisesRegex(ValueError, 'unknown target context'):
-            self.prepare('legacy-restricted')
+        self.assertFalse((self.root/'refused-context').exists())
+        numerical_program.validate_research({'question': 'Legacy unclassified context.', 'resources': {}})
 
     def test_default_numerical_inputs_do_not_depend_on_undisclosed_target(self):
         inputs = []
@@ -1621,14 +2054,14 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(inputs[0], inputs[1])
 
     def test_loop_carries_selected_packet_once_and_preserves_its_history(self):
-        packet = {'question': 'Test the stated conditional manifold without forcing a cutoff.',
-                  'target_answers': 'supplied', 'resources': {'hypothesis.json': {
-                    'kind': 'reference', 'text': '{"q": 9, "scope": "adverse finite hypothesis, not an achieved count"}'}}}
+        packet = {'question': 'Assess finite evidence and useful next questions.',
+                  'target_answers': 'not_supplied', 'resources': {'method.json': {
+                    'kind': 'reference', 'text': '{"scope": "Convergence does not establish lowest-index coverage."}'}}}
         calls = []
         root = self.root/'selected-loop'
         result = research_loop.run_loop(root, sources=self.sources,
             policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 1, 'quality_tolerance': 1e-9},
-            max_rounds=2, target_blind=False, numerical_research=packet,
+            max_rounds=2, numerical_research=packet,
             launch=self.loop_launcher(['continue', 'stop'], calls, research=packet))
         self.assertEqual(result['status'], 'stopped_by_proposer', result)
         self.assertEqual(json.loads((root/'step-0001/numerical-input/research.json').read_bytes()), packet)
@@ -2193,31 +2626,30 @@ class EpisodeHandoffTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'initial=True'):
             self.run_loop('ambiguous-history', previous_numerical_run=old)
 
-    def test_fresh_numerical_history_preserves_declared_target_exposure(self):
-        self.prepare('informed-input', target_blind=False, research={
-            'question': 'Consider a supplied target hypothesis in this transport control.',
-            'resources': {'hypothesis.txt': {'kind': 'reference',
-                          'text': 'The supplied target predicts four ground states.'}},
-            'target_answers': 'supplied'})
-        previous = self.execute(task='informed-input', run='informed-run').run_root
+    def test_fresh_numerical_research_refuses_original_informed_history(self):
+        # Reconstruct a legacy producer using the historical format validator,
+        # then exercise today's real reader and intake without this override.
+        original_validator = numerical_program.validate_research
+        with patch.object(numerical_program, 'validate_research',
+                          side_effect=lambda value, **_: original_validator(value)):
+            self.prepare('informed-input', research={
+                'question': 'Legacy supplied target hypothesis.', 'target_answers': 'supplied',
+                'resources': {'hypothesis.txt': {'kind': 'reference',
+                              'text': 'The supplied target predicts four ground states.'}}})
+            previous = self.execute(task='informed-input', run='informed-run').run_root
+        study = handoff.reopen_numerical(previous, self.numerical.numerical_session.document)
+        self.assertEqual(json.loads(study['files']['inputs/research.json'])['target_answers'], 'supplied')
         sources = {key: value for key, value in self.sources.items()
                    if key not in {'numerical_run', 'comparison_run', 'feedback_run'}}
-        for allow in (False, True):
-            with self.subTest(allow=allow):
-                root, calls = self.root/('fresh-informed' if allow else 'fresh-restricted'), []
-                result = research_loop.run_loop(root, sources=sources,
-                    policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 1, 'quality_tolerance': 1e-9},
-                    initial=True, previous_numerical_run=previous, target_blind=not allow, max_rounds=0,
-                    launch=self.loop_launcher(['stop'], calls, initial=True))
-                if allow:
-                    self.assertEqual(result['status'], 'stopped_by_proposer', result)
-                    history = json.loads((root/'step-0000/numerical-input/history.json').read_bytes())
-                    self.assertEqual(json.loads(history['studies'][-1]['files']['inputs/research.json'])['target_answers'], 'supplied')
-                else:
-                    self.assertEqual(result['status'], 'stage_incomplete', result)
-                    self.assertEqual(result['stage'], 'prepare_initial')
-                    self.assertEqual(calls, [])
-                    self.assertFalse((root/'step-0000/numerical-input').exists())
+        root, calls = self.root/'fresh-restricted', []
+        result = research_loop.run_loop(root, sources=sources,
+            policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 1, 'quality_tolerance': 1e-9},
+            initial=True, previous_numerical_run=previous, max_rounds=0,
+            launch=self.loop_launcher(['stop'], calls, initial=True))
+        self.assertEqual(result['status'], 'stage_incomplete', result)
+        self.assertEqual(result['stage'], 'prepare_initial')
+        self.assertEqual(calls, [])
+        self.assertFalse((root/'step-0000/numerical-input').exists())
 
     def test_initial_candidate_receives_a_completed_study_without_recomputation(self):
         sources = {key: value for key, value in self.sources.items()
@@ -2225,7 +2657,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         calls = []
         result = research_loop.run_loop(self.root / "initial-receive", sources=sources,
             policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
-            max_rounds=0, initial=True, target_blind=True, completed_numerical_run=self.sources["numerical_run"],
+            max_rounds=0, initial=True, completed_numerical_run=self.sources["numerical_run"],
             launch=self.loop_launcher(["continue"], calls, initial=True))
         self.assertEqual(calls, ["target-comparison", "lattice-proposal"])
         self.assertEqual(result["status"], "round_limit_reached")
@@ -2238,7 +2670,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         calls = []
         result = research_loop.run_loop(self.root / "interrupted", sources=sources,
             policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
-            max_rounds=0, initial=True, target_blind=True, completed_numerical_run=self.sources["numerical_run"],
+            max_rounds=0, initial=True, completed_numerical_run=self.sources["numerical_run"],
             launch=self.loop_launcher([], calls, initial=True, failure="target-comparison"))
         self.assertEqual(result["status"], "stage_incomplete")
         old = self.root / "interrupted/step-0000"

@@ -425,8 +425,6 @@ class ProductOperator(LinearOperator):
     """
 
     def __init__(self, model, terms, hermiticity, *, memory_bytes, chunk_rows, observer):
-        if model.dimension > np.iinfo(np.intp).max:
-            raise ReferenceUnavailable("Full physical dimension exceeds addressable vector indexing.")
         self.model, self.memory_bytes, self.observer = model, memory_bytes, observer
         self.dimensions = tuple(model.spaces[s].dimension for s in model.assignment)
         self.strides = tuple(math.prod(self.dimensions[i+1:]) for i in range(len(self.dimensions)))
@@ -518,11 +516,8 @@ class ProductOperator(LinearOperator):
         representations consume these same compiled local/JW transitions.
         Duplicate contributions are intentional and must be summed.
         """
-        rows = np.asarray(rows)
-        if (rows.dtype != np.int64 or rows.ndim != 1 or not len(rows) or
-                np.any(rows < 0) or np.any(rows >= self.shape[0]) or
-                np.any(rows[1:] <= rows[:-1])):
-            raise ValueError('Use sorted unique int64 physical product indices.')
+        from autotqft.realization import product_indices
+        rows = product_indices.array(rows, self.shape[0])
         for ordinal, (coefficient, factors, _) in enumerate(self.terms, 1):
             tables = []
             for axis, matrix in factors:
@@ -539,8 +534,8 @@ class ProductOperator(LinearOperator):
                 dtype = np.result_type(coefficient, *(elements.dtype for _, _, elements in tables))
                 amplitudes = np.full(len(rows), coefficient, dtype=dtype)
                 for (axis, columns, elements), choice in zip(tables, choices):
-                    local = rows//self.strides[axis] % self.dimensions[axis]
-                    source += (columns[local, choice]-local)*self.strides[axis]
+                    local = product_indices.digits(rows, self.strides[axis], self.dimensions[axis])
+                    source += (columns[local, choice]-local).astype(rows.dtype, copy=False)*self.strides[axis]
                     amplitudes *= elements[local, choice]
                 selected = np.flatnonzero(amplitudes != 0)
                 yield selected, source[selected], amplitudes[selected]
@@ -554,14 +549,13 @@ class ProductOperator(LinearOperator):
         P A B P may differ from (P A P)(P B P). Only sparse_block supplies the
         separate exact Hamiltonian-invariance check required for sector ED.
         """
+        from autotqft.realization import product_indices
         m = self.shape[0] if rows is None else len(rows)
+        if m > np.iinfo(np.intp).max:
+            raise ReferenceUnavailable('Allocated matrix dimension exceeds native array indexing; select an affordable sector.')
         plan = self.sparse_storage_estimate(m, sector=sector)
         full = rows is None
-        rows = np.arange(m, dtype=np.int64) if full else np.asarray(rows)
-        if (rows.dtype != np.int64 or rows.ndim != 1 or not len(rows) or
-                np.any(rows < 0) or np.any(rows >= self.shape[0]) or
-                np.any(rows[1:] <= rows[:-1])):
-            raise ValueError('Use sorted unique int64 physical product indices.')
+        rows = np.arange(m, dtype=np.int64) if full else product_indices.array(rows, self.shape[0])
         m = len(rows)
         if sector is not None:
             from autotqft.realization import conserved_sectors
@@ -601,6 +595,7 @@ class ProductOperator(LinearOperator):
 
     def sparse_storage_estimate(self, dimension=None, *, sector=None):
         """Bound sparse assembly before enumerating or acting on physical rows."""
+        from autotqft.realization import product_indices
         dimension = self.shape[0] if dimension is None else dimension
         if type(dimension) is not int or not 1 <= dimension <= self.shape[0]:
             raise ValueError('Sparse assembly requires a nonempty physical subspace dimension.')
@@ -640,6 +635,9 @@ class ProductOperator(LinearOperator):
                 'matrix_bytes_upper_bound': (self.dtype.itemsize+8)*unique+8*(dimension+1),
                 'assembly_matrix_bytes_upper_bound': 24*unique+8*(dimension+1),
                 'estimated_peak_bytes': 128*2**20 + self.local_matrix_bytes + tables_bytes + 96*dimension + 96*transitions}
+        coordinate_bytes = 6*product_indices.storage_bytes(self.shape[0], dimension)
+        result['physical_coordinate_workspace_bytes'] = coordinate_bytes
+        result['estimated_peak_bytes'] += coordinate_bytes
         if counted is not None:
             result['sector_transition_count'] = counted
             result['estimated_peak_bytes'] = max(result['estimated_peak_bytes'],
@@ -1063,6 +1061,8 @@ class Hamiltonian(ProductOperator):
 
     def diagonal(self):
         """Approximate real preconditioner input, never an eigenvalue bound."""
+        if self.shape[0] > np.iinfo(np.intp).max:
+            raise ReferenceUnavailable('Full diagonal exceeds native array indexing; select an affordable sector.')
         if hasattr(self, '_sparse_matrix'):
             return self._sparse_matrix.diagonal().real.copy()
         result = np.zeros(self.shape[0], dtype=np.float64)

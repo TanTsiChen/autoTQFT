@@ -37,13 +37,27 @@ scale conditions when needed, and identify unmet or unverified prerequisites.
 
 `compare_quantity` computes a separate retained comparison from an original
 frozen numerical resource and a supplied category-bound interpretation. Use
-`closed_surface_dimension` for the full finite-prefix catalogue or `tee_gamma`
-for a recorded entropy subtraction. Read the returned resource: every prefix
+`closed_surface_dimension` for the full finite-prefix catalogue, `tee_gamma`
+for a recorded entropy subtraction, or `modular_data` for an extracted S or
+retained `U*S^-1` decomposition. For modular data, `correspondence.target_indices`
+maps each measured column to a target label index jointly for S, twists and
+dimensions. Supply its reasoning and any justified `s_direction` /
+`twist_direction` (`forward` or `inverse`); omitted directions remain unresolved.
+Every vacuum branch remains visible. The optional `tolerance` tests finite
+complex discrepancies, not state accuracy or physical applicability. Any
+`numerical_interpretations` retain the numerical agent's prior physical
+selection, source quality and reasoning. Read these alongside all branches;
+do not replace a supported physical vacuum with a different branch just to
+match the target. A disagreement needs a convention or physical explanation,
+not silent reselection. Different earlier interpretations remain distinguishable
+by their frozen analysis references. Read the returned resource: every prefix
 or state, unavailable prerequisite, uncertainty and shared data dependency stays
 visible. A matching finite count is not an inferred topological degeneracy;
 an entropy difference has neither automatic geometric validity nor a bulk limit.
-No raw-state estimator runs here. The supported prediction encodings are exact
-integer surface dimensions and log of a positive integer/quadratic square root.
+No raw-state estimator runs here. Supported predictions retain their exact
+integer, rational or algebraic encodings before binary64 comparison. Unresolved
+two-cut overlaps and uninterpreted physical actions are not silently promoted
+to S. Dimensions derived from S share that measurement's limitations.
 
 Use `assess` once to freeze a candidate `summary` and scoped comparisons.
 The summary names its hypothesis and physical/finite-size scope, uses the
@@ -82,6 +96,11 @@ compatible, tension, unresolved, not_measured or inapplicable. They do not
 certify a phase. Do not turn a short finite-size spectrum into a thermodynamic
 gap or topological ground-state degeneracy. Distinguish a candidate manifold's
 internal splitting from its exterior gap and preserve competing prefixes.
+These limits concern automatic certification, not the ability to make a
+positive scientific assessment. Weigh the combined spectral, local-origin,
+entropy and modular evidence in its stated physical regime. Separate a
+supported finite-size identification from unresolved extrapolation or DB
+admission; neither unresolved item alone requires an inconclusive assessment.
 
 Entropy, modular, response or other predictions are not measurements. Equal
 total quantum dimension or ground-space count need not distinguish categories.
@@ -89,6 +108,14 @@ Geometry and protocol determine whether a modular measurement is available;
 absence of S/T or TEE does not itself refute a target. Do not invent alternative
 TQFT identifications from a mismatch. Separate observed support/tension, missing
 evidence, applicability limits and possible alternative explanations.
+Assess compatibility with the supplied target separately from the numerical
+evidence for intrinsic order. An unresolved type or lack of a catalogue match
+does not invalidate a supported numerical conclusion or require more numerical
+work solely to obtain a category name. Conversely, a physical discrepancy can
+require further numerical investigation. Explain which measured uncertainty or
+applicability issue that work would resolve; mathematical completion,
+classification and novelty questions belong to the theory side. A catalogue
+miss alone proves neither nonexistence nor novelty.
 
 The current role reads frozen text results; it has no numerical execution,
 raw-state estimator, filesystem or code tool. Raw arrays remain bound in the

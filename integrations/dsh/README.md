@@ -265,13 +265,26 @@ For a fresh native Codex run, `sse` can avoid a problematic WebSocket connection
 without changing the model or login. This adds no retry of a partially emitted
 response, account fallback or continuation of an incomplete tool write.
 
+For numerical studies with pending jobs, the run host preserves review and
+admission retry after an inference error. It retries reasoning after 30 seconds,
+then backs off up to five minutes while continuing operational checks. Recovery
+uses the same agent session, worker and accepted job identities; the next turn
+re-reads evidence instead of replaying tool writes. Explicit interruption,
+abort or a blocked/unclassified ending is not automatically retried. Detached
+C work remains independent. If the host itself exits, resume an unfinished
+study explicitly through its existing context and connection. This is neither
+provider/account fallback nor a new durable supervisor, and retrying inference
+does not mean numerical output has been scientifically reviewed.
+
 Role tools return structured results and own explicit resource pagination.
 The launcher discards inherited `NODE_PATH` to prevent ambient module roots
 from overriding the explicitly installed bundle. The bundle disables generic
-spill previews, which can break JSON and point to scratch files that isolated
-scientific roles cannot read. Later context compaction still applies; initial
-delivery does not establish model retention or understanding. This changes
-delivery, not the retained scientific result or its authority.
+spill previews and the pressure-triggered tool-result pruner. Both can break
+structured results; the pruner can remove the middle of a just-requested page
+before the next model call. Role tools retain explicit pagination, and ordinary
+history summarization remains enabled. Complete delivery does not establish
+model retention or understanding. This changes delivery, not the retained
+scientific result or its authority.
 
 Known limit: a rank-16 stacking validation (the Deligne product of the V4
 root with itself) takes about thirteen minutes, most of it in the identity

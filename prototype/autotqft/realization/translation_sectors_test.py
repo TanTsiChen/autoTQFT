@@ -45,6 +45,26 @@ def periodic_model(family, shape=(3,), *, complex_hopping=False, reverse=False):
 
 
 class TranslationSectorTest(unittest.TestCase):
+    def test_joint_translation_with_large_physical_labels_preserves_the_charge_spectrum(self):
+        # Only 66 one-particle coordinates and two 33-dimensional momentum
+        # blocks are allocated; the unreduced dimension is 2^66.
+        doc, charges = periodic_model('spinless_fermion', (2, 33), complex_hopping=True)
+        parent = matrix_free.compile_hamiltonian(doc, memory_bytes=2**29)
+        charge = conserved_sectors.prepare(parent, {'charges': charges, 'label': [1]}, memory_bytes=2**29)
+        self.assertEqual(charge.shape, (66, 66))
+        energies, frames = [], []
+        for k in (0, 1):
+            selection = {'charges': charges, 'label': [1], 'translation': {'axes': [0], 'momenta': [k]}}
+            block = conserved_sectors.prepare(parent, selection, memory_bytes=2**29)
+            self.assertEqual(block.shape, (33, 33))
+            values, vectors = linalg.eigh(block.matrix.toarray())
+            states = block.physical_states(vectors)
+            np.testing.assert_allclose(charge.matrix @ states, states*values, atol=2e-12)
+            energies.extend(values); frames.append(states)
+        np.testing.assert_allclose(sorted(energies), linalg.eigvalsh(charge.matrix.toarray()), atol=2e-12)
+        frame = np.column_stack(frames)
+        np.testing.assert_allclose(frame @ frame.conj().T, np.eye(66), atol=2e-12)
+
     def test_cylinder_uses_only_its_periodic_translation_and_restores_the_charge_span(self):
         doc, charges = periodic_model('hardcore_boson', (2, 3))
         doc['instance']['periodic'] = [True, False]
@@ -134,6 +154,56 @@ class TranslationSectorTest(unittest.TestCase):
             np.testing.assert_allclose(result.matrix.physical_states(compressed), result.states, atol=1e-12)
             np.testing.assert_allclose(result.matrix@compressed, compressed*result.energies, atol=1e-8)
 
+    def test_sparse_projection_roundoff_counts_active_addends(self):
+        # A one-particle square torus has four hopping contributions per row,
+        # irrespective of the many terms and unoccupied sites in its definition.
+        doc, charges = periodic_model('hardcore_boson', (4, 4), complex_hopping=True)
+        parent = matrix_free.compile_hamiltonian(doc, memory_bytes=2**30)
+        selection = {'charges':charges, 'label':[1], 'translation':{'axes':[0], 'momenta':[1]}}
+        block = conserved_sectors.prepare(parent, selection, memory_bytes=2**30)
+        self.assertEqual(block.assembly_cost['maximum_row_contributions'], 4)
+        self.assertEqual(block.assembly_cost['maximum_local_factor_count'], 2)
+        previous = (128*np.finfo(np.float64).eps*parent.norm_bound*
+            (1+len(parent.terms)+len(parent.dimensions))*2)
+        self.assertLess(block.assembly_cost['projection_roundoff_operator_norm_estimate'], previous/2)
+        charge = conserved_sectors.prepare(parent, {'charges':charges, 'label':[1]}, memory_bytes=2**30)
+        q = block.physical_states(np.eye(block.shape[0], dtype=block.dtype))
+        self.assertLessEqual(linalg.norm(charge.matrix @ q - q @ block.matrix, 2), block.conversion_error)
+
+    def test_dense_and_cancelling_local_terms_keep_their_roundoff_scale(self):
+        for dense in (False, True):
+            doc, charges = periodic_model('hardcore_boson', (4,), complex_hopping=True)
+            if dense:
+                # Exact unitary rotation of a and its adjoint; four local
+                # transitions per term, with no diagonal charge restriction.
+                r = lambda a: {'rational':[a, 25]}
+                z = lambda a: {'complex':[0, r(a)]}
+                doc['local_spaces']['Q']['operators']['a'] = {'matrix':[
+                    [z(-12), r(9)], [r(16), z(12)]]}
+                doc['local_spaces']['Q']['operators']['ad'] = {'matrix':[
+                    [z(12), r(16)], [r(9), z(-12)]]}
+                selection = {'charges':[], 'label':[], 'translation':{'axes':[0], 'momenta':[0]}}
+            else:
+                # mu*(sum(n)-2) vanishes in this charge block, but its large
+                # contributions still participate in floating assembly.
+                doc['local_spaces']['Q']['operators']['I'] = {'matrix':[[1,0],[0,1]]}
+                doc['terms'] += [
+                    {'id':'density', 'domain':'bond', 'coefficient':10**12, 'operators':[['Q','n','a']]},
+                    {'id':'origin', 'domain':'bond', 'coefficient':-5*10**11, 'operators':[['Q','I','a']]}]
+                selection = {'charges':charges, 'label':[2], 'translation':{'axes':[0], 'momenta':[0]}}
+            parent = matrix_free.compile_hamiltonian(doc, memory_bytes=2**30)
+            block = conserved_sectors.prepare(parent, selection, memory_bytes=2**30)
+            if dense:
+                self.assertGreater(block.assembly_cost['maximum_row_contributions'], len(parent.terms))
+            else:
+                self.assertLess(linalg.norm(block.matrix.toarray(), 2), 10.)
+                self.assertGreater(block.conversion_error, 1e-3)
+            model = interpret(doc)
+            physical = np.asarray(model.matrix(model.full_basis()), np.complex128)
+            physical = physical[np.ix_(block.physical_indices, block.physical_indices)]
+            q = block.physical_states(np.eye(block.shape[0], dtype=block.dtype))
+            self.assertLessEqual(linalg.norm(physical @ q - q @ block.matrix, 2), block.conversion_error)
+
     def test_complete_archive_reopen_and_physical_measurements(self):
         from types import SimpleNamespace
         from autotqft.realization import low_energy, low_energy_run
@@ -193,6 +263,8 @@ class TranslationSectorTest(unittest.TestCase):
                         lifted = conserved_sectors.lift(q, operator.physical_indices, len(full))
                         np.testing.assert_allclose(lifted.conj().T@lifted, np.eye(dim), atol=2e-13)
                         np.testing.assert_allclose(full @ lifted, lifted @ operator.matrix.toarray(), atol=2e-12)
+                        self.assertLessEqual(linalg.norm(full @ lifted - lifted @ operator.matrix, 2),
+                                             operator.conversion_error)
                         np.testing.assert_allclose(operator.solver_states(q), np.eye(dim), atol=2e-13)
                         e, v = linalg.eigh(operator.matrix.toarray())
                         all_energies.extend(e)

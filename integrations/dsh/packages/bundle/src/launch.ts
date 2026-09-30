@@ -242,7 +242,7 @@ function main(): number {
     console.error('target-comparison needs --mode run and --comparison-task; free-form task text and category controls are not accepted'); return 2
   }
   if (!comparison && args.comparisonTask !== '') { console.error('--comparison-task is only for target-comparison'); return 2 }
-  if (numerical) args.task = 'Read the program-numerical-study skill, supplied research question and registered inputs. Choose useful experiments or analyses of retained data under the declared allocation. Default research receives no supplied target answers; use physical definitions and general knowledge to develop explanations. A selected hypothesis is optional, with its actual exposure retained, and establishes neither numerical reliability nor physical identification. Freeze observations, scoped interpretations, competing explanations and limitations.'
+  if (numerical) args.task = 'Follow the program-numerical-study skill and conduct its numerical investigation using the registered inputs. Read any optional research question and retain the evidence and conclusions of your study.'
   if (comparison) args.task = 'Read the program-target-comparison skill and prepared resources. Compare the frozen numerical evidence with the target under explicit assumptions, preserve alternatives and limitations, and freeze a separate assessment.'
   if (args.mode === 'run' && args.task.trim() === '') { console.error('autotqft-run: an explicit task is required'); return 2 }
   if (args.slots !== '' && !/^[1-9][0-9]*$/.test(args.slots)) { console.error('autotqft-run: --slots must be a positive integer'); return 2 }

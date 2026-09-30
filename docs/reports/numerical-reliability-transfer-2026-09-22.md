@@ -210,6 +210,6 @@ is copied for this unit. Publication and full-chain receiving remain separate.
 
 Retained evidence in the work directory includes `qualification-result.json`,
 `gate-result.json`, the `native-*-control` scripts/logs/records,
-`interpretation-probe.json`, `role-preparation.json`, `role-codex-0`,
+`interpretation-probe.json`, `role-preparation.json`, the retained numerical run,
 `role-pool`, `role-receiving.json`, `role-correlation-receiving.json`,
 `role-transcript-review.json`, `role-report.md` and `lifecycle.json`.

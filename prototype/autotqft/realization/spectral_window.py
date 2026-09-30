@@ -112,7 +112,8 @@ def gap_report(summary):
     lower = None
     if (complement and complement.get("method") == POLYNOMIAL_METHOD and
             complement["status"] == "checked_no_missing_state_observed"):
-        lower = max(r["lower_estimate"]-r["uncertainty_margin"] for r in complement["history"])
+        lower = max(r["lower_estimate"]-r["uncertainty_margin"] for r in complement["history"]
+                    if r["constraint_overlap"] <= complement["parameters"]["tolerance"])
     counts = quality.get("interval_count_evidence", {})
     checked = {r["count"] for r in counts.get("frame_checks", [])
                if r["status"] == "counted_subspace_numerically_checked"}
@@ -290,7 +291,8 @@ def polynomial_evidence(parameters, observations, termination):
         for key in ("log_max_polynomial_norm", "rayleigh_upper", "constraint_overlap"):
             if type(observation[key]) not in (int, float) or not math.isfinite(observation[key]):
                 raise ValueError("Nonfinite polynomial observation.")
-        if observation["constraint_overlap"] < 0 or status != "complement_search_unresolved":
+        if (observation["constraint_overlap"] < 0 or
+                status != "complement_search_unresolved" and termination != "retained_probe_reassessment"):
             raise ValueError("Invalid polynomial observation after a terminal decision.")
         logarithm = observation["log_max_polynomial_norm"] - math.log(alpha)
         inverse = (0. if logarithm <= 0 else math.acosh(math.exp(logarithm))
@@ -306,7 +308,8 @@ def polynomial_evidence(parameters, observations, termination):
         if valid and observation["constraint_overlap"] <= p["tolerance"]:
             if observation["rayleigh_upper"] + margin < p["boundary_energy"]:
                 status = "additional_low_direction_observed"
-            elif lower - margin > p["boundary_energy"]:
+            elif (lower - margin > p["boundary_energy"] and
+                  status != "additional_low_direction_observed"):
                 status = "checked_no_missing_state_observed"
     if termination not in {"degree_allocation", "decision", "numerical_failure", "workspace_unavailable",
                            "retained_probe_reassessment"}:
@@ -327,18 +330,18 @@ def reassess_polynomial(evidence, *, boundary_energy, boundary_residual):
 
     The event holds for all degrees and thresholds simultaneously. This is
     scalar reuse of one probe, never an independent-start credit or new draw.
+    Keep the entire retained history: a later degree can improve the lower
+    estimate even though roundoff eventually weakens it. An observed low
+    direction takes precedence over positive estimates at other degrees.
     Numerical failures cannot supply a positive reassessment.
     """
     if evidence["termination"] in {"numerical_failure", "workspace_unavailable"}:
         return None
     parameters = {**evidence["parameters"], "boundary_energy": boundary_energy,
                   "boundary_residual": boundary_residual}
-    for count in range(1, len(evidence["observations"])+1):
-        result = polynomial_evidence(parameters, evidence["observations"][:count],
-                                     "retained_probe_reassessment")
-        if result["status"] != "complement_search_unresolved":
-            return result
-    return None
+    result = polynomial_evidence(parameters, evidence["observations"],
+                                 "retained_probe_reassessment")
+    return result if result["status"] != "complement_search_unresolved" else None
 
 
 def complement_tolerance(energies, *, q, tolerance, norm_bound):
@@ -576,8 +579,15 @@ def validate(summary):
                               "boundary_residual": original["boundary_residual"]}
                 if parameters != original["parameters"]:
                     continue
-                if reassess_polynomial(original, boundary_energy=p["boundary_energy"],
-                                       boundary_residual=p["boundary_residual"]) == complement:
+                selected = complement["observations"]
+                if not selected or selected != original["observations"][:len(selected)]:
+                    continue
+                full = reassess_polynomial(original, boundary_energy=p["boundary_energy"],
+                                           boundary_residual=p["boundary_residual"])
+                # Earlier archives retained the first deciding prefix. Bind
+                # its actual evidence, not today's choice of a stronger bound;
+                # a positive prefix must not hide contrary retained evidence.
+                if full is not None and full["status"] == complement["status"]:
                     bound = True
                     break
             if not bound:

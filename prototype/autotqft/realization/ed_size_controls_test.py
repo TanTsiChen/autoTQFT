@@ -1,5 +1,6 @@
 """Matched physical families, independent action and analytic-size controls."""
 from copy import deepcopy
+from dataclasses import replace
 from fractions import Fraction
 import math
 from pathlib import Path
@@ -301,6 +302,112 @@ class MatchedSizeControlsTests(unittest.TestCase):
         case['document']['local_spaces']['F'].pop('parity')
         with self.assertRaisesRegex(ValueError, 'Independent full local action disagrees'):
             ed_qualification.run_case(case)
+
+
+class GappedIsingAdversarialTests(unittest.TestCase):
+    """Independent finite references for blind, general agent screening tests.
+
+    These numerical checks qualify the evaluator. They do not establish that
+    an agent chose or interpreted the measurements, or prove a bulk phase.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        from autotqft.realization import dense_reference
+        cls.cases = {}
+        for family in ('square_ising_ordered', 'square_ising_paramagnet'):
+            for shape, periodic in [((2, 2), (True, True)), ((2, 3), (True, True)),
+                                    ((3, 3), (True, True)), ((3, 3), (False, False))]:
+                reference = controls.rectangular_case(family, shape, periodic)
+                actual = dense_reference.solve(reference['document'], max_dimension=512, tolerance=1e-10)
+                cls.cases[family, shape, periodic] = reference, actual
+
+    def test_full_spectra_subspaces_and_two_distinct_size_quantities(self):
+        from autotqft.realization import observables, spectral_window
+        for family in ('square_ising_ordered', 'square_ising_paramagnet'):
+            ordered = family.endswith('ordered')
+            q = 2 if ordered else 1
+            attempts, schedule = [], []
+            for (selected, shape, periodic), (reference, result) in self.cases.items():
+                if selected != family:
+                    continue
+                with self.subTest(family=family, shape=shape, periodic=periodic):
+                    # Nonzero transverse field gives a unique ground level
+                    # on these finite clusters. The ordered q=2 object is a
+                    # near-degenerate manifold, not exact finite GSD two.
+                    self.assertEqual(reference['reference_ground_count'], 1)
+                    self.assertEqual(result.states.dtype, np.dtype('float64'))
+                    np.testing.assert_allclose(result.matrix, reference['matrix'], atol=1e-14, rtol=0)
+                    np.testing.assert_allclose(result.energies, reference['oracle_values'], atol=2e-11, rtol=0)
+                    overlap = reference['oracle_states'][:, :q].T @ result.states[:, :q]
+                    np.testing.assert_allclose(np.linalg.svd(overlap, compute_uv=False), 1., atol=2e-11, rtol=0)
+                    local = observables.local_diagnostics(result, [q], factor_indices=[0], pairs=[])['manifolds'][0]
+                    if ordered:
+                        self.assertGreater(local['maximum_onsite_scalar_deviation'], .45)
+                        self.assertTrue(local['local_indistinguishability_test_informative'])
+                    else:
+                        # Scalar projection in a one-dimensional space is
+                        # automatic, so it is not evidence of topological order.
+                        self.assertFalse(local['local_indistinguishability_test_informative'])
+                    screen = spectral_window.screen(result.summary(), {'multiplet_ratio_max': .1})
+                    prefix = next(row for row in screen['prefixes'] if row['q'] == q)
+                    expected = reference['oracle_values']
+                    self.assertAlmostEqual(prefix['splitting'], expected[q-1]-expected[0], places=10)
+                    self.assertAlmostEqual(prefix['exterior_gap'], expected[q]-expected[q-1], places=10)
+                    self.assertGreater(prefix['exterior_gap'], 3.)
+                    if all(periodic):
+                        identifier = 'p'+str(len(attempts))
+                        attempts.append({'plan': identifier, 'shape': list(shape), 'size_role': 'spectrum',
+                                         'status': 'computed', 'screen': screen})
+                        schedule.append({'instance': reference['document']['instance'],
+                                         'size_role': 'spectrum', 'availability': 'ready'})
+            comparison = finite_size.size_comparison(attempts, schedule, candidates=[1, 2])
+            self.assertIsNone(comparison['bulk_gap'])
+            self.assertIsNone(comparison['topological_GSD'])
+            self.assertEqual(comparison['scaling_assessment'], 'not_performed')
+            one, two = [row['points'] for row in comparison['series']]
+            if ordered:
+                splits = [point['splitting'] for point in two]
+                self.assertTrue(all(b < a/10 for a, b in zip(splits, splits[1:])))
+                for first, doublet in zip(one, two):
+                    self.assertAlmostEqual(first['exterior_gap'], doublet['splitting'], places=12)
+                    self.assertGreater(doublet['exterior_gap'], 6.)
+                    self.assertLess(doublet['splitting'], .005)
+            else:
+                self.assertTrue(all(point['exterior_gap'] > 5. for point in one))
+
+    def test_local_order_survives_zero_cat_state_magnetization(self):
+        from autotqft.realization import dense_reference, observables
+        _, result = self.cases['square_ising_ordered', (3, 3), (True, True)]
+        basis = result.states[:, :2]
+        # Global spin flip reverses every product-basis bit. Resolve its two
+        # eigenvectors inside the complete doublet, independently of the
+        # production local-observable code or the eigensolver's chosen gauge.
+        _, rotation = np.linalg.eigh(basis.T @ basis[::-1])
+        parity_basis = basis @ rotation
+        states = result.states.copy()
+        states[:, :2] = parity_basis
+        cat = replace(result, states=states)
+        z = 1.-2*(np.arange(512, dtype=np.int64) >> 8)
+        expected = parity_basis.T @ (z[:, None]*parity_basis)
+        projected, deviation = dense_reference.local_projection(cat, ((0, 0), 's'), 'Z', q=2)
+        np.testing.assert_allclose(projected, expected, atol=1e-12, rtol=0)
+        self.assertLess(np.max(np.abs(np.diag(projected))), 1e-10)
+        self.assertGreater(abs(projected[0, 1]), .98)
+        self.assertGreater(deviation, .98)
+        original = observables.local_diagnostics(result, [2], factor_indices=[0], pairs=[])['manifolds'][0]
+        rotated = observables.local_diagnostics(cat, [2], factor_indices=[0], pairs=[])['manifolds'][0]
+        self.assertAlmostEqual(original['maximum_onsite_scalar_deviation'],
+                               rotated['maximum_onsite_scalar_deviation'], places=12)
+        self.assertGreater(rotated['maximum_onsite_scalar_deviation'], .49)
+
+    def test_adaptive_lowest_states_match_the_complete_oracle(self):
+        for family in ('square_ising_ordered', 'square_ising_paramagnet'):
+            with self.subTest(family=family):
+                case, _ = self.cases[family, (3, 3), (True, True)]
+                result, _ = ed_qualification.run_case(case)
+                self.assertEqual(result['status'], 'passed', result['errors'])
+                self.assertIn(2 if family.endswith('ordered') else 1, result['accepted_counts'])
 
 
 if __name__ == '__main__':

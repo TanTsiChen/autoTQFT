@@ -605,6 +605,14 @@ qualified identities; there is no new equivalence algorithm or novelty claim.
 `prepare_category_run_task` requires an explicit validation ordinal, then uses
 the existing lattice-task writer and the selected interpretation profile:
 
+The existing multiplicity-free physical profiles also accept explicit
+`multiplicity@v2` coordinates when complete N has no multiplicity above one.
+The public evidence owner first checks the original complete coordinates.
+For interpretation only, the redundant indices equal to one are omitted;
+intermediate channels, all F/R entries, bases and the original proof binding
+remain unchanged. This is a coordinate view, not a new physical profile or a
+projection of genuinely higher-multiplicity data onto scalar coordinates.
+
 | Result | Consequence |
 | --- | --- |
 | `proposal_input_ready` | A fresh task contains the complete category, research brief, checked interpretation, full recorded category feedback and existing lattice authoring references. |

@@ -1,10 +1,12 @@
-"""Conditional finite-size extrapolation of reopened per-prefix gap evidence.
+"""Geometry and conditional size analysis of retained numerical evidence.
 
 The caller declares one comparable geometric family, its length coordinate,
 inverse-power models and remainder bounds. No model is selected from a target,
 and no finite data can establish those asymptotic assumptions. Exact rational
 polytope bounds remove fitting-roundoff ambiguity, not uncertainty in the
 input spectral estimates or in the physical scaling model.
+Entropy area-law fits instead report empirical intercepts and range sensitivity;
+they do not supply a remainder bound or identify an intercept with TEE.
 """
 
 from copy import deepcopy
@@ -14,6 +16,90 @@ import math
 
 import sympy as sp
 from autotqft.lattice.expressions import constant
+
+
+AREA_LAW_SCHEMA = {'type': 'object', 'additionalProperties': False,
+    'required': ['boundary_lengths', 'assumptions'], 'properties': {
+        'boundary_lengths': {'type': 'array', 'minItems': 2, 'uniqueItems': True,
+            'items': {'type': 'number', 'exclusiveMinimum': 0}},
+        'assumptions': {'type': 'string', 'minLength': 1},
+        'drop_smallest': {'type': 'array', 'minItems': 1, 'uniqueItems': True,
+            'items': {'type': 'integer', 'minimum': 0}}}}
+
+
+def entropy_area_law(points, *, boundary_lengths, assumptions, drop_smallest=(0, 1)):
+    """Fit S(l)=alpha*l+c with standard double-precision least squares.
+
+    Lengths follow the selected points; geometry/state correspondence belongs
+    to the caller and the public comparison owner. All requested ranges remain,
+    including missing points and underdetermined fits. Numerical state-error
+    propagation is conditional on the supplied allowances, not a fit-model bound.
+    """
+    import numpy as np
+    from scipy.linalg import pinv
+
+    if (len(boundary_lengths) != len(points) or
+            any(type(v) not in (int, float) for v in boundary_lengths)):
+        raise ValueError('Declare one distinct finite positive boundary length per entropy sample.')
+    try:
+        lengths = np.asarray(boundary_lengths, dtype=np.float64)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError('Boundary lengths must be representable finite doubles.') from exc
+    if (not np.all(np.isfinite(lengths)) or np.any(lengths <= 0) or
+            len(set(lengths)) != len(lengths)):
+        raise ValueError('Declare one distinct finite positive boundary length per entropy sample.')
+    if not isinstance(assumptions, str) or not assumptions.strip():
+        raise ValueError('Declare the boundary length, cut/sector conventions and area-law regime.')
+    if (not drop_smallest or any(type(v) is not int or v < 0 for v in drop_smallest) or
+            len(set(drop_smallest)) != len(drop_smallest)):
+        raise ValueError('Select distinct nonnegative exclusions of the smallest lengths.')
+    order = np.argsort(lengths).tolist()
+    fits = []
+    for drop in drop_smallest:
+        indices = order[drop:]
+        row = {'drop_smallest': drop, 'point_indices': indices, 'status': 'insufficient_points'}
+        fits.append(row)
+        missing = [i for i in indices if points[i]['value_nats'] is None]
+        if missing:
+            row.update(status='missing_values', missing_point_indices=missing)
+            continue
+        # Two-point intercepts are useful finite diagnostics. Their exactly
+        # determined line supplies no residual test of the area-law assumption.
+        if len(indices) < 2:
+            continue
+        values = np.asarray([points[i]['value_nats'] for i in indices], dtype=np.float64)
+        if not np.all(np.isfinite(values)):
+            raise ValueError('Area-law fitting needs finite retained entropy values.')
+        scale = float(max(lengths[indices]))
+        design = np.column_stack((lengths[indices]/scale, np.ones(len(indices), dtype=np.float64)))
+        inverse, rank = pinv(design, return_rank=True)
+        if rank != 2:
+            row.update(status='rank_deficient')
+            continue
+        coefficients = inverse @ values
+        fitted = design @ coefficients
+        residuals = values-fitted
+        errors = [points[i].get('state_error_allowance_nats') for i in indices]
+        known_errors = all(type(e) in (float, int) and math.isfinite(e) and e >= 0 for e in errors)
+        allowance = float(np.abs(inverse[1]) @ np.asarray(errors, dtype=np.float64)) if known_errors else None
+        row.update(status='fitted', boundary_lengths=lengths[indices].tolist(),
+            residual_degrees_of_freedom=len(indices)-2,
+            residual_tests_model=len(indices)>2,
+            slope_nats_per_length=float(coefficients[0]/scale), constant_term_nats=float(coefficients[1]),
+            fitted_entropy_nats=fitted.tolist(), residuals_nats=residuals.tolist(),
+            maximum_absolute_residual_nats=float(np.max(np.abs(residuals))),
+            constant_state_error_allowance_nats=allowance,
+            constant_weights=inverse[1].tolist(),
+            scaled_design_condition_number=float(np.linalg.norm(design, 2)*np.linalg.norm(inverse, 2)))
+    constants = [row['constant_term_nats'] for row in fits if row['status'] == 'fitted']
+    complete = all(row['status'] == 'fitted' for row in fits)
+    return {'status': 'empirical_area_law_fit' if complete else 'incomplete_area_law_fit',
+        'model': 'S(length) = alpha * length + constant', 'assumptions': assumptions,
+        'boundary_lengths': boundary_lengths, 'fits': fits, 'complete_requested_ranges': complete,
+        'constant_range_nats': [min(constants), max(constants)] if constants else None,
+        'constant_range_spread_nats': max(constants)-min(constants) if len(constants) > 1 else None,
+        'thermodynamic_gamma': None, 'floating_point_certified': False,
+        'scope': 'Empirical entropy intercept and range sensitivity only. State-error allowances omit fitting roundoff, fit-model and finite-size bias; absent allowances remain unknown. A two-point line has no residual test of the model. A stable intercept does not establish TEE, a vacuum sector, ground selection or scale separation.'}
 
 
 def _rational(value):

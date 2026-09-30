@@ -367,6 +367,25 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
         self.assertEqual(result.window["search_assessment"]["complement_search"]["termination"],
                          "retained_probe_reassessment")
         run.validate_prefix_evidence(result.summary())
+        # A completed first-decision archive remains readable after changing
+        # the producer to retain the entire already-computed history.
+        legacy = deepcopy(result.summary())
+        complete = legacy['window']['search_assessment']['complement_search']
+        for count in range(1, len(complete['observations'])+1):
+            prefix = spectral_window.polynomial_evidence(complete['parameters'],
+                complete['observations'][:count], 'retained_probe_reassessment')
+            if prefix['status'] != 'complement_search_unresolved':
+                break
+        self.assertEqual(prefix['status'], 'checked_no_missing_state_observed')
+        legacy['window']['search_assessment']['complement_search'] = prefix
+        spectral_window.validate(legacy)
+        # Binding to a prefix must not hide a contrary retained observation.
+        changed = deepcopy(legacy)
+        original = changed['costs']['complement_searches'][-1]['evidence']
+        self.assertGreater(len(original['observations']), count)
+        original['observations'][-1]['rayleigh_upper'] = complete['boundary_energy']-1.
+        with self.assertRaisesRegex(ValueError, 'original fixed-operator probe'):
+            spectral_window.validate(changed)
         changed = deepcopy(result.summary())
         changed["costs"]["complement_searches"][-1].pop("evidence")
         with self.assertRaises(ValueError):

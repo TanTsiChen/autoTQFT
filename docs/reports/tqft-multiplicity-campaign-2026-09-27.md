@@ -4887,6 +4887,74 @@ a cap-only exchange of the source one. Line 2 pauses at this point; a
 fifth session is the user's call. Durable ledger:
 `spatial-certificate-ledger` v1, report v0001/0001.
 
+## Session 95 (2026-10-01): K's algebra constructed, the Z5 condensation tree settled, the n = 11 descent obstructed
+
+Run `tqft-mult-95-20261001-013806`: 14 executions over 14 slots (seven
+replays of retained methods, seven new methods), exit 0, one failed
+execution (the closing export `algebra-trees-final-ledger` v1: assertion in
+its construct step after 232 s at 3.54 GB; thirteen reports survive), largest
+execution 244 s, peak 3.54 GB; exact arithmetic only. Frozen predictions
+P1-P4 are in the brief.
+
+- **P1 supported at the scoped level: K's algebra is explicit.** With b the
+  boson of K of dimension 7 + 4 sqrt 3 = (2 + sqrt 3)^2, the trivalent maps
+  of A = 1 + b were solved from the half-braiding intertwiner equations and
+  composed through the ambient associator: F^{bbb}_1 = I_2, R^1_{bb} = 1,
+  R^b_{bb} = diag(1, -1) in an adapted orthonormal basis (the full
+  F^{bbb}_b is 29 x 29 and unretained); the six multiplication coordinates
+  are u = l = r = 1, p = (2 + sqrt 3) e^{2 i phi}, v = sqrt(6 + 4 sqrt 3)
+  e^{i phi}, w = 0, a single basis-change orbit. PASSED: unit, full ambient
+  associativity, commutativity, specialness, both Frobenius identities,
+  separability with the bimodule section m^dagger/(8 + 4 sqrt 3), twist and
+  S-column checks. NOT REACHED: the retained full centre pentagon/hexagon
+  certificate, the restricted canonical-map test, explicit local-module
+  actions. The local modules of A form a pointed modular category of rank
+  6: q(h, k) = (-i)^{h^2} omega^{-k^2}, central charge 5, T-order 12,
+  identified by the pointed classification after exact branching.
+  Operator's check: dim K / (dim A)^2 = 96(7 + 4 sqrt 3) / (8 + 4 sqrt 3)^2
+  = 6 and c = 5 = -(2 + 1) mod 8, so K_A^loc is the reverse of
+  C(Z3, omega^{x^2}) x Sem(i), K's complementary Mueger factors in
+  Z(C_rho). Consequence to be tested (session 97): condensing 1 + b in the
+  whole Z(C_rho) gives Z(Vec_{Z6}^omega) with omega of order 2, and the
+  eight-label core's category of A-modules is pointed of rank 6, so the
+  K-host string-net is one boson condensation above the double semion
+  stacked with the Z3 toric code.
+- **P2 settled: the Z5 tree is 40 -> 25 -> 1.** Exhaustive necessary-object
+  sieves leave only 1, 1 + b_0 and the canonical Lagrangian object L; all
+  three Z5 + 5 algebras 1 + b_0 were constructed (p = sqrt(1 + d_5), v =
+  sqrt(d_5); every algebra identity passes). The local modules of 1 + b_0
+  are pointed of rank 25 with q(g, k) = zeta_5^{a(g^2 - k^2)}, c = 0 (the
+  Z5 toric code); restricted to the exceptional factor, E_8 and E_8' cover
+  C(Z5, zeta_5^{-a k^2}) with a = 2 (c = 4) and a = 1 (c = 0). The
+  predicted third same-dimension rank-8 route is excluded by dimension:
+  every surviving nontrivial condensation has local dimension at most 25.
+  The final step's two isotropic lines have identical lifted objects; their
+  lifts and algebra-isomorphism classification remain unresolved.
+- **P3 unresolved.** Z7 + 7: candidate tree 70 -> 49 -> 1 with E_10^{+-}
+  (rank 10, dimension 77(1 + d_7), c = 6 / 2, T-order 77, dimensions 1,
+  1 + d_7, three of 2 + d_7, five of d_7) covering C(Z7, zeta_7^{-+ k^2});
+  primality and branching pass, the multiplication is not constructed.
+- **P4 unresolved, with an exact obstruction to the tested descent.** At n
+  = 11 the GL_11 semilinear intertwiner system has rank 120 on 121
+  variables, so only scalar solutions exist and they fail the b(1)
+  condition; deg eta = 80, deg eta^2 = 40. Canonical-gauge degree histogram
+  1: 19,380; 2: 42; 4: 132; 8: 231; 10: 400; 20: 1,410; 40: 210; 80:
+  2,210; rescaled 1: 19,380; 2: 53; 4: 352; 10: 400; 20: 2,620; 40: 100;
+  80: 1,110. No candidate emitted.
+
+Operator's reading. (i) The covering law: every exceptional Mueger factor
+built in the campaign (E_8, E_8', E_10, K) carries one nontrivial etale
+algebra 1 + b with b non-invertible whose local modules are pointed; each
+exceptional phase is an abelian gauge theory with one non-invertible boson
+un-condensed, which suggests the reverse search (un-condensing one boson
+from a pointed theory) as a construction method. (ii) n = 11: phi(165) =
+80, so the coefficient field is Q(zeta_165)-sized and its degree-40 subfield
+is real; unitary-gauge invariants are real and lie in degree at most 40 <
+64, so the exact-literal ceiling is met exactly when Z11 + 11 admits a gauge
+over the real subfield, i.e. when it is equivalent to its complex conjugate
+with trivial descent obstruction. The Frobenius-Schur indicators of rho
+decide the first condition exactly.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

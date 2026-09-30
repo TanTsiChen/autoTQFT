@@ -838,6 +838,15 @@ rotation reproduces every twist (40 of 40), but every tested cap-only binding
 of the opposite endpoint fails in all 35 non-pointed sectors, so two-endpoint
 ribbons, framed loops and spatial closures remain at zero on every host; line 2
 is paused at this point pending the user's decision on a further session.
+Session 95 (line 1) constructed the multiplication of K's algebra 1 + b exactly
+(b the boson of dimension 7 + 4 sqrt 3; unit, associativity, commutativity,
+Frobenius and separability identities pass) with pointed rank-6 local modules
+of central charge 5, consistent with dim K / (dim A)^2 = 6, so K condenses onto
+the reverse of its complementary factors C(Z3, q) x Sem(i); settled the Z5 + 5
+condensation tree as 40 -> 25 -> 1 with E_8 covering C(Z5, q); left the Z7 + 7
+algebra unconstructed; and found the tested GL_11 semilinear descent at n = 11
+obstructed (only scalar solutions), leaving the degree-64 ceiling question to
+the Frobenius-Schur indicators of Z11 + 11.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

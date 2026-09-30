@@ -1833,15 +1833,19 @@ exact-literal limit of the verifier interface, an owner-contract decision
 flagged for the user. Session 93 (line 1) measured the degree obstruction at n =
 11 and 13 (degrees 80 and 96 in every tested gauge against the interface's
 ceiling of 64) and completed the c = -1 Z5 factor E_8' (central charge 0,
-T-order 15), which matches Ng-Rowell-Wen's third Z5-double datum. Next in line 1
-(session 95): K's trivalent tube tensorator and the multiplication of its
-algebra 1 + b as the primary target, the condensation trees of the rank-40 and
-rank-70 odd cyclic doubles (all connected etale algebras and their local
-modules, to account for the remaining Ng-Rowell-Wen rank-8 datum), and a bounded
-last attempt at the semilinear descent at n = 11, predictions frozen before
-launch. Line 2 (session 74) delivered the decoupled twisted stack at n = 9 (a
-rank-6 twisted-Haagerup string-net times a twisted Z3 gauge layer, no register),
-a scoped non-weak-integrality no-go for free-mode models, and honest
+T-order 15), which matches Ng-Rowell-Wen's third Z5-double datum. Session 95
+(line 1) constructed K's algebra 1 + b exactly with pointed rank-6 local
+modules, settled the Z5 + 5 condensation tree (40 -> 25 -> 1, E_8 covering C(Z5,
+q)), left the Z7 + 7 algebra unconstructed and found the tested semilinear
+descent at n = 11 obstructed. Next in line 1 (session 97): the covering law (K's
+local modules identified exactly with the reverse of C(Z3, q) x Sem(i), the
+eight-label core's A-modules as Vec_{Z6}^omega), the Z7 + 7 algebra, the field
+of definition of Z11 + 11 by Frobenius-Schur indicators and the linear descent
+system (emitting a re-gauged candidate if a degree-40 gauge exists), and the
+rank-14 factor at n = 11 as exact research; predictions frozen before launch.
+Line 2 (session 74) delivered the decoupled twisted stack at n = 9 (a rank-6
+twisted-Haagerup string-net times a twisted Z3 gauge layer, no register), a
+scoped non-weak-integrality no-go for free-mode models, and honest
 coordinate-change verdicts at n = 4 and n = 8; session 76 (line 2) delivered the
 exceptional layer exactly (the twisted-Haagerup core's rank-12 modular data,
 provably different from the untwisted double; full commuting-projector

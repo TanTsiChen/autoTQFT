@@ -589,6 +589,17 @@ work, corrected the Z(Z9 + 9) statement to the twisted stack Z(C_sigma) x
 D^omega(Z3), and left unpublished the explicit verified F tables, the floor
 invariant with its independence from the Verlinde maximum, the exact floor 2
 at n = 8, the rank-180 modular data and the exact string-net certificates.
+Session 73 (line 1) then mapped the condensation network of that rank-180 bulk
+exactly: the floor at n = 12 is exactly 3 (six necessary vectors, the
+unexpected sixth forcing at least 6), the Klein-four Tannakian subcategory
+condenses to a rank-27 category that splits as Z3 anyons times a rank-9
+modular datum of dimension 336 + 192 sqrt 3 with Verlinde maximum 5 matching
+session 58's SU(3)_9/Z3 datum exactly (modular data only, no
+braided-equivalence receipt), the three partial Z2 condensations are rank-66
+categories with Deligne-prime rank-22 remainders, and a second branch through
+the boson 1 + b_0 reaches the rank-144 relative centre; 33 of 45 necessary
+etale vectors are realized and 12 remain unresolved, among them 1 + b_3 with
+local dimension exactly 144.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

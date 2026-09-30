@@ -3508,6 +3508,69 @@ rank-88 and rank-180 modular data, the model certificates) and framing (the
 floor). Line 1 therefore turns to targets outside Izumi's theorem, and line 2
 to the user's 2026-09-30 restatement: new, physically simple exact models.
 
+## Session 73 (2026-09-30): the condensation network of the rank-180 n = 12 bulk and the exact floor 3
+
+Run `tqft-mult-73-20260930-144120`: 10 executions over 14 slots, exit 0,
+largest execution 19 s (`twelve-pointed-subtree` v1), peak 0.1 GB. A first
+launch at 14:37 failed at its first model call on a relay credential change
+and was relaunched at 14:41 with the key taken from the shell profile.
+
+- **Predictions frozen before computation** (`twelve-condensation-checkpoint`
+  v1): P1, the four radical currents generate Tannakian Rep(Z2 x Z2) whose
+  condensation is C(Z3, q) x SU(3)_9/Z3 of rank 27; P2, the floor at n = 12
+  is exactly 3; P3, the tree is 180 -> partials -> 27 -> 9 and nothing else;
+  P4, the partial condensations are unclassified. Outcomes: P1 met as
+  modular data, P2 met, P3 refuted, P4 not established.
+- **The floor at n = 12 is exactly 3.** The exhaustive twist-one enumeration
+  (support 31, affine dimension 4, 160 nodes) gives SIX necessary vectors,
+  not the five guessed: two of norm 13 (forced maximum 12), three of norm 16
+  with packet witnesses giving at least 3 (session 68's PROVED partners
+  attain 3), and a sixth Klein-four-supported vector of norm 16 whose 27
+  integral residual Gram factors all force at least 6. All six are realized
+  by theorem constructions inside the pointed subtree below.
+- **P1.** The Tannakian condensation has rank 27 and dimension
+  1008 + 576 sqrt 3 and splits by Mueger as C(Z3, omega^(a^2)) x B with B of
+  rank 9, dimension 336 + 192 sqrt 3, central charge 6, Verlinde maximum 5;
+  all requested modular identities pass (S^2 = C, (ST)^3 = xi C, 729 Verlinde
+  and 6,561 associativity entries). B matches session 58's SU(3)_9/Z3 datum
+  EXACTLY under the permutation [0, 4, 5, 1, 2, 3, 6, 7, 8] with no Galois
+  conjugation (session 58's S conjugated only to the inverse-monodromy
+  convention). This is the first derivation of that rank-9 datum from a
+  PROVED F in the campaign; it is a modular-data match, not a
+  braided-equivalence receipt.
+- **Partial condensations.** Each order-two radical current condenses to a
+  rank-66 category of dimension 4032 + 2304 sqrt 3, central charge 0,
+  Verlinde maximum 3, which splits off the same Z3 factor leaving a rank-22
+  remainder of dimension 1344 + 768 sqrt 3 and central charge 6 that is
+  Deligne-prime under the rank-two classification theorem; h = 6 and h = 9
+  give identical modular data (Frobenius-Schur exponent 48), h = 3 a distinct
+  one (exponent 24). Their dimension spectra exclude products of pointed,
+  Ising, SU(2) and SU(3) categories at small levels; "unclassified" is not
+  claimed.
+- **The tree is larger than P3.** Besides 180 -> 66 -> 27 -> 9 -> 1, the boson
+  1 + b_0 (dimension 8 + 4 sqrt 3) condenses to the rank-144 relative centre
+  D(Z2 x Z6) whose 48 isotropic subgroups were checked exhaustively,
+  giving 180 -> 144 -> {36, 16, 9, 4, 1}; by transitivity the exceptional
+  algebra of B lifts to sum_(h = 0, 3, 6, 9) (a_h + b_h) (dimension
+  32 + 16 sqrt 3) and reaches the rank-9 pointed endpoint. The necessary
+  etale census has 45 vectors: 33 constructed by theorems, 12 unresolved
+  (among them 1 + b_3, 1 + b_6, 1 + b_9 with local dimension exactly 144),
+  none rejected; fusion-closed support was correctly rejected as an
+  etale-algebra filter.
+- **Gauging perspective.** Conjectural search law: find the Tannakian charges
+  of a near-group double, resolve the neutral component with the dual-group
+  action, split the pointed factors, and reconstruct the crossed extension
+  whose gauging gives the bulk; the known precedents at n = 4, 8, 9, 16
+  (Yu-Zhang, Meng-Yu, Izumi) are distinguished from this computation.
+  Sharpest next test: the algebra 1 + b_3 (recoupling block of dimension 15;
+  multiplication, associativity, commutativity and separability from the
+  extracted F and R), estimated at 30-60 minutes.
+
+Durable report: `twelve-condensation-research-report` v1, report
+v0001/0001; exact checkpoints for the bulk, the six vectors and their Grams,
+the rank-9 core, the three rank-66 partials, the pointed subtree and the
+45-vector census are retained in the run.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

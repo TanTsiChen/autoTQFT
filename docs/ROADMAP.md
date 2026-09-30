@@ -1862,15 +1862,18 @@ certificates, the core's rank-66 centre of T-order 24 distinct from the cyclic
 core's). Session 88 (line 2) certified the 66 anyons of the minimal rank-11
 model at tube level (ribbon tensors, endpoint characters, twists, all closure
 entries of S, the register's full matrix word algebra) and the cyclic dual's
-register-3 gauged model. Next in line 2 (session 90): the tailed two-hexagon
-ribbons of the K model (explicit patch matrices for all 66 anyons with nonvacuum
-endpoint support, patch commutators, hexagon twist checks, spatial two-ribbon
-closures) and the anyon table of the minimal K model, never the lattice ED
-verifier; each recorded before launch. Ending condition: a survivor whose
-novelty passes the operator's literature check and whose reach is measured on at
-least one verified category, or the user's redirection. A deck that returns only
-known or reducing cards is evidence about the closure K, not a reason to redraw
-the same cards.
+register-3 gauged model. Session 90 (line 2) built the tails, the endpoint
+Fourier basis and the explicit patch Hamiltonian of the rank-11 model but left
+the spatial ribbon certificates unreached. Next in line 2 (session 92): the
+register-essential string-nets of the PROVED odd cyclic near-groups Z5 + 5 (6
+labels, register 5) and Z7 + 7 (8 labels, register 7) with exact plaquette,
+hexagon, gap and tube-level ribbon certificates, the floor-5 and floor-7
+essentialness certificates, and the K model's inward-tail ribbons as an optional
+target, never the lattice ED verifier; each recorded before launch. Ending
+condition: a survivor whose novelty passes the operator's literature check and
+whose reach is measured on at least one verified category, or the user's
+redirection. A deck that returns only known or reducing cards is evidence about
+the closure K, not a reason to redraw the same cards.
 
 ### P1-R — physical repository focus and usability
 

@@ -4600,6 +4600,49 @@ Next line-1 unit (session 91): Z11 + 11 (and Z13 + 13 if slots allow), the
 c = -1 Z5 completion, and K's tensorator. Durable ledger:
 `odd-centre-resume` v2, report v0002/0001.
 
+## Session 90 (2026-09-30): the tailed ribbons of the rank-11 model, not yet spatial
+
+Run `tqft-mult-90-20260930-230123`: 12 executions over 12 slots, exit 0,
+no failed executions, largest execution 246 s, peak 3.13 GB; exact
+arithmetic only. Frozen predictions P1-P4 are in the brief.
+
+- **P1 unresolved.** The tail construction is in place: all 66 sectors have
+  nonzero tail support (only 8 with a vacuum tail), the 384-dimensional
+  endpoint Fourier map has 46 blocks of size 2 to 48 with 16,992
+  inverse-entry checks, the 528 crossing matrices are rebuilt with 66 of 66
+  endpoint characters, 66 of 66 categorical twists, 144 annular endpoint
+  blocks and 704 + 64 direct pull-through equations; the spatial
+  Hamiltonian on the two-hexagon patch is explicit (two 144 x 144
+  plaquettes with 1,536 nonzeros each; idempotence, Hermiticity and mutual
+  commutation on 103,680 entries). But the full tailed patch ribbons,
+  spatial endpoint characters, framed hexagon twists and off-endpoint
+  ribbon commutators were NOT REACHED (0 of 66 each): the inward-tail cup
+  and vertex embedding is missing. A plain Wilson loop is not the framed
+  rotation (the K_6 self-loop eigenvalue is -1 against the twist
+  zeta_48^32), so the twist certificate needs the framed operator.
+- **P2 unresolved.** Spatial closures NOT REACHED (0 of 121 K pairs, 0 of
+  36 pointed pairs); the categorical contractions of session 88 stand.
+- **P3 partial.** At corner level the word algebra has dimension 9 at all
+  eight junctions and the delta pair dimension 3; pointed scalar transport
+  passes 48 of 48; there are 48 nonzero off-auxiliary crossing blocks, so
+  the compressed corner action is not an invariant isolated register
+  action: the register carries non-abelian fusion-channel mixing.
+- **P4 partial.** The 66-row anyon table is retained (label (h, a),
+  dimension, twist exponent 28 h^2 + t_a mod 48 with t = (0, 0, 0, 0, 36,
+  36, 32, 27, 20, 12, 3), layers, tail support); a fresh replay finds one
+  necessary Lagrangian vector among 1,386 and adjunction forces rank 8 with
+  maximum multiplicity 3 for fusion-category realizations of this fixed
+  bulk (8 labels / register 3 against 13/12 and 16/3 elsewhere in the
+  campaign); associator uniqueness and priority are not established.
+
+Operator's reading: two sessions have left the spatial ribbon certificate
+of the K model open (the proposer's estimate for the inward-tail graph of
+32,256 states is 6-10 further checkpoints). Line 2 moves to the new exact
+models that session 89's PROVED odd cyclic near-groups make available (the
+register-essential string-nets of Z5 + 5 and Z7 + 7), and keeps the K
+model's spatial ribbons as an optional target. Durable ledger:
+`tailed-spatial-ledger` v1, report v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

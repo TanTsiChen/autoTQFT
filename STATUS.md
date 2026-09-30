@@ -783,6 +783,13 @@ twist multisets with the two entries Ng-Rowell-Wen realize by condensation of
 those near-group doubles; the c = -1 Z5 centre needs an auxiliary extension,
 the all-odd-n rank formula was checked case by case only, and K's algebra
 multiplication remains unresolved for want of the trivalent tube tensorator.
+Session 90 (line 2) built the tail construction for the rank-11 model (all 66
+sectors reachable with nonvacuum tails, the endpoint Fourier map inverted on
+16,992 entries, the explicit 144 x 144 patch plaquettes with 103,680 entry
+checks, the 66-row anyon table, and the fixed-bulk minimality replay forcing
+rank 8 and register 3) but did not reach the spatial ribbon certificates (0 of
+66 tailed patch ribbons, characters and framed twists; 0 of 157 spatial
+closures), so the K model's anyons remain certified at tube level only.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

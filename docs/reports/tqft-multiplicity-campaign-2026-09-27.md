@@ -4064,15 +4064,19 @@ PROVED F (`verification/0001` of session 77).
   equals NRW's datum under the Galois automorphism zeta_48 -> zeta_48^11
   (equivalently ^35, or ^13 and ^37 combined with complex conjugation) and a
   dimension-preserving relabelling: all 121 S entries and all eleven twists
-  agree (numeric comparison with 10^-3 rounding keys on exact-derived data,
-  an operator diagnostic, not a pipeline certificate). NRW list this datum
+  agree: first found numerically, then replayed exactly in the cyclotomic
+  field Q(zeta_48) (the parsed NRW entries as cyclotomic elements, the
+  relabelling [0, 6, 7, 4, 5, 8, 9, 10, 1, 3, 2] of NRW's order to K's, all
+  121 S entries and all eleven T entries equal as identities; the same
+  holds under zeta_48 -> zeta_48^37 with complex conjugation). This is an
+  operator-side check outside the pipeline's receipts. NRW list this datum
   under "potential modular data whose realizations are unknown or not
   definitively constructed" (their Table VIII) and describe the route as
   "a candidate realization"; the campaign has now derived it from a verified
   F through Z(Z12 + 12) = C(Z3, q) x F, [F^Z2]_0 = C(Z2, i) x K, with the
   semion's origin (a_3 in the pointed Z4 of F) exact. What remains for a
-  theorem-level claim: an exact symbolic replay of the comparison, K's own
-  algebra multiplication (P3), and owner-level receipts; identity is a
+  theorem-level claim: K's own algebra multiplication (P3) and owner-level
+  receipts; identity is a
   modular-data match up to Galois, not a constructed braided equivalence.
 - **Two n = 12 routes.** The cyclic double gives Sem x K by one boson; the
   non-cyclic Z((Z2 x Z6) + 12) gives SU(3)_9/Z3 x Z3 by the Klein-four

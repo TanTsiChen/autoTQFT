@@ -1695,6 +1695,11 @@ Select inputs without copying databases or opening the host filesystem:
   method's frozen shared helper, not the host repository; SymPy is needed only
   if selected. Assemble a complete spec from the resulting data and validate
   it normally. Caller-specific premises and encoding are not inferred.
+  The same module exposes `reynolds_basis(...)` for finite-action intertwiners;
+  `describe.conventions.reynolds_basis` specifies action order, projective
+  inverses, grading-compatible seeds and normalization. Establish the complete
+  Hom dimension and check all returned maps/decompositions. It replaces copying
+  an averaging implementation into a method, not those premises or verification.
 
 State what information was supplied. Externally informed inputs are not
 source-blind research merely because access is confined. A parent's proof does

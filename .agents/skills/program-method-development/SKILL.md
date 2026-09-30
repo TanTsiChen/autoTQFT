@@ -80,6 +80,12 @@ qualification are separate claims; never self-approve them.
   cannot read the host checkout. Full vector equations are the default;
   cyclic evaluation needs separately checked premises. Its output is candidate
   F/R, not proof; assemble complete data and verify it normally.
+- For finite group or projective graded actions, the same tensor-basis module
+  exposes `reynolds_basis` for exact intertwiner construction. Read
+  `describe.conventions.reynolds_basis` for action order, inverse matrices and
+  seed grading. Establish the complete Hom dimension and check the full
+  returned maps and tensor decompositions; the helper does not certify those
+  premises. Reuse it instead of copying an averaging solver into each method.
 - For matrix proposals, read the applicable `describe.conventions` before
   supplying optional `splitting_basis`, `coefficient_coordinates` or
   `near_group_source` alongside the complete spec. These expose qualified

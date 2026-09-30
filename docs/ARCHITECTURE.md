@@ -148,12 +148,14 @@ outcome counts and candidate membership stay complete, while experiment,
 comparison and index views report page totals/positions. Only selected failures
 or reports are opened. The host's full final-accounting ledger is not paginated.
 
-`completion.tensor_basis` owns exact tensor-tree recoupling, full basis changes
-and sparse Kronecker coordinates for the finite-dimensional representation
+`completion.tensor_basis` owns exact Reynolds intertwiner construction,
+tensor-tree recoupling, full basis changes and sparse Kronecker coordinates for
+the finite-dimensional representation
 constructors. The existing confined Python helper freezes that same pure
 module's source at method definition and loads it only when requested. This
 shares mathematics, not runtime repository access or verifier authority.
-Constructor-specific module/cyclicity premises, exact-literal encoding and
+Constructor-specific module laws, complete Hom dimensions, grading and
+reconstructed-map checks, exact-literal encoding and
 complete-spec assembly stay with their caller. The independent exact verifier
 does not use this candidate-generation kernel. This selected vector-space
 realization is not arbitrary-N completion or a method for every nonintegral

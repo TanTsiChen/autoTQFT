@@ -317,6 +317,21 @@ class MethodCoordinateKitTest(unittest.TestCase):
             self.assertTrue(any(v == {'rat': [0, 1]} for v in F.values()))
             self.assertEqual(expected['indexing'], 'multiplicity@v2')
 
+    def test_frozen_reynolds_basis_serves_complete_constructor_consumers(self):
+        namespace = {}
+        exec(VERBS._KIT_SOURCE, namespace)
+        frozen = namespace['tensor_basis']()
+        # Projection/normalized and injection/projective callers share the
+        # same owner without exposing the constructor or verifier to methods.
+        for constructor, kwargs in ((REPRESENTATIONS.alternating_four, {}),
+                (REPRESENTATIONS.quantum_double, {'group': 'C2', 'cyclic_cocycle': 1})):
+            with self.subTest(kwargs=kwargs):
+                expected = constructor(**kwargs)
+                with patch.object(REPRESENTATIONS.TENSOR, 'reynolds_basis',
+                                  wraps=frozen.reynolds_basis) as calls:
+                    self.assertEqual(constructor(**kwargs), expected)
+                self.assertGreater(calls.call_count, 0)
+
     def test_confined_tensor_basis_reuse_keeps_its_recorded_helper(self):
         source = '''from itertools import product
 import sympy as S

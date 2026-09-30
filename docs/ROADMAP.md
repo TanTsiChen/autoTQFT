@@ -1878,16 +1878,20 @@ certificates, categorical ribbons and exhaustive floor certificates (floors 5
 and 7). Session 94 (line 2) built the inward-tail attachments and spectator
 commutators on the register-5 host and the full categorical anyon data of the
 register-7 host, leaving the spatial endpoint characters, framed twists and
-closures unreached. Next in line 2 (session 96): one dedicated session on the
-spatial certificate of the register-5 host along the proposer's plan (endpoint
-binding on the 1,350-state rho/rho block, framed hexagon twists, spatial Hopf
-closures), then the transfer to the K host; if it does not close, the spatial
-certificate is beyond the per-session budget and the user decides whether to
-continue it; never the lattice ED verifier; each recorded before launch. Ending
-condition: a survivor whose novelty passes the operator's literature check and
-whose reach is measured on at least one verified category, or the user's
-redirection. A deck that returns only known or reducing cards is evidence about
-the closure K, not a reason to redraw the same cards.
+closures unreached. Session 96 (line 2), the dedicated spatial session, bound
+the first endpoint of all 40 string operators on the register-5 host and
+reproduced every twist by the spatial tail rotation, but the opposite endpoint
+failed under every tested cap-only convention, leaving two-endpoint ribbons,
+framed loops and closures at zero. Line 2 is paused after session 96: the
+spatial certificate has consumed four sessions (88, 90, 94, 96) and the user
+decides whether to fund a fifth (the localized next test is a non-cap-only
+binding of the target endpoint, for example the adjoint of the source binding on
+the reversed patch) or to move line 2 to another model unit; never the lattice
+ED verifier; each recorded before launch. Ending condition: a survivor whose
+novelty passes the operator's literature check and whose reach is measured on at
+least one verified category, or the user's redirection. A deck that returns only
+known or reducing cards is evidence about the closure K, not a reason to redraw
+the same cards.
 
 ### P1-R — physical repository focus and usability
 

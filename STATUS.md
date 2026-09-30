@@ -830,6 +830,14 @@ categorical anyon data (70 crossing families, 70 twists, 4,900 closures, the
 49-dimensional register word algebra), but the spatial endpoint characters,
 framed twists and spatial closures were not reached on any host, so the
 anyon-level spatial certificate remains open after three sessions.
+Session 96 (line 2), the one session dedicated to that certificate, bound the
+first endpoint of all 40 string operators on the register-5 host (an exact
+convention search found the single working endpoint convention; 42 generator
+intertwiners over 578,700 entry positions) and showed that the spatial tail
+rotation reproduces every twist (40 of 40), but every tested cap-only binding
+of the opposite endpoint fails in all 35 non-pointed sectors, so two-endpoint
+ribbons, framed loops and spatial closures remain at zero on every host; line 2
+is paused at this point pending the user's decision on a further session.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

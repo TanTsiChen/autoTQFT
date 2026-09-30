@@ -4840,6 +4840,52 @@ spatial certificate is beyond the per-session budget and the user should
 decide whether to keep spending on it. Durable ledger: `spatial-tail-ledger`
 v1, report v0001/0001.
 
+## Session 96 (2026-10-01): the dedicated spatial session; one endpoint binds, the other does not
+
+Run `tqft-mult-96-20261001-014256`: 12 executions over 12 slots, exit 0,
+no failed executions (one checkpoint-guard timeout at 231 s in
+`endpoint-convention-repair` v1, repaired by the proposer in v2), peak
+1.64 GB; exact arithmetic only. Frozen predictions P1-P4 are in the brief.
+Declared before launch: this was the one dedicated session for the
+spatial certificate; it did not close it.
+
+- **P1 unresolved; the first endpoint closes, the second does not.** A
+  corrected oriented F-cup embedding with source weight
+  sqrt(d_h/(d_i d_y)) gives a 1,350 x 35 rho/rho block and five 65 x 6
+  pointed blocks; with the retained Fourier inverse they define 40
+  factored rank-one preparations W_a = C_i f_a eta^dagger of size 4,725 x
+  4,725 (equality with session 94's preparations not established). An
+  exact convention search over eight endpoint conventions found exactly
+  one that passes all nine sector checks. First-endpoint characters PASSED
+  40 of 40: 42 independently contracted generator intertwiners over
+  578,700 entry positions; twelve rho-corner generators span the
+  35-dimensional endpoint corner with words of length at most two. The
+  preparation-scope certificates of session 94 were recomputed and pass
+  (40 spectator commutators with 80 operator equalities on the
+  182,250-state extension; 3,350 / 270 / 1,476 plaquette-block checks; 80
+  vertex-compatibility checks). FAILED at the opposite endpoint: all four
+  cap-only exchange conventions leave the cup image, with a retained
+  nonzero exact witness in 35 of 35 non-pointed sectors (the five pointed
+  sectors unresolved there). This rejects the tested repair, not ribbon
+  existence. Two-endpoint open-ribbon certificate 0 of 40.
+- **P2 unresolved, with the framing ingredient in hand.** The spatial tail
+  rotation and its adjoint reproduce theta_a^(-1) and theta_a for 40 of
+  40 sectors (98,400 intertwiner positions; the rho rotation matrix has
+  18,675 nonzeros). The closed framed hexagon ribbon, which needs both
+  endpoints, was not reached (0 of 40).
+- **P3, P4 unresolved / untested.** Spatial closures 0 of 64 (E_8 block),
+  0 of 25 (pointed), 0 of 1,600; the compressed crossing algebra has
+  dimension 25 and the 35-dimensional endpoint corner is a different
+  algebra; K-host transfer 0 of 11.
+
+Operator's reading: over sessions 88, 90, 94 and 96 the register-5 host
+now has every local ingredient (embedding, one bound endpoint, spectator
+commutation, framing rotation) but no two-endpoint string operator. The
+obstruction is localized: the target endpoint needs a binding that is not
+a cap-only exchange of the source one. Line 2 pauses at this point; a
+fifth session is the user's call. Durable ledger:
+`spatial-certificate-ledger` v1, report v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

@@ -821,6 +821,15 @@ completed the c = -1 Z5 factor E_8' by one discriminant adjunction (rank 8,
 central charge 0, T-order 15, Verlinde maximum 2, prime, a different Galois
 orbit from E_8, matching Ng-Rowell-Wen's 8^(15,100)_(0,308.4) by dimensions,
 central charge, T-order and twists), and left K's algebra unassembled.
+Session 94 (line 2) made the tail construction explicit on the register-5 host
+(a cup/F embedding of the 135-dimensional tube algebra into the 4,725-state
+patch with J^dagger J = Dim(C) I on 18,225 entries, 40 inward attachment
+matrices with 189,000 inverse-action checks, 40 off-endpoint spectator
+commutators on a 182,250-state three-face extension) and completed the Z7 + 7
+categorical anyon data (70 crossing families, 70 twists, 4,900 closures, the
+49-dimensional register word algebra), but the spatial endpoint characters,
+framed twists and spatial closures were not reached on any host, so the
+anyon-level spatial certificate remains open after three sessions.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

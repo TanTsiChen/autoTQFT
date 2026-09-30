@@ -1875,15 +1875,19 @@ Fourier basis and the explicit patch Hamiltonian of the rank-11 model but left
 the spatial ribbon certificates unreached. Session 92 (line 2) built the
 register-5 and register-7 string-nets of Z5 + 5 and Z7 + 7 with exact local
 certificates, categorical ribbons and exhaustive floor certificates (floors 5
-and 7). Next in line 2 (session 94): the spatial tailed ribbons on the six-label
-register-5 model (all 40 anyons on a patch: off-endpoint commutators, spatial
-characters, framed hexagon twists, spatial closures), then the Z7 + 7 crossing
-matrices and the transfer of the tail method to the K host, never the lattice ED
-verifier; each recorded before launch. Ending condition: a survivor whose
-novelty passes the operator's literature check and whose reach is measured on at
-least one verified category, or the user's redirection. A deck that returns only
-known or reducing cards is evidence about the closure K, not a reason to redraw
-the same cards.
+and 7). Session 94 (line 2) built the inward-tail attachments and spectator
+commutators on the register-5 host and the full categorical anyon data of the
+register-7 host, leaving the spatial endpoint characters, framed twists and
+closures unreached. Next in line 2 (session 96): one dedicated session on the
+spatial certificate of the register-5 host along the proposer's plan (endpoint
+binding on the 1,350-state rho/rho block, framed hexagon twists, spatial Hopf
+closures), then the transfer to the K host; if it does not close, the spatial
+certificate is beyond the per-session budget and the user decides whether to
+continue it; never the lattice ED verifier; each recorded before launch. Ending
+condition: a survivor whose novelty passes the operator's literature check and
+whose reach is measured on at least one verified category, or the user's
+redirection. A deck that returns only known or reducing cards is evidence about
+the closure K, not a reason to redraw the same cards.
 
 ### P1-R — physical repository focus and usability
 

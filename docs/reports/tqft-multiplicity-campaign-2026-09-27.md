@@ -4794,6 +4794,52 @@ remaining Ng-Rowell-Wen rank-8 datum), and gives the semilinear descent a
 bounded last attempt. Durable ledger: `field-limit-final-ledger` v1, report
 v0001/0001.
 
+## Session 94 (2026-10-01): inward tails on the register-5 host, the register-7 crossings, and the spatial certificate still open
+
+Run `tqft-mult-94-20261001-003659`: 12 executions over 12 slots, exit 0,
+no failed executions, largest execution 248 s, peak 1.03 GB; exact
+arithmetic only. Frozen predictions P1-P4 are in the brief.
+
+- **P1 unresolved, with the tail construction now explicit.** On the
+  six-label register-5 string-net of Z5 + 5 the cup/F embedding J of the
+  135-dimensional tube algebra into the 4,725-dimensional patch space
+  (4,150 nonzeros) satisfies J^dagger J = Dim(C) I on all 18,225 entries;
+  an orientation defect (a tail left outside) was repaired by applying the
+  sector half-braiding rather than permuting labels; 40 attachment
+  matrices and 40 rank-one preparation candidates of size 4,725 x 4,725
+  pass 80 sparse inverse identities and 189,000 inverse-action entry
+  positions; 40 factored off-endpoint spectator commutators pass on a
+  182,250-state three-face extension whose 36 plaquette blocks were
+  recomputed from F (3,350 projector/adjoint, 270 zero-block and 1,476
+  cup/factorization checks), and vertex compatibility passes 80
+  nonendpoint support checks. NOT REACHED: spatial endpoint characters (0
+  of 40) and framed hexagon twists (0 of 40); no sector is proved
+  unreachable. The proposer corrects the brief: session 79 supplied
+  register-aware tensors and graphical identities, not multiplied tailed
+  patch ribbons.
+- **P2, P3 unresolved.** Spatial closures 0 of 1,600 (all 1,600
+  categorical closures replayed; they are not spatial Hopf links); the
+  Mat_5 word algebra (dimension 25, each of seven generators alone 5,
+  pointed scalars zeta_5^(-g^2)) is a tube-crossing statement, not an
+  invariant spatial junction realization.
+- **P4 partial.** Z7 + 7 at categorical scope: 70 crossing families (1,344
+  nonempty blocks of size 1 to 9; 10,290 inverse-entry checks), 70 of 70
+  twists, all 4,900 categorical closures (1,672 pairs directly, 3,228 by
+  the checked pointed-centralizer product identity), and the Mat_7
+  register certificate (dimension 49, words of length at most 2, each of
+  nine generators alone 7; determinant 399 modulo 617 with 2,401
+  inverse-entry checks). Register-7 spatial ribbons and the K host's 11
+  neutral spatial certificates NOT REACHED.
+
+Operator's reading: three sessions (88, 90, 94) have built every ingredient
+of the spatial ribbon certificate on two hosts without closing it; the
+proposer's remaining plan is concrete (bind the endpoint diagrams on the
+1,350-state rho/rho block, then framing and closures; 6-10 checkpoints).
+Session 96 gives that plan one dedicated session; if it does not close, the
+spatial certificate is beyond the per-session budget and the user should
+decide whether to keep spending on it. Durable ledger: `spatial-tail-ledger`
+v1, report v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

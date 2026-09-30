@@ -677,6 +677,18 @@ a different phase from the rank-304 near-group bulk: unlike n = 9, the
 multiplicity-16 phase is genuinely coupled, consistent with a Z2 x Z2 gauging
 of the rank-40 layer; the core string-net's all-boundary certificates and the
 coupled 32-label model's two-face identities passed (gap 1).
+Session 81 (line 1) completed the centre of Z(Z12 + 12) from the PROVED F by
+projecting onto current-charge sectors before multiplying (rank 180, T-order
+192, Verlinde maximum 2, field Q(zeta_192), all modular identities and the
+Mueger split Z = C(Z3, q) x F verified on S), condensed the constructed boson
+1 + a_6 to C(Z2, i) x K, and derived K exactly: rank 11, dimension 96 (7 + 4
+sqrt 3), T-order 48, central charge 5 (reverse 3), Verlinde maximum 3; the
+operator's offline comparison with Ng-Rowell-Wen's printed S and T shows K
+equals their potential datum 11^(48,634)_(3,1337) under the Galois map zeta_48
+-> zeta_48^11 and a relabelling (all 121 S entries and eleven twists), a datum
+they list as not definitively constructed; K's own algebra multiplication is
+not yet constructed and the identification is a modular-data match, not a
+braided equivalence.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

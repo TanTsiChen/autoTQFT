@@ -4018,6 +4018,73 @@ Z4 x Z4 + 16 near-group (Evans-Gannon Table 2; Yu-Zhang arXiv:2412.20763).
 Durable ledgers: `sixteen-local-ledger` v1 (full S and T, local formulas) and
 `sixteen-final-bound-evidence` v1, reports v0001/0001.
 
+## Session 81 (2026-09-30): the rank-11 datum from a PROVED F, and the charge-first centre of Z(Z12 + 12)
+
+Run `tqft-mult-81-20260930-181956`: 14 executions over 14 slots, exit 0,
+largest execution 243 s (`cyclic-visible-transfer` v1), peak 1.99 GB, every
+report under 32 KB, no execution near the guard. No candidate or receipt was
+emitted; every PASSED below is an exact research replay on session 77's
+PROVED F (`verification/0001` of session 77).
+
+- **The method that unblocked n = 12.** Where session 77's monolithic tube
+  algebra, small-corner and Fourier-sector routes all stopped at the guards,
+  session 81 projected onto current-charge sectors BEFORE multiplying: the
+  rho corner splits into twelve 14-dimensional commutative Fourier algebras
+  (current propagation q -> q - 2g, two parity orbits of six sectors),
+  the seven visible neutral primitives and a 7-dimensional residual were
+  resolved by immediate coefficient projection, and all 90 d-type primitives
+  followed as exact rank-one projector recipes (dimension d = 6 + 4 sqrt 3)
+  in 43 s. Centre: rank 180, T-order 192, Verlinde maximum 2, S and T in
+  Q(zeta_192) (degree 64); unitarity, S^2 = C, (ST)^3 = S^2, both Gauss sums
+  and the near-group vacuum's S-invariance PASSED. Mueger split verified on
+  S: Z = P x F with P = C(Z3, omega^(x^2)), F of rank 60, dimension
+  768 (7 + 4 sqrt 3), central charge 6. P1 met.
+- **The condensation, exactly.** Session 77's constructed algebra 1 + a_6
+  (multiplication, associativity, braided commutativity, separability) gives
+  a rank-22 local datum passing the explicit 60 x 22 branching intertwiners
+  and the modular identities (dimension 192 (7 + 4 sqrt 3), central charge
+  6, Verlinde maximum 3); its semion is the image of a_3 (twist i), and the
+  semion's S-centralizer recovers K: rank 11, dimension
+  96 (7 + 4 sqrt 3) = 672 + 384 sqrt 3, T-order and Frobenius-Schur exponent
+  48, central charge 5 mod 8 (reverse 3), Verlinde maximum 3, S in Q(zeta_24)
+  with eight distinct labelled Galois conjugates; twists (dimension: spin)
+  1: 0; 7 + 4 sqrt 3: 0; 8 + 4 sqrt 3: 5/12, 2/3; 4 + 2 sqrt 3: 3/4, 3/4;
+  3 + 2 sqrt 3: 0, 0; 6 + 4 sqrt 3: 1/4, 9/16, 1/16. The two d/2 bosons are
+  the halves of the unique fixed d-primitive P_(rotation = 1) - p_b0 - p_b6.
+  P2 met. K's unique nontrivial potential algebra object 1 + (7 + 4 sqrt 3)
+  has the pointed branching candidate Z2 x Z3 of dimension 6 with
+  q(a, b) = (-i)^(a^2) omega^(-b^2); its multiplication was not constructed,
+  so P3 stays unresolved as an algebra.
+- **P4, resolved by the operator offline (2026-09-30, after the run).**
+  Ng-Rowell-Wen print the complete S and T of 11^(48,634)_(3,1337) (their
+  Section E, entry 12; text extracted from the arXiv PDF, the parsed S
+  verified unitary with residual 0). Their T is
+  (0, 0, 0, 1/4, 1/4, 3/4, 3/16, 11/16, 0, 1/3, 7/12). Session 81's exact K
+  (its S, T and dimensions from the retained `cyclic-k-ribbon` checkpoint)
+  equals NRW's datum under the Galois automorphism zeta_48 -> zeta_48^11
+  (equivalently ^35, or ^13 and ^37 combined with complex conjugation) and a
+  dimension-preserving relabelling: all 121 S entries and all eleven twists
+  agree (numeric comparison with 10^-3 rounding keys on exact-derived data,
+  an operator diagnostic, not a pipeline certificate). NRW list this datum
+  under "potential modular data whose realizations are unknown or not
+  definitively constructed" (their Table VIII) and describe the route as
+  "a candidate realization"; the campaign has now derived it from a verified
+  F through Z(Z12 + 12) = C(Z3, q) x F, [F^Z2]_0 = C(Z2, i) x K, with the
+  semion's origin (a_3 in the pointed Z4 of F) exact. What remains for a
+  theorem-level claim: an exact symbolic replay of the comparison, K's own
+  algebra multiplication (P3), and owner-level receipts; identity is a
+  modular-data match up to Galois, not a constructed braided equivalence.
+- **Two n = 12 routes.** The cyclic double gives Sem x K by one boson; the
+  non-cyclic Z((Z2 x Z6) + 12) gives SU(3)_9/Z3 x Z3 by the Klein-four
+  Tannakian condensation (session 73). They are distinct condensation trees
+  of two distinct multiplicity-12 doubles.
+
+Proposer's next tests: construct K's multiplication by relative-centre
+descent (2-4 executions); then Z5 + 5 (tube 135 against 744 here; 5n^2 + 2n
+corrected), Z7 + 7 (259), Z8 + 8 (336) toward NRW's other near-group
+candidates. Durable ledger: `cyclic-final-evidence-ledger` v1, report
+v0001/0001 (checkpoint lineage across seven methods).
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

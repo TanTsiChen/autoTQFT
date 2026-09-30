@@ -1805,37 +1805,43 @@ PROVED the cyclic Z12 + 12 (chart 12, degree-32 field), derived the 90 visible
 centre primitives and the exact pointed sector, and found that the Z2-boson
 quotient of F is a semion times a category K of dimension 96 (7 + 4 sqrt 3),
 which is exactly the factorization and dimension Ng-Rowell-Wen state for their
-rank-11 candidate; the 90 d-type primitives and K's rank were not reached. Next
-in line 1 (session 81): finish the neutral residual with a sparse compiled
-action, complete the 180 primitives, S and T, split the semion and measure K's
-rank, twists, T-order and central charge against the published rank-11
-invariants (T-order 48, c = 3, the dimension histogram), all from the PROVED F.
-Line 2 (session 74) delivered the decoupled twisted stack at n = 9 (a rank-6
-twisted-Haagerup string-net times a twisted Z3 gauge layer, no register), a
-scoped non-weak-integrality no-go for free-mode models, and honest
-coordinate-change verdicts at n = 4 and n = 8; session 76 (line 2) delivered the
-exceptional layer exactly (the twisted-Haagerup core's rank-12 modular data,
-provably different from the untwisted double; full commuting-projector
-certificates of the six-label-plus-qutrit stack; the Morita wall's local data).
-Session 78 (line 2) certified the ribbon operators of the six-label-plus-qutrit
-model, nine of 108 wall characters, and the untwisted twin (Haagerup string-net
-times Z3 toric code, exceptional layers provably distinct). Session 79 (line 2)
-built the exact models of the three register-essential phases (Z(Z2 + 2), Z(Z3 +
-3), the SU(3)_6/Z3 double: floors 2, 3, 2, every certificate exact, the register
-an irreducible junction) and stated the reduction criterion with its proved and
-conjectured directions. Session 80 (line 2) found the n = 16 partner to be a
-split Z2 x Z2 crossed product of a PROVED rank-8 generalized-Haagerup core (d =
-2 + sqrt 5) whose centre has rank 40, refuting the decoupled-stack prediction:
-the multiplicity-16 phase is genuinely coupled (stack centre 640 against 304).
-Next in line 2 (session 82): the gauging picture on the lattice, the Z2 x Z2
-action on the 40 anyons, the 304 = 88 + 3 x 72 sector count, and the exact
-identification of the 32-label crossed-product string-net with the minimally
-coupled eight-label core plus gauge qubits under a Gauss law, never the lattice
-ED verifier; each recorded before launch. Ending condition: a survivor whose
-novelty passes the operator's literature check and whose reach is measured on at
-least one verified category, or the user's redirection. A deck that returns only
-known or reducing cards is evidence about the closure K, not a reason to redraw
-the same cards.
+rank-11 candidate; the 90 d-type primitives and K's rank were not reached.
+Session 81 (line 1) completed the rank-180 centre of Z(Z12 + 12) by charge-first
+projection and derived the rank-11 category K exactly; the operator's offline
+comparison shows K's complete S and T equal Ng-Rowell-Wen's potential datum
+11^(48,634)_(3,1337) up to Galois conjugation, a datum they list as not
+definitively constructed, so the near-group-double machine has realized one
+entry of their unknown list from a PROVED F (modular-data match; K's algebra and
+a braided equivalence remain). Next in line 1 (session 83): the twin of the
+Haagerup double, the second (Z3 x Z3) + 9 near-group of Evans-Gannon's Table 2
+solved and PROVED, its centre by charge projection, and the rank-12 layer
+compared with NRW's candidate 12^(39,406)_(4,1276) (T-order 39, c = 4),
+predictions frozen before launch. Line 2 (session 74) delivered the decoupled
+twisted stack at n = 9 (a rank-6 twisted-Haagerup string-net times a twisted Z3
+gauge layer, no register), a scoped non-weak-integrality no-go for free-mode
+models, and honest coordinate-change verdicts at n = 4 and n = 8; session 76
+(line 2) delivered the exceptional layer exactly (the twisted-Haagerup core's
+rank-12 modular data, provably different from the untwisted double; full
+commuting-projector certificates of the six-label-plus-qutrit stack; the Morita
+wall's local data). Session 78 (line 2) certified the ribbon operators of the
+six-label-plus-qutrit model, nine of 108 wall characters, and the untwisted twin
+(Haagerup string-net times Z3 toric code, exceptional layers provably distinct).
+Session 79 (line 2) built the exact models of the three register-essential
+phases (Z(Z2 + 2), Z(Z3 + 3), the SU(3)_6/Z3 double: floors 2, 3, 2, every
+certificate exact, the register an irreducible junction) and stated the
+reduction criterion with its proved and conjectured directions. Session 80 (line
+2) found the n = 16 partner to be a split Z2 x Z2 crossed product of a PROVED
+rank-8 generalized-Haagerup core (d = 2 + sqrt 5) whose centre has rank 40,
+refuting the decoupled-stack prediction: the multiplicity-16 phase is genuinely
+coupled (stack centre 640 against 304). Next in line 2 (session 82): the gauging
+picture on the lattice, the Z2 x Z2 action on the 40 anyons, the 304 = 88 + 3 x
+72 sector count, and the exact identification of the 32-label crossed-product
+string-net with the minimally coupled eight-label core plus gauge qubits under a
+Gauss law, never the lattice ED verifier; each recorded before launch. Ending
+condition: a survivor whose novelty passes the operator's literature check and
+whose reach is measured on at least one verified category, or the user's
+redirection. A deck that returns only known or reducing cards is evidence about
+the closure K, not a reason to redraw the same cards.
 
 ### P1-R — physical repository focus and usability
 

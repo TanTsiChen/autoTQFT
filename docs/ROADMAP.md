@@ -1857,15 +1857,18 @@ and its Gauss sector unitarily the string-net). Session 86 (line 2) filled the n
 = 12 row (an eight-label register-3 core PROVED, a sign-coupled Z2 extension
 replaying all 66,287 F, the register-3 gauged model with exact local
 certificates, the core's rank-66 centre of T-order 24 distinct from the cyclic
-core's). Next in line 2 (session 88): the anyons of the minimal model containing
-the rank-11 datum, the 66 ribbon operators of the eight-label register-3
-string-net of the cyclic core with the register's role in the K ribbons, the
-two-ribbon closures against S, and the cyclic dual's gauged model beside the
-folded one, never the lattice ED verifier; each recorded before launch. Ending
-condition: a survivor whose novelty passes the operator's literature check and
-whose reach is measured on at least one verified category, or the user's
-redirection. A deck that returns only known or reducing cards is evidence about
-the closure K, not a reason to redraw the same cards.
+core's). Session 88 (line 2) certified the 66 anyons of the minimal rank-11
+model at tube level (ribbon tensors, endpoint characters, twists, all closure
+entries of S, the register's full matrix word algebra) and the cyclic dual's
+register-3 gauged model. Next in line 2 (session 90): the tailed two-hexagon
+ribbons of the K model (explicit patch matrices for all 66 anyons with nonvacuum
+endpoint support, patch commutators, hexagon twist checks, spatial two-ribbon
+closures) and the anyon table of the minimal K model, never the lattice ED
+verifier; each recorded before launch. Ending condition: a survivor whose
+novelty passes the operator's literature check and whose reach is measured on at
+least one verified category, or the user's redirection. A deck that returns only
+known or reducing cards is evidence about the closure K, not a reason to redraw
+the same cards.
 
 ### P1-R — physical repository focus and usability
 

@@ -760,6 +760,17 @@ parent whose centre is an anti-semion times a rank-18 factor with sqrt 6; n =
 9, 12, 12, 16 as recorded) refutes a uniform low-rank law, leaving the
 conditional principle: build the small parent, split its non-degenerate pointed
 sector, keep the centralizer.
+Session 88 (line 2) certified the anyons of the minimal rank-11 model at tube
+level: all 66 ribbon tensors of the eight-label register-3 string-net of the
+cyclic core (528 crossing matrices) pass 1,088 pull-through equations, 66 of 66
+endpoint characters and twists, and all 4,356 two-ribbon closure entries of S
+as the pointed-times-K product; words in two K crossing corners generate the
+full 9-dimensional algebra on every register junction (so the essential
+register is a noncommutative junction for the K anyons, not an autonomous
+qutrit gate); the cyclic dual's register-3 gauged model passes the same
+certificates as the folded one with the same sign coupling (-, -, +), the two
+models differing in field, core-centre T-order and exceptional factor; the
+tailed two-hexagon ribbon matrices and hexagon twist checks were not reached.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

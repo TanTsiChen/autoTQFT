@@ -4483,6 +4483,56 @@ odd-cyclic splitting Z(Z_n + n) = C(Z_n, q) x E_(n+3), and K's algebra
 multiplication. Durable ledger: `small-parent-final-ledger` v1, report
 v0001/0001.
 
+## Session 88 (2026-09-30): the anyons of the rank-11 model at tube level, and the two n = 12 gauged models
+
+Run `tqft-mult-88-20260930-221124`: 12 executions over 12 slots, exit 0,
+no failed executions, largest execution 246 s (`k-ribbon-modules` v1), peak
+3.11 GB; exact arithmetic only. Frozen predictions P1-P4 are in the brief.
+
+- **P1 partial.** From session 85's PROVED core (verification/0004) the
+  run rebuilt the 8,087-coordinate F, the 384-dimensional tube algebra and
+  the eleven neutral primitives, and constructed the 66 ribbon tensors (528
+  crossing matrices, 1 x 1 to 20 x 20). PASSED: 1,088 local pull-through
+  equations over 481,536 entry positions and 1,300 K crossing-support
+  checks (the graphical form of off-endpoint commutation); at tube level
+  66 of 66 endpoint characters (1,584 independent neutral-character
+  comparisons), 66 of 66 categorical twists, and all 66 pointed-times-K
+  products. NOT REACHED: the explicit tailed two-hexagon ribbon matrices,
+  separately multiplied patch commutators and hexagon twist checks (0 of
+  66); vacuum-corner endpoints reach only 8 of the 66 sectors, the rest
+  need nonvacuum endpoint support (tails).
+- **P2 refuted literally, confirmed as a word-algebra statement.** 176
+  exact 3 x 3 register subblocks were retained (112 nonzero and all
+  nonscalar, 64 zero by absent support). Words in two K crossing corners
+  generate the full 9-dimensional matrix algebra on all eight X X X
+  junction types (bases 1, A, B, A^2, AB, BA, B^2, A^2 B, A B^2), but the
+  two anyons of dimension 3 + 2 sqrt 3 alone generate only dimension 3 in
+  each fixed corner (their auxiliary supports differ); the 7 + 4 sqrt 3
+  anyon with a supported 3 + 2 sqrt 3 anyon gives 9. Pointed transport is
+  scalar on 48 of 48 register blocks after associator transport. The
+  register is an essential noncommutative junction for the K anyons, not
+  an autonomous qutrit gate.
+- **P3 confirmed categorically.** All 36 pointed pairs, all 121 K pairs
+  and all 4,356 product entries of S are reproduced by inverse-oriented
+  Hopf contractions, with S_((h,a),(k,b)) = zeta_48^(-8hk) S^K_ab / sqrt 6;
+  a spatial patch embedding NOT REACHED.
+- **P4 partial.** The cyclic dual (verification/0003) has the Z2 grading
+  and the section p_1 swapping the X's; all 66,287 F coordinates replay
+  with zero failures; the register-3 gauged Hamiltonian passes the same
+  certificates as session 86's folded one (A^2 = A, M^2 = M, B = AM,
+  Hermiticity, [A, M] = 0, symbolic all-boundary commutation, one-face
+  dimension 16 with ranks 8, 2, 1, two-face dimension 576 with ranks 16,
+  16, 1, local gap 1, matching-Gauss-sector transport). The predicted sign
+  distinction fails: both models have J_XXX = -I_3, scalar lambda,
+  gamma = omega = 1 and the sign pattern (-, -, +); they differ in the
+  field (degree 32 against 8), the core centre's T-order (48 against 24)
+  and the exceptional factor (K of rank 11 against the rank-22 remainder).
+
+Operator's reading: the anyon content of the minimal K model is certified at
+tube level and the register's role is now exact; the missing piece is the
+spatial one (tailed ribbons on a two-hexagon patch), which is session 90's
+unit. Durable ledger: `k-anyon-final-ledger` v1, report v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

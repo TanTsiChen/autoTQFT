@@ -1,5 +1,32 @@
 # Full-chain P0 receiving and publication, 2026-09-30
 
+## Combined repair qualification
+
+The receiving merge `b7fea202` includes the repaired #104 head `3e3504d1`
+and the #106 recovery implementation `c60edb18`. It preserves #104's 3,874
+canonical ledger events as an exact prefix and replays the five #106 events
+with the official writer, retaining their contents. The original merge attempt
+correctly hit the append-only guard when it used the later branch as first
+parent; receiving from the earlier publication preserves that rule without a
+hook bypass or history rewrite.
+
+All **194 combined Python tests** pass, followed by one additional committed
+whole-episode regression (**195 distinct tests**). That regression exercises
+an accepted numerical pause followed by a failed launcher, resumed small ED,
+completed independent comparison, an interrupted lattice response, and recovery
+to a complete episode without changing or repeating its numerical/comparison
+evidence. All **55 host composition controls**, the existing native lattice
+session recovery control (**56 host tests total**), and TypeScript compilation
+pass. The three exact-category host controls use the qualified joint runtime;
+the other 52 use the numerical runtime. These are focused actual pipeline
+tests, not an autonomous scientific campaign or release qualification.
+
+Publish #104 first and then #106 through their exact clean-head ordinary gates.
+Independent review of each repaired head precedes their respective merge; #106
+continues to depend on #104. The exact publication heads and gate outcomes are
+recorded on the PRs. No additional long scientific E2E is needed for these
+storage/execution changes. The numerical benchmark campaign remains independent.
+
 ## Checkpoint recovery review repair
 
 Independent PR #106 reviews reproduced interruption after writing a proposal or

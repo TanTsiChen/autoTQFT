@@ -700,6 +700,17 @@ compositors, group coherence, 2,048 unitary transports) pass on all 77,627
 retained F coordinates with the unavoidable F(p_6, p_6, p_6) = -1 carried by
 the coupling; the full-F replay of the corrected gauged plaquette and the
 d-defect modules of the three flux sectors were not reached.
+Session 83 (line 1) found no second Z3 x Z3 + 9 near-group (every
+complementary chart, split or anisotropic, is obstructed exactly), which the
+operator's literature check explains: Evans-Gannon's Proposition 6 and Izumi's
+Example 12.13 state that the Z3 x Z3 near-group is unique, so the route
+Ng-Rowell-Wen suggest for their candidate 12^(39,406)_(4,1276) has no second
+near-group behind it and that datum's realization stays open (a c = 4 rank-12
+factor would need a c = 4 anisotropic pointed partner, not a twisted double);
+the first near-group was freshly PROVED (verification/0001) and its rank-108
+centre computed in seconds by charge projection (Q(zeta_39), Verlinde maximum
+2, the rank-12 factor exactly the untwisted Haagerup double
+12^(39,560)_(0,1276)).
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

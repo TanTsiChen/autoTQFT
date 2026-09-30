@@ -4147,6 +4147,69 @@ Durable reports: `gauging-centre-action` v1 and `gauging-sectors-and-coupling`
 v2, reports v0001/0001 and v0002/0001. Next named: the full F replay of the
 corrected gauged plaquette (2-3 stages) and the d-defect modules.
 
+## Session 83 (2026-09-30): no second Z3 x Z3 near-group, and the Haagerup double in seconds
+
+Run `tqft-mult-83-20260930-192639`: 12 executions over 14 slots, exit 0,
+largest execution 278 s (`nine-charge-algebra` v2, whose report the privacy
+filter rejected for an embedded local path; redone in 7 s), peak 3.72 GB.
+Frozen predictions P1-P4 are in the brief; the brief's premise that
+Evans-Gannon's Table 2 lists two Z3 x Z3 + 9 near-groups was the operator's
+error, taken from Ng-Rowell-Wen's Appendix A item 7 rather than from
+Evans-Gannon.
+
+- **Source charts (P1 unresolved, and now explained).** In session 49's
+  convention the proved chart is B = diag(1, 2), c = 1, with the unique even
+  refinement a(g) = omega^(g^T B g); its four sources form one explicitly
+  checked automorphism orbit (stabilizer order 4). The complementary split
+  phases c = omega, omega^2 give the unit ideal; the anisotropic form
+  B = diag(1, 1) gives the unit ideal already in the Fourier-autocorrelation
+  subsystem for c = zeta_6^(+-1) and a nonzero constant norm residual
+  4 - 4 sqrt 13/3 for c = -1 (the zero-variable solver defect of session 49
+  repaired). No second candidate or receipt exists. Operator's adjudication
+  (text extracted from arXiv:1208.1500 and arXiv:1512.04288 on 2026-09-30):
+  Evans-Gannon's Proposition 6 states "There is 1 solution each for
+  G = Z2 x Z2 and G = Z3 x Z3", Table 2 has a single Z3 x Z3 row (c = 1,
+  m = -1, signs (1, 2)), and Izumi's Example 12.13 says "there is a unique
+  C* near-group category for G = Z3 x Z3", whose two Lagrangians H1 and H2
+  give Grossman-Snyder's two Morita-equivalent Haagerup-rules categories
+  (the same centre Z(H)). So the near-group route that Ng-Rowell-Wen suggest
+  for their candidate 12^(39,406)_(4,1276) has no second near-group behind
+  it; session 83's chart obstruction is the computational counterpart, and
+  the datum's realization stays open.
+- **The anomaly obstruction (P2 refuted jointly with P3; P4 refuted as a
+  Drinfeld-centre realization).** Drinfeld centres and twisted group doubles
+  have normalized Gauss sum +1 (central charge 0 mod 8), so a rank-12 factor
+  with central charge 4 cannot sit beside D^omega(Z3) inside any centre; the
+  NRW twin (normalized Gauss sum -1) would need a c = 4 pointed partner such
+  as the anisotropic order-9 metric (twists mod 3: 0, 1, 1, 1, 2, 2, 1, 2, 2)
+  and is not itself a Drinfeld centre. No fourth Haagerup-rules Morita class
+  is established or excluded.
+- **The control, freshly PROVED and its centre in seconds.** The first
+  near-group rebuilt from session 49's route: rank 10, N_max 9, 11,693 F
+  (31 distinct values), field Q(sqrt 13, sqrt(6 + 6 sqrt 13), sqrt(-3),
+  sqrt((9 + 3 sqrt 13)/2)) of degree 16, PROVED `verification/0001`
+  (709,543-byte subject). Charge projection adapted to F_3^2 reduces the
+  rho corner (99) to nine 11-dimensional commutative algebras (891 current
+  centrality checks); theta 189, tube 423, centre 108 with inventory
+  9 a + 9 b + 36 c + 54 d; complete S and T in Q(zeta_39): symmetry,
+  unitarity, S^2 = I, (ST)^3 = I, Gauss sums, vacuum S-invariance, Verlinde
+  maximum 2 (1,728 entries: 447 zeros, 1,241 ones, 40 twos). Pointed sector:
+  hyperbolic Z3 x Z3 with trivial radical, Gauss sum +1, untwisted D(Z3),
+  matching session 51's folded metric under (x, y) -> (x + y, x - y). The
+  rank-12 centralizer: dimensions 1, 1 + delta, four of 2 + delta, six of
+  delta with delta = (9 + 3 sqrt 13)/2; T = diag zeta_39^(0, 0, 13, 26, 0, 0,
+  33, 24, 21, 18, 15, 6), T-order and FS exponent 39, central charge 0: the
+  untwisted Haagerup double, non-residue twists 2, 5, 6, 7, 8, 11 on the six
+  delta objects, exactly Ng-Rowell-Wen's realized 12^(39,560)_(0,1276); its
+  closed-form S (A = (13 - 3 sqrt 13)/78, B = (13 + 3 sqrt 13)/78,
+  D = 1/sqrt 13, C_k = (zeta_13^k + zeta_13^-k)/sqrt 13) is retained.
+
+Proposer's next tests: reconcile the source conventions (1-2 audits), then
+Z5 + 5 (tube 135, centre rank 40) and Z7 + 7 (259). Operator's next line-1
+unit instead: the rank-8 de-equivariantized parent of the rank-11 datum at
+n = 12 (session 85). Durable ledger: `twin-evidence-ledger` v1, report
+v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

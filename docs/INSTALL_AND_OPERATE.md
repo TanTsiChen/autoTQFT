@@ -1652,8 +1652,13 @@ failure, consumes a slot; the default validation budget is one per slot.
 Select inputs without copying databases or opening the host filesystem:
 
 - `--retained-roots a:b` (or `AUTOTQFT_RETAINED_ROOTS`) selects parent
-  directories of retained results/proofs. In free exploration, use the served
-  `list_retained` tool to obtain the selected result/receipt IDs.
+  directories of retained results/proofs. Use
+  `autotqft_method_development_list_retained` to obtain the selected
+  result/receipt IDs in method-only or free-exploration sessions. Stacking and
+  gauging expose the same shared listing. Optional `include_structure=true`
+  adds exact fusion and applicable braiding diagnostics; full data reach the
+  method through `input_files`, not the catalogue response. Unreadable inputs
+  remain explicit nonresults, not absent categories.
 - `--method-roots a:b` (or `AUTOTQFT_METHOD_ROOTS`) selects earlier run roots
   for source/report inspection, selected report inputs, derivation or unchanged reuse. It is not a
   required memory system or a qualification of the methods.

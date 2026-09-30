@@ -18,6 +18,12 @@ qualification are separate claims; never self-approve them.
    current formats, exact F/R orientation, arithmetic and execution bounds.
    Read the matrix conventions for multiplicity data; scalar pentagon and
    hexagon formulas are not matrix formulas.
+   For retained parents, call `autotqft_method_development_list_retained` to
+   obtain the authorized result/receipt IDs; no stacking session is needed.
+   Optional `include_structure=true` adds exact fusion and applicable braiding
+   diagnostics, not full F/R or physical qualification. Use `input_files` below
+   to supply the selected complete data to a method. Unreadable inputs are
+   reported separately; an empty readable list is not a nonexistence result.
 2. Call `autotqft_method_development_propose_method` with a local `name`,
    `statement`, `rationale` and exactly one of `python_source` or
    launch-authorized `julia_source`. Declare the mathematical subject,

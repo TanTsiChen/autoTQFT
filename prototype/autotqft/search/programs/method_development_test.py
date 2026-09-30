@@ -1367,13 +1367,16 @@ def construct(p):
     if p.get('corrupt'): spec['F'][next(iter(spec['F']))] = {'rat':[2,1]}
     return spec
 '''
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {'AUTOTQFT_RETAINED_ROOTS':''}):
             root = Path(tmp)/'producer'
             worker = WORKER.Worker(root, PROGRAM)
             _propose(worker, SOURCE_OK, name='parent', statement=statement)
             _, proofs = _run_and_validate(worker, 'parent', [{'n':8,'k':0}])
-            parent_id = proofs[0]['retained_root_reference']
             self.assertTrue(proofs[0]['verification_proved'], proofs)
+            listing = _call(worker, 'list_retained', {})
+            parent_id = next(row['result_id'] for row in listing['retained']
+                             if not row['complete_proof_only'])
+            self.assertEqual(parent_id, proofs[0]['retained_root_reference'])
             parent_root = root/proofs[0]['retained_root']
             originals = {p.name:p.read_bytes() for p in parent_root.iterdir()}
             self.assertGreater(len(originals['SPEC.json']), VERBS.MAX_INPUT_BYTES)
@@ -1409,6 +1412,8 @@ def construct(p):
             with patch.dict(os.environ, {'AUTOTQFT_METHOD_ROOTS':str(root),
                                         'AUTOTQFT_RETAINED_ROOTS':str(root/'validations')}):
                 consumer = WORKER.Worker(Path(tmp)/'consumer', PROGRAM)
+                parents = _call(consumer, 'list_retained', {})['retained']
+                self.assertIn(parent_id, [row['result_id'] for row in parents])
                 reuse = {'method_root':'producer','name':'consume-parent','version':1,
                          'slots':1,'parameters':[{}], 'input_files':{'parent.json':parent_id}}
                 copied = _call(consumer, 'apply_method', reuse)

@@ -1100,13 +1100,16 @@ lifetime.
 
 `search.programs.method_development.verbs` owns experimental versions,
 statements, inputs, attempts and feedback in the existing worker ledger.
-`run_method`/`apply_method` select authorized retained inputs or same-run
+`run_method`/`apply_method` select authorized retained inputs or current/prior
 research reports, execute through the existing confined backend, and admit
 complete output through `search.presented`. The only category execution
 profiles are complete N/F and complete N/F/R, each accepting scalar or
 multiplicity indexing. A report produces no category or verdict.
 
-The retained-input owner yields one fully checked root at a time. Inventory
+`search.programs.retained` owns the shared `list_retained` verb, served directly
+by method-development, stacking and gauging. Standalone method research can
+discover its permitted parent IDs without borrowing another program's tools.
+The same owner yields one fully checked root at a time. Inventory
 consumers project metadata before collecting it; selected construction/method
 consumers retain their actual inputs. Default scalar pair allocation keeps only
 the parent prefix needed for the requested slots, without skipping root checks

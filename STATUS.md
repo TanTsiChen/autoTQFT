@@ -790,6 +790,16 @@ checks, the 66-row anyon table, and the fixed-bulk minimality replay forcing
 rank 8 and register 3) but did not reach the spatial ribbon certificates (0 of
 66 tailed patch ribbons, characters and framed twists; 0 of 157 spatial
 closures), so the K model's anyons remain certified at tube level only.
+Session 91 (line 1) reduced Z11 + 11 to four positive source-chart orbits
+(Evans-Gannon's count; rank 12, multiplicity 11, 24,015 F coordinates over a
+degree-160 source field) but could submit no candidate because one canonical
+coefficient has minimal degree 80 against the degree-64 limit of the owner's
+exact-literal interface (an encoding obstruction, not an existence result, and
+an owner-contract decision flagged for the user), left Z13 + 13 at an exact
+octic source quotient with positive embeddings untested, corrected the
+odd-cyclic inventory formula to (n+3)/2 dimension-d simples, and left the c =
+-1 Z5 factor (a separating quadratic that does not split in the tested
+cyclotomic fields) and K's algebra multiplication unresolved.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

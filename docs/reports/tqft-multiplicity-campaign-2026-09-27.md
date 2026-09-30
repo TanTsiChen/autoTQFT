@@ -4643,6 +4643,46 @@ register-essential string-nets of Z5 + 5 and Z7 + 7), and keeps the K
 model's spatial ribbons as an optional target. Durable ledger:
 `tailed-spatial-ledger` v1, report v0001/0001.
 
+## Session 91 (2026-10-01): Z11 + 11 reduced to a positive source, blocked at the exact-literal interface
+
+Run `tqft-mult-91-20260930-233224`: 14 executions over 14 slots, exit 0,
+no failed executions, largest execution 782 s (`odd-chart-border` v1), peak
+0.30 GB; exact arithmetic only; no new owner receipt. Frozen predictions
+P1-P4 are in the brief.
+
+- **P1 unresolved, not refuted.** The bounded exact chart scan at n = 11
+  (30 labelled charts, six automorphism classes) recovered four positive
+  source-chart orbits, Evans-Gannon's count, each replaying 277 exact
+  source identities, with two other charts unit ideals; the system has
+  rank 12, N_max 11 and 24,015 admissible F coordinates (counted, not
+  materialized) over a source field that is an irreducible quartic over
+  Q(zeta_132), degree 160. One canonical Cuntz coefficient has minimal
+  degree 80, above the degree-64 limit of the owner's exact-literal
+  interface, so no candidate could be submitted in this gauge: the
+  obstruction is the encoding, not existence. At n = 13 four charts are
+  unit ideals and the remaining chart gives an exact octic quotient over
+  Q(zeta_26) (1,600 multiplication-commutation entries, 38 relations;
+  positive embeddings untested; 44,033 F coordinates).
+- **P2 not derived**, and corrected: the dimension-d simples occur (n+3)/2
+  times, not (n+1)/2 (the inventories at n = 5 and 7 already say so).
+- **P4 unresolved twice over.** The c = -1 Z5 system's tube algebra (135),
+  rho corner (35) and seven-dimensional neutral algebra (343 associativity
+  entries) are rebuilt, q(g) = zeta_5^(g^2) has trivial radical and the
+  neutral rotation has order 15, but the separating quadratic does not
+  split in Q(zeta_L)(sqrt d) for L = 30, 60, 120, 90; its exact polynomial
+  and discriminant are retained (the proposer's next step: adjoin the
+  discriminant explicitly). K's tensorator was not assembled and no
+  identity beyond the formal unit normalization was added.
+
+Operator's reading: the odd-cyclic machine's exact-representation limit is
+now the binding constraint. The degree-64 literal limit is an owner contract
+of the verifier interface; raising it is a repository decision outside this
+campaign's authority and is flagged for the user. Session 93 (line 1) tries
+the proposer-side route, a field-aware gauge descent at n = 11, with the Z13
+positive embedding, the Z5 discriminant adjunction and K's tensorator as the
+remaining targets. Durable ledger: `odd-cyclic-final-ledger` v1, report
+v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

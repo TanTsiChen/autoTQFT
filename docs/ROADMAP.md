@@ -1827,53 +1827,56 @@ low-rank law is refuted in favour of the conditional small-parent principle.
 Session 89 (line 1) PROVED all three Z5 + 5 and both Z7 + 7 systems from
 Evans-Gannon's charts and split four of their centres into pointed parts and the
 exceptional factors E_8 and E_10, which match Ng-Rowell-Wen's condensation
-realizations by dimension, central charge, T-order and twists. Next in line 1
-(session 91): Z11 + 11 and, if slots allow, Z13 + 13, whose exceptional factors
-of rank 14 and 16 lie outside the classified range, the c = -1 Z5 centre's
-completion, and K's trivalent tube tensorator, predictions frozen before launch.
-Line 2 (session 74) delivered the decoupled twisted stack at n = 9 (a rank-6
-twisted-Haagerup string-net times a twisted Z3 gauge layer, no register), a
-scoped non-weak-integrality no-go for free-mode models, and honest
-coordinate-change verdicts at n = 4 and n = 8; session 76 (line 2) delivered the
-exceptional layer exactly (the twisted-Haagerup core's rank-12 modular data,
-provably different from the untwisted double; full commuting-projector
-certificates of the six-label-plus-qutrit stack; the Morita wall's local data).
-Session 78 (line 2) certified the ribbon operators of the six-label-plus-qutrit
-model, nine of 108 wall characters, and the untwisted twin (Haagerup string-net
-times Z3 toric code, exceptional layers provably distinct). Session 79 (line 2)
-built the exact models of the three register-essential phases (Z(Z2 + 2), Z(Z3 +
-3), the SU(3)_6/Z3 double: floors 2, 3, 2, every certificate exact, the register
-an irreducible junction) and stated the reduction criterion with its proved and
-conjectured directions. Session 80 (line 2) found the n = 16 partner to be a
-split Z2 x Z2 crossed product of a PROVED rank-8 generalized-Haagerup core (d =
-2 + sqrt 5) whose centre has rank 40, refuting the decoupled-stack prediction:
-the multiplicity-16 phase is genuinely coupled (stack centre 640 against 304).
-Session 82 (line 2) certified the gauging picture at n = 16 (the action on the
-40 anyons, the 304 = 88 + 3 x 72 sector count, the nonsplit-extension
-fractionalization, the corrected coupling data passing on all retained F
-coordinates while the bare permutation gauging fails). Session 84 (line 2)
-completed the gauged-SET model at n = 16 (full-F replay on all 387,167
-coordinates, the flux-sector defects and the 304 twist inventory with central
-charge 0 mod 8, the explicit commuting-projector Hamiltonian with local gap 1
-and its Gauss sector unitarily the string-net). Session 86 (line 2) filled the n
-= 12 row (an eight-label register-3 core PROVED, a sign-coupled Z2 extension
-replaying all 66,287 F, the register-3 gauged model with exact local
-certificates, the core's rank-66 centre of T-order 24 distinct from the cyclic
-core's). Session 88 (line 2) certified the 66 anyons of the minimal rank-11
-model at tube level (ribbon tensors, endpoint characters, twists, all closure
-entries of S, the register's full matrix word algebra) and the cyclic dual's
-register-3 gauged model. Session 90 (line 2) built the tails, the endpoint
-Fourier basis and the explicit patch Hamiltonian of the rank-11 model but left
-the spatial ribbon certificates unreached. Next in line 2 (session 92): the
-register-essential string-nets of the PROVED odd cyclic near-groups Z5 + 5 (6
-labels, register 5) and Z7 + 7 (8 labels, register 7) with exact plaquette,
-hexagon, gap and tube-level ribbon certificates, the floor-5 and floor-7
-essentialness certificates, and the K model's inward-tail ribbons as an optional
-target, never the lattice ED verifier; each recorded before launch. Ending
-condition: a survivor whose novelty passes the operator's literature check and
-whose reach is measured on at least one verified category, or the user's
-redirection. A deck that returns only known or reducing cards is evidence about
-the closure K, not a reason to redraw the same cards.
+realizations by dimension, central charge, T-order and twists. Session 91 (line
+1) reduced Z11 + 11 to four positive source orbits but hit the degree-64
+exact-literal limit of the verifier interface, an owner-contract decision
+flagged for the user. Next in line 1 (session 93): a field-aware gauge descent
+at n = 11 to fit the literal interface and reach a PROVED receipt, the Z13 + 13
+positive embedding, the c = -1 Z5 factor by adjoining its retained discriminant,
+and K's trivalent tube tensorator from the retained crossing data, predictions
+frozen before launch. Line 2 (session 74) delivered the decoupled twisted stack
+at n = 9 (a rank-6 twisted-Haagerup string-net times a twisted Z3 gauge layer,
+no register), a scoped non-weak-integrality no-go for free-mode models, and
+honest coordinate-change verdicts at n = 4 and n = 8; session 76 (line 2)
+delivered the exceptional layer exactly (the twisted-Haagerup core's rank-12
+modular data, provably different from the untwisted double; full
+commuting-projector certificates of the six-label-plus-qutrit stack; the Morita
+wall's local data). Session 78 (line 2) certified the ribbon operators of the
+six-label-plus-qutrit model, nine of 108 wall characters, and the untwisted twin
+(Haagerup string-net times Z3 toric code, exceptional layers provably distinct).
+Session 79 (line 2) built the exact models of the three register-essential
+phases (Z(Z2 + 2), Z(Z3 + 3), the SU(3)_6/Z3 double: floors 2, 3, 2, every
+certificate exact, the register an irreducible junction) and stated the
+reduction criterion with its proved and conjectured directions. Session 80 (line
+2) found the n = 16 partner to be a split Z2 x Z2 crossed product of a PROVED
+rank-8 generalized-Haagerup core (d = 2 + sqrt 5) whose centre has rank 40,
+refuting the decoupled-stack prediction: the multiplicity-16 phase is genuinely
+coupled (stack centre 640 against 304). Session 82 (line 2) certified the
+gauging picture at n = 16 (the action on the 40 anyons, the 304 = 88 + 3 x 72
+sector count, the nonsplit-extension fractionalization, the corrected coupling
+data passing on all retained F coordinates while the bare permutation gauging
+fails). Session 84 (line 2) completed the gauged-SET model at n = 16 (full-F
+replay on all 387,167 coordinates, the flux-sector defects and the 304 twist
+inventory with central charge 0 mod 8, the explicit commuting-projector
+Hamiltonian with local gap 1 and its Gauss sector unitarily the string-net).
+Session 86 (line 2) filled the n = 12 row (an eight-label register-3 core
+PROVED, a sign-coupled Z2 extension replaying all 66,287 F, the register-3
+gauged model with exact local certificates, the core's rank-66 centre of T-order
+24 distinct from the cyclic core's). Session 88 (line 2) certified the 66 anyons
+of the minimal rank-11 model at tube level (ribbon tensors, endpoint characters,
+twists, all closure entries of S, the register's full matrix word algebra) and
+the cyclic dual's register-3 gauged model. Session 90 (line 2) built the tails,
+the endpoint Fourier basis and the explicit patch Hamiltonian of the rank-11
+model but left the spatial ribbon certificates unreached. Next in line 2
+(session 92): the register-essential string-nets of the PROVED odd cyclic
+near-groups Z5 + 5 (6 labels, register 5) and Z7 + 7 (8 labels, register 7) with
+exact plaquette, hexagon, gap and tube-level ribbon certificates, the floor-5
+and floor-7 essentialness certificates, and the K model's inward-tail ribbons as
+an optional target, never the lattice ED verifier; each recorded before launch.
+Ending condition: a survivor whose novelty passes the operator's literature
+check and whose reach is measured on at least one verified category, or the
+user's redirection. A deck that returns only known or reducing cards is evidence
+about the closure K, not a reason to redraw the same cards.
 
 ### P1-R — physical repository focus and usability
 

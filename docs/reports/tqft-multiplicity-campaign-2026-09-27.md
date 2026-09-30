@@ -3571,6 +3571,74 @@ v0001/0001; exact checkpoints for the bulk, the six vectors and their Grams,
 the rank-9 core, the three rank-66 partials, the pointed subtree and the
 45-vector census are retained in the run.
 
+## Session 74 (2026-09-30): gauged-core exact models, and the decoupled twisted stack at n = 9
+
+Run `tqft-mult-74-20260930-144120`: 12 executions over 12 slots, exit 0,
+largest execution 217 s (`cyclic-register-nine-sizes` v4, a reused session-59
+method), peak 0.39 GB. First line-2 unit under the user's 2026-09-30
+restatement (exact models only, never the lattice ED verifier, new and
+physically simple). A first launch at 14:37 failed on the relay credential
+change and was relaunched at 14:41.
+
+- **T0, the free-mode boundary, corrected and proved in scope.** The brief's
+  field-exclusion premise was wrong at n = 4 (d = 2 + 2 sqrt 2 lies in
+  Q(sqrt 2)); the proposer replaced it by non-weak-integrality: under the
+  hypothesis that a gapped model's order is generated from pointed, Ising and
+  SO(N)_1 sectors by finite products, extensions and finite gauging (a
+  weakly integral class), none of the five near-group bulks nor Z(C_0) can
+  be realized, because their global dimensions are irrational (d^2 is not an
+  integer; Z(C_0) has dimension 96 + 64 sqrt 2). No unrestricted
+  free-parafermion no-go is claimed. Exact solvability is taken as commuting
+  Hermitian projectors with a frustration-free penalty Hamiltonian and the
+  gap identity H^2 - lambda_min H >= 0.
+- **The decoupled twisted stack at n = 9, PASSED.** On the PROVED F of the
+  rank-18 partner D9 (36,989 nonunit coordinates) a retained binary gauge
+  factorizes the category EXACTLY as C_sigma x Vec^omega(Z3): a rank-6 core
+  (Z3 plus three simples with twisted-Haagerup rules) and a pointed factor
+  with the nontrivial 3-cocycle omega(a, b, c) = zeta_3^(a floor((b + c)/3)),
+  cyclic invariant zeta_3. Tube data multiply: core theta/tube/centre
+  45/171/12, twisted gauge factor 9/9/9, stack 405/1,539/108. The hexagon
+  patch of the stack has H = (1 - B_core) x 1 + 1 x (1 - B_gauge) with
+  B^2 = B, Hermiticity, matter space 6, gauge space 3, face gap 1. So the
+  rank-108 bulk of Z9 + 9 has a model with six matter labels and one Z3
+  qutrit per edge and no register: a twisted-Haagerup string-net layer
+  decoupled from a twisted Z3 Dijkgraaf-Witten layer (Izumi's Remark 12.10
+  realized on lattice data). The local junction decomposition PASSED: the
+  mixed F-blocks give commuting Z3 actions with nine orthogonal rank-1
+  character projectors.
+- **n = 4 and n = 8: coordinate changes, not new models.** The rank-8 partner
+  is relabelled as four core labels times a Z2 gauge qubit (all mixed
+  associators retained; the gauge generator exchanges the two noninvertible
+  core labels), and the rank-12 partner as six core labels times a Z2 qubit
+  with a residual multiplicity-2 matter register. Tube/centre and
+  unit-boundary patch certificates PASSED (72/192/28 and 240/704/88, gap 1);
+  full tube commutator ranks 164, 616, 1,431 at n = 4, 8, 9. The n = 4 sizes
+  quoted in the brief were reversed: 44/88 is the near-group, 72/192 the
+  partner. n = 12 and n = 16 stacks NOT REACHED (centre targets 180, 304);
+  the two non-near-group doubles NOT REACHED.
+- **T2, the register as a gauge junction.** Literal tube-algebra
+  isomorphisms FAIL by dimension (88 vs 192 at n = 4, 423 vs 1,539 at n = 9)
+  and the theta spaces differ (44 vs 72, 189 vs 405): Morita equivalence
+  gives no on-site unitary, so the slogan holds at the level of bulk
+  equivalence and of the n = 9 junction decomposition, not as a local
+  Hilbert-space equivalence.
+- **T3, the simplest measured model.** No pointed or Ising core reaches these
+  bulks by finite gauging (T0). The smallest alphabet certified is the
+  four-edge-state string-net of C_0 (no register, no gauge variable;
+  24/48/14; nonunit-boundary patch with gap 1) for Z(C_0) = C(Z2, q) x
+  SU(3)_5^ad; no global minimality claim.
+
+Model table (edge labels / vertex register): n = 4: 5/4, 8/1, 4 x 2/1; n = 9:
+10/9, 18/1, 6 x 3/1 (decoupled); n = 8: 9/8, 12/2, 6 x 2/2; n = 16: 17/16,
+32/1 or 20/4, proposed 8 x 4/1; n = 12: 13/12, 16/3, proposed 8 x 2/3; Z(C_0):
+4/1. Adjacent-face commutation and arbitrary-boundary plaquettes NOT REACHED;
+gap 1 is a face-penalty identity, not a thermodynamic gap. The proposer's
+assessment: physically informative simplifications inside the string-net and
+gauging frameworks; no beyond-string-net Hamiltonian certified. Durable
+ledger: `exact-model-ledger` v1 and `junction-character-audit` v1, report
+v0001/0001. Next: all-boundary n = 9 plaquettes, one adjacent-face overlap
+and an explicit Morita wall to the register-9 model.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

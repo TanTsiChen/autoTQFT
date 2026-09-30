@@ -600,6 +600,19 @@ categories with Deligne-prime rank-22 remainders, and a second branch through
 the boson 1 + b_0 reaches the rank-144 relative centre; 33 of 45 necessary
 etale vectors are realized and 12 remain unresolved, among them 1 + b_3 with
 local dimension exactly 144.
+Session 74 (line 2, the first unit under the user's 2026-09-30 restatement:
+exact models only, never the lattice ED verifier) proved a scoped no-go (no
+weakly integral construction from pointed, Ising or SO(N)_1 sectors by
+products and finite gauging reaches the five near-group bulks or Z(C_0), since
+their dimensions are irrational) and certified the decoupled twisted stack at
+n = 9: the PROVED rank-18 partner factorizes exactly as a rank-6
+twisted-Haagerup core times Vec^omega(Z3) with a nontrivial 3-cocycle, tube
+data 45/171/12 times 9/9/9 = 405/1,539/108, hexagon face gap 1, so the
+rank-108 bulk has a six-label-plus-qutrit model with no register; the n = 4
+and n = 8 gauged-core models are coordinate changes on the partners (n = 8
+keeps a multiplicity-2 register), literal register-to-gauge-junction
+isomorphisms fail by dimension, and the smallest certified model of a
+non-abelian campaign phase is the four-edge-state string-net of C_0.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

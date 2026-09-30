@@ -1801,14 +1801,18 @@ condensation, three rank-66 partials with prime rank-22 remainders, and the
 rank-144 relative centre through the boson 1 + b_0. Next in line 1 (session 75):
 the non-invertible boson condensations 1 + b_h of the same bulk, local dimension
 exactly 144, predicted to be twisted or non-abelian gauge theories of order 12,
-with the etale structure checked from extracted F and R. Line 2 (session 74) is
-building the gauged-core exact models (an exact decoupled stack at n = 9: a
-rank-6 twisted-Haagerup string-net times a twisted Z3 toric code) and never uses
-the lattice ED verifier; each recorded before launch. Ending condition: a
-survivor whose novelty passes the operator's literature check and whose reach is
-measured on at least one verified category, or the user's redirection. A deck
-that returns only known or reducing cards is evidence about the closure K, not a
-reason to redraw the same cards.
+with the etale structure checked from extracted F and R. Line 2 (session 74)
+delivered the decoupled twisted stack at n = 9 (a rank-6 twisted-Haagerup
+string-net times a twisted Z3 gauge layer, no register), a scoped
+non-weak-integrality no-go for free-mode models, and honest coordinate-change
+verdicts at n = 4 and n = 8; next in line 2 (session 76): the exceptional layer
+itself (exact modular data of the rank-12 core centre), all-boundary stack
+plaquettes with adjacent-face commutation, an explicit Morita wall to the
+register-9 model, and the n = 16 stack, never the lattice ED verifier; each
+recorded before launch. Ending condition: a survivor whose novelty passes the
+operator's literature check and whose reach is measured on at least one verified
+category, or the user's redirection. A deck that returns only known or reducing
+cards is evidence about the closure K, not a reason to redraw the same cards.
 
 ### P1-R — physical repository focus and usability
 

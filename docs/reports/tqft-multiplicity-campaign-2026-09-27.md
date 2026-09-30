@@ -4347,6 +4347,73 @@ wrong. Proposer's next test: the multiplication of K's algebra
 1 + (7 + 4 sqrt 3). Durable ledger: `eight-final-ledger` v1, report
 v0001/0001.
 
+## Session 86 (2026-09-30): the n = 12 row, a register-3 gauged model of the folded phase
+
+Run `tqft-mult-86-20260930-210329`: 12 executions over 12 slots, exit 0,
+one failed execution (repaired), largest execution 275 s
+(`twelve-core-charge-primitives` v1), peak 4.09 GB; exact arithmetic only.
+Frozen predictions P1-P4 are in the brief.
+
+- **P1 confirmed.** The PROVED rank-16 partner of (Z2 x Z6) + 12 (session
+  68, verification/0002) has universal grading Z2 with neutral core C_0:
+  six invertibles forming Z6 = <g> and two simples X_0, X_1 of dimension
+  3 + 2 sqrt 3 with g^k X_a = X_(a+k mod 2) and X_a X_b = sum of the g^k
+  with k = a + b + 1 mod 2 plus 3 X_0 + 3 X_1; all eight X X X vertex types
+  carry the 3-dimensional register. The core has 8,087 F coordinates in the
+  degree-8 field Q(zeta_12, sqrt(24 + 14 sqrt 3)), replays 690,017 pentagon
+  and 8,496 unitarity entries, and is PROVED as its own category
+  (`verification/0001`).
+- **P2 confirmed in a corrected form.** The order-two section p_1 fixes the
+  core invertibles and exchanges the X's; the coupling data (160 J blocks,
+  32 gamma, 8 omega, 320 lambda blocks; gamma and omega trivial) reproduce
+  all 66,287 parent F coordinates with zero discrepancies. The register
+  tensorators are -I_3, scalar rather than mixing, and the lambda blocks are
+  scalar too, so the predicted matrix-valued coupling on the multiplicity-3
+  channels is false in this gauge: the coupling is a sign pattern (-, -, +)
+  on the three channels that no natural phase trivializes, and a Deligne
+  product is excluded already by the noncommutative parent ring (the core
+  ring is commutative). No global minimal obstruction over all core gauges
+  was established.
+- **P3 confirmed in the sector form.** H = sum_v (1 - Q_v) + sum_p [(1 - A_p)
+  + (1 - M_p)] with A = (L_00 + L_01)/2, M = sum_a d_a L_a0 / (48 + 24
+  sqrt 3), B = AM, on 8 matter labels with the register-3 junction space
+  plus one gauge qubit per edge: A^2 = A, M^2 = M, B^2 = B, B = AM,
+  Hermiticity and [A, M] = 0 PASSED; arbitrary-boundary adjacent-face
+  commutation and Gauss compatibility PASSED symbolically with every
+  register index retained; explicit one-face (dimension 16, ranks 8, 2, 1,
+  one-violation rank 8) and two-face (dimension 576, ranks 16, 16, 1,
+  one-violation rank 30) patches with local gap 1; a register-aware
+  vertex-gauge intertwiner identifies the matching Gauss sectors with
+  session 71's register-3 string-net (theta 504, tube 1,536), not the
+  unrestricted space.
+- **P4 partial, and the operator's twin prediction refuted.** All 66
+  primitives with S and T over Q(zeta_24), the modular identities and
+  287,496 Verlinde entries PASS; Gauss sums 48 + 24 sqrt 3, central charge
+  0; the Mueger split is a Z3 metric factor times a rank-22 remainder of
+  dimension 1344 + 768 sqrt 3, prime subject to the rank-2 classification
+  argument, and the twist multiset equals session 73's partial for
+  H = {a_0, a_3} after complex conjugation (the exact S relabelling NOT
+  REACHED). So the core's centre has T-order 24 while session 85's cyclic
+  core centre has T-order 48: the two n = 12 cores share a fusion ring and
+  the F count 8,087 but are different categories (fields of degree 8 and
+  32), their centres are Z3 x (rank-22 prime) and Z3 x Sem x K, and the
+  operator's prediction recorded under session 85 (rank-22 = Sem x K) is
+  refuted; session 87 (line 1) independently found the remainder's
+  nonidentity invertible to be a boson, not a semion. The Z2 action fixes
+  42 anyons and pairs 12 orbits (96 neutral lifts, hence 84 flux anyons of
+  the rank-180 bulk); the flux twists and family matching NOT REACHED.
+- **The construction ledger row.** n = 12: 8 matter labels, Z2 gauge qubit,
+  sign-coupled X exchange, register 3 (essential), exact local
+  certificates. The cyclic twin's gauged model remains untested.
+
+Operator's reading: the n = 12 row is filled and the register-essential
+gauged SET is a new kind of entry in the ledger (the register survives inside
+the matter layer, coupled only by signs). Next line-2 unit (session 88): the
+anyons of the minimal model containing the rank-11 datum, the eight-label
+register-3 string-net of the cyclic core C_rho, with the 66 ribbon operators
+and the register's role in the K ribbons. Durable ledger:
+`twelve-ribbon-ledger` v2.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

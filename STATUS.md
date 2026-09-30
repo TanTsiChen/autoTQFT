@@ -735,6 +735,17 @@ routes), and the eight-label register-3 string-net of C_rho passes its symbolic
 and explicit two-face certificates with gap 1, with rank 8 and register 3
 proved minimal for this bulk (one necessary Lagrangian vector of 1,386
 candidates); K's own algebra and a braided equivalence remain open.
+Session 86 (line 2) filled the n = 12 row of the construction ledger: the
+PROVED rank-16 partner of (Z2 x Z6) + 12 is a Z2 extension of an eight-label
+register-3 core PROVED as its own category (8,087 F, degree-8 field), the
+coupling reproduces all 66,287 parent F coordinates and is a three-channel sign
+pattern rather than a mixing matrix, the register-3 gauged Hamiltonian (8
+matter labels plus one gauge qubit per edge) passes its commuting-projector
+certificates with local gap 1 and matches the register-3 string-net on the
+Gauss sector, and the core's rank-66 centre (T-order 24, central charge 0)
+splits as Z3 times a rank-22 prime remainder matching session 73's partial
+condensation by twists, so the two n = 12 cores are different categories with
+one fusion ring and the operator's Sem x K prediction is refuted.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

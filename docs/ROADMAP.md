@@ -1849,16 +1849,19 @@ coordinates while the bare permutation gauging fails). Session 84 (line 2)
 completed the gauged-SET model at n = 16 (full-F replay on all 387,167
 coordinates, the flux-sector defects and the 304 twist inventory with central
 charge 0 mod 8, the explicit commuting-projector Hamiltonian with local gap 1
-and its Gauss sector unitarily the string-net). Next in line 2 (session 86): the
-n = 12 row of the construction ledger, the PROVED rank-16 partner as a Z2
-extension of an 8-label register-3 core, its coupling data, the gauged model
-with the register kept in the matter layer, the core's centre by charge
-projection against session 73's rank-66 partial condensation, never the lattice
-ED verifier; each recorded before launch. Ending condition: a survivor whose
-novelty passes the operator's literature check and whose reach is measured on at
-least one verified category, or the user's redirection. A deck that returns only
-known or reducing cards is evidence about the closure K, not a reason to redraw
-the same cards.
+and its Gauss sector unitarily the string-net). Session 86 (line 2) filled the n
+= 12 row (an eight-label register-3 core PROVED, a sign-coupled Z2 extension
+replaying all 66,287 F, the register-3 gauged model with exact local
+certificates, the core's rank-66 centre of T-order 24 distinct from the cyclic
+core's). Next in line 2 (session 88): the anyons of the minimal model containing
+the rank-11 datum, the 66 ribbon operators of the eight-label register-3
+string-net of the cyclic core with the register's role in the K ribbons, the
+two-ribbon closures against S, and the cyclic dual's gauged model beside the
+folded one, never the lattice ED verifier; each recorded before launch. Ending
+condition: a survivor whose novelty passes the operator's literature check and
+whose reach is measured on at least one verified category, or the user's
+redirection. A deck that returns only known or reducing cards is evidence about
+the closure K, not a reason to redraw the same cards.
 
 ### P1-R — physical repository focus and usability
 

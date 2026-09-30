@@ -3799,6 +3799,83 @@ labels plus one qutrit per edge and no register. Durable ledger:
 `twin-local-model-ledger` v1, report v0001/0001 (full S dictionaries). Next
 named by the proposer: the remaining wall blocks, 2-4 runs.
 
+## Session 79 (2026-09-30): exact models of the register-essential phases, and the register criterion
+
+Run `tqft-mult-79-20260930-171123`: 12 executions over 12 slots, exit 0,
+largest execution 127 s (`essential-near-group-ribbons` v1), peak 0.16 GB. No
+candidate or verification receipt was emitted; every PASSED below is the
+proposer's exact identity on the PROVED F of the attached roots, not an owner
+verdict.
+
+- **T1, Z(Z2 + 2) (PASSED).** Three labels, register 2, theta/tube/centre
+  14/24/10; plaquette idempotence and Hermiticity as symbolic tensor
+  reductions over all 729 hexagon boundary words (130 cyclic representatives,
+  11,232 admissible path states); explicit two-face matrices on the unit
+  exterior (dimension 14; 392 idempotence and Hermiticity entries, 196
+  commutator entries, gap identity H^2 - H = 2(1 - B_p)(1 - B_q), gap 1);
+  ten primitive central idempotents; ten ribbon operators with 90 pull-through
+  blocks (2,016 entries), 14 endpoint characters and 100 two-ribbon closures
+  reproducing S; S unitary, S^2 = C, (S T^-1)^3 = C, both Gauss sums
+  6 + 2 sqrt 3, T-order 12, S and T in a subfield of Q(sqrt 2, 3^(1/4), i, t)
+  with t^2 = 1 + sqrt 3. Inventory correction to session 29: dimensions 1, 1,
+  five of d, two of 1 + d and one of 2 + d with d = 1 + sqrt 3. Essentialness:
+  the single twist-one Lagrangian vector e_0 + e_8 + e_9 (rank sum 3) and ring
+  forcing R^2 = 1 + g + 2R give floor 2; this fixes the underlying object and
+  fusion ring of any partner, not its associator.
+- **T2, Z(Z3 + 3) (PASSED).** Four labels, register 3, theta/tube/centre
+  27/51/18; 4,096 boundary words (700 representatives, 98,226 path states);
+  two-face dimension 27 with 1,458/729 entries and gap 1; 18 primitives; 288
+  pull-through blocks (13,986 entries), 27 endpoint characters, 324 closures;
+  S and T in Q(zeta_21), T-order 21, Gauss sums (21 + 3 sqrt 21)/2.
+  Essentialness: the single vector e_0 + e_15 + e_16 + e_17 (rank sum 4),
+  floor 3; the Morita-singleton statement stays the cited
+  Grossman-Jordan-Snyder theorem.
+- **T3, the SU(3)_6/Z3 double (PASSED, identification conditional).** Six
+  labels with multiplicity 2 at the fixed-point-resolved vertices, register 2,
+  theta/tube/centre 108/384/36 (centre by the modular-centre theorem);
+  417,717 pentagon entries, 96 positive binary Gram blocks, 5,832 F-adjoint
+  and 108 R-adjoint entries; two-face 23,328/11,664 entries, gap 1; 36 tube
+  primitives; 1,296 pull-through blocks (2,108,997 entries), 108 endpoint
+  checks; all 1,296 tube-derived crossing entries equal S_ac conj(S_bd) and
+  theta_(a,b) = theta_a conj(theta_b), so the 36 anyons are the pairs of B's
+  six (twists zeta_36^(0, 32, 24, 12, 32, 32), c = 16/3). Essentialness: only
+  the unit of B is twist-one, so B has no nontrivial connected etale algebra,
+  every Lagrangian of B x B^rev is graph-type and its partner carries B's ring
+  with maximum 2 (witness N_(2,3)^3 = 2): floor 2. The parent is session 07's
+  reversed A1 level-16 local-module category; its identification with
+  SU(3)_6/Z3 is conditional as recorded there. This is the campaign's first
+  exact model of a bulk whose register is essential for a non-near-group
+  reason.
+- **T4, the criterion.** Proved: a register reduction exists exactly when a
+  Lagrangian algebra of the bulk has a lower-multiplicity partner, and
+  Izumi's isotropic-subgroup construction (or a connected etale algebra of B)
+  supplies one whenever it lowers. Conjectured: in these families every
+  lowering partner arises that way; evidence the floors 2, 3, 2, 2, 2 and the
+  folded n = 8 floor 2, with session 58's E9 non-lowering as the warning that
+  an algebra alone does not lower. Cyclic isotropy controls for the canonical
+  bicharacter: none at orders 2 and 3, present at 4, 8, 9, 12 and 16; not a
+  classification of arbitrary bicharacters. Local-data table (labels /
+  register): essential Z2 + 2 (3 / 2), Z3 + 3 (4 / 3), SU(3)_6/Z3 (6 / 2),
+  local20 and SU(3)_5^ad (7 / 2); reducible-then-essential folded n = 8
+  (12 / 2); register-free n = 4 (8 / 1, or 4 x Z2), n = 9 twins (6 x Z3),
+  n = 16 (32 / 1); n = 12 (16 / 3; the proposer did not re-derive session
+  73's floor).
+- **T5 NOT REACHED**: the slots went to T1-T4 and two repairs (an n = 3
+  decoder that assumed r^2 = 0, repaired by the exact normal-basis bridge
+  r = b t, b^2 d = D; a 33,883-byte report over the 32 KB cap, repaired with
+  an lzma codec). The proposer's assessment: retained exact operator
+  artifacts (the T3 tube binding above all) and an "irreducible junction"
+  language inside the Morita string-net framework; not a new TQFT, not a
+  honeycomb-simple Hamiltonian, not an encoding-independent local degree of
+  freedom.
+
+Operator's literature note (belief): Z2 + 2 is the 1/2 E6 fusion category,
+whose rank-10 centre Hong-Rowell-Wang (arXiv:0710.5761) computed, and Z3 + 3
+is the Izumi-Xu category, so both string-nets are Levin-Wen models of known
+categories; the retained novelty is the complete exact certificate set with
+the register and the floor statements. Durable ledger:
+`essential-phase-final-ledger` v1, report v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

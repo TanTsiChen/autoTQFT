@@ -641,6 +641,18 @@ string-net times an ordinary Z3 toric code (T-order 39), and no relabelling or
 Galois action equates its exceptional layer with the twisted one (T-order
 117); the 99 non-pointed wall characters and the folded F-level identification
 were not reached.
+Session 79 (line 2) built exact commuting-projector models of the three
+register-essential phases from PROVED F, with every plaquette, two-face,
+ribbon and modular certificate passed as an exact identity: Z(Z2 + 2) (three
+labels, register 2, theta/tube/centre 14/24/10, floor 2), Z(Z3 + 3) (four
+labels, register 3, 27/51/18, S and T in Q(zeta_21), floor 3) and the
+SU(3)_6/Z3 double (six labels, register 2, 108/384/36, the 36 anyons the exact
+pairs S_ac conj(S_bd), floor 2 because the parent has no nontrivial connected
+etale algebra); the register enters the string operators as the Hom(RR, R)
+junction indices mixed by the half-braidings; the reduction criterion's "if"
+direction is proved from the Morita/Lagrangian correspondence and Izumi's
+construction, its "only if" direction stays a conjecture; the 99 wall
+characters (T5) were not reached.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

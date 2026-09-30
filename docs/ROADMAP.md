@@ -1814,15 +1814,19 @@ provably different from the untwisted double; full commuting-projector
 certificates of the six-label-plus-qutrit stack; the Morita wall's local data).
 Session 78 (line 2) certified the ribbon operators of the six-label-plus-qutrit
 model, nine of 108 wall characters, and the untwisted twin (Haagerup string-net
-times Z3 toric code, exceptional layers provably distinct). Next in line 2
-(session 79): the register-essential phases, the exact models of Z(Z2 + 2), Z(Z3
-+ 3) and the SU(3)_6/Z3 double whose vertex register no Morita move removes,
-with the physical criterion that separates an essential register from a gauge
-junction, never the lattice ED verifier; each recorded before launch. Ending
-condition: a survivor whose novelty passes the operator's literature check and
-whose reach is measured on at least one verified category, or the user's
-redirection. A deck that returns only known or reducing cards is evidence about
-the closure K, not a reason to redraw the same cards.
+times Z3 toric code, exceptional layers provably distinct). Session 79 (line 2)
+built the exact models of the three register-essential phases (Z(Z2 + 2), Z(Z3 +
+3), the SU(3)_6/Z3 double: floors 2, 3, 2, every certificate exact, the register
+an irreducible junction) and stated the reduction criterion with its proved and
+conjectured directions. Next in line 2 (session 80): the coupled gauge-matter
+model at n = 16, the rank-32 multiplicity-free partner of Z4 x Z4 + 16 as an
+eight-label core with a Z2 x Z2 gauge field that does not decouple, its
+obstruction measured on the PROVED F, its gauged-core model and certificates,
+never the lattice ED verifier; each recorded before launch. Ending condition: a
+survivor whose novelty passes the operator's literature check and whose reach is
+measured on at least one verified category, or the user's redirection. A deck
+that returns only known or reducing cards is evidence about the closure K, not a
+reason to redraw the same cards.
 
 ### P1-R — physical repository focus and usability
 

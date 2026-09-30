@@ -152,8 +152,10 @@ The intended control loop is:
    limit or silently reduce a research question's scope. The existing C view
    distinguishes `pool_capacity` from `available`; neither grants more than the
    user-authorized study allocation. Explicit hard limits remain distinct from
-   soft planning targets. The approximately 32 GB development scenario is not
-   a portable production default or permission to consume all idle RAM.
+   soft planning targets. Development-machine capacities and spare-memory
+   settings are neither portable production defaults nor permission to consume
+   all idle RAM. Configure each deployment from its actual authorized allocation;
+   do not copy a development pool's capacity as a production restriction.
 3. **Estimate resource requirements.** The numerical backend supplies a
    reasonably conservative memory upper estimate from the actual representation,
    dimensions, solver workspaces, simultaneous copies and parallel configuration,
@@ -214,6 +216,27 @@ from the numerical policy's `memory_bytes` prior. The legacy `memory_bytes`
 parameter of `numerical_jobs.prepare` denotes this trusted connection capacity,
 not an agent's estimate. Default threads are resolved by C when submitting the
 job, and an omitted thread ceiling is not an explicit restriction.
+
+The legacy name is scoped to its interface; `None` is not interchangeable
+across the numerical chain:
+
+| Interface | Meaning and omission |
+| --- | --- |
+| `numerical_jobs --memory-bytes`, `prepare(memory_bytes=...)`, operator `AUTOTQFT_JOB_MEMORY_BYTES` | Optional additional connection ceiling. Omission is `None`; actual pool capacity still applies when a job is submitted. |
+| `research_loop --memory-capacity-bytes` | The same optional connection ceiling, with an explicit name. |
+| `numerical_program --memory-bytes`, policy and experiment `memory_bytes` | Optional numerical prior. Omit the field when unknown; a supplied JSON `null` is invalid. It does not grant or restrict capacity. |
+| `low_energy.memory_bytes` and iterative ED options | Required positive prior in the current solver contract. It informs equivalent representation/cache choices, including CSR versus matrix-free; it is not a refusal threshold. Do not replace it with `None`. |
+| `low_energy_run reopen/assess --memory-bytes` | Still a required numerical prior for the existing reconstruction/revalidation CLI. Connection omission does not change that interface or any archived solver options. |
+| Native MPS and ordinary measurement priors | May be `None`; their estimators still return concrete requirements for supported calculations. |
+| C pool configuration and `LocalExecution.prepare(memory_bytes=...)` | Required positive authorized capacity and job requirement, respectively. Neither may be `None`. The separate `memory_capacity_bytes` is the optional additional ceiling. |
+
+Submission uses the computed whole-job estimate, or an explicitly revised
+requirement; the existing fallback for an unavailable estimate is the explicit
+connection ceiling or pool capacity. It never submits a null reservation.
+An unknown cost does not become a measured or qualified estimate through that
+fallback. Preview reports observations and the supplied instance's preflight;
+it does not label a connection ready or waiting by comparing its ceiling with
+free memory. Only submission performs admission for a selected job.
 
 C retains the scientific request while an estimate above its configured study
 capacity is reviewed (`PREPARED`, `memory_requirements_need_review`). Before
@@ -391,7 +414,10 @@ checkpoints and results on compute-side storage for later collection. Export
 only the required execution environment, not the agent's ambient credentials.
 
 Freeze the selected calculation, not the shared pool configuration. Each job
-records its own interpreter, numerical inputs, source and thread allocation.
+records its own interpreter, numerical inputs, source and requested threads.
+An omitted thread request remains `null` until admission selects a concrete
+allocation in the existing reservation; preparing the request requires no host
+observation. Explicit thread requirements remain unchanged.
 Pool thread/memory capacity is current scheduling information: changing it
 must not invalidate an already prepared or running calculation or its completed
 output. Read current capacity at admission; an outstanding request that cannot
@@ -402,8 +428,10 @@ Original jobs keep their recorded interpreter even if a pool is reconfigured.
 
 Connection and job preparation retain only explicitly supplied memory ceilings;
 an omitted ceiling remains absent (`null`), rather than freezing today's pool
-capacity. Preview can report that resources are currently unavailable while
-still returning the requested policy. The same prepared job can be submitted
+capacity. Preview preserves this omission for both threads and memory and
+returns the unchanged numerical policy; observed capacity is not a requirement
+prior. It can report that resources are currently unavailable while still
+returning the requested policy. The same prepared job can be submitted
 after capacity grows; explicit caller ceilings still apply. Establishing the
 connection requires no live host observation. Execution ceilings do not seed a
 numerical method's memory-requirement prior. Existing archived requests keep
@@ -451,6 +479,15 @@ an agent's reading of an energy trend alone is not qualified convergence.
 Monitoring stays read-only and cannot block the solver. Job-control requests
 use a separate path and remain within the numerical role's authorized scope.
 
+Aggregate `inspect` returns checked job observations independently of optional
+pool/host resource diagnostics. An unavailable resource observation remains
+explicit and supplies no inferred capacity; it does not hide valid job states,
+prevent review or collection, or terminate automatic supervision. Errors reading
+the jobs themselves still propagate. `submit` alone admits work against current
+capacity and caller restrictions, retaining the same prepared request while
+required host observations are unavailable. The harness retries that request;
+it neither infers free capacity from missing diagnostics nor duplicates admission.
+
 | Agent decision | Execution behavior |
 | --- | --- |
 | Continue | Leave the existing experiment running. No periodic approval or heartbeat is needed. |
@@ -491,9 +528,11 @@ more threads or processes need not improve a memory-bandwidth-limited solve.
 
 For the local adapter, distinguish three quantities: the configured shared-pool
 ceiling, a job's frozen thread allocation, and its observed CPU consumption.
-The preparation argument `threads` selects the job allocation; when omitted,
-the pool supplies it. Caller thread environment variables do not select or
-override that recorded value. C translates it into `AUTOTQFT_EXECUTION_THREADS`
+The preparation argument `threads` specifies a requirement; when omitted,
+admission selects the available pool capacity from its current host observation
+and outstanding reservations. The resulting reservation fixes the allocation
+for every stage. Caller thread environment variables do not select or
+override it. C translates it into `AUTOTQFT_EXECUTION_THREADS`
 and the supported BLAS/OpenMP variables in a fresh environment for each compute
 process, before importing native numerical libraries. This environment belongs
 to the job and its descendants. C does not mutate the agent/caller environment,
@@ -512,16 +551,20 @@ The current local implementation observes usable logical CPU capacity, sampled
 competing CPU load and available RAM through the pinned numerical runtime.
 Existing reservations remain charged while their jobs are running or unknown;
 owned CPU use is discounted from competing load. CPU samples never rewrite a
-thread allocation. Omitting a job thread allocation
-selects the currently available pool budget, or the pool capacity when all
-threads are reserved; an explicit allocation supports
-dividing it between independent jobs. Preparation records that choice, and
-submission checks fresh headroom again. A preview is not a reservation. A
-request beyond the configured pool is refused. Temporary contention or an
+thread allocation. Omitted threads are resolved only on successful admission;
+when all threads are reserved there is no concrete allocation yet. An explicit
+allocation supports dividing capacity between independent jobs. Preparation
+freezes the original request without sampling resources; submission alone
+observes capacity and grants it. A preview is not a reservation. A request
+beyond the configured pool remains prepared for requirement review. Temporary contention or an
 unavailable host observation leaves the same request `PREPARED`, without a
 reservation or terminal result. The agent may explicitly submit it later;
-reading or reconnecting never starts it. Its allocation and inputs stay frozen.
-Planning feasibility and current admission readiness are separate fields.
+reading or reconnecting never starts it. Its request and inputs stay frozen;
+after admission its concrete allocation also stays fixed.
+The terminal execution result retains that concrete allocation alongside its
+cost observations, so an independent export remains informative after the
+original pool is retired.
+Planning observations and the selected job's admission result remain separate.
 
 The estimated idle CPU budget is a planning suggestion. Explicit allocations
 are admitted against usable logical CPU capacity and the shared-pool ceiling,

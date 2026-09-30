@@ -21,7 +21,7 @@ Known-long work runs from a frozen safe copy in `tmux`, under the repository's
 resource and monitoring rules in `AGENTS.md`. Inspect internal algebra-stage
 observability before launching. Use the selected driver's existing whole-item
 resume only; never reuse partial algebra or apply resume rules to a finished DB.
-The working budget is approximately 32 GB, prioritizing time within that budget;
+Use the execution host's authorized allocation, prioritizing time within it;
 historical 8-GiB observations are not mathematical or current design limits.
 Singular-dependent work requires process isolation, not a shared threaded kernel.
 

@@ -735,9 +735,14 @@ class PartialExecutionTest(unittest.TestCase):
                 allocation = json.loads(pending.read_bytes())["allocation"]
                 self.assertEqual((allocation["threads"], allocation["memory_bytes"]), (threads, memory))
                 self.assertEqual(json.loads(pending.read_bytes())["jobs"], {})
+                prepared_before = set((self.pool.root / "jobs").iterdir())
                 preview = jobs.preview(task, self.pool.root, threads=threads, memory_bytes=memory)
-                self.assertEqual(preview["admission"], "waiting_for_resources")
-                self.assertEqual(preview["policy"]["low_energy"], POLICY["low_energy"])
+                self.assertEqual(preview["status"], "planned")
+                self.assertNotIn("admission", preview)
+                self.assertEqual((preview["allocation"]["threads"], preview["allocation"]["memory_bytes"]),
+                                 (threads, memory))
+                self.assertEqual(preview["policy"], POLICY)
+                self.assertEqual(set((self.pool.root / "jobs").iterdir()), prepared_before)
 
                 worker = self.worker(name + "-waiting", task, pending)
                 selected = worker.dispatch("numerical-study.create_experiment", {

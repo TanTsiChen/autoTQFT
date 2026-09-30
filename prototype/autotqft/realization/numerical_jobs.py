@@ -19,7 +19,7 @@ import re
 import uuid
 import fcntl
 
-from autotqft.realization.numerical_execution import LocalExecution, numerical_sources, default_threads, TERMINAL
+from autotqft.realization.numerical_execution import LocalExecution, numerical_sources, TERMINAL
 from autotqft.realization import numerical_storage as storage
 
 
@@ -73,13 +73,13 @@ def execution_estimate(request, inputs):
             'scope': 'One persistent numerical job including its driver and supplied text context; empirical planning margins, not an RSS guarantee or a kill threshold. The separate research agent is outside this job.'}
 
 
-def preview(task, pool, *, threads=None, memory_bytes, wall_seconds=None, review_after_seconds=None):
-    """Propose a resource-bounded policy for a fresh task, without submission.
+def preview(task, pool, *, threads=None, memory_bytes=None, wall_seconds=None, review_after_seconds=None):
+    """Observe resources without turning current capacity into caller limits.
 
-    Explicit caller limits and numeric compute-host observations supply the
-    execution capacity. Keep the original requested sizes and all preflight refusals.
-    Time is an optional cost estimate; no uncalibrated runtime forecast is inferred.
-    Report unavailable allocations without silently reducing threads or memory.
+    Return caller ceilings, current resources and the supplied instance's method
+    requirements separately. Only C submission decides whether a selected job
+    can run. Keep original requested sizes and preflight nonresults; do not infer
+    runtime or reduce scientific requests from temporary headroom.
     """
     from autotqft.realization.numerical_program import task_inputs, method_request
     inputs = task_inputs(task, check_frames=False)
@@ -107,20 +107,20 @@ def _allocation(inputs, pool, *, threads, memory_bytes, wall_seconds, review_aft
                          review_after_seconds=review_after_seconds)
     policy = json.loads(inputs["policy.json"])
     resources = LocalExecution(pool).resources()
-    memory = resources['pool_capacity']['memory_bytes'] if memory_bytes is None else memory_bytes
-    allocation = {"threads": default_threads(resources) if threads is None else threads,
-                  "memory_bytes": memory, "wall_seconds": wall_seconds}
+    # This value can be passed directly to prepare. Preserve omitted ceilings:
+    # the resource observation is neither an authorization nor a memory prior.
+    allocation = {"threads": threads, "memory_bytes": memory_bytes, "wall_seconds": wall_seconds}
     if review_after_seconds is not None:
         allocation["review_after_seconds"] = review_after_seconds
     report = {"input_bindings": {name: binding(raw) for name, raw in inputs.items()},
               "requested_limits": {"threads": threads, "memory_bytes": memory_bytes, "wall_seconds": wall_seconds},
               "resources": resources, "allocation": allocation,
               "scope": "resource validation only; no experiment selection, reservation or runtime forecast"}
-    admission = ("ready" if allocation["threads"] <= resources["available"]["threads"] and
-                 memory <= resources["available"]["memory_bytes"] else "waiting_for_resources")
-    policy.setdefault("memory_bytes", memory)
+    # A connection ceiling is not a selected job's requirement. Comparing the
+    # ceiling (or the whole pool) with free memory would falsely defer work that
+    # fits. The single admission decision belongs to LocalExecution.submit.
     validate_policy(policy)
-    return {**report, "status": "planned", "admission": admission, "policy": policy}
+    return {**report, "status": "planned", "policy": policy}
 
 
 def prepare(task, pool, output, *, threads=None, memory_bytes=None, wall_seconds=None, review_after_seconds=None):
@@ -618,10 +618,10 @@ def main():
     parser.add_argument("--task", required=True)
     parser.add_argument("--pool", required=True)
     parser.add_argument("--output", help="Fresh machine-local reconnection receipt, outside the task.")
-    parser.add_argument("--preview", action="store_true", help="Print a resource-informed policy and supplied-instance preflight without preparing or submitting a job.")
+    parser.add_argument("--preview", action="store_true", help="Print resource observations, the unchanged policy and supplied-instance preflight without preparing or submitting a job.")
     parser.add_argument("--threads", type=int,
-                        help="Per-job thread allocation; defaults to the available shared execution-pool budget, independent of caller thread environment variables.")
-    parser.add_argument("--memory-bytes", required=True, type=int)
+                        help="Optional per-job thread ceiling; omission leaves selection to current pool capacity at submission.")
+    parser.add_argument("--memory-bytes", type=int, help="Optional per-job memory ceiling; omission leaves capacity admission to the shared pool.")
     parser.add_argument("--wall-seconds", type=float, help="Optional elapsed-time estimate, never a termination threshold.")
     parser.add_argument("--review-after-seconds", type=float, help="Routine review interval (default 300 seconds), independent of wall-time estimates. Startup review is immediate.")
     args = parser.parse_args()

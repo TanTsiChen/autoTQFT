@@ -478,8 +478,6 @@ class Session:
                 from autotqft.realization.numerical_jobs import prepare
                 receipt = self.root / "tasks" / ("%04d-%s-execution.json" % (record["ordinal"], name))
                 allocation = {key: int(self.settings[key]) for key in ("threads", "memory_bytes", "review_after_seconds") if self.settings[key]}
-                if "memory_bytes" not in allocation:
-                    raise ValueError("A numerical pool needs AUTOTQFT_JOB_MEMORY_BYTES for the job allocation.")
                 prepare(task, self.settings["pool"], receipt, **allocation)
                 record["execution_receipt"] = os.fspath(receipt)
             return

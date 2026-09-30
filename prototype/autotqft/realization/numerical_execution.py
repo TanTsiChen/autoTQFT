@@ -233,15 +233,6 @@ def _available_memory(capacity, charged, headroom):
     return max(0, min(capacity-charged, headroom["available_memory_bytes"]-(charged-private)))
 
 
-def default_threads(resources):
-    """Prepare with available capacity; a busy pool does not mean zero CPUs."""
-    free = resources["available"]["threads"]
-    if free:
-        return free
-    host = resources["host_observation"]
-    return min(resources["pool_capacity"]["threads"], host.get("usable_logical_threads", host["threads"]))
-
-
 def host_headroom(*, owned_groups=(), observation_dirs=None):
     """Fresh compute-host observation; neither a reservation nor an OS quota.
 
@@ -340,7 +331,7 @@ class LocalExecution:
 
     @property
     def config(self):
-        """Current pool settings; job execution settings belong to its request."""
+        """Current pool settings; dispatched allocations belong to each reservation."""
         return _read(self.root / "pool.json")
 
     @classmethod
@@ -427,21 +418,16 @@ class LocalExecution:
         Each stage has an id, an argv beginning with `python`, and the complete
         required_outputs relative to work/. Stages are sequential prerequisites.
         Scientific policy inside a stage remains owned by that numerical driver.
-        Threads are an explicit per-job allocation, or selected from the pool
-        when omitted. Caller thread environment variables do not select it.
-        The frozen allocation supplies each compute process's environment.
+        Threads retain an explicit requirement or remain omitted until admission.
+        Preparation needs no live host observation. The eventual reservation
+        supplies every compute process's environment; caller variables do not.
         Memory is an estimated peak reservation; wall time is an optional cost
         estimate. Neither is a deadline, process limit or convergence criterion.
         A supplied memory_capacity_bytes is the caller's ceiling. Omission
         leaves only the pool's current capacity to be checked at admission.
         """
-        thread_selection = {'policy': 'explicit_request'}
-        if threads is None:
-            observation = self.resources()
-            threads = default_threads(observation)
-            thread_selection = {'policy': 'available_pool_capacity' if observation['available']['threads']
-                                else 'pool_capacity_while_busy', 'observation': observation}
-        if (any(type(v) is not int or v <= 0 for v in (threads, memory_bytes)) or
+        if ((threads is not None and (type(threads) is not int or threads <= 0)) or
+                type(memory_bytes) is not int or memory_bytes <= 0 or
                 any(value is not None and (type(value) not in (int, float) or
                     not math.isfinite(value) or value <= 0)
                     for value in (wall_seconds, review_after_seconds))):
@@ -506,7 +492,7 @@ class LocalExecution:
                         os.fsync(stream.fileno())
                 path.chmod(0o444)
             request = {"job": job_id, "created_at": time.time(), "stages": stages,
-                       "threads": threads, "thread_selection": thread_selection,
+                       "threads": threads,
                        "memory_bytes": memory_bytes, "wall_seconds": wall_seconds,
                        "memory_capacity_bytes": memory_capacity_bytes,
                        "estimate_policy": "requirements_only",
@@ -612,7 +598,7 @@ class LocalExecution:
                     raise ValueError("Use the original backend for this dependent request; C does not schedule cross-job dependencies.")
                 self._release_finished()
                 reserved, charged_memory = self._reserved()
-                if request['threads'] > self.config['threads']:
+                if request['threads'] is not None and request['threads'] > self.config['threads']:
                     _write(job / 'state.json', {**state, 'state': 'PREPARED', 'observed_at': time.time(),
                         'reason': 'thread_requirements_need_review'}, replace=True)
                 elif estimate > min(self.config['memory_bytes'], request.get('memory_capacity_bytes') or self.config['memory_bytes']):
@@ -623,15 +609,23 @@ class LocalExecution:
                         headroom = self._host_headroom()
                     except (OSError, ValueError, subprocess.SubprocessError):
                         headroom = None
-                    committed_threads = reserved["threads"] + request["threads"]
+                    # Resolve an omitted request only at actual admission, using
+                    # the same observation and reservations as the capacity check.
+                    # The original request stays unchanged; the concrete grant
+                    # belongs to reservation.json for the job's whole lifetime.
+                    capacity = (min(self.config['threads'], headroom.get('usable_logical_threads', headroom['threads']))
+                                if headroom is not None else 0)
+                    threads = request['threads'] if request['threads'] is not None else max(0, capacity-reserved['threads'])
+                    committed_threads = reserved["threads"] + threads
                     fits = (headroom is not None
-                            and committed_threads <= min(self.config["threads"], headroom.get('usable_logical_threads', headroom['threads']))
+                            and threads > 0 and committed_threads <= capacity
                             and request["memory_bytes"] <= _available_memory(self.config["memory_bytes"], charged_memory, headroom))
                     if not fits:
                         state = _read(job / "state.json")
                         _write(job / "state.json", {**state, "state": "PREPARED", "observed_at": time.time(),
                             "reason": "host_observation_unavailable" if headroom is None else "waiting_for_resources"}, replace=True)
                     else:
+                        request = {**request, 'threads': threads}
                         _write(job / "reservation.json", {k: request[k] for k in ("threads", "memory_bytes")})
                         _write(job / "dispatch.json", {"request": _binding(job / "request.json"),
                             "submitted_at": time.time(), "resource_observation": headroom,
@@ -714,7 +708,8 @@ class LocalExecution:
                    "stage_started": state.get("stage_process_group") is not None or bool(state.get("stages"))}
         return {"job": job_id, "request": _binding(job / "request.json"), "last_observation": state,
                 "observation": observation, "backend": backend,
-                "allocation": {**{k: request[k] for k in ("threads", "wall_seconds")}, 'memory_bytes': estimate},
+                "allocation": {"threads": reservation.get('threads', request['threads']),
+                               "wall_seconds": request['wall_seconds'], 'memory_bytes': estimate},
                 "memory_capacity_bytes": request.get('memory_capacity_bytes', self.config['memory_bytes']),
                 "initial_memory_estimate_bytes": request['memory_bytes'],
                 "estimate_policy": request.get('estimate_policy', request.get('budget_policy', 'legacy_termination_thresholds')),
@@ -892,7 +887,7 @@ def _drive(root, job_id):
         start = time.monotonic()
         state, stages, groups, process = "FAILED", [], [os.getpgrp()], None
         peak = None
-        request = None
+        request = allocation = None
         observation_write_failures = 0
         reason = "driver_failure"
         stopped = True
@@ -900,7 +895,9 @@ def _drive(root, job_id):
             request = executor._frozen(job)
             if _read(job / "dispatch.json")["request"] != _binding(job / "request.json"):
                 raise ValueError("Dispatch does not bind this frozen request.")
-            request = {**request, 'memory_bytes': _read(job / 'reservation.json')['memory_bytes']}
+            reservation = _read(job / 'reservation.json')
+            allocation = {key: reservation[key] for key in ('threads', 'memory_bytes')}
+            request = {**request, **allocation}
             for ordinal, stage in enumerate(request["stages"]):
                 pending = _pending(job)
                 if any(r["action"] in ("stop", "cancel") for _, r in pending):
@@ -1026,6 +1023,7 @@ def _drive(root, job_id):
                 outputs, state, reason = {}, "OUTPUT_INVALID", "unsafe_output_inventory"
             result = {"state": state, "reason": reason, "observed_at": time.time(),
                       "request": _binding(job / "request.json"),
+                      "allocation": allocation,
                       "elapsed_seconds": time.monotonic() - start, "sampled_peak_rss_bytes": peak,
                       "estimate_exceeded": (_estimate_exceeded(request, time.monotonic() - start, peak)
                                           if request is not None else None),

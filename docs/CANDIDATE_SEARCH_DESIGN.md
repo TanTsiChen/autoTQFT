@@ -177,7 +177,7 @@ run. A full exact generator requires only expansion; solving residual unknowns
 is completion-assisted work. A discovery ansatz may restrict the solution set,
 but omitted verification predicates require a proof recovering the complete
 claim. Measure whole-path cost, including transformations and reconstruction,
-under the approximately 32-GB time-first policy. A smaller resident footprint
+under the execution host's authorized allocation and time-first policy. A smaller resident footprint
 obtained by expensive repeated calculation is not the primary objective.
 
 ## Verification and identity

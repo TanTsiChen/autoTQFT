@@ -253,7 +253,7 @@ removes construction of a second expected F table. The subsequent
 [single local embedding owner](docs/reports/source-question-admission-audit-2026-09-11.md#one-local-field-embedding-owner)
 removes the repeated same-field proof: the complete public process now takes
 433.11 versus 695.98 s. Peak RSS rises from 11,718,918,144 to 18,334,547,968
-bytes, zero swaps, within the approximately 32-GB time-first policy. All
+bytes, zero swaps, within the then-configured local 32-GB allocation. All
 118,101 F bindings take 46.39 s; every field level and actual value remain
 checked, and a changed matrix field needs its own proof. Complete native,
 public and malformed-field/splitting controls pass. This single complete pair

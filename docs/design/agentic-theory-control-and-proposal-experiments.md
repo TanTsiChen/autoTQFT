@@ -198,8 +198,9 @@ appropriate proof. Exact basis transport must carry the metric/convention
 changes it induces. A smaller coefficient field or RSS figure alone is not
 a full-path performance result.
 
-Use the approximately 32-GB time-first development policy with measured
-aggregate headroom, finite concurrency and meaningful internal progress. Avoid
+Use the execution host's authorized allocation with measured aggregate
+headroom, finite concurrency and meaningful internal progress. Prioritize
+complete-path time within that capacity. Avoid
 naive recomputation to minimize memory; measure construction, transformations,
 verification, identity and output costs together. Resource outcomes are not
 mathematical negatives. Retain recoverable actual source, inputs, results,

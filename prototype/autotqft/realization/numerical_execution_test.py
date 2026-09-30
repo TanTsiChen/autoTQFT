@@ -133,31 +133,37 @@ Path('first.json').write_text(json.dumps(record))
 while not Path('continue').exists(): time.sleep(.05)
 """)
         (self.source/'second.py').write_text(calculation + "Path('second.json').write_text(json.dumps(record))\n")
-        identity = self.pool.prepare(source_root=self.source, source_paths=['first.py', 'second.py'], inputs={},
-            stages=[{'id': name, 'argv': ['python', '../source/'+name+'.py'],
-                     'required_outputs': [name+'.json']} for name in ('first', 'second')],
-            threads=2, memory_bytes=256*MIB)
-        job = identity['job']
-        self.jobs.append(job)
-        self.pool.submit(job)
-        wait_for(lambda: (self.work(job)/'first.json').exists())
-        settings = self.pool.config
-        settings.update(threads=1, memory_bytes=128*MIB, python='/unused-pool-interpreter')
-        with execution._lock(self.pool.root/'admission.lock'):
-            execution._write(self.pool.root/'pool.json', settings, replace=True)
-        resources = self.pool.resources()
-        self.assertEqual(resources['reserved'], {'threads': 2, 'memory_bytes': 256*MIB})
-        self.assertEqual(resources['available']['threads'], 0)
-        (self.work(job)/'continue').touch()
-        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
-        result = execution.LocalExecution(self.pool.root).collect(job)['result']
-        self.assertEqual([row['returncode'] for row in result['stages']], [0, 0])
-        for name in ('first', 'second'):
-            observed = json.loads((self.work(job)/(name+'.json')).read_text())
-            np.testing.assert_allclose(observed['energies'], [-np.sqrt(2.), np.sqrt(2.)], atol=1e-14, rtol=0.)
-            self.assertEqual(observed['threads'], '2')
-            self.assertEqual(Path(observed['python']), Path(os.path.abspath(sys.executable)))
-        self.assertEqual(self.pool.prepared(job)['request'], identity['request'])
+        for threads in (2, None):
+            with self.subTest(threads=threads):
+                self.pool = execution.LocalExecution.create(
+                    self.root/('stage-pool-'+str(threads)), threads=2, memory_bytes=1024*MIB)
+                self.jobs = []
+                identity = self.pool.prepare(source_root=self.source, source_paths=['first.py', 'second.py'], inputs={},
+                    stages=[{'id': name, 'argv': ['python', '../source/'+name+'.py'],
+                             'required_outputs': [name+'.json']} for name in ('first', 'second')],
+                    threads=threads, memory_bytes=256*MIB)
+                job = identity['job']
+                self.jobs.append(job)
+                self.pool.submit(job)
+                wait_for(lambda: (self.work(job)/'first.json').exists())
+                settings = self.pool.config
+                settings.update(threads=1, memory_bytes=128*MIB, python='/unused-pool-interpreter')
+                with execution._lock(self.pool.root/'admission.lock'):
+                    execution._write(self.pool.root/'pool.json', settings, replace=True)
+                resources = self.pool.resources()
+                self.assertEqual(resources['reserved'], {'threads': 2, 'memory_bytes': 256*MIB})
+                self.assertEqual(resources['available']['threads'], 0)
+                (self.work(job)/'continue').touch()
+                self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+                result = execution.LocalExecution(self.pool.root).collect(job)['result']
+                self.assertEqual(result['allocation'], {'threads': 2, 'memory_bytes': 256*MIB})
+                self.assertEqual([row['returncode'] for row in result['stages']], [0, 0])
+                for name in ('first', 'second'):
+                    observed = json.loads((self.work(job)/(name+'.json')).read_text())
+                    np.testing.assert_allclose(observed['energies'], [-np.sqrt(2.), np.sqrt(2.)], atol=1e-14, rtol=0.)
+                    self.assertEqual(observed['threads'], '2')
+                    self.assertEqual(Path(observed['python']), Path(os.path.abspath(sys.executable)))
+                self.assertEqual(self.pool.prepared(job)['request'], identity['request'])
 
     def test_memory_ceiling_survives_pool_growth_without_changing_the_request(self):
         (self.source/'small.py').write_text("from pathlib import Path\nPath('answer').write_text('ok')\n")
@@ -518,7 +524,8 @@ Path('answer').write_text(json.dumps({'current':{key:os.environ[key] for key in 
             self.assertEqual(resources['reserved']['threads'], 3)
             self.assertEqual(resources['available']['threads'], 0)
             overflow = self.prepare(threads=None)
-            self.assertEqual(self.pool.prepared(overflow)['specification']['threads'], 3)
+            original = self.pool.prepared(overflow)['request']
+            self.assertIsNone(self.pool.prepared(overflow)['specification']['threads'])
             self.assertEqual(self.pool.submit(overflow)['last_observation']['state'], 'PREPARED')
             self.assertEqual({key:os.environ[key] for key in keys}, caller_threads)
             for job in jobs:
@@ -531,6 +538,9 @@ Path('answer').write_text(json.dumps({'current':{key:os.environ[key] for key in 
                 self.assertEqual(json.loads((self.work(job)/'answer').read_text()),
                                  {'current':expected, 'descendant':expected})
             self.assertEqual(self.pool.resources()['reserved']['threads'], 0)
+            self.assertEqual(self.pool.submit(overflow)['allocation']['threads'], 3)
+            self.assertEqual(self.done(overflow)['last_observation']['state'], 'SUCCEEDED')
+            self.assertEqual(self.pool.prepared(overflow)['request'], original)
             # A later unrelated invocation still inherits only the caller's values.
             unrelated = subprocess.check_output([sys.executable, '-B', '-c',
                 "import json,os; print(json.dumps({key:os.environ[key] for key in " + repr(keys) + "}))"],
@@ -550,17 +560,36 @@ Path('answer').write_text(json.dumps({'current':{key:os.environ[key] for key in 
         self.assertEqual(self.pool.inspect(job)['last_observation']['state'], 'PREPARED')
 
     def test_default_thread_allocation_uses_the_current_pool_budget(self):
-        with patch.object(execution, 'host_headroom', return_value={
-                'threads': 8, 'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}):
+        with patch.object(execution, 'host_headroom', side_effect=AssertionError('Preparation must not sample capacity')):
             job = self.prepare(threads=None)
-        request = self.pool.prepared(job)['specification']
-        self.assertEqual(request['threads'], 2)
-        self.assertEqual(request['thread_selection']['policy'], 'available_pool_capacity')
+        original = self.pool.prepared(job)
+        self.assertIsNone(original['specification']['threads'])
         self.assertFalse((self.pool._job(job)/'reservation.json').exists())
-        # A preview did not acquire the advertised resources.
+        # Resolve the request from the capacity at admission, not an earlier
+        # sample or an invented permanent single-thread fallback.
         with patch.object(execution, 'host_headroom', return_value={
                 'threads': 1, 'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}):
-            self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'PREPARED')
+            self.assertEqual(self.pool.submit(job)['allocation']['threads'], 1)
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(self.pool.prepared(job)['request'], original['request'])
+
+    def test_initial_default_thread_request_survives_observation_failure(self):
+        failures = (OSError('Unavailable observer'), ValueError('Invalid host sample'),
+                    subprocess.TimeoutExpired('observer', 1))
+        for failure in failures:
+            with self.subTest(failure=type(failure).__name__):
+                with patch.object(execution, 'host_headroom', side_effect=failure):
+                    job = self.prepare(threads=None)
+                    original = self.pool.prepared(job)['request']
+                    waiting = self.pool.submit(job)
+                    self.assertEqual(waiting['last_observation']['reason'], 'host_observation_unavailable')
+                    self.assertIsNone(waiting['allocation']['threads'])
+                    self.assertFalse(waiting['reservation_held'])
+                with patch.object(execution, 'host_headroom', return_value={
+                        'threads': 2, 'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}):
+                    self.assertEqual(self.pool.submit(job)['allocation']['threads'], 2)
+                self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+                self.assertEqual(self.pool.prepared(job)['request'], original)
 
     def test_cpu_measurements_cannot_rewrite_explicit_allocations(self):
         with patch.object(execution, 'host_headroom', return_value={

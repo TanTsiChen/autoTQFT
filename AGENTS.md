@@ -308,13 +308,14 @@ release, external-union result, writer state, or product authority.
 
 ### Classify before launch
 
-Use the current approximately 32 GB development memory budget; the 8 GiB
-toy-machine profile is only a preferred lightweight diagnostic. Small,
-controlled overruns are acceptable with measured host headroom. Do not turn
-either target, or an older 3/8/12-GiB benchmark, into an automatic launch veto
-or kill threshold. Review aggregate worker memory and growth; keep scientific
-validity separate from cost. See the [resource policy](docs/INSTALL_AND_OPERATE.md#memory-budget-and-host-safety).
-Within that budget, prioritize time complexity and complete-path elapsed time
+Read the execution host's actual allocation and explicit local configuration;
+there is no repository-wide memory amount or reserved fraction. Capacity of a
+shared pool applies to concurrent jobs together, not independently to each task.
+Development-machine settings and historical benchmark profiles are not
+production defaults, scientific rejection rules or process kill thresholds.
+Review aggregate worker memory and growth; keep scientific validity separate
+from resource availability. See the [resource policy](docs/INSTALL_AND_OPERATE.md#memory-budget-and-host-safety).
+Within the authorized capacity, prioritize time complexity and complete-path elapsed time
 over lower memory use. A measured space-for-time improvement is welcome;
 do not sacrifice substantial time merely to lower an already safe RSS peak.
 

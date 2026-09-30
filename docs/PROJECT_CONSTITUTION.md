@@ -375,26 +375,25 @@ as permanently out of scope. “Intractable” may describe a demonstrated
 algorithmic frontier; it may not be inferred from one operational budget.
 Whole-set and database-completion claims require zero operational residual.
 
-The theory-side 8 GiB toy-machine profile is a preferred lightweight diagnostic,
-not a scientific acceptance, release, or automatic stopping constraint. The
-current development design budget is approximately 32 GB for a complete heavy
-task, including its workers. This is the main engineering constraint, with
-small controlled overruns allowed when measured host headroom supports them;
-it is not permission for unbounded memory growth or a kill-at-one-byte-over rule.
-Concurrent tasks must also fit the actual host with operating-system and
-development headroom. Exact units and any separate safety stop belong in the
-[run budget](INSTALL_AND_OPERATE.md#memory-budget-and-host-safety).
+Historical toy-machine profiles are lightweight diagnostics, not scientific
+acceptance, release or automatic stopping constraints. Memory estimates cover
+complete tasks and their workers; they coordinate concurrency and do not set
+the evidence standard. Concurrent tasks must fit the execution host's actual
+authorized allocation with necessary operating-system and other-work headroom.
+Neither a memory amount nor a reserved fraction is a repository-wide default.
+Exact units and any separate safety stop belong in the
+[resource policy](INSTALL_AND_OPERATE.md#memory-budget-and-host-safety).
 
-Within the current memory budget, time complexity and complete-path elapsed
+Within the authorized memory capacity, time complexity and complete-path elapsed
 time take priority over reducing space use. Prefer mathematical reductions
 and eliminating repeated work; accept measured space-for-time improvements
 without weakening exactness, completeness or maintainability. Space complexity
-still matters when growth threatens that budget or machine stability. Do not
+still matters when growth threatens that capacity or machine stability. Do not
 trade substantial time or add frameworks merely to satisfy the toy profile.
 This distinction applies during
 development, not only final validation. Earlier experiments retain their
 measured results and original benchmark outcomes, but those smaller targets
-do not veto a scientifically qualified next run under the current budget.
+do not veto a scientifically qualified next run under its authorized allocation.
 Telemetry, meaningful internal progress and host safety remain mandatory;
 neither a budget overrun nor a resource stop is a mathematical refutation.
 

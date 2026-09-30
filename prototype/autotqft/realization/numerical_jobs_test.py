@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import tempfile
 import time
 import unittest
@@ -2518,7 +2519,8 @@ time.sleep(60)
         with patch.object(execution, 'host_headroom', return_value={
                 'threads': 8, 'available_memory_bytes': 1024*MIB, 'observed_at': 1.0}):
             report = jobs.preview(task, self.pool.root, memory_bytes=512*MIB, wall_seconds=20)
-        self.assertEqual(report['allocation']['threads'], 2)
+        self.assertIsNone(report['allocation']['threads'])
+        self.assertEqual(report['resources']['available']['threads'], 2)
         self.assertEqual(list((self.pool.root/'jobs').iterdir()), [])
         self.assertEqual(numerical.task_inputs(task), original)
 
@@ -2530,7 +2532,7 @@ time.sleep(60)
         with patch.object(execution, "host_headroom", return_value=host):
             report = jobs.preview(task, self.pool.root, threads=2, memory_bytes=512 * MIB, wall_seconds=20)
         self.assertEqual(report["allocation"], {"threads": 2, "memory_bytes": 512 * MIB, "wall_seconds": 20})
-        self.assertEqual(report["policy"], {**POLICY, "memory_bytes": 512*MIB})
+        self.assertEqual(report["policy"], POLICY)
         self.assertEqual(numerical.task_inputs(task), original)
         self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])
         planned = self.root / "planned-task"
@@ -2547,7 +2549,7 @@ time.sleep(60)
         worker.dispatch("numerical-study.collect", {"experiment_id": "p0001"})
         result = self.finish(worker)
         self.assertEqual(len(result["attempts"]), 1)
-        self.assertEqual(worker.numerical_session.policy["memory_bytes"], 512 * MIB)
+        self.assertNotIn("memory_bytes", worker.numerical_session.policy)
         self.assertNotIn("RESTRICTED_TARGET_CANARY", json.dumps(report))
         revised = self.root / 'different-capacity.json'
         jobs.prepare(planned, self.pool.root, revised, threads=1, memory_bytes=128*MIB, wall_seconds=20)
@@ -2560,11 +2562,199 @@ time.sleep(60)
                 "threads": 2, "available_memory_bytes": 0, "observed_at": 1.0}):
             report = jobs.preview(task, self.pool.root, threads=1, memory_bytes=512 * MIB, wall_seconds=20)
         self.assertEqual(report["status"], "planned")
-        self.assertEqual(report["admission"], "waiting_for_resources")
-        self.assertEqual(report["policy"], {**POLICY, 'memory_bytes':512*MIB})
+        self.assertNotIn('admission', report)
+        self.assertEqual(report['resources']['available']['memory_bytes'], 0)
+        self.assertEqual(report["policy"], POLICY)
         self.assertEqual(list((self.pool.root/'jobs').iterdir()), [])
         with patch.object(execution, "host_headroom", side_effect=OSError("no observation")), self.assertRaises(OSError):
             jobs.preview(task, self.pool.root, threads=1, memory_bytes=512 * MIB, wall_seconds=20)
+
+    def test_resource_observation_failure_preserves_jobs_and_collection(self):
+        task, receipt, job = self.prepare()
+        worker = self.worker('resource-observation', task, receipt)
+        self.addCleanup(worker.close)
+        original = self.pool.prepared(job)['request']
+        failures = (OSError('Host observation unavailable'), ValueError('Invalid host sample'),
+                    subprocess.TimeoutExpired('host-observation', 1))
+        for failure in failures:
+            with self.subTest(failure=type(failure).__name__), \
+                    patch.object(execution, 'host_headroom', side_effect=failure):
+                waiting = self.checkpoint_call(worker, 'submit', experiment_id='p0001')
+                self.assertEqual(waiting['job'], job)
+                self.assertEqual(waiting['last_observation']['reason'], 'host_observation_unavailable')
+                view = self.checkpoint_call(worker, 'inspect')
+                self.assertEqual(view['jobs']['p0001']['last_observation']['state'], 'PREPARED')
+                self.assertEqual(view['resources']['reason'], 'execution_resources_unavailable')
+                self.assertNotIn('available', view['resources'])
+                self.assertFalse((self.pool.root/'jobs'/job/'reservation.json').exists())
+        self.checkpoint_call(worker, 'submit', experiment_id='p0001')
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        with patch.object(execution, 'host_headroom', side_effect=failures[0]):
+            view = self.checkpoint_call(worker, 'inspect')
+            self.assertEqual(view['jobs']['p0001']['last_observation']['state'], 'SUCCEEDED')
+            self.assertEqual(view['resources']['status'], 'unavailable')
+            collected = self.checkpoint_call(worker, 'collect', experiment_id='p0001')
+            self.assertEqual(collected['status'], 'computed')
+            view = self.checkpoint_call(worker, 'inspect')
+            self.assertTrue(view['jobs']['p0001']['computation_collected'])
+            self.assertEqual(view['resources']['status'], 'unavailable')
+        self.assertEqual(self.pool.prepared(job)['request'], original)
+        self.assertEqual(len(self.finish(worker)['runs']), 1)
+
+    def test_initial_submission_observation_failure_preserves_solves_and_measurements(self):
+        from autotqft.realization.study_handoff import export_numerical
+        for measurement in (False, True):
+            for threads in (None, 1):
+                with self.subTest(measurement=measurement, threads=threads):
+                    name = f'initial-{measurement}-{threads}'
+                    task, receipt = self.root/(name+'-task'), self.root/(name+'-connection.json')
+                    numerical.prepare_task(self.source, task, POLICY)
+                    original_inputs = numerical.task_inputs(task)
+                    preview = jobs.preview(task, self.pool.root, threads=threads)
+                    jobs.prepare(task, self.pool.root, receipt, **preview['allocation'])
+                    worker = self.worker(name+'-run', task, receipt)
+                    self.addCleanup(worker.close)
+                    key = self.checkpoint_call(worker, 'create_experiment',
+                        reason='Check initial submission independently of resource observation.')['experiment_id']
+                    params = {'experiment_id': key}
+                    if measurement:
+                        self.assertEqual(self.checkpoint_call(worker, 'run', experiment_id=key)['status'], 'computed')
+                        params = {'measurement': {'experiment_id': key, 'kind': 'entanglement',
+                            'regions': [[0]], 'qs': [1], 'reason': 'Measure original retained states.'}}
+                    failures = (OSError('Unavailable observer'), ValueError('Invalid host sample'),
+                                subprocess.TimeoutExpired('observer', 1))
+                    original = None
+                    for failure in failures:
+                        with patch.object(execution, 'host_headroom', side_effect=failure):
+                            waiting = self.checkpoint_call(worker, 'submit', **params)
+                            job = waiting['job']
+                            self.assertEqual(waiting['last_observation']['reason'], 'host_observation_unavailable')
+                            self.assertFalse(waiting['reservation_held'])
+                            self.assertEqual(waiting['allocation']['threads'], threads)
+                            self.assertEqual(len(json.loads(receipt.read_bytes())['jobs']), 1)
+                            self.assertEqual(len(self.checkpoint_call(worker, 'inspect')['jobs']), 1)
+                            current = self.pool.prepared(job)['request']
+                            if original is None:
+                                original = current
+                                self.job_ids.append(job)
+                            self.assertEqual(current, original)
+                    worker = self.branch(name+'-continued', task, receipt, worker)
+                    self.addCleanup(worker.close)
+                    with patch.object(execution, 'host_headroom', return_value={
+                            'threads': 2, 'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}):
+                        launched = self.checkpoint_call(worker, 'submit', **params)
+                    self.assertEqual(launched['allocation']['threads'], threads or 2)
+                    self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+                    selector = {'job': job} if measurement else {'experiment_id': key}
+                    self.assertEqual(self.checkpoint_call(worker, 'collect', **selector)['status'], 'computed')
+                    study = self.finish(worker)
+                    self.assertEqual(len(study['runs']), 1)
+                    self.assertEqual(len(study.get('measurements', [])), int(measurement))
+                    archive = self.root/(name+'-independent')
+                    export_numerical(worker.run_root, archive, worker.numerical_session.document)
+                    recorded = json.loads((archive/'numerical/executions'/next(iter(study['jobs']))/
+                                           'execution-result.json').read_bytes())
+                    self.assertEqual(recorded['allocation'], {k: launched['allocation'][k]
+                                                              for k in ('threads', 'memory_bytes')})
+                    self.assertEqual(reopen_numerical(archive, worker.numerical_session.document), study)
+                    self.assertEqual(self.pool.prepared(job)['request'], original)
+                    self.assertEqual(numerical.task_inputs(task), original_inputs)
+
+    def test_resource_nonresult_does_not_hide_missing_or_invalid_job_evidence(self):
+        task, receipt, job = self.prepare()
+        worker = self.worker('invalid-job-observation', task, receipt)
+        self.addCleanup(worker.close)
+        state = self.pool.root/'jobs'/job/'state.json'
+        original = state.read_bytes()
+        for changed in (None, b'{'):
+            with self.subTest(state=changed), patch.object(execution.LocalExecution, 'resources') as resources:
+                if changed is None:
+                    state.unlink()
+                else:
+                    state.write_bytes(changed)
+                try:
+                    with self.assertRaises(WorkerRefused):
+                        self.checkpoint_call(worker, 'inspect')
+                    resources.assert_not_called()
+                finally:
+                    state.write_bytes(original)
+        self.assertEqual(self.checkpoint_call(worker, 'inspect')['jobs']['p0001']['last_observation']['state'], 'PREPARED')
+
+    def test_preview_preserves_omitted_ceilings_across_pool_growth(self):
+        # Only the capacity observation/reservation is large. The actual worker
+        # diagonalizes the same four-state control; no large array is allocated.
+        gb = 10**9
+        host = {'threads': 4, 'usable_logical_threads': 4,
+                'available_memory_bytes': 96*gb, 'observed_at': 1.0}
+        for ceiling in (None, 32*gb):
+            with self.subTest(ceiling=ceiling), patch.object(execution, 'host_headroom', return_value=host):
+                name = 'omitted' if ceiling is None else 'explicit'
+                settings = self.pool.config
+                settings.update(threads=2, memory_bytes=32*gb)
+                execution._write(self.pool.root/'pool.json', settings, replace=True)
+                task, receipt = self.root/(name+'-task'), self.root/(name+'-receipt.json')
+                policy = {**POLICY, 'memory_bytes': 256*MIB}
+                numerical.prepare_task(self.source, task, policy)
+                preview = jobs.preview(task, self.pool.root, memory_bytes=ceiling)
+                self.assertEqual(preview['policy'], policy)
+                jobs.prepare(task, self.pool.root, receipt, **preview['allocation'])
+                worker = self.worker(name+'-run', task, receipt)
+                self.addCleanup(worker.close)
+                selected = worker.dispatch('numerical-study.create_experiment', {
+                    'reason': 'Capacity changes must preserve this small scientific request.'})
+                params = {'experiment_id': selected['experiment_id']}
+                submitted = worker.dispatch('numerical-study.submit', {**params, 'threads': 2, 'memory_bytes': 40*gb})
+                job = submitted['job']
+                self.job_ids.append(job)
+                self.assertEqual(submitted['last_observation']['reason'], 'memory_requirements_need_review')
+                original = (self.pool.root/'jobs'/job/'request.json').read_bytes()
+                settings.update(threads=4, memory_bytes=64*gb)
+                execution._write(self.pool.root/'pool.json', settings, replace=True)
+                resumed = worker.dispatch('numerical-study.submit', params)
+                self.assertEqual(resumed['job'], job)
+                if ceiling is None:
+                    self.assertNotEqual(resumed['last_observation']['state'], 'PREPARED')
+                    self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+                    worker.dispatch('numerical-study.collect', params)
+                    self.assertEqual(len(self.finish(worker)['runs']), 1)
+                else:
+                    self.assertEqual(resumed['last_observation']['reason'], 'memory_requirements_need_review')
+                    self.assertFalse((self.pool.root/'jobs'/job/'dispatch.json').exists())
+                self.assertEqual((self.pool.root/'jobs'/job/'request.json').read_bytes(), original)
+                allocation = json.loads(receipt.read_bytes())['allocation']
+                self.assertEqual(allocation['memory_bytes'], ceiling)
+                self.assertIsNone(allocation['threads'])
+
+    def test_cli_preserves_optional_connection_limits(self):
+        from contextlib import redirect_stdout
+        import io
+        import sys
+        task = self.root / 'cli-task'
+        numerical.prepare_task(self.source, task, POLICY)
+        original = numerical.task_inputs(task)
+        base = ['numerical-jobs', '--task', str(task), '--pool', str(self.pool.root)]
+        host = {'threads': 2, 'available_memory_bytes': 1024*MIB, 'observed_at': 1.0}
+        for ordinal, (threads, memory) in enumerate(((None, None), (1, None), (None, 256*MIB), (1, 256*MIB))):
+            with self.subTest(threads=threads, memory=memory):
+                flags = ([] if threads is None else ['--threads', str(threads)])
+                flags += ([] if memory is None else ['--memory-bytes', str(memory)])
+                output = io.StringIO()
+                with patch.object(sys, 'argv', base+flags+['--preview']), redirect_stdout(output), \
+                        patch.object(execution, 'host_headroom', return_value=host):
+                    jobs.main()
+                preview = json.loads(output.getvalue())
+                self.assertEqual(preview['policy'], POLICY)
+                self.assertEqual(preview['allocation'], {'threads': threads, 'memory_bytes': memory, 'wall_seconds': None})
+                receipt = self.root / ('cli-receipt-%d.json' % ordinal)
+                with patch.object(sys, 'argv', base+flags+['--output', str(receipt)]), redirect_stdout(io.StringIO()):
+                    jobs.main()
+                connected = json.loads(receipt.read_bytes())
+                self.assertEqual(connected['allocation']['threads'], threads)
+                self.assertEqual(connected['allocation']['memory_bytes'], memory)
+                self.assertEqual(connected['input_bindings'], preview['input_bindings'])
+                self.assertEqual(connected['jobs'], {})
+        self.assertEqual(numerical.task_inputs(task), original)
+        self.assertEqual(list((self.pool.root / 'jobs').iterdir()), [])
 
     def test_preview_cannot_silently_reduce_an_explicit_allocation(self):
         task = self.root / 'requested-task'
@@ -2576,10 +2766,56 @@ time.sleep(60)
                 report = jobs.preview(task, self.pool.root, threads=2, memory_bytes=512*MIB)
                 self.assertEqual(report['allocation'], {'threads': 2, 'memory_bytes': 512*MIB, 'wall_seconds': None})
                 self.assertEqual(report['status'], 'planned')
-                self.assertEqual(report['admission'], 'waiting_for_resources')
+                self.assertNotIn('admission', report)
+                self.assertEqual(report['resources']['host_observation'], host)
                 self.assertIsNotNone(report['policy'])
                 self.assertNotIn("policy", report["requested_limits"])
         self.assertEqual(numerical.task_inputs(task), original)
+
+    def test_preview_keeps_ceiling_separate_from_actual_job_requirements(self):
+        host = {'threads': 2, 'usable_logical_threads': 2,
+                'available_memory_bytes': 384*MIB, 'observed_at': 1.}
+        for ordinal, ceiling in enumerate((None, 512*MIB)):
+            with self.subTest(ceiling=ceiling):
+                task, receipt = self.root/('preview-task-%d' % ordinal), self.root/('preview-receipt-%d.json' % ordinal)
+                numerical.prepare_task(self.source, task, POLICY)
+                original = numerical.task_inputs(task)
+                with patch.object(execution, 'host_headroom', return_value=host):
+                    preview = jobs.preview(task, self.pool.root, threads=1, memory_bytes=ceiling)
+                    self.assertNotIn('admission', preview)
+                    self.assertEqual(preview['allocation']['memory_bytes'], ceiling)
+                    required = preview['supplied_instance_preflight']['execution_resource_estimate']['estimated_peak_bytes']
+                    self.assertLess(required, preview['resources']['available']['memory_bytes'])
+                    self.assertLess(preview['resources']['available']['memory_bytes'],
+                                    preview['resources']['pool_capacity']['memory_bytes'])
+                    jobs.prepare(task, self.pool.root, receipt, **preview['allocation'])
+                    worker = self.worker('preview-run-%d' % ordinal, task, receipt)
+                    self.addCleanup(worker.close)
+                    selected = worker.dispatch('numerical-study.create_experiment', {
+                        'reason': 'A connection ceiling does not request that much memory.'})
+                    submitted = worker.dispatch('numerical-study.submit', {'experiment_id': selected['experiment_id']})
+                    self.job_ids.append(submitted['job'])
+                self.assertEqual(submitted['allocation']['memory_bytes'], required)
+                self.assertEqual(submitted['memory_capacity_bytes'], ceiling)
+                self.assertEqual(self.done(submitted['job'])['last_observation']['state'], 'SUCCEEDED')
+                result = worker.dispatch('numerical-study.collect', {'experiment_id': selected['experiment_id']})
+                self.assertEqual(result['status'], 'computed')
+                self.assertEqual(len(self.finish(worker)['runs']), 1)
+                self.assertEqual(numerical.task_inputs(task), original)
+
+    def test_optional_connection_does_not_make_solver_or_job_requirements_nullable(self):
+        from jsonschema import ValidationError
+        low = {'dense_pilot_max_dimension': 1, 'initial_count': 2, 'max_count': 4, 'memory_bytes': 512*MIB}
+        numerical.validate_policy(POLICY)
+        numerical.validate_policy({**POLICY, 'low_energy': low})
+        for policy in ({**POLICY, 'memory_bytes': None},
+                       {**POLICY, 'low_energy': {**low, 'memory_bytes': None}},
+                       {**POLICY, 'low_energy': {k: v for k, v in low.items() if k != 'memory_bytes'}}):
+            with self.subTest(policy=policy), self.assertRaises(ValidationError):
+                numerical.validate_policy(policy)
+        with self.assertRaisesRegex(ValueError, 'Positive thread/memory'):
+            self.pool.prepare(source_root=self.root, source_paths=[], inputs={}, stages=[],
+                              threads=1, memory_bytes=None)
 
     def test_blind_role_can_record_a_review_without_changing_the_numerical_task(self):
         task, receipt, job = self.prepare()

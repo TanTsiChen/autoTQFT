@@ -473,16 +473,16 @@ authorize deleting completed scientific results, stopping another owner's
 task, or silently discarding a still-needed independent comparison.
 
 Do not promote a development-machine target into a project constraint. Local
-work primarily develops and tests the implementation; its current approximately
-32 GB budget per complete heavy task permits small controlled overruns, while
-8 GiB is a lightweight preference. Production research uses the execution
-machine's actual allocation, independently of local test budgets. The
+work primarily develops and tests the implementation; its resource settings
+remain local. A shared pool's capacity covers the aggregate concurrent work,
+not a separate allowance for every task. Production research uses the execution
+machine's actual authorized allocation, independently of local test settings. The
 [operating policy](docs/INSTALL_AND_OPERATE.md#memory-budget-and-host-safety)
-records the planned production capacity and separates benchmark targets from
-actual host-safety stops. Preserve old cost
-measurements without making their 3/8/12-GiB thresholds prerequisites for
-current science. Budget clarification must update the roadmap, task context
-and next launcher, not merely the conversational explanation.
+separates requirement estimates, authorized capacity, temporary availability
+and actual host-safety stops. Preserve old cost measurements without making
+their machine profiles prerequisites for current science. Carry capacity
+changes through the task context and next launcher; a preview must not turn
+an observed pool value into an omitted caller ceiling or numerical memory prior.
 
 ## Keep the repository shaped like the science
 

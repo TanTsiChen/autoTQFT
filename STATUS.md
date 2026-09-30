@@ -873,6 +873,16 @@ and -g, so the split simple-labelled N/F needs a common coefficient field of
 degree 80 and 96 respectively and the degree-64 ceiling is a contract decision
 for the user; the bounded sieve of one-boson covers of the Z3 anyons up to rank
 8 returned only the E_6 pair.
+Session 100 (line 1) proved the near-group Z3 + 6, the m = 2|G| edge of the
+multiplicity-budget conjecture, by condensing Izumi's cocycle-twisted
+Klein-four algebra inside the PROVED (Z2 x Z6) + 12: rank 4, 1,883 F
+coordinates in Q(i, 12^(1/4)) of degree 8, one validate call PROVED
+(verification/0001 of run tqft-mult-100-20261001-055539), the first explicit
+verified F at m = 2|G| known to the campaign; its centre from that F has rank
+27 and splits as C(Z3, q) x E_9 with E_9 matching the retained SU(3)_9/Z3 datum
+in dimensions and twists (exact S comparison pending a checkpoint-decoding
+repair), and its six-dimensional register is C^3 tensor C^2 with the doublet
+carried by the Pauli projective module of the Klein four-group.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

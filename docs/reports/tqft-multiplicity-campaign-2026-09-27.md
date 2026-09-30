@@ -5135,6 +5135,67 @@ ceiling or add a field-tower literal. The bounded sieve now says that up to
 rank 8 the only modular categories covering the Z3 anyons by one
 non-invertible boson are the E_6 pair.
 
+## Session 100 (2026-10-01): Z3 + 6 PROVED by condensation, the first exact F at the m = 2|G| edge
+
+Run `tqft-mult-100-20261001-055539`: 14 executions over 14 slots, exit 0, six
+executions without a passing status (four versions of the centre method:
+assertion, 791 s operating-guard timeout, assertion, extension-needed
+assertion; one 454 s ribbon timeout; the closing ledger's S-comparison
+assertion), largest execution 791 s, one execution sampled 4.10 GiB (above
+the requested 4 GiB cap, recorded); exact arithmetic only. Frozen
+predictions P1-P4 are in the brief. Session 22's direct Cuntz route was not
+used.
+
+- **P1 confirmed, with a correction: Z3 + 6 has a PROVED exact F.** In the
+  PROVED (Z2 x Z6) + 12 (session 68) the 2-torsion subgroup K = {(0,0),
+  (0,3), (1,0), (1,3)} with the nonzero class of H^2(K, U(1)) = Z2,
+  mu((a, 3b), (c, 3e)) = (-1)^(bc), lifts to a central algebra A on the
+  anyons a_0, a_3, a_6, a_9 (64 cocycle, 1,296 half-braiding, 208
+  central-product, 52 unitarity and 16 braided-commutativity equations;
+  connected, separable with section m^dagger/4). Its right modules are
+  three coset modules and rho' whose underlying object is 2 rho (the brief
+  said rho), so d' = 3 + 2 sqrt 3 and rho'^2 = 1 + g + g^2 + 6 rho'. The
+  module associator gives a rank-4 presentation with 19 nonzero N entries
+  and 1,883 F coordinates, 69 distinct coefficients generating
+  Q(i, 12^(1/4)) of degree 8; coisometric balanced recoupling passed 192
+  tree equalities, 82,083 pentagon entries and 2,034 unitarity entries;
+  one validate call returned PROVED (verification/0001, receipt
+  a2447899...; kernel: all pentagon equations hold in the multiplicity
+  lane). To the operator's knowledge this is the first explicit verified
+  F of a near-group with m = 2|G| anywhere; identity and novelty are not
+  computed.
+- **P2 partially confirmed.** The charge-first centre from the new F gives
+  (theta, tube, centre) = (54, 96, 27), 27 primitive idempotents, exact S
+  and T over Q(zeta_12), T-order 12, central-charge phase 1, Verlinde
+  maximum 5, and the checked Mueger split C(Z3, q) x E_9 with q(a) =
+  exp(2 pi i a^2/3) (729 tensor-product S entries). E_9's dimensions and
+  twists agree with the retained rank-9 SU(3)_9/Z3 datum, but the final
+  cross-session S comparison hit a sparse-checkpoint decoding bug; the
+  corrected comparison is retained unexecuted, so no relabelling or
+  Galois witness is claimed (Yu's theorem is matched at the level of
+  dimensions and twists, not yet S).
+- **P3 partially confirmed.** The exact Z3 charge projectors on the
+  six-dimensional junction space have ranks (2, 2, 2) and an explicit
+  unitary Fourier basis identifies it with C^3 tensor C^2; the flavour
+  doublet is the projective K-module realized by Pauli matrices with XZ =
+  -ZX. In the chosen gauge one F entry mixes flavour sectors, so a canonical
+  identification of the flavour factor, and Izumi's Case I / II / III, remain
+  unresolved.
+- **P4 only scoped.** The nontrivial cocycle fails central commutativity in
+  the inspected canonical-lift charts at n = 8 and n = 16; session 70's
+  parent is Z4 x Z4 + 16, not (Z2)^4 + 16 (brief corrected). Only n = 12
+  succeeds among the solved parents. The parents K x G that would give the
+  five open targets Z5 + 10, Z6 + 12, Z7 + 14, Z8 + 16 and (Z3 x Z3) + 18
+  have orders 20, 24, 28, 32 and 36, beyond the current chart machinery.
+
+Operator's reading. The multiplicity-doubling mechanism is now exact on one
+case: a register of multiplicity 2|G| is the group's Fourier space tensored
+with the two-dimensional projective module of a Klein four-group, and the
+m = 2|G| near-group is the Klein-four condensation of an m = |G| near-group
+whose group contains K. For line 2 this yields a new exact-model target: a
+four-label string-net with a six-dimensional register whose bulk is the Z3
+anyons stacked with SU(3)_9/Z3.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

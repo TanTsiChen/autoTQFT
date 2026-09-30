@@ -1848,27 +1848,29 @@ modular survivor). Session 99 (line 1) completed the Galois-descent census in
 scope: only the inversion involution closes, as a non-split form, so the split
 N/F of Z11 + 11 and Z13 + 13 needs common fields of degree 80 and 96 and the
 degree-64 ceiling is the user's contract decision; the bounded one-boson-cover
-sieve up to rank 8 returned only the E_6 pair. Next in line 1 (session 100): the
-m = 2|G| edge of the multiplicity budget by condensation rather than by the
-Cuntz system that session 22 could not derive: the exact F of Z3 + 6 as the
-module category of the cocycle-twisted Klein-four algebra in the PROVED (Z2 x
-Z6) + 12 (Izumi Theorem 12.17), one validate call, its charge-first centre
-against the retained rank-9 SU(3)_9/Z3 datum (Yu's theorem from an explicit F),
-the register-6 charge decomposition, and the census of such partners among the
-campaign's PROVED near-groups; predictions frozen before launch. Line 2 (session
-74) delivered the decoupled twisted stack at n = 9 (a rank-6 twisted-Haagerup
-string-net times a twisted Z3 gauge layer, no register), a scoped
-non-weak-integrality no-go for free-mode models, and honest coordinate-change
-verdicts at n = 4 and n = 8; session 76 (line 2) delivered the exceptional layer
-exactly (the twisted-Haagerup core's rank-12 modular data, provably different
-from the untwisted double; full commuting-projector certificates of the
-six-label-plus-qutrit stack; the Morita wall's local data). Session 78 (line 2)
-certified the ribbon operators of the six-label-plus-qutrit model, nine of 108
-wall characters, and the untwisted twin (Haagerup string-net times Z3 toric
-code, exceptional layers provably distinct). Session 79 (line 2) built the exact
-models of the three register-essential phases (Z(Z2 + 2), Z(Z3 + 3), the
-SU(3)_6/Z3 double: floors 2, 3, 2, every certificate exact, the register an
-irreducible junction) and stated the reduction criterion with its proved and
+sieve up to rank 8 returned only the E_6 pair. Session 100 (line 1) proved Z3 +
+6 exactly by Klein-four condensation of the PROVED (Z2 x Z6) + 12 (rank 4, 1,883
+F, degree-8 field), computed its rank-27 centre as C(Z3, q) x E_9 with E_9
+matching SU(3)_9/Z3 in dimensions and twists, and exhibited the register as C^3
+tensor the Pauli projective doublet of the Klein four-group. Next in line 1
+(session 101): the exact S identification of E_9 with the retained SU(3)_9/Z3
+datum (Yu's theorem from an F), the invariant statement of the register's
+charge-times-flavour structure and Izumi's case, the second Galois-conjugate Z3
++ 6 as a validated candidate, and a bounded probe of the (Z2 x Z10) + 20 parent
+whose Klein-four condensation would decide the open Z5 + 10; predictions frozen
+before launch. Line 2 (session 74) delivered the decoupled twisted stack at n =
+9 (a rank-6 twisted-Haagerup string-net times a twisted Z3 gauge layer, no
+register), a scoped non-weak-integrality no-go for free-mode models, and honest
+coordinate-change verdicts at n = 4 and n = 8; session 76 (line 2) delivered the
+exceptional layer exactly (the twisted-Haagerup core's rank-12 modular data,
+provably different from the untwisted double; full commuting-projector
+certificates of the six-label-plus-qutrit stack; the Morita wall's local data).
+Session 78 (line 2) certified the ribbon operators of the six-label-plus-qutrit
+model, nine of 108 wall characters, and the untwisted twin (Haagerup string-net
+times Z3 toric code, exceptional layers provably distinct). Session 79 (line 2)
+built the exact models of the three register-essential phases (Z(Z2 + 2), Z(Z3 +
+3), the SU(3)_6/Z3 double: floors 2, 3, 2, every certificate exact, the register
+an irreducible junction) and stated the reduction criterion with its proved and
 conjectured directions. Session 80 (line 2) found the n = 16 partner to be a
 split Z2 x Z2 crossed product of a PROVED rank-8 generalized-Haagerup core (d =
 2 + sqrt 5) whose centre has rank 40, refuting the decoupled-stack prediction:

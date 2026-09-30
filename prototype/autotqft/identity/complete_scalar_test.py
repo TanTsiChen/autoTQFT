@@ -578,7 +578,8 @@ def check_eisenstein_backend():
 
     parent = REP.quantum_double()
     assert any(value == rat(0) for value in parent["F"].values())
-    decoded = ALG.scalar_field_values(value for level in ("F", "R") for value in parent[level].values())
+    from autotqft.backends import scalar_alphabets as ALPHABETS
+    decoded = ALPHABETS.scalar_field_values(value for level in ("F", "R") for value in parent[level].values())
     z = 1 + sympy.sqrt(3)*sympy.I
     field = ALG.Field([*decoded.values(), z])
     coordinates = {key:field(value) for key,value in decoded.items()}
@@ -657,7 +658,8 @@ def _check_eighth_degree_orbit(parent, weight_vertex, *, conjugate_distinct):
     from autotqft.verification import scalar as SCALAR
     from autotqft.verification.local_batch_test import _kernel
 
-    decoded = ALG.scalar_field_values(v for table in ("F", "R") for v in parent[table].values())
+    from autotqft.backends import scalar_alphabets as ALPHABETS
+    decoded = ALPHABETS.scalar_field_values(v for table in ("F", "R") for v in parent[table].values())
     field = ALG.Field(decoded.values())
     assert field.degree == 8
     changed, opposite = copy.deepcopy(parent), copy.deepcopy(parent)

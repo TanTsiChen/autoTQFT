@@ -27,6 +27,7 @@ import sympy
 from autotqft.verification import based_ring as VBR
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.backends import exact_algebraic as NF
+from autotqft.backends import scalar_alphabets as ALPHABETS
 from autotqft.evidence import exact_json as CI
 
 PROFILE = "FusionCategoryProfile@v1-draft"
@@ -418,11 +419,11 @@ def selected_presentation(raw, *, braided=True):
             pointed = (len(positive_rows) == len(spec["labels"]) ** 2
                 and len({tuple(row[:2]) for row in positive_rows}) == len(positive_rows)
                 and all(row[3] == 1 for row in positive_rows))
-            phases = dict(NF.phase_values_24()) if pointed else {}
+            phases = dict(ALPHABETS.phase_values_24()) if pointed else {}
             if atoms.keys() <= phases.keys():
                 decoded = phases
             else:
-                decoded = NF.scalar_field_values(atoms.values())
+                decoded = ALPHABETS.scalar_field_values(atoms.values())
                 if decoded is None:
                     return None
         fusion = {(a,b,c): value for a,b,c,value in spec["N"]}

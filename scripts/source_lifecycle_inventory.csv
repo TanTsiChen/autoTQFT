@@ -44,6 +44,7 @@ prototype/autotqft/backends/operator_algebra.py,live-core
 prototype/autotqft/backends/operator_algebra_test.py,claim-scoped
 prototype/autotqft/backends/proposal.py,claim-scoped
 prototype/autotqft/backends/proposal_test.py,claim-scoped
+prototype/autotqft/backends/scalar_alphabets.py,live-core
 prototype/autotqft/backends/singular_progress.py,live-core
 prototype/autotqft/backends/singular_progress_test.py,claim-scoped
 prototype/autotqft/completion/__init__.py,live-core

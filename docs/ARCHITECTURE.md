@@ -159,6 +159,15 @@ does not use this candidate-generation kernel. This selected vector-space
 realization is not arbitrary-N completion or a method for every nonintegral
 fusion category.
 
+The same confined helper freezes `backends.exact_algebraic` for exact literal
+decoding/encoding and common-field arithmetic. It is pure mathematics with no
+repository import or category authority. `backends.scalar_alphabets` owns the
+bounded scalar-domain selections used by verification and identity, including
+their evidence-format literal keys; it is not embedded in research methods.
+This keeps one exact codec and separates kernel selection from algebra,
+without adding a method execution or verification path. Recorded method reuse
+keeps its selected helper instead of reading today's kernel.
+
 Retained method inputs keep recorded mathematics distinct from proof authority.
 `evidence.finite_symmetry.construction_splitting_basis` projects existing
 construction data for fresh verification and research; it does not construct

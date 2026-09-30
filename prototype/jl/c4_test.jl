@@ -8,6 +8,42 @@ include(joinpath(@__DIR__, "src", "Solve.jl"))
 using .Solve
 import JSON, SHA, Singular
 
+# The four polynomial representations share byte framing, not equation
+# construction. Check the complete stream against a literal independent
+# oracle, including an empty polynomial, variable 11, nonintegral coefficients
+# and a numerator larger than machine integers.
+let W = Solve.Witness, Q = Rational{BigInt}
+    R, variables = Singular.polynomial_ring(
+        Singular.QQ, ["stream_$i" for i in 1:11]; ordering = :degrevlex)
+    large = (big(2)^120 + 1) // big(11)
+    p = -R(3//7) + R(large)*variables[2]^3 + R(5//2)*variables[1]^2*variables[11]
+    native = [zero(R), p]
+    conv, T = W._convT(nothing)
+    dense = [W.sing2sp(g, 11, conv, T) for g in native]
+    laurent = W._sp_to_lpoly.(dense)
+    sparse = [g.terms for g in laurent]
+    q = string(numerator(large), "/", denominator(large))
+    stream = "autotqft-gens-sparse-stream@v1\nG2\nT0\nT3\n" *
+        "C6:\"-3/7\"M0\nC$(length(q)+2):\"$q\"M1,2:3\n" *
+        "C5:\"5/2\"M2,1:2,11:1\n"
+    expected = SHA.bytes2hex(SHA.sha256(stream))
+    @assert W.gens_sha(dense; encoding = "sparse_stream@v1") == expected
+    @assert W.singular_gens_sha(native, conv) == expected
+    @assert W.gens_sha(laurent) == expected
+    @assert W._sparse_stream_generators_sha(sparse, identity) == expected
+    @assert W.gens_sha(reverse(laurent)) != expected
+    @assert W.gens_sha(laurent[2:2]) != expected # The zero generator is counted.
+    changed = deepcopy(laurent)
+    changed[2].terms[W.LMono([(2, 3)])] += one(Q)
+    @assert W.gens_sha(changed) != expected
+    empty_expected = SHA.bytes2hex(SHA.sha256("autotqft-gens-sparse-stream@v1\nG0\n"))
+    @assert W.gens_sha(dense[1:0]; encoding = "sparse_stream@v1") == empty_expected
+    @assert W.singular_gens_sha(native[1:0], conv) == empty_expected
+    @assert W.gens_sha(laurent[1:0]) == empty_expected
+    @assert W._sparse_stream_generators_sha(sparse[1:0], identity) == empty_expected
+end
+println("WITNESS_CANONICAL_STREAM_PASS"); flush(stdout)
+
 # KB/spine payloads do not retain a surrounding spec envelope. Their reader
 # must distinguish legacy selectors from the proposed exact-root value shape
 # without sending the latter back through ComplexF64.

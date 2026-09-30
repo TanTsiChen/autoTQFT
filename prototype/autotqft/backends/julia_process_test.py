@@ -3,6 +3,7 @@
 
 from pathlib import Path
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -83,6 +84,14 @@ end
         failed, _ = BACKEND.isolated_julia(b'error("incompatible method")', {}, ["value.txt"], seconds=30,
             environment=dict(os.environ, JULIA_VERIFY_PROJECT=str(project), JULIA_SYSIMAGE=""))
         assert failed["status"] != "completed", failed
+        # The shared process owner's observed cause must survive native
+        # adaptation; signal injection tests transport, not CPU cost.
+        stopped, _ = BACKEND.isolated_julia(
+            ("ccall(:raise, Cint, (Cint,), %d)" % signal.SIGXCPU).encode(), {}, [], seconds=30,
+            environment=dict(os.environ, JULIA_VERIFY_PROJECT=str(project), JULIA_SYSIMAGE=""))
+        assert stopped["status"] == "resource_limit", stopped
+        assert stopped["exit_code"] == -signal.SIGXCPU, stopped
+        assert "SIGXCPU" in stopped["reason"] and "30 CPU-seconds" in stopped["reason"], stopped
 
 
 def main():

@@ -28,6 +28,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import tempfile
@@ -261,10 +262,44 @@ def _statement_with_schema(schema):
 
 
 class MethodCoordinateKitTest(unittest.TestCase):
+    def test_frozen_exact_algebra_preserves_embeddings_and_domains(self):
+        import builtins
+        import sympy as S
+        namespace = {}
+        exec(VERBS._KIT_SOURCE, namespace)
+        owner_import = builtins.__import__
+
+        def without_repository(name, *args, **kwargs):
+            if name == 'autotqft' or name.startswith('autotqft.'):
+                raise AssertionError('frozen mathematics imported the repository')
+            return owner_import(name, *args, **kwargs)
+
+        with patch('builtins.__import__', side_effect=without_repository):
+            algebra = namespace['exact_algebraic']()
+            for value, literal in (
+                    (S.Rational(-2, 3), {'rat': [-2, 3]}),
+                    (-S.I, KIT.root_of_unity(4, -1)),
+                    (S.I, KIT.root_of_unity(4, 1)),
+                    ((-1-S.sqrt(3)*S.I)/2, KIT.root_of_unity(3, -1)),
+                    ((-1+S.sqrt(3)*S.I)/2, KIT.root_of_unity(3, 1)),
+                    (S.sqrt(2), {'coeffs': [-2, 0, 1], 'root_order': KIT.ROOT_ORDER, 'root_index': 2})):
+                with self.subTest(value=value):
+                    self.assertEqual(S.simplify(S.expand_complex(algebra.decode(literal)) - value), 0)
+                    self.assertEqual(algebra.serialize(value), literal)
+            field = algebra.Field([S.sqrt(3)*S.I])
+            for value in (0, S.Rational(2, 3), (-1+S.sqrt(3)*S.I)/2):
+                self.assertEqual(algebra.serialize(field(value), field=field.K), algebra.serialize(value))
+            for bad in ({'rat': [True, 1]}, {'rat': [1.0, 1]}, {'rat': [2, 2]},
+                        {'coeffs': [1, 0, 1], 'root_order': KIT.ROOT_ORDER, 'root_index': 3},
+                        {'coeffs': [-1, 0, 1], 'root_order': KIT.ROOT_ORDER, 'root_index': 1}):
+                with self.subTest(bad=bad), self.assertRaises(algebra.ProductExactAlgebraicRejected):
+                    algebra.decode(bad)
+
     def test_frozen_tensor_basis_matches_complete_constructor_coordinates(self):
         namespace = {}
         exec(VERBS._KIT_SOURCE, namespace)
         frozen = namespace['tensor_basis']()
+        algebra = namespace['exact_algebraic']()
         owner = REPRESENTATIONS.TENSOR.recouple
         for twisted in (False, True):
             with self.subTest(twisted=twisted), patch.object(
@@ -272,6 +307,7 @@ class MethodCoordinateKitTest(unittest.TestCase):
                 expected = REPRESENTATIONS.alternating_four(twisted=twisted)
             self.assertEqual(calls.call_count, 1)
             args, kwargs = calls.call_args
+            kwargs['encode'] = lambda value: algebra.serialize(value, field=args[4])
             before = repr(args[2])
             F, R = frozen.recouple(*args, **kwargs)
             self.assertEqual((F, R), (expected['F'], expected['R']))
@@ -285,15 +321,16 @@ class MethodCoordinateKitTest(unittest.TestCase):
         source = '''from itertools import product
 import sympy as S
 from sympy.polys.matrices import DomainMatrix as DM
-from autotqft_method_kit import tensor_basis, rational, presentation
+from autotqft_method_kit import tensor_basis, exact_algebraic, presentation
 def construct(p):
     tensor = tensor_basis()
+    algebra = exact_algebraic()
     labels = ['0', '1']
     fusion = {(a,b,c):int((int(a)+int(b))%2 == int(c))
               for a,b,c in product(labels, repeat=3)}
     maps = {key:[DM.eye(1, S.QQ)] for key,n in fusion.items() if n}
     F, R = tensor.recouple(labels, dict.fromkeys(labels,1), maps, fusion, S.QQ,
-        encode=lambda v:rational(int(v.numerator), int(v.denominator)),
+        encode=lambda v:algebra.serialize(v, field=S.QQ),
         braid=lambda a,b:DM.eye(1,S.QQ)*S.QQ((-1)**(int(a)*int(b))))
     return presentation(labels, '0', [[*key,n] for key,n in fusion.items() if n], F, R)
 '''
@@ -923,6 +960,15 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
     def test_backend_failure_reason_reaches_feedback_without_a_candidate(self):
         """Runtime diagnostics survive the public loop without acquiring validity."""
         cases = (
+            ({"status": "resource_limit", "exit_code": -24,
+              "reason": "Process exited with SIGXCPU; configured CPU allowance: 180 CPU-seconds."},
+             b"", "resource_stop", "SIGXCPU"),
+            ({"status": "resource_limit", "reason": "Julia runtime probe timed out."},
+             b"", "resource_stop", "Julia runtime probe timed out"),
+            ({"status": "resource_limit", "reason": "Sampled RSS exceeds allowance: 4096 > 1024 bytes."},
+             b"", "resource_stop", "Sampled RSS"),
+            ({"status": "resource_limit"},
+             b"", "resource_stop", "specific cause unavailable"),
             ({"status": "implementation_failure", "exit_code": -9,
               "reason": "Diagnostic resource observation failed: PermissionError"},
              b"", "implementation_failure", "resource observation failed: PermissionError"),
@@ -959,6 +1005,8 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
                     self.assertEqual(retained["reason"], row["reason"])
                     feedback = _call(worker, "feedback", {"name": "cyclic-pointed"})
                     self.assertEqual(feedback["experiments"][-1]["reason"], row["reason"])
+                    history = _call(worker, "read_method", {"name": "cyclic-pointed"})
+                    self.assertEqual(history["experiments"][-1]["reason"], row["reason"])
                     self.assertEqual(result, original)  # no mutation of the backend's result
                     for view in (run, retained, feedback, worker.ledger):
                         self.assertNotIn(os.path.expanduser("~"), json.dumps(view))
@@ -3202,6 +3250,7 @@ class MethodDevelopmentConfinementTest(unittest.TestCase):
         with patch.object(CONFINED.subprocess, "run", wraps=subprocess.run) as sample:
             result, _ = CONFINED.isolated_python(b"import time; time.sleep(5)", {}, [], seconds=1)
         self.assertEqual(result["status"], "resource_limit", result)
+        self.assertIn("Wall", result["reason"])
         self.assertLess(time.monotonic()-started, 2)
         self.assertTrue(sample.call_args_list)
         self.assertTrue(all(0 < call.kwargs["timeout"] <= 1 for call in sample.call_args_list))
@@ -3226,6 +3275,8 @@ class MethodDevelopmentConfinementTest(unittest.TestCase):
                     run = _call(worker, "run_method", {"name":"probe", "slots":1, "parameters":[{"n":2}]})
                     self.assertLess(time.monotonic()-started, 2)
                     self.assertEqual(run["experiments"][0]["classification"], expected, run)
+                    if expected == "resource_stop":
+                        self.assertIn("Julia runtime probe timed out", run["experiments"][0]["reason"])
                     self.assertEqual(run["candidates"], [])
             self.assertEqual(len(worker.ledger["method_development"]["experiments"]), 3)
             self.assertEqual(worker.ledger["validations"], [])
@@ -3277,8 +3328,37 @@ Path(os.environ["RESEARCH_OUTPUT"], "value.txt").write_text("not accepted")
 '''
         result, files = CONFINED.isolated_python(source, {}, ["value.txt"], output_bytes=1024**2)
         self.assertEqual(result["status"], "resource_limit", (result, files.get("stderr.txt")))
+        self.assertIn("temporary", result["reason"])
         self.assertGreater(result["peak_sampled_temporary_bytes"], result["max_temporary_bytes"])
         self.assertFalse(Path(files["stdout.txt"].decode().strip()).exists())
+
+    def test_observed_resource_causes_do_not_guess_from_an_unknown_signal(self):
+        for sig in (signal.SIGXCPU, signal.SIGXFSZ, signal.SIGKILL):
+            with self.subTest(signal=sig.name):
+                reset = "" if sig == signal.SIGKILL else "signal.signal(signal." + sig.name + ", signal.SIG_DFL); "
+                code = ("import os, signal; " + reset + "os.kill(os.getpid(), signal." + sig.name + ")").encode()
+                result, _ = CONFINED.isolated_python(code, {}, [], seconds=5)
+                self.assertEqual(result["exit_code"], -sig, result)
+                if sig == signal.SIGKILL:
+                    self.assertEqual(result["status"], "execution_failed", result)
+                    self.assertNotIn("reason", result)
+                else:
+                    self.assertEqual(result["status"], "resource_limit", result)
+                    self.assertIn(sig.name, result["reason"])
+                    self.assertIn("configured", result["reason"])
+        result, _ = CONFINED.isolated_python(b"import time; time.sleep(5)", {}, [],
+                                             seconds=5, memory_bytes=1)
+        self.assertEqual(result["status"], "resource_limit", result)
+        self.assertGreater(result["peak_sampled_rss"], 1)
+        self.assertIn("RSS", result["reason"])
+        result, _ = CONFINED.isolated_python(b"import os; os.write(1, b'x'*4096)", {}, [],
+                                             seconds=5, output_bytes=4096)
+        self.assertEqual(result["status"], "resource_limit", result)
+        self.assertIn("stdout", result["reason"])
+        with patch.object(CONFINED.subprocess, "run", side_effect=subprocess.TimeoutExpired("ps", 0.01)):
+            result, _ = CONFINED.isolated_python(b"import time; time.sleep(5)", {}, [], seconds=5)
+        self.assertEqual(result["status"], "implementation_failure", result)
+        self.assertIn("monitoring timed out", result["reason"])
 
     @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_DEPOT_PATH'),
                          'Selected native runtime is required.')

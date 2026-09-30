@@ -4737,6 +4737,63 @@ and the same open item in every case above register 3: the spatial (tailed)
 ribbon certificate. Session 94 (line 2) attacks that item on the smallest
 new host first. Durable ledger: `odd-model-ledger` v1, report v0001/0001.
 
+## Session 93 (2026-10-01): the degree obstruction at n = 11 and 13, and the c = -1 Z5 factor completed
+
+Run `tqft-mult-93-20261001-003411`: 14 executions over 14 slots, exit 0,
+one failed execution, largest execution 225 s, peak 4.33 GB (one overshoot
+of the 4 GiB guard, after which guards were tightened); exact arithmetic
+only; no new owner receipt. Frozen predictions P1-P4 are in the brief.
+
+- **P1 unresolved: no diagonal or tested mixing gauge descends the degree.**
+  The complete coefficient-degree histogram of the positive Z11 + 11 source
+  (all 24,015 coordinates, zeros included; canonical gauge: degree 1 for
+  19,380, 2 for 42, 4 for 132, 8 for 231, 10 for 400, 20 for 1,410, 40 for
+  210 and 80 for 2,210; maximum 208-bit integers) and after the rescaling
+  J_(rho rho)^g -> sqrt d J_(rho rho)^g (degree 80 for 1,110, maximum 145
+  bits). The diagonal coordinate F[(rho, 0, 1), (rho, 0, 1)] = b(1) keeps
+  degree 80 under every diagonal vertex rescaling, its square too, and
+  three explicit mixing gauges also exceed the degree-64 ceiling of the
+  exact-literal interface; no candidate was emitted. The general
+  non-diagonal (semilinear GL_11) descent remains open. At n = 13 four
+  positive involution embeddings exist (379 source identities and 33,124
+  large-block unitarity entries checked) and the histogram of the 44,033
+  coordinates ends at degree 96 for 1,884 of them (maximum 193 bits), so
+  the same limit binds there.
+- **P2 conditional only.** The tube sizes 627 / 275 / 143 (full / diagonal
+  / rho corner), 3,025 current-hexagon and 1,452 tensor-law entries were
+  reached; q(g) = zeta_11^(g^2) has trivial radical and Gauss phase i, so
+  the centralizer's central charge would be 6 mod 8; the projector and
+  neutral-algebra steps stopped at the memory guards, and rank 154, the
+  inventory (11, 11, 55, 77), E_14's dimensions, T-order 165 and primeness
+  stay conditional.
+- **P4 half confirmed.** One explicit discriminant adjunction splits the
+  four residual primitives of the c = -1 Z5 system (session 89,
+  verification/0001): E_8' has rank 8, dimensions 1, 1 + d, two of 2 + d,
+  four of d, global dimension 45 (1 + d) = (315 + 135 sqrt 5)/2, twists
+  zeta_15^(0, 0, 12, 3, 10, 10, 5, 5), S in Q(sqrt 5), T in Q(zeta_15),
+  central charge 0, T-order and Frobenius-Schur exponent 15, unitarity,
+  S^2 = C, (ST)^3 = C, Gauss sums and all 512 Verlinde entries (maximum 2),
+  prime at fusion-data scope, a different Galois orbit from the T-order-45
+  E_8; only 1 and 1 + b survive the necessary etale conditions. Operator's
+  comparison (arXiv:2308.09670 text): E_8' equals Ng-Rowell-Wen's third
+  Z5-double datum 8^(15,100)_(0,308.4) by dimensions, central charge,
+  T-order and twist multiset (S not replayed), so the three PROVED Z5 + 5
+  systems account for two of the three rank-8 data they realize from that
+  double. K's tensorator, F_bbb, R_bb, multiplication and local modules
+  remain unassembled (not obstructed) for the fourth session running.
+- **Correction.** Session 83's control is (Z3 x Z3) + 9, not Z9 + 9; the
+  odd-cyclic table's n = 9 row rests on sessions 55/56/76.
+
+Operator's reading: the exact-representation limit is now measured (degree
+80 at n = 11 and 96 at n = 13 in every tested gauge) and is the binding
+constraint of the odd-cyclic machine beyond n = 9; whether to raise the
+interface's degree ceiling is an owner-contract decision for the user. Line
+1's next unit (session 95) makes K's algebra its primary target, adds the
+condensation trees of the rank-40 and rank-70 doubles (to account for the
+remaining Ng-Rowell-Wen rank-8 datum), and gives the semilinear descent a
+bounded last attempt. Durable ledger: `field-limit-final-ledger` v1, report
+v0001/0001.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

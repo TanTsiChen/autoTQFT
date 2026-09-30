@@ -811,6 +811,16 @@ Lagrangian enumeration) and the eight-label register-7 model of Z7 + 7 (sizes
 119, 259, 70; the same local certificates with gap 1; floor 7 with eight labels
 minimal), so the campaign now holds exact models with essential registers of
 sizes 2, 3, 5 and 7; the spatial tailed ribbons remain the open certificate.
+Session 93 (line 1) measured the exact-representation limit of the odd-cyclic
+machine (the complete coefficient-degree histograms: 2,210 of the 24,015 Z11 +
+11 coordinates have minimal degree 80 and 1,884 of the 44,033 Z13 + 13
+coordinates degree 96, invariant under every diagonal and three tested mixing
+gauges, against the degree-64 ceiling of the exact-literal interface, so no
+candidate could be emitted and the rank-154 centre stays conditional),
+completed the c = -1 Z5 factor E_8' by one discriminant adjunction (rank 8,
+central charge 0, T-order 15, Verlinde maximum 2, prime, a different Galois
+orbit from E_8, matching Ng-Rowell-Wen's 8^(15,100)_(0,308.4) by dimensions,
+central charge, T-order and twists), and left K's algebra unassembled.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

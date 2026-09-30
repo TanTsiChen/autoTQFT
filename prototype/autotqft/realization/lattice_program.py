@@ -56,13 +56,43 @@ def verb(properties=None, required=()):
     return decorate
 
 
-class Session(lattice_research.ResearchRecords):
-    """One non-resumable proposal session with a private, fixed resource set."""
+def check_invocation_root(run_root, *, context, extra_outputs=()):
+    """Keep recovery outputs outside the immutable source invocation."""
+    source = Path(context).resolve()
+    for target in (run_root, *extra_outputs):
+        destination = Path(target).resolve()
+        if destination == source or source in destination.parents or destination in source.parents:
+            raise ValueError("A resumed lattice invocation needs a separate output root.")
 
-    def __init__(self, run_root, task_root):
+
+class Session(lattice_research.ResearchRecords):
+    """One proposal invocation over fixed inputs and checked retained work."""
+
+    def __init__(self, run_root, task_root, *, context=None):
         if run_root is None or not task_root:
             raise ValueError("A fresh run root and prepared lattice task are required.")
         manifest, inputs, raw_manifest = read_task(task_root)
+        retained = None
+        drafts = {}
+        if context is not None:
+            from autotqft.realization.study_handoff import reopen_lattice_run
+            from autotqft.realization.resource_read import read_file
+            context = Path(context).resolve()
+            check_invocation_root(run_root, context=context)
+            checked = reopen_lattice_run(context, checkpoint=True)
+            if checked["input_binding"] != binding(raw_manifest):
+                raise ValueError("Lattice continuation must preserve its original task.")
+            retained = checked['worker_ledger']
+            # Drafts remain editable, untrusted input. Read them separately from
+            # the checkpoint's accepted units, before creating the new root.
+            directory = context / 'lattice/drafts'
+            if directory.is_symlink():
+                raise ValueError('Lattice continuation cannot import linked directories.')
+            if directory.exists():
+                for path in sorted(directory.iterdir()):
+                    name = artifact_name(path.name)
+                    drafts[name] = read_file(context / 'lattice', 'drafts/' + name)
+        Path(run_root).mkdir(parents=True, exist_ok=True)
         super().__init__(Path(run_root) / "lattice")
         for name, raw in {**inputs, "inputs.json": raw_manifest}.items():
             self._store("inputs/" + name, raw)
@@ -108,6 +138,23 @@ class Session(lattice_research.ResearchRecords):
                                 "source_resource": "inputs/" + parent["files"]["source.md"]["name"],
                                 "feedback_stage": stage,
                                 "required_feedback": ["inputs/" + n for n in parent["required_feedback"]]}
+        self.previous_errors = []
+        if retained is not None:
+            # The existing reader checks every registered record and dependency.
+            # Preserve their resource names: the resumed transcript refers to them.
+            self.ledger = deepcopy(retained["lattice_proposal"])
+            self.previous_errors = deepcopy(retained["errors"])
+            for key, raw in checked['files'].items():
+                self._store(key, raw)
+            for name, raw in drafts.items():
+                target = self.root / 'drafts' / name
+                target.parent.mkdir(exist_ok=True)
+                target.write_bytes(raw)
+                self.drafts[name] = raw
+            for reference in self.ledger["research"]:
+                key = reference["resource"]
+                if json.loads(self.resources[key])["operation"] == "construction_principle":
+                    self.principles.append(construction_research.view(key, self.resources))
 
     def _draft(self, name):
         artifact_name(name)

@@ -14,7 +14,51 @@ class LatticeMock extends LlmAdapter {
     const read = resource => values.find(v => v.resource === resource && typeof v.text === 'string')?.text
     const calls = []
     const call = (verb, args) => calls.push([`autotqft_lattice_proposal_${verb}`, args])
-    switch (this.step++) {
+    if (process.env.AUTOTQFT_MOCK_LATTICE_CONTINUATION === 'seed') {
+      switch (this.step++) {
+        case 0:
+          call('read', { resource: 'inputs/example-model.json', characters: 200000 })
+          break
+        case 1:
+          call('write', { name: 'model.json', text: read('inputs/example-model.json') })
+          call('write', { name: 'source.md', text: 'Original microscopic formula; no phase claim.' })
+          call('propose', { model: 'model.json', source: 'source.md', assembly_notes: ['Lifecycle control.'] })
+          break
+        case 2:
+          call('respond', { revision: 'r0001', decision: 'continue', reason: 'Retain both feedback inputs.',
+            feedback_resources: ['inputs/blind.json', 'inputs/aware.json'] })
+          break
+        default: throw new Error('Synthetic connection interruption after checkpointed work')
+      }
+    } else if (process.env.AUTOTQFT_MOCK_LATTICE_CONTINUATION === 'resume') {
+      switch (this.step++) {
+        case 0:
+          call('read', { resource: 'revisions/r0001/record.json' })
+          call('read', { resource: 'responses/0001.json' })
+          break
+        case 1:
+          if (!read('revisions/r0001/record.json') || !read('responses/0001.json'))
+            throw new Error('The original accepted units were not restored')
+          call('propose', { model: 'revisions/r0001/model.json', source: 'revisions/r0001/source.md',
+            assembly_notes: ['Scripted continuation, not independent scientific evidence.'] })
+          break
+        case 2:
+          if (!values.some(v => v.status === 'definition_valid_proposal' && v.revision === 'r0002'))
+            throw new Error('The next complete proposal did not use the recovered ordinal')
+          call('respond', { revision: 'r0002', decision: 'continue', reason: 'Preserve the original independent feedback.',
+            feedback_resources: ['inputs/blind.json', 'inputs/aware.json'] })
+          break
+        default:
+          if (!values.some(v => v.resource === 'responses/0002.json' && v.decision === 'continue'))
+            throw new Error('The next response was not retained')
+          yield { type: 'block-start', index: 0, blockType: 'text' }
+          yield { type: 'text-delta', index: 0, text: 'Scripted continuation completed; no scientific verdict.' }
+          yield { type: 'block-end', index: 0, block: { type: 'text', text: 'Scripted continuation completed.' } }
+          yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } }
+          yield { type: 'finish', reason: { kind: 'stop' } }
+          return
+      }
+    } else switch (this.step++) {
       case 0:
         call('describe', {})
         call('write', { name: 'states.json', text: '\n[[0,0,0,0,0,0]]\n' })

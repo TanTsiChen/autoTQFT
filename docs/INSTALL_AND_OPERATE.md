@@ -2014,7 +2014,13 @@ with the same model, effort and route. Do not supply a new task message. The
 launcher uses the original task, checks retained records, restores drafts and
 resource names, and loads the native DSH session with its complete conversation
 and original session ID into a fresh private home. It preserves the failed run
-and records the continuation separately. Recovery checks and selects the
+and records the continuation separately. For native PDF views, recovery checks
+the transcript's retained renderer and normalized image bytes, restores the
+original attachment references through the native attachment service before
+inference, and retains those bytes in the successor run. Repeated continuation
+therefore does not depend on an earlier private home or invocation directory.
+Missing or changed bound images refuse recovery; unreferenced partial files
+are not imported. The PDF is not rendered again. Recovery checks and selects the
 checkpoint's registered proposal revisions, responses and research units before
 creating the new scientific store. Their checked bytes are restored directly;
 directory discovery does not decide which work was committed. Unregistered

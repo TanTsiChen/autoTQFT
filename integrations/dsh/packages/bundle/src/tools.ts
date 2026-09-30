@@ -8,8 +8,6 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
 import type { ContentBlock, ImageBlock } from '@deepseek-ai/dsh-llm'
 import type { AttachmentStore } from '@deepseek-ai/dsh-attachment'
 import { defineTool, parameterSchemaSpecToJsonSchema } from '@deepseek-ai/dsh-tools'
@@ -19,6 +17,7 @@ import { WorkerError } from './worker.js'
 import type {} from './worker.js'
 import { toolName } from './protocol.js'
 import type { WorkerVerb } from './protocol.js'
+import { imageExtensions, retainSessionImage } from './session-images.js'
 
 export const name = 'autotqft-tools'
 export const inject = ['autotqftWorker', 'tools']
@@ -80,24 +79,12 @@ async function attachPdfPage(ctx: Context, runRoot: string, value: unknown): Pro
   if (image.media_type !== 'image/png' || raw.toString('base64') !== image.data ||
       raw.length !== image.byte_count || createHash('sha256').update(raw).digest('hex') !== image.sha256)
     throw new Error('PDF renderer image differs from its byte binding')
-  const retain = (bytes: Uint8Array, extension: string) => {
-    const digest = createHash('sha256').update(bytes).digest('hex')
-    const resource = `session/images/${digest}.${extension}`
-    const path = join(runRoot, resource)
-    mkdirSync(join(runRoot, 'session/images'), { recursive: true })
-    if (existsSync(path)) {
-      if (!lstatSync(path).isFile() || lstatSync(path).nlink !== 1 || !readFileSync(path).equals(Buffer.from(bytes)))
-        throw new Error('Retained PDF view bytes changed')
-    } else writeFileSync(path, bytes, { flag: 'wx' })
-    return { resource, sha256: digest, byte_count: bytes.length }
-  }
-  const renderedImage = retain(raw, 'png')
+  const renderedImage = retainSessionImage(runRoot, raw, 'png')
   const attachments = ctx.get('attachments') as AttachmentStore | undefined
   if (attachments === undefined) throw new Error('PDF page rendered; DSH image attachment service is unavailable')
   const attachment: ImageBlock['attachment'] = await attachments.saveImage({ data: raw, mediaType: 'image/png', name: 'pdf-page.png' })
   const stored = await attachments.readImage(attachment)
-  const extensions = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' }
-  const attachmentImage = retain(stored.data, extensions[attachment.mediaType])
+  const attachmentImage = retainSessionImage(runRoot, stored.data, imageExtensions[attachment.mediaType])
   return { ...metadata, rendered_image: renderedImage, attachment_image: attachmentImage, pdf_attachment: attachment }
 }
 

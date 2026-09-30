@@ -28,6 +28,7 @@ import type {} from './policy.js'
 import type {} from './accounting.js'
 import type {} from './run-startup.js'
 import { WorkerError } from './worker.js'
+import { restoreSessionImages } from './session-images.js'
 
 export const name = 'autotqft-run-surface'
 export const inject = ['agentDefaultModel', 'agents', 'sessions', 'tools', 'autotqftWorker', 'autotqftPolicy', 'autotqftAccounting', 'autotqftRunStartup']
@@ -343,6 +344,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     const inspection = await persistence.inspect(resumeId)
     if (inspection.events.map(event => JSON.stringify(event)).join('\n') + '\n' !== log.toString('utf8'))
       throw new Error('Native session differs from its recorded event transcript')
+    await restoreSessionImages(ctx.get('attachments'), resumeRoot, root, inspection.events)
     const previous = JSON.parse(readFileSync(join(resumeRoot, 'session/tool-ledger.json'), 'utf8'))
     ledger.tool_calls = [...previous.tool_calls, ...ledger.tool_calls].map((call, i) => ({ ...call, ordinal: i + 1 }))
     ledger.assistant_messages = body.session.assistant_messages

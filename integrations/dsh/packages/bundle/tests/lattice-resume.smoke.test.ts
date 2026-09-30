@@ -1,7 +1,7 @@
 /** A failed real DSH invocation resumes its native session and original tool state. */
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -66,6 +66,86 @@ it('continues the original session after transport failure without repeating its
     const refused = invoke(corrupted, ['--resume-run', original], true)
     expect(refused.status).not.toBe(0)
     expect(refused.stderr).toContain('intact interrupted run')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+}, 240_000)
+
+const python = process.env.AUTOTQFT_PYTHON ?? 'python'
+const pdfAvailable = spawnSync(python, ['-B', '-c', 'import pymupdf'], { encoding: 'utf8' }).status === 0
+
+it.skipIf(!pdfAvailable)('restores bound PDF images through successive native resumptions and rejects damaged images', () => {
+  const root = mkdtempSync(join(tmpdir(), 'autotqft-image-resume-'))
+  const task = join(root, 'task'), original = join(root, 'original'), resumed = join(root, 'resumed')
+  const prepare = spawnSync(python, ['-B', '-c',
+    'from pathlib import Path\nimport sys\n' +
+    'from autotqft.realization.lattice_research_test import diagram_pdf\n' +
+    'from autotqft.realization.lattice_task import freeze_task\n' +
+    'freeze_task(Path(sys.argv[1]),role="lattice_proposer",files={"category.json":("category",b"{}"),"brief.md":("brief",b"Image recovery control."),"diagram.pdf":("reference",diagram_pdf())})\n', task],
+  { env: { ...process.env, PYTHONPATH: resolve(ROOT, '../../prototype') }, encoding: 'utf8' })
+  const args = [LAUNCH, '--program', 'lattice-proposal', '--lattice-task', task,
+    '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--input-modalities', 'text,image', '--no-tmux-check',
+    '--dsh-patch', join(HERE, 'fixtures/mock-image-resume.patch.yml')]
+  const invoke = (run: string, stage: string, prior?: string) => spawnSync(process.execPath,
+    [...args, '--run-root', run, ...prior === undefined ? ['Image recovery control.'] : ['--resume-run', prior]],
+    { env: { ...process.env, AUTOTQFT_MOCK_IMAGE_RESUME: stage }, encoding: 'utf8', timeout: 110_000 })
+  const body = (run: string) => JSON.parse(readFileSync(join(run, 'autotqft-dsh-run.json'), 'utf8')).body
+  const transcript = (run: string) => readFileSync(join(run, 'session/session.jsonl'))
+  const imageBytes = (run: string) => Object.fromEntries(readdirSync(join(run, 'session/images')).sort()
+    .map(name => [name, readFileSync(join(run, 'session/images', name))]))
+  try {
+    expect(prepare.status, prepare.stderr).toBe(0)
+    const first = invoke(original, 'original')
+    expect(first.status, first.stderr).toBe(1)
+    const log = transcript(original), record = readFileSync(join(original, 'autotqft-dsh-run.json'))
+    expect(log.toString()).toContain('Controlled interruption after native image reads')
+    expect(existsSync(join(original, 'dsh-home'))).toBe(false)
+    const images = imageBytes(original)
+    expect(Object.keys(images)).toHaveLength(4) // Two original rasters and two normalized objects.
+    writeFileSync(join(original, 'session/images/unregistered.png'), 'Partial, unreferenced material.')
+
+    const second = invoke(resumed, 'interrupted', original)
+    expect(second.status, second.stderr).toBe(1)
+    expect(transcript(resumed).toString()).toContain('Controlled interruption after native image reads')
+    expect(transcript(resumed).toString()).not.toContain('Attachment object is missing')
+    expect(imageBytes(resumed)).toEqual(images)
+    expect(body(resumed).session.session_id).toBe(body(original).session.session_id)
+    expect(transcript(resumed).subarray(0, log.length)).toEqual(log)
+    expect(readFileSync(join(original, 'autotqft-dsh-run.json'))).toEqual(record)
+    expect(transcript(original)).toEqual(log)
+
+    // Retiring the first invocation must not break recovery from its successor.
+    renameSync(original, join(root, 'retired-original'))
+    const finished = join(root, 'finished'), priorLog = transcript(resumed)
+    const third = invoke(finished, 'completed', resumed)
+    expect(third.status, third.stderr).toBe(0)
+    expect(body(finished).terminal.state).toBe('completed')
+    expect(body(finished).session.session_id).toBe(body(resumed).session.session_id)
+    expect(transcript(finished).subarray(0, priorLog.length)).toEqual(priorLog)
+    expect(imageBytes(finished)).toEqual(images)
+    expect(transcript(finished).toString()).toContain('Original image context recovered twice.')
+    expect(existsSync(join(finished, 'dsh-home'))).toBe(false)
+    const pdfCalls = transcript(finished).toString().trim().split('\n').map(line => JSON.parse(line))
+      .filter(event => event.type === 'tool/call' && JSON.parse(event.data.arguments).pdf_page !== undefined)
+    expect(pdfCalls).toHaveLength(3)
+
+    const events = priorLog.toString().trim().split('\n').map(line => JSON.parse(line))
+    const values = events.filter(event => event.type === 'tool/result').flatMap(event => event.data.message.content)
+      .flatMap(block => block.type === 'tool-result' ? block.content : [block]).filter(block => block.type === 'text')
+      .flatMap(block => { try { return [JSON.parse(block.text)] } catch { return [] } })
+    const page = values.find(value => value.attachment_image)
+    for (const [kind, resource] of [['missing', page.rendered_image.resource], ['corrupt', page.attachment_image.resource]]) {
+      const damaged = join(root, kind), rejected = join(root, `${kind}-rejected`)
+      cpSync(resumed, damaged, { recursive: true })
+      if (kind === 'missing') rmSync(join(damaged, resource))
+      else writeFileSync(join(damaged, resource), 'Corrupt retained image.')
+      const failure = invoke(rejected, 'completed', damaged)
+      expect(failure.status).not.toBe(0)
+      expect(failure.stderr).toContain('Retained session image')
+      expect(existsSync(join(rejected, 'autotqft-dsh-run.json'))).toBe(false)
+    }
+    expect(transcript(resumed)).toEqual(priorLog)
+    expect(imageBytes(resumed)).toEqual(images)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

@@ -55,10 +55,13 @@ and the separate theory/numerical responsibilities are preserved.
 
 This full-chain receiving branch combines numerical delivery `9412ece8`,
 explicit research questions, pause/continuation, complete JSON navigation and
-native recovery of interrupted lattice research. PRs **#102 → #104 → #106**
-are published in that dependency order and await independent review. Local
-qualification and a passing push gate do not substitute for that review or
-permit automatic merge. The [P0 receiving report](docs/reports/fullchain-p0-closeout-2026-09-30.md)
+native recovery of interrupted lattice research. Of the published stack
+**#102 → #104 → #106**, #102 is independently reviewed and merged; #104 at
+`3e3504d1` has a clear independent review and passing remote checks, and remains
+open. #106's native image recovery repair passes actual repeated-continuation
+and adverse controls and awaits independent review of its updated head. Local
+qualification and a passing push gate do not substitute for independent review
+or permit automatic merge. The [P0 receiving report](docs/reports/fullchain-p0-closeout-2026-09-30.md)
 records exact heads, tests, remaining boundaries and next work.
 
 The received theory baseline supports complete scalar and genuine-multiplicity

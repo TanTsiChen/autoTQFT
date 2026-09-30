@@ -1,5 +1,41 @@
 # Full-chain P0 receiving and publication, 2026-09-30
 
+## Native image recovery review repair
+
+Independent review of #106 at `a4bbd5e3` reproduced a missing native image object
+after a PDF read and interruption. The original run already retained both the
+rendered page and the normalized attachment. Recovery imported the native
+transcript into a fresh private home without restoring these dependencies.
+
+Fresh PDF views and restored images now use one archive writer. Recovery selects
+the existing byte bindings from the checked transcript, checks and retains each
+distinct image once, and imports the already normalized bytes through the native
+attachment interface before resuming inference. The original attachment identity,
+dimensions and transcript remain unchanged. The successor retains its own images,
+so subsequent recovery does not depend on a retired predecessor. Unregistered
+files stay in the original attempt; missing or changed bound images refuse
+recovery. No PDF rerendering, new storage format or research-tool change is added.
+
+The new native regression first failed on the unrepaired implementation with
+`Attachment object is missing.` Both native recovery tests now pass, including
+two successive continuations, repeated references, two distinct normalized page
+images, retirement of the original directory, unchanged original records and
+missing/corrupt image controls. The existing PDF/check-role controls and the
+policy, drift and dependency-pin suites also pass: **36 host tests in total**,
+without skips, plus TypeScript compilation. These use the actual DSH attachment
+store, session persistence and confined PDF worker with a scripted model adapter;
+they qualify recovery, not autonomous scientific decisions or a fresh live-model
+campaign. A package-manager setup attempt stopped before testing; checks reused
+the installed qualified dependencies without changing the shared environment.
+
+Selected consumer review found one current native recovery entrypoint and one
+shared PDF attachment producer for the lattice proposer and check role. Both use
+the same retention owner after the repair. Temporary synthetic runs are removed;
+bounded qualification logs and recoverable source remain in the local work record.
+The exact-head ordinary push gate and remote result are recorded on #106. Its
+updated head still needs independent review. #104 at `3e3504d1` has an independent
+clear review and passing remote checks; neither PR is merged by this repair.
+
 ## Combined repair qualification
 
 The receiving merge `b7fea202` includes the repaired #104 head `3e3504d1`
@@ -130,8 +166,8 @@ historical qualifications retain their distinct source and proposition.
 | Delivery | Publication / review boundary |
 | --- | --- |
 | Numerical interpretation and shared execution | PR #102, `d913cfa7`; exact-head ordinary gate passes in 883.317 s. Independently reviewed and merged at `37ce41c7` with unchanged tree. |
-| Questions, pause/continuation and navigation | PR #104, `1b7b5c5f`; combined tree passes 345 Python and 52 actual scripted DSH/Worker controls. The exact-head gate is recorded by the publication check. Await independent review. |
-| Lattice conversation recovery and bounded research | PR #106 follows #104. Current combined recovery controls and original scientific-record reopening pass; the exact publication hash and gate are recorded on the PR. Await independent review. |
+| Questions, pause/continuation and navigation | PR #104, `3e3504d1`; independent review reports 253 Python controls, two actual native pause controls and TypeScript passing. Exact-head ordinary gate and remote checks pass. Clear for an authorized merge; still open. |
+| Lattice conversation recovery and bounded research | PR #106 follows #104. Combined whole-unit controls and original scientific-record reopening pass. The native image recovery repair above adds successive-resume and adverse controls; the exact publication hash and gate are recorded on the PR. Await independent review of the updated head. |
 | Later theory helpers | PR #111, `b2f71f33`; 27 combined method controls and exact-head ordinary gate pass. Separate theory review. |
 | Later theory research tools | PR #112, `3c1bbd1d`; 85 Python tests, ten cyclic controls, affected native suites and original category/task/Worker reads pass. Exact-head ordinary gate passes. Separate theory review. |
 | Later theory scientific records | Separate documentation PR after #112, fixed sender cutoff `7ca94e83`; 20 original reader/control programs and two complete new category consumers pass. No production predicate or new database copy. |

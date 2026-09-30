@@ -10,6 +10,7 @@ integrations/dsh/packages/bundle/src/policy.ts,live-core
 integrations/dsh/packages/bundle/src/protocol.ts,live-core
 integrations/dsh/packages/bundle/src/run-startup.ts,live-core
 integrations/dsh/packages/bundle/src/run-surface.ts,live-core
+integrations/dsh/packages/bundle/src/session-images.ts,live-core
 integrations/dsh/packages/bundle/src/tools.ts,live-core
 integrations/dsh/packages/bundle/src/web-workspace.ts,live-core
 integrations/dsh/packages/bundle/src/worker.ts,live-core

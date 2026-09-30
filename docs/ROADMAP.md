@@ -1808,15 +1808,18 @@ Z2 boson of F exactly, compare the rank-11 result with the declared invariants).
 Line 2 (session 74) delivered the decoupled twisted stack at n = 9 (a rank-6
 twisted-Haagerup string-net times a twisted Z3 gauge layer, no register), a
 scoped non-weak-integrality no-go for free-mode models, and honest
-coordinate-change verdicts at n = 4 and n = 8; next in line 2 (session 76): the
-exceptional layer itself (exact modular data of the rank-12 core centre),
-all-boundary stack plaquettes with adjacent-face commutation, an explicit Morita
-wall to the register-9 model, and the n = 16 stack, never the lattice ED
-verifier; each recorded before launch. Ending condition: a survivor whose
-novelty passes the operator's literature check and whose reach is measured on at
-least one verified category, or the user's redirection. A deck that returns only
-known or reducing cards is evidence about the closure K, not a reason to redraw
-the same cards.
+coordinate-change verdicts at n = 4 and n = 8; session 76 (line 2) delivered the
+exceptional layer exactly (the twisted-Haagerup core's rank-12 modular data,
+provably different from the untwisted double; full commuting-projector
+certificates of the six-label-plus-qutrit stack; the Morita wall's local data).
+Next in line 2 (session 78): the anyons of that model through exact ribbon
+operators and the 108-character wall transparency, and the untwisted twin at the
+folded (Z3 x Z3) + 9 (a Haagerup string-net times a Z3 toric code), never the
+lattice ED verifier; each recorded before launch. Ending condition: a survivor
+whose novelty passes the operator's literature check and whose reach is measured
+on at least one verified category, or the user's redirection. A deck that
+returns only known or reducing cards is evidence about the closure K, not a
+reason to redraw the same cards.
 
 ### P1-R — physical repository focus and usability
 

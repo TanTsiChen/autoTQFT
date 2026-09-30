@@ -3689,6 +3689,64 @@ cases could survive only at n = 4 or 12; n = 12 fails, n = 4 is the sharp
 family test. Durable report: `boson-condensation-research-report` v1, report
 v0001/0001.
 
+## Session 76 (2026-09-30): the exceptional layer of the multiplicity-9 phase, exactly
+
+Run `tqft-mult-76-20260930-153211`: 12 executions over 12 slots, exit 0,
+largest execution 199 s (`cyclic-register-nine-sizes` v4, reused), peak
+1.41 GB (`exceptional-core-ribbon` v3).
+
+- **T1, the core's centre.** From the rank-6 core's F (1,259 coordinates,
+  restricted from the PROVED rank-18 partner of Z9 + 9 through session 74's
+  factor cochain) the twelve primitive central idempotents of the core tube
+  algebra (45/171/12) give, with d = (3 + sqrt 13)/2: dimension 1 (twist 1),
+  1 + 3d (twist 1), 2 + 3d four times (twists 1, zeta_9^2, zeta_9^5,
+  zeta_9^8), 3d six times (twists zeta_13^(2, 5, 6, 7, 8, 11)); the frozen
+  inventory prediction was met. The modular field is the full
+  Q(zeta_117) = Q(zeta_9, zeta_13) of degree 72, not the predicted
+  degree-24 subfield of the F field. PASSED: unitarity, S^2 = I, (ST)^3 = I,
+  both Gauss sums (39 + 9 sqrt 13)/2, all 1,728 Verlinde coefficients
+  nonnegative integers with maximum 2. The S matrix is retained in closed
+  form (entries in Q(sqrt 13), sums of ninth roots, sums of thirteenth
+  roots). The stack identity is proved through the factorization: the 108
+  primitives of D9 are the 12 x 9 products with S_((i,h),(j,k)) =
+  S^core_(ij) zeta_9^(-14hk)/3 and T_(i,h) = T^core_i zeta_9^(7h^2) (pointed
+  metric Z9, q(h) = zeta_9^(7h^2)). An in-run Evans-Gannon-style untwisted
+  comparison hypothesis passes its own modular checks but has T-order 39
+  against 117 here: the twisted layer's modular data differ from the
+  untwisted Haagerup double's.
+- **T2, the Hamiltonian.** Core plaquettes for arbitrary boundaries: 46,170
+  of 46,656 boundary words admissible, idempotence, Hermiticity, vertex
+  compatibility and adjacent-face commutation by universal tensor reduction
+  (46,494 pentagon and 1,431 weighted-unitarity checks); the vacuum-boundary
+  two-face core patch has 63 states with all 3,969 commutator entries zero,
+  face ranks 6 and 6, joint rank 1. The twisted Z3 layer in explicit qutrit
+  Dijkgraaf-Witten form: 243 of 729 hexagon boundaries admissible, 177,147
+  adjacent-commutation phase checks over 19,683 flat colourings. The stack:
+  11,219,310 admissible hexagon boundary words, two-face patch of 567
+  states, joint ground rank 1, one-penalty rank 14, face gap 1 by the
+  identity H^2 - H = 2 sum_(i<j) (1 - P_i)(1 - P_j).
+- **T3, the Morita wall.** Six A-modules (three cosets of dimension sqrt 3,
+  three R-characters of dimension sqrt 3 d), the algebra associative and
+  separable, 99 parent-side and 189 dual-side vertex channels, 37,017 wall
+  associator coordinates retained with Gram-isometry checks, the dual gauge
+  matching 38,637 F entries; the nine-dimensional R-R-R register decomposes
+  exactly into nine rank-1 Z3 x Z3 character projectors that enter the
+  bimodule labels and convert to core-plus-gauge labels. NOT REACHED: the
+  108-character linking-tube transparency and the normalized wall-patch
+  multiplication; the charge decomposition is not an on-site unitary.
+- **T4, n = 16.** The brief's HI(Z4)-type core hypothesis FAILED at the fusion
+  level (an order-4 invertible cannot embed in the recorded Z2^4); a
+  corrected 8 x 4 ring hypothesis has theta/tube 1,472/7,168 and a fusion
+  obstruction to decoupling; the actual F binding NOT REACHED.
+
+The multiplicity-9 phase now has its exceptional layer written down exactly:
+a six-label string-net whose centre is the twisted Haagerup-type modular
+category of rank 12 with ninth-root twists, decoupled from a twisted Z3 gauge
+layer. Durable ledger: `exceptional-layer-ledger` v1, report v0001/0001;
+complete wall cells in `wall-cell-retention` v1, reports 0001 and 0002. Next
+named by the proposer: the 108-character linking-tube map, 2-4 checkpointed
+runs.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

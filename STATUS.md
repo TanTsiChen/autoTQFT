@@ -620,6 +620,17 @@ partner) exclude every condensation of 1 + b_h for h = 3, 6, 9, only 1 + b_0
 condenses (to D(Z2 x Z6), rank 144, matched exactly), and the same holds at n
 = 8 (b_0 to D(Z2 x Z4), the other boson obstructed by algebraic integrality),
 so a bosonic twist with a square local dimension does not make a condensate.
+Session 76 (line 2) wrote down the exceptional layer of the multiplicity-9
+phase exactly: the rank-12 centre of the six-label twisted-Haagerup core
+(dimensions 1, 1 + 3d, four of 2 + 3d with ninth-root twists, six of 3d with
+thirteenth-root twists; field Q(zeta_9, zeta_13) of degree 72; Verlinde
+maximum 2; T-order 117 against 39 for the untwisted Haagerup double, so
+different modular data), the product identity S = S_core x S_Z9 for all 108
+anyons through the factorization, commuting-projector certificates for the
+core, the twisted Z3 gauge layer and the stack on arbitrary boundaries with
+face gap 1, and the Morita wall's six modules with the nine-dimensional
+register decomposed into nine Z3 x Z3 character projectors; the 108-character
+wall transparency and the n = 16 stack were not reached.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

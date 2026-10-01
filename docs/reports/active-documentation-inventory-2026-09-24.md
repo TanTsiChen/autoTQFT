@@ -1958,3 +1958,65 @@ The execution plan links this current entry. No full-chain/numerical worktree
 was changed or accepted; all-active shared semantic receiving, joint structure
 and whole P1-A/P1-R remain open. This closes the bounded instruction/handoff
 gap rather than declaring a repository-wide semantic review complete.
+
+## Standalone method parent discovery — 2026-09-29
+
+The next instruction-to-execution review found a missing standalone input
+discovery verb, not merely stale wording. The method-only launcher is an
+advertised entrypoint, but its permitted result/receipt IDs could only be
+listed through stacking/gauging in free exploration. The
+[shared-owner repair and actual original-input qualification](method-development-loop-2026-09-17.md#retained-parent-discovery-for-standalone-research--2026-09-29)
+close this gap. Runtime method guidance, operator instructions and architecture
+now name the direct shared listing and preserve optional-diagnostic/nonresult
+scope. Adjacent free-exploration, symmetry and finite-symmetry skills need no
+new constructor promise or extra workflow. This finite semantic review does
+not close other-owner meanings or all-active documentation acceptance.
+
+## Current theory capability and receiving owner — 2026-09-30
+
+After the completed original rank-18/max-17 rho half-braiding unit at
+`5ab58757`, a bounded source/instruction trace found no new defect in the
+selected proposal-to-completion-to-verification-to-evidence responsibilities.
+This is not blanket architectural or mathematical approval. It did expose a
+current-state problem: STATUS still said later method deltas were pending
+despite its own fixed-delivery acceptance table. It also called the graded
+twisted-double basis increment unreceived. The implementation `c8ce7f298` is
+already an ancestor of the independently accepted core `53b17679`; accepting
+that code does not independently qualify every subsequent scientific record.
+
+The review compared the actual validation/evidence/retained-input/method owners,
+current README, theory architecture/roadmap/execution/handover guidance and
+method runtime instructions at their affected sections with the original
+receiving reports. In particular, the accepted fixed delivery and T1–T3 must
+not be reopened as new work, while `c3d99ab9`, `9a2142f9` and `8c10da01` remain
+their own unreceived code increments. The last has focused qualification after
+the combined `54e19ff3` gate, not a gate claim inherited from that source.
+
+STATUS now separates current capabilities, code qualification, actual
+receiving, structural obligations and selected scientific structures. Repeated
+experiment chronology and individual historical source-size deltas route to
+the existing reports rather than competing with them. The execution plan's
+existing input/runtime row now includes standalone parent discovery. Current
+scientific distinctions remain explicit: complete N/F versus N/F/R, original
+parent no-braiding versus center half-braidings, one rho point versus the full
+center, partial Haagerup tensors versus a complete category, unknown identity,
+and physical qualification versus mathematical validity. No historical report,
+completed data, acceptance predicate or source-scale target is rewritten.
+
+This is a finite P1-R current-state/consumer-semantic correction, selected over
+automatically extending the closed rho case into all phases or a full center.
+It adds no release gate, tracking framework, mandatory science case or code
+replacement. Other-owner STATUS sections, bounded R4/scalar/external evidence
+and all existing heading targets are preserved; the new scientific-structure
+section only consolidates already recorded results.
+
+The final scoped checks pass: **469 local links**, all original STATUS heading
+targets, the four protected status ranges (R4/scalar, external, full-chain and
+the closing obligations), all 14 checkpoint duties, **81 scientific-reference
+bindings**, lifecycle inventory and whitespace. Privacy's 20 self-controls and
+the intended-file scan pass. STATUS changes from **1,597 to 1,291 lines**;
+executable sources remain **452 /216,022**. No source snapshot, new evidence
+copy or persistent computation is created. Ordinary G0/G1 and native category
+proofs are not rerun for this prose-only change; earlier scientific evidence
+keeps its producing source. This is local document closeout, not independent
+receiving, remote publication, all-active semantic approval or M3 completion.

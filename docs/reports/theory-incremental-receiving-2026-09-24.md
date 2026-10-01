@@ -13,22 +13,26 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
-For the selected head `1a54a203`, use the concise
+For fixed `1a54a203` and the later T1–T3 delivery, use the concise
 [full-chain receiving and closeout note](theory-receiving-closeout-2026-09-29.md)
 for integration order, affected consumer checks, retained dependencies and the
 receiving response. This packet retains the detailed source-specific evidence.
 
-The selected current implementation is **`667a9f62`**, including the received
+The earlier fixed implementation is **`667a9f62`**, including the received
 shared main **`b81dd3d2`**. This is an explicit successor to the earlier
 `2263c376` candidate and its separately documented increments, not an
 ever-moving HEAD or a runtime source/version lock. The current packet also
 includes the runtime-skill correction documented in
 [current candidate closeout](#current-candidate-closeout--2026-09-29).
-No new accepting commit has been supplied. Preparing this candidate does not
-accept other sessions' dirty work or authorize a merge or push.
+The fixed delivery is now independently accepted: core `90947a47`, history
+`b3d54171`, scalar action `eb59bfbb` and original-report/self-map `b3808830`.
+The [closeout note](theory-receiving-closeout-2026-09-29.md) records exact combined
+sources and evidence. The later code units through `07e24644`, including
+`c3d6f340`, are separately accepted in `9dabaee5` on receiver `ab669904`.
+Subsequent research records require their own scoped review. Neither receipt
+accepts other sessions' dirty work, authorizes publication or closes the release.
 
-Review the actual source against the receiving branch; the sender's baseline
-comparison is:
+The original fixed source comparison remains available:
 
 ```sh
 git show -s --format='%H %s' 667a9f62
@@ -68,37 +72,23 @@ confirms their different closure/provenance roles. They contain one shared
 mathematical verdict, not independent corroboration. This review introduces no
 new artifact, implementation increment or acceptance gate.
 
-The [public-input audit](p1r-release-target-review-2026-09-21.md#public-input-layout-and-unpaged-navigation-metadata--2026-09-29)
-identifies a still-unresolved shared-reader repair: dictionary `member_keys`
-bypasses text paging, returning about 318 KB for a one-character query of the complete F
-table. Full-chain is already editing `resource_read.py`; please handle the
-shared paging change in that owned batch, using the supplied matrix-data
-reproduction and complete-key/value controls. Theory has not edited the shared
-implementation. This is an unresolved usability finding, not a category/proof
-defect or a request to delete source provenance.
-
-The subsequent [complete cause-chain correction](method-development-loop-2026-09-17.md#complete-causal-failure-accounting--2026-09-29)
-at `780c1fce` is a separately scoped failure-feedback delta over `554e6747`: review
-`search/programs/validate.py` and its worker regression together. It removes a
-twelve-exception cutoff that can hide operational/domain causes or the actual
-stage. No category, receipt, result or method schema changes; existing exact
-proof obligations remain unchanged. Receive this correction explicitly before
-closing its failure-feedback claim, not by accepting every later branch change.
-
-The fixed candidate and explicitly declared corrections are now independently
-received at `53b17679` over published main `b81dd3d2`; see the
-[full-chain receiving record](fullchain-theory-receiving-2026-09-29.md). Its local accepting commit
-contains that report. Later theory-owner increments, remote publication and
-whole-release approval remain separate. Earlier dated entries retain their
-actual source, evidence and nonclaims.
+The [shared-navigation owner-fix co-review](p1r-release-target-review-2026-09-21.md#shared-navigation-owner-fix-co-review--2026-09-29)
+qualifies `10835c6d` on owner source `9ad9055e`: complete keys and exact values
+remain accessible, and a one-character query returns 318 bytes instead of
+about 318 KB. The [theory integration](p1r-release-target-review-2026-09-21.md#shared-navigation-integration-on-theory--2026-09-29)
+is now locally complete, including actual rank-18/max-17 NF and rank-17 NFR
+consumers. Main publication remains separate. This receives the shared reader,
+not missing category data, unrelated numerical changes or a new theory pager.
 
 The seven [M3 capabilities](#m3-capability-reconciliation) remain the scientific
 acceptance scope; these changes supply usable research, not arbitrary-N
-completion, global classification or demonstrated novelty. Current executable
-scale is **451 sources /215,605 lines**, test-inclusive. A sufficient
-owner-coordinated structural/scale plan, remaining shared semantic review and
-actual downstream acceptance are still open. The ordinary current-source gate
-and original-read checks below cannot close those obligations.
+completion, global classification or demonstrated novelty.
+[Current status](../../STATUS.md#repository-contraction-and-scientific-evidence)
+owns the executable census and outstanding structural/scale gap. A sufficient
+owner-coordinated scale outcome, shared semantic review, scientific-record
+receiving and final combined release reconciliation remain open. The supplied
+full-chain replacement map and theory's F-R2 co-review are recorded in the
+closeout note; code receipts and original-read checks do not close those duties.
 
 The optional measured-constraint input draft has a separate
 [bounded theory co-review](active-documentation-inventory-2026-09-24.md#measured-constraint-category-hypotheses--theory-co-review-2026-09-29).

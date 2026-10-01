@@ -142,3 +142,35 @@ readers consume optional progress or return explicit failures; they do not
 share this request/reply omission. Earlier passing tests and the original live
 inquiry retain their recorded source; the repaired-head qualification is
 recorded separately.
+
+## Repaired receiving qualification
+
+Clean source `b9c565aa` retains producer `f6f6b1b9`, main `8bdc2260` and both
+independent-review repairs. TypeScript compilation and four selected shared
+Worker controls pass. The complete DSH bundle passes **147 tests**, skipping
+three optional PDF cases; the existing PDF environment passes those three plus
+one repeated check-role control. This covers **150 distinct bundle tests**.
+With the same installed CLI named by its resolved executable path, six
+selected pin and accounted run/reuse controls also pass. No numerical
+implementation or scientific assertion changes are used to obtain these
+results.
+
+A fresh real `gpt-6-astra`/maximum-effort invocation discovers and reads the
+previous agent-authored method and original report, then reuses that method
+through `apply_method`. The original square
+`81129638414606699710187514626049` reaches Python as an integer and produces
+the exact successor and square already listed above. Independent checks of
+the retained reports and native transcript confirm the selected old report,
+structured encoded argument, new report and model-visible feedback agree.
+One experiment charges one slot, with no new method version, category
+candidate or verification. The host completes in 134.442 seconds. The agent
+first uses an artifact path where a report reference is required, receives the
+existing typed navigation refusal and corrects it without intervention; that
+error remains in the record.
+
+These checks qualify transport, method reuse and the joined recovery paths.
+They do not establish a new scientific result, autonomous category-discovery
+performance or full release qualification. Original evidence and failed probes
+are retained; the final documentation/checkpoint commit and its ordinary
+publication-gate outcome are recorded on the PR. No automatic merge is part of
+this receiving work.

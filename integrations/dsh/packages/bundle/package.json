@@ -64,6 +64,7 @@
     "@deepseek-ai/dsh-agent": "^0.1.2-rc.1",
     "@deepseek-ai/dsh-agent-default-model": "^0.1.2-rc.1",
     "@deepseek-ai/dsh-attachment": "^0.1.2-rc.1",
+    "@deepseek-ai/dsh-attachment-local": "^0.1.2-rc.1",
     "@deepseek-ai/dsh-brand": "^0.1.2-rc.1",
     "@deepseek-ai/dsh-cmdline": "^0.1.2-rc.1",
     "@deepseek-ai/dsh-credentials": "^0.1.2-rc.1",

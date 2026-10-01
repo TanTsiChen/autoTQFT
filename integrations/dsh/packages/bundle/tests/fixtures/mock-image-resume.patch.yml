@@ -1,0 +1,7 @@
+- insert:
+    - id: autotqft-mock-image-resume
+      name: ./mock-image-resume.js
+- id: agent-default-model
+  config: {provider: autotqft-mock, model: mock}
+- id: attachment-local
+  config: {normalizedImageMaxPixels: 4096}

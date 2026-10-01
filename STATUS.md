@@ -48,154 +48,39 @@ but wrong one, without rebuilding the parent or treating a report as proof.
 
 ## Current code state
 
-The shared published baseline is main **`b81dd3d2`** (PR #98, after #99/#97).
-Full-chain independently receives fixed theory source **`53b17679`** on the
-local `receive/theory-research-core-20260929` branch, including the declared
-`2263c376` delivery and `df0eb29d`/`6dd38bbc`/`780c1fce` corrections. The
-[receiving report](docs/reports/fullchain-theory-receiving-2026-09-29.md) records the actual public,
-native, original-proof and DSH consumers. The core and history receiving batches are published as separate PRs #100
-and #101; no main merge or whole M3/P1-R qualification is implied. The
-[scalar-action batch](docs/reports/theory-scalar-action-receiving-2026-09-29.md)
-and [original-report/self-map batch](docs/reports/theory-original-report-receiving-2026-09-29.md)
-complete the fixed delivery receiving through `44947e85` at their own qualified
-heads. Later theory-owner increments remain separate.
-The [theory receiving review](docs/reports/theory-incremental-receiving-2026-09-24.md#theory-receives-main-98--2026-09-29)
-combines it with `10d7c410` without changing category predicates or taking over
-numerical implementation. All 111 selected Python controls and three actual
-DSH launcher controls pass. Original rank-14/max-2 D(A4) and rank-7/max-2 A2
-Galois category/proof consumers preserve all 38 observed files without new
-mathematics. This is scoped baseline receiving, not full G0/G1, a fresh model
-study, numerical requalification or reverse acceptance of the fixed theory
-delivery. The shared navigation-metadata defect below remains open.
+The published baseline is main **`2c497ae0`**: PR #108's execution-capacity
+repair, PR #109's allocation-lifetime estimates, and theory PRs #100, #101,
+#103 and #105 are merged. Original authors, complete proofs, typed nonresults
+and the separate theory/numerical responsibilities are preserved.
 
-The latest [current-candidate qualification](docs/reports/theory-incremental-receiving-2026-09-24.md#current-candidate-closeout--2026-09-29)
-passes ordinary **G0/G1 on `667a9f62`** in **976.27 s**, maximum RSS
-**3,037,741,056 bytes**, zero swaps. It covers the combined implementation,
-including later history/report/self-map and scalar-action changes. The separate
-runtime-skill correction aligns agent guidance with the existing tools; twenty
-method boundary and fifteen DSH profile/mount controls pass. Original D(A4)
-report/comparison data and the published main-#98 episode, three check reports
-and five lattice archives reopen before and after temporary-source retirement,
-with writes and backend execution refused. These are integration/access
-controls, not fresh mathematical proof, model advantage, reverse acceptance of
-the theory delivery or M3 readiness.
+This full-chain receiving branch combines numerical delivery `9412ece8`,
+explicit research questions, pause/continuation, complete JSON navigation and
+native recovery of interrupted lattice research. Of the published stack
+**#102 → #104 → #106**, #102 is independently reviewed and merged; #104 at
+`3e3504d1` has a clear independent review and passing remote checks, and remains
+open. #106's native image recovery repair passes actual repeated-continuation
+and adverse controls and awaits independent review of its updated head. Local
+qualification and a passing push gate do not substitute for independent review
+or permit automatic merge. The [P0 receiving report](docs/reports/fullchain-p0-closeout-2026-09-30.md)
+records exact heads, tests, remaining boundaries and next work.
 
-Previously, theory received main `5013dbf9` locally at **`14554e29`**.
-The [receiving record](docs/reports/theory-incremental-receiving-2026-09-24.md#theory-receives-main-99--2026-09-28)
-covers 267 passing affected controls, three optional skips and two original
-complete rank-14/max-2 category consumers. A stale confinement assertion now
-checks disposable private HOME/TMPDIR rather than prohibiting HOME entirely;
-host access and credential isolation remain unchanged. That affected receiving
-run did not run full G0/G1; the later combined-source qualification is recorded
-below. Neither result supplies reverse acceptance of the later theory delivery.
-The preceding `c802a207` [common scientific test selection](docs/reports/common-test-selection-2026-09-28.md#theory-receiving-on-the-later-refactoring-base)
-is received locally with the later theory implementation preserved. The common
-matrix entry uses the existing complete NF/NFR coherence/feedback/lattice
-consumer; no second matrix handoff fixture is retained. All 61 selected public
-controls pass without skips, after installing the declared base `psutil`
-dependency. This is affected receiving, not full G0/G1 or acceptance of the
-unpublished theory delta by another owner.
-PR #96 closes #93/#94: empty optional research selections are absent, and
-bounded native failure causes reach validation and method feedback without
-becoming mathematical refutations. Its reviewed head `1ce9d26b` passed ordinary
-G0/G1 and independent focused review; the merge has the same file tree and
-post-merge CI passes. A subsequent
-[actual-agent feedback E2E](docs/reports/theory-incremental-receiving-2026-09-24.md#post-96-actual-agent-feedback-evidence)
-also passes on that published tree: diagnosed optional-input failure, model
-revision, full proof and read-only task/worker receiving. It uses rank two
-with maximum multiplicity one, not a new high-multiplicity qualification.
-The original rank-15 campaign was not rerun.
-The selected source is received at the fixed implementation scope below;
-later theory-owner changes are not included or automatically qualified.
-[Receiving](#receiving-and-shared-baseline) records the precise boundary.
-Current implementation includes complete matrix method inputs and retained
-reports, [recorded construction bases for method research](docs/reports/method-development-loop-2026-09-17.md#recorded-construction-bases-reach-method-research--2026-09-27),
-[cyclic-twisted graded bases through complete verification and research](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#cyclic-twisted-constructor-bases-reach-research--2026-09-28),
-typed revision/reuse feedback, [matrix-comparison failure causes](docs/reports/method-development-loop-2026-09-17.md#matrix-comparison-failure-feedback--2026-09-28), on-demand structural selection,
-compact exact ring automorphisms and a single independent C6 request.
-The [direct confined-GAP consumer](docs/reports/method-development-loop-2026-09-17.md#direct-gap-research-through-the-existing-confined-method--2026-09-27)
-now obtains exact group modules inside the research method and reaches complete
-multiplicity-two N/F/R verification and actual task reads. A shared private
-temporary-work repair enables ordinary installed-library loading without host
-writes or child/network permission. This is a scripted capability qualification,
-not a new category or a new fixed-family production module.
-The [bounded correctness review](docs/reports/theory-scientific-architecture-review-2026-09-25.md)
-also qualifies exact-decision failure handling and mathematical fibre replay
-without locking historical search counters. The packet retains each change's
-checks; there is no claim that one gate qualified all later commits. The later
-[near-group identity correction](docs/reports/theory-scientific-architecture-review-2026-09-25.md#source-bound-near-group-identity--2026-09-27)
-binds source identity to the complete proof, not generation metadata. The
-following [ordinary-proof replacement](docs/reports/p1r-release-target-review-2026-09-21.md#one-retained-near-group-proof--2026-09-27)
-retires the dedicated generation/archive protocol: one proof retains complete
-source and N/F; identity owns the source view and finite partition. Complete
-native, original high-multiplicity and actual worker controls pass without
-changing predicates or original data. The fixed implementation is covered by the [receiving review](docs/reports/fullchain-theory-receiving-2026-09-29.md).
+The received theory baseline supports complete scalar and genuine-multiplicity
+N/F and N/F/R through generated methods, exact verification, scoped comparison,
+retained evidence and public category/task/Worker consumers. Identity and
+physical interpretation may remain unavailable without rejecting a complete
+proved category. The [core](docs/reports/fullchain-theory-receiving-2026-09-29.md),
+[history](docs/reports/theory-history-receiving-2026-09-29.md),
+[scalar action](docs/reports/theory-scalar-action-receiving-2026-09-29.md) and
+[original report](docs/reports/theory-original-report-receiving-2026-09-29.md)
+reports retain their original and current publication qualifications.
 
-The [fusion-stabilizer dependency correction](docs/reports/theory-scientific-architecture-review-2026-09-25.md#fusion-stabilizer-dependency-correction--2026-09-28)
-replaces an overbroad full-stabilizer assertion with the explicit coboundary
-subgroup actually needed by search. A complete exact V4 counterexample and
-native pair/replay controls pass; no executable predicate or original proof
-changes, and no current verdict defect was reproduced.
-
-[Matrix research controls](docs/reports/p1r-release-target-review-2026-09-21.md#matrix-research-assurance-responsibilities--2026-09-28)
-now separate ordinary genuine-multiplicity NF/NFR and coherence-sensitive
-counterexamples from optional coefficient/splitting/reuse qualification, using
-one shared test consumer. The ordinary common gate now selects that matrix
-consumer; coefficient/splitting/reuse controls remain available through the
-full program regressions. Production acceptance is unchanged, and this does
-not establish high-rank cost or model advantage.
-
-Method output now has [one complete-input admission owner](docs/reports/method-development-loop-2026-09-17.md#assembly-delegates-complete-admission--2026-09-27):
-the helper preserves supplied tables, including explicit unit entries, instead
-of rebuilding their coordinate universe. Actual high-multiplicity inputs,
-missing-coordinate feedback and native unit-value controls are qualified;
-this simplifies research flow without changing the verifier or proving a
-general speedup. The fixed implementation is covered by the [receiving review](docs/reports/fullchain-theory-receiving-2026-09-29.md).
-
-The [exact parent-bound N repair](docs/reports/theory-scientific-architecture-review-2026-09-25.md#mathematical-n-at-the-parent-boundary--2026-09-27)
-removes a false rejection caused solely by explicit zero fusion rows. Scalar,
-matrix and modular consumers now share the mathematical sparse-N meaning;
-process-local C1 snapshots no longer expand rank-cubed zeros. Complete affected
-tests and original rank-11/14/17 reads pass, with no proof-byte migration or
-independent receiving claim.
-
-The [bounded theory storage review](docs/reports/p1r-release-target-review-2026-09-21.md#bounded-theory-storage-producer-review--2026-09-27)
-finds no read-side writes in the selected complete D(A4) path. Actual task/role
-copies and category JSON formatting costs are returned to the full-chain S4
-owner. PR #95 was closed without merging; the separately prepared PR #99 is
-now received at its recorded scope; the separate #98 numerical lifecycle
-delivery is received at the current baseline above. Neither adopts every
-earlier #95 change or an owner's uncommitted work. The
-[earlier shared-file review](docs/reports/theory-incremental-receiving-2026-09-24.md#shared-storage-repair-boundary)
-remains historical context, not a pending #95 merge. Original scientific data
-are unchanged; this is not a whole-storage audit.
-
-Useful first-release capabilities exist, but whole P1-R, later receiving,
-all-active documentation reconciliation and retained scoped obligations remain
-open. Rebuilding the matrix verifier, repeating closed model studies or finishing
-an optional case is not a demonstrated dependency of those gaps.
-
-The [method-record ownership change](docs/reports/method-development-loop-2026-09-17.md#one-method-record-owner-and-readable-stops--2026-09-28)
-uses the existing ledger for versions, lineage and diagnoses instead of parallel
-sidecars. Selected research reads now expose the retained stop reason, and a
-failed reason write no longer leaves a falsely completed stop. The metadata
-replacement passes all 100 Worker/method regressions; the later reader/write
-changes pass 17 affected controls. Fourteen original version reads preserve
-all previous fields and 181 files without launching a backend. This is locally
-qualified agent feedback/ownership, not new mathematics or independent receiving.
-
-The [typed-feedback repair](docs/reports/method-development-loop-2026-09-17.md#typed-outcomes-through-the-complete-research-chain--2026-09-29)
-uses checked receipt outcomes and actual execution stages instead of diagnostic
-wording. Explicit construction-domain and verifier `UNSUPPORTED` stops remain
-unsupported; other operational failures remain unresolved. Twenty-one affected
-tests and three production evidence chains pass; original rank-14/max-2 method
-history and category reads preserve all 67 files without new mathematics.
-Complete verification and original recorded outcomes are unchanged. The current
-runtime instructions also describe original-receipt comparison correctly.
-The [cause-chain follow-through](docs/reports/method-development-loop-2026-09-17.md#complete-causal-failure-accounting--2026-09-29)
-removes the twelve-exception cutoff: deep operational/domain causes and the
-recorded stage survive, with cycle detection in the same shared owner.
-This is local qualification; the coherent delta still needs receiving.
+Later shared-helper, confined research-tool and scientific-record deliveries
+through fixed theory cutoff `7ca94e83` have separate receiving/publication
+branches. They do not silently enlarge this branch's theory code scope or
+include the owner's ongoing work. Optional matrix metric/ribbon interpretation
+(F-R2), the joint P1-R implementation and whole M3 qualification remain open.
+No new broad enumeration, unitarization or complete-center algorithm is a
+prerequisite to using the already proved inputs.
 
 ### Numerical capability and qualification
 
@@ -575,13 +460,11 @@ accepts `3e316ed4`/`212def7d` after `90947a47`, with 20 affected public
 consumer checks passing. The subsequent
 [scalar-action receiving](docs/reports/theory-scalar-action-receiving-2026-09-29.md)
 accepts `fbe5d855` on combined `58c7171a`; all eight affected native invocations
-pass with unchanged proof formats and independent C7 ownership. Original-proof
-self-map checking (`73b0191e`) and original research-report inputs (`667a9f62`)
-remain the next connected receiving unit.
-The oversized shared `member_keys` response is
-reproduced on both main and this receiving source and remains full-chain-owned
-work. Publication, broader physical consumers and whole P1-A/P1-R closeout
-remain open. A local receiving or gate pass does not close those claims.
+pass with unchanged proof formats and independent C7 ownership. Original-proof self-map checking and authorized original report inputs are
+received and published through PR #105. The shared oversized `member_keys`
+response is repaired in the separately reviewed PR #104 receiving tree, with
+complete exact key/value pagination. Broader physical consumers and whole
+P1-A/P1-R closeout remain open. A local receiving or gate pass does not close those claims.
 
 The [theory review of the common-coverage draft](docs/reports/common-test-selection-2026-09-28.md#theory-semantic-review-of-the-coverage-proposal) finds its principles aligned with the implemented selection; its older whole-module baseline is not another pending gate redesign. Independent matrix equations, coherence-sensitive negatives, equivalence and completeness remain distinct coverage.
 
@@ -955,8 +838,8 @@ scopes are not a deduplicated internal DB.
 
 ## Full-chain and numerical connection
 
-The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md)
-uses selected symmetry, native block shapes and actual allocation lifetimes.
+The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md),
+merged through PR #109 and checked on the merged head, uses selected symmetry, native block shapes and actual allocation lifetimes.
 It retains configured ED-window/robust-path coverage and explicit allocator
 headroom while removing repeated released workspaces. Retained-MPS planning
 reads actual HDF5 block/operator metadata. Review follow-through covers mixer
@@ -1100,6 +983,18 @@ selected Hamiltonian. Checks of commutation or an exact parent construction
 are available tools, not universal gates on non-exact candidates. Research
 principles retain their sources, tests and counterexamples. Generated program
 adoption remains a separate qualification boundary.
+
+The [current two-round construction allocation](docs/reports/lattice-construction-followthrough-2026-09-29.md)
+is received after native recovery of an interrupted lattice proposer session.
+Two independent checks lead to a sharper source-specific conditional estimate,
+an all-orbit finite-open-box gap argument and withdrawal of a false region
+extension. The final decision is pause, with no selected numerical candidate
+or phase verdict; the generated mathematics remains separately unqualified.
+Public readers reopen all six successful/interrupted invocations and the final
+51-principle input without new computation. This demonstrates consequential
+research feedback and conversation recovery, not broad construction yield,
+new-framework discovery or completed coupling-region search. The scoped P1
+allocation is closed; the broader capability and numerical evidence goals remain.
 
 Actual matched construction episodes, including the changed four-object input
 and six-object experience, complete with retained check/feedback revisions.

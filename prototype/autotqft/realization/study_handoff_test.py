@@ -465,8 +465,15 @@ class StudyHandoffTest(unittest.TestCase):
                 changed = deepcopy(proposal)
                 changed['category_resource'][field] = value
                 path.write_text(json_text(changed))
-                with self.assertRaisesRegex(ValueError, 'target does not match'):
+                with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
                     reopen()
+        # Reconstruct the earlier producer's actual format for legacy semantic
+        # checks. A new bound proposal cannot be repackaged without changing its
+        # recorded identity; ordinary old evidence remains read-only.
+        ledger_path = self.root/'proposal/worker/ledger.json'
+        ledger = json.loads(ledger_path.read_bytes())
+        del ledger['lattice_proposal']['resources']
+        ledger_path.write_text(json_text(ledger))
         legacy = deepcopy(proposal)
         del legacy['category_resource']
         path.write_text(json_text(legacy))
@@ -483,6 +490,16 @@ class StudyHandoffTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'target does not match'):
                 reopen()
         path.write_bytes(original)
+
+    def test_comparison_refuses_changed_proposal_explanation_before_freezing_inputs(self):
+        path = self.root/'proposal/lattice/revisions/r0001/proposal.json'
+        proposal = json.loads(path.read_bytes())
+        proposal['source']['text'] = 'A changed explanation unsupported by the retained source.'
+        proposal['assembly']['notes'] = ['Changed assumptions.']
+        path.write_text(json_text(proposal))
+        with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
+            self.prepare()
+        self.assertFalse((self.root/'comparison-input').exists())
 
     def test_feedback_composition_writes_only_the_final_task(self):
         self.prepare()
@@ -2831,6 +2848,62 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(calls, ["target-comparison", "lattice-proposal"])
         self.assertFalse(research_loop.inspect_step(step)["can_continue_after_numerics"])
 
+    def test_paused_numerics_and_interrupted_feedback_continue_as_one_episode(self):
+        def pause(program, task, run):
+            self.assertEqual(program, 'numerical-study')
+            worker = Worker(run, program, numerical_task=task)
+            worker.dispatch('numerical-study.pause', {'reason': 'Retain an unfinished numerical question.'})
+            worker.checkpoint(); worker.close()
+            return 17
+        paused = research_loop.run_loop(self.root / 'paused-loop', sources=self.sources, max_rounds=1, launch=pause,
+            policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 2, 'quality_tolerance': 1e-9})
+        self.assertEqual(paused['status'], 'numerical_research_paused', paused)
+        worker = Worker(self.root / 'numerical-resumed', 'numerical-study', numerical_task=paused['numerical_task'],
+                        numerical_context=paused['numerical_context'])
+        worker.dispatch('numerical-study.create_experiment', {'shape': [1, 1], 'reason': 'Tiny physical continuation control.'})
+        worker.dispatch('numerical-study.run', {'experiment_id': 'p0001'})
+        worker.dispatch('numerical-study.analyze', {'observations': 'A finite spectrum.', 'limitations': 'No phase claim.',
+                        'next_questions': 'Independent comparison and feedback.'})
+        worker.checkpoint(); worker.close()
+        numerical_before = {p: p.read_bytes() for p in worker.numerical_session.root.rglob('*') if p.is_file()}
+        launches = []
+        ordinary = self.loop_launcher(['stop'], launches)
+        def interrupt(program, task, run):
+            if program != 'lattice-proposal':
+                return ordinary(program, task, run)
+            launches.append(program)
+            author = Worker(run, program, lattice_task=task)
+            author.checkpoint()
+            store = author.lattice_session._store
+            def publish(key, raw):
+                store(key, raw)
+                if key == 'responses/0001.json':
+                    raise KeyboardInterrupt('Before response registration')
+            with patch.object(author.lattice_session, '_store', side_effect=publish):
+                self.respond(author, 'stop')
+            self.fail('The interrupted writer returned normally')
+        downstream = self.root / 'downstream'
+        result = research_loop.continue_completed_step(downstream, step=self.root / 'paused-loop' / paused['pending_step'],
+                                                      numerical_run=worker.run_root, launch=interrupt)
+        self.assertEqual(result['status'], 'stage_incomplete', result)
+        self.assertEqual(launches, ['target-comparison', 'lattice-proposal'])
+        partial = downstream / 'lattice-run'
+        original = {p: p.read_bytes() for p in partial.rglob('*') if p.is_file()}
+        comparison = handoff.reopen_comparison(downstream / 'comparison-run')
+        resumed_calls = []
+        def resume(program, task, run):
+            resumed_calls.append(program)
+            self.assertEqual(program, 'lattice-proposal')
+            author = Worker(run, program, lattice_task=task, lattice_context=partial)
+            self.respond(author, 'stop'); author.checkpoint(); author.close()
+            return 0
+        final = research_loop.continue_completed_step(self.root / 'finished', step=downstream, launch=resume)
+        self.assertEqual(final['status'], 'episode_frozen', final)
+        self.assertEqual(resumed_calls, ['lattice-proposal'])
+        self.assertEqual(numerical_before, {p: p.read_bytes() for p in numerical_before})
+        self.assertEqual(original, {p: p.read_bytes() for p in partial.rglob('*') if p.is_file()})
+        self.assertEqual(comparison, handoff.reopen_comparison(downstream / 'comparison-run'))
+
     def test_launch_failure_preserves_only_a_verified_research_pause(self):
         for corrupt in (False, True):
             with self.subTest(corrupt=corrupt):
@@ -3086,7 +3159,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         response = self.sources["feedback_run"] / "lattice/responses/0001.json"
         row = json.loads(response.read_bytes()); row["decision"] = "stop"
         response.write_text(json_text(row))
-        with self.assertRaisesRegex(ValueError, "differs from its ledger"):
+        with self.assertRaisesRegex(ValueError, "Changed research artifact"):
             handoff.inspect_episode(**self.sources)
 
     def test_feedback_research_payloads_are_reopened_and_stay_target_aware(self):

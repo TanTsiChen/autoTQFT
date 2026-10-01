@@ -1,0 +1,5 @@
+- insert:
+    - id: autotqft-mock-lattice-resume
+      name: ./mock-lattice-resume.js
+- id: agent-default-model
+  config: {provider: autotqft-mock, model: mock}

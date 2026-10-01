@@ -16,6 +16,7 @@
  *        [--transport t] [--port n] [--retained-roots a:b]
  *        [--identity-budget seconds] [--slots n] [--allocation f.json] [--dsh-patch f.yml]
  *        [--lattice-task prepared-root] (for --program lattice-proposal only)
+ *        [--resume-run interrupted-run] (restore lattice context in a fresh run root)
  *        [--numerical-task prepared-root] (for --program numerical-study only)
  *        [--comparison-task prepared-root] (for --program target-comparison only)
  *        [--check-task prepared-root] (for --program proposal-check only)
@@ -61,6 +62,7 @@ interface Args {
   allocation: string
   dshPatch: string
   latticeTask: string
+  resumeRun: string
   numericalTask: string
   numericalContext: string
   comparisonTask: string
@@ -81,7 +83,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     inputModalities: env.AUTOTQFT_DSH_INPUT_MODALITIES ?? 'auto',
     transport: env.AUTOTQFT_DSH_TRANSPORT ?? '',
     retainedRoots: env.AUTOTQFT_RETAINED_ROOTS ?? '', methodRoots: env.AUTOTQFT_METHOD_ROOTS ?? '', identityBudget: env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
-    slots: env.AUTOTQFT_SLOTS ?? '', allocation: env.AUTOTQFT_ALLOCATION ?? '', dshPatch: '', latticeTask: '', numericalTask: '', numericalContext: '', comparisonTask: '', checkTask: '',
+    slots: env.AUTOTQFT_SLOTS ?? '', allocation: env.AUTOTQFT_ALLOCATION ?? '', dshPatch: '', latticeTask: '', resumeRun: '', numericalTask: '', numericalContext: '', comparisonTask: '', checkTask: '',
     operatorRoots: env.AUTOTQFT_OPERATOR_ROOTS ?? '', operatorBriefs: env.AUTOTQFT_OPERATOR_BRIEFS ?? '', operatorPolicies: env.AUTOTQFT_OPERATOR_POLICIES ?? '',
   }
   const rest: string[] = []
@@ -108,6 +110,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     else if (a === '--s1-task') throw new Error('--s1-task is retired; supply a new explicit category question')
     else if (a === '--dsh-patch') out.dshPatch = next()
     else if (a === '--lattice-task') out.latticeTask = next()
+    else if (a === '--resume-run') out.resumeRun = next()
     else if (a === '--numerical-task') out.numericalTask = next()
     else if (a === '--numerical-context') out.numericalContext = next()
     else if (a === '--comparison-task') out.comparisonTask = next()
@@ -224,6 +227,13 @@ function main(): number {
   // An inherited AUTOTQFT_OPERATOR_ROOTS is ignored by other roles; an explicit flag is a mistake.
   if (!operating && args.operatorRoots !== '' && process.env.AUTOTQFT_OPERATOR_ROOTS !== args.operatorRoots) { console.error('--operator-roots is only for --program operator'); return 2 }
   const separateRole = lattice || numerical || comparison || checking
+  if (args.resumeRun !== '') {
+    if (!lattice || args.mode !== 'run' || args.task.trim() !== '') {
+      console.error('--resume-run restores an interrupted lattice-proposal task; do not supply a new task message'); return 2
+    }
+    if (args.latticeTask === '') args.latticeTask = join(resolve(args.resumeRun), 'lattice', 'inputs')
+    args.task = 'Continue the unfinished task after the connection interruption. Your original conversation, tool records, resource identifiers and drafts are restored. Completed calculations and checks remain available; do not repeat them solely because the connection failed. The original scientific scope and remaining allocation are unchanged.'
+  }
   if (checking && (args.mode !== 'run' || args.checkTask === '' || args.task.trim() !== '' || args.slots !== '' || args.allocation !== '')) {
     console.error('proposal-check needs --mode run and --check-task; free-form task text and category controls are not accepted'); return 2
   }
@@ -266,6 +276,15 @@ function main(): number {
   const dshPatch = args.dshPatch === '' ? '' : resolve(args.dshPatch)
   const dshHome = args.dshHome !== '' ? resolve(args.dshHome) : join(runRoot, 'dsh-home')
   if (separateRole && existsSync(dshHome)) { console.error('separate roles require a fresh DSH home'); return 2 }
+  if (args.resumeRun !== '') {
+    const check = spawnSync(python, ['-B', '-c',
+      'import sys\nfrom autotqft.realization.lattice_program import check_invocation_root\n' +
+      'check_invocation_root(sys.argv[1], context=sys.argv[2], extra_outputs=[sys.argv[3]])',
+      runRoot, resolve(args.resumeRun), dshHome], {
+      cwd: checkout, env: { ...process.env, PYTHONPATH: join(checkout, 'prototype') }, encoding: 'utf8',
+    })
+    if (check.status !== 0) { console.error(check.error?.message ?? check.stderr); return 2 }
+  }
   if (numerical) {
     // The host writes workspace/home files before starting its worker. Use the
     // same owner check here, without loading states or duplicating it in JS.
@@ -295,6 +314,8 @@ function main(): number {
   delete env.NODE_PATH
   if (lattice) env.AUTOTQFT_LATTICE_TASK = resolve(args.latticeTask)
   else delete env.AUTOTQFT_LATTICE_TASK
+  if (args.resumeRun !== '') env.AUTOTQFT_RESUME_RUN = resolve(args.resumeRun)
+  else delete env.AUTOTQFT_RESUME_RUN
   if (numerical) env.AUTOTQFT_NUMERICAL_TASK = resolve(args.numericalTask)
   else delete env.AUTOTQFT_NUMERICAL_TASK
   if (!numerical) delete env.AUTOTQFT_NUMERICAL_EXECUTION
@@ -367,6 +388,7 @@ function main(): number {
     slots: slots === '' ? null : Number(slots), allocation: args.allocation === '' ? null : resolve(args.allocation), task_sha256: args.mode === 'run' ? createHash('sha256').update(args.task).digest('hex') : null,
     dsh_patch: dshPatch === '' ? null : { path: dshPatch, sha256: createHash('sha256').update(readFileSync(dshPatch)).digest('hex') },
     numerical_context: args.numericalContext === '' ? null : resolve(args.numericalContext),
+    resume_run: args.resumeRun === '' ? null : resolve(args.resumeRun),
     operator_roots: operating ? env.AUTOTQFT_OPERATOR_ROOTS!.split(':') : null,
     operator_briefs: operating && args.operatorBriefs !== '' ? resolve(args.operatorBriefs) : null,
     operator_policies: operating && args.operatorPolicies !== '' ? resolve(args.operatorPolicies) : null,

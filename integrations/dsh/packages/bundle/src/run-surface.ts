@@ -7,7 +7,8 @@
 
 import { createHash, randomUUID } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
+import { zstdDecompressSync } from 'node:zlib'
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { brandString } from '@deepseek-ai/dsh-brand'
@@ -17,7 +18,7 @@ import type {} from '@deepseek-ai/dsh-agent-default-model'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { ToolCallId } from '@deepseek-ai/dsh-llm'
 import { SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-session-persistence'
 import type {} from '@deepseek-ai/cordis-plugin-loader'
 import type {} from '@deepseek-ai/dsh-cmdline'
@@ -27,6 +28,7 @@ import type {} from './policy.js'
 import type {} from './accounting.js'
 import type {} from './run-startup.js'
 import { WorkerError } from './worker.js'
+import { restoreSessionImages } from './session-images.js'
 
 export const name = 'autotqft-run-surface'
 export const inject = ['agentDefaultModel', 'agents', 'sessions', 'tools', 'autotqftWorker', 'autotqftPolicy', 'autotqftAccounting', 'autotqftRunStartup']
@@ -311,15 +313,59 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
   const registeredTools = ctx.tools.schemas().map(schema => schema.name).sort()
 
   const selection = ctx.agentDefaultModel.currentSelection()
-  const { agent } = await ctx.agents.create({
-    sessionId: brandString<SessionId>(`autotqft-${randomUUID()}`),
-    meta: { cwd: process.cwd() },
+  const resumeRoot = process.env.AUTOTQFT_RESUME_RUN
+  let resumeId: SessionId | undefined
+  if (resumeRoot !== undefined) {
+    const prior = JSON.parse(readFileSync(join(resumeRoot, 'autotqft-dsh-run.json'), 'utf8'))
+    const body = prior.body
+    const log = readFileSync(join(resumeRoot, 'session/session.jsonl'))
+    if (worker.config.program !== 'lattice-proposal' || body.program.name !== worker.config.program ||
+        !['failed', 'interrupted'].includes(body.terminal.state) || body.dsh.profile !== config.profile ||
+        body.dsh.route !== selection.provider || body.dsh.model !== selection.model ||
+        body.dsh.reasoning_effort !== (selection.reasoningEffort ?? null) ||
+        body.session.session_log_sha256 !== sha256(log) ||
+        JSON.stringify(body.dsh.tool_roster) !== JSON.stringify([...policy.allowed].sort())) {
+      throw new Error('Session recovery requires an intact interrupted run with the same role, tools and model selection')
+    }
+    // Import the original native session into this invocation's private home.
+    // DSH validates/reconstructs its transcript; the original run stays frozen.
+    const backend = readFileSync(join(resumeRoot, 'session/backend-session.jsonl.zstd'))
+    const header = JSON.parse(zstdDecompressSync(backend).toString('utf8').split('\n')[0]!)
+    if (header.type !== 'session' || header.id !== body.session.session_id)
+      throw new Error('Native session identity differs from its retained manifest')
+    const { type: _type, ...meta } = header
+    const persistence = ctx.get('sessionPersistence')
+    if (persistence === undefined) throw new Error('Native session persistence is unavailable')
+    const location = persistence.locate({ ...meta, isSeeded: meta.isSeeded ?? false } as SessionHeader)
+    if (location === undefined || existsSync(location.path)) throw new Error('Session recovery needs fresh private persistence')
+    mkdirSync(dirname(location.path), { recursive: true })
+    writeFileSync(location.path, backend)
+    resumeId = brandString<SessionId>(header.id)
+    const inspection = await persistence.inspect(resumeId)
+    if (inspection.events.map(event => JSON.stringify(event)).join('\n') + '\n' !== log.toString('utf8'))
+      throw new Error('Native session differs from its recorded event transcript')
+    await restoreSessionImages(ctx.get('attachments'), resumeRoot, root, inspection.events)
+    const previous = JSON.parse(readFileSync(join(resumeRoot, 'session/tool-ledger.json'), 'utf8'))
+    ledger.tool_calls = [...previous.tool_calls, ...ledger.tool_calls].map((call, i) => ({ ...call, ordinal: i + 1 }))
+    ledger.assistant_messages = body.session.assistant_messages
+    ledger.event_count = body.session.event_count
+    policy.budget.policy_denials += body.session.policy_denials
+    writeFileSync(join(root, 'session/resume.json'), JSON.stringify({
+      source_run_record_id: prior.run_record_id, source_commit: body.source.commit,
+      session_id: resumeId, prior_event_count: inspection.events.length,
+      prior_session_log_sha256: sha256(log), prior_task_sha256: body.session.task_sha256,
+    }, null, 1) + '\n')
+  }
+  const options = {
     agentOptions: { provider: selection.provider, model: selection.model, ...selection.reasoningEffort === undefined ? {} : { reasoningEffort: selection.reasoningEffort } },
-    setup: agentCtx => {
+    setup: (agentCtx: Context) => {
       const selected: ModelSelectionRef = { current: selection, assembled: undefined }
       installModelSelection(agentCtx, selected)
     },
-  })
+  }
+  const { agent } = resumeId === undefined
+    ? await ctx.agents.create({ ...options, sessionId: brandString<SessionId>(`autotqft-${randomUUID()}`), meta: { cwd: process.cwd() } })
+    : await ctx.agents.resume({ ...options, resumeSessionId: resumeId })
   await agent.whenIdle()
   let terminal: 'completed' | 'failed' | 'interrupted' | 'accounting_mismatch' | 'profile_drift' = 'failed'
   try {
@@ -484,7 +530,9 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
         },
       },
       session: {
-        session_id: String(agent.session.header.id ?? agent.session.header), session_log_artifact: logArtifact, session_log_sha256: logSha, event_count: ledger.event_count, assistant_messages: ledger.assistant_messages,
+        session_id: String(agent.session.header.id ?? agent.session.header), session_log_artifact: logArtifact, session_log_sha256: logSha, event_count: agent.session.seq, assistant_messages: ledger.assistant_messages,
+        ...(worker.config.program === 'lattice-proposal' && existsSync(join(root, 'worker/ledger.json'))
+          ? { worker_ledger_sha256: sha256(readFileSync(join(root, 'worker/ledger.json'))) } : {}),
         tool_calls: ledger.tool_calls.length, policy_denials: policy.budget.policy_denials, turn_end_kind: ledger.turn_end_kind, canary_denied: policy.budget.canary_denied, task_sha256: sha256(config.task),
       },
       validation_requests: validationRequests,

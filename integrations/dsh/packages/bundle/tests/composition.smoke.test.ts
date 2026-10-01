@@ -10,7 +10,7 @@
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { setImmediate } from 'node:timers/promises'
@@ -1678,6 +1678,93 @@ print(json_text(result))
     } finally {
       cleanup(run.runRoot)
     }
+  }, SMOKE_TIMEOUT_MS)
+
+  it.each(['proposal', 'response'])('continues lattice research after an interrupted %s through the real host', (kind) => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-lattice-recovery-'))
+    const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root, kind],
+      { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
+    try {
+      const prepared = python(`
+from pathlib import Path
+import sys
+from autotqft.realization.lattice_task import freeze_task
+from autotqft.realization import lattice_program
+r=Path(sys.argv[1]); model=Path(lattice_program.__file__).parents[3]/'harness/contracts/examples/lattice-v2/binary-cell.json'
+freeze_task(r/'task',role='lattice_proposer',files={
+    'category.json':('category',b'{"fixture":"transport only, no category validity claim"}'),
+    'brief.md':('brief',b'Scripted interruption and recovery control.'),
+    'blind.json':('blind_feedback',b'{"fixture":"finite numerical feedback"}'),
+    'aware.json':('target_aware_analysis',b'{"fixture":"separate target comparison"}'),
+    'example-model.json':('reference',model.read_bytes())})
+`)
+      expect(prepared.status, prepared.stderr).toBe(0)
+      const seed = spawnSync(process.execPath, [LAUNCH, '--program', 'lattice-proposal',
+        '--lattice-task', join(root, 'task'), '--run-root', join(root, 'original'), '--route', 'autotqft-mock',
+        '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-lattice.patch.yml'),
+        '--keep-home', '--no-tmux-check', 'Exercise a scripted interrupted publication.'], {
+        env: { ...process.env, AUTOTQFT_MOCK_LATTICE_CONTINUATION: 'seed' }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000,
+      })
+      expect(seed.status, seed.stderr).toBe(1)
+      const first = JSON.parse(readFileSync(join(root, 'original/autotqft-dsh-run.json'), 'utf8')).body
+      expect(first.terminal.state).toBe('failed')
+      if (kind === 'proposal') {
+        const altered = join(root, 'altered'), rejected = join(root, 'rejected')
+        cpSync(join(root, 'original'), altered, { recursive: true })
+        const resource = 'lattice/revisions/r0001/proposal.json'
+        const original = readFileSync(join(root, 'original', resource))
+        const proposal = JSON.parse(original.toString())
+        proposal.source.text = 'Changed explanation outside the original source.'
+        proposal.assembly.notes = ['Changed claims outside the original record.']
+        writeFileSync(join(altered, resource), JSON.stringify(proposal))
+        const failure = spawnSync(process.execPath, [LAUNCH, '--program', 'lattice-proposal',
+          '--resume-run', altered, '--run-root', rejected, '--route', 'autotqft-mock',
+          '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-lattice.patch.yml'),
+          '--no-tmux-check'], {
+          env: { ...process.env, AUTOTQFT_MOCK_LATTICE_CONTINUATION: 'resume' }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000,
+        })
+        expect(failure.status).not.toBe(0)
+        expect(readFileSync(join(rejected, 'worker.log'), 'utf8')).toContain('Changed research artifact: revisions/r0001/proposal.json')
+        expect(existsSync(join(rejected, 'lattice'))).toBe(false)
+        expect(readFileSync(join(root, 'original', resource))).toEqual(original)
+      }
+      // Inject the unregistered files that a stopped publication can leave.
+      // Python writer controls separately interrupt _store before registration.
+      const interrupted = python(`
+from pathlib import Path
+import json,sys
+r=Path(sys.argv[1])/'original/lattice'
+if sys.argv[2]=='proposal':
+    target=r/'revisions/r0002'; target.mkdir()
+    (target/'model.json').write_bytes((r/'revisions/r0001/model.json').read_bytes())
+    (target/'record.json').write_text('{"uncommitted":true}')
+else:
+    (r/'responses/0002.json').write_text('{"uncommitted":true}')
+`)
+      expect(interrupted.status, interrupted.stderr).toBe(0)
+      const original = readFileSync(join(root, 'original/worker/ledger.json'))
+      const result = spawnSync(process.execPath, [LAUNCH, '--program', 'lattice-proposal',
+        '--lattice-task', join(root, 'task'), '--resume-run', join(root, 'original'), '--run-root', join(root, 'resumed'),
+        '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-lattice.patch.yml'),
+        '--keep-home', '--no-tmux-check'], {
+        env: { ...process.env, AUTOTQFT_MOCK_LATTICE_CONTINUATION: 'resume' }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000,
+      })
+      expect(result.status, result.stderr.slice(-2500)).toBe(0)
+      expect(readFileSync(join(root, 'original/worker/ledger.json'))).toEqual(original)
+      const manifest = JSON.parse(readFileSync(join(root, 'resumed/autotqft-dsh-run.json'), 'utf8')).body
+      expect(manifest.terminal.state).toBe('completed')
+      expect(manifest.session.session_id).toBe(first.session.session_id)
+      const checked = python(`
+from pathlib import Path
+import sys
+from autotqft.realization.study_handoff import reopen_lattice_run
+r=Path(sys.argv[1]); view=reopen_lattice_run(r/'resumed')
+assert len(view['revisions'])==2 and len(view['responses'])==2
+assert view['request_errors']==[]
+assert view['responses'][-1]['revision']=='r0002'
+`)
+      expect(checked.status, checked.stderr).toBe(0)
+    } finally { cleanup(root) }
   }, SMOKE_TIMEOUT_MS)
 
   it('runs lattice authoring and feedback separately from category validation', () => {

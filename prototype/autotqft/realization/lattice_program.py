@@ -46,23 +46,58 @@ def verb(properties=None, required=()):
                 raise WorkerRefused("invalid_request", errors[0].message[:300])
             try:
                 return {"authority": AUTHORITY, **function(params, worker.lattice_session)}
-            except (ValueError, KeyError) as exc:
-                raise WorkerRefused("invalid_request", str(exc)) from exc
-            except OSError as exc:
-                raise WorkerRefused("implementation_failure", type(exc).__name__) from exc
+            except BaseException as exc:
+                # A failed publication may leave files for diagnosis, but those
+                # uncommitted bytes must not enter the agent's resource catalogue.
+                worker.lattice_session.discard_unregistered_resources()
+                if isinstance(exc, (ValueError, KeyError)):
+                    raise WorkerRefused("invalid_request", str(exc)) from exc
+                if isinstance(exc, OSError):
+                    raise WorkerRefused("implementation_failure", type(exc).__name__) from exc
+                raise
         call.__doc__ = function.__doc__
         call.parameters = schema
         return call
     return decorate
 
 
-class Session(lattice_research.ResearchRecords):
-    """One non-resumable proposal session with a private, fixed resource set."""
+def check_invocation_root(run_root, *, context, extra_outputs=()):
+    """Keep recovery outputs outside the immutable source invocation."""
+    source = Path(context).resolve()
+    for target in (run_root, *extra_outputs):
+        destination = Path(target).resolve()
+        if destination == source or source in destination.parents or destination in source.parents:
+            raise ValueError("A resumed lattice invocation needs a separate output root.")
 
-    def __init__(self, run_root, task_root):
+
+class Session(lattice_research.ResearchRecords):
+    """One proposal invocation over fixed inputs and checked retained work."""
+
+    def __init__(self, run_root, task_root, *, context=None):
         if run_root is None or not task_root:
             raise ValueError("A fresh run root and prepared lattice task are required.")
         manifest, inputs, raw_manifest = read_task(task_root)
+        retained = None
+        drafts = {}
+        if context is not None:
+            from autotqft.realization.study_handoff import reopen_lattice_run
+            from autotqft.realization.resource_read import read_file
+            context = Path(context).resolve()
+            check_invocation_root(run_root, context=context)
+            checked = reopen_lattice_run(context, checkpoint=True)
+            if checked["input_binding"] != binding(raw_manifest):
+                raise ValueError("Lattice continuation must preserve its original task.")
+            retained = checked['worker_ledger']
+            # Drafts remain editable, untrusted input. Read them separately from
+            # the checkpoint's accepted units, before creating the new root.
+            directory = context / 'lattice/drafts'
+            if directory.is_symlink():
+                raise ValueError('Lattice continuation cannot import linked directories.')
+            if directory.exists():
+                for path in sorted(directory.iterdir()):
+                    name = artifact_name(path.name)
+                    drafts[name] = read_file(context / 'lattice', 'drafts/' + name)
+        Path(run_root).mkdir(parents=True, exist_ok=True)
         super().__init__(Path(run_root) / "lattice")
         for name, raw in {**inputs, "inputs.json": raw_manifest}.items():
             self._store("inputs/" + name, raw)
@@ -70,7 +105,7 @@ class Session(lattice_research.ResearchRecords):
         self.research_policy = research_policy(manifest, inputs)
         self.principles = construction_research.read_history(manifest, self.resources)
         self.ledger = {"input_binding": binding(raw_manifest),
-                       "revisions": [], "responses": [], "research": []}
+                       "revisions": [], "responses": [], "research": [], "resources": []}
         self.last_retrieval = 0.0
         self.drafts = {}
         self.predecessor = None
@@ -108,6 +143,42 @@ class Session(lattice_research.ResearchRecords):
                                 "source_resource": "inputs/" + parent["files"]["source.md"]["name"],
                                 "feedback_stage": stage,
                                 "required_feedback": ["inputs/" + n for n in parent["required_feedback"]]}
+        self.previous_errors = []
+        if retained is not None:
+            # The existing reader checks every registered record and dependency.
+            # Preserve their resource names: the resumed transcript refers to them.
+            self.ledger = deepcopy(retained["lattice_proposal"])
+            self.previous_errors = deepcopy(retained["errors"])
+            for key, raw in checked['files'].items():
+                self._store(key, raw)
+            for name, raw in drafts.items():
+                target = self.root / 'drafts' / name
+                target.parent.mkdir(exist_ok=True)
+                target.write_bytes(raw)
+                self.drafts[name] = raw
+            for reference in self.ledger["research"]:
+                key = reference["resource"]
+                if json.loads(self.resources[key])["operation"] == "construction_principle":
+                    self.principles.append(construction_research.view(key, self.resources))
+
+    def register_resources(self, names):
+        """Commit a completed unit's full bytes in their original catalogue order.
+
+        Unregistered partial writes stay outside the checkpoint. Bind immutable
+        payloads once, at publication, rather than rehashing them on every read.
+        """
+        self.ledger['resources'].extend(
+            construction_research.reference(name, self.resources) for name in names)
+
+    def record_research(self, operation, result, files):
+        recorded = super().record_research(operation, result, files)
+        self.ledger['resources'].extend(deepcopy(recorded['files'] + [self.ledger['research'][-1]]))
+        return recorded
+
+    def discard_unregistered_resources(self):
+        registered = {ref['resource'] for ref in self.ledger['resources']}
+        self.resources = {key: raw for key, raw in self.resources.items()
+                          if key.startswith('inputs/') or key in registered}
 
     def _draft(self, name):
         artifact_name(name)
@@ -173,7 +244,7 @@ def describe(params, session):
             "previous": {"revision": "previous", "feedback_resources":
                          deepcopy(session.predecessor["required_feedback"])} if session.predecessor else None,
             "usage": "Use these exact resource identifiers in respond. Initially select a submitted candidate with continue on its revision and cite its record. In feedback, address previous and every required check or both analyses. Use research to investigate before choosing a model continuation or revision; reason carries your intent and optional principle.check_request selects independent questions. For revise, submit a direct successor with predecessor=previous, then explicitly select successor_revision for fresh checks. Checks must match their subject; construction checks belong to principle. For stop, specify stop_kind (pause, abandon_candidate or complete_episode) and explain the cause."},
-        "feedback": deepcopy(session.ledger),
+        "feedback": deepcopy({key: value for key, value in session.ledger.items() if key != 'resources'}),
         "capabilities": ["read prepared research inputs", "write drafts and freeze research notes",
                          "check and render physical definitions", "freeze proposals",
                          "evaluate selected exact physical Hamiltonian columns",
@@ -593,6 +664,10 @@ def propose(params, session):
         record["research"] = deepcopy(session.ledger["research"])
     session._store(prefix + "record.json", json_text(record).encode("utf-8"))
     session.ledger["revisions"].append(deepcopy(record))
+    payloads = ['model.json', 'source.md']
+    if status == 'definition_valid_proposal':
+        payloads += ['proposal.json', 'model.md']
+    session.register_resources([prefix + name for name in payloads + ['record.json']])
     names = [prefix + name for name in ("record.json", "model.json", "source.md", "model.md", "proposal.json")]
     return {**record, "read_resources": [construction_research.reference(name, session.resources)
             for name in names if name in session.resources]}
@@ -662,4 +737,5 @@ def respond(params, session):
     key = "responses/%04d.json" % (len(session.ledger["responses"]) + 1)
     session._store(key, json_text(record).encode("utf-8"))
     session.ledger["responses"].append({"resource": key, **record})
+    session.register_resources([key])
     return {"resource": key, **record}

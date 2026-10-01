@@ -700,6 +700,11 @@
        "type": "string",
        "pattern": "^[0-9a-f]{64}$"
       },
+      "worker_ledger_sha256": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$",
+       "description": "Exact final lattice worker checkpoint for this invocation; not a tool-acknowledgement count or scientific verdict."
+      },
       "event_count": {
        "type": "integer",
        "minimum": 1

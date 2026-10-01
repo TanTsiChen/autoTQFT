@@ -936,6 +936,12 @@ chart-4 (Z2 x Z10) + 20 candidate remains proposal material (proposer pentagon
 audit passed, owner verification absent), and the cost of degree-64 home-field
 verification at 216,282 coordinates is the open owner-interface question. Both
 campaign tmux sessions are closed and no session is running.
+Line 2 resumed at the user's instruction (2026-10-01, 16:29): session 106 fills
+the n = 8 row of the construction ledger (the PROVED rank-12 partner of (Z2 x
+Z4) + 8 as a Z2 extension of the PROVED six-label register-2 core, coupling
+data, gauged model, Z2 gauging of the rank-36 core centre to the rank-88 bulk;
+predictions frozen in the brief), with the Z3 + 6 minimal model as the next
+row.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

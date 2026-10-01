@@ -38,11 +38,52 @@ comparison / lattice-feedback rounds. The latter use scripted role actions and
 a synthetic category transport fixture; they are not autonomous phase research.
 The five initial selected controls are included in this count.
 
-The source lifecycle check passes. Compact drivers, logs and results are kept
-in `WORK/fullchain-solver-mode-sfo75kjp`; the qualified environment is reused.
-The real numerical-agent control remains a separate qualification step on a
-clean committed source. No new lattice model, TQFT realization or general
+The source lifecycle check and TypeScript build pass. Compact drivers, logs and
+results are kept in `WORK/fullchain-solver-mode-sfo75kjp`; the qualified
+environment is reused. No new lattice model, TQFT realization or general
 parameter-search capability is claimed by these controls.
+
+## Actual numerical-role control
+
+A real `gpt-6-astra` / `max` numerical agent completes on clean source
+`b293c106` in 564.01 seconds. Its physical input is the existing binary-cell
+control, with no target category, expected phase or selected measurement list:
+`H = sum_c (p0 n_A + p1 n_B + p2 n_A n_B)`, with two ungraded two-state factors
+per cell and no intercell coupling. The question asks about its ground manifold
+as geometry and declared couplings vary. A private six-solve test allocation
+bounds this control; it is not a project default or production restriction.
+
+The agent chooses six complete ED calculations at dimensions 16 and 256,
+seven retained-state measurements and four size/correlation analyses:
+
+| Selected calculation | Retained finite result |
+| --- | --- |
+| `(p0,p1,p2)=(2,5,3)`, 2x1 and 2x2 tori, plus 2x2 open geometry | Unique ground state and gap 2; open and periodic spectra agree. |
+| `(0,5,3)`, 2x1 and 2x2 tori | Ground multiplicity grows from 4 to 16, with gap 5 above the complete manifold. A fixed four-state prefix on the larger size cuts through that manifold. |
+| `(-2,5,3)`, 2x2 torus | Unique ground state, energy -8 and gap 2. |
+
+The analysis distinguishes onsite degeneracy from topological degeneracy using
+local operator witnesses, treats ordinary entropy separately from TEE, and
+does not claim modular data or a TQFT from this decoupled control. Its general
+cell-energy reasoning is recorded separately from the two sampled sizes.
+All new solves use ED. No DMRG restriction is presented as physical rejection.
+
+One catalogue read is refused because `keys_only` selects a JSON array; the
+agent corrects the request and completes. This is within the already open
+numerical discoverability work (#119), not a new solver-selection defect. Two
+local launch attempts fail before inference: the driver initially lacks built
+launcher output and then supplies an unsupported free-form numerical prompt.
+Building the unchanged launcher and supplying its structured research input
+resolves them. Their logs remain separate from the completed run.
+
+A subsequent consumer audit reopens the completed study and prepares a fresh
+`ed_dmrg` follow-up with all six original runs available as history. New solver
+calls are disabled during this audit. All 54 original numerical files remain
+byte-identical, and the historical policy stays `ed_only`. Native DMRG after
+ED-only history is permitted, not executed by this audit; the 310-test suite
+separately exercises actual ED and DMRG consumers. This qualifies method
+selection and evidence handoff, not autonomous lattice construction or phase
+identification. The full pre-push gate has not been rerun for publication.
 
 ## Receiving and next work
 

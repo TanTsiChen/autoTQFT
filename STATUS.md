@@ -845,6 +845,14 @@ scopes are not a deduplicated internal DB.
 
 ## Full-chain and numerical connection
 
+Numerical studies can select `policy.solver_mode=ed_only` or `ed_dmrg` through
+the same research chain; omission keeps ED and DMRG available. The selection
+limits new solves, preserves historical method provenance and leaves physical
+assessment unchanged. The [solver-selection control](docs/reports/fullchain-solver-selection-2026-10-01.md)
+passes 310 affected tests and one actual numerical-agent investigation, followed
+by read-only reopening and preparation of an ED+DMRG follow-up. This bounded
+control does not close autonomous lattice research or numerical release #136.
+
 The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md),
 merged through PR #109 and checked on the merged head, uses selected symmetry, native block shapes and actual allocation lifetimes.
 It retains configured ED-window/robust-path coverage and explicit allocator

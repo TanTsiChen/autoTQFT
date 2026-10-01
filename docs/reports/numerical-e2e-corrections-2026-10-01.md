@@ -470,7 +470,7 @@ establish a final phase conclusion.
 
 ### Trajectory-led interface boundary review
 
-The next work unit traces the running HCB study's failed calls before changing
+This work unit traces the running HCB study's failed calls before changing
 the interface. Its purpose is reliable composition of retained numerical work,
 without new scientific parameters. Waiting for that long study, or starting the
 two remaining old-source models, would not qualify the demonstrated defects.
@@ -531,5 +531,57 @@ in the complete run. Seven final actual collection/continuation controls also
 pass, including native MES entropy/TEE, repeated measurement collection and
 archived collections with retired producers. Returning a collected reference
 does not decode a large measurement payload, load states or hash them again.
-Focused common-role qualification remains separate and pending at this source
-checkpoint; no autonomous or release pass is inferred from these tests.
+The complete G0/G1 development gate and TypeScript build also pass. These are
+implementation checks; actual common-role qualification has the narrower scope
+recorded below.
+
+### Qualified repaired source and remaining studies
+
+The focused episode uses clean immutable source `a0e2f170` and the common
+numerical role. Its question asks about local distinguishability, entanglement
+of existing entropy-minimizing rays and sensitivity to region choice. It gives
+no method-call recipe, desired numbers or corrective hints. Original toric
+evidence is available as bound history, so this is an informed continuation,
+not an independent blind phase test. No new state solve is allowed or attempted.
+
+The agent directly selects saved MES rays, performs six measurements and four
+same-ray region comparisons, and completes in approximately 605 seconds with
+zero request errors and every submitted job collected. The six C computations
+each take 0.55–1.03 seconds; the episode time includes evidence reading,
+inference and assessment. Public reopening and report generation pass.
+
+The measured onsite projections have norms at most `2.1e-11`. Star and plaquette
+projections reproduce the retained Gram matrix, with maximum norm defect
+`1.5e-15`; the rays are not silently orthogonalized. Both complete microscopic
+patches give a finite seven-entropy subtraction of `ln(2)` for all four rays.
+Removing one edge gives zero. Independent stabilizer expectations check those
+results. The agent correctly treats the undersized control as region sensitivity,
+not evidence against intrinsic order, and distinguishes winding operators from
+local symmetry-breaking probes. This qualifies the repaired ED source-to-
+measurement-to-comparison path and useful interpretation of this focused
+question; native MPS has the composed numerical controls above, with further
+autonomous coverage supplied by the remaining studies.
+
+The original HCB study has meanwhile finished on unchanged `2dd53d46`: 16 solve
+attempts, 62 measurements, 21 size/refinement analyses and all 37 C jobs collected.
+Its completed analysis and report reopen through the repaired public consumers.
+It favors a finite gapped two-sector intrinsic-order interpretation while
+retaining unresolved thermodynamic gap, region-dependent entropy subtraction
+and conditional modular branches. It does not force a vacuum label from an
+expected category. The omitted `modular_interpretations` field is intentional
+because no vacuum branch is selected; the raw complex candidates remain bound.
+This is different from losing an already selected scientific output at delivery.
+
+The previously unstarted checkerboard HCB and honeycomb fermion studies now
+use `a0e2f170`, serially, with fresh anonymous physical-only inputs and the same
+general research question. Their input bytes equal the held original tasks;
+no old states or conclusions are supplied. The earlier four studies retain
+their original source identity. This mixed-source diagnostic campaign does not
+close #136's fresh common-head six-model release obligation, and the three
+interface issues remain open pending publication and independent review.
+
+Compact qualification results, the focused trajectory and its public-reader
+report are retained in work unit `numerical-interface-qualification-20261001`.
+The new scientific studies use independent output roots and the existing shared
+execution pool. The environment is reused; original states stay with their
+owners. No new full-state copy, source registry or resource manager is needed.

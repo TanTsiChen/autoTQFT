@@ -969,6 +969,16 @@ ribbons), with the C^3 x C^2 junction a single strongly coupled register (no
 vertex gauge preserves either tensor leg). Ledger row: 4 x 1 / 6, essential and
 flavour-coupled. Next: session 108, the n = 9 Morita wall (99 remaining
 characters, wall tube algebra, folded twin factorization).
+Session 108 (2026-10-01, 45 min, no validate call) left the n = 9 wall at 9 of
+108 after repairing session 78's winding-multiplicity defect: all nine endpoint
+charge blocks close, 83 of 99 endpoint images are rank one, but no cross-corner
+transport was evaluated and the wall tube algebra was not reached; the folded
+partner of (Z3 x Z3) + 9 factorizes exactly as a six-label core times Vec(Z3)
+with trivial cocycle (36,989 coordinates, zero residual), its binding to the
+Haagerup control not reached. The wall item is left open after three bounded
+attempts and is not re-queued without the user's decision. Session 109, the
+last ordered line-2 item, attacks the spatial two-endpoint string operator on
+the Z2 + 2 host.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

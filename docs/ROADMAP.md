@@ -1930,17 +1930,21 @@ no gauge layer, register floor exactly 6 (one necessary twist-one vector, rank
 sum 4, forced multiplicity 6), the Fun(Z3) dual has the Z3 + 6 ring, and the
 native four-label register-6 string-net is re-validated PROVED with all
 certificates and 27 ribbons; the C^3 x C^2 junction is essential and
-flavour-coupled. Session 108 (running, 12 slots) closes the first loose end, the
-n = 9 Morita wall: the 99 remaining characters, the wall tube algebra and the
-folded twin's F-level factorization (frozen: all 99 match with twists through
-the Z3 x Z3 Fourier dictionary; the wall tube algebra is the identity channel;
-the folded partner factorizes with trivial cocycle); then the spatial
-two-endpoint certificate (session 96) as the last loose end; never the lattice
-ED verifier; each recorded before launch. Ending condition: a survivor whose
-novelty passes the operator's literature check and whose reach is measured on at
-least one verified category, or the user's redirection. A deck that returns only
-known or reducing cards is evidence about the closure K, not a reason to redraw
-the same cards.
+flavour-coupled. Session 108 left the n = 9 wall open (third bounded attempt, 9
+of 108: the inherited winding-multiplicity defect repaired, all nine endpoint
+actions close, 83 of 99 endpoint images rank one, no cross-corner transport
+evaluated; the folded partner factorizes with trivial cocycle, binding not
+reached); the item is not re-queued without the user's decision. Session 109
+(running, 12 slots) is the last ordered item: the spatial two-endpoint string
+operator on the Z2 + 2 host with the dual-sector endpoint rule and the cap-only
+control, then transferred to the register-5 host (frozen: 10/10 both endpoints,
+10/10 framed twists, 100/100 spatial closures equal to S on Z2 + 2; the cap-only
+exchange fails there too; 40/40 target endpoints on Z5 + 5); after it line 2
+stops and reports; never the lattice ED verifier; each recorded before launch.
+Ending condition: a survivor whose novelty passes the operator's literature
+check and whose reach is measured on at least one verified category, or the
+user's redirection. A deck that returns only known or reducing cards is evidence
+about the closure K, not a reason to redraw the same cards.
 
 ### P1-R — physical repository focus and usability
 

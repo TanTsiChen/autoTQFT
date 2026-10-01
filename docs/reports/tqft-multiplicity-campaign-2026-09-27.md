@@ -5686,6 +5686,74 @@ tube algebra, the folded twin's F-level factorization; estimated 3-5
 executions), then the spatial two-endpoint ribbon certificate (session 96's
 open item; estimated 4-8 executions); predictions frozen before launch.
 
+## Session 108 (2026-10-01): the n = 9 wall stays at 9 of 108; the folded twin factorizes with trivial cocycle
+
+Run `tqft-mult-108-20261001-182156`, 18:22 to 19:07, the third bounded
+attempt at the Morita wall between the register-9 near-group model of
+Z9 + 9 and the six-label-plus-qutrit stack (sessions 76 and 78 before it).
+Twelve executions over 12 slots, six methods and three reused, three
+conclusions (all unresolved), no errors; two reports lost to oversized
+pre-repair outputs and rerun compactly; longest execution 295 s, peak
+sampled RSS 3.84 GB (one earlier sample 4.13 GB; the final doublet
+calculation checkpointed at its memory guard); exact arithmetic only.
+Frozen predictions P1-P4 are in the brief: P1 and P2 unresolved, P3 half
+confirmed, P4 only at the level of local dimensions.
+
+- **P1 unresolved: no new wall match.** The retained dictionary is still the
+  pointed one, (core vacuum, h) -> P_(4h mod 9) with both twists
+  zeta_9^(7h^2) (exponents 0, 7, 1, 0, 4, 4, 0, 1, 7 for h = 0..8). The
+  session repaired session 78's inherited defect (winding-fusion
+  multiplicity contributions were overwritten rather than summed; the former
+  closure residual -(zeta_9 + zeta_9^3 + zeta_9^4)/3 is now zero), after
+  which all nine charge blocks of the 99-dimensional endpoint space close
+  (dimension 11 each, degree-10 rotation identities), the rotation shift is
+  26 h^2 mod 117, and 83 of the 99 endpoint images are rank one (eight
+  doublets remain). None of the 99 cross-corner intertwiners was evaluated:
+  the transport step never started before the slots ran out. No algebraic
+  obstruction was found; the cost of the transport is unbenchmarked (the
+  proposer withdraws its earlier 600-850 s estimate).
+- **P2 not reached.** The normalized wall-patch multiplication, its
+  dimension, centre and identity-channel certificate remain unknown; the
+  local cells (37,017 wall coordinates, the 38,637-entry dual gauge binding,
+  the nine orthogonal rank-one register packets P_uv = (1/9) sum zeta_3^(-ua
+  - vb) L_(3a) R_(3b) <-> x_(3u+v)) replay exactly but are not the anyon
+  dictionary.
+- **P3 half confirmed: the folded partner factorizes with trivial cocycle.**
+  From session 49's PROVED folded near-group (Z3 x Z3) + 9 the raw rank-18
+  dual through H_1 = {(0,0), (1,1), (2,2)} (in (u, v) coordinates; raw labels
+  g00, g20, g10) was derived (21,141 tree equalities, 36,989 nonunit F
+  coordinates, 24 distinct values) and factorizes exactly as a six-label
+  core K = {p0, p5, p7, x0, x4, x8} times Vec(Z3): 532 binary gauge entries
+  (258 nontrivial), all 36,989 nonunit F equations and 27 pointed
+  associators replayed with zero residual, cocycle class p = 0, omega = 1,
+  the mirror of session 74's twisted factorization. Binding K to session
+  49's Haagerup control and the folded register-9 model's 108 primitives
+  (0 of 108) were not reached, and no candidate was emitted, so the twin
+  identification is lattice-certified at the F level but not bound to a
+  named category.
+- **P4 at dimension level only.** Both walls have six modules of normalized
+  dimensions sqrt 3 (three) and sqrt 3 d (three) and 99/189 channels; that
+  they differ only by cocycle phases is not established.
+- **Status of the item.** After sessions 76, 78 and 108 the wall has nine of
+  108 characters matched; every local ingredient is in place and the
+  remaining step is an unbenchmarked transport. The item is left OPEN and is
+  not re-queued without the user's decision. The twin table now reads:
+  cyclic Z9 + 9 = twisted-Haagerup layer x twisted Z3 layer (F-level
+  factorization, session 74; wall 9/108); folded (Z3 x Z3) + 9 = Haagerup-
+  rules core x untwisted Z3 layer (F-level factorization, this session;
+  core binding and primitive binding open).
+- **What is new, as belief.** The exact folded cochain with trivial cocycle
+  and the repaired endpoint data are implementation evidence inside the
+  Morita/string-net framework (Izumi Remark 12.10, Examples 12.13/12.14;
+  Kitaev-Kong; Barter-Bridgeman-Wolf); no novelty is certified.
+
+Next in line 2 (session 109, the last ordered item): the spatial two-endpoint
+string operator, tested first on the ten-anyon Z2 + 2 host with the
+dual-sector target-endpoint rule of the matrix-product-operator construction
+and the cap-only exchange as the control, then transferred to the register-5
+host of sessions 94 and 96; predictions frozen before launch. After it line 2
+stops and reports.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

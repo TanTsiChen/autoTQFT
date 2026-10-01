@@ -43,6 +43,33 @@ def blind_history(study, physical):
 
 
 class JobsTest(unittest.TestCase):
+    def test_measurement_option_recovery_submits_collects_and_reopens(self):
+        task, receipt, worker = self.solved_checkpoint()
+        self.addCleanup(worker.close)
+        request = {'experiment_id': 'p0001', 'kind': 'entanglement', 'qs': [1], 'regions': [[0]],
+                   'reason': 'Recover a request at its owner, then consume the unchanged scientific result.'}
+        session = worker.numerical_session
+        original_jobs = set(session.jobs)
+        with self.assertRaisesRegex(WorkerRefused, "kind='entanglement'.*does not accept: tolerance"):
+            self.checkpoint_call(worker, 'submit', measurement={**request, 'tolerance': 1e-7})
+        self.assertEqual(set(session.jobs), original_jobs)
+        direct = self.checkpoint_call(worker, 'measure', **request)
+        launched = self.launch_measurement(worker, request)
+        collected = self.checkpoint_call(worker, 'collect', job=launched['job'])['measurement']
+        self.assertEqual(self.measured(worker, collected)['result'], self.measured(worker, direct)['result'])
+        structure = self.checkpoint_call(worker, 'read', resource=collected['resource'], keys_only=True,
+            json_paths=[['request'], ['result', 'regions'], ['status']])['selections']
+        self.assertEqual([row['value_type'] for row in structure], ['object', 'array', 'string'])
+        self.assertEqual(json.loads(structure[1]['text']), [])
+        read = self.checkpoint_call(worker, 'read', resource=collected['resource'], json_path=['result'])
+        self.assertEqual(json.loads(read['text']), self.measured(worker, direct)['result'])
+        self.assert_reopen(worker)
+        resumed = self.branch('recovered', task, receipt, worker)
+        self.addCleanup(resumed.close)
+        again = self.checkpoint_call(resumed, 'collect', job=launched['job'])['measurement']
+        self.assertEqual(again, collected)
+        self.finish(resumed)
+
     def check_mes_measurement_followthrough(self, *, native):
         import numpy as np
         from autotqft.lattice.model import interpret

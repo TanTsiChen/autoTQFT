@@ -568,18 +568,22 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertEqual(json.loads(parent['text']), expected['quality'])
         self.assertEqual(before, self.worker.numerical_session.resources[ref['resource']])
 
-    def test_read_errors_expose_actual_json_structure_without_altering_evidence(self):
+    def test_mixed_json_structure_reads_compose_without_altering_evidence(self):
         p = self.call('create_experiment', shape=[1, 1])['experiment_id']
         computed = self.call('run', experiment_id=p)
         resource = computed['summary']['resource']
         raw = self.worker.numerical_session.resources[resource]
         expected = json.loads(raw)
-        for path, kind in ((['energies'], 'array'), (['energies', 0], 'number')):
-            with self.subTest(path=path), self.assertRaises(WorkerRefused) as refused:
-                self.call('read', resource=resource,
-                          json_paths=[['quality'], path], keys_only=True)
-            self.assertIn('json_path='+json.dumps(path), str(refused.exception))
-            self.assertIn('selects an array' if kind == 'array' else 'selects number', str(refused.exception))
+        inspected = self.call('read', resource=resource,
+            json_paths=[['quality'], ['energies'], ['energies', 0]], keys_only=True)['selections']
+        self.assertEqual([r['value_type'] for r in inspected], ['object', 'array', 'number'])
+        self.assertEqual(json.loads(inspected[0]['text']), list(expected['quality']))
+        self.assertEqual(inspected[1]['element_count'], len(expected['energies']))
+        for item in inspected[1:]:
+            self.assertEqual(json.loads(item['text']), [])
+            self.assertTrue(item['keys_only'])
+            self.assertEqual(item['sha256'], computed['summary']['sha256'])
+        for path in (['energies'], ['energies', 0]):
             value = self.call('read', resource=resource, json_path=path)
             self.assertEqual(json.loads(value['text']),
                              expected['energies'] if len(path) == 1 else expected['energies'][0])
@@ -593,6 +597,30 @@ class NumericalProgramTest(unittest.TestCase):
             self.call('read', resource=computed['arrays']['resource'])
         self.assertIn('Binary states are used through measure', str(refused.exception))
         self.assertEqual(raw, self.worker.numerical_session.resources[resource])
+
+    def test_ed_invalid_measurement_options_name_the_kind_and_public_fields(self):
+        p = self.call('create_experiment', shape=[1, 1])['experiment_id']
+        self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
+        valid = dict(experiment_id=p, kind='entanglement', qs=[1], regions=[[0]],
+                     reason='Correct the request without changing the scientific calculation.')
+        for field, value in [('other_experiment_id', p), ('tolerance', 1e-7), ('permutation_max_bond', 4)]:
+            for operation in ('measure', 'estimate_measurement'):
+                with self.subTest(field=field, operation=operation), \
+                        patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state load')), \
+                        self.assertRaises(WorkerRefused) as refused:
+                    self.call(operation, **valid, **{field: value})
+                message = str(refused.exception)
+                self.assertIn("kind='entanglement'", message)
+                self.assertIn('ED', message)
+                self.assertIn('does not accept: '+field, message)
+                self.assertIn('Supported fields:', message)
+                self.assertIn('experiment_id', message)
+                self.assertNotIn('other_plan', message)
+        self.assertFalse(self.worker.numerical_session.ledger.get('measurements'))
+        preview = self.call('estimate_measurement', **valid)
+        measured = self.call('measure', **valid)
+        self.assertEqual(measured['status'], 'computed')
+        self.assertEqual(preview['request'], measured['request'])
 
     def test_charge_shape_error_names_instantiated_factors_for_ed_and_mps(self):
         for method in ('dense', 'dmrg'):

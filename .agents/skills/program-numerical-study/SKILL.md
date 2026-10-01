@@ -29,7 +29,9 @@ Select text from returned references or `describe.resources` entries with
 read `record.resource` for a solve or `measurement.resource` for an observation.
 For a large JSON object, `read(keys_only=true, json_path=[...])` pages its complete
 key list with the ordinary text offsets; select keys in a later read for values.
-Read arrays and scalar values without `keys_only`; array path steps are integers.
+Structure reads also accept arrays and scalars, returning `[]` for their named
+keys, `value_type`, and an array's `element_count`. Mixed-type batches are valid.
+Omit `keys_only` for actual values; array path steps are integers.
 New measurements bind their run's complete original spectral view through
 `spectral_evidence_reference`; read that catalogue resource for prefix and
 coverage uncertainty. Historical measurements may embed that view instead.

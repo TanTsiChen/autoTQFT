@@ -1308,15 +1308,27 @@ usable after repeat collection or continuation. They are neither another stored
 result nor a quality verdict. Read the record's actual summary reference rather
 than construct a filename from a method name.
 
-JSON selection distinguishes objects, arrays and scalar values. `keys_only`
-applies only to objects; a failed selection identifies its actual parent or value
-type and the valid navigation operation. A failed multi-selection still refuses
-the whole request. There is no guessed field alias, altered scientific request
+JSON selection reports `value_type` and the applicable member or element count.
+`keys_only` pages complete named object keys; arrays and scalars have no named
+keys and return `[]`, distinguished by their type/count. Mixed-type batches are
+valid. This is structural discovery, not a replacement for reading the actual
+values without `keys_only`; it does not enumerate an array's indices. A missing
+path identifies its actual parent and refuses the whole multi-selection request.
+There is no guessed field alias, altered scientific request
 or implicit binary-to-text conversion. `progress.next_offset` is a complete-line
 byte cursor for one job/stage, separate from text-read offsets and log byte counts.
 Charge tables similarly use one row per instantiated physical factor, with local
 basis values in that factor's order. A malformed table is refused with the actual
 factor count/index; conservation is checked separately and no filling is chosen.
+
+Each measurement implementation owns its supported options. `measure`,
+`estimate_measurement`, and submitted measurements use the same validation;
+an inapplicable option is refused before state loading or job creation, with
+the measurement kind, backend, unsupported fields and supported public field
+names. The shared schema is a union of possible options, not permission to
+apply each option to every measurement. In particular, `ed_overlap` returns
+measured distances without taking a physical acceptance tolerance. Correcting
+a request does not change solver precision or its retained input states.
 
 Measurements declare one source: `experiment_id` for one ED/MPS run,
 `sector_analysis` for a compared ED union, `candidate_experiment_ids` for an ordered

@@ -1845,7 +1845,8 @@ MEASUREMENT_PROPERTIES = {"plan": TEXT, "kind": {"type": "string", "enum": ["loc
            'Kind-specific measurement check, not solver precision or an overall physical error bound. '
            'mapping_class uses projection diagnostics (ED default 1e-7, MPS 1e-6); '
            'Native candidate products use span conditioning (default 1e-8); transport/chern use link and '
-           'sampled-precision checks (default 1e-7). MES optimizer precision is mes_options.tolerance.'},
+           'sampled-precision checks (default 1e-7). MES optimizer precision is mes_options.tolerance. '
+           'No tolerance option for ed_overlap, energy_variance, entanglement or tee; interpret their returned diagnostics separately.'},
        "overlap_tolerance": {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1, 'description':
            'For modular_s only: Frobenius Gram-defect diagnostic for finite MES nonorthogonality (default 1e-7). '
            'Changes the reported overlap qualification, not input normalization/rank, anchor resolution, '
@@ -1860,6 +1861,9 @@ def measure(params, session):
     Supply experiment_id for one ED/MPS run, sector_analysis for an ED union,
     candidate_experiment_ids for an ordered MPS span, or mes_bases for MES reuse.
     MES references already bind their source count; omit qs for that route.
+    Options depend on kind and backend, not every schema field applies to every
+    measurement. ed_overlap uses a native MPS experiment_id, other_experiment_id
+    for retained ED, and qs; it returns distances without a tolerance option.
     Physical supports/actions remain explicit and uncertainty is retained.
     """
     return _measure(params, session)
@@ -1953,6 +1957,21 @@ def prepare_measurement(session, params):
     return preview, inputs
 
 
+def _check_measurement_options(params, common, selections, backend):
+    """The operation owns its options; errors use the live public vocabulary."""
+    kind = params['kind']
+    label = f"Measurement kind='{kind}' on {backend}"
+    if kind not in selections:
+        raise ValueError(label + ' is unsupported. Supported kinds: ' + ', '.join(sorted(selections)) + '.')
+    allowed = common | selections[kind]
+    unsupported = set(params) - allowed
+    if unsupported:
+        def names(fields):
+            return ', '.join(sorted(EXPERIMENT_FIELDS.get(k, k) for k in fields))
+        raise ValueError(label + ' does not accept: ' + names(unsupported)
+                         + '. Supported fields: ' + names(allowed) + '.')
+
+
 def _measure(params, session, *, estimate_only=False, read=None):
     from autotqft.realization import observables as obs
     from autotqft.realization.resource_read import read_file
@@ -1993,26 +2012,28 @@ def _measure(params, session, *, estimate_only=False, read=None):
             if selected.request['method'] == 'finite_mps' and support != list(range(support[0], support[-1]+1)):
                 raise ValueError(f'action[{i}].factor_indices: native MPS gates require contiguous support; use explicit physical factor permutations for other supports.')
     if params['kind'] == 'modular_s':
+        _check_measurement_options(request, {'kind', 'memory_bytes', 'reason'},
+            {'modular_s': {'mes_bases', 'overlap_tolerance'}}, 'retained MES bases')
         if estimate_only:
             raise ValueError('Retained MES matrix overlap is lightweight; use measure directly.')
-        if mes is None or len(mes[0]) not in (2, 3) or set(request)-{
-                'mes_bases', 'kind', 'memory_bytes', 'reason', 'overlap_tolerance'}:
+        if mes is None or len(mes[0]) not in (2, 3):
             raise ValueError('MES overlap needs two or three retained bases, optional overlap_tolerance, and no repeated state source.')
         return _mes_overlap(params, request, session, mes, read)
     if selected.request['method'] == 'finite_mps':
         if estimate_only:
             return _mps_measurement_estimate(params, session, request)
         return _measure_mps(params, session, request, mes)
-    if 'qs' not in params or any(k in params for k in ('other_plan', 'candidate_plans', 'energy_tolerance', 'observable_tolerance')) or params['kind'] in {'mps_comparison', 'ed_overlap', 'energy_variance'}:
-        raise ValueError('ED measurements require explicit spectral prefixes and ED measurement options.')
     kind = params["kind"]
     selections = {'local': {'pairs', 'factor_indices'}, 'local_regions': {'regions'}, 'entanglement': {'regions', 'mes_bases'}, 'products': {'products', 'mes_bases'},
                   'tee': {'regions', 'construction', 'mes_bases'}, 'mes': {'regions', 'mes_options', 'boundary_cycle'},
                   'modular_s': {'mes_bases', 'overlap_tolerance'}, 'mapping_class': {'action', 'mapping_class', 'cycle_action', 'framing', 'mes_bases', 'generator_product', 'tolerance'},
                   'transport': {'path_plans', 'action', 'mapping_class', 'cycle_action', 'framing', 'tolerance'},
                   'chern': {'grid_plans', 'grid_parameters', 'periods', 'tolerance'}}
-    if ((set(params) & set.union(*selections.values())) - selections[kind] or
-            kind == 'products' and 'products' not in params or
+    _check_measurement_options(params, {'plan', 'kind', 'memory_bytes', 'reason', 'qs',
+                                       'state_coefficients', 'sector_analysis'}, selections, 'ED')
+    if 'qs' not in params:
+        raise ValueError(f"Measurement kind='{kind}' on ED requires qs: explicit retained spectral prefix sizes.")
+    if (kind == 'products' and 'products' not in params or
             kind == 'local_regions' and 'regions' not in params or
             kind == 'tee' and not {'regions', 'construction'} <= set(params) or
             kind == 'mes' and not {'regions', 'mes_options'} <= set(params) or
@@ -2143,8 +2164,7 @@ def _mps_measurement_request(params):
                                     'state_coefficients', 'mes_bases', 'generator_product', 'tolerance', 'permutation_max_bond'},
                   'mps_comparison': {'other_plan', 'products', 'energy_tolerance', 'observable_tolerance'}}
     kind = params['kind']
-    if kind not in selections or set(params) - common - selections[kind]:
-        raise ValueError('Use supported MPS contractions without ED spectral prefixes or incompatible options.')
+    _check_measurement_options(params, common, selections, 'native MPS')
     if kind in {'entanglement', 'tee'} and 'candidate_plans' in params and 'mes_bases' not in params:
         raise ValueError('An MPS entropy request selects one experiment or one retained MES basis, not an unspecified ensemble of candidates.')
     if (kind == 'tee' and not {'regions', 'construction'} <= set(params) or

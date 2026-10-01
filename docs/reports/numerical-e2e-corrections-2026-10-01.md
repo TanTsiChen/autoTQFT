@@ -648,3 +648,63 @@ changed by this audit.
 The audit script and selected event records are retained with the original
 trajectories in work unit `numerical-interface-qualification-20261001`. No state
 copy or new scientific computation is needed for this comparison.
+
+### Focused interface follow-through
+
+The next change repairs the two remaining interface obstacles identified above.
+The supported measurement-option sets remain with the ED and native MPS
+implementations. One small validator uses those sets to name the operation,
+backend, unsupported fields and allowed public field names. Direct calls,
+measurement estimates and C preparation use the same rule, before state loading
+or job creation. No option is silently translated or discarded. A further probe
+of the previous ED owner confirms that it silently ignored the MPS-only
+`permutation_max_bond`; new ED calls now reject that ineffective option. Supported
+requests keep their numerical results, precision and source bindings.
+
+The existing JSON reader now supports structural discovery across objects,
+arrays and scalars in one batch. Every selection reports `value_type`; objects
+and arrays retain their member/element counts. `keys_only` returns paginated
+object keys, or `[]` for values without named keys. This empty key list is
+explicitly distinguished from the underlying value, which is read normally.
+Array indices are not enumerated, large key lists stay paginated, and absent
+paths still refuse the complete batch. The original resource bytes and bindings
+are unchanged. No new reader tool, schema registry or tolerance controller is
+introduced.
+
+Validation follows the actual failure and its next consumer:
+
+- Five focused tests first reproduce the generic option errors and mixed-type
+  structure refusals. After repair they pass, including a real native DMRG
+  state compared with complete ED, followed by corrected overlap measurement
+  without another solve.
+- A real C control refuses an invalid measurement without registering a job,
+  then submits and collects the corrected entropy measurement, checks it
+  against direct contraction, reads its mixed JSON structure, reopens the
+  study, continues and repeats collection successfully.
+- The 280-test public-consumer run passes 279 tests and identifies one stale
+  assertion matching the old generic error. Updating that assertion to check
+  the actual unsupported `qs` field makes its complete ED/MPS history control
+  pass. All 111 execution, collection, continuation and handoff tests pass.
+- All six original fresh-E2E `keys_only` type refusals are replayed against
+  their bound original JSON bytes. Structure reads and subsequent exact value
+  paging pass, including native MPS diagnostics and array-valued ED attempts.
+  Missing-path errors remain errors. The separate large-reader controls cover
+  9,360 object keys and a 100,000-element array without returning all indices.
+  While these controls ran, the still-frozen fermion episode independently hit
+  the same type refusal on a `null` precision diagnostic. The new reader control
+  distinguishes null from empty containers and preserves its subsequent exact
+  value; the running episode's source is unchanged.
+- TypeScript compilation, the ordinary G0/G1 gate and privacy checks pass.
+
+The tests are focused interface and composition qualification, not another
+autonomous model study. They do not prove an autonomy improvement or close the
+fresh six-model release obligation in #136. Existing scientific runs remain
+on their original frozen source. Compact replay/validation evidence belongs to
+the existing work unit; temporary test studies are cleaned by their fixtures.
+
+During this local closeout, both remaining anonymous Hu episodes returned
+normally on frozen `a0e2f170`, with retained analyses and no pending jobs. The
+current public reader reopens both complete studies successfully (about 12.2 s
+and 1.3 s). Their scientific conclusions and full trajectories still require
+separate review; neither process completion nor readable evidence constitutes
+six-model release acceptance.

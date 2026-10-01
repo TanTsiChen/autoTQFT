@@ -46,6 +46,7 @@ DIRECT_REQUEST_FIELDS["scalar-pentagon-global-empty-locus@v1"] = dict(
     query_kind="propose_empty_domain_certificate", target_profile="scalar-fusion-category-empty-locus@v1",
     presentation_profile="complete-exact-nf-presentation@v1", equivalence_profile="no-equivalence-claim@v1")
 SOURCE_MODES = {
+    "research",
     "source_blind_discovery", "source_blind_production",
     "external_validation_no_ingest", "synthetic_regression",
 }

@@ -317,6 +317,21 @@ class MethodCoordinateKitTest(unittest.TestCase):
             self.assertTrue(any(v == {'rat': [0, 1]} for v in F.values()))
             self.assertEqual(expected['indexing'], 'multiplicity@v2')
 
+    def test_frozen_reynolds_basis_serves_complete_constructor_consumers(self):
+        namespace = {}
+        exec(VERBS._KIT_SOURCE, namespace)
+        frozen = namespace['tensor_basis']()
+        # Projection/normalized and injection/projective callers share the
+        # same owner without exposing the constructor or verifier to methods.
+        for constructor, kwargs in ((REPRESENTATIONS.alternating_four, {}),
+                (REPRESENTATIONS.quantum_double, {'group': 'C2', 'cyclic_cocycle': 1})):
+            with self.subTest(kwargs=kwargs):
+                expected = constructor(**kwargs)
+                with patch.object(REPRESENTATIONS.TENSOR, 'reynolds_basis',
+                                  wraps=frozen.reynolds_basis) as calls:
+                    self.assertEqual(constructor(**kwargs), expected)
+                self.assertGreater(calls.call_count, 0)
+
     def test_confined_tensor_basis_reuse_keeps_its_recorded_helper(self):
         source = '''from itertools import product
 import sympy as S
@@ -435,6 +450,128 @@ def construct(p):
 
 
 class MethodDevelopmentAdvertisementTest(unittest.TestCase):
+    def test_report_and_history_reads_do_not_require_execution_sources(self):
+        grant = {"backends": ["python", "julia"], "seconds": 60,
+                 "memory_bytes": 2 * 1024**3, "output_bytes": 1048576}
+        for language in ("python", "julia"):
+            with self.subTest(language=language), tempfile.TemporaryDirectory() as tmp, \
+                    patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps(grant)}):
+                producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+                statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+                statement.pop("max_rank")
+                source = "def construct(p):\n    return p\n" if language == "python" else "construct(p) = p"
+                _call(producer, "propose_method", {"name": "report", "statement": statement,
+                    language + "_source": source, "rationale": "Read the result independently of execution inputs."})
+                executor = CONFINED if language == "python" else VERBS.JULIA
+                function = "isolated_python" if language == "python" else "isolated_julia"
+                with patch.object(executor, function, return_value=(
+                        {"status": "completed", "exit_code": 0}, {"output-spec.json": b'{"n":2}'})):
+                    run = _call(producer, "run_method", {"name": "report", "slots": 2,
+                        "parameters": [{"n": 2}, {"n": 3}]})
+                reference = run["experiments"][1]["reference"]
+                producer.checkpoint()
+                original = {p: p.read_bytes() for p in producer.run_root.rglob("*") if p.is_file()}
+                consumer = WORKER.Worker(Path(tmp) / "consumer", PROGRAM)
+                consumer_before = copy.deepcopy(consumer.ledger)
+                for worker, selection in ((producer, {"name": "report"}),
+                        (consumer, {"method_root": "producer", "name": "report", "version": 1})):
+                    with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                            patch.object(executor, function, side_effect=AssertionError("inspection executed")):
+                        selected = dict(selection, report_reference=reference, start=50, limit=1)
+                        full = _call(worker, "read_method", dict(selected, include_source=True))
+                        self.assertEqual(full["source"], source)
+                        self.assertTrue(full["helpers"])
+                        self.assertTrue(full["source_included"])
+                        brief = _call(worker, "read_method", selected)
+                        self.assertEqual(brief, {**{k: v for k, v in full.items()
+                            if k not in ("source", "helpers")}, "source_included": False})
+                        self.assertEqual(brief["historical_outcomes"], {"research_report": 2})
+                        self.assertEqual(brief["experiments"][0]["report"]["data"], {"n": 2})
+                        self.assertEqual(_call(worker, "read_method", dict(selection,
+                            report_reference=""))["source"], source)
+                        read = VERBS.EVIDENCE_FILES.read_regular
+                        def unavailable_code(path):
+                            if Path(path).name in {"method.py.txt", "method.jl.txt", "kit.py.txt", "SpecIO.jl"}:
+                                raise OSError("controlled unavailable execution input")
+                            return read(path)
+                        with patch.object(VERBS.EVIDENCE_FILES, "read_regular", side_effect=unavailable_code):
+                            self.assertEqual(_call(worker, "read_method", selected), brief)
+                            history = _call(worker, "read_method", dict(selection, include_source=False, limit=1))
+                            self.assertEqual(history["historical_outcomes"], {"research_report": 2})
+                            self.assertEqual(history["experiments_page"]["total_count"], 2)
+                            self.assertNotIn("source", history)
+                            _refused(self, worker, "read_method", dict(selected, include_source=True), "invalid_request")
+                        for invalid in (0, 1, "false", None, []):
+                            _refused(self, worker, "read_method", dict(selected, include_source=invalid), "invalid_request")
+                self.assertEqual(original, {p: p.read_bytes() for p in producer.run_root.rglob("*") if p.is_file()})
+                self.assertEqual(consumer.ledger, consumer_before)
+
+    def test_native_helpers_are_recorded_mathematics_not_the_verifier(self):
+        grant = {"backends": ["julia"], "seconds": 60,
+                 "memory_bytes": 2 * 1024**3, "output_bytes": 1048576}
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps(grant)}):
+            worker = WORKER.Worker(Path(tmp), PROGRAM)
+            _call(worker, "propose_method", {"name": "native", "statement": STATEMENT,
+                "julia_source": "construct(p) = p", "rationale": "Frozen construction helper control."})
+            viewed = _call(worker, "read_method", {"name": "native"})
+            self.assertEqual(set(viewed["helpers"]), set(VERBS._JULIA_HELPERS))
+            self.assertNotIn("Verify.jl", viewed["helpers"])
+            for name, raw in VERBS._julia_helpers(Path(tmp) / "method-experiments/native/v0001").items():
+                self.assertEqual(raw, (VERBS._JULIA_SOURCE / name).read_bytes())
+
+    def test_old_native_helpers_reuse_the_actual_recorded_bundle(self):
+        grant = {"backends": ["julia"], "seconds": 60,
+                 "memory_bytes": 2 * 1024**3, "output_bytes": 1048576}
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps(grant)}):
+            producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+            statement.pop("max_rank")
+            _call(producer, "propose_method", {"name": "native", "statement": statement,
+                "julia_source": "construct(p) = p", "rationale": "Original codec-only method."})
+            directory = producer.run_root / "method-experiments/native/v0001"
+            for name in set(VERBS._JULIA_HELPERS) - {"SpecIO.jl", "Exact.jl"}:
+                (directory / name).unlink()
+            producer.checkpoint()
+            original = {p: p.read_bytes() for p in producer.run_root.rglob("*") if p.is_file()}
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                    patch.object(VERBS, "_JULIA_SOURCE", Path("/not-a-current-checkout")), \
+                    patch.object(VERBS.JULIA, "isolated_julia", return_value=(
+                        {"status": "completed", "exit_code": 0}, {"output-spec.json": b'{"n":2}'})) as execute:
+                consumer = WORKER.Worker(Path(tmp) / "consumer", PROGRAM)
+                selection = {"method_root": "producer", "name": "native", "version": 1}
+                viewed = _call(consumer, "read_method", selection)
+                self.assertEqual(set(viewed["helpers"]), {"SpecIO.jl", "Exact.jl"})
+                result = _call(consumer, "apply_method", dict(selection, slots=1, parameters=[{"n": 2}]))
+                self.assertEqual(result["experiments"][0]["classification"], "research_report")
+                supplied = execute.call_args.args[1]
+                self.assertEqual(set(supplied), {"parameters.json", "SpecIO.jl", "Exact.jl"})
+                for name in ("SpecIO.jl", "Exact.jl"):
+                    self.assertEqual(supplied[name], original[directory / name])
+            self.assertEqual(original, {p: p.read_bytes() for p in original})
+
+    def test_malformed_native_helper_refuses_before_reuse_mutation(self):
+        grant = {"backends": ["julia"], "seconds": 60,
+                 "memory_bytes": 2 * 1024**3, "output_bytes": 1048576}
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps(grant)}):
+            producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            _call(producer, "propose_method", {"name": "native", "statement": STATEMENT,
+                "julia_source": "construct(p) = p", "rationale": "Bad native-helper input control."})
+            producer.checkpoint()
+            helper = producer.run_root / "method-experiments/native/v0001/CyclicNearGroupCuntzCategory.jl"
+            helper.write_bytes(b"\xff")
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                    patch.object(VERBS.JULIA, "isolated_julia", side_effect=AssertionError("bad input executed")):
+                consumer = WORKER.Worker(Path(tmp) / "consumer", PROGRAM)
+                _refused(self, consumer, "apply_method", {
+                    "method_root": "producer", "name": "native", "version": 1,
+                    "slots": 1, "parameters": [{"n": 2}]}, "invalid_request")
+                self.assertEqual(consumer.ledger["method_development"]["reuses"], [])
+                self.assertEqual(consumer.ledger["method_development"]["experiments"], [])
+                self.assertFalse((consumer.run_root / "method-experiments/reused").exists())
+
     def test_history_pages_preserve_complete_accounting_and_report_selection(self):
         """Paging changes the view, never the experiment domain or a recorded outcome."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -821,7 +958,7 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             program = replies[1]["result"]["programs"][0]
             self.assertEqual(program["name"], PROGRAM)
             self.assertEqual([v["name"] for v in program["verbs"]],
-                             ["describe", "propose_method", "revise_method", "run_method", "validate", "compare_matrix", "feedback",
+                             ["describe", "list_retained", "propose_method", "revise_method", "run_method", "validate", "compare_matrix", "feedback",
                               "conclude_method", "list_methods", "read_method", "apply_method"])
             roles = {v["name"]: v["role"] for v in program["verbs"]}
             self.assertEqual(roles["run_method"], "propose")
@@ -1290,7 +1427,7 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 self.assertEqual(read["concluded"]["outcome"], "withdrawn")
                 self.assertEqual(read["conclusion_rationale"], "Needs a different calculation.")
                 self.assertIsNone(read["conclusion_rationale_unavailable"])
-                self.assertEqual(set(read["helpers"]), {"SpecIO.jl", "Exact.jl"})
+                self.assertEqual(set(read["helpers"]), set(VERBS._JULIA_HELPERS))
                 self.assertEqual(read["source"], "construct(p) = p")
                 _refused(self, receiver, "propose_method", {"name": "derived", "statement": STATEMENT,
                          "julia_source": "construct(p) = copy(p)", "rationale": "Not granted.", "predecessor": selection}, "invalid_request")
@@ -1367,13 +1504,16 @@ def construct(p):
     if p.get('corrupt'): spec['F'][next(iter(spec['F']))] = {'rat':[2,1]}
     return spec
 '''
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {'AUTOTQFT_RETAINED_ROOTS':''}):
             root = Path(tmp)/'producer'
             worker = WORKER.Worker(root, PROGRAM)
             _propose(worker, SOURCE_OK, name='parent', statement=statement)
             _, proofs = _run_and_validate(worker, 'parent', [{'n':8,'k':0}])
-            parent_id = proofs[0]['retained_root_reference']
             self.assertTrue(proofs[0]['verification_proved'], proofs)
+            listing = _call(worker, 'list_retained', {})
+            parent_id = next(row['result_id'] for row in listing['retained']
+                             if not row['complete_proof_only'])
+            self.assertEqual(parent_id, proofs[0]['retained_root_reference'])
             parent_root = root/proofs[0]['retained_root']
             originals = {p.name:p.read_bytes() for p in parent_root.iterdir()}
             self.assertGreater(len(originals['SPEC.json']), VERBS.MAX_INPUT_BYTES)
@@ -1409,6 +1549,8 @@ def construct(p):
             with patch.dict(os.environ, {'AUTOTQFT_METHOD_ROOTS':str(root),
                                         'AUTOTQFT_RETAINED_ROOTS':str(root/'validations')}):
                 consumer = WORKER.Worker(Path(tmp)/'consumer', PROGRAM)
+                parents = _call(consumer, 'list_retained', {})['retained']
+                self.assertIn(parent_id, [row['result_id'] for row in parents])
                 reuse = {'method_root':'producer','name':'consume-parent','version':1,
                          'slots':1,'parameters':[{}], 'input_files':{'parent.json':parent_id}}
                 copied = _call(consumer, 'apply_method', reuse)
@@ -1421,13 +1563,20 @@ def construct(p):
         statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
         statement.pop("max_rank")
         value = {"integer": 2**120, "zero": {"rat": [0, 1]},
-                 "matrix": [[{"rat": [1, 3]}, {"rat": [0, 1]}]], "claimed_verdict": "PROVED"}
+                 "matrix": [[{"rat": [1, 3]}, {"rat": [0, 1]}]], "claimed_verdict": "PROVED",
+                 "source_firewall": {"exact_literature_solution_values_available_to_proposer": True}}
         reader_source = 'import json\ndef construct(p):\n    with open("prior.json") as f: return json.load(f)\n'
         with tempfile.TemporaryDirectory() as tmp:
             producer = WORKER.Worker(Path(tmp)/"producer", PROGRAM)
             consumer = WORKER.Worker(Path(tmp)/"consumer", PROGRAM)
-            _propose(producer, 'def construct(p):\n    return ' + repr(value),
-                     name="report", statement=statement)
+            proposed = _propose(producer, 'def construct(p):\n    return ' + repr(value),
+                                name="report", statement=statement)
+            # Tool restrictions cannot attest to the information in supplied
+            # source/inputs. Permitted literature-informed work remains usable.
+            self.assertEqual(proposed["origin"]["firewall_class"], "source_blind")
+            self.assertNotIn("external_records_supplied", proposed["origin"])
+            self.assertEqual(producer.ledger["method_development"]["methods"][0]["origin"],
+                             proposed["origin"])
             report, = _call(producer, "run_method", {"name": "report", "slots": 1,
                                                      "parameters": [{"n": 2}]})["experiments"]
             _propose(producer, reader_source, name="reader", statement=statement)
@@ -1497,6 +1646,94 @@ def construct(p):
                         chosen = {"method_root": "consumer", "report_path": result["experiments"][0]["path"]}
                         self.assertEqual(VERBS.read_selected_report(producer, chosen)[1], value)
             self.assertEqual(original, {p:p.read_bytes() for p in producer.run_root.rglob('*') if p.is_file()})
+
+    def test_distinct_same_named_roots_keep_complete_report_and_reuse_selection(self):
+        statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+        statement.pop("max_rank")
+        with tempfile.TemporaryDirectory() as tmp:
+            sources = [WORKER.Worker(Path(tmp)/name/"worker", PROGRAM) for name in ("first", "second")]
+            consumer = WORKER.Worker(Path(tmp)/"consumer", PROGRAM)
+            reports = []
+            for value, producer in enumerate(sources):
+                _propose(producer, 'def construct(p):\n    return {"value": %d}\n' % value,
+                         name="report", statement=statement)
+                reports.append(_call(producer, "run_method", {
+                    "name": "report", "slots": 1, "parameters": [{"n": 2}]})["experiments"][0])
+                producer.checkpoint()
+            original = {p:p.read_bytes() for producer in sources for p in producer.run_root.rglob('*') if p.is_file()}
+            keys = ["first/worker", "second/worker"]
+            selections = [{"method_root": key, "report_path": report["path"]}
+                          for key, report in zip(keys, reports)]
+            grant = os.pathsep.join(str(s.run_root) for s in sources)
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": grant}):
+                listing = _call(consumer, "list_methods", {})
+                self.assertEqual(listing["authorized_method_roots"], keys)
+                self.assertEqual([row["method_root"] for row in listing["methods"]], keys)
+                self.assertEqual(_call(consumer, "describe", {})["authorized_method_roots"], keys)
+                for bad in ("worker", "../first/worker", str(sources[0].run_root), "missing/worker"):
+                    _refused(self, consumer, "read_method", {
+                        "method_root": bad, "name": "report", "version": 1}, "invalid_request")
+                    _refused(self, consumer, "apply_method", {
+                        "method_root": bad, "name": "report", "version": 1,
+                        "slots": 1, "parameters": [{"n": 2}]}, "invalid_request")
+                    with self.assertRaises(WORKER.WorkerRefused):
+                        VERBS.read_selected_report(consumer, dict(selections[0], method_root=bad))
+                self.assertEqual(consumer.ledger["method_development"]["reuses"], [])
+                for value, key in enumerate(keys):
+                    selection = {"method_root": key, "name": "report", "version": 1}
+                    read = _call(consumer, "read_method", dict(selection, report_reference=reports[value]["reference"]))
+                    self.assertEqual(read["experiments"][0]["report"]["data"], {"value": value})
+                    self.assertTrue(read["untrusted"])
+                    derived = _call(consumer, "propose_method", {
+                        "name": "derived-" + ("first" if value == 0 else "second"),
+                        "python_source": "def construct(p): return p", "statement": statement,
+                        "predecessor": selection, "rationale": "Explicit original-source selection."})
+                    self.assertEqual(derived["predecessor"], selection)
+                    reused = _call(consumer, "apply_method", dict(selection, slots=1, parameters=[{"n": 2}]))
+                    entry, = reused["experiments"]
+                    self.assertEqual(VERBS.read_report(consumer.run_root, entry)[1], {"value": value})
+                    self.assertTrue((consumer.run_root/entry["path"]).resolve().is_relative_to(consumer.run_root.resolve()))
+                    repeated = _call(consumer, "apply_method", dict(selection, slots=1, parameters=[{"n": 2}]))
+                    self.assertEqual(repeated["inputs"], 2)
+                    self.assertEqual(_call(consumer, "feedback", selection)["counts"], {"research_report": 2})
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("report read executed code")):
+                    self.assertEqual([VERBS.read_selected_report(consumer, s)[1] for s in selections],
+                                     [{"value": 0}, {"value": 1}])
+                _propose(consumer, 'import json\ndef construct(p):\n    return {n:json.load(open(n)) for n in ("a.json", "b.json")}\n',
+                         name="join", statement=statement)
+                joined = _call(consumer, "run_method", {"name": "join", "slots": 1, "parameters": [{"n": 2}],
+                    "input_files": dict(zip(("a.json", "b.json"), selections))})
+                self.assertEqual(VERBS.read_report(consumer.run_root, joined["experiments"][0])[1],
+                                 {"a.json": {"value": 0}, "b.json": {"value": 1}})
+                self.assertEqual(len(consumer.ledger["method_development"]["reuses"]), 2)
+                copies = consumer.run_root/"method-experiments/reused"
+                self.assertEqual({p.name for p in copies.iterdir()}, {"first%2Fworker", "second%2Fworker"})
+                self.assertEqual(consumer.ledger["candidates"], [])
+                self.assertEqual(consumer.ledger["validations"], [])
+            self.assertEqual(original, {p:p.read_bytes() for producer in sources for p in producer.run_root.rglob('*') if p.is_file()})
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": os.pathsep.join([str(sources[1].run_root),
+                    str(sources[0].run_root), str(sources[0].run_root)])}):
+                self.assertEqual(set(_call(consumer, "list_methods", {})["authorized_method_roots"]), set(keys))
+                own = _call(sources[0], "list_methods", {})
+                self.assertEqual(own["authorized_method_roots"], [keys[1]])
+                self.assertEqual(own["excluded_method_roots"], [{"method_root": keys[0], "reason": "use run_method in its own run"}])
+
+    def test_method_root_selectors_use_only_needed_suffix_and_deduplicate_aliases(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            first, second = (base/name/"shared/worker" for name in ("first", "second"))
+            first.mkdir(parents=True)
+            alias = base/"alias"
+            alias.symlink_to(first, target_is_directory=True)
+            worker = WORKER.Worker(base/"consumer", PROGRAM)
+            roots = [first, second, base/"unique", alias]
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": os.pathsep.join(map(str, roots))}):
+                self.assertEqual(VERBS._method_roots(worker), {
+                    "first/shared/worker": first, "second/shared/worker": second, "unique": base/"unique"})
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": ""}):
+                self.assertEqual(VERBS._method_roots(worker), {})
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(Path(tmp).anchor)}):
+                _refused(self, worker, "list_methods", {}, "invalid_request")
 
     def test_prior_witness_report_still_requires_exact_original_parents(self):
         witness = {"target_presentation_id": "verification-receipt-sha256-" + "0"*64,
@@ -1627,7 +1864,7 @@ def construct(p):
                     directory = worker.run_root / "method-experiments" / (
                         "reused/producer/probe/v0001" if reused else "probe/v0001")
                     failed = directory / "experiments" / ("%04d" % failed_ordinal)
-                    write_json, mkdir, read_bytes, write_bytes = VERBS._write_json, Path.mkdir, Path.read_bytes, Path.write_bytes
+                    write_json, mkdir, read_bytes, write_bytes = VERBS._write_json, Path.mkdir, VERBS.EVIDENCE_FILES.read_regular, Path.write_bytes
 
                     def write(path, document):
                         if path.name in ("input.json", "result.json"):
@@ -1657,7 +1894,7 @@ def construct(p):
                             patch.object(executor, entry, return_value=(
                                 {"status": "completed", "exit_code": 0}, {"output-spec.json": output})):
                         with patch.object(VERBS, "_write_json", side_effect=write), \
-                                patch.object(Path, "mkdir", make), patch.object(Path, "read_bytes", read), \
+                                patch.object(Path, "mkdir", make), patch.object(VERBS.EVIDENCE_FILES, "read_regular", read), \
                                 patch.object(Path, "write_bytes", output_write), \
                                 patch.object(WORKER, "Worker", return_value=worker):
                             reply = _serve(str(worker.run_root), PROGRAM, [
@@ -3461,6 +3698,64 @@ end
 
     @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_DEPOT_PATH'),
                          'Selected native runtime is required; never substitute plain execution.')
+    def test_native_complete_constructor_requires_ordinary_verification(self):
+        source = r'''
+include("SpecIO.jl")
+include("CoefficientFields.jl")
+include("CyclicNearGroupCuntzCategory.jl")
+include("CyclicNearGroupInvariantTarget.jl")
+include("CyclicNearGroupInvariantArtifact.jl")
+function construct(p)
+    @assert !isdefined(@__MODULE__, :Verify)
+    C, A = CyclicNearGroupCuntzCategory, CyclicNearGroupInvariantArtifact
+    document = A.encode_exact_invariant_artifact(C.z3_plus_3_invariants();
+        pairing_parameter=1, ansatz_key="confined-construction-control",
+        producer_kind="untrusted_worker", producer_ruleset="complete-construction-control")
+    observe = e -> begin
+        JSON.print(stderr, Dict("phase"=>e.phase, "completed"=>e.completed, "total"=>e.total))
+        println(stderr)
+    end
+    category = A.construct_category_from_exact_invariant_artifact(document;
+        coefficient_arithmetic=:relative_field, progress=observe).category
+    spec = SpecIO.matrix_spec(category.labels, category.unit, category.fusion, category.F;
+        ring=category.ring, cat=category.category)
+    if p["alter"]
+        key = first(k for k in sort(collect(keys(spec["F"])))
+            if startswith(k,"rho|rho|rho|rho|rho|rho|") &&
+                !iszero(SpecIO.rebuild_exact(spec["F"][k])))
+        spec["F"][key] = Dict("rat"=>[0,1])
+    end
+    return Dict("spec"=>spec, "near_group_source"=>document)
+end
+'''
+        statement = dict(STATEMENT, subject="Complete Z3+3 normal-gauge construction control",
+            assumptions=["Positive-dimension source with multiplicity equal to group order"],
+            theorem_dependencies=["Evans-Gannon Corollary 5; all premises checked afresh"],
+            output_profile=VERBS.FUSION.PRESENTATION_PROFILE, max_rank=4,
+            intended_benefit="Reuse construction mathematics without importing or approving a verifier",
+            input_domain={"description":"Known construction and deliberately altered F control",
+                "parameter_schema":{"type":"object", "required":["alter"],
+                    "properties":{"alter":{"type":"boolean"}}, "additionalProperties":False}})
+        grant = {"backends":["julia"], "seconds":180,
+                 "memory_bytes":4*1024**3, "output_bytes":4*1024**2}
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
+                "AUTOTQFT_METHOD_EXECUTION":json.dumps(grant)}):
+            worker = WORKER.Worker(Path(tmp), PROGRAM)
+            advertised = _call(worker, "describe", {})
+            self.assertIn("native_near_group_construction", advertised["conventions"])
+            _call(worker, "propose_method", {"name":"source-construction", "statement":statement,
+                "julia_source":source, "rationale":"Existing exact constructor, not a duplicated F implementation."})
+            for altered, expected in ((False, "PROVED"), (True, "UNRESOLVED")):
+                run = _call(worker, "run_method", {"name":"source-construction", "slots":1,
+                    "parameters":[{"alter":altered}], "seconds":180})
+                self.assertEqual(run["experiments"][0]["classification"], "candidate_written", run)
+                proof = _call(worker, "validate", {
+                    "candidate_record_id":run["candidates"][0]["candidate_record_id"]})
+                self.assertEqual(proof["verification_outcome"], expected, proof)
+                self.assertEqual(proof["verification_proved"], not altered, proof)
+
+    @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_DEPOT_PATH'),
+                         'Selected native runtime is required; never substitute plain execution.')
     def test_native_matrix_method_revision_and_reuse(self):
         spec = REPRESENTATIONS.alternating_four()
         spec['R'] = {}
@@ -3511,7 +3806,7 @@ end
                 self.assertTrue(available['methods'][0]['available'], available)
                 fresh = _call(consumer, 'apply_method', {'method_root':'native', 'name':'exact-matrix',
                     'version':2,'slots':1,'parameters':[{'trial':2}],'seconds':180})
-                for filename in VERBS._JULIA_CODECS:
+                for filename in VERBS._JULIA_HELPERS:
                     self.assertEqual((root/'method-experiments/exact-matrix/v0002'/filename).read_bytes(),
                         (Path(tmp)/'fresh/method-experiments/reused/native/exact-matrix/v0002'/filename).read_bytes())
                 self.assertEqual(fresh['experiments'][0]['classification'], 'candidate_written', fresh)

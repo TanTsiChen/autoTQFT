@@ -350,7 +350,7 @@ def reynolds_controls():
         for projections in (True, False):
             target,source = (simple,repeated) if projections else (repeated,simple)
             expected = full_basis(target,source,inverses,3,projections=projections)
-            actual = REP._reynolds_basis(target,source,inverses,3,projections=projections)
+            actual = REP.TENSOR.reynolds_basis(target,source,inverses,3,projections=projections)
             assert actual == expected and len(actual) == 3
             assert all(a*t == t*b for t in actual for a,b in zip(target,source))
             # Whole linear intertwining equations independently give dim Hom=3.
@@ -359,15 +359,15 @@ def reynolds_controls():
                 REP.TENSOR.kronecker(b.transpose(),REP._eye(rows,field)) for a,b in zip(target,source)))
             assert rows*columns-equations.rank() == 3
             try:
-                REP._reynolds_basis(target,source,inverses,4,projections=projections)
+                REP.TENSOR.reynolds_basis(target,source,inverses,4,projections=projections)
             except AssertionError:
                 pass
             else:
                 raise AssertionError("incomplete Hom basis admitted")
             trivial = [REP._eye(2,field)]*2  # neither first row nor first column is cyclic
-            assert REP._reynolds_basis(trivial,trivial,[0,1],4,projections=projections) == \
+            assert REP.TENSOR.reynolds_basis(trivial,trivial,[0,1],4,projections=projections) == \
                 full_basis(trivial,trivial,[0,1],4,projections=projections)
-            assert REP._reynolds_basis(trivial,trivial,[0,1],2,projections=projections,
+            assert REP.TENSOR.reynolds_basis(trivial,trivial,[0,1],2,projections=projections,
                 seeds=[(0,0),(1,1)]) == full_basis(trivial,trivial,[0,1],2,
                 projections=projections,seeds=[(0,0),(1,1)])
     # Every complete public output agrees with full averaging, including the
@@ -379,9 +379,9 @@ def reynolds_controls():
             (REP.quantum_double,{"group":"S3","cyclic_cocycle":1}),
             (REP.quantum_double,{"group":"A4","cyclic_cocycle":1})):
         actual = constructor(**kwargs)
-        with patch.object(REP,"_reynolds_basis",full_basis):
+        with patch.object(REP.TENSOR,"reynolds_basis",full_basis):
             assert constructor(**kwargs) == actual
-    original = REP._reynolds_basis
+    original = REP.TENSOR.reynolds_basis
     for constructor in (REP.alternating_four,REP.quantum_double):
         damaged = []
         def corrupt(*args, **kwargs):
@@ -392,7 +392,7 @@ def reynolds_controls():
                 damaged.append(coordinate)
                 basis[0] = t + REP.DM.from_dok({coordinate:t.domain.one},t.shape,t.domain)
             return basis
-        with patch.object(REP,"_reynolds_basis",corrupt):
+        with patch.object(REP.TENSOR,"reynolds_basis",corrupt):
             try:
                 constructor()
             except AssertionError:

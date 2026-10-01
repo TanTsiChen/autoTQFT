@@ -16,7 +16,7 @@ import re
 import sys
 
 from autotqft.realization.category_input import read_category_input
-from autotqft.lattice.expressions import load
+from autotqft.lattice.expressions import loads
 from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, text_page
 
 
@@ -186,7 +186,7 @@ def read_task(root, *, role="lattice_proposer"):
     if manifest_path.is_symlink():
         raise ValueError("Task manifest must be a regular file.")
     raw_manifest = manifest_path.read_bytes()
-    manifest = load(manifest_path)
+    manifest = loads(raw_manifest.decode("utf-8"))
     if (not isinstance(manifest, dict) or set(manifest) != {"role", "files"} or
             manifest["role"] != role or role not in {"lattice_proposer", "target_comparison", "proposal_check", "symbolic_research"} or
             not isinstance(manifest["files"], list)):

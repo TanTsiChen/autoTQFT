@@ -91,6 +91,14 @@ publication; the joint P1-R implementation and whole M3 remain open.
 No new broad enumeration, unitarization or complete-center algorithm is a
 prerequisite to using the already proved inputs.
 
+The [F-R3/F-R4 trace](docs/reports/fullchain-p1r-trace-2026-10-01.md) qualifies
+operation-local reuse of checked manifest, model and feedback-input bytes;
+217 affected tests pass. Scientific response, checkpoint, transport and C-job
+lifetimes remain separate. The [joint owner map](docs/design/fullchain-p1r-replacement-plan.md)
+receives the numerical discussion and theory responsibility clarification;
+it does not establish sufficient contraction for the unchanged whole-repository
+constraints. Further numerical E2E findings remain with their separate owner.
+
 ### Numerical capability and qualification
 
 Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic

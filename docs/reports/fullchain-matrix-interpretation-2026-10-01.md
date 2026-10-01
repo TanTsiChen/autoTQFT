@@ -68,6 +68,14 @@ scientific archives remain with their current owners.
 
 ## Receiving boundary
 
+The automatic-input implementation is committed at `b3cd8dc5`. After the
+separate [operation-local reader changes](fullchain-p1r-trace-2026-10-01.md),
+the same 62 controls pass again without skips (85.6 s), and the complete
+original-data automatic/ED/comparison/feedback probe passes again (43.9 s),
+preserving all 110 original files. These elapsed times are observations on
+a shared development host, not isolated performance comparisons. There are
+62 distinct tests in this selection, not 124 from counting both executions.
+
 This closes the automatic-input and actual-consumer gap at the tested scope.
 Independent receiver review, publication, broader physical profiles, numerical
 release qualification and the joint P1-R structural/scale decision remain

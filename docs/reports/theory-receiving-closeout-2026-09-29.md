@@ -820,3 +820,191 @@ in this compatibility merge. The ordinary publication gate runs on its final
 committed head. Earlier qualifications and failed invocations above retain
 their actual source; this is not a new live-agent campaign or mathematical
 release. Independent review remains required before any merge.
+
+## Merged-main closeout — 2026-10-01
+
+After the four exact-head independent reviews found no actionable issues, the
+user authorized sequential merge. Each dependent PR was retargeted to main
+only after its predecessor merged. Its diff and resulting Git tree were
+checked against the reviewed delivery before merging; original author commits
+are preserved.
+
+| PR | Reviewed head | Main merge commit |
+| --- | --- | --- |
+| #111, shared theory helpers | `9866537f` | `92653922` |
+| #112, confined research tools | `fa45125d` | `4d6db942` |
+| #113, original scientific records | `6264913c` | `c6b3431f` |
+| #137, failed-output disposition | `1650d05a` | `eba28b05` |
+
+Final main `eba28b05` has exactly the reviewed `1650d05a` file tree. Fresh
+validation on that clean merged head passes:
+
+- 131 selected public-consumer tests, including method intake, feedback,
+  revision, interruption/accounting, category input, exact transport and
+  physical-interpretation boundaries; no skips.
+- Julia process and read-only cache controls.
+- Five actual DSH/Worker composition controls with scripted model responses,
+  covering method reuse, small complete categories and exact integer inputs.
+  The other 53 cases are outside this selected invocation, not failed controls.
+- Original HI26 N/F and essential-A4 N/F/R export, task creation and lattice
+  Worker reads. Complete coordinate counts and nonempty multiplicity-25 and
+  multiplicity-two F blocks survive; all 13 original proof files are unchanged.
+  No backend, current-source lookup or new parent proof is used for these reads.
+- The 82-entry scientific-reference registry, lifecycle inventory, ledger and
+  reviewed-tree equality checks. Remote main's privacy check also passes.
+
+This is receiving/publication qualification, not a new live-model study,
+original-category reproof, whole release or numerical-method acceptance. The
+earlier ordinary push gates retain their exact pre-merge source attribution.
+`WORK/fullchain-theory-merge-closeout-kgl5u_56` retains the merge receipts,
+command plan, bounded logs and original-read summary. Qualified environments
+and scientific roots are reused; creator-owned test scratch is removed at
+closeout.
+
+The newer theory records `f0ffe44a` and `4b1ee9bd` are observed, not included
+as a further delivery. In particular, theory's explicit supplied-interpretation
+consumer probe narrows the next F-R2 task: review that evidence, then connect
+witness and operation-deadline input through the existing automatic entries
+and qualify actual role exposure/comparison. Do not rebuild the already
+working explicit-output reader or a second interpreter. The theory owner's
+ongoing merge is left untouched. Numerical repairs remain a subsequent
+dedicated unit, followed by consequential lattice proposer construction and
+family/parameter research under the existing feedback boundaries.
+
+## Theory handoff reviewed on main #138 — 2026-10-01
+
+The fixed sender is clean **`15b11b4b`**. Receiving checks run on an immutable
+copy of merged main **`2dd53d46`**, after PR #138; issue #136 remains the
+separate numerical release/E2E obligation. The active numerical worktree and
+its E2E are untouched. The receiver's local documentation branch remains at
+`73c9c1b0` before this record; it is not misrepresented as the tested source.
+
+The current packet is recoverable with
+`git show 15b11b4b:docs/reports/theory-p1r-owner-handoff-2026-09-30.md`.
+Compare content against main rather than counting unmerged sender commit IDs:
+theory's merge-base delta contains **no new production Python, Julia or
+TypeScript implementation**. Its only executable-file differences are one
+removed blank line and five additional comparison-navigation assertions.
+Those assertions pass independently on main. Later numerical changes on main
+must not be replaced by the older theory tree.
+
+### Delivery disposition
+
+| Delivery | Receiving conclusion and next boundary |
+| --- | --- |
+| Shared theory helpers/tools, exact agent transport and failed-output intake | #111/#112/#121/#137 are already published and received at their recorded scopes. Do not publish them again or rerun unchanged parent proofs. |
+| Matrix unitary/ribbon interpretation producer `220bdca4`, published through #125 | Already in main. The original-parent, supplied-output task/Worker/comparison/feedback path now passes on main #138. Automatic witness/deadline forwarding remains open; this is partial F-R2 qualification, not full F-R2 acceptance. |
+| Complete central-module N/F record `a4bc07ad`, after #113's `7ca94e83` record cutoff | Independently reopened the complete original proof and exercised actual lattice task/Worker and method-history readers. Receive as a separately attributed scientific-record increment; no new constructor implementation, categorical identity, novelty or physical realization is established. |
+| Multiplicity-laws campaign intake `4f0aaa2b` | Receive the bounded review as a research record. Its original category/proof inputs were not delivered, and its universal multiplicity budget remains conjectural. It is not a category admission rule or a verified downstream category batch. |
+| Catalogue reconciliation `4b1ee9bd` and framework/owner guidance through `15b11b4b` | The actual scoped tools and unrestricted generated-method route are consistent with the intended framework. Receive current guidance separately from scientific records, preserving current numerical status and the receiver's task state. No source-count target or release duty changes implicitly. |
+
+The central-module child has rank 10, maximum multiplicity 1, **225 N /20,375 F
+/0 R** entries, from the original rank-26/multiplicity-25 parent. Its
+noncommutative N rules obstruct a braiding on this child; they do not invalidate
+its complete fusion-category proof. The task preserves absent R and unresolved
+identity, and supplies no automatic modular/TQFT qualification. The useful
+research output also includes the actual revised construction method and its
+operational failures. Ordinary proof, method development and subsequent
+identity/physical research keep their separate authorities.
+
+The later multiplicity campaign's bounded arithmetic and hypothesis audit are
+sender evidence, not newly repeated mathematics in this receiving unit. Before
+its reported rank-22/max-2 or rank-18/max-2 categories can enter downstream
+tasks, obtain the actual complete data, original proof/retention records and
+selected method/history references. A minimal artifact delivery suffices;
+copied environments, whole campaign trees and another verifier do not.
+
+### Actual consumer qualification
+
+All work below uses main `2dd53d46`, the existing qualified environment and
+per-job single-thread settings. Tests are real Python/Julia/Worker executions;
+no live LLM or autonomous lattice-construction study is claimed.
+
+| Check | Result |
+| --- | --- |
+| Existing interpretation and selected handoff controls | **39 passed**, no skips, 65.96 s whole process; maximum RSS 1,719,025,664 bytes. Includes native matrix/scalar controls, wrong bindings, operational nonresults, deadlines, retained navigation and actual small ED handoff. |
+| Original A2 and affine matrix consumers | **Passed**, 31.17 s whole process; maximum RSS 1,767,931,904 bytes. A2 native interpretation takes 15.93 s with 59 progress events; affine takes 13.91 s with 45 events. All **110 original files unchanged**. |
+| Original central-module proof, method and task consumers | **Passed**, 3.41 s whole process; maximum RSS 831,619,072 bytes. All **334 original files /63,013,553 bytes unchanged**. Includes complete data, selected nontrivial F, absent R, actual helpers and prior failure classifications. No parent/child proof replay. |
+| Current construction catalogue and free exploration | **5 passed**, no skips, 0.51 s whole process. Actual advertised parameter domains, typed unsupported exposure, executable method research and refusal of unverified preview agree. |
+
+The matrix control goes beyond the sender's synthetic comparison:
+
+```text
+original complete category/proof + supplied metric/twists
+  -> one composite native interpretation
+  -> lattice task and complete paged Worker reads
+  -> scripted finite-model proposal
+  -> physical-only numerical task, actual ED and entropy subtraction
+  -> bound target-comparison Worker, assessment and read-only reopening
+  -> lattice feedback task and a scoped pause response
+```
+
+The physical fixture is the existing four-factor `binary-cell` density model
+at shape `[2,1]`, dimension 16. It is an interface control, **not a candidate
+realization of A2 or affine**. Its finite entropy subtraction has no bulk TEE
+or topological-order interpretation. Numerical inputs contain only the physical
+model and numerical policy; category and conditional predictions enter only
+the lattice and separate comparison roles.
+
+A2 retains its exact S/twists and genus-0--3 predictions `1,7,148,9360`.
+The comparison reads the actual finite entropy result and returns a finite
+difference with physical applicability unestablished. Affine's compatible
+weighted metric and symmetric braiding yield `DEGENERATE`: no UMTC prediction,
+`prediction_unavailable` at comparison, but a usable complete category and
+successful feedback. Neither absence of predictions nor a mismatched tiny
+control becomes a category rejection. Wrong presentation association refuses
+before task publication. Supplied-output task/Worker/comparison receiving is
+also checked with subprocess execution forbidden, so it does not repeat native
+interpretation or original proof work.
+
+Two initial receiving-probe mistakes are retained separately: using the lattice
+manifest reader on a numerical task, and asserting the retired
+`within_stated_numerical_allowance` field after #138. The corrected probe uses
+the numerical input owner and checks finite differences without a fabricated
+error certificate. Neither failure requires a production change or restoration
+of the removed field. The final checks above pass on unchanged main.
+
+### Remaining implementation and publication order
+
+1. **F-R2 is the next concrete full-chain capability.** Forward an explicit
+   presentation-bound witness and operation deadline through the existing
+   `prepare_lattice_task` and research-loop/operator entries to
+   `interpret_category_input`. Currently the producer accepts `witness` and
+   `seconds`, but automatic callers pass only the profile. Matrix profile-only
+   intake is therefore inapplicable, while the supplied-output path works.
+   Preserve scalar/default behavior and useful complete categories when the
+   optional interpretation is unavailable. Qualify the actual automatic path
+   before advertising it; do not add another interpreter, proof store or
+   mandatory metric search. Theory co-reviews mathematical meaning; numerical
+   implementation is not a prerequisite.
+2. Publish later theory records and shared guidance in separate coherent
+   batches, retaining original authors and the exact #113 cutoff. Keep any
+   full-chain F-R2 implementation in its own PR. Preserve current numerical
+   status, canonical ledger history and receiver checkpoint during integration.
+3. The catalogue co-review supports the sender's scoped disposition: existing
+   original-parent gauging and pointed extension have different contracts;
+   orbifold remains explicitly unsupported, while generated methods permit
+   research beyond the menu. Historical names do not require three new generic
+   constructors before useful research. This receiving check does not close
+   every `T-DSH-P3` or M3 obligation.
+4. F-R3/F-R4 still need their bounded complete-call traces before any proposed
+   consolidation. The joint P1-R structure/scale decision remains unresolved;
+   its recorded census is not a new measurement on #138, and no unimplemented
+   savings or changed ceilings are claimed. These duties do not block F-R2 or
+   independent useful scientific work. Numerical release E2E remains with its
+   owner; consequential lattice construction/parameter research follows the
+   qualified shared interfaces.
+
+`WORK/theory-handoff-receiving-s8bqhkrj` retains the exact probe sources,
+main/sender references, bounded logs and results. The successful probes use
+temporary independent tasks, reuse original evidence read-only and do not copy
+an environment or database. The owned frozen checkout and temporary task roots
+are removed after terminal checks; main retains their production source. No
+remote publication, new category proof, full release qualification or numerical
+E2E acceptance is implied by this record.
+
+The subsequent automatic-input increment is recorded at `b3cd8dc5` in the
+[F-R2 consumer report](fullchain-matrix-interpretation-2026-10-01.md); the
+[complete-call trace](fullchain-p1r-trace-2026-10-01.md) resolves the bounded
+F-R3/F-R4 investigation. Those later receiving scopes do not rewrite this
+pre-implementation record or close the remaining theory-record publication.

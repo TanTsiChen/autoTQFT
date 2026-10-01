@@ -346,6 +346,25 @@ Path('answer').write_text('provider-independent')
         after = execution._inventory(directory)
         self.assertEqual(before, after)
 
+    def test_stop_and_cancel_retain_reason_without_scheduling_another_review(self):
+        for action, state in (('stop', 'STOPPED'), ('cancel', 'CANCELLED')):
+            with self.subTest(action=action):
+                job = self.prepare(memory=2*1024*MIB)
+                waiting = self.pool.submit(job)
+                kwargs = {'action': action, 'control_id': uuid.uuid4().hex,
+                          'expected_request': waiting['request'],
+                          'observed_at': waiting['last_observation']['observed_at'],
+                          'review_notes': 'Inspected requirements; defer this unstarted attempt and retain its question.'}
+                for invalid in ({'review_notes': ' '}, {'review_after_seconds': 60}):
+                    with self.assertRaises(ValueError):
+                        self.pool.control(job, **{**kwargs, **invalid})
+                accepted = self.pool.control(job, **kwargs)
+                self.assertEqual(accepted['result']['outcome'], 'applied')
+                self.assertEqual(self.pool.control(job, **kwargs), accepted)
+                self.assertEqual(self.pool.collect(job)['result']['state'], state)
+                self.assertEqual(self.pool.inspect(job)['controls'][0]['request']['review_notes'], kwargs['review_notes'])
+                self.assertFalse((self.pool._job(job)/'dispatch.json').exists())
+
     def test_cancel_before_dispatch_and_final_review_do_not_launch_or_rewrite_outputs(self):
         job = self.prepare()
         self.assertEqual(self.intervene(job, 'cancel')['result']['outcome'], 'applied')

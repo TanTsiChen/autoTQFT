@@ -886,16 +886,15 @@ area-law assumption. Missing values, insufficient ranges and numerical rank
 loss remain explicit rather than silently dropping points. The range of fitted
 constants is an empirical sensitivity diagnostic, not an uncertainty enclosure.
 
-When every selected point supplies a numerical state-error allowance, the
-absolute intercept weights propagate those allowances. This does not include
-floating-point fitting error, physical correction/model bias or an unknown
-state error; absent allowances remain null. No statistical error bar is
-invented from deterministic solver data. The output retains the original
-quality evidence and leaves `thermodynamic_gamma` null: interpreting a fitted
-constant as a topological quantity still needs the physical premises above.
-Entropy definitions remain distinct. Historical records without Renyi-2
-values stay incomplete, and the existing von Neumann state-error allowance
-is not transferred to Renyi-2. Its state-error allowance remains unknown.
+The output retains the original quality evidence and leaves
+`thermodynamic_gamma` null: interpreting a fitted constant as a topological
+quantity still needs the physical premises above. State accuracy is assessed
+through solve diagnostics and actual measurement refinement; region and size
+dependence are separate physical questions. Neither TEE combinations nor these
+fits propagate an assumed state trace-distance bound into an entropy allowance
+or use such an allowance as an acceptance test. No statistical error bar is
+invented from deterministic solver data. Entropy definitions remain distinct;
+historical records without Renyi-2 values stay incomplete.
 
 ### Cost of topological measurements
 
@@ -1496,7 +1495,15 @@ without assembling H. Complex factors keep their complete complex128 products
 in bounded scratch; only then is their real contribution used in the float64
 action. Individual factors are never
 replaced by their real parts to establish this identity. Genuinely complex
-off-diagonal action or unresolved exact reality retains complex arithmetic.
+off-diagonal action proved genuinely complex retains complex arithmetic, even
+for a very small coupling. If exact reality is unresolved, the sum of local-product
+imaginary norm bounds may select real arithmetic when at most `1e-12` in input
+energy units. That inexpensive
+absolute bound does not include an extensive real background or enumerate the
+Hilbert space. An inconclusive bound retains complex arithmetic. Only the
+complete product contribution is made real; native MPOs use the existing real
+factor expansion. Discarded residue enters the operator-error estimate, including
+DMRG diagnostics; it cannot supply a tighter state certificate.
 Complex input vectors remain supported by either action. New real state
 archives retain real double columns;
 historical complex double archives retain their original interpretation.
@@ -2580,14 +2587,21 @@ sectors reuse that assembler after their exact invariance check. Observables
 compile whole operator words before any final restriction. There is no second
 sparse eigensolver or model-identity dispatch in this path.
 Exact-definition validity and numerical matrix acceptance are separate checks.
-Dense and CSR matrices are checked with the Frobenius norms of `H-H†` and
-`H-H.real` before calling a Hermitian driver or repairing assembly roundoff.
-The latter equals the norm of the imaginary part and does not allocate a dense
-copy of a sparse matrix. A defect exceeding the conversion/assembly allowance
-is refused. Only an exact real-definition check permits dropping residual
-imaginary roundoff; a small physical imaginary coupling remains complex128.
-After these raw checks, sparse Hamiltonians round conjugate entries together
-so either triangle defines the same matrix. The raw norms, correction norm and
+Dense and CSR matrices record the Frobenius norms of `H-H†` and `H-H.real`
+before a Hermitian driver or assembly correction. The construction check uses
+`max(abs(H-H†)) <= 1e-10` in the supplied energy units, independently of solver,
+gap, optimizer and physical-comparison goals. Exact non-Hermitian definitions
+remain rejected. The entry criterion does not grow with matrix dimension or an
+unrelated real background; measured Frobenius corrections still enter operator
+error accounting. Estimated conversion/assembly allowances remain diagnostics.
+Already-real double arrays need no imaginary scan. When the exact definition does not establish a physical imaginary action,
+complex explicit matrices may use real double when `max(abs(H.imag)) <= 1e-12`; the discarded Frobenius
+norm is included in operator error, and tighter requested state/energy accuracy
+must still be met. The realness scale is a conservative construction default,
+not a physical gap threshold. Complex momentum bases are checked in their
+actual represented coordinates. No sparse matrix is densified for these checks.
+After raw checks, Hamiltonians round conjugate entries together so either
+triangle defines the same matrix. The raw norms, correction norm and
 workspace are retained, and correction errors enter the existing requested
 energy/subspace accuracy checks. Matrix-free actions retain their exact local
 definition checks and double conversion diagnostics without forcing assembly.
@@ -2917,6 +2931,13 @@ resolve those ambiguities in general, as explained in
 [Zhang, Grover and Vishwanath](https://arxiv.org/html/1412.0677v2#S2).
 The three-cut route retains its additional assumptions and original estimator.
 Neither route orthogonalizes finite MES minima or fits an expected matrix.
+The optional `overlap_tolerance` names the Frobenius Gram-defect diagnostic
+for finite MES nonorthogonality (default `1e-7`). It does not set numerical
+source consistency/rank, anchor resolution or overlap-inversion precision;
+those keep the existing `1e-7` input default. All raw matrices and defects
+survive a change of this diagnostic. New modular-S requests use this named
+field rather than the generic `tolerance`; retained historical requests and
+their original evidence remain readable without rewriting them.
 The original ordered measurement dependencies survive archive reopening.
 Bound historical MES measurements are reusable directly, including a measurement
 whose own source frame belongs to an earlier study. The qualified source run,
@@ -3013,10 +3034,18 @@ Candidate-coordinate contractions carry their binary64 roundoff scale through
 `C_left† G_cross C_right`. A nearly unit final Gram matrix does not erase the
 cancellation from large coefficients on nonorthogonal original candidates.
 The existing numerical precision owner estimates entry errors from coefficient
-magnitudes; action comparison propagates them into the separate Hermiticity,
-joint-Gram positivity, ray-distance and matching checks. Native action
-projection propagates the same input errors through the Gram inverse and
-leakage subtraction. Raw overlaps remain unchanged. A precision allowance can
+magnitudes. Comparison also accounts for the independent physical contractions
+behind the retained Gram and cross-overlap records: it uses the same `1e-10`
+numerical consistency scale as retained-overlap entry reconciliation, scaled
+by each small matrix's Frobenius norm (at least one). This consistency margin
+is added to the coordinate-product estimates before the Hermiticity,
+joint-Gram positivity, ray-distance and matching checks. It is independent of
+the empirical observable-comparison tolerance and does not change any retained
+matrix, state-solver precision or MES basis. An ambiguous ray assignment may
+retain a diagnostic matrix difference but cannot report `within_tolerance`.
+Native action projection separately propagates its coordinate-roundoff
+estimates through the Gram inverse and leakage subtraction; the comparison
+consistency margin is not a new leakage bound. Raw overlaps remain unchanged. A precision allowance can
 explain a small negative squared distance, but cannot lower the reported leakage
 upper estimate or change the empirical matrix tolerance. Materially inconsistent
 data remain rejected. These are floating arithmetic estimates, not certified
@@ -3049,6 +3078,9 @@ record top-level S/T remain unset. Establish the action direction: a transformed
 inverse ket action. The honeycomb rotation route of
 [Zhu, Sheng and Haldane](https://arxiv.org/html/1305.2255) supplies one physical
 application of a generator word, not a generic interpretation of any rotation.
+Relative twists have unit modulus by construction. The recorded
+`generator_product_frobenius` is algebraically the S-unitarity residual;
+neither diagnostic independently validates the physical T interpretation.
 
 The research agent can deliver a physically supported choice through the
 existing `analyze(modular_interpretations=[...])` interface. Each entry selects
@@ -3075,7 +3107,9 @@ separately. A full-rank normalized frame whose Gram matrix is preserved and
 whose span has negligible leakage returns `finite_overlap_projection` when
 only finite nonorthogonality prevents an orthonormal projection. Its generator
 decompositions remain `finite_overlap_estimates`, with none promoted to a
-numerically qualified conditional candidate or selected S/T. Rank loss, norm/Gram changes and actual leakage
+numerically qualified conditional candidate. An analysis may select a finite
+branch with its physical reasoning and original status; selection does not
+change its numerical qualification. Rank loss, norm/Gram changes and actual leakage
 remain failed subspace checks. Report the Gram condition number; finite-data
 comparison uses the stated physical/reference precision rather than treating
 every finite overlap as a solver failure. The diagnostic orthonormal span never
@@ -3086,7 +3120,13 @@ counterexamples are recorded in the
 ED and native MPS `mapping_class` both accept an explicit `tolerance` for
 the empirical projection and optional generator-decomposition checks. Their
 defaults remain 1e-7 and 1e-6 respectively; the contracted Gram route retains
-its cancellation allowance. The result records the selected tolerance, raw
+its cancellation allowance. When its floating leakage interval straddles the
+requested tolerance and the other frame checks pass, it returns
+`unresolved_projection_precision`, not a detected subspace failure. The
+original `leakage_frobenius` upper estimate, central estimate, lower estimate
+and squared cancellation allowance remain available. This is an arithmetic
+resolution limit, not evidence that a more accurate variational solve is
+needed, and does not automatically qualify a modular candidate. The result records the selected tolerance, raw
 matrix, measured defects and `span_rank_tolerance`. The latter is a singular
 value threshold derived from binary64 SVD precision for explicit ED columns,
 or from the Gram roundoff and supplied overlap-error floor for native MPS.
@@ -3103,10 +3143,17 @@ and applicability; a passed numerical check does not certify modular meaning.
 
 MES basis independence includes optimization direction precision. A positive
 projective tangent curvature and a small entropy gradient can leave a shallow
-minimum poorly localized. The local gradient/curvature estimate, with a
-binary64 gradient floor, remains conditional on the measured Hessian describing
-the nearby basin. Candidate bases require their smallest singular value to
-exceed both the declared rank tolerance and twice the aggregate coefficient
+minimum poorly localized. The projective Hessian is the analytic derivative of
+the existing cached quartic purity and normalized Renyi-2 objective. It removes
+radial/phase directions; it does not use a finite-difference step or change the
+standard SciPy optimizer. Positive curvature must exceed the retained
+`tangent_curvature_resolution_estimate`, an evaluation-scale estimate for the
+small coefficient tensor, not a bound on physical-state or contraction error.
+The local gradient divided by curvature minus that resolution, with a
+binary64 gradient floor, remains conditional on the Hessian describing the
+nearby basin. Flat, negative or unresolved curvature is not a qualified
+minimum. Candidate bases require their smallest singular value to
+exceed both `basis_rank_tolerance` and twice the aggregate coefficient
 error estimate. Genuine nonorthogonal minima remain eligible. Repeated samples
 of one minimum retain the best localized representative; all native attempts
 and rejected-combination counts survive. A whole-cloud singular-value upper
@@ -3116,6 +3163,20 @@ combination set without a hidden cap. These checks do not certify the basin,
 global optimization or ground-space completeness. A numerical agent can
 distinguish a need for tighter optimization from a need for more independent
 starts using the retained direction and discovery evidence.
+
+For q normalized coefficient columns the SVD rank threshold is
+`64 * eps64 * q * sqrt(q)`, independently of optimizer stopping. The numerical
+orthogonality label uses `norm(B.conj().T @ B - I, 'fro') <= 1e-8`; the raw Gram
+matrix and defect always remain available. This label does not establish
+physical applicability or requested modular-data accuracy. Neither change
+orthogonalizes or replaces a measured MES column.
+
+Duplicate candidates are grouped by their phase-independent perpendicular
+ray distance at the retained `ray_clustering_tolerance` of `1e-5`. This is a
+grouping resolution, not an exact count of entropy minima or of ground states.
+Poorly localized approximations to one minimum may form several groups;
+their direction errors still participate in every basis-independence check.
+Repeated discovery alone cannot remove that uncertainty.
 
 When all BFGS starts leave no qualified basis, the same measurement may refine
 an early-stopped candidate with standard SciPy LM applied to its gradient.
@@ -3135,9 +3196,28 @@ or improve the supplied many-body states. A request already yielding a usable
 basis makes no LM call.
 
 Every prospective isolated stationary minimum still requires agreement with
-direct physical-state purity before acceptance. Attempts already failing the
+direct physical-state purity before acceptance. For the positive cached and
+direct purities, `abs(P_cached-P_direct)/max(P_cached,P_direct)` must not exceed
+`1e-8`, independently of `mes_options.tolerance`. Retain the absolute
+`direct_purity_difference`, `direct_purity_relative_difference` and the shared
+`direct_purity_relative_tolerance`. This compares two computations of the same
+state; it neither estimates variational-state error nor bounds TEE. The same
+check applies to a refined optimizer endpoint. Small absolute purity cannot
+hide a large relative contraction discrepancy.
+
+Native MPS MES preparation separately retains its `1e-8` default for input
+normalization, canonicality, parity, Gram and direct-combination consistency,
+recorded as `candidate_state_tolerance`. These checks do not tighten or relax
+when the optimizer setting changes. ED retains the source frame's recorded
+quality checks. `mes_options.tolerance` controls optimizer stopping and the
+normalized-gradient stationarity check, independently of curvature resolution,
+ray grouping, coefficient rank and numerical orthogonality; it is not a solver accuracy or
+physical-observable error bound. Finite MES nonorthogonality remains measured
+data, not a reason to orthogonalize the selected minima.
+
+Attempts already failing the
 gradient or isolation check retain their coefficients and diagnostics, with
-`direct_purity_difference: null`; they do not reconstruct a full MPS for a
+both direct-purity discrepancies null; they do not reconstruct a full MPS for a
 check that cannot qualify them. A skipped check is not agreement or convergence.
 
 `measure(kind="chern")` consumes rectangular `grid_experiment_ids`, two ordered

@@ -154,17 +154,17 @@ class MatrixFreeTest(unittest.TestCase):
                 np.testing.assert_allclose(energies, reference.energies, atol=1e-14)
                 np.testing.assert_allclose(states[:, :2] @ states[:, :2].T,
                                            reference.states[:, :2] @ reference.states[:, :2].T, atol=1e-14)
-                # A nonzero physical imaginary coupling survives even far
-                # below the requested eigenvalue accuracy.
+                # A local imaginary action above the absolute representation
+                # threshold survives independently of requested solve accuracy.
                 document['local_spaces']['Q']['operators']['Y'] = {
                     'matrix': [[0, {'complex': [0, -1]}], [{'complex': [0, 1]}, 0]]}
                 document['terms'].append({'id': 'small_imaginary', 'domain': 'cells',
-                    'coefficient': {'rational': [1, 10**15]}, 'operators': [['Q', 'Y', 'a']]})
+                    'coefficient': {'rational': [1, 10**9]}, 'operators': [['Q', 'Y', 'a']]})
                 complex_operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY)
                 self.assertEqual(complex_operator.dtype, np.dtype('complex128'))
                 complex_operator.materialize()
                 imaginary = complex_operator._sparse_matrix.toarray().imag
-                np.testing.assert_allclose(imaginary, np.kron([[0., -1e-15], [1e-15, 0.]], np.eye(2)), atol=1e-30)
+                np.testing.assert_allclose(imaginary, np.kron([[0., -1e-9], [1e-9, 0.]], np.eye(2)), atol=1e-24)
 
     def test_raw_assembly_defect_is_rejected_before_hermitian_repair_or_solve(self):
         document = physical('binary-cell')
@@ -547,7 +547,7 @@ class MatrixFreeTest(unittest.TestCase):
         for odd_y in (False, True):
             if odd_y:
                 document["terms"].append({"id": "y", "domain": "cells",
-                    "coefficient": {"rational": [1, 10**14]}, "operators": [["Q", "Y", "a"]]})
+                    "coefficient": {"rational": [1, 10**9]}, "operators": [["Q", "Y", "a"]]})
             operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY, chunk_rows=3)
             reference = dense.solve(document, max_dimension=16, tolerance=1e-8)
             self.assertEqual(operator.dtype, np.dtype(np.complex128 if odd_y else np.float64))

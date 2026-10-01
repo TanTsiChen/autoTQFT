@@ -14,10 +14,12 @@ from scipy import linalg, optimize
 
 from autotqft.realization import observables as obs
 from autotqft.realization.dense_reference import ReferenceUnavailable
-from autotqft.realization.numerical_precision import double_array
+from autotqft.realization.numerical_precision import MODULAR_INPUT_TOLERANCE, OVERLAP_CONSISTENCY_TOLERANCE, double_array
 
 
 _MES_RAY_TOLERANCE = 1e-5
+_MES_PURITY_RELATIVE_TOLERANCE = 1e-8
+_MES_ORTHOGONALITY_TOLERANCE = 1e-8
 
 
 def _observe(observer, phase, **values):
@@ -38,7 +40,7 @@ def _frame(result, count):
     return states, tolerance
 
 
-def tee(result, count, *, regions, construction, state_error=None, memory_bytes=None):
+def tee(result, count, *, regions, construction, memory_bytes=None):
     """Finite KP or LW entropy combination, with explicit geometry obligations.
 
     KP uses disjoint A,B,C in the disk construction: gamma=-I3.
@@ -56,7 +58,7 @@ def tee(result, count, *, regions, construction, state_error=None, memory_bytes=
         blocks, _ = obs.compressed_subsystem_blocks(result.model, states, indices, region, memory_bytes=memory_bytes)
         return [obs.schmidt_block_data([b[:, :, i] for b in blocks], tolerance=2*tolerance)['entropy_nats'] for i in range(count)]
     return entropy_subtraction(result.model, parities, entropy, regions=regions,
-                               construction=construction, state_error=state_error)
+                               construction=construction)
 
 
 def subtraction_regions(model, regions, construction):
@@ -76,42 +78,25 @@ def subtraction_regions(model, regions, construction):
             for pieces, coefficient in weights.items()]
 
 
-def entropy_subtraction(model, parities, entropy, *, regions, construction, state_error=None):
+def entropy_subtraction(model, parities, entropy, *, regions, construction):
     """Evaluate the same finite subtraction using a representation-owned entropy.
 
     The callback returns one entropy per supplied state. Geometry and length
     scales remain physical obligations, not consequences of these set checks.
     """
     selected = subtraction_regions(model, regions, construction)
-    if state_error is not None and (not math.isfinite(state_error) or not 0 <= state_error <= 1):
-        raise ValueError('state_error must be a declared trace-distance upper estimate in [0,1].')
-    values, error, terms = np.zeros(len(parities), np.float64), 0., []
+    values, terms = np.zeros(len(parities), np.float64), []
     for region, coefficient in selected:
         entropies = double_array(entropy(region), 'Region entropies', real=True)
         if entropies.shape != values.shape or not np.all(np.isfinite(entropies)) or np.min(entropies) < -1e-12:
             raise ValueError('Supply one finite nonnegative region entropy per physical state.')
         values += coefficient*entropies
         terms.append({'factor_indices': region, 'coefficient': coefficient, 'entropy_nats': entropies.tolist()})
-        if state_error is not None:
-            d = math.prod(model.spaces[model.assignment[i]].dimension for i in region)
-            # A trace-distance *upper bound* saturates at the maximum entropy
-            # difference log(d). For d > 2**53, 1-1/d can round to one;
-            # treating that endpoint as zero would discard the error bound.
-            if d == 1 or state_error == 0:
-                continuity = 0.
-            elif state_error >= 1-1/d:
-                continuity = math.log(d)
-            else:
-                delta = state_error
-                continuity = (delta*math.log(d-1)-delta*math.log(delta)
-                              -(1-delta)*math.log1p(-delta))
-            error += abs(coefficient)*continuity
     return {'status': 'computed', 'construction': construction, 'terms': terms,
         'states': [{'state_index': i+1, 'status': 'computed' if p['status'] != 'mixed' else 'parity_unresolved',
-            'gamma_estimate_nats': float(values[i]) if p['status'] != 'mixed' else None,
-            'state_error_allowance_nats': error if state_error is not None and p['status'] != 'mixed' else None}
+            'gamma_estimate_nats': float(values[i]) if p['status'] != 'mixed' else None}
             for i, p in enumerate(parities)],
-        'thermodynamic_gamma': None, 'state_trace_distance_assumption': state_error,
+        'thermodynamic_gamma': None,
         'geometry_obligation': 'KP disk or LW thick annulus; regions and exterior large relative to correlation length',
         'scope': 'finite entropy combination; shape/size scaling and physical state evidence remain required'}
 
@@ -175,14 +160,44 @@ class PurityFunctional:
         if norm == 0:
             raise ValueError('MES coefficients must be nonzero.')
         c = raw/norm
+        purity, z = self._purity_derivative(c)
+        tangent = (z-2*purity*c)/norm
+        return -math.log(purity), -2*np.r_[tangent.real, tangent.imag]/purity
+
+    def _purity_derivative(self, c):
         tensor = self.tensor
         purity = float(np.einsum('i,j,k,l,ijkl->', c, c.conj(), c, c.conj(), tensor, optimize=True).real)
         z = (np.einsum('i,k,l,imkl->m', c, c, c.conj(), tensor, optimize=True) +
              np.einsum('i,j,k,ijkm->m', c, c.conj(), c, tensor, optimize=True))
         if not 0 < purity <= 1+1e-8:
             raise ValueError('Invalid physical purity during MES optimization.')
-        tangent = (z-2*purity*c)/norm
-        return -math.log(purity), -2*np.r_[tangent.real, tangent.imag]/purity
+        return purity, z
+
+    def projective_hessian(self, c):
+        """Analytic Hessian of the cached Renyi-2 objective at a unit ray.
+
+        d spans real projective tangent coordinates, c* d = 0. Differentiating
+        the cubic purity derivative gives dz. The +4I term comes from
+        normalizing c+d u; omitting it would include radial curvature.
+        Only the small coefficient tensor is contracted, never a full state.
+        """
+        purity, z = self._purity_derivative(c)
+        complement = linalg.null_space(c.conj()[None, :])
+        d = np.column_stack((complement, 1j*complement))
+        tensor = self.tensor
+        dz = (np.einsum('ia,k,l,imkl->ma', d, c, c.conj(), tensor, optimize=True) +
+              np.einsum('i,ka,l,imkl->ma', c, d, c.conj(), tensor, optimize=True) +
+              np.einsum('i,k,la,imkl->ma', c, c, d.conj(), tensor, optimize=True) +
+              np.einsum('ia,j,k,ijkm->ma', d, c.conj(), c, tensor, optimize=True) +
+              np.einsum('i,ja,k,ijkm->ma', c, d.conj(), c, tensor, optimize=True) +
+              np.einsum('i,j,ka,ijkm->ma', c, c.conj(), d, tensor, optimize=True))
+        first = 2*(d.conj().T @ z).real
+        hessian = -2*(d.conj().T @ dz).real/purity + np.outer(first, first)/purity**2 + 4*np.eye(d.shape[1])
+        # An evaluation-scale estimate, not a bound on errors in the supplied
+        # physical states or the cached contraction. Flat and unresolved
+        # curvature must not become isolated minima through rounding alone.
+        resolution = 64*np.finfo(np.float64).eps*self.count*max(1., float(np.linalg.norm(tensor))/purity)
+        return (hessian+hessian.T)/2, float(resolution)
 
     def direct(self, coefficients):
         c = double_array(coefficients, 'MES coefficients')
@@ -222,33 +237,37 @@ def _mes_candidate(objective, coordinates, tolerance):
     c /= np.linalg.norm(c)
     x = np.r_[c.real, c.imag]
     entropy, gradient = objective.value_gradient(x)
-    # Check the Hessian on the complex projective tangent; phase/radial
-    # zero modes should not disguise a saddle or a continuous minimum.
-    complement = linalg.null_space(c.conj()[None, :])
-    tangent = np.block([[complement.real, -complement.imag], [complement.imag, complement.real]])
-    step = 1e-4
-    hessian = np.empty((tangent.shape[1], tangent.shape[1]), np.float64)
-    for i, direction in enumerate(tangent.T):
-        change = (objective.value_gradient(x+step*direction)[1]-objective.value_gradient(x-step*direction)[1])/(2*step)
-        hessian[:, i] = tangent.T @ change
-    curvature = float(np.min(linalg.eigvalsh((hessian+hessian.T)/2))) if count > 1 else None
+    # Phase/radial zero modes must not disguise a saddle or a flat manifold.
+    hessian, curvature_resolution = objective.projective_hessian(c) if count > 1 else (None, None)
+    curvature = float(linalg.eigvalsh(hessian)[0]) if count > 1 else None
     gradient_norm = float(np.linalg.norm(gradient))
     stationary = gradient_norm <= tolerance
-    isolated = count == 1 or curvature > 1e-7
+    isolated = count == 1 or curvature > curvature_resolution
     # Native direct checks can reconstruct and canonicalize a complete MPS.
     # Only prospective minima need this additional acceptance check; keep
     # already rejected attempts explicitly unmeasured rather than rebuilding
     # their states or weakening any condition for an accepted minimum.
-    agreement = abs(objective.direct(c)-math.exp(-entropy)) if stationary and isolated else None
-    accepted = agreement is not None and agreement <= 32*tolerance
+    agreement = relative_agreement = None
+    if stationary and isolated:
+        direct, cached = objective.direct(c), math.exp(-entropy)
+        if not math.isfinite(direct) or direct <= 0:
+            raise FloatingPointError('Direct MES purity must be finite and positive.')
+        agreement = abs(direct-cached)
+        # The two paths evaluate the same physical state. Their consistency
+        # cannot be relaxed by stopping optimization earlier, nor can a small
+        # absolute difference conceal a large error at small purity.
+        relative_agreement = agreement/max(direct, cached)
+    accepted = relative_agreement is not None and relative_agreement <= _MES_PURITY_RELATIVE_TOLERANCE
     # A small objective gradient alone does not localize a shallow minimum.
     # This local residual/curvature estimate is conditional on the measured
     # Hessian describing the nearby basin; it is not a global error bound.
-    direction_error = (max(gradient_norm, 64*np.finfo(np.float64).eps*(1+abs(entropy)))/curvature
+    direction_error = (max(gradient_norm, 64*np.finfo(np.float64).eps*(1+abs(entropy)))/(curvature-curvature_resolution)
                        if accepted and count > 1 else 0. if accepted else None)
     return {'gradient_norm': gradient_norm, 'minimum_tangent_curvature': curvature,
+        'tangent_curvature_resolution_estimate': curvature_resolution,
         'direction_error_estimate': direction_error, 'renyi2_nats': entropy,
         'direct_purity_difference': agreement,
+        'direct_purity_relative_difference': relative_agreement,
         'status': 'isolated_stationary_minimum' if accepted else 'unresolved_or_nonisolated',
         'coefficients': obs.matrix_record(c)}
 
@@ -294,7 +313,7 @@ def mes_search(objective, *, region, starts, seed, memory_bytes, tolerance=1e-8,
         _observe(observer, 'mes_search_return', completed=number+1, total=starts,
                  iteration=int(solved.nit), renyi2_nats=record['renyi2_nats'], gradient_norm=record['gradient_norm'],
                  passed=record['status'] == 'isolated_stationary_minimum', elapsed_seconds=time.monotonic()-started)
-    result = _mes_bases(objective, attempts, region, starts, seed, tolerance)
+    result = _mes_bases(objective, attempts, region, starts, seed)
     if result['bases'] or count == 1:
         return result
     # Preserve resolved minima and avoid native MPS reconstruction when there is
@@ -303,9 +322,11 @@ def mes_search(objective, *, region, starts, seed, memory_bytes, tolerance=1e-8,
     changed = False
     for record in attempts:
         error = record['direction_error_estimate']
-        if (record['iterations'] >= max_iterations or record['minimum_tangent_curvature'] <= 1e-7 or
+        if (record['iterations'] >= max_iterations or
+                record['minimum_tangent_curvature'] <= record['tangent_curvature_resolution_estimate'] or
                 (error is not None and error <= _MES_RAY_TOLERANCE) or
-                (record['direct_purity_difference'] is not None and record['direct_purity_difference'] > 32*tolerance)):
+                (record['direct_purity_relative_difference'] is not None and
+                 record['direct_purity_relative_difference'] > _MES_PURITY_RELATIVE_TOLERANCE)):
             continue
         c = np.asarray(record['coefficients']['real'], np.float64)+1j*np.asarray(record['coefficients']['imaginary'], np.float64)
         x = np.r_[c.real, c.imag]
@@ -329,7 +350,8 @@ def mes_search(objective, *, region, starts, seed, memory_bytes, tolerance=1e-8,
             details.update(native_success=bool(refined.success), candidate_status=candidate['status'],
                 candidate_gradient_norm=candidate['gradient_norm'],
                 candidate_tangent_curvature=candidate['minimum_tangent_curvature'],
-                candidate_direct_purity_difference=candidate['direct_purity_difference'])
+                candidate_direct_purity_difference=candidate['direct_purity_difference'],
+                candidate_direct_purity_relative_difference=candidate['direct_purity_relative_difference'])
             improved = candidate['direction_error_estimate']
             if improved is not None and (error is None or improved < error):
                 record.update(candidate)
@@ -343,12 +365,15 @@ def mes_search(objective, *, region, starts, seed, memory_bytes, tolerance=1e-8,
         _observe(observer, 'mes_refinement_return', completed=record['start']+1, total=starts,
                  function_evaluations=details['function_evaluations'], passed=details['selected'] == 'refined',
                  elapsed_seconds=time.monotonic()-started)
-    return _mes_bases(objective, attempts, region, starts, seed, tolerance) if changed else result
+    return _mes_bases(objective, attempts, region, starts, seed) if changed else result
 
 
-def _mes_bases(objective, attempts, region, starts, seed, tolerance):
+def _mes_bases(objective, attempts, region, starts, seed):
     """Assemble checked minima without repairing overlap or dropping uncertainty."""
     count = objective.count
+    # All coefficient columns are normalized, so ||B||_2 <= sqrt(q). Rank
+    # resolution belongs to the SVD, independently of optimizer stopping.
+    rank_tolerance = float(64*np.finfo(np.float64).eps*count*math.sqrt(count))
     search_storage = starts*(3072+256*count) + 256*count*count
     minima = []
     for record in attempts:
@@ -378,9 +403,9 @@ def _mes_bases(objective, attempts, region, starts, seed, tolerance):
         # These bounds can reject ALL subsets without a hidden combination cap.
         global_independence = {'singular_value_upper_estimate': singular_upper,
             'least_coefficient_error_estimate_frobenius': least_uncertainty,
-            'all_combinations_unresolved': singular_upper <= max(tolerance, 2*least_uncertainty)}
+            'all_combinations_unresolved': singular_upper <= max(rank_tolerance, 2*least_uncertainty)}
         if global_independence['all_combinations_unresolved']:
-            rejected['numerically_dependent' if singular_upper <= tolerance else
+            rejected['numerically_dependent' if singular_upper <= rank_tolerance else
                      'unresolved_direction_precision'] = combinations_count
     enumerate_bases = not (global_independence and global_independence['all_combinations_unresolved'])
     assembly_estimate = objective.estimated_peak_bytes + search_storage + (combinations_count if enumerate_bases else 0)*(2048+1024*count*count)
@@ -390,7 +415,7 @@ def _mes_bases(objective, attempts, region, starts, seed, tolerance):
         defect = float(np.linalg.norm(gram-np.eye(count), 'fro'))
         singular = linalg.svdvals(basis)
         uncertainty = math.sqrt(sum(minima[i]['direction_error_estimate']**2 for i in chosen))
-        if singular[-1] <= tolerance:
+        if singular[-1] <= rank_tolerance:
             rejected['numerically_dependent'] += 1
         elif singular[-1] <= 2*uncertainty:
             # A collection of inaccurate approximations to one minimum can be
@@ -403,8 +428,8 @@ def _mes_bases(objective, attempts, region, starts, seed, tolerance):
                           'minimum_singular_value': float(singular[-1]),
                           'coefficient_error_estimate_frobenius': uncertainty,
                           'independence_margin_estimate': float(singular[-1])-2*uncertainty,
-                          'orthogonality_tolerance': 32*tolerance,
-                          'orthogonality_status': 'within_numerical_tolerance' if defect <= 32*tolerance else 'finite_overlap',
+                          'orthogonality_tolerance': _MES_ORTHOGONALITY_TOLERANCE,
+                          'orthogonality_status': 'within_numerical_tolerance' if defect <= _MES_ORTHOGONALITY_TOLERANCE else 'finite_overlap',
                           'repeat_discovery': 'all_minima_repeated' if all(minima[i]['repetitions'] >= 2 for i in chosen)
                                               else 'some_minima_found_once'})
     status = ('candidate_bases_found' if any(b['orthogonality_status'] == 'within_numerical_tolerance' for b in bases)
@@ -412,6 +437,8 @@ def _mes_bases(objective, attempts, region, starts, seed, tolerance):
               if rejected['unresolved_direction_precision'] else 'unresolved')
     return {'status': status, 'source_count': count,
         'factor_indices': list(region), 'starts': starts, 'seed': seed, 'attempts': attempts,
+        'direct_purity_relative_tolerance': _MES_PURITY_RELATIVE_TOLERANCE,
+        'basis_rank_tolerance': rank_tolerance, 'ray_clustering_tolerance': _MES_RAY_TOLERANCE,
         'minima': [{'coefficients': obs.matrix_record(m['vector']), 'renyi2_nats': m['renyi2_nats'],
                    'repetitions': m['repetitions'], 'direction_error_estimate': m['direction_error_estimate']}
                    for m in minima], 'bases': bases,
@@ -422,10 +449,11 @@ def _mes_bases(objective, attempts, region, starts, seed, tolerance):
         'scope': 'Renyi-2 minima in the supplied span; direct_purity_difference is null when stationarity or isolation already fails; finite overlap and repeat discovery retained without basis repair; completeness, ground-space and topology remain separate'}
 
 
-def _mes_frames(bases, number, tolerance):
+def _mes_frames(bases, number):
     """Check common physical coordinates without replacing any MES column."""
-    if len(bases) != number or not math.isfinite(tolerance) or tolerance <= 0:
-        raise ValueError('Supply the required MES frames and a positive tolerance.')
+    tolerance = MODULAR_INPUT_TOLERANCE
+    if len(bases) != number:
+        raise ValueError('Supply the required MES frames.')
     matrices = [double_array(b, 'MES basis coefficients') for b in bases]
     if any(m.ndim != 2 for m in matrices):
         raise ValueError('MES coefficients must be matrices.')
@@ -444,20 +472,20 @@ def _mes_frames(bases, number, tolerance):
     return matrices, grams, defects
 
 
-def _rephase_overlap(matrix, tolerance):
-    if min(np.min(np.abs(matrix[0])), np.min(np.abs(matrix[:, 0]))) <= tolerance:
+def _rephase_overlap(matrix):
+    if min(np.min(np.abs(matrix[0])), np.min(np.abs(matrix[:, 0]))) <= MODULAR_INPUT_TOLERANCE:
         raise ValueError('An anchor overlap vanishes; the Abelian first-MES convention is unavailable.')
     right = np.exp(-1j*np.angle(matrix[0]))
     changed = matrix*right
     return np.exp(-1j*np.angle(changed[:, 0]))[:, None]*changed
 
 
-def _three_cut_matrix(raw, tolerance):
-    r21, r23, r31 = [_rephase_overlap(m, tolerance) for m in raw]
+def _three_cut_matrix(raw):
+    r21, r23, r31 = [_rephase_overlap(m) for m in raw]
     singular = linalg.svdvals(r21)
     conditioning = {'minimum_singular_value': float(singular[-1]),
                     'condition_number': float(singular[0]/singular[-1])}
-    return (None if singular[-1] <= tolerance else linalg.solve(r21, r23 @ r31)), conditioning
+    return (None if singular[-1] <= MODULAR_INPUT_TOLERANCE else linalg.solve(r21, r23 @ r31)), conditioning
 
 
 def dimensions_from_s(matrix, *, vacuum_column, entry_error_bound=None):
@@ -520,7 +548,7 @@ def dimensions_from_s(matrix, *, vacuum_column, entry_error_bound=None):
                                   'total_quantum_dimension': total_bound}}
 
 
-def modular_s_two_bases(bases, cycles, *, tolerance=1e-7):
+def modular_s_two_bases(bases, cycles, *, overlap_tolerance=1e-7):
     """Two-cut MES overlaps with independent label and phase ambiguity.
 
     Eq. (11) of arXiv:1412.0677 explains why phase fixing does not determine
@@ -528,21 +556,24 @@ def modular_s_two_bases(bases, cycles, *, tolerance=1e-7):
     or unitarity repair is used. A first-row/column phase convention is retained
     as a conditional representative, alongside the unchanged physical overlap.
     """
-    matrices, grams, defects = _mes_frames(bases, 2, tolerance)
+    if not math.isfinite(overlap_tolerance) or not 0 < overlap_tolerance < 1:
+        raise ValueError('Use a positive finite-overlap diagnostic tolerance below one.')
+    matrices, grams, defects = _mes_frames(bases, 2)
     if (len(cycles) != 2 or
             any(len(c) != 2 or any(type(v) is not int for v in c) for c in cycles) or
             cycles[0][0]*cycles[1][1]-cycles[0][1]*cycles[1][0] != 1):
         raise ValueError('Use two oriented primitive cycles with intersection +1.')
     raw = matrices[1].conj().T @ matrices[0]
-    anchor = min(np.min(np.abs(raw[0])), np.min(np.abs(raw[:, 0]))) > tolerance
-    value = _rephase_overlap(raw, tolerance) if anchor else None
+    anchor = min(np.min(np.abs(raw[0])), np.min(np.abs(raw[:, 0]))) > MODULAR_INPUT_TOLERANCE
+    value = _rephase_overlap(raw) if anchor else None
     return {'status': 'computed_overlap_with_label_ambiguity', 'S': None,
         'raw_overlap': obs.matrix_record(raw),
         'phase_fixed_overlap': obs.matrix_record(value) if anchor else None,
         'anchor_status': 'nonzero_first_row_and_column' if anchor else 'unresolved_anchor_convention',
         'basis_gram_matrices': [obs.matrix_record(g) for g in grams],
         'basis_orthogonality_errors': defects,
-        'orthogonality_status': 'within_numerical_tolerance' if max(defects) <= tolerance else 'finite_overlap',
+        'orthogonality_status': 'within_overlap_tolerance' if max(defects) <= overlap_tolerance else 'finite_overlap',
+        'overlap_tolerance': overlap_tolerance, 'input_consistency_tolerance': MODULAR_INPUT_TOLERANCE,
         'raw_overlap_unitarity_error': float(np.linalg.norm(raw.conj().T @ raw-np.eye(raw.shape[0]), 'fro')),
         'cycles': cycles,
         'assumptions': 'same complete ground span and correctly oriented physical MES cuts; an Abelian first column is additionally required to interpret the phase-fixed representative',
@@ -551,14 +582,16 @@ def modular_s_two_bases(bases, cycles, *, tolerance=1e-7):
         'scope': 'finite two-cut overlaps; phase fixing alone does not identify S or T; finite nonorthogonality and all input columns remain unchanged'}
 
 
-def modular_s_three_bases(bases, cycles, *, tolerance=1e-7):
+def modular_s_three_bases(bases, cycles, *, overlap_tolerance=1e-7):
     """Three-cut entanglement interferometry, Eq. (7) of arXiv:1412.0677.
 
     Each first column must be an Abelian MES. The cycle vectors have oriented
     intersection +1, with the third their sum. The physical region/cycle and
     MES hypotheses are explicit obligations, not inferred from unitary arrays.
     """
-    matrices, grams, defects = _mes_frames(bases, 3, tolerance)
+    if not math.isfinite(overlap_tolerance) or not 0 < overlap_tolerance < 1:
+        raise ValueError('Use a positive finite-overlap diagnostic tolerance below one.')
+    matrices, grams, defects = _mes_frames(bases, 3)
     q = matrices[0].shape[1]
     if (len(cycles) != 3 or any(len(c) != 2 or any(type(v) is not int for v in c) for c in cycles) or
             cycles[0][0]*cycles[1][1]-cycles[0][1]*cycles[1][0] != 1 or
@@ -566,13 +599,15 @@ def modular_s_three_bases(bases, cycles, *, tolerance=1e-7):
         raise ValueError('Use oriented primitive cycles with intersection +1 and third=first+second.')
     one, two, three = matrices
     raw = [two.conj().T @ one, two.conj().T @ three, three.conj().T @ one]
-    value, conditioning = _three_cut_matrix(raw, tolerance)
+    value, conditioning = _three_cut_matrix(raw)
     if value is None:
         return {'status': 'unresolved_overlap_conditioning', 'S': None,
             'overlap_solve': conditioning, 'basis_gram_matrices': [obs.matrix_record(g) for g in grams],
             'basis_orthogonality_errors': defects, 'raw_overlaps': [obs.matrix_record(m) for m in raw],
-            'cycles': cycles, 'scope': 'overlap inversion is unresolved at the declared tolerance; no matrix repair'}
-    return {'status': 'computed_conditional' if max(defects) <= tolerance else 'finite_overlap_estimate',
+            'cycles': cycles, 'input_consistency_tolerance': MODULAR_INPUT_TOLERANCE,
+            'scope': 'overlap inversion is unresolved at the numerical input precision; no matrix repair'}
+    return {'status': 'computed_conditional' if max(defects) <= overlap_tolerance else 'finite_overlap_estimate',
+        'overlap_tolerance': overlap_tolerance, 'input_consistency_tolerance': MODULAR_INPUT_TOLERANCE,
         'S': obs.matrix_record(value), 'basis_gram_matrices': [obs.matrix_record(g) for g in grams],
         'dimension_candidates': [dimensions_from_s(value, vacuum_column=v) for v in range(q)],
         'basis_orthogonality_errors': defects, 'overlap_solve': conditioning,
@@ -614,14 +649,15 @@ def compare_mes_overlaps(reference, candidate, *, basis_column_orders,
         'compared_quantity': 'phase_fixed_two_cut_overlap' if number == 2 else 'three_cut_S',
         'basis_column_orders': basis_column_orders, 'source_statuses': [r['status'] for r in (reference, candidate)],
         'source_tolerances': list(source_tolerances), 'tolerance': tolerance,
+        'input_consistency_tolerance': MODULAR_INPUT_TOLERANCE,
         'physical_correspondence': 'caller_declared_not_verified',
         'max_entry_error': None, 'frobenius_error': None, 'within_tolerance': None,
         'scope': 'Finite complex cut-overlap comparison in explicitly corresponding MES labels and the reference first-MES phase convention. Original finite defects remain. No label/anchor identification, target fit, state-accuracy certificate, matrix repair or thermodynamic interpretation; two-cut phase fixing alone does not identify S.'}
     values, conditioning = [], []
-    for items, precision in zip((raw[0], aligned), source_tolerances):
+    for items in (raw[0], aligned):
         try:
-            value, condition = ((_rephase_overlap(items[0], precision), None) if number == 2 else
-                                _three_cut_matrix(items, precision))
+            value, condition = ((_rephase_overlap(items[0]), None) if number == 2 else
+                                _three_cut_matrix(items))
         except ValueError:
             answer['status'] = 'unresolved_overlap_anchor'
             return answer
@@ -700,7 +736,9 @@ def mapping_class_overlaps(source_gram, changed_gram, value, *, tolerance=1e-6, 
     Tr(G_image - M* G_source^+ M) is the squared distance to the actual
     source span. Unlike a direct vector residual it subtracts close numbers;
     retain a conditioning-dependent binary64 allowance and use its upper
-    estimate for acceptance. Never polar-repair a physical overlap.
+    estimate for acceptance. An interval crossing the requested tolerance
+    leaves preservation unresolved; it does not detect physical leakage.
+    Never polar-repair a physical overlap.
     """
     source_gram, changed_gram, value = [double_array(a, 'Physical overlap matrix')
                                       for a in (source_gram, changed_gram, value)]
@@ -742,17 +780,22 @@ def mapping_class_overlaps(source_gram, changed_gram, value, *, tolerance=1e-6, 
     if squared < -allowance:
         raise ValueError('Inconsistent physical overlaps give negative squared leakage.')
     leakage = math.sqrt(max(0., squared))
+    lower = math.sqrt(max(0., squared-allowance))
     upper = math.sqrt(max(0., squared)+allowance)
     source_defect = float(np.linalg.norm(source_gram-np.eye(q), 'fro'))
     changed_defect = float(np.linalg.norm(changed_gram-np.eye(q), 'fro'))
     gram_change = float(np.linalg.norm(changed_gram-source_gram, 'fro'))
     normalization = float(max(np.max(np.abs(np.diag(source_gram)-1)), np.max(np.abs(np.diag(changed_gram)-1))))
     unitary = float(np.linalg.norm(value.conj().T @ value-np.eye(q), 'fro'))
-    preserved = rank == q and max(upper, gram_change, normalization) <= tolerance
+    frame_preserved = rank == q and max(gram_change, normalization) <= tolerance
+    preserved = frame_preserved and upper <= tolerance
     status = ('computed_conditional' if preserved and max(source_defect, changed_defect, unitary) <= tolerance
-              else 'finite_overlap_projection' if preserved else 'failed_subspace_checks')
+              else 'finite_overlap_projection' if preserved
+              else 'unresolved_projection_precision' if frame_preserved and lower <= tolerance
+              else 'failed_subspace_checks')
     return {'status': status, 'matrix': obs.matrix_record(value),
         'leakage_frobenius': upper, 'leakage_central_estimate': leakage,
+        'leakage_lower_estimate': lower,
         'leakage_squared_roundoff_allowance': allowance,
         'coordinate_overlap_roundoff_frobenius': error,
         'leakage_method': 'Gram pseudoinverse span distance with conditioning-dependent binary64 upper allowance',
@@ -764,7 +807,7 @@ def mapping_class_overlaps(source_gram, changed_gram, value, *, tolerance=1e-6, 
         'span_rank_tolerance': math.sqrt(floor),
         'source_orthogonality_error': source_defect, 'transformed_orthogonality_error': changed_defect,
         'tolerance': tolerance,
-        'scope': 'finite physical overlap and floating leakage upper estimate; ground-space coverage, cycle/framing interpretation and physical state precision remain separate obligations'}
+        'scope': 'finite physical overlap and floating leakage interval; an interval crossing the requested tolerance is unresolved precision, not detected leakage. Ground-space coverage, cycle/framing interpretation and physical state precision remain separate obligations'}
 
 
 def match_physical_rays(reference_gram, candidate_gram, overlap, *, overlap_errors=(0., 0., 0.)):
@@ -773,6 +816,8 @@ def match_physical_rays(reference_gram, candidate_gram, overlap, *, overlap_erro
     Only a column permutation and individual phases are allowed. The action
     matrices never determine the correspondence; nonorthogonal rays are not
     whitened, mixed, normalized or fitted to an expected modular matrix.
+    Independent physical contractions carry a numerical consistency margin;
+    small coefficient-product roundoff alone does not describe those inputs.
     """
     ga, gb, cross = [double_array(v, 'Retained frame matrix')
                      for v in (reference_gram, candidate_gram, overlap)]
@@ -783,7 +828,16 @@ def match_physical_rays(reference_gram, candidate_gram, overlap, *, overlap_erro
     errors = double_array(overlap_errors, 'Gram and cross-overlap roundoff', real=True)
     if errors.shape != (3,) or not np.all(np.isfinite(errors)) or np.min(errors) < 0:
         raise ValueError('Supply nonnegative finite Frobenius roundoff allowances for both Grams and the cross overlap.')
-    ea, eb, ec = map(float, errors)
+    # G_A, G_B and X can come from direct ED/MPS contractions and from
+    # C_A* G_source C_B respectively. Their disagreement is not limited by
+    # the roundoff of the small coefficient matrices. Apply the same 1e-10
+    # consistency scale used when accepting retained overlap entries, plus
+    # the supplied coordinate-cancellation allowances. Carry these through
+    # PSD, phase/assignment and distance checks, without changing any matrix
+    # or the downstream observable-comparison tolerance.
+    contraction_errors = np.array([OVERLAP_CONSISTENCY_TOLERANCE*max(1., float(linalg.norm(g, 'fro')))
+                                   for g in (ga, gb, cross)])
+    ea, eb, ec = map(float, errors+contraction_errors)
     scale = max(1., float(linalg.norm(ga, 2)), float(linalg.norm(gb, 2)))
     floor = 256*np.finfo(np.float64).eps*q*scale
     if any(linalg.norm(g-g.conj().T, 'fro') > floor+2*error for g, error in ((ga, ea), (gb, eb))):
@@ -815,7 +869,8 @@ def match_physical_rays(reference_gram, candidate_gram, overlap, *, overlap_erro
         'matched_overlap_magnitudes': scores[rows, order].tolist(),
         'assignment_score': best, 'alternative_assignment_margin': margin,
         'assignment_tied_at_roundoff': tied,
-        'overlap_roundoff_frobenius': errors.tolist(),
+        'overlap_roundoff_frobenius': [ea, eb, ec],
+        'physical_contraction_consistency_frobenius': contraction_errors.tolist(),
         'joint_gram_roundoff_allowance': joint_allowance,
         'reference_gram_matrix': obs.matrix_record(ga), 'candidate_gram_matrix': obs.matrix_record(gb),
         'scope': 'Measured physical-ray correspondence and distances only; no anyon identification, ground-space coverage or state-accuracy certificate. A separated assignment score is not a physical ambiguity bound.'}
@@ -854,7 +909,7 @@ def compare_action_frames(reference, candidate, reference_gram, candidate_gram, 
     maximum = float(np.max(np.abs(difference)))
     answer.update(aligned_matrix=obs.matrix_record(aligned), difference=obs.matrix_record(difference),
         max_entry_error=maximum, frobenius_error=float(linalg.norm(difference, 'fro')),
-        within_tolerance=maximum <= tolerance if tolerance is not None else None)
+        within_tolerance=maximum <= tolerance if tolerance is not None and answer['status'] == 'aligned' else None)
     return answer
 
 
@@ -1055,7 +1110,8 @@ def modular_generator_candidates(projection, *, word, tolerance=1e-7):
         'ambiguities': ['all vacuum-column choices retained', 'unidentified anyon labels',
                         'physical orientation and chirality', 'framing and physical meaning of the common action phase'],
         'scope': ('conditional generator interpretation, not category identification; no vacuum is chosen from expected data. '+
-            ('Relative twists remove the common phase without determining central charge.' if word == 'U*S^-1'
+            ('Relative twists remove the common phase without determining central charge. '
+             'Their unit modulus is constructed, and generator_product_frobenius is algebraically the S-unitarity residual; neither supplies an independent physical T check.' if word == 'U*S^-1'
              else 'A direct S action supplies no T, topological spins or central charge.'))}
 
 

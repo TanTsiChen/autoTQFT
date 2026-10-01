@@ -910,6 +910,35 @@ assert study['attempts']==[{'plan':'p0001','status':'computed'}]
     expect(turns).toBe(1)
   })
 
+  it.each(['TRANSPORT', 'TIMEOUT', 'SERVER', 'RATE_LIMIT'])('recovers %s before submission and after collection', async code => {
+    for (const jobs of [{}, { p0001: { collection: { retained: true } } }]) {
+      let clock = 0
+      let turns = 0
+      let analyzed = false
+      await reviewNumericalJobs(async method => {
+        expect(method).toBe('ledger') // No pending job to inspect or resubmit.
+        return { numerical_study: { analysis: analyzed ? {} : null, jobs } }
+      }, async message => {
+        expect(message).toContain('Re-read retained job and evidence state')
+        expect(message).toContain('execution_authorization')
+        if (++turns === 1) return numericalTurnOutcome('error', { code, message: 'transient control' })
+        analyzed = true
+        return 'completed'
+      }, async ms => { expect(ms).toBeLessThanOrEqual(30_000); clock += ms }, () => clock,
+      numericalTurnOutcome('error', { code, message: 'transient control' }))
+      expect(turns).toBe(2)
+      expect(clock).toBe(90_000)
+    }
+  })
+
+  it.each(['AUTH', 'QUOTA', 'INVALID_CREDENTIAL', 'MISSING_CREDENTIAL', 'UNKNOWN'])('retains resumable work without indefinitely retrying %s', async code => {
+    const outcome = numericalTurnOutcome('error', { code, message: 'operator action required' })
+    expect(outcome).toBe('unavailable')
+    await reviewNumericalJobs(async () => { throw new Error('No scientific or job mutation after operational failure') },
+      async () => { throw new Error('Do not silently change credentials or retry permanently unavailable access') },
+      async () => { throw new Error('No unproductive waiting') }, Date.now, outcome)
+  })
+
   it('keeps admission alive during inference backoff and recovers the same jobs', async () => {
     let now = 100_000
     let collected = false
@@ -1514,7 +1543,7 @@ print(json_text(result))
     } finally { rmSync(root, { recursive: true, force: true }) }
   }, SMOKE_TIMEOUT_MS)
 
-  it('isolates numerical inputs, executes and freezes independently selected results', () => {
+  it.each(['none', 'before_submission', 'after_computation'])('isolates numerical inputs, executes and freezes independently selected results (%s)', (boundary) => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-numerical-composition-'))
     const task = join(root, 'input')
     const runRoot = join(root, 'run')
@@ -1537,7 +1566,7 @@ print(json_text(result))
       })
       expect(prepared.status, prepared.stderr).toBe(0)
       const result = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study', '--numerical-task', task, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--run-root', runRoot, '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'], {
-        env: { ...process.env, DSH_AGENTS_HOME: join(root, 'external-agents'), DSH_BUNDLED_SKILL_DIR: join(root, 'external-agents/skills'), AUTOTQFT_RETAINED_ROOTS: join(root, 'private-target.json'), AUTOTQFT_LATTICE_TASK: root }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000,
+        env: { ...process.env, AUTOTQFT_MOCK_RECOVERY_BOUNDARY: boundary, DSH_AGENTS_HOME: join(root, 'external-agents'), DSH_BUNDLED_SKILL_DIR: join(root, 'external-agents/skills'), AUTOTQFT_RETAINED_ROOTS: join(root, 'private-target.json'), AUTOTQFT_LATTICE_TASK: root }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000,
       })
       expect(result.status, result.stderr.slice(-2500)).toBe(0)
       const body = JSON.parse(readFileSync(join(runRoot, 'autotqft-dsh-run.json'), 'utf8')).body
@@ -1562,6 +1591,7 @@ print(json_text(result))
       expect(log).toContain('unknown or no longer available')
       expect(log).toContain('invalid skill name')
       expect(log).toContain('passed_finite_matrix_checks')
+      if (boundary !== 'none') expect(log).toContain('previous inference turn failed')
       expect(existsSync(join(runRoot, 'numerical/runs/p0001/arrays.npz'))).toBe(true)
       expect(spawnSync('pgrep', ['-f', `autotqft.dshworker --run-root ${runRoot}`], { encoding: 'utf8' }).stdout.trim()).toBe('')
       // Qualify the detector: deliberately restoring native ambient loaders

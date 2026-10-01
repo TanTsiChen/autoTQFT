@@ -368,6 +368,43 @@ class JobsTest(unittest.TestCase):
             export_numerical(worker.run_root, self.root/'invalid-export', worker.numerical_session.document, retain_states=[])
         self.assertFalse((self.root/'invalid-export').exists())
 
+    def test_explicit_authorization_survives_continuation_without_rewriting_science(self):
+        task, receipt, job = self.prepare(memory=64*MIB)
+        worker = self.worker('authorization-before', task, receipt)
+        original_inputs = {p.name: p.read_bytes() for p in task.iterdir() if p.is_file()}
+        initial_request = (self.pool.root/'jobs'/job/'request.json').read_bytes()
+        waiting = self.checkpoint_call(worker, 'submit', experiment_id='p0001')
+        self.assertEqual(waiting['last_observation']['reason'], 'memory_requirements_need_review')
+        # More host/pool capacity is observation, not a change of authority.
+        self.assertEqual(self.checkpoint_call(worker, 'describe')['execution_authorization']['limits']['memory_bytes'], 64*MIB)
+        worker.close()
+        jobs.authorize(task, self.pool.root, receipt, memory_bytes=None, threads=2,
+                       reason='Explicitly remove the earlier per-study restriction; use the authorized shared pool.')
+        resumed = self.branch('authorization-after', task, receipt, worker)
+        self.addCleanup(resumed.close)
+        authority = self.checkpoint_call(resumed, 'describe')['execution_authorization']
+        self.assertTrue(authority['explicit_update'])
+        self.assertIsNone(authority['limits']['memory_bytes'])
+        self.assertEqual(self.checkpoint_call(resumed, 'inspect')['execution_authorization'], authority)
+        jobs.authorize(task, self.pool.root, receipt, threads=1,
+                       reason='Temporarily restrict per-job threads; accepted science is unchanged.')
+        restricted = self.branch('authorization-restricted', task, receipt, resumed)
+        blocked = self.checkpoint_call(restricted, 'submit', experiment_id='p0001')
+        self.assertEqual(blocked['last_observation']['reason'], 'thread_requirements_need_review')
+        jobs.authorize(task, self.pool.root, receipt, threads=2,
+                       reason='Authorize the originally selected thread count.')
+        resumed = self.branch('authorization-final', task, receipt, restricted)
+        self.addCleanup(resumed.close)
+        self.checkpoint_call(resumed, 'submit', experiment_id='p0001')
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        self.checkpoint_call(resumed, 'collect', experiment_id='p0001')
+        self.finish(resumed)
+        self.assertEqual(initial_request, (self.pool.root/'jobs'/job/'request.json').read_bytes())
+        self.assertEqual(original_inputs, {p.name: p.read_bytes() for p in task.iterdir() if p.is_file()})
+        dispatch = json.loads((self.pool.root/'jobs'/job/'dispatch.json').read_bytes())
+        self.assertIsNone(dispatch['authorization']['memory_bytes'])
+        self.assertEqual(len(resumed.numerical_session.jobs), 1)
+
     def test_research_pause_preserves_a_durable_job_until_context_continuation(self):
         task, receipt, job = self.prepare()
         worker = self.worker("paused", task, receipt)
@@ -972,6 +1009,7 @@ class JobsTest(unittest.TestCase):
                 if remaining == 'solve':
                     retired_id = self.launch_measurement(worker, request)['job']
                     self.checkpoint_call(worker, 'collect', job=retired_id)
+                original_cost = json.loads((self.pool.root/'jobs'/retired_id/'result.json').read_bytes())
                 with patch.object(execution.LocalExecution, 'submit', return_value=None):
                     if remaining == 'measurement':
                         pending = self.checkpoint_call(worker, 'submit', measurement=request)['job']
@@ -1000,6 +1038,13 @@ class JobsTest(unittest.TestCase):
                     retained = next(v for v in views.values() if v['job'] == retired_id)
                     self.assertEqual(retained['observation'], 'retained_collection')
                     self.assertTrue(retained['computation_collected'])
+                    self.assertEqual(retained['allocation'], original_cost['allocation'])
+                    for field in ('elapsed_seconds', 'sampled_peak_rss_bytes', 'sampled_cpu_seconds', 'stages'):
+                        self.assertEqual(retained['last_observation'][field], original_cost[field])
+                    self.assertGreater(retained['last_observation']['sampled_peak_rss_bytes'], 0)
+                    self.assertNotIn('groups', retained['last_observation'])
+                    _, reads = self.bound_state_reads(lambda: self.checkpoint_call(continued, 'inspect', job=retired_id))
+                    self.assertEqual(dict(reads), {})
                     self.assertEqual(self.checkpoint_call(continued, 'inspect', job=pending)['last_observation']['state'], 'PREPARED')
                     before = set((self.pool.root/'jobs').iterdir())
                     for operation in ('submit', 'collect'):
@@ -1088,6 +1133,15 @@ class JobsTest(unittest.TestCase):
             self.addCleanup(continued.close)
             self.assertTrue(self.checkpoint_call(continued, 'collect', experiment_id='p0001')['computation_collected'])
             self.assertEqual(len(continued.numerical_session.runs), 1)
+            raw = result.read_bytes()
+            result.write_bytes(raw+b' ')
+            try:
+                with self.assertRaises(WorkerRefused):
+                    self.checkpoint_call(continued, 'inspect', experiment_id='p0001')
+            finally:
+                result.write_bytes(raw)
+            costs = self.checkpoint_call(continued, 'inspect', experiment_id='p0001')['last_observation']
+            self.assertGreater(costs['sampled_peak_rss_bytes'], 0)
         finally:
             receipt.write_bytes(original)
 
@@ -3320,6 +3374,61 @@ time.sleep(60)
                 self.assertEqual(self.checkpoint_call(continued, 'collect', experiment_id=selected['experiment_id'])['status'], 'computed')
                 self.assertEqual(self.pool.prepared(first['job'])['request'], original)
                 self.assertEqual(self.finish(continued)['attempts'], [{'plan': selected['experiment_id'], 'status': 'computed'}])
+
+    def test_prepared_measurement_review_corrects_or_defers_without_losing_science(self):
+        task, receipt, worker = self.solved_checkpoint()
+        state = numerical.experiment(worker.numerical_session, 'p0001')
+        arrays = state.root/state.record['arrays']['resource']
+        original_arrays = numerical.file_binding(arrays)
+        request = {'experiment_id': 'p0001', 'kind': 'entanglement', 'qs': [1],
+                   'regions': [[0]], 'reason': 'A retained-state precision observation.'}
+        waiting = self.checkpoint_call(worker, 'submit', measurement=request, memory_bytes=1024*MIB)
+        self.job_ids.append(waiting['job'])
+        self.assertEqual(waiting['last_observation']['reason'], 'memory_requirements_need_review')
+        original_request = self.pool.prepared(waiting['job'])['request']
+        self.assertEqual(list(self.pool.prepared(waiting['job'])['inputs']).count('measurement.json'), 1)
+        # Correct operational requirements without replacing the accepted science.
+        self.checkpoint_call(worker, 'submit', job=waiting['job'], memory_bytes=256*MIB)
+        self.assertEqual(self.done(waiting['job'])['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(self.checkpoint_call(worker, 'collect', job=waiting['job'])['status'], 'computed')
+        self.assertEqual(self.pool.prepared(waiting['job'])['request'], original_request)
+
+        deferred_request = {**request, 'qs': [2], 'regions': [[1]]}
+        waiting = self.checkpoint_call(worker, 'submit', measurement=deferred_request, memory_bytes=1024*MIB)
+        self.job_ids.append(waiting['job'])
+        original_request = self.pool.prepared(waiting['job'])['request']
+        with self.assertRaisesRegex(WorkerRefused, 'operational nonresult'):
+            self.finish(worker)
+        reason = 'Explicitly defer this unstarted control. Missing entropy remains a question, not negative physics.'
+        self.checkpoint_call(worker, 'control', job=waiting['job'], action='stop',
+            observed_at=waiting['last_observation']['observed_at'], review_notes=reason)
+        view = self.checkpoint_call(worker, 'inspect', job=waiting['job'])
+        self.assertEqual(view['controls'][-1]['review_notes'], reason)
+        self.assertEqual(self.checkpoint_call(worker, 'collect', job=waiting['job'])['status'], 'unavailable')
+        retained = self.checkpoint_call(worker, 'submit', job=waiting['job'])
+        self.assertNotIn('sampled_peak_rss_bytes', retained['last_observation'])
+        self.assertFalse((self.pool.root/'jobs'/waiting['job']/'dispatch.json').exists())
+        self.assertEqual(self.pool.prepared(waiting['job'])['request'], original_request)
+        finished = self.finish(worker)
+        numerical.validate_history(blind_history(finished, worker.numerical_session.document), worker.numerical_session.document)
+
+        # A completed episode can hand its original states to a later ordinary
+        # study; an operational nonresult must not be reused as a measurement.
+        later_task, later_receipt = self.root/'deferred-task', self.root/'deferred-connection.json'
+        numerical.prepare_task(self.source, later_task, {**POLICY, 'max_runs': 0},
+            history=blind_history(finished, worker.numerical_session.document), history_run=worker.run_root)
+        jobs.prepare(later_task, self.pool.root, later_receipt, threads=2, memory_bytes=512*MIB)
+        later = self.worker('deferred-continued', later_task, later_receipt)
+        with patch.object(numerical.dense_reference, 'solve', side_effect=AssertionError('Reuse retained states')):
+            submitted = self.checkpoint_call(later, 'submit', measurement={**deferred_request,
+                'experiment_id': 'history/s0001/p0001'})
+            self.job_ids.append(submitted['job'])
+            self.assertNotEqual(submitted['job'], waiting['job'])
+            self.assertEqual(self.done(submitted['job'])['last_observation']['state'], 'SUCCEEDED')
+            collected = self.checkpoint_call(later, 'collect', job=submitted['job'])
+            self.assertEqual(collected['status'], 'computed')
+        self.assertEqual(numerical.file_binding(arrays), original_arrays)
+        self.assertEqual(len(self.finish(later)['runs']), 0)
 
     def test_research_cli_does_not_turn_a_memory_prior_into_execution_capacity(self):
         from contextlib import redirect_stdout

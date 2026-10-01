@@ -1496,12 +1496,20 @@ class NumericalProgramTest(unittest.TestCase):
                           next_questions='Only consequential new work.')
                 self.worker.checkpoint()
                 reopened = reopen_numerical(self.worker.run_root, session.document)
-        # Rebinding altered scalar/quality metadata cannot launder a new value
-        # through the derived-evidence reader.
+        # Retired allowance metadata remains readable and cannot excuse a
+        # changed measured value, even when the altered record is rebound.
         altered = deepcopy(payload)
-        altered['result']['families'][0]['points'][0]['value_nats'] += 1
+        for point in altered['result']['families'][0]['points']:
+            point['state_error_allowance_nats'] = 10.
+        original = deepcopy(altered)
         changed = {'resource': ref['resource'], **numerical.binding(numerical.encoded(altered))}
         ledger = deepcopy(session.ledger)
+        ledger['size_analyses'] = [changed]
+        numerical.read_derived(None, ledger, lambda r: altered if r == changed else json.loads(session.resources[r['resource']]),
+                               ledger['input_bindings'])
+        self.assertEqual(altered, original)
+        altered['result']['families'][0]['points'][0]['value_nats'] += 1
+        changed = {'resource': ref['resource'], **numerical.binding(numerical.encoded(altered))}
         ledger['size_analyses'] = [changed]
         with self.assertRaisesRegex(ValueError, 'original values or physical context'):
             numerical.read_derived(None, ledger, lambda r: altered if r == changed else json.loads(session.resources[r['resource']]),
@@ -1754,8 +1762,7 @@ class NumericalProgramTest(unittest.TestCase):
                     original = json.loads(originals[measurement['resource']])
                     self.assertEqual(point['state_context']['sector_prefix_evidence'], original['sector_prefix_evidence'])
                     self.assertEqual(point['value_nats'], original['result']['regions'][0]['states'][0]['entropy_nats'])
-                    self.assertEqual(point['state_error_allowance_nats'],
-                                     original['result']['regions'][0]['states'][0].get('state_error_allowance_nats'))
+                    self.assertNotIn('state_error_allowance_nats', point)
                 self.assertEqual(result['convergence'], 'not_certified')
                 with self.assertRaisesRegex(WorkerRefused, 'actual measured state'):
                     self.call('compare_measurements', samples=[samples[0], {**samples[1], 'state_index': 2}], **options)
@@ -1884,7 +1891,7 @@ class NumericalProgramTest(unittest.TestCase):
                 for fit in result['area_law']['fits']:
                     self.assertAlmostEqual(fit['slope_nats_per_length'], slope, places=12)
                     self.assertAlmostEqual(fit['constant_term_nats'], 0., places=12)
-                    self.assertIsNone(fit['constant_state_error_allowance_nats'])
+                    self.assertNotIn('constant_state_error_allowance_nats', fit)
                 self.assertIsNone(result['thermodynamic_gamma'])
         with self.assertRaisesRegex(WorkerRefused, 'region or size'):
             self.call('compare_measurements', samples=samples, **{**options, 'comparison': 'refinement'})

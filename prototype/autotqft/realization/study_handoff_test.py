@@ -664,7 +664,7 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertEqual(record["status"], "compared")
         self.assertEqual(record["states"][0]["observed_gamma_nats"], 0.)
         self.assertAlmostEqual(record["states"][0]["difference_nats"], -math.log(2))
-        self.assertIsNone(record["states"][0]["within_stated_numerical_allowance"])
+        self.assertNotIn("within_stated_numerical_allowance", record["states"][0])
         worker.dispatch("target-comparison.assess", comparison_args(worker))
         worker.checkpoint()
         self.assertEqual(len(handoff.reopen_comparison(self.root / "comparison")["quantity_files"]), 1)
@@ -712,8 +712,8 @@ class StudyHandoffTest(unittest.TestCase):
             self.assertTrue(record['data_dependencies']['arrays']['resource'].startswith('history/'))
             for state in record['states']:
                 self.assertIsNotNone(state['observed_gamma_nats'])
-                self.assertIsNone(state['state_error_allowance_nats'])
-                self.assertIsNone(state['within_stated_numerical_allowance'])
+                self.assertNotIn('state_error_allowance_nats', state)
+                self.assertNotIn('within_stated_numerical_allowance', state)
             worker.dispatch('target-comparison.assess', comparison_args(worker)); worker.checkpoint()
             reopened = handoff.reopen_comparison(worker.run_root)
             self.assertEqual(len(reopened['quantity_files']), 1)
@@ -1103,11 +1103,23 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertEqual(compare("closed_surface_dimension", {"status": "unsupported"}, spectrum, model)["status"], "prediction_unavailable")
         self.assertEqual(compare("closed_surface_dimension", prediction, spectrum, model, genus=2)["status"], "prediction_unavailable")
         measurement = {"status": "computed", "request": {"kind": "tee"}, "result": {"status": "computed", "states": [
-            {"state_index": 1, "gamma_estimate_nats": math.log(2), "state_error_allowance_nats": None},
-            {"state_index": 2, "gamma_estimate_nats": math.log(2)+.1, "state_error_allowance_nats": .01},
-            {"state_index": 3, "gamma_estimate_nats": math.log(2), "state_error_allowance_nats": 1e-9}]}}
+            {"state_index": 1, "gamma_estimate_nats": math.log(2)},
+            {"state_index": 2, "gamma_estimate_nats": math.log(2)+.1},
+            {"state_index": 3, "gamma_estimate_nats": None}]}}
         result = compare("tee_gamma", prediction, measurement, model)
-        self.assertEqual([row["within_stated_numerical_allowance"] for row in result["states"]], [None, False, True])
+        self.assertEqual(result['states'][0]['difference_nats'], 0.)
+        self.assertAlmostEqual(result['states'][1]['difference_nats'], .1)
+        self.assertIsNone(result['states'][2]['difference_nats'])
+        self.assertTrue(all('within_stated_numerical_allowance' not in row and
+                            'state_error_allowance_nats' not in row for row in result['states']))
+        self.assertNotIn('prediction_roundoff_allowance_nats', result)
+        historical = deepcopy(measurement)
+        historical['result']['state_trace_distance_assumption'] = .5
+        for row, error in zip(historical['result']['states'], (0., 10., None)):
+            row['state_error_allowance_nats'] = error
+        original = deepcopy(historical)
+        self.assertEqual(compare('tee_gamma', prediction, historical, model), result)
+        self.assertEqual(historical, original)
         gamma = prediction["derived_data"]["topological_entanglement_entropy"]["gamma_nats"]
         gamma["argument"] = {"rat": [2, 1]}
         self.assertEqual(compare("tee_gamma", prediction, measurement, model), result)

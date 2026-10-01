@@ -2826,6 +2826,25 @@ usable logical CPUs, sampled competing load and available RAM. Small numerical
 kernels may use fewer threads than their allocation; check actual CPU time and
 throughput, not just environment variables or process thread counts.
 
+To explicitly change an existing study's operational authorization, use the
+same trusted connection interface before starting its next invocation:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.numerical_jobs \
+  --authorize-existing --task "$REQUESTED_NUMERICAL_TASK" --pool "$NUMERICAL_POOL" \
+  --output "$NUMERICAL_CONNECTION" --memory-bytes "$NUMERICAL_MEMORY_BYTES" \
+  --threads "$NUMERICAL_THREADS" --reason "Explicitly revised operational authorization."
+```
+
+This replaces connection ceilings; an omitted ceiling remains omitted. It
+preserves the physical task, original scientific records and accepted C job
+identities. `describe` and `inspect` report `execution_authorization`, including
+its explicit update and reason. Old resource prose is historical after this
+update. Prepared jobs use the new authorized ceiling at submission while
+retaining their original request; dispatched allocations remain unchanged.
+Host/pool observations alone never grant this update. This is an operator action,
+not an agent permission to change its own authorization or a new scheduler.
+
 The preview returns the original policy unchanged; no new task is needed for
 resource observation. Pass `preview["allocation"]` as the allocation keywords
 to `numerical_jobs.prepare` with the existing task. An explicit scientific

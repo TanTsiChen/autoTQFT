@@ -29,10 +29,9 @@ def model(powers=(), amplitude=0, remainder=3):
 
 
 class FiniteSizeTests(unittest.TestCase):
-    def test_entropy_intercept_and_state_allowance_use_all_selected_data(self):
+    def test_entropy_intercept_uses_all_selected_data(self):
         lengths = [8., 2., 6., 4., 10.]
-        points = [{'value_nats': .7*l-math.log(2), 'state_error_allowance_nats': .001*(i+1)}
-                  for i, l in enumerate(lengths)]
+        points = [{'value_nats': .7*l-math.log(2)} for l in lengths]
         before = deepcopy(points)
         result = fs.entropy_area_law(points, boundary_lengths=lengths,
                                     assumptions='Analytic area-law control, one cut and fixed sector.')
@@ -42,12 +41,16 @@ class FiniteSizeTests(unittest.TestCase):
             x = np.array([lengths[i] for i in fit['point_indices']])
             # Independent closed form for an ordinary linear-fit intercept.
             weights = 1/len(x)-x.mean()*(x-x.mean())/np.sum((x-x.mean())**2)
-            error = sum(abs(w)*points[i]['state_error_allowance_nats']
-                        for w, i in zip(weights, fit['point_indices']))
+            intercept = sum(w*points[i]['value_nats'] for w, i in zip(weights, fit['point_indices']))
             self.assertAlmostEqual(fit['constant_term_nats'], -math.log(2), places=13)
             self.assertAlmostEqual(fit['slope_nats_per_length'], .7, places=14)
-            self.assertAlmostEqual(fit['constant_state_error_allowance_nats'], error, places=14)
+            self.assertAlmostEqual(fit['constant_term_nats'], intercept, places=13)
+            self.assertNotIn('constant_state_error_allowance_nats', fit)
         self.assertIsNone(result['thermodynamic_gamma'])
+        # Historical optional error fields do not affect a new empirical fit.
+        old_points = [{**p, 'state_error_allowance_nats': .001*(i+1)} for i, p in enumerate(points)]
+        self.assertEqual(fs.entropy_area_law(old_points, boundary_lengths=lengths,
+                         assumptions=result['assumptions']), result)
         scaled = fs.entropy_area_law(points, boundary_lengths=[l*1e10 for l in lengths], assumptions='Changed length unit.')
         self.assertAlmostEqual(scaled['fits'][0]['constant_term_nats'], -math.log(2), places=13)
         json.dumps(result, allow_nan=False)
@@ -60,7 +63,6 @@ class FiniteSizeTests(unittest.TestCase):
         self.assertGreater(result['constant_range_spread_nats'], .02)
         offsets = [abs(f['constant_term_nats']+math.log(2)) for f in result['fits']]
         self.assertGreater(offsets[0], offsets[-1])
-        self.assertTrue(all(f['constant_state_error_allowance_nats'] is None for f in result['fits']))
         wrong = fs.entropy_area_law([{'value_nats': .4*l-1.5} for l in x],
             boundary_lengths=x.tolist(), assumptions='A perfectly linear finite control with no topological premises.')
         self.assertLess(wrong['constant_range_spread_nats'], 1e-13)
@@ -78,9 +80,8 @@ class FiniteSizeTests(unittest.TestCase):
         self.assertEqual(result['fits'][2]['residual_degrees_of_freedom'], 0)
         self.assertEqual(result['fits'][0]['missing_point_indices'], [0])
         points[0]['value_nats'] = 0.
-        points[0]['state_error_allowance_nats'] = 0.
-        result = fs.entropy_area_law(points, boundary_lengths=[2., 4., 6., 8.], assumptions='Partial error evidence.')
-        self.assertIsNone(result['fits'][0]['constant_state_error_allowance_nats'])
+        result = fs.entropy_area_law(points, boundary_lengths=[2., 4., 6., 8.], assumptions='Completed sample series.')
+        self.assertTrue(result['complete_requested_ranges'])
 
     def test_entropy_rank_and_invalid_coordinates(self):
         points = [{'value_nats': 1.}]*3

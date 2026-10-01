@@ -256,3 +256,91 @@ is left running after these focused episodes complete. Runtime environments
 are reused. C retains the private frozen inputs needed by its jobs under their
 existing owners; the research sessions reference historical scientific states
 without making another copy of the whole study.
+
+## Numerical contribution to the joint P1-R discussion — 2026-10-01
+
+This reviews the theory handoff's scale-decision section at `15b11b4b`, the
+full-chain replacement plan at `da943193`, and numerical implementation on
+merged main `2dd53d46`. PR #138 is merged; its tree equals independently reviewed
+`3129a1ad`. The six fresh autonomous studies required by #136 are running on one
+clean immutable merged source. Their acceptance remains open. Neither theory's
+earlier semantic review nor numerical repair tests establish that acceptance.
+This note changes no release constraint, implementation or other owner's work.
+
+The handoff correctly distinguishes a missing contraction plan from proof that
+a smaller architecture is impossible. Its recorded 453-source /221,957-line
+census precedes this numerical merge; it is not a new count of the combined
+head. The 300-source /120,000-line requirement remains the approved constraint.
+No numerical source saving is established here. Meeting it requires a sufficient
+joint plan or an explicit reviewed change to scope/constraints; assigning a line
+quota to one owner, relabelling tests or removing scientific checks supplies
+neither. The five structural P1-R conditions still need actual consumer evidence.
+
+### Numerical responsibilities to preserve
+
+| Responsibility | Current implementation and boundary |
+| --- | --- |
+| Physical action and states | The public lattice interpreter and common ordered local products feed `dense_reference`, `low_energy`/`slepc_solver` and `mps`. Standard libraries supply linear algebra and DMRG. Construction, returned-state accuracy and lowest-state coverage are different claims; ED and MPS representations are not interchangeable storage copies. |
+| Low-energy and finite-size evidence | `spectral_window`, `spectral_guard`, `finite_size` and the numerical program retain candidate subspaces, coverage, splitting, external gaps and geometry. The agent selects useful refinements from observations; category rank must not prescribe its answer. |
+| Topological measurements | `observables`, `topological_observables` and `mps_observables` own entropy/TEE, MES and supported physical modular operations. Shared definitions and backend-specific contractions have distinct purposes. Computational precision, finite-size uncertainty and target agreement stay separate. |
+| Scientific research | `numerical_program` and its common role expose physical inputs, experiment/measurement tools and retained evidence. The numerical agent chooses sizes, parameters, reuse and stopping; it does not receive the hidden category target or own category classification. |
+| Execution and supervision | `numerical_jobs` bridges the study to minimal C in `numerical_execution`. Pending requests, dispatched grants and completed evidence have different lifetimes. Resource estimation serves safe coexistence; transport failure and resource waiting are not scientific refutations. |
+| Retention and downstream use | `numerical_storage`, `study_handoff`, the numerical retained-result readers and `resource_read` own evidence location, reopening and operation-local checks. Full-chain comparison relates checked observations to separately supplied predictions. A new agent invocation does not imply a new scientific-state copy. |
+
+These are responsibilities, not a proposal for more layers or one module per
+row. Relevant PR #138 replacements are recorded above: one historical request
+conversion for consumers, stable MES working coordinates, shared effective
+authorization and existing inference recovery. They are correctness outcomes,
+not evidence that every remaining owner can be retired or that the whole-chain
+refactor is complete.
+
+### Findings and bounded follow-through
+
+**F-R2 is a real consumer gap.** On `2dd53d46`,
+`lattice_task.prepare_lattice_task` still calls `interpret_category_input` with
+the profile alone, and `research_loop` exposes a supplied interpretation or
+profile, without forwarding the matrix witness and operation budget. Full-chain
+should connect those explicit inputs to the existing producer. Numerical
+co-review should check S/twist orientation, dimension and TEE conventions,
+geometry qualifications and typed unavailable outcomes at comparison. The blind
+numerical role must remain independent of those target predictions. This needs
+focused actual task/Worker/comparison controls, not another six-model campaign
+merely to qualify transport.
+
+**F-R3 needs measured responsibility selection.** The current public reader
+already creates an operation-local `checked_reader`; independent operations
+check their own sources. A dynamic probe reopens the actual fresh ordered-Ising
+endpoint on `2dd53d46`: 45 metadata resources, four retained ED archives totalling
+286,305,170 bytes, each archive read once, and about 0.28 seconds for the whole
+reopen. It also records 50 metadata paths read twice, adding 8,066,310 bytes;
+the dominant pattern is streaming inventory validation followed by payload
+consumption. That is a concrete inspection candidate, not evidence of a large
+bottleneck or permission to cache mutable evidence across operations. Trace the
+remaining comparison consumer before deciding whether ordering or reuse can
+remove repeated work without retaining unnecessary payloads. This probe does
+not close F-R3, exercise MPS or establish universal read costs.
+
+**F-R4 must preserve distinct lifetimes.** Scientific responses, accepted
+checkpoints, pending C jobs and inference transport state are not redundant
+because they describe the same research episode. Current reconnection restores
+collected jobs from retained evidence without requiring retired producers and
+reconnects pending jobs to their actual execution owners. Any consolidation
+must preserve the next action after export, producer retirement, interruption
+and reconnect, including collected solve plus pending measurement. Reuse the
+existing composition controls; do not reopen the storage redesign or add a
+second scheduler merely to reduce representations.
+
+The numerical work order is: continue #136's independent scientific acceptance;
+co-review the affected F-R2 quantities when its consumer change is concrete;
+support bounded F-R3/F-R4 traces and qualify only demonstrated replacements;
+then check changed shared consumers on the combined candidate. Routine focused
+work does not wait for the long campaign, and a local interface change does not
+invalidate every unchanged scientific computation. A change to actual state,
+measurement or autonomous decision behavior requires appropriately new evidence.
+Whole-repository P1-R completion still awaits the joint structural/scale decision.
+
+The probe records and original endpoint remain in work unit
+`numerical-post138-e2e-20261001`. No states, environment or source checkout were
+copied for this review; the E2E source and theory worktree are unchanged. Only
+this existing numerical report and the task note are updated, without remote
+publication or a new tracking system.

@@ -17,7 +17,7 @@ import tempfile
 
 import jsonschema
 
-from autotqft.lattice.expressions import load
+from autotqft.lattice.expressions import load, loads
 from autotqft.realization.category_input import check_category_input, export_category_input
 from autotqft.realization.lattice_task import (
     binding, definition_or_source_defects, freeze_task, json_text, read_proposal_check, read_task, REFERENCES)
@@ -130,7 +130,7 @@ def reopen_proposal(run, revision, category_root):
     # Research inputs remain on the target-aware side; only physical H enters
     # the numerical view. Content binding supplies no independent-check authority.
     # Physical-only export is checked against the actual numerical input below.
-    physical = prepare_numerical_input(load(root / "revisions" / revision / "model.json"))
+    physical = prepare_numerical_input(loads(files["model.json"].decode("utf-8")))
     origin = {"revision": revision, "record_binding": binding(files["record.json"]),
               "input_manifest_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
     return {"manifest": manifest, "inputs": inputs, "files": files, "physical": physical,
@@ -965,6 +965,12 @@ def reopen_lattice_run(run, *, checkpoint=False):
     their checked bytes for restoration; uncommitted files stay in the original
     attempt. Ordinary completed-run readers still require the full inventory.
     """
+    result, _ = _read_lattice_run(run, checkpoint=checkpoint)
+    return result
+
+
+def _read_lattice_run(run, *, checkpoint=False):
+    """Return the checked result and its inputs for this owning operation only."""
     root = Path(run) / "lattice"
     from autotqft.realization.resource_read import checked_reader
     reader = checked_reader()
@@ -1092,19 +1098,19 @@ def reopen_lattice_run(run, *, checkpoint=False):
             raise ValueError('The lattice catalogue differs from its registered complete units.')
         if checkpoint:
             files = {name: files[name] for name in references}
-    return {"responses": responses, "revisions": ledger["revisions"],
+    result = {"responses": responses, "revisions": ledger["revisions"],
             "research": research,
             **({'worker_ledger': worker, 'files': files} if checkpoint else {}),
             **({"research_decision": decision} if decision is not None else {}),
             "request_errors": [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
             "input_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
+    return result, inputs
 
 
 def reopen_check_feedback(run, *, proposal_run, revision, category_root, checks):
     """Bind a checked response to the original candidate and every supplied check."""
     proposal = reopen_proposal(proposal_run, revision, category_root)
-    result = reopen_lattice_run(run)
-    _, inputs, _ = read_task(Path(run) / "lattice/inputs")
+    result, inputs = _read_lattice_run(run)
     parent = json.loads(inputs["predecessor.json"])
     if (parent["origin"] != proposal["origin"] or
             inputs["category.json"] != proposal["inputs"]["category.json"] or
@@ -1125,8 +1131,7 @@ def reopen_check_feedback(run, *, proposal_run, revision, category_root, checks)
 
 def reopen_feedback(run, comparison):
     """Retain every response; the last response must address the bound previous model."""
-    result = reopen_lattice_run(run)
-    _, inputs, _ = read_task(Path(run) / "lattice/inputs")
+    result, inputs = _read_lattice_run(run)
     index = comparison["index"]
     parent = json.loads(inputs["predecessor.json"])
     if (set(parent["files"]) != {"model.json", "source.md", "record.json", "proposal.json"} or

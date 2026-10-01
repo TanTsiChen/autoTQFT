@@ -124,9 +124,12 @@ mandatory case or modifies trusted acceptance.
 
 The purpose is to construct and verify scientifically useful structured
 categories, especially at high rank or multiplicity, not to enlarge a global
-ring census. Development selects questions under the
-[P1-A allocation](../ROADMAP.md#p1-a-allocation-delivery-and-question-led-research),
-not by requiring every candidate family or output mode to be tried. Distinguish
+ring census. Development selects studies to discover framework gaps or qualify
+usable improvements under the
+[P1-A allocation](../ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation),
+not to complete every research question, candidate family or output mode.
+This allocation does not constrain an authorized runtime agent to framework
+engineering questions. Distinguish
 a literature-open structural question from missing executable exact data for
 a known construction. Begin with the actual unknown, permitted inputs and code
 area, available exact backends, resources, applicable deterministic baseline

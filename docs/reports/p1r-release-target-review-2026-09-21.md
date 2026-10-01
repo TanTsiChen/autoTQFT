@@ -4313,3 +4313,44 @@ added**, with no file removed: **452 sources /216,303 lines**. This resolves a
 specific duplicate protocol, not the whole structural/scale gap. The last
 combined G0/G1 remains `d2abec0d`; final joint qualification, actual receiving
 and all other M3 duties retain their own scope.
+
+## Post-receiving structural decision input — 2026-09-30
+
+Sender `395ca3f8` has the same six theory Python packages and Julia tree as
+received PR #112 (`3c1bbd1d`). The
+[receiving acknowledgement](theory-receiving-closeout-2026-09-29.md#publication-receiving-reconciliation--2026-09-30)
+closes obsolete pending tool deliveries. It does not supply another contraction
+or make the following structural obligation disappear.
+
+Counting the existing lifecycle inventory, without excluding tests, gives:
+
+| Disjoint path region | Sources | Lines |
+| --- | ---: | ---: |
+| Six theory Python packages | 106 | 50,479 |
+| Native mathematical source (`prototype/jl/src`) | 37 | 34,697 |
+| Other native drivers and controls | 62 | 22,717 |
+| Remaining prototype and shared Python | 87 | 32,712 |
+| Realization | 97 | 60,175 |
+| Lattice | 12 | 2,467 |
+| Integration | 22 | 5,255 |
+| Operations and other shared source | 29 | 7,801 |
+| **Total** | **452** | **216,303** |
+
+These are physical source regions, not execution closures, ownership transfers
+or deletion lists. In particular, the remaining prototype includes shared
+Worker code; a `claim-scoped` label can include necessary current mathematics.
+If the last four regions stayed fixed at 160 sources /75,698 lines, the first
+four would have to fall from 292 /140,605 to 140 /44,302 to satisfy the existing
+whole-repository constraints. No current qualified replacement map establishes
+that 96,303-line reduction. This is a demonstrated planning gap, not a proof
+that no maintainable smaller architecture can exist.
+
+The next scale decision must therefore name a sufficient owner-coordinated
+structural plan or explicitly review the scope/constraint conflict. Do not
+silently relax the ceiling, delete independent equations/tests, reclassify
+source out of the census, or extrapolate small cuts to claim a solution.
+The five structural acceptance conditions remain necessary either way.
+F-R2 has a concrete public-consumer gap; F-R3/F-R4 still require their bounded
+full-chain traces, not a presumed removal. None supplies booked savings yet.
+Theory's received responsibilities are not reopened merely to fill the queue;
+new implementation needs an identified structural or capability outcome.

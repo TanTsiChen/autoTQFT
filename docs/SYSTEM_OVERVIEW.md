@@ -54,10 +54,12 @@ Mechanical enumerators, symmetry constructors, LLMs, GAP, literature-derived
 heuristics, and humans may submit proposals. They are untrusted and
 method-labelled. Search coordinate and proposal method remain orthogonal.
 
-Symmetry plus LLM category proposal is the primary development route, including
+The theory framework supports symmetry plus LLM category proposal, including
 structured high-rank/multiplicity constructions and candidate-specific method
-research. The target accepts complete data, exact generators and ansatze needing
-local completion; it is not limited to selecting existing family parameters.
+research. Studies inform capability improvements without automatically adding
+framework layers or an obligation to finish every case. The target accepts
+complete data, exact generators and ansatze needing local completion; it is
+not limited to selecting existing family parameters.
 Generated-method execution accepts explicit complete scalar/matrix N/F or
 N/F/R and remains confined. Public complete-proof reads and local lattice
 consumers preserve unresolved identity and physical nonpredictions. They do not

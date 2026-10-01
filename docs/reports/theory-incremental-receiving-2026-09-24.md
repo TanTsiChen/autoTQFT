@@ -13,10 +13,14 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
-For fixed `1a54a203` and the later T1–T3 delivery, use the concise
-[full-chain receiving and closeout note](theory-receiving-closeout-2026-09-29.md)
-for integration order, affected consumer checks, retained dependencies and the
-receiving response. This packet retains the detailed source-specific evidence.
+For current receiving, use the concise
+[publication reconciliation](theory-receiving-closeout-2026-09-29.md#publication-receiving-reconciliation--2026-09-30)
+and [STATUS](../../STATUS.md#receiving-and-shared-baseline). T1–T3, the nine later
+research-tool/kernel units and scoped records through `7ca94e83` are received
+through merged PRs #111–#113. The current six theory packages and Julia tree match
+the #112 implementation. Do not reschedule those completed units; publication
+through main `eba28b05` and final release acceptance remain separate. This packet preserves detailed
+source-specific evidence rather than maintaining a second current task queue.
 
 The earlier fixed implementation is **`667a9f62`**, including the received
 shared main **`b81dd3d2`**. This is an explicit successor to the earlier
@@ -29,8 +33,9 @@ The fixed delivery is now independently accepted: core `90947a47`, history
 The [closeout note](theory-receiving-closeout-2026-09-29.md) records exact combined
 sources and evidence. The later code units through `07e24644`, including
 `c3d6f340`, are separately accepted in `9dabaee5` on receiver `ab669904`.
-Subsequent research records require their own scoped review. Neither receipt
-accepts other sessions' dirty work, authorizes publication or closes the release.
+Later accepted tool and research-record scopes are in the current reconciliation
+above. Records after that cutoff retain their own review boundary. No receipt
+accepts other sessions' dirty work, authorizes merging or closes the release.
 
 The original fixed source comparison remains available:
 
@@ -50,9 +55,9 @@ copy wholesale.
 The [three existing batches](#receiving-batches) still separate connected
 method research, whole-responsibility replacements and shared guidance.
 They are not independent cherry-pick ranges. The following table identifies
-the later connected changes without creating another batch or protocol:
+the already received fixed changes, not another pending batch or protocol:
 
-| Responsibility | Current delta and receiving check |
+| Responsibility | Received fixed delta and preserved check |
 | --- | --- |
 | Failure feedback and accounting | `df0eb29d`, `6dd38bbc`, `780c1fce`: actual-stage and complete causal-chain handling, with the migrated typed controls. Preserve operational nonresults, mathematical rejection and every admitted attempt; do not infer the class from diagnostic wording. |
 | Research history and original reports | `3e316ed4`, `212def7d`, `667a9f62` and the runtime-skill correction: bounded views retain complete outcome counts; an authorized original report can supply method inputs or a witness without execution. Exercise selection and refusal before accounting through the actual tool surface. A page is not the full denominator, and a report is not proof. |
@@ -80,14 +85,32 @@ is now locally complete, including actual rank-18/max-17 NF and rank-17 NFR
 consumers. Main publication remains separate. This receives the shared reader,
 not missing category data, unrelated numerical changes or a new theory pager.
 
+The subsequent [complete cause-chain correction](method-development-loop-2026-09-17.md#complete-causal-failure-accounting--2026-09-29)
+at `780c1fce` is a separately scoped failure-feedback delta over `554e6747`: review
+`search/programs/validate.py` and its worker regression together. It removes a
+twelve-exception cutoff that can hide operational/domain causes or the actual
+stage. No category, receipt, result or method schema changes; existing exact
+proof obligations remain unchanged. Receive this correction explicitly before
+closing its failure-feedback claim, not by accepting every later branch change.
+
+The fixed candidate and explicitly declared corrections are now independently
+received at `53b17679` over published main `b81dd3d2`; see the
+[full-chain receiving record](fullchain-theory-receiving-2026-09-29.md). Its local accepting commit
+contains that report. Later theory-owner increments, remote publication and
+whole-release approval remain separate. Earlier dated entries retain their
+actual source, evidence and nonclaims.
+
 The seven [M3 capabilities](#m3-capability-reconciliation) remain the scientific
 acceptance scope; these changes supply usable research, not arbitrary-N
 completion, global classification or demonstrated novelty.
 [Current status](../../STATUS.md#repository-contraction-and-scientific-evidence)
 owns the executable census and outstanding structural/scale gap. A sufficient
 owner-coordinated scale outcome, shared semantic review, scientific-record
-receiving and final combined release reconciliation remain open. The supplied
-full-chain replacement map and theory's F-R2 co-review are recorded in the
+receiving for records relied on by release claims, and final combined release
+reconciliation remain open. Independent scientific-record review is separately
+scoped, not an automatic M3 gate. The [framework-first guidance handoff](#framework-first-guidance-handoff--2026-09-30)
+requests shared-document review without changing runtime research permissions.
+The supplied full-chain replacement map and theory's F-R2 co-review are recorded in the
 closeout note; code receipts and original-read checks do not close those duties.
 
 The optional measured-constraint input draft has a separate
@@ -3718,3 +3741,29 @@ The checkpoint retains the three latest completed units and routes earlier
 completion chronology to the ledger/reports and recoverable `667a9f62` version.
 All fourteen outstanding duties remain, with the receiving boundary updated
 explicitly rather than introducing a second task list.
+
+## Framework-first guidance handoff — 2026-09-30
+
+This documentation-only increment over `4f0aaa2b` corrects development allocation,
+not the scientific pipeline or runtime agent authority. P1-A delivers usable,
+qualified high-rank/genuine-multiplicity research capability; research discovers
+gaps and tests improvements. P1-R resolves finite whole-chain ownership,
+data-flow, usability and maintenance obligations. Independent scientific results
+remain valuable and attributed, but neither their next question nor an incoming
+campaign's implementation automatically becomes a release task or framework
+layer. No new approval step, memory system or experiment quota is introduced.
+
+Full-chain should review the changed theory/shared guidance in the roadmap,
+continuity, session agreement and handover against its current baseline.
+Reconcile any newer owner text rather than replace whole files. Keep numerical
+and lattice priorities, blind-role inputs and runtime scientific freedoms
+unchanged. The theory checkpoint/ledger are not receiver state to copy. This
+handoff changes no category format, mathematics, physical interpretation or
+numerical implementation; it needs no new model run or category reproof.
+
+The [all-active consistency record](active-documentation-inventory-2026-09-24.md#framework-first-development-allocation--2026-09-30)
+owns coverage and checks. Receiver acceptance and publication are not claimed.
+Existing fixed/T1–T3 code receipts, pending later capabilities and scientific
+records retain their own scopes. The newer remote ref `37ce41c7` was observed,
+not inspected or integrated during this document correction. The next code
+unit must reconcile the relevant baseline; this does not authorize a merge.

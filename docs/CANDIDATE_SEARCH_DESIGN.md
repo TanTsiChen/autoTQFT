@@ -12,12 +12,13 @@ This document defines the maintained search design. Current priorities are in
 [the architecture](ARCHITECTURE.md).
 
 The scientific focus is symmetry plus LLM category proposal for nontrivial
-high-rank/multiplicity problems. Low-rank enumeration is a control and bounded
-solving a tool, not a prerequisite census. Whole-repository P1-A/P1-R closeout
-remains distinct from completing any one experiment. Use the roadmap's
-[question-led allocation](ROADMAP.md#p1-a-allocation-delivery-and-question-led-research)
-to select a concrete unknown or usable capability gap; a larger parameter or
-an unimplemented known construction is not by itself a novelty opportunity.
+high-rank/multiplicity problems. Development delivers the framework that
+supports this research; selected studies expose gaps and qualify its tools.
+Low-rank enumeration is a control and bounded solving a tool, not a prerequisite
+census. The roadmap's [P1-A allocation](ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation)
+selects development work, not runtime research questions or a compulsory
+constructor catalogue. A larger parameter or unimplemented known construction
+is not by itself a novelty opportunity or a framework gap.
 
 ## Search contract
 

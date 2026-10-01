@@ -120,19 +120,20 @@ support finite family-parameter coverage. Neither covers the other.
 Both produce categories. Preserve existing `category_coordinate` identifiers
 in immutable contracts; use the less ambiguous lane names in current prose.
 
-After P0 correctness/receiving closeout, the highest priority across the theory
-session's workstreams is high-rank/genuine-multiplicity research, development
-and testing through symmetry plus LLM proposal and mathematical methods.
-P1-R remains mandatory, but general contraction does not precede this science
-by default. Refactor alongside the selected scientific work and in safe
-independent intervals; a preceding repair needs a concrete scientific dependency,
-not a fixed one-science/one-refactor rotation. Low-rank enumeration remains a
-control or a useful finite subproblem. Whole-repository P1-A/P1-R closeout
-remains the goal; a completed pilot or theory-only contraction is not a
-substitute. Use the roadmap's
-[question-led P1-A allocation](docs/ROADMAP.md#p1-a-allocation-delivery-and-question-led-research),
-not automatic parameter growth or a requirement to implement every candidate
-family. Follow the existing
+After P0 correctness/receiving closeout, theory development prioritizes the
+usable high-rank/genuine-multiplicity research framework: P1-A closes capability
+and qualification gaps; P1-R closes concrete whole-chain ownership, usability
+and maintenance gaps. Research through symmetry, LLM proposal and mathematical
+methods discovers those gaps and tests their resolution. A case's next theorem,
+larger parameter or contributed campaign does not automatically extend either
+release task. Preserve independent research and its attribution without making
+all of it framework implementation. Select the next unit by its framework value
+and dependencies, not a fixed science/refactor rotation or deletion quota.
+Low-rank enumeration remains a control or a useful finite subproblem.
+Whole-repository closeout still requires the declared capabilities and actual
+consumers, not a completed pilot or theory-only contraction. Use the roadmap's
+[P1-A allocation](docs/ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation).
+This development rule adds no runtime research restriction. Follow the existing
 [case-study policy](docs/design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 for isolated experimental code and selected backends. Planned access is not
 implemented permission: research agents cannot change trusted acceptance,

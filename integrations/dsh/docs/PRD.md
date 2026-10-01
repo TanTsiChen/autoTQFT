@@ -336,8 +336,10 @@ Current delivery follows the [first matrix research release](../../../docs/ROADM
 and its [task-scope reconciliation](../../../docs/ROADMAP.md#first-release-task-scope).
 Use qualified complete matrix/method studies at their actual scopes and finish
 changed consumers, maintainability and receiving. A new model study, operation
-or allocation controller needs an unmet question, not an unclosed historical
-phase label. Full-chain owns host integration; theory owns category meaning
+or allocation controller needs a concrete capability/qualification gap, not an
+unclosed historical phase label or merely another interesting theory case.
+This development allocation does not restrict authorized runtime research.
+Full-chain owns host integration; theory owns category meaning
 and qualification. This revision changes guidance, not execution permissions,
 scientific predicates or acceptance of later implementation increments.
 

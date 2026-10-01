@@ -36,7 +36,11 @@ still apply.
 Theory [P1-R improves research-supporting structure](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research).
 The development session and runtime research agents use the scientific owners
 below; clearer interfaces and needed abstractions are valid improvements even
-when they add code. This is not a change of research mode or responsibility.
+when they add code. Research tests and improves this framework; contributed
+campaigns do not automatically become additional architecture layers. Adopt
+useful mathematics or tools into the appropriate owner after qualification, while retaining
+independent results separately. This is not a change of research mode or
+responsibility.
 
 The maintained theory acceptance path within that research loop is:
 

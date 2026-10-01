@@ -23,6 +23,10 @@ their respective rules.
   claim and its complete evidence path before optional compatibility,
   generalized defense, or speculative infrastructure. Necessary science is
   not dropped for low immediate return.
+- Framework development and research output are different achievements. Use
+  studies to discover gaps and qualify usable tools; do not automatically
+  inherit each next scientific subproblem or an incoming campaign's architecture.
+  Preserve independent contributions and every relied-on mathematical proof.
 
 ## Scientific records
 

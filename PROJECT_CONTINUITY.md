@@ -52,12 +52,14 @@ category validity, numerical support, and product/database authority distinct;
 progress in one does not establish the others.
 
 The theory delivery is an extensible, replaceable agent-facing research chain
-with qualified tools, through whole-repository P1-A/P1-R closeout. Symmetry
-plus LLM category proposal targets useful high-rank/genuine-multiplicity
-exploration; a difficult example tests or improves that ability, not an
-obligation to solve every category problem. Low-rank demonstrations remain
-controls. Refactoring serves clear ownership, usable tools and practical method
-extension, not a continuing shrinkage target or counts alone. A case study
+with qualified tools, through whole-repository P1-A/P1-R closeout. High-rank/
+genuine-multiplicity research through symmetry plus LLM category proposal is
+the principal use case. Development uses research to discover capability gaps,
+test scientific reliability and improve practical methods; completing the
+research agenda is not a parallel framework-delivery obligation. Independent
+scientific results retain their value and attribution. Low-rank demonstrations
+remain controls. Refactoring serves clear ownership, usable tools and practical
+method extension, not a continuing shrinkage target or counts alone. A case study
 or local refactor does not close the whole release. Other-owner acceptance
 remains an obligation, not permission to edit another session's worktree.
 
@@ -93,7 +95,10 @@ alone do not establish that a removed research interface is unnecessary.
 Neither a simple diagram nor a file/line count proves completion. The
 [roadmap](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability) owns
 acceptance and the unchanged scale constraints; they are not deletion quotas.
-This clarification adds no task stream, runtime mechanism or release gate.
+Resolve named structural obligations and conclude the release refactor when
+its acceptance conditions hold; continuing research does not keep P1-R open
+indefinitely. This clarification adds no task stream, runtime mechanism or
+release gate.
 
 ### Name proposal roles explicitly
 
@@ -170,18 +175,20 @@ reselect the work before another launch. Research results can be valuable
 without becoming production tools, but cannot be counted as reusable agent
 capability or receiving. Useful existing methods need no new study per input.
 
-For theory, high-rank/genuine-multiplicity capability remains first after
-concrete P0 repairs; that priority is not an exemption for any chosen example.
-Distinguish mathematical existence/construction, classification/equivalence
-and executable complete exact data when selecting a question. A known family
-can expose a useful method gap; a larger or unimplemented example is not by
-itself a new mathematical problem. Follow the roadmap's
-[P1-A allocation](docs/ROADMAP.md#p1-a-allocation-delivery-and-question-led-research)
-to pursue concrete questions alongside delivery of qualified capabilities,
-without turning a research result or discovery into an extra release gate.
-P1-R accompanies science and retains its whole-repository acceptance, without
-a fixed alternating quota or refactor-first gate. Only an actual dependency
-justifies a preceding repair. Reconcile old TODOs against the current approved
+For theory, usable high-rank/genuine-multiplicity capability remains first after
+concrete P0 repairs. Select research for the framework question it can answer:
+an unknown capability limit, a method gap, scientific reliability or useful
+complete-path cost. A study need not start with a known bug or existing
+production consumer, but its next mathematical subproblem does not inherit
+release priority. Distinguish existence/construction, classification/equivalence
+and executable complete exact data; a known family can expose a useful gap.
+Follow the roadmap's
+[P1-A allocation](docs/ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation).
+Retain independent results without claiming that every such result improves
+the framework. P1-R resolves the finite whole-chain structural obligations,
+with the same scientific guarantees, not a fixed alternating quota,
+refactor-first gate or indefinite shrinkage exercise. A unit may serve both
+P1-A and P1-R. Reconcile old TODOs against the current approved
 release scope before implementation: keep applicable duties, identify continuing
 research or separate product work, and retire superseded requirements with a
 reason. Historical task status is not a perpetual release obligation. Changing

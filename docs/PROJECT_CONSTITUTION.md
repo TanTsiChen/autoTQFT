@@ -79,6 +79,10 @@ does not weaken its proof obligations or silently remove an agreed release
 requirement. Development allocation follows the
 [task-selection rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review);
 scientific adequacy and whether a task should run next are different decisions.
+In theory development the deliverable is a usable research framework: studies
+discover limitations and qualify tools, while independent scientific results
+retain their own value. This distinction changes neither a runtime agent's
+research authority nor the proof obligations of a method the framework uses.
 
 Every proposed, accepted, implemented, or released decision remains
 scientifically auditable. Acceptance records what was authorized at one rule

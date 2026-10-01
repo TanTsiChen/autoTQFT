@@ -58,6 +58,7 @@ neither closes an open obligation nor reopens a completed scoped result.
 |---|---|---|
 | Multiple live owners/wrappers obscure the scientific path | maintenance errors and proof-boundary drift | stage packages, no flat live owner/private cross-call, lifecycle gate |
 | Framework/log/resume machinery outranks science | large codebase with little yield | clear support for a concrete scientific/execution need; no generic supervisor or code-minimization target; justified abstractions |
+| Developer case studies replace framework delivery | repeated scientific results with unchanged capability/structural gaps | select the framework uncertainty or improvement and ending condition; preserve independent science without automatically importing its code, dependencies or next subproblem; use the existing work-unit self-review |
 | Language choice becomes ideology rather than evidence | expensive rewrite or missed backend advantage | consumer-scoped exact differential and measurement |
 | Too many anonymous background tasks | resource contention and unreviewable ownership | one named `tmux` task and one watcher per worker; measured concurrency |
 | Known-long test runs in mutable main worktree | development stalls or result source changes | frozen safe copy, fresh external root, observability preflight |

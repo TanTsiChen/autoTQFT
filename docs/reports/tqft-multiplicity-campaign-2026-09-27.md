@@ -5360,12 +5360,13 @@ a literal emission within the interface, which session 104 attempts, with
 the owner verifier as the authority. The verifier's wall budget may bind at
 216,282 coordinates with coefficients up to degree 64.
 
-## Session 104 (2026-10-01): the chart-4 F of (Z2 x Z10) + 20 passes its full pentagon audit and enters the owner verifier (interim record)
+## Session 104 (2026-10-01): the chart-4 F of (Z2 x Z10) + 20 passes its full pentagon audit and enters the owner verifier, which was terminated without a verdict
 
 Run `tqft-mult-104-20261001-102136`, interim record written while the
-session's single validate call is still inside the owner verifier; the
-final counts will be amended here when the session exits. Ten executions so
-far, no errors.
+session's single validate call is still inside the owner verifier; amended at 13:12 when the session was
+terminated at the user's instruction (closing paragraph below). Final
+counts: ten executions, four methods, one candidate, one validate call
+without a returned verdict, one ledger error.
 
 - **The audit passed.** The staged pentagon audit of session 103's corrected
   chart-4 assembly passed more than 96 million pentagon entries with zero
@@ -5393,6 +5394,21 @@ remedy is a field-minimizing gauge before emission. Independently, the
 child Z5 + 10 (12,897 coordinates) can be validated on its own presentation
 whatever the parent's verification state. Session 105 is launched in
 parallel on both; the verifier is left running.
+
+**Termination (13:12, at the user's instruction).** The owner verifier had
+run for 2 h 15 min and was still inside `COEFFICIENT_HOME_FIELD_FACTORIZATION`
+at merge 66 of 466, the same degree-64 factorization since 11:54 (78 min on
+one merge; 65 merges completed in the first 57 min), at about 2 GB RSS. The
+tmux session, the worker and the Julia process were stopped; the single
+validate call returned no verdict and the ledger records the validation with
+no outcome. The chart-4 candidate therefore remains proposal material: its
+F passed the proposer's pentagon audit of more than 96 million entries, but it
+is unverified by the owner and is neither PROVED nor DISPROVED. The launcher's
+`--identity-budget 3600` did not bound the verifier's wall clock. The open
+owner-interface question for the user is the cost of degree-64 home-field
+verification at 216,282 coordinates (hours without a measured end against
+30 s for the 25,814-coordinate Z3 + 6 children), which session 105 showed to
+be intrinsic to this category, not a presentation artefact.
 
 ## Session 105 (2026-10-01): no central Klein-four algebra on the chart-4 parent, and the degree-64 field floor is intrinsic
 

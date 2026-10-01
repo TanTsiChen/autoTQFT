@@ -1869,10 +1869,12 @@ Line 1 is paused after session 105 at the user's instruction (2026-10-01):
 session 105 closed the Klein-four route to Z5 + 10 from the chart-4 parent (no
 central twisted K4 algebra; the gate chi(k,k) = 1 on K fails) and showed the
 parent's degree-64 field floor is intrinsic; session 104's owner verification of
-that parent was left running (merge 66 of 466) and its verdict is to be recorded
-when it returns. The sharpest recorded next test, if the user resumes line 1, is
-the order-24 source screen for (Z2)^2 x Z6 + 24 toward its Klein-four child Z6 +
-12 (rank 7, 25,814 F), with the Klein-four gate checked on the source before any
+that parent was terminated at the user's instruction at merge 66 of 466 after 2
+h 15 min without a verdict, so the chart-4 candidate remains proposal material
+and the degree-64 home-field verification cost is an open owner-interface
+question. The sharpest recorded next test, if the user resumes line 1, is the
+order-24 source screen for (Z2)^2 x Z6 + 24 toward its Klein-four child Z6 + 12
+(rank 7, 25,814 F), with the Klein-four gate checked on the source before any
 428,978-coordinate assembly; predictions frozen before launch. Line 2 (session
 74) delivered the decoupled twisted stack at n = 9 (a rank-6 twisted-Haagerup
 string-net times a twisted Z3 gauge layer, no register), a scoped

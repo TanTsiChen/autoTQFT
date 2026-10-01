@@ -929,6 +929,13 @@ without re-emission. An order-24 charge atlas gives the conditional next case
 (Z2)^2 x Z6 + 24 -> Z6 + 12 (24 chart orbits, one alternating K-plane per
 nondegenerate form). Line 1 is paused at the user's instruction; session 104's
 owner verification was left running at merge 66 of 466.
+At the user's instruction (2026-10-01, 13:12) session 104's owner verification
+was terminated at merge 66 of 466 after 2 h 15 min inside the degree-64
+home-field factorization; its single validate call returned no verdict, so the
+chart-4 (Z2 x Z10) + 20 candidate remains proposal material (proposer pentagon
+audit passed, owner verification absent), and the cost of degree-64 home-field
+verification at 216,282 coordinates is the open owner-interface question. Both
+campaign tmux sessions are closed and no session is running.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

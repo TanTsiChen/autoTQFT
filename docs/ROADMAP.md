@@ -1925,19 +1925,22 @@ framed loops and closures at zero. Line 2 resumed at the user's instruction
 local degrees of freedom, and ordered the construction ledger filled one row at
 a time, n = 8 first. Session 106 filled the n = 8 row (6 matter labels x 1 edge
 qubit / register 2; all four frozen predictions held, including the 20 / 8 / 48
-/ 40 gauging split). Session 107 (running, 12 slots) fills the Z3 + 6 row: first
-the bosonic Rep(Z3) screen of the rank-27 centre, then the exact register floor
-by Lagrangian enumeration, the Fun(Z3) dual if the pointed associator allows it,
-one validate call for a lower-multiplicity partner, and the best model's
-certificates (frozen: no bosonic Rep(Z3), hence no Z3 gauge layer; Fun(Z3) etale
-with a rank-4 module category; floor exactly 2 attained by the Fun(Z3) dual; the
-alternative is a floor of 6 and a one-point Morita class); then the remaining
-loose ends (the 99 wall characters at n = 9, the spatial two-endpoint
-certificate); never the lattice ED verifier; each recorded before launch. Ending
-condition: a survivor whose novelty passes the operator's literature check and
-whose reach is measured on at least one verified category, or the user's
-redirection. A deck that returns only known or reducing cards is evidence about
-the closure K, not a reason to redraw the same cards.
+/ 40 gauging split). Session 107 settled the Z3 + 6 row: no bosonic Rep(Z3) and
+no gauge layer, register floor exactly 6 (one necessary twist-one vector, rank
+sum 4, forced multiplicity 6), the Fun(Z3) dual has the Z3 + 6 ring, and the
+native four-label register-6 string-net is re-validated PROVED with all
+certificates and 27 ribbons; the C^3 x C^2 junction is essential and
+flavour-coupled. Session 108 (running, 12 slots) closes the first loose end, the
+n = 9 Morita wall: the 99 remaining characters, the wall tube algebra and the
+folded twin's F-level factorization (frozen: all 99 match with twists through
+the Z3 x Z3 Fourier dictionary; the wall tube algebra is the identity channel;
+the folded partner factorizes with trivial cocycle); then the spatial
+two-endpoint certificate (session 96) as the last loose end; never the lattice
+ED verifier; each recorded before launch. Ending condition: a survivor whose
+novelty passes the operator's literature check and whose reach is measured on at
+least one verified category, or the user's redirection. A deck that returns only
+known or reducing cards is evidence about the closure K, not a reason to redraw
+the same cards.
 
 ### P1-R — physical repository focus and usability
 

@@ -5591,6 +5591,101 @@ pointed associator allows the algebra, one validate call for a lower-
 multiplicity partner if one exists, and the certificates of the best model;
 predictions frozen before launch.
 
+## Session 107 (2026-10-01): the Z3 + 6 row; the composite register is essential, floor 6, and there is no gauge layer
+
+Run `tqft-mult-107-20261001-171719`, 17:17 to 18:19. Ten executions over 12
+slots, nine methods, one candidate, one validate call (PROVED), exit 0; two
+proposer-side defects repaired (the subgroup module actions needed exact
+one-cochains (0, 2, 10) mod 12 rather than literal identity cocycles; the
+all-pairs primitive replay hit the 300 s checkpoint guard at 270 s and was
+resumed from its retained splits by base-field traces and CRT induction),
+seven request-format errors, longest execution 285 s, peak sampled RSS
+2.05 GB; exact arithmetic only. Frozen predictions P1-P4 are in the brief:
+P1 held, P2 half held, P3 and P4 were refuted, and the operator's picture of
+a Z3 gauge qutrit with a register-2 matter layer is false.
+
+- **P1 confirmed: no gauge layer.** The F-derived rank-27 centre (Mueger
+  factors of ranks 3 and 9, Verlinde maximum 5 over 19,683 entries) has three
+  invertible anyons with twists 1, eta, eta (eta = e^(2 pi i/3)); the vacuum
+  is the only invertible boson, so there is no Tannakian Rep(Z3), no
+  Lagrangian algebra containing its regular algebra (by twist-one support,
+  not by a guessed classification), no faithfully Z3-graded Morita partner,
+  and no anomaly-free Z3 gauging into this bulk; integrality of dimensions
+  forces any Tannakian sector into the pointed Z3, so no finite group gauges
+  it at all. Z3 + 6 is neither an ordinary Z3-equivariantization nor
+  de-equivariantizable through a central Rep(Z3) (it can trivially be the
+  de-equivariantization of C x Rep(Z3), which says nothing). The pointed
+  associator of Vec_Z3 inside Z3 + 6 is trivial (27 entries equal to 1), so
+  A = 1 + g + g^2 is a connected separable algebra; it is not etale because
+  the category is unbraided: any braiding would embed it fully faithfully in
+  its centre preserving N_(rho rho)^rho = 6, while every centre multiplicity
+  is at most 5.
+- **P3 refuted: the floor is 6.** The twist-one support of the centre is
+  {0, 1, 9, 18}; the affine system of 42 rows has rank 4 and free dimension
+  0, with exactly one bounded assignment: the single necessary Lagrangian
+  vector e_0 + e_1 + e_9 + e_18 of rank sum 4, whose three central
+  invertibles stay distinct in every dual, so the remaining simple is forced
+  to satisfy X^2 = 1 + g + g^2 + 6X. Hence m_ess(Z(Z3 + 6)) = 6, attained by
+  the native category: every Morita fusion-category string-net of this bulk
+  has exactly four labels and multiplicity 6. One necessary vector (five at
+  n = 8) is a statement about underlying objects, not about algebra
+  structures; Grossman-Jordan-Snyder's singleton theorem for Z3 + 3 is not
+  transplanted. The conjugate presentation's centre has pointed twists 1,
+  eta^2, eta^2 and is a different bulk, not another representative.
+- **P2 half right, the register-2 dual refuted.** The right A-modules are A,
+  M_0, M_1, M_2 with underlying objects A, rho, rho, rho, g cycling the M_i
+  and rho . M_i = A + 2(M_0 + M_1 + M_2), as predicted. But the bimodule
+  left and right actions obey R L = eta L R, so the rho-sector bimodule
+  algebra is the twisted C[Z3 x Z3] = M_3(C) and the simple bimodule has
+  underlying object 3 rho: the dual D has rank 4, the Z3 + 6 ring and
+  N_max 6. The module coefficient 2 is a nimrep coefficient, not a dual
+  fusion multiplicity. D's F was not constructed (the floor-6 branch).
+- **P4 replaced by the native model, PROVED and certified.** The native
+  four-label presentation re-emitted in this run (1,883 F coordinates, 69
+  coefficients generating Q(i, 12^(1/4)) of degree 8, root order fixed by
+  exact rational bisection) validated PROVED in one call (verification/0001,
+  receipt 0308244f...). The model H = sum_v (1 - Q_v) + sum_p (1 - B_p) with
+  B = (L_1 + L_g + L_g^2 + (3 + 2 sqrt 3) L_rho)/(24 + 12 sqrt 3) on four edge
+  labels with the six-dimensional rho rho -> rho junction: sizes (theta,
+  tube, centre) = (54, 96, 27); PASSED: B^2 = B, Hermiticity, the loop
+  algebra L_x L_y = sum N L_z; PASSED symbolically with every register index
+  retained: vertex compatibility, adjacent-face commutation and all 4,096
+  hexagon boundary words; one-face patch of dimension 4 (B rank 1,
+  one-violation rank 3), two-face patch of dimension 54 (ranks 4, 4, 1;
+  one- and two-violation ranks 6 and 47; the 30 off-diagonal register states
+  retained and annihilated), face gap 1 by H^2 - H = 2 sum P_i P_j. The
+  register: the clock Weyl pair U D = omega^2 D U generates M_3 x I_2 on the
+  junction, the commutant I_3 x M_2 is the Pauli doublet, and no vertex gauge
+  preserves either tensor leg (36 unknowns, rank 35, scalar kernel), while
+  the 39-dimensional F block mixes the pointed intermediate channels with the
+  36 paired-register states: C^3 x C^2 is a single strongly coupled junction,
+  not a Z3 Gauss-law register with a spectator doublet. Optional T4: all 27
+  primitive central idempotents (729 orthogonality products by CRT
+  induction, 729 S entries and 27 twists matching the retained modular data
+  under an explicit relabelling) and all 27 ribbon operators at local level
+  (108 crossing blocks, 432 pull-through blocks over 179,712 positions, 27
+  self-twist traces, every crossing keeping all six register coordinates);
+  the spatial two-endpoint certificate remains the session 96 loose end.
+- **The ledger row.** Z3 + 6: 4 labels x no gauge / register 6, essential
+  and flavour-coupled, bulk C(Z3, q) x SU(3)_9/Z3. The gauged rows stay
+  n = 8: 6 x Z2 / 2, n = 12: 8 x Z2 / 3, n = 16: 8 x (Z2 x Z2) / 1; the
+  register-free rows n = 4 and n = 9; the essential rows Z2 + 2, Z3 + 3,
+  Z5 + 5, Z7 + 7, SU(3)_6/Z3 double. Z3 + 6 is the first essential register
+  of composite size in the ledger and the first with two coupled factors.
+- **What is new, as belief.** The exact floor 6 with its one-vector
+  certificate, the nimrep-versus-dual obstruction (why a module coefficient
+  2 lowers nothing), the no-gauge-layer screen, and the assembled
+  minimum-register model with its ribbons. Izumi's Klein-four construction
+  (Theorem 12.17, Example 12.18) and Yu's centre description are known;
+  whether these exact statements are absent from the literature, including
+  Gannon-Schopieray-Yadav arXiv:2609.25185, is not established.
+
+Line 2 continues with the two recorded loose ends in the proposer's order:
+session 108 the n = 9 Morita wall (the 99 remaining characters, the wall
+tube algebra, the folded twin's F-level factorization; estimated 3-5
+executions), then the spatial two-endpoint ribbon certificate (session 96's
+open item; estimated 4-8 executions); predictions frozen before launch.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

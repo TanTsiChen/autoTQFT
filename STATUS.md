@@ -956,6 +956,19 @@ gauged rows are now n = 8 (6 x Z2 / 2), n = 12 (8 x Z2 / 3, both twins) and n =
 16 (8 x Z2 x Z2 / 1); the register-essential rows are unchanged. Next row: Z3 +
 6 (session 107), starting with the bosonic Rep(Z3) screen and the exact
 register floor.
+Session 107 (2026-10-01, 62 min, one validate call PROVED) settled the Z3 + 6
+row against the operator's guess: the rank-27 centre has no boson besides the
+vacuum (invertible twists 1, eta, eta), so no Z3 gauge layer exists in either
+direction; the twist-one Lagrangian enumeration has exactly one necessary
+vector (rank sum 4) forcing multiplicity 6, so the register floor is 6 and
+every string-net of this bulk has four labels and multiplicity 6; the Fun(Z3)
+dual has rank 4 with the Z3 + 6 ring (the module coefficient 2 is not a dual
+fusion coefficient); the native four-label register-6 model is re-validated
+PROVED and passes all certificates (patches of dimension 4 and 54, gap 1, 27
+ribbons), with the C^3 x C^2 junction a single strongly coupled register (no
+vertex gauge preserves either tensor leg). Ledger row: 4 x 1 / 6, essential and
+flavour-coupled. Next: session 108, the n = 9 Morita wall (99 remaining
+characters, wall tube algebra, folded twin factorization).
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

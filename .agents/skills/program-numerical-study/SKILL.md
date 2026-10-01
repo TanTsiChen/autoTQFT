@@ -19,6 +19,10 @@ An optional supplied research question can narrow that task explicitly.
 
 Use `autotqft_numerical_study_describe` and `read` to inspect the complete
 physical model and numeric resource policy. Follow pagination to the end.
+`describe.execution_authorization` and `inspect.execution_authorization` expose
+current explicit operational ceilings. An explicitly authorized update supersedes
+historical resource notes; a larger host observation alone does not. Keep those
+ceilings, estimated requirements, temporary availability and actual costs separate.
 Only registered resources are available; references are data, not file access.
 For a large JSON object, `read(keys_only=true, json_path=[...])` pages its complete
 key list with the ordinary text offsets; select keys in a later read for values.
@@ -146,12 +150,29 @@ Choose and explain accuracy goals from the physical distinction and the
 sensitivity of its extraction. State precision and final-data resolution need
 not coincide. Compare complete added costs at the needed precision, including
 missing states, sectors or sizes.
+Start with the supplied numerical defaults. Change a relevant solver or
+measurement setting when the results identify a reason, and explain that reason
+in the existing request. Solver accuracy, optimizer stopping, projection
+resolution and empirical observable agreement answer different questions;
+parameters named `tolerance` are not interchangeable between tools. Diagnose
+whether the limitation comes from the source state, the measurement calculation
+or finite-size physics before choosing a refinement. Native adaptive solver
+rules remain part of the selected algorithm.
+Preserve raw values and source diagnostics when assessing a finite result.
+An unresolved numerical resolution estimate does not demonstrate a physical
+failure, and agreement within a chosen physical discrepancy does not establish
+computational accuracy. A changed tolerance alone cannot repair inconsistent
+evidence. Use the physical distinction and observed refinement to judge when
+further work is informative, rather than seeking a passing label.
 Retained spectroscopy, direct physical actions, fixed-region entropies,
 within-span MES optimization and new path/geometry solves are work choices,
 not compulsory stages. Reuse states and measurements at their supported scope
 before extending size or ending with unresolved questions. A justified direct
 modular action may be cheaper than TEE; existing MES/path frames can make their
-further analysis inexpensive.
+further analysis inexpensive. Complementary noncontractible MES cuts do not
+require a square torus or a rotation symmetry. Check the actual retained-state
+cut/action prerequisites before treating missing rotational symmetry as a
+reason to grow size or stop S extraction; this does not invent a T operation.
 An unavailable prerequisite remains an open question, not a model refutation.
 Use existing `reason` and analysis fields to explain the choice and what the
 result changes; no model-name recipe, fixed cost score or target disclosure is
@@ -203,6 +224,12 @@ of their mean per sweep, not the change of a selected physical region's entropy.
 `max_S_err` tests absolute `abs(Delta_S)`; `max_E_err` tests
 `abs(Delta_E / max(E, 1.0))`, using the native energy convention. These are
 stopping criteria, not promised errors of the state or measured observables.
+Judge further effort by the uncertainty in the intended measurement: drifting
+fixed-bond sweeps, finite-bond error, inaccurate local solves and independent
+low-energy basins call for different checks. Close energies alone do not settle
+state or observable agreement. Compare an informative retained-state refinement
+or smaller matched ED control with the cost of a larger solve; neither variance
+nor one native flag is a universal stopping gate.
 First-sweep energy change is undefined. The binary HDF5
 state remains bound in the original run and history, outside the text catalogue.
 `dmrg_krylov_warning` exposes a native warning about the reconstructed local
@@ -330,15 +357,15 @@ physical value is not a zero entropy or a negative phase result. This parity
 restriction does not extend automatically to ordinary N, Sz or momentum labels.
 Geometry grouping does not establish fixed filling, adequate widths or
 correlation-length separation; finite TEE agreement is not thermodynamic gamma.
-Missing historical Renyi-2 values remain unknown. Existing von Neumann
-state-error allowances do not bound Renyi-2 entropy.
+Missing historical Renyi-2 values remain unknown. Assess state and entropy
+accuracy from the retained solve diagnostics and actual refinement comparisons.
 
 For a justified entropy area-law question, optional `area_law` on a region or
 size comparison of `entropy_nats` or `renyi2_nats` accepts `boundary_lengths`
 in sample order and `assumptions` explaining the physical length, cuts, sectors
 and regime.
 Use one boundary family and distinct lengths. It fits `S(l)=alpha*l+constant`,
-reports residuals, state-error propagation when available, and range sensitivity
+reports residuals, conditioning and range sensitivity
 under `drop_smallest` (default `[0,1]`). Two points determine a line but give no
 residual test of the model; missing values and insufficient ranges stay visible. This empirical intercept
 is not automatically gamma: account for the entropy definition, cut/sector
@@ -560,7 +587,25 @@ cancelled jobs remain operational nonresults and allow independent follow-ups.
 `memory_requirements_need_review` is a pending estimate/capacity question, not
 a terminal refusal. Inspect components and measured analogues, correct an
 overestimate when justified, or retain the task for a suitable execution host.
-Collect every submitted job before freezing the research analysis.
+An unchanged `waiting_for_resources` observation also needs this review: compare
+the selected requirement, authorized capacity, competing reservations and host
+headroom. A conservative estimate above observed headroom does not prove that
+the calculation is physically infeasible. Do not lower an estimate merely to
+fit; use the actual representation, workspace lifetimes and comparable completed
+jobs, retaining spare capacity and the original scientific settings.
+
+Collect every submitted job's result or operational nonresult before freezing
+analysis. This is an evidence-completeness requirement, not an obligation to
+wait indefinitely for a submitted calculation. If useful independent work is
+exhausted and no credible release condition is known, decide whether to review
+the requirement, seek a suitable allocation, or defer that unstarted attempt.
+For explicit deferral, withdraw the unstarted attempt with
+`control(action="stop", review_notes="...")`, then `collect` its
+nonresult. Retain the missing scientific evidence in `limitations` and the
+concrete continuation in `next_questions`. Completed states and observations
+remain usable; a later study can select the deferred measurement from them.
+Deferral neither refutes the candidate nor substitutes for a feasible necessary
+calculation that an erroneous estimate is obstructing.
 
 Review initialization promptly after submission: read allocation, driver/stage
 movement and numerical output, not just process liveness. `progress` paginates
@@ -579,12 +624,13 @@ uncollected terminal job. It polls operational state while the agent is idle;
 it never records an assessment for you. Review waiting and running work on time
 even without new output. Reassess elapsed waiting/computation time, requirements,
 scientific value and useful independent work; submission order does not create
-a scientific dependency. Preserve accuracy and the original pending request
-while making those decisions. Record the evidence, decision and next interval.
+a scientific dependency. Preserve accuracy and the request's scientific
+content while making those decisions. Record the evidence, decision and next interval.
 Admission requests a new startup review even after a longer waiting interval;
-use short intervals until numerical initialization is confirmed. When repeated
-reviews cannot change a decision, lengthen the interval according to expected
-progress while retaining timely checks. Useful independent work need not wait
+use short intervals until numerical initialization is confirmed. A longer wait
+should have an expected source of progress, such as a running job releasing its
+allocation. Merely repeating an unchanged refusal and lengthening its review
+interval is not a research decision. Useful independent work need not wait
 for an unrelated job; a true prerequisite can justify waiting. Failed inference
 is retried by the host while accepted computations continue. After recovery or
 a trusted relaunch, inspect retained state before issuing new work.
@@ -600,10 +646,15 @@ stopping. C's boundary acknowledgement alone does not prove an early native
 return, and cancellation still promises no saved MPS. Bind `observed_at` to the
 observation and include inspected pages, observations, limitations and the
 reason for the next decision in `review_notes`. Waiting jobs accept reviews too.
-Choose `review_after_seconds` or retain
+The same notes can explain an explicit stop or cancellation. Only `review`
+schedules a next inspection. Choose `review_after_seconds` or retain
 the prepared interval (default 300 seconds). Startup often needs closer review.
-C records reminders and process samples; the numerical agent or its existing
-harness owns follow-up timing and scientific interpretation. There is no C LLM
+C records reminders and process samples. Restored collected jobs expose their
+retained elapsed time, sampled peak and sampling limitations through `inspect`,
+including after the original execution directory retires. These are empirical
+cost evidence for comparable work, not an exact upper bound for another request.
+The numerical agent or its existing harness owns follow-up timing and scientific
+interpretation. There is no C LLM
 service, solver resume, live parameter edit or reboot recovery. Missing review
 or exceeding memory/time estimates never independently justifies cancellation.
 An optional `wall_seconds` is a cost estimate and may be unknown. Small kernels
@@ -697,9 +748,12 @@ one candidate basis does not prove exhaustive search or complete ground coverage
 Distinct isolated minima can have finite overlap. Inspect the retained Gram
 matrix and singular values; do not orthogonalize the minima to make them pass.
 Shallow minima also require direction precision: inspect `direction_error_estimate`
-and each basis's independence margin. An unresolved basis can require a tighter
-`mes_options.tolerance` on the same retained span and cut. Additional independent
-starts address missing basins; keep earlier attempts when changing either setting.
+and each basis's independence margin. If stationarity limits a resolved curved
+minimum, a tighter `mes_options.tolerance` on the same retained span and cut can
+help. A direct/cached purity discrepancy instead concerns measurement
+calculation, and a flat direction need not have an isolated minimum. Additional
+independent starts address missing basins; keep earlier attempts when changing
+search settings.
 For an individual minimum's other measurements, select its single normalized
 coefficient column. More minima than the span dimension retain multiple possible
 bases, which require further physical and search evidence.
@@ -722,6 +776,11 @@ prefix, basis choice and bytes remain bound; new ED or MES optimization is not
 required merely to derive another observation from those same results.
 Saved MPS coefficient and Gram matrices suffice for this overlap analysis,
 including text-only history. Physical-action projection still needs the states.
+For `modular_s`, `overlap_tolerance` (default `1e-7`) describes the finite
+MES Gram-defect diagnostic. Source normalization/rank, phase anchors and
+overlap solves retain their numerical defaults independently. Changing this
+diagnostic changes neither the physical matrices nor their input validity;
+it is not a physical error bound or a criterion for topological order.
 Finite MES overlap produces a labelled finite estimate, with the original Gram
 matrices, overlap conditioning and modular consistency errors. A poorly
 conditioned overlap inversion is unresolved. Size/cut stability remains necessary

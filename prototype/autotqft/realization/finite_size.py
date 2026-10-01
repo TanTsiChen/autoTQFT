@@ -32,8 +32,8 @@ def entropy_area_law(points, *, boundary_lengths, assumptions, drop_smallest=(0,
 
     Lengths follow the selected points; geometry/state correspondence belongs
     to the caller and the public comparison owner. All requested ranges remain,
-    including missing points and underdetermined fits. Numerical state-error
-    propagation is conditional on the supplied allowances, not a fit-model bound.
+    including missing points and underdetermined fits. Source-state refinement
+    and physical scaling assumptions remain separate from fit residuals.
     """
     import numpy as np
     from scipy.linalg import pinv
@@ -79,17 +79,12 @@ def entropy_area_law(points, *, boundary_lengths, assumptions, drop_smallest=(0,
         coefficients = inverse @ values
         fitted = design @ coefficients
         residuals = values-fitted
-        errors = [points[i].get('state_error_allowance_nats') for i in indices]
-        known_errors = all(type(e) in (float, int) and math.isfinite(e) and e >= 0 for e in errors)
-        allowance = float(np.abs(inverse[1]) @ np.asarray(errors, dtype=np.float64)) if known_errors else None
         row.update(status='fitted', boundary_lengths=lengths[indices].tolist(),
             residual_degrees_of_freedom=len(indices)-2,
             residual_tests_model=len(indices)>2,
             slope_nats_per_length=float(coefficients[0]/scale), constant_term_nats=float(coefficients[1]),
             fitted_entropy_nats=fitted.tolist(), residuals_nats=residuals.tolist(),
             maximum_absolute_residual_nats=float(np.max(np.abs(residuals))),
-            constant_state_error_allowance_nats=allowance,
-            constant_weights=inverse[1].tolist(),
             scaled_design_condition_number=float(np.linalg.norm(design, 2)*np.linalg.norm(inverse, 2)))
     constants = [row['constant_term_nats'] for row in fits if row['status'] == 'fitted']
     complete = all(row['status'] == 'fitted' for row in fits)
@@ -99,7 +94,7 @@ def entropy_area_law(points, *, boundary_lengths, assumptions, drop_smallest=(0,
         'constant_range_nats': [min(constants), max(constants)] if constants else None,
         'constant_range_spread_nats': max(constants)-min(constants) if len(constants) > 1 else None,
         'thermodynamic_gamma': None, 'floating_point_certified': False,
-        'scope': 'Empirical entropy intercept and range sensitivity only. State-error allowances omit fitting roundoff, fit-model and finite-size bias; absent allowances remain unknown. A two-point line has no residual test of the model. A stable intercept does not establish TEE, a vacuum sector, ground selection or scale separation.'}
+        'scope': 'Empirical entropy intercept and range sensitivity only. Fit residuals do not measure source-state error or finite-size bias. A two-point line has no residual test of the model. A stable intercept does not establish TEE, a vacuum sector, ground selection or scale separation.'}
 
 
 def _rational(value):

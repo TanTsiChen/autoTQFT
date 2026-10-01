@@ -59,14 +59,16 @@ def storage_estimate(model):
             "meaning": "assembly/array planning proxy plus runtime allowance; excludes later observables; not a measured peak or reservation"}
 
 
-def check_numeric_hermiticity(matrix, *, roundoff_allowance, exact_real=False, tolerance=None):
+def check_numeric_hermiticity(matrix, *, roundoff_allowance, exact_real=False):
     """Check the raw explicit matrix before a Hermitian driver or correction.
 
-    Exact physical validity is a separate compiler responsibility. These norms
-    diagnose the represented double matrix; a small imaginary norm alone never
-    licenses discarding a physical imaginary coupling.
+    Exact physical validity is a separate compiler responsibility. Acceptance
+    uses the maximum absolute entry of H-H† at 1e-10 in input energy units.
+    Norms and estimated rounding allowances remain evidence, not solver goals;
+    any applied correction must enter the caller's operator-error accounting.
     """
     from scipy import sparse
+    from autotqft.realization.numerical_precision import CONSTRUCTION_TOLERANCE
     require_double_dtype(matrix.dtype, 'Hamiltonian')
     values = matrix.data if sparse.issparse(matrix) else matrix
     if (matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1] or not matrix.shape[0]
@@ -74,17 +76,20 @@ def check_numeric_hermiticity(matrix, *, roundoff_allowance, exact_real=False, t
         raise NumericalQualityFailed('Expected a finite nonempty square Hamiltonian.')
     norm = sparse.linalg.norm if sparse.issparse(matrix) else np.linalg.norm
     scale = float(norm(matrix, 'fro'))
-    skew = float(norm(matrix-matrix.conj().T, 'fro'))
+    difference = matrix-matrix.conj().T
+    skew = float(norm(difference, 'fro'))
+    entries = difference.data if sparse.issparse(difference) else difference
+    maximum_skew = float(np.max(np.abs(entries), initial=0.))
     imaginary = float(norm(matrix.imag, 'fro')) if np.iscomplexobj(values) else 0.
     if (not all(math.isfinite(x) for x in (scale, skew, imaginary, roundoff_allowance))
             or roundoff_allowance < 0):
         raise NumericalQualityFailed('Nonfinite explicit-matrix diagnostic.')
-    correction = skew/2 + (imaginary if exact_real else 0.)
-    if correction > roundoff_allowance:
-        raise NumericalQualityFailed('Raw Hamiltonian defect exceeds its conversion/assembly roundoff allowance.')
-    if tolerance is not None and correction > tolerance:
-        raise NumericalQualityFailed('Raw Hamiltonian correction exceeds the requested accuracy.')
+    if maximum_skew > CONSTRUCTION_TOLERANCE:
+        raise NumericalQualityFailed('Raw Hamiltonian defect exceeds the absolute construction tolerance.')
+    if exact_real and float(np.max(np.abs(values.imag), initial=0.)) > CONSTRUCTION_TOLERANCE:
+        raise NumericalQualityFailed('Raw Hamiltonian imaginary residue exceeds the absolute construction tolerance.')
     return {'matrix_frobenius_norm': scale, 'hermiticity_frobenius_error': skew,
+            'hermiticity_max_entry_error': maximum_skew, 'construction_tolerance': CONSTRUCTION_TOLERANCE,
             'imaginary_frobenius_norm': imaginary, 'roundoff_allowance': roundoff_allowance,
             'exact_real_definition': exact_real,
             'scope': 'raw double matrix before correction; separate from exact physical validity'}
@@ -125,7 +130,10 @@ def assemble(document, *, max_dimension):
             matrix[rows[ket], j] = number.real if real else number
             represented = sp.Rational(number.real) + sp.I * sp.Rational(number.imag)
             conversion_errors.append(float(abs(sp.N(value - represented, 30))))
-    return model, matrix, math.hypot(*conversion_errors)
+    from autotqft.realization.numerical_precision import real_numeric_matrix
+    physical_imaginary = any(value.is_real is False for column in columns for value in column.values())
+    matrix, imaginary_error = real_numeric_matrix(matrix, physical_imaginary=physical_imaginary)
+    return model, matrix, math.hypot(*conversion_errors) + imaginary_error
 
 
 def validate_eigensystem(matrix, energies, states, *, tolerance):
@@ -206,7 +214,11 @@ def solve(document, *, max_dimension, tolerance):
     # Hermiticity must have passed before calling it; never silently repair H.
     raw_checks = check_numeric_hermiticity(matrix,
         roundoff_allowance=2*conversion + 32*np.finfo(np.float64).eps*float(np.linalg.norm(matrix, 'fro')),
-        exact_real=matrix.dtype.kind == 'f', tolerance=tolerance)
+        exact_real=matrix.dtype.kind == 'f')
+    correction = raw_checks['hermiticity_frobenius_error']/2
+    if correction:
+        matrix = (matrix+matrix.conj().T)*.5
+        conversion += correction
     energies, states = np.linalg.eigh(matrix)
     solved = time.monotonic()
     quality = validate_eigensystem(matrix, energies, states, tolerance=tolerance)

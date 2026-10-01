@@ -426,7 +426,7 @@ class MPSObservableControls(unittest.TestCase):
         self.assertEqual(answer['states'][0]['status'], 'parity_unresolved')
         self.assertIsNone(answer['states'][0]['gamma_estimate_nats'])
         with self.assertRaisesRegex(ReferenceUnavailable, 'resolved common physical total parity'):
-            measured.PurityFunctional(results, [0, 1], memory_bytes=MEMORY, tolerance=1e-8)
+            measured.PurityFunctional(results, [0, 1], memory_bytes=MEMORY, state_tolerance=1e-8)
 
     def test_mes_checks_parity_after_normalizing_nearly_parallel_candidates(self):
         doc = document('spinless_fermion')
@@ -540,6 +540,26 @@ class MPSObservableControls(unittest.TestCase):
         for broken in (np.array([[1., 1.], [1., 1.]]), np.array([[1., .3j], [.3j, 1.]]), 2*gram):
             with self.assertRaises((ValueError, ReferenceUnavailable)):
                 measured.modular_s_from_gram(broken, bases, cycles)
+
+    def test_modular_overlap_goal_does_not_change_source_validity(self):
+        delta = .01
+        coordinates = np.array([[1., 1./np.sqrt(1+delta**2)],
+                                [0., delta/np.sqrt(1+delta**2)]], np.float64)
+        gram = coordinates.T @ coordinates
+        physical = np.array([[1., .03j], [0., np.sqrt(1-.03**2)]], np.complex128)
+        basis = linalg.solve(coordinates, physical)
+        cycles = [[1, 0], [0, 1]]
+        for goal in (1e-7, 1e-3, 1e-2, .1):
+            with self.subTest(goal=goal):
+                result = measured.modular_s_from_gram(gram, [basis, basis], cycles, overlap_tolerance=goal)
+                np.testing.assert_allclose(obs.matrix_from_record(result['raw_overlap']),
+                    physical.conj().T @ physical, atol=2e-11, rtol=0.)
+                self.assertAlmostEqual(result['basis_orthogonality_errors'][0], .03*np.sqrt(2), delta=2e-11)
+                broken = gram.copy(); broken[0, 0] += .01
+                with self.assertRaises(ValueError):
+                    measured.modular_s_from_gram(broken, [basis, basis], cycles, overlap_tolerance=goal)
+                with self.assertRaises(ValueError):
+                    measured.modular_s_from_gram(gram, [basis[:, [0, 0]]]*2, cycles, overlap_tolerance=goal)
 
     def test_candidate_operator_matrices_match_ed_for_all_local_spaces(self):
         for family in FAMILIES:
@@ -714,11 +734,12 @@ class MPSObservableControls(unittest.TestCase):
             result = from_columns(doc, vector[:, None])[0]
             for construction in ['kitaev_preskill', 'levin_wen']:
                 answer = measured.tee(result, regions=[[0], [2], [3]], construction=construction,
-                    memory_bytes=MEMORY, state_error=1e-4)
+                    memory_bytes=MEMORY)
                 expected = topo.tee(ed_frame(doc, vector[:, None]), 1, regions=[[0], [2], [3]],
-                    construction=construction, memory_bytes=MEMORY, state_error=1e-4)
+                    construction=construction, memory_bytes=MEMORY)
                 self.assertAlmostEqual(answer['states'][0]['gamma_estimate_nats'], expected['states'][0]['gamma_estimate_nats'], places=12)
-                self.assertEqual(answer['states'][0]['state_error_allowance_nats'], expected['states'][0]['state_error_allowance_nats'])
+                self.assertNotIn('state_error_allowance_nats', answer['states'][0])
+                self.assertNotIn('state_trace_distance_assumption', answer)
                 self.assertIsNone(answer['thermodynamic_gamma'])
         vector = np.ones(16, np.float64)/4
         result = from_columns(document('spinless_fermion'), vector[:, None])[0]
@@ -773,6 +794,27 @@ class MPSObservableControls(unittest.TestCase):
             self.assertLess(obs.schmidt_data(obs.subsystem_columns(results[0].model, actual[:, None], [0, 2])[:, :, 0], tolerance=1e-9)['entropy_nats'], 1e-10)
         self.assertGreater(abs(obs.matrix_from_record(answer['candidate_gram_matrix'])[0, 1]), .29)
 
+    def test_purity_cache_is_invariant_under_nearly_parallel_candidate_coordinates(self):
+        rng = np.random.default_rng(81493)
+        physical = linalg.qr(rng.normal(size=(16, 2))+1j*rng.normal(size=(16, 2)), mode='economic')[0]
+        for delta in (1., .01, .001):
+            with self.subTest(delta=delta):
+                transform = np.array([[1., 1./np.sqrt(1+delta**2)],
+                                      [0., delta/np.sqrt(1+delta**2)]], np.float64)
+                columns = physical @ transform
+                results = from_columns(document('spin_half'), columns)
+                objective = measured.PurityFunctional(results, [0, 2], memory_bytes=MEMORY)
+                for _ in range(4):
+                    x = rng.normal(size=4)
+                    c = x[:2]+1j*x[2:]
+                    c /= linalg.norm(c)
+                    actual = obs.subsystem_columns(results[0].model,
+                        columns @ (objective.coefficients @ c)[:, None], [0, 2])[:, :, 0]
+                    expected = obs.schmidt_data(actual, tolerance=1e-8)['purity']
+                    self.assertAlmostEqual(math.exp(-objective.value_gradient(x)[0]), expected, delta=2e-9)
+                    self.assertAlmostEqual(objective.direct(c), expected, delta=2e-9)
+                self.assertGreater(objective.gram_eigenvalues[-1]/objective.gram_eigenvalues[0], 5.)
+
     def test_shallow_mes_refinement_preserves_native_physical_coordinates(self):
         theta = .0005
         local = np.array([np.cos(theta), np.sin(theta)], np.float64)
@@ -789,6 +831,67 @@ class MPSObservableControls(unittest.TestCase):
             self.assertLess(min(linalg.norm(ray-p*np.vdot(p, ray)) for p in products.T), 2e-8)
         self.assertTrue(any(a.get('refinement', {}).get('selected') == 'refined' for a in result['attempts']))
         self.assertGreater(result['bases'][0]['orthogonality_error'], 1.)
+
+    def test_native_mes_curvature_and_shallow_minima_match_explicit_states(self):
+        rng = np.random.default_rng(9640)
+        for theta in (.0005, .0001):
+            with self.subTest(theta=theta):
+                local = np.array([np.cos(theta), np.sin(theta)])
+                products = np.column_stack((np.eye(16)[:, 0], np.kron(np.kron(local, local), np.eye(4)[:, 0])))
+                rotation = linalg.qr(rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)))[0]
+                columns = linalg.qr(products, mode='economic')[0] @ rotation
+                objective = measured.PurityFunctional(from_columns(document('spin_half'), columns), [0], memory_bytes=MEMORY)
+                physical = columns @ objective.coefficients
+                attempts = []
+                for product in products.T:
+                    c = physical.conj().T @ product
+                    c /= linalg.norm(c)
+                    hessian, resolution = objective.projective_hessian(c)
+                    expected = 4*np.sin(theta)**2/(1+np.cos(theta)**2)
+                    np.testing.assert_allclose(linalg.eigvalsh(hessian), expected, rtol=0., atol=2e-14)
+                    self.assertLess(resolution, expected/100)
+                    candidate = topo._mes_candidate(objective, np.r_[c.real, c.imag], 1e-8)
+                    self.assertEqual(candidate['status'], 'isolated_stationary_minimum')
+                    self.assertLess(candidate['direct_purity_relative_difference'], 1e-12)
+                    attempts.append(candidate)
+                result = topo._mes_bases(objective, attempts, [0], 2, 0)
+                self.assertEqual(result['status'], 'finite_overlap_bases_found')
+                self.assertEqual(len(result['bases']), 1)
+
+    def test_mes_optimizer_tolerance_does_not_relax_physical_parity(self):
+        columns = np.zeros((16, 1), np.complex128)
+        columns[0, 0], columns[1, 0] = math.sqrt(1-1e-8), 1e-4j
+        results = from_columns(document('spinless_fermion'), columns)
+        for tolerance in (1e-3, 1e-8, 1e-12):
+            with self.subTest(tolerance=tolerance), self.assertRaisesRegex(
+                    ReferenceUnavailable, 'resolved common physical total parity'):
+                measured.mes(results, region=[0, 1], starts=2, seed=7,
+                             tolerance=tolerance, memory_bytes=MEMORY)
+
+    def test_mes_optimizer_tolerance_does_not_relax_native_direct_checks(self):
+        results = from_columns(document('spin_half'), np.eye(16)[:, [0, 15]])
+        direct, combine = measured.PurityFunctional.direct, measured._combination
+        def inconsistent_purity(objective, coefficients):
+            return direct(objective, coefficients)*(1+1e-5)
+        def inconsistent_norm(states, coefficients):
+            state = combine(states, coefficients)
+            state.norm *= 1+1e-5
+            return state
+        for tolerance in (1e-3, 1e-8, 1e-12):
+            with self.subTest(tolerance=tolerance, failure='purity'), \
+                    patch.object(measured.PurityFunctional, 'direct', inconsistent_purity):
+                result = measured.mes(results, region=[0, 1], starts=4, seed=7,
+                                      tolerance=tolerance, memory_bytes=MEMORY)
+                self.assertFalse(result['bases'])
+                checked = [a for a in result['attempts'] if a['direct_purity_relative_difference'] is not None]
+                self.assertTrue(checked)
+                self.assertTrue(all(a['direct_purity_relative_difference'] > 1e-6 for a in checked))
+                self.assertTrue(all('refinement' not in a for a in checked))
+            with self.subTest(tolerance=tolerance, failure='norm'), \
+                    patch.object(measured, '_combination', inconsistent_norm):
+                with self.assertRaisesRegex(ReferenceUnavailable, 'normalization is unresolved'):
+                    measured.mes(results, region=[0, 1], starts=4, seed=7,
+                                 tolerance=tolerance, memory_bytes=MEMORY)
 
     def test_physical_permutations_match_ed_and_retain_leakage_and_finite_overlap(self):
         rng = np.random.default_rng(390)
@@ -810,7 +913,39 @@ class MPSObservableControls(unittest.TestCase):
         self.assertEqual(answer['status'], 'finite_overlap_projection')
         self.assertGreater(answer['source_orthogonality_error'], .2)
         precise = measured.mapping_class(from_columns(doc, columns), order=list(range(4)), memory_bytes=MEMORY, tolerance=1e-10)
-        self.assertEqual(precise['status'], 'failed_subspace_checks')
+        self.assertEqual(precise['status'], 'unresolved_projection_precision')
+        self.assertLessEqual(precise['leakage_lower_estimate'], 1e-10)
+        np.testing.assert_array_equal(obs.matrix_from_record(precise['matrix']), obs.matrix_from_record(answer['matrix']))
+
+    def test_native_and_dense_physical_action_refinement_use_the_same_ray_correspondence(self):
+        rng = np.random.default_rng(80491)
+        columns = linalg.qr(rng.normal(size=(64, 3))+1j*rng.normal(size=(64, 3)), mode='economic')[0]
+        results = from_columns(document('spin_half', n=6), columns)
+        coefficients = linalg.qr(rng.normal(size=(3, 3))+1j*rng.normal(size=(3, 3)))[0]
+        coefficients[:, 1] += .01*coefficients[:, 0]
+        coefficients /= np.linalg.norm(coefficients, axis=0)
+        order = [1, 2, 0]
+        other = coefficients[:, order]*np.exp(1j*np.array([.37, -.91, 1.23]))
+        operation = [{'factor_permutation': list(reversed(range(6)))}]
+        native = [measured.mapping_class(results, operations=operation, coefficients=c, memory_bytes=MEMORY)
+                  for c in (coefficients, other)]
+        gram = np.asarray([[a.state.overlap(b.state) for b in results] for a in results])
+        cross = coefficients.conj().T @ gram @ other
+        answer = topo.compare_action_frames(
+            *(obs.matrix_from_record(v[k]) for k in ('matrix', 'source_gram_matrix') for v in native),
+            cross, tolerance=1e-10)
+        self.assertEqual(answer['status'], 'aligned')
+        self.assertTrue(answer['within_tolerance'])
+        self.assertEqual(answer['candidate_column_order'], np.argsort(order).tolist())
+        physical = columns @ coefficients
+        transformed = obs.unitary_action(results[0].model, physical, operation, memory_bytes=MEMORY)
+        np.testing.assert_allclose(obs.matrix_from_record(answer['reference_matrix']),
+                                   physical.conj().T @ transformed, atol=1e-12, rtol=0)
+        # Different operations remain different after the same correspondence.
+        wrong = topo.compare_action_frames(
+            obs.matrix_from_record(native[0]['matrix']), -obs.matrix_from_record(native[1]['matrix']),
+            *(obs.matrix_from_record(v['source_gram_matrix']) for v in native), cross, tolerance=1e-10)
+        self.assertFalse(wrong['within_tolerance'])
 
     def test_loose_projection_preserves_native_span_and_physical_gate_checks(self):
         columns = np.eye(16)[:, :2]
@@ -1059,8 +1194,36 @@ class MPSObservableControls(unittest.TestCase):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSMeasurementPublicControls(unittest.TestCase):
+    def test_public_mes_preserves_state_checks_under_optimizer_refinement(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.mps_test import OPTIONS
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root/'model.json'
+            source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2])))
+            policy = {'max_dimension': 32, 'max_cells': 8, 'max_runs': 1,
+                      'memory_bytes': MEMORY, 'quality_tolerance': 1e-9}
+            numerical.prepare_task(source, root/'input', policy)
+            worker = Worker(root/'run', 'numerical-study', numerical_task=root/'input')
+            call = lambda verb, **params: worker.dispatch('numerical-study.'+verb, params)
+            experiment = call('create_experiment', method='dmrg', mps_options=OPTIONS, seed=0)
+            self.assertEqual(call('run', experiment_id=experiment['experiment_id'])['status'], 'computed')
+            entropies = []
+            for tolerance in (1e-3, 1e-12):
+                ref = call('measure', kind='mes', candidate_experiment_ids=[experiment['experiment_id']],
+                    regions=[[0, 1]], mes_options={'starts': 2, 'seed': 7, 'tolerance': tolerance},
+                    memory_bytes=MEMORY, reason='Check the same native state under optimizer refinement.')
+                self.assertEqual(ref['status'], 'computed')
+                result = json.loads(worker.numerical_session.resources[ref['resource']])['result']
+                self.assertTrue(result['bases'])
+                self.assertEqual(result['candidate_state_tolerance'], 1e-8)
+                self.assertEqual(result['direct_purity_relative_tolerance'], 1e-8)
+                entropies.append(result['minima'][0]['renyi2_nats'])
+            self.assertAlmostEqual(*entropies, delta=1e-12)
+
     def test_public_mps_entropy_keeps_mixed_parity_diagnostic_through_history(self):
-        from autotqft.dshworker import Worker
+        from autotqft.dshworker import Worker, WorkerRefused
         from autotqft.realization import numerical_program as numerical
         from autotqft.realization.study_handoff import reopen_numerical, blind_history
         from autotqft.realization.mps_test import OPTIONS
@@ -1128,7 +1291,7 @@ class MPSMeasurementPublicControls(unittest.TestCase):
                     self.assertEqual(point['status'], 'diagnostic_only_parity_mixed')
                     self.assertIsNone(point['value_nats'])
                     self.assertAlmostEqual(point['diagnostic_value_nats'], -math.log(.64**2+.36**2))
-                    self.assertIsNone(point['state_error_allowance_nats'])
+                    self.assertNotIn('state_error_allowance_nats', point)
             call('analyze', observations='Injected mixed-parity measurement is diagnostic only.',
                 limitations='No solver accuracy claim from this consumer control.', next_questions='None for this control.')
             worker.checkpoint()
@@ -1154,7 +1317,7 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             self.assertEqual(reopened['files'][old_ref['resource']], numerical.encoded(old))
 
     def test_public_regions_tee_mes_action_and_retained_history(self):
-        from autotqft.dshworker import Worker
+        from autotqft.dshworker import Worker, WorkerRefused
         from autotqft.realization import numerical_program as numerical
         from autotqft.realization.study_handoff import reopen_numerical, blind_history
         from autotqft.realization.mps_test import OPTIONS, add
@@ -1210,6 +1373,12 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             with patch.object(mps, 'load_result', side_effect=AssertionError('Retained metric needs no MPS load')), \
                  patch('tenpy.networks.mps.MPS.overlap', side_effect=AssertionError('No repeated Gram contractions')):
                 overlap = call('measure', **base, kind='modular_s', mes_bases=selections)
+                relaxed = call('measure', **base, kind='modular_s', mes_bases=selections, overlap_tolerance=.1)
+                first = json.loads(worker.numerical_session.resources[overlap['resource']])['result']
+                second_overlap = json.loads(worker.numerical_session.resources[relaxed['resource']])['result']
+                self.assertEqual(first['raw_overlap'], second_overlap['raw_overlap'])
+                with self.assertRaisesRegex(WorkerRefused, 'overlap_tolerance'):
+                    call('measure', **base, kind='modular_s', mes_bases=selections, tolerance=.1)
             self.assertEqual(overlap['status'], 'computed')
             self.assertEqual(overlap['resource_estimate']['retained_state_load_bytes'], 0)
             with patch.object(mps, 'load_result', side_effect=AssertionError('Cut comparisons use retained matrices')):

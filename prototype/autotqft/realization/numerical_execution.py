@@ -581,7 +581,7 @@ class LocalExecution:
                                        "request": _binding(request_path), "observed_at": time.time()})
         return self.inspect(job_id)
 
-    def submit(self, job_id, *, memory_bytes=None):
+    def submit(self, job_id, *, memory_bytes=None, authorization=None):
         """Admit one job now, or leave its unchanged request prepared.
 
         Repeated calls cannot duplicate a dispatched or ambiguously reserved
@@ -590,6 +590,11 @@ class LocalExecution:
         job = self._job(job_id)
         if memory_bytes is not None and (type(memory_bytes) is not int or memory_bytes <= 0):
             raise ValueError('A revised memory estimate must be a positive integer.')
+        if authorization is not None and (set(authorization) != {'memory_bytes', 'threads', 'reason'} or
+                any(authorization[key] is not None and (type(authorization[key]) is not int or authorization[key] <= 0)
+                    for key in ('memory_bytes', 'threads')) or
+                not isinstance(authorization['reason'], str) or not authorization['reason'].strip()):
+            raise ValueError('An explicit authorization requires an optional positive ceiling and a reason.')
         with _lock(self.root / "admission.lock"):
             if any((job / name).exists() for name in ("reservation.json", "dispatch.json", "result.json", "queue.json")):
                 # An older queue keeps its original owner. A reservation alone
@@ -599,6 +604,12 @@ class LocalExecution:
             else:
                 request = self._frozen(job)
                 state = _read(job / 'state.json')
+                if authorization is not None:
+                    state = {**state, 'authorization': authorization}
+                    _write(job / 'state.json', state, replace=True)
+                authority = state.get('authorization', {})
+                ceiling = authority.get('memory_bytes', request.get('memory_capacity_bytes'))
+                thread_ceiling = min(self.config['threads'], authority.get('threads') or self.config['threads'])
                 estimate = state.get('memory_estimate_bytes', request['memory_bytes'])
                 if memory_bytes is not None and memory_bytes != estimate:
                     revisions = state.get('memory_estimate_revisions', []) + [
@@ -613,10 +624,10 @@ class LocalExecution:
                     raise ValueError("Use the original backend for this dependent request; C does not schedule cross-job dependencies.")
                 self._release_finished()
                 reserved, charged_memory = self._reserved()
-                if request['threads'] is not None and request['threads'] > self.config['threads']:
+                if request['threads'] is not None and request['threads'] > thread_ceiling:
                     _write(job / 'state.json', {**state, 'state': 'PREPARED', 'observed_at': time.time(),
                         'reason': 'thread_requirements_need_review'}, replace=True)
-                elif estimate > min(self.config['memory_bytes'], request.get('memory_capacity_bytes') or self.config['memory_bytes']):
+                elif estimate > min(self.config['memory_bytes'], ceiling or self.config['memory_bytes']):
                     _write(job / 'state.json', {**state, 'state': 'PREPARED', 'observed_at': time.time(),
                         'reason': 'memory_requirements_need_review'}, replace=True)
                 else:
@@ -630,7 +641,7 @@ class LocalExecution:
                     # belongs to reservation.json for the job's whole lifetime.
                     capacity = (min(self.config['threads'], headroom.get('usable_logical_threads', headroom['threads']))
                                 if headroom is not None else 0)
-                    threads = request['threads'] if request['threads'] is not None else max(0, capacity-reserved['threads'])
+                    threads = request['threads'] if request['threads'] is not None else max(0, min(thread_ceiling, capacity-reserved['threads']))
                     committed_threads = reserved["threads"] + threads
                     fits = (headroom is not None
                             and threads > 0 and committed_threads <= capacity
@@ -645,6 +656,7 @@ class LocalExecution:
                         _write(job / "dispatch.json", {"request": _binding(job / "request.json"),
                             "submitted_at": time.time(), "resource_observation": headroom,
                             "memory_estimate_revisions": state.get('memory_estimate_revisions', []),
+                            "authorization": state.get('authorization'),
                             "cpu_contention_observed": committed_threads > headroom['threads'],
                             "charged_memory_bytes_before_request": charged_memory,
                             "charged_threads_before_request": reserved['threads']})
@@ -804,20 +816,22 @@ class LocalExecution:
             raise ValueError("Control refers to a different frozen job configuration.")
         if type(observed_at) not in (int, float) or not math.isfinite(observed_at):
             raise ValueError("Bind the observation that motivated the intervention.")
-        if action == "review":
+        if action == "review" or review_notes is not None:
             if not isinstance(review_notes, str) or not review_notes.strip() or len(review_notes) > 8192:
-                raise ValueError("A review records inspected output/log references, observations and the reason to continue.")
+                raise ValueError("Control notes record inspected evidence and the reason for the decision.")
+        if action == "review":
             if review_after_seconds is None:
                 review_after_seconds = _read(job / "request.json").get("review_after_seconds") or DEFAULT_REVIEW_SECONDS
             if (type(review_after_seconds) not in (int, float) or
                     not math.isfinite(review_after_seconds) or review_after_seconds <= 0):
                 raise ValueError("A review schedules an explicit positive next observation interval.")
-        elif review_after_seconds is not None or review_notes is not None:
+        elif review_after_seconds is not None:
             raise ValueError("Only a review can schedule the next observation.")
         body = {"action": action, "request": expected_request, "observed_at": observed_at}
+        if review_notes is not None:
+            body["review_notes"] = review_notes
         if action == "review":
             body["review_after_seconds"] = review_after_seconds
-            body["review_notes"] = review_notes
         path = job / "controls" / (control_id + ".request.json")
         reply = job / "controls" / (control_id + ".result.json")
         with _lock(self.root / "admission.lock"):

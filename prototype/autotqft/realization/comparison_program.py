@@ -428,28 +428,27 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
     measured = observation.get("result", {})
     if observation.get("status") != "computed" or measured.get("status") != "computed":
         return {**result, "status": "observation_unavailable", "observed_status": observation.get("status")}
-    rounding = 64*math.ulp(max(1., abs(expected)))
     rows = []
     for state in measured["states"]:
-        value, error = state["gamma_estimate_nats"], state["state_error_allowance_nats"]
+        value = state["gamma_estimate_nats"]
         available = value is not None and math.isfinite(value)
-        resolved = available and error is not None and math.isfinite(error) and error >= 0
         rows.append({"state_index": state["state_index"], "observed_gamma_nats": value,
-            "difference_nats": value-expected if available else None,
-            "state_error_allowance_nats": error,
-            "within_stated_numerical_allowance": abs(value-expected) <= error+rounding if resolved else None})
+            "difference_nats": value-expected if available else None})
     return {**result, "status": "compared", "predicted_gamma_nats": expected,
             "prediction_assumptions": predicted.get("assumptions"), "entropy_convention": predicted.get("entropy_convention"),
-            "prediction_roundoff_allowance_nats": rounding, "floating_point_certified": False,
+            "floating_point_certified": False,
             "states": rows, "geometry_obligation": measured.get("geometry_obligation"),
             "thermodynamic_gamma": measured.get("thermodynamic_gamma"),
-            "limitation": "Numerical allowances do not cover shape, boundary or finite-size corrections. Missing state error stays unresolved. Equal gamma distinguishes only total quantum dimension."}
+            "limitation": "Finite measured differences only; assess state refinement, region geometry and finite-size effects from the numerical evidence. Equal gamma distinguishes only total quantum dimension."}
 
 
 @verb({"quantity": {"type": "string", "enum": ["closed_surface_dimension", "tee_gamma", "modular_data"]},
        "observation": TEXT, "prediction": TEXT, "genus": {"type": "integer", "minimum": 0},
        "correspondence": MODULAR_CORRESPONDENCE,
-       "tolerance": {"type": "number", "exclusiveMinimum": 0}},
+       "tolerance": {"type": "number", "exclusiveMinimum": 0, 'description':
+           'Optional empirical modular-data comparison threshold: maximum absolute complex-entry '
+           'discrepancy, or chord distance for normalized twists. This does not change numerical '
+           'source checks, bound measurement error or establish the physical phase.'}},
       ("quantity", "observation", "prediction"))
 def compare_quantity(params, session):
     """Compare frozen spectra, TEE or extracted modular data with conditional predictions.

@@ -104,6 +104,99 @@ class NumericalPrecisionTest(unittest.TestCase):
             with self.assertRaises(dense.PhysicalCheckFailed):
                 assemble()
 
+    def test_absolute_construction_check_is_independent_of_solver_accuracy(self):
+        from scipy import sparse
+        for scale in (1., 1e9):
+            for convert in (np.asarray, sparse.csr_array):
+                good = convert(np.array([[scale, 2.+2e-11], [2., -scale]]))
+                check = dense.check_numeric_hermiticity(good, roundoff_allowance=0.)
+                self.assertAlmostEqual(check['construction_tolerance'], 1e-10)
+                self.assertGreater(check['hermiticity_frobenius_error'], 0.)
+                bad = convert(np.array([[scale, 2.+2e-9], [2., -scale]]))
+                with self.assertRaisesRegex(dense.NumericalQualityFailed, 'construction tolerance'):
+                    dense.check_numeric_hermiticity(bad, roundoff_allowance=1.)
+        model, matrix, conversion = dense.assemble(document(), max_dimension=16)
+        matrix[0, 1] += 2e-11
+        with patch.object(dense, 'assemble', return_value=(model, matrix, conversion)):
+            accepted = dense.solve(document(), max_dimension=16, tolerance=1e-8)
+            self.assertGreater(accepted.quality['coefficient_conversion_frobenius_error_estimate'], 1e-11)
+            with self.assertRaisesRegex(dense.NumericalQualityFailed, 'Complete-spectrum error'):
+                dense.solve(document(), max_dimension=16, tolerance=1e-14)
+
+    def test_realness_uses_absolute_entries_and_retains_operator_error(self):
+        from scipy import sparse
+        from autotqft.realization.numerical_precision import real_numeric_matrix, REALNESS_TOLERANCE
+        real = np.eye(3)
+        self.assertIs(real_numeric_matrix(real)[0], real)
+        physical = np.array([[0., 1e-15j], [-1e-15j, 0.]])
+        self.assertIs(real_numeric_matrix(physical, physical_imaginary=True)[0], physical)
+        for background in (1., 1e9):
+            for imaginary in (2e-14, 2e-9):
+                original = np.array([[background, 1.+1j*imaginary], [1.-1j*imaginary, -background]])
+                for matrix in (original, sparse.csr_array(original)):
+                    selected, error = real_numeric_matrix(matrix)
+                    selected = selected.toarray() if sparse.issparse(selected) else selected
+                    self.assertEqual(selected.dtype.kind, 'f' if imaginary < REALNESS_TOLERANCE else 'c')
+                    self.assertLessEqual(np.linalg.norm(original-selected, 2), error+1e-30)
+                    np.testing.assert_allclose(np.linalg.eigvalsh(selected), np.linalg.eigvalsh(original),
+                                               atol=error, rtol=1e-15)
+
+    def test_unresolved_symbolic_reality_uses_the_local_numeric_bound(self):
+        doc = document()
+        doc['instance']['shape'] = [1, 1]
+        doc['terms'].append({'id': 'residue', 'domain': 'cells',
+            'coefficient': {'rational': [1, 10**14]}, 'operators': [['Q', 'Y', 'a']]})
+        expected = mf.compile_operator(doc, memory_bytes=MEMORY) @ np.eye(4, dtype=np.complex128)
+        # Qualify the numerical fallback separately from the exact proof owner.
+        with patch.object(mf, '_real_sum', return_value=None):
+            action = mf.compile_hamiltonian(doc, memory_bytes=MEMORY)
+            products = mf.compile_local_products(doc, memory_bytes=MEMORY, hermitian=True, real_factors=True)
+        self.assertEqual(action.dtype, np.dtype('float64'))
+        self.assertEqual(products.dtype, np.dtype('float64'))
+        represented = np.zeros((4, 4), np.float64)
+        for c, factors in products.terms:
+            locals = dict(factors)
+            represented += c*np.kron(locals.get(0, np.eye(2)), locals.get(1, np.eye(2)))
+        np.testing.assert_allclose(action @ np.eye(4), represented, atol=1e-15)
+        self.assertLessEqual(np.linalg.norm(expected-represented, 2), products.conversion_error)
+        doc['terms'][-1]['coefficient'] = {'rational': [1, 10**8]}
+        with patch.object(mf, '_real_sum', return_value=None):
+            self.assertEqual(mf.compile_hamiltonian(doc, memory_bytes=MEMORY).dtype, np.dtype('complex128'))
+
+    def test_known_physical_imaginary_terms_survive_dense_sparse_matrix_free_and_mpo(self):
+        from copy import deepcopy
+        doc = document()
+        doc['instance']['shape'] = [1, 1]
+        doc['terms'].append({'id': 'residue', 'domain': 'cells',
+            'coefficient': {'rational': [1, 10**14]}, 'operators': [['Q', 'Y', 'a']]})
+        exact = mf.compile_operator(doc, memory_bytes=MEMORY)
+        expected = exact @ np.eye(4, dtype=np.complex128)
+        model, reference, error = dense.assemble(doc, max_dimension=4)
+        action = mf.compile_hamiltonian(doc, memory_bytes=MEMORY)
+        self.assertEqual(action.dtype, np.dtype('complex128'))
+        self.assertEqual(reference.dtype, np.dtype('complex128'))
+        for matrix, allowance in ((reference, error), (action @ np.eye(4), action.conversion_error)):
+            self.assertLessEqual(np.linalg.norm(expected-matrix, 2), allowance*1.01)
+            np.testing.assert_allclose(np.linalg.eigvalsh(matrix), np.linalg.eigvalsh(expected), atol=allowance, rtol=1e-15)
+        action.materialize()
+        np.testing.assert_allclose(action._sparse_matrix.toarray(), reference, atol=0.)
+        products = mf.compile_local_products(doc, memory_bytes=MEMORY, hermitian=True, real_factors=True)
+        self.assertEqual(products.dtype, np.dtype('complex128'))
+        self.assertGreater(products.conversion_error, 0.)
+        # Unrelated large real terms cannot erase a physically resolved Y field.
+        local = deepcopy(doc)
+        local['terms'][-1]['coefficient'] = {'rational': [1, 10**8]}
+        local['terms'][0]['coefficient'] = 10**9
+        self.assertEqual(mf.compile_hamiltonian(local, memory_bytes=MEMORY).dtype, np.dtype('complex128'))
+        # Check larger local-product input without enumerating a dense matrix.
+        doc['instance']['shape'] = [4, 2]
+        with patch.object(type(model), 'full_basis', side_effect=AssertionError('No dense dtype probe')):
+            large = mf.compile_hamiltonian(doc, memory_bytes=MEMORY)
+        self.assertEqual(large.dtype, np.dtype('complex128'))
+        vector = np.random.default_rng(6301).normal(size=large.shape[0])
+        vector /= np.linalg.norm(vector)
+        self.assertTrue(np.all(np.isfinite(large @ vector)))
+
     def test_low_precision_is_rejected_even_when_residuals_are_exactly_zero(self):
         h, e, v = np.diag([0., 0., 1., 2.]), np.array([0., 0., 1., 2.]), np.eye(4)
         for dtype in (np.float16, np.float32, np.complex64):

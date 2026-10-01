@@ -878,6 +878,34 @@ host-schema correction found during receiving. These are scripted integration
 controls; autonomous parameter-region research is the next P1 inquiry. The
 numerical owner's remaining strict-release obligations stay separate.
 
+The published resource
+changes are now [received locally with the existing numerical science](docs/reports/numerical-resource-receiving-2026-09-30.md).
+Native action/charge integration, affected consumers and three original research
+contexts pass receiving checks. A real retained bond-512 variance calculation
+completes in 230 s at 19.24 GB sampled RSS despite hours of prior admission wait;
+[issue #110](https://github.com/TanTsiChen/autoTQFT/issues/110) tracks that execution
+and research-decision gap. The original C job and a second agent-selected
+same-operation measurement subsequently complete at 21.45 and 21.51 GB sampled
+peaks. The [waiting-boundary correction](docs/reports/numerical-resource-wait-review-2026-09-30.md)
+qualifies cost correction, explicit deferral, collection and later state reuse.
+A generic-role agent control completes without a supplied target or preferred
+action, preserving the resource/science distinction. Its observed interface
+gaps are repaired: restored inspection exposes existing measured execution costs,
+and stops can retain their reason directly. Actual ED/native-MPS continuation,
+retired-producer and DSH controls pass. C gains no scheduling or dynamic
+reservation layer. Studies continue from existing checkpoints; this is not
+fresh common-head six-model release acceptance.
+
+The numerical [E2E and precision corrections](docs/reports/numerical-e2e-corrections-2026-10-01.md)
+now run on main `5ca520ce`. They separate source validity, MES optimization and
+finite physical diagnostics; stabilize ill-conditioned native purity caches;
+remove unsupported TEE continuity allowances; and preserve current operational
+authorization and research recovery across empty job intervals. Actual Hu MPS,
+small full-spectrum, larger matrix-free and real Worker/C controls qualify the
+corresponding boundaries. General-role decision controls and fresh six-case
+release acceptance remain separate obligations; this repair checkpoint does not
+claim a numerical scientific release.
+
 The earlier PR #41/#42 published baseline is `cc8cf0a6`.
 The [publication and E2E review](docs/reports/fullchain-publication-baseline-2026-09-16.md)
 distinguishes actual open construction research from the separate known-model

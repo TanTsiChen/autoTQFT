@@ -1802,7 +1802,7 @@ class MPSPublicControls(unittest.TestCase):
                         reason='Expose region dependence without assigning a topological constant.')
         value = json.loads(session.resources[ref['resource']])
         self.assertIsNone(value['result']['thermodynamic_gamma'])
-        self.assertTrue(all(r['state_error_allowance_nats'] is None for r in value['result']['families'][0]['points']))
+        self.assertTrue(all('state_error_allowance_nats' not in r for r in value['result']['families'][0]['points']))
         self.call('analyze', observations='Bond refinement changes the cut entropy; region contrasts retain raw subtractions.',
                   limitations='No global ground state or asymptotic constant is certified.', next_questions='Choose consequential further checks.')
         self.worker.checkpoint()
@@ -1846,7 +1846,7 @@ class MPSPublicControls(unittest.TestCase):
                 for fit in result['area_law']['fits']:
                     self.assertAlmostEqual(fit['slope_nats_per_length'], slope, places=11)
                     self.assertAlmostEqual(fit['constant_term_nats'], 0., places=11)
-                    self.assertIsNone(fit['constant_state_error_allowance_nats'])
+                    self.assertNotIn('constant_state_error_allowance_nats', fit)
                 self.assertIsNone(result['thermodynamic_gamma'])
                 self.assertTrue(all(p['state_sources'][0]['quality']['status'] == 'variational_state_returned'
                                     for p in result['families'][0]['points']))

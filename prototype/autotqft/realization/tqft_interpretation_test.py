@@ -128,12 +128,11 @@ class PointedInterpretationTest(unittest.TestCase):
             np.testing.assert_allclose(obs.matrix_from_record(vacuum['S']), s, atol=1e-14)
             np.testing.assert_allclose(obs.matrix_from_record(vacuum['relative_twist']), t, atol=1e-14)
         measured = {'status': 'computed', 'request': {'kind': 'tee'}, 'result': {
-            'status': 'computed', 'states': [{'state_index': 1, 'gamma_estimate_nats': math.log(2)+1e-8,
-                                             'state_error_allowance_nats': None}]}}
+            'status': 'computed', 'states': [{'state_index': 1, 'gamma_estimate_nats': math.log(2)+1e-8}]}}
         before = deepcopy(measured)
         compared = finite_quantity_comparison('tee_gamma', prediction, measured, {})
         self.assertEqual(compared['status'], 'compared')
-        self.assertIsNone(compared['states'][0]['within_stated_numerical_allowance'])
+        self.assertAlmostEqual(compared['states'][0]['difference_nats'], 1e-8, places=15)
         self.assertEqual(measured, before)
 
     def test_gauge_relabel_and_chiral_conjugation(self):
@@ -442,12 +441,11 @@ class SelfDualInterpretationTest(unittest.TestCase):
         self.assertEqual(spec,before)
         from autotqft.realization.comparison_program import finite_quantity_comparison
         measurement = {'status':'computed','request':{'kind':'tee'},'result':{
-            'status':'computed','states':[{'state_index':1,'gamma_estimate_nats':math.log(2),
-                                         'state_error_allowance_nats':None}]}}
+            'status':'computed','states':[{'state_index':1,'gamma_estimate_nats':math.log(2)}]}}
         compared = finite_quantity_comparison('tee_gamma', result, measurement, {})
         self.assertEqual(compared['status'],'compared')
         self.assertEqual(compared['states'][0]['difference_nats'],0.)
-        self.assertIsNone(compared['states'][0]['within_stated_numerical_allowance'])
+        self.assertNotIn('within_stated_numerical_allowance', compared['states'][0])
 
     def test_label_permutation_and_chiral_conjugation(self):
         original=ising_presentation()

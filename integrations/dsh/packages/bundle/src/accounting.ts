@@ -6,6 +6,7 @@
  */
 
 import type { Context } from '@deepseek-ai/cordis'
+import type { LlmFailure } from '@deepseek-ai/dsh-llm'
 import type {} from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-tools'
 import type {} from './worker.js'
@@ -27,6 +28,7 @@ export interface RunLedger {
   assistant_messages: number
   tool_calls: LedgerToolCall[]
   turn_end_kind: string | null
+  turn_end_failure?: LlmFailure | null
   event_count: number
 }
 
@@ -45,7 +47,10 @@ export async function apply(ctx: Context): Promise<void> {
     ledger.event_count += 1
     if (event.type === 'assistant/message') ledger.assistant_messages += 1
     if (event.type === 'tool/call') started.set(String(event.data.callId), Date.now())
-    if (event.type === 'turn/end') ledger.turn_end_kind = event.data.reason.kind
+    if (event.type === 'turn/end') {
+      ledger.turn_end_kind = event.data.reason.kind
+      ledger.turn_end_failure = event.data.reason.kind === 'error' ? event.data.reason.error : null
+    }
   })
   ctx.on('tools/result', (exec, result) => {
     const begin = started.get(String(exec.callId)) ?? Date.now()

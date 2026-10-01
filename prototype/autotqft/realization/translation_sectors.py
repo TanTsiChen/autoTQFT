@@ -371,6 +371,9 @@ def _matrix(operator, basis, plan, memory_bytes):
     if real:
         correction += checks['imaginary_frobenius_norm']
         matrix = matrix.real.astype(np.float64)
+    from autotqft.realization.numerical_precision import real_numeric_matrix
+    matrix, imaginary_error = real_numeric_matrix(matrix, physical_imaginary=not real)
+    correction += imaginary_error
     _emit(operator, 'translation_matrix_return', dimension=n, nnz=matrix.nnz, elapsed_seconds=time.monotonic()-started)
     return matrix.tocsr(), {**plan, 'nnz': matrix.nnz, 'transition_entries': transitions,
         'pairing_correction_frobenius': correction, 'raw_numeric_checks': checks,

@@ -16,6 +16,7 @@ import z from '@deepseek-ai/schemastery'
 import type { SubprocessHandle } from '@deepseek-ai/dsh-subprocess'
 import type {} from '@deepseek-ai/dsh-subprocess'
 import type { WorkerErrorData, WorkerHello, WorkerProgram } from './protocol.js'
+import { parseExactJson } from './exact-json.js'
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
@@ -244,7 +245,7 @@ export default class AutotqftWorker extends Service {
     if (line.trim() === '') return
     let frame: { id?: unknown; result?: unknown; error?: { code?: unknown; message?: unknown; data?: unknown } }
     try {
-      frame = JSON.parse(line) as typeof frame
+      frame = parseExactJson(line) as typeof frame
     } catch {
       return
     }

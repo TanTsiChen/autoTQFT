@@ -270,23 +270,40 @@ def serve(stdin=sys.stdin, stdout=sys.stdout):
                     os.environ.get("AUTOTQFT_OPERATOR_BRIEFS"),
                     os.environ.get("AUTOTQFT_OPERATOR_POLICIES"),
                     os.environ.get("AUTOTQFT_LATTICE_CONTEXT"))
+    integer_error = False
+
+    def parse_integer(token):
+        nonlocal integer_error
+        try:
+            return int(token)
+        except ValueError:
+            # Finish reading the envelope so a runtime conversion limit can
+            # receive its original request id. Never dispatch the placeholder.
+            integer_error = True
+            return None
+
     for line in _frames(stdin):
         line = line.strip()
         if not line:
             continue
+        integer_error = False
         try:
-            frame = json.loads(line)
+            frame = json.loads(line, parse_int=parse_integer)
             request_id = frame.get("id")
             method = frame["method"]
             params = frame.get("params") or {}
         except (KeyError, TypeError, ValueError, AttributeError):
             continue
-        if method == "shutdown":
+        if method == "shutdown" and not integer_error:
             worker.checkpoint()
             worker.close()
             _emit(stdout, {"jsonrpc": "2.0", "id": request_id, "result": {"ok": True}})
             return 0
         try:
+            if integer_error:
+                raise WorkerRefused(
+                    "unsupported", "JSON integer exceeds the configured Python conversion limit "
+                    "(%s digits); no method was dispatched." % sys.get_int_max_str_digits())
             result = worker.dispatch(method, params)
             reply = {"jsonrpc": "2.0", "id": request_id, "result": result}
         except Exception as exc:

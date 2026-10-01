@@ -50,6 +50,8 @@ class AutotqftMockAdapter extends LlmAdapter {
     const record = /theory-candidate-sha256:[0-9a-f]{64}/.exec(text)
     const needsValidation = process.env.AUTOTQFT_MOCK_VALIDATE === '1' && record !== null && !/"outcome": ?"(verifier_positive_identity_terminal|unresolved|verifier_rejection|unsupported)"/.test(text)
     if (process.env.AUTOTQFT_PROGRAM === 'method-development') {
+      if (process.env.AUTOTQFT_MOCK_EXACT_TRANSPORT && !options.system?.includes('autoTQFT transport:'))
+        throw new Error('Exact input guidance missing from the actual model prompt')
       if (results.length === 0) yield* callBlocks([toolCall('method-description', 'autotqft_method_development_describe', {})], 0)
       else if (results.length === 1 && process.env.AUTOTQFT_MOCK_METHOD_REUSE) {
         yield* callBlocks([toolCall('method-reuse', 'autotqft_method_development_apply_method',
@@ -64,8 +66,27 @@ class AutotqftMockAdapter extends LlmAdapter {
             input_domain: { description: 'An empty test input', parameter_schema: { type: 'object' } },
             output_profile: 'untrusted-research-report', intended_benefit: 'Exercise method reporting without certification',
           },
-          python_source: 'def construct(parameters):\n    return {"untrusted": True}\n',
+          python_source: process.env.AUTOTQFT_MOCK_EXACT_TRANSPORT
+            ? 'def construct(parameters):\n    return {"received": parameters["n"], "constant": 59604644775390625}\n'
+            : 'def construct(parameters):\n    return {"untrusted": True}\n',
           rationale: 'A disclosed interface control, not a research result.',
+        })], 0)
+      }
+      else if (results.length === 2 && process.env.AUTOTQFT_MOCK_EXACT_TRANSPORT && !process.env.AUTOTQFT_MOCK_METHOD_REUSE) {
+        const exact = process.env.AUTOTQFT_MOCK_EXACT_TRANSPORT === 'bare'
+          ? { id: ToolCallId('exact-run'), name: 'autotqft_method_development_run_method',
+            text: '{"name":"scripted-research","version":1,"slots":2,"parameters":[{"n":9007199254740993},{"n":59604644775390625}]}' }
+          : toolCall('exact-run', 'autotqft_method_development_run_method', { name: 'scripted-research', version: 1, slots: 2,
+            parameters: [{ n: { $integer: process.env.AUTOTQFT_MOCK_EXACT_TRANSPORT === 'runtime-limit'
+              ? '1'.repeat(641) : '9007199254740993' } }, { n: { $integer: '59604644775390625' } }] })
+        yield* callBlocks([exact], 0)
+      }
+      else if (process.env.AUTOTQFT_MOCK_EXACT_TRANSPORT === 'encoded'
+        && results.length === (process.env.AUTOTQFT_MOCK_METHOD_REUSE ? 2 : 3)) {
+        const reuse = process.env.AUTOTQFT_MOCK_METHOD_REUSE ? JSON.parse(process.env.AUTOTQFT_MOCK_METHOD_REUSE) : null
+        yield* callBlocks([toolCall('exact-feedback', 'autotqft_method_development_feedback', {
+          name: 'scripted-research', version: 1, report_reference: 'v0001/0001',
+          ...(reuse ? { method_root: reuse.method_root } : {}),
         })], 0)
       }
       else if (needsValidation) yield* callBlocks([toolCall('method-validate', 'autotqft_method_development_validate', { candidate_record_id: record[0] })], 0)

@@ -3,7 +3,8 @@
  * launcher's install spec, and the run surface's manifest defaults name the
  * one pinned dsh version recorded in the project skill's pin.json.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -34,11 +35,11 @@ describe('dsh version pin', () => {
     expect(surface).toContain(`dshVersion: z.string().default('${pinned}')`)
   })
 
-  it('the machine-local dsh CLI, when named, is the pinned version', () => {
+  it.each(['configured', 'resolved'])('the named dsh CLI is the pinned version (%s path)', spelling => {
     const bin = process.env.AUTOTQFT_DSH_BIN
     if (bin === undefined || bin === '') return
-    const pkg = resolve(bin, '..', '..', '@deepseek-ai', 'dsh', 'package.json')
-    if (!existsSync(pkg)) return
+    const executable = spelling === 'resolved' ? realpathSync(bin) : bin
+    const pkg = createRequire(realpathSync(executable)).resolve('@deepseek-ai/dsh/package.json')
     expect((JSON.parse(readFileSync(pkg, 'utf8')) as { version: string }).version).toBe(pinned)
   })
 })

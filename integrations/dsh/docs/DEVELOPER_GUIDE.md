@@ -23,6 +23,7 @@ integrations/dsh/
     cordis.patch.yml              bundle patch: persona, disabled base rows, inserted autotqft rows
     src/protocol.ts               shared vocabulary (authority literal, verb roles, tool naming)
     src/worker.ts                 ctx.autotqftWorker: Python worker bridge (spawn, JSON-RPC, log, lifetime)
+    src/exact-json.ts             integer-preserving reads and model-input leaf decoding at this boundary
     src/tools.ts                  one defineTool per served verb + autotqft_list_programs
     src/policy.ts                 restrict/guard/pre-execute firewall, budget, canary
     src/accounting.ts             session and tool-result ledger
@@ -108,6 +109,51 @@ with a model entry advertising `reasoningEfforts {low, medium, high}`),
 and on the browser surface `agent-presets.default`.
 
 ## 3. The worker protocol
+
+The DSH dependency stays unmodified: no fork, package patch or global JSON
+monkey patch. Its ordinary JavaScript numeric path is not an arbitrary-precision
+integer transport. Our boundary handles exact scientific payloads as follows:
+
+- Model-facing `parameters` remain arrays of objects. Inside an object payload,
+  encode an exact integer beyond the JS safe range as
+  `{"$integer":"9007199254740993"}`. The tools plugin decodes that leaf immediately
+  before the existing worker RPC; Python receives an ordinary JSON integer.
+  Typed numeric controls such as `slots`, `version` and `seconds` keep their
+  existing schemas and use ordinary small numbers. Program schemas, mathematical
+  inputs, native Python APIs and completed data formats do not change.
+- Only singleton `$integer` and `$literal` objects are reserved in model tool
+  input. `{"$literal":{"$integer":"a literal property"}}` passes the inner object
+  literally; its child values still use the same recursive encoding. Strings,
+  arrays and ordinary objects otherwise retain their meanings. Malformed markers
+  and bare numbers that arrive outside the safe integer range are refused before
+  worker dispatch. This does not implement arbitrary-precision floating-point
+  arithmetic; use existing generated calculations or file inputs for data that
+  cannot be expressed through the ordinary numeric controls.
+- The Python wire protocol remains structured JSON-RPC. Its JS reader preserves
+  unsafe integer tokens with native raw-JSON values, used only inside our bridge
+  and run assembly. The tools plugin renders exact JSON text **before** handing
+  content blocks to DSH's snapshot layer. No raw-number object enters that layer.
+  Original scientific files remain the authority; result text is a faithful view,
+  not another proof. PDF image handling remains limited to its source-reader tools.
+- Model-visible instructions explain the leaf encoding. Results contain ordinary
+  exact JSON text; a model copying a large integer into another tool call must
+  encode it. Existing `input_files` and retained-result/report references are
+  preferable for large tables and avoid transcription. History stores the encoded
+  calls and exact result text, so provider history reconstruction does not parse
+  mathematical integers as JS numbers. Run assembly uses the same exact reader
+  for both the live worker ledger and its on-disk fallback.
+- Python's configured integer-conversion limit remains an execution capability.
+  When decoding a request exceeds it, the worker retains the request id and
+  returns a recorded `unsupported` refusal before any program dispatch. Later
+  requests remain usable; no partial parameters, experiment or scientific
+  rejection are produced. The boundary uses the selected runtime's conversion,
+  rather than imposing a separate fixed digit limit in JavaScript.
+
+Qualification covers the installed provider's stream finalization and both
+history routes, the real DSH snapshot, and a real worker's `run_method` /
+`apply_method` / `feedback` path. A 1-deterministic/3-model allocation must still
+admit and charge two structured model inputs correctly. Refusing an unsafe bare
+input must create neither an experiment nor a scientific conclusion.
 
 `ctx.autotqftWorker` spawns one Python process per dsh process:
 

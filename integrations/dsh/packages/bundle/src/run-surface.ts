@@ -28,6 +28,7 @@ import type {} from './policy.js'
 import type {} from './accounting.js'
 import type {} from './run-startup.js'
 import { WorkerError } from './worker.js'
+import { parseExactJson } from './exact-json.js'
 import { restoreSessionImages } from './session-images.js'
 
 export const name = 'autotqft-run-surface'
@@ -416,7 +417,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       const onDisk = join(root, 'worker', 'ledger.json')
       if (existsSync(onDisk)) {
         try {
-          workerLedger = JSON.parse(readFileSync(onDisk, 'utf8')) as WorkerLedger
+          workerLedger = parseExactJson(readFileSync(onDisk, 'utf8')) as WorkerLedger
           ledgerSource = 'disk'
         } catch {
           ledgerSource = 'none'

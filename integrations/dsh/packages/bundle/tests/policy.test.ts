@@ -11,6 +11,7 @@ import * as tools from '../src/tools.js'
 import * as policy from '../src/policy.js'
 import { CANARY_TOOL, proposalMethod, readAllocation } from '../src/policy.js'
 import { fakeWorker, PROGRAM } from './fake-worker.js'
+import { parseExactJson } from '../src/exact-json.js'
 
 function allocationFile(runRoot: string, program: string, deterministic: number, model: number): string {
   const path = join(runRoot, 'allocation.json')
@@ -37,6 +38,24 @@ async function compose(mode: 'deny' | 'ask' = 'deny', budget: { slots?: number |
 const text = (r: { content: Array<{ type: string; text?: string }> }) => r.content.map(b => (b.type === 'text' ? b.text ?? '' : '')).join('')
 
 describe('autotqft policy and tools', () => {
+  it('renders exact worker data before the real DSH snapshot and does not interpret ordinary fields as image grants', async () => {
+    const runRoot = mkdtempSync(join(tmpdir(), 'autotqft-exact-tool-'))
+    const ctx = new Context()
+    const original = '{"nested":{"coeffs":[59604644775390625]},"pdf_attachment":{"not":"an attachment"}}'
+    const { service } = fakeWorker(runRoot)
+    service.call = async () => parseExactJson(original)
+    try {
+      ctx.provide('autotqftWorker', service)
+      await ctx.plugin(SystemPrompt)
+      await ctx.plugin(ToolRuntime, {})
+      await ctx.plugin(tools)
+      const result = await ctx.tools.execute({ callId: brandString<ToolCallId>('exact-result'),
+        name: 'autotqft_finite_symmetry_describe', arguments: {}, signal: new AbortController().signal })
+      expect(result.isError).not.toBe(true)
+      expect(result.content).toEqual([{ type: 'text', text: original }])
+    } finally { rmSync(runRoot, { recursive: true, force: true }) }
+  })
+
   it('shows worker range and nested collection limits in the model-facing schema', async () => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-tool-limits-'))
     const ctx = new Context()

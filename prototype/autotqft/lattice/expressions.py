@@ -38,7 +38,8 @@ def key(value):
     return value
 
 
-def load(path):
+def loads(text):
+    """Decode exact decimal expressions, including an already bound payload."""
     def pairs(items):
         result = {}
         for name, value in items:
@@ -49,8 +50,12 @@ def load(path):
     def nonfinite(value):
         raise DefinitionError(f"nonfinite JSON number: {value}")
 
-    return json.loads(Path(path).read_text(), parse_float=Decimal,
+    return json.loads(text, parse_float=Decimal,
                       parse_constant=nonfinite, object_pairs_hook=pairs)
+
+
+def load(path):
+    return loads(Path(path).read_text())
 
 
 def scalar(value):

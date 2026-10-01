@@ -513,6 +513,16 @@ The following order is a development allocation, not a research recipe for the
 lattice proposer. The active tasks remain
 `T-FULLCHAIN-MICROSCOPIC-TRANSFER` and `T-FULLCHAIN-F-2D-EVIDENCE`.
 
+The [joint P1-R implementation map](design/fullchain-p1r-replacement-plan.md)
+now combines the theory/numerical handoffs with actual full-chain call traces.
+Finish independent review/publication of the F-R2 input join and bounded
+F-R3/F-R4 reader changes, then continue consequential construction/parameter
+research. Numerical #136 scientific acceptance and the unresolved joint
+structural/scale decision proceed in their own scopes. Neither is a reason
+to repeat completed theory delivery or block useful independent lattice work.
+F-R6 qualifies the selected combined candidate; a local consumer pass is not
+whole-P1-R or numerical release acceptance.
+
 The [hypothesis-selection allocation](reports/lattice-hypothesis-selection-2026-09-16.md)
 completes P1-1 -> P1-3 -> P1-2 and its P1-4 review through an actual selected
 candidate, blind numerical study, comparison and consequential research/check/

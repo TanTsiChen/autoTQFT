@@ -68,6 +68,14 @@ scientific archives remain with their current owners.
 
 ## Receiving boundary
 
+The automatic-input implementation is committed at `b3cd8dc5`. After the
+separate [operation-local reader changes](fullchain-p1r-trace-2026-10-01.md),
+the same 62 controls pass again without skips (85.6 s), and the complete
+original-data automatic/ED/comparison/feedback probe passes again (43.9 s),
+preserving all 110 original files. These elapsed times are observations on
+a shared development host, not isolated performance comparisons. There are
+62 distinct tests in this selection, not 124 from counting both executions.
+
 This closes the automatic-input and actual-consumer gap at the tested scope.
 Independent receiver review, publication, broader physical profiles, numerical
 release qualification and the joint P1-R structural/scale decision remain
@@ -75,3 +83,18 @@ separate. No whole-repository saving is attributed to this capability join.
 Theory co-review is needed for a later change to mathematical meaning, not
 another implementation of the already qualified producer. Numerical co-review
 should use these actual comparison premises and retain target blindness.
+
+## Publication receiving after theory co-review
+
+Theory independently co-reviews the unchanged `b3cd8dc5` automatic input at
+`27d08f1a`; that scope explicitly excludes `02498093`. The separate receiving
+batches `d92ad046` and `67ec684e` preserve scientific records, source attribution
+and shared guidance without importing numerical implementation or sender task
+state. Join `fb876c48` retains the original F-R2 implementation commit; its
+public original-A2 CLI control passes in 20.03 seconds. This does not supersede
+the original matrix/ED/role evidence above or claim a live-model study.
+
+The following reader batch retains `02498093` and its complete-call trace.
+The actual publication heads receive their own normal push gates and affected
+consumer checks; the PRs record those heads/results. Independent PR review and
+merge remain separate from sender qualification and this bounded receiving.

@@ -89,6 +89,14 @@ of the original rank-15 campaign. Final candidate qualification, independent F-R
 and the [joint P1-R outcome](#repository-contraction-and-scientific-evidence)
 remain open; passing controls alone do not close them.
 
+The [F-R3/F-R4 trace](docs/reports/fullchain-p1r-trace-2026-10-01.md) qualifies
+operation-local reuse of checked manifest, model and feedback-input bytes;
+217 affected tests pass. Scientific response, checkpoint, transport and C-job
+lifetimes remain separate. The [joint owner map](docs/design/fullchain-p1r-replacement-plan.md)
+receives the numerical discussion and theory responsibility clarification;
+it does not establish sufficient contraction for the unchanged whole-repository
+constraints. Further numerical E2E findings remain with their separate owner.
+
 ### Numerical capability and qualification
 
 Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic

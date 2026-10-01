@@ -520,7 +520,7 @@ def _double_complete_controls():
             else:
                 raise AssertionError("wrong Hom dimension was accepted")
     for labels in (True, "ABC", [], ["B", "A"], ["A", "AB"], ["A", "C"], ["A", "B", "B"]):
-        with patch.object(FR.REP, "_reynolds_basis", side_effect=AssertionError("invalid selection reached a basis solve")):
+        with patch.object(FR.REP.TENSOR, "reynolds_basis", side_effect=AssertionError("invalid selection reached a basis solve")):
             try:
                 FR.REP.quantum_double(labels)
             except ValueError:
@@ -640,11 +640,11 @@ def _graded_double_controls():
             pass
         else:
             raise AssertionError("incomplete discarded multiplicity channel accepted")
-    reynolds = FR.REP._reynolds_basis
+    reynolds = FR.REP.TENSOR.reynolds_basis
     def duplicate(*args,**kwargs):
         basis = reynolds(*args,**kwargs)
         return [basis[0]]*len(basis) if len(basis) > 1 else basis
-    with patch.object(FR.REP,"_reynolds_basis",duplicate):
+    with patch.object(FR.REP.TENSOR,"reynolds_basis",duplicate):
         try:
             FR.REP.quantum_double(labels,group="A4")
         except AssertionError:

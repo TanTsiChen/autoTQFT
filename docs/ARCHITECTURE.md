@@ -148,12 +148,14 @@ outcome counts and candidate membership stay complete, while experiment,
 comparison and index views report page totals/positions. Only selected failures
 or reports are opened. The host's full final-accounting ledger is not paginated.
 
-`completion.tensor_basis` owns exact tensor-tree recoupling, full basis changes
-and sparse Kronecker coordinates for the finite-dimensional representation
+`completion.tensor_basis` owns exact Reynolds intertwiner construction,
+tensor-tree recoupling, full basis changes and sparse Kronecker coordinates for
+the finite-dimensional representation
 constructors. The existing confined Python helper freezes that same pure
 module's source at method definition and loads it only when requested. This
 shares mathematics, not runtime repository access or verifier authority.
-Constructor-specific module/cyclicity premises, exact-literal encoding and
+Constructor-specific module laws, complete Hom dimensions, grading and
+reconstructed-map checks, exact-literal encoding and
 complete-spec assembly stay with their caller. The independent exact verifier
 does not use this candidate-generation kernel. This selected vector-space
 realization is not arbitrary-N completion or a method for every nonintegral
@@ -167,6 +169,12 @@ their evidence-format literal keys; it is not embedded in research methods.
 This keeps one exact codec and separates kernel selection from algebra,
 without adding a method execution or verification path. Recorded method reuse
 keeps its selected helper instead of reading today's kernel.
+
+The existing Julia process owner also owns confined package loading. Its
+disposable read-only depot view reuses installed code and selected compatible
+package caches without a second runner, copied environment or cache writer.
+Missing caches compile in-process under the same confinement; no scientific
+result, verifier state or historical outcome is reused by that mechanism.
 
 Retained method inputs keep recorded mathematics distinct from proof authority.
 `evidence.finite_symmetry.construction_splitting_basis` projects existing
@@ -366,6 +374,10 @@ The constructor emits only unverified complete data; no generation receipt,
 dedicated archive or second identity terminal mediates this chain. Original
 archives still supply their unchanged `verification` child to current readers;
 their retired outer protocol is recoverable at its producing revision.
+The native Corollary-5 control retains independently decoded source-automorphism
+witnesses and canonical orbits. It emits no separate hashed pair verdict or
+replay envelope; original-proof binding and selected partitions have the one
+Python owner above. Source equations and actual retained proof formats remain.
 Global identity, selected partitions, distinct yield and novelty stay separate.
 
 ### Structured construction and composition
@@ -1117,13 +1129,16 @@ lifetime.
 
 `search.programs.method_development.verbs` owns experimental versions,
 statements, inputs, attempts and feedback in the existing worker ledger.
-`run_method`/`apply_method` select authorized retained inputs or same-run
+`run_method`/`apply_method` select authorized retained inputs or current/prior
 research reports, execute through the existing confined backend, and admit
 complete output through `search.presented`. The only category execution
 profiles are complete N/F and complete N/F/R, each accepting scalar or
 multiplicity indexing. A report produces no category or verdict.
 
-The retained-input owner yields one fully checked root at a time. Inventory
+`search.programs.retained` owns the shared `list_retained` verb, served directly
+by method-development, stacking and gauging. Standalone method research can
+discover its permitted parent IDs without borrowing another program's tools.
+The same owner yields one fully checked root at a time. Inventory
 consumers project metadata before collecting it; selected construction/method
 consumers retain their actual inputs. Default scalar pair allocation keeps only
 the parent prefix needed for the requested slots, without skipping root checks
@@ -1135,8 +1150,15 @@ a method cannot enlarge it or mutate trusted source, completed DBs, credentials
 or other sessions. Absent a grant, the existing Python-only defaults remain
 60 seconds /2 GiB /1 MiB. These are configurable execution defaults, not a
 mathematical high-rank limit or the development machine budget.
-Julia receives the selected project/package trees and exact codec inputs,
-not arbitrary host-source access. Backend failure never authorizes unconfined
+Julia receives the selected project/package trees and a recorded helper bundle,
+not arbitrary host-source access. The bundle reuses existing exact codecs,
+coefficient fields and finite-abelian near-group construction mathematics.
+The source reader and constructor depend on these mathematical owners, not on
+`Verify`; complete source-to-N/F binding belongs to the verifier. In-memory
+matrix assembly and file output share `SpecIO.matrix_spec`. Generated methods
+still return complete data for ordinary verification; source checks are not
+category verdicts. Reuse reads the original method's actual helpers, including
+older codec-only bundles, without requiring today's source. Backend failure never authorizes unconfined
 execution. The [case-study policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 owns precise grants and experimental-versus-trusted adoption.
 

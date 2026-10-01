@@ -44,68 +44,6 @@ def _eye(n, field):
     return DM.eye(n, field)
 
 
-def _reynolds_basis(target, source, inverses, dimension, *, projections, inner=None, seeds=None,
-                    inverse_actions=None):
-    """Ordered exact Hom basis; callers prove its dimension and full group action.
-
-    Local reduction: T intertwines, so l*A(g)*T = l*T*B(g). If the rows
-    l*A(g) span the target dual, l*T determines T. Dually, if B(g)*v spans
-    the source, T*v determines T. Check that premise by exact RREF, select
-    seeds using only that row/column, then reconstruct every matrix entry.
-    Noncyclic evaluation falls back to the full Reynolds images. No assumption
-    of irreducibility, unitarity or an algebraically closed field is used here.
-    """
-    field, (rows, _) = target[0].domain, target[0].shape
-    columns, order = source[0].shape[0], len(inverses)
-    zero, one = field.zero, field.one
-    actions = target if projections else source
-    size = rows if projections else columns
-    orbit = [m.extract([0], list(range(size))).transpose() if projections else
-             m.extract(list(range(size)), [0]) for m in actions]
-    frame = DM.hstack(*orbit)
-    _, pivots = frame.rref()
-    cyclic = len(pivots) == size
-    if cyclic:
-        inverse_frame = frame.extract(list(range(size)), list(pivots)).inv()
-    positions = ([(0, j) for j in range(columns)] if projections else
-                 [(i, 0) for i in range(rows)]) if cyclic else list(product(range(rows), range(columns)))
-    inverse_target = [target[i] for i in inverses] if inverse_actions is None else inverse_actions
-    left, right = [m.to_list() for m in inverse_target], [m.to_list() for m in source]
-    basis, evaluations = [], []
-    for i,j in (product(range(rows), range(columns)) if seeds is None else seeds):
-        values = [sum((a[u][i]*b[j][v] for a,b in zip(left,right)),zero)/field(order)
-                  for u,v in positions]
-        if not any(values):
-            continue
-        evaluation = _dm([[v] for v in values],field)
-        if evaluations and DM.hstack(*evaluations,evaluation).rank() == len(evaluations):
-            continue
-        if not cyclic:
-            t = _dm([values[u*columns:(u+1)*columns] for u in range(rows)],field)
-        elif projections:
-            t = inverse_frame.transpose()*DM.vstack(*(evaluation.transpose()*source[g] for g in pivots))
-        else:
-            t = DM.hstack(*(target[g]*evaluation for g in pivots))*inverse_frame
-        if inner is not None:
-            for previous in basis:
-                t -= previous*inner(t,previous)
-            norm = inner(t,t)
-            assert field.to_sympy(norm).is_positive is True
-            root = field.from_sympy(S.sqrt(field.to_sympy(norm)))
-            assert root*root == norm
-            t = t*(one/root)
-            assert inner(t,t) == one and all(inner(t,bm) == zero for bm in basis)
-        else:
-            pivot = next(v for row in t.to_list() for v in row if v != zero)
-            t = t*(one/pivot)
-        basis.append(t)
-        evaluations.append(evaluation)
-        if len(basis) == dimension:
-            break
-    assert len(basis) == dimension
-    return basis
-
-
 def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe,
               *, projections=False, associator=None, cyclic_evaluation=False):
     encoded = {}
@@ -555,7 +493,7 @@ def _double_intertwiners(source, observe, twist=None, simple_labels=None):
             dc = dimensions[c]
             # Averaging on grading-preserving Hom is an invariant projector.
             # Its exact character trace gives the COMPLETE Hom denominator.
-            basis = _reynolds_basis(list(tensor_maps.values()), images[c], inverses, fusion[a,b,c],
+            basis = TENSOR.reynolds_basis(list(tensor_maps.values()), images[c], inverses, fusion[a,b,c],
                 projections=False, inverse_actions=inverse_actions,
                 seeds=((i,j) for i,j in product(range(da*db),range(dc))
                                           if grades[i] == modules[c]["grades"][j]))
@@ -952,7 +890,7 @@ def _a4_quotient_lineage(parent_source, output_source, section, observe, *, twis
             assert len(matches) == 1
             b, = matches
             target = original[b]
-            witness, = _reynolds_basis(list(target["actions"].values()),list(m["actions"].values()),
+            witness, = TENSOR.reynolds_basis(list(target["actions"].values()),list(m["actions"].values()),
                 [H.index(_inverse(h)) for h in H],1,projections=False,
                 inverse_actions=[target["actions"][h].inv() for h in H],
                 seeds=((i,j) for i,g in enumerate(target["grades"]) for j,h in enumerate(m["grades"]) if g == h))
@@ -1002,7 +940,7 @@ def _a4_quotient_lineage(parent_source, output_source, section, observe, *, twis
         assert len(matches) == 1
         b, = matches
         target = relative[b]
-        witness, = _reynolds_basis(list(target["actions"].values()),list(twisted["actions"].values()),
+        witness, = TENSOR.reynolds_basis(list(target["actions"].values()),list(twisted["actions"].values()),
             inverses,1,projections=False,seeds=((i,j) for i,g in enumerate(target["grades"])
                                               for j,h in enumerate(twisted["grades"]) if g == h),
             inverse_actions=None if twist is None else [target["actions"][h].inv() for h in H])
@@ -1211,7 +1149,7 @@ def _group_intertwiners(labels, dimensions, images, inverses, field, observe, *,
                 assert c == (b if a == labels[0] else a) and da*db == dc and n == 1
                 maps[a,b,c] = [_eye(dc,field)]
                 continue
-            basis = _reynolds_basis(images[c],tensor_maps,inverses,n,
+            basis = TENSOR.reynolds_basis(images[c],tensor_maps,inverses,n,
                                     projections=True,inner=inner if normalize else None)
             assert all(t*gab == gc*t for t in basis for gab,gc in zip(tensor_maps,images[c]))
             maps[a,b,c] = basis

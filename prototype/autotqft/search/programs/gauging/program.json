@@ -10,7 +10,7 @@
  "description": "Program 4, scoped quotient-induced gauging: a complete original-gauge D(A4) parent (untwisted or the selected cyclic power-one twist) and transposition section in S4 determine a split C2 tensor action. Exact projective H-equivariant E-graded modules, checked tensorator/crossed phases and original-parent transport give the relative-center/equivariantization lineage; the common constructor and verifier handle complete rank-21/multiplicity-two N/F/R. Other parents, gauges, actions, cocycles and general gauging are unsupported; no physical symmetry or novelty is inferred.",
  "verbs": [
   {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.gauging", "function": "describe", "output_schema": {"type": "object"}},
-  {"name": "list_retained", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.stacking.verbs", "function": "list_retained", "output_schema": {"type": "object"}},
+  {"name": "list_retained", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.retained", "function": "list_retained", "output_schema": {"type": "object"}},
   {"name": "propose", "role": "propose", "firewall_class": "source_blind", "module": "autotqft.search.programs.gauging", "function": "propose", "output_schema": {"type": "object"}},
   {"name": "validate", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.validate", "function": "validate_candidate", "output_schema": {"type": "object"}}
  ],

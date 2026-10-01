@@ -4,8 +4,9 @@ Sources: the colon-separated directories in ``AUTOTQFT_RETAINED_ROOTS`` (each
 holding retained roots as immediate subdirectories) and the current run
 root's ``validations`` and ``verification``. Complete proof-only N/F and
 N/F/R inputs have receipt IDs and no asserted category identity. Exposes
-only recorded scientific scope, never external status or novelty. Our canon is not an
-external record, so this knowledge is source-blind-safe.
+only recorded scientific scope, never external status or novelty. Retention
+does not establish source-blindness: an allowed root can contain literature
+inputs. The launch owner selects roots under the study's information boundary.
 """
 
 from __future__ import annotations
@@ -14,8 +15,11 @@ import json
 import os
 from pathlib import Path
 
+from autotqft.backends.algebraic_products import ExactProductRequiresNative
 from autotqft.evidence import finite_symmetry as BRIDGE
 from autotqft.evidence import files as FILES
+from autotqft.identity import spine as FUSION
+from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.verification import closed_object as CLOSED
 
 def _roots(worker):
@@ -139,3 +143,43 @@ def order_key(row):
 
 def public_view(row):
     return {k: row[k] for k in ("result_id", "constructor_route", "parameter_schema", "rank", "identity_id", "identity_domain", "rational_only", "reopened_by_evidence_owner", "categorical_profile", "indexing", "complete_proof_only") if k in row}
+
+
+@parameters({"type": "object", "properties": {
+    "include_structure": {"type": "boolean", "description": "Include labels, unit, full N, invertible group, adjoint/universal grading, stored self-braiding, transparency and centralizers; not full F/R or a physical symmetry certificate. Scalar products may use the configured exact backend. Matrix diagnostics outside the selected local exact fields have braiding_transparency.status=not_computed; the retained category and other structure remain available."}}})
+def list_retained(params, worker, program):
+    """List allowed complete roots and optional structure; access does not establish source-blindness."""
+    del program
+    include_structure = params.get("include_structure", False)
+    if type(include_structure) is not bool:
+        from autotqft.dshworker import WorkerRefused
+        raise WorkerRefused("invalid_request", "include_structure must be boolean")
+    unavailable = []
+    rows = retained_roots(worker, unavailable=unavailable)
+    output = []
+    for row in rows:
+        view = public_view(row)
+        if include_structure:
+            spec = row["spec"]
+            braided = row.get("categorical_profile", "braided-fusion-category-validity@v1") == "braided-fusion-category-validity@v1"
+            view["structure"] = {
+                "labels": spec["labels"], "unit": spec["unit"], "N": spec["N"],
+                "zero_N_implicit": True,
+                "invertible_fusion_group": FUSION.invertible_fusion_group(spec),
+                "fusion_grading": FUSION.fusion_grading(spec),
+                "scope": "exact fusion structure in the retained basis; no inferred braiding or physical symmetry action",
+            }
+            if braided:
+                view["structure"]["stored_self_braiding"] = {
+                    key: value for key, value in spec["R"].items()
+                    if key.split("|")[0] == key.split("|")[1]}
+                try:
+                    view["structure"]["braiding_transparency"] = FUSION.braiding_transparency(spec)
+                except ExactProductRequiresNative as exc:
+                    view["structure"]["braiding_transparency"] = {"status": "not_computed", "reason": str(exc)}
+                view["structure"]["unit_braiding_implicit_one" if spec["indexing"] == "scalar@v1"
+                                  else "unit_braiding_implicit_identity"] = True
+        output.append(view)
+    output.sort(key=order_key)
+    return {"authority": AUTHORITY, "retained": output, "unavailable_inputs": unavailable,
+            "scope": "Observed completed-root markers only; unreadable inputs are not absent categories or negative verdicts."}

@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-from autotqft.identity import spine as FUSION
-
 import os
 import resource
 import time
 from itertools import combinations_with_replacement, islice
 
-from autotqft.backends.algebraic_products import ExactProductRequiresNative
 from autotqft.evidence import exact_json as CI
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import deligne as CONSTRUCTOR
@@ -60,45 +57,6 @@ def describe(params, worker, program):
             "product_subcategory_selection": "Use product_subcategories with left_id, right_id and explicit simple_pairs. Unit, dual and every positive tensor summand must stay inside the selection. Construct and verify the child's complete N/F or N/F/R directly; do not first validate a larger ambient product or infer its validity from the child. Every product materializes once during propose and uses the existing complete-data proposal/proof boundary; proposal_cost records local construction and artifact cost, separate from validation and model cost.",
             "subcategory_selection": "list_subcategories(parent_id) visits embedded full fusion subcategories on demand in lectic parent-basis order, with ambient centralizers and internal transparent centers when computable. Follow next_ordinal; total_subcategory_count is null until exhaustion, and complete_list only means this response contains the entire list. Ordinals are view positions, not category identities. Unsupported optional arithmetic preserves the selected fusion rows and marks braiding_transparency.status=not_computed; omitted centers and nondegeneracy are unknown, not negative. No identity quotient or child validity follows.",
             "how": "Call list_retained (include_structure=true for exact N, invertible fusion group, adjoint/universal grading, self-braiding and transparency/centralizers), then propose with slots and one of pairs, subcategories or product_subcategories. invertible_fusion_group.simple_labels selects the maximal pointed full subcategory. fusion_grading.adjoint_simple_labels selects the adjoint full subcategory; the neutral grading degree is 1, and nonneutral components need not be fusion subcategories. Grading and invertible groups are distinct and neither supplies a physical symmetry action or identifies the constructor group. Intersect centralizing_simple_objects rows to select a full subcategory's centralizer, not necessarily the ambient transparent center. Omit all selection options for deterministic pairs. Validation owns complete child construction, exact checking, identity and retention; no ambient coverage follows."}
-
-
-@parameters({"type": "object", "properties": {
-    "include_structure": {"type": "boolean", "description": "Include labels, unit, full N, invertible group, adjoint/universal grading, stored self-braiding, transparency and centralizers; not full F/R or a physical symmetry certificate. Scalar products may use the configured exact backend. Matrix diagnostics outside the selected local exact fields have braiding_transparency.status=not_computed; the retained category and other structure remain available."}}})
-def list_retained(params, worker, program):
-    """List own retained roots, optionally exact fusion and braiding diagnostics for selection."""
-    del program
-    include_structure = params.get("include_structure", False)
-    if type(include_structure) is not bool:
-        _refuse("invalid_request", "include_structure must be boolean")
-    unavailable = []
-    rows = RETAINED.retained_roots(worker, unavailable=unavailable)
-    output = []
-    for row in rows:
-        view = RETAINED.public_view(row)
-        if include_structure:
-            spec = row["spec"]
-            braided = row.get("categorical_profile", "braided-fusion-category-validity@v1") == "braided-fusion-category-validity@v1"
-            view["structure"] = {
-                "labels": spec["labels"], "unit": spec["unit"], "N": spec["N"],
-                "zero_N_implicit": True,
-                "invertible_fusion_group": FUSION.invertible_fusion_group(spec),
-                "fusion_grading": FUSION.fusion_grading(spec),
-                "scope": "exact fusion structure in the retained basis; no inferred braiding or physical symmetry action",
-            }
-            if braided:
-                view["structure"]["stored_self_braiding"] = {
-                    key: value for key, value in spec["R"].items()
-                    if key.split("|")[0] == key.split("|")[1]}
-                try:
-                    view["structure"]["braiding_transparency"] = FUSION.braiding_transparency(spec)
-                except ExactProductRequiresNative as exc:
-                    view["structure"]["braiding_transparency"] = {"status": "not_computed", "reason": str(exc)}
-                view["structure"]["unit_braiding_implicit_one" if spec["indexing"] == "scalar@v1"
-                                  else "unit_braiding_implicit_identity"] = True
-        output.append(view)
-    output.sort(key=RETAINED.order_key)
-    return {"authority": AUTHORITY, "retained": output, "unavailable_inputs": unavailable,
-            "scope": "Observed completed-root markers only; unreadable inputs are not absent categories or negative verdicts."}
 
 
 @parameters({"type": "object", "properties": {

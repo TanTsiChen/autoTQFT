@@ -39,6 +39,7 @@
     "equivalence_profile": {"$ref": "#/$defs/profile"},
     "source_mode": {
       "enum": [
+        "research",
         "source_blind_discovery",
         "source_blind_production",
         "external_validation_no_ingest",

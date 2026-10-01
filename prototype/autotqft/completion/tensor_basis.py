@@ -1,4 +1,4 @@
-"""Exact recoupling of supplied finite-dimensional tensor splitting bases.
+"""Exact construction and recoupling of finite-dimensional tensor splitting bases.
 
 This mathematics is shared by constructors and the confined method helper.
 It needs SymPy DomainMatrix and no repository imports. It returns candidate
@@ -8,6 +8,7 @@ the caller; complete supplied tree equations are checked in the chosen domain.
 """
 
 from itertools import product
+from sympy import sqrt
 from sympy.polys.matrices import DomainMatrix as DM
 
 
@@ -24,6 +25,79 @@ def column(matrix):
     return DM.from_dok({(i*matrix.shape[1]+j, 0): value
                        for (i,j),value in matrix.to_dok().items()},
                       (matrix.shape[0]*matrix.shape[1], 1), matrix.domain)
+
+
+def reynolds_basis(target, source, inverses, dimension, *, projections, inner=None, seeds=None,
+                   inverse_actions=None):
+    """Ordered exact matrices T satisfying target[g]*T == T*source[g].
+
+    The caller establishes the full action laws, the positive Hom dimension
+    and any grading restriction on seed positions. All matrices share one
+    exact field. ``inverses[g]`` indexes the inverse group element; projective
+    actions instead supply their actual inverse target matrices explicitly.
+    ``inner`` is an optional exact Hermitian product, linear in its first
+    argument, for normalization;
+    otherwise use the first nonzero coordinate, preserving ordered seed gauge.
+
+    Local reduction: T intertwines, so l*A(g)*T = l*T*B(g). If the rows
+    l*A(g) span the target dual, l*T determines T. Dually, if B(g)*v spans
+    the source, T*v determines T. Check that premise by exact RREF, select
+    seeds using only that row/column, then reconstruct every matrix entry.
+    Noncyclic evaluation falls back to the full Reynolds images. No assumption
+    of irreducibility, unitarity or an algebraically closed field is used here.
+    Callers check the full reconstructed intertwining and decomposition;
+    this helper neither verifies group data nor grants category acceptance.
+    """
+    field, (rows, _) = target[0].domain, target[0].shape
+    columns, order = source[0].shape[0], len(inverses)
+    zero, one = field.zero, field.one
+    actions = target if projections else source
+    size = rows if projections else columns
+    orbit = [m.extract([0], list(range(size))).transpose() if projections else
+             m.extract(list(range(size)), [0]) for m in actions]
+    frame = DM.hstack(*orbit)
+    _, pivots = frame.rref()
+    cyclic = len(pivots) == size
+    if cyclic:
+        inverse_frame = frame.extract(list(range(size)), list(pivots)).inv()
+    positions = ([(0, j) for j in range(columns)] if projections else
+                 [(i, 0) for i in range(rows)]) if cyclic else list(product(range(rows), range(columns)))
+    inverse_target = [target[i] for i in inverses] if inverse_actions is None else inverse_actions
+    left, right = [m.to_list() for m in inverse_target], [m.to_list() for m in source]
+    basis, evaluations = [], []
+    for i,j in (product(range(rows), range(columns)) if seeds is None else seeds):
+        values = [sum((a[u][i]*b[j][v] for a,b in zip(left,right)),zero)/field(order)
+                  for u,v in positions]
+        if not any(values):
+            continue
+        evaluation = DM([[v] for v in values], (len(values),1), field).to_sparse()
+        if evaluations and DM.hstack(*evaluations,evaluation).rank() == len(evaluations):
+            continue
+        if not cyclic:
+            t = DM([values[u*columns:(u+1)*columns] for u in range(rows)],
+                   (rows,columns),field).to_sparse()
+        elif projections:
+            t = inverse_frame.transpose()*DM.vstack(*(evaluation.transpose()*source[g] for g in pivots))
+        else:
+            t = DM.hstack(*(target[g]*evaluation for g in pivots))*inverse_frame
+        if inner is not None:
+            for previous in basis:
+                t -= previous*inner(t,previous)
+            norm = inner(t,t)
+            assert field.to_sympy(norm).is_positive is True
+            root = field.from_sympy(sqrt(field.to_sympy(norm)))
+            assert root*root == norm
+            t = t*(one/root)
+            assert inner(t,t) == one and all(inner(t,bm) == zero for bm in basis)
+        else:
+            pivot = next(v for row in t.to_list() for v in row if v != zero)
+            t = t*(one/pivot)
+        basis.append(t)
+        evaluations.append(evaluation)
+        if len(basis) == dimension:
+            break
+    assert len(basis) == dimension
+    return basis
 
 
 def basis_change(right, left):

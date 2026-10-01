@@ -1894,9 +1894,22 @@ proof but unresolved identity, select its ordinal from
 `complete_category_input_ordinals`. The existing `positive_validation_ordinals`
 still lists identity terminals only. Add `--allow-uninterpreted` for construction
 research when the selected physical profile returns an explicit nonprediction;
-the present built-in profiles require scalar N/F/R. This does not declare the
+the present automatic profiles require scalar N/F/R (or the lossless
+all-indices-one matrix view). This does not declare the
 matrix category modular, identify its center, qualify the generating method or
 count a new distinct category. Failed or incomplete proofs remain unusable.
+
+The separate theory producer now offers
+`interpret_retained_category(root, profile=MATRIX_PROFILE, witness=witness,
+seconds=native_wall_seconds)` from `autotqft.realization.tqft_interpretation`.
+Supply the original-presentation-bound exact Gram/twist witness and an explicit
+positive native-operation budget; [the matrix input contract](design/category-proposal-input.md#supplied-matrix-unitaryribbon-interpretation)
+defines their shape and scope. An optional `progress` callback receives live
+native phases/counts; its failure cannot change the verdict. Runtime failure
+retains a bounded stderr diagnostic tail, not a category refutation. This API
+does not reverify parent coherence or write the original archive. Its witness
+input and actual task/Worker/comparison receiving remain separate from these
+automatic CLI profile choices; naming the new profile alone is insufficient.
 
 ### Local Codex login for model tests
 

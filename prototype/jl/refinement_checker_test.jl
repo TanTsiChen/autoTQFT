@@ -169,6 +169,29 @@ end
     @test result[3]["pivotal_indicators"]["3"] == 1
     @test result[3]["pivotal_operator_scalars"][("3", "3", "3")] ==
           Q(1)
+    events = Any[]
+    observed = verify_pivotal_refinement_v2(labels, unit, Nd, FM, gamma;
+        progress=event -> push!(events, event))
+    @test observed == result == verify_pivotal_refinement_v2(
+        labels, unit, Nd, FM, gamma; progress=_ -> error("observer failed"))
+    for phase in ("PIVOTAL_OPERATORS", "PIVOTAL_COORDINATES")
+        selected = filter(event -> event.phase == phase, events)
+        @test count(event -> event.state == "STARTED", selected) == 1
+        @test last(selected).state == "RETURNED"
+        @test last(selected).completed == last(selected).total == count(>(0), values(Nd))
+    end
+    @test any(event -> event.phase == "PIVOTAL_OPERATORS" &&
+        haskey(event, :block_dimension) && event.block_dimension == 2, events)
+    @test pivotal_character_system_v2(labels, unit, Nd, FM) ==
+          pivotal_character_system_v2(labels, unit, Nd, FM; progress=_ -> error("observer failed"))
+
+    # Malformed coordinates remain cheap input errors; no F reconstruction
+    # starts. Invalid based-ring input must still return a typed failure.
+    empty!(events)
+    @test verify_pivotal_refinement_v2(labels, unit, Nd, nothing, Dict(unit => Q(1));
+        progress=event -> push!(events, event))[1] == :INPUT_INVALID
+    @test isempty(events)
+    @test verify_pivotal_refinement_v2(labels, "absent-unit", Nd, FM, gamma)[1] != :PROVED
 
     # Replacing the complete apex block by diag(1,-1) makes its threefold
     # monodromy the same nonscalar involution.  It is an exact obstruction:
@@ -181,8 +204,14 @@ end
         (1, 1, 2, 1) => Q(0),
         (2, 1, 1, 1) => Q(0),
         (2, 1, 2, 1) => Q(-1))
-    @test verify_pivotal_refinement_v2(
-        labels, unit, Nd, obstructed, gamma)[1] == :DISPROVED
+    empty!(events)
+    obstruction = verify_pivotal_refinement_v2(
+        labels, unit, Nd, obstructed, gamma; progress=event -> push!(events, event))
+    @test obstruction[1] == :DISPROVED
+    @test last(events).phase == "PIVOTAL_OPERATORS"
+    @test last(events).state == "FAILED"
+    @test verify_pivotal_refinement_v2(labels, unit, Nd, obstructed, gamma;
+        progress=_ -> error("observer failed")) == obstruction
 end
 
 @testset "canonical pseudo-unitary child regression" begin

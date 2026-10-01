@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
   "task": "T-FULLCHAIN-MICROSCOPIC-TRANSFER",
-  "base_commit": "5ca520ce13e2207351f92d32ed53dbe7c04f4c11",
+  "base_commit": "6264913cfc76f5a333ccba6513d62428efe29fac",
   "done": [
     "P0 publication baseline: PR109 and theory100/101/103/105 merged, with exact-head native gates, remote checks and scoped receiving. Reports retain original test sources and limits.",
     "Numerical102 and full-chain104/106 combine the current execution and memory owners with interpretation, explicit follow-up questions, pause/continuation, exact navigation and native lattice recovery. Source authors and canonical main ledger prefix are preserved; official writer replays incoming events.",
@@ -9,14 +9,17 @@
     "PR106 merged at8bdc2260 after independent clean reviews; current full-chain baseline contains the reviewed lattice recovery, exact attachments and test-runner repair.",
     "PR121 producerf6f6b1b9 is locally received with main8bdc2260 at1fdeeb37. All147 distinct DSH controls pass across the complete numerical-environment suite and selected PDF run. A real maximum-effort agent completes three exact integer experiments, reusing an output as the next structured input; independent original/report/context/slot checks pass. No scientific category or numerical algorithm changes.",
     "Independent PR121 findings are reproduced and repaired atb9c565aa: resolve dependencies through the installed CLI package; return a matched typed nonresult when Python cannot decode an integer token. Four shared Worker controls and all150 distinct DSH cases pass, plus six resolved-CLI controls. A fresh real agent reuses the prior method/report through apply_method with exact input, output and one charged slot; retain its recoverable report-navigation error.",
-    "PR121 merged at da53ed00 after independent review; its exact-integer and native-session recovery changes are now the public receiving baseline."
+    "PR121 merged at da53ed00 after independent review; its exact-integer and native-session recovery changes are now the public receiving baseline.",
+    "Main 5ca520ce separately receives PR125 optional matrix interpretation. The dependency joins retain it: PR111 9866537f and PR112 fa45125d pass ordinary exact-head gates and are pushed; PR113 6264913c remains documentation-only with its original 7ca94e83 cutoff.",
+    "The joined native/process owners pass 90 selected public-consumer and 34 interpretation tests, process controls, original HI26/A4 category/task/Worker reads with 13 original files unchanged, and 169 unitary / 107 refinement assertions. Original function bytes and proof scopes are preserved.",
+    "The original e67471fb intake repair and author are retained through d27d18ce; 3891a50c migrates the stale typed-nonresult test without changing production. Its previous 32 controls and ordinary gate pass. The renewed 32 intake/feedback/Worker controls, lifecycle and ledger also pass on the main-125 join. This join introduces no intake code change; publication and independent review remain separate."
   ],
   "remaining": [
-    "Close PR111 -> PR112 -> PR113 and the separate e67471fb method-output repair on main5ca520ce, which received the optional matrix producer through PR125 during publication. Preserve original authors, native producer additions, main ledger prefix and distinct PR scopes; independent review and merge remain separate.",
-    "Do not import the whole sender branch, its checkpoint or numerical repairs. Numerical repairs require a later dedicated receiving unit. Theory records keep their fixed7ca94e83 cutoff; the already-merged PR125 producer does not establish its task/Worker/comparison consumer qualification.",
+    "Finish independent review of PR111 -> PR112 -> PR113 and the separate PR137 failed-output repair. Each new publication head must pass its ordinary gate; no automatic merge. Producer/receiver qualification does not replace independent review.",
+    "Numerical repairs require their own later dedicated receiving. The merged PR125 matrix producer is preserved, but actual F-R2 task/Worker/comparison receiving remains open. Do not import whole sender branches, checkpoints or unrelated scientific increments.",
     "Next scientific interface unit: F-R2 supplied exact matrix metric/ribbon interpretation through current parent/native/interpretation/task/comparison owners, with theory co-review and positive, weighted-metric, degenerate and adverse public-consumer controls. No duplicate verifier/receipt layer or arbitrary completion prerequisite.",
     "Then continue consequential lattice proposer construction and family/parameter research using existing independent check, isolated numerical study, target comparison and feedback. Retain possible other-TQFT evidence, informative nonresults and finite stopping/reconsideration criteria; do not impose a particular construction or numerical recipe.",
     "Numerical methods owns ongoing physical qualification and committed deliveries; full-chain receives them at useful checked boundaries. C remains a small execution tool. P1-R/M3, optional operation, scoped identity, external/product and release obligations remain with their existing roadmap owners and are not closed by this P0 publication."
   ],
-  "scientific_focus_review": "2026-10-01: complete the pending theory dependency/publication unit. Main advanced through PR125 while the original four exact-head gates were running. Preserve current main and qualify the actual shared native/process joins before fast-forward updates. This is compatibility receiving, not new physical-consumer research or numerical repair."
+  "scientific_focus_review": "2026-10-01: close this bounded theory dependency/publication unit after main advanced through PR125. Preserve both native responsibilities, the original record cutoff and current main ledger prefix. The intake change retains diagnostics without scientific authority; numerical repair remains outside this unit. Then return to F-R2 consumers and consequential lattice proposer research, without rerunning qualified mathematical campaigns merely for publication."
 }

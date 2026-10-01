@@ -433,6 +433,17 @@ whole-responsibility plan. No scientific evidence is deleted to meet a count.
 
 ### Receiving and shared baseline
 
+The #111–#113 dependency review has separate receiving heads `9866537f`,
+`fa45125d` and `6264913c` on main `5ca520ce`. It preserves the separately merged
+#125 matrix producer, original tools, scientific-record cutoff and author
+attribution. The shared native/process join passes 124 selected Python tests,
+original HI26/A4 public consumers and native unitary/refinement controls.
+The later [method-output intake repair](docs/reports/theory-receiving-closeout-2026-09-29.md#independent-intake-receiving--2026-10-01)
+receives `e67471fb` separately in #137: admitted failed output stays diagnostic,
+with no duplicate successful output or new scientific authority. Publication
+and independent review remain distinct. Actual F-R2 task/Worker/comparison
+receiving and numerical repairs remain separate; whole P1-A/P1-R is open.
+
 The [independent return](docs/reports/theory-increment-receiving-2026-09-26.md)
 accepts implementation through `ab5a9a7b` and guidance through `447cbc15`,
 published with the explicit-zero N correction on main `a115350a`. Five original

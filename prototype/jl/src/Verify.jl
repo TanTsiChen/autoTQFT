@@ -33,6 +33,7 @@ export verify_based_ring, verify_fusion_category, verify_braided,
        verify_balanced_pivotal_action_equivariance_v2,
        verify_compatible_unitary_witness_v2,
        verify_unitary_ribbon_child_v2,
+       verify_unitary_modular_witness_v2,
        refinement_character_matrix, verify_refinement_character_solution_list, rebuild_algnum,
        load_spec_document
 
@@ -1736,7 +1737,7 @@ end
 # this predicate is relative to supplied exact F data and must be bound to a
 # separately PROVED fusion-parent artifact before product admission.
 
-function _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, gamma)
+function _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, gamma; progress = nothing)
     br = verify_based_ring(labels, unit, Nd)
     br[1] == :PROVED || return br
 
@@ -1833,17 +1834,25 @@ function _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, gamma)
     # bubble is the inverse paired dimension.  This reconstructs the canonical
     # positive root choice without assuming pseudo-unitarity.
     bubble = Dict{String,QQBarFieldElem}()
+    bubble_progress = start_progress(progress, "PIVOTAL_DUALITY_BUBBLES", () -> length(labels))
     for a in labels
+        _observe_equation_progress_if_due!(bubble_progress, (a,))
         value = fentry(
             a, dual[a], a, a, unit, unit, 1, 1, 1, 1)
-        value === nothing &&
+        if value === nothing
+            fail_progress!(bubble_progress, (a,); orientation="missing-F")
             return (:INPUT_INCOMPLETE,
                     "pivotal/F_complete: missing duality bubble for $a")
-        iszero(value) &&
+        end
+        if iszero(value)
+            fail_progress!(bubble_progress, (a,); orientation="zero-bubble")
             return (:DISPROVED,
                     "pivotal/rigidity: zero duality bubble for $a")
+        end
         bubble[a] = value
+        advance_progress!(bubble_progress, (a,))
     end
+    finish_progress!(bubble_progress)
     paired_dimension = Dict(
         a => QQb(1) / (bubble[a] * bubble[dual[a]])
         for a in labels)
@@ -1851,8 +1860,14 @@ function _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, gamma)
         for a in labels) ||
         return (:UNRESOLVED,
                 "pivotal/pairing_convention: reconstructed paired dimensions are not positive real")
-    fusion_dimension = Dict(
-        a => sqrt(paired_dimension[a]) for a in labels)
+    fusion_dimension = Dict{String,QQBarFieldElem}()
+    dimension_progress = start_progress(progress, "PIVOTAL_FUSION_DIMENSIONS", () -> length(labels))
+    for a in labels
+        _observe_equation_progress_if_due!(dimension_progress, (a,); orientation="exact-positive-root")
+        fusion_dimension[a] = sqrt(paired_dimension[a])
+        advance_progress!(dimension_progress, (a,))
+    end
+    finish_progress!(dimension_progress)
 
     # Re-gauge only the one-dimensional duality vertices
     # eta_a : 1 -> a* tensor a.  For each non-self-dual pair, choose the
@@ -1937,14 +1952,18 @@ function _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, gamma)
 
     operator_scalar = Dict{
         Tuple{String,String,String},QQBarFieldElem}()
+    operator_progress = start_progress(progress, "PIVOTAL_OPERATORS",
+        () -> count(>(0), values(Nd)))
     for j in labels, k in labels, i in labels
         n = Nv(j, k, i)
         n == 0 && continue
+        _observe_equation_progress_if_due!(operator_progress, (j,k,i); block_dimension=n)
         # A_{i*,j,k} = S_{j,k,i*} S_{k,i*,j} S_{i*,j,k}.
         S1 = apex(dual[i], j, k)
         S2 = apex(k, dual[i], j)
         S3 = apex(j, k, dual[i])
         if S1 === nothing || S2 === nothing || S3 === nothing
+            fail_progress!(operator_progress, (j,k,i); orientation="apex")
             if isempty(missing_apex[])
                 return (:UNRESOLVED,
                         "pivotal/apex: incompatible apex-associator dimensions")
@@ -1960,31 +1979,54 @@ function _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, gamma)
                pivotal_indicator[k]
         Tconjugate = sign * A
         Iblock = identity_matrix(QQBAR, n)
-        Tconjugate * Tconjugate == Iblock ||
+        if Tconjugate * Tconjugate != Iblock
+            fail_progress!(operator_progress, (j,k,i); orientation="involution")
             return (:UNRESOLVED,
                     "pivotal/operator_reconstruction: reconstructed block is not an involution on channel ($j|$k|$i)")
+        end
         scalar = Tconjugate[1, 1]
-        Tconjugate == scalar * Iblock ||
+        if Tconjugate != scalar * Iblock
+            fail_progress!(operator_progress, (j,k,i); orientation="scalarity")
             return (:DISPROVED,
                     "pivotal/coherence: canonical pivotal operator is nonscalar on channel ($j|$k|$i)")
-        if gamma !== nothing
-            gamma[j] * gamma[k] == gamma[i] * scalar ||
-                return (:DISPROVED,
-                        "pivotal/coherence: pivotal scalar equation fails on channel ($j|$k|$i)")
         end
         operator_scalar[(j, k, i)] = scalar
+        advance_progress!(operator_progress, (j,k,i); block_dimension=n)
     end
+    finish_progress!(operator_progress)
 
-    gamma === nothing &&
-        return (
-            :PROVED,
-            "all canonical pivotal-operator blocks were reconstructed exactly",
-            Dict{String,Any}(
-                "fusion_dimensions" => fusion_dimension,
-                "fair_duality_bubbles" => fair_bubble,
-                "duality_vertex_fair_gauge" => eta_scale,
-                "pivotal_indicators" => pivotal_indicator,
-                "pivotal_operator_scalars" => operator_scalar))
+    data = Dict{String,Any}(
+        "fusion_dimensions" => fusion_dimension,
+        "fair_duality_bubbles" => fair_bubble,
+        "duality_vertex_fair_gauge" => eta_scale,
+        "pivotal_indicators" => pivotal_indicator,
+        "pivotal_operator_scalars" => operator_scalar)
+    gamma === nothing && return (:PROVED,
+        "all canonical pivotal-operator blocks were reconstructed exactly", data)
+    _check_pivotal_coordinates(labels, unit, Nd, data, gamma; progress=progress)
+end
+
+# Check supplied/derived coordinates against the same-call reconstruction.
+# The caller has checked their domain (or derived it from checked F/R/theta).
+# No persisted cache or externally supplied pivotal certificate is accepted.
+function _check_pivotal_coordinates(labels, unit, Nd, data, gamma;
+        progress = nothing)
+    fusion_dimension = data["fusion_dimensions"]
+    operator_scalar = data["pivotal_operator_scalars"]
+    coordinate_progress = start_progress(progress, "PIVOTAL_COORDINATES", () -> length(operator_scalar))
+    for j in labels, k in labels, i in labels
+        haskey(operator_scalar, (j,k,i)) || continue
+        _observe_equation_progress_if_due!(coordinate_progress, (j,k,i))
+        if gamma[j] * gamma[k] != gamma[i] * operator_scalar[(j,k,i)]
+            fail_progress!(coordinate_progress, (j,k,i); orientation="scalar-equation")
+            return (:DISPROVED,
+                    "pivotal/coherence: pivotal scalar equation fails on channel ($j|$k|$i)")
+        end
+        advance_progress!(coordinate_progress, (j,k,i))
+    end
+    finish_progress!(coordinate_progress)
+    dual = Dict(a => only([b for b in labels if get(Nd, (a,b,unit), 0) == 1])
+        for a in labels)
 
     quantum_dimension = Dict(
         a => gamma[a] * fusion_dimension[a] for a in labels)
@@ -2005,10 +2047,10 @@ function _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, gamma)
             "pivotal" => true,
             "spherical" => spherical,
             "fusion_dimensions" => fusion_dimension,
-            "fair_duality_bubbles" => fair_bubble,
-            "duality_vertex_fair_gauge" => eta_scale,
+            "fair_duality_bubbles" => data["fair_duality_bubbles"],
+            "duality_vertex_fair_gauge" => data["duality_vertex_fair_gauge"],
             "quantum_dimensions" => quantum_dimension,
-            "pivotal_indicators" => pivotal_indicator,
+            "pivotal_indicators" => data["pivotal_indicators"],
             "pivotal_operator_scalars" => operator_scalar))
 end
 
@@ -2017,8 +2059,8 @@ end
 This checker reconstructs complete pivotal-operator blocks but does not replace
 the independent parent pentagon, invertibility, or rigidity proof.
 """
-function verify_pivotal_refinement_v2(labels, unit, Nd, FM, gamma)
-    _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, gamma)
+function verify_pivotal_refinement_v2(labels, unit, Nd, FM, gamma; progress = nothing)
+    _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, gamma; progress=progress)
 end
 
 function _character_rows(
@@ -2248,10 +2290,9 @@ function verify_refinement_character_solution_list(
 end
 
 """Reconstruct the complete pivotal Laurent-character system from matrix F data."""
-function pivotal_character_system_v2(labels, unit, Nd, FM)
+function pivotal_character_system_v2(labels, unit, Nd, FM; progress = nothing)
     reconstructed =
-        _verify_pivotal_refinement_blocks(
-            labels, unit, Nd, FM, nothing)
+        _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, nothing; progress=progress)
     reconstructed[1] == :PROVED || return reconstructed
     equations = _character_rows(
         labels, unit,
@@ -2278,7 +2319,7 @@ end
 # artifact.  Keeping that boundary explicit prevents a cheap refinement check
 # from silently replacing the full parent checker.
 
-function _verify_balanced_refinement_blocks(labels, unit, Nd, RM, theta)
+function _verify_balanced_refinement_blocks(labels, unit, Nd, RM, theta; progress = nothing)
     br = verify_based_ring(labels, unit, Nd)
     br[1] == :PROVED || return br
 
@@ -2376,20 +2417,29 @@ function _verify_balanced_refinement_blocks(labels, unit, Nd, RM, theta)
 
     monodromy_scalar = Dict{
         Tuple{String,String,String},QQBarFieldElem}()
+    monodromy_progress = start_progress(progress, "BALANCED_MONODROMY",
+        () -> count(>(0), values(Nd)))
     for a in labels, b in labels, c in labels
         n = Nv(a, b, c)
         n == 0 && continue
+        _observe_equation_progress_if_due!(monodromy_progress, (a,b,c); block_dimension=n)
         Rab = rblock(a, b, c)
-        Rab === nothing &&
+        if Rab === nothing
+            fail_progress!(monodromy_progress, (a,b,c); orientation="missing-R")
             return (:INPUT_INCOMPLETE,
                     "balancing/R_complete: missing R block or entry for ($a|$b|$c)")
+        end
         Rba = rblock(b, a, c)
-        Rba === nothing &&
+        if Rba === nothing
+            fail_progress!(monodromy_progress, (a,b,c); orientation="missing-reverse-R")
             return (:INPUT_INCOMPLETE,
                     "balancing/R_complete: missing reverse R block or entry for ($b|$a|$c)")
-        iszero(det(Rab)) &&
+        end
+        if iszero(det(Rab))
+            fail_progress!(monodromy_progress, (a,b,c); orientation="singular-R")
             return (:DISPROVED,
                     "balancing/R_invertibility: R[$a,$b,$c] is singular")
+        end
 
         # On the source basis Hom(c,a tensor b), naturality and the balancing identity are the
         # complete matrix equation
@@ -2398,18 +2448,24 @@ function _verify_balanced_refinement_blocks(labels, unit, Nd, RM, theta)
         B = Rab * Rba
         Iblock = identity_matrix(QQBAR, n)
         scalar = B[1, 1]
-        B == scalar * Iblock ||
+        if B != scalar * Iblock
+            fail_progress!(monodromy_progress, (a,b,c); orientation="scalarity")
             return (:DISPROVED,
                     "balancing/coherence: double braiding is nonscalar on channel ($a|$b|$c)")
+        end
         if theta !== nothing
             lhs = theta[c] * Iblock
             rhs = (theta[a] * theta[b]) * B
-            lhs == rhs ||
+            if lhs != rhs
+                fail_progress!(monodromy_progress, (a,b,c); orientation="twist-equation")
                 return (:DISPROVED,
                         "balancing/coherence: twist equation fails on channel ($a|$b|$c)")
+            end
         end
         monodromy_scalar[(a, b, c)] = scalar
+        advance_progress!(monodromy_progress, (a,b,c); block_dimension=n)
     end
+    finish_progress!(monodromy_progress)
 
     theta === nothing &&
         return (
@@ -2443,15 +2499,15 @@ of `R^{ab}_c`, fixed by the accepted joint gauge law
 equation and ribbon duality predicate, but not the parent pentagon or
 hexagons.
 """
-function verify_balanced_refinement_v2(labels, unit, Nd, RM, theta)
-    _verify_balanced_refinement_blocks(labels, unit, Nd, RM, theta)
+function verify_balanced_refinement_v2(labels, unit, Nd, RM, theta; progress = nothing)
+    _verify_balanced_refinement_blocks(labels, unit, Nd, RM, theta; progress=progress)
 end
 
 """Reconstruct the complete balancing Laurent-character system from matrix R data."""
-function balancing_character_system_v2(labels, unit, Nd, RM)
+function balancing_character_system_v2(labels, unit, Nd, RM; progress = nothing)
     reconstructed =
         _verify_balanced_refinement_blocks(
-            labels, unit, Nd, RM, nothing)
+            labels, unit, Nd, RM, nothing; progress=progress)
     reconstructed[1] == :PROVED || return reconstructed
     equations = _character_rows(
         labels, unit,
@@ -2482,22 +2538,22 @@ end
 # The displayed F and R factors are first moved to the same reconstructed fair
 # duality basis.  Omitting p_a is wrong on self-dual objects (the exact semion
 # control has p_s = -1).  A twist then induces gamma_a = u_a theta_a.  This
-# checker derives gamma rather than accepting it from a producer, replays all
-# pivotal blocks, and fails closed if ribbon duality and induced sphericality
-# disagree.
+# checker derives gamma rather than accepting it from a producer, checks it
+# against every reconstructed pivotal block, and fails closed if ribbon
+# duality and induced sphericality disagree.
 
 function verify_balanced_pivotal_lineage_v2(
-        labels, unit, Nd, FM, RM, theta)
+        labels, unit, Nd, FM, RM, theta; progress = nothing)
     theta === nothing &&
         return (
             :INPUT_INCOMPLETE,
             "drinfeld/theta_complete: a balanced child must supply every twist coordinate")
     pivotal_base =
-        _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, nothing)
+        _verify_pivotal_refinement_blocks(labels, unit, Nd, FM, nothing; progress=progress)
     pivotal_base[1] == :PROVED || return pivotal_base
 
     balanced =
-        _verify_balanced_refinement_blocks(labels, unit, Nd, RM, theta)
+        _verify_balanced_refinement_blocks(labels, unit, Nd, RM, theta; progress=progress)
     balanced[1] == :PROVED || return balanced
 
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
@@ -2522,13 +2578,17 @@ function verify_balanced_pivotal_lineage_v2(
     fair_unit_braiding = Dict{String,QQBarFieldElem}()
     drinfeld_duality_factor = Dict{String,QQBarFieldElem}()
     drinfeld_scalar = Dict{String,QQBarFieldElem}()
+    drinfeld_progress = start_progress(progress, "DRINFELD_SCALARS", () -> length(labels))
     for a in labels
+        _observe_equation_progress_if_due!(drinfeld_progress, (a,))
         b = dual[a]
         raw_braiding = presented_unit_braiding(a)
-        raw_braiding === nothing &&
+        if raw_braiding === nothing
+            fail_progress!(drinfeld_progress, (a,); orientation="missing-unit-R")
             return (
                 :INPUT_INCOMPLETE,
                 "drinfeld/R_complete: missing unit-channel braiding for ($a|$b|$unit)")
+        end
         fair_braiding =
             vertex_scale(a, b, unit) * raw_braiding /
             vertex_scale(b, a, unit)
@@ -2540,18 +2600,24 @@ function verify_balanced_pivotal_lineage_v2(
         # silently changing the induced child.
         duality_factor = fusion_dimension[a] * fair_bubble[a]
         drinfeld_duality_factor[a] = duality_factor
-        duality_factor == QQb(pivotal_indicator[a]) ||
+        if duality_factor != QQb(pivotal_indicator[a])
+            fail_progress!(drinfeld_progress, (a,); orientation="duality-indicator")
             return (
                 :UNRESOLVED,
                 "drinfeld/convention: fair duality factor and pivotal indicator disagree for $a")
+        end
         drinfeld_scalar[a] = duality_factor * fair_braiding
+        advance_progress!(drinfeld_progress, (a,))
     end
+    finish_progress!(drinfeld_progress)
 
     induced_gamma = Dict(
         a => drinfeld_scalar[a] * theta[a] for a in labels)
-    induced_pivotal =
-        _verify_pivotal_refinement_blocks(
-            labels, unit, Nd, FM, induced_gamma)
+    # Nonzero/unit-normalized coordinates follow from the already checked
+    # rigidity, R invertibility, canonical unit blocks and theta domain. Reuse
+    # the exact pivotal operators built above, not a second F reconstruction.
+    induced_pivotal = _check_pivotal_coordinates(
+        labels, unit, Nd, pivotal_base[3], induced_gamma; progress=progress)
     induced_pivotal[1] == :PROVED ||
         return (
             :UNRESOLVED,
@@ -3408,13 +3474,105 @@ This remains relative to supplied parent data and has no product identity,
 parent-artifact binding, persistent certificate, or release authority.
 """
 function verify_unitary_ribbon_child_v2(
-        labels, unit, Nd, FM, RM, GM, theta)
+        labels, unit, Nd, FM, RM, GM, theta; progress = nothing)
     lineage = verify_balanced_pivotal_lineage_v2(
-        labels, unit, Nd, FM, RM, theta)
+        labels, unit, Nd, FM, RM, theta; progress=progress)
     _classify_unitary_ribbon_child(
         lineage,
         () -> verify_compatible_unitary_witness_v2(
-            labels, unit, Nd, FM, GM; RM = RM))
+            labels, unit, Nd, FM, GM; RM = RM, progress=progress))
+end
+
+"""Derive modular data from one checked metric/ribbon witness on a coherent parent.
+
+The caller must bind complete N/F/R to its original positive proof. This call
+checks additional structure, not parent coherence or microscopic realization.
+Balancing already checks every entry of R_ab R_ba = theta_c/(theta_a theta_b) I;
+after that proof, testing the scalar for one is a complete transparency check,
+not a trace-only test. S uses the dual-first orientation with T=diag(theta).
+"""
+function verify_unitary_modular_witness_v2(
+        labels, unit, Nd, FM, RM, GM, theta; progress=nothing)
+    child = verify_unitary_ribbon_child_v2(
+        labels, unit, Nd, FM, RM, GM, theta; progress=progress)
+    child[1] == :PROVED || return child
+    d = child[3]["quantum_dimensions"]
+    n = length(labels)
+    dual = Dict(a => only([b for b in labels if get(Nd, (a,b,unit), 0) == 1]) for a in labels)
+    channels = [(a,b,c,m) for ((a,b,c),m) in Nd if m > 0]
+    transparent = _observed_exact_operation(progress, "UNITARY_MODULAR_CENTER") do
+        [a for a in labels if all(theta[c] == theta[a] * theta[b]
+            for (x,b,c,_) in channels if x == a)]
+    end
+    checks = Dict{String,Any}(
+        "coherence_reverified" => false,
+        "parent_associator_blocks_checked" => child[3]["parent_associator_blocks_checked"],
+        "parent_braiding_blocks_checked" => child[3]["parent_braiding_blocks_checked"],
+        "balancing_channels" => length(channels),
+        "transparency_method" => "complete_matrix_balancing_then_exact_channel_scalars",
+        "positive_dimensions" => true)
+    if transparent != [unit]
+        return (:DEGENERATE, "the supplied unitary ribbon category has nontrivial transparent simples",
+            Dict("transparent_simple_objects" => transparent, "checks" => checks))
+    end
+    products = Dict((a,b) => Tuple{String,Int}[] for a in labels for b in labels)
+    for (a,b,c,m) in channels
+        push!(products[(a,b)], (c,m))
+    end
+    D, S = _observed_exact_operation(progress, "UNITARY_MODULAR_DATA") do
+        total = sqrt(sum(d[a]^2 for a in labels))
+        s = matrix(QQBAR, [sum((QQBAR(m) * d[c] * theta[c] /
+            (theta[a]*theta[b]) for (c,m) in products[(dual[a],b)]); init=QQBAR(0))/total
+            for a in labels, b in labels])
+        total, s
+    end
+    C = matrix(QQBAR, [QQBAR(b == dual[a]) for a in labels, b in labels])
+    theta_vector = [theta[a] for a in labels]
+    ST = S * diagonal_matrix(theta_vector)
+    xi = sum(d[a]^2 * theta[a] for a in labels)/D
+    modular = _observed_exact_operation(progress, "UNITARY_MODULAR_RELATIONS") do
+        S == transpose(S) && S*S == C &&
+        S * matrix(QQBAR, [conj(S[j,i]) for i in 1:n, j in 1:n]) == identity_matrix(QQBAR,n) &&
+        ST*ST*ST == xi*C && xi*conj(xi) == 1 &&
+        all(S[findfirst(==(unit), labels),j] == d[labels[j]]/D for j in 1:n)
+    end
+    modular || return (:UNRESOLVED, "derived modular data failed an exact consistency relation",
+        Dict("checks" => checks))
+    # N_a S = S diag(S_a,l/S_1,l), together with S unitarity above, proves
+    # every Verlinde coefficient. Sparse fusion products avoid a second
+    # quartic contraction; no coordinate or coefficient is sampled.
+    positions = Dict(a=>i for (i,a) in enumerate(labels))
+    vacuum = positions[unit]
+    tracker = start_progress(progress, "UNITARY_MODULAR_VERLINDE", () -> n^3)
+    for a in labels, b in labels, l in 1:n
+        lhs = sum((QQBAR(m)*S[positions[c],l] for (c,m) in products[(a,b)]); init=QQBAR(0))
+        rhs = S[positions[a],l]*S[positions[b],l]/S[vacuum,l]
+        if lhs != rhs
+            fail_progress!(tracker, (a,b,labels[l]))
+            return (:UNRESOLVED, "derived modular data disagree with the complete fusion tensor",
+                Dict("checks" => checks))
+        end
+        advance_progress!(tracker, (a,b,labels[l]))
+    end
+    finish_progress!(tracker)
+    genus = _observed_exact_operation(progress, "UNITARY_MODULAR_PREDICTIONS") do
+        [sum((d[a]/D)^(2-2*g) for a in labels) for g in 0:3]
+    end
+    all(v -> is_integer(v) && v >= 1, genus) || return (
+        :UNRESOLVED, "closed-surface dimensions are not positive exact integers", Dict("checks"=>checks))
+    is_root_of_unity(xi) || return (
+        :UNRESOLVED, "the exact Gauss anomaly was not certified as finite order", Dict("checks"=>checks))
+    merge!(checks, Dict("S_unitarity"=>true, "S_squared_is_charge_conjugation"=>true,
+        "projective_modular_relation"=>true, "Verlinde_coefficients"=>n^3,
+        "Verlinde_method"=>"complete_fusion_characters_and_S_unitarity"))
+    (:PROVED, "complete supplied unitary ribbon witness and exact modular data checked",
+        Dict("labels"=>labels, "unit"=>unit, "duals"=>[dual[a] for a in labels],
+            "quantum_dimensions"=>[d[a] for a in labels], "total_quantum_dimension"=>D,
+            "normalized_S"=>[[S[i,j] for j in 1:n] for i in 1:n], "twists"=>theta_vector,
+            "multiplicative_central_charge"=>xi,
+            "chiral_central_charge_mod_8"=>QQBAR(8*_root_of_unity_phase(xi)),
+            "closed_surface_dimensions"=>genus, "transparent_simple_objects"=>transparent,
+            "checks"=>checks))
 end
 
 "Frobenius-Perron dimension of `a`: the largest real root of the fusion matrix N_a's charpoly."

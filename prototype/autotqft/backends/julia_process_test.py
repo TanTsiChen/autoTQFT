@@ -85,7 +85,50 @@ end
         assert failed["status"] != "completed", failed
 
 
+def check_observed_capture():
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        # The child waits for the observer: delivery after exit would deadlock.
+        program = """import pathlib, sys, time
+sys.stderr.write('started\\n'); sys.stderr.flush()
+while not pathlib.Path('observed').exists(): time.sleep(0.01)
+sys.stdout.write('x'*200000); sys.stdout.flush()
+sys.stderr.write('y'*200000+'\\nlast'); sys.stderr.flush()
+"""
+        events = []
+        def observe(raw):
+            events.append(raw)
+            (root / 'observed').touch()
+        completed = BACKEND.capture_process([sys.executable, '-c', program], repo=root,
+            environment=os.environ, deadline=time.monotonic()+5, observe_stderr_line=observe)
+        assert completed.returncode == 0 and completed.stdout == b'x'*200000
+        assert events == [b'started\n', b'y'*200000+b'\n', b'last']
+        assert completed.stderr == b''.join(events)
+        def broken(raw):
+            raise OSError('observation unavailable')
+        ignored = BACKEND.capture_process([sys.executable, '-c', "print('ok'); import sys; print('event',file=sys.stderr)"],
+            repo=root, environment=os.environ, deadline=time.monotonic()+5, text=True, observe_stderr_line=broken)
+        assert ignored.stdout == 'ok\n' and ignored.stderr == 'event\n'
+        children = []
+        popen = subprocess.Popen
+        def launch(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append(child)
+            return child
+        began = time.monotonic()
+        with patch.object(BACKEND.subprocess, 'Popen', side_effect=launch):
+            try:
+                BACKEND.capture_process([sys.executable, '-c', 'import time; time.sleep(5)'],
+                    repo=root, environment=os.environ, deadline=began+0.15, observe_stderr_line=broken)
+            except (TimeoutError, subprocess.TimeoutExpired):
+                pass
+            else:
+                raise AssertionError('silent observed process escaped deadline')
+        assert time.monotonic()-began < 2 and children[0].poll() is not None
+
+
 def main():
+    check_observed_capture()
     check_confined_manifest_provenance()
     # A resolver may launch Julia itself. The shared capture boundary owns the
     # whole process group, and a timeout must never select an unbounded fallback.

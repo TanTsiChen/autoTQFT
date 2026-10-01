@@ -77,8 +77,13 @@ reports retain their original and current publication qualifications.
 Later shared-helper, confined research-tool and scientific-record deliveries
 through fixed theory cutoff `7ca94e83` have separate receiving/publication
 branches. They do not silently enlarge this branch's theory code scope or
-include the owner's ongoing work. Optional matrix metric/ribbon interpretation
-(F-R2), the joint P1-R implementation and whole M3 qualification remain open.
+include the owner's ongoing work. The separately scoped
+[matrix metric/ribbon producer](docs/reports/theory-p1r-owner-handoff-2026-09-30.md)
+now connects an original complete N/F/R proof and supplied exact Gram/twist
+witness to qualified modular output, with a native deadline and internal
+progress. Existing scalar outputs are preserved. Actual task/Worker/comparison
+receiving of this F-R2 producer, the joint P1-R implementation and whole M3
+qualification remain open.
 No new broad enumeration, unitarization or complete-center algorithm is a
 prerequisite to using the already proved inputs.
 

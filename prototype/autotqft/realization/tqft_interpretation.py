@@ -12,13 +12,18 @@ from fractions import Fraction
 from functools import lru_cache
 from itertools import product
 import math
+from pathlib import Path
+import subprocess
+import time
 
 import sympy as sp
 from sympy import I
 from sympy.polys.polyerrors import CoercionFailed
 
-from autotqft.backends import exact_algebraic
+from autotqft.backends import exact_algebraic, julia_process
+from autotqft.evidence.exact_json import canonical_json, loads_exact_json
 from autotqft.realization.category_input import export_category_input
+from autotqft.verification.environment import scrub_source_blind
 from autotqft.verification.scalar_spec import validate_complete
 
 
@@ -27,6 +32,8 @@ FOURTH_ROOT_PROFILE = "pointed-v4-fourth-root-positive-ribbon@v1"
 SELF_DUAL_PROFILE = "self-dual-scalar-positive-cups@v1"
 UNITARY_SELF_DUAL_PROFILE = "self-dual-scalar-positive-ribbon@v1"
 POINTED_PROFILE = "pointed-unitary-positive-ribbon@v1"
+MATRIX_PROFILE = "matrix-supplied-unitary-ribbon@v1"
+# Automatic consumers cannot supply a matrix witness merely by naming a profile.
 PROFILES = (PROFILE, FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE, POINTED_PROFILE)
 SOURCES = {
     "pointed_structure": "https://arxiv.org/abs/2005.05243v1",
@@ -55,6 +62,19 @@ def _number(value):
 def _multiply(left, right, zero):
     return [[sum((a*b for a, b in zip(row, column)), zero)
              for column in zip(*right)] for row in left]
+
+
+def _modular_data(labels, unit, duals, dimensions, total, s, twists, xi, charge, transparent, zero):
+    """Assemble already checked/encoded data; this helper makes no math claim."""
+    return {
+        'labels': list(labels), 'unit': unit, 'vacuum_index': labels.index(unit),
+        'duals': duals, 'quantum_dimensions': dimensions, 'total_quantum_dimension': total,
+        'normalized_S': s, 'twists': twists,
+        'topological_T': [[twists[i] if i == j else zero for j in range(len(labels))]
+                          for i in range(len(labels))],
+        'multiplicative_central_charge': xi, 'chiral_central_charge_mod_8': charge,
+        'absolute_chiral_central_charge': None, 'transparent_simple_objects': transparent,
+    }
 
 
 def _fourth_root(value):
@@ -228,21 +248,13 @@ def _derive_pointed(spec, profile, progress):
                                    "S normalized by D; topological T is diag(theta), without an absolute framing phase."),
         },
         "derived_data": {
-            "labels": list(labels), "unit": unit, "vacuum_index": labels.index(unit),
+            **_modular_data(labels, unit, [duals[a] for a in labels], [encode(one)]*rank,
+                           encode(total), [[encode(x) for x in row] for row in s],
+                           [encode(twists[a]) for a in labels], xi_encoded, charge, transparent, encode(zero)),
             "fusion_table": [[fusion[a, b] for b in labels] for a in labels],
-            "duals": [duals[a] for a in labels], "quantum_dimensions": [encode(one)]*rank,
-            "total_quantum_dimension": encode(total),
             **({"exact_encoding": "spec@v3 rationals and canonically ordered algebraic roots",
                 "charge_conjugation": [[encode(v) for v in row] for row in charge_conjugation]} if general else {}),
             "R_table": [[encode(r[a, b]) for b in labels] for a in labels],
-            "normalized_S": [[encode(x) for x in row] for row in s],
-            "twists": [encode(twists[a]) for a in labels],
-            "topological_T": [[encode(twists[a] if i == j else zero) for j in range(rank)]
-                              for i, a in enumerate(labels)],
-            "multiplicative_central_charge": xi_encoded,
-            "chiral_central_charge_mod_8": charge,
-            "absolute_chiral_central_charge": None,
-            "transparent_simple_objects": transparent,
             **({"lagrangian_subgroups_in_this_profile": [[unit, a] for a in labels
                                                         if a != unit and twists[a] == one]} if not general else {}),
             "closed_surface_ground_space": {
@@ -532,14 +544,11 @@ def _derive_self_dual(spec, progress, profile):
             'rigidity_and_ribbon':('Self-duals with oriented conjugate vectors sqrt(d)|1> and kappa sqrt(d)|1>; kappa=d F_aaa^a[1,1] is +/-1. Canonical positive spherical structure and positive trace twist; R_aa^1 theta_a=kappa_a.' if signed else
                 'Self-duals and positive cups/caps of magnitude sqrt(d) with d F_aaa^a[1,1]=1; canonical positive spherical structure and its positive trace twist.'),
             'framing_convention':'S normalized by D; topological T=diag(theta), with no absolute framing phase.'},
-        'derived_data':{'labels':list(labels),'unit':unit,'vacuum_index':vacuum,'duals':list(labels),
+        'derived_data':{**_modular_data(labels, unit, list(labels), [encode(d[a]) for a in labels],
+            encode(total), [[encode(v) for v in row] for row in s], [encode(theta[a]) for a in labels],
+            xi_encoded, charge, transparent, encode(zero)),
             'exact_encoding':'spec@v3 rationals and canonically ordered algebraic roots',
-            'quantum_dimensions':[encode(d[a]) for a in labels],'total_quantum_dimension':encode(total),
             **({'frobenius_schur_indicators':[indicators[a] for a in labels]} if signed else {}),
-            'normalized_S':[[encode(v) for v in row] for row in s],'twists':[encode(theta[a]) for a in labels],
-            'topological_T':[[encode(theta[a] if i==j else zero) for j in range(rank)] for i,a in enumerate(labels)],
-            'multiplicative_central_charge':xi_encoded,'chiral_central_charge_mod_8':charge,
-            'absolute_chiral_central_charge':None,'transparent_simple_objects':transparent,
             'closed_surface_ground_space':{'genus_formula':'sum_a (d_a/D)^(2-2g), integer g>=0','examples':genus,
                 'assumptions':'Gapped topological regime; closed connected oriented vacuum surface without punctures, defects or boundaries.',
                 'finite_lattice_exact_degeneracy':'not_implied'},
@@ -561,19 +570,120 @@ def _derive_self_dual(spec, progress, profile):
     return result
 
 
-def interpret_retained_category(retained_root, *, profile=PROFILE, progress=None):
+def _derive_matrix(category, witness, seconds, progress):
+    """Check supplied extra structure once; never solve for or mint a parent."""
+    def unavailable(status, reason, **diagnostics):
+        return {'profile': MATRIX_PROFILE, 'status': status, 'reason': reason,
+                'derived_data': None, 'diagnostics': diagnostics}
+
+    spec = category['complete_presentation']
+    if (category['presentation_summary']['completeness'] != 'complete_N_F_R' or
+            spec['indexing'] != 'multiplicity@v2'):
+        return unavailable('unsupported', 'This profile requires complete matrix N/F/R and its original positive proof.')
+    if (not isinstance(witness, dict) or set(witness) != {
+            'complete_presentation_reference', 'gram', 'twists'} or
+            witness['complete_presentation_reference'] != category['construction_context']['subject']):
+        return unavailable('inapplicable', 'The supplied metric/twist witness must name this exact complete presentation.')
+    if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0:
+        raise ValueError('Matrix interpretation requires an explicit positive finite native wall budget in seconds.')
+    deadline = time.monotonic() + seconds
+    try:
+        frozen_witness = canonical_json(witness).encode('utf-8')
+    except ValueError:
+        return unavailable('inapplicable', 'The supplied witness must use exact JSON values.')
+    witness = loads_exact_json(frozen_witness.decode('utf-8'))
+    repo = Path(__file__).resolve().parents[3]
+
+    def observe(raw):
+        if progress is not None:
+            try:
+                event = loads_exact_json(raw.decode('utf-8'))
+                if isinstance(event, dict):
+                    progress(event)
+            except Exception:
+                pass  # Diagnostic failures never change the scientific result.
+
+    try:
+        environment = scrub_source_blind()
+        with julia_process.staged_julia_inputs({
+                'spec.json': canonical_json(spec).encode('utf-8'),
+                'witness.json': canonical_json({k: witness[k] for k in ('gram', 'twists')}).encode('utf-8'),
+                }, prefix='autotqft-unitary-modular-') as staged:
+            command = julia_process.configured_julia_command(environment,
+                repo / 'prototype/jl/unitary_modular_driver.jl',
+                Path(staged) / 'spec.json', Path(staged) / 'witness.json', repo=repo, deadline=deadline)
+            completed = julia_process.capture_process(command, repo=repo, environment=environment,
+                deadline=deadline, observe_stderr_line=observe)
+        if completed.returncode:
+            return unavailable('unresolved', 'The native interpretation process did not complete.',
+                               exit_code=completed.returncode,
+                               stderr_tail=completed.stderr[-4096:].decode('utf-8', errors='replace'))
+        native = loads_exact_json(completed.stdout.decode('utf-8'))
+        outcome = native['outcome']
+        if outcome != 'PROVED':
+            status = {'DEGENERATE': 'inapplicable', 'DISPROVED': 'inapplicable',
+                      'INPUT_INVALID': 'inapplicable', 'INPUT_INCOMPLETE': 'inapplicable',
+                      'UNSUPPORTED': 'unsupported', 'UNRESOLVED': 'unresolved'}[outcome]
+            return unavailable(status, native['reason'], native_outcome=outcome,
+                scope='Supplied extra structure only; the complete category proof is unchanged.',
+                witness_result=native.get('data'))
+        data = native['data']
+        if data['labels'] != spec['labels'] or data['unit'] != spec['unit']:
+            raise ValueError('native subject mismatch')
+        def integer_or_exact(value):
+            return value['rat'][0] if value.get('rat', [0, 0])[1] == 1 else value
+        result = _modular_data(data['labels'], data['unit'], data['duals'], data['quantum_dimensions'],
+            data['total_quantum_dimension'], data['normalized_S'], data['twists'],
+            data['multiplicative_central_charge'], integer_or_exact(data['chiral_central_charge_mod_8']),
+            data['transparent_simple_objects'], {'rat': [0, 1]})
+        result.update({
+            'exact_encoding': 'spec@v3 rationals and canonically ordered algebraic roots',
+            'closed_surface_ground_space': {
+                'genus_formula': 'sum_a (d_a/D)^(2-2g), integer g>=0',
+                'examples': [{'genus': g, 'dimension': integer_or_exact(v)}
+                             for g, v in enumerate(data['closed_surface_dimensions'])],
+                'assumptions': 'Closed connected oriented vacuum surface without punctures, defects or boundaries; gapped topological regime.',
+                'finite_lattice_exact_degeneracy': 'not_implied'},
+            'topological_entanglement_entropy': {
+                'gamma_nats': {'log_base': 'e', 'argument': data['total_quantum_dimension']},
+                'entropy_convention': 'von Neumann disk S=alpha*boundary_length-gamma+corrections',
+                'assumptions': 'Vacuum sector; region/complement scales large relative to the correlation length; controlled boundary corrections.',
+                'discrimination': 'Total quantum dimension alone does not identify the TQFT.'}})
+    except (TimeoutError, subprocess.TimeoutExpired):
+        return unavailable('unresolved', 'Native interpretation exhausted its wall budget; no scientific verdict.')
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return unavailable('unresolved', 'Native interpretation unavailable or returned unusable data.',
+                           failure_type=type(exc).__name__)
+    return {'profile': MATRIX_PROFILE, 'status': 'interpreted', 'reason': None,
+        'physical_scope': {'spacetime_dimension': '2+1', 'type': 'bosonic_unitary_modular',
+            'unitary_structure': 'Supplied positive Hermitian Gram forms on all fusion spaces in the original basis; complete F/R isometries checked.',
+            'rigidity_and_ribbon': 'Exact balancing, categorical duality and induced pivotal lineage; positive dimensions identify the compatible unitary ribbon child.',
+            'framing_convention': 'Dual-first S(a,b)=sum_c N(dual(a),b;c) d(c) theta(c)/(theta(a)theta(b)D); T=diag(theta), S^2=C and (ST)^3=xi*C.'},
+        'derived_data': result, 'checks': data['checks'], 'supplied_witness': witness,
+        'limitations': [
+            'Conditional TQFT predictions, not a lattice realization, measurement or admission certificate.',
+            'This supplied metric and twist are checked, not inferred from a family name or synthesized.',
+            'No absolute chiral central charge, invertible-sector lift, finite-size gap or numerical plan follows.',
+            'Failure of this extra interpretation does not invalidate the complete category.'],
+        'sources': {**SOURCES, 'unitary_ribbon': 'https://arxiv.org/abs/1209.2022v3'}}
+
+
+def interpret_retained_category(retained_root, *, profile=PROFILE, progress=None, witness=None, seconds=None):
     """Derive a separately bound target through the public retained-data reader."""
-    return interpret_category_input(export_category_input(retained_root), profile=profile, progress=progress)
+    return interpret_category_input(export_category_input(retained_root), profile=profile, progress=progress,
+                                    witness=witness, seconds=seconds)
 
 
-def interpret_category_input(category, *, profile=PROFILE, progress=None):
+def interpret_category_input(category, *, profile=PROFILE, progress=None, witness=None, seconds=None):
     """Derive conditional predictions from one publicly checked category view.
 
-    The caller owns its evidence read. This pure consumer does not reopen files
+    The caller owns its evidence read. This consumer does not reopen evidence
     or grant verification authority to an independently supplied dictionary.
+    The matrix profile requires a supplied presentation-bound witness and a
+    native-operation wall budget; it does not repeat category coherence.
     """
     spec = category['complete_presentation']
-    scalar_view = (category['presentation_summary']['completeness'] == 'complete_N_F_R' and
+    scalar_view = (profile != MATRIX_PROFILE and category['presentation_summary']['completeness'] == 'complete_N_F_R' and
                    spec['indexing'] == 'multiplicity@v2' and all(n <= 1 for *_, n in spec['N']))
     if scalar_view:
         # The public evidence owner has checked complete coordinate bounds.
@@ -584,7 +694,9 @@ def interpret_category_input(category, *, profile=PROFILE, progress=None):
                 **{table: {'|'.join(key.split('|')[:count]): value
                            for key, value in spec[table].items()}
                    for table, count in (('F', 6), ('R', 3))}}
-    if profile not in PROFILES:
+    if profile == MATRIX_PROFILE:
+        result = _derive_matrix(category, witness, seconds, progress)
+    elif profile not in PROFILES:
         result = {"profile": profile, "status": "unsupported",
                   "reason": "No implemented interpreter for the requested profile.",
                   "derived_data": None}

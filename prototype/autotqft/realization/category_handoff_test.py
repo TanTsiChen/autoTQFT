@@ -101,6 +101,54 @@ class CategoryHandoffTest(unittest.TestCase):
         self.assertEqual(unsupported["stage_reached"], "completion")
         self.assertEqual(resource["identity_comparison"]["status"], "not_computed")
 
+    def test_matrix_witness_reaches_both_research_entries_without_rejecting_category(self):
+        archive = self.category_run/'validations/0001'
+        category = category_input.export_category_input(archive)
+        witness = {'complete_presentation_reference': category['construction_context']['subject'],
+                   'gram': {}, 'twists': {}}
+        raw = json.dumps(witness).encode()
+        supplied = self.output('witness.json'); supplied.write_bytes(raw)
+        # This actual scalar parent is outside the matrix profile. Its complete
+        # data and optional nonprediction must still reach a real lattice Worker.
+        def launch(program, task, run):
+            self.assertEqual(program, 'lattice-proposal')
+            worker = Worker(run, program, lattice_task=task)
+            try:
+                resources = worker.lattice_session.resources
+                self.assertEqual(json.loads(resources['inputs/interpretation.json'])['status'], 'unsupported')
+                self.assertEqual(resources['inputs/interpretation-witness.json'], raw)
+                self.assertEqual(json.loads(resources['inputs/category.json']), category)
+                worker.checkpoint()
+            finally:
+                worker.close()
+            return 0
+        for ordinal, sources in enumerate(({'category_root': archive},
+                {'category_run': self.category_run, 'validation': 1})):
+            with self.subTest(sources=tuple(sources)), patch.object(tqft_interpretation,
+                    'interpret_category_input', wraps=tqft_interpretation.interpret_category_input) as produce:
+                result = research_loop.run_loop(self.output('matrix-loop-'+str(ordinal)), sources=sources,
+                    initial=True, max_rounds=0, max_check_rounds=1, policy={}, launch=launch,
+                    proposal_brief='Explore this complete parent; absent physical structure is not rejection.',
+                    interpretation_profile=tqft_interpretation.MATRIX_PROFILE,
+                    interpretation_witness=supplied, interpretation_seconds=6)
+                self.assertEqual(result['status'], 'candidate_not_submitted', result)
+                produce.assert_called_once()
+                self.assertEqual(produce.call_args.kwargs['witness'], witness)
+                self.assertEqual(produce.call_args.kwargs['seconds'], 6)
+        for command in ('task', 'category'):
+            output = self.output('matrix-cli-'+command)
+            arguments = ['--brief', str(self.brief), '--output', str(output),
+                '--interpretation-witness', str(supplied), '--interpretation-seconds', '6', '--allow-uninterpreted']
+            with contextlib.redirect_stdout(io.StringIO()):
+                if command == 'task':
+                    result = lattice_task.main(['--category-root', str(archive),
+                        '--interpretation-profile', tqft_interpretation.MATRIX_PROFILE, *arguments])
+                else:
+                    result = category_handoff.main(['prepare', str(self.category_run), '--validation', '1',
+                        '--profile', tqft_interpretation.MATRIX_PROFILE, *arguments])
+            self.assertEqual(result, 0)
+            self.assertEqual((output/'interpretation-witness.json').read_bytes(), raw)
+
     def test_actual_program_output_becomes_a_complete_readable_lattice_task(self):
         output = self.output("task")
         with patch.object(subprocess, "Popen", side_effect=AssertionError("handoff starts no backend")):

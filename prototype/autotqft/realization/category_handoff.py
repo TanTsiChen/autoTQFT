@@ -169,7 +169,8 @@ def select_category(*, category_run=None, validation=None, category_root=None):
 
 
 def prepare_category_run_task(output, *, run_root, validation, brief, profile=PROFILE,
-                              resources=(), interpretation=None, allow_uninterpreted=False):
+                              resources=(), interpretation=None, allow_uninterpreted=False,
+                              interpretation_witness=None, interpretation_seconds=None):
     """Prepare one explicitly selected target without discarding other outcomes."""
     root = Path(run_root).resolve(strict=True)
     if Path(output).resolve().is_relative_to(root):
@@ -184,6 +185,7 @@ def prepare_category_run_task(output, *, run_root, validation, brief, profile=PR
             output, category_root=selected_root, brief=brief,
             interpretation_profile=profile if interpretation is None else None,
             interpretation=interpretation, allow_uninterpreted=allow_uninterpreted,
+            interpretation_witness=interpretation_witness, interpretation_seconds=interpretation_seconds,
             resources=[("category-feedback.json", "reference", json_text(feedback).encode("utf-8")),
                        *resources])
     except InterpretationUnavailable as exc:
@@ -204,6 +206,8 @@ def main(argv=None):
     prepare.add_argument("--output", required=True)
     prepare.add_argument("--profile", default=PROFILE)
     prepare.add_argument("--interpretation", help="Supplied, independently scoped physical interpretation of this exact category.")
+    prepare.add_argument("--interpretation-witness", help="Exact JSON metric/twists for the supplied matrix profile.")
+    prepare.add_argument("--interpretation-seconds", type=float, help="Explicit native interpretation wall time.")
     prepare.add_argument("--allow-uninterpreted", action="store_true")
     args = parser.parse_args(argv)
     try:
@@ -213,6 +217,8 @@ def main(argv=None):
             result = prepare_category_run_task(args.output, run_root=args.run_root,
                                                validation=args.validation, brief=args.brief,
                                                profile=args.profile, interpretation=args.interpretation,
+                                               interpretation_witness=args.interpretation_witness,
+                                               interpretation_seconds=args.interpretation_seconds,
                                                allow_uninterpreted=args.allow_uninterpreted)
     except (OSError, ValueError) as exc:
         parser.exit(2, str(exc) + "\n")

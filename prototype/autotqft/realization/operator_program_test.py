@@ -162,6 +162,23 @@ class SessionTest(unittest.TestCase):
         self.assertEqual(len(self.session.ledger["prepared"]), 1)
         self.assertEqual(sorted(self.session.briefs), ["first-open-lattice-proposal-task.md"])
 
+    def test_interpretation_inputs_use_confined_paths_and_the_existing_task_owner(self):
+        witness = self.fixture/'metric.json'; witness.write_text('{}')
+        params = {'transition': 'lattice_task', 'category_root': str(self.fixture/'proposal'),
+                  'brief': 'first-open-lattice-proposal-task.md',
+                  'interpretation_profile': 'matrix-supplied-unitary-ribbon@v1',
+                  'interpretation_witness': str(witness), 'interpretation_seconds': 9}
+        with patch.object(OP, 'prepare_lattice_task') as prepare:
+            result = self.session.prepare(params)
+            self.assertEqual(result['ignored_inputs'], [])
+            self.assertEqual(prepare.call_args.kwargs['interpretation_witness'], str(witness.resolve()))
+            self.assertEqual(prepare.call_args.kwargs['interpretation_seconds'], 9)
+            self.assertTrue(prepare.call_args.kwargs['allow_uninterpreted'])
+            outside = self.root/'outside-metric.json'; outside.write_text('{}')
+            with self.assertRaisesRegex(ValueError, 'outside'):
+                self.session.prepare({**params, 'interpretation_witness': str(outside)})
+            self.assertEqual(prepare.call_count, 1)
+
     def test_prepares_through_existing_writers_and_dispatches_a_code_assembled_command(self):
         proposal = os.fspath(self.fixture / "proposal")
         prepared = self.session.prepare({"transition": "proposal_check", "proposal_run": proposal, "revision": "r0001"})

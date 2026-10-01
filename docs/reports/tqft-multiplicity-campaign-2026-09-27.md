@@ -5305,6 +5305,61 @@ nonexistence theorem for (Z2 x Z10) + 20 and would close the Klein-four
 route to Z5 + 10 (not Z5 + 10 itself), while one consistent chart reopens
 the full solve.
 
+## Session 103 (2026-10-01): the complete chart census of (Z2 x Z10) + 20; four charts survive with positive sources, the F is assembled but not yet validated
+
+Run `tqft-mult-103-20261001-084051`: 14 executions over 14 slots, exit 0,
+three executions without a passing status (two assertion versions of the
+Cuntz-formula checkpoint, one 782 s operating-guard timeout in the corrected
+coherence replay), largest execution 782 s, peak 0.68 GiB; exact arithmetic
+only. Frozen predictions P1-P3 are in the brief. Durable ledger:
+`session-one-o-three-evidence-ledger` v1, experiment 1 (the complete
+30-row table with parameters, timings, integer witnesses, digests,
+hypotheses and limitations).
+
+- **P1 confirmed at the source level: the census is complete and four
+  charts survive.** The atlas has 192 labelled charts (16 nondegenerate
+  symmetric bicharacters, four even refinements each, three
+  Gauss-compatible phases) and 30 representatives under the 24 group
+  automorphisms; completeness is conditional on Izumi's positive unitary
+  (C*) m = |G| normal form with its sign reduction and does not cover
+  non-unitary fusion categories. 26 representatives (144 labelled charts)
+  carry integer unit-ideal certificates, each freshly re-evaluated in
+  1.3-7.8 s (integer-weight digests matched, all Fourier rows replayed,
+  every weighted remainder zero); all three phases of session 102's frozen
+  hyperbolic chart are among them. Four representatives (48 labelled
+  charts) survive, all with refinement bits (0, 0): charts 4 and 5 with
+  bicharacter parameters (u, v, w) = (0, 1, 1) and c = zeta_60^20,
+  zeta_60^40; charts 15 and 17 with (0, 1, 3) and c = zeta_60^10,
+  zeta_60^50. Each survivor reduces exactly from 6 to 3 to 1 variables,
+  ending in a quadratic; both roots at h = +sqrt 30 pass the original
+  moment equations and the conjugation/positivity audit (20
+  source-conjugation identities per root): eight positive-source solutions,
+  not eight equivalence classes.
+- **P2 incomplete: assembled, not validated.** For chart 4 all 216,282 F
+  coordinates were assembled as exact factored expressions (35,022
+  nonzero, 440 distinct values); a mixed-block orientation error was
+  detected and corrected; the corrected replay passed unitarity but
+  exhausted the operating guard during the pentagon equations, and the
+  canonical-literal emission did not produce a candidate. No validate call,
+  no receipt. The working coefficient tower has dimension bound 128; the
+  individual-coefficient bound 64 was asserted in the assembly but the
+  minimal degrees are not established.
+- **P3 unreached.** The inherited ansatz of individually central invertible
+  lifts for the Klein-four algebra meets chi(k, k) = -1; this does not
+  exclude a mixed half-braiding on the whole algebra. No child
+  presentation, no Z5 + 10.
+- **Scope.** No nonexistence theorem follows and the doubling route is not
+  closed; Z5 + 10 remains open. The next parents, (Z2)^2 x Z6 + 24 and
+  Z2 x Z14 + 28, would need 428,978 and 768,938 nonunit F coordinates, and
+  the current two-generator implementation does not handle rank-3 groups.
+
+Operator's reading. The Cuntz-level existence of (Z2 x Z10) + 20 in four
+charts is the strongest line-1 evidence so far for a near-group not in the
+campaign's record; its validation is a matter of a staged pentagon audit and
+a literal emission within the interface, which session 104 attempts, with
+the owner verifier as the authority. The verifier's wall budget may bind at
+216,282 coordinates with coefficients up to degree 64.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

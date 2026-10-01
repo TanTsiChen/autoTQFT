@@ -1859,10 +1859,12 @@ obstruction, proved the second conjugate Z3 + 6, and reduced the (Z2 x Z10) + 20
 parent to a six-variable exact system in a degree-16 field. Session 102 (line 1)
 proved the frozen hyperbolic-K chart of (Z2 x Z10) + 20 exactly inconsistent
 (unit-ideal certificate, independently replayed), leaving the other phases and
-charts untested. Next in line 1 (session 103): the complete exact chart census
-of (Z2 x Z10) + 20 by moment certificates, the full solve and validation of any
-consistent chart followed by its Klein-four condensation to Z5 + 10, or else the
-scoped nonexistence statement that closes the Klein-four route to Z5 + 10;
+charts untested. Session 103 (line 1) completed the (Z2 x Z10) + 20 chart
+census: 26 of 30 representatives obstructed, four surviving with positive
+sources, the chart-4 F assembled (216,282 coordinates) but not yet validated.
+Next in line 1 (session 104): the staged pentagon audit and literal emission of
+the chart-4 F with one validate call, then the Klein-four algebra with a mixed
+half-braiding and the condensation to Z5 + 10 if the parent is PROVED;
 predictions frozen before launch. Line 2 (session 74) delivered the decoupled
 twisted stack at n = 9 (a rank-6 twisted-Haagerup string-net times a twisted Z3
 gauge layer, no register), a scoped non-weak-integrality no-go for free-mode

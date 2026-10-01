@@ -900,6 +900,15 @@ Z10) + 20 with phase zeta_30^25 has an exact unit-ideal certificate (11
 quadratic and 59 cubic moments, a nonzero integer witness, independently
 replayed), so no positive source and no F exist there; the other phases and
 charts of Z2 x Z10 are untested, and Z5 + 10 remains open.
+Session 103 (line 1) completed the chart census of (Z2 x Z10) + 20 under
+Izumi's C* normal form: 30 representatives of 192 labelled charts, 26
+obstructed by replayed integer certificates and four surviving (bicharacter
+parameters (0, 1, 1) with c = zeta_60^20, zeta_60^40 and (0, 1, 3) with c =
+zeta_60^10, zeta_60^50), each with two exactly replayed positive-source roots;
+for chart 4 all 216,282 F coordinates were assembled (35,022 nonzero, 440
+distinct values) and passed unitarity, but the pentagon replay exhausted the
+operating guard and no candidate was emitted or validated, so (Z2 x Z10) + 20
+exists at the Cuntz level in four charts and awaits validation.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

@@ -378,14 +378,29 @@ class JobsTest(unittest.TestCase):
         # More host/pool capacity is observation, not a change of authority.
         self.assertEqual(self.checkpoint_call(worker, 'describe')['execution_authorization']['limits']['memory_bytes'], 64*MIB)
         worker.close()
+        jobs.authorize(task, self.pool.root, receipt, memory_bytes=256*MIB, threads=2,
+                       reason='Authorize the estimated calculation before retrying the same request.')
+        raised = self.branch('authorization-raised', task, receipt, worker)
+        self.addCleanup(raised.close)
+        view = self.checkpoint_call(raised, 'inspect', experiment_id='p0001')
+        self.assertEqual(view['memory_capacity_bytes'], 256*MIB)
+        self.assertEqual(view['initial_memory_capacity_bytes'], 64*MIB)
+        self.assertEqual(view['execution_authorization']['limits']['memory_bytes'], 256*MIB)
+        self.assertEqual(view['execution_authorization']['scope'], 'pending_execution')
+        # Observation is read-only: current connection authority becomes durable
+        # C authority at submission, not by silently changing the frozen request.
+        self.assertNotIn('authorization', json.loads((self.pool.root/'jobs'/job/'state.json').read_bytes()))
         jobs.authorize(task, self.pool.root, receipt, memory_bytes=None, threads=2,
                        reason='Explicitly remove the earlier per-study restriction; use the authorized shared pool.')
-        resumed = self.branch('authorization-after', task, receipt, worker)
+        resumed = self.branch('authorization-after', task, receipt, raised)
         self.addCleanup(resumed.close)
         authority = self.checkpoint_call(resumed, 'describe')['execution_authorization']
         self.assertTrue(authority['explicit_update'])
         self.assertIsNone(authority['limits']['memory_bytes'])
         self.assertEqual(self.checkpoint_call(resumed, 'inspect')['execution_authorization'], authority)
+        view = self.checkpoint_call(resumed, 'inspect', experiment_id='p0001')
+        self.assertIsNone(view['execution_authorization']['limits']['memory_bytes'])
+        self.assertIsNone(view['memory_capacity_bytes'])
         jobs.authorize(task, self.pool.root, receipt, threads=1,
                        reason='Temporarily restrict per-job threads; accepted science is unchanged.')
         restricted = self.branch('authorization-restricted', task, receipt, resumed)
@@ -397,6 +412,10 @@ class JobsTest(unittest.TestCase):
         self.addCleanup(resumed.close)
         self.checkpoint_call(resumed, 'submit', experiment_id='p0001')
         self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        view = self.checkpoint_call(resumed, 'inspect', experiment_id='p0001')
+        self.assertEqual(view['execution_authorization']['scope'], 'completed_execution')
+        self.assertIsNone(view['execution_authorization']['limits']['memory_bytes'])
+        self.assertEqual(view['initial_memory_capacity_bytes'], 64*MIB)
         self.checkpoint_call(resumed, 'collect', experiment_id='p0001')
         self.finish(resumed)
         self.assertEqual(initial_request, (self.pool.root/'jobs'/job/'request.json').read_bytes())

@@ -832,14 +832,39 @@ class MPSObservableControls(unittest.TestCase):
         self.assertTrue(any(a.get('refinement', {}).get('selected') == 'refined' for a in result['attempts']))
         self.assertGreater(result['bases'][0]['orthogonality_error'], 1.)
 
+    def test_flat_mes_span_stays_nonisolated_in_nonorthogonal_coordinates(self):
+        # Every ray is a product across this cut. Changing the two input
+        # coordinates must not turn cache-construction noise into a minimum.
+        physical = np.eye(16)[:, [0, 8]]
+        for delta, phase in itertools.product((1., .05, .005, .001), (0., .37)):
+            with self.subTest(delta=delta, phase=phase):
+                transform = np.array([[1., 1.], [0., delta]], np.complex128)
+                transform[:, 1] /= linalg.norm(transform[:, 1])
+                transform[:, 1] *= np.exp(phase*1j)
+                columns = physical @ transform
+                results = from_columns(document('spin_half'), columns)
+                objective = measured.PurityFunctional(results, [0], memory_bytes=MEMORY)
+                self.assertTrue(objective.cache_rebased)
+                for c in (np.array([1., 0.]), np.array([1., 1j])/np.sqrt(2)):
+                    hessian, resolution = objective.projective_hessian(c)
+                    self.assertLess(linalg.norm(hessian, 2), resolution)
+                    self.assertAlmostEqual(objective.direct(c), 1., places=12)
+                result = measured.mes(results, region=[0], starts=24, seed=0, memory_bytes=MEMORY)
+                self.assertFalse(result['bases'])
+                self.assertFalse(result['minima'])
+                self.assertTrue(all(a['status'] == 'unresolved_or_nonisolated' for a in result['attempts']))
+
     def test_native_mes_curvature_and_shallow_minima_match_explicit_states(self):
         rng = np.random.default_rng(9640)
-        for theta in (.0005, .0001):
-            with self.subTest(theta=theta):
+        for theta, delta in ((.0005, None), (.0001, None), (.0005, .05), (.0001, .005)):
+            with self.subTest(theta=theta, delta=delta):
                 local = np.array([np.cos(theta), np.sin(theta)])
                 products = np.column_stack((np.eye(16)[:, 0], np.kron(np.kron(local, local), np.eye(4)[:, 0])))
                 rotation = linalg.qr(rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)))[0]
                 columns = linalg.qr(products, mode='economic')[0] @ rotation
+                if delta is not None:
+                    columns = columns @ np.array([[1., 1.], [0., delta]])
+                    columns /= linalg.norm(columns, axis=0)
                 objective = measured.PurityFunctional(from_columns(document('spin_half'), columns), [0], memory_bytes=MEMORY)
                 physical = columns @ objective.coefficients
                 attempts = []
@@ -848,7 +873,7 @@ class MPSObservableControls(unittest.TestCase):
                     c /= linalg.norm(c)
                     hessian, resolution = objective.projective_hessian(c)
                     expected = 4*np.sin(theta)**2/(1+np.cos(theta)**2)
-                    np.testing.assert_allclose(linalg.eigvalsh(hessian), expected, rtol=0., atol=2e-14)
+                    np.testing.assert_allclose(linalg.eigvalsh(hessian), expected, rtol=0., atol=resolution)
                     self.assertLess(resolution, expected/100)
                     candidate = topo._mes_candidate(objective, np.r_[c.real, c.imag], 1e-8)
                     self.assertEqual(candidate['status'], 'isolated_stationary_minimum')

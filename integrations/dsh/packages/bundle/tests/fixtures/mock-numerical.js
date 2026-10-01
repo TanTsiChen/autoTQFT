@@ -7,8 +7,10 @@ class NumericalMock extends LlmAdapter {
   recovering = false
   boundaryFailure = false
   providerRetryPolicy() {
-    const boundary = process.env.AUTOTQFT_MOCK_RECOVERY_BOUNDARY
-    if (boundary && boundary !== 'none') return resolveRetryPolicy({ mode: 'normal', maxRetries: 0 }, 'scripted boundary outage')
+    // All outages injected by this fixture exercise the research-loop owner,
+    // including failures while a durable C job is pending. Native provider
+    // retries would consume the one-shot fault before that owner sees it.
+    return resolveRetryPolicy({ mode: 'normal', maxRetries: 0 }, 'scripted research-loop outage')
   }
   async resolveModel(provider, model) { return { provider, id: model, name: model } }
   async *stream(options) {

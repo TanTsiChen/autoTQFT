@@ -470,7 +470,7 @@ class StudyJob:
             result = json.loads(read_file(result_path.parent, result_path.name, self.ledger['collection']))
             return {**self.retained_view(), 'last_observation': execution_observation(result),
                     'allocation': result.get('allocation')}
-        view = self.pool.reconcile(self.job)
+        view = self.pool.reconcile(self.job, authorization=getattr(self, 'authorization', None))
         self.ledger["state"] = view["last_observation"]["state"]
         # Routine inspection needs the latest applied review, not every past
         # repetition. Keep interventions and unresolved/failed reviews visible;
@@ -509,7 +509,7 @@ class StudyJob:
         return {"job": self.job, "request": deepcopy(self.ledger["request"]),
                 "last_observation": execution_observation(view["last_observation"]),
                 **{k: view[k] for k in ("observation", "backend", "allocation", "estimate_policy", "review", "startup", "logs",
-                                      "memory_capacity_bytes", "initial_memory_estimate_bytes",
+                                      "memory_capacity_bytes", "initial_memory_capacity_bytes", "execution_authorization", "initial_memory_estimate_bytes",
                                       "capabilities", "reservation_held")},
                 "controls": controls, "earlier_reviews_omitted": len(earlier_reviews),
                 "progress": progress, "solver_progress": solver_progress,

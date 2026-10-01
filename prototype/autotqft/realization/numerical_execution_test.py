@@ -78,6 +78,23 @@ class ExecutionTest(unittest.TestCase):
     def work(self, job):
         return self.pool._job(job) / "work"
 
+    def test_inspection_keeps_dispatched_authorization_and_grant(self):
+        job = self.prepare("from pathlib import Path\nimport time\nwhile not Path('release').exists(): time.sleep(.01)\nPath('answer').touch()\n",
+                           memory=128*MIB)
+        update = {'memory_bytes': 256*MIB, 'threads': 1, 'reason': 'Explicit original grant ceiling.'}
+        self.pool.submit(job, authorization=update)
+        changed = {'memory_bytes': 64*MIB, 'threads': 2, 'reason': 'A later connection applies only to pending work.'}
+        view = self.pool.inspect(job, authorization=changed)
+        self.assertEqual(view['execution_authorization']['limits']['memory_bytes'], 256*MIB)
+        self.assertEqual(view['execution_authorization']['scope'], 'dispatched_execution')
+        self.assertEqual(view['allocation']['memory_bytes'], 128*MIB)
+        (self.work(job)/'release').touch()
+        self.done(job)
+        view = self.pool.inspect(job, authorization=changed)
+        self.assertEqual(view['execution_authorization']['scope'], 'completed_execution')
+        self.assertEqual(view['memory_capacity_bytes'], 256*MIB)
+        self.assertEqual(view['allocation']['memory_bytes'], 128*MIB)
+
     def test_revised_requirements_reuse_the_frozen_waiting_request(self):
         job = self.prepare(memory=2*1024*MIB)
         original = (self.pool._job(job)/'request.json').read_bytes()

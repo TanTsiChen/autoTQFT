@@ -23,8 +23,8 @@ does not rewrite their provenance or claim that those episodes were rerun.
   precision from resolved leakage. Raw projected matrices and uncertainty remain
   available; a true leaky operation is not relabelled as a reliable action.
 - #123: ill-conditioned MPS coordinates previously amplified fourth-order
-  purity-cache cancellation. Construct an orthonormal working MPS basis only
-  when the coefficient conditioning warrants it; retain the original physical
+  purity-cache cancellation. Construct an orthonormal working MPS basis when
+  the candidate Gram differs from identity beyond roundoff; retain the original physical
   Gram, report final coefficients in the original coordinates, and directly
   check candidate minima. Measured MES minima are not orthogonalized.
 - #124, #126–#129: source-state validity, optimization stopping, cached/direct
@@ -98,6 +98,65 @@ retained-state cut routes without requiring a rotational symmetry for S overlap
 interferometry. DMRG refinement is tied to the intended observable and observed
 uncertainty, not a universal variance gate, a preset size ladder or target answer.
 Focused agent questions keep the next scientific action open.
+
+## Responsibility boundaries after independent review
+
+PR #138 review reproduced three defects and an additional recovery-fixture
+defect. The corrected paths have the following owners; these responsibilities
+reuse existing functions and do not introduce a precision or resource manager.
+
+| Boundary | Corrected behavior |
+| --- | --- |
+| Retained evidence → current consumer | Check original bytes, then deterministically convert the retired modular-overlap option in a small JSON view. Reopening and comparison share this mapping. Preserve original numerical input precision and source interpretation; do not requalify historical results or copy states. |
+| Physical candidates → MES objective → minimum | Construct a stable orthonormal native working frame before the quartic cache. Optimizer stopping, curvature resolution and independent direct contraction retain their existing meanings. Report minima in original coordinates. |
+| Pending request → dispatched grant → completed evidence | Admission and inspection share the effective-ceiling calculation. Pending inspection sees current trusted authorization; dispatched inspection retains the dispatch authorization and actual grant. Archived collections retain actual allocation/cost evidence without requiring their retired producer. |
+| Provider inference → research supervision → durable execution | The recovery fixture disables its inner provider retry so injected faults reach the intended research-loop owner. Existing real C tests verify retry and collection of the same job. No production retry policy changes. |
+
+The MES counterexample is a two-dimensional product-state span: every ray has
+zero entropy across the selected cut. The reviewed head labelled three attempts
+as isolated minima. The repaired representation retains none, including real
+and complex changes of candidate coordinates. Positive controls keep true
+shallow minima, with tangent curvatures down to approximately `2e-8`, in both
+orthonormal and nonorthogonal coordinates. Their comparison uses the reported
+binary64 curvature resolution; no fixed physical curvature cutoff is added.
+
+A native control also reuses the Hu honeycomb HCB 32-site states. Across three
+coordinate conditionings, both entropy minima remain at approximately
+`1.66587513` and `2.12838811` nats. For the two cases newly requiring a native
+working frame, cache preparation rises from about 0.25 s to 0.90 s and complete
+MES time from 3.6–3.7 s to 4.0–4.1 s. The already-rebased case is unchanged at
+about 4.3 s. These are same-environment path timings, not universal performance
+claims. The existing superposition estimate covers the working states.
+
+An actual `eba28b05` producer generated native two- and three-cut observations
+with `tolerance=0.1`. The repaired public consumers reopen them, prepare text
+history, compute current overlaps, compare, and reopen the subsequent history.
+Original files retain identical hashes. Comparison records distinguish the
+original `0.1` input precision from the new `1e-7` input check. No new DMRG run
+is needed to compare saved measurements. Separate public controls cover an
+updated ceiling before retry, unrestricted authorization, dispatched grants
+and terminal inspection. The three real persistent-job recovery variants
+(dense, iterative and waiting for resources) all reach the outer retry and
+finish with the original job identity.
+
+Scientific stages stay separate: Hamiltonian construction and state accuracy,
+low-energy/geometry evidence, measurement computation, and refinement or
+physical interpretation. A numerical measurement failure does not implicitly
+rerun a state solver. Historical conversion does not strengthen scientific
+evidence; operational continuation does not decide a phase. These repairs
+therefore require focused native and composed-path tests, while #136 remains
+the separate fresh autonomous six-model release obligation.
+
+Final repair validation passes 271 scientific measurement tests and 301
+execution, handoff and partial-study tests, plus 21 recovery/composition
+controls and TypeScript compilation. Additional controls preserve `null` as
+the absence of a caller ceiling, check inspection both before retry and after
+dispatch, and exercise the flat native MES span in real and complex coordinates.
+The actual old-producer and native Hu probes above are separate from those
+unit suites. Logs, probe scripts and compact results are retained in work unit
+`numerical-pr138-boundaries-20261001`; temporary old-source copies and ordinary
+test studies are cleaned, and original Hu states remain with their owners.
+The final commit's native G0/G1 push result is recorded on the PR.
 
 ## Actual focused agent qualification
 

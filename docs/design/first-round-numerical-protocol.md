@@ -2938,6 +2938,13 @@ those keep the existing `1e-7` input default. All raw matrices and defects
 survive a change of this diagnostic. New modular-S requests use this named
 field rather than the generic `tolerance`; retained historical requests and
 their original evidence remain readable without rewriting them.
+At the retained-read boundary, a deterministic small-JSON view maps the old
+option to `overlap_tolerance`. The original option also governed numerical
+input checks: the view retains that original `input_consistency_tolerance`,
+and comparisons carry both sources' precision. Conversion does not assert
+that a historical measurement passed today's fixed input check, change its
+raw matrices or interpretation status, or reload states. New measurements
+apply today's input checks independently. Live calls reject the retired name.
 The original ordered measurement dependencies survive archive reopening.
 Bound historical MES measurements are reusable directly, including a measurement
 whose own source frame belongs to an earlier study. The qualified source run,
@@ -3149,6 +3156,14 @@ radial/phase directions; it does not use a finite-difference step or change the
 standard SciPy optimizer. Positive curvature must exceed the retained
 `tangent_curvature_resolution_estimate`, an evaluation-scale estimate for the
 small coefficient tensor, not a bound on physical-state or contraction error.
+Native MPS cache construction first forms an orthonormal physical working
+basis whenever the candidate Gram differs from identity beyond binary64
+roundoff. Quartic whitening of moderately nonorthogonal coordinates can
+otherwise manufacture curvature on an exactly flat entropy manifold. The
+original candidate metric and coefficient map remain intact; measured MES
+minima are not orthogonalized. An already orthonormal frame avoids the extra
+native sums. Flat-manifold controls and true shallow minima in different
+coordinates qualify this representation independently of optimizer stopping.
 The local gradient divided by curvature minus that resolution, with a
 binary64 gradient floor, remains conditional on the Hessian describing the
 nearby basin. Flat, negative or unresolved curvature is not a qualified

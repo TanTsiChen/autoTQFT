@@ -2861,6 +2861,29 @@ def _measurement_request(params, known, read, *, historical=False):
     return resolved, mes
 
 
+def retained_measurement_view(value):
+    """Convert the retired MES-overlap option after checking original bytes.
+
+    This small JSON view never rewrites, reruns or requalifies the observation.
+    The old option controlled input checks as well as finite-overlap labels;
+    retain that precision rather than assigning today's fixed input default.
+    Live calls continue to accept only `overlap_tolerance` for this kind.
+    """
+    request = value.get('request', {})
+    if request.get('kind') != 'modular_s' or 'tolerance' not in request:
+        return value
+    if 'overlap_tolerance' in request:
+        raise ValueError('A retained MES overlap declares conflicting tolerance options.')
+    request = deepcopy(request)
+    tolerance = request.pop('tolerance')
+    request['overlap_tolerance'] = tolerance
+    result = deepcopy(value.get('result', {}))
+    if result:
+        result.setdefault('input_consistency_tolerance', tolerance)
+        result.setdefault('overlap_tolerance', tolerance)
+    return {**value, 'request': request, **({'result': result} if 'result' in value else {})}
+
+
 def measurement_dependencies(params, ledger, read, *, history=None):
     """Bind the selected MES/sector evidence through the ordinary source resolver.
 
@@ -3202,7 +3225,7 @@ def _action_comparison_evidence(params, known, read):
         ref = known.get(resource)
         if ref is None or not re.fullmatch(r'(history/s[0-9]{4}/)?measurements/m[0-9]+\.json', resource):
             raise ValueError('Select an original retained measurement.')
-        value = read(ref)
+        value = retained_measurement_view(read(ref))
         if value['status'] != 'computed':
             raise ValueError('An action comparison requires computed measurements.')
         if ref not in sources:
@@ -3365,8 +3388,8 @@ def _compare_actions(params, session, known, read):
         if cuts:
             comparisons = [topo.compare_mes_overlaps(values[0], value,
                 basis_column_orders=sample['basis_column_orders'], tolerance=params.get('tolerance'),
-                source_tolerances=(frames[0]['value']['request'].get('overlap_tolerance', frames[0]['value']['request'].get('tolerance', 1e-7)),
-                                   frame['value']['request'].get('overlap_tolerance', frame['value']['request'].get('tolerance', 1e-7))))
+                source_tolerances=(frames[0]['value']['request'].get('overlap_tolerance', 1e-7),
+                                   frame['value']['request'].get('overlap_tolerance', 1e-7)))
                 for value, frame, sample in zip(values[1:], frames[1:], params['samples'][1:])]
         else:
             compare = topo.compare_relative_twists if twists else topo.compare_generator_s
@@ -3413,7 +3436,7 @@ def _compare_actions(params, session, known, read):
             else:
                 result = topo.compare_mes_overlaps(*values,
                     basis_column_orders=[row['candidate_column_order'] for row in matches],
-                    source_tolerances=[f['value']['request'].get('overlap_tolerance', f['value']['request'].get('tolerance', 1e-7)) for f in frames],
+                    source_tolerances=[f['value']['request'].get('overlap_tolerance', 1e-7) for f in frames],
                     tolerance=params.get('tolerance'))
             result.update(comparison='refinement', frame_comparisons=matches,
                 physical_correspondence='measured_ray_overlaps', convergence='not_certified', thermodynamic_S=None)
@@ -3431,7 +3454,7 @@ def _compare_actions(params, session, known, read):
         'coordinate_overlap_roundoff_frobenius', 'unitarity_error', 'normalization_error',
         'gram_condition_number', 'tolerance', 'scope',
         'basis_orthogonality_errors', 'orthogonality_status', 'raw_overlap_unitarity_error',
-        'symmetry_error', 'overlap_solve', 'anchor_status',
+        'symmetry_error', 'overlap_solve', 'anchor_status', 'input_consistency_tolerance', 'overlap_tolerance',
         'action_approximation', 'compressed_image_checks_status') if k in v}
         for v in values], source_interpretation_statuses=[f['value']['result']['status'] for f in frames],
         correspondence=params['correspondence'])
@@ -3921,7 +3944,7 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
         for ordinal, ref in enumerate(refs, 1):
             if ref["resource"] != prefix + "%04d.json" % ordinal:
                 raise ValueError("Unexpected numerical observation/analysis resource.")
-            result = read(ref)
+            result = retained_measurement_view(read(ref)) if field == 'measurements' else read(ref)
             if result["input_bindings"] != inputs:
                 raise ValueError("Derived numerical evidence belongs to a different input.")
             sources = ([row['source_run'] for row in measurement_sources(result, known, read)]

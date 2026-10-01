@@ -673,12 +673,14 @@ class PurityFunctional(topo.PurityFunctional):
                 # The orthonormal-column check is finished before retaining
                 # dense pair-cut matrices; do not keep its enlarged sum alive.
                 del state, result
-            condition = self.gram_eigenvalues[-1]/self.gram_eigenvalues[0]
-            # A quartic coordinate transform amplifies rounding quadratically
-            # in the Gram condition. This chooses a working representation,
-            # not a physical acceptance threshold. Preserve the cheap path
-            # until that amplification threatens half the binary64 digits.
-            self.cache_rebased = np.finfo(np.float64).eps*condition**2 > np.sqrt(np.finfo(np.float64).eps)
+            # Build the quartic cache in an orthonormal physical frame. Even
+            # moderate nonorthogonality amplifies cancellation in a quartic
+            # whitening enough to invent curvature on a flat entropy manifold.
+            # Resolve that cancellation with native MPS sums *before* caching;
+            # only an already orthonormal frame can skip this construction.
+            # This is a representation choice, never an optimizer/physics gate.
+            self.cache_rebased = (np.linalg.norm(self.gram-np.eye(q)) >
+                64*np.finfo(np.float64).eps*q*max(1., np.linalg.norm(self.gram)))
             cache_states, c = self.states, self.coefficients
             if self.cache_rebased:
                 cache_states = [_combination(self.states, c[:, i]) for i in range(q)]

@@ -100,6 +100,16 @@ It cannot be inferred from larger observed capacity. Pending requests retain
 their identity and record explicit authorization at admission; dispatched
 allocations remain in force.
 
+Per-job inspection uses the same effective ceilings as submission. It reports
+the current caller ceiling `memory_capacity_bytes` (`null` means no additional
+caller ceiling; the pool still governs admission), the immutable
+`initial_memory_capacity_bytes`, and `execution_authorization` with the phase
+`pending_execution`, `dispatched_execution` or `completed_execution`. A current
+connection update can preview a pending job's next admission without mutating
+its request; it cannot relabel an existing grant. `allocation` remains the
+actual grant after dispatch. An archived collection reports its retained grant
+and costs without reopening a retired execution or inventing its former ceiling.
+
 
 The [mandatory double-precision contract](first-round-numerical-protocol.md#mandatory-numerical-arithmetic)
 applies to every physical numerical method and adapter. Hardware availability

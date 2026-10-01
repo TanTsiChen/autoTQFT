@@ -568,7 +568,7 @@ class LocalExecution:
                                            "processes_stopped": True,
                                            "result": _binding(job / "result.json")})
 
-    def reconcile(self, job_id):
+    def reconcile(self, job_id, *, authorization=None):
         """Reconcile durable/backend evidence; absence alone never authorizes redispatch."""
         job = self._job(job_id)
         with _lock(self.root / "admission.lock"):
@@ -579,7 +579,15 @@ class LocalExecution:
                     if not reply.exists():
                         _write(reply, {"outcome": "not_applied", "reason": "job_terminal",
                                        "request": _binding(request_path), "observed_at": time.time()})
-        return self.inspect(job_id)
+        return self.inspect(job_id, authorization=authorization)
+
+    def _authorization(self, request, update):
+        """One effective ceiling for admission and observation, never a grant."""
+        update = update or {}
+        memory = update.get('memory_bytes', request.get('memory_capacity_bytes'))
+        threads = update.get('threads')
+        return {'limits': {'memory_bytes': memory, 'threads': threads},
+                'explicit_update': bool(update), 'reason': update.get('reason')}
 
     def submit(self, job_id, *, memory_bytes=None, authorization=None):
         """Admit one job now, or leave its unchanged request prepared.
@@ -607,9 +615,9 @@ class LocalExecution:
                 if authorization is not None:
                     state = {**state, 'authorization': authorization}
                     _write(job / 'state.json', state, replace=True)
-                authority = state.get('authorization', {})
-                ceiling = authority.get('memory_bytes', request.get('memory_capacity_bytes'))
-                thread_ceiling = min(self.config['threads'], authority.get('threads') or self.config['threads'])
+                authority = self._authorization(request, state.get('authorization'))
+                ceiling = authority['limits']['memory_bytes']
+                thread_ceiling = min(self.config['threads'], authority['limits']['threads'] or self.config['threads'])
                 estimate = state.get('memory_estimate_bytes', request['memory_bytes'])
                 if memory_bytes is not None and memory_bytes != estimate:
                     revisions = state.get('memory_estimate_revisions', []) + [
@@ -679,7 +687,7 @@ class LocalExecution:
         _write(job / "result.json", result)
         _write(job / "state.json", result, replace=True)
 
-    def inspect(self, job_id, *, log_bytes=4096):
+    def inspect(self, job_id, *, log_bytes=4096, authorization=None):
         """Read-only, bounded observation; unavailable polling retains its last timestamp."""
         if type(log_bytes) is not int or not 0 <= log_bytes <= 65536:
             raise ValueError("Select an explicit bounded log page up to 65536 bytes.")
@@ -714,14 +722,23 @@ class LocalExecution:
             state = {**state, "state": "EXECUTION_UNRESOLVED"}
         request = _read(job / "request.json")
         reservation = _read(job / 'reservation.json') if (job / 'reservation.json').exists() else {}
+        dispatch = _read(job / 'dispatch.json') if (job / 'dispatch.json').exists() else None
+        frozen = any((job / name).exists() for name in ('reservation.json', 'dispatch.json', 'result.json', 'queue.json'))
+        # The trusted connection may change a pending request's ceiling.
+        # Inspection previews that same authority without changing C state.
+        # After dispatch, the original grant/authorization remains historical.
+        update = (dispatch.get('authorization') if dispatch is not None else
+                  state.get('authorization') if frozen or authorization is None else authorization)
+        authority = self._authorization(request, update)
+        authority['scope'] = ('completed_execution' if state['state'] in TERMINAL else
+                              'dispatched_execution' if frozen else 'pending_execution')
         estimate = reservation.get('memory_bytes', state.get('memory_estimate_bytes', request['memory_bytes']))
         review_at, review_kind = None, None
         review_interval = request.get('review_after_seconds') or DEFAULT_REVIEW_SECONDS
         if state["state"] not in TERMINAL:
             # A review is an attention request. No agent heartbeat, acknowledgement
             # or decision is required for deterministic stages to keep running.
-            dispatched_at = (_read(job / "dispatch.json").get("submitted_at", request["created_at"])
-                             if (job / "dispatch.json").exists() else None)
+            dispatched_at = dispatch.get('submitted_at', request['created_at']) if dispatch is not None else None
             review_at = request['created_at'] if dispatched_at is None else dispatched_at
             review_kind = state.get('reason', 'prepared') if dispatched_at is None else 'startup'
             reviewed = [c for c in controls
@@ -740,7 +757,9 @@ class LocalExecution:
                 "observation": observation, "backend": backend,
                 "allocation": {"threads": reservation.get('threads', request['threads']),
                                "wall_seconds": request['wall_seconds'], 'memory_bytes': estimate},
-                "memory_capacity_bytes": request.get('memory_capacity_bytes', self.config['memory_bytes']),
+                "memory_capacity_bytes": authority['limits']['memory_bytes'],
+                "initial_memory_capacity_bytes": request.get('memory_capacity_bytes'),
+                "execution_authorization": authority,
                 "initial_memory_estimate_bytes": request['memory_bytes'],
                 "estimate_policy": request.get('estimate_policy', request.get('budget_policy', 'legacy_termination_thresholds')),
                 "review": {"due": review_at is not None and time.time() >= review_at,

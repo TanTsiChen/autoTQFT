@@ -63,3 +63,53 @@ installed runtime, not every future provider version. The full-suite baseline
 failure remains disclosed for integration review. Small baseline/candidate
 failure artifacts are retained in local diagnostic storage; disposable passing
 test runs clean their own output roots. No scientific database was rewritten.
+
+## Full-chain receiving on the merged recovery baseline
+
+The receiver joins producer `f6f6b1b9` with published main `8bdc2260` at
+`1fdeeb37`. The original producer commit is retained. Import conflicts keep
+both exact transport and the merged session/image recovery; the main ledger
+is the unchanged prefix and incoming events are replayed with its committed
+writer. No numerical solver or scientific acceptance predicate changes.
+
+Validation on the clean combined source:
+
+- TypeScript compilation passes.
+- The complete DSH bundle passes **144 tests**, with three optional PDF cases
+  skipped in the numerical environment. A selected run using the existing PDF
+  environment passes all three plus one repeated check-role control: **147
+  distinct tests are covered** across these runs. The latter run does not
+  rerun its 59 unselected cases.
+- The original partial-ED inference-failure/supervision control passes with
+  the qualified numerical environment. The producer's disclosed failure is not
+  reproduced here. No numerical code or test assertion is changed, and this
+  receiving result does not identify the cause in the producer environment.
+- Source lifecycle, the task ledger and whitespace checks pass.
+
+A separate real `gpt-6-astra`/maximum-effort inquiry completes in 174.125 seconds
+of accounted host time. The agent writes its own untrusted report method,
+submits two structured native-integer inputs, reads the original feedback and
+feeds a computed integer into a third experiment. Independent Python checks
+confirm all three retained reports, their model-visible feedback and the
+subsequent structured tool arguments agree exactly:
+
+| Input | Selected retained result |
+| --- | --- |
+| `9007199254740993` | Square `81129638414606699710187514626049` |
+| `-1180591620717411303421` | Square `1393796574908163946338898842316218126303241` |
+| The first square, reused as an integer | Square `6582018229284827091623151392035725205131096535226562296309350401` |
+
+All reports also preserve the original input and its successor. Three
+experiments charge three slots, with no category candidates or verifications.
+The initial method declaration encounters the existing bounded-schema rule
+for a large numeric bound. The agent corrects that declaration without human
+intervention; the unbounded integer parameter then accepts the exact inputs.
+The refusal remains in the original record and is not hidden or attributed to
+the transport repair.
+
+This is a targeted live-agent transport check, not autonomous category discovery,
+new mathematical evidence or full scientific-release qualification. Original
+attempts, reports and transcripts remain retained; disposable test fixtures
+clean their own outputs and existing environments are reused. Publication-gate
+and remote-head results are recorded on the PR separately from these source-bound
+checks. Main integration still requires its own review and merge decision.

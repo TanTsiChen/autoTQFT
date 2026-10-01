@@ -25,8 +25,8 @@ is baseline evidence, not acceptance of the expanded matrix release or M4.
 | Scoped identity | SP2 covers its scalar domain; complete matrix pairs and selected partitions have their own proof domains. [Original-proof cross-run comparison](docs/reports/method-development-loop-2026-09-17.md#original-proof-matrix-comparison-across-research-runs--2026-09-29) does not re-propose or re-verify parents. Exact trace obstructions can prove braided distinction without proving fusion distinction. Unknown identity does not invalidate a complete category or establish novelty. |
 | Campaign assimilation | Every delivered session/version has a disposition. All 15 S16 rank-22/multiplicity-one subjects have complete validity and positive compatible metrics; eight braided classes are proved within that finite set. Individual literature identity and novelty remain unresolved. [Campaign attribution and scope](#agentic-theory-research-campaign-2026-09). |
 | Further scientific structures | The original D(A4), A2 and near-group parents support the [scoped results below](#selected-high-multiplicity-structures). A tensor autoequivalence, coherent action, metric, half-braiding or partial associator is not by itself a new complete category or physical TQFT. |
-| Supplied matrix TQFT interpretation | The published theory-owned F-R2 producer checks an original-proof-bound metric/twist and derives scoped modular predictions. The automatic witness/budget candidate `b3cd8dc5` has a passing theory co-review: 14 controls and original A2/affine research-entry/Worker checks. [Receiving](#receiving-and-shared-baseline) distinguishes that candidate from published integration and later changes. No microscopic realization is claimed. |
-| Whole-repository closeout | Fixed delivery, T1–T3, nine later research-tool/kernel units and the intake repair are independently received and published through #111–#113/#137. Scientific records through `7ca94e83` retain their original scope; later central-module NF and bounded campaign-intake records are separately received at `d92ad046`, without campaign implementation or physical promotion. A sufficient structural/scale outcome, independent publication review of F-R2, the joint documentation/scale outcome and final release qualification remain open. [Exact receiving boundary](#receiving-and-shared-baseline). |
+| Supplied matrix TQFT interpretation | The producer and automatic supplied-witness entries are independently reviewed and published through #125/#143. Original A2/affine controls preserve complete category access, conditional predictions and role isolation. [Receiving](#receiving-and-shared-baseline) distinguishes this integrated interface from witness discovery and microscopic realization. |
+| Whole-repository closeout | Fixed delivery, T1–T3, nine later research-tool/kernel units and the intake repair are independently received and published through #111–#113/#137. Scientific records through `7ca94e83` retain their original scope; later central-module NF and bounded campaign-intake records are separately received at `d92ad046`, without campaign implementation or physical promotion. A sufficient joint structural/scale outcome, documentation closeout and final release qualification remain open. [Exact receiving boundary](#receiving-and-shared-baseline). |
 
 Closed R4/model controls and optional-case subproblems are not a restart queue.
 The [scientific-focus rule](docs/ROADMAP.md#sustained-execution-and-self-review)
@@ -38,10 +38,10 @@ assertion, command or consumer across all maintained documentation.
 
 ## Current code state
 
-The local theory tree has received published main **`2dd53d46`**: numerical
-repairs #138 follow independently reviewed #111–#113/#137, earlier
-continuation/recovery #104/#106, exact DSH transport #121 and the matrix
-interpretation producer #125. Later local theory records, guidance and task
+Published main is **`c23e371b`**, after independently reviewed #141–#144.
+It retains numerical repairs #138, theory #111–#113/#137, continuation/recovery
+#104/#106, exact DSH transport #121 and the matrix interpretation producer #125.
+Theory records local receiving at `c553ba31`. Later local theory records, guidance and task
 history remain intact. This does not publish the remaining local branch or
 establish M3 acceptance.
 The [owner discussion](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#three-session-discussion-evidence)
@@ -85,7 +85,7 @@ Earlier gates and studies qualify their recorded sources only: sender
 are not a fresh gate on this HEAD. The rank-2/multiplicity-1
 [post-#96 actual-agent E2E](docs/reports/theory-incremental-receiving-2026-09-24.md#post-96-actual-agent-feedback-evidence)
 qualifies its feedback/revision path, not high-multiplicity research or a rerun
-of the original rank-15 campaign. Final candidate qualification, independent F-R2 publication review
+of the original rank-15 campaign. Final candidate qualification
 and the [joint P1-R outcome](#repository-contraction-and-scientific-evidence)
 remain open; passing controls alone do not close them.
 
@@ -340,8 +340,9 @@ lexmin remains unfinished, not a reason to remove its mathematical obligation.
 
 Full-chain's `da943193` replacement map closes F-R1 storage and F-R5 code
 receiving at their named scopes. [F-R2 producer/consumer status](#receiving-and-shared-baseline)
-keeps publication and actual integration separate. F-R3/F-R4 require
-complete-call traces before a cut; F-R6 preserves necessary independent assurance.
+keeps publication and actual integration separate. The bounded F-R3/F-R4
+trace and operation-local replacements are published in #144; F-R6 preserves
+necessary independent assurance.
 The
 [execution plan](docs/design/theory-development-execution-plan.md#remaining-structural-work-units)
 owns these boundaries. The map is not sufficient proof of the total scale
@@ -365,9 +366,15 @@ sender HEAD, scientific claim or physical interpretation.
 | Scientific records through `7ca94e83` | #113 merged at `c6b3431f`: original reads and actual HI26/essential-A4 task/Worker use, not a fresh proof, physical qualification or novelty. |
 | Failed-output intake `e67471fb` | Independently received in #137 and merged at `eba28b05`; admitted diagnostic output gains no candidate/proof authority. |
 | Shared navigation and exact transport | Navigation received locally at `022d8563`, separately from T1–T3, with public consumers through #104/#106; #121 transport is merged at `da53ed00`. |
-| Later records and shared guidance | Central-module NF and bounded Multiplicity Laws intake are received at `d92ad046`. The separate documentation batch receives theory guidance/co-review through `27d08f1a`; see [receiving and limits](docs/reports/theory-records-receiving-2026-10-01.md). Original attribution and numerical status are preserved; sender task state and campaign implementation are excluded. Independent PR review/merge and whole-release acceptance remain separate. |
+| Later records and shared guidance | Central-module NF and bounded Multiplicity Laws intake are received at `d92ad046`. The separate documentation batch receives theory guidance/co-review through `27d08f1a`; see [receiving and limits](docs/reports/theory-records-receiving-2026-10-01.md). Original attribution and numerical status are preserved; sender task state and campaign implementation are excluded. Independent reviews and merges are complete through #141/#142; whole-release acceptance remains separate. |
 
-**F-R2's automatic input is integrated; independent publication review remains open.**
+**F-R2's supplied-witness automatic input is integrated and published.**
+PRs #141–#144 are merged in dependency order, ending at `c23e371b`.
+Its tree equals reviewed `a66aa608`, preserving the original implementation
+commits and publication qualifications. Full-chain development now starts from
+that baseline. Theory's local `c553ba31` separately records its receiving and
+217 plus 62 affected checks; those are attributed owner results, not new
+full-chain test executions or numerical #136 acceptance.
 PR #125, merged at `5ca520ce`, publishes the qualified original-proof-bound
 matrix metric/ribbon producer, its native deadline and progress. Full-chain
 `b3cd8dc5` now forwards witness/budget through the existing task, operator and
@@ -384,7 +391,8 @@ comparison and feedback checks. A separate public CLI control on `b3cd8dc5`
 also preserves the complete A2 category and supplied witness. This publication
 join keeps that implementation and its original commit unchanged, with the
 separately received theory records/guidance; no numerical implementation is
-imported. The final head receives its own ordinary gate.
+imported. All four publication heads passed their ordinary gates and independent
+reviews. #144 separately publishes the qualified operation-local reader changes.
 The [owner packet](docs/reports/theory-p1r-owner-handoff-2026-09-30.md)
 records that evidence and the F-R3/F-R4 trace boundaries; no duplicate producer,
 new parent proof or numerical rewrite is required. Neither owner reply supplies
@@ -462,7 +470,7 @@ retains original-read qualifications and failed cutovers, not a restart queue.
 
 ### Category-to-lattice delivery
 
-Current code/record receiving and pending F-R2 integration are owned by the
+Current code/record receiving and published F-R2 integration are owned by the
 [delivery table above](#receiving-and-shared-baseline). The following earlier
 acceptances retain their original scopes, not automatic approval of later work.
 

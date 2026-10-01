@@ -17,6 +17,14 @@ scientific correctness and accuracy take precedence over effort optimization.
 The complete study, including what remains unresolved, is the default task.
 An optional supplied research question can narrow that task explicitly.
 
+Respect `describe.capability.solver_mode`: `ed_only` permits dense, iterative
+and symmetry-sector ED; `ed_dmrg` also permits DMRG. This limits new solves,
+not physical conclusions or applicable observables. If the allowed methods
+cannot resolve the question, retain the uncertainty and explain the useful
+follow-up. Historical results keep their actual methods; reading prior DMRG
+evidence does not constitute independent ED-only validation. A checkpoint keeps
+its original policy; a newly prepared study can explicitly change the selection.
+
 Use `autotqft_numerical_study_describe` and `read` to inspect the complete
 physical model and numeric resource policy. Follow pagination to the end.
 `describe.execution_authorization` and `inspect.execution_authorization` expose

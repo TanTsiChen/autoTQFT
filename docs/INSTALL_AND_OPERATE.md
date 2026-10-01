@@ -2337,8 +2337,17 @@ separate optional research packet below.
   --max-runs <run-budget> --quality-tolerance <numerical-tolerance>
 ```
 
+Add `--solver-mode ed_only` to permit only new ED solves, including iterative
+and sector ED. Omission or `--solver-mode ed_dmrg` permits both ED and DMRG;
+the agent decides which is useful. For the full-chain launcher, set the same
+`solver_mode` field in its existing `--policy` JSON file. It is carried into
+follow-up studies and bound checkpoints. The
+[solver-selection contract](design/numerical-input.md#study-solver-selection)
+preserves historical method provenance and distinguishes an informed follow-up
+from an independent ED-only validation.
+
 This prepares a research context. In the numerical role, `create_experiment` chooses one
-instance and `method` (`auto`, `dense`, `matrix_free`); optional `low_energy`
+instance and `method` (`auto`, `dense`, `matrix_free`, `sparse`, `dmrg`); optional `low_energy`
 sets its solver allocations. `run` executes a bounded experiment, or `submit(experiment_id=...)`
 uses the connected C pool described below. After results arrive, `measure`
 selects returned prefix counts and physical supports/cuts without another

@@ -2466,9 +2466,106 @@ class NumericalProgramTest(unittest.TestCase):
 
     def test_policy_rejects_target_fields_and_nonfinite_numbers(self):
         for policy in ({**POLICY, "target_rank": 4}, {**POLICY, "quality_tolerance": float("inf")},
-                       {**POLICY, "max_dimension": True}):
+                       {**POLICY, "max_dimension": True}, {**POLICY, "solver_mode": "unknown"}):
             with self.assertRaises(Exception):
                 numerical.validate_policy(policy)
+
+    def test_ed_only_rejects_new_dmrg_before_planning_and_preserves_ed_choices(self):
+        policy = {**POLICY, 'solver_mode': 'ed_only'}
+        numerical.prepare_task(self.source, self.root/'ed-input', policy)
+        self.worker.close()
+        self.worker = Worker(self.root/'ed-run', 'numerical-study', numerical_task=self.root/'ed-input')
+        self.addCleanup(self.worker.close)
+        self.assertEqual(self.call('describe')['capability']['solver_mode'], 'ed_only')
+        with patch.object(numerical, 'method_request', side_effect=AssertionError('No excluded planning')):
+            with self.assertRaisesRegex(WorkerRefused, 'policy.solver_mode=ed_only'):
+                self.call('create_experiment', method='dmrg')
+        self.assertEqual(self.worker.numerical_session.experiments, {})
+        with patch.object(numerical, 'interpret', side_effect=AssertionError('No excluded interpretation')):
+            with self.assertRaisesRegex(ValueError, 'not evidence against'):
+                numerical.method_request({}, policy, method='dmrg')
+        for method in ('auto', 'dense', 'matrix_free', 'sparse'):
+            options = {} if method in ('auto', 'dense') else {'low_energy': {
+                'dense_pilot_max_dimension': 1, 'initial_count': 2, 'max_count': 4, 'memory_bytes': 2**28}}
+            experiment = self.call('create_experiment', method=method, shape=[1, 1], **options)
+            self.assertEqual(experiment['availability'], 'ready')
+            if method == 'matrix_free':
+                self.assertEqual(self.call('run', experiment_id=experiment['experiment_id'])['status'], 'computed')
+        experiment = self.call('create_experiment', shape=[1, 1], sector={
+            'charges': [{'kind': 'sum', 'local_values': [[0, 1], [0, 1]]}], 'label': [1]})
+        self.assertEqual(experiment['method'], 'complete_sector_reference')
+        self.assertEqual(self.call('run', experiment_id=experiment['experiment_id'])['status'], 'computed')
+
+    def test_ed_only_survives_checkpoint_and_detached_experiment_restore(self):
+        from autotqft.realization.study_handoff import reopen_numerical
+        policy = {**POLICY, 'solver_mode': 'ed_only'}
+        task = self.root/'ed-input'
+        numerical.prepare_task(self.source, task, policy)
+        self.worker.close()
+        self.worker = Worker(self.root/'ed-run', 'numerical-study', numerical_task=task)
+        self.addCleanup(self.worker.close)
+        experiment = self.call('create_experiment', shape=[1, 1], method='dense')
+        physical, request = deepcopy(self.worker.numerical_session.experiments[experiment['experiment_id']])
+        self.assertEqual(self.call('run', experiment_id=experiment['experiment_id'])['status'], 'computed')
+        self.call('pause', reason='Preserve an ED result for continued measurements.', resources=[experiment['resource']])
+        self.worker.checkpoint()
+        original = self.worker
+        original.close()
+        self.worker = Worker(self.root/'continued-ed', 'numerical-study', numerical_task=task,
+                             numerical_context=original.run_root)
+        self.addCleanup(self.worker.close)
+        self.assertEqual(self.call('describe')['policy'], policy)
+        with self.assertRaisesRegex(WorkerRefused, 'ed_only'):
+            self.call('create_experiment', method='dmrg')
+        self.assertEqual(self.call('measure', experiment_id=experiment['experiment_id'], kind='entanglement',
+            qs=[1], regions=[[0]], reason='Measure the saved ED state after recovery.')['status'], 'computed')
+        self.call('analyze', observations='Retained finite ED evidence.', limitations='No bulk-phase claim.',
+                  next_questions='Further methods may be useful under a separately selected policy.')
+        self.worker.checkpoint()
+        self.assertEqual(json.loads(reopen_numerical(self.worker.run_root, original.numerical_session.document)[
+            'files']['inputs/policy.json']), policy)
+        detached = Worker(self.root/'detached-ed', 'numerical-study', numerical_task=task)
+        self.addCleanup(detached.close)
+        with self.assertRaisesRegex(ValueError, 'ed_only'):
+            numerical.install_experiment(detached.numerical_session, physical, {**request, 'method': 'finite_mps'})
+        self.assertEqual(detached.numerical_session.experiments, {})
+        numerical.install_experiment(detached.numerical_session, physical, request)
+        self.assertEqual(detached.dispatch('numerical-study.run', {'experiment_id': request['plan']})['status'], 'computed')
+
+    def test_ed_only_followup_preserves_prior_dmrg_evidence_without_authorizing_new_solves(self):
+        from autotqft.realization import mps_test
+        from autotqft.realization.study_handoff import reopen_numerical, study_history
+        source = self.root/'spin.json'
+        source.write_bytes(numerical.encoded(mps_test.document('spin_half', shape=[2, 2])))
+        prior_policy = {**POLICY, 'solver_mode': 'ed_dmrg'}
+        numerical.prepare_task(source, self.root/'mixed-input', prior_policy)
+        self.worker.close()
+        self.worker = Worker(self.root/'mixed-run', 'numerical-study', numerical_task=self.root/'mixed-input')
+        self.addCleanup(self.worker.close)
+        experiment = self.call('create_experiment', method='dmrg', mps_options=mps_test.OPTIONS)
+        self.assertEqual(self.call('run', experiment_id=experiment['experiment_id'])['status'], 'computed')
+        self.call('analyze', observations='An actual native MPS control.', limitations='No ED independence claim.',
+                  next_questions='Compare an ED follow-up without changing original evidence.')
+        self.worker.checkpoint()
+        original = self.worker
+        physical = original.numerical_session.document
+        retained = reopen_numerical(original.run_root, physical)
+        policy = {**POLICY, 'solver_mode': 'ed_only'}
+        numerical.prepare_task(source, self.root/'followup-input', policy,
+            history=study_history(retained, physical), history_run=original.run_root)
+        self.worker = Worker(self.root/'followup-run', 'numerical-study', numerical_task=self.root/'followup-input')
+        self.addCleanup(self.worker.close)
+        session = self.worker.numerical_session
+        self.assertEqual(json.loads(session.resources['history/s0001/inputs/policy.json']), prior_policy)
+        previous = numerical.experiment(session, 'history/s0001/'+experiment['experiment_id'])
+        self.assertEqual(previous.request['method'], 'finite_mps')
+        self.assertEqual(self.call('measure', experiment_id='history/s0001/'+experiment['experiment_id'],
+            kind='entanglement', regions=[[0]], reason='Read original MPS evidence with its actual provenance.')['status'], 'computed')
+        with self.assertRaisesRegex(WorkerRefused, 'ed_only'):
+            self.call('create_experiment', method='dmrg', mps_options=mps_test.OPTIONS)
+        ed = self.call('create_experiment', method='dense')
+        self.assertEqual(self.call('run', experiment_id=ed['experiment_id'])['status'], 'computed')
+        self.assertEqual(retained, reopen_numerical(original.run_root, physical))
 
     def test_window_choices_do_not_change_the_physical_input_or_study_limits(self):
         session = self.worker.numerical_session

@@ -91,9 +91,9 @@ serves those outcomes; neither another known-case model trial nor the next
 optional theorem is an automatic release task. Preserve the records actually
 used by release claims and reconcile their active instructions.
 
-Finish F-R2's actual candidate receiving and independently reviewed publication;
-its automatic witness/budget implementation and bounded theory co-review are
-now recorded in [current status](../STATUS.md#receiving-and-shared-baseline).
+F-R2's supplied-witness automatic input and the bounded F-R3/F-R4 reader changes
+are independently reviewed and published through #143/#144;
+[current status](../STATUS.md#receiving-and-shared-baseline) records the sources.
 Qualify later changes only for their affected consumers and claims. Numerical
 methods co-reviews consequential observable conventions and applicability.
 Reuse existing supplied-output and automatic-path evidence at its actual scope;
@@ -102,7 +102,7 @@ scientific purpose remains consequential lattice construction and
 feedback-driven research.
 
 In parallel, each owner develops a concrete P1-R responsibility replacement
-where justified; full-chain traces F-R3/F-R4 before selecting any consolidation.
+where justified; the completed F-R3/F-R4 trace establishes only its scoped replacements.
 Numerical capability development and #136 scientific acceptance proceed
 independently. The [three-session discussion](reports/theory-p1r-owner-handoff-2026-09-30.md#three-session-discussion-evidence)
 supplies evidence, not a sufficient whole-repository contraction plan. Resolve
@@ -515,8 +515,8 @@ lattice proposer. The active tasks remain
 
 The [joint P1-R implementation map](design/fullchain-p1r-replacement-plan.md)
 now combines the theory/numerical handoffs with actual full-chain call traces.
-Finish independent review/publication of the F-R2 input join and bounded
-F-R3/F-R4 reader changes, then continue consequential construction/parameter
+After the published F-R2 input join and bounded F-R3/F-R4 reader changes,
+continue consequential construction/parameter
 research. Numerical #136 scientific acceptance and the unresolved joint
 structural/scale decision proceed in their own scopes. Neither is a reason
 to repeat completed theory delivery or block useful independent lattice work.

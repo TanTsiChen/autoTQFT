@@ -111,8 +111,17 @@ MPS_OPTIONS_SCHEMA = {'type': 'object', 'additionalProperties': False,
             'P_tol': {'type': 'number', 'exclusiveMinimum': 0}}}}}
 
 
+def require_solve_method(policy, method):
+    """Enforce the study's method selection, separately from physical evidence."""
+    if policy.get('solver_mode', 'ed_dmrg') == 'ed_only' and method in {'dmrg', 'finite_mps'}:
+        raise ValueError('DMRG solves are not enabled by policy.solver_mode=ed_only. '
+                         'Use an enabled method or record the unresolved question and required follow-up; '
+                         'this restriction is not evidence against the physical candidate.')
+
+
 def method_request(document, numeric_policy, pilots=(), *, method="auto", sector=None, mps_options=None, seed=0, initial=None, orthogonal_to=(), observer=None):
     """Select a method and estimate requirements for the scientific request."""
+    require_solve_method(numeric_policy, method)
     model = interpret(document)
     dimension = model.dimension
     if method == 'dmrg':
@@ -279,6 +288,10 @@ POLICY = {"type": "object", "additionalProperties": False,
           "properties": {"max_dimension": POSITIVE_INT, "max_cells": POSITIVE_INT,
                          "max_runs": {"type": "integer", "minimum": 0},
                          "memory_bytes": MEMORY_ESTIMATE,
+                         "solver_mode": {"enum": ["ed_only", "ed_dmrg"],
+                                     "description": "Allowed new solves; omitted permits ED and DMRG. "
+                                         "ED includes dense, iterative and sector calculations. "
+                                         "Historical evidence retains its original method and is not filtered."},
                          "quality_tolerance": {"type": "number", "exclusiveMinimum": 0},
                          "low_energy": LOW_ENERGY_SCHEMA}}
 
@@ -1085,6 +1098,7 @@ def describe(params, session):
             "resources": ([{"resource": key, **binding(raw)} for key, raw in session.resources.items()] +
                           [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
             "capability": {"method": "dense_iterative_ed_and_finite_mps", "local_spaces": "finite",
+                           "solver_mode": session.policy.get('solver_mode', 'ed_dmrg'),
                            'dmrg': 'Explicit method=dmrg with native mps_options and a product seed or initial_experiment_id from a retained MPS of the identical physical model/sector; optional orthogonal_experiment_ids supplies explicit retained MPS constraints for native projected DMRG, with final overlaps and no level-index guarantee. measure supports products (with candidate_experiment_ids for full operator matrices and connected contrasts), prefix or explicit-region entanglement, KP/LW tee, candidate_experiment_ids for MES or physical actions, mes_bases alone for retained MES overlap/action reuse, plus mps_comparison without qs. Each measurement declares exactly one source selector. Candidates must share the physical model/native sector; they do not certify multiplicity. Physical actions accept explicit graded permutations and contiguous parity-even charge-preserving unitary gates. Memory requirements include increased MPS bonds. No ground-space, gap or TQFT certification.',
                            "basis": "geometry-owned product order; full or explicit conserved-sector coordinates",
                            "symmetry_reduction": "verified additive integer charges, product parity and ordinary translations along declared periodic lattice axes; invariance of the actual Hamiltonian is checked",
@@ -1342,6 +1356,7 @@ def create_experiment(params, session):
 
 
 def _create_experiment(params, session):
+    require_solve_method(session.policy, params.get('method', 'auto'))
     dmrg = params.get('method') == 'dmrg'
     if (dmrg and any(k in params for k in ('low_energy', 'quality_tolerance')) or
             not dmrg and any(k in params for k in ('mps_options', 'seed', 'initial_plan', 'orthogonal_plans'))):
@@ -4305,6 +4320,7 @@ def analyze(params, session):
 
 def install_experiment(session, document, request):
     """Restore an immutable submitted experiment in its physical research context."""
+    require_solve_method(session.policy, request['method'])
     if 'quality_tolerance' in request:
         quality = request['quality_tolerance']
         effective = {**session.policy, 'quality_tolerance': quality}
@@ -4416,6 +4432,8 @@ def main():
     parser.add_argument("--quality-tolerance", type=float, required=True)
     parser.add_argument("--memory-bytes", type=int, help="Optional prior memory requirement estimate, including dense preflight; not a limit.")
     parser.add_argument("--low-energy-options", help="Default low-energy allocations; individual experiments may select their method and options.")
+    parser.add_argument("--solver-mode", choices=('ed_only', 'ed_dmrg'),
+                        help="Allowed new solves; omit to permit ED and DMRG. Retained evidence keeps its original methods.")
     parser.add_argument("--research", help="Explicit JSON question and typed text resources; hypotheses remain separate from the physical model.")
     args = parser.parse_args()
     policy = {name: getattr(args, name) for name in POLICY["required"]}
@@ -4423,6 +4441,8 @@ def main():
         policy["memory_bytes"] = args.memory_bytes
     if args.low_energy_options:
         policy["low_energy"] = json.loads(Path(args.low_energy_options).read_bytes())
+    if args.solver_mode is not None:
+        policy['solver_mode'] = args.solver_mode
     research = json.loads(Path(args.research).read_bytes()) if args.research else None
     print(json.dumps(prepare_task(args.model, args.output, policy, research=research), indent=2))
 

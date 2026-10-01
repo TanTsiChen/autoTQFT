@@ -90,6 +90,37 @@ reopens the original proposal and all numerical attempts before joining the
 target. Subsequent studies retain original numerical evidence. Research packets
 must not supply preset topological answers or target-aware comparison feedback.
 
+## Study solver selection
+
+The numerical-side `policy.json` may set `solver_mode` to `ed_only` or
+`ed_dmrg`. Omission preserves the existing `ed_dmrg` behavior. This is one
+optional selection on the existing study, not a separate research loop or
+physical-model field. The numerical agent cannot change its frozen policy.
+
+- `ed_only` permits dense full diagonalization, iterative sparse/matrix-free
+  ED and supported symmetry-sector ED. It refuses new DMRG experiments before
+  native planning, and the detached execution receiver enforces the same rule.
+- `ed_dmrg` permits both. The numerical agent chooses the useful method;
+  availability does not require DMRG or automatic escalation. The existing
+  per-experiment `method=auto` still selects an ED representation.
+
+Both selections use the same measurement, comparison, feedback and continuation
+owners. Observables keep their physical applicability and precision requirements.
+An ED size limit or an unavailable calculation leaves a scientific question
+unresolved; it is not evidence against the candidate. Record what another size,
+method or allocation could resolve. A future study can explicitly permit DMRG;
+an in-place checkpoint continuation must preserve its original policy.
+
+This selection limits new solves, not reading retained evidence. Earlier DMRG
+results keep their original methods and remain available when explicitly supplied
+as history. Such an informed ED follow-up is not an independent ED-only
+validation. Prepare a fresh study without that history for the latter claim;
+never erase or relabel the earlier evidence to obtain it.
+
+The task CLI exposes `--solver-mode ed_only`; full-chain `--policy` carries the
+same field through initial and follow-up studies. `describe.capability.solver_mode`
+reports the effective selection, including the unchanged omitted default.
+
 ## Local resource planning
 
 Current connection authorization is operational input, distinct from immutable

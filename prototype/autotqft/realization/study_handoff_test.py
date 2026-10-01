@@ -2062,6 +2062,26 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(observed["selection_context"], "target_aware_lattice_proposer")
         self.assertEqual(handoff.inspect_episode(**result["latest_episode_sources"])["decision"], "stop")
 
+    def test_ed_only_policy_crosses_actual_studies_comparison_and_feedback(self):
+        policy = {'max_dimension': 256, 'max_cells': 8, 'max_runs': 2,
+                  'quality_tolerance': 1e-9, 'solver_mode': 'ed_only'}
+        calls = []
+        result = research_loop.run_loop(self.root/'ed-loop', sources=self.sources,
+            policy=policy, max_rounds=2, launch=self.loop_launcher(['continue', 'stop'], calls))
+        self.assertEqual(result['status'], 'stopped_by_proposer', result)
+        for step in ('step-0001', 'step-0002'):
+            task = self.root/'ed-loop'/step/'numerical-input'
+            self.assertEqual(json.loads((task/'policy.json').read_bytes()), policy)
+            worker = Worker(self.root/(step+'-reader'), 'numerical-study', numerical_task=task)
+            self.addCleanup(worker.close)
+            self.assertEqual(worker.dispatch('numerical-study.describe', {})['capability']['solver_mode'], 'ed_only')
+            with self.assertRaisesRegex(WorkerRefused, 'ed_only'):
+                worker.dispatch('numerical-study.create_experiment', {'method': 'dmrg'})
+            for raw in worker.numerical_session.resources.values():
+                self.assertNotIn(b'TARGET_AWARE_', raw)
+        episode = handoff.inspect_episode(**result['latest_episode_sources'])
+        self.assertEqual(episode['decision'], 'stop')
+
     def test_general_research_survives_restricted_continuation_without_target_import(self):
         packet = {'question': 'Assess finite spectral reliability and useful follow-up questions.',
                   'target_answers': 'not_supplied',

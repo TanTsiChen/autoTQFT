@@ -942,6 +942,20 @@ Z4) + 8 as a Z2 extension of the PROVED six-label register-2 core, coupling
 data, gauged model, Z2 gauging of the rank-36 core centre to the rank-88 bulk;
 predictions frozen in the brief), with the Z3 + 6 minimal model as the next
 row.
+Session 106 (2026-10-01, 43 min) filled the n = 8 row: the PROVED rank-12
+partner of (Z2 x Z4) + 8 is a Z2 extension of the PROVED six-label register-2
+core (1,881 core coordinates equal session 87's), coupled by signs only (J_XXX
+= -I_2, 192 scalar lambda blocks, all 15,811 coordinates reproduced, a
+two-block invariant forbids any phase trivialization), and the gauged
+Hamiltonian on 6 matter labels x 1 edge qubit with register 2 passes every
+certificate (symbolic all-boundary commutation, patches of dimension 12 and 288
+with local gap 1, depth-3 circuit onto session 66's register-2 string-net); the
+Z2 action on the 36 core anyons fixes 20 and pairs 8, giving 48 neutral and 40
+flux anyons of the rank-88 bulk with central charge 0, as frozen. The ledger's
+gauged rows are now n = 8 (6 x Z2 / 2), n = 12 (8 x Z2 / 3, both twins) and n =
+16 (8 x Z2 x Z2 / 1); the register-essential rows are unchanged. Next row: Z3 +
+6 (session 107), starting with the bosonic Rep(Z3) screen and the exact
+register floor.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

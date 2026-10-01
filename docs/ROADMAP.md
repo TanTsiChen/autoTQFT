@@ -1923,18 +1923,19 @@ framed loops and closures at zero. Line 2 resumed at the user's instruction
 (2026-10-01): the user accepted that for these non-weakly-integral bulks
 "simple" means an exactly solvable commuting-projector model with the fewest
 local degrees of freedom, and ordered the construction ledger filled one row at
-a time, n = 8 first. Session 106 (running, 12 slots) fills the n = 8 row: the
-PROVED rank-12 partner of (Z2 x Z4) + 8 as a Z2 extension of the PROVED
-six-label register-2 core, its coupling data, the gauged model with the register
-in the matter layer, and the Z2 gauging of the rank-36 core centre to the
-rank-88 bulk (frozen: 20 fixed, 8 paired, 48 neutral, 40 flux). Next rows in
-order: the minimal model of Z3 + 6 (register floor guessed 2), then the
-remaining loose ends (the 99 wall characters at n = 9, the spatial two-endpoint
-certificate); never the lattice ED verifier; each recorded before launch. Ending
-condition: a survivor whose novelty passes the operator's literature check and
-whose reach is measured on at least one verified category, or the user's
-redirection. A deck that returns only known or reducing cards is evidence about
-the closure K, not a reason to redraw the same cards.
+a time, n = 8 first. Session 106 filled the n = 8 row (6 matter labels x 1 edge
+qubit / register 2; all four frozen predictions held, including the 20 / 8 / 48
+/ 40 gauging split). Next in line 2 (session 107): the Z3 + 6 row, first the
+bosonic Rep(Z3) screen of the rank-27 centre, then the exact register floor by
+Lagrangian enumeration, the Fun(Z3) dual if the pointed associator allows it,
+one validate call for a lower-multiplicity partner, and the best model's
+certificates, predictions frozen before launch; then the remaining loose ends
+(the 99 wall characters at n = 9, the spatial two-endpoint certificate); never
+the lattice ED verifier; each recorded before launch. Ending condition: a
+survivor whose novelty passes the operator's literature check and whose reach is
+measured on at least one verified category, or the user's redirection. A deck
+that returns only known or reducing cards is evidence about the closure K, not a
+reason to redraw the same cards.
 
 ### P1-R — physical repository focus and usability
 

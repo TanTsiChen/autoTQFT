@@ -5407,7 +5407,7 @@ is unverified by the owner and is neither PROVED nor DISPROVED. The launcher's
 `--identity-budget 3600` did not bound the verifier's wall clock. The open
 owner-interface question for the user is the cost of degree-64 home-field
 verification at 216,282 coordinates (hours without a measured end against
-30 s for the 25,814-coordinate Z3 + 6 children), which session 105 showed to
+31 s for the 1,883-coordinate Z3 + 6 children), which session 105 showed to
 be intrinsic to this category, not a presentation artefact.
 
 ## Session 105 (2026-10-01): no central Klein-four algebra on the chart-4 parent, and the degree-64 field floor is intrinsic
@@ -5493,6 +5493,103 @@ with session 104's verifier left running; its verdict is to be recorded when
 it returns. The sharpest recorded next test is the order-24 source screen for
 (Z2)^2 x Z6 + 24 with the Klein-four gate checked on the source before any
 428,978-coordinate assembly.
+
+## Session 106 (2026-10-01): the n = 8 row of the construction ledger filled, six labels and one qubit with an essential doublet
+
+Run `tqft-mult-106-20261001-162931`, 16:29 to 17:12, the first line-2 unit
+after the user's 2026-10-01 decision that "simple" means an exactly solvable
+commuting-projector model with the fewest local degrees of freedom, filled one
+ledger row at a time. Twelve executions over 12 slots, six methods, exit 0;
+three proposer-side defects repaired (an unavailable receipt import replaced
+by exact source reconstruction, a missing import, a centre-coordinate
+checkpoint expanded through its proper basis), four request-format errors,
+longest execution 285 s, peak sampled RSS 1.46 GB; exact arithmetic only.
+Frozen predictions P1-P4 are in the brief; all four held, with one correction
+to the brief (a Drinfeld centre has central charge 0 mod 8, not 1) and one
+transcription error in the brief corrected below. n = 12 had already been
+filled by sessions 86 and 88, so n = 8 was the open row.
+
+- **P1 confirmed: grading and core.** The universal grading of the PROVED
+  rank-12 partner P12 is Z2 with g(P_abc) = b + c and g(X_lr) = l + r + 1;
+  the neutral core is {1, u, v, uv, x, y} with u = P_011, v = P_100,
+  x = X_01, y = X_10: u^2 = v^2 = 1, u exchanges x and y, v fixes them,
+  x^2 = y^2 = u + uv + 2(x + y), xy = 1 + v + 2(x + y), dim x = dim y =
+  2 + sqrt 6, and exactly the eight X X X channels carry the doublet. Its
+  1,881 F coordinates equal session 87's PROVED core coordinate for
+  coordinate (76,185 core pentagon and 2,080 unitarity entries replayed), so
+  no second validation was needed.
+- **P2 confirmed: the coupling.** With the odd section s = P_001 (fixing the
+  four core invertibles, swapping x and y) the coupling data J (96 blocks,
+  J_XXX = -I_2 on all eight doublet channels), gamma and omega (trivial) and
+  lambda (192 scalar-sign blocks, 288 entries, 138 positive and 54 negative)
+  reproduce all 15,811 F coordinates of P12 from the core F with zero
+  discrepancies. The coupling is a sign pattern, not a matrix action; a
+  two-block invariant certifies that no phase redefinition of sections or
+  junction bases removes it: J(a, a; 1) = -1 at a = P_011 while
+  gamma(s, s; a) = 1 would need eta(a)^2 = -1 and +1 at once. The Deligne
+  product with Vec_Z2 is excluded separately by the noncommutative parent
+  ring against the commutative core ring.
+- **P3 confirmed: the model.** H = sum_v (1 - Q_v) + sum_p [(1 - A_p) +
+  (1 - M_p)] on six matter labels with the register-2 junction space plus
+  one Z2 qubit per edge, A = (L_(1,0) + L_(1,1))/2, M = sum_a d_a L_(a,0) /
+  (24 + 8 sqrt 6), B = AM. PASSED: A^2 = A, M^2 = M, B^2 = B, B = AM,
+  Hermiticity, [A, M] = 0; adjacent-face commutation and Gauss compatibility
+  by symbolic arbitrary-boundary reductions with every register index
+  retained (2,985,984 boundary words); the one-face patch (dimension 12,
+  ranks 6, 2, 1, one-violation rank 6) and the two-face register patch
+  (dimension 288, ranks 12, 12, 1, one-violation rank 22), both with local
+  gap 1; and a depth-3 circuit of edge bijections and scalar-sign vertex
+  gates identifying the Gauss sector with session 66's register-2 string-net
+  (theta 240, tube 704) plaquette by plaquette. The gauge dressing acts on
+  the doublet by the scalar -I_2, so the two-dimensional junction space is
+  retained, not removed: the register is essential (floor 2, session 67) and
+  the model attains it. A unitary onto the unrestricted string-net space
+  fails by dimension (6 against 12 on one face), as at n = 12 and 16.
+- **P4 confirmed: 20 / 8 / 48 / 40.** The Z2 action on the 36 anyons of the
+  core centre Sem(-i) x D_18 fixes 20 and pairs 8 orbits (measured from the
+  primitive images, not assumed); the rank-88 bulk splits into 48 neutral
+  lifts and 40 flux anyons (graded tube commutants). Neutral inventory by
+  dimension (1, 1 + d, 2 + d, d): 8, 8, 12, 20; flux against session 69's
+  types: 0, 0, 16, 24; flux twists zeta_48^k with k = 0, 24 eight times
+  each, 7, 13, 31, 37 four times each, 15, 21, 39, 45 twice each; bulk Gauss
+  sum 48 + 16 sqrt 6, flux contribution zero, central charge 0 mod 8 (the
+  brief's "1" corrected: D_18 has c = 1 and Sem(-i) has c = -1). The neutral
+  quotient S passes 2,304 entries and 1,296 branching identities; the
+  individual match against session 69's complete S was NOT REACHED.
+- **The ledger row and table.** n = 8: 6 matter labels, Z2, register 2,
+  coupling J_XXX = -I_2 with a negative fixed-invertible invariant, full
+  coupling and model certificates. Minimal-model table (labels x gauge /
+  register): n = 4: 4 x Z2 / 1; n = 8: 6 x Z2 / 2; n = 9: 6 x Z3 / 1;
+  n = 12 (both twins): 8 x Z2 / 3; n = 16: 8 x (Z2 x Z2) / 1; register-
+  essential: Z2 + 2: 3 / 2, Z3 + 3: 4 / 3, Z5 + 5: 6 / 5, Z7 + 7: 8 / 7,
+  SU(3)_6/Z3 double: 6 / 2. The gauged register-essential rows (n = 8, 12)
+  are the campaign's own kind of entry: the register survives inside the
+  matter layer and the gauge symmetry couples to it only by signs.
+- **Correction to the brief.** The brief stated Z3 + 6 with 25,814 F
+  coordinates; the PROVED Z3 + 6 presentations have 1,883 (sessions 100 and
+  101); 25,814 is session 105's count for the unconstructed Z6 + 12. The
+  proposer's ledger transcribed the wrong figure and it carries no weight.
+- **The proposer's screen for the next row.** For Z3 + 6 the proposer
+  separated the operator's two guesses: a Morita register floor of 2 (to be
+  tested by Lagrangian enumeration) and a Z3 gauge qutrit (a stronger
+  conjecture that first needs a bosonic Rep(Z3) in the rank-27 centre; a
+  nondegenerate C(Z3, q) factor supplies no bosonic gauge charges).
+- **What is new, as belief.** The complete n = 8 coupling and its
+  15,811-coordinate replay, the two-block phase obstruction, the explicit
+  essential-register Hamiltonian with its patch ranks and matching-sector
+  circuit, and the F-derived 20/8 action with the 48/40 split and flux twist
+  packets. The partner and the rank-18 factor are named by Izumi (Theorem
+  12.5, Remark 12.6(2)) and Meng-Yu (arXiv:2608.06064); SET gauging and
+  string-net mechanisms are prior art; no literature novelty is certified.
+
+Next in line 2 (session 107): the Z3 + 6 row. First the screen the proposer
+named (the invertible anyons of the F-derived rank-27 centre and their
+twists: no bosonic Rep(Z3) means no Z3 gauge layer in either direction), then
+the exact register floor by twist-one Lagrangian enumeration of
+C(Z3, q) x SU(3)_9/Z3, the Fun(Z3) module category and its dual if the
+pointed associator allows the algebra, one validate call for a lower-
+multiplicity partner if one exists, and the certificates of the best model;
+predictions frozen before launch.
 
 ## The multiplicity budget conjecture (2026-09-28)
 

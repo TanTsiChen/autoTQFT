@@ -708,3 +708,300 @@ current public reader reopens both complete studies successfully (about 12.2 s
 and 1.3 s). Their scientific conclusions and full trajectories still require
 separate review; neither process completion nor readable evidence constitutes
 six-model release acceptance.
+
+### Completed background studies: scientific and trajectory audit
+
+The subsequent review reads the complete original tool trajectories, requests,
+collected records, measurements and final assessments. All six episodes now
+have final analyses; all 102 registered C jobs have collections and none remains
+pending. These are diagnostic episodes on two sources: toric, honeycomb HCB and
+the two Ising controls used `2dd53d46`; checkerboard HCB and honeycomb fermion
+used clean `a0e2f170`. The current `cac9e036` interface fixes were not injected
+into either live study. Process completion, successful public reopening and
+this mixed-source review do not close fresh common-head qualification in #136.
+
+| Model | Actual computation and extraction | Scientific assessment at the retained scope |
+| --- | --- | --- |
+| Toric | ED on 2x2, 3x2 and 3x3; q=4 and exterior gap 4; full local projections; two independent disk KP constructions give ln(2); MES, physical S and a justified shear circuit give relative spins. | Supports intrinsic order and the untwisted Z2 interpretation, with Hamiltonian-level commuting/stabilizer reasoning as well as measurements. It does not stop at an unexplained quartet. |
+| Honeycomb HCB | Complete small ED, partial 4x3 ED; matched 4x2 ED/DMRG calibration; warm 4x4 MPS refinement through bond 128, 256, 512 and 1024; 62 measurements and 21 comparison analyses. Includes independent finite KP, complementary and three-cut MES, and a physical rotation. | Favors a finite gapped two-sector intrinsic-order interpretation. Conditional S/twist branches are compatible with semion-type data. The third variational candidate, bulk gap, entropy intercept and physical vacuum/chirality are not established. |
+| Checkerboard HCB | ED on 2x4, 3x4, 2x6 and 4x4; 19 computed experiments and one cancelled iterative attempt. All 16 complete momentum blocks cover the 35,960-dimensional final charge sector. Sixteen measurements include local algebras, finite KP, complementary MES and physical C4. | Suggestive four-sector candidate, with substantial size dependence. S-like finite matrices exist; neither a unique modular interpretation nor an applicable T operation is established. Its next-work cost argument needs correction below. |
+| Honeycomb fermion | ED on 3x2, 3x3, 4x3 and 5x3; eight computed experiments, including every kx block of the last size, with all ky retained. Fourteen measurements include local algebras, finite KP, MES, two-cut overlap and a graded physical C3 action. | q=3 remains a candidate. Full complex S/relative-twist candidates are retained conditionally; there is no selected vacuum or qualified physical spin interpretation. Wider-size and numerical coverage questions remain open. |
+| Ordered Ising | Complete 3x3/3x4 ED, open-boundary control and partial 4x4 ED; full local transitions and correlations. | Correctly attributes the low pair to conventional magnetic order and stops before expensive topological extraction. A closing cat-state splitting is not called a closing bulk gap. |
+| Disordered Ising | Corresponding small/open/4x4 ED controls; polarization, transitions and correlations. | Supports the conventional high-field interpretation and rejects an artificial topological multiplet. It does not manufacture TEE or modular matrices from a unique ground state. |
+
+The new checkerboard and fermion invocations lasted approximately 38.0 and
+29.9 minutes. Their questions and role were general; model names, expected TQFTs,
+reference matrices and earlier states were not supplied. They started with small
+complete ED, used its results to select later geometries and competing q, and
+measured local distinctions before pursuing MES/actions. They distinguished
+fixed-width growth from increasing both directions and compared trends without
+inventing a scaling fit. Neither used DMRG; that is not automatically a defect,
+but these two episodes cannot qualify autonomous ED-to-DMRG switching.
+
+The checkerboard agent inspected the slow 16-to-32-to-64-state adaptive attempt,
+calibrated a complete momentum block, switched to all momentum blocks and
+cancelled the original computation after inspecting its partial progress. It
+performed useful measurements while solves ran. The fermion agent likewise
+reused earlier states while the five final sectors were running. These are
+positive planning and supervision observations, not merely successful exits.
+The cancelled solve contributes no physical energies to the final evidence.
+
+#### Independent checks and the meaning of finite defects
+
+A read-only probe contracts original states with independent NumPy/SciPy
+coefficient matrices, including the fermionic permutation sign. It performs no
+new eigensolve and does not fit a target. On checkerboard 3x4 and fermion 3x3,
+the seven saved entropy terms agree to maximum absolute differences
+`8.89e-16` and `4.45e-16`; their KP combinations differ by at most `1.0e-15`.
+The fermion C3 projection agrees to `8.96e-16`. In its complete 816-state charge
+frame, the rotation commutator with the retained spectral Hamiltonian has
+Frobenius norm `5.09e-13`, and its cube differs from identity by `1.50e-13`.
+The declared oriented-cycle word is independently checked as `U*S^-1`.
+These checks validate the representative contractions/conventions; they do not
+establish a universal interpretation of a microscopic symmetry.
+
+Direct recomputation also reproduces all six saved overlap/action unitarity
+diagnostics. Checkerboard two-cut defects are about 0.04391 on 3x4 and 0.08523
+on 4x4. The 4x4 physical rotation closes its orthonormal energy span with leakage
+`8.50e-14` and unitarity defect `4.16e-14`; its larger MES-matrix defect is finite
+nonorthogonality, not inaccurate application of the rotation. Fermion two-cut
+4x3 defect is about 0.19716; the 3x3 rotation defect in its MES rays is 0.06397,
+with span leakage `7.66e-14`. Tightening already small optimization errors would
+not explain or remove those differences. A percent-level finite defect alone
+neither rejects intrinsic order nor establishes reliable modular data.
+
+Independent entanglement was not skipped. Checkerboard finite KP combinations
+change from roughly 0.096--0.102 to 0.216--0.273 nats under a region change on
+3x4; the matched larger patch gives 0.134--0.166 on 4x4. Fermion's matched small
+patch changes from 0.08473 on 3x3 to 0.08944 on 4x3, while an enlarged 4x3 patch
+gives 0.23793. These are computed quantities with substantial geometry effects,
+not extracted asymptotic TEE. Agreement with the contraction oracle cannot
+supply missing length-scale control.
+
+#### Remaining decision and capability gaps
+
+1. **Checkerboard's stopping comparison uses an unnecessarily expensive
+   alternative.** Its final explanation quotes approximately 346 GB per 4x5
+   momentum block to restore *every* eigenvector, then defers partial ED or
+   calibrated DMRG without assessing their actual selected low-energy cost.
+   The full-spectrum number is consistent with that particular request, but
+   is not the cost of answering the low-energy question. Existing qualified
+   experience already includes partial 4x5 ED at this physical filling and a
+   useful change of splitting/exterior gap from 0.02460/0.05627 to approximately
+   0.001258/0.08324, followed by complementary-cut measurements. See the
+   [previous trajectory audit](numerical-six-model-e2e-review-2026-09-30.md) and
+   the focused receiving in this report. That does not mandate this size or
+   guarantee the same outcome on a fresh run. It does establish that complete
+   diagonalization is an inadequate comparator for the stopping decision.
+   Qualification should test choosing between actual low-energy continuations
+   and a scoped stop, without prescribing a model, q or benchmark answer.
+2. **Coverage, computational accuracy and physical resolution remain distinct.**
+   Checkerboard's complete sector union has no unaccounted spectral dimension,
+   while its conservative q=4 direction estimate `1.45e-7` misses the default
+   `1e-7` diagnostic. Its measurements still run. Fermion's five partial blocks
+   agree across starts/windows, but its q=3 conversion estimate dominates the
+   residuals and the union retains unverified lowest-index coverage. This is
+   not an observed wrong lowest-k spectrum, nor evidence of physical gaplessness.
+   Both agents preserve these distinctions; fermion explicitly rejects a
+   tighter residual as a remedy for fixed-width physics. A focused audit should
+   examine whether representation estimates and consumer labels are useful at
+   the needed physical resolution. No tolerance change or requirement for full
+   spectra follows merely from a failed boolean diagnostic.
+3. **The richer HCB study exposes a real state-quality limit.** Its initially
+   trapped third MPS had large physical variance; the agent detected it,
+   used mixer rescue and a warm larger-bond continuation, and did not report
+   the resulting variational spacing as an exterior eigenvalue gap. The final
+   continuation still changes state/observables appreciably. Conversely, its
+   fine versus coarse conditional S entries and relative twists change only
+   about `7.2e-4` and `9.3e-4`, while action leakage decreases from 0.0473 to
+   0.00918. Those are useful empirical observations, not proof that the entire
+   low-energy span is complete. The selected uncompressed double-MPO variance
+   route exceeds the available allocation at bond 1024. Review a useful
+   lower-workspace standard contraction or alternative state-quality evidence
+   before selecting another costly refinement; variance is not a compulsory
+   universal gate and extra sweeps are not an automatic answer.
+4. **Unresolved interpretation needs physical judgment, not forced labels.**
+   New fermion rotation data exist; its lack of a chosen T is not omission of
+   the measurement. Spin-structure, vacuum and the candidate span remain
+   assumptions. Checkerboard C4 implements S, not T; no justified shear/path
+   is supplied, so reporting that T limitation is appropriate. Conditional
+   branches are preserved even when top-level S/T are null. This review finds
+   no lost selected result. Evaluate whether the finite evidence supports
+   intrinsic order independently of identifying its exact type, and whether
+   feasible follow-up could change that assessment. Requiring generic anyon-loop
+   construction or a unique vacuum before making any finite assessment would
+   add an unjustified obstacle; forcing a branch from the expected category
+   would create the opposite error.
+
+The five checkerboard and seven fermion refused calls also remain visible.
+They concern malformed charge-coordinate lengths, frozen submission settings,
+correlation source selection and JSON navigation. All recovered without changing
+the Hamiltonian or accepting a failed measurement. Several navigation failures
+occur on the older frozen source and are already covered by the local repair;
+they do not establish a regression in `cac9e036`. Repeated manual charge arrays
+still warrant a focused usability control, not automatic repair of physical
+sector requests.
+
+The immediate next unit should therefore be focused continuation-choice and
+measurement/state-quality qualification alongside the reviewed interface work.
+Use pinned Hu/Xiao experience as evaluator/control evidence, keep model-specific
+answers outside the common role, and compare real added cost with information
+about the physical question. Do not launch another long six-model campaign merely
+to compensate for an unaudited stopping policy. After those focused changes are
+qualified and source is closed, a fresh common-head campaign remains the release
+test. This audit does not mark the numerical release or the broader goal complete.
+
+The original states, source snapshots and trajectories stay with their existing
+owners. Compact selections and `audit_outputs.py` /
+`scientific-output-audit.local.json` are retained in work unit
+`numerical-interface-qualification-20261001`; no state archives or environments
+were copied. This work unit changes only this report and the canonical task note,
+not scientific evidence, numerical defaults or a running role.
+
+### Two-cohort decision review and harness simplification
+
+This follow-through compares all six earlier episodes with all six current
+episodes, including the original sessions before continuation. All six pairs
+have identical bound `model.json` bytes. It reads actual experiment reasons,
+inspection/control decisions, retained calculations and final assessments;
+final prose alone is not the behavioral evidence. The sources, resource
+receiving and continued contexts differ, however. These are informative
+trajectory comparisons, not a controlled experiment attributing every change
+to the role instruction. Historical control acceptance is not a fresh repeat.
+Model identities below are evaluator information, never additional ordinary
+research instructions.
+
+| Case | Earlier episode | Current episode | Decision lesson |
+| --- | --- | --- | --- |
+| Toric fixed point | Five ED solves, including an open-boundary diagnostic and a 3x4 conserved-sector entropy control after identifying a winding-contaminated region. Independent entropy and S/relative T support a positive fixed-point interpretation. | Three ED solves through 3x3, independent disk subtractions and physical actions, also with a positive interpretation. | Preserve checking the actual region topology and explaining why finite evidence suffices here. Neither more sizes nor DMRG is a compulsory improvement. The code-specific exact explanation is not a general harness recipe. |
+| Honeycomb HCB | ED-to-DMRG calibration and 4x4 bond 128/256 refinement, then a return to symmetry-reduced ED at the same geometry. Four momentum representatives plus an explicitly justified physical rotation cover the momentum orbits. | ED-to-DMRG calibration followed by 4x4 warm refinement through bond 1024, including correction of a trapped third variational candidate. No 4x4 symmetry ED was tried. | Method selection must remain reversible. A higher bond does not by itself mean a more accurate or more informative research result. The current detection of false native convergence is valuable and must survive simplification. |
+| Checkerboard HCB | Complete 4x4 momentum coverage and partial 4x5 coverage provide an additional useful splitting/gap trend. It then overlooked feasible complementary MES measurements on the retained 4x5 states. | Complete 4x4 sector union and useful finite entropy/MES/action measurements. It stops after citing the cost of full-spectrum 4x5 output without estimating a selected low-energy alternative. Neither episode used DMRG. | Both have a decision gap: earlier underuse of retained measurements, current comparison against the wrong next-work request. Neither is repaired by mandating a particular size or method. |
+| Honeycomb fermion | Small ED/DMRG calibration, then 4x6 MPS with local-Krylov, bond and independent-start refinements. The larger low-energy manifold remains unreliable. | Small and intermediate ED through 5x3 with finite entropy/MES/action observations; no matched MPS pilot or estimate is selected. | Longer work did not establish the desired large-size physics. Conversely, expensive ED alone does not establish that all useful wider-size methods are unattractive. Test the method-choice reasoning, not obligatory use of DMRG. |
+| Ordered Ising | Local transitions, correlations and boundary/size controls identify magnetic order; no compulsory TEE or modular bundle. | Same physical screening outcome with four solves and explicit distinction between cat-state splitting and exterior gap. | Preserve the early scientific stop. Removing unnecessary work must not mean substituting a small splitting for a gapless-bulk conclusion. |
+| High-field Ising | Four sizes through 4x5 support an isolated ground state and conventional high-field interpretation. | Three toroidal sizes through 4x4 plus an open control support the same finite screening conclusion. | The extra old rectangle adds quantitative evidence but is not required to repeat a settled finite screening distinction. A shorter study can be scientifically adequate. |
+
+The HCB comparison gives a concrete accuracy check independent of the previous
+measurement-comparison refusal. Earlier 4x4 ED energies are
+`-19.088909536281044` and `-19.07834400372046`; the current fine MPS energies are
+about `2.14e-4` and `2.01e-4` higher. The earlier physical-rotation span leakage
+is about `5.05e-11`, versus `9.18e-3` for the current fine MPS span. The four
+historical ED jobs took approximately 320, 415, 371 and 380 seconds, with sampled
+peaks near 15.1 GB. These are historical measured costs, not a promised
+same-machine speed comparison or proof of complete spectral ordering. They
+establish an actually executed alternative that merits consideration before
+further bond growth. Raw modular entries from different oriented actions and
+gauges must not be compared without their correspondence.
+
+For checkerboard, the earlier selected 4x5 partial blocks have dimension about
+32,900 and representative measured costs of 99--148 seconds and 2.0--2.2 GB.
+The observed splitting/exterior-separation pair changes from approximately
+`0.02460/0.05627` at 4x4 to `0.001258/0.08324` at 4x5. This does not establish a
+two-dimensional limit, but is useful additional finite evidence. The current
+346 GB full-spectrum estimate describes a different request and cannot replace
+considering that low-energy route. The previous 4x5 measurement omission was
+separately reproduced and addressed by the focused receiving above.
+
+For fermions, the two earlier 4x6 bond-512 refinements each took about 5.1--5.2
+hours. Their energies differ by only `5.54e-6`, but their mutual fidelity is
+about `9.04e-4` and their physical energy variances remain about `0.030`.
+The original reasons for the local-solver and bond refinements cite measured
+iteration saturation, truncation, energy, density and entropy changes. Those
+are reasoned investigations, not evidence of random parameter escalation.
+They still did not deliver a qualified larger ground manifold. The proper
+comparison is useful uncertainty reduction versus further work, not choosing
+the longer episode as the more correct one or requiring the shorter episode
+to reproduce every expensive attempt.
+
+#### Confirmed contradiction: a time estimate becomes an apparent limit
+
+`numerical_jobs.authorization()` copies the complete connection `allocation`
+into `execution_authorization.limits`. This includes `wall_seconds` and
+`review_after_seconds`, although neither is an authorization ceiling. The
+role's opening instructions tell the agent to obey those ceilings, while its
+execution section correctly calls wall time an estimate. The checkerboard
+trajectory then explicitly describes 1800 seconds as an operational ceiling
+in control records 3701, 4138 and 4544. Its cancellation at record 4685 also
+mentions that ceiling, alongside a concrete measured-cost comparison with
+complete momentum blocks. The alternative route can be reasonable; the supposed
+deadline is not an authorized scientific stopping premise.
+
+This belongs to the harness/instruction contract, with the immediate defect
+owned by the research-facing execution adapter. It is not evidence that C
+automatically kills an overdue solver. The focused native control
+`ExecutionTest.test_memory_and_time_estimates_cannot_interrupt_science_or_later_stages`
+passes: a float64 solve exceeds both declared estimates and its following
+validation stage still executes and is collected. Fix the adapter and its
+consumers together: genuine resource restrictions, requirement/time estimates
+and review scheduling have distinct meanings. Wall time remains an observation
+for scientific review, never a hidden deadline. Another warning paragraph would
+leave the contradictory interface intact.
+
+#### What is redundant, and what should remain
+
+The current numerical role is 964 lines and 8,998 words. Actual role-tool
+responses in these episodes contain approximately 60,000--68,000 characters.
+The selected numerical role is loaded; the launcher does not indiscriminately
+copy every repository role. Re-reading after continuation or context reduction
+is not itself a defect. The problem is that every load combines the following:
+
+| Content | Clear owner and treatment |
+| --- | --- |
+| Scientific objective, blind inputs, progressive screening, finite-size interpretation, evidence-based follow-up and stopping | Keep once in a compact common role. Preserve positive, contrary and unresolved conclusions at their supported scope. |
+| Argument combinations, JSON navigation, legacy field/path aliases and exact request formats | Tool schema, actionable errors and accessible on-demand usage information. These are not scientific reasoning tasks. |
+| TeNPy local criterion formulas, cache settings, charge-workspace accounting and compiler implementation details | Method-specific help and numerical diagnostics. Keep the distinction between native convergence and observable accuracy visible without loading an implementation manual for every ED-only study. |
+| Repeated warnings about certification, coverage, phase authority and finite-size limitations | State the respective boundary once; attach the relevant diagnostic meaning to its result. Do not treat every unresolved flag as a veto on a supported finite physical interpretation. |
+| Detailed optional transport/Chern instructions | Existing optional capability documentation, outside the default TQFT-extraction research narrative. Their presence does not make them required measurements. |
+| Reconnection, collection, source identity and periodic operational wake-up | Existing deterministic execution/harness owners. Retain recoverable evidence and useful observations without making the research agent manually implement these mechanisms. |
+
+The same scientific distinctions currently recur in the role, the long
+`describe.capability` strings and tool metadata. Moving all prose into schemas
+that are also always loaded would not simplify the effective context. Detailed
+help must actually be reachable through the supported interface when needed;
+deleting the only accessible convention/usage explanation would recreate the
+earlier interface failures. Likewise, the broad generic phrase "no validity
+authority" needs an unambiguous distinction between categorical admission and
+a numerical agent's supported physical assessment. Both toric episodes already
+make positive conclusions, so this wording is an ambiguity to simplify, not
+proof that the agent is universally prevented from concluding.
+
+The evidence supports simplification of responsibility and information flow;
+it does not establish that prompt length caused every missed research choice.
+Core low-energy solvers and representative entropy/action contractions work.
+Real interface/comparison failures, the misleading time authorization, selected
+measurement cost limitations, and weak comparison of follow-up alternatives
+have different owners. Rebuilding the solver stack or adding a general policy
+manager would not address these findings.
+
+#### Bounded implementation and qualification order
+
+1. Correct the resource/time interface contract and its read/continuation
+   consumers. Check the actual values seen by the agent, alongside C's existing
+   no-time-kill control. Preserve explicit physical capacity and concurrency
+   handling; do not introduce a timer-based scientific gate.
+2. Consolidate the common scientific role and move procedural/method-specific
+   detail to accessible on-demand help. Retain one ordinary loop: identify a
+   consequential uncertainty, choose an informative feasible calculation or
+   measurement, inspect it, then continue or conclude at a stated scope. No
+   model recipe, prescribed q/bond/size, target data, new scheduler or dynamic
+   tolerance manager is introduced.
+3. Use actual retained trajectory states for focused decision tests: selecting
+   a low-energy rather than full-spectrum cost comparison; reconsidering ED
+   and MPS at the same geometry; diagnosing a native-stable but inaccurate MPS;
+   exploiting retained cuts; and stopping both resolved screening controls and
+   unproductive refinements with sound physical reasons. Supply a general
+   research task and observable evidence, not the desired next command.
+   These retained-history tests are component qualifications, not fresh blind
+   release episodes. Check that simplification preserves valid finite positive
+   conclusions and does not demand unavailable T operations.
+4. Run fresh six-model qualification on one closed source after those focused
+   controls. Judge complete scientific decisions and conclusions, not tool
+   counts, largest size, use of DMRG or successful process exit. This remains
+   the release obligation in #136; another long E2E is not the next debugging
+   step while a concrete interface contradiction is known.
+
+The read-only extraction script `decision_audit.mjs` and compact decision/error
+selections `two-cohort-decision-audit.local.json` are retained in the existing
+audit work unit. They cover all available original and continuation sessions
+without copying state arrays. This follow-through changes the report and task
+record only; harness simplification and the time-contract repair remain to be
+implemented and qualified.

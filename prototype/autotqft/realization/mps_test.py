@@ -1397,6 +1397,76 @@ class MPSPublicControls(unittest.TestCase):
     def call(self, verb, **params):
         return self.worker.dispatch('numerical-study.'+verb, params)
 
+    def test_historical_mes_overlap_converts_at_read_without_requalifying_sources(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        self.source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2])))
+        numerical.prepare_task(self.source, self.root/'legacy-input', self.policy)
+        self.worker = Worker(self.root/'legacy-run', 'numerical-study', numerical_task=self.root/'legacy-input')
+        key = self.call('create_experiment', method='dmrg', mps_options=OPTIONS)['experiment_id']
+        self.assertEqual(self.call('run', experiment_id=key)['status'], 'computed')
+        session = self.worker.numerical_session
+        cuts = []
+        for region, cycle in (([0, 1], [1, 0]), ([0, 2], [0, 1]), ([0, 3], [1, 1])):
+            ref = self.call('measure', kind='mes', candidate_experiment_ids=[key], regions=[region],
+                boundary_cycle=cycle, mes_options={'starts': 2, 'seed': 3}, reason='One-ray retained-format control.')
+            cuts.append({'measurement': ref['resource'], 'basis_index': 0, 'column_order': [0]})
+        original_store = session.store
+        def old_format(name, raw):
+            # Synthetic old producer format, bound by the ordinary writer.
+            # The exact one-ray result also satisfies the old looser checks.
+            value = json.loads(raw)
+            if value.get('request', {}).get('kind') == 'modular_s':
+                value['request']['tolerance'] = value['request'].pop('overlap_tolerance')
+                value['result'].pop('input_consistency_tolerance', None)
+                value['result'].pop('overlap_tolerance', None)
+                raw = numerical.encoded(value)
+            return original_store(name, raw)
+        refs = []
+        with patch.object(session, 'store', side_effect=old_format):
+            for count in (2, 3):
+                refs.append(self.call('measure', kind='modular_s', mes_bases=cuts[:count],
+                    overlap_tolerance=.1, reason='Retain a historical MES-overlap option.')['resource'])
+        metric = self.call('measure', kind='mapping_class', candidate_experiment_ids=[key],
+            action=[{'factor_permutation': list(range(4))}], mapping_class='identity',
+            cycle_action=[[1, 0], [0, 1]], framing='Literal identity; no modular claim.',
+            reason='Retain the original physical scalar product.')
+        before = {name: raw for name, raw in session.resources.items()}
+        for ref in refs:
+            raw = json.loads(before[ref])
+            view = numerical.retained_measurement_view(raw)
+            self.assertEqual(view['request']['overlap_tolerance'], .1)
+            self.assertEqual(view['result']['input_consistency_tolerance'], .1)
+            self.assertEqual(numerical.retained_measurement_view(view), view)
+            self.assertIn('tolerance', raw['request'])
+        with self.assertRaises(WorkerRefused):
+            self.call('measure', kind='modular_s', mes_bases=cuts[:2], tolerance=.1,
+                      reason='The retired spelling is not a live request.')
+        self.call('analyze', observations='Historical overlaps retained.', limitations='One ray; no topological claim.',
+                  next_questions='Read and compare without rerunning states.')
+        self.worker.checkpoint()
+        completed = reopen_numerical(self.worker.run_root, session.document)
+        numerical.prepare_task(self.source, self.root/'legacy-followup-input', self.policy,
+            history=blind_history(completed, session.document))
+        self.worker = Worker(self.root/'legacy-followup', 'numerical-study', numerical_task=self.root/'legacy-followup-input')
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No state needed for retained overlap comparison')):
+            for count, original in zip((2, 3), refs):
+                selections = [{**s, 'measurement': 'history/s0001/'+s['measurement']} for s in cuts[:count]]
+                new = self.call('measure', kind='modular_s', mes_bases=selections, overlap_tolerance=.02,
+                                reason='A new computation has its own input precision.')
+                compared = self.call('compare_measurements', quantity='modular_s', comparison='refinement',
+                    samples=[{'measurement': 'history/s0001/'+original}, {'measurement': new['resource']}],
+                    overlaps=['history/s0001/'+metric['resource']], tolerance=1e-8, correspondence='Same retained physical ray and cuts.',
+                    reason='Compare original observations without upgrading historical checks.')
+                value = json.loads(self.worker.numerical_session.resources[compared['resource']])['result']
+                self.assertTrue(value['within_tolerance'])
+                self.assertEqual([s['input_consistency_tolerance'] for s in value['source_diagnostics']], [.1, 1e-7])
+        self.call('analyze', observations='Old and current overlaps agree.', limitations='No phase inference.', next_questions='None.')
+        self.worker.checkpoint()
+        numerical.validate_history(blind_history(reopen_numerical(self.worker.run_root, session.document), session.document), session.document)
+        self.assertTrue(all(session.resources[name] == raw for name, raw in before.items()))
+
     def test_nonorthogonal_candidate_action_comparison_retains_coordinate_precision(self):
         from autotqft.dshworker import Worker
         from autotqft.realization import numerical_program as numerical, topological_observables as topo
@@ -1802,7 +1872,7 @@ class MPSPublicControls(unittest.TestCase):
                         reason='Expose region dependence without assigning a topological constant.')
         value = json.loads(session.resources[ref['resource']])
         self.assertIsNone(value['result']['thermodynamic_gamma'])
-        self.assertTrue(all(r['state_error_allowance_nats'] is None for r in value['result']['families'][0]['points']))
+        self.assertTrue(all('state_error_allowance_nats' not in r for r in value['result']['families'][0]['points']))
         self.call('analyze', observations='Bond refinement changes the cut entropy; region contrasts retain raw subtractions.',
                   limitations='No global ground state or asymptotic constant is certified.', next_questions='Choose consequential further checks.')
         self.worker.checkpoint()
@@ -1846,7 +1916,7 @@ class MPSPublicControls(unittest.TestCase):
                 for fit in result['area_law']['fits']:
                     self.assertAlmostEqual(fit['slope_nats_per_length'], slope, places=11)
                     self.assertAlmostEqual(fit['constant_term_nats'], 0., places=11)
-                    self.assertIsNone(fit['constant_state_error_allowance_nats'])
+                    self.assertNotIn('constant_state_error_allowance_nats', fit)
                 self.assertIsNone(result['thermodynamic_gamma'])
                 self.assertTrue(all(p['state_sources'][0]['quality']['status'] == 'variational_state_returned'
                                     for p in result['families'][0]['points']))

@@ -9,6 +9,65 @@ integer/rational algebra, dimensions, indices and Boolean masks remain exact.
 import numpy as np
 
 
+# Consistency of independently contracted normalized physical overlaps. This
+# is separate from a solver tolerance or an empirical observable difference.
+OVERLAP_CONSISTENCY_TOLERANCE = 1e-10
+
+# Existing default for normalized MES input frames and small overlap solves.
+# A requested finite-overlap diagnostic cannot loosen source validity/rank.
+MODULAR_INPUT_TOLERANCE = 1e-7
+
+# Absolute scales in the supplied Hamiltonian's energy units. They describe
+# construction, not eigensolver residuals or physical agreement. No extensive
+# real background enters either decision.
+CONSTRUCTION_TOLERANCE = 1e-10
+REALNESS_TOLERANCE = 1e-12
+
+
+def real_numeric_matrix(matrix, *, physical_imaginary=False):
+    """Use real double for entrywise negligible imaginary residue.
+
+    Return the discarded Frobenius norm for operator-error accounting. Already
+    real arrays take no scan or copy. A known imaginary physical definition is
+    preserved, regardless of units or background energy. The threshold concerns
+    numerical residue; this helper does not assert Hermiticity.
+    """
+    from scipy import sparse
+    require_double_dtype(matrix.dtype, 'Numerical matrix')
+    if matrix.dtype.kind == 'f' or physical_imaginary:
+        return matrix, 0.
+    data = matrix.data if sparse.issparse(matrix) else matrix
+    if not np.all(np.isfinite(data)):
+        raise PrecisionError('Numerical matrix must have finite entries before arithmetic selection.')
+    if float(np.max(np.abs(data.imag), initial=0.)) > REALNESS_TOLERANCE:
+        return matrix, 0.
+    error = float(np.linalg.norm(data.imag.ravel()))
+    return matrix.real.astype(np.float64), error
+
+
+def product_imaginary_bound(terms):
+    """Cheap operator-norm bound for Im(sum c tensor A), using local factors.
+
+    Row/column absolute sums bound each real/imaginary factor's spectral norm;
+    identities on untouched sites cost one. Re/Im multiplication retains the
+    distinction between a real YY product and a genuinely imaginary Y term.
+    Canonical term cancellation belongs to the preceding exact compiler. An
+    inconclusive bound leaves complex arithmetic in place.
+    """
+    total = 0.
+    for coefficient, factors in terms:
+        real, imaginary = abs(np.real(coefficient)), abs(np.imag(coefficient))
+        for _, matrix in factors:
+            def bound(part):
+                absolute = np.abs(part)
+                return float(np.sqrt(absolute.sum(axis=0).max()*absolute.sum(axis=1).max()))
+            r = bound(matrix.real)
+            i = bound(matrix.imag) if matrix.dtype.kind == 'c' else 0.
+            real, imaginary = real*r+imaginary*i, real*i+imaginary*r
+        total += imaginary
+    return float(total)
+
+
 class PrecisionError(ValueError):
     """A numerical producer or consumer violates the double-precision contract."""
 

@@ -254,7 +254,7 @@ def _real_sum(terms, dimensions, memory_bytes, observer, memory_peak=None):
         _compile_estimate(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
     if not difference:
         return True
-    return _product_norm_squared(difference, dimensions, memory_bytes, observer, 'reality', memory_peak).is_zero is True
+    return _product_norm_squared(difference, dimensions, memory_bytes, observer, 'reality', memory_peak).is_zero
 
 
 def _number(value):
@@ -295,7 +295,8 @@ class LocalProductSum:
                 for key in terms):
             real = True
             self.real_arithmetic_evidence = 'exact_real_off_diagonal_products_and_Hermiticity'
-        if not real and _real_sum(terms, self.dimensions, memory_bytes, observer, self.compilation_peak):
+        reality = True if real else _real_sum(terms, self.dimensions, memory_bytes, observer, self.compilation_peak)
+        if not real and reality is True:
             real = True
             self.real_arithmetic_evidence = 'exact_conjugation_local_product_norm_identity'
         self.dtype = np.dtype(np.float64 if real else np.complex128)
@@ -328,7 +329,25 @@ class LocalProductSum:
         if not all(math.isfinite(x) for x in (self.conversion_error, self.norm_bound)):
             raise ReferenceUnavailable("Nonfinite compiled operator norm or conversion estimate.")
         self.terms = numeric
-
+        self.imaginary_residue_bound = 0.
+        if not real and reality is None and hermiticity is not None:
+            from autotqft.realization.numerical_precision import product_imaginary_bound, REALNESS_TOLERANCE
+            imaginary = product_imaginary_bound(numeric)
+            if imaginary <= REALNESS_TOLERANCE:
+                self.dtype = np.dtype(np.float64)
+                self.real_arithmetic_evidence = 'absolute_local_product_imaginary_bound'
+                self.imaginary_residue_bound = imaginary
+                self.conversion_error += imaginary
+                if real_factors:
+                    # Native MPO factors must themselves be real. Expand Re(H)
+                    # only on this rare residue path; keep the original exact
+                    # definition and account for the omitted imaginary action.
+                    converted = LocalProductSum(model,
+                        _real_factor_products(terms, memory_bytes, self.compilation_peak), hermiticity,
+                        memory_bytes=memory_bytes, observer=observer, real_factors=True,
+                        memory_peak=self.compilation_peak)
+                    self.terms = converted.terms
+                    self.conversion_error += converted.conversion_error
 
     def check_diagonal_charge(self, local_values, *, kind):
         return _diagonal_charge_evidence(self, local_values, kind=kind)

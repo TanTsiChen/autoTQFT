@@ -18,7 +18,7 @@ from scipy import linalg
 
 from autotqft.realization import conserved_sectors, mps, observables as obs, topological_observables as topo
 from autotqft.realization.matrix_free import ReferenceUnavailable
-from autotqft.realization.numerical_precision import double_array, coordinate_overlap_roundoff, require_double_dtype
+from autotqft.realization.numerical_precision import MODULAR_INPUT_TOLERANCE, double_array, coordinate_overlap_roundoff, require_double_dtype
 
 
 def _emit(observer, phase, **values):
@@ -309,6 +309,18 @@ def estimate_layouts(dimensions, bonds, resident, *, orders, superpositions=Fals
             matrices = 16*(2*total_bond**2+4*max(max(p['bond_bounds']) for p in rows)**2+8*q**4)
             stage = max(stage, saved+max(addition+128*q**4, matrices+overlap))
             workspace = max(workspace, addition, matrices+overlap)
+            if q > 1:
+                # Ill-conditioned candidate coordinates need native sums
+                # before the quartic purity contraction. These working MPS
+                # coexist only during cache construction, not during search.
+                working = q*combined['tensor_bytes']
+                native_sums = (q-1)*combined['tensor_bytes']+addition
+                working_overlap = _overlap_workspace(ordered_dimensions, [combined]*q)
+                working_bond = max(combined['bond_bounds'])
+                cache = 16*((2*q*q+4)*working_bond**2+8*q**4)
+                stable_cache = max(native_sums, working+working_overlap+cache)
+                stage = max(stage, saved+stable_cache)
+                workspace = max(workspace, stable_cache)
         peak = max(peak, stage)
     # Native/allocator pages can remain resident across changing block shapes.
     # Large retained-state traces require room for one recycled working-chain
@@ -484,14 +496,14 @@ def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None
             'scope': 'Physical-region Schmidt spectra in graded chain coordinates; no TEE or phase inference.'}
 
 
-def tee(result, *, regions, construction, memory_bytes, state_error=None, tolerance=1e-8, observer=None):
+def tee(result, *, regions, construction, memory_bytes, tolerance=1e-8, observer=None):
     supports = topo.subtraction_regions(result.model, regions, construction)
     measured = entanglement(result, regions=[r for r, _ in supports], memory_bytes=memory_bytes,
                             tolerance=tolerance, observer=observer)
     entropies = {tuple(row['factor_indices']): row.get('schmidt_diagnostic', row)['entropy_nats']
                 for row in measured['regions']}
     answer = topo.entropy_subtraction(result.model, [measured['parity']],
-        lambda region: [entropies[tuple(region)]], regions=regions, construction=construction, state_error=state_error)
+        lambda region: [entropies[tuple(region)]], regions=regions, construction=construction)
     answer.update(region_measurements=measured['regions'], resource_estimate=measured['resource_estimate'],
                   state_accuracy_scope='DMRG state accuracy is an input obligation; exact contractions do not certify the state or length-scale regime.')
     return answer
@@ -621,15 +633,16 @@ class PurityFunctional(topo.PurityFunctional):
     Tr(rho_ij rho_kl) = Tr(R_ij L_jk R_kl L_li), with Schmidt weights
     included in each R. This contracts bond matrices, never a physical RDM or
     ket. Direct checks instead form an exact native MPS sum and read its SVD.
+    Candidate consistency uses state_tolerance independently of optimization.
     """
 
-    def __init__(self, results, region, *, memory_bytes, tolerance=1e-8, observer=None):
+    def __init__(self, results, region, *, memory_bytes, state_tolerance=1e-8, observer=None):
         from tenpy.networks.mps import MPSEnvironment
 
-        model = _validate(results, tolerance)
+        model = _validate(results, state_tolerance)
         order, cut = schmidt_partition(model, region)
         cost = _allocation(results, [order], memory_bytes, superpositions=True)
-        parities = [parity(r, tolerance=tolerance) for r in results]
+        parities = [parity(r, tolerance=state_tolerance) for r in results]
         if any(p['status'] == 'mixed' for p in parities) or len({p['value'] for p in parities}) != 1:
             raise ReferenceUnavailable('MPS MES requires a resolved common physical total parity.')
         prepared = [_prepare(r, order, observer=observer) for r in results]
@@ -637,32 +650,53 @@ class PurityFunctional(topo.PurityFunctional):
         self.movements = [p[1] for p in prepared]
         for movement in self.movements:
             movement['schmidt_factor_indices'] = order[:cut]
-        if max(p['canonical_norm_defect'] for p in self.movements) > tolerance:
+        if max(p['canonical_norm_defect'] for p in self.movements) > state_tolerance:
             raise FloatingPointError('MPS candidate canonical precision is unresolved.')
         self.count, self.cut, self.estimated_peak_bytes = len(results), cut, cost['estimated_peak_bytes']
-        self.tolerance = tolerance
+        self.state_tolerance = state_tolerance
         q, left, right = self.count, {}, {}
-        singular = [double_array(s.get_SR(self.cut-1), 'Schmidt values', real=True) for s in self.states]
         _emit(observer, 'mes_contraction_start', columns=q, total=q*q)
         try:
             self.gram = _gram(self.states)
-            self.coefficients, self.gram_eigenvalues = _whitening(self.gram, tolerance)
+            self.coefficients, self.gram_eigenvalues = _whitening(self.gram, state_tolerance)
             # Nearly parallel candidates can amplify a small minority sector
             # when normalized. A triangle bound avoids unnecessary native sums;
             # when inconclusive, check the actual orthonormal column, not the
             # bound alone. The existing superposition estimate covers this work.
             minority_bounds = np.asarray([p['minority_amplitude'] for p in parities]) @ np.abs(self.coefficients)
-            for column in np.flatnonzero(minority_bounds > tolerance):
+            for column in np.flatnonzero(minority_bounds > state_tolerance):
                 state = _combination(self.states, self.coefficients[:, column])
                 result = SimpleNamespace(model=model, state=state, diagnostics=results[0].diagnostics)
-                checked = parity(result, tolerance=tolerance, factor_order=order)
+                checked = parity(result, tolerance=state_tolerance, factor_order=order)
                 if checked['status'] == 'mixed' or checked['value'] != parities[0]['value']:
                     raise ReferenceUnavailable('MPS MES requires resolved common physical total parity after candidate orthonormalization.')
                 # The orthonormal-column check is finished before retaining
                 # dense pair-cut matrices; do not keep its enlarged sum alive.
                 del state, result
+            # Build the quartic cache in an orthonormal physical frame. Even
+            # moderate nonorthogonality amplifies cancellation in a quartic
+            # whitening enough to invent curvature on a flat entropy manifold.
+            # Resolve that cancellation with native MPS sums *before* caching;
+            # only an already orthonormal frame can skip this construction.
+            # This is a representation choice, never an optimizer/physics gate.
+            self.cache_rebased = (np.linalg.norm(self.gram-np.eye(q)) >
+                64*np.finfo(np.float64).eps*q*max(1., np.linalg.norm(self.gram)))
+            cache_states, c = self.states, self.coefficients
+            if self.cache_rebased:
+                cache_states = [_combination(self.states, c[:, i]) for i in range(q)]
+                norms = np.asarray([s.norm for s in cache_states], np.float64)
+                if not np.all(np.isfinite(norms)) or np.any(norms <= 0):
+                    raise FloatingPointError('Invalid native working-basis normalization.')
+                self.coefficients = self.coefficients/norms[None, :]
+                for state in cache_states:
+                    state.norm = 1.
+                # Native sums resolved the original cancellations at tensor
+                # level. The remaining whitening is well conditioned.
+                c, _ = _whitening(_gram(cache_states), state_tolerance)
+                self.coefficients = self.coefficients @ c
+            singular = [double_array(s.get_SR(self.cut-1), 'Schmidt values', real=True) for s in cache_states]
             for i, j in itertools.product(range(q), repeat=2):
-                env = MPSEnvironment(self.states[j], self.states[i])
+                env = MPSEnvironment(cache_states[j], cache_states[i])
                 left[j, i] = env.get_LP(self.cut, store=False).transpose(['vR*', 'vR']).to_ndarray()
                 right[i, j] = (env.get_RP(self.cut-1, store=False).transpose(['vL', 'vL*']).to_ndarray()
                                * singular[i][:, None]*singular[j][None, :])
@@ -670,7 +704,6 @@ class PurityFunctional(topo.PurityFunctional):
             tensor = np.empty((q,)*4, np.complex128)
             for i, j, k, ell in itertools.product(range(q), repeat=4):
                 tensor[i, j, k, ell] = np.trace(right[i, j] @ left[j, k] @ right[k, ell] @ left[ell, i])
-            c = self.coefficients
             self.tensor = np.einsum('ia,jb,kc,ld,ijkl->abcd', c, c.conj(), c, c.conj(), tensor, optimize=True)
         except Exception:
             _emit(observer, 'mes_contraction_failure')
@@ -679,7 +712,7 @@ class PurityFunctional(topo.PurityFunctional):
 
     def direct(self, coefficients):
         combined = _combination(self.states, self.coefficients @ coefficients)
-        if not math.isfinite(combined.norm) or abs(combined.norm**2-1) > self.tolerance:
+        if not math.isfinite(combined.norm) or abs(combined.norm**2-1) > self.state_tolerance:
             raise ReferenceUnavailable('Direct MPS combination normalization is unresolved at the requested precision.')
         probabilities = double_array(combined.get_SR(self.cut-1), 'Combination Schmidt values', real=True)**2
         probabilities /= np.sum(probabilities)
@@ -687,8 +720,8 @@ class PurityFunctional(topo.PurityFunctional):
 
 
 def mes(results, *, region, starts, seed, memory_bytes, tolerance=1e-8, max_iterations=400, observer=None):
-    objective = PurityFunctional(results, region, memory_bytes=memory_bytes,
-                                tolerance=tolerance, observer=observer)
+    # Optimizer accuracy cannot relax candidate-state or contraction checks.
+    objective = PurityFunctional(results, region, memory_bytes=memory_bytes, observer=observer)
     measured = topo.mes_search(objective, region=region, starts=starts, seed=seed,
         memory_bytes=memory_bytes, tolerance=tolerance, max_iterations=max_iterations, observer=observer)
     # Report all minima in the original normalized MPS candidate coordinates.
@@ -698,36 +731,38 @@ def mes(results, *, region, starts, seed, memory_bytes, tolerance=1e-8, max_iter
         c = np.asarray(stored['real'], np.float64)+1j*np.asarray(stored['imaginary'], np.float64)
         row['coefficients'] = obs.matrix_record(objective.coefficients @ c)
     measured.update(candidate_gram_matrix=obs.matrix_record(objective.gram),
+        candidate_state_tolerance=objective.state_tolerance,
         candidate_gram_eigenvalues=objective.gram_eigenvalues.tolist(),
         orthonormal_frame_coefficients=obs.matrix_record(objective.coefficients),
+        cache_basis_reconstructed=bool(objective.cache_rebased),
         candidate_rearrangements=objective.movements,
         coefficient_convention='original normalized MPS candidates; scalar product uses candidate_gram_matrix',
         ground_space_status='unassessed; converged independent variational trials do not establish multiplicity or coverage')
     return measured
 
 
-def modular_s(results, bases, cycles, *, memory_bytes, tolerance=1e-7):
+def modular_s(results, bases, cycles, *, memory_bytes, overlap_tolerance=1e-7):
     """Reuse finite MES interferometry with the actual candidate Gram metric."""
-    _validate(results, tolerance)
+    _validate(results, MODULAR_INPUT_TOLERANCE)
     _allocation(results, [], memory_bytes)
     # Normalize each source without altering its phase or gauge.
     norms = np.asarray([r.state.overlap(r.state).real for r in results], np.float64)
     gram = _gram([r.state for r in results])/np.sqrt(norms[:, None]*norms[None, :])
-    return modular_s_from_gram(gram, bases, cycles, tolerance=tolerance)
+    return modular_s_from_gram(gram, bases, cycles, overlap_tolerance=overlap_tolerance)
 
 
-def modular_s_from_gram(gram, bases, cycles, *, tolerance=1e-7):
+def modular_s_from_gram(gram, bases, cycles, *, overlap_tolerance=1e-7):
     """Reuse a retained normalized-candidate metric without native MPS work."""
     gram = double_array(gram, 'MPS candidate Gram matrix')
-    if (not math.isfinite(tolerance) or not 0 < tolerance < 1 or gram.ndim != 2 or
-            gram.shape[0] != gram.shape[1] or np.linalg.norm(np.diag(gram)-1) > tolerance or
+    if (not math.isfinite(overlap_tolerance) or not 0 < overlap_tolerance < 1 or gram.ndim != 2 or
+            gram.shape[0] != gram.shape[1] or np.linalg.norm(np.diag(gram)-1) > MODULAR_INPUT_TOLERANCE or
             len(bases) not in (2, 3) or any(b.shape[0] != gram.shape[0] for b in bases)):
         raise ValueError('MES overlap requires a normalized metric in common candidate coordinates.')
-    _, weights = _whitening(gram, tolerance)
+    _, weights = _whitening(gram, MODULAR_INPUT_TOLERANCE)
     root = linalg.cholesky(gram, lower=False)
     matrices = [root @ double_array(b, 'MPS MES coefficients') for b in bases]
     evaluator = topo.modular_s_two_bases if len(bases) == 2 else topo.modular_s_three_bases
-    measured = evaluator(matrices, cycles, tolerance=tolerance)
+    measured = evaluator(matrices, cycles, overlap_tolerance=overlap_tolerance)
     measured.update(candidate_gram_matrix=obs.matrix_record(gram), candidate_gram_eigenvalues=weights.tolist())
     return measured
 

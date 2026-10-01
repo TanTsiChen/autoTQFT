@@ -78,6 +78,23 @@ class ExecutionTest(unittest.TestCase):
     def work(self, job):
         return self.pool._job(job) / "work"
 
+    def test_inspection_keeps_dispatched_authorization_and_grant(self):
+        job = self.prepare("from pathlib import Path\nimport time\nwhile not Path('release').exists(): time.sleep(.01)\nPath('answer').touch()\n",
+                           memory=128*MIB)
+        update = {'memory_bytes': 256*MIB, 'threads': 1, 'reason': 'Explicit original grant ceiling.'}
+        self.pool.submit(job, authorization=update)
+        changed = {'memory_bytes': 64*MIB, 'threads': 2, 'reason': 'A later connection applies only to pending work.'}
+        view = self.pool.inspect(job, authorization=changed)
+        self.assertEqual(view['execution_authorization']['limits']['memory_bytes'], 256*MIB)
+        self.assertEqual(view['execution_authorization']['scope'], 'dispatched_execution')
+        self.assertEqual(view['allocation']['memory_bytes'], 128*MIB)
+        (self.work(job)/'release').touch()
+        self.done(job)
+        view = self.pool.inspect(job, authorization=changed)
+        self.assertEqual(view['execution_authorization']['scope'], 'completed_execution')
+        self.assertEqual(view['memory_capacity_bytes'], 256*MIB)
+        self.assertEqual(view['allocation']['memory_bytes'], 128*MIB)
+
     def test_revised_requirements_reuse_the_frozen_waiting_request(self):
         job = self.prepare(memory=2*1024*MIB)
         original = (self.pool._job(job)/'request.json').read_bytes()
@@ -345,6 +362,25 @@ Path('answer').write_text('provider-independent')
         self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'QUEUED')
         after = execution._inventory(directory)
         self.assertEqual(before, after)
+
+    def test_stop_and_cancel_retain_reason_without_scheduling_another_review(self):
+        for action, state in (('stop', 'STOPPED'), ('cancel', 'CANCELLED')):
+            with self.subTest(action=action):
+                job = self.prepare(memory=2*1024*MIB)
+                waiting = self.pool.submit(job)
+                kwargs = {'action': action, 'control_id': uuid.uuid4().hex,
+                          'expected_request': waiting['request'],
+                          'observed_at': waiting['last_observation']['observed_at'],
+                          'review_notes': 'Inspected requirements; defer this unstarted attempt and retain its question.'}
+                for invalid in ({'review_notes': ' '}, {'review_after_seconds': 60}):
+                    with self.assertRaises(ValueError):
+                        self.pool.control(job, **{**kwargs, **invalid})
+                accepted = self.pool.control(job, **kwargs)
+                self.assertEqual(accepted['result']['outcome'], 'applied')
+                self.assertEqual(self.pool.control(job, **kwargs), accepted)
+                self.assertEqual(self.pool.collect(job)['result']['state'], state)
+                self.assertEqual(self.pool.inspect(job)['controls'][0]['request']['review_notes'], kwargs['review_notes'])
+                self.assertFalse((self.pool._job(job)/'dispatch.json').exists())
 
     def test_cancel_before_dispatch_and_final_review_do_not_launch_or_rewrite_outputs(self):
         job = self.prepare()

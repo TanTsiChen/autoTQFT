@@ -92,6 +92,25 @@ must not supply preset topological answers or target-aware comparison feedback.
 
 ## Local resource planning
 
+Current connection authorization is operational input, distinct from immutable
+research history. A trusted `numerical_jobs.authorize` update is exposed by
+`describe`/`inspect` as `execution_authorization`; it may replace a previous
+resource restriction without rewriting the Hamiltonian, states or analysis.
+It cannot be inferred from larger observed capacity. Pending requests retain
+their identity and record explicit authorization at admission; dispatched
+allocations remain in force.
+
+Per-job inspection uses the same effective ceilings as submission. It reports
+the current caller ceiling `memory_capacity_bytes` (`null` means no additional
+caller ceiling; the pool still governs admission), the immutable
+`initial_memory_capacity_bytes`, and `execution_authorization` with the phase
+`pending_execution`, `dispatched_execution` or `completed_execution`. A current
+connection update can preview a pending job's next admission without mutating
+its request; it cannot relabel an existing grant. `allocation` remains the
+actual grant after dispatch. An archived collection reports its retained grant
+and costs without reopening a retired execution or inventing its former ceiling.
+
+
 The [mandatory double-precision contract](first-round-numerical-protocol.md#mandatory-numerical-arithmetic)
 applies to every physical numerical method and adapter. Hardware availability
 and resource limits never authorize lower precision or mixed-precision kernels.
@@ -308,6 +327,22 @@ same job; revisions are recorded separately from the original request bytes.
 After dispatch its reservation stays fixed. Temporary contention leaves the
 same request pending and the existing harness retries it. These are reservation
 and concurrency controls, not OS-enforced RSS limits or a new scheduler.
+
+The numerical agent reviews persistent waiting through those same interfaces.
+Compare requirements and completed comparable costs with configured capacity,
+other reservations and current host headroom before declaring a resource
+impasse. A conservative estimate above an observation is not physical
+infeasibility. Correct a demonstrated overestimate with spare capacity; do not
+lower it merely to obtain admission. Continuing to wait should identify a
+credible release condition or independent useful work. If no productive next
+step remains, an explicit review can seek resources or defer an unstarted
+attempt using `stop` with explanatory `review_notes`, then `collect`. Collection
+keeps the operational nonresult and original request; it does not establish a
+negative physical result. Analysis retains the missing evidence and next
+question, and a later study can reuse the completed states. Requiring collected
+attempts before final analysis protects evidence completeness; it does not
+require every submitted calculation eventually to succeed. No automatic
+timeout, forced scientific reduction or additional scheduling layer follows.
 
 These explicit planning margins do not create runtime termination thresholds;
 historical experiments keep their original cost scope. The
@@ -1071,8 +1106,13 @@ reader, then restores its accepted job/request identity without reopening the
 original C execution. Only uncollected entries reconnect to C. Aggregate
 inspection must therefore remain usable when a collected producer has retired,
 so a different pending job can still receive its due agent review.
-Restored entries report `retained_collection`, not a new live observation;
-their repeated submit/collect acknowledgements do not rerun computation or
+Restored entries report `retained_collection`, not a new live observation.
+They expose the original execution's allocation, elapsed time, sampled peak
+memory and sampling limitations from its existing result record. Missing
+observations stay missing; a sampled peak is empirical cost evidence, not a
+guaranteed requirement for a later calculation. Reading these small execution
+records does not load or scan numerical states. Their repeated submit/collect
+acknowledgements do not rerun computation or
 rescan already accepted states. Historical execution logs are explicitly
 unavailable through that restored handle. Scientific records remain readable
 through the ordinary evidence interface. Corrupt retained evidence and missing
@@ -1298,7 +1338,12 @@ inside one source prefix. TEE uses three explicit disjoint elementary regions
 and a KP/LW construction; MES uses one cut and declared optimizer starts/seed.
 Both reuse the same physical Schmidt convention. A finite TEE combination is
 not a thermodynamic gamma, and MES optimizer convergence is not a completeness
-or topological-order certificate. Native-MPS chain-prefix diagnostics use
+or topological-order certificate. ED and MPS TEE records retain the measured
+entropy terms and their finite combination. Target comparisons report the
+predicted value and measured difference; they do not require a supplied state
+trace-distance bound or label agreement using an entropy-continuity allowance.
+State and measurement refinement, region geometry and size dependence inform
+the physical interpretation. Native-MPS chain-prefix diagnostics use
 native QR/SVD on a copy before reading Schmidt values: an active mixer can
 leave a noncanonical returned state. This also applies to historical MPS
 archives, preserving the original state and its convergence diagnostics.
@@ -1330,6 +1375,11 @@ normalization/Gram changes and actual subspace leakage. A preserved full-rank
 span with normalized, nonorthogonal columns yields a finite-overlap estimate,
 not a failed physical action or exact modular-data acceptance. Original columns,
 raw overlaps and conditional vacuum choices remain unchanged.
+For native MPS overlaps, cancellation in the squared leakage calculation may
+leave a requested preservation check unresolved. `unresolved_projection_precision`
+distinguishes that case from detected leakage; the floating lower/upper
+estimates and raw action remain visible. It neither mandates another state
+solve nor silently qualifies the modular interpretation.
 For result inspection, `read.json_path` selects exact object keys and array
 indices within one retained JSON resource. Pagination then covers that complete
 selected value, retaining the original resource binding. This avoids scanning

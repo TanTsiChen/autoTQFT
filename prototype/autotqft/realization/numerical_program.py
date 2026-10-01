@@ -66,9 +66,13 @@ LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
             'count evidence unavailable without saving eigensolver work. Omit unless a change is justified; '
             'enabled checks can still be inapplicable or inconclusive.'},
         "independent_starts": {"type": "integer", "minimum": 2},
-        "subspace_tolerance": {"type": "number", "exclusiveMinimum": 0},
+        "subspace_tolerance": {"type": "number", "exclusiveMinimum": 0, 'description':
+            'Numerical retained-prefix/subspace accuracy diagnostic, default 1e-5; '
+            'not a physical degeneracy splitting or bulk-gap cutoff.'},
         "allow_empirical_observables": {"type": "boolean"},
-        "ratio_limit": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}}}
+        "ratio_limit": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, 'description':
+            'Candidate screening ratio of internal splitting to exterior gap, default 0.1. '
+            'All retained prefixes remain available; this does not select physical GSD or establish a bulk gap.'}}}
 
 
 SECTOR_SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': ['charges', 'label'],
@@ -1054,6 +1058,7 @@ class Session:
 @verb()
 def describe(params, session):
     """List physical inputs, numerical policy, resources and selected capabilities."""
+    from autotqft.realization.numerical_jobs import authorization
     research = json.loads(session.resources.get('inputs/research.json', b'null'))
     frames = {}
     if session.history:
@@ -1068,6 +1073,7 @@ def describe(params, session):
             if supplied and any(ref['resource'] in storage.omitted_arrays(sources[key]) for ref in refs):
                 frames[key] = storage.state_availability(sources[key], refs[0])
     return {"role": "numerical", "policy": deepcopy(session.policy),
+            "execution_authorization": authorization(session),
             'frames': [{'plan': key, **storage.state_availability(experiment(session, key).root, row['arrays'])}
                        for key, row in session.runs.items() if row.get('arrays')],
             "experiment_budget": session.experiment_budget(),
@@ -1085,6 +1091,7 @@ def describe(params, session):
                            "sector_selection": "create_experiment.sector supplies charges (kind and local_values in physical factor order), one label per charge, and optional translation axes/momenta; charges and label may be empty for momentum alone; all other sectors remain unsolved",
                            "sector_comparison": "compare_sectors joins saved spectra of one physical Hamiltonian and accounts for every nonempty joint sector; optional charge_label restricts the claim to those fixed charges; it does not solve omitted sectors or select a manifold",
                            "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison", "energy_variance"],
+                           "modular_routes": "Complementary noncontractible MES cuts can supply finite S overlap data without a square torus or a rotation symmetry. Three-cut extraction needs explicitly justified cycle relations and correspondence. A physical mapping-class action needs an implemented lattice operation, its homology and subspace leakage checks. A rotation supplying S does not by itself supply T. Assess these routes on retained states before requiring a new size; supported geometry does not guarantee an accurate state or result.",
                            "mps_energy_variance": "Optional native centered double-MPO contraction with a cost estimate and signed roundoff diagnostics. No full ket. Small variance also occurs for excited states and does not certify target-observable convergence; energy and selected-observable refinement comparisons remain separate.",
                            "state_selection": "explicit orthonormal coefficients in one retained prefix",
                            "quality": "exact Hamiltonian Hermiticity; ED returned-pair checks and complete/partial spectral coverage; DMRG variational, sweep/truncation and canonical-form diagnostics without a ground-space certificate",
@@ -1178,13 +1185,14 @@ def inspect(params, session):
     history = params.get("include_control_history", False)
     if session.executor is not None and not ({"plan", "job"} & params.keys()):
         from autotqft.realization.numerical_execution import LocalExecution
+        from autotqft.realization.numerical_jobs import authorization
         jobs = {key: job.inspect(include_control_history=history) for key, job in session.jobs.items()}
         try:
             resources = LocalExecution(session.executor["config"]["pool"]).resources()
         except (OSError, ValueError, subprocess.SubprocessError):
             resources = {'status': 'unavailable', 'reason': 'execution_resources_unavailable',
                          'scope': 'Job observations remain usable. Submission still checks current capacity; no free resources are inferred.'}
-        return {"jobs": jobs, "resources": resources}
+        return {"jobs": jobs, "resources": resources, "execution_authorization": authorization(session)}
     return execution_job(session, params.get("plan"), params.get('job')).inspect(include_control_history=history)
 
 
@@ -1202,7 +1210,7 @@ def progress(params, session):
 
 
 @verb({"plan": TEXT, "job": TEXT, "action": {"type": "string", "enum": ["stop", "cancel", "review"],
-       "description": "review records observations and schedules the next review without changing computation. stop requests a safe return: a cooperating finite-DMRG worker returns its current MPS after the next completed native sweep check and ordinary cleanup; other workers finish their stage. Collect and inspect termination_reason and state quality before a warm start. cancel terminates the owned process group without promising a recoverable current MPS. Neither action establishes convergence or partial-iteration resume."},
+       "description": "review records observations and schedules the next review without changing computation. Before dispatch, stop withdraws the unstarted attempt and retains a collectible operational nonresult. For running work, stop requests a safe return: a cooperating finite-DMRG worker returns its current MPS after the next completed native sweep check and ordinary cleanup; other workers finish their stage. Collect and inspect termination_reason and state quality before a warm start. cancel terminates the owned process group without promising a recoverable current MPS. Neither action establishes convergence or partial-iteration resume."},
        "observed_at": {"type": "number"},
        "review_notes": TEXT,
        "review_after_seconds": {"type": "number", "exclusiveMinimum": 0}}, ("action", "observed_at"))
@@ -1217,6 +1225,9 @@ def control(params, session):
     process launch alone does not establish successful numerical initialization.
     Exceeding memory/time estimates does not itself justify stop/cancel. Assess
     actual numerical progress and configuration; elapsed time is not convergence.
+    Before dispatch, stop withdraws the attempt without running a solver. Record
+    the reason in review_notes, collect the operational nonresult, and retain the
+    unresolved question for later research; existing scientific results remain.
     Stop lets a cooperating finite-DMRG worker finish the next native sweep
     check, perform ordinary cleanup and retain its current MPS; other workers
     finish their current stage. Inspect the producer's termination_reason and
@@ -1294,7 +1305,10 @@ def normalize_instance(base, instance, max_cells):
        "orthogonal_plans": {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
        "sector": SECTOR_SCHEMA,
        "memory_bytes": MEMORY_ESTIMATE,
-       "quality_tolerance": {"type": "number", "exclusiveMinimum": 0},
+       "quality_tolerance": {"type": "number", "exclusiveMinimum": 0, 'description':
+           'ED numerical accuracy requirement for returned-pair residual and Gram checks. '
+           'An experiment override can tighten the supplied study requirement. '
+           'It is not a physical multiplet splitting, observable difference or TQFT comparison tolerance.'},
        "low_energy": LOW_ENERGY_SCHEMA,
        "reason": TEXT})
 def create_experiment(params, session):
@@ -1750,8 +1764,12 @@ MEASUREMENT_PROPERTIES = {"plan": TEXT, "kind": {"type": "string", "enum": ["loc
            **COUNTS, "description": "Retained ED prefix sizes, not individual state indices. TEE, MES, modular/action, transport and Chern requests select exactly one q; compare different q in separate requests. Native MPS and saved MES source selectors determine their own span; omit qs there, except for an ED-overlap comparison."},
        "other_plan": TEXT,
        "candidate_plans": {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
-       "energy_tolerance": {'type': 'number', 'exclusiveMinimum': 0},
-       "observable_tolerance": {'type': 'number', 'exclusiveMinimum': 0},
+       "energy_tolerance": {'type': 'number', 'exclusiveMinimum': 0, 'description':
+           'For mps_comparison: empirical absolute energy difference in the model energy unit, '
+           'not per-site energy or a native DMRG stopping criterion.'},
+       "observable_tolerance": {'type': 'number', 'exclusiveMinimum': 0, 'description':
+           'For mps_comparison: empirical absolute difference of selected product expectations '
+           'in their supplied operator normalization; not a state or observable error bound.'},
        "sector_analysis": TEXT,
        "factor_indices": FACTORS,
        "pairs": {"type": "array", "items": {**FACTORS, "minItems": 2, "maxItems": 2}},
@@ -1762,7 +1780,8 @@ MEASUREMENT_PROPERTIES = {"plan": TEXT, "kind": {"type": "string", "enum": ["loc
        "construction": {'type': 'string', 'enum': ['kitaev_preskill', 'levin_wen']},
        "mes_options": {'type': 'object', 'additionalProperties': False, 'required': ['starts', 'seed'],
            'properties': {'starts': {'type': 'integer', 'minimum': 2}, 'seed': {'type': 'integer', 'minimum': 0},
-               'max_iterations': POSITIVE_INT, 'tolerance': {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1}}},
+               'max_iterations': POSITIVE_INT, 'tolerance': {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1,
+                   'description': 'MES optimizer stopping and normalized-gradient tolerance; does not relax input-state, direct-purity, curvature, rank or orthogonality checks.'}}},
        "boundary_cycle": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'type': 'integer'},
            'description': 'Oriented primitive winding of the entanglement boundary in the torus period-generator basis. '
                'A strip restricted along x and wrapping y has cycle [0,1] or [0,-1]. '
@@ -1791,7 +1810,15 @@ MEASUREMENT_PROPERTIES = {"plan": TEXT, "kind": {"type": "string", "enum": ["loc
        "grid_parameters": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'uniqueItems': True, 'items': TEXT},
        "periods": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'oneOf': [
            {'type': 'number'}, {'type': 'object', 'additionalProperties': True}]}},
-       "tolerance": {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1},
+       "tolerance": {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1, 'description':
+           'Kind-specific measurement check, not solver precision or an overall physical error bound. '
+           'mapping_class uses projection diagnostics (ED default 1e-7, MPS 1e-6); '
+           'Native candidate products use span conditioning (default 1e-8); transport/chern use link and '
+           'sampled-precision checks (default 1e-7). MES optimizer precision is mes_options.tolerance.'},
+       "overlap_tolerance": {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1, 'description':
+           'For modular_s only: Frobenius Gram-defect diagnostic for finite MES nonorthogonality (default 1e-7). '
+           'Changes the reported overlap qualification, not input normalization/rank, anchor resolution, '
+           'overlap inversion or the raw complex matrices. It is not a state error or TQFT acceptance bound.'},
        "memory_bytes": MEMORY_ESTIMATE, "reason": TEXT}
 
 
@@ -1917,8 +1944,8 @@ def _measure(params, session, *, estimate_only=False, read=None):
         if estimate_only:
             raise ValueError('Retained MES matrix overlap is lightweight; use measure directly.')
         if mes is None or len(mes[0]) not in (2, 3) or set(request)-{
-                'mes_bases', 'kind', 'memory_bytes', 'reason', 'tolerance'}:
-            raise ValueError('MES overlap needs two or three retained bases and no repeated state source.')
+                'mes_bases', 'kind', 'memory_bytes', 'reason', 'overlap_tolerance'}:
+            raise ValueError('MES overlap needs two or three retained bases, optional overlap_tolerance, and no repeated state source.')
         return _mes_overlap(params, request, session, mes, read)
     if selected.request['method'] == 'finite_mps':
         if estimate_only:
@@ -1929,7 +1956,7 @@ def _measure(params, session, *, estimate_only=False, read=None):
     kind = params["kind"]
     selections = {'local': {'pairs', 'factor_indices'}, 'local_regions': {'regions'}, 'entanglement': {'regions'}, 'products': {'products'},
                   'tee': {'regions', 'construction'}, 'mes': {'regions', 'mes_options', 'boundary_cycle'},
-                  'modular_s': {'mes_bases'}, 'mapping_class': {'action', 'mapping_class', 'cycle_action', 'framing', 'mes_bases', 'generator_product', 'tolerance'},
+                  'modular_s': {'mes_bases', 'overlap_tolerance'}, 'mapping_class': {'action', 'mapping_class', 'cycle_action', 'framing', 'mes_bases', 'generator_product', 'tolerance'},
                   'transport': {'path_plans', 'action', 'mapping_class', 'cycle_action', 'framing', 'tolerance'},
                   'chern': {'grid_plans', 'grid_parameters', 'periods', 'tolerance'}}
     if ((set(params) & set.union(*selections.values())) - selections[kind] or
@@ -2055,7 +2082,7 @@ def _mps_measurement_request(params):
     selections = {'energy_variance': set(), 'products': {'products', 'candidate_plans', 'tolerance'}, 'entanglement': {'regions'}, 'ed_overlap': {'other_plan', 'qs'},
                   'tee': {'regions', 'construction'},
                   'mes': {'candidate_plans', 'regions', 'mes_options', 'boundary_cycle'},
-                  'modular_s': {'candidate_plans', 'mes_bases', 'tolerance'},
+                  'modular_s': {'candidate_plans', 'mes_bases', 'overlap_tolerance'},
                   'mapping_class': {'candidate_plans', 'action', 'mapping_class', 'cycle_action', 'framing',
                                     'state_coefficients', 'mes_bases', 'generator_product', 'tolerance', 'permutation_max_bond'},
                   'mps_comparison': {'other_plan', 'products', 'energy_tolerance', 'observable_tolerance'}}
@@ -2834,6 +2861,29 @@ def _measurement_request(params, known, read, *, historical=False):
     return resolved, mes
 
 
+def retained_measurement_view(value):
+    """Convert the retired MES-overlap option after checking original bytes.
+
+    This small JSON view never rewrites, reruns or requalifies the observation.
+    The old option controlled input checks as well as finite-overlap labels;
+    retain that precision rather than assigning today's fixed input default.
+    Live calls continue to accept only `overlap_tolerance` for this kind.
+    """
+    request = value.get('request', {})
+    if request.get('kind') != 'modular_s' or 'tolerance' not in request:
+        return value
+    if 'overlap_tolerance' in request:
+        raise ValueError('A retained MES overlap declares conflicting tolerance options.')
+    request = deepcopy(request)
+    tolerance = request.pop('tolerance')
+    request['overlap_tolerance'] = tolerance
+    result = deepcopy(value.get('result', {}))
+    if result:
+        result.setdefault('input_consistency_tolerance', tolerance)
+        result.setdefault('overlap_tolerance', tolerance)
+    return {**value, 'request': request, **({'result': result} if 'result' in value else {})}
+
+
 def measurement_dependencies(params, ledger, read, *, history=None):
     """Bind the selected MES/sector evidence through the ordinary source resolver.
 
@@ -2858,7 +2908,8 @@ def _mes_overlap(params, request, session, mes, read):
     """Interferometry of saved small matrices; no state load or contraction."""
     from autotqft.realization import observables as obs, topological_observables as topo, mps_observables as native
     bases, cycles, refs, _, metrics = mes
-    memory_hint, tolerance = params.get('memory_bytes'), params.get('tolerance', 1e-7)
+    from autotqft.realization.numerical_precision import MODULAR_INPUT_TOLERANCE
+    memory_hint, overlap_tolerance = params.get('memory_bytes'), params.get('overlap_tolerance', 1e-7)
     selected = experiment(session, params['plan'])
     document = selected.document
     if len(document['instance']['shape']) != 2 or not all(document['instance']['periodic']):
@@ -2897,12 +2948,12 @@ def _mes_overlap(params, request, session, mes, read):
                 # retained metric also serves an older cut of those same states.
                 grams = [obs.matrix_from_record(g) for g in recorded_metrics]
                 if any(g.shape != grams[0].shape or np.linalg.norm(g-grams[0], 'fro') >
-                       tolerance*max(1., float(np.linalg.norm(grams[0], 'fro'))) for g in grams[1:]):
+                       MODULAR_INPUT_TOLERANCE*max(1., float(np.linalg.norm(grams[0], 'fro'))) for g in grams[1:]):
                     raise ValueError('Retained MES metrics disagree in their common original coordinates.')
-                measured = native.modular_s_from_gram(grams[0], bases, cycles, tolerance=tolerance)
+                measured = native.modular_s_from_gram(grams[0], bases, cycles, overlap_tolerance=overlap_tolerance)
             else:
                 evaluator = topo.modular_s_two_bases if len(bases) == 2 else topo.modular_s_three_bases
-                measured = evaluator(bases, cycles, tolerance=tolerance)
+                measured = evaluator(bases, cycles, overlap_tolerance=overlap_tolerance)
             output.update(status='computed', result=measured)
         except dense_reference.ReferenceUnavailable as exc:
             output.update(status='unavailable', reason=str(exc))
@@ -3092,10 +3143,7 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
         'status': status, 'value_nats': value, 'quality': summary.get('quality'),
         'energy': summary.get('energy', row.get('energy')), 'mps_options': experiment_id.get('solver_options', {}).get('options') if mps else None,
         'initial_plan': qualify_run({'resource': experiment_id['initial_state']['plan']})['resource'] if experiment_id.get('initial_state') else None,
-        'diagnostic_value_nats': diagnostic,
-        # The existing continuity allowance belongs to von Neumann entropy
-        # (or its TEE subtraction), not automatically to Renyi-2 entropy.
-        'state_error_allowance_nats': row.get('state_error_allowance_nats') if quantity != 'renyi2_nats' else None}
+        'diagnostic_value_nats': diagnostic}
     if nested_diagnostic:
         point['diagnostic_source'] = 'schmidt_diagnostic'
     if prefix_canonicality is not None:
@@ -3162,6 +3210,7 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
 def _action_comparison_evidence(params, known, read):
     """Resolve original MES actions or cut overlaps and their correspondence."""
     from autotqft.realization import observables as obs
+    from autotqft.realization.numerical_precision import OVERLAP_CONSISTENCY_TOLERANCE
     sizes = params['comparison'] == 'size' and params['quantity'] in {'relative_twists', 'modular_s'}
     if sizes:
         if ('overlaps' in params or set(params['samples'][0]) != {'measurement'} or
@@ -3176,7 +3225,7 @@ def _action_comparison_evidence(params, known, read):
         ref = known.get(resource)
         if ref is None or not re.fullmatch(r'(history/s[0-9]{4}/)?measurements/m[0-9]+\.json', resource):
             raise ValueError('Select an original retained measurement.')
-        value = read(ref)
+        value = retained_measurement_view(read(ref))
         if value['status'] != 'computed':
             raise ValueError('An action comparison requires computed measurements.')
         if ref not in sources:
@@ -3271,7 +3320,7 @@ def _action_comparison_evidence(params, known, read):
         raise ValueError('Hold the physical Hamiltonian, geometry, MES cut and ket action fixed.')
     entries = {}
     def insert(a, b, z):
-        if (a, b) in entries and abs(entries[a, b]-z) > 1e-10*max(1., abs(z)):
+        if (a, b) in entries and abs(entries[a, b]-z) > OVERLAP_CONSISTENCY_TOLERANCE*max(1., abs(z)):
             raise ValueError('Retained physical overlap measurements disagree.')
         entries[a, b], entries[b, a] = z, np.conjugate(z)
     for frame in frames:
@@ -3339,8 +3388,8 @@ def _compare_actions(params, session, known, read):
         if cuts:
             comparisons = [topo.compare_mes_overlaps(values[0], value,
                 basis_column_orders=sample['basis_column_orders'], tolerance=params.get('tolerance'),
-                source_tolerances=(frames[0]['value']['request'].get('tolerance', 1e-7),
-                                   frame['value']['request'].get('tolerance', 1e-7)))
+                source_tolerances=(frames[0]['value']['request'].get('overlap_tolerance', 1e-7),
+                                   frame['value']['request'].get('overlap_tolerance', 1e-7)))
                 for value, frame, sample in zip(values[1:], frames[1:], params['samples'][1:])]
         else:
             compare = topo.compare_relative_twists if twists else topo.compare_generator_s
@@ -3387,7 +3436,7 @@ def _compare_actions(params, session, known, read):
             else:
                 result = topo.compare_mes_overlaps(*values,
                     basis_column_orders=[row['candidate_column_order'] for row in matches],
-                    source_tolerances=[f['value']['request'].get('tolerance', 1e-7) for f in frames],
+                    source_tolerances=[f['value']['request'].get('overlap_tolerance', 1e-7) for f in frames],
                     tolerance=params.get('tolerance'))
             result.update(comparison='refinement', frame_comparisons=matches,
                 physical_correspondence='measured_ray_overlaps', convergence='not_certified', thermodynamic_S=None)
@@ -3401,11 +3450,11 @@ def _compare_actions(params, session, known, read):
                 compare = topo.compare_relative_twists if params['quantity'] == 'relative_twists' else topo.compare_generator_s
                 result = compare(*(f['value']['result'] for f in frames), result, tolerance=params.get('tolerance'))
     result.update(quantity=params['quantity'], source_diagnostics=[{k: v[k] for k in (
-        'status', 'leakage_frobenius', 'leakage_central_estimate', 'leakage_squared_roundoff_allowance',
+        'status', 'leakage_frobenius', 'leakage_central_estimate', 'leakage_lower_estimate', 'leakage_squared_roundoff_allowance',
         'coordinate_overlap_roundoff_frobenius', 'unitarity_error', 'normalization_error',
         'gram_condition_number', 'tolerance', 'scope',
         'basis_orthogonality_errors', 'orthogonality_status', 'raw_overlap_unitarity_error',
-        'symmetry_error', 'overlap_solve', 'anchor_status',
+        'symmetry_error', 'overlap_solve', 'anchor_status', 'input_consistency_tolerance', 'overlap_tolerance',
         'action_approximation', 'compressed_image_checks_status') if k in v}
         for v in values], source_interpretation_statuses=[f['value']['result']['status'] for f in frames],
         correspondence=params['correspondence'])
@@ -3430,13 +3479,17 @@ def _compare_actions(params, session, known, read):
        'comparison': {'type': 'string', 'enum': ['refinement', 'region', 'size']},
        'correspondence': TEXT, 'sector_sequence': TEXT,
        'area_law': finite_size.AREA_LAW_SCHEMA,
-       'tolerance': {'type': 'number', 'exclusiveMinimum': 0}, 'reason': TEXT},
+       'tolerance': {'type': 'number', 'exclusiveMinimum': 0, 'description':
+           'Optional empirical agreement threshold: entropy/gamma spread in nats, maximum absolute '
+           'complex matrix-entry discrepancy, or relative-twist chord distance. '
+           'Omit to retain differences without an agreement label. Does not change source quality '
+           'checks or supply an error bound, convergence certificate or phase verdict.'}, 'reason': TEXT},
       ('samples', 'quantity', 'comparison', 'correspondence', 'reason'))
 def compare_measurements(params, session):
     """Compare retained EE/TEE, physical actions, MES overlaps or modular data.
 
     entropy_nats selects von Neumann entropy; renyi2_nats selects Renyi-2.
-    Missing historical quantities and Renyi-2 error bounds remain unknown.
+    Missing historical quantities remain unknown; no state-error allowance is inferred.
     Refinement holds model, sector and regions fixed. A region contrast holds
     the actual source state fixed. A size contrast preserves geometry families
     and declared region/state/sector correspondence. Optional area_law fits
@@ -3891,7 +3944,7 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
         for ordinal, ref in enumerate(refs, 1):
             if ref["resource"] != prefix + "%04d.json" % ordinal:
                 raise ValueError("Unexpected numerical observation/analysis resource.")
-            result = read(ref)
+            result = retained_measurement_view(read(ref)) if field == 'measurements' else read(ref)
             if result["input_bindings"] != inputs:
                 raise ValueError("Derived numerical evidence belongs to a different input.")
             sources = ([row['source_run'] for row in measurement_sources(result, known, read)]
@@ -3917,6 +3970,9 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                             recorded=next((p for p in retained if p['selection'] == sample), None))
                         points.append(point)
                         expected.extend(r for r in refs if r not in expected)
+                    # Ignore retired allowance metadata without changing the
+                    # bound record or weakening checks of its measured values.
+                    retained = [{k: v for k, v in p.items() if k != 'state_error_allowance_nats'} for p in retained]
                     if sources != expected or sorted(retained, key=lambda p: encoded(p['selection'])) != sorted(points, key=lambda p: encoded(p['selection'])):
                         raise ValueError('Retained measurement comparison changed its original values or physical context.')
             if field == 'size_analyses' and 'measurement' in result['request']:
@@ -4223,7 +4279,9 @@ def analyze(params, session):
     """Freeze analysis with all attempts and original history; a new computation is optional."""
     session.mutable()
     if any(not job.collected for job in session.jobs.values()):
-        raise ValueError("Collect every submitted experiment before freezing the analysis.")
+        raise ValueError("Collect every submitted job's result or operational nonresult before freezing analysis. "
+                         "An explicitly deferred unstarted attempt can be reviewed, stopped and collected; "
+                         "retain its missing evidence and continuation in the analysis.")
     if (not session.runs and not session.history and
             not any(session.ledger.get(k) for k in ('measurements', 'size_analyses', 'sector_analyses'))):
         raise ValueError("At least one attempted run, observation or complete bound study history is required.")

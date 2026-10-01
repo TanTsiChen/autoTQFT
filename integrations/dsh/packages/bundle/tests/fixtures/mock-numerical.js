@@ -1,10 +1,17 @@
 /** Real numerical execution with a scripted agent; no autonomous research claim. */
-import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
+import { LlmAdapter, LlmError, ToolCallId, resolveRetryPolicy } from '@deepseek-ai/dsh-llm'
 
 class NumericalMock extends LlmAdapter {
   step = 0
   frozenProbe = false
   recovering = false
+  boundaryFailure = false
+  providerRetryPolicy() {
+    // All outages injected by this fixture exercise the research-loop owner,
+    // including failures while a durable C job is pending. Native provider
+    // retries would consume the one-shot fault before that owner sees it.
+    return resolveRetryPolicy({ mode: 'normal', maxRetries: 0 }, 'scripted research-loop outage')
+  }
   async resolveModel(provider, model) { return { provider, id: model, name: model } }
   async *stream(options) {
     if (this.step > 50) throw new Error('Scripted numerical guide did not make progress')
@@ -16,6 +23,12 @@ class NumericalMock extends LlmAdapter {
     }
     if (values.some(v => v.status === 'research_paused')) {
       throw new Error('A model request after research paused is unnecessary')
+    }
+    const boundary = process.env.AUTOTQFT_MOCK_RECOVERY_BOUNDARY
+    if (!this.boundaryFailure && ((boundary === 'before_submission' && this.step === 0)
+        || (boundary === 'after_computation' && values.some(v => v.status === 'computed')))) {
+      this.boundaryFailure = true
+      throw new LlmError('Transient inference at an unoccupied research boundary', 'TRANSPORT')
     }
     const calls = []
     const call = (verb, args) => calls.push([`autotqft_numerical_study_${verb}`, args])
@@ -175,7 +188,7 @@ class NumericalMock extends LlmAdapter {
         if (this.step >= 12) {
           this.recovering = true
           this.step = 1
-          throw new Error('Scripted transient provider failure during a numerical review')
+          throw new LlmError('Scripted transient provider failure during a numerical review', 'TRANSPORT')
         }
       } else if (this.step <= 3) {
         if (this.step === 1) call('inspect', { experiment_id: 'p0001' })

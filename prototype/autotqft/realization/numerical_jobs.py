@@ -1,7 +1,7 @@
 """Connect selected numerical experiments to existing C jobs.
 
 Trusted preparation chooses the shared pool and research allocation. Model tools
-select known experiments and numeric per-experiment grants, without supplying code,
+select known experiments, thread allocations and memory estimates, without supplying code,
 paths, stage argv, another task's job or a different physical definition.
 The compute producer stays immutable; collection supplies the same attempts
 to a fresh numerical analysis context with its declared research inputs.
@@ -150,6 +150,48 @@ def prepare(task, pool, output, *, threads=None, memory_bytes=None, wall_seconds
             "allocation": receipt["allocation"], "scope": "No experiment selected, prepared or submitted."}
 
 
+
+def authorize(task, pool, output, *, reason, threads=None, memory_bytes=None,
+              wall_seconds=None, review_after_seconds=None):
+    """Trusted explicit operational change; retain science and accepted jobs.
+
+    Omitted ceilings remove a connection restriction, not the pool's physical
+    admission checks. This is an operator interface, never a research-agent tool.
+    """
+    from autotqft.realization.numerical_program import task_inputs, binding, encoded
+    _validate_allocation(threads=threads, memory_bytes=memory_bytes, wall_seconds=wall_seconds,
+                         review_after_seconds=review_after_seconds)
+    if not isinstance(reason, str) or not reason.strip() or len(reason) > 8192:
+        raise ValueError('An authorization change needs an explicit operational reason.')
+    inputs = task_inputs(task, check_frames=False)
+    path = Path(output)
+    storage.require_external_output(path, storage.task_owners(task) | {Path(pool)/'jobs'})
+    with path.with_suffix(path.suffix+'.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        config = json.loads(path.read_bytes())
+        if (Path(config['pool']).resolve() != Path(pool).resolve() or
+                config['input_bindings'] != {name: binding(raw) for name, raw in inputs.items()}):
+            raise ValueError('Authorization must retain the original numerical task and execution pool.')
+        config['allocation'] = dict(threads=threads, memory_bytes=memory_bytes,
+            wall_seconds=wall_seconds, review_after_seconds=review_after_seconds)
+        config['authorization_reason'] = reason
+        temporary = path.with_suffix(path.suffix+'.pending')
+        temporary.write_bytes(encoded(config))
+        temporary.replace(path)
+    return {'status': 'research_execution_authorized', 'allocation': config['allocation'], 'reason': reason}
+
+
+def authorization(session):
+    """Expose current explicit connection ceilings, without machine-local paths."""
+    if session.executor is None:
+        return None
+    config = session.executor['config']
+    return {'limits': deepcopy(config['allocation']),
+            'explicit_update': 'authorization_reason' in config,
+            'reason': config.get('authorization_reason'),
+            'scope': 'Current operational authorization; an explicit update supersedes historical resource notes. Omitted ceilings are not inferred from host observations. Existing dispatched allocations remain unchanged.'}
+
+
 def connection_owners(receipt):
     """C owns its job directories even before an output has been collected."""
     from autotqft.realization.resource_read import read_file
@@ -163,6 +205,11 @@ def _attach_job(session, job):
     # collection. Location does not grant a scientific result or a collection.
     if not job.collected:
         storage.register(session.root, 'jobs', job.key, job.pool.root/'jobs'/job.job)
+    job.study_root = session.root
+    config = session.executor['config']
+    job.authorization = ({'memory_bytes': config['allocation']['memory_bytes'],
+                          'threads': config['allocation']['threads'], 'reason': config['authorization_reason']}
+                         if 'authorization_reason' in config else None)
     session.jobs[job.key] = job
     session.ledger['jobs'][job.key] = job.ledger
 
@@ -173,7 +220,7 @@ def connect(session, receipt, inputs):
     from autotqft.realization.study_handoff import read_file
     path = Path(receipt)
     config = json.loads(read_file(path.parent, path.name))
-    if (set(config) != {"pool", "session_id", "input_bindings", "allocation", "jobs"} or
+    if (set(config)-{"authorization_reason"} != {"pool", "session_id", "input_bindings", "allocation", "jobs"} or
             config["input_bindings"] != {name: binding(raw) for name, raw in inputs.items()}):
         raise ValueError("Research execution configuration differs from this numerical task.")
     # A connection is a mutable job index, possibly inside an older invocation.
@@ -330,6 +377,18 @@ def _submit(session, key, inputs, stages, estimate, allocation):
     return job.submit()
 
 
+def execution_observation(record):
+    """Expose numerical execution costs without process identities or paths."""
+    fields = {"state", "stage", "completed_stages", "total_stages", "observed_at",
+              "elapsed_seconds", "sampled_rss_bytes", "sampled_peak_rss_bytes", "reason",
+              "allocated_threads", "sampled_stage_cpu_seconds", "sampled_stage_cpu_cores",
+              "sampled_stage_peak_cpu_cores", "sampled_stage_process_threads", "sampled_cpu_seconds",
+              "cpu_observation_status", "incomplete_cpu_samples", "memory_observation_status",
+              "incomplete_memory_samples", "estimate_exceeded", "budget_exceeded", "observation_write_failures",
+              "memory_estimate_bytes", "memory_estimate_revisions", "stages"}
+    return {k: v for k, v in record.items() if k in fields}
+
+
 class StudyJob:
     def __init__(self, receipt, inputs, *, collected=None):
         from autotqft.realization.study_handoff import read_file
@@ -405,16 +464,14 @@ class StudyJob:
     def inspect(self, *, include_control_history=False):
         from autotqft.realization.numerical_program import progress_event
         if self.pool is None:
-            return self.retained_view()
-        view = self.pool.reconcile(self.job)
+            from autotqft.realization.resource_read import read_file
+            _, _, result_path, _ = storage.collection(self.study_root, self.key,
+                measurement=self.experiment_id is None, succeeded=self.ledger['state'] == 'SUCCEEDED')
+            result = json.loads(read_file(result_path.parent, result_path.name, self.ledger['collection']))
+            return {**self.retained_view(), 'last_observation': execution_observation(result),
+                    'allocation': result.get('allocation')}
+        view = self.pool.reconcile(self.job, authorization=getattr(self, 'authorization', None))
         self.ledger["state"] = view["last_observation"]["state"]
-        fields = {"state", "stage", "completed_stages", "total_stages", "observed_at",
-                  "elapsed_seconds", "sampled_rss_bytes", "sampled_peak_rss_bytes", "reason",
-                  "allocated_threads", "sampled_stage_cpu_seconds", "sampled_stage_cpu_cores",
-                  "sampled_stage_peak_cpu_cores", "sampled_stage_process_threads", "sampled_cpu_seconds",
-                  "cpu_observation_status", "incomplete_cpu_samples", "memory_observation_status",
-                  "incomplete_memory_samples", "estimate_exceeded", "budget_exceeded", "observation_write_failures",
-                  "memory_estimate_bytes", "memory_estimate_revisions"}
         # Routine inspection needs the latest applied review, not every past
         # repetition. Keep interventions and unresolved/failed reviews visible;
         # the complete durable history remains available on explicit request.
@@ -450,9 +507,9 @@ class StudyJob:
             except (ValueError, TypeError):
                 continue
         return {"job": self.job, "request": deepcopy(self.ledger["request"]),
-                "last_observation": {k: v for k, v in view["last_observation"].items() if k in fields},
+                "last_observation": execution_observation(view["last_observation"]),
                 **{k: view[k] for k in ("observation", "backend", "allocation", "estimate_policy", "review", "startup", "logs",
-                                      "memory_capacity_bytes", "initial_memory_estimate_bytes",
+                                      "memory_capacity_bytes", "initial_memory_capacity_bytes", "execution_authorization", "initial_memory_estimate_bytes",
                                       "capabilities", "reservation_held")},
                 "controls": controls, "earlier_reviews_omitted": len(earlier_reviews),
                 "progress": progress, "solver_progress": solver_progress,
@@ -462,7 +519,7 @@ class StudyJob:
     def submit(self, *, memory_bytes=None):
         if self.collected:
             return self.retained_view()
-        self.pool.submit(self.job, memory_bytes=memory_bytes)
+        self.pool.submit(self.job, memory_bytes=memory_bytes, authorization=getattr(self, 'authorization', None))
         return self.inspect()
 
     def progress(self, *, stage=0, offset=0):
@@ -635,7 +692,18 @@ def main():
     parser.add_argument("--memory-bytes", type=int, help="Optional per-job memory ceiling; omission leaves capacity admission to the shared pool.")
     parser.add_argument("--wall-seconds", type=float, help="Optional elapsed-time estimate, never a termination threshold.")
     parser.add_argument("--review-after-seconds", type=float, help="Routine review interval (default 300 seconds), independent of wall-time estimates. Startup review is immediate.")
+    parser.add_argument('--authorize-existing', action='store_true', help='Explicitly update the existing connection ceilings; preserve its science and jobs. Omitted ceilings are removed.')
+    parser.add_argument('--reason', help='Operational reason for an explicit authorization update.')
     args = parser.parse_args()
+    if args.authorize_existing:
+        if args.preview or not args.output:
+            parser.error('--authorize-existing requires the existing --output receipt, without --preview')
+        values = vars(args)
+        values.pop('preview'); values.pop('authorize_existing')
+        print(json.dumps(authorize(**values)))
+        return
+    if args.reason is not None:
+        parser.error('--reason applies to --authorize-existing')
     if args.preview:
         if args.output:
             parser.error("--preview writes JSON to stdout; omit --output")
@@ -647,6 +715,8 @@ def main():
             parser.error("--output is required for job preparation")
         values = vars(args)
         values.pop("preview")
+        values.pop("authorize_existing")
+        values.pop("reason")
         print(json.dumps(prepare(**values)))
 
 

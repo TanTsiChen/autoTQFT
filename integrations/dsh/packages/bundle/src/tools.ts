@@ -1,7 +1,7 @@
 /**
  * Derives one `defineTool` registration per worker verb of the programs the
  * worker serves. Tool bodies forward to the worker and return its canonical
- * value; a worker refusal becomes a typed tool error the model can read; the
+ * JSON text; a worker refusal becomes a typed tool error the model can read; the
  * dispatch's cancellation signal is forwarded so an aborted call settles.
  * @module @autotqft/dsh-bundle/tools
  */
@@ -12,15 +12,17 @@ import type { ContentBlock, ImageBlock } from '@deepseek-ai/dsh-llm'
 import type { AttachmentStore } from '@deepseek-ai/dsh-attachment'
 import { defineTool, parameterSchemaSpecToJsonSchema } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-tools'
+import type {} from '@deepseek-ai/dsh-system-prompt'
 import type { ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
 import { WorkerError } from './worker.js'
 import type {} from './worker.js'
 import { toolName } from './protocol.js'
 import type { WorkerVerb } from './protocol.js'
+import { decodeToolArguments, EXACT_INPUT_GUIDANCE } from './exact-json.js'
 import { imageExtensions, retainSessionImage } from './session-images.js'
 
 export const name = 'autotqft-tools'
-export const inject = ['autotqftWorker', 'tools']
+export const inject = ['autotqftWorker', 'tools', 'systemPrompt']
 
 const DSL_KEYS = new Set(['type', 'description', 'title', 'enum', 'const', 'items', 'properties', 'additionalProperties', 'default', 'examples', 'oneOf'])
 const WORKER_LIMITS = new Set(['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf', 'minLength', 'maxLength', 'pattern', 'minItems', 'maxItems', 'uniqueItems', 'minProperties', 'maxProperties'])
@@ -89,9 +91,9 @@ async function attachPdfPage(ctx: Context, runRoot: string, value: unknown): Pro
 }
 
 /** Native image content accompanies source/page metadata; base64 is never a text prompt. */
-function renderResult(value: unknown): ContentBlock[] {
+function renderResult(value: unknown, sourceRead = false): ContentBlock[] {
   const blocks: ContentBlock[] = [{ type: 'text', text: JSON.stringify(value) }]
-  if (value !== null && typeof value === 'object' && 'pdf_attachment' in value)
+  if (sourceRead && value !== null && typeof value === 'object' && 'pdf_attachment' in value)
     blocks.push({ type: 'image', attachment: value.pdf_attachment as ImageBlock['attachment'] })
   return blocks
 }
@@ -102,13 +104,14 @@ export const LIST_PROGRAMS_TOOL = 'autotqft_list_programs'
 export async function apply(ctx: Context): Promise<void> {
   const worker = ctx.autotqftWorker
   await worker.ready
+  ctx.systemPrompt.section({ name: 'autotqft:exact-json', order: 4900, text: EXACT_INPUT_GUIDANCE })
   ctx.tools.register(defineTool({
     name: LIST_PROGRAMS_TOOL,
     description: 'List the programs in this role with their coordinate, firewall class, constructor state, verbs, and whether each is served in this session. Category construction, lattice authoring and numerical study have separate capabilities. [no scientific validity authority]',
     parameters: {},
-    output: { schema: { type: 'json' }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
+    output: { schema: { type: 'json' }, render: (_args, value) => value as unknown as ContentBlock[] },
     async execute(_args, exec) {
-      return await worker.call('list_programs', {}, undefined, exec.signal) as never
+      return renderResult(await worker.call('list_programs', {}, undefined, exec.signal)) as never
     },
   }))
   for (const program of worker.programs) {
@@ -121,11 +124,11 @@ export async function apply(ctx: Context): Promise<void> {
         parameters: parameterSpec(verb),
         output: {
           schema: { type: 'json' },
-          render: (_args, value) => sourceRead ? renderResult(value) : [{ type: 'text', text: JSON.stringify(value) }],
+          render: (_args, value) => value as unknown as ContentBlock[],
         },
         async execute(args, exec) {
           try {
-            const value = await worker.call(`${program.name}.${verb.name}`, args as Record<string, unknown>, undefined, exec.signal)
+            const value = await worker.call(`${program.name}.${verb.name}`, decodeToolArguments(args) as Record<string, unknown>, undefined, exec.signal)
             // A retained terminal decision ends this invocation. In particular,
             // pausing ends the agent turn, not its independent numerical jobs.
             // A refused tool call must still allow the model to correct it.
@@ -137,8 +140,10 @@ export async function apply(ctx: Context): Promise<void> {
                 && value.status === 'research_paused'
               if (frozen || paused) exec.concludeTurn()
             }
-            return (sourceRead
-              ? await attachPdfPage(ctx, worker.config.runRoot, value) : value) as never
+            // Render exact numbers before DSH snapshots the canonical tool value.
+            // Only strings and ordinary attachment metadata cross that boundary.
+            return renderResult(sourceRead
+              ? await attachPdfPage(ctx, worker.config.runRoot, value) : value, sourceRead) as never
           } catch (error) {
             if (error instanceof WorkerError) {
               throw new Error(`${error.data.class}: ${error.data.reason}`)

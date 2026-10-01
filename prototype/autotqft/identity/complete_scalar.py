@@ -25,6 +25,7 @@ from autotqft.identity import spine as SPINE
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.backends import exact_algebraic as EXACT
+from autotqft.backends import scalar_alphabets as ALPHABETS
 from autotqft.backends import julia_process as PROCESS
 
 
@@ -91,7 +92,7 @@ def _python_kernel(spec, *, fusion_only=False, single_input=False):
                and len({tuple(row[:2]) for row in rows}) == len(rows))
     phases = None
     if pointed:
-        literals = [literal for literal, _value in EXACT.phase_values_24()]
+        literals = [literal for literal, _value in ALPHABETS.phase_values_24()]
         lookup = {literal: exponent for exponent, literal in enumerate(literals)}
         proposed = {level: {tuple(key.split("|")): lookup.get(CI.canonical_json(value))
                            for key, value in spec[level].items()} for level in selected_levels}
@@ -111,7 +112,7 @@ def _python_kernel(spec, *, fusion_only=False, single_input=False):
         else:
             if len(labels) > 8 and not single_input:
                 return None
-            decoded = EXACT.scalar_field_values(
+            decoded = ALPHABETS.scalar_field_values(
                 value for level in selected_levels for value in spec[level].values())
             if decoded is None:
                 return None

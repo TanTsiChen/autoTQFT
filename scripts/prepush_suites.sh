@@ -136,6 +136,7 @@ else
         "$worker_suite.test_run_manifest_contract_is_enforced_by_the_worker" \
         "$worker_suite.test_program_manifests_are_validated_against_the_contract_at_load" \
         "$method_suite.MethodCoordinateKitTest.test_exact_integer_indices_from_symbolic_matrix_callbacks" \
+        "$method_suite.MethodCoordinateKitTest.test_frozen_exact_algebra_preserves_embeddings_and_domains" \
         "$method_suite.MethodCoordinateKitTest.test_frozen_tensor_basis_matches_complete_constructor_coordinates" \
         "$method_suite.MethodCoordinateKitTest.test_confined_tensor_basis_reuse_keeps_its_recorded_helper" \
         "$method_suite.MethodCoordinateKitTest.test_fusion_only_coordinates_do_not_require_commutative_N" \

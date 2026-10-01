@@ -1,5 +1,21 @@
 # Full-chain P0 receiving and publication, 2026-09-30
 
+## Recovery smoke runner review repair
+
+Independent review of `73a3a705` found that the recovery assertions passed while
+the grouped test process failed. Consecutive synchronous CLI cases starved
+Vitest's task-update acknowledgements; the per-test timeout did not control that
+RPC deadline. A receiving-side reproduction with a 250 ms Python startup delay
+took 67.6 seconds: all four cases passed, but the command exited 1.
+
+The recovery suite now yields to the event loop between cases, using the same
+`beforeEach` pattern as the existing composition suite. The identical delayed
+control takes 71.1 seconds and exits 0 with all four cases passing. Assertions,
+case selection, process/test timeouts and production recovery code are unchanged.
+TypeScript compilation and all 32 policy/drift/pin tests pass. Publication-head
+combined controls and ordinary gate results are recorded on PR #106. This is
+test-runner qualification, not another scientific campaign or new recovery owner.
+
 ## Recovery integrity and identity review repair
 
 Review of #106 at `a2e05af5` confirmed three recovery defects. A selected audit

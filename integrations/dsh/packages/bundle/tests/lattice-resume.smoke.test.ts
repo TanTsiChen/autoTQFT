@@ -4,13 +4,18 @@ import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
+import { setImmediate } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { expect, it } from 'vitest'
+import { beforeEach, expect, it } from 'vitest'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '../../..')
 const LAUNCH = join(ROOT, 'packages/bundle/lib/launch.js')
 const hash = (raw: Buffer) => ({ sha256: createHash('sha256').update(raw).digest('hex'), byte_count: raw.length })
+
+// Let Vitest process earlier task acknowledgements between synchronous CLI
+// cases. Keep the recovery assertions and both process/test timeouts intact.
+beforeEach(async () => { await setImmediate() })
 
 it.each([false, true])('continues the original session and resource cursor without repeating work (lost acknowledgement: %s)', dropAcknowledgement => {
   const root = mkdtempSync(join(tmpdir(), 'autotqft-lattice-resume-'))

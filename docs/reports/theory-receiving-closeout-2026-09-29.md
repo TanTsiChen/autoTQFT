@@ -762,18 +762,31 @@ publication.
 The small `e67471fb` delivery is independently received after #111–#113 at
 `33eab761`. Its two production/test files have exactly the #112 implementation
 as their parent, so no intervening sender branch or scientific campaign is a
-dependency. Both files remain byte-identical to the original author commit.
+dependency. The production file remains byte-identical to the original author
+commit; its two new tests are preserved. The receiver also migrates one older
+regression to the same diagnostic/authority distinction below.
 The earlier capability review and 28-test results above are sender evidence,
 not newly executed receiver work or a whole-release conclusion.
 
 Running the two added regression controls against the unpatched receiver
-reproduces 12 missing diagnostic-file subcases. With the repair, all 31 selected
+reproduces 12 missing diagnostic-file subcases. With the repair, all 32 selected
 intake, feedback, revision, original-report, interruption/accounting and shared
 Worker controls pass, with no skips. The new controls include 20 subcases for
 local and reused methods, scalar and matrix output envelopes, report failure,
 privacy/parse/size exclusions and a single successful output copy. Existing
 actual confined failure -> revision -> fresh exact-proof controls pass. No new
 raw-output reader, verifier, schema or protocol is introduced.
+
+The first ordinary publication gate at `d27d18ce` exposed an older typed-nonresult
+test that equated malformed auxiliary input with absent diagnostic storage.
+Its combined assertion covered both an admitted malformed container and an
+excluded private path. The migrated control checks the retained malformed
+value, continued absence of private data, no reusable report, empty candidate
+and validation records, and one charged attempt. The other absent-output
+assertions concern successful outputs or explicit exclusions and remain valid.
+This is a missed test-consumer migration, not a reason to weaken intake or
+restore the missing-output behavior. The failed gate and repaired controls
+remain recorded; the exact revised head must pass its ordinary gate separately.
 
 The logical correction is one failed-output disposition after the existing
 admission checks and around the complete category/report dispatch. Rejected

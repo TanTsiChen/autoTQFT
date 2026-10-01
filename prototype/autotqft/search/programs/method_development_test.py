@@ -3345,13 +3345,23 @@ def construct(p):
             aux_worker = WORKER.Worker(Path(tmp) / "auxiliary", PROGRAM)
             _propose(aux_worker, "def construct(p):\n    return {'spec': {}, 'splitting_basis': p['basis']}",
                      name="auxiliary", statement=wide)
-            for basis, reason in (([], "objects"), ({"path": os.path.expanduser("~") + "/x"}, "local filesystem path")):
+            for basis, reason, diagnostic in (
+                    ([], "objects", {"spec": {}, "splitting_basis": []}),
+                    ({"path": os.path.expanduser("~") + "/x"}, "local filesystem path", None)):
                 result = _call(aux_worker, "run_method", {"name": "auxiliary", "slots": 1, "parameters": [{"basis": basis}]})
                 row, = result["experiments"]
                 self.assertEqual(row["classification"], "invalid_output")
                 self.assertIn(reason, row["reason"])
                 self.assertEqual(result["candidates"], [])
-                self.assertFalse((aux_worker.run_root / row["path"] / "spec.json").exists())
+                self.assertEqual(result["slots_charged"], 1)
+                output = aux_worker.run_root / row["path"] / "spec.json"
+                if diagnostic is None:
+                    self.assertFalse(output.exists())
+                else:
+                    self.assertEqual(json.loads(output.read_bytes()), diagnostic)
+                self.assertFalse(output.with_name("report.json").exists())
+                self.assertEqual(aux_worker.ledger["candidates"], [])
+                self.assertEqual(aux_worker.ledger["validations"], [])
             result = _call(aux_worker, "run_method", {"name": "auxiliary", "slots": 1,
                                                      "parameters": [{"basis": {}}]})
             row, = result["experiments"]

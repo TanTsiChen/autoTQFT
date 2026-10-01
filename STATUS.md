@@ -432,7 +432,7 @@ The #111–#113 dependency review now has separate receiving heads `acf373eb`,
 `6510afef` and `33eab761` on merged main `da53ed00`. Their original mathematical
 implementations, scientific-record cutoff and author attribution are preserved.
 The later [method-output intake repair](docs/reports/theory-receiving-closeout-2026-09-29.md#independent-intake-receiving--2026-10-01)
-receives `e67471fb` with 31 passing controls: bounded failed output stays
+receives `e67471fb` with 32 passing controls: bounded failed output stays
 diagnostic, and successful output has no duplicate copy. Publication and
 independent review remain distinct. The matrix producer in #125 and numerical
 repairs are separate receiving units; whole P1-A/P1-R is not closed here.

@@ -894,6 +894,12 @@ tqft-mult-101-20261001-071622, separated by the indicator nu_3 = 3 -+ i sqrt 3;
 parents charts 11 and 24 of session 68); and reduced the (Z2 x Z10) + 20 parent
 of the open Z5 + 10 to a six-variable exact system of 420 moment equations over
 a degree-16 field without solving it.
+Session 102 (line 1) solved that system in the negative for the frozen chart:
+with the degree-16 field arithmetic repaired, the hyperbolic-K chart of (Z2 x
+Z10) + 20 with phase zeta_30^25 has an exact unit-ideal certificate (11
+quadratic and 59 cubic moments, a nonzero integer witness, independently
+replayed), so no positive source and no F exist there; the other phases and
+charts of Z2 x Z10 are untested, and Z5 + 10 remains open.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

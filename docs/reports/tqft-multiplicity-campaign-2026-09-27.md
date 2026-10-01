@@ -5261,6 +5261,50 @@ parent is reduced to a six-variable exact system in a degree-16 field,
 inside the interface ceiling, and session 102 attempts its solution and the
 condensation to Z5 + 10, session 22's first open case.
 
+## Session 102 (2026-10-01): the frozen (Z2 x Z10) + 20 chart is exactly inconsistent
+
+Run `tqft-mult-102-20261001-081350`: 6 executions (the proposer closed the
+session with its evidence ledger after the certificate), exit 0, two
+executions without a passing status (a constant-consequence assertion in
+the first triangular version and an assertion in the first ledger version),
+about 39 s of parent computation in total, peak 119 MiB; exact arithmetic
+only. Frozen predictions P1-P3 are in the brief. Durable ledger:
+`session-one-o-two-evidence-ledger` v2, report v0002/0001.
+
+- **P1 resolved by its certificate alternative: the frozen chart has no
+  solution.** With the field arithmetic of Q(zeta_30, sqrt 30) (degree 16)
+  repaired through checked norm inverses, the exact replay of the retained
+  hyperbolic-K chart, including the phase c = zeta_30^25, gives 0 formal
+  solutions and 0 positive sources. A complete witness uses 11 quadratic
+  and 59 cubic moments: sum_i w_i f_i - (h^2 - 30) T =
+  106,971,111,685,234,939,255,289,777,789,700, a nonzero integer, with
+  all 21 Fourier/normalization equations replayed, T of 25 terms and zero
+  remainder; a separately implemented phase-polynomial replay
+  (`twenty-certificate-replay` v1) reproduces the certificate. No F was
+  emitted (the rank-21 presentation would need 216,282 nonunit
+  coordinates), no validate call was made. This is retained exact research
+  evidence for one chart, not an owner verdict and not a nonexistence
+  statement about (Z2 x Z10) + 20.
+- **P2 blocked, P3 not reached.** Without a PROVED parent no centrality,
+  module or associator certificate exists; the abstract Klein-four
+  calculation (64 cocycle identities, 16 Pauli projective products) is not a
+  central-algebra certificate. The hypothetical Z5 + 10 presentation would
+  need 12,897 nonunit F coordinates. Charge ranks (2, 2, 2, 2, 2), the
+  flavour algebra, the Mueger split and the exceptional rank 13 remain
+  guesses.
+- **Untested:** the phases c = zeta_30^5 and zeta_30^15 and the other
+  bicharacter and refinement choices of Z2 x Z10; the proposer estimates
+  one preflight of at most 850 s per phase and records order-24 and
+  register-10 costs.
+
+Operator's reading. The doubling route to Z5 + 10 is neither open nor
+closed: one chart is exactly dead, the chart family is not yet exhausted.
+Since the moment certificate costs seconds, session 103 runs the complete
+chart census; an exhaustive set of unit-ideal certificates would be a scoped
+nonexistence theorem for (Z2 x Z10) + 20 and would close the Klein-four
+route to Z5 + 10 (not Z5 + 10 itself), while one consistent chart reopens
+the full solve.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

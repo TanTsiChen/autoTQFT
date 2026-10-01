@@ -230,6 +230,7 @@ class AbelianSourceOrbitTest(unittest.TestCase):
 REFERENCE_PROGRAM = r'''
 repo, output = ARGS
 include(joinpath(repo, "prototype/jl/src/Verify.jl"))
+using .Verify: SpecIO, CoefficientFields
 include(joinpath(repo, "prototype/jl/src/CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(repo, "prototype/jl/src/CyclicNearGroupInvariantTarget.jl"))
 include(joinpath(repo, "prototype/jl/src/CyclicNearGroupInvariantArtifact.jl"))
@@ -558,7 +559,8 @@ def qualify_noncyclic_control(root, environment):
     root.mkdir(exist_ok=False)
     program = r'''
 repo, output = ARGS
-include(joinpath(repo,"prototype/jl/src/Verify.jl"))
+include(joinpath(repo,"prototype/jl/src/SpecIO.jl"))
+include(joinpath(repo,"prototype/jl/src/CoefficientFields.jl"))
 include(joinpath(repo,"prototype/jl/src/CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(repo,"prototype/jl/src/CyclicNearGroupInvariantTarget.jl"))
 include(joinpath(repo,"prototype/jl/src/CyclicNearGroupInvariantArtifact.jl"))

@@ -48,7 +48,7 @@
       ],
       "properties": {
         "source_mode": {
-          "enum": ["source_blind_discovery", "source_blind_production", "external_validation_no_ingest", "synthetic_regression"]
+          "enum": ["research", "source_blind_discovery", "source_blind_production", "external_validation_no_ingest", "synthetic_regression"]
         },
         "authority": {
           "enum": ["one_finite_symmetry_parameter_completed_verified_and_identified_no_method_or_lifecycle_authority",

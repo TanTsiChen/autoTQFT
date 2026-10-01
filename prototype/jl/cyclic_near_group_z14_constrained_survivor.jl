@@ -9,7 +9,8 @@ the general refinement/exactification kernels and strict source reader remain.
 scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1
 """
 
-include(joinpath(@__DIR__, "src", "Verify.jl"))
+include(joinpath(@__DIR__, "src", "SpecIO.jl"))
+include(joinpath(@__DIR__, "src", "CoefficientFields.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantTarget.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantArtifact.jl"))
@@ -18,7 +19,7 @@ include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .CyclicNearGroupInvariantArtifact
 using .CyclicNearGroupInvariantTarget
 using .ScientificExactVerifierProgress
-using .Verify
+using .SpecIO
 
 const Artifact = CyclicNearGroupInvariantArtifact
 const Target = CyclicNearGroupInvariantTarget
@@ -72,4 +73,4 @@ progress = verifier_progress_callback(
     Target.branch_key(branch);
     unit_kind="EXACT_CONSTRUCTION_CHECK")
 result = complete_branch(path, progress; branch=branch)
-print(stdout, Verify.SpecIO.canonical_json(result), "\n")
+print(stdout, SpecIO.canonical_json(result), "\n")

@@ -17,6 +17,7 @@ import re
 import sys
 import tempfile
 import time
+from urllib.parse import quote
 
 import jsonschema
 
@@ -58,7 +59,9 @@ _KIT_SOURCE = (
     "_EXACT_ALGEBRAIC_SOURCE = %r\n\n" % resource_files("autotqft.backends").joinpath("exact_algebraic.py").read_text(encoding="utf-8")
     + "_TENSOR_BASIS_SOURCE = %r\n\n" % resource_files("autotqft.completion").joinpath("tensor_basis.py").read_text(encoding="utf-8")
     + Path(__file__).with_name("kit.py").read_text(encoding="utf-8"))
-_JULIA_CODECS = ("SpecIO.jl", "Exact.jl")
+_JULIA_HELPERS = ("SpecIO.jl", "Exact.jl", "CoefficientFields.jl",
+                  "CyclicNearGroupCuntzCategory.jl", "SparsePoly.jl",
+                  "CyclicNearGroupInvariantTarget.jl", "CyclicNearGroupInvariantArtifact.jl")
 _JULIA_SOURCE = Path(__file__).resolve().parents[4] / "jl" / "src"
 _PRESENTATIONS = {FUSION.PRESENTATION_PROFILE: FUSION,
                   BRAIDED.PRESENTATION_PROFILE: BRAIDED}
@@ -120,11 +123,15 @@ STATEMENT_SCHEMA = {
 }
 
 CONVENTIONS = {
+    "reynolds_basis": "The existing tensor_basis() module exposes reynolds_basis(target, source, inverses, dimension, projections=..., inner=None, seeds=None, inverse_actions=None). target/source are ordered square DomainMatrix action lists over one exact field; returned T has shape (target dimension, source dimension) and must satisfy target[g]*T == T*source[g]. Establish the complete positive Hom dimension separately, for example by an exact character trace; it is not a search cap. inverses[g] indexes the inverse group element. For projective actions, supply actual inverse target matrices in inverse_actions; ordinary inverse-element lookup need not invert those matrices. seeds optionally lists all permitted (row,column) matrix units, including the required grading condition. projections selects target-covector versus source-vector evaluation: the helper checks cyclicity and otherwise uses full matrices. inner is an optional exact Hermitian product, linear in its first argument, for normalization; the default fixes the first nonzero entry. Callers check action laws, full reconstructed intertwining, grading and complete tensor decomposition. These are candidate maps, not independent proof or category acceptance. Original method reuse retains the recorded helper; adapt explicitly to use newly exposed mathematics.",
+    "native_near_group_construction": "Julia methods may reuse the frozen finite-abelian G+|G| constructor instead of copying its F formulas. Include SpecIO.jl, CoefficientFields.jl, CyclicNearGroupCuntzCategory.jl, CyclicNearGroupInvariantTarget.jl and CyclicNearGroupInvariantArtifact.jl in that order. The last module supplies encode_exact_invariant_artifact(invariants; source/provenance options) and construct_category_from_exact_invariant_artifact(document; coefficient_arithmetic=:relative_field, proposed_coefficient_home=home, progress=callback). The latter checks all source equations and returns document, invariants and category; it gives no category verdict. Build an optional home with CoefficientFields.coefficient_home_from_coordinates(coordinates; decode_scalar=SpecIO.rebuild_exact). Build the complete spec with SpecIO.matrix_spec(category.labels, category.unit, category.fusion, category.F; ring=category.ring, cat=category.category). Return spec with near_group_source=document and any coefficient_coordinates, then validate normally. The construction covers positive-dimension cyclic or explicit finite-abelian multiplicity-equals-order input, not arbitrary N, R, identity or novelty. All helpers are pure mathematics/IO, not Verify.jl, and execute under the same confinement and resource grant; malformed source or runtime failure is not a category refutation. Original methods reuse their actual recorded helpers, not the current bundle.",
     "exact_algebraic": "Python methods may call autotqft_method_kit.exact_algebraic() for the version's frozen shared SymPy exact mathematics, without repository access. decode(literal) returns the exact selected embedding; serialize(expression) returns a canonical exact literal, and serialize(element, field=K) preserves coordinates in a SymPy exact domain. Field(generators) constructs a common number field; use f(expression) for its elements and f.K as K. This supports tensor_basis.recouple(..., field=K, encode=lambda value: algebra.serialize(value, field=K)) and exact matrix-witness calculations without writing a root codec. Preserve complete zeros, root embeddings and coordinates; no decimal approximation selects roots. Invalid literals and unavailable exact algebra are errors, never category verdicts. Load once per method invocation; cache repeated literal calculations within the finite research workload if useful. Reuse keeps recorded helper source. These shared tools generate data, not independent verification evidence; ordinary full verification or exact comparison remains required.",
     "tensor_basis": "Python methods may call autotqft_method_kit.tensor_basis() to load the version's frozen shared exact recoupling module (SymPy, no repository access). recouple(labels, dimensions, maps, fusion, field, encode=..., braid=None, projections=False, associator=None, cyclic_evaluation=False, observe=None) returns complete nonunit (F,R) tables including zeros. labels[0] is the strict unit; maps[(a,b,c)] contains ordered DomainMatrix injections V_c -> V_a tensor V_b (or reverse projections); fusion[(a,b,c)] is N_ab^c. All matrices use one exact field, left tensor index first. braid(a,b) is the full V_a tensor V_b -> V_b tensor V_a operator; omit it for NF. associator(a,b,c) is the ambient associator, not its inverse. encode converts a field value to a canonical exact literal. Full vector equations are the default; cyclic_evaluation requires separately checked intertwining/cyclicity premises and is not a verifier shortcut. observe(phase, completed, total) can emit internal progress. basis_change(right,left), kronecker(a,b) and column(matrix) are also available. Supplied representations, bases and these calculations are untrusted: assemble a complete spec and use ordinary fresh verification.",
     "input_files": "Keep parameters small. run_method/apply_method input_files maps names such as parent.json and algebra.json to a retained result/receipt ID from the authorized canon, this run's research-report experiment path, or {method_root, report_path} for an authorized prior report listed by read_method. A retained input has spec plus recorded splitting_basis, coefficient_coordinates and near_group_source, using the same shape as a complete method output. Full results also supply an existing construction splitting basis when the original proof supplied neither basis nor near-group source; no modules or missing basis are reconstructed. Proof-only roots expose only their recorded inputs. Read value['spec'] for category data; return the whole value only if its mathematical inputs still apply. Auxiliary values are untrusted, not certified facts: a basis may never have been checked or may have led to generic verification. The original proof and its input selection remain unchanged. Reports keep their own JSON shape and remain untrusted. Every new category output is verified afresh, including all auxiliary premises; neither a parent proof nor a report certifies a method. IDs and report selections remain provenance, not source locks. Files are scoped copies, not host filesystem permission. Do not supply externally informed material to a source-blind run.",
     "representation_data": "To use a retained construction's group, simple modules and fusion bases, select input_files={'modules.json': {'result_id': ID, 'component': 'representation_data'}}. The separate file contains that recorded object unchanged, including exact action/grading/metric coordinates where present. The ordinary ID selector still returns only spec and proof auxiliary inputs. This never reconstructs missing data or infers an ordinary representation for a twisted construction or proof-only root. Recorded modules are untrusted research inputs: they do not establish a categorical symmetry action, compatible unitarity, physical qualification or a new output's validity. Check the construction's conventions and scope, and return complete spec with only the applicable verifier auxiliary inputs, not representation_data, for fresh exact validation.",
     "research_scope": (
+        "Retained roots, reports and helpers remain subject to the study's declared information boundary. "
+        "Tool access and successful verification do not certify source-blindness; do not expose held-out answers through authorized inputs. "
         "Separate a search restriction from a theorem excluding categories. "
         "Solvable or weakly group-theoretical does not itself mean completely classified or previously identified. "
         "A family match/miss, matching modular data or a Galois orbit of twists does not prove category equivalence or novelty. "
@@ -229,10 +236,9 @@ def _origin():
             "the program-method-development skill", "this program's describe output",
             "worker tool results returned in this session", "the proposer's own prior knowledge",
             "explicitly selected allowed retained presentations and local or authorized prior untrusted research reports"],
-        "external_records_supplied": False,
         "route": os.environ.get("AUTOTQFT_DSH_ROUTE"), "model": os.environ.get("AUTOTQFT_DSH_MODEL"),
         "reasoning_effort": os.environ.get("AUTOTQFT_DSH_EFFORT"),
-        "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+        "note": "firewall_class describes tool access, not the provenance of the prompt, source or selected inputs. It does not establish a source-blind study. The run manifest records the effective route and model; a null value here means the worker environment did not carry it",
     }
 
 
@@ -450,7 +456,7 @@ def _write_version(worker, method, version, statement, source_raw, rationale, pr
         if language == "python":
             (staged / "kit.py.txt").write_bytes(kit_raw)
         else:
-            for filename in _JULIA_CODECS:
+            for filename in _JULIA_HELPERS:
                 (staged / filename).write_bytes((_JULIA_SOURCE / filename).read_bytes())
         (staged / "RATIONALE.md").write_text(rationale, encoding="utf-8")
         _write_json(staged / "STATEMENT.json", statement)
@@ -493,7 +499,7 @@ def describe(params, worker, program):
                    "max_literal_bits": grant.get("max_literal_bits", MAX_LITERAL_BITS),
                    "charging": "every admitted experiment (each parameters object of run_method or apply_method, whatever its class) is one proposal slot of this run"},
         "conventions": CONVENTIONS,
-        "native_source_contract": "When the launch explicitly grants julia, supply julia_source instead of python_source. Define construct(parameters) returning the declared JSON output: complete category data or an untrusted research report. JSON and installed packages in the selected exact environment are readable, with no host checkout, credentials, package installation, child process or network access. include(\"SpecIO.jl\") loads the existing exact JSON codec and its Exact.jl dependency, copied with the method version; it provides arithmetic/IO, not a verifier or validity authority. Generated parsing and top-level code run only in confinement. Backend absence is not permission to execute elsewhere. Emit JSON lines on stderr for meaningful internal phases; observations have no scientific authority.",
+        "native_source_contract": "When the launch explicitly grants julia, supply julia_source instead of python_source. Define construct(parameters) returning the declared JSON output: complete category data or an untrusted research report. JSON and installed packages in the selected exact environment are readable, with no host checkout, credentials, package installation, child process or network access. include(\"SpecIO.jl\") loads the existing exact JSON codec and its Exact.jl dependency. The version also retains shared coefficient-field and finite-abelian near-group construction mathematics; see conventions.native_near_group_construction. These provide arithmetic, assembly and construction, not a verifier or validity authority. Generated parsing and top-level code run only in confinement. Backend absence is not permission to execute elsewhere. Emit JSON lines on stderr for meaningful internal phases; observations have no scientific authority.",
         "statement_template": {
             "subject": "the mathematical object the method constructs",
             "assumptions": ["each mathematical assumption the implementation relies on"],
@@ -506,8 +512,8 @@ def describe(params, worker, program):
         },
 "selected_equivalence": "compare_matrix selects two presentation_ids: complete positive matrix candidate_record_ids from this run (including different programs), or original verification receipt_ids from permitted retained proof roots (complete_proof_only=true in list_retained). A RESULT summary cannot replace missing proof dependencies. Select an explicit categorical_profile (fusion_category for NF or braided_fusion_category for NFR), and a total seconds budget. Fresh validation remains with each producer; comparison reads original complete proofs in place, never copies or reverifies parents, decides one C7 pair and checks its certificate. Optional supplied_witness is the complete object, a local research-report experiment path, or {method_root, report_path} for an authorized prior report containing that object; use generated reports to avoid transcribing large exact matrices. The object names target_presentation_id, a complete target_to_source_labels bijection and every invertible target_basis_gauge block including unit channels, with exact literals. This route checks all F/R equations without map enumeration or gauge solving; a failed witness is unresolved, never DISTINCT. Select the same original proof twice for a tensor autoequivalence: its supplied witness is fully checked, not accepted by parent equality. Without a witness, identical complete subjects need no algebra; otherwise the existing bounded exact search applies. EQUIVALENT/DISTINCT concerns only the selected profile and pair, not permanent category identity, global partition or novelty. Every attempt and total cost stays in matrix_comparisons; method feedback includes comparisons touching that method's candidates.",
         "selected_partition": "feedback optionally accepts selected_partition with distinct candidate_record_ids from the reported method/version and an explicit categorical_profile. It reads every selected original complete matrix proof and terminal scoped comparison, then returns COMPLETE or PAIR_REQUIRED with next_pair. Equivalence paths and identical complete presentations avoid unnecessary pair solves. Optional identity_method=near_group_source is fusion-only: distinct representatives must carry canonical source/F theorem proofs on the same finite abelian group; finite full source orbits then supply theorem facts without reconstruction or a C7 solve. It is not a fallback for missing premises; automorphism costs depend on the group. Only the explicit finite selection is partitioned; all experiment outcomes and pair costs remain visible. No global identity, family coverage or novelty follows.",
-        "authorized_method_roots": [r.name for r in _method_roots(worker)],
-        "how": "Read the skill. Propose one method with a complete statement and source, run it on in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, or reuse an authorized method as untrusted source. Verify each category output; historical outcomes are feedback, not method certification. Unresolved identity stays explicit. Never self-approve validity, novelty or release.",
+        "authorized_method_roots": list(_method_roots(worker)),
+        "how": "Read the skill. Use list_retained for authorized parent result/receipt IDs, optionally include_structure=true for exact selection diagnostics; full data reach the method through input_files. Propose one method with a complete statement and source, run it on in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, or reuse an authorized method as untrusted source. Verify each category output; historical outcomes are feedback, not method certification. Unresolved identity stays explicit. Never self-approve validity, novelty or release.",
     }
 
 
@@ -805,10 +811,7 @@ def read_selected_report(worker, selection):
             if (set(selection) != {"method_root", "report_path"} or
                     any(type(value) is not str or not value for value in selection.values())):
                 raise ValueError("select method_root and report_path")
-            roots = [r for r in _method_roots(worker) if r.name == selection["method_root"]]
-            if len(roots) != 1:
-                raise ValueError("report root must name exactly one authorized different run")
-            root = roots[0]
+            root = _selected_method_root(worker, selection["method_root"])
             ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
             selection = selection["report_path"]
         if type(selection) is not str or not selection:
@@ -886,6 +889,22 @@ def _version_program(directory, language):
     source = (directory / ("method." + extension + ".txt")).read_bytes()
     kit = (directory / "kit.py.txt").read_text(encoding="utf-8") if language == "python" else ""
     return _program_text(source, kit_source=kit, language=language)
+
+
+def _julia_helpers(directory, *, read=None):
+    """Read this version's actual flat helper sources, not today's bundle.
+
+    Historical methods keep their original mathematics; absence of a later
+    helper is not missing evidence. All native methods retain the exact codec.
+    """
+    paths = {p.name: p for p in directory.glob("*.jl")}
+    if not {"SpecIO.jl", "Exact.jl"} <= paths.keys():
+        raise ValueError("native method's recorded exact codec is incomplete")
+    helpers = {name: read(name) if read is not None else EVIDENCE_FILES.read_regular(path)
+               for name, path in sorted(paths.items())}
+    for raw in helpers.values():
+        raw.decode("utf-8")
+    return helpers
 
 
 def _ingest(worker, record, files, statement, provenance, ruleset, candidates_root, experiment_dir, written):
@@ -989,8 +1008,8 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
             record["input_files"] = CI.copy_exact(input_files)
         try:
             experiment_dir.mkdir(parents=True)
-            if language == "julia" and not all(key in copied_inputs for key in _JULIA_CODECS):
-                copied_inputs.update({key: (directory / key).read_bytes() for key in _JULIA_CODECS})
+            if language == "julia" and "SpecIO.jl" not in copied_inputs:
+                copied_inputs.update(_julia_helpers(directory))
             problem = _in_domain(statement, parameters_)
             if problem is not None:
                 record.update(classification="unsupported_input", reason=problem)
@@ -1354,24 +1373,38 @@ def conclude_method(params, worker, program):
 
 # ---- scoped reuse ---------------------------------------------------------
 
-def _method_roots(worker):
-    """Authorized method roots other than this run's own root (a run never reuses itself)."""
-    roots = []
-    own = worker.run_root.resolve() if worker.run_root is not None else None
-    for entry in os.environ.get("AUTOTQFT_METHOD_ROOTS", "").split(":"):
-        if not entry:
-            continue
-        root = Path(entry)
-        if own is not None and root.resolve() == own:
-            continue
-        roots.append(root)
-    return roots
+def _method_roots(worker, *, own=False):
+    """Map advertised shortest unique suffixes to authorized roots, excluding self.
+
+    Selectors name entries in this launch's grant; they are not filesystem
+    paths supplied by the agent. Compute them before excluding self so the
+    same grant has the same names in every reader. own=True lists exclusions.
+    """
+    roots = dict.fromkeys(Path(entry).resolve() for entry in
+                          os.environ.get("AUTOTQFT_METHOD_ROOTS", "").split(os.pathsep) if entry)
+    parts = {root: root.parts[1:] for root in roots}
+    if any(not pieces for pieces in parts.values()):
+        _refuse("invalid_request", "method roots must name run directories, not a filesystem root")
+    current = worker.run_root.resolve() if worker.run_root is not None else None
+    depth = max((len(pieces) for pieces in parts.values()), default=0)
+    selected = {}
+    for root, pieces in parts.items():
+        for size in range(1, depth + 1):
+            suffix = pieces[-size:]
+            if sum(other[-size:] == suffix for other in parts.values()) == 1:
+                break
+        else:
+            _refuse("invalid_request", "authorized method roots need distinguishable directory suffixes")
+        if (root == current) == own:
+            selected["/".join(suffix)] = root
+    return selected
 
 
-def _excluded_roots(worker):
-    own = worker.run_root.resolve() if worker.run_root is not None else None
-    return [Path(e).name for e in os.environ.get("AUTOTQFT_METHOD_ROOTS", "").split(":")
-            if e and own is not None and Path(e).resolve() == own]
+def _selected_method_root(worker, selector):
+    root = _method_roots(worker).get(selector)
+    if root is None:
+        _refuse("invalid_request", "method_root must select one advertised authorized different run")
+    return root
 
 
 def _authorized_method_root(worker, selection):
@@ -1379,13 +1412,10 @@ def _authorized_method_root(worker, selection):
     if (type(root_name) is not str or type(name) is not str or not _NAME.fullmatch(name)
             or type(version) is not int or version < 1):
         _refuse("invalid_request", "method_root, name and positive integer version are required")
-    roots = [r for r in _method_roots(worker) if r.name == root_name]
-    if len(roots) != 1:
-        _refuse("invalid_request", "method_root must name exactly one authorized different run")
-    return roots[0]
+    return _selected_method_root(worker, root_name)
 
 
-def _read_method(root, record):
+def _read_method(root, record, *, include_source=True):
     """Read recorded inputs; current execution admission belongs to the caller."""
     relative = "%s/%s/v%04d/" % (ROOT_DIRECTORY, record["name"], record["version"])
 
@@ -1397,12 +1427,13 @@ def _read_method(root, record):
         raise ValueError("unsupported method language")
     extension = "py" if language == "python" else "jl"
     statement = json.loads(read("STATEMENT.json"))
-    source = read("method." + extension + ".txt")
-    kit = read("kit.py.txt") if language == "python" else b""
-    codecs = {filename: read(filename) for filename in _JULIA_CODECS} if language == "julia" else {}
-    return {"language": language, "statement": statement, "source_raw": source,
-            "kit_raw": kit, "codecs": codecs, "predecessor": record.get("predecessor"),
-            "addresses": record.get("addresses", [])}
+    result = {"language": language, "statement": statement,
+              "predecessor": record.get("predecessor"), "addresses": record.get("addresses", [])}
+    if include_source:
+        result.update(source_raw=read("method." + extension + ".txt"),
+            kit_raw=read("kit.py.txt") if language == "python" else b"",
+            codecs=_julia_helpers(root / relative, read=read) if language == "julia" else {})
+    return result
 
 
 @parameters({
@@ -1411,16 +1442,20 @@ def _read_method(root, record):
         "name": {"type": "string", "description": "Method to inspect, including explicitly withdrawn research."},
         "version": {"type": "integer", "minimum": 1, "description": "Required for a prior run; defaults to latest for this run."},
         "method_root": {"type": "string", "description": "Authorized prior root from list_methods; omit or use an empty string for this run."},
+        "include_source": {"type": "boolean", "description": "Read and return the recorded source and helpers. Defaults to false when selecting a report, true otherwise. False also allows history inspection without loading code; it does not change execution admission."},
         "report_reference": {"type": "string", "description": "Select just this report experiment instead of the experiment page; its contents remain untrusted. Omit or use an empty string for no report body."}},
     "required": ["name"],
 })
 def read_method(params, worker, program):
-    """Read one method's source and rationale plus a page of recorded outcomes, without execution or proof replay."""
+    """Read recorded outcomes/rationale and optionally source, without execution or proof replay."""
     del program
     start, limit = _page_request(params)
     name = params.get("name")
     root_name = _text(params, "method_root", required=False)
     report_reference = _text(params, "report_reference", required=False)
+    include_source = params.get("include_source", report_reference is None)
+    if type(include_source) is not bool:
+        _refuse("invalid_request", "include_source must be boolean")
     if root_name is not None:
         root = _authorized_method_root(worker, params)
         version, ledger = params["version"], None
@@ -1431,10 +1466,12 @@ def read_method(params, worker, program):
     try:
         if ledger is None:
             ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
-        method = _read_method(root, _version_record(ledger, name, version))
-        source = method["source_raw"].decode("utf-8")
-        helpers = ({"kit.py": method["kit_raw"].decode("utf-8")} if method["language"] == "python"
-                   else {key: raw.decode("utf-8") for key, raw in method["codecs"].items()})
+        method = _read_method(root, _version_record(ledger, name, version), include_source=include_source)
+        source = {}
+        if include_source:
+            source = {"source": method["source_raw"].decode("utf-8"),
+                "helpers": ({"kit.py": method["kit_raw"].decode("utf-8")} if method["language"] == "python"
+                            else {key: raw.decode("utf-8") for key, raw in method["codecs"].items()})}
     except (OSError, ValueError, TypeError, KeyError) as exc:
         _refuse("invalid_request", "method input unavailable: " + type(exc).__name__)
     state = ledger.get("method_development") or {}
@@ -1465,7 +1502,7 @@ def read_method(params, worker, program):
             **notes,
             "concluded": original.get("concluded"), "historical_outcomes": counts, "experiments": experiments,
             "experiments_page": experiment_page,
-            "source": source, "helpers": helpers,
+            "source_included": include_source, **source,
             "note": "Recorded research, not rechecked proof or method certification. Missing recorded diagnostics are not recomputed. "
                     "Use propose_method with predecessor and explicit source/statement to start a local method; "
                     "it uses the current helper kit and launch grant and inherits no outcomes or authority."}
@@ -1480,7 +1517,8 @@ def list_methods(params, worker, program):
             "concluded": m["concluded"], "subject": m["statement"]["subject"]}
            for m in _state(worker)["methods"]]
     available = []
-    for root in _method_roots(worker):
+    roots = _method_roots(worker)
+    for selector, root in roots.items():
         try:
             ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
         except (OSError, ValueError) as exc:
@@ -1490,17 +1528,18 @@ def list_methods(params, worker, program):
         for version in state.get("versions", []):
             method = methods[version["name"]]
             conclusion = method.get("concluded")
-            available.append({"method_root": root.name, "name": version["name"], "version": version["version"],
+            available.append({"method_root": selector, "name": version["name"], "version": version["version"],
                               "language": version["language"], "concluded": conclusion,
                               "available": (conclusion or {}).get("outcome") != "withdrawn"})
     own, own_page = _page(own, start, limit)
     available, available_page = _page(available, start, limit)
     return {"authority": AUTHORITY, "this_run": own, "this_run_page": own_page,
-            "authorized_method_roots": [r.name for r in _method_roots(worker)],
+            "authorized_method_roots": list(roots),
             "excluded_method_roots": [{"method_root": name, "reason": "use run_method in its own run"}
-                                     for name in _excluded_roots(worker)],
+                                     for name in _method_roots(worker, own=True)],
             "methods": available, "methods_page": available_page,
-            "note": "Index only: available means not explicitly withdrawn, not checked source or a certified method. "
+            "note": "Use the advertised method_root selector, including its parent suffix when basenames repeat; it is not a host path. "
+                    "Index only: available means not explicitly withdrawn, not checked source or a certified method. "
                     "read_method inspects selected inputs and outcomes. Every category output requires ordinary exact validation."}
 
 
@@ -1526,7 +1565,9 @@ def apply_method(params, worker, program):
     seconds = _seconds(params, worker)
     reuse_of = "%s:%s@v%d" % (root_name, name, version)
     state = _state(worker)
-    directory = _root(worker) / "reused" / root_name / name / ("v%04d" % version)
+    # Keep the advertised selector distinct from the one-component local copy
+    # name; a qualified selector must not create nested reuse namespaces.
+    directory = _root(worker) / "reused" / quote(root_name, safe="") / name / ("v%04d" % version)
     reuse = next((r for r in state["reuses"] if r["reuse_of"] == reuse_of), None)
     # Honor explicit withdrawal even when this run already copied the source.
     try:

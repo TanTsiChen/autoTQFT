@@ -16,7 +16,7 @@ export SpecificationInputError, VerifierCapabilityError,
        load, is_json_integer, start_progress, advance_progress!,
        fail_progress!, finish_progress!, parse_exact_json, load_spec_document,
        rebuild_exact,
-       canonical_json, emit_spec, emit_matrix_spec
+       canonical_json, emit_spec, matrix_spec, emit_matrix_spec
 
 
 const SPEC_FIELDS = Set([
@@ -542,19 +542,19 @@ function emit_spec(labels, unit, Nd, ftab, path;
     path
 end
 
-"""Write a complete matrix-valued `(N,F,R)` proposal as canonical `spec@v3`.
+"""Assemble a complete matrix-valued `(N,F,R)` proposal as a `spec@v3` document.
 
 The caller supplies exact QQBar block dictionaries under the accepted
 source-row/target-column convention. Every coordinate is serialized through
-the exact root-index identity; this writer performs no numerical recognition,
+the exact root-index identity; this assembler performs no numerical recognition,
 gauge quotient, or completeness inference. The independent matrix checker
-must still admit the emitted file. An optional `coordinate_advance` callback
-observes each serialized F/R coordinate and the final document write; it is an
-operational counting hook and has no scientific authority. Equal exact values
+must still admit the output. An optional `coordinate_advance` callback
+observes each serialized F/R coordinate; emit_matrix_spec also reports its
+final write. It is an operational counting hook and has no scientific authority. Equal exact values
 share one encoding only within this invocation; every coordinate is emitted.
 """
-function emit_matrix_spec(
-        labels, unit, Nd, fblocks, path;
+function matrix_spec(
+        labels, unit, Nd, fblocks;
         rblocks = Dict(),
         ring = "matrix-solved",
         cat = "matrix-solved",
@@ -600,6 +600,14 @@ function emit_matrix_spec(
         "multiplicity_free" =>
             all(multiplicity <= 1
                 for multiplicity in values(Nd)))
+    document
+end
+
+"""Write the same complete matrix proposal assembled by matrix_spec."""
+function emit_matrix_spec(labels, unit, Nd, fblocks, path;
+        coordinate_advance=nothing, kwargs...)
+    document = matrix_spec(labels, unit, Nd, fblocks;
+        coordinate_advance=coordinate_advance, kwargs...)
     open(path, "w") do io
         write(io, canonical_json(document))
     end

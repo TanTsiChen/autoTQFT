@@ -187,9 +187,12 @@ constructor-backed program's verbs under one budget. `autotqft_list_programs`
 lists every manifest with its constructor state; programs without a
 constructor have no validation tool; their proposal-only verb, when exposed,
 returns `unsupported`, not a category. The redundant unverified `materialize`
-verb is retired. Retained roots
-are source-blind-safe knowledge: `list_retained` exposes ids, family, rank,
-and identity class only. Free exploration adds no separate program-draft
+verb is retired. `list_retained` exposes permitted complete roots with their
+recorded validity and identity scope, plus optional exact structure. Retention
+does not establish source-blindness: the launch owner must select inputs under
+the study's declared information boundary, including literature-derived data.
+The tool's firewall class controls access, not the information content of those
+inputs. Free exploration adds no separate program-draft
 store or dynamic tool installation. Its former nonexecuting manifest/skill/
 source quarantine is retired; historical experiments use their producing
 revision without rewriting their retained data.

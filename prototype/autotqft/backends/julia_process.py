@@ -324,8 +324,9 @@ def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str],
     """Execute frozen Julia source under macOS Seatbelt with a private project.
 
     The selected runtime and installed package/artifact trees are read-only.
-    Package caches are disabled, so compilation occurs in this process and
-    cannot start precompile children or change a host cache. Runtime absence
+    Existing caches for the selected manifest's packages may be read, never
+    created or updated. Cache misses compile in this process; confinement
+    still forbids precompile children and host writes. Runtime absence
     and confinement absence never select an unrestricted execution fallback.
     Returned process output is research data, not a mathematical verdict.
     """
@@ -341,7 +342,7 @@ def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str],
     selected = os.environ if environment is None else environment
     result = {"status": "unavailable", "backend": "macos-seatbelt-julia",
               "requested_seconds": seconds, "memory_bytes": memory_bytes,
-              "output_bytes_per_file": output_bytes, "package_caches": "disabled",
+              "output_bytes_per_file": output_bytes, "package_caches": "existing_read_only",
               "memory_limit_scope": "RSS sampled every 0.1 seconds; transient overshoot is possible"}
     if sys.platform != "darwin" or not Path("/usr/bin/sandbox-exec").is_file():
         return {**result, "reason": "No qualified confined Julia backend on this platform."}, files
@@ -374,6 +375,14 @@ def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str],
         depots = [Path(p).resolve(strict=True) for p in selected.get("JULIA_DEPOT_PATH", "").split(os.pathsep) if p]
         if not depots:
             raise ValueError("Explicit JULIA_DEPOT_PATH is required for confined loading.")
+        dependencies = tomllib.loads(project_files["Manifest.toml"].decode()).get("deps", {})
+        if not isinstance(dependencies, dict) or any(
+               not name or PurePosixPath(name).name != name or name in (".", "..") or "\\" in name
+               for name in dependencies):
+            raise ValueError("Manifest package names must be single path components.")
+        # Julia selects compatible caches itself; this is read authority, not
+        # a version lock, cache writer or permission for the whole host depot.
+        cache_version = "v" + ".".join(version.split(".")[:2])
     except (TimeoutError, subprocess.TimeoutExpired) as exc:
         status = "resource_limit" if time.monotonic() - started >= seconds else "unavailable"
         emit("julia_failure", status=status, reason=type(exc).__name__)
@@ -390,18 +399,36 @@ def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str],
         destination = root / "outputs"
         destination.mkdir()
         scratch = root / "scratch"
+        # Julia raises on an unreadable cache directory instead of treating it
+        # as a cache miss. Expose a private read-only depot view: installed code
+        # plus only selected caches. Other cache names are absent, not EPERM.
+        # Symlinks reuse installed files; no package/cache copy or writer exists.
+        depot_views, caches = [], []
+        for index, depot in enumerate(depots):
+            view = root / "depots" / str(index)
+            cache_view = view / "compiled" / cache_version
+            cache_view.mkdir(parents=True)
+            for name in ("packages", "artifacts"):
+                (view / name).symlink_to(depot / name, target_is_directory=True)
+            for name in dependencies:
+                cache = depot / "compiled" / cache_version / name
+                if cache.is_dir():
+                    (cache_view / name).symlink_to(cache, target_is_directory=True)
+                    caches.append(cache)
+            depot_views.append(view)
         # The actual binary lives in <runtime>/bin; grant its libraries, not
         # its enclosing home or a source checkout named by JULIA_VERIFY_PROJECT.
         runtime = executable.parent.parent
         env = {"PATH": "/usr/bin:/bin",
-               "RESEARCH_OUTPUT": str(destination), "JULIA_DEPOT_PATH": os.pathsep.join(map(str, [scratch, *depots])),
+               "RESEARCH_OUTPUT": str(destination), "JULIA_DEPOT_PATH": os.pathsep.join(map(str, [scratch, *depot_views])),
                "JULIA_LOAD_PATH": "@:@stdlib", "JULIA_PKG_OFFLINE": "true", "JULIA_PKG_PRECOMPILE_AUTO": "0",
                "JULIA_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}
         runtime_command = JuliaProcessRuntime(str(executable), str(source)).command(
-            "--compiled-modules=no", "--pkgimages=no", str(source / "main.jl"))
+            "--compiled-modules=existing", "--pkgimages=existing", str(source / "main.jl"))
         execution, emitted = confined.run_confined(runtime_command,
             source=source, root=root, executables=[executable],
-            read_roots=[runtime, *[p / name for p in depots for name in ("packages", "artifacts")]],
+            read_roots=[runtime, *[p / name for p in depots for name in ("packages", "artifacts")],
+                        *depot_views, *caches],
             env=env, outputs=outputs, seconds=seconds, memory_bytes=memory_bytes,
             output_bytes=output_bytes, started=started,
             observer=lambda event: emit("julia_" + event["phase"],

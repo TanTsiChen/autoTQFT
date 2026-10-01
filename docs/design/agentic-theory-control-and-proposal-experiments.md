@@ -365,8 +365,11 @@ flag means only that the method was not explicitly withdrawn. The same owner exp
 method's source, helper contents, rationale, lineage, recorded method-stop
 rationale and experiment/validation diagnostics through `read_method`; one
 research-report body can be selected explicitly. This read neither executes
-code nor reopens proofs or invents missing historical diagnostics. A fresh run
-may propose a local method with an explicit predecessor reference,
+code nor reopens proofs or invents missing historical diagnostics.
+Reports/history can be inspected without opening execution source: `include_source`
+defaults to false for a selected report and true otherwise. Exact source/helper
+retrieval remains available on request and is still required for execution.
+A fresh run may propose a local method with an explicit predecessor reference,
 source/statement and rationale. It uses current helpers and its own launch
 grant, inherits no prior outcomes or authority, and leaves the predecessor
 unchanged. An unavailable explanatory note is reported, not an execution veto;
@@ -555,6 +558,16 @@ category identity remains unresolved, recording only the proved narrower
 invariant, source-datum or presentation relation. Category equivalence and
 novelty still need their own evidence. Preserve the experiment's declared
 exposure boundary; this is not permission to relabel an exposed study blind.
+
+Retained categories, source programs, helpers and prior reports are not
+source-blind merely because they are internal or verified. The launch owner
+selects those inputs under the declared study boundary, including derived
+literature data; tool permissions do not audit their information content.
+Ordinary category retention defaults to `source_mode=research`, which makes no
+claim of source-blindness or external reproduction. Explicit source modes
+remain declarations requiring study evidence. Method `firewall_class` records
+tool access, not the absence of external knowledge. No historical outcome is
+relabelled by this default, and literature-informed research remains valid.
 
 The experiment artifacts have proposal/accounting authority only. They do not
 establish:

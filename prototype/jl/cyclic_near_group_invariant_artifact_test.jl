@@ -5,6 +5,7 @@ using Nemo
 using Test
 
 include(joinpath(@__DIR__, "src", "Verify.jl"))
+using .Verify: SpecIO, CoefficientFields
 include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantTarget.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantArtifact.jl"))
@@ -17,7 +18,7 @@ const Artifact = CyclicNearGroupInvariantArtifact
 
 function check_source_proof(loaded, source)
     events = Any[]
-    result = verify_category_from_exact_invariant_artifact(
+    result = Verify.verify_category_from_exact_invariant_artifact(Artifact,
         loaded, source; progress=e -> push!(events,e))
     @test result[1] == :PROVED
     @test occursin("source theorem", result[2])
@@ -29,13 +30,13 @@ function check_source_proof(loaded, source)
     @test count(e -> e.phase == "COEFFICIENT_HOME_EMBEDDING_REPLAY" && e.state == "STARTED", events) == 1
     @test !any(e -> e.phase == "CUNTZ_F_COMPILER", events)
     @test !any(e -> e.phase == "MATRIX_PENTAGON", events)
-    @test verify_category_from_exact_invariant_artifact(
+    @test Verify.verify_category_from_exact_invariant_artifact(Artifact,
         loaded, source; progress=_ -> error("observer unavailable")) == result
     labels, unit, N, F, R = loaded.data
     # The same full input-domain owner is used by direct and theorem proofs.
     key = first(keys(F)); index = first(keys(F[key]))
     missing = deepcopy(F); delete!(missing[key],index)
-    @test verify_category_from_exact_invariant_artifact(
+    @test Verify.verify_category_from_exact_invariant_artifact(Artifact,
         merge(loaded,(data=(labels,unit,N,missing,R),)),source)[1] == :INPUT_INCOMPLETE
     changed = deepcopy(F)
     # Keep all rigidity bubbles intact: this is an unbound sufficient witness,
@@ -43,7 +44,7 @@ function check_source_proof(loaded, source)
     pair = first((k,i) for (k,b) in F for i in keys(b)
         if !(k[5] == unit && k[6] == unit && i == (1,1,1,1)))
     changed[pair[1]][pair[2]] += 1
-    @test verify_category_from_exact_invariant_artifact(
+    @test Verify.verify_category_from_exact_invariant_artifact(Artifact,
         merge(loaded,(data=(labels,unit,N,changed,R),)),source)[1] == :UNRESOLVED
     if length(labels) > 2
         # A later channel with the same expected factors must check its own
@@ -58,7 +59,7 @@ function check_source_proof(loaded, source)
         end
         @test repeated !== nothing
         changed = deepcopy(F); changed[repeated[1]][repeated[2]] += 1
-        @test verify_category_from_exact_invariant_artifact(
+        @test Verify.verify_category_from_exact_invariant_artifact(Artifact,
             merge(loaded,(data=(labels,unit,N,changed,R),)),source)[1] == :UNRESOLVED
     else
         # Source validation must not confer trust on unrelated proposed field
@@ -70,20 +71,20 @@ function check_source_proof(loaded, source)
         wrong = copy(home.val2field); wrong[radical] = zero(home.field)
         proposal = Artifact.CoefficientFields.CoefficientHome(
             home.route,home.field,home.embedding_root,wrong,nothing)
-        @test verify_category_from_exact_invariant_artifact(
+        @test Verify.verify_category_from_exact_invariant_artifact(Artifact,
             loaded,source; proposed_coefficient_home=proposal) == result
         changed = deepcopy(F)
         for block in values(changed), (indices,value) in block
             value == radical && (block[indices] = Cuntz.Q(0))
         end
         @test changed != F
-        @test verify_category_from_exact_invariant_artifact(
+        @test Verify.verify_category_from_exact_invariant_artifact(Artifact,
             merge(loaded,(data=(labels,unit,N,changed,R),)),source;
             proposed_coefficient_home=proposal)[1] == :UNRESOLVED
     end
     units = deepcopy(F)
     units[(unit,unit,unit,unit,unit,unit)] = Dict((1,1,1,1)=>Cuntz.Q(2))
-    @test verify_category_from_exact_invariant_artifact(
+    @test Verify.verify_category_from_exact_invariant_artifact(Artifact,
         merge(loaded,(data=(labels,unit,N,units,R),)),source)[1] == :INPUT_INVALID
     if length(labels) == 4
         # A genuine basis change preserves category validity, but does not bind
@@ -98,7 +99,7 @@ function check_source_proof(loaded, source)
         @test gauged != F
         other_gauge = merge(loaded,(data=(labels,unit,N,gauged,R),))
         @test Verify._verify_fusion_category_v2_loaded(other_gauge)[1] == :PROVED
-        @test verify_category_from_exact_invariant_artifact(other_gauge,source)[1] == :UNRESOLVED
+        @test Verify.verify_category_from_exact_invariant_artifact(Artifact, other_gauge,source)[1] == :UNRESOLVED
     end
     mktempdir() do directory
         wrong = joinpath(directory,"wrong-source.json")
@@ -106,10 +107,10 @@ function check_source_proof(loaded, source)
         document["body"]["b"][1] = Dict("rat"=>[0,1])
         rebind!(document)
         write(wrong,Artifact._canonical_json_bytes(document))
-        @test verify_category_from_exact_invariant_artifact(loaded,wrong)[1] == :UNRESOLVED
+        @test Verify.verify_category_from_exact_invariant_artifact(Artifact, loaded,wrong)[1] == :UNRESOLVED
         write(wrong,"{")
-        @test verify_category_from_exact_invariant_artifact(loaded,wrong)[1] == :UNRESOLVED
-        @test_throws SystemError verify_category_from_exact_invariant_artifact(
+        @test Verify.verify_category_from_exact_invariant_artifact(Artifact, loaded,wrong)[1] == :UNRESOLVED
+        @test_throws SystemError Verify.verify_category_from_exact_invariant_artifact(Artifact,
             loaded,joinpath(directory,"absent.json"))
     end
 end
@@ -589,6 +590,10 @@ end
                 progress=event -> push!(events, event))
             @test mapped.document == document
             @test mapped.category == ordinary
+            original_document = deepcopy(document)
+            @test construct_category_from_exact_invariant_artifact(document;
+                coefficient_arithmetic=:relative_field).category == ordinary
+            @test document == original_document
             supplied = load_exact_invariant_artifact(selected;coefficient_arithmetic=:relative_field)
             @test construct_category_from_exact_invariant_artifact(selected;
                 coefficient_arithmetic=:relative_field,
@@ -649,6 +654,9 @@ end
             complete = joinpath(directory, name * ".nf.json")
             Verify.SpecIO.emit_matrix_spec(ordinary.labels, ordinary.unit, ordinary.fusion,
                 ordinary.F, complete; rblocks=ordinary.R, ring=ordinary.ring, cat=ordinary.category)
+            assembled = SpecIO.matrix_spec(ordinary.labels, ordinary.unit, ordinary.fusion,
+                ordinary.F; rblocks=ordinary.R, ring=ordinary.ring, cat=ordinary.category)
+            @test SpecIO.canonical_json(assembled) == read(complete, String)
             check_source_proof(Verify._load_matrix_spec_envelope(complete), selected)
         end
         unsupported_progress = Any[]

@@ -18,6 +18,12 @@ qualification are separate claims; never self-approve them.
    current formats, exact F/R orientation, arithmetic and execution bounds.
    Read the matrix conventions for multiplicity data; scalar pentagon and
    hexagon formulas are not matrix formulas.
+   For retained parents, call `autotqft_method_development_list_retained` to
+   obtain the authorized result/receipt IDs; no stacking session is needed.
+   Optional `include_structure=true` adds exact fusion and applicable braiding
+   diagnostics, not full F/R or physical qualification. Use `input_files` below
+   to supply the selected complete data to a method. Unreadable inputs are
+   reported separately; an empty readable list is not a nonexistence result.
 2. Call `autotqft_method_development_propose_method` with a local `name`,
    `statement`, `rationale` and exactly one of `python_source` or
    launch-authorized `julia_source`. Declare the mathematical subject,
@@ -74,6 +80,12 @@ qualification are separate claims; never self-approve them.
   cannot read the host checkout. Full vector equations are the default;
   cyclic evaluation needs separately checked premises. Its output is candidate
   F/R, not proof; assemble complete data and verify it normally.
+- For finite group or projective graded actions, the same tensor-basis module
+  exposes `reynolds_basis` for exact intertwiner construction. Read
+  `describe.conventions.reynolds_basis` for action order, inverse matrices and
+  seed grading. Establish the complete Hom dimension and check the full
+  returned maps and tensor decompositions; the helper does not certify those
+  premises. Reuse it instead of copying an averaging solver into each method.
 - For matrix proposals, read the applicable `describe.conventions` before
   supplying optional `splitting_basis`, `coefficient_coordinates` or
   `near_group_source` alongside the complete spec. These expose qualified
@@ -86,14 +98,27 @@ qualification are separate claims; never self-approve them.
   Correct those coordinates or omit them when default arithmetic supports the
   supplied exact values. A native failure ends that verifier process; the
   diagnosis is read from its retained nonresult, not a new algebra run.
+- For finite-abelian `G+|G|` source constructions under a Julia grant, read
+  `describe.conventions.native_near_group_construction`. Reuse the frozen
+  source reader, exact field and complete normal-gauge constructor; do not
+  duplicate its F formulas or import a host verifier. `SpecIO.matrix_spec`
+  assembles the same complete document as its file writer. Return complete
+  `spec`, the applicable `near_group_source` and optional exact coordinates,
+  then validate normally. Source equations are checked during construction;
+  that check neither certifies the returned category nor covers arbitrary N,
+  braiding, identity or physical meaning. Original method reuse preserves its
+  recorded helper set, so an older codec-only method does not gain new helpers.
 - For analysis rather than category data, choose `untrusted-research-report`,
   omit `max_rank` and return a bounded JSON object. Finite numbers are allowed;
   assertions remain untrusted. Do not fabricate a category to carry a report.
 - Keep parameters small. `input_files` maps a flat JSON filename to an
   authorized retained result/receipt ID, this run's report-experiment path,
-  or `{method_root, report_path}` for an authorized prior report. Use the root
-  name and full experiment `path` returned by `read_method`, not its short
-  `reference`: original and reused experiments can share the same reference.
+  or `{method_root, report_path}` for an authorized prior report. Use the exact
+  root selector from `list_methods` and full experiment `path` from `read_method`,
+  not its short `reference`: original and reused experiments can share the same reference.
+  Distinct roots can have the same directory basename; their advertised
+  selectors then include enough parent components to distinguish them.
+  These are keys into the launch's authorized roots, not arbitrary host paths.
   A retained input uses the complete-output shape: `spec` plus any recorded
   `splitting_basis`, `coefficient_coordinates` and `near_group_source`.
   Full results can also supply their recorded construction basis when the
@@ -106,8 +131,11 @@ qualification are separate claims; never self-approve them.
   verification path. The old proof's selected inputs remain unchanged.
   Absent inputs are not reconstructed. Reports keep their own JSON shape.
   Selected files reach each slot read-only; arbitrary host paths are forbidden.
-  A report or algebra still needs its premises checked. Source-blind inputs
-  must not acquire externally informed material through this mechanism.
+  A report or algebra still needs its premises checked. Retention, confinement
+  and the tool's `source_blind` access class do not establish a source-blind
+  study. Follow the declared information boundary for parents, reports and
+  helpers; never pass held-out answers through this mechanism. Literature-
+  informed research is valid when labelled accordingly.
 - To use recorded group actions, graded modules or fusion-basis metrics, select
   `input_files={"modules.json": {"result_id": ID, "component": "representation_data"}}`.
   This supplies the existing construction object unchanged as a separate file;
@@ -120,8 +148,9 @@ qualification are separate claims; never self-approve them.
   not this construction object as a new proof input.
 - Confinement permits only the advertised installed packages and supplied
   files: no network, child process, host checkout, credential access or package
-  installation. For Julia, the advertised exact codec is arithmetic/IO, not
-  a verifier. Backend failure grants no permission to execute elsewhere.
+  installation. Julia's advertised codec/field/construction helpers are
+  mathematical tools, not a verifier. Backend failure grants no permission to
+  execute elsewhere.
 
 ## Read outcomes at their actual scope
 
@@ -199,6 +228,11 @@ with `autotqft_method_development_read_method`: source, helpers, assumptions,
 rationale and paged outcomes are research evidence, not fresh proof. Its
 `historical_outcomes` counts the complete selected method/version, not just
 the returned page; `report_reference` selects one report directly.
+Selecting a report omits source/helpers by default; request
+`include_source=true` if those are also needed. Without a selected report,
+source/helpers are included by default; `include_source=false` reads history
+without opening execution inputs. The response's `source_included` makes that
+choice explicit. Omitted code is not missing evidence or permission to execute.
 Reading recorded research does not require its statement or source to satisfy
 today's execution contract; applying it does.
 

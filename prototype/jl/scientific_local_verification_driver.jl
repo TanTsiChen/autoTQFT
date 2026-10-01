@@ -32,6 +32,7 @@ converted into mathematical refutations.
 """
 
 include(joinpath(@__DIR__, "src", "Verify.jl"))
+using .Verify: SpecIO, CoefficientFields
 include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantTarget.jl"))
 include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantArtifact.jl"))
@@ -222,8 +223,8 @@ function verify_closed_object(
             else
                 counters["fusion_presentation_evaluation_count"] += 1
                 near_group_source_path !== nothing ?
-                    CyclicNearGroupInvariantArtifact.verify_category_from_exact_invariant_artifact(
-                        loaded, near_group_source_path; based_ring=certified.domain,
+                    Verify.verify_category_from_exact_invariant_artifact(
+                        CyclicNearGroupInvariantArtifact, loaded, near_group_source_path; based_ring=certified.domain,
                         progress=progress, proposed_coefficient_home=coefficient_home) :
                 SCALAR_ONLY || indexing == "scalar@v1" ?
                     Verify._verify_fusion_category_loaded(

@@ -1005,3 +1005,40 @@ audit work unit. They cover all available original and continuation sessions
 without copying state arrays. This follow-through changes the report and task
 record only; harness simplification and the time-contract repair remain to be
 implemented and qualified.
+
+### Research-role and time-interface implementation
+
+The trajectory audit is tracked in #146 (time semantics), #147 (role/help
+ownership) and #148 (evidence-based follow-up qualification), alongside the
+earlier interface repairs in #119, #139 and #140. The integrated publication
+branch receives current main without absorbing the separate ED-only execution
+proposal in #145. That proposal needs its own scope and qualification review.
+
+The current repair separates actual thread/memory restrictions from elapsed-time
+estimates and review intervals in both `describe` and whole-study `inspect`.
+Connection receipts retain their original bytes and vocabulary; the shared
+reader presents the correct semantics. Preview likewise reports time defaults
+outside `requested_limits`. No process deadline, memory-estimate kill rule or
+new scheduler is introduced.
+
+The common numerical role now contains the scientific objective, progressive
+screening, measurement scope, follow-up and stopping responsibilities. Detailed
+arguments, source conventions and method explanations remain accessible through
+the existing `guide(topic=...)` verb. Its eight paginated topics cover the
+interface, ED, DMRG, observables, MES/modular data, comparisons, execution and
+optional transport. They are current tool documentation, not scientific
+evidence or additional checkpoint dependencies. `describe` lists these topics;
+the periodic review reminder points to them without repeating the manual.
+
+The role preserves state accuracy and finite-size uncertainty while permitting
+supported finite physical conclusions. It explicitly compares the requested
+low-energy calculation, including symmetry and selected states, rather than a
+full-spectrum upper bound. It permits reconsidering ED and MPS on the same
+geometry, using retained cuts, and ending unproductive refinement. It prescribes
+no model name, target category, q, bond ladder, size sequence or desired answer.
+
+Initial controls pass for time-context reconnection, explicit resource
+reauthorization, execution beyond time estimates, read-only paginated help and
+subsequent actual ED/entropy computation. Broader native and launcher tests and
+focused scientific-agent qualifications are recorded below when completed.
+These controls cannot discharge the fresh six-model release obligation #136.

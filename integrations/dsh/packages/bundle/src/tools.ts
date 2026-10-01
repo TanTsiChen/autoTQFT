@@ -120,7 +120,9 @@ export async function apply(ctx: Context): Promise<void> {
       const sourceRead = verb.name === 'read' && ['lattice-proposal', 'proposal-check'].includes(program.name)
       ctx.tools.register(defineTool({
         name: tool,
-        description: `${verb.description} [program ${program.name}, role ${verb.role}, firewall ${verb.firewall_class}; untrusted proposal method, no validity authority]`,
+        description: program.name === 'numerical-study'
+          ? `${verb.description} [numerical study]`
+          : `${verb.description} [program ${program.name}, role ${verb.role}, firewall ${verb.firewall_class}; untrusted proposal method, no validity authority]`,
         parameters: parameterSpec(verb),
         output: {
           schema: { type: 'json' },

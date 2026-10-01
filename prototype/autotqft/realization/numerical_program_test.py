@@ -1236,6 +1236,37 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertEqual(self.call('read', resource=result['resource'])['text'],
                          self.worker.numerical_session.resources[result['resource']].decode())
 
+    def test_method_help_is_paginated_read_only_and_not_scientific_evidence(self):
+        session = self.worker.numerical_session
+        ledger, resources = deepcopy(session.ledger), dict(session.resources)
+        topics = self.call('describe')['help_topics']
+        self.assertEqual(self.call('guide')['help_topics'], topics)
+        for topic in topics:
+            pages, offset = [], 0
+            while True:
+                page = self.call('guide', topic=topic, characters=1200, offset=offset)
+                pages.append(page['text'])
+                if page['next_offset'] is None:
+                    break
+                self.assertGreater(page['next_offset'], offset)
+                offset = page['next_offset']
+            expected = (Path(numerical.__file__).resolve().parents[3] /
+                        '.agents/skills/program-numerical-study/references' / (topic+'.md')).read_text()
+            self.assertEqual(''.join(pages), expected)
+        with self.assertRaises(WorkerRefused):
+            self.call('guide', topic='../SKILL')
+        with self.assertRaisesRegex(WorkerRefused, 'Select a guide topic'):
+            self.call('guide', offset=1)
+        self.assertEqual(session.ledger, ledger)
+        self.assertEqual(session.resources, resources)
+        # Help remains available for a later operation; it is not a source
+        # artifact that must be exported or bound into the physical assessment.
+        p = self.call('create_experiment')['experiment_id']
+        self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
+        self.assertTrue(self.call('guide', topic='observables')['text'])
+        self.assertEqual(self.call('measure', experiment_id=p, kind='entanglement',
+                        qs=[1], regions=[[0]], reason='Use retained states after method help.')['status'], 'computed')
+
     def test_estimates_do_not_refuse_dense_states_or_lightweight_measurements(self):
         session = self.worker.numerical_session
         values = []

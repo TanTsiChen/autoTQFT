@@ -113,7 +113,9 @@ def _allocation(inputs, pool, *, threads, memory_bytes, wall_seconds, review_aft
     if review_after_seconds is not None:
         allocation["review_after_seconds"] = review_after_seconds
     report = {"input_bindings": {name: binding(raw) for name, raw in inputs.items()},
-              "requested_limits": {"threads": threads, "memory_bytes": memory_bytes, "wall_seconds": wall_seconds},
+              "requested_limits": {"threads": threads, "memory_bytes": memory_bytes},
+              "execution_defaults": {"wall_seconds_estimate": wall_seconds,
+                                     "review_after_seconds": review_after_seconds},
               "resources": resources, "allocation": allocation,
               "scope": "resource validation only; no experiment selection, reservation or runtime forecast"}
     # A connection ceiling is not a selected job's requirement. Comparing the
@@ -181,15 +183,24 @@ def authorize(task, pool, output, *, reason, threads=None, memory_bytes=None,
     return {'status': 'research_execution_authorized', 'allocation': config['allocation'], 'reason': reason}
 
 
-def authorization(session):
-    """Expose current explicit connection ceilings, without machine-local paths."""
+def execution_context(session):
+    """Separate actual restrictions from estimates and observation scheduling.
+
+    Existing receipts keep their original allocation bytes. This is the one
+    research-facing interpretation of those connection settings, not a new
+    authorization or a mutation of accepted numerical jobs.
+    """
     if session.executor is None:
-        return None
+        return {'execution_authorization': None, 'execution_defaults': None}
     config = session.executor['config']
-    return {'limits': deepcopy(config['allocation']),
+    settings = config['allocation']
+    return {'execution_authorization': {
+            'limits': {key: settings.get(key) for key in ('threads', 'memory_bytes')},
             'explicit_update': 'authorization_reason' in config,
             'reason': config.get('authorization_reason'),
-            'scope': 'Current operational authorization; an explicit update supersedes historical resource notes. Omitted ceilings are not inferred from host observations. Existing dispatched allocations remain unchanged.'}
+            'scope': 'Current resource restrictions; an explicit update supersedes historical resource notes. Omitted ceilings are not inferred from host observations. Existing dispatched allocations remain unchanged.'},
+            'execution_defaults': {'wall_seconds_estimate': settings.get('wall_seconds'),
+                                   'review_after_seconds': settings.get('review_after_seconds')}}
 
 
 def connection_owners(receipt):

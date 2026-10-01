@@ -90,6 +90,15 @@ reopens the original proposal and all numerical attempts before joining the
 target. Subsequent studies retain original numerical evidence. Research packets
 must not supply preset topological answers or target-aware comparison feedback.
 
+The common numerical role supplies the scientific research loop. Detailed
+method and interface conventions are read on demand through `guide(topic=...)`,
+with the same bounded text pagination used by the ordinary reader. `describe`
+and `guide` list the available topics. This is documentation of the current
+frozen implementation, not a new scientific input, measurement or checkpoint
+dependency. Help reads do not change the study ledger or its retained evidence.
+The role remains general and target-blind; the tooling does not choose a model,
+size, candidate multiplicity, method switch or stopping decision.
+
 ## Local resource planning
 
 Current connection authorization is operational input, distinct from immutable
@@ -99,6 +108,14 @@ resource restriction without rewriting the Hamiltonian, states or analysis.
 It cannot be inferred from larger observed capacity. Pending requests retain
 their identity and record explicit authorization at admission; dispatched
 allocations remain in force.
+
+`execution_authorization.limits` contains only thread and memory restrictions.
+The separate `execution_defaults` reports `wall_seconds_estimate` and
+`review_after_seconds`. A time estimate is neither a deadline nor an admission
+or stopping condition; the review interval schedules attention without blocking
+computation. These live views interpret existing connection receipts without
+rewriting them or their scientific inputs. Preview uses the same distinction:
+`requested_limits` contains resource restrictions, not time estimates.
 
 Per-job inspection uses the same effective ceilings as submission. It reports
 the current caller ceiling `memory_capacity_bytes` (`null` means no additional

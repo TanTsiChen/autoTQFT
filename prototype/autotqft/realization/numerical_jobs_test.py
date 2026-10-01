@@ -541,6 +541,35 @@ class JobsTest(unittest.TestCase):
         self.assertIsNone(dispatch['authorization']['memory_bytes'])
         self.assertEqual(len(resumed.numerical_session.jobs), 1)
 
+    def test_time_estimate_and_review_are_not_authorization_on_reconnect(self):
+        task, receipt, job = self.prepare()
+        # Keep the original receipt format, also used by historical connections.
+        settings = json.loads(receipt.read_bytes())
+        settings['allocation'].update(wall_seconds=.001, review_after_seconds=.01)
+        receipt.write_bytes(numerical.encoded(settings))
+        original = receipt.read_bytes()
+        preview = jobs.preview(task, self.pool.root, threads=2, wall_seconds=.001,
+                               review_after_seconds=.01)
+        self.assertEqual(set(preview['requested_limits']), {'threads', 'memory_bytes'})
+        worker = self.worker('time-context', task, receipt)
+        before = self.checkpoint_call(worker, 'describe')
+        for verb in ('describe', 'inspect'):
+            view = self.checkpoint_call(worker, verb)
+            self.assertEqual(set(view['execution_authorization']['limits']), {'threads', 'memory_bytes'})
+            self.assertEqual(view['execution_defaults'], preview['execution_defaults'])
+        resumed = self.branch('time-context-reopened', task, receipt, worker)
+        self.addCleanup(resumed.close)
+        after = self.checkpoint_call(resumed, 'describe')
+        self.assertEqual(after['execution_authorization'], before['execution_authorization'])
+        self.assertEqual(after['execution_defaults'], before['execution_defaults'])
+        self.checkpoint_call(resumed, 'submit', experiment_id='p0001')
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        self.assertGreater(self.pool.inspect(job)['last_observation']['elapsed_seconds'], .001)
+        self.assertEqual(self.checkpoint_call(resumed, 'collect', experiment_id='p0001')['status'], 'computed')
+        self.finish(resumed)
+        # Connection registration legitimately adds its job binding only.
+        self.assertEqual(json.loads(original)['allocation'], json.loads(receipt.read_bytes())['allocation'])
+
     def test_research_pause_preserves_a_durable_job_until_context_continuation(self):
         task, receipt, job = self.prepare()
         worker = self.worker("paused", task, receipt)

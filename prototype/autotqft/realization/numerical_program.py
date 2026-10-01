@@ -35,6 +35,16 @@ from autotqft.realization import numerical_storage as storage
 
 
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
+HELP_TOPICS = {
+    'interface': 'Inputs, sources, identifiers and retained evidence',
+    'ed': 'Hermitian ED, spectral coverage and symmetry sectors',
+    'dmrg': 'Native MPS solving, refinement and ED calibration',
+    'observables': 'Local evidence, correlations, entropy and TEE',
+    'mes-modular': 'MES, physical modular actions and interpretation',
+    'comparisons': 'Refinement and cross-size comparisons',
+    'execution': 'Persistent jobs, estimates and scientific supervision',
+    'transport': 'Optional transport and Chern tools',
+}
 POSITIVE_INT = {"type": "integer", "minimum": 1}
 MEMORY_ESTIMATE = {**POSITIVE_INT, 'description':
     'Optional prior memory-requirement estimate in bytes, not an execution limit or remaining allowance. '
@@ -1060,7 +1070,7 @@ class Session:
 @verb()
 def describe(params, session):
     """List physical inputs, numerical policy, resources and selected capabilities."""
-    from autotqft.realization.numerical_jobs import authorization
+    from autotqft.realization.numerical_jobs import execution_context
     research = json.loads(session.resources.get('inputs/research.json', b'null'))
     frames = {}
     if session.history:
@@ -1075,7 +1085,7 @@ def describe(params, session):
             if supplied and any(ref['resource'] in storage.omitted_arrays(sources[key]) for ref in refs):
                 frames[key] = storage.state_availability(sources[key], refs[0])
     return {"role": "numerical", "policy": deepcopy(session.policy),
-            "execution_authorization": authorization(session),
+            **execution_context(session),
             'frames': [{'plan': key, **storage.state_availability(experiment(session, key).root, row['arrays'])}
                        for key, row in session.runs.items() if row.get('arrays')],
             "experiment_budget": session.experiment_budget(),
@@ -1088,18 +1098,16 @@ def describe(params, session):
                            for key, raw in session.resources.items()] +
                           [{**deepcopy(row["arrays"]), "readable_as_text": False}
                            for row in session.runs.values() if row.get("arrays")]),
-            "capability": {"method": "dense_iterative_ed_and_finite_mps", "local_spaces": "finite",
-                           'dmrg': 'Explicit method=dmrg with native mps_options and a product seed or initial_experiment_id from a retained MPS of the identical physical model/sector; optional orthogonal_experiment_ids supplies explicit retained MPS constraints for native projected DMRG, with final overlaps and no level-index guarantee. measure supports products (with candidate_experiment_ids for full operator matrices and connected contrasts), prefix or explicit-region entanglement, KP/LW tee, candidate_experiment_ids for MES or physical actions, mes_bases alone for products, entropy, TEE or overlap/action reuse, plus mps_comparison without qs. Each measurement declares exactly one source selector. Candidates must share the physical model/native sector; they do not certify multiplicity. Physical actions accept explicit graded permutations and contiguous parity-even charge-preserving unitary gates. Memory requirements include increased MPS bonds. No ground-space, gap or TQFT certification.',
-                           "basis": "geometry-owned product order; full or explicit conserved-sector coordinates",
-                           "symmetry_reduction": "verified additive integer charges, product parity and ordinary translations along declared periodic lattice axes; invariance of the actual Hamiltonian is checked",
-                           "sector_selection": "create_experiment.sector supplies charges (kind and local_values in physical factor order), one label per charge, and optional translation axes/momenta; charges and label may be empty for momentum alone; all other sectors remain unsolved",
-                           "sector_comparison": "compare_sectors joins saved spectra of one physical Hamiltonian and accounts for every nonempty joint sector; optional charge_label restricts the claim to those fixed charges; it does not solve omitted sectors or select a manifold",
-                           "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison", "ed_overlap", "energy_variance"],
-                           "modular_routes": "Complementary noncontractible MES cuts can supply finite S overlap data without a square torus or a rotation symmetry. Three-cut extraction needs explicitly justified cycle relations and correspondence. A physical mapping-class action needs an implemented lattice operation, its homology and subspace leakage checks. A rotation supplying S does not by itself supply T. Assess these routes on retained states before requiring a new size; supported geometry does not guarantee an accurate state or result.",
-                           "mps_energy_variance": "Optional native centered double-MPO contraction with a cost estimate and signed roundoff diagnostics. No full ket. Small variance also occurs for excited states and does not certify target-observable convergence; energy and selected-observable refinement comparisons remain separate.",
-                           "state_selection": "Explicit orthonormal coefficients in one retained ED prefix, or a saved MES basis for products, entanglement, TEE and modular measurements. MES reuse preserves original coordinates and finite nonorthogonality; ordinary products and entropy need no boundary-cycle claim.",
-                           "quality": "exact Hamiltonian Hermiticity; ED returned-pair checks and complete/partial spectral coverage; DMRG variational, sweep/truncation and canonical-form diagnostics without a ground-space certificate",
-                           "limits": "Empirical partial-window stability does not establish lowest-index coverage; no infinite-space projection, supplied-code execution or phase classifier"},
+            'help_topics': dict(HELP_TOPICS),
+            "capability": {
+                "method": "dense_iterative_ed_and_finite_mps", "local_spaces": "finite",
+                "basis": "geometry-owned product order; full or conserved-sector coordinates",
+                "symmetry_reduction": "verified additive charges, parity and ordinary periodic translations; MPS supports native charges, not translation blocks",
+                "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes",
+                                 "modular_s", "mapping_class", "transport", "chern", "mps_comparison",
+                                 "ed_overlap", "energy_variance"],
+                "quality": "Returned-state, spectral-coverage and measurement diagnostics accompany the evidence. The agent assesses their physical scope.",
+                "limits": "Finite local spaces; no arbitrary supplied code or automatic phase classification. Use guide(topic=...) for method prerequisites and conventions."},
             "history": [{"study": "s%04d" % ordinal,
                          "analysis_resource": "history/s%04d/" % ordinal + study["analysis"]["resource"],
                          "attempts": deepcopy(study["attempts"]),
@@ -1140,10 +1148,26 @@ def pause(params, session):
             "scope": "No completed analysis or scientific verdict; existing jobs are unchanged."}
 
 
-@verb()
+@verb({'topic': {'type': 'string', 'enum': list(HELP_TOPICS),
+                 'description': 'Load only the relevant method/operation help; omit for study status and the topic list.'},
+       'offset': {'type': 'integer', 'minimum': 0}, 'characters': POSITIVE_INT})
 def guide(params, session):
-    """Describe available operations without selecting the next experiment."""
+    """Read method help on demand, or list operations and current study status.
+
+    Help is current implementation documentation, not scientific evidence or
+    a prescribed experiment. Follow next_offset for the complete selected topic.
+    """
+    if topic := params.get('topic'):
+        path = (Path(__file__).resolve().parents[3] / '.agents/skills/program-numerical-study'
+                / 'references' / (topic + '.md'))
+        return {'topic': topic, 'title': HELP_TOPICS[topic],
+                **text_page(path.read_bytes(), params, default_characters=PAGE_CHARACTERS,
+                            max_characters=PAGE_CHARACTERS),
+                'scope': 'Current tool documentation, not retained scientific evidence.'}
+    if set(params) & {'offset', 'characters'}:
+        raise ValueError('Select a guide topic before requesting a text page.')
     return {"next": None, "analysis_frozen": session.frozen,
+            'help_topics': dict(HELP_TOPICS),
             "experiment_budget": session.experiment_budget(),
             "pending_plans": [p for p in session.experiments if p not in session.runs],
             "attempts": [{"plan": p, "status": r["status"]} for p, r in session.runs.items()],
@@ -1167,8 +1191,10 @@ def execution_job(session, experiment_id=None, job=None):
 
 
 @verb({"plan": TEXT, "job": TEXT, "threads": POSITIVE_INT, "memory_bytes": MEMORY_ESTIMATE,
-       "wall_seconds": {"type": "number", "exclusiveMinimum": 0},
-       "review_after_seconds": {"type": "number", "exclusiveMinimum": 0}})
+       "wall_seconds": {"type": "number", "exclusiveMinimum": 0,
+                        "description": "Optional elapsed-time estimate, never a deadline or stopping threshold."},
+       "review_after_seconds": {"type": "number", "exclusiveMinimum": 0,
+                               "description": "Interval for the next agent review; computation continues without a heartbeat."}})
 def submit(params, session):
     """Submit a solve experiment or retained measurement; reuse a job identity for retries."""
     session.mutable()
@@ -1191,14 +1217,14 @@ def inspect(params, session):
     history = params.get("include_control_history", False)
     if session.executor is not None and not ({"plan", "job"} & params.keys()):
         from autotqft.realization.numerical_execution import LocalExecution
-        from autotqft.realization.numerical_jobs import authorization
+        from autotqft.realization.numerical_jobs import execution_context
         jobs = {key: job.inspect(include_control_history=history) for key, job in session.jobs.items()}
         try:
             resources = LocalExecution(session.executor["config"]["pool"]).resources()
         except (OSError, ValueError, subprocess.SubprocessError):
             resources = {'status': 'unavailable', 'reason': 'execution_resources_unavailable',
                          'scope': 'Job observations remain usable. Submission still checks current capacity; no free resources are inferred.'}
-        return {"jobs": jobs, "resources": resources, "execution_authorization": authorization(session)}
+        return {"jobs": jobs, "resources": resources, **execution_context(session)}
     return execution_job(session, params.get("plan"), params.get('job')).inspect(include_control_history=history)
 
 

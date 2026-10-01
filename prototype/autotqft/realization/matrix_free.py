@@ -360,10 +360,8 @@ def _diagonal_charge_evidence(self, local_values, *, kind):
     encode 2*Sz, occupation or parity; no operator name selects a sector.
     Canonical cancellation is sufficient, never inferred from samples.
     """
-    if (kind not in {'sum', 'product'} or len(local_values) != len(self.dimensions) or
-            any(len(values) != dimension or any(type(v) is not int for v in values)
-                for values, dimension in zip(local_values, self.dimensions))):
-        raise ValueError("Supply one exact integer charge per local basis state and sum/product composition.")
+    from autotqft.realization.conserved_sectors import validate_charge
+    validate_charge(self.dimensions, kind=kind, local_values=local_values)
     evidence = {'status': 'exact', 'method': 'local_tensor_commutator_cancellation', 'kind': kind,
                 'local_values': [list(values) for values in local_values]}
     # Selection, transition counting and assembly ask the same compiled

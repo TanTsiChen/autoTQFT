@@ -50,7 +50,7 @@ def schmidt_partition(model, region, *, allow_complement=True):
     A graded state needs resolved total parity for this equivalence. Callers
     retain the original side for parity-unresolved Schmidt diagnostics.
     """
-    obs.selected_regions(model, [region])
+    region = obs.selected_regions(model, [region])[0]['factor_indices']
     complement = [i for i in range(len(model.assignment)) if i not in region]
     swaps = sum(site-i for i, site in enumerate(region))
     if allow_complement and len(region)*len(complement)-swaps < swaps:
@@ -447,6 +447,7 @@ def parity(result, *, tolerance=1e-8, factor_order=None):
 
 def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None):
     model = _validate([result], tolerance)
+    regions = [r['factor_indices'] for r in obs.selected_regions(model, regions)]
     partitions = [schmidt_partition(model, region) for region in regions]
     physical_parity = parity(result, tolerance=tolerance)
     applicable = physical_parity['status'] != 'mixed'
@@ -556,7 +557,7 @@ def _combination(states, coefficients):
     return combined
 
 
-def product_diagnostics(results, *, products, memory_bytes, tolerance=1e-8, observer=None):
+def product_diagnostics(results, *, products, memory_bytes, tolerance=1e-8, observer=None, coefficients=None):
     """Full candidate operator matrices and basis-independent span contrasts.
 
     Equal diagonal expectations do not imply local indistinguishability.
@@ -575,6 +576,12 @@ def product_diagnostics(results, *, products, memory_bytes, tolerance=1e-8, obse
     if not np.all(np.isfinite(norms)) or np.any(norms <= 0):
         raise FloatingPointError('Invalid MPS candidate normalization.')
     gram = gram/np.sqrt(norms[:, None]*norms[None, :])
+    selection = None
+    if coefficients is not None:
+        coefficients = double_array(coefficients, 'MPS product coefficients')
+        selection = obs.coefficient_selection(gram, coefficients)
+        gram = coefficients.conj().T @ gram @ coefficients
+        q = coefficients.shape[1]
     frame, reason = None, None
     try:
         frame, weights = _whitening(gram, tolerance)
@@ -590,7 +597,7 @@ def product_diagnostics(results, *, products, memory_bytes, tolerance=1e-8, obse
         value, estimate = mps.operator_matrix(results, operands, memory_bytes=allocation,
                                               observer=observer, norms=norms)
         peak = max(peak, estimate['estimated_peak_bytes'])
-        return value
+        return value if coefficients is None else coefficients.conj().T @ value @ coefficients
 
     for probe in products:
         words = [tuple((o['factor_index'], o['operator']) for o in probe['operators'])]
@@ -618,6 +625,7 @@ def product_diagnostics(results, *, products, memory_bytes, tolerance=1e-8, obse
                     mean-np.trace(projected[1])*np.trace(projected[2])/(q*q)))
         rows.append(row)
     return {'status': 'computed' if frame is not None else 'candidate_span_unresolved',
+            **({'state_selection': selection} if selection is not None else {}),
             'source_count': q, 'candidate_gram_matrix': obs.matrix_record(gram),
             'candidate_gram_eigenvalues': weights.tolist(), 'candidate_span_reason': reason,
             'orthonormal_frame_coefficients': None if frame is None else obs.matrix_record(frame),
@@ -625,6 +633,53 @@ def product_diagnostics(results, *, products, memory_bytes, tolerance=1e-8, obse
                 'record_allowance_bytes': record_allowance, 'retained_state_bytes': cost['retained_state_bytes']},
             'coefficient_convention': 'original normalized MPS candidates; scalar products use candidate_gram_matrix',
             'scope': 'Full ordered-word matrix elements on supplied variational candidates. Scalar deviations test only the selected probes in a resolved span; no ground-space completeness, general local-indistinguishability or phase certificate.'}
+
+
+def selected_entanglement(results, coefficients, *, regions, memory_bytes, construction=None, observer=None):
+    """Measure retained coherent columns by native sums, one column at a time.
+
+    Preserve the original normalized rays and their metric. A native sum can
+    increase the bond dimension; it is a contraction, never another DMRG solve.
+    """
+    from dataclasses import replace
+    model = _validate(results, MODULAR_INPUT_TOLERANCE)
+    regions = [r['factor_indices'] for r in obs.selected_regions(model, regions)]
+    supports = ([r for r, _ in topo.subtraction_regions(model, regions, construction)]
+                if construction is not None else regions)
+    orders = [schmidt_partition(model, r, allow_complement=False)[0] for r in supports]
+    cost = _allocation(results, orders, memory_bytes, superpositions=True)
+    identity = list(range(results[0].state.L))
+    sources = [_prepare(r, identity, observer=observer)[0] for r in results]
+    resident = sum(mps.state_bytes(r.state) for r in results) + sum(mps.state_bytes(s) for s in sources)
+    coefficients = double_array(coefficients, 'MPS entropy coefficients')
+    selection = obs.coefficient_selection(_gram(sources, observer=observer), coefficients)
+    observations = []
+    for index in range(coefficients.shape[1]):
+        state = _combination(sources, coefficients[:, index])
+        if abs(state.norm-1.) > MODULAR_INPUT_TOLERANCE:
+            raise FloatingPointError('Native sum changed the selected physical normalization.')
+        column = replace(results[0], state=state, energy=None)
+        measured = entanglement(column, regions=supports, memory_bytes=memory_bytes, observer=observer)
+        cost['estimated_peak_bytes'] = max(cost['estimated_peak_bytes'],
+            measured['resource_estimate']['estimated_peak_bytes'] + resident)
+        observations.append(measured)
+        del column, state
+    region_rows = [{'factor_indices': r,
+                    'states': [{'state_index': i+1, **v['regions'][j]} for i, v in enumerate(observations)]}
+                   for j, r in enumerate(supports)]
+    parities = [v['parity'] for v in observations]
+    if construction is None:
+        answer = {'status': 'computed', 'regions': region_rows, 'parities': parities,
+                  'scope': 'Native Schmidt measurements of retained coherent columns; no phase inference.'}
+    else:
+        by_region = {tuple(r): j for j, r in enumerate(supports)}
+        def entropies(region):
+            rows = region_rows[by_region[tuple(region)]]['states']
+            return [row.get('schmidt_diagnostic', row)['entropy_nats'] for row in rows]
+        answer = topo.entropy_subtraction(model, parities, entropies, regions=regions, construction=construction)
+        answer['region_measurements'] = region_rows
+    answer.update(resource_estimate=cost, state_selection=selection)
+    return answer
 
 
 class PurityFunctional(topo.PurityFunctional):

@@ -806,7 +806,8 @@ class LocalExecution:
             if offset and offset != size:
                 stream.seek(offset-1)
                 if stream.read(1) != b"\n":
-                    raise ValueError("Use a complete-line cursor returned by the log reader.")
+                    raise ValueError("Use a complete-line cursor returned as next_offset for this job and stage, "
+                                     "or restart at offset=0. The log byte_count is not a reading cursor.")
             else:
                 stream.seek(offset)
             while stream.tell() < size and len(raw) < 32768:

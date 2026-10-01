@@ -16,12 +16,14 @@ from autotqft.realization import product_indices
 from autotqft.realization.numerical_precision import double_array, coordinate_overlap_roundoff
 
 
-def selected_states(result, count, coefficients):
-    """Select explicit orthonormal columns in the original retained frame.
+def selected_states(result, count, coefficients, *, orthonormal=True):
+    """Select physical columns in the original retained frame.
 
     This is a measurement basis change, never a new diagonalization or a
     multiplicity decision. A general superposition need not be an eigenstate.
     Original state arrays and scientific coverage records are untouched.
+    Explicit selections require orthonormal columns; retained MES reuse may
+    select normalized nonorthogonal rays, with their actual metric retained.
     """
     if type(count) is not int or not 1 <= count <= len(result.energies):
         raise ValueError("Select a retained source prefix.")
@@ -31,12 +33,14 @@ def selected_states(result, count, coefficients):
         raise ValueError("State coefficients must have source-count rows and nonempty selected columns.")
     tolerance = result.quality['tolerance']
     defect = float(np.linalg.norm(c.conj().T @ c-np.eye(c.shape[1]), 'fro'))
-    if defect > tolerance:
+    if orthonormal and defect > tolerance:
         raise ValueError("Explicit state columns must be orthonormal; no implicit normalization or orthogonalization.")
     states = result.states[:, :count] @ c
     actual = float(np.linalg.norm(states.conj().T @ states-np.eye(c.shape[1]), 'fro'))
-    if actual > 2*tolerance:
+    if orthonormal and actual > 2*tolerance:
         raise ValueError("Selected physical columns fail orthonormality.")
+    if not orthonormal:
+        selection = coefficient_selection(result.states[:, :count].conj().T @ result.states[:, :count], c)
     # Subtract the common origin before summing. Values describe the retained
     # Ritz operator, with the source residual uncertainty still attached.
     relative = result.energies[:count]-result.energies[0]
@@ -50,9 +54,36 @@ def selected_states(result, count, coefficients):
         'energy_scope': 'expectations and spreads of the retained Ritz operator; source residual uncertainty remains',
         'state_kind': 'explicit_coherent_combinations',
         'meaning': 'specified physical states within the retained span; no eigenstate, ground-state or sector inference'}
+    if not orthonormal:
+        metadata.update(selection)
     coordinates = ({'physical_indices': result.physical_indices} if hasattr(result, 'physical_indices') else {})
     return SimpleNamespace(model=result.model, states=states, energies=energies, quality=result.quality,
                            state_selection=metadata, **coordinates), metadata
+
+
+def coefficient_selection(gram, coefficients):
+    """Keep normalized physical rays in their original, possibly nonorthogonal coordinates.
+
+    This validates a measurement source, not its energy or physical origin.
+    It never normalizes or orthogonalizes the supplied columns.
+    """
+    from autotqft.realization.numerical_precision import MODULAR_INPUT_TOLERANCE
+    g = double_array(gram, 'Source Gram matrix')
+    c = double_array(coefficients, 'Selected state coefficients')
+    if (g.ndim != 2 or g.shape[0] != g.shape[1] or c.ndim != 2 or c.shape[0] != len(g) or
+            not 0 < c.shape[1] <= len(g) or not np.all(np.isfinite(g)) or not np.all(np.isfinite(c))):
+        raise ValueError('Use finite coefficient columns in the original source coordinates.')
+    selected = c.conj().T @ g @ c
+    if (np.linalg.norm(g-g.conj().T, 'fro') > MODULAR_INPUT_TOLERANCE or
+            np.linalg.norm(np.diag(selected)-1) > MODULAR_INPUT_TOLERANCE):
+        raise ValueError('Selected physical state columns must be normalized in their source Gram metric.')
+    weights = np.linalg.eigvalsh(selected)
+    if weights[0] <= 128*np.finfo(np.float64).eps*weights[-1]:
+        raise ValueError('Selected physical states have unresolved linear independence.')
+    return {'source_count': len(g), 'selected_count': c.shape[1], 'coefficients': matrix_record(c),
+            'source_gram_matrix': matrix_record(g), 'selected_gram_matrix': matrix_record(selected),
+            'state_kind': 'retained_coherent_combinations',
+            'meaning': 'original normalized physical rays; finite nonorthogonality retained, no source orthogonalization'}
 
 
 def subsystem_columns(model, states, region):
@@ -405,14 +436,18 @@ def local_selection(model, factor_indices=None, pairs=None):
 
 
 def selected_regions(model, regions=None, *, require_exterior=True):
+    """Validate physical sets; canonical order fixes their tensor coordinates."""
     if regions is None:
         return entropy_regions(model)
     n = len(model.assignment)
-    if (not regions or len({tuple(r) for r in regions}) != len(regions) or
-            any(not r or (require_exterior and len(r) >= n) or sorted(set(r)) != r or
+    if (not regions or
+            any(not r or (require_exterior and len(r) >= n) or len(set(r)) != len(r) or
                 any(type(i) is not int or not 0 <= i < n for i in r) for r in regions)):
-        raise ValueError("Use distinct ordered nonempty physical regions, with an exterior for entropy cuts.")
-    return [{"axis": None, "cell_cut": None, "factor_indices": list(r)} for r in regions]
+        raise ValueError("Use nonempty physical regions with distinct in-range factor indices and an exterior for entropy cuts.")
+    regions = [sorted(r) for r in regions]
+    if len({tuple(r) for r in regions}) != len(regions):
+        raise ValueError('Select distinct physical regions; factor order does not distinguish regions.')
+    return [{"axis": None, "cell_cut": None, "factor_indices": r} for r in regions]
 
 
 def probe_elements(model, candidates, *, factor_indices=None, pairs=None, regions=None):
@@ -661,6 +696,10 @@ def product_diagnostics(result, candidates, *, products, memory_bytes):
         raise ValueError("Use finite state columns and retained positive prefixes.")
     selected = selected_products(result.model, products)
     states = states[:, :max(candidates)]
+    # A selected finite MES frame need not be orthogonal. Raw transition
+    # matrices stay in those rays; only projector traces use the inverse metric.
+    metrics = ({q: states[:, :q].conj().T @ states[:, :q] for q in candidates}
+               if 'selected_gram_matrix' in getattr(result, 'state_selection', {}) else {})
 
     @lru_cache(maxsize=product_cache_capacity(selected, states.shape[1]))
     def projected(word):
@@ -681,13 +720,17 @@ def product_diagnostics(result, candidates, *, products, memory_bytes):
         prefixes = []
         for q in candidates:
             matrix = value[:q, :q]
+            def mean(v):
+                return np.trace(np.linalg.solve(metrics[q], v) if q in metrics else v)/q
             row = {"q": q, "projected_matrix": matrix_record(matrix),
                    "column_expectations": matrix_record(np.diag(matrix)),
-                   "mean_over_subspace": matrix_record(np.asarray(np.trace(matrix)/q))}
+                   "mean_over_subspace": matrix_record(np.asarray(mean(matrix)))}
+            if q in metrics:
+                row['gram_matrix'] = matrix_record(metrics[q])
             if split is not None:
                 l, r = left[:q, :q], right[:q, :q]
                 row.update(connected_over_subspace=matrix_record(np.asarray(
-                    np.trace(matrix)/q-np.trace(l)*np.trace(r)/(q*q))),
+                    mean(matrix)-mean(l)*mean(r))),
                     connected_per_column=matrix_record(np.diag(matrix)-np.diag(l)*np.diag(r)))
             prefixes.append(row)
         records.append({"operators": deepcopy(probe["operators"]), "connected_split": split, "prefixes": prefixes})

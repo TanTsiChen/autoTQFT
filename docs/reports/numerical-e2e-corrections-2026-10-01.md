@@ -256,3 +256,280 @@ is left running after these focused episodes complete. Runtime environments
 are reused. C retains the private frozen inputs needed by its jobs under their
 existing owners; the research sessions reference historical scientific states
 without making another copy of the whole study.
+
+## Numerical contribution to the joint P1-R discussion — 2026-10-01
+
+This reviews the theory handoff's scale-decision section at `15b11b4b`, the
+full-chain replacement plan at `da943193`, and numerical implementation on
+merged main `2dd53d46`. PR #138 is merged; its tree equals independently reviewed
+`3129a1ad`. The six fresh autonomous studies required by #136 are running on one
+clean immutable merged source. Their acceptance remains open. Neither theory's
+earlier semantic review nor numerical repair tests establish that acceptance.
+This note changes no release constraint, implementation or other owner's work.
+
+The handoff correctly distinguishes a missing contraction plan from proof that
+a smaller architecture is impossible. Its recorded 453-source /221,957-line
+census precedes this numerical merge; it is not a new count of the combined
+head. The 300-source /120,000-line requirement remains the approved constraint.
+No numerical source saving is established here. Meeting it requires a sufficient
+joint plan or an explicit reviewed change to scope/constraints; assigning a line
+quota to one owner, relabelling tests or removing scientific checks supplies
+neither. The five structural P1-R conditions still need actual consumer evidence.
+
+### Numerical responsibilities to preserve
+
+| Responsibility | Current implementation and boundary |
+| --- | --- |
+| Physical action and states | The public lattice interpreter and common ordered local products feed `dense_reference`, `low_energy`/`slepc_solver` and `mps`. Standard libraries supply linear algebra and DMRG. Construction, returned-state accuracy and lowest-state coverage are different claims; ED and MPS representations are not interchangeable storage copies. |
+| Low-energy and finite-size evidence | `spectral_window`, `spectral_guard`, `finite_size` and the numerical program retain candidate subspaces, coverage, splitting, external gaps and geometry. The agent selects useful refinements from observations; category rank must not prescribe its answer. |
+| Topological measurements | `observables`, `topological_observables` and `mps_observables` own entropy/TEE, MES and supported physical modular operations. Shared definitions and backend-specific contractions have distinct purposes. Computational precision, finite-size uncertainty and target agreement stay separate. |
+| Scientific research | `numerical_program` and its common role expose physical inputs, experiment/measurement tools and retained evidence. The numerical agent chooses sizes, parameters, reuse and stopping; it does not receive the hidden category target or own category classification. |
+| Execution and supervision | `numerical_jobs` bridges the study to minimal C in `numerical_execution`. Pending requests, dispatched grants and completed evidence have different lifetimes. Resource estimation serves safe coexistence; transport failure and resource waiting are not scientific refutations. |
+| Retention and downstream use | `numerical_storage`, `study_handoff`, the numerical retained-result readers and `resource_read` own evidence location, reopening and operation-local checks. Full-chain comparison relates checked observations to separately supplied predictions. A new agent invocation does not imply a new scientific-state copy. |
+
+These are responsibilities, not a proposal for more layers or one module per
+row. Relevant PR #138 replacements are recorded above: one historical request
+conversion for consumers, stable MES working coordinates, shared effective
+authorization and existing inference recovery. They are correctness outcomes,
+not evidence that every remaining owner can be retired or that the whole-chain
+refactor is complete.
+
+### Findings and bounded follow-through
+
+**F-R2 is a real consumer gap.** On `2dd53d46`,
+`lattice_task.prepare_lattice_task` still calls `interpret_category_input` with
+the profile alone, and `research_loop` exposes a supplied interpretation or
+profile, without forwarding the matrix witness and operation budget. Full-chain
+should connect those explicit inputs to the existing producer. Numerical
+co-review should check S/twist orientation, dimension and TEE conventions,
+geometry qualifications and typed unavailable outcomes at comparison. The blind
+numerical role must remain independent of those target predictions. This needs
+focused actual task/Worker/comparison controls, not another six-model campaign
+merely to qualify transport.
+
+**F-R3 needs measured responsibility selection.** The current public reader
+already creates an operation-local `checked_reader`; independent operations
+check their own sources. A dynamic probe reopens the actual fresh ordered-Ising
+endpoint on `2dd53d46`: 45 metadata resources, four retained ED archives totalling
+286,305,170 bytes, each archive read once, and about 0.28 seconds for the whole
+reopen. It also records 50 metadata paths read twice, adding 8,066,310 bytes;
+the dominant pattern is streaming inventory validation followed by payload
+consumption. That is a concrete inspection candidate, not evidence of a large
+bottleneck or permission to cache mutable evidence across operations. Trace the
+remaining comparison consumer before deciding whether ordering or reuse can
+remove repeated work without retaining unnecessary payloads. This probe does
+not close F-R3, exercise MPS or establish universal read costs.
+
+**F-R4 must preserve distinct lifetimes.** Scientific responses, accepted
+checkpoints, pending C jobs and inference transport state are not redundant
+because they describe the same research episode. Current reconnection restores
+collected jobs from retained evidence without requiring retired producers and
+reconnects pending jobs to their actual execution owners. Any consolidation
+must preserve the next action after export, producer retirement, interruption
+and reconnect, including collected solve plus pending measurement. Reuse the
+existing composition controls; do not reopen the storage redesign or add a
+second scheduler merely to reduce representations.
+
+The numerical work order is: continue #136's independent scientific acceptance;
+co-review the affected F-R2 quantities when its consumer change is concrete;
+support bounded F-R3/F-R4 traces and qualify only demonstrated replacements;
+then check changed shared consumers on the combined candidate. Routine focused
+work does not wait for the long campaign, and a local interface change does not
+invalidate every unchanged scientific computation. A change to actual state,
+measurement or autonomous decision behavior requires appropriately new evidence.
+Whole-repository P1-R completion still awaits the joint structural/scale decision.
+
+The probe records and original endpoint remain in work unit
+`numerical-post138-e2e-20261001`. No states, environment or source checkout were
+copied for this review; the E2E source and theory worktree are unchanged. Only
+this existing numerical report and the task note are updated, without remote
+publication or a new tracking system.
+
+## Fresh E2E interface findings — 2026-10-01
+
+The fresh toric episode on `2dd53d46` exposes genuine composition and usability
+problems. Its eight refused requests and one unavailable action were corrected
+by the agent; this does not make the interfaces satisfactory. In particular,
+manual coefficient copying should not be required to perform a supported
+measurement on an already retained physical state.
+
+A focused public Worker probe reuses that episode's original MES and product
+measurements as bound history. `measure(kind=products, mes_bases=...)` is refused
+with the generic support-selection error. Selecting the same original ED frame
+and explicitly supplying the saved coefficients succeeds and reproduces the
+original product records exactly. No new solve is permitted or performed;
+temporary task/session data are removed. `interface_probe.py` and its compact
+result are retained in work unit `numerical-post138-e2e-20261001`, referencing
+the existing state owners. This is an actual public ED/history reproduction;
+native MPS has the corresponding restrictive validation branch, but its
+end-to-end reproduction remains a separate qualification task.
+
+The common tool description advertises a choice of retained state sources,
+including MES. Kind-specific validation accepts MES for overlap/actions while
+rejecting products; MPS products also lack the ED explicit-coefficient workaround.
+The current MES reader additionally requires a boundary cycle even though an
+ordinary product expectation needs no torus-cycle declaration. The remedy should
+separate physical-frame resolution from the selected measurement's premises,
+using existing retained sources rather than adding a state registry. Preserve
+original coordinates, finite Gram matrices, source quality and source evidence
+through estimation, direct/detached measurement, collection and historical reads.
+Qualify ED and native MPS, including complex/nonorthogonal candidates and a
+changed source artifact. Do not fix only the initial request validator.
+
+Other observed obstacles have different meanings:
+
+- A TEE region denotes a set of physical factors. Rejecting `[6,1]` while
+  accepting `[1,6]` adds a representation obstacle. Canonicalize region sets at
+  the request boundary without changing graded contractions or historical bytes.
+- Gate-factor order determines the matrix's tensor coordinates. Preserve an
+  explicit convention; never silently sort factor indices without the required
+  corresponding matrix transformation. The existing schema describes action
+  order and permutation direction but does not clearly expose this increasing-
+  support requirement. Any broader ordering support needs graded controls.
+- Run-resource paths and local operator IDs should be discoverable directly
+  from producer outputs and errors. The observed wrong-path and `h0/o0` versus
+  `o0` calls warrant inspecting that join, without making the reader guess
+  aliases or adding another catalogue. For JSON selections, distinguish object
+  keys, array elements and failed-result structure in actionable errors.
+
+These findings justify focused interface work alongside the ongoing scientific
+campaign. They are not solved by adding model-specific instructions or asking
+the agent to memorize more exceptions. The initial reproduction changed no
+production source or running role. The local repair below is separate from the
+campaign, which stays on its original frozen head. Observed recovery preserves
+scientific results; final #136 acceptance and follow-up interface qualification
+retain their separate scopes.
+
+### Closed-issue review and local composition repair
+
+[Issue #119](https://github.com/TanTsiChen/autoTQFT/issues/119) is reopened: its
+original selector/discoverability scope includes these post-merge failures.
+The independently actionable repairs have cross-linked owners:
+[MES sources, #139](https://github.com/TanTsiChen/autoTQFT/issues/139), and
+[regions versus gate supports, #140](https://github.com/TanTsiChen/autoTQFT/issues/140).
+Closed #116 concerns choosing useful retained-state research, rather than a
+tool refusing that research. Closed #114 and #124 concern physical Gram
+comparison and source-metric precision. Their repaired invariants remain
+required controls; this review demonstrates no recurrence warranting reopening
+them. General-role usability qualification stays in #119 and fresh six-model
+release qualification stays in #136.
+
+The local implementation uses the existing retained-source readers and
+measurement consumers. Source resolution preserves original coefficients,
+coordinates and evidence. The selected operation owns its supported source
+count and physical premises: products and entropy need no modular-cycle claim,
+whereas modular interpretations still require it. Native products contract
+the original candidate matrices; native coherent-column entropy uses standard
+untruncated MPS sums, one column at a time. Neither path reruns a state solver.
+Finite nonorthogonality is retained, and projector averages use the actual
+Gram metric. There is no additional state registry or provenance framework.
+
+The same selected-state identity survives estimation, supported C execution,
+collection, entropy comparison, historical reopening and an unavailable
+contraction. A coherent MPS column does not inherit its bookkeeping anchor's
+energy. Declared coefficients remain recorded even when the contraction fails;
+computed metrics are added only after computation. Native products remain
+direct contractions; persistent entropy and TEE use the existing C path.
+
+New region requests canonicalize members without changing outer region order.
+The same interpretation reaches estimation, saved requests and comparisons.
+Gate matrices and operator words are not sorted. Invalid gate support order is
+rejected before loading states or creating a C job, with the tensor-coordinate
+convention stated in the error. Historical evidence bytes and the existing
+physical-action convention identifier remain unchanged.
+
+Focused validation now includes:
+
+- 145 operator/topology/native-MPS controls and 205 program/C consumer tests
+  passed. The latter include actual estimation, submission, collection,
+  comparison, reopening and a next measurement through bound history. Two old
+  tests were updated for early gate-order refusal while retaining controls for
+  actual numerical-operation failures and successful correction.
+- Complex nonorthogonal candidate coordinates and selected rays agree between
+  native MPS and independent dense contractions for products, connected and
+  projector means, entropy and TEE. Spin and graded-fermion region permutations
+  preserve the physical result.
+- Four final composition/recovery controls passed after retaining selected-state
+  identity before potentially unavailable contractions. Existing changed/missing
+  MES source and stale-job controls remain part of the consumer run.
+- A public replay of the original toric E2E's retained MES now computes products
+  directly, with maximum difference `4.44e-16` from its manual-coefficient
+  reference. It performs zero new solves, reopens successfully and removes its
+  scratch task. This is a focused retained-state replay, not a new autonomous
+  scientific qualification.
+
+Source changes remain local and unpublished on
+`fix/numerical-measurement-composition-20261001`. The complete development push
+gate passed, including the common Worker and research joins and scientific
+kernel; this is not release qualification. Compact probes and logs remain in work unit
+`numerical-post138-e2e-20261001`, without duplicate retained states or an extra
+environment. The live campaign's source remains clean at `2dd53d46`. Its second
+interacting-model episode has resumed valid operational pauses using the latest
+checkpoint and original C jobs; this does not change its scientific inputs or
+establish a final phase conclusion.
+
+### Trajectory-led interface boundary review
+
+The next work unit traces the running HCB study's failed calls before changing
+the interface. Its purpose is reliable composition of retained numerical work,
+without new scientific parameters. Waiting for that long study, or starting the
+two remaining old-source models, would not qualify the demonstrated defects.
+The unit ends with real collection/continuation controls and focused common-role
+use on frozen repaired source. The remaining two autonomous studies then use
+that source. Mixed-source episodes are not fresh common-head acceptance for #136.
+
+The first seven HCB invocations show distinct causes:
+
+- Immediately after a successful solve collection, the response provided only
+  execution provenance. The agent guessed a nonexistent `summary.json`, then
+  recovered through `describe` and the actual scientific record. Collection now
+  returns the existing bound record reference, including on repeated and
+  restored collection. Measurement collection similarly retains its reference.
+- Several `keys_only` batch reads selected an energy scalar, an attempts array
+  or a quality label. The old refusal did not identify the offending selection.
+  The shared reader now reports that exact path and actual JSON type, without
+  returning a partial successful batch or interpreting the data.
+- Guessed child fields and a guessed log byte offset were refused correctly.
+  Navigation now identifies the actual parent type, and log guidance separates
+  the complete-line cursor from a text offset or reported file size. Text and
+  binary entries are explicitly distinguished in the existing catalogue.
+- One charge request supplied 33 rows for 32 factors. The rejection protected
+  the physical model, but did not explain that mismatch. The charge-coordinate
+  owner now validates and reports the instantiated layout for both operator
+  conservation and sector planning. It does not choose charges or repair a row.
+- An `ed_overlap` call to the persistent estimator recovered through direct
+  `measure` using the existing actionable error. That route was already stated
+  in the estimator schema; it does not justify a second execution router.
+  Premature collection likewise remains refused while owned processes run.
+  Pause evidence now names an unregistered reference instead of a generic error.
+
+HCB has not reproduced the separate MES-source or region-order refusals from
+the toric episode. Those repairs retain their independent #139/#140 evidence.
+Operational mistakes are not source-state errors, failed physical measurements
+or evidence against a phase.
+
+The resulting ownership stays explicit:
+
+| Boundary | Owner and meaning |
+| --- | --- |
+| Locate/read | Existing text catalogue and JSON reader expose exact references and structure; no scientific interpretation. |
+| Select physical input | Geometry, charge and retained-source readers validate the supplied coordinates and state identity; no automatic source replacement. |
+| Measure | The selected contraction owns region/order conventions and required physical premises; ordinary entropy/products do not inherit modular-cycle requirements. |
+| Execute/collect | C owns execution status; the numerical adapter exposes the accepted scientific records. Neither claims convergence or changes a measurement. |
+| Interpret/choose next work | The numerical agent assesses state quality, finite-size evidence, observables and further effort; a tool refusal is not a phase verdict. |
+
+No new registry, dynamic-tolerance manager, resource admission layer or
+model-specific role instruction is introduced. The running HCB source and jobs
+are unchanged; only unstarted old-source launch records are held privately.
+
+The boundary suite exercises 322 program, persistent-job, charge, matrix-free
+and shared-reader controls. The first run exposed two consumer details: an
+unknown-resource error must not echo arbitrary outside paths, and the existing
+catalogue test must check the added text/binary tag alongside the unchanged
+array binding. After correction, all 98 program tests pass; the other 224 passed
+in the complete run. Seven final actual collection/continuation controls also
+pass, including native MES entropy/TEE, repeated measurement collection and
+archived collections with retired producers. Returning a collected reference
+does not decode a large measurement payload, load states or hash them again.
+Focused common-role qualification remains separate and pending at this source
+checkpoint; no autonomous or release pass is inferred from these tests.

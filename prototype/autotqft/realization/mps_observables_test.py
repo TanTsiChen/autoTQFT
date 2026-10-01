@@ -49,6 +49,68 @@ def values(record):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSObservableControls(unittest.TestCase):
+    def test_selected_nonorthogonal_complex_rays_keep_products_entropy_and_tee(self):
+        # Same physical span in nonorthogonal candidate coordinates, and
+        # nonorthogonal selected rays. Independent dense contractions decide
+        # the answer; neither coordinate system is silently repaired.
+        for kind in ('spin_half', 'spinless_fermion'):
+            doc = document(kind, shape=[2, 2])
+            columns = np.zeros((16, 2), np.complex128)
+            columns[0, 0] = 1.
+            columns[0, 1], columns[15, 1] = 1/math.sqrt(2), 1j/math.sqrt(2)
+            c = np.array([[1., .2j], [0., 1.]], np.complex128)
+            rays = columns @ c
+            c /= np.linalg.norm(rays, axis=0)
+            rays = columns @ c
+            results = from_columns(doc, columns)
+            space = results[0].model.spaces[results[0].model.assignment[0]]
+            op = 'z' if kind == 'spin_half' else 'n'
+            self.assertIn(op, space.definitions)
+            products = [{'operators': [{'factor_index': 0, 'operator': op},
+                                       {'factor_index': 2, 'operator': op}], 'connected_split': 1}]
+            answer = measured.product_diagnostics(results, coefficients=c, products=products, memory_bytes=MEMORY)
+            source = ed_frame(doc, np.eye(16, dtype=np.complex128))
+            selected, _ = obs.selected_states(source, 16, rays, orthonormal=False)
+            expected = obs.product_diagnostics(selected, [2], products=products, memory_bytes=MEMORY)
+            row, = answer['products']
+            wanted, = expected['products'][0]['prefixes']
+            np.testing.assert_allclose(obs.matrix_from_record(row['candidate_matrix']),
+                                       obs.matrix_from_record(wanted['projected_matrix']), atol=2e-12)
+            np.testing.assert_allclose(values(row['connected_per_candidate']), values(wanted['connected_per_column']), atol=2e-12)
+            np.testing.assert_allclose(values(row['mean_over_span']), values(wanted['mean_over_subspace']), atol=2e-12)
+            entropy = measured.selected_entanglement(results, c, regions=[[2, 0]], memory_bytes=MEMORY)
+            reference = obs.ordinary_entanglement(selected, [2], regions=[[0, 2]], memory_bytes=MEMORY)
+            for actual, exact in zip(entropy['regions'][0]['states'], reference['regions'][0]['states']):
+                self.assertAlmostEqual(actual['entropy_nats'], exact['entropy_nats'], places=12)
+            finite = measured.selected_entanglement(results, c, regions=[[0], [1], [2]],
+                construction='kitaev_preskill', memory_bytes=MEMORY)
+            target = topo.tee(selected, 2, regions=[[0], [1], [2]], construction='kitaev_preskill', memory_bytes=MEMORY)
+            for actual, exact in zip(finite['states'], target['states']):
+                self.assertAlmostEqual(actual['gamma_estimate_nats'], exact['gamma_estimate_nats'], places=12)
+            np.testing.assert_allclose(obs.matrix_from_record(entropy['state_selection']['selected_gram_matrix']),
+                                       rays.conj().T @ rays, atol=2e-12)
+
+    def test_unordered_region_sets_preserve_graded_entropy_and_tee(self):
+        from autotqft.realization import mps_observables as native
+        rng = np.random.default_rng(593)
+        for kind in ('spin_half', 'spinless_fermion'):
+            doc = document(kind, shape=[3, 2])
+            column = rng.normal(size=(64, 1)) + 1j*rng.normal(size=(64, 1))
+            # Resolve even total parity for the fermionic physical entropy.
+            column[[i for i in range(64) if i.bit_count() % 2], :] = 0
+            column /= np.linalg.norm(column)
+            result, = from_columns(doc, column)
+            a = native.entanglement(result, regions=[[4, 0, 2]], memory_bytes=MEMORY)
+            b = native.entanglement(result, regions=[[0, 2, 4]], memory_bytes=MEMORY)
+            self.assertEqual(a, b)
+            first = native.tee(result, regions=[[2, 0], [1], [3]], construction='kitaev_preskill', memory_bytes=MEMORY)
+            second = native.tee(result, regions=[[0, 2], [1], [3]], construction='kitaev_preskill', memory_bytes=MEMORY)
+            self.assertEqual(first, second)
+            expected = topo.tee(ed_frame(doc, column), 1, regions=[[2, 0], [1], [3]],
+                                construction='kitaev_preskill', memory_bytes=MEMORY)
+            self.assertAlmostEqual(first['states'][0]['gamma_estimate_nats'],
+                                   expected['states'][0]['gamma_estimate_nats'], places=12)
+
     def test_native_chain_inversion_matches_complete_physical_actions(self):
         from tenpy.networks.mps import MPS
         rng = np.random.default_rng(91827)

@@ -1300,15 +1300,50 @@ history and C-result consumers without a second archive format or migration.
 | `compare_sectors` | Combine retained spectra of one Hamiltonian using exact charge dimensions and scoped prefix/exterior evidence; preserve unresolved sectors and distinguish index/count checks from empirical support |
 | `analyze` | Freeze the numerical interpretation with all attempts, measurements and size analyses; close further mutation |
 
+The tool boundary returns navigation from the existing evidence catalogue.
+`describe.resources[].readable_as_text` separates readable records from binary
+state inputs. `collect.record` identifies a solve's original scientific record;
+`collect.measurement` identifies a retained observation. These references remain
+usable after repeat collection or continuation. They are neither another stored
+result nor a quality verdict. Read the record's actual summary reference rather
+than construct a filename from a method name.
+
+JSON selection distinguishes objects, arrays and scalar values. `keys_only`
+applies only to objects; a failed selection identifies its actual parent or value
+type and the valid navigation operation. A failed multi-selection still refuses
+the whole request. There is no guessed field alias, altered scientific request
+or implicit binary-to-text conversion. `progress.next_offset` is a complete-line
+byte cursor for one job/stage, separate from text-read offsets and log byte counts.
+Charge tables similarly use one row per instantiated physical factor, with local
+basis values in that factor's order. A malformed table is refused with the actual
+factor count/index; conservation is checked separately and no filling is chosen.
+
 Measurements declare one source: `experiment_id` for one ED/MPS run,
 `sector_analysis` for a compared ED union, `candidate_experiment_ids` for an ordered
 MPS span, or `mes_bases` for retained MES reuse. Union and MPS-span requests
 do not repeat an anchor create_experiment. MES references supply the original frame,
-candidate order, source count and cycles; the caller selects the basis and
+candidate order, source count and any recorded cycles; the caller selects the basis and
 column order without repeating an experiment, union, candidates or `qs`. Physical
 actions, cycle actions and framing still require their explicit declaration.
 Original records with redundant selectors remain readable as historical
 evidence; the current producer does not create that ambiguity.
+
+One retained MES basis also supplies ordinary products, entanglement and finite
+TEE, in both ED and native MPS. These measurements do not require torus cycles.
+Preserve the original normalized rays and their actual Gram metric; a normalized
+span-projector average uses that metric rather than an equal mixture of
+nonorthogonal columns. Native entropy of coherent columns uses untruncated MPS
+sums, one measured column at a time, with their increased bonds included in the
+measurement estimate. It does not rerun DMRG. Products remain a direct native
+contraction; supported persistent entropy/TEE measurements use the same source
+resolution, evidence dependencies and later comparison identity.
+
+Region members are unordered physical factor sets; canonicalize their chain
+order without changing the outer A/B/C order. Duplicate or invalid members,
+forbidden region overlap and missing exteriors remain invalid. Gate supports
+and operator words have ordered tensor meaning: never sort their indices as a
+region-set correction. Gate indices use increasing physical order and native
+MPS gates require contiguous support, with explicit permutations otherwise.
 
 Plans cannot change local operators or interaction definitions. New microscopic
 proposals return to the proposal side. Further numerical experiments or execution

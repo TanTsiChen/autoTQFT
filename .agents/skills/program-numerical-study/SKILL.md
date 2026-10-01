@@ -24,8 +24,12 @@ current explicit operational ceilings. An explicitly authorized update supersede
 historical resource notes; a larger host observation alone does not. Keep those
 ceilings, estimated requirements, temporary availability and actual costs separate.
 Only registered resources are available; references are data, not file access.
+Select text from returned references or `describe.resources` entries with
+`readable_as_text=true`; binary states are measurement inputs. After `collect`,
+read `record.resource` for a solve or `measurement.resource` for an observation.
 For a large JSON object, `read(keys_only=true, json_path=[...])` pages its complete
 key list with the ordinary text offsets; select keys in a later read for values.
+Read arrays and scalar values without `keys_only`; array path steps are integers.
 New measurements bind their run's complete original spectral view through
 `spectral_evidence_reference`; read that catalogue resource for prefix and
 coverage uncertainty. Historical measurements may embed that view instead.
@@ -673,6 +677,9 @@ Declare exactly one measurement source: `experiment_id` for a single ED/MPS run,
 or `mes_bases` for reuse of saved MES bases. MES references already bind the
 source frame and state count; omit `experiment_id`, `candidate_experiment_ids` and `qs` when
 using them. Coverage remains separate from the selected state's source precision.
+One saved MES basis can supply products, entanglement or TEE in ED and MPS,
+preserving its original normalized rays and finite nonorthogonality. These
+measurements need no boundary-cycle claim; modular interpretation still does.
 
 Read each run's summary, quality, costs and all relevant `prefixes.json` pages.
 Distinguish pair convergence, subspace accuracy, lowest-index/multiplicity
@@ -692,8 +699,9 @@ near-degenerate vector inaccuracy as evidence of a missing eigenvalue.
 Use `measure` on a computed, retained create_experiment. Explicitly choose `qs`, `kind`
 (`local`, `local_regions`, `products`, `entanglement`, `tee`, `mes`, `modular_s`,
 `mapping_class`, `transport` or `chern`), `memory_bytes` and a numerical reason.
-Local probes accept `factor_indices` and `pairs`; entanglement accepts ordered physical
-`regions`. Products require an explicit ordered list of local operator IDs and
+Local probes accept `factor_indices` and `pairs`; entanglement accepts physical
+`regions` as sets, canonicalized in chain order while preserving the outer region
+order (including A/B/C for TEE). Products require an explicit ordered list of local operator IDs and
 physical factor indices. Repeated factors, odd-odd fermion correlators, string
 and loop supports are allowed; the rightmost operand acts first. An optional
 `connected_split` separates the word into A and B for the connected correlation.
@@ -800,7 +808,10 @@ the integer `cycle_action` and `framing`.
 One optional retained `mes_bases` selection reports the action in that MES
 frame, including its finite Gram defect. This works for any supplied physical
 action; it does not require a generator-decomposition hypothesis.
-Gate matrices and physical states use the same graded factor order. Full
+Gate matrices and physical states use the same graded factor order. Explicit
+gate supports use increasing `factor_indices`; native MPS gates also require
+contiguous supports. Reordering gate indices requires changing the matrix's
+tensor coordinates as well; this is different from specifying a region set. Full
 product-space frames support parity-even local
 unitaries and permutations; compressed frames currently support permutations.
 Inspect the MES Gram defect, actual leakage outside its span and raw overlap unitarity

@@ -34,6 +34,58 @@ def bell_dimer_model(*, z_field=0.):
 
 
 class NumericalProgramTest(unittest.TestCase):
+    def test_region_sets_compose_with_estimation_comparison_and_history(self):
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        p = self.call('create_experiment', shape=[3, 1])['experiment_id']
+        self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
+        options = dict(experiment_id=p, qs=[1], reason='Compare the same physical region sets.')
+        session = self.worker.numerical_session
+        for kind, regions in [('entanglement', [[2, 0]]), ('tee', [[2, 0], [1], [3]])]:
+            args = dict(options, kind=kind, regions=regions)
+            if kind == 'tee':
+                args['construction'] = 'kitaev_preskill'
+            preview = self.call('estimate_measurement', **args)
+            first = self.call('measure', **args)
+            second = self.call('measure', **{**args, 'regions': [sorted(r) for r in regions]})
+            a, b = [json.loads(session.resources[r['resource']]) for r in (first, second)]
+            self.assertEqual(first['status'], 'computed')
+            self.assertEqual(first['request'], preview['request'])
+            self.assertEqual(a['result'], b['result'])
+            samples = [{'measurement': r['resource'], 'state_index': 1,
+                        **({'region_index': 0} if kind == 'entanglement' else {})} for r in (first, second)]
+            self.call('compare_measurements', samples=samples, comparison='refinement',
+                quantity='entropy_nats' if kind == 'entanglement' else 'gamma_estimate_nats',
+                correspondence='Identical sets and physical state, with reordered input members.',
+                reason='Set order must not change the physical comparison.')
+        for regions in ([[0, 0]], [[0, 2], [2, 0]], [[6]], [list(range(6))]):
+            with self.assertRaises(WorkerRefused):
+                self.call('measure', **options, kind='entanglement', regions=regions)
+        self.call('analyze', observations='Equivalent regions computed.', limitations='No phase inference.', next_questions='None.')
+        self.worker.checkpoint()
+        history = blind_history(reopen_numerical(self.worker.run_root, session.document), session.document)
+        numerical.prepare_task(self.source, self.root/'history-input', {**POLICY, 'max_runs': 0},
+                               history=history, history_run=self.worker.run_root)
+        later = Worker(self.root/'history-run', 'numerical-study', numerical_task=self.root/'history-input')
+        with patch.object(dense, 'solve', side_effect=AssertionError('Retained measurements must not solve')):
+            answer = later.dispatch('numerical-study.measure', dict(options,
+                experiment_id='history/s0001/'+p, kind='tee', regions=[[2, 0], [1], [3]], construction='kitaev_preskill'))
+        self.assertEqual(answer['status'], 'computed')
+
+    def test_gate_order_is_validated_before_loading_without_reordering_the_matrix(self):
+        from autotqft.realization import observables as obs
+        p = self.call('create_experiment')['experiment_id']
+        self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
+        cnot = np.eye(4, dtype=np.float64)[[0, 1, 3, 2]]
+        args = dict(experiment_id=p, kind='mapping_class', qs=[1],
+            action=[{'factor_indices': [1, 0], 'matrix': obs.matrix_record(cnot)}],
+            mapping_class='identity', cycle_action=[[1, 0], [0, 1]], framing='Coordinate test only.',
+            reason='An ordered tensor is not a region set.')
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state loading')):
+            for verb in ('estimate_measurement', 'measure'):
+                with self.assertRaisesRegex(WorkerRefused, r'action\[0\].factor_indices'):
+                    self.call(verb, **args)
+        self.assertEqual(args['action'][0]['factor_indices'], [1, 0])
+
     def native_control(self, method):
         import subprocess, sys
         # Real and complex PETSc builds cannot share one initialized process.
@@ -515,6 +567,48 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertEqual(parent['member_count'], len(expected['quality']))
         self.assertEqual(json.loads(parent['text']), expected['quality'])
         self.assertEqual(before, self.worker.numerical_session.resources[ref['resource']])
+
+    def test_read_errors_expose_actual_json_structure_without_altering_evidence(self):
+        p = self.call('create_experiment', shape=[1, 1])['experiment_id']
+        computed = self.call('run', experiment_id=p)
+        resource = computed['summary']['resource']
+        raw = self.worker.numerical_session.resources[resource]
+        expected = json.loads(raw)
+        for path, kind in ((['energies'], 'array'), (['energies', 0], 'number')):
+            with self.subTest(path=path), self.assertRaises(WorkerRefused) as refused:
+                self.call('read', resource=resource,
+                          json_paths=[['quality'], path], keys_only=True)
+            self.assertIn('json_path='+json.dumps(path), str(refused.exception))
+            self.assertIn('selects an array' if kind == 'array' else 'selects number', str(refused.exception))
+            value = self.call('read', resource=resource, json_path=path)
+            self.assertEqual(json.loads(value['text']),
+                             expected['energies'] if len(path) == 1 else expected['energies'][0])
+        with self.assertRaises(WorkerRefused) as refused:
+            self.call('read', resource=resource, json_path=['energies', 'energy'])
+        self.assertIn('append an integer index', str(refused.exception))
+        resources = {r['resource']: r for r in self.call('describe')['resources']}
+        self.assertTrue(resources[resource]['readable_as_text'])
+        self.assertFalse(resources[computed['arrays']['resource']]['readable_as_text'])
+        with self.assertRaises(WorkerRefused) as refused:
+            self.call('read', resource=computed['arrays']['resource'])
+        self.assertIn('Binary states are used through measure', str(refused.exception))
+        self.assertEqual(raw, self.worker.numerical_session.resources[resource])
+
+    def test_charge_shape_error_names_instantiated_factors_for_ed_and_mps(self):
+        for method in ('dense', 'dmrg'):
+            options = {'method': method}
+            if method == 'dmrg':
+                options['mps_options'] = {'max_sweeps': 2, 'trunc_params': {'chi_max': 4}}
+            request = dict(shape=[2, 1], sector={'charges': [
+                {'kind': 'sum', 'local_values': [[0, 1]]*5}], 'label': [2]}, **options)
+            with self.subTest(method=method), self.assertRaises(WorkerRefused) as refused:
+                self.call('create_experiment', **request)
+            self.assertIn('5 rows', str(refused.exception))
+            self.assertIn('4 physical factors', str(refused.exception))
+            request['sector']['charges'][0]['local_values'].pop()
+            p = self.call('create_experiment', **request)['experiment_id']
+            self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
+        self.assertEqual(len(self.worker.numerical_session.experiments), 2)
 
     def test_batch_read_preserves_scientific_values_and_refuses_partial_evidence(self):
         planned = self.call('create_experiment', shape=[1, 1], reason='Read several original spectral fields together.')
@@ -2055,7 +2149,7 @@ class NumericalProgramTest(unittest.TestCase):
         session = self.worker.numerical_session
         for result in (original, observed_failure):
             self.assertNotIn(result["arrays"]["resource"], session.resources)
-            self.assertIn(result["arrays"], self.call("describe")["resources"])
+            self.assertIn({**result["arrays"], 'readable_as_text': False}, self.call("describe")["resources"])
             with self.assertRaisesRegex(WorkerRefused, "non-text"):
                 self.call("read", resource=result["arrays"]["resource"])
         with np.load(session.root / original["arrays"]["resource"], allow_pickle=False) as expected, \
@@ -2164,11 +2258,17 @@ class NumericalProgramTest(unittest.TestCase):
         request = dict(experiment_id=experiment['experiment_id'], kind='mapping_class', qs=[2],
             mapping_class='identity', cycle_action=[[1, 0], [0, 1]], framing='Input control only.',
             reason='A rejected circuit is not evidence against its Hamiltonian.')
+        with self.assertRaisesRegex(WorkerRefused, r'action\[0\].factor_indices'):
+            self.call('measure', **request,
+                action=[{'factor_indices': [2, 1], 'matrix': obs.matrix_record(np.eye(4))}])
+        self.assertFalse(session.ledger.get('measurements'))
+        # A syntactically valid request whose operation fails the actual
+        # numerical check still retains that failure and its original reason.
         failed = self.call('measure', **request,
-            action=[{'factor_indices': [2, 1], 'matrix': obs.matrix_record(np.eye(4))}])
+            action=[{'factor_indices': [1, 2], 'matrix': obs.matrix_record(2*np.eye(4))}])
         rejected = json.loads(session.resources[failed['resource']])
         self.assertEqual(rejected['status'], 'unavailable')
-        self.assertIn('distinct increasing physical factor indices', rejected['reason'])
+        self.assertIn('unitary and parity even', rejected['reason'])
         self.assertNotIn('result', rejected)
         corrected = self.call('measure', **request,
             action=[{'factor_indices': [1, 2], 'matrix': obs.matrix_record(np.eye(4))}])

@@ -48,7 +48,12 @@ def tee(result, count, *, regions, construction, memory_bytes=None):
     annulus: gamma=I(A:C|B)/2. Factor sets alone cannot establish those shapes
     or the required separation from the correlation length.
     """
-    states, tolerance = _frame(result, count)
+    if type(count) is not int or not 1 <= count <= result.states.shape[1]:
+        raise ValueError('Select nonempty retained pure columns for TEE.')
+    states = double_array(result.states[:, :count], 'TEE pure columns')
+    tolerance = result.quality['tolerance']
+    # Each subtraction concerns one pure state; different columns need not
+    # be mutually orthogonal. Schmidt checks retain their normalization duty.
     indices = getattr(result, 'physical_indices', None)
     parities = obs.column_parities(result.model, states, tolerance, physical_indices=indices)
     def entropy(region):
@@ -112,7 +117,7 @@ class PurityFunctional:
 
     def __init__(self, result, count, region, *, memory_bytes, observer=None):
         states, tolerance = _frame(result, count)
-        obs.selected_regions(result.model, [region])
+        region = obs.selected_regions(result.model, [region])[0]['factor_indices']
         indices = getattr(result, 'physical_indices', None)
         parities = obs.column_parities(result.model, states, tolerance, physical_indices=indices)
         if any(p['status'] == 'mixed' for p in parities) or len({p.get('value') for p in parities}) != 1:

@@ -13,6 +13,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 
 from autotqft.realization.category_input import read_category_input
 from autotqft.lattice.expressions import load
@@ -251,7 +252,8 @@ def freeze_task(output, *, role, files):
 
 def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
                          interpretation_profile=None, resources=(), literature_access=None,
-                         allow_uninterpreted=False):
+                         allow_uninterpreted=False, interpretation_witness=None,
+                         interpretation_seconds=None):
     """Freeze verified category data and selected research resources in a fresh root.
 
     Each resource is (flat name, kind, path or bytes); PDF and opaque .bin
@@ -261,6 +263,10 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     """
     if interpretation is not None and interpretation_profile is not None:
         raise ValueError("Select a supplied interpretation or an implemented profile, not both.")
+    from autotqft.realization.tqft_interpretation import MATRIX_PROFILE
+    if ((interpretation_witness is not None or interpretation_seconds is not None) and
+            interpretation_profile != MATRIX_PROFILE):
+        raise ValueError("Witness and native seconds accompany the supplied matrix interpretation profile.")
     category, retained_bytes = read_category_input(category_root)
     files = {"category.json": ("category", json_text(category).encode("utf-8")),
              "brief.md": ("brief", Path(brief).read_bytes())}
@@ -296,9 +302,23 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     if interpretation_profile is not None:
         from autotqft.realization.tqft_interpretation import (
             InterpretationUnavailable, interpret_category_input)
-        interpreted = interpret_category_input(category, profile=interpretation_profile)
+        options = {}
+        if interpretation_profile == MATRIX_PROFILE:
+            from autotqft.evidence.exact_json import loads_exact_json
+            raw = None
+            if interpretation_witness is not None:
+                raw = (interpretation_witness if isinstance(interpretation_witness, bytes) else
+                       Path(interpretation_witness).read_bytes())
+            options = {"witness": loads_exact_json(raw.decode("utf-8")) if raw is not None else None,
+                       "seconds": interpretation_seconds,
+                       "progress": lambda event: print(json_text(event), file=sys.stderr, flush=True)}
+        interpreted = interpret_category_input(category, profile=interpretation_profile, **options)
         if interpreted["status"] != "interpreted" and not allow_uninterpreted:
             raise InterpretationUnavailable(interpreted)
+        if interpretation_profile == MATRIX_PROFILE and raw is not None and 'supplied_witness' not in interpreted:
+            # Nonresults must retain the supplied research input too; positive
+            # results already contain it in the producer's existing artifact.
+            selected.append(("interpretation-witness.json", "reference", raw))
         selected.append(("interpretation.json", "physical_interpretation",
                          json_text(interpreted).encode("utf-8")))
     if interpretation is not None:
@@ -327,6 +347,8 @@ def main(argv=None):
     parser.add_argument("--brief", required=True)
     parser.add_argument("--interpretation")
     parser.add_argument("--interpretation-profile")
+    parser.add_argument("--interpretation-witness", help="Exact JSON metric/twists bound to the selected matrix presentation.")
+    parser.add_argument("--interpretation-seconds", type=float, help="Explicit native interpretation wall time; not a scientific rejection threshold.")
     parser.add_argument("--allow-uninterpreted", action="store_true", help="Keep an unsupported profile as explicit nonprediction data and allow construction research.")
     parser.add_argument("--literature-access", choices=("enabled", "disabled"))
     parser.add_argument("--output", required=True)
@@ -342,6 +364,8 @@ def main(argv=None):
         manifest = prepare_lattice_task(args.output, category_root=args.category_root,
                                        brief=args.brief, interpretation=args.interpretation,
                                        interpretation_profile=args.interpretation_profile,
+                                       interpretation_witness=args.interpretation_witness,
+                                       interpretation_seconds=args.interpretation_seconds,
                                        allow_uninterpreted=args.allow_uninterpreted,
                                        resources=resources, literature_access=args.literature_access)
     except (OSError, ValueError) as exc:

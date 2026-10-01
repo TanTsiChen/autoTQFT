@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -531,6 +532,39 @@ class SelfDualInterpretationTest(unittest.TestCase):
 
 
 class MatrixInterpretationTest(unittest.TestCase):
+    def test_task_owns_exact_witness_intake_and_preserves_unavailable_research(self):
+        from autotqft.realization import lattice_task, tqft_interpretation as owner
+        category, witness = self.inputs()
+        category['construction_context']['recorded_construction'] = {'references': {}}
+        witness['gram']['0|0|0'] = [[{'rat': [2**80 + 1, 1]}]]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary); (root/'category').mkdir()
+            brief = root/'brief.md'; brief.write_text('Research the complete category without inferring extra structure.')
+            path = root/'witness.json'; raw = json.dumps(witness).encode(); path.write_bytes(raw)
+            for status in ('inapplicable', 'unsupported', 'unresolved'):
+                answer = {'profile': MATRIX_PROFILE, 'status': status, 'derived_data': None}
+                with patch.object(lattice_task, 'read_category_input', return_value=(category, {})), \
+                        patch.object(owner, 'interpret_category_input', return_value=answer) as produce:
+                    task = root/status
+                    lattice_task.prepare_lattice_task(task, category_root=root/'category', brief=brief,
+                        interpretation_profile=MATRIX_PROFILE, interpretation_witness=path,
+                        interpretation_seconds=7, allow_uninterpreted=True)
+                    produce.assert_called_once()
+                    self.assertEqual(produce.call_args.args, (category,))
+                    self.assertEqual(produce.call_args.kwargs['witness'], witness)
+                    self.assertEqual(produce.call_args.kwargs['seconds'], 7)
+                    _, inputs, _ = lattice_task.read_task(task)
+                    self.assertEqual(json.loads(inputs['category.json']), category)
+                    self.assertEqual(json.loads(inputs['interpretation.json']), answer)
+                    self.assertEqual(inputs['interpretation-witness.json'], raw)
+            with patch.object(lattice_task, 'read_category_input') as read:
+                for kwargs in ({'interpretation_witness': raw}, {'interpretation_seconds': 2},
+                        {'interpretation': raw, 'interpretation_profile': MATRIX_PROFILE},
+                        {'interpretation_profile': POINTED_PROFILE, 'interpretation_witness': raw}):
+                    with self.assertRaises(ValueError):
+                        lattice_task.prepare_lattice_task(root/'invalid', category_root=root/'category', brief=brief, **kwargs)
+                read.assert_not_called()
+
     def inputs(self, spec=None):
         spec = deepcopy(spec if spec is not None else cyclic_four_presentation())
         if spec['indexing'] == 'scalar@v1':

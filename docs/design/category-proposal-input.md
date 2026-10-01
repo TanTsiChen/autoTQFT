@@ -590,10 +590,28 @@ degenerate braiding and operational failures have distinct scoped nonresults;
 a failed metric is not proof of nonunitarizability. All leave the original
 complete category available.
 
-This is the theory-owned producer. Actual task/Worker/comparison receiving and
-role exposure remain the full-chain owner's separate work; do not promote
-shape acceptance of a supplied file into mathematical qualification. See the
-[qualification and receiving packet](../reports/theory-p1r-owner-handoff-2026-09-30.md).
+The theory-owned producer is called by the existing task writer. Select
+`interpretation_profile=MATRIX_PROFILE`, an `interpretation_witness` JSON file
+or bytes, and positive finite `interpretation_seconds`. The category-run task,
+research loop and operator preparation forward these same inputs to that one
+owner. Selecting the profile alone does not infer extra structure. Supplied
+interpretation output remains an alternative to invoking a profile; witness
+and native-operation time accompany only this matrix profile.
+
+The task exposes native progress and retains the bound interpretation. Positive
+output already contains the supplied witness; a nonresult keeps that input as
+an ordinary reference so construction research can inspect it. With
+`allow_uninterpreted=True`, failed or unavailable physical interpretation does
+not discard the proved category. An invalid invocation or unreadable witness
+file remains an input error. Prepared-task reuse reads the recorded result
+without rerunning the native interpretation. Blind numerical tasks receive
+neither category data nor the witness; target comparison uses the separate
+interpretation after numerical evidence is frozen.
+
+See the [producer packet](../reports/theory-p1r-owner-handoff-2026-09-30.md) and
+[full-chain qualification](../reports/fullchain-matrix-interpretation-2026-10-01.md).
+Accepting the shape of an independently supplied output is still not
+mathematical qualification of that output.
 
 Complete finite-abelian near-group N/F uses the same retained closed-object
 proof and category exporter as other complete inputs. The proof already binds

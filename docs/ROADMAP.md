@@ -538,11 +538,13 @@ research inputs; preserve the positive-cup default and historical comparisons.
 The [general pointed profile](reports/pointed-interpretation-handoff-2026-09-22.md)
 handles non-self-dual pointed inputs; its numerical and full-chain receiving
 are complete and its scoped implementation is published in PR #63.
-Weighted metrics, nonpointed non-self-duals
-and broader physical profiles remain separate needs when an actual input
-requires them. Their absence neither invalidates the category nor blocks
+The supplied [matrix metric/ribbon profile](design/category-proposal-input.md#supplied-matrix-unitaryribbon-interpretation)
+and its [automatic-input receiving](reports/fullchain-matrix-interpretation-2026-10-01.md)
+cover qualified original-basis witnesses, including weighted metrics and
+non-self-duals. Witness discovery and broader physical profiles remain separate
+research needs. Their absence neither invalidates the category nor blocks
 construction research. Reuse the existing interpretation and research-input
-boundaries.
+boundaries; independently review the consumer increment before publication.
 The separately received [fixed S3 fusion-basis normalization](reports/s3-normalized-fusion-receiving-2026-09-16.md)
 makes fresh public output usable by the existing positive-cup interpretation.
 Its receiving is closed; historical S3 research retains its original inputs.

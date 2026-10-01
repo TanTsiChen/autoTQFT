@@ -1948,13 +1948,11 @@ For a supplied/generated matrix candidate with a complete retained positive
 proof but unresolved identity, select its ordinal from
 `complete_category_input_ordinals`. The existing `positive_validation_ordinals`
 still lists identity terminals only. Add `--allow-uninterpreted` for construction
-research when the selected physical profile returns an explicit nonprediction;
-the present automatic profiles require scalar N/F/R (or the lossless
-all-indices-one matrix view). This does not declare the
-matrix category modular, identify its center, qualify the generating method or
+research when the selected physical profile returns an explicit nonprediction.
+This does not declare the matrix category modular, identify its center, qualify the generating method or
 count a new distinct category. Failed or incomplete proofs remain unusable.
 
-The separate theory producer now offers
+The theory producer offers
 `interpret_retained_category(root, profile=MATRIX_PROFILE, witness=witness,
 seconds=native_wall_seconds)` from `autotqft.realization.tqft_interpretation`.
 Supply the original-presentation-bound exact Gram/twist witness and an explicit
@@ -1962,9 +1960,33 @@ positive native-operation budget; [the matrix input contract](design/category-pr
 defines their shape and scope. An optional `progress` callback receives live
 native phases/counts; its failure cannot change the verdict. Runtime failure
 retains a bounded stderr diagnostic tail, not a category refutation. This API
-does not reverify parent coherence or write the original archive. Its witness
-input and actual task/Worker/comparison receiving remain separate from these
-automatic CLI profile choices; naming the new profile alone is insufficient.
+does not reverify parent coherence or write the original archive.
+
+To call this producer during ordinary task preparation, supply a JSON witness
+file through the existing entry. Set `AUTOTQFT_INTERPRETATION_WITNESS` to that
+file and `AUTOTQFT_INTERPRETATION_SECONDS` to the selected positive finite native
+wall time:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.category_handoff prepare \
+  "$AUTOTQFT_CATEGORY_RUN" --validation "$AUTOTQFT_VALIDATION_ORDINAL" \
+  --profile matrix-supplied-unitary-ribbon@v1 \
+  --interpretation-witness "$AUTOTQFT_INTERPRETATION_WITNESS" \
+  --interpretation-seconds "$AUTOTQFT_INTERPRETATION_SECONDS" \
+  --allow-uninterpreted --brief "$AUTOTQFT_RESEARCH_BRIEF" \
+  --output "$AUTOTQFT_WORK/matrix-lattice-task-01"
+```
+
+The direct `lattice_task` and brief-driven `research_loop` commands use
+`--interpretation-profile` for the profile and the same two new flags. The
+operator's `lattice_task` transition accepts `interpretation_profile`,
+`interpretation_witness` and `interpretation_seconds`; file inputs must be
+inside its configured roots. Explicit `--interpretation` output remains a
+separate alternative. Naming the matrix profile alone does not supply its
+witness. Nonpredictions and their supplied witnesses remain inspectable in
+the prepared research task; a prepared-task continuation does not recompute
+them. Native progress is written to stderr. These inputs are never added to
+the blind numerical task. See the [receiving scope](reports/fullchain-matrix-interpretation-2026-10-01.md).
 
 ### Local Codex login for model tests
 

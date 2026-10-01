@@ -34,6 +34,14 @@ agents or merge their context and checking boundaries. Development builds and
 qualifies those capabilities; it does not substitute its own research answers
 for the isolated scientific roles.
 
+For the agreed F-R2 TQFT interpretation unit, theory implements and qualifies
+the original-parent/supplied-witness mathematical connection, native process
+deadline/progress and public derived output. Full-chain integrates that output
+at task/Worker/comparison and controls role exposure; numerical methods
+co-reviews consequential observable meaning. This does not transfer DSH repair
+or numerical execution to theory. The [bounded owner packet](reports/theory-p1r-owner-handoff-2026-09-30.md)
+separates sender qualification, consumer acceptance and publication.
+
 All development sessions follow the shared
 [task-selection rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
 within their owned priorities. Review useful outcomes and alternatives, not

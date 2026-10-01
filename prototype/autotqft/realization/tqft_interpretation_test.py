@@ -4,14 +4,18 @@ from copy import deepcopy
 from fractions import Fraction
 import json
 import math
+import os
 from pathlib import Path
+import subprocess
+import sys
+import time
 import unittest
 from unittest.mock import patch
 
 from autotqft.realization.tqft_interpretation import (
-    FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE, POINTED_PROFILE,
+    FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE, POINTED_PROFILE, MATRIX_PROFILE,
     derive_pointed, derive_self_dual,
-    pointed_v4_genus_dimension)
+    interpret_category_input, pointed_v4_genus_dimension)
 from autotqft.search import pointed_quadratic
 from autotqft.search.pointed_quadratic import BICHARACTER as pointed_bicharacter
 
@@ -526,6 +530,129 @@ class SelfDualInterpretationTest(unittest.TestCase):
         spec['F'].pop(next(iter(spec['F'])))
         with self.assertRaises(ValueError):
             derive_self_dual(spec)
+
+
+class MatrixInterpretationTest(unittest.TestCase):
+    def inputs(self, spec=None):
+        spec = deepcopy(spec if spec is not None else cyclic_four_presentation())
+        if spec['indexing'] == 'scalar@v1':
+            spec['indexing'] = 'multiplicity@v2'
+            for table, suffix in (('F', '|1|1|1|1'), ('R', '|1|1')):
+                spec[table] = {key+suffix: value for key,value in spec[table].items()}
+        category = {'complete_presentation': spec,
+            'presentation_summary': {'completeness': 'complete_N_F_R'},
+            'retained_result_reference': 'test-original-proof-reference',
+            'construction_context': {'subject': 'test-original-spec-reference'}}
+        witness = {'complete_presentation_reference': category['construction_context']['subject'],
+            'gram': {'|'.join((a,b,c)): [[{'rat': [int(i==j),1]} for j in range(m)]
+                                      for i in range(m)] for a,b,c,m in spec['N'] if m},
+            'twists': {a: ({'rat': [1,1]} if a==spec['unit'] else
+                          spec['R'].get(f'{a}|{a}|{next(c for x,b,c,m in spec["N"] if (x,b)==(a,a) and m)}|1|1', {'rat':[1,1]}))
+                       for a in spec['labels']}}
+        return category, witness
+
+    def test_binding_budget_and_scoped_native_failures(self):
+        from autotqft.backends import julia_process as backend
+        category, witness = self.inputs()
+        before = deepcopy((category,witness))
+        def run(witness=witness, **kwargs):
+            return interpret_category_input(category, profile=MATRIX_PROFILE, witness=witness,
+                                            seconds=kwargs.pop('seconds',5), **kwargs)
+        with patch.object(backend, 'configured_julia_command', return_value=['native-test']), \
+                patch.object(backend, 'capture_process') as call:
+            for changed in (None, {**witness,'complete_presentation_reference':'different-gauge'}):
+                self.assertEqual(run(changed)['status'],'inapplicable')
+            call.assert_not_called()
+            for seconds in (None, True, -1, 0, math.inf, math.nan):
+                with self.assertRaises(ValueError): run(seconds=seconds)
+            for outcome, status in (('INPUT_INVALID','inapplicable'), ('INPUT_INCOMPLETE','inapplicable'),
+                    ('DISPROVED','inapplicable'), ('DEGENERATE','inapplicable'),
+                    ('UNSUPPORTED','unsupported'), ('UNRESOLVED','unresolved')):
+                call.return_value = subprocess.CompletedProcess([], 0, json.dumps({
+                    'outcome':outcome,'reason':'selected-witness-control','data':{}}).encode(), b'')
+                result=run()
+                self.assertEqual(result['status'],status)
+                self.assertEqual(result['diagnostics']['native_outcome'],outcome)
+                self.assertIsNone(result['derived_data'])
+                self.assertEqual(result['complete_presentation_reference'], witness['complete_presentation_reference'])
+            for code, raw in ((1,b''),(0,b'incomplete json'),(0,b'{"outcome":"unexpected"}')):
+                call.return_value=subprocess.CompletedProcess([],code,raw,b'native dependency unavailable')
+                result=run()
+                self.assertEqual(result['status'],'unresolved')
+                if code:
+                    self.assertEqual(result['diagnostics']['stderr_tail'],'native dependency unavailable')
+            for error in (OSError('native unavailable'), TimeoutError('stalled'),
+                          backend.ExactBackendProcessConfigurationError('missing runtime')):
+                call.side_effect=error
+                self.assertEqual(run()['status'],'unresolved')
+        self.assertEqual((category,witness),before)
+        from autotqft.realization import tqft_interpretation as owner
+        self.assertNotIn(MATRIX_PROFILE,owner.PROFILES)  # No unusable automatic CLI choice.
+        category['presentation_summary']['completeness']='complete_N_F'
+        with patch.object(backend,'capture_process') as call:
+            self.assertEqual(run()['status'],'unsupported')
+            call.assert_not_called()
+        category['presentation_summary']['completeness']='complete_N_F_R'
+        with patch.object(owner,'export_category_input',return_value=category) as read, \
+                patch.object(owner,'_derive_matrix',return_value={'status':'unresolved'}) as derive:
+            result=owner.interpret_retained_category('original-root',profile=MATRIX_PROFILE,witness=witness,seconds=5)
+            read.assert_called_once_with('original-root')
+            derive.assert_called_once_with(category,witness,5,None)
+            self.assertEqual(result['complete_presentation_reference'],witness['complete_presentation_reference'])
+
+    def test_real_native_deadline_and_staging_cleanup(self):
+        from autotqft.backends import julia_process as backend
+        category, witness = self.inputs()
+        paths=[]; deadlines=[]
+        def command(environment, driver, spec, witness, *, repo, deadline):
+            paths.extend([spec,witness]); deadlines.append(deadline)
+            self.assertEqual(json.loads(spec.read_text()),category['complete_presentation'])
+            return [sys.executable,'-c','import time; time.sleep(5)']
+        began=time.monotonic()
+        with patch.object(backend,'configured_julia_command',side_effect=command):
+            result=interpret_category_input(category,profile=MATRIX_PROFILE,witness=witness,seconds=0.15)
+        self.assertEqual(result['status'],'unresolved', result)
+        self.assertIn('wall budget',result['reason'])
+        self.assertLess(time.monotonic()-began,2)
+        self.assertLessEqual(deadlines[0],began+0.2)
+        self.assertTrue(all(not p.exists() for p in paths))
+
+    @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT'), 'native runtime not configured')
+    def test_native_nonselfdual_and_genuine_multiplicity(self):
+        scalar=cyclic_four_presentation()
+        expected=derive_pointed(scalar,profile=POINTED_PROFILE)['derived_data']
+        category,witness=self.inputs(scalar)
+        # Explicit zeros must not change any support or scientific conclusion.
+        category['complete_presentation']['N'].append(['0','0','1',0])
+        events=[]
+        result=interpret_category_input(category,profile=MATRIX_PROFILE,witness=witness,seconds=90,progress=events.append)
+        self.assertEqual(result['status'],'interpreted',result)
+        for key in ('normalized_S','twists','duals','quantum_dimensions','total_quantum_dimension',
+                    'topological_T','multiplicative_central_charge','chiral_central_charge_mod_8'):
+            self.assertEqual(result['derived_data'][key],expected[key],key)
+        self.assertEqual(result['supplied_witness'],witness)
+        from autotqft.realization.tqft_interpretation import check_supplied_interpretation
+        self.assertEqual(check_supplied_interpretation(json.dumps(result).encode(),category),result)
+        self.assertEqual(sum(e.get('phase')=='UNITARY_METRIC_POSITIVITY' and e.get('state')=='STARTED' for e in events),1)
+        self.assertTrue(any(e.get('phase')=='UNITARY_MODULAR_VERLINDE' and e.get('completed')==64 for e in events))
+        # These are prequalified mathematical inputs, not fabricated retained proofs.
+        spec=json.loads((Path(__file__).resolve().parents[2]/'fixtures/mult_control_a4.spec.json').read_text())
+        category,witness=self.inputs(spec)
+        dims={'1':1,'1p':1,'1pp':1,'3':3}
+        for key,rows in witness['gram'].items():
+            a,b,c=key.split('|')
+            scale=1 if spec['unit'] in (a,b) else dims[c]
+            for i,row in enumerate(rows): row[i]={'rat':[scale,1]}
+        witness['twists']=dict.fromkeys(spec['labels'],{'rat':[1,1]})
+        result=interpret_category_input(category,profile=MATRIX_PROFILE,witness=witness,seconds=90)
+        self.assertEqual(result['status'],'inapplicable',result)
+        self.assertEqual(result['diagnostics']['native_outcome'],'DEGENERATE')
+        self.assertEqual(result['diagnostics']['witness_result']['transparent_simple_objects'],spec['labels'])
+        del witness['twists'][spec['labels'][-1]]
+        missing=interpret_category_input(category,profile=MATRIX_PROFILE,witness=witness,seconds=90)
+        self.assertEqual(missing['status'],'inapplicable',missing)
+        self.assertEqual(missing['diagnostics']['native_outcome'],'INPUT_INVALID')
+        self.assertIsNone(missing['derived_data'])
 
 
 class TQFTInterpretationTest(unittest.TestCase):

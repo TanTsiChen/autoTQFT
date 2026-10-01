@@ -547,6 +547,54 @@ records the theory co-review, counterexample and public consumers. The
 positive-cup default and historical outputs remain unchanged. Neither profile
 selects a numerical study or turns a conditional prediction into a measurement.
 
+### Supplied matrix unitary/ribbon interpretation
+
+The opt-in `matrix-supplied-unitary-ribbon@v1` producer accepts complete
+`multiplicity@v2` N/F/R, including genuine multiplicities and non-self-duals.
+`interpret_retained_category` first uses the ordinary public evidence reader;
+`interpret_category_input` accepts that already checked call-local view.
+An arbitrary dictionary does not acquire category-verification authority.
+Supply `witness` with exactly `complete_presentation_reference`, `gram` and
+`twists`. The reference must equal the selected original presentation, not
+another gauge with the same ring. `gram` maps each positive `a|b|c` channel,
+including units, to its complete square Hermitian matrix; `twists` maps every
+simple label to its exact scalar. Values use `spec@v3` exact encoding. The
+producer checks these values rather than trusting an earlier witness report.
+
+The caller supplies a positive finite `seconds` budget for the additional
+native operation, including command resolution. One shared process owner
+drains results and live progress together and terminates the process group on
+expiry. Original proof reading is separate from this native-operation budget.
+No generic metric/twist solver, second proof store, current-source hash lock or
+parent coherence rerun is involved.
+
+The composite native call checks complete matrix balancing, dual-compatible
+twists, induced pivotal lineage/positive dimensions and every metric/F/R
+isometry once. Only then can channel scalars determine transparency: the
+complete matrix balancing predicate has already proved that each monodromy
+block is that scalar times the identity. A trace alone is insufficient.
+With a trivial transparent sector, the producer derives dual-first
+`S[a,b]=sum_c N[dual(a),b;c] d[c] theta[c]/(theta[a]theta[b]D)` and
+`T=diag(theta)`. Exact S symmetry/unitarity, `S^2=C`, `(ST)^3=xi*C`, positive
+vacuum row, Gauss anomaly and all fusion-character equations must pass.
+Fusion-character equations plus S unitarity establish every Verlinde
+coefficient without a second quartic contraction. The character relation is
+checked, not assumed from a family label.
+
+The output shares the scalar profiles' prediction fields: complete S/twists,
+positive dimensions, charge modulo eight, conditional closed-surface dimensions
+and TEE. It retains the supplied witness and original proof/subject references.
+It does not predict a finite lattice, select numerical parameters, give an
+absolute central charge or certify realization. Missing/invalid witnesses,
+degenerate braiding and operational failures have distinct scoped nonresults;
+a failed metric is not proof of nonunitarizability. All leave the original
+complete category available.
+
+This is the theory-owned producer. Actual task/Worker/comparison receiving and
+role exposure remain the full-chain owner's separate work; do not promote
+shape acceptance of a supplied file into mathematical qualification. See the
+[qualification and receiving packet](../reports/theory-p1r-owner-handoff-2026-09-30.md).
+
 Complete finite-abelian near-group N/F uses the same retained closed-object
 proof and category exporter as other complete inputs. The proof already binds
 the original exact source, complete N/F, conventions and verification evidence;
@@ -628,8 +676,10 @@ eigensolver. The same `lattice_task` API also accepts an explicit
 file and automatic profile cannot be selected together. See the
 [operating commands](../INSTALL_AND_OPERATE.md#category-program-handoff).
 
-The current built-in physical profiles require scalar N/F/R. For matrix or
-fusion-only input they report `unsupported`, not a realization obstruction.
+The existing automatic profiles require scalar N/F/R (including the lossless
+all-indices-one matrix view). The separate matrix producer above additionally
+requires a supplied bound witness; this is not automatic witness discovery.
+Fusion-only input cannot acquire braided/modular predictions through it.
 Explicit `allow_uninterpreted=True` permits construction research with that
 nonprediction retained; separately supplied interpretations must bind the same
 complete subject and state their own scientific scope. Matrix `category_data`

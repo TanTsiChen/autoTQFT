@@ -411,9 +411,15 @@ The same public exporter accepts full N/F or N/F/R primary proof roots.
 original construction members through the public reader. It creates no
 second category store. A complete category with unknown identity is usable
 construction input, not a proved new category or qualified physical target.
-`tqft_interpretation` owns the separately qualified pointed/scalar physical
-profiles; its algorithms, numerical consumers and broader extensions remain
-with full-chain/numerical owners.
+`tqft_interpretation` owns separately qualified physical profiles. Theory now
+owns the F-R2 matrix mathematical producer in that same module: a supplied
+presentation-bound metric/twist, one native composite check and scoped modular
+output. It reuses `Verify` and the deadline-aware `julia_process` owner;
+pointed/scalar and matrix routes share assembly of already checked data, not
+their different qualification premises. No new category proof or store is
+created. Full-chain owns task/Worker/comparison integration and role exposure;
+numerical methods co-reviews affected observable meaning. See the
+[producer/consumer handoff](reports/theory-p1r-owner-handoff-2026-09-30.md).
 
 ### Bounded completion, coverage and independent evidence
 

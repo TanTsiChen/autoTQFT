@@ -13,6 +13,7 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path, PurePosixPath
+import selectors
 import signal
 import subprocess
 import sys
@@ -140,14 +141,55 @@ def remaining_seconds(deadline: float | None) -> float | None:
 
 
 def capture_process(command, *, repo, environment, deadline=None, text=False,
-                    stderr=subprocess.PIPE):
-    """Capture a process, stopping its group on timeout; stderr may stay live."""
+                    stderr=subprocess.PIPE, observe_stderr_line=None):
+    """Capture one process under one deadline, optionally observing stderr live.
+
+    Observation receives original byte lines and is verdict-inert. Both pipes
+    are drained together; a silent child and a child writing large output obey
+    the same deadline. The returned stdout/stderr remain complete.
+    """
+    if observe_stderr_line is not None and (not callable(observe_stderr_line) or stderr != subprocess.PIPE):
+        raise ValueError("live observation needs a callable and captured stderr")
     remaining_seconds(deadline)
     with subprocess.Popen(command, cwd=repo, env=environment, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=stderr, text=text,
                           start_new_session=(os.name == "posix")) as child:
         try:
-            stdout, stderr = child.communicate(timeout=remaining_seconds(deadline))
+            if observe_stderr_line is None:
+                stdout, stderr = child.communicate(timeout=remaining_seconds(deadline))
+            else:
+                chunks = {child.stdout: [], child.stderr: []}
+                pending = b""
+
+                def observe(line):
+                    try:
+                        observe_stderr_line(line)
+                    except Exception:
+                        pass
+
+                with selectors.DefaultSelector() as selected:
+                    for stream in chunks:
+                        selected.register(stream, selectors.EVENT_READ)
+                    while selected.get_map():
+                        for key, _ in selected.select(remaining_seconds(deadline)):
+                            stream = key.fileobj
+                            raw = os.read(stream.fileno(), 65536)
+                            if not raw:
+                                selected.unregister(stream)
+                                continue
+                            chunks[stream].append(raw)
+                            if stream is child.stderr:
+                                lines = (pending + raw).split(b"\n")
+                                pending = lines.pop()
+                                for line in lines:
+                                    observe(line + b"\n")
+                    if pending:
+                        observe(pending)
+                child.wait(timeout=remaining_seconds(deadline))
+                stdout, stderr = (b"".join(chunks[stream]) for stream in (child.stdout, child.stderr))
+                if text:
+                    stdout = stdout.decode(child.stdout.encoding, child.stdout.errors).replace('\r\n', '\n').replace('\r', '\n')
+                    stderr = stderr.decode(child.stderr.encoding, child.stderr.errors).replace('\r\n', '\n').replace('\r', '\n')
         except BaseException:
             # The sysimage resolver can itself start Julia. Killing only its
             # shell would leave that probe running after the caller's deadline.

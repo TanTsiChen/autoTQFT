@@ -1865,23 +1865,28 @@ sources, the chart-4 F assembled (216,282 coordinates) but not yet validated.
 Session 104 (line 1) passed the full pentagon audit of the chart-4 F of (Z2 x
 Z10) + 20 and emitted it; the owner verifier's home-field construction over 56
 minimal polynomials up to degree 64 is the bottleneck and was still running.
-Next in line 1 (session 105, in parallel): the Klein-four algebra with a mixed
-half-braiding on the assembled F and its module category Z5 + 10 as a small
-validated candidate, independent of the parent's verification, then the parent's
-field-minimizing gauge and re-emission; predictions frozen before launch. Line 2
-(session 74) delivered the decoupled twisted stack at n = 9 (a rank-6
-twisted-Haagerup string-net times a twisted Z3 gauge layer, no register), a
-scoped non-weak-integrality no-go for free-mode models, and honest
-coordinate-change verdicts at n = 4 and n = 8; session 76 (line 2) delivered the
-exceptional layer exactly (the twisted-Haagerup core's rank-12 modular data,
-provably different from the untwisted double; full commuting-projector
-certificates of the six-label-plus-qutrit stack; the Morita wall's local data).
-Session 78 (line 2) certified the ribbon operators of the six-label-plus-qutrit
-model, nine of 108 wall characters, and the untwisted twin (Haagerup string-net
-times Z3 toric code, exceptional layers provably distinct). Session 79 (line 2)
-built the exact models of the three register-essential phases (Z(Z2 + 2), Z(Z3 +
-3), the SU(3)_6/Z3 double: floors 2, 3, 2, every certificate exact, the register
-an irreducible junction) and stated the reduction criterion with its proved and
+Line 1 is paused after session 105 at the user's instruction (2026-10-01):
+session 105 closed the Klein-four route to Z5 + 10 from the chart-4 parent (no
+central twisted K4 algebra; the gate chi(k,k) = 1 on K fails) and showed the
+parent's degree-64 field floor is intrinsic; session 104's owner verification of
+that parent was left running (merge 66 of 466) and its verdict is to be recorded
+when it returns. The sharpest recorded next test, if the user resumes line 1, is
+the order-24 source screen for (Z2)^2 x Z6 + 24 toward its Klein-four child Z6 +
+12 (rank 7, 25,814 F), with the Klein-four gate checked on the source before any
+428,978-coordinate assembly; predictions frozen before launch. Line 2 (session
+74) delivered the decoupled twisted stack at n = 9 (a rank-6 twisted-Haagerup
+string-net times a twisted Z3 gauge layer, no register), a scoped
+non-weak-integrality no-go for free-mode models, and honest coordinate-change
+verdicts at n = 4 and n = 8; session 76 (line 2) delivered the exceptional layer
+exactly (the twisted-Haagerup core's rank-12 modular data, provably different
+from the untwisted double; full commuting-projector certificates of the
+six-label-plus-qutrit stack; the Morita wall's local data). Session 78 (line 2)
+certified the ribbon operators of the six-label-plus-qutrit model, nine of 108
+wall characters, and the untwisted twin (Haagerup string-net times Z3 toric
+code, exceptional layers provably distinct). Session 79 (line 2) built the exact
+models of the three register-essential phases (Z(Z2 + 2), Z(Z3 + 3), the
+SU(3)_6/Z3 double: floors 2, 3, 2, every certificate exact, the register an
+irreducible junction) and stated the reduction criterion with its proved and
 conjectured directions. Session 80 (line 2) found the n = 16 partner to be a
 split Z2 x Z2 crossed product of a PROVED rank-8 generalized-Haagerup core (d =
 2 + sqrt 5) whose centre has rank 40, refuting the decoupled-stack prediction:

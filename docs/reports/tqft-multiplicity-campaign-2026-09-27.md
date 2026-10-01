@@ -5394,6 +5394,90 @@ child Z5 + 10 (12,897 coordinates) can be validated on its own presentation
 whatever the parent's verification state. Session 105 is launched in
 parallel on both; the verifier is left running.
 
+## Session 105 (2026-10-01): no central Klein-four algebra on the chart-4 parent, and the degree-64 field floor is intrinsic
+
+Run `tqft-mult-105-20261001-123252`, launched in parallel with session 104's
+owner verification, 12:32 to 13:08. Twelve executions, eight methods, two
+conclusions (one method withdrawn, one unresolved), no candidate and no
+validate call; four proposer-side request-format errors (a feedback call
+without an explicit selected partition and three read-method calls on
+unavailable inputs), no checkpoint-guard timeout; longest execution 60 s,
+peak sampled RSS 368 MB. All three frozen predictions were refuted or left
+unreached.
+
+- **P1 refuted: the Klein-four route to Z5 + 10 is closed on this parent.**
+  The twisted group algebra of K = {(0,0), (0,5), (1,0), (1,5)} in Z2 x Z10
+  with cocycle mu((a,5b),(c,5e)) = (-1)^(bc) (a nonzero class in H^2(K,U(1)))
+  exists on the chart-4 F: 64 cocycle checks and 816 algebra, unit and
+  separability identities pass with section m^dagger/4, and it is connected.
+  Its mixed half-braiding does not: the 96 scalar unknowns (80 group scalars
+  and the 16 entries of the rho-crossing matrix) reduce by character
+  separation and an exhaustive screen of the 24 permutations to one admissible
+  permutation (0, 15, 10, 5) and four unknowns, whose 120 equations have
+  coefficient rank 4 and augmented rank 5. An independent entrywise replay
+  (640 mixed group-rho equations, 2,400 inverse-block entries) isolates the
+  incompatible pair q_5 q_15 = 1 and 0 = -i q_5 q_15. The support lemma
+  behind it is the campaign's new gate: commutativity of the algebra forces
+  chi(k,k) = 1 for every k in K, and the self-pairings of 5 and 15 fail on
+  this chart irrespective of any group cocycle, so the restricted bicharacter
+  must be alternating (hyperbolic) for a central Klein-four algebra to exist.
+  Six ordinary right modules do exist (the five K-cosets and the Pauli module
+  on 2 rho with R_(a,5b) = Z^b X^a, cross-Homs zero), but without centrality
+  they form no fusion child: the 12,897-coordinate Z5 + 10 presentation was
+  not constructed and no validate call was made. The result is an exact
+  obstruction to the specified condensation route, not nonexistence of
+  Z5 + 10 and not an owner verdict on the parent.
+- **P2 unreached.** With no PROVED child there is no register-10 audit,
+  centre, exceptional rank, twists or conjugate; the guessed exceptional rank
+  13 remains untested. The Pauli action on 2 rho is not a register audit.
+- **P3 refuted, with the optimal gauge retained.** The gauge-invariant
+  contraction tau = Tr((P_0 x P_9) F^{rho rho rho}_rho[rho,rho]) has an
+  irreducible minimal polynomial of degree 64 (Krylov rank 64, exact Horner
+  zero), so no common split coefficient field of degree at most 32 exists;
+  the checked indicators are nu_2 = 1 and nu_3 = 1 - zeta_60^10. Rescaling
+  every rho rho -> g vertex by w = sqrt(10 + 2 sqrt 30), with w^2 in Q(tau)
+  and sigma(w) = -w the unique nontrivial automorphism over Q(tau), descends
+  the common coefficient field from degree 128 to the optimal degree 64 =
+  Q(tau): 216,282 descent equations and 461 closing-cocycle checks pass.
+  The degree histogram (degree: coordinates) becomes 1: 190,386; 2: 472;
+  4: 5,904; 8: 9,120; 16: 4,256; 32: 1,600; 64: 4,544 (from 1: 190,386;
+  2: 432; 4: 3,064; 8: 6,720; 16: 4,416; 32: 6,720; 64: 4,544), with 431
+  distinct values and 53 minimal polynomials (from 440 and 56). The gauge is
+  nonunitary, so matrix unitarity is not inferred; no re-emission or
+  validate call followed, because the degree-64 floor is intrinsic and the
+  degree-64 owner verification of the original literal was already running.
+- **The rank-three charge atlas.** For the group (C2)^3 x C3 = (C2)^2 x C6
+  the proposer enumerated 64 binary symmetric forms (28 nondegenerate), 56
+  nondegenerate bicharacters, 336 automorphisms, 1,344 labelled Gauss charts
+  and 24 chart orbits; each nondegenerate binary form has exactly one
+  alternating nondegenerate K-plane (the kernel of x -> x^T S x on the binary
+  3-space), so the Klein-four gate can be satisfied only once the binary
+  2-rank is at least 3. The conditional child is Z6 + 12 (rank 7, N_max 12,
+  d = 6 + sqrt 42, 25,814 F coordinates); its parent (Z2)^2 x Z6 + 24 would
+  have rank 25, N_max 24, 428,978 F coordinates and 232,920,576 four-rho
+  pentagon entries. No source was solved; the atlas is eligibility, not a
+  positive source and not a half-braiding.
+- **Doubling law, restated.** Two Klein-four parents at |G| = 12 gave the two
+  PROVED Z3 + 6 presentations; the chart-4 parent at |G| = 20 has six modules
+  and no compatible central algebra; the dimension identity d_child =
+  d_parent/2 is arithmetic, not a tensor product. The mechanism is
+  conditional on the alternating gate, not a universal existence law.
+- **Session 104 at this record.** The parent's owner verification is still
+  inside the degree-64 home-field factorization at merge 66 of 466 after
+  2 h 10 min; session 104's record remains interim.
+- **What is new, as belief.** The exact Klein-four gate (chi(k,k) = 1 on K
+  as a necessary condition for a central twisted K4 algebra, checked on an F
+  rather than on fusion data), the degree-64 invariant that makes the
+  verifier's home field intrinsic to the chart-4 category, and the
+  order-24 charge atlas are campaign evidence; none is established
+  literature novelty, and no new category is proved.
+
+Line 1 is paused after this session at the user's instruction (2026-10-01),
+with session 104's verifier left running; its verdict is to be recorded when
+it returns. The sharpest recorded next test is the order-24 source screen for
+(Z2)^2 x Z6 + 24 with the Klein-four gate checked on the source before any
+428,978-coordinate assembly.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

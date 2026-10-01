@@ -916,6 +916,19 @@ polynomials, 25 of degree at least 32), and handed it to the owner verifier,
 whose home-field construction of 466 relative merges at degree 64 was still
 running after ninety minutes; no verdict yet, and session 105 runs in parallel
 on the child Z5 + 10 and on a field-minimizing re-presentation of the parent.
+Session 105 (2026-10-01, 36 min, no validate call) closed the Klein-four route
+to Z5 + 10 from the chart-4 parent of (Z2 x Z10) + 20: the twisted K4 algebra
+exists (816 identities) but its mixed half-braiding is exactly inconsistent
+(120 equations, coefficient rank 4, augmented rank 5; incompatible pair q_5
+q_15 = 1 and 0 = -i q_5 q_15), because a central Klein-four algebra needs
+chi(k,k) = 1 on K and two self-pairings fail on this chart; Z5 + 10 itself is
+unresolved. The degree-64 field floor of that parent is intrinsic (a
+gauge-invariant trace with an irreducible degree-64 polynomial), and the
+optimal gauge descends the common coefficient field from degree 128 to 64
+without re-emission. An order-24 charge atlas gives the conditional next case
+(Z2)^2 x Z6 + 24 -> Z6 + 12 (24 chart orbits, one alternating K-plane per
+nondegenerate form). Line 1 is paused at the user's instruction; session 104's
+owner verification was left running at merge 66 of 466.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

@@ -502,6 +502,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
              successor_revision=None, successor_checks=(), completed_numerical_run=None, initial=False,
              proposal_brief=None, proposal_task=None, research_run=None, max_check_rounds=None,
              max_research_rounds=None, interpretation=None, interpretation_profile=None,
+             interpretation_witness=None, interpretation_seconds=None,
              proposal_resources=(), research_runs=(), completed_candidate_check_run=None,
              numerical_research=None, previous_numerical_run=None):
     """Execute at most max_rounds *additional* study/comparison/feedback rounds.
@@ -544,7 +545,8 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
         raise ValueError("Select a positive check/feedback round allocation.")
     generation = proposal_brief is not None or proposal_task is not None
     if (interpretation is not None and interpretation_profile is not None or
-            (interpretation is not None or interpretation_profile is not None or proposal_resources)
+            (interpretation is not None or interpretation_profile is not None or proposal_resources or
+             interpretation_witness is not None or interpretation_seconds is not None)
             and proposal_brief is None):
         raise ValueError("Interpretation selectors and proposal resources accompany a brief; select supplied bytes or a profile, not both.")
     selected_profile = None if interpretation is not None else interpretation_profile or PROFILE
@@ -679,12 +681,14 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                     route = category_handoff.prepare_category_run_task(destination,
                         run_root=current["category_run"], validation=current["validation"], brief=brief,
                         profile=selected_profile, interpretation=interpretation, resources=proposal_resources,
+                        interpretation_witness=interpretation_witness, interpretation_seconds=interpretation_seconds,
                         allow_uninterpreted=True)
                 else:
                     category, category_root = category_handoff.select_category(**category_sources)
                     try:
                         manifest = prepare_lattice_task(destination, category_root=category_root,
                             brief=brief, interpretation_profile=selected_profile, interpretation=interpretation,
+                            interpretation_witness=interpretation_witness, interpretation_seconds=interpretation_seconds,
                             resources=proposal_resources, allow_uninterpreted=True)
                         route = {"task_created": True, "status": "proposal_input_ready",
                                  "category": category, "input_manifest": manifest}
@@ -1007,6 +1011,8 @@ def main():
     physical = parser.add_mutually_exclusive_group()
     physical.add_argument("--interpretation", help="With a brief, supply a scoped physical interpretation bound to the exact selected category. Qualification remains with its producer.")
     physical.add_argument("--interpretation-profile", help="With a brief, choose an implemented physical profile. Unavailable predictions remain explicit while research can continue.")
+    parser.add_argument("--interpretation-witness", help="With the matrix profile, supply exact JSON metric/twists for this presentation.")
+    parser.add_argument("--interpretation-seconds", type=float, help="Explicit native interpretation wall time.")
     parser.add_argument("--proposal-reference", action="append", default=[], metavar="NAME=FILE",
                         help="Explicit initial research or interpretation evidence; no implicit directory access.")
     parser.add_argument("--research-run", action="append", default=[], help="Explicit initial lattice research archive; repeat to register completed runs as one searchable collection.")
@@ -1066,6 +1072,8 @@ def main():
                       proposal_brief=Path(args.proposal_brief).read_text() if args.proposal_brief else None,
                       proposal_task=args.proposal_task,
                       interpretation=args.interpretation, interpretation_profile=args.interpretation_profile,
+                      interpretation_witness=args.interpretation_witness,
+                      interpretation_seconds=args.interpretation_seconds,
                       proposal_resources=[(entry.split("=", 1)[0], "reference", entry.split("=", 1)[1])
                                           for entry in args.proposal_reference],
                       research_runs=args.research_run)

@@ -48,7 +48,8 @@ TRANSITIONS = {
     "category_search": {"program": "<category program>", "requires": ["program"],
                         "optional": ["slots"], "from": ["nothing"],
                         "meaning": "An accounted category proposal/validation run with the fixed task sentence."},
-    "lattice_task": {"program": "lattice-proposal", "requires": ["category_root", "brief"], "optional": [],
+    "lattice_task": {"program": "lattice-proposal", "requires": ["category_root", "brief"],
+                     "optional": ["interpretation", "interpretation_profile", "interpretation_witness", "interpretation_seconds"],
                      "from": ["retained_category"],
                      "meaning": "Prepare a lattice-proposer input from one retained complete category and a catalogued brief."},
     "proposal_check": {"program": "proposal-check", "requires": ["proposal_run", "revision"], "optional": [],
@@ -420,7 +421,13 @@ class Session:
             if brief not in self.briefs:
                 raise ValueError("Select a catalogued brief: " + ", ".join(sorted(self.briefs)) + ".")
             inputs.update(category_root=os.fspath(category_root), brief=brief)
-            prepare_lattice_task(task, category_root=category_root, brief=self.briefs[brief])
+            options = {key: params[key] for key in TRANSITIONS[name]['optional'] if key in params}
+            for key in ('interpretation', 'interpretation_witness'):
+                if key in options:
+                    options[key] = os.fspath(self.confine(options[key], label=key))
+            prepare_lattice_task(task, category_root=category_root, brief=self.briefs[brief],
+                                 allow_uninterpreted=True, **options)
+            inputs.update(options)
             return
         if name == "proposal_check":
             proposal_run, revision = self._proposal(params)
@@ -691,6 +698,8 @@ def inspect(params, session):
 
 @verb({"transition": {"type": "string", "enum": sorted(TRANSITIONS)}, "program": NAME, "slots": {"type": "integer", "minimum": 1, "maximum": 8},
        "category_root": TEXT, "brief": NAME, "proposal_run": TEXT, "revision": REVISION,
+       "interpretation": TEXT, "interpretation_profile": TEXT, "interpretation_witness": TEXT,
+       "interpretation_seconds": {"type": "number", "exclusiveMinimum": 0},
        "checks": {"type": "array", "items": TEXT, "minItems": 1, "maxItems": 8},
        "numerical_run": TEXT, "comparison_run": TEXT, "feedback_run": TEXT, "policy": NAME}, ("transition",))
 def prepare(params, session):

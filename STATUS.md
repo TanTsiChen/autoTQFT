@@ -81,9 +81,13 @@ include the owner's ongoing work. The separately scoped
 [matrix metric/ribbon producer](docs/reports/theory-p1r-owner-handoff-2026-09-30.md)
 now connects an original complete N/F/R proof and supplied exact Gram/twist
 witness to qualified modular output, with a native deadline and internal
-progress. Existing scalar outputs are preserved. Actual task/Worker/comparison
-receiving of this F-R2 producer, the joint P1-R implementation and whole M3
-qualification remain open.
+progress. Existing scalar outputs are preserved. The [F-R2 consumer increment](docs/reports/fullchain-matrix-interpretation-2026-10-01.md)
+connects explicit witnesses and native time through task, category-run,
+research-loop and operator inputs. Original A2 and weighted affine data pass
+actual task/Worker/ED/comparison/feedback controls, with distinct predictions
+and nonpredictions and all original bytes preserved. This is local receiving
+qualification with scripted role actions, pending independent review and
+publication; the joint P1-R implementation and whole M3 remain open.
 No new broad enumeration, unitarization or complete-center algorithm is a
 prerequisite to using the already proved inputs.
 
@@ -441,8 +445,9 @@ original HI26/A4 public consumers and native unitary/refinement controls.
 The later [method-output intake repair](docs/reports/theory-receiving-closeout-2026-09-29.md#independent-intake-receiving--2026-10-01)
 receives `e67471fb` separately in #137: admitted failed output stays diagnostic,
 with no duplicate successful output or new scientific authority. Publication
-and independent review remain distinct. Actual F-R2 task/Worker/comparison
-receiving and numerical repairs remain separate; whole P1-A/P1-R is open.
+and independent review remain distinct. The [local F-R2 consumer qualification](docs/reports/fullchain-matrix-interpretation-2026-10-01.md)
+is separate from PR #138 numerical repairs and their ongoing independent
+release E2E. Whole P1-A/P1-R is open.
 
 The [independent return](docs/reports/theory-increment-receiving-2026-09-26.md)
 accepts implementation through `ab5a9a7b` and guidance through `447cbc15`,

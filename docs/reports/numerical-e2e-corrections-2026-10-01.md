@@ -585,3 +585,66 @@ report are retained in work unit `numerical-interface-qualification-20261001`.
 The new scientific studies use independent output roots and the existing shared
 execution pool. The environment is reused; original states stay with their
 owners. No new full-state copy, source registry or resource manager is needed.
+
+### Tolerance naming versus observed interface failures
+
+The subsequent audit compares actual tool calls and returned errors in 15
+pre-#138 invocations (the campaign originating at `999e00a4`, including its
+pre-#138 continuations) and ten completed fresh invocations on `2dd53d46`.
+The campaigns differ in work performed, continuations and several code changes;
+this is a causal trace of concrete failures, not a controlled naming A/B test.
+
+| Matched model | Earlier numerical calls / refusals | Fresh numerical calls / refusals |
+| --- | --- | --- |
+| Toric | 146 / 5 | 145 / 8 |
+| Honeycomb HCB, including continuations | 875 / 17 | 1,093 / 18 |
+
+Earlier agents often distinguished the tolerance roles correctly. For example,
+the HCB requests separately describe `1e-10` MES optimization, `1e-3` resolution
+of finite overlap effects and `1e-5`-nat ED/MPS entropy agreement. Its later Gram
+comparison refusal is an implementation defect, not evidence that the agent
+confused physical agreement with contraction consistency. It retained the
+failure instead of loosening the comparison until it passed.
+
+There were also genuine old parameter-scope mistakes. HCB continuation
+`run-003`, events 18535/18587, supplies unsupported `ed_overlap.tolerance=1e-7`,
+then removes it and explicitly keeps the same number as an analysis criterion.
+The fermion initial episode similarly supplies an unsupported `1e-6` option.
+The common measurement schema advertises a union of options while this kind's
+validator accepts only a subset. This discoverability problem predates the
+rename and is not evidence of a wrong numerical result.
+
+The substantive public rename in #138 is modular overlap's `tolerance` to
+`overlap_tolerance`; most existing scoped names remain unchanged. All six
+earlier and ten fresh direct `modular_s` calls omit that optional setting.
+There is no observed use of the retired name in the fresh trajectories. These
+episodes therefore do not establish either an autonomy benefit from the rename
+or a rename-induced failure. The separately tested implementation reason remains:
+finite-overlap labeling must not also change normalization, rank, phase-anchor
+and overlap-inversion precision. That code coupling is distinct from demonstrated
+agent misunderstanding.
+
+One concrete additional source of newer navigation errors is independent of
+tolerances. Commit `10835c6db` replaces automatically returned object
+`member_keys` with a paginated `keys_only` mode. The fresh episodes contain six
+refusals when a batch applies that mode to an array or scalar, sometimes mixed
+with valid objects. The bounded key-list motivation does not remove the extra
+type-dependent choice imposed on callers. The repaired reader now identifies
+the offending path and type; that recovery improvement does not by itself prove
+the discovery interface is optimally simple. Old and new trajectories also share
+the saved-MES products, region-order, missing-reference and cursor problems.
+
+The resulting design decision is to keep computational precision and physical
+interpretation separate, without attributing every interface failure to a
+generic parameter name or renaming every native option. Existing kind-specific
+options and directly returned references should be discoverable at their owner;
+input errors should identify the actual unsupported field. Read navigation
+should retain bounded structural discovery rather than shift unannounced schema
+work onto the agent. Any further interface change needs a focused composed-path
+check; these observations do not justify another full campaign or a tolerance
+management system. No numerical default, production code or running source is
+changed by this audit.
+
+The audit script and selected event records are retained with the original
+trajectories in work unit `numerical-interface-qualification-20261001`. No state
+copy or new scientific computation is needed for this comparison.

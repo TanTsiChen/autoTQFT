@@ -1935,16 +1935,21 @@ of 108: the inherited winding-multiplicity defect repaired, all nine endpoint
 actions close, 83 of 99 endpoint images rank one, no cross-corner transport
 evaluated; the folded partner factorizes with trivial cocycle, binding not
 reached); the item is not re-queued without the user's decision. Session 109
-(running, 12 slots) is the last ordered item: the spatial two-endpoint string
-operator on the Z2 + 2 host with the dual-sector endpoint rule and the cap-only
-control, then transferred to the register-5 host (frozen: 10/10 both endpoints,
-10/10 framed twists, 100/100 spatial closures equal to S on Z2 + 2; the cap-only
-exchange fails there too; 40/40 target endpoints on Z5 + 5); after it line 2
-stops and reports; never the lattice ED verifier; each recorded before launch.
-Ending condition: a survivor whose novelty passes the operator's literature
-check and whose reach is measured on at least one verified category, or the
-user's redirection. A deck that returns only known or reducing cards is evidence
-about the closure K, not a reason to redraw the same cards.
+(the fifth and last ordered attempt at the spatial certificate) left it partial:
+on the Z2 + 2 host all ten source and all ten opposite-algebra target endpoints
+bind and the cap-only control fails with exact witnesses in nine of ten sectors,
+but the two bindings were not joined into one physical reversal dictionary, so
+no two-endpoint string, framed twist or spatial closure exists on any host
+(register-5 host: 5 of 40 target endpoints). Line 2 is STOPPED (2026-10-01):
+every ledger row is filled (n = 4, 8, 9, 12, 16, Z3 + 6 and the
+register-essential phases); the two loose ends, the n = 9 wall (9 of 108 after
+three attempts) and the spatial two-endpoint certificate (none after five), stay
+open with unbenchmarked costs and are the user's decision; never the lattice ED
+verifier; each recorded before launch. Ending condition: a survivor whose
+novelty passes the operator's literature check and whose reach is measured on at
+least one verified category, or the user's redirection. A deck that returns only
+known or reducing cards is evidence about the closure K, not a reason to redraw
+the same cards.
 
 ### P1-R — physical repository focus and usability
 

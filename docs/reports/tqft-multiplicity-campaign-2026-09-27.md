@@ -5754,6 +5754,81 @@ and the cap-only exchange as the control, then transferred to the register-5
 host of sessions 94 and 96; predictions frozen before launch. After it line 2
 stops and reports.
 
+## Session 109 (2026-10-01): the spatial string operator on the smallest host; both endpoints bind separately, the dictionary joining them does not, and line 2 stops
+
+Run `tqft-mult-109-20261001-190921`, 19:09 to 19:48, the fifth and last
+ordered attempt at the spatial two-endpoint certificate (sessions 88, 90, 94
+and 96 before it), this time on the ten-anyon Z2 + 2 host with the dual-sector
+target-endpoint rule and the cap-only exchange as the control. Twelve
+executions over 12 slots, five methods and five reused, five conclusions (all
+unresolved), no errors; two defects repaired (an oversized small-host report,
+an n = 5 class-name adapter), two checkpoint-guard stops in the register-5
+transfer; longest execution 250 s, peak sampled RSS 0.84 GB; exact arithmetic
+only. Frozen predictions P1-P4 are in the brief: P1 and P3 unresolved, P2
+supported with a correction, P4 not executed. Correction to the brief: it
+stated that session 108 had closed the n = 9 wall item; session 108's own
+ledger says the wall stayed at 9 of 108, and the proposer flagged the error.
+
+- **P1 unresolved: the two endpoints bind, their join does not.** On a
+  216-state inward-tail two-face patch (tube 24; J^dagger J = (6 + 2 sqrt 3)
+  I_24; the source cup carries the weight sqrt(d_h/(d_i d_y)) and has a
+  weighted Gram) the source endpoint characters pass 10 of 10 (14
+  intertwiner equations, 4,860 entries) and the target endpoint in the
+  opposite-algebra convention R_t = P_F^dagger A_t^T P_F with F-bends (1, 0)
+  passes 10 of 10; inverse crossings with evaluation and coevaluation
+  identify all ten rigid duals (sectors 1 and 2 are each other's duals, the
+  rest self-dual); 82 of 82 source/opposite endpoint pairs commute (335,304
+  entries); vertex compatibility passes by support. But the raw opposite
+  action and the rigid-dual half-braiding were not joined into one physical
+  orientation-reversing tube anti-isomorphism on the patch, so complete
+  two-endpoint strings stand at 0 of 10, framed hexagon twists 0 of 10,
+  spatial Hopf closures 0 of 100, and the nonvacuous spectator-plaquette
+  commutation was not reached.
+- **P2 supported, with a correction.** The cap-only exchange fails on this
+  host too, with exact witnesses: in the non-self-dual sectors 1 and 2, in
+  all six non-pointed self-dual sectors (3, 4, 5, 7, 8, 9), and also in the
+  pointed self-dual sector 6 (the brief predicted pointed sectors would
+  pass); residual squared norms (2 - sqrt 3)/6 for sectors 1-5, 1/12 for 7
+  and 8, 1 - sqrt 3/2 for 9, 1/3 for 6. Session 96's failures were therefore
+  not a host-size effect. The proposer's lesson: P_a^dagger = P_a for central
+  projections, so the dagger is not sector duality; the target needs the
+  transposed coupon through an orientation-reversing anti-isomorphism.
+- **P3 unresolved.** On the register-5 host (4,725 states, tube 135) the
+  same opposite-algebra rule binds the target for the five pointed sectors
+  (5 of 40; 18 paired tests, 147,600 entries per endpoint); the 35-dimensional
+  rho corner has an exact spanning-word certificate but only three of its
+  four generator tests completed before the final generator checkpointed
+  twice; complete bindings 0 of 40, framed twists 0 of 40, spatial closures 0
+  of 64 (E_8 block) and 0 of 1,600. Not an algebraic obstruction.
+- **P4 not executed.**
+- **Status table (tube anyons / complete spatial strings):** Z2 + 2: 10 / 0;
+  Z5 + 5: 40 / 0; K host: 66 / 0; Z7 + 7: 70 / 0; cyclic n = 9 stack: 108 /
+  0; Z3 + 6: 27 / 0; gauged models: tube-level only. Every model's anyon
+  content is certified at tube level; no model has a two-endpoint spatial
+  string operator.
+- **What is new, as belief.** The exact opposite-coupon repair, the nine
+  cap-control witnesses including a self-dual pointed one, the ten rigid
+  duals from inverse crossings and the 82 commuting endpoint pairs are
+  campaign diagnostics inside Levin-Wen, tube-algebra and MPO theory
+  (Levin-Wen 2005; Bultinck et al. 2017; Williamson-Bultinck-Verstraete;
+  Lan-Wen; Kitaev-Kong; Hu-Stirling-Wu); Z2 + 2 is the known 1/2 E6 control.
+  Nothing new is established.
+- **Remaining costs, unbenchmarked:** joining the two dictionaries on one
+  oriented patch (2-4 checkpoints after reconstruction), then the framed
+  hexagon and Hopf contractions (4-8 small-host checkpoints, then 4-8 at
+  n = 5, possibly a larger patch); the n = 9 wall's 99 bindings and wall
+  patch (several checkpoints, no credible total).
+
+Line 2 stops here (2026-10-01). Every row of the construction ledger is
+filled with exact commuting-projector certificates: n = 4 (4 x Z2 / 1), n = 8
+(6 x Z2 / 2), n = 9 (6 x Z3 / 1, two decoupled models), n = 12 (8 x Z2 / 3,
+both twins), n = 16 (8 x Z2 x Z2 / 1), Z3 + 6 (4 / 6, essential), and the
+register-essential phases Z2 + 2 (3 / 2), Z3 + 3 (4 / 3), Z5 + 5 (6 / 5),
+Z7 + 7 (8 / 7) and the SU(3)_6/Z3 double (6 / 2). Two loose ends stay open
+after repeated bounded attempts, the n = 9 wall (9 of 108 after three
+sessions) and the spatial two-endpoint string operator (none after five);
+both are left for the user's decision with their unbenchmarked costs.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

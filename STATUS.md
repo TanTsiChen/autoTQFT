@@ -979,6 +979,19 @@ Haagerup control not reached. The wall item is left open after three bounded
 attempts and is not re-queued without the user's decision. Session 109, the
 last ordered line-2 item, attacks the spatial two-endpoint string operator on
 the Z2 + 2 host.
+Session 109 (2026-10-01, 39 min, no validate call) left the spatial certificate
+partial on the ten-anyon Z2 + 2 host: all ten source endpoints and all ten
+opposite-algebra target endpoints bind, the ten rigid duals are identified from
+inverse crossings, 82 endpoint pairs commute, and the cap-only control fails
+with exact witnesses in nine of ten sectors (so session 96's failures were not
+host size), but the two bindings were not joined into one physical reversal
+dictionary, so no two-endpoint string, framed twist or spatial Hopf closure
+exists on any host (register-5 host: 5 of 40 target endpoints). Line 2 is
+stopped: every ledger row is filled with exact commuting-projector certificates
+(n = 4, 8, 9, 12, 16, Z3 + 6 and the five register-essential phases); the two
+loose ends, the n = 9 wall (9 of 108 after three sessions) and the spatial
+string operator (none after five), stay open with unbenchmarked costs for the
+user's decision. No session is running.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

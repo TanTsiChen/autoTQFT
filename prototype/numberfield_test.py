@@ -7,6 +7,8 @@ from unittest.mock import patch
 import sympy
 
 from autotqft.backends import exact_algebraic as NF
+from autotqft.backends import scalar_alphabets as ALPHABETS
+from autotqft.evidence import exact_json as CI
 
 
 def zero_decision_controls():
@@ -167,19 +169,19 @@ def main():
     values = [sympy.Rational(a, 3) + sympy.Rational(b, 2)*sympy.sqrt(3)*sympy.I
               for a in (-2, 0, 3) for b in (-3, 0, 2)]
     literals = [NF.serialize(value) for value in values]
-    decoded = NF.scalar_field_values(literals + literals)
+    decoded = ALPHABETS.scalar_field_values(literals + literals)
     assert len(decoded) == len(literals)
     field = NF.Field(decoded.values())
     assert field.degree == 2
     for value, literal in zip(values, literals):
-        actual = decoded[NF.CI.canonical_json(literal)]
+        actual = decoded[CI.canonical_json(literal)]
         assert field(actual) == field(value)
         assert NF.serialize(actual) == literal
     for outside in (sympy.sqrt(5), sympy.exp(2*sympy.pi*sympy.I/5)):
-        assert NF.scalar_field_values(literals + [NF.serialize(outside)]) is None
+        assert ALPHABETS.scalar_field_values(literals + [NF.serialize(outside)]) is None
     malformed = {"coeffs": [3, 0, 1], "root_order": NF.ROOT_ORDER, "root_index": 0}
     try:
-        NF.scalar_field_values([malformed])
+        ALPHABETS.scalar_field_values([malformed])
     except ValueError:
         pass
     else:
@@ -188,17 +190,17 @@ def main():
     sixteenth += [sympy.Rational(a,3)+sympy.Rational(b,2)*sympy.sqrt(d)
                   for d in (-1,2,-2) for a in (-2,0,3) for b in (-3,2)]
     literals16 = [NF.serialize(value) for value in sixteenth]
-    decoded16 = NF.scalar_field_values(literals16 + literals16)
+    decoded16 = ALPHABETS.scalar_field_values(literals16 + literals16)
     field16 = NF.Field(decoded16.values())
     assert field16.degree == 8
     for value,literal in zip(sixteenth,literals16):
-        actual = field16(decoded16[NF.CI.canonical_json(literal)])
+        actual = field16(decoded16[CI.canonical_json(literal)])
         assert actual == field16(value)
         assert NF.serialize(field16.K.to_alg_num(actual)) == literal
     for outside in (sympy.sqrt(3), sympy.sqrt(5), sympy.sqrt(6)*sympy.I,
                     sympy.exp(sympy.I*sympy.pi/16)):
-        assert NF.scalar_field_values(literals16 + [NF.serialize(outside)]) is None
-    assert NF.scalar_field_values(literals + literals16) is None
+        assert ALPHABETS.scalar_field_values(literals16 + [NF.serialize(outside)]) is None
+    assert ALPHABETS.scalar_field_values(literals + literals16) is None
     # Every quadratic subfield and every sign of the admitted off-axis
     # quartics stays in the same degree-eight compositum. This finite grid
     # checks the exact square-class criterion, not numerical membership.
@@ -209,23 +211,23 @@ def main():
                      for r,s in ((1,1),(-1,1),(1,-1),(-1,-1),
                                  (sympy.Rational(2,3),sympy.Rational(-3,2)))]
     literals24 = [NF.serialize(value) for value in twentyfourth]
-    decoded24 = NF.scalar_field_values(literals24+literals24)
+    decoded24 = ALPHABETS.scalar_field_values(literals24+literals24)
     assert decoded24 is not None
     field24 = NF.Field(decoded24.values())
     assert field24.degree == 8
     for value,literal in zip(twentyfourth,literals24):
-        actual = field24(decoded24[NF.CI.canonical_json(literal)])
+        actual = field24(decoded24[CI.canonical_json(literal)])
         assert actual == field24(value)
         assert NF.serialize(field24.K.to_alg_num(actual)) == literal
     for outside in (sympy.sqrt(5), sympy.sqrt(7)*sympy.I,
                     sympy.exp(sympy.I*sympy.pi/8),
                     sympy.sqrt(2)+sympy.I*sympy.sqrt(5)):
-        assert NF.scalar_field_values(literals24+[NF.serialize(outside)]) is None
+        assert ALPHABETS.scalar_field_values(literals24+[NF.serialize(outside)]) is None
     for malformed in (
             {"coeffs":[1,0,-2,0,4],"root_order":NF.ROOT_ORDER,"root_index":5},
             {"coeffs":[2,0,-4,0,8],"root_order":NF.ROOT_ORDER,"root_index":1}):
         try:
-            NF.scalar_field_values([malformed])
+            ALPHABETS.scalar_field_values([malformed])
         except ValueError:
             pass
         else:

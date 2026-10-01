@@ -539,6 +539,13 @@ retains original-read qualifications and failed cutovers, not a restart queue.
 
 ### Category-to-lattice delivery
 
+The [later code receiving](docs/reports/theory-followthrough-receiving-2026-09-29.md)
+accepts shared exact algebra, observed resource-stop feedback and canonical
+witness encoding at `7d25e394`, `37c70475` and `ab669904`, respectively, on
+fixed receiver `eac1b44d`. Original complete matrix inputs and their proof/task/
+Worker consumers pass. Later scientific records, the public matrix physical
+profile and remote publication remain separate.
+
 The public reader preserves full scalar/matrix N/F and N/F/R, original labels
 and gauges, every multiplicity/zero coordinate and available construction
 group/module/basis/metric data. Optional construction metadata is not categorical

@@ -79,29 +79,41 @@ function _sparse_mono_lt_lex(a, b)
     false
 end
 
+"""Encode one canonical generator stream, buffering only the current polynomial.
+
+`sparse_terms` supplies `(monomial, coefficient)` pairs; each monomial has
+increasing variable indices and nonzero (possibly negative) exponents. The
+representation adapters share byte framing and ordering, not mathematical
+reconstruction: replay still rebuilds the full generators independently.
+"""
+function _sparse_stream_generators_sha(generators, sparse_terms)
+    ctx = SHA.SHA2_256_CTX()
+    put(s) = SHA.update!(ctx, codeunits(s))
+    put("autotqft-gens-sparse-stream@v1\n")
+    put("G$(length(generators))\n")
+    for generator in generators
+        terms = sort!(collect(sparse_terms(generator));
+                      lt = (a, b) -> _sparse_mono_lt_lex(a[1], b[1]))
+        put("T$(length(terms))\n")
+        for (monomial, coefficient) in terms
+            cs = Solve.canonical_json(_ser_c(coefficient))
+            put("C$(ncodeunits(cs)):")
+            put(cs)
+            put("M$(length(monomial))")
+            for (variable, exponent) in monomial
+                put(",$variable:$exponent")
+            end
+            put("\n")
+        end
+    end
+    SHA.bytes2hex(SHA.digest!(ctx))
+end
+
 function gens_sha(gens_sp; encoding = "dense_exponents@v1")
     if encoding == "sparse_stream@v1"
-        ctx = SHA.SHA2_256_CTX()
-        put(s) = SHA.update!(ctx, codeunits(s))
-        put("autotqft-gens-sparse-stream@v1\n")
-        put("G$(length(gens_sp))\n")
-        for g in gens_sp
-            terms = sort!(collect(g.terms);
-                          lt = (a, b) -> mono_lt(:lex, a[1], b[1]))
-            put("T$(length(terms))\n")
-            for (e, c) in terms
-                cs = Solve.canonical_json(_ser_c(c))
-                put("C$(ncodeunits(cs)):")
-                put(cs)
-                pairs = [(i, k) for (i, k) in enumerate(e) if k != 0]
-                put("M$(length(pairs))")
-                for (i, k) in pairs
-                    put(",$i:$k")
-                end
-                put("\n")
-            end
-        end
-        return SHA.bytes2hex(SHA.digest!(ctx))
+        return _sparse_stream_generators_sha(gens_sp, g -> (
+            ([(i, k) for (i, k) in enumerate(e) if k != 0], c)
+            for (e, c) in g.terms))
     end
     rows = if encoding == "dense_exponents@v1"
         [ser_poly(g) for g in gens_sp]
@@ -122,33 +134,9 @@ proportional to the largest generator, rather than `nvars * total_terms`.
 function singular_gens_sha(gens, conv; encoding = "sparse_stream@v1")
     encoding == "sparse_stream@v1" ||
         error("direct Singular hashing requires sparse_stream@v1")
-    ctx = SHA.SHA2_256_CTX()
-    put(s) = SHA.update!(ctx, codeunits(s))
-    put("autotqft-gens-sparse-stream@v1\n")
-    put("G$(length(gens))\n")
-    for g in gens
-        terms = Any[]
-        for (ev, c) in zip(Singular.exponent_vectors(g), Singular.coefficients(g))
-            m = Tuple{Int,Int}[]
-            for (i, k) in enumerate(ev)
-                k == 0 || push!(m, (i, Int(k)))
-            end
-            push!(terms, (m, conv(c)))
-        end
-        sort!(terms; lt = (a, b) -> _sparse_mono_lt_lex(a[1], b[1]))
-        put("T$(length(terms))\n")
-        for (m, c) in terms
-            cs = Solve.canonical_json(_ser_c(c))
-            put("C$(ncodeunits(cs)):")
-            put(cs)
-            put("M$(length(m))")
-            for (i, k) in m
-                put(",$i:$k")
-            end
-            put("\n")
-        end
-    end
-    SHA.bytes2hex(SHA.digest!(ctx))
+    _sparse_stream_generators_sha(gens, g -> (
+        ([(i, Int(k)) for (i, k) in enumerate(ev) if k != 0], conv(c))
+        for (ev, c) in zip(Singular.exponent_vectors(g), Singular.coefficients(g))))
 end
 
 "Singular polynomial -> SPoly{T} via the coefficient converter `conv`."
@@ -1965,37 +1953,6 @@ function _toric_sparse_generators_sha(generators)
     SHA.bytes2hex(SHA.digest!(ctx))
 end
 
-"""Hash native toric generators in the witness sparse-stream encoding.
-
-This is byte-for-byte the same canonical stream as `singular_gens_sha`, but it
-does not densify every exponent vector through the Singular wrapper.  The
-digest remains untrusted emitter data: replay independently reconstructs the
-generators from N and recomputes the stream.
-"""
-function _toric_sparse_stream_generators_sha(generators)
-    ctx = SHA.SHA2_256_CTX()
-    put(s) = SHA.update!(ctx, codeunits(s))
-    put("autotqft-gens-sparse-stream@v1\n")
-    put("G$(length(generators))\n")
-    for generator in generators
-        terms = sort!(
-            collect(generator);
-            lt = (a, b) -> _sparse_mono_lt_lex(a[1], b[1]))
-        put("T$(length(terms))\n")
-        for (monomial, coefficient) in terms
-            cs = Solve.canonical_json(_ser_c(coefficient))
-            put("C$(ncodeunits(cs)):")
-            put(cs)
-            put("M$(length(monomial))")
-            for (variable, exponent) in monomial
-                put(",$variable:$exponent")
-            end
-            put("\n")
-        end
-    end
-    SHA.bytes2hex(SHA.digest!(ctx))
-end
-
 """Build the ordinary-polynomial system for one localized toric branch.
 
 The sparse branch presentation is reconstructed canonically by `Solve`; this
@@ -2354,8 +2311,8 @@ function _toric_branch_membership_documents(
                          selected = selected, power = power,
                          elapsed_seconds = elapsed_seconds)),
                 gens_sha256_override =
-                    _toric_sparse_stream_generators_sha(
-                        system.presentation.gens),
+                    _sparse_stream_generators_sha(
+                        system.presentation.gens, identity),
                 context_extra = Dict{String,Any}(
                     "branch_mask" => branch.mask,
                     "branch_normalization" =>
@@ -2401,8 +2358,8 @@ function _toric_global_membership_document(
         "native_generator_hash_start",
         (generators = length(analysis.toric.gens),))
     generator_hash =
-        _toric_sparse_stream_generators_sha(
-            analysis.toric.gens)
+        _sparse_stream_generators_sha(
+            analysis.toric.gens, identity)
     _emit_progress(
         progress,
         "native_generator_hash_done",
@@ -3730,25 +3687,7 @@ end
 function gens_sha(gens_sp::Vector{LPoly{T}}; encoding = "sparse_stream@v1") where {T}
     encoding == "sparse_stream@v1" ||
         error("the sparse Laurent replayer requires sparse_stream@v1 generator hashes")
-    ctx = SHA.SHA2_256_CTX()
-    put(s) = SHA.update!(ctx, codeunits(s))
-    put("autotqft-gens-sparse-stream@v1\n")
-    put("G$(length(gens_sp))\n")
-    for g in gens_sp
-        terms = sort!(collect(g.terms); lt = (a, b) -> _sparse_mono_lt_lex(a[1], b[1]))
-        put("T$(length(terms))\n")
-        for (m, c) in terms
-            cs = Solve.canonical_json(_ser_c(c))
-            put("C$(ncodeunits(cs)):")
-            put(cs)
-            put("M$(length(m))")
-            for (i, k) in m
-                put(",$i:$k")
-            end
-            put("\n")
-        end
-    end
-    SHA.bytes2hex(SHA.digest!(ctx))
+    _sparse_stream_generators_sha(gens_sp, g -> g.terms)
 end
 
 function _parse_lpoly_dense(v, nv::Int; laurent::Bool = false)

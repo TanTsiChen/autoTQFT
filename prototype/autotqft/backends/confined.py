@@ -167,6 +167,7 @@ def run_confined(command, *, source, root, executables, read_roots, env, outputs
                     remaining = deadline - time.monotonic()
                     if remaining <= 0:
                         status = "resource_limit"
+                        result["reason"] = "Wall limit reached: %d seconds." % seconds
                         break
                     sampled = subprocess.run(["/bin/ps", "-o", "rss=", "-p", str(child.pid)],
                         capture_output=True, text=True, timeout=min(2, remaining), env={"PATH": "/usr/bin:/bin"})
@@ -176,8 +177,17 @@ def run_confined(command, *, source, root, executables, read_roots, env, outputs
                         raise OSError("Unable to sample confined process memory.")
                     drain(progress)
                     peak_temporary = max(peak_temporary, _temporary_bytes(scratch, output_bytes))
-                    if time.monotonic() >= deadline or peak_rss > memory_bytes or peak_temporary > output_bytes:
+                    if time.monotonic() >= deadline:
                         status = "resource_limit"
+                        result["reason"] = "Wall limit reached: %d seconds." % seconds
+                        break
+                    if peak_rss > memory_bytes:
+                        status = "resource_limit"
+                        result["reason"] = "Sampled RSS exceeds allowance: %d > %d bytes." % (peak_rss, memory_bytes)
+                        break
+                    if peak_temporary > output_bytes:
+                        status = "resource_limit"
+                        result["reason"] = "Sampled temporary storage exceeds allowance: %d > %d bytes." % (peak_temporary, output_bytes)
                         break
                     try:
                         child.wait(timeout=min(0.1, max(0, deadline-time.monotonic())))
@@ -188,9 +198,11 @@ def run_confined(command, *, source, root, executables, read_roots, env, outputs
             peak_temporary = max(peak_temporary, _temporary_bytes(scratch, output_bytes))
             if peak_temporary > output_bytes:
                 status = "resource_limit"
+                result.setdefault("reason", "Sampled temporary storage exceeds allowance: %d > %d bytes." % (peak_temporary, output_bytes))
         except subprocess.TimeoutExpired:
             status = "resource_limit" if time.monotonic() >= deadline else "implementation_failure"
-            result["reason"] = "Resource monitoring timed out."
+            result["reason"] = ("Wall limit reached during resource monitoring: %d seconds." % seconds
+                                if status == "resource_limit" else "Resource monitoring timed out.")
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             status = "implementation_failure"
             result["reason"] = "Resource monitoring failed: " + type(exc).__name__
@@ -207,8 +219,15 @@ def run_confined(command, *, source, root, executables, read_roots, env, outputs
         files[name + ".txt"] = (root / name).read_bytes()
         if len(files[name + ".txt"]) >= output_bytes:
             status = "resource_limit"
+            result.setdefault("reason", "%s reached the per-file output allowance: %d bytes." % (name, output_bytes))
     if exit_code in {-signal.SIGXCPU, -signal.SIGXFSZ}:
         status = "resource_limit"
+        # Report the observed signal and configured allowance, not a guessed
+        # memory failure. An unexplained SIGKILL is not evidence of a limit.
+        allowance = ("%d CPU-seconds" % (math.ceil(seconds)*threads)
+                     if exit_code == -signal.SIGXCPU else "%d bytes per file" % output_bytes)
+        result.setdefault("reason", "Process exited with %s; configured allowance: %s." % (
+            signal.Signals(-exit_code).name, allowance))
     missing = []
     for name in outputs:
         path = destination / name
@@ -218,6 +237,7 @@ def run_confined(command, *, source, root, executables, read_roots, env, outputs
             missing.append(name)
         elif path.stat().st_size > output_bytes:
             status = "resource_limit"
+            result.setdefault("reason", "Output %s exceeds the per-file allowance: %d bytes." % (name, output_bytes))
         else:
             files["output-" + name] = path.read_bytes()
     if missing and status == "completed":

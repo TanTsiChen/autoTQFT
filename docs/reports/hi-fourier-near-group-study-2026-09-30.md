@@ -544,3 +544,275 @@ there is no new category, physical qualification or novelty claim. A future
 quotient study needs its own selected scientific question and complete output,
 not automatic continuation of this case. Scientific-record receiving, final
 release qualification and all other P1-A/P1-R duties remain separate.
+
+## Right modules over one specified central algebra
+
+The selected construction now yields complete **rank-10/max-1 N/F** from the
+original **rank-26/max-25** parent. Ordinary independent verification proves
+the complete child, and actual task/Worker consumption passes. The child has
+225 N and 20,375 F entries, five invertibles and five noninvertibles. Its
+noncommutative fusion ring forbids braiding. Identity, equivalence to the
+motivating HI presentation, novelty and physical qualification are not
+computed. The failed attempts below are retained costs and nonresults, not
+additional categories or grounds for mathematical rejection.
+
+On `7ca94e83`, select a complete quotient N/F question over another action
+extension or owner-dependent public interpretation work. The original
+rank-26/max-25 N/F and the central algebra on the specified support
+`{g0,g1,g2,g3,g4}` are available,
+but the retained local-module program requires a braided parent. That is not
+the right premise here: [EGNO, Theorem 8.23.3](https://math.mit.edu/~etingof/egnobookfinal.pdf)
+constructs right modules using the specified central structure. No full
+ambient R or full center is required. This is an exact-data construction
+question, not an assertion that a general classification problem is solved.
+
+The experimental method adapts the actual retained
+`WORK/theory-repeated-algebra.cSOtVF/local_modules_reduced.jl`: keep exact module
+Hom spaces, known-simple retractions, spectral splitting, relative tensor
+products and recoupling; remove the locality projection and ambient braiding.
+Only crossings with the central algebra use the supplied half-braiding.
+No new public gauging operation, trusted predicate or research framework is
+introduced. The parent/report selectors, confined execution, typed outcomes
+and subsequent category verification use the existing method-development
+owners. The selected regular algebra is not a blanket permission to quotient
+by any invertible subgroup.
+
+The method checks the selected half-hexagons and tensor closure, complete
+algebra multiplication/section coordinates, unit/associativity/commutativity,
+separability and both bimodule equations. It decomposes every free module,
+checks all simple-module Hom dimensions and complete binary tensor bases,
+and derives all F coordinates from the original parent associator, checking
+descent before solving the full tree-basis equations. An unsupported exact
+eigenproblem remains unresolved. The output is N/F only and requires fresh
+ordinary verification; construction assertions are not a category verdict.
+
+The Vec(C3) regular-algebra control returns complete rank-one N/F and passes
+ordinary verification. Altered central structure, multiplication and section
+are refused before any candidate is written. These deliberately invalid
+research inputs produce failed method executions, not verifier refutations
+or nonexistence claims. The whole pilot takes 47.40 s /1,961,312,256 B maximum
+RSS, with zero swaps. The initial separate driver incorrectly expected a new
+Worker to restore its prior in-memory method registration; it failed before
+mathematical execution. Original proof files and complete attempt logs remain;
+the corrected driver uses a fresh independent run with explicit registration,
+not fabricated recovered accounting or a new resume mechanism. That failed
+driver replaced the pilot's in-memory accounting checkpoint; the pilot's
+proof files, method source, attempt logs and summary survive. They are not
+misrepresented as an intact method-history index. Inspection of the public
+launcher confirms that it already requires a fresh run root and does not
+promise interrupted-session reconstruction. This harness misuse is not
+evidence for adding another resume or accounting framework.
+
+Two original-parent attempts expose different representation costs. Both
+complete the ten-simple decomposition, all 100 binary products and the first
+555 of 1,000 associator triples, but neither writes a complete proposal:
+
+- The first retained a linked JSON object for the 500,477-entry F table.
+  Native sampling locates linear key scans. Converting that one lookup
+  boundary to an ordinary dictionary reduces the time to the same 555-triple
+  checkpoint from 313.365 to 42.212 seconds. This is a stage comparison, not
+  a completed-path speedup. The production input owner already uses a checked
+  dictionary; no duplicate production reader is introduced.
+- The indexed attempt builds the full 438,125-entry ambient rho associator,
+  then repeatedly factors minimal polynomials inside QQBar binary arithmetic
+  at the first all-noninvertible recoupling. Native sampling identifies the
+  compositum/LLL work. Both diagnosed attempts are stopped and retained as
+  nonresults, not silently resumed or counted as categories.
+
+The revised research program uses the original checked degree-32 coefficient
+tower and its already justified quadratic extension by positive `sqrt(D)`.
+It binds every distinct original F value to its exact embedded coordinate
+before linear algebra. Floating approximations only order possible
+coordinates; exact minimal-polynomial and root-uniqueness checks decide every
+match. The C5 splitting eigenvalues are accepted only after their complete
+annihilator vanishes. Output returns exact algebraic data to the ordinary
+verifier, never the parent's near-group source theorem as authority for the
+child. Intermediate revisions additionally attempted optional checked
+arithmetic coordinates; the completed route below does not require them.
+
+The intermediate field revisions also retain two implementation failures:
+an unused allocation exposed a scalar-type/local-matrix name collision, and
+the next revision looked for a nonexistent serialized dimension field.
+The corrected method derives `D=5d` from the supplied positive root, checking
+`d^2=5d+1` and `D^2=25D+25`. The unchanged Vec(C3) full control passes on the
+field-capable implementation; the original-parent positive run is separate.
+
+The five-level tower itself is not a satisfactory matrix representation: its
+positive run reaches only 101 associator triples at 493.583 seconds. Sampling
+shows repeated field division, allocation and garbage collection. Its complete
+four-attempt driver takes 757.78 s /13,403,045,888 B maximum RSS before the
+diagnosed stop, with zero swaps and no quotient proposal. The next revision
+uses Hecke's existing exact absolute-simple-field isomorphism, with coordinate
+round trips and the existing certified embedding owner. It transports
+conjugation through that isomorphism and rechecks every original F image.
+This changes the representation of the same degree-64 field, not the module
+equations, category predicates, input data or execution grant.
+
+The absolute-field attempt is also a nonresult: it completes 20 binary
+products by 502.666 seconds, while small cyclotomic entries incur large-field
+polynomial extended-GCD inversions. Its four-attempt driver takes 889.55 s
+/4,729,389,056 B maximum RSS, with zero swaps. This is a useful rejection of
+an arithmetic choice, not evidence that the quotient mathematics fails.
+
+The selected correction is a structural linear reduction. All module actions,
+relative products and right tree bases for this algebra are computed over
+`Q(zeta_5)`; every parent associator used in those stages is checked to stay
+in that subfield. Only
+the three-rho parent associator needs the full extension. The program checks
+the independence of the complete 64-vector rational basis and the exact
+recomposition of all 91 original F values, using 16 coefficients over the
+cyclotomic field. Descent and full tree-basis equations are then solved for
+each coefficient over the small field, and recombined into full exact F.
+The ordinary independent verifier, not this experimental program, checks
+invertibility and all category predicates on the recombined data. No component
+is sampled or discarded. The changed recoupling reruns the complete Vec(C3)
+control and the three original-parent adverse premises.
+
+That revision exposes a scalar-output implementation error: after lifting a
+cyclotomic value, the codec still passes the small field to the full embedding.
+The failed multiplication-control execution is not counted as a successful
+adverse mathematical control. The correction uses the coefficient home's
+actual field; the unchanged small complete proof and wrong-central control
+are reused, while the two affected algebra controls and the positive rerun.
+
+Before full F was constructed, independent integer checks on the
+completed fusion stage pass: rank 10, maximum multiplicity 1, **225** positive
+N coefficients, **10,000** associativity, **6,760** free-functor, **260**
+Frobenius-reciprocity and **100** exact dimension equations. There are five
+invertibles and five noninvertibles of dimension `D/5`, with global dimension
+`(25+D^2)/5 = 10+5D`, where `D^2=25D+25` is the original parent's positive
+noninvertible dimension. This independent stage check takes 1.77 s
+/455,065,600 B maximum RSS, zero swaps. Independent integer path counting
+also gives **20,375 F coordinates** and **2,741,250** full pentagon matrix
+entries including units. Counting this denominator is not checking the
+pentagon equations; the final qualification below consumes the actual proved
+N/F, not just intermediate progress.
+
+The same integer table has **120 noncommuting N entries**. For example,
+`N[M1,M5,M6]=1` but `N[M5,M1,M6]=0`. Any braiding would supply an isomorphism
+between these two products, so no category realizing this N can have R.
+This requires neither a gauge search nor solving hexagons. The complete
+augmented integer, dimension and denominator check passes in 1.89 s
+/457,228,288 B maximum RSS, zero swaps; it does not replace complete F
+verification.
+
+The next positive attempt completes all 1,000 associator triples at
+1,424.224 seconds and assembles all **20,375 F coordinates** at 1,465.680
+seconds, but times out at the unchanged 1,800-second limit during optional
+coefficient-coordinate packaging. It is a retained `resource_stop`, not a
+written candidate or a verified category. Native sampling shows number-field
+multiplication and rational normalization; source inspection finds that the
+program repeats conjugate-coordinate conversion per F entry although there
+are only **55 distinct values**. The complete three-attempt driver costs
+2,033.51 s /10,099,376,128 B maximum RSS, zero swaps.
+
+The subsequent revision reuses that already computed exact-value set for
+coordinate registration, once per distinct value and its conjugate, with
+finite output-stage progress. All F entries, tree equations, scalar images
+and ordinary verification are unchanged. The prior complete small proof and
+three unaffected adverse controls are reused. The original positive starts
+again from the beginning; no partial calculation is resumed and no limit is
+enlarged. This is a diagnosed implementation cost on the selected complete
+path, not a new mathematical investigation or generic caching mechanism.
+
+That correction finishes all 55 registrations in **5.845 s**, but exposes a
+different unnecessary output cost: canonical serialization enumerates and
+orders the roots of the construction's artificial degree-64 primitive
+generator. Native sampling identifies `qqbar_roots_fmpz_poly` and
+`qqbar_cmp_root_order`. The positive again reaches its unchanged limit, with
+no candidate: whole driver 1,801.92 s /8,171,061,248 B maximum RSS, zero swaps.
+The mathematical N/F had already been fully encoded before this optional
+descriptor. This is another retained `resource_stop`, not a category failure.
+
+The selected follow-through returns that complete exact N/F directly through
+the existing contract. The ordinary verifier owns construction of its field
+from the actual scalar alphabet, with unused descriptors disabled. Removing
+the optional output also removes its otherwise unused conjugate-coordinate
+transport, not a category or construction predicate. Original coefficient
+binding, the complete 64-vector basis, exact recomposition, central/algebra
+premises, module bases and all tree equations remain. All unaffected complete
+and adverse controls are reused. No scalar identity, completed data format,
+trusted kernel or execution grant is changed; no new cache or framework is
+introduced. This attempt requires fresh ordinary category proof, completed
+below.
+
+The two packaging failures also delimit the earlier control coverage:
+Vec(C3) checked recoupling and ordinary direct-spec verification, but did not
+exercise complete serialization of the high-degree auxiliary field. The
+original adverse premises stopped before that output. A changed high-degree
+representation needs its necessary output checked before another expensive
+construction; algebraic arithmetic success alone is insufficient. Here that
+optional representation is removed rather than promoted into another
+required contract or release gate.
+
+The direct-spec attempt writes the complete **225 N /20,375 F /0 R** proposal:
+**1,462.184 s**, 7,880,409,088 B peak sampled RSS and 4,758,485 output bytes.
+No parent source theorem or optional coefficient coordinates accompany the
+child. Ordinary exact verification independently replays all 56 required
+coefficient images and checks all **4,000** associator blocks: 3,375 scalar
+nonzero checks, 500 exact isometry certificates and 125 determinant checks.
+The complete **2,741,250-entry** pentagon check passes in **265.639 s**,
+including 80,189 strict-unit identities. Whole ordinary validation takes
+**314.367 s** and returns **PROVED**. The workflow's remaining `unresolved`
+outcome is explicitly at the identity stage: it is not an unresolved category
+proof. The child supplies no parent source-theorem certificate or optional
+field descriptor. The verifier constructs and checks its own arithmetic from
+the actual coefficients; the construction's artificial degree-64 primitive
+is not itself an F coordinate. No minimal coefficient-field degree is claimed.
+
+The successful construction-plus-validation driver takes **1,779.99 s**,
+with **7,880,409,088 B** maximum RSS and zero swaps. This is an end-to-end
+completed-path measurement, not a speedup ratio against incomplete attempts.
+The source is `7ca94e83`, reusing the qualified environment. The confined
+constructor keeps its unchanged 1,800-second wall grant, 20-GiB sampled-RSS
+and 32-MiB output allowances; ordinary verification is a separate call. One
+compute worker and one passive observer expose finite central, free-module,
+fusion-product, associator and output stages. Sampling the expensive native
+calls identified the representation problems above without changing live
+source or treating a timeout as a mathematical negative.
+
+Retained evidence is under `WORK/theory-hi-module-EbWKMi`:
+
+- `science-retry-worker/method-experiments/central-modules/v0010` contains
+  the actual successful method and frozen helpers; prior versions retain
+  their complete, adverse, implementation-failure and resource-stop outcomes.
+- `science-retry-worker/verification/0004` is the ordinary complete proof;
+  `science-retry-worker/validations/0004` is the retained complete category.
+- `plain-output-summary.json` and `plain-output.log` record the complete
+  successful execution, exact denominator, verification and unresolved identity.
+- `fusion_qualification.py` independently checks the integer fusion,
+  free-functor, reciprocity, exact-dimension and noncommutativity assertions.
+  `qualify.py` applies them to the actual proved output, not a progress sample.
+  It then checks `prepare_lattice_task -> read_task -> Worker.read`, preserving
+  an exact nontrivial F value, absent R and uncomputed identity. Original proof,
+  method/helper and historical-outcome readers require no backend execution,
+  writes or current-source lookup.
+
+Two final reader-harness mistakes are retained and corrected in the checker
+only: the per-experiment stderr is a diagnostic tail, so the early module
+event must be read from the complete transported log; a proved category with
+unknown identity is `complete_verified_identity_unresolved`, not merely
+`candidate_written`. Neither issue changes the mathematical data, original
+history or completed proof. Final qualification passes before cleanup and
+again afterward: **4.19 s /837,206,016 B** maximum RSS, zero swaps. All **334
+original files /63,013,553 bytes** remain unchanged, including parent/algebra
+inputs, pilot proof, method histories and the complete child.
+
+The roughly **93-MiB** expanded source was byte-compared with `7ca94e83`
+(7,398 files /87,227,257 bytes) and removed only after all consumers finished;
+Git retains the exact source. The empty temporary directory and this work
+unit's completed observer are also retired. Roughly **31 MiB** of actual
+methods, helpers, scientific evidence, failed attempts and logs remain; the
+parent/environment were reused rather than copied. No worker remains for
+this unit, and no completed database or original proof was deleted.
+
+Conclude this one central-module question. The practical improvement combines
+small-field linear algebra with exact full-field recombination and removal of
+an unnecessary output dependency; it does not weaken any full category check
+or add a production framework. Python retains orchestration/evidence and
+Julia retains the qualified exact kernels. The other central algebra,
+equivalence to a known HI presentation, full center and additional structure
+are separate optional questions, not automatic next experiments or M3 gates.
+Actual independent receiving, the remaining P1-R structural/scale work and
+combined release qualification remain open; this selected result does not
+complete the whole P1-A/P1-R goal.

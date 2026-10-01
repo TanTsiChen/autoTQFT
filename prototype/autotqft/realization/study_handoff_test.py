@@ -852,6 +852,11 @@ class StudyHandoffTest(unittest.TestCase):
         worker = self.quantity_worker()
         key = 'inputs/handoff.json'
         raw = worker.comparison_session.resources[key]
+        keys = worker.dispatch('target-comparison.read', {'resource': key,
+            'json_path': ['numerical'], 'keys_only': True})
+        self.assertEqual(json.loads(keys['text']), list(json.loads(raw)['numerical']))
+        self.assertEqual(keys['member_count'], len(json.loads(raw)['numerical']))
+        self.assertNotIn('member_keys', keys)
         selected = worker.dispatch('target-comparison.read', {'resource': key,
             'json_path': ['numerical', 'attempts'], 'characters': 20})
         self.assertEqual(selected['element_count'], 2)

@@ -20,7 +20,7 @@ this work.
 
 | Development session | Responsibility | Handoff and excluded authority |
 | --- | --- | --- |
-| Theory | Symmetry plus LLM category proposal, candidate-specific mathematical method research, exact completion/verification/identity and retained evidence; high-rank/multiplicity capability and whole-responsibility refactoring. Bounded enumeration supports explicit finite claims and controls. | Complete typed category data and scoped evidence through public readers; experimental code is not trusted acceptance and complete data is not an implicit physical TQFT interpretation. |
+| Theory | Develop and qualify the high-rank/multiplicity research framework: symmetry plus LLM category proposal, candidate-specific methods, exact completion/verification/identity and retained evidence; whole-chain modularity and maintainability. Research reveals gaps and tests improvements, rather than imposing a parallel case-completion agenda. Bounded enumeration supports explicit finite claims and controls. | Complete typed category data and scoped evidence through public readers; experimental code is not trusted acceptance and complete data is not an implicit physical TQFT interpretation. |
 | Full-chain integration | Develop the lattice proposer's autonomous construction research, tools and consequential method evolution; organize F studies, comparison/feedback, public-input receiving and shared-consumer integration. | Research loops preserve independent checking and original evidence. Checked physical inputs enter isolated numerical roles; development context is not an undeclared input. |
 | Numerical methods | ED/DMRG solvers, convergence, spectral coverage, state and measurement semantics, numerical research judgment, complexity reduction and performance; minimal C job/resource tools and durable execution. | Coherent numerical capabilities include affected direct consumers, applicability and validation. Full-chain independently reviews shared integration; category meaning requires theory co-review. |
 
@@ -34,13 +34,25 @@ agents or merge their context and checking boundaries. Development builds and
 qualifies those capabilities; it does not substitute its own research answers
 for the isolated scientific roles.
 
-For the agreed F-R2 TQFT interpretation unit, theory implements and qualifies
-the original-parent/supplied-witness mathematical connection, native process
-deadline/progress and public derived output. Full-chain integrates that output
-at task/Worker/comparison and controls role exposure; numerical methods
-co-reviews consequential observable meaning. This does not transfer DSH repair
-or numerical execution to theory. The [bounded owner packet](reports/theory-p1r-owner-handoff-2026-09-30.md)
+For F-R2 TQFT interpretation, theory owns the original-parent/supplied-witness
+mathematical connection, native deadline/progress and public derived output.
+Full-chain owns explicit witness/budget forwarding, task/Worker/comparison
+integration and role exposure. Numerical methods co-reviews consequential
+S/twist orientation, dimensions, entropy and geometry conventions; the blind
+numerical role does not receive target predictions. A supplied-output check
+does not qualify an untested automatic input path. This does not transfer DSH
+repair or numerical execution to theory. The [bounded owner packet](reports/theory-p1r-owner-handoff-2026-09-30.md)
 separates sender qualification, consumer acceptance and publication.
+
+Whole-repository P1-R is a joint responsibility: each session identifies and
+qualifies changes in its owned chain; full-chain coordinates shared consumers
+and combines nonoverlapping outcomes. A repeated representation is not proven
+redundant when scientific meaning, input mutability or recovery lifetime differs.
+Actual complete-call traces precede F-R3/F-R4 consolidation. Do not assign the
+remaining repository gap to one session or count proposed changes as savings.
+Scope/constraint changes require an explicit decision; independent capability
+work need not await it. Final joint claims require the roadmap's structural
+and scientific acceptance, not merely an interface test or a source count.
 
 All development sessions follow the shared
 [task-selection rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)

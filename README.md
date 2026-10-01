@@ -61,14 +61,15 @@ output, not just enumeration. Existing `category_coordinate` artifact tags
 retain their historical meaning; no artifact rename is implied. LLM,
 deterministic, GAP-backed, literature-informed, and human proposals are
 replaceable methods inside those lanes; none is a validity authority.
-After P0 closeout, the highest-priority theory work is high-rank and
-genuine-multiplicity research, development and testing through symmetry/structured
-construction with an LLM category proposer. Repository refactoring accompanies
-that work and remains a release requirement, not its default prerequisite.
-Low-rank examples calibrate the tools, not the discovery objective. The
-[P1-A allocation](docs/ROADMAP.md#p1-a-allocation-delivery-and-question-led-research)
-pursues concrete scientific questions alongside delivery of qualified tools,
-not automatic rank growth or a mandatory list of construction families.
+After P0 closeout, theory development prioritizes a usable framework for
+high-rank/genuine-multiplicity research through symmetry/structured construction
+and LLM category proposal. P1-A closes capability and qualification gaps; P1-R
+makes the whole chain clear, maintainable and adaptable. Research cases expose
+gaps and qualify improvements, not a parallel obligation to solve each next
+scientific problem. Low-rank examples remain controls. The
+[P1-A allocation](docs/ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation)
+selects framework outcomes, not automatic rank growth, a construction-family
+checklist or wholesale adoption of contributed campaign code.
 The target research loop accepts complete data, exact formulas/programs and
 structured ansatze, with candidate-specific mathematical improvements to
 completion and verification.

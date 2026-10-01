@@ -247,16 +247,16 @@ pass or a requirement to change the file.
 | [.agents/skills/program-finite-symmetry/SKILL.md](../../.agents/skills/program-finite-symmetry/SKILL.md) | 132 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): advertised families, complete parameter denominator and common validation. |
 | [.agents/skills/program-free-exploration/SKILL.md](../../.agents/skills/program-free-exploration/SKILL.md) | 25 | [Research scope reconciled](#matrix-research-operating-instructions--2026-09-26): report qualified owner results, without self-approval or inferred novelty/release. |
 | [.agents/skills/program-gauging/SKILL.md](../../.agents/skills/program-gauging/SKILL.md) | 26 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): original-parent A4-in-S4 zero/power-one operation, not arbitrary gauging. |
-| [.agents/skills/program-lattice-proposal/SKILL.md](../../.agents/skills/program-lattice-proposal/SKILL.md) | 294 | Check actual category resources, independent checks and useful feedback; preserve role information limits. |
+| [.agents/skills/program-lattice-proposal/SKILL.md](../../.agents/skills/program-lattice-proposal/SKILL.md) | 294 | [Theory claim-boundary co-review complete, unchanged](#downstream-role-claim-boundaries--2026-10-01): complete NF/NFR, construction metadata, unqualified research and default blind-role separation agree with the public consumers. Detailed model operations and newer integration retain owner qualification. |
 | [.agents/skills/program-method-development/SKILL.md](../../.agents/skills/program-method-development/SKILL.md) | 194 | [Reviewed](#theory-program-instructions--2026-09-26): complete matrix inputs, optional proof/arithmetic inputs, typed feedback and authorized untrusted reuse; [assembly follow-through](method-development-loop-2026-09-17.md#assembly-delegates-complete-admission--2026-09-27) assigns completeness to shared intake and preserves explicit unit entries for verification. |
 | [.agents/skills/program-numerical-study/SKILL.md](../../.agents/skills/program-numerical-study/SKILL.md) | 686 | Co-review current blind numerical research, study controls and permitted inputs. |
 | [.agents/skills/program-operator/SKILL.md](../../.agents/skills/program-operator/SKILL.md) | 65 | Keep human operations separate from research authority and compute lifetime. |
 | [.agents/skills/program-orbifold/SKILL.md](../../.agents/skills/program-orbifold/SKILL.md) | 23 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): explicitly unsupported entry, not a new release requirement. |
-| [.agents/skills/program-proposal-check/SKILL.md](../../.agents/skills/program-proposal-check/SKILL.md) | 96 | Check independent physical proposal checks and their nonclaims. |
+| [.agents/skills/program-proposal-check/SKILL.md](../../.agents/skills/program-proposal-check/SKILL.md) | 96 | [Theory claim-boundary co-review complete, unchanged](#downstream-role-claim-boundaries--2026-10-01): separate context, bound source and a passed control do not qualify a checker or refute its candidate. Physical-action algorithms remain separately qualified. |
 | [.agents/skills/program-rings/SKILL.md](../../.agents/skills/program-rings/SKILL.md) | 23 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): unsupported worker entry does not claim the separate bounded solver is absent. |
 | [.agents/skills/program-stacking/SKILL.md](../../.agents/skills/program-stacking/SKILL.md) | 104 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): explicit matrix/NF products and full subcategories preserve profile and original parent data. |
 | [.agents/skills/program-symmetry/SKILL.md](../../.agents/skills/program-symmetry/SKILL.md) | 27 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): shared A1/fixed SO(5)2 inputs, not a general root-data constructor. |
-| [.agents/skills/program-target-comparison/SKILL.md](../../.agents/skills/program-target-comparison/SKILL.md) | 93 | Preserve target-aware comparison after blind evidence and unresolved alternatives. |
+| [.agents/skills/program-target-comparison/SKILL.md](../../.agents/skills/program-target-comparison/SKILL.md) | 93 | [Theory claim-boundary co-review complete, unchanged](#downstream-role-claim-boundaries--2026-10-01): conditional predictions, unresolved correspondence, finite observations and alternative hypotheses retain distinct meanings. Numerical producer accuracy and later F-R2 integration remain separate. |
 | [.claude/skills/refutation-dossier/SKILL.md](../../.claude/skills/refutation-dossier/SKILL.md) | 79 | [Repaired](#stale-runtime-instruction-repaired): current source-native and exact proof owners, no restored dossier protocol or inferred external-error authority. |
 | [.claude/skills/ring-campaign/SKILL.md](../../.claude/skills/ring-campaign/SKILL.md) | 37 | [Reviewed unchanged](#bounded-enumeration-instructions--2026-09-26): existing 32-GB/time-first, denominator, typed-failure and conservative recovery instructions agree. |
 | [.claude/skills/witness-replay/SKILL.md](../../.claude/skills/witness-replay/SKILL.md) | 34 | [Corrected with the old sweep's retirement](p1r-release-target-review-2026-09-21.md#standalone-witness-sweep-retirement--2026-09-27): current C8/native callers, implemented trace-form counting, complete denominators and no automatic independence upgrade. |
@@ -2020,3 +2020,138 @@ copy or persistent computation is created. Ordinary G0/G1 and native category
 proofs are not rerun for this prose-only change; earlier scientific evidence
 keeps its producing source. This is local document closeout, not independent
 receiving, remote publication, all-active semantic approval or M3 completion.
+
+## Framework-first development allocation — 2026-09-30
+
+This scoped documentation correction uses theory source `4f0aaa2b`. The release
+target already said agent-facing research framework, but active task instructions
+still described scientific case completion as a concurrent P1-A duty. That
+mismatch could keep producing useful case results without closing capability
+or structural gaps. The correction replaces affected current prose in place;
+historical research and earlier dated decisions are not rewritten.
+
+The tracked-prose reconciliation finds **744 Markdown files**, with the same
+**120 inventoried paths** and no new/unclassified maintained document. The
+remaining 624 are the historical/excluded set. The six tracked `.txt` files
+are dependency manifests; no other tracked prose extension is present. The
+120-path policy screen includes root/module/host guides, scientific designs,
+hidden runtime instructions, authoring guidance and examples. The five original
+generated views retain their historical disposition. Keyword/context inspection
+is a targeted allocation-consistency review, not a new proof, command/API audit
+or blanket scientific approval of all 120 files.
+
+The owning roadmap and execution plan now select finite framework capability,
+qualification and structural outcomes. Current orientation, contribution,
+architecture and handoff documents follow them. The checkpoint preserves all
+fourteen outstanding duties while distinguishing release-used scientific
+records from independent research. In particular:
+
+- P1-A uses authentic high-rank/genuine-multiplicity research to discover
+  unknown limits, develop useful methods and qualify actual agent consumers.
+  A study need not begin with a known bug or production consumer; finding that
+  existing tools suffice is a valid ending without a code change.
+- P1-R ends when the declared whole-chain conditions hold, not after every
+  case is solved or an indefinitely smaller implementation is found. Necessary
+  interfaces and independent mathematics remain; the existing scale constraints
+  require their own explicit resolution, not arbitrary deletion.
+- Mathematics/performance and Python/native changes serve an identified
+  capability, cost or structural need. Every relied-on reduction retains its
+  full hypotheses and proof. Independent results retain attribution without
+  importing an entire campaign's code, dependencies or research agenda.
+- Development allocation does not become runtime research quotas, another
+  reviewer/approval layer, a common memory system or a transfer of other owners'
+  implementation responsibilities. Runtime skills and scientific examples need
+  no new such instruction and remain unchanged.
+
+The [shared-guidance handoff](theory-incremental-receiving-2026-09-24.md#framework-first-guidance-handoff--2026-09-30)
+is separate from code and scientific-result receiving. The next implementation
+unit reconciles the relevant newer main baseline, then closes finite capability
+and structural gaps with same-unit mathematical/performance qualification,
+actual consumer receiving and combined release review. Optional scientific
+continuation does not automatically precede these duties.
+
+Focused checks pass: **2,037 local inline links** across the 120 selected files
+and two receiving/review records, **20 privacy self-tests**, the 26-file intended
+change scan, **81 scientific-reference bindings**, executable lifecycle inventory,
+task-ledger validation and whitespace. The seven first-release capability rows
+are unchanged; the fourteen remaining checkpoint duties and prior completion
+history are preserved. The executable census stays **452 /216,303**. Runtime
+skills, generated examples, category data, mathematical predicates, historical
+scientific results and other-owner implementations are unchanged. No full
+G0/G1, native proof, model campaign or scientific novelty claim follows from
+these document checks. Temporary inspection tooling is disposable; no source
+checkout, environment or DB copy was created. This unit closes only the local
+allocation correction, not downstream acceptance, publication or whole P1-A/P1-R.
+
+## Downstream role claim boundaries — 2026-10-01
+
+Theory reviews the three runtime instructions above on `bef601db`, after local
+receipt of main `eba28b05`. Full-chain source `73c9c1b0` assigns its next unit
+to automatic F-R2 witness/budget inputs and actual role/comparison integration.
+This independent instruction co-review is selected over another known-category
+construction: its value is a previously open theory/consumer semantic review,
+not a new algorithm or repeat of the published mathematical producer.
+
+The instructions and affected public owners agree at this scope:
+
+- `category_input.presentation_slice` and `lattice_program.category_data`
+  expose original scalar/matrix coordinates, complete ordered channels and
+  zeros; missing R in complete NF remains missing. Construction groups,
+  grading, fusion bases and metrics are not automatically microscopic symmetry,
+  on-site spaces or physical qualification. The proposer cannot invoke theory
+  verification or grant itself phase authority.
+- `proposal_check_program` binds the selected subject and preserves individual
+  claim/control/diagnostic roles. An intentionally false control failing does
+  not reject the candidate. Reused source, exact input binding, execution and a
+  separate model context do not establish mathematical independence or qualify
+  a generated checker. This review does not qualify its action kernel.
+- `comparison_program` keeps category association distinct from unresolved
+  identity, a conditional physical interpretation and measured finite data.
+  Unknown correspondence/directions do not trigger target fitting; equal coarse
+  predictions cannot discriminate categories, and alternative support cannot
+  overwrite the original target assessment. Missing interpretation or numerical
+  precision does not become category refutation or a physical negative.
+- `study_handoff` preserves default target-blind numerical inputs and original
+  feedback. Explicit target-exposure overrides remain separate; developer
+  knowledge and target-aware comparison are not independent blind evidence.
+
+No actionable discrepancy is found in these claim boundaries, so the runtime
+instructions and production implementation are unchanged. This conclusion is
+not an assertion that every command, external theorem, numerical algorithm or
+scientific judgment in those roles has been independently verified.
+
+The 14 selected category-navigation, role, comparison and handoff controls pass
+in **6.103 s** (**6.90 s** whole process, **163,659,776 B** maximum RSS); three
+check-role controls pass in **0.080 s** (**0.38 s**, **90,046,464 B**). Both runs
+have zero swaps. The navigation controls use exact stored scalar/matrix data;
+handoff controls use explicitly transport-only target fixtures and tiny existing
+dimension-four numerical fixtures, including unavailable attempts. They do not
+reprove category coherence, supply new physical evidence or constitute a live
+agent/full F-R2 E2E. No heavy category or model campaign is launched.
+
+`WORK/theory-role-semantics.dBgq5s3e` retains the selected command and two small
+logs; all test staging is disposed of and no worker remains. No source snapshot,
+environment or category DB is copied. This closes the three instructions'
+bounded theory co-review, not full-chain's new integration or the wider active
+documentation/whole P1-R obligations. Reuse this evidence for unchanged meanings;
+review actual affected consumers when F-R2 changes. The existing owner packet
+links this input without creating another acceptance gate or delivery batch.
+
+## Current theory status and receiving boundary — 2026-10-01
+
+On `8d5d5f53`, `STATUS.md` repeated theory delivery and qualification chronology
+from the existing reports. Its receiving section both called #111–#113 merged
+and retained an obsolete "not merged" statement. The current code, receiving,
+refactoring and category-delivery introductions now share one current delivery
+table and point to the original source-specific reports. Later records outside
+`7ca94e83`, scoped numerical co-review and pending F-R2 integration remain
+explicit; historical gates do not become current-head qualification.
+
+The status document falls from 1,721 to 1,582 lines. All headings and 22 other
+sections are unchanged, including scientific result tables, nonclaims, campaign
+attribution and numerical/full-chain state. All 42 local links in the four
+changed sections resolve; lifecycle validation passes. No runtime, proof, test,
+original artifact or dated scientific evidence is changed. This is a bounded
+documentation ownership repair, not executable-code savings or whole P1-R
+acceptance; no mathematical or full G0/G1 qualification is rerun. Actual F-R2
+receiving and the sufficient joint structural/scale decision remain open.

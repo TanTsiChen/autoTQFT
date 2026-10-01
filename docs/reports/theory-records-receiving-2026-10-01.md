@@ -41,3 +41,36 @@ reused in place. The actual publication head receives the ordinary push gate;
 its result belongs to the PR and is separate from scientific qualification,
 independent PR review and merge. Whole P1-A/P1-R and numerical #136 acceptance
 remain open at their existing scopes.
+
+## Separate shared-guidance receiving
+
+The next publication batch selects the documentation delta through theory
+`27d08f1a` and its existing exact-navigation test addition. No new theory or
+numerical production code exists in that delta relative to main `2dd53d46`.
+It reconciles framework-development allocation, current theory status,
+three-session responsibilities and the original dated receiving/co-review
+records. The numerical capability section remains byte-identical to main.
+Sender checkpoint and divergent ledger are excluded; receiving uses the
+existing full-chain task and official writer.
+
+The resulting guidance agrees with the scientific goal: develop extensible
+research capability and qualified tools, preserve independent scientific
+contributions, and keep category validity, optional TQFT interpretation,
+lattice construction and numerical inference distinct. It introduces no runtime
+research quota, required construction family, acceptance predicate or new
+framework owner. The original P1-R constraints and unresolved joint scale
+decision remain; no large contraction or whole-release completion is claimed.
+
+The catalogue disposition is received at its existing executable scope:
+selected gauging and pointed extension have different input contracts;
+unsupported orbifold remains explicitly unsupported. General constructions
+remain research opportunities, not automatic obligations inferred from menu
+names. No public program is renamed or removed and `T-DSH-P3` is not closed.
+The existing five independent dispatch controls from the earlier receiving
+unit remain applicable because their production owners are unchanged.
+
+Theory's F-R2 co-review applies to `b3cd8dc5` only. Its fourteen controls and
+original A2/affine probes are attributed evidence, not tests rerun by this
+documentation batch; `02498093` is explicitly outside that review. Full-chain
+implementation and subsequent reader changes have their own PRs and actual-head
+validation. Numerical #136 and final P1-A/P1-R acceptance remain separate.

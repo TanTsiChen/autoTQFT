@@ -1840,8 +1840,11 @@ and matrix comparisons; the method index has local methods and prior versions.
 A position beyond a collection's end returns an empty page. These are row
 positions, not experiment ordinals, which can have gaps. Follow the required
 pages; outcome counts and selected-partition membership always cover the full
-method/version. `report_reference` overrides only experiment paging and returns
-that one experiment with its selected report. Failure diagnostics are read only
+method/version. `report_reference` takes the experiment's short `reference`
+(for example, `v0001/0002`), overrides only experiment paging and returns that
+one experiment with its selected report. This differs from `input_files` or
+witness selection, whose `report_path` takes the full experiment `path` within
+the authorized root. Failure diagnostics are read only
 for experiments in the response. Paging does not bound an explicitly selected
 report body or source text, impose an experiment quota or alter saved records.
 
@@ -3467,6 +3470,11 @@ worktree available for development. Reuse a suitable immutable source and
 qualified environment across compatible runs before creating another copy;
 give each run its own writable output root. A different source or environment
 needs its own explicit qualification, not a default copy of every runtime.
+Treat reused dependency installations as read-only. Before an install or
+upgrade, resolve environment and dependency-directory symlinks and identify
+their owner; a local `node_modules` name may refer to another session's shared
+installation. Use a separate owned installation when dependencies must change,
+or coordinate the shared update before writing to it.
 Store the sole frozen snapshot under persistent local work storage, for example
 `$AUTOTQFT_WORK/checkouts/<task>-<commit>`. Do not use a system temporary
 directory for the only copy of a known-long task's checkout; temporary

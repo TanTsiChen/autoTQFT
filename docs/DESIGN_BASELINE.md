@@ -57,6 +57,8 @@ by accepting the direction.
 The [first matrix research release](ROADMAP.md#first-matrix-research-release)
 delivers an agent-facing high-rank/genuine-multiplicity research framework and
 qualified tools, not general category classification or guaranteed discovery.
+Research exposes limits and validates improvements; independent scientific
+results do not automatically extend framework scope or the release backlog.
 Complete supplied data need no missing-data solve. Experimental methods can
 evolve within their authorized area but cannot modify trusted acceptance or
 completed data. [P1-R](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)

@@ -20,6 +20,11 @@ report a typed timeout, unresolved, or resource outcome. Reconsider its value
 against another open task before changing the algorithm, budget or hardware;
 an unfinished computation is not automatically the next priority. Follow the
 [development decision rule](PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
+For theory P1-A/P1-R, name the framework capability, qualification or structural
+outcome served by a research study. Contributed science is valuable without
+requiring adoption of its whole codebase or completion of its research agenda;
+the [roadmap](docs/ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation)
+owns that allocation.
 
 Every contribution should state:
 

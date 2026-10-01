@@ -40,15 +40,16 @@ and research methods. Results and failures inform revision and later research;
 experimental code cannot self-certify. Trusted tools can evolve through
 separate qualification, not through their proposer declaring success.
 
-The development focus is symmetry plus LLM category proposal for nontrivial
+Development delivers a framework for symmetry plus LLM category proposal on
 high-rank/multiplicity problems, including complete generators and isolated
-mathematical method research. Small finite-symmetry controls are not the final
-objective. Whole-repository P1-A/P1-R closeout remains the goal; one case study
-or theory-only cut is not completion. “Rapid” never weakens complete N/F or
-N/F/R verification and the declared identity scope. The roadmap's
-[question-led P1-A allocation](ROADMAP.md#p1-a-allocation-delivery-and-question-led-research)
-keeps scientific exploration concurrent with receiving qualified capabilities;
-it does not make a new category or every candidate family a release condition.
+mathematical methods. Research exposes capability gaps and qualifies the tools;
+neither a case's next question nor an incoming campaign extends the release
+agenda automatically. Whole-repository P1-A/P1-R closeout remains the goal, not
+one case study or theory-only cut. “Rapid” never weakens complete N/F or N/F/R
+verification and declared identity scope. The roadmap's
+[P1-A allocation](ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation)
+owns development selection; independent research retains its value without
+becoming an extra release condition.
 
 The shared construction/result path retains complete scalar and matrix N/F
 or N/F/R through the same closed-object owner, preserving unknown identity.
@@ -131,6 +132,9 @@ authority, mathematical qualification or acceptance of optional case results.
 The [P1-R documentation clarification](reports/theory-incremental-receiving-2026-09-24.md#p1-r-documentation-clarification--2026-09-28)
 likewise needs shared-guidance review, not a new scientific run. It changes no
 runtime permission, scientific predicate or release capability.
+The [framework-first allocation correction](reports/theory-incremental-receiving-2026-09-24.md#framework-first-guidance-handoff--2026-09-30)
+separates finite framework closeout from continuing scientific studies. Its [separate receiving record](reports/theory-records-receiving-2026-10-01.md#separate-shared-guidance-receiving)
+preserves numerical status and excludes theory's task state and campaign code.
 Published matrix/method and quotient/comparison receiving is closed through
 main `1daef8c4` at the scopes in [Status](../STATUS.md#receiving-and-shared-baseline).
 The later [receiving return](reports/theory-increment-receiving-2026-09-26.md)

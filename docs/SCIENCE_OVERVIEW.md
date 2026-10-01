@@ -148,7 +148,9 @@ parameter search alone is not the definition of this coordinate. Coverage,
 if claimed, remains relative to the declared family and assumptions.
 
 The coordinates have complementary claims, not equal current resource
-priority. Symmetry plus LLM method research is the primary development focus.
+priority. The theory development focus is a framework for symmetry plus LLM
+high-rank/multiplicity research. Studies expose capability gaps and qualify
+tools; their scientific agendas are not additional framework-release duties.
 Bounded enumeration remains useful for controls, local problems and explicit
 coverage questions. Both use the same complete verification/evidence boundary;
 an identity claim additionally needs its scoped exact comparison. Finding one

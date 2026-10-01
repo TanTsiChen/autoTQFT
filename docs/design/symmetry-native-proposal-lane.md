@@ -3,8 +3,10 @@
 The symmetry coordinate searches structured constructions directly. It
 complements bounded enumeration and reaches complete presentations through
 mathematics, not by treating a family name as evidence. Symmetry plus LLM
-category proposal and method research is the primary development route for
-high-rank/multiplicity discovery; this does not claim exhaustive coverage.
+category proposal and method research is the principal high-rank/multiplicity
+use case for the theory framework. Development uses such research to expose
+and resolve capability gaps; this does not promise discovery or exhaustive
+coverage, or require implementing a catalogue of families before release.
 
 This document defines the stable scientific contract. Current families and
 execution order are in [status](../../STATUS.md) and the

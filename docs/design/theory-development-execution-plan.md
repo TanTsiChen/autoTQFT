@@ -27,10 +27,12 @@ N/F/R retain different claims; unknown identity does not invalidate a positive
 complete proof or establish distinctness. Physical qualification and novelty
 remain separate. The same chain handles scalar and genuine-multiplicity inputs.
 
-The primary scientific work is useful high-rank/genuine-multiplicity exploration
-through symmetry, structured mathematics and LLM proposal, beyond a fixed
-constructor menu. Coordinate (bounded enumeration or symmetry construction)
-and method (deterministic, LLM, GAP, literature or human) remain separate.
+The development target is usable high-rank/genuine-multiplicity research through
+symmetry, structured mathematics and LLM proposal, beyond a fixed constructor
+menu. Research discovers framework gaps and qualifies improvements; settling
+its mathematical agenda is not a parallel development target. Coordinate
+(bounded enumeration or symmetry construction) and method (deterministic, LLM,
+GAP, literature or human) remain separate.
 Neither proposal origin nor experimental code grants validity authority.
 
 The [P1-R task clarification](../../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)
@@ -47,14 +49,15 @@ second verifier merely to call this a research framework.
 Use the [shared scientific-focus review](../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
 at complete units, before heavy/model launches and when cost or dependencies
 materially change. Apply the roadmap's
-[question-led P1-A allocation](../ROADMAP.md#p1-a-allocation-delivery-and-question-led-research):
-select a concrete scientific question, missing usable capability or whole-chain
-maintenance outcome, compare an actual alternative, and state the ending or
-reconsideration condition. Do not let a constructor-family list or an unfinished
-case select the next work unit automatically.
+[P1-A allocation](../ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation):
+select a usable capability, qualification uncertainty or whole-chain maintenance
+outcome, compare an actual alternative, and state the ending or reconsideration
+condition. Name what a selected scientific study tests about that outcome;
+neither a constructor-family list nor an unfinished case selects the next unit.
 
-For scientific work, identify what is unknown after checking the relevant
-literature and retained results. Distinguish an existence/construction theorem,
+For a research-based qualification or capability investigation, identify what
+is unknown after checking the relevant literature and retained results.
+Distinguish an existence/construction theorem,
 classification up to the required equivalence, and affordable complete exact
 data. Start from an available complete parent or executable construction when
 that shortens the route; state missing premises rather than inheriting them
@@ -73,8 +76,11 @@ Retain complete categories, proved scoped structural/negative results and typed
 unresolved outcomes as different kinds of evidence. A failed search need not
 mean a failed framework: inspect whether it could express, execute, verify and
 explain the study. Reusable capability still requires actual consumer use.
-New discoveries are not release prerequisites, and receiving existing qualified
-work need not wait for the scientific question to be resolved.
+New discoveries are not release prerequisites. If the tools already support
+the selected inquiry, conclude that framework investigation even if independent
+science continues. Receiving existing qualified work need not wait for an
+unrelated scientific question to resolve. An adopted mathematical reduction
+still needs every premise and the full claim proved.
 
 Independent work can proceed while a computation runs, unless its terminal
 output is a required input. Source consumed by that computation stays fixed.
@@ -128,34 +134,46 @@ The [fixed delivery is independently accepted](../reports/theory-receiving-close
 connected methods, full NF/NFR public consumers, typed feedback, complete
 history accounting, primary-N/scalar-action owners, original-proof self-maps
 and authorized original reports. The later exact-algebra, resource-feedback
-and witness-stream units are also [received at their recorded sources](../reports/theory-receiving-closeout-2026-09-29.md#later-code-receiving-acknowledged--2026-09-29).
-Do not schedule their receiving again.
+and witness-stream units, the nine later research-tool/kernel units and scoped
+scientific records are [received at their recorded sources](../reports/theory-receiving-closeout-2026-09-29.md#publication-receiving-reconciliation--2026-09-30).
+This includes retained-root selection, native caches, parent listing, confined
+near-group construction, shared Reynolds mathematics, composite ribbon checks,
+source provenance, independent report reads and source-pair protocol retirement.
+Do not schedule their implementation or receiving again. Public physical
+interpretation is a different responsibility from the received native checks.
 The admission/accounting defects, completed-unit publication and bounded
 37-module/flat-source responsibility review are also closed at their recorded
 scopes. The [disposition evidence](../reports/p1r-release-target-review-2026-09-21.md#remaining-mathematical-responsibilities-and-reference-output--2026-09-28)
 does not establish that the remaining mathematical owners or independent
 controls are obsolete.
 
+The [original-proof reader trace](../reports/theory-receiving-closeout-2026-09-29.md#original-proof-reader-disposition--2026-09-30)
+also closes its candidate contraction without a production change or claimed
+saving. Byte freezing, original proof joins and on-disk integrity have distinct
+responsibilities; do not schedule their consolidation merely because their
+checks look similar.
+
 | Unit and owner | Source-backed work and boundary | Completion evidence |
 | --- | --- | --- |
-| T1–T3 code receiving complete; publication separate | `9dabaee5` accepts exact-algebra/scalar routing `c3d6f340`, resource feedback `14a163f8` and witness stream `07e24644` on receiver `ab669904`. Combined compatibility source `d6e7226d` is not a mixed-scope publication head. | Actual affected consumers and original reads pass. Do not repeat receiving or import other-owner task state; separately review subsequent scientific records and qualify any authorized publication against its real prerequisites. |
-| Later research-input/runtime receiving; theory delivers, shared consumers receive | Same-basename original-root selection `c3d99ab9` and [native cache reuse](../reports/p1r-release-target-review-2026-09-21.md#read-only-package-caches-for-native-research--2026-09-29) are locally qualified together on `54e19ff3`. The subsequent [shared retained-parent listing](../reports/method-development-loop-2026-09-17.md#retained-parent-discovery-for-standalone-research--2026-09-29), `8c10da01`, has focused qualification. The later combined `8e708a65` ordinary G0/G1 and original reads now include all three, with owned temporary storage closed. These use existing owners and change no verifier predicate. | Actual method-only launch, source/report/reuse, shared listing and native-consumer receiving, with confinement, missing-cache behavior, typed failures and unchanged original outcomes. [Full-chain receiving](../reports/theory-research-tools-receiving-2026-09-30.md) now covers these deltas at its recorded source; unrelated science need not wait for publication review. |
-| Later failed-output disposition; theory delivers, full-chain receives | Receive `e67471fb` after the #111–#113 dependency stack. Only #112 is an implementation prerequisite; original scientific records are not a computational gate. One shared post-admission intake boundary retains failed diagnostics without changing verification or adding a storage owner. | [Independent receiving](../reports/theory-receiving-closeout-2026-09-29.md#independent-intake-receiving--2026-10-01) reproduces the missing diagnostics and passes 32 repaired intake/feedback/revision/accounting controls. Publication and independent review remain separate; broader release reconciliation is not inferred from this repair. |
-| F-R2 optional matrix physical interpretation; full-chain implements, theory co-reviews | Connect supplied exact metric/ribbon witnesses to the existing complete parent, native checks and interpretation/task/comparison owners. The [theory co-review](../reports/theory-receiving-closeout-2026-09-29.md#theory-co-review-of-f-r2) specifies coordinates, scoped outcomes and no duplicate metric call. Native `bdadd009` supplies composite progress and same-call pivotal reuse with unchanged original A2/affine results; public binding and the consuming process deadline still belong to full-chain. Share qualified output assembly without a second verifier or receipt framework. | Original unitary A2 is the complete matrix positive, not the Galois receiving control. Weighted affine metrics exercise non-Euclidean coordinates; symmetric braiding must not acquire UMTC predictions. Wrong/missing witnesses, runtime failures, scalar output equivalence and original read-only inputs are distinct controls. Full-chain qualifies actual task/Worker/comparison consumers before profile promotion; numerical methods reviews affected physical meaning only. |
-| Confined complete near-group construction; theory delivers, shared method consumers receive | [Implementation `8e708a65`](../reports/confined-near-group-construction-2026-09-30.md) separates pure source/construction mathematics from `Verify` acceptance and reuses it in the existing method bundle. In-memory/file matrix assembly has one owner. The rank-26/max-25 report-to-method-to-proof-to-task/Worker control, 575 native source/binding/orbit assertions, original reads and ordinary G0/G1 pass. Sender and full-chain consumer qualifications are recorded in the
-[tool receiving report](../reports/theory-research-tools-receiving-2026-09-30.md); independent PR review remains separate. | Complete source predicates and F binding remain mandatory. Check new methods, original helper reuse, actual shared consumers and typed failures together. No new constructor formulas, orchestration, predicate, arbitrary-N completion, category novelty or numerical work is included; earlier receiving does not cover this unit. |
-| Shared intertwiner construction; theory delivers, shared method consumers receive | [Implementation `0302fd3d`](../reports/p1r-release-target-review-2026-09-21.md#shared-reynolds-intertwiner-owner--2026-09-30) moves the existing Reynolds mathematics from a private constructor function into the shared tensor-basis owner. Four production call sites and confined methods use it directly. Independent controls, actual full rank-14/max-2 reconstruction/verification/task use, original reads and ordinary G0/G1 pass. Sender qualification, temporary-storage closeout and
-[full-chain consumer receiving](../reports/theory-research-tools-receiving-2026-09-30.md) are complete at their recorded scopes; independent PR review remains separate. | Preserve complete Hom dimensions, projective inverse/grading premises, full reconstructed checks and original helper reuse. Receive owner, affected callers/controls and instructions together; no new acceptance, executor, category or numerical implementation. Earlier code receiving is separate. |
-| Complete large-input navigation; locally received by theory, publication separate | The [owner-fix co-review](../reports/p1r-release-target-review-2026-09-21.md#shared-navigation-owner-fix-co-review--2026-09-29) qualifies `10835c6d` on `9ad9055e`. Its [theory integration](../reports/p1r-release-target-review-2026-09-21.md#shared-navigation-integration-on-theory--2026-09-29) carries only the shared reader, four role declarations, affected tests and guidance; no unrelated numerical changes or second pager. | The full original A2 paging evidence is reused. Sixteen focused controls, the augmented comparison-key control and actual rank-18/max-17 NF and rank-17 NFR task/Worker joins pass with original/task bytes unchanged. Local integration is complete; main publication does not require another parent proof or navigation redesign. |
-| Shared structure and scale; full-chain coordinates all three owners | The replacement map in `da943193` supplies concrete owners and F-R2; F-R1/F-R5 are already closed at their scopes, and F-R3/F-R4 require complete-call traces before a cut. Combine qualified disjoint changes with theory/numerical dispositions, preserving the approved test-inclusive constraints. The [whole-owner input](../reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26) is not permission to edit other worktrees. | A sufficient source-backed net outcome meeting the constraints, or an explicit decision on a demonstrated scope/constraint conflict. The supplied map does not yet prove that outcome; no savings are booked for unimplemented units, and necessary mathematics/independent controls are not deletion targets. |
+| Exact research-data delivery; closed at its received scope | PR #121 is merged at `da53ed00`. Full-chain repaired provider resolution and correlated typed decode failure, and qualified actual exact report/method reuse with all 150 distinct host controls. See the [receiving evidence](../reports/dsh-exact-transport-boundary-2026-09-30.md). | Preserve exact scientific integers and structured parameters, allocation semantics, safe metadata and operational nonresults in affected joins. Do not redevelop the transport or modify the external package. This qualification is not matrix physical interpretation. |
+| Publication and shared baseline; closed at this receiving scope | Theory receives main `2dd53d46`, including #138 after #111–#113/#137, retaining later local work and replaying missing main task events through the writer. The [baseline record](../reports/theory-receiving-closeout-2026-09-29.md#numerical-repair-main-received-locally--2026-10-01) retains actual qualification sources and 199 affected consumer tests. | Mathematical owners are unchanged; incoming numerical production retains its owner qualification. Preserve scientific/source attribution and all local duties; do not repeat the publication batch, import another owner's checkpoint or infer release acceptance. New shared changes need only their affected receiving, not repeated unchanged mathematics. |
+| P1-A capability reconciliation; theory | The [bounded reconciliation](../reports/theory-receiving-closeout-2026-09-29.md#capability-reconciliation-and-failed-output-retention--2026-09-30) maps the declared M3 capabilities to their actual implementations and received qualifications; its reproduced failed-output defect is repaired at the shared intake owner. It establishes no additional missing first-release algorithm. | The finite reconciliation/repair is closed at its source, not whole P1-A. Complete supplied and structured matrix inputs, method revision, full verification, scoped comparison and original reads must retain their guarantees on the final candidate. Qualify affected changes and actual receiving; do not reschedule this review or add a family/model trial without a named unmet capability or uncertainty. |
+| F-R2 optional matrix physical interpretation; producer published, automatic candidate co-reviewed | PR #125 supplies one original-parent/supplied-witness producer with native deadline/progress and shared qualified output assembly. The [owner packet](../reports/theory-p1r-owner-handoff-2026-09-30.md#f-r2-delivery-and-receiving-status) records the automatic witness/budget candidate and completed bounded theory co-review, separately from publication. | Full-chain finishes actual candidate receiving and independent publication review, qualifying affected later changes and role exposure. Reuse the completed theory co-review for unchanged meaning; numerical methods co-reviews consequential S/twist, dimension/TEE and geometry changes. Unavailable interpretation does not reject a complete category. No new producer, family/model trial or numerical campaign is required merely for this interface. |
+| Shared structure and scale; full-chain coordinates all three owners | Use the `da943193` responsibility map and [owner discussion evidence](../reports/theory-p1r-owner-handoff-2026-09-30.md#three-session-discussion-evidence). F-R1/F-R5 are closed at their scopes. F-R3/F-R4 need complete-call traces; small repeated metadata reads or distinct recovery lifetimes do not establish a redundant owner. Each session qualifies its own structural changes; full-chain combines nonoverlapping outcomes. | A sufficient source-backed net outcome meeting the approved constraints, or an explicit decision on a demonstrated scope/constraint conflict. The replies do not yet establish that outcome. No line quota, speculative saving, source relabelling or removal of independent science substitutes for it; this is not permission to edit other worktrees. |
 | Release reconciliation; theory and receiving owners | On the actual candidate, join the preceding changes with [M3 capabilities](../ROADMAP.md#first-matrix-research-release), selected independent controls, current commands, original reads, storage closeout and active-document semantic review. Earlier evidence remains usable when predicates/consumers are unchanged. | Current-source qualification, ordinary G0/G1 and claim-required assurance, actual acceptance and no uncovered advertised domain. A gate, source move, count or successful example alone cannot close this unit. |
 
 Theory owns selection and implementation of concrete gaps within its stages;
 it need not await other owners' plans. Cross-owner decisions constrain only
-dependent shared edits and final joint claims. High-rank/genuine-multiplicity
-research remains the highest scientific priority after concrete P0 defects;
-neither another disposition census nor automatic continuation of a closed case
-is the default next task.
+dependent shared edits and final joint claims. The next work after concrete P0
+defects is framework closeout, not another disposition census or continuation
+of a closed case. Reconcile the actual published baseline first; close the
+remaining capability/qualification and structural units in dependency order,
+measure mathematics/performance in those units, receive their actual consumers,
+then qualify the combined release. Resolve the demonstrated scale conflict
+with the owners early; do not postpone it behind indefinite small cuts. A
+scientific result is release-required only when a declared capability or
+acceptance claim relies on it. Other attributed research remains available
+without extending this finite plan.
 
 The [common-assurance co-review](../reports/p1r-release-target-review-2026-09-21.md#theory-review-of-common-assurance-responsibilities--2026-09-29)
 maps the necessary complete scalar/matrix coherence, exact-coordinate, scoped
@@ -176,7 +194,7 @@ The [bounded theory review](../reports/theory-scientific-architecture-review-202
 covers the main current responsibilities and records their limits. Reopen the
 affected review at a material capability/replacement boundary and review the
 combined release head. Do not insert another all-file audit before independent
-science or require every retained research question to close.
+capability work or require every retained research question to close.
 
 Inspect definitions, exact conventions, fields/embeddings, complete predicates,
 zero strata, gauge transformations, failure types and complete-path costs.
@@ -291,8 +309,9 @@ Its intermediates are not a full category or a default engineering release gate.
 
 Apply the [time-first memory policy](../INSTALL_AND_OPERATE.md#memory-budget-and-host-safety)
 and [observability/lifetime rules](../../AGENTS.md#long-computations).
-Work may address a selected scientific question, concrete tool gap or structural
-need; a production consumer or predecessor to retire is not an entry condition.
+Work addresses a framework capability/cost uncertainty, concrete tool gap or
+structural need. Research may discover that need; an existing production
+consumer or predecessor to retire is not an entry condition.
 Inspect whole-path cost and potential benefit before implementation or a larger
 CAS/model run. Prefer structure, support, grading, exact fields, linear reduction,
 decomposition or sufficient certificates over tuning a negligible stage.

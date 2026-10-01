@@ -563,3 +563,287 @@ receiving, remote publication, a novelty result or whole P1-A/P1-R closeout.
 Select the next substantive high-rank/genuine-multiplicity question against
 the remaining structural/release duties; neither this information boundary nor
 the preceding conjugation case warrants automatic further infrastructure.
+
+## Exact integers at the agent boundary — 2026-09-30
+
+**Open correctness finding on `79fdea5a`.** Python's exact research integers
+can change when the DSH Worker parses a JSON-RPC result into JavaScript
+numbers. This is a framework data-delivery defect, not evidence that the
+canonical category verifier accepted false mathematics or that retained proofs
+changed. It reopens one concrete M3 qualification gap; it does not invalidate
+the earlier scoped qualifications or require another category calculation.
+
+### Reproduction and protected paths
+
+A real confined Python method returned an untrusted report containing a
+rational numerator and polynomial coefficients. The retained `report.json`
+and public Python `method-development.feedback` agreed exactly. Passing that
+actual feedback through `AutotqftWorker.onLine`, the installed DSH
+`snapshotJsonValue`, and the tool's JSON rendering operation changed
+`9007199254740993` to `9007199254740992` and changed
+`-1180591620717411303421` to an inexact exponential-format number. Safe integer
+`9007199254740991` and approximate `1.25` were unchanged. The host snapshot
+accepted the already-rounded values. The original report remained unchanged;
+zero category candidates were created. The confined call completed in 0.089 s;
+the complete bounded reproduction took 0.848 s. Temporary files were disposed.
+
+The original complete **HI26 N/F** contains **165,440 occurrences** of integers
+outside the JavaScript safe-integer interval among its F/R rational and
+polynomial coefficients; the largest is **76 bits**. These are occurrences,
+not distinct values or a count of proved corruptions. The complete A4 control
+contains none in those fields. At original F coordinate
+`rho|rho|rho|rho|g0|rho|1|1|10|10`, one polynomial coefficient
+`59604644775390625` is displayed by the structured JavaScript route as
+`59604644775390620`. The same selected exact literal passed through the existing
+`resource_read.text_page` remains exact after that host boundary. Therefore
+existing selected-text category/task reads must not be described as corrupt.
+No original proof was recomputed or modified.
+
+Minimal transport reproduction after the existing DSH bundle build, run from
+`integrations/dsh` (no model, credentials, verifier or retained DB required):
+
+```javascript
+// node --input-type=module
+import Worker from './packages/bundle/lib/worker.js';
+import { snapshotJsonValue } from '@deepseek-ai/dsh-util-values';
+const worker = Object.create(Worker.prototype);
+worker.pending = new Map([[1, {
+  resolve: value => console.log(JSON.stringify(snapshotJsonValue(value))),
+  reject: error => { throw error; }, timer: undefined, release: () => {},
+}]]);
+worker.onLine('{"id":1,"result":{"rat":[9007199254740993,1]}}');
+// Current output: {"rat":[9007199254740992,1]}
+```
+
+### Whole-chain repair boundary
+
+The shared receiver is `integrations/dsh/packages/bundle/src/worker.ts:onLine`;
+tool snapshot/rendering follows in the installed DSH tools and
+`packages/bundle/src/tools.ts`. The Python proof/JSON owners are not the source
+of this loss. Analogous exposed mathematical fields include method
+`report.data`, recorded experiment `input`, and structured retained-parent
+braiding literals/witnesses. Their routing and applicability need review, not
+a claim that every consumer already loses data. The opposite direction also
+needs an explicit policy: `Worker.call` serializes JavaScript arguments, and
+cannot recover an integer already rounded by an earlier model-argument parser.
+
+Do not patch individual coefficients, reduce exact-literal grants to 53 bits,
+rewrite scientific artifacts, or add code/hash locks. A native `JSON.rawJSON`
+reviver alone is insufficient: the host's detached snapshot turns its value
+into an ordinary `{rawJSON: "..."}` object. That failure was also reproduced.
+Use the existing exact-JSON text/file convention for opaque mathematical data
+where appropriate, and qualify its actual model-facing and programmatic
+consumers. Preserve safe typed operational fields and legitimate approximate
+numbers. Do not keep a rounded object as a competing authoritative view.
+
+Theory supplies this reproduction, mathematical scope and acceptance controls;
+full-chain owns the shared transport/consumer integration. The user has been
+asked whether a bounded repair should be developed in the theory worktree for
+separate receiving, or implemented by full-chain. No shared implementation is
+changed pending that allocation. This finding is not a request for another
+framework, arbitrary-precision runtime everywhere, or a full-chain takeover.
+
+The repair ends when actual tool rendering preserves positive/negative large
+integers, exact rational/polynomial literals and nested arrays, including the
+HI26 control; safe integers, strings, approximate values, metadata and ordinary
+refusals retain their meaning. Test report/history, retained-structure views
+and the declared inbound exact-data route. Preserve original report/proof bytes
+and the existing exact selected-text reader. A bare parser test, Python-only
+pass, displayed decimal approximation or passing category verifier is not
+sufficient acceptance. Publication and independent receiving remain separate.
+
+## Remote issue scope and disposition — 2026-10-01
+
+Reviewed all **23 open issues**, their current bodies and comments, against
+published main `5ca520ce`, local theory `ef593648`, the
+[first matrix research release](../ROADMAP.md#first-matrix-research-release)
+and the three-session allocation. This is issue admission and disposition,
+not a fresh whole-repository scientific qualification. Issue suggestions do
+not automatically become designs or release gates.
+
+### Completed theory issues
+
+The following three issues received evidence-backed closure comments and were
+closed as completed. Their implementations are already in **published main**;
+closure does not depend on open PRs #111–#113/#137.
+
+| Issue | Implemented responsibility and evidence | Limits of closure |
+| --- | --- | --- |
+| [#55](https://github.com/TanTsiChen/autoTQFT/issues/55), matrix multiplicity | Complete `multiplicity@v2` N/F and N/F/R use the existing presented-input, construction, closed-object verification, scoped matrix comparison and retention owners. The [A2 level-four neutral factor](theory-search-campaign-review-2026-09-22.md#reusable-matrix-intake-and-actual-consumer) supplies the requested rank-5/max-2 target, complete coherence and actual task/Worker use. | The scalar checker remaining scalar is not a system-wide restriction. The neutral factor is not the entire SU(3)_4 category. Validity is not novelty, physical qualification, universal completion or a global gauge quotient. No new spec/parallel verifier or permanent experiment-compatibility layer is admitted. |
+| [#56](https://github.com/TanTsiChen/autoTQFT/issues/56), readable research output | `6caa2bc5` added `untrusted-research-report` through the same confined method execution and bounded result owner; selected `feedback`/`read_method` returns its data. Original-report inputs are published through #105; exact-integer transport through #121. See [qualification](method-development-loop-2026-09-17.md#bounded-research-results-without-a-category-carrier--2026-09-21). | Reports remain untrusted, without a carrier category or proof authority. Exact literals remain exact; timing/other approximate diagnostics need not be prohibited. No additional report-hash schema is needed. The entire original classification campaign and its theorems were not reverified. #137's failed-output retention is a separate pending publication. |
+| [#29](https://github.com/TanTsiChen/autoTQFT/issues/29), cross-attempt L0 comparison | `f1ab4af8` added complete `compare-replay` in `search/rings.py`: compare mathematical workload, freshly execute every subtree, distinguish leaf/counter equality and preserve the original attempt. See [qualification](theory-execution-owner-contraction-2026-09-15.md#l0-cross-attempt-scientific-comparison--2026-09-21). | Strict replay/resume remains execution-bound. No new identity service, release authority, completed-DB rewrite or larger census follows. The retired Julia campaign owner is not restored. |
+
+The first two are implemented framework capabilities, and the third is a
+resolved engineering/reproducibility defect. Matrix equation construction for
+fixed data already exists; practical arbitrary-N solving is a different
+algorithm/method-research obligation, not another missing matrix format.
+Specific categorifiability, classification and novelty questions need their
+own premises and evidence. Neither a generic promise to solve them nor a
+promise to refute every unsupported seed belongs in this release's acceptance.
+These continuing scientific questions remain in the existing roadmap; issue
+closure neither resolves them nor removes the high-rank/multiplicity focus.
+
+### Fresh bounded checks
+
+Reused clean frozen `2bb635ab`, whose complete Git tree equals main
+`5ca520ce`; no source/environment/DB copy or dependency installation was made.
+The temporary runs had an independent external output root and one owned
+tmux compute session. No production source was changed.
+
+- **17 tests pass in 102.168 s:** all presented-input controls plus the
+  report-output and complete matrix Worker controls. Real confinement was
+  available. Genuine-multiplicity Rep(A4) N/F and N/F/R pass, changed invertible
+  F/R blocks fail at their actual coherence predicates, and actual public
+  receiving remains usable. The rank-11/max-9 report calculation checks its
+  full workload independently and cannot create a candidate or validation.
+- **The complete L0 module passes**, about 58 s at whole-second log resolution.
+  Actual one/two-thread native calculations compare the full selected cover
+  and four rank-3 rings. Changed mathematics, corrupt/incomplete evidence,
+  differing outputs, interrupted kernels and incompatible strict replay/resume
+  retain their separate outcomes. The CLI parser control substitutes fixture
+  cleanliness/process entry, not its native computation; earlier fully public
+  CLI evidence is separately linked above.
+- Initial L0 invocations had two local harness errors: the configured Julia
+  project belonged to another checkout; then the explicit one/two-thread
+  fixture inherited a non-one-thread baseline. Both failures are retained.
+  Selecting this source's project and `JULIA_NUM_THREADS=1` fixes the test
+  invocation without production changes.
+
+Logs and actual launch scripts remain at `WORK/theory-issue-review.N4Z2LZFu`;
+the test-owned temporary outputs are disposed of after completion. No full
+ordinary/release gate, live-model campaign, original session-28 suite, A2
+reconstruction or large-rank census was rerun. Existing larger mathematical
+qualifications are reused at their recorded scope, not claimed as new tests.
+
+### Remaining open issues and ownership
+
+**20 issues remain open.** Their current reports distinguish local corrections
+from published receiving; none has sufficient evidence here for closure.
+The entries below classify release relevance and responsibility, not endorse
+every proposed constant or independently requalify numerical algorithms.
+
+| Issues | Nature / first-release relevance | Owner and theory disposition |
+| --- | --- | --- |
+| [#110](https://github.com/TanTsiChen/autoTQFT/issues/110), [#115](https://github.com/TanTsiChen/autoTQFT/issues/115) | P1 execution/admission and operational-context engineering, with research-decision qualification. Eventual job completion or merged #108/#109 does not discharge these acceptance conditions. | Numerical/full-chain. Keep open; no new theory scheduler, capacity constant or scientific rejection rule. |
+| [#114](https://github.com/TanTsiChen/autoTQFT/issues/114), [#122](https://github.com/TanTsiChen/autoTQFT/issues/122) | P1 reproduced numerical comparison/status defects; reported local fixes await delivery. Roundoff uncertainty must not become detected physical failure. | Numerical implements; theory co-reviews changed comparison/interpretation semantics when the committed delivery reaches its consumers. No new category verification is required. |
+| [#123](https://github.com/TanTsiChen/autoTQFT/issues/123), [#124](https://github.com/TanTsiChen/autoTQFT/issues/124) | P1 cache conditioning and source-metric/overlap responsibility defects; no implemented replacement is claimed. Standard numerical representation and focused conditioning work, not category-classification open questions. | Numerical implements and measures whole-path cost. Theory reviews resulting finite-S/applicability meanings where changed; do not orthogonalize measured physical MES into desired modular data. |
+| [#126](https://github.com/TanTsiChen/autoTQFT/issues/126), [#127](https://github.com/TanTsiChen/autoTQFT/issues/127), [#128](https://github.com/TanTsiChen/autoTQFT/issues/128), [#129](https://github.com/TanTsiChen/autoTQFT/issues/129) | P1 concrete source-validity, arithmetic-consistency, curvature and basis-classification couplings. Local corrections are not published acceptance or universal threshold optimality. | Numerical. Keep distinct mathematical responsibilities and affected consumer tests; theory must not turn numerical tolerances into exact-category tolerances or proof. |
+| [#130](https://github.com/TanTsiChen/autoTQFT/issues/130) | P1 agreed removal of unnecessary assumed trace-distance/TEE agreement machinery; a workflow correction, not a disproof of the continuity theorem. Local change is not yet merged. | Numerical/full-chain implement; theory co-reviews raw finite gamma, exact target predictions and qualified comparison. No universal replacement physical threshold. |
+| [#131](https://github.com/TanTsiChen/autoTQFT/issues/131), [#132](https://github.com/TanTsiChen/autoTQFT/issues/132) | Release-relevant agreed numerical construction work: realness selection and Hermiticity separated from solve quality. Criteria/conventions and path qualification remain required. | Numerical/shared operator consumers. Agreed floating construction scales do not relax exact symbolic category predicates. No theory-owned Hamiltonian rewrite. |
+| [#133](https://github.com/TanTsiChen/autoTQFT/issues/133), [#134](https://github.com/TanTsiChen/autoTQFT/issues/134) | P2 bounded reader/control engineering; local `1cc302c2` is not in reviewed main. Useful dependencies of #110, not an independent cost/recovery framework. | Numerical/full-chain receiving. No theory implementation or closure based solely on the local commit. |
+| [#116](https://github.com/TanTsiChen/autoTQFT/issues/116), [#118](https://github.com/TanTsiChen/autoTQFT/issues/118) | P1 research capability and agent-judgment qualification, not established universal solver defects. Useful retained-state choices and defensible unresolved results must both remain possible. | Numerical research. Do not impose every observable on every model, invent ideal finite-size data, or make new category construction a prerequisite. |
+| [#119](https://github.com/TanTsiChen/autoTQFT/issues/119) | P2 interface/discoverability improvement; descriptions need actual generic-role qualification. Concrete defects have their own issues. | Numerical/full-chain shared tools. Adopt demonstrated common-interface lessons, not model-specific prompts or a theory tool catalogue expansion. |
+| [#135](https://github.com/TanTsiChen/autoTQFT/issues/135) | P1 bounded interruption/recovery qualification. Existing retry/continuation does not establish every boundary, but no new supervisor is implied. | Numerical/full-chain. Preserve user pauses, exact evidence and authorized configuration; provider failure is not a category/phase negative. |
+| [#136](https://github.com/TanTsiChen/autoTQFT/issues/136) | P1 integrated numerical release acceptance after concrete repairs and focused tests. A mixed-source recovered campaign is not one clean-head autonomous qualification. | Numerical/full-chain. Theory supplies applicable public targets/meaning co-review, not the numerical campaign implementation. Its final integration timing does not block unrelated theory development. |
+
+### Effect on the theory execution order
+
+There is **no newly established theory code defect** in this issue audit.
+Do not rebuild #55/#56/#29 or add all twenty other-owner tickets to the theory
+implementation queue. Follow the existing [next execution sequence](../ROADMAP.md#next-execution-sequence):
+
+1. Track the full-chain publication join #111–#113/#137 on main #125 without
+   resending accepted mathematics or merging another owner's work implicitly.
+2. Finish the actual F-R2 task/Worker/comparison connection of the already
+   published supplied-metric/ribbon producer. Theory owns mathematical co-review;
+   full-chain owns shared consumers. Missing interpretation cannot invalidate
+   complete N/F or N/F/R, and interpretation is not lattice realization.
+3. In parallel, complete owner-backed P1-R replacement/retention decisions and
+   the outstanding structural/scale outcome. No additional hash, compatibility,
+   memory or scheduling framework is justified by these issues.
+4. At the committed numerical delivery, co-review #114/#122/#124/#130 wherever
+   their changed status or comparison meaning reaches theory-facing consumers.
+   Keep exact category validity, numerical input consistency, finite-size
+   uncertainty and evidence for a phase distinct. This is a finite handoff duty,
+   not permission to edit numerical worktrees.
+5. Reconcile the combined advertised domains, original reads, active documents
+   and claim-required qualification before first-release acceptance. Proven
+   defects take precedence; broader family/novelty/general-completion research
+   remains selectable for framework value, not an automatic completion gate.
+
+## Contributed construction catalogue: theory scope reconciliation — 2026-10-01
+
+This closes the theory-side mapping requested by `T-DSH-P3`, not the task or
+full-chain co-review. It compares the original `5779e2215` host design, the
+current program/skill contracts, the existing qualified construction lineage
+and actual Worker exposure at `f0ffe44a`. It introduces no constructor or
+scientific capability claim. The old catalogue is historical input, not a
+specification to implement literally.
+
+| Catalogue label | Actual supported input/output and disposition |
+| --- | --- |
+| `gauging` | Complete original-gauge D(A4), the selected zero or power-one cyclic cocycle and an explicit transposition section lead to the qualified rank-21/max-2 complete N/F/R operation. The original catalogue instead described condensable-algebra/local-module input. Those are different contracts; the existing operation does not claim the latter or general gauging. |
+| `extension` | The fixed 64-point quadratic-form stratum on Z2 x Z4 goes through the common complete scalar N/F/R chain. It does not consume a complete parent and G-crossed extension data, and cannot be supplied as the intermediate input to the current `gauging` program. |
+| `orbifold` | The direct session exposes `describe` and typed `unsupported` proposal only; it creates no category candidate or proof. Free exploration excludes this unsupported entry. The old instruction to compose `extension` with equivariantization has no matching executable input/output contract and is not an independent release requirement. |
+
+The current shared PRD already directs users to these actual domains and
+marks the original numbered phases historical. Its dated implementation notes
+and decision log should not be rewritten into today's capabilities. Current
+manifests, skills, operator guidance and the symmetry-lane contract agree at
+the inspected boundary; no new production defect is reproduced.
+
+Five focused Worker controls pass in 0.362 s (0.70 s whole process,
+93,110,272-byte maximum RSS, zero swaps): advertised family selection, exact
+extension parameter binding, unsupported sessions, executable free-exploration
+exposure and refusal of the retired unverified preview. These are dispatch and
+scope controls, not fresh mathematical qualification of the large gauging
+construction. Its existing original-proof and A--E consumer evidence is reused.
+The small command/log record is `WORK/theory-catalogue-scope.jmYdaCg6`; test
+scratch is removed, with no source/environment/DB copy or model launch.
+
+**Proposed residual disposition for full-chain co-review:** accept the current
+scoped executable operations and truthful unsupported exposure as the catalogue
+delivery. Keep general condensable-algebra input, arbitrary crossed extensions
+and other general gauging as separately selected research, not three additional
+M3 constructors inferred from menu names. Preserve any concrete unfinished
+consumer requirement if the receiving owner identifies one. Do not remove or
+rename public programs, close `T-DSH-P3`, or infer new category/physical results
+from this theory-only proposal. This review needs a receiving scope decision,
+not another implementation of the existing operation or a new host framework.
+
+## Numerical interpretation co-review — 2026-10-01
+
+Theory reviews [PR #138](https://github.com/TanTsiChen/autoTQFT/pull/138) at
+`69c50d82837826f37b3f30e748c0bdb7d40e6dec`, based on main `eba28b05`.
+The selected scope is the already routed #114/#122/#124/#130 handoff, not the
+entire numerical increment. Full-chain has no newer committed F-R2 consumer
+at this boundary; its source remains `73c9c1b0`. This review proceeds separately
+without importing numerical code or revisiting closed theory qualification.
+
+The inspected chain is retained physical overlaps/entropies through
+`topological_observables`, `mps_observables`, `numerical_program`, `finite_size`
+and `comparison_program`, including the affected public parameter meanings.
+An independently written finite diagnostic compares the unchanged numerical
+baseline in theory `29b4534f` with the PR source:
+
+| Issue | Observed correction and retained scientific boundary |
+| --- | --- |
+| #114 | A `5e-13` cross-overlap discrepancy is refused on the base and admitted as contraction-consistent on the candidate. A separate `2e-8` action difference still fails the requested `1e-9` comparison. A genuinely inconsistent joint Gram is refused on both. The new consistency margin is not a physical-error or phase-agreement bound. |
+| #122 | The same preserved frame at tight precision changes from `failed_subspace_checks` to `unresolved_projection_precision`; its central and upper leakage estimates and raw matrix are unchanged. A resolved looser check still passes, while actual leakage still fails. Downstream generator decomposition retains zero qualified candidates and unset S/T for the unresolved input. |
+| #124 | The same normalized physical frames in nonorthogonal coordinates retain identical raw overlaps for diagnostic tolerances `1e-7`, `1e-3`, `1e-2` and `0.1`; the base incorrectly refuses the last two. The maximum error against the direct physical overlap is `5.47e-13`. Altered source normalization remains refused. The two-cut result retains label ambiguity and does not become an identified S matrix. |
+| #130 | Raw finite gamma differences, including missing values, are preserved. Removing historical assumed-allowance metadata produces exactly the same new comparison, without mutating the input. No allowance-derived agreement label or replacement universal threshold is emitted. This removes an unqualified workflow assumption, not the entropy-continuity theorem. |
+
+The finite diagnostics pass on both sources with the expected different
+outcomes: **0.44 s /129,302,528 B** maximum RSS on the base and
+**0.39 s /129,269,760 B** on the candidate. They use synthetic finite matrices
+and an explicitly conditional prediction, not new category or physical evidence.
+All **16 selected regression/consumer tests pass** in **1.651 s** (**2.13 s**
+whole process, **298,270,720 B** maximum RSS), including native/dense action
+comparison, saved-MES source checks, public MPS TEE/history, finite entropy
+analysis and target-comparison reopening. All three measured processes have
+zero swaps. The numerical worktree remains clean at the same reviewed head.
+
+No actionable new theory-facing defect is found in this bounded scope. The
+canonical category producer, exact verifier and physical-interpretation
+producer are unchanged by the PR. This is semantic co-review input for the
+receiving owner, not whole-PR approval, numerical algorithm qualification,
+fresh original-Hu replay, a new agent campaign, full G0/G1, issue closure or
+F-R2/M3 acceptance. The numerical owner's larger evidence remains bound to
+its reported sources; this review does not relabel it as independently rerun.
+
+`WORK/theory-numerical-semantics.okytS0wI` retains about 96 KiB of the diagnostic,
+exact commands, before/after outputs and logs. Test staging is removed and no
+worker remains; no source checkout, environment or original DB/state archive
+is copied or changed. Reuse this co-review for unchanged meanings, and review
+actual subsequent semantic changes at receiving. Other PR surfaces, the joint
+P1-R structure/scale outcome and actual F-R2 integration retain their owners.

@@ -917,25 +917,25 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
         record.update(classification="invalid_output",
                       reason="presentation carries a local filesystem path; nothing personal enters a candidate or the run root")
         return
-    if statement["output_profile"] == REPORT_PROFILE:
-        try:
-            json.dumps(spec, allow_nan=False)
-        except ValueError:
-            record.update(classification="invalid_output", reason="a research report must contain finite JSON numbers")
-            return
-        (experiment_dir / "report.json").write_bytes(files["output-spec.json"])
-        record.update(classification="research_report", reason="Untrusted analysis, not a category proof or method certification.",
-                      report_bytes=len(files["output-spec.json"]))
-        return
-    auxiliary = {}
-    if "spec" in spec:
-        auxiliary = {key: value for key, value in spec.items() if key != "spec"}
-        spec = spec["spec"]
-        if (set(auxiliary) - {"splitting_basis", "coefficient_coordinates", "near_group_source"} or
-                type(spec) is not dict or any(type(value) is not dict for value in auxiliary.values())):
-            record.update(classification="invalid_output", reason="a matrix proposal needs spec and optional splitting_basis/coefficient_coordinates/near_group_source objects")
-            return
     try:
+        if statement["output_profile"] == REPORT_PROFILE:
+            try:
+                json.dumps(spec, allow_nan=False)
+            except ValueError:
+                record.update(classification="invalid_output", reason="a research report must contain finite JSON numbers")
+                return
+            (experiment_dir / "report.json").write_bytes(files["output-spec.json"])
+            record.update(classification="research_report", reason="Untrusted analysis, not a category proof or method certification.",
+                          report_bytes=len(files["output-spec.json"]))
+            return
+        auxiliary = {}
+        if "spec" in spec:
+            auxiliary = {key: value for key, value in spec.items() if key != "spec"}
+            spec = spec["spec"]
+            if (set(auxiliary) - {"splitting_basis", "coefficient_coordinates", "near_group_source"} or
+                    type(spec) is not dict or any(type(value) is not dict for value in auxiliary.values())):
+                record.update(classification="invalid_output", reason="a matrix proposal needs spec and optional splitting_basis/coefficient_coordinates/near_group_source objects")
+                return
         grant = _grant(worker)
         cls, reason = _output_bounds(spec, statement, **auxiliary,
             max_literal_degree=grant.get("max_literal_degree", MAX_LITERAL_DEGREE),
@@ -973,9 +973,11 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
                       candidate_record_id=envelope["candidate_record_id"], artifact=candidate["artifact"],
                       rank=len(spec["labels"]))
     finally:
-        # Accepted data live in the candidate, then the original proof. Keep
-        # only failed intake output here, including its auxiliary inputs.
-        if record.get("classification") != "candidate_written":
+        # One disposition for the whole decoded, bounded, privacy-checked
+        # output, including failures before category/report dispatch. Accepted
+        # data live in the candidate or report; failed bytes are diagnostics,
+        # never a category or a reusable report. Do not rewrite those bytes.
+        if record.get("classification") not in {"candidate_written", "research_report"}:
             (experiment_dir / "spec.json").write_bytes(files["output-spec.json"])
 
 

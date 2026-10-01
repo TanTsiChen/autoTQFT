@@ -17,6 +17,7 @@ import { setImmediate } from 'node:timers/promises'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { numericalTurnOutcome, reviewNumericalJobs } from '../src/run-surface.js'
 import { WorkerError } from '../src/worker.js'
+import { parseExactJson } from '../src/exact-json.js'
 
 const ROOT = resolve(import.meta.dirname, '..', '..', '..')
 const LAUNCH = join(ROOT, 'packages', 'bundle', 'lib', 'launch.js')
@@ -63,6 +64,77 @@ function cleanup(runRoot: string): void {
 }
 
 describe('autotqft-run composition smoke (real dsh, real bundle, real worker, scripted model)', () => {
+  it('preserves structured exact method inputs, Python feedback and model allocation through run and reuse', () => {
+    const setup = mkdtempSync(join(tmpdir(), 'autotqft-exact-allocation-'))
+    const allocation = join(setup, 'allocation.json')
+    writeFileSync(allocation, JSON.stringify({ schema: 'autotqft-dsh-allocation@v1', controller: 'dsh-allocation-controller@v1',
+      program: 'method-development', slots_per_run: 4, changed: true, allocation: { deterministic_slots: 1, model_slots: 3 } }))
+    const runs: ReturnType<typeof launch>[] = []
+    const inspect = (run: ReturnType<typeof launch>) => {
+      expect(run.status, run.stderr).toBe(0)
+      expect(run.workerAlive).toBe('')
+      expect(run.manifest!.body.terminal.state).toBe('completed')
+      const original = readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8')
+      const worker = parseExactJson(original) as any
+      expect(worker.errors).toEqual([])
+      expect(worker.candidates).toEqual([])
+      expect(worker.validations).toEqual([])
+      expect(worker.method_development.experiments).toHaveLength(2)
+      for (const [i, n] of ['9007199254740993', '59604644775390625'].entries()) {
+        const experiment = worker.method_development.experiments[i]
+        expect(experiment.classification).toBe('research_report')
+        expect(JSON.stringify(experiment.input)).toBe(`{"n":${n}}`)
+        expect(JSON.stringify(parseExactJson(readFileSync(join(run.runRoot, experiment.path, 'report.json'), 'utf8'))))
+          .toBe(`{"constant":59604644775390625,"received":${n}}`)
+      }
+      const events = readFileSync(join(run.runRoot, 'session/session.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line))
+      const call = events.find(e => e.type === 'tool/call' && ['exact-run', 'method-reuse'].includes(e.data.callId))
+      expect(JSON.parse(call.data.arguments).parameters).toEqual([
+        { n: { $integer: '9007199254740993' } }, { n: { $integer: '59604644775390625' } },
+      ])
+      const feedback = events.filter(e => e.type === 'tool/result').flatMap(e => e.data.message.content)
+        .find(block => block.toolCallId === 'exact-feedback')
+      expect(feedback.isError).not.toBe(true)
+      const visible = (parseExactJson(feedback.content[0].text) as any).experiments[0].report.data
+      expect(JSON.stringify(visible)).toBe('{"constant":59604644775390625,"received":9007199254740993}')
+      const budget = JSON.parse(readFileSync(join(run.runRoot, 'policy/budget.json'), 'utf8'))
+      expect(budget).toMatchObject({ deterministic_slots_used: 0, model_slots_used: 2, proposal_slots_used: 2, proposal_denials: 0 })
+      expect(run.manifest!.body.budget.proposal_slots_used).toBe(2)
+    }
+    try {
+      runs.push(launch('exact-producer', 'mock-llm.patch.yml', ['--slots', '4', '--allocation', allocation], undefined, false, {
+        AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_MOCK_METHOD_PROPOSE: '1', AUTOTQFT_MOCK_EXACT_TRANSPORT: 'encoded',
+      }))
+      inspect(runs[0]!)
+      runs.push(launch('exact-reuse', 'mock-llm.patch.yml', ['--slots', '4', '--allocation', allocation], undefined, false, {
+        AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_METHOD_ROOTS: runs[0]!.runRoot, AUTOTQFT_MOCK_EXACT_TRANSPORT: 'encoded',
+        AUTOTQFT_MOCK_METHOD_REUSE: JSON.stringify({ method_root: basename(runs[0]!.runRoot), name: 'scripted-research', version: 1,
+          slots: 2, parameters: [{ n: { $integer: '9007199254740993' } }, { n: { $integer: '59604644775390625' } }] }),
+      }))
+      inspect(runs[1]!)
+      expect(runs[1]!.manifest!.body.method_development.reuses[0].inputs).toBe(2)
+    } finally {
+      for (const run of runs) cleanup(run.runRoot)
+      rmSync(setup, { recursive: true, force: true })
+    }
+  }, SMOKE_TIMEOUT_MS)
+
+  it('refuses a rounded bare integer before admitting a Python experiment', () => {
+    const run = launch('exact-bare-refused', 'mock-llm.patch.yml', [], undefined, false, {
+      AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_MOCK_METHOD_PROPOSE: '1', AUTOTQFT_MOCK_EXACT_TRANSPORT: 'bare',
+    })
+    try {
+      expect(run.status, run.stderr).toBe(0)
+      expect(run.workerAlive).toBe('')
+      const worker = JSON.parse(readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8'))
+      expect(worker.method_development.experiments).toEqual([])
+      expect(worker.candidates).toEqual([])
+      expect(worker.validations).toEqual([])
+      expect(run.manifest!.body.budget.proposal_slots_used).toBe(0)
+      expect(readFileSync(join(run.runRoot, 'session/session.jsonl'), 'utf8')).toContain('unsafe bare JSON number')
+    } finally { cleanup(run.runRoot) }
+  }, SMOKE_TIMEOUT_MS)
+
   it('carries a launch-owned execution grant into the category method worker', () => {
     const grant = { backends: ['python', 'julia'], seconds: 120, memory_bytes: 4 * 1024 ** 3, output_bytes: 8 * 1024 ** 2 }
     const run = launch('method-grant', 'mock-llm.patch.yml', [], undefined, false, {

@@ -4,6 +4,7 @@ integrations/dsh/e2e/dsh_e2e.py,claim-scoped
 integrations/dsh/e2e/dsh_e2e_test.py,claim-scoped
 integrations/dsh/packages/bundle/src/accounting.ts,live-core
 integrations/dsh/packages/bundle/src/codex-home-auth.ts,live-core
+integrations/dsh/packages/bundle/src/exact-json.ts,live-core
 integrations/dsh/packages/bundle/src/index.ts,live-core
 integrations/dsh/packages/bundle/src/launch.ts,live-core
 integrations/dsh/packages/bundle/src/policy.ts,live-core
@@ -17,6 +18,7 @@ integrations/dsh/packages/bundle/tests/check-role.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/codex-home-auth.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/composition.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/drift.test.ts,claim-scoped
+integrations/dsh/packages/bundle/tests/exact-json.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/fake-worker.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/operator-role.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/pin.test.ts,claim-scoped

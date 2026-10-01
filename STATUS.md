@@ -883,6 +883,17 @@ verified F at m = 2|G| known to the campaign; its centre from that F has rank
 in dimensions and twists (exact S comparison pending a checkpoint-decoding
 repair), and its six-dimensional register is C^3 tensor C^2 with the doublet
 carried by the Pauli projective module of the Klein four-group.
+Session 101 (line 1) matched E_9 with the retained SU(3)_9/Z3 datum exactly
+(permutation, no Galois action; 81 S entries, and 729 against session 73's
+local modules), verifying Yu's theorem at modular-data level from an explicit
+F; defined the register's flavour algebra from F alone as the commutant I_3
+tensor M_2 of the charge operators with a rank-35-of-36 obstruction to any
+vertex gauge preserving flavour at both vertices; proved the second
+Galois-conjugate Z3 + 6 (verification/0001 of run
+tqft-mult-101-20261001-071622, separated by the indicator nu_3 = 3 -+ i sqrt 3;
+parents charts 11 and 24 of session 68); and reduced the (Z2 x Z10) + 20 parent
+of the open Z5 + 10 to a six-variable exact system of 420 moment equations over
+a degree-16 field without solving it.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

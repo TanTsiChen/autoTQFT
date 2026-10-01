@@ -5196,6 +5196,71 @@ whose group contains K. For line 2 this yields a new exact-model target: a
 four-label string-net with a six-dimensional register whose bulk is the Z3
 anyons stacked with SU(3)_9/Z3.
 
+## Session 101 (2026-10-01): Yu's theorem verified from the F, the flavour algebra from F alone, both Z3 + 6 conjugates PROVED, the n = 20 parent reduced
+
+Run `tqft-mult-101-20261001-071622`: 10 executions (the proposer closed the
+session with its evidence ledger at ten), exit 0, five executions without a
+passing status (a key error and an assertion in the register audit, a key
+error in the conjugate checkpoint, one n = 20 elimination that timed out and
+lost its oversized report, one n = 20 field-division defect), peak 0.30 GiB;
+exact arithmetic only. Frozen predictions P1-P4 are in the brief. Durable
+ledger: `session-one-o-one-evidence-ledger` v1, experiment 1.
+
+- **P1 confirmed: E_9 is the retained SU(3)_9/Z3 datum exactly.** With
+  session 58's S converted to the inverse-monodromy convention (T
+  unchanged), the zero-based permutation (0, 4, 5, 1, 2, 3, 6, 7, 8) with
+  k = 1 (no Galois action) matches 81 S entries, 9 twists and 9
+  dimensions; against session 73's 27 local modules of Rep(K) the match
+  covers 729 S entries, 27 twists and 27 dimensions. The pointed factor is
+  C(Z3, q) with q(a) = eta^(a^2), eta = e^(2 pi i/3). Yu's description of
+  Z(Z3 + 6) is thus verified at modular-data level from an explicit F; no
+  braided equivalence is constructed.
+- **P2 confirmed in its intrinsic part, qualified in its obstruction
+  part.** From F alone, D = F^{g r r}_r[r; r] and U = F^{r g r}_r[r; r]
+  satisfy U D = omega^2 D U and generate M_3 tensor I_2 on the
+  six-dimensional junction space; their commutant is I_3 tensor M_2, the
+  flavour algebra, with charge ranks (2, 2, 2) and a Pauli basis X^2 = Z^2
+  = 1, XZ = -ZX. The algebra is gauge-covariant; its generators are not
+  canonical. For M = F^{r r r}_r[r; r] the equations [M, H tensor 1] = [M,
+  1 tensor H] = 0 have rank 35 in 36 unknowns, so only scalars survive: no
+  vertex gauge preserves the flavour factor independently at both
+  vertices. This does not exclude every tensor-factorization ansatz.
+  Izumi's Section 10 case remains unresolved (the defining antiunitaries,
+  rotation and intertwiner are not in the retained records). Correction to
+  the brief: the parent's K-lifted anyons condense; they do not survive as
+  four pointed anyons of Z(Z3 + 6).
+- **P3 confirmed: the second conjugate is PROVED.** Complex conjugation
+  separates the two categories by the third Frobenius-Schur indicator of
+  rho', 3 - i sqrt 3 against 3 + i sqrt 3; the Galois group of
+  Q(i, 12^(1/4)) is D4 of order 8, and an explicit fourth-root vertex gauge
+  pairs the t -> -t images, leaving two orbits among the four
+  positive-unitary images. The conjugate presentation (1,883 F
+  coordinates; 82,083 pentagon and 2,034 unitarity entries replayed)
+  validated PROVED in one call (verification/0001 of this run). The two
+  conjugates descend from session 68's charts 11 and 24 (relabelling and 16
+  cocycle-transport equations retained); no identification with an
+  Evans-Gannon table omission is claimed.
+- **P4 unresolved after exactly three executions.** The hyperbolic-K chart
+  of (Z2 x Z10) + 20 (K-form (-1)^(a epsilon), Z5 quadratic form
+  zeta_5^(-2 j^2), bicharacter zeta_5^(4 j k)) has 20 complex B variables;
+  21 Fourier/normalization equations of rank 14 leave 6 free variables; the
+  Cuntz moments are 20 quadratic and 400 cubic equations over
+  Q(zeta_30, sqrt 30) of degree 16, or in a seven-variable encoding 222
+  normalized moments on 112 monomials with rowspace rank 86. The first
+  elimination timed out, the second recovered the exact recipe, the third
+  stopped on a field-division defect. No positive source, F, validation or
+  centrality test was reached; no nonexistence claim. Correction to the
+  brief: the child Z5 + 10 would have d = 5 + sqrt 30, not 5 + sqrt 35.
+
+Operator's reading. Both Z3 + 6 categories are now in the verified corpus
+with their centre identified exactly, and the multiplicity-6 register is an
+interacting flavour doublet rather than six independent channels. The
+doubling law (every m = 2|G| near-group is a Klein-four condensation of an
+m = |G| near-group on K x G) has exact evidence only at |G| = 3; the n = 20
+parent is reduced to a six-variable exact system in a degree-16 field,
+inside the interface ceiling, and session 102 attempts its solution and the
+condensation to Z5 + 10, session 22's first open case.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

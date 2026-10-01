@@ -1852,12 +1852,14 @@ sieve up to rank 8 returned only the E_6 pair. Session 100 (line 1) proved Z3 +
 6 exactly by Klein-four condensation of the PROVED (Z2 x Z6) + 12 (rank 4, 1,883
 F, degree-8 field), computed its rank-27 centre as C(Z3, q) x E_9 with E_9
 matching SU(3)_9/Z3 in dimensions and twists, and exhibited the register as C^3
-tensor the Pauli projective doublet of the Klein four-group. Next in line 1
-(session 101): the exact S identification of E_9 with the retained SU(3)_9/Z3
-datum (Yu's theorem from an F), the invariant statement of the register's
-charge-times-flavour structure and Izumi's case, the second Galois-conjugate Z3
-+ 6 as a validated candidate, and a bounded probe of the (Z2 x Z10) + 20 parent
-whose Klein-four condensation would decide the open Z5 + 10; predictions frozen
+tensor the Pauli projective doublet of the Klein four-group. Session 101 (line
+1) verified Yu's theorem for Z(Z3 + 6) at modular-data level from the F, defined
+the register's flavour doublet algebra from F alone with an exact mixing
+obstruction, proved the second conjugate Z3 + 6, and reduced the (Z2 x Z10) + 20
+parent to a six-variable exact system in a degree-16 field. Next in line 1
+(session 102): solve that system exactly and validate (Z2 x Z10) + 20, then
+condense its twisted Klein-four algebra to Z5 + 10 (d = 5 + sqrt 30) and
+validate it, deciding session 22's first open m = 2|G| case; predictions frozen
 before launch. Line 2 (session 74) delivered the decoupled twisted stack at n =
 9 (a rank-6 twisted-Haagerup string-net times a twisted Z3 gauge layer, no
 register), a scoped non-weak-integrality no-go for free-mode models, and honest

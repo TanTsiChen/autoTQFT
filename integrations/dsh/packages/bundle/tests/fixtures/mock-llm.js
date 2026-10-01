@@ -77,10 +77,11 @@ class AutotqftMockAdapter extends LlmAdapter {
           ? { id: ToolCallId('exact-run'), name: 'autotqft_method_development_run_method',
             text: '{"name":"scripted-research","version":1,"slots":2,"parameters":[{"n":9007199254740993},{"n":59604644775390625}]}' }
           : toolCall('exact-run', 'autotqft_method_development_run_method', { name: 'scripted-research', version: 1, slots: 2,
-            parameters: [{ n: { $integer: '9007199254740993' } }, { n: { $integer: '59604644775390625' } }] })
+            parameters: [{ n: { $integer: process.env.AUTOTQFT_MOCK_EXACT_TRANSPORT === 'runtime-limit'
+              ? '1'.repeat(641) : '9007199254740993' } }, { n: { $integer: '59604644775390625' } }] })
         yield* callBlocks([exact], 0)
       }
-      else if (process.env.AUTOTQFT_MOCK_EXACT_TRANSPORT && process.env.AUTOTQFT_MOCK_EXACT_TRANSPORT !== 'bare'
+      else if (process.env.AUTOTQFT_MOCK_EXACT_TRANSPORT === 'encoded'
         && results.length === (process.env.AUTOTQFT_MOCK_METHOD_REUSE ? 2 : 3)) {
         const reuse = process.env.AUTOTQFT_MOCK_METHOD_REUSE ? JSON.parse(process.env.AUTOTQFT_MOCK_METHOD_REUSE) : null
         yield* callBlocks([toolCall('exact-feedback', 'autotqft_method_development_feedback', {

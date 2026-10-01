@@ -1857,6 +1857,40 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(saved["validations"], worker.ledger["validations"])
             self.assertEqual(saved["candidates"][0]["outcome"], "unresolved")
 
+    def test_integer_conversion_limit_replies_and_preserves_next_request(self):
+        import subprocess
+        for limit in (640, 4300, 0):
+            with self.subTest(limit=limit), tempfile.TemporaryDirectory() as root:
+                digits = limit or 4300
+                accepted, oversized = "1" * digits, "1" * (digits + 1)
+                frames = (
+                    '{"id":1,"method":"list_programs","params":{"n":' + accepted + '}}\n'
+                    '{"id":2,"method":"list_programs","params":{"n":' + oversized + '}}\n'
+                    '{"id":3,"method":"list_programs","params":{"nested":[-' + oversized + ']}}\n'
+                    '{"id":4,"method":"list_programs","params":{}}\n'
+                    '{"id":5,"method":"shutdown","params":{}}\n')
+                env = {**os.environ, "AUTOTQFT_PROGRAM": "method-development",
+                       "AUTOTQFT_RUN_ROOT": root, "PYTHONINTMAXSTRDIGITS": str(limit)}
+                result = subprocess.run([sys.executable, "-B", "-m", "autotqft.dshworker"],
+                                        input=frames, text=True, capture_output=True, env=env, timeout=15)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                replies = [json.loads(line) for line in result.stdout.splitlines()]
+                self.assertEqual([reply["id"] for reply in replies], [1, 2, 3, 4, 5])
+                for index in (0, 3, 4):
+                    self.assertIn("result", replies[index])
+                if limit:
+                    for index in (1, 2):
+                        error = replies[index]["error"]["data"]
+                        self.assertEqual(error["class"], "unsupported")
+                        self.assertIn("no method was dispatched", error["reason"])
+                else:
+                    for index in (1, 2):
+                        self.assertIn("result", replies[index])
+                ledger = json.loads((Path(root) / "worker/ledger.json").read_text())
+                self.assertEqual(len(ledger["errors"]), 2 if limit else 0)
+                self.assertEqual(ledger["candidates"], [])
+                self.assertEqual(ledger["validations"], [])
+
     def test_reader_survives_a_nonblocking_stdin_descriptor(self):
         """A backend child that flips the shared stdin to O_NONBLOCK must not end the session."""
         read_fd, write_fd = os.pipe()

@@ -119,9 +119,13 @@ describe('autotqft-run composition smoke (real dsh, real bundle, real worker, sc
     }
   }, SMOKE_TIMEOUT_MS)
 
-  it('refuses a rounded bare integer before admitting a Python experiment', () => {
+  it.each([
+    { mode: 'bare', reason: 'unsafe bare JSON number' },
+    { mode: 'runtime-limit', reason: 'unsupported: JSON integer exceeds the configured Python conversion limit' },
+  ])('refuses an unsupported integer before admitting a Python experiment ($mode)', ({ mode, reason }) => {
     const run = launch('exact-bare-refused', 'mock-llm.patch.yml', [], undefined, false, {
-      AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_MOCK_METHOD_PROPOSE: '1', AUTOTQFT_MOCK_EXACT_TRANSPORT: 'bare',
+      AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_MOCK_METHOD_PROPOSE: '1', AUTOTQFT_MOCK_EXACT_TRANSPORT: mode,
+      ...mode === 'runtime-limit' ? { PYTHONINTMAXSTRDIGITS: '640' } : {},
     })
     try {
       expect(run.status, run.stderr).toBe(0)
@@ -131,7 +135,7 @@ describe('autotqft-run composition smoke (real dsh, real bundle, real worker, sc
       expect(worker.candidates).toEqual([])
       expect(worker.validations).toEqual([])
       expect(run.manifest!.body.budget.proposal_slots_used).toBe(0)
-      expect(readFileSync(join(run.runRoot, 'session/session.jsonl'), 'utf8')).toContain('unsafe bare JSON number')
+      expect(readFileSync(join(run.runRoot, 'session/session.jsonl'), 'utf8')).toContain(reason)
     } finally { cleanup(run.runRoot) }
   }, SMOKE_TIMEOUT_MS)
 

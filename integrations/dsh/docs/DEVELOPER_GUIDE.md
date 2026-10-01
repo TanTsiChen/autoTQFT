@@ -142,6 +142,12 @@ integer transport. Our boundary handles exact scientific payloads as follows:
   calls and exact result text, so provider history reconstruction does not parse
   mathematical integers as JS numbers. Run assembly uses the same exact reader
   for both the live worker ledger and its on-disk fallback.
+- Python's configured integer-conversion limit remains an execution capability.
+  When decoding a request exceeds it, the worker retains the request id and
+  returns a recorded `unsupported` refusal before any program dispatch. Later
+  requests remain usable; no partial parameters, experiment or scientific
+  rejection are produced. The boundary uses the selected runtime's conversion,
+  rather than imposing a separate fixed digit limit in JavaScript.
 
 Qualification covers the installed provider's stream finalization and both
 history routes, the real DSH snapshot, and a real worker's `run_method` /

@@ -113,3 +113,32 @@ attempts, reports and transcripts remain retained; disposable test fixtures
 clean their own outputs and existing environments are reused. Publication-gate
 and remote-head results are recorded on the PR separately from these source-bound
 checks. Main integration still requires its own review and merge decision.
+
+## Independent review findings and receiving repairs
+
+Both independent findings on `f6f6b1b9` reproduce on the combined receiver:
+
+1. The provider test assumes the CLI's `.bin` directory layout. The same
+   executable named by its resolved path remains operational but fails that
+   test's adapter import. Resolve installed dependencies through the actual CLI
+   package with Node's module resolver. The analogous pin check uses the same
+   rule instead of silently skipping its version assertion for that spelling.
+2. A valid request with a 4,300-digit integer receives a reply, but a 4,301-digit
+   input is dropped before dispatch under Python's default conversion limit.
+   The worker previously treated a numeric conversion failure like an unreadable
+   envelope, losing the request id and leaving the caller to time out. The
+   decoder now retains the envelope and refuses that request through the normal
+   recorded `unsupported` path. No placeholder reaches a program. Supported
+   exact values, configured runtime limits and later requests retain their
+   meanings; neither a JavaScript cutoff nor a global Python limit change is
+   introduced.
+
+The new real-worker controls cover two configured conversion limits and an
+explicitly unrestricted runtime, signed nested integers, recorded nonresults
+and subsequent requests. A real DSH tool control checks that an encoded token
+refused by Python admits no experiment and charges no slot. Provider/history
+and pin controls exercise both executable spellings. Other inspected JSON-line
+readers consume optional progress or return explicit failures; they do not
+share this request/reply omission. Earlier passing tests and the original live
+inquiry retain their recorded source; the repaired-head qualification is
+recorded separately.

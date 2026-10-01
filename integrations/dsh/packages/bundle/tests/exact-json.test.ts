@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { resolve } from 'node:path'
+import { realpathSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import { snapshotJsonValue } from '@deepseek-ai/dsh-util-values'
 import { decodeToolArguments, parseExactJson } from '../src/exact-json.js'
@@ -60,10 +61,11 @@ describe('our exact JSON boundary (no DSH dependency modifications)', () => {
   })
 })
 
-it('carries encoded leaves and exact result text through the installed pi-ai adapter and both history routes', async () => {
+it.each(['configured', 'resolved'])('carries exact data through the installed provider and both history routes (%s CLI path)', async spelling => {
   const bin = process.env.AUTOTQFT_DSH_BIN
   if (!bin) throw new Error('provider transport control requires the configured AUTOTQFT_DSH_BIN')
-  const moduleUrl = pathToFileURL(resolve(bin, '..', '..', '@deepseek-ai/dsh-llm-pi-ai/lib/index.js')).href
+  const executable = spelling === 'resolved' ? realpathSync(bin) : bin
+  const moduleUrl = pathToFileURL(createRequire(realpathSync(executable)).resolve('@deepseek-ai/dsh-llm-pi-ai')).href
   const { PiAiAdapter } = await import(/* @vite-ignore */ moduleUrl)
   const raw = '{"slots":2,"parameters":[{"n":{"$integer":"9007199254740993"}},{"n":{"$integer":"59604644775390625"}}]}'
   const resultText = '{"constant":59604644775390625,"received":9007199254740993}'

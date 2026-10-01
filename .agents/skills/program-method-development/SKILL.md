@@ -133,6 +133,11 @@ not nonexistence or a counterexample to the mathematics.
 `unsupported` names an explicit construction-domain stop or the complete
 verifier's `UNSUPPORTED` outcome. Other operational failures remain
 `unresolved`; diagnostic wording does not select either class or the stage.
+For a `resource_stop`, inspect `reason`, `execution` and `exit_code` before
+revising the method: wall time, sampled memory, temporary space, output limits
+and CPU/file-size signals are different observations. An unexplained kill is
+not proof of memory exhaustion; an absent cause stays unknown. These diagnostics
+do not establish a mathematical obstruction or authorize larger grants.
 
 Default feedback reads retained verification failures on the selected page,
 including nonresults, into `diagnosis` without new algebra. Read the original

@@ -3,7 +3,7 @@
 The worker embeds this file's text into every method program as the module
 ``autotqft_method_kit``; nothing from the repository is importable there.
 The helpers produce exact literals, optionally enumerate coordinates, load
-shared tensor-basis mathematics, and assemble ``spec@v3`` data.
+shared exact algebra and tensor-basis mathematics, and assemble ``spec@v3`` data.
 Complete accounting belongs to the worker's shared
 intake; coherence belongs to the exact verifier. Neither is a helper verdict.
 """
@@ -15,6 +15,25 @@ from operator import index
 ROOT_ORDER = "real_imag_lex_exact@v1"
 
 
+def _math_module(name, source):
+    import types
+    module = types.ModuleType(name)
+    exec(compile(source, name + ".py", "exec"), module.__dict__)
+    return module
+
+
+def exact_algebraic():
+    """Load frozen exact scalar codecs and number-field arithmetic (SymPy).
+
+    decode(literal) preserves its canonical root embedding; serialize(value,
+    field=K) encodes a SymPy expression or an element of the supplied exact
+    domain. Field(generators) builds a common number field; its .K is the
+    domain. These are mathematical tools, not category or identity verdicts.
+    No current checkout is consulted, including when reusing an older method.
+    """
+    return _math_module("autotqft_exact_algebraic", _EXACT_ALGEBRAIC_SOURCE)
+
+
 def tensor_basis():
     """Load the frozen exact tensor-basis mathematics for this method version.
 
@@ -23,10 +42,7 @@ def tensor_basis():
     this helper; no checkout is read inside confinement or during later reuse.
     These functions generate candidate data, never verification evidence.
     """
-    import types
-    module = types.ModuleType("autotqft_tensor_basis")
-    exec(compile(_TENSOR_BASIS_SOURCE, "autotqft_tensor_basis.py", "exec"), module.__dict__)
-    return module
+    return _math_module("autotqft_tensor_basis", _TENSOR_BASIS_SOURCE)
 
 
 def rational(numerator, denominator=1):

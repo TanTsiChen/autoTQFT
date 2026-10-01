@@ -70,6 +70,7 @@ SCALAR_PYTHON_FILES = (
     "prototype/autotqft/evidence/category_contract.py",
     "prototype/autotqft/verification/based_ring.py",
     "prototype/autotqft/backends/exact_algebraic.py",
+    "prototype/autotqft/backends/scalar_alphabets.py",
 )
 _IMPLEMENTATION_PROFILES = {
     False: "exact-spec-v3-scalar-or-multiplicity-closed-object@v1",

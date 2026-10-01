@@ -1712,6 +1712,12 @@ Runtime probing, preparation and confined execution share this wall budget;
 an exhausted budget cannot start generated code. Process cleanup may take a
 small additional time. Missing or malformed runtime observations are execution
 nonresults, not category rejections.
+For a `resource_stop`, read `reason` and the recorded execution: they distinguish
+observed wall, sampled RSS/temporary storage, output allowance and CPU/file-size
+signal stops. Signal diagnostics name the configured allowance, not a measured
+proof of exhaustion. An unexplained `SIGKILL` is not evidence of an out-of-memory
+condition. Missing historical causes stay unknown; reading them does not rerun
+or rewrite the experiment.
 Optional `max_literal_degree` and `max_literal_bits` default to 64 and 256.
 A complete degree-128/393-bit output needs at least those larger literal
 limits and enough output space for its full spec and auxiliary inputs.

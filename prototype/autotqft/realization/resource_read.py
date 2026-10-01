@@ -56,10 +56,10 @@ def copy_file(source, destination):
 
 JSON_SELECTION = {"type": "array", "items": {"oneOf": [
     {"type": "string"}, {"type": "integer", "minimum": 0}]},
-    "description": "Optional exact JSON object keys and array indices, e.g. [\"files\",0]. An empty path selects the root and reports its member or element count. Use keys_only to page an object's keys. Keep the same path and keys_only when following next_offset. No search, evaluation or indirect resource access."}
+    "description": "Optional exact JSON object keys and array indices, e.g. [\"files\",0]. An empty path selects the root. Each selection reports value_type and its member or element count when applicable. Use keys_only to inspect structure. Keep the same path and keys_only when following next_offset. No search, evaluation or indirect resource access."}
 JSON_SELECTIONS = {"type": "array", "items": JSON_SELECTION, "minItems": 1, "maxItems": 8,
     "description": "Read up to eight exact paths in this one JSON resource. Use instead of json_path. Returns ordered selections with individual text, binding and next_offset; characters and offset apply to each. Continue a selection with the ordinary json_path read. Any absent path refuses the whole request."}
-JSON_KEYS = {"type": "boolean", "description": "With json_path or json_paths, page the complete keys of each selected JSON object instead of its values, using the same offset/characters/next_offset. The original resource binding is unchanged. Select a returned key in a later ordinary read to obtain its exact value."}
+JSON_KEYS = {"type": "boolean", "description": "With json_path or json_paths, inspect structure without returning values: page complete object keys; arrays and scalars have no named keys and return []. value_type distinguishes all JSON types; arrays also report element_count. Mixed-type batches are supported. Uses the same offset/characters/next_offset and original binding. Omit keys_only to read exact values; append a string key or integer array index to select a child."}
 
 
 @lru_cache(maxsize=1)
@@ -120,6 +120,22 @@ def text_page(raw, params, *, default_characters, max_characters, total_characte
 
         root = json.loads(text, object_pairs_hook=pairs, parse_constant=nonfinite)
 
+        def value_type(value):
+            return ('object' if isinstance(value, dict) else 'array' if isinstance(value, list)
+                    else 'null' if value is None else 'boolean' if isinstance(value, bool)
+                    else 'string' if isinstance(value, str) else 'number')
+
+        def navigation(value, path):
+            location = "json_path=" + json.dumps(path, ensure_ascii=False)
+            if isinstance(value, dict):
+                return (location + " selects an object with " + str(len(value))
+                        + " members; read it with keys_only=true to discover its exact keys.")
+            if isinstance(value, list):
+                return (location + " selects an array with " + str(len(value))
+                        + " elements; read it without keys_only, or append an integer index in [0, "
+                        + str(len(value)) + ").")
+            return location + " selects " + value_type(value) + "; read this value without keys_only. It has no child keys or indices."
+
         def selected(path):
             if not isinstance(path, list):
                 raise ValueError("A JSON path must be a list of object keys or array indices.")
@@ -133,17 +149,14 @@ def text_page(raw, params, *, default_characters, max_characters, total_characte
                     raise ValueError(
                         "The requested JSON key or array index is absent at "
                         + json.dumps(path[:index + 1], ensure_ascii=False)
-                        + ". Read json_path=" + json.dumps(path[:index], ensure_ascii=False)
-                        + " in this resource to inspect the parent; keys_only pages an object's keys.")
-            selection = {"json_path": list(path)}
+                        + ". " + navigation(value, path[:index]))
+            selection = {"json_path": list(path), "value_type": value_type(value)}
             if isinstance(value, dict):
                 selection["member_count"] = len(value)
             elif isinstance(value, list):
                 selection["element_count"] = len(value)
             if keys_only:
-                if not isinstance(value, dict):
-                    raise ValueError("keys_only requires a selected JSON object.")
-                value = list(value)
+                value = list(value) if isinstance(value, dict) else []
                 selection["keys_only"] = True
             return page(json.dumps(value, ensure_ascii=False, sort_keys=True,
                                    indent=2, allow_nan=False) + "\n", selection)

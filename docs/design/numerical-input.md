@@ -1300,15 +1300,62 @@ history and C-result consumers without a second archive format or migration.
 | `compare_sectors` | Combine retained spectra of one Hamiltonian using exact charge dimensions and scoped prefix/exterior evidence; preserve unresolved sectors and distinguish index/count checks from empirical support |
 | `analyze` | Freeze the numerical interpretation with all attempts, measurements and size analyses; close further mutation |
 
+The tool boundary returns navigation from the existing evidence catalogue.
+`describe.resources[].readable_as_text` separates readable records from binary
+state inputs. `collect.record` identifies a solve's original scientific record;
+`collect.measurement` identifies a retained observation. These references remain
+usable after repeat collection or continuation. They are neither another stored
+result nor a quality verdict. Read the record's actual summary reference rather
+than construct a filename from a method name.
+
+JSON selection reports `value_type` and the applicable member or element count.
+`keys_only` pages complete named object keys; arrays and scalars have no named
+keys and return `[]`, distinguished by their type/count. Mixed-type batches are
+valid. This is structural discovery, not a replacement for reading the actual
+values without `keys_only`; it does not enumerate an array's indices. A missing
+path identifies its actual parent and refuses the whole multi-selection request.
+There is no guessed field alias, altered scientific request
+or implicit binary-to-text conversion. `progress.next_offset` is a complete-line
+byte cursor for one job/stage, separate from text-read offsets and log byte counts.
+Charge tables similarly use one row per instantiated physical factor, with local
+basis values in that factor's order. A malformed table is refused with the actual
+factor count/index; conservation is checked separately and no filling is chosen.
+
+Each measurement implementation owns its supported options. `measure`,
+`estimate_measurement`, and submitted measurements use the same validation;
+an inapplicable option is refused before state loading or job creation, with
+the measurement kind, backend, unsupported fields and supported public field
+names. The shared schema is a union of possible options, not permission to
+apply each option to every measurement. In particular, `ed_overlap` returns
+measured distances without taking a physical acceptance tolerance. Correcting
+a request does not change solver precision or its retained input states.
+
 Measurements declare one source: `experiment_id` for one ED/MPS run,
 `sector_analysis` for a compared ED union, `candidate_experiment_ids` for an ordered
 MPS span, or `mes_bases` for retained MES reuse. Union and MPS-span requests
 do not repeat an anchor create_experiment. MES references supply the original frame,
-candidate order, source count and cycles; the caller selects the basis and
+candidate order, source count and any recorded cycles; the caller selects the basis and
 column order without repeating an experiment, union, candidates or `qs`. Physical
 actions, cycle actions and framing still require their explicit declaration.
 Original records with redundant selectors remain readable as historical
 evidence; the current producer does not create that ambiguity.
+
+One retained MES basis also supplies ordinary products, entanglement and finite
+TEE, in both ED and native MPS. These measurements do not require torus cycles.
+Preserve the original normalized rays and their actual Gram metric; a normalized
+span-projector average uses that metric rather than an equal mixture of
+nonorthogonal columns. Native entropy of coherent columns uses untruncated MPS
+sums, one measured column at a time, with their increased bonds included in the
+measurement estimate. It does not rerun DMRG. Products remain a direct native
+contraction; supported persistent entropy/TEE measurements use the same source
+resolution, evidence dependencies and later comparison identity.
+
+Region members are unordered physical factor sets; canonicalize their chain
+order without changing the outer A/B/C order. Duplicate or invalid members,
+forbidden region overlap and missing exteriors remain invalid. Gate supports
+and operator words have ordered tensor meaning: never sort their indices as a
+region-set correction. Gate indices use increasing physical order and native
+MPS gates require contiguous support, with explicit permutations otherwise.
 
 Plans cannot change local operators or interaction definitions. New microscopic
 proposals return to the proposal side. Further numerical experiments or execution

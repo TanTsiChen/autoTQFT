@@ -24,17 +24,27 @@ from autotqft.realization import product_indices
 SCHMIDT_COUNT_CROSSOVER = 65536
 
 
+def validate_charge(dimensions, *, kind, local_values):
+    """Check charge coordinates; conservation and supported sector kinds are separate."""
+    if kind not in {'sum', 'product'}:
+        raise ValueError('Charge kind must be sum or product.')
+    if len(local_values) != len(dimensions):
+        raise ValueError(f'Charge local_values has {len(local_values)} rows; the instantiated geometry '
+                         f'has {len(dimensions)} physical factors. Supply one row per factor in chain order.')
+    for index, (values, dimension) in enumerate(zip(local_values, dimensions)):
+        if len(values) != dimension or any(type(v) is not int for v in values):
+            raise ValueError(f'Charge local_values[{index}] needs {dimension} exact integer values, '
+                             f'one per local basis state; received {len(values)} values.')
+
+
 def _validate_charges(dimensions, charges):
     if (not dimensions or any(type(d) is not int or d < 1 for d in dimensions) or
             not isinstance(charges, list) or not charges):
         raise ValueError('Declare finite local dimensions and diagonal charges.')
     for charge in charges:
-        if (not isinstance(charge, dict) or set(charge) != {'kind', 'local_values'} or
-                charge['kind'] not in {'sum', 'product'} or
-                len(charge['local_values']) != len(dimensions) or
-                any(len(local) != d or any(type(v) is not int for v in local)
-                    for d, local in zip(dimensions, charge['local_values']))):
-            raise ValueError('Supply one exact integer charge per local basis state.')
+        if not isinstance(charge, dict) or set(charge) != {'kind', 'local_values'}:
+            raise ValueError('Each charge needs kind and local_values.')
+        validate_charge(dimensions, **charge)
         if charge['kind'] == 'product' and any(v not in (-1, 1) for local in charge['local_values'] for v in local):
             raise ReferenceUnavailable('Direct sector generation supports additive integer charges and product parity gradings.')
 

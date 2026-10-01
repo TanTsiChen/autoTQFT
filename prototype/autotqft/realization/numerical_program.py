@@ -84,7 +84,9 @@ SECTOR_SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': ['
         'charges': {'type': 'array', 'items': {'type': 'object',
             'additionalProperties': False, 'required': ['kind', 'local_values'],
             'properties': {'kind': {'type': 'string', 'enum': ['sum', 'product']},
-                'local_values': {'type': 'array', 'minItems': 1, 'items': {'type': 'array',
+                'local_values': {'type': 'array', 'minItems': 1,
+                    'description': 'One row per physical factor in the instantiated geometry-owned chain order, not per unit-cell species. Each row supplies one integer charge per local basis state; the number of rows changes with system size.',
+                    'items': {'type': 'array',
                     'minItems': 1, 'items': {'type': 'integer'}}}}}}}}
 
 
@@ -1082,18 +1084,20 @@ def describe(params, session):
             'research_resources': [{'resource': 'inputs/research.json', 'json_path': ['resources', name],
                                     'kind': row['kind'], 'text_characters': len(row['text'])}
                                    for name, row in research['resources'].items()] if research else [],
-            "resources": ([{"resource": key, **binding(raw)} for key, raw in session.resources.items()] +
-                          [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
+            "resources": ([{"resource": key, **binding(raw), "readable_as_text": True}
+                           for key, raw in session.resources.items()] +
+                          [{**deepcopy(row["arrays"]), "readable_as_text": False}
+                           for row in session.runs.values() if row.get("arrays")]),
             "capability": {"method": "dense_iterative_ed_and_finite_mps", "local_spaces": "finite",
-                           'dmrg': 'Explicit method=dmrg with native mps_options and a product seed or initial_experiment_id from a retained MPS of the identical physical model/sector; optional orthogonal_experiment_ids supplies explicit retained MPS constraints for native projected DMRG, with final overlaps and no level-index guarantee. measure supports products (with candidate_experiment_ids for full operator matrices and connected contrasts), prefix or explicit-region entanglement, KP/LW tee, candidate_experiment_ids for MES or physical actions, mes_bases alone for retained MES overlap/action reuse, plus mps_comparison without qs. Each measurement declares exactly one source selector. Candidates must share the physical model/native sector; they do not certify multiplicity. Physical actions accept explicit graded permutations and contiguous parity-even charge-preserving unitary gates. Memory requirements include increased MPS bonds. No ground-space, gap or TQFT certification.',
+                           'dmrg': 'Explicit method=dmrg with native mps_options and a product seed or initial_experiment_id from a retained MPS of the identical physical model/sector; optional orthogonal_experiment_ids supplies explicit retained MPS constraints for native projected DMRG, with final overlaps and no level-index guarantee. measure supports products (with candidate_experiment_ids for full operator matrices and connected contrasts), prefix or explicit-region entanglement, KP/LW tee, candidate_experiment_ids for MES or physical actions, mes_bases alone for products, entropy, TEE or overlap/action reuse, plus mps_comparison without qs. Each measurement declares exactly one source selector. Candidates must share the physical model/native sector; they do not certify multiplicity. Physical actions accept explicit graded permutations and contiguous parity-even charge-preserving unitary gates. Memory requirements include increased MPS bonds. No ground-space, gap or TQFT certification.',
                            "basis": "geometry-owned product order; full or explicit conserved-sector coordinates",
                            "symmetry_reduction": "verified additive integer charges, product parity and ordinary translations along declared periodic lattice axes; invariance of the actual Hamiltonian is checked",
                            "sector_selection": "create_experiment.sector supplies charges (kind and local_values in physical factor order), one label per charge, and optional translation axes/momenta; charges and label may be empty for momentum alone; all other sectors remain unsolved",
                            "sector_comparison": "compare_sectors joins saved spectra of one physical Hamiltonian and accounts for every nonempty joint sector; optional charge_label restricts the claim to those fixed charges; it does not solve omitted sectors or select a manifold",
-                           "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison", "energy_variance"],
+                           "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison", "ed_overlap", "energy_variance"],
                            "modular_routes": "Complementary noncontractible MES cuts can supply finite S overlap data without a square torus or a rotation symmetry. Three-cut extraction needs explicitly justified cycle relations and correspondence. A physical mapping-class action needs an implemented lattice operation, its homology and subspace leakage checks. A rotation supplying S does not by itself supply T. Assess these routes on retained states before requiring a new size; supported geometry does not guarantee an accurate state or result.",
                            "mps_energy_variance": "Optional native centered double-MPO contraction with a cost estimate and signed roundoff diagnostics. No full ket. Small variance also occurs for excited states and does not certify target-observable convergence; energy and selected-observable refinement comparisons remain separate.",
-                           "state_selection": "explicit orthonormal coefficients in one retained prefix",
+                           "state_selection": "Explicit orthonormal coefficients in one retained ED prefix, or a saved MES basis for products, entanglement, TEE and modular measurements. MES reuse preserves original coordinates and finite nonorthogonality; ordinary products and entropy need no boundary-cycle claim.",
                            "quality": "exact Hamiltonian Hermiticity; ED returned-pair checks and complete/partial spectral coverage; DMRG variational, sweep/truncation and canonical-form diagnostics without a ground-space certificate",
                            "limits": "Empirical partial-window stability does not establish lowest-index coverage; no infinite-space projection, supplied-code execution or phase classifier"},
             "history": [{"study": "s%04d" % ordinal,
@@ -1124,9 +1128,11 @@ def pause(params, session):
     if not params["reason"].strip():
         raise ValueError("State why research is paused and what would warrant continuation.")
     references = []
-    for key in params.get("resources", []):
+    for index, key in enumerate(params.get("resources", [])):
         if key not in session.resources:
-            raise ValueError("Pause evidence must name an available retained text resource.")
+            raise ValueError("Pause evidence must name an available retained text resource; "
+                             + f"resources[{index}] is not registered. Use describe.resources entries with "
+                             "readable_as_text=true; live jobs remain available through inspect/progress.")
         references.append({"resource": key, **binding(session.resources[key])})
     record = {"reason": params["reason"], "evidence": references}
     session.ledger["research_pause"] = record
@@ -1197,7 +1203,9 @@ def inspect(params, session):
 
 
 @verb({"plan": TEXT, "job": TEXT, "stage": {"type": "integer", "minimum": 0},
-       "offset": {"type": "integer", "minimum": 0}})
+       "offset": {"type": "integer", "minimum": 0, 'description':
+           'Start at 0, then use the previous progress.next_offset for the same job and stage. '
+           'This is a complete-line byte cursor, not read.offset or inspect.logs.byte_count.'}})
 def progress(params, session):
     """Read numerical log events with byte pagination; resume at next_offset.
 
@@ -1241,8 +1249,24 @@ def control(params, session):
 
 @verb({"plan": TEXT, "job": TEXT})
 def collect(params, session):
-    """Reopen the complete original computation for separate numerical analysis; no recomputation."""
-    return execution_job(session, params.get("plan"), params.get('job')).collect(session)
+    """Collect original computation and return its registered scientific references.
+
+    Read record.resource for a solve's summary and state references, or
+    measurement.resource for an observation. Repeated collection and restored
+    collections expose the same references without recomputing science.
+    Execution completion is separate from numerical quality or interpretation.
+    """
+    job = execution_job(session, params.get("plan"), params.get('job'))
+    result = job.collect(session)
+    if job.experiment_id is not None:
+        record = session.runs[job.experiment_id]
+        result.update(status=record['status'],
+                      record={key: record[key] for key in ('resource', 'sha256', 'byte_count')})
+    else:
+        provenance = json.loads(session.resources[job.ledger['source']['resource']])
+        if ref := provenance.get('measurement'):
+            result['measurement'] = deepcopy(ref)
+    return result
 
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
@@ -1251,16 +1275,19 @@ def collect(params, session):
        "json_paths": {**JSON_SELECTIONS, "description": JSON_SELECTIONS['description'] +
            " The numerical response shares an 8000-character page allowance across the selected paths, reusing unused space from short values; follow each next_offset for the complete value."}}, ("resource",))
 def read(params, session):
-    """Read retained text or exact JSON fields, with complete pagination.
+    """Read registered text or exact JSON fields, with complete pagination.
 
     json_path selects one value; json_paths selects up to eight values in one
     resource. Each selection retains its original binding and continuation.
     Selection is navigation, not a summary of omitted evidence. Filesystem
-    paths and indirect links are never followed.
+    paths and indirect links are never followed. Select exact resource IDs from
+    returned references or describe.resources with readable_as_text=true.
+    Binary states are inputs to measurements, not text resources.
     """
     key = params["resource"]
     if key not in session.resources or key.endswith((".npz", ".h5")):
-        raise ValueError("Unknown or non-text resource; use describe.")
+        raise ValueError("Unknown or non-text resource; select an exact resource with readable_as_text=true from describe. "
+                         "Binary states are used through measure; live jobs through inspect/progress.")
     # Keep one shared text budget without wasting short selections' unused space.
     # Every shortened selection exposes its own continuation; none is sampled.
     return {"resource": key, **text_page(session.resources[key], params,
@@ -1773,7 +1800,8 @@ MEASUREMENT_PROPERTIES = {"plan": TEXT, "kind": {"type": "string", "enum": ["loc
        "sector_analysis": TEXT,
        "factor_indices": FACTORS,
        "pairs": {"type": "array", "items": {**FACTORS, "minItems": 2, "maxItems": 2}},
-       "regions": {"type": "array", "minItems": 1, "items": {**FACTORS, "minItems": 1}},
+       "regions": {"type": "array", "minItems": 1, "items": {**FACTORS, "minItems": 1},
+           "description": "Physical factor sets; members are canonicalized in chain order. Outer region order is preserved, including A/B/C for TEE. This does not reorder operator words or gate supports."},
        "products": PRODUCTS,
        "correlation_operators": {'type': 'array', 'minItems': 1, 'items': PRODUCTS['items']['properties']['operators']['items']},
        "state_coefficients": STATE_COEFFICIENTS,
@@ -1787,11 +1815,14 @@ MEASUREMENT_PROPERTIES = {"plan": TEXT, "kind": {"type": "string", "enum": ["loc
                'A strip restricted along x and wrapping y has cycle [0,1] or [0,-1]. '
                'The ordered pair for modular_s must have intersection +1. '
                'Correspondence between the region and the declared cycle is a physical input, not verified by this field.'},
-       "mes_bases": {'type': 'array', 'minItems': 1, 'maxItems': 3, 'items': {
+       "mes_bases": {'type': 'array', 'minItems': 1, 'maxItems': 3,
+           'description': 'Select one saved MES basis for products, entanglement, TEE or a physical mapping action; modular_s uses two or three. Omit other source selectors and qs. Products and entropy need no torus boundary cycle. Original normalized rays and finite nonorthogonality are preserved.', 'items': {
            'type': 'object', 'additionalProperties': False, 'required': ['measurement', 'basis_index', 'column_order'],
            'properties': {'measurement': TEXT, 'basis_index': {'type': 'integer', 'minimum': 0},
                           'column_order': {**FACTORS, 'minItems': 1}}}},
-       "action": {'type': 'array', 'minItems': 1, 'description': ACTION_CONVENTION,
+       "action": {'type': 'array', 'minItems': 1, 'description': ACTION_CONVENTION +
+           ' Gate factor_indices must be strictly increasing, and the matrix uses that tensor-factor order; '
+           'native MPS gates additionally require contiguous support. Sorting gate indices alone changes the operation.',
            'items': {'type': 'object', 'additionalProperties': False,
            'properties': {'factor_permutation': FACTORS, 'factor_indices': {**FACTORS, 'minItems': 1},
                           'matrix': STATE_COEFFICIENTS}}},
@@ -1814,7 +1845,8 @@ MEASUREMENT_PROPERTIES = {"plan": TEXT, "kind": {"type": "string", "enum": ["loc
            'Kind-specific measurement check, not solver precision or an overall physical error bound. '
            'mapping_class uses projection diagnostics (ED default 1e-7, MPS 1e-6); '
            'Native candidate products use span conditioning (default 1e-8); transport/chern use link and '
-           'sampled-precision checks (default 1e-7). MES optimizer precision is mes_options.tolerance.'},
+           'sampled-precision checks (default 1e-7). MES optimizer precision is mes_options.tolerance. '
+           'No tolerance option for ed_overlap, energy_variance, entanglement or tee; interpret their returned diagnostics separately.'},
        "overlap_tolerance": {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1, 'description':
            'For modular_s only: Frobenius Gram-defect diagnostic for finite MES nonorthogonality (default 1e-7). '
            'Changes the reported overlap qualification, not input normalization/rank, anchor resolution, '
@@ -1829,6 +1861,9 @@ def measure(params, session):
     Supply experiment_id for one ED/MPS run, sector_analysis for an ED union,
     candidate_experiment_ids for an ordered MPS span, or mes_bases for MES reuse.
     MES references already bind their source count; omit qs for that route.
+    Options depend on kind and backend, not every schema field applies to every
+    measurement. ed_overlap uses a native MPS experiment_id, other_experiment_id
+    for retained ED, and qs; it returns distances without a tolerance option.
     Physical supports/actions remain explicit and uncertainty is retained.
     """
     return _measure(params, session)
@@ -1922,6 +1957,21 @@ def prepare_measurement(session, params):
     return preview, inputs
 
 
+def _check_measurement_options(params, common, selections, backend):
+    """The operation owns its options; errors use the live public vocabulary."""
+    kind = params['kind']
+    label = f"Measurement kind='{kind}' on {backend}"
+    if kind not in selections:
+        raise ValueError(label + ' is unsupported. Supported kinds: ' + ', '.join(sorted(selections)) + '.')
+    allowed = common | selections[kind]
+    unsupported = set(params) - allowed
+    if unsupported:
+        def names(fields):
+            return ', '.join(sorted(EXPERIMENT_FIELDS.get(k, k) for k in fields))
+        raise ValueError(label + ' does not accept: ' + names(unsupported)
+                         + '. Supported fields: ' + names(allowed) + '.')
+
+
 def _measure(params, session, *, estimate_only=False, read=None):
     from autotqft.realization import observables as obs
     from autotqft.realization.resource_read import read_file
@@ -1936,31 +1986,54 @@ def _measure(params, session, *, estimate_only=False, read=None):
     known.update({r['resource']: r for r in session.ledger.get('measurements', [])})
     read = evidence_reader(session) if read is None else read
     params, mes = _measurement_request(params, known, read)
+    # Source resolution preserves physical coordinates. The chosen operation
+    # owns its supported source count and geometric interpretation premises.
+    if mes is not None:
+        kind = params['kind']
+        if kind not in {'products', 'entanglement', 'tee', 'modular_s', 'mapping_class'}:
+            raise ValueError('Retained MES sources support products, entanglement, TEE, modular_s and mapping_class.')
+        if kind != 'modular_s' and len(mes[0]) != 1:
+            raise ValueError('Select exactly one MES basis for this measurement; only modular_s compares multiple bases.')
+        if kind in {'modular_s', 'mapping_class'} and any(c is None for c in mes[1]):
+            raise ValueError('A modular interpretation requires retained MES boundary cycles; ordinary products and entropy do not.')
     key = params["plan"]
     selected = experiment(session, key)
     if selected.record is None or selected.record['status'] != 'computed':
         raise ValueError("Select a computed numerical frame, including its coverage limitations.")
+    if 'regions' in params:
+        params['regions'] = [r['factor_indices'] for r in obs.selected_regions(
+            interpret(selected.document), params['regions'], require_exterior=params['kind'] != 'local_regions')]
+        request['regions'] = deepcopy(params['regions'])
+    for i, step in enumerate(params.get('action', [])):
+        if 'factor_indices' in step:
+            support = step['factor_indices']
+            if sorted(set(support)) != support:
+                raise ValueError(f'action[{i}].factor_indices must be strictly increasing; express the gate matrix in that same tensor-factor order. Do not sort indices alone.')
+            if selected.request['method'] == 'finite_mps' and support != list(range(support[0], support[-1]+1)):
+                raise ValueError(f'action[{i}].factor_indices: native MPS gates require contiguous support; use explicit physical factor permutations for other supports.')
     if params['kind'] == 'modular_s':
+        _check_measurement_options(request, {'kind', 'memory_bytes', 'reason'},
+            {'modular_s': {'mes_bases', 'overlap_tolerance'}}, 'retained MES bases')
         if estimate_only:
             raise ValueError('Retained MES matrix overlap is lightweight; use measure directly.')
-        if mes is None or len(mes[0]) not in (2, 3) or set(request)-{
-                'mes_bases', 'kind', 'memory_bytes', 'reason', 'overlap_tolerance'}:
+        if mes is None or len(mes[0]) not in (2, 3):
             raise ValueError('MES overlap needs two or three retained bases, optional overlap_tolerance, and no repeated state source.')
         return _mes_overlap(params, request, session, mes, read)
     if selected.request['method'] == 'finite_mps':
         if estimate_only:
             return _mps_measurement_estimate(params, session, request)
         return _measure_mps(params, session, request, mes)
-    if 'qs' not in params or any(k in params for k in ('other_plan', 'candidate_plans', 'energy_tolerance', 'observable_tolerance')) or params['kind'] in {'mps_comparison', 'ed_overlap', 'energy_variance'}:
-        raise ValueError('ED measurements require explicit spectral prefixes and ED measurement options.')
     kind = params["kind"]
-    selections = {'local': {'pairs', 'factor_indices'}, 'local_regions': {'regions'}, 'entanglement': {'regions'}, 'products': {'products'},
-                  'tee': {'regions', 'construction'}, 'mes': {'regions', 'mes_options', 'boundary_cycle'},
+    selections = {'local': {'pairs', 'factor_indices'}, 'local_regions': {'regions'}, 'entanglement': {'regions', 'mes_bases'}, 'products': {'products', 'mes_bases'},
+                  'tee': {'regions', 'construction', 'mes_bases'}, 'mes': {'regions', 'mes_options', 'boundary_cycle'},
                   'modular_s': {'mes_bases', 'overlap_tolerance'}, 'mapping_class': {'action', 'mapping_class', 'cycle_action', 'framing', 'mes_bases', 'generator_product', 'tolerance'},
                   'transport': {'path_plans', 'action', 'mapping_class', 'cycle_action', 'framing', 'tolerance'},
                   'chern': {'grid_plans', 'grid_parameters', 'periods', 'tolerance'}}
-    if ((set(params) & set.union(*selections.values())) - selections[kind] or
-            kind == 'products' and 'products' not in params or
+    _check_measurement_options(params, {'plan', 'kind', 'memory_bytes', 'reason', 'qs',
+                                       'state_coefficients', 'sector_analysis'}, selections, 'ED')
+    if 'qs' not in params:
+        raise ValueError(f"Measurement kind='{kind}' on ED requires qs: explicit retained spectral prefix sizes.")
+    if (kind == 'products' and 'products' not in params or
             kind == 'local_regions' and 'regions' not in params or
             kind == 'tee' and not {'regions', 'construction'} <= set(params) or
             kind == 'mes' and not {'regions', 'mes_options'} <= set(params) or
@@ -2048,6 +2121,9 @@ def _measure(params, session, *, estimate_only=False, read=None):
         output.update(source_sector_analysis=sector_source['reference'],
                       source_sectors=sector_source['sources'], sector_levels=sector_source['levels'],
                       sector_prefix_evidence=sector_source['prefixes'])
+    if mes is not None and kind in {'products', 'entanglement', 'tee'}:
+        output['state_selection'] = _mes_selection(mes)
+        output['source_measurements'] = mes[2]
     coefficients = None
     if kind == 'transport' and 'state_coefficients' in params:
         coefficients = obs.matrix_from_record(params['state_coefficients'])
@@ -2079,16 +2155,18 @@ def _measure(params, session, *, estimate_only=False, read=None):
 
 def _mps_measurement_request(params):
     common = {'plan', 'kind', 'memory_bytes', 'reason'}
-    selections = {'energy_variance': set(), 'products': {'products', 'candidate_plans', 'tolerance'}, 'entanglement': {'regions'}, 'ed_overlap': {'other_plan', 'qs'},
-                  'tee': {'regions', 'construction'},
+    selections = {'energy_variance': set(), 'products': {'products', 'candidate_plans', 'mes_bases', 'tolerance'},
+                  'entanglement': {'regions', 'candidate_plans', 'mes_bases'}, 'ed_overlap': {'other_plan', 'qs'},
+                  'tee': {'regions', 'construction', 'candidate_plans', 'mes_bases'},
                   'mes': {'candidate_plans', 'regions', 'mes_options', 'boundary_cycle'},
                   'modular_s': {'candidate_plans', 'mes_bases', 'overlap_tolerance'},
                   'mapping_class': {'candidate_plans', 'action', 'mapping_class', 'cycle_action', 'framing',
                                     'state_coefficients', 'mes_bases', 'generator_product', 'tolerance', 'permutation_max_bond'},
                   'mps_comparison': {'other_plan', 'products', 'energy_tolerance', 'observable_tolerance'}}
     kind = params['kind']
-    if kind not in selections or set(params) - common - selections[kind]:
-        raise ValueError('Use supported MPS contractions without ED spectral prefixes or incompatible options.')
+    _check_measurement_options(params, common, selections, 'native MPS')
+    if kind in {'entanglement', 'tee'} and 'candidate_plans' in params and 'mes_bases' not in params:
+        raise ValueError('An MPS entropy request selects one experiment or one retained MES basis, not an unspecified ensemble of candidates.')
     if (kind == 'tee' and not {'regions', 'construction'} <= set(params) or
             kind == 'mes' and (not {'regions', 'mes_options', 'candidate_plans'} <= set(params) or len(params['regions']) != 1) or
             kind == 'modular_s' and (not {'mes_bases', 'candidate_plans'} <= set(params) or len(params['mes_bases']) not in (2, 3)) or
@@ -2151,7 +2229,7 @@ def _mps_measurement_estimate(params, session, request):
         if kind != 'mes' and any(len(set(model.spaces[s].parities)) > 1 for s in model.assignment):
             original = [native.schmidt_partition(model, region, allow_complement=False)[0] for region in regions]
             orders.extend(order for order in original if order not in orders)
-        cost = native.estimate_layouts(dimensions, bonds, retained, orders=orders, superpositions=kind == 'mes',
+        cost = native.estimate_layouts(dimensions, bonds, retained, orders=orders, superpositions=kind == 'mes' or 'mes_bases' in params,
             sector=selected.request.get('sector'),
             charge_layouts=[row[1]['_retained_charge_layout'] for row in metadata])
     # A new C process does not inherit the research worker's allocator/cache
@@ -2213,6 +2291,9 @@ def _mps_contractions(params, session, request, mes):
               'scope': 'Selected finite variational state contractions and trial comparisons; no ground-space, gap or phase certificate.'}
     if 'plan' in request:
         output['source_run'] = sources[0]['source_run']
+    if mes is not None and kind in {'products', 'entanglement', 'tee'}:
+        output['state_selection'] = _mes_selection(mes)
+        output['source_measurements'] = mes[2]
     try:
         results = [retained_mps(session, key, memory_hint, reader=read_file) for key in keys]
         if kind == 'energy_variance':
@@ -2230,6 +2311,8 @@ def _mps_contractions(params, session, request, mes):
                 measured['resource_estimate']['estimated_peak_bytes']+overhead)
             if 'source_measurements' in measured:
                 output['source_measurements'] = measured.pop('source_measurements')
+            if 'state_selection' in measured:
+                output['state_selection'] = measured.pop('state_selection')
             output.update(status='computed', result=measured)
         else:
             _mps_basic_contractions(params, results, metadata, estimate, output, memory_hint, overhead)
@@ -2281,6 +2364,16 @@ def _mps_topology(params, results, memory_hint, *, mes=None):
     torus = len(model.geometry.shape) == 2 and all(model.geometry.periodic)
     if ('boundary_cycle' in params or kind in {'modular_s', 'mapping_class'}) and not torus:
         raise ValueError('A modular/cycle interpretation requires a two-dimensional periodic geometry.')
+    if mes is not None and kind in {'entanglement', 'tee', 'products'}:
+        if kind == 'products':
+            measured = native.product_diagnostics(results, products=params['products'], coefficients=mes[0][0],
+                tolerance=params.get('tolerance', 1e-8), **common)
+        else:
+            regions = params.get('regions', [list(range(i)) for i in range(1, results[0].state.L)])
+            measured = native.selected_entanglement(results, mes[0][0], regions=regions,
+                construction=params.get('construction'), **common)
+        measured['source_measurements'] = mes[2]
+        return measured
     if kind == 'entanglement':
         regions = params.get('regions', [list(range(i)) for i in range(1, results[0].state.L)])
         return native.entanglement(results[0], regions=regions, **common)
@@ -2387,11 +2480,14 @@ def _measure_frame(params, session, model, qs, memory_hint, options, output, *, 
     source_gram = (result.states[:, :qs[0]].conj().T @ result.states[:, :qs[0]]
                    if kind == 'mes' else None)
     measured_counts = qs
-    if 'state_coefficients' in params:
-        coefficients = obs.matrix_from_record(params['state_coefficients'])
-        result, selection = obs.selected_states(result, qs[0], coefficients)
+    selected_mes = mes is not None and kind in {'products', 'entanglement', 'tee'}
+    if 'state_coefficients' in params or selected_mes:
+        coefficients = mes[0][0] if selected_mes else obs.matrix_from_record(params['state_coefficients'])
+        result, selection = obs.selected_states(result, qs[0], coefficients, orthonormal=not selected_mes)
         measured_counts = [selection['selected_count']]
         output['state_selection'] = selection
+        if selected_mes:
+            output['source_measurements'] = mes[2]
     if kind in {'tee', 'mes', 'mapping_class'}:
         from autotqft.realization import topological_observables as topo
         if kind == 'tee':
@@ -2629,6 +2725,14 @@ def _transport_measurement(params, session, model, evidence, coefficients):
     return measured
 
 
+def _mes_selection(mes):
+    """Declared physical columns remain identifiable even if contraction fails."""
+    from autotqft.realization import observables as obs
+    coefficients = mes[0][0]
+    return {'source_count': coefficients.shape[0], 'selected_count': coefficients.shape[1],
+            'coefficients': obs.matrix_record(coefficients)}
+
+
 def _retained_mes_bases(selections, known, read):
     """Read chosen MES branches with their original physical-frame bindings."""
     from autotqft.realization import observables as obs
@@ -2642,8 +2746,8 @@ def _retained_mes_bases(selections, known, read):
         request, value = measured['request'], measured.get('result', {})
         mps_frame = measured.get('method') == 'finite_mps'
         if (measured['status'] != 'computed' or request['kind'] != 'mes' or
-                value.get('status') not in {'candidate_bases_found', 'finite_overlap_bases_found'} or 'boundary_cycle' not in value):
-            raise ValueError('MES overlap analysis needs retained bases from the same source prefix with physical cycles.')
+                value.get('status') not in {'candidate_bases_found', 'finite_overlap_bases_found'}):
+            raise ValueError('Select a computed retained MES basis, including its finite-overlap qualifications.')
         sources = measurement_sources(measured, known, read, resource=ref['resource'])
         columns = _measurement_columns(measured, sources, resource=ref['resource'])
         if coordinates is not None and (columns != coordinates or sources[0]['document'] != physical or
@@ -2671,7 +2775,7 @@ def _retained_mes_bases(selections, known, read):
         if coefficients.shape[0] != len(columns):
             raise ValueError('MES coefficients changed their original source coordinates.')
         bases.append(coefficients)
-        cycles.append(value['boundary_cycle'])
+        cycles.append(value.get('boundary_cycle'))
         refs.append({k: ref[k] for k in ('resource', 'sha256', 'byte_count')})
         grams.append(value.get('candidate_gram_matrix'))
     return bases, cycles, refs, options, grams
@@ -2841,6 +2945,8 @@ def _measurement_request(params, known, read, *, historical=False):
         if not historical and 'qs' in params:
             raise ValueError('Retained MES bases already bind their source count; do not repeat qs.')
         mes = _retained_mes_bases(params['mes_bases'], known, read)
+        if not historical and 'state_coefficients' in params:
+            raise ValueError('The MES basis already selects its physical coefficients; do not supply state_coefficients as well.')
         resolved.update(mes[3])
     if 'sector_analysis' in resolved:
         reference = known.get(resolved['sector_analysis'])
@@ -3014,7 +3120,8 @@ def _measurement_columns(measured, sources, *, resource=''):
                  v['sector_index']) for v in measured['sector_levels']]
     if measured.get('method') == 'finite_mps':
         return [(s['source_run'], 1) for s in sources]
-    return [(sources[0]['source_run'], i+1) for i in range(max(measured['request']['qs']))]
+    count = measured.get('state_selection', {}).get('source_count') or max(measured['request']['qs'])
+    return [(sources[0]['source_run'], i+1) for i in range(count)]
 
 
 def _entropy_sample(sample, quantity, known, read, *, recorded=None):
@@ -3043,7 +3150,7 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
     qualify_run = lambda r: experiment_reference(source['resource'], r)
     document, summary_ref, summary = context['document'], context['summary_reference'], context['summary']
     mps = experiment_id['method'] == 'finite_mps'
-    if mps and sample['state_index'] != 1:
+    if mps and 'state_selection' not in measured and sample['state_index'] != 1:
         raise ValueError('A single retained MPS has only state_index=1.')
     state_count = (measured.get('state_selection', {}).get('selected_count') or max(request.get('qs', [1])))
     if sample['state_index'] > state_count:
@@ -3059,7 +3166,7 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
                 raise ValueError('Select an original measured region index.')
             region = rows[sample['region_index']]
             regions = [region['factor_indices']]
-            row = region if mps else region['states'][sample['state_index']-1]
+            row = region if mps and 'states' not in region else region['states'][sample['state_index']-1]
         elif mps and 'entropy' in data:
             i = sample['region_index']
             if i >= len(data['entropy']):
@@ -3141,7 +3248,8 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
         'state_index': sample['state_index'], 'state_context': scope,
         'regions': regions, 'construction': request.get('construction'),
         'status': status, 'value_nats': value, 'quality': summary.get('quality'),
-        'energy': summary.get('energy', row.get('energy')), 'mps_options': experiment_id.get('solver_options', {}).get('options') if mps else None,
+        'energy': None if mps and 'mes_bases' in request else summary.get('energy', row.get('energy')),
+        'mps_options': experiment_id.get('solver_options', {}).get('options') if mps else None,
         'initial_plan': qualify_run({'resource': experiment_id['initial_state']['plan']})['resource'] if experiment_id.get('initial_state') else None,
         'diagnostic_value_nats': diagnostic}
     if nested_diagnostic:
@@ -3154,6 +3262,12 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
     # coverage/precision diagnostics or the other columns measured alongside it.
     # Declared coefficients also distinguish unavailable transformed requests.
     coefficients = request.get('state_coefficients')
+    if 'mes_bases' in request:
+        _, selected_mes = _measurement_request(request, known, read, historical=True)
+        coefficients = measured.get('state_selection', {}).get('coefficients')
+        from autotqft.realization import observables as obs
+        if coefficients != obs.matrix_record(selected_mes[0][0]):
+            raise ValueError('The measured entropy changed its retained MES coefficients.')
     column = [(sample['state_index'], 1., 0.)]
     if coefficients is not None:
         real, imaginary = coefficients['real'], coefficients['imaginary']
@@ -4015,6 +4129,13 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                         raise ValueError('Size comparison changed its original sector unions.')
             if field == "measurements":
                 request, mes = _measurement_request(result['request'], known, read, historical=True)
+                if mes is not None and request['kind'] in {'products', 'entanglement', 'tee'} and result['status'] == 'computed':
+                    from autotqft.realization import observables as obs
+                    selection = result.get('state_selection', {})
+                    if (selection.get('coefficients') != obs.matrix_record(mes[0][0]) or
+                            selection.get('source_count') != mes[0][0].shape[0] or
+                            selection.get('selected_count') != mes[0][0].shape[1]):
+                        raise ValueError('The measurement changed its retained MES state selection.')
                 matrix_reuse = request['kind'] == 'modular_s' and mes is not None
                 source_ref = result.get('source_run', sources[0])
                 if known.get(source_ref['resource']) != source_ref:
@@ -4190,12 +4311,12 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                 if (len(selections) not in (2, 3) or
                         [d['resource'] for d in dependencies] != [s['measurement'] for s in selections]):
                     raise ValueError('MES overlap analysis must retain its two or three ordered source measurement bindings.')
-            if (result.get('request', {}).get('kind') == 'mapping_class' and
-                    'mes_bases' in result['request'] and result.get('status') == 'computed'):
+            if (result.get('request', {}).get('kind') != 'modular_s' and
+                    'mes_bases' in result.get('request', {}) and result.get('status') == 'computed'):
                 selections = result['request'].get('mes_bases', [])
                 if (len(selections) != 1 or
                         [d['resource'] for d in dependencies] != [s['measurement'] for s in selections]):
-                    raise ValueError('A physical action in a MES frame must retain its source measurement binding.')
+                    raise ValueError('A measurement in a MES frame must retain its source measurement binding.')
             known[ref['resource']] = {k: ref[k] for k in ('resource', 'sha256', 'byte_count')}
     if analysis is not None and 'modular_interpretations' in analysis:
         try:

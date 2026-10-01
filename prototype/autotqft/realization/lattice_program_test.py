@@ -301,9 +301,34 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertEqual(json.loads("".join(pages)), list(coordinates))
         exact = self.call("read", resource=resource, json_path=["F", "coordinate-09359"])
         self.assertEqual(json.loads(exact["text"]), coordinates["coordinate-09359"])
-        for args in ({"keys_only": True}, {"json_path": ["F", "coordinate-09359", "exact"], "keys_only": True}):
-            with self.assertRaises(WorkerRefused):
-                self.call("read", resource=resource, **args)
+        structure = self.call("read", resource=resource, keys_only=True,
+            json_paths=[["F"], ["F", "coordinate-09359", "exact"], ["F", "coordinate-09359", "exact", 0]])
+        self.assertEqual([r['value_type'] for r in structure['selections']], ['object', 'array', 'number'])
+        self.assertEqual(structure['selections'][1]['element_count'], 2)
+        self.assertEqual(json.loads(structure['selections'][1]['text']), [])
+        self.assertEqual(json.loads(structure['selections'][2]['text']), [])
+        with self.assertRaises(WorkerRefused):
+            self.call("read", resource=resource, keys_only=True)
+
+    def test_structure_pages_distinguish_empty_and_scalar_values_without_enumerating_arrays(self):
+        values = {'object': {}, 'array': [], 'null': None, 'boolean': False,
+                  'string': 'ordinary text', 'number': 0, 'long_array': list(range(100000))}
+        written = self.write('types.json', json.dumps(values))
+        read = self.call('read', resource=written['resource'], json_paths=[[key] for key in values], keys_only=True)
+        for (name, expected), row in zip(values.items(), read['selections']):
+            self.assertEqual(row['value_type'], name if name != 'long_array' else 'array')
+            self.assertEqual(json.loads(row['text']), [])
+            self.assertIsNone(row['next_offset'])
+            self.assertEqual(row['sha256'], written['sha256'])
+            if name != 'long_array':
+                exact = self.call('read', resource=written['resource'], json_path=[name])
+                self.assertEqual(json.loads(exact['text']), expected)
+        self.assertEqual(read['selections'][-1]['element_count'], 100000)
+        self.assertLess(len(json.dumps(read)), 4000)
+        exact = self.call('read', resource=written['resource'], json_path=['long_array', 99999])
+        self.assertEqual(json.loads(exact['text']), 99999)
+        with self.assertRaises(WorkerRefused):
+            self.call('read', resource=written['resource'], keys_only=True, json_paths=[['object'], ['absent']])
 
     def test_resource_pages_reuse_only_the_immutable_text_view(self):
         from autotqft.realization import resource_read

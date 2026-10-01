@@ -1397,6 +1397,37 @@ class MPSPublicControls(unittest.TestCase):
     def call(self, verb, **params):
         return self.worker.dispatch('numerical-study.'+verb, params)
 
+    def test_ed_overlap_option_error_precedes_loading_and_corrected_call_reuses_states(self):
+        from autotqft.dshworker import WorkerRefused
+        from autotqft.realization import numerical_program as numerical
+        ed = self.call('create_experiment', method='dense')['experiment_id']
+        trial = self.call('create_experiment', method='dmrg', mps_options=OPTIONS)['experiment_id']
+        for key in (ed, trial):
+            self.assertEqual(self.call('run', experiment_id=key)['status'], 'computed')
+        request = dict(kind='ed_overlap', experiment_id=trial, other_experiment_id=ed, qs=[1],
+            reason='Compare actual ED and MPS states; interpret their distance after measurement.')
+        session = self.worker.numerical_session
+        for operation in ('measure', 'estimate_measurement'):
+            with self.subTest(operation=operation), \
+                    patch.object(numerical, 'retained_mps', side_effect=AssertionError('No MPS load')), \
+                    patch.object(numerical, 'retained_frame', side_effect=AssertionError('No ED load')), \
+                    self.assertRaises(WorkerRefused) as refused:
+                self.call(operation, **request, tolerance=1e-7)
+            message = str(refused.exception)
+            self.assertIn("kind='ed_overlap'", message)
+            self.assertIn('native MPS', message)
+            self.assertIn('does not accept: tolerance', message)
+            self.assertIn('Supported fields:', message)
+            self.assertIn('other_experiment_id', message)
+            self.assertNotIn('other_plan', message)
+        self.assertFalse(session.ledger.get('measurements'))
+        with patch.object(mps, 'solve', side_effect=AssertionError('No repeated DMRG')):
+            measured = self.call('measure', **request)
+        self.assertEqual(measured['status'], 'computed')
+        result = json.loads(session.resources[measured['resource']])
+        self.assertLess(result['result']['prefixes'][0]['distance_to_span'], 1e-9)
+        self.assertEqual(len(session.runs), 2)
+
     def test_historical_mes_overlap_converts_at_read_without_requalifying_sources(self):
         from autotqft.dshworker import Worker, WorkerRefused
         from autotqft.realization import numerical_program as numerical
@@ -2267,7 +2298,7 @@ class MPSPublicControls(unittest.TestCase):
                              'products': [{'operators': [{'factor_index': 0, 'operator': 'o0'}]}],
                              'memory_bytes': MEMORY, 'reason': 'Check method applicability.'}),
                 ('compare_sizes', {'experiment_ids': [exact['experiment_id'], selected['experiment_id']], 'reason': 'Check method applicability.'} )):
-            with self.subTest(verb=verb), self.assertRaisesRegex(WorkerRefused, 'ED'):
+            with self.subTest(verb=verb), self.assertRaisesRegex(WorkerRefused, 'does not accept: qs' if verb == 'measure' else 'ED'):
                 self.call(verb, **args)
         self.call('analyze', observations='A small MPS energy agrees with a complete ED reference.',
             limitations='One variational state supplies neither ground-space coverage nor a gap.',

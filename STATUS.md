@@ -878,8 +878,9 @@ host-schema correction found during receiving. These are scripted integration
 controls; autonomous parameter-region research is the next P1 inquiry. The
 numerical owner's remaining strict-release obligations stay separate.
 
-The published resource
-changes are now [received locally with the existing numerical science](docs/reports/numerical-resource-receiving-2026-09-30.md).
+The published resource changes are received locally; the
+[six-model review](docs/reports/numerical-six-model-e2e-review-2026-09-30.md)
+records their use with the retained numerical science.
 Native action/charge integration, affected consumers and three original research
 contexts pass receiving checks. A real retained bond-512 variance calculation
 completes in 230 s at 19.24 GB sampled RSS despite hours of prior admission wait;
@@ -897,14 +898,17 @@ reservation layer. Studies continue from existing checkpoints; this is not
 fresh common-head six-model release acceptance.
 
 The numerical [E2E and precision corrections](docs/reports/numerical-e2e-corrections-2026-10-01.md)
-now run on main `5ca520ce`. They separate source validity, MES optimization and
+are based on main `5ca520ce`. They separate source validity, MES optimization and
 finite physical diagnostics; stabilize ill-conditioned native purity caches;
 remove unsupported TEE continuity allowances; and preserve current operational
 authorization and research recovery across empty job intervals. Actual Hu MPS,
 small full-spectrum, larger matrix-free and real Worker/C controls qualify the
-corresponding boundaries. General-role decision controls and fresh six-case
-release acceptance remain separate obligations; this repair checkpoint does not
-claim a numerical scientific release.
+corresponding boundaries. Three real general-role episodes on clean `8ad1e885`
+complete retained-state follow-through, ED-calibrated warm-start DMRG refinement,
+and correction of an unstarted measurement's overestimate using actual cost
+evidence. All finish and reopen with no pending jobs. The repair increment is
+ready for independent review; fresh six-case release acceptance remains open
+under #136. This checkpoint does not claim a numerical scientific release.
 
 The earlier PR #41/#42 published baseline is `cc8cf0a6`.
 The [publication and E2E review](docs/reports/fullchain-publication-baseline-2026-09-16.md)

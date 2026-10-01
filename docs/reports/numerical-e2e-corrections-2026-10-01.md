@@ -1042,3 +1042,43 @@ reauthorization, execution beyond time estimates, read-only paginated help and
 subsequent actual ED/entropy computation. Broader native and launcher tests and
 focused scientific-agent qualifications are recorded below when completed.
 These controls cannot discharge the fresh six-model release obligation #136.
+
+### Independent-review repair: MES references across studies
+
+The [independent PR #149 review](https://github.com/TanTsiChen/autoTQFT/pull/149#issuecomment-5942148018)
+identified a reproducible consumer defect at `e6a3b830`. An entropy or TEE
+measurement imported under `history/s0001/` still records its original sibling
+MES ID, such as `measurements/m0001.json`. Entropy comparison resolved that ID
+in the current study. It rejected valid original evidence, including text-only
+history; an unrelated current measurement with the same ID changed the refusal.
+The computed scalars were intact. The defect blocked their subsequent comparison.
+
+The existing retained-MES resolver now owns interpretation of these references
+relative to the measurement containing them. Entropy comparison reads its saved
+MES selection through that owner rather than reusing new-request inference.
+Cut-overlap and physical-action comparisons use the same owner, replacing their
+separate prefix adjustments. Already qualified references keep their original
+study; original requests, state coordinates, metrics and recorded bytes remain
+unchanged. Correlation evidence and physical-frame bindings already use the
+existing scoped-reference owner and require no additional mechanism.
+
+Two actual ED/native-MPS regression controls fail on the original head and pass
+with the repair. They cover von Neumann entropy, Renyi-2 and finite KP
+subtractions, original and text-only history, current-ID collisions, results-only
+export, continuation followed by another comparison, and a second history
+handoff joining original and remeasured rays. The controls preserve recorded
+scalar values and original measurement bytes. Their small ferromagnetic frames
+qualify data composition, not topological-order identification.
+
+All 220 affected controls pass: the complete numerical-program and numerical-job
+suites, including these regressions, and six actual TEE/modular-data downstream
+comparison and feedback controls. No numerical request schema, solver or
+scientific tolerance changes in this repair.
+
+The original broader tests had checked historical remeasurement and same-study
+comparisons separately; the missing composition was comparing observations
+already completed in an imported study. This repair uses focused real flows;
+fresh common-head six-model scientific acceptance remains #136. Compact probes
+and logs stay in the existing numerical PR review work unit. Disposable test
+states and directories are cleaned by their test owners; the qualified runtime
+and original frozen source are reused.

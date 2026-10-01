@@ -2759,13 +2759,19 @@ def _mes_selection(mes):
             'coefficients': obs.matrix_record(coefficients)}
 
 
-def _retained_mes_bases(selections, known, read):
-    """Read chosen MES branches with their original physical-frame bindings."""
+def _retained_mes_bases(selections, known, read, *, resource=''):
+    """Read MES branches relative to the measurement that retained the selection.
+
+    Live requests already use catalogue IDs. A saved measurement can instead
+    name a sibling MES in its original study; qualify that reference here,
+    without changing the saved request or already qualified history IDs.
+    """
     from autotqft.realization import observables as obs
     bases, cycles, refs, grams = [], [], [], []
     coordinates, physical, method, options = None, None, None, None
     for selection in selections:
-        ref = known.get(selection['measurement'])
+        selected = experiment_reference(resource, {'resource': selection['measurement']})
+        ref = known.get(selected['resource'])
         if ref is None:
             raise ValueError('Select a retained MES measurement from this numerical study or its bound history.')
         measured = read(ref)
@@ -3289,7 +3295,7 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
     # Declared coefficients also distinguish unavailable transformed requests.
     coefficients = request.get('state_coefficients')
     if 'mes_bases' in request:
-        _, selected_mes = _measurement_request(request, known, read, historical=True)
+        selected_mes = _retained_mes_bases(request['mes_bases'], known, read, resource=ref['resource'])
         coefficients = measured.get('state_selection', {}).get('coefficients')
         from autotqft.realization import observables as obs
         if coefficients != obs.matrix_record(selected_mes[0][0]):
@@ -3377,12 +3383,11 @@ def _action_comparison_evidence(params, known, read):
         ref, value = selected(sample['measurement'])
         request = value['request']
         if params['quantity'] == 'modular_s' and request['kind'] == 'modular_s':
-            selections = deepcopy(request['mes_bases'])
+            selections = request['mes_bases']
             if len(selections) not in (2, 3):
                 raise ValueError('Select an original two- or three-cut MES measurement.')
-            for selection in selections:
-                selection['measurement'] = experiment_reference(ref['resource'], {'resource': selection['measurement']})['resource']
-            coefficients, cycles, mes_refs, _, metrics = _retained_mes_bases(selections, known, read)
+            coefficients, cycles, mes_refs, _, metrics = _retained_mes_bases(
+                selections, known, read, resource=ref['resource'])
             if ([experiment_reference(ref['resource'], v) for v in value.get('source_measurements', [])] != mes_refs or
                     value['result'].get('cycles') != cycles):
                 raise ValueError('The cut overlap lost its original MES measurement bindings.')
@@ -3402,9 +3407,9 @@ def _action_comparison_evidence(params, known, read):
             continue
         if request['kind'] != 'mapping_class' or len(request.get('mes_bases', [])) != 1:
             raise ValueError('Select physical-action measurements in one retained MES basis each.')
-        selection = deepcopy(request['mes_bases'][0])
-        selection['measurement'] = experiment_reference(ref['resource'], {'resource': selection['measurement']})['resource']
-        coefficients, cycles, mes_refs, _, metrics = _retained_mes_bases([selection], known, read)
+        selection = request['mes_bases'][0]
+        coefficients, cycles, mes_refs, _, metrics = _retained_mes_bases(
+            [selection], known, read, resource=ref['resource'])
         if [experiment_reference(ref['resource'], v) for v in value.get('source_measurements', [])] != mes_refs:
             raise ValueError('The action lost its original MES measurement binding.')
         mes = read(mes_refs[0])

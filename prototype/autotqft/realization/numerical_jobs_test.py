@@ -160,6 +160,119 @@ class JobsTest(unittest.TestCase):
     def test_mps_mes_products_and_entropy_compose_through_c_and_history(self):
         self.check_mes_measurement_followthrough(native=True)
 
+    def check_historical_mes_entropy_comparisons(self, *, native):
+        from autotqft.realization.mps_test import document, OPTIONS, add
+        from autotqft.realization.study_handoff import export_numerical
+        physical = document('spin_half', shape=[2, 2])
+        physical['terms'], physical['domains'] = [], {}
+        for i in range(4):
+            add(physical, -1, [('z', i), ('z', (i+1) % 4)])
+        self.source.write_bytes(numerical.encoded(physical))
+        task = self.root/'original-task'
+        numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 4})
+        worker = self.worker('original', task)
+        self.addCleanup(worker.close)
+        physical = worker.numerical_session.document
+        ids = []
+        for seed in ((0, 2) if native else (0,)):
+            options = {'method': 'dmrg', 'mps_options': OPTIONS, 'seed': seed} if native else {'method': 'dense'}
+            key = self.checkpoint_call(worker, 'create_experiment', **options)['experiment_id']
+            self.assertEqual(self.checkpoint_call(worker, 'run', experiment_id=key)['status'], 'computed')
+            ids.append(key)
+        source = {'candidate_experiment_ids': ids} if native else {'experiment_id': ids[0], 'qs': [2]}
+        mes = self.checkpoint_call(worker, 'measure', kind='mes', **source, regions=[[0, 2]],
+            mes_options={'starts': 12, 'seed': 3}, reason='Finite pure-state history control, without a phase claim.')
+        selection = [{'measurement': mes['resource'], 'basis_index': 0, 'column_order': [1, 0]}]
+        requests = {
+            'entanglement': {'kind': 'entanglement', 'regions': [[0], [1]]},
+            'tee': {'kind': 'tee', 'regions': [[0], [1], [2]], 'construction': 'kitaev_preskill'}}
+
+        def measurements(actor, bases):
+            return {kind: [self.checkpoint_call(actor, 'measure', **request, mes_bases=bases,
+                reason='Reuse the selected MES rays; this is a finite subtraction, not TEE evidence.')
+                for _ in range(2)] for kind, request in requests.items()}
+
+        def comparisons(refs, prefix=''):
+            return {quantity: {'quantity': quantity, 'comparison': 'region',
+                'samples': [{'measurement': prefix+ref['resource'], 'state_index': 2,
+                             **({'region_index': index} if kind == 'entanglement' else {})}
+                            for index, ref in enumerate(refs[kind])],
+                'correspondence': 'The same saved physical ray in its original coordinates.',
+                'reason': 'Namespace transport must not alter the measured state or scalar.'}
+                for quantity, kind in [('entropy_nats', 'entanglement'), ('renyi2_nats', 'entanglement'),
+                                       ('gamma_estimate_nats', 'tee')]}
+
+        def compare(actor, call):
+            ref = self.checkpoint_call(actor, 'compare_measurements', **call)
+            value = self.measured(actor, ref)
+            return [point for family in value['result']['families'] for point in family['points']]
+
+        refs = measurements(worker, selection)
+        expected = {quantity: [point['value_nats'] for point in compare(worker, call)]
+                    for quantity, call in comparisons(refs).items()}
+        original_bytes = {ref['resource']: worker.numerical_session.resources[ref['resource']]
+                          for ref in worker.numerical_session.ledger['measurements']}
+        history = blind_history(self.finish(worker), physical)
+        for supplied_states in (False, True):
+            name = 'with-states' if supplied_states else 'text-only'
+            task = self.root/(name+'-task')
+            numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 4, 'max_runs': 0},
+                history=history, **({'history_run': worker.run_root} if supplied_states else {}))
+            receiver = self.worker(name, task)
+            self.addCleanup(receiver.close)
+            calls = comparisons(refs, 'history/s0001/')
+
+            def check_history(actor):
+                for quantity, call in calls.items():
+                    points = compare(actor, call)
+                    self.assertEqual([point['value_nats'] for point in points], expected[quantity])
+                    self.assertTrue(all(source['source_run']['resource'].startswith('history/s0001/')
+                                        for point in points for source in point['state_sources']))
+
+            check_history(receiver)
+            if supplied_states:
+                # Current m0001 deliberately collides with the original MES ID;
+                # it is an entropy observation, not a MES basis.
+                selected = [{**row, 'measurement': 'history/s0001/'+row['measurement']} for row in selection]
+                current = measurements(receiver, selected)
+                self.assertEqual(current['entanglement'][0]['resource'], mes['resource'])
+                check_history(receiver)
+                for call in comparisons(current).values():
+                    compare(receiver, call)
+                # Completed scalars need no state payload after archival or
+                # continuation. The next consumer must still resolve the MES.
+                archive = self.root/'results-checkpoint'
+                export_numerical(receiver.run_root, archive, physical, stage='research', retain_states=[])
+                receiver.close()
+                receiver = Worker(self.root/'continued', 'numerical-study',
+                                  numerical_task=task, numerical_context=archive)
+                self.addCleanup(receiver.close)
+                check_history(receiver)
+                for call in comparisons(current).values():
+                    compare(receiver, call)
+            completed = self.finish(receiver)
+            if supplied_states:
+                next_task = self.root/'second-history-task'
+                numerical.prepare_task(self.source, next_task, {**POLICY, 'max_cells': 4, 'max_runs': 0},
+                                       history=blind_history(completed, physical))
+                later = self.worker('second-history', next_task)
+                self.addCleanup(later.close)
+                # s0002 records already qualified references to s0001. Joining
+                # the original and remeasured observations must preserve that.
+                for quantity, call in comparisons(current, 'history/s0002/').items():
+                    call['samples'][0] = calls[quantity]['samples'][0]
+                    points = compare(later, call)
+                    self.assertEqual([point['value_nats'] for point in points], expected[quantity])
+                self.finish(later)
+        self.assertEqual({key: worker.numerical_session.resources[key] for key in original_bytes}, original_bytes)
+        reopen_numerical(worker.run_root, physical)
+
+    def test_historical_ed_mes_entropy_comparisons_survive_archive_and_another_history(self):
+        self.check_historical_mes_entropy_comparisons(native=False)
+
+    def test_historical_mps_mes_entropy_comparisons_survive_archive_and_another_history(self):
+        self.check_historical_mes_entropy_comparisons(native=True)
+
     def bound_state_reads(self, operation):
         """Count actual full-payload checks, not ordinary deserialization or copies."""
         from collections import Counter

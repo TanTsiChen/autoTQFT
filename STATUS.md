@@ -909,6 +909,13 @@ for chart 4 all 216,282 F coordinates were assembled (35,022 nonzero, 440
 distinct values) and passed unitarity, but the pentagon replay exhausted the
 operating guard and no candidate was emitted or validated, so (Z2 x Z10) + 20
 exists at the Cuntz level in four charts and awaits validation.
+Session 104 (line 1, interim) passed the full staged pentagon audit of the
+chart-4 F (more than 96 million entries, zero violations), emitted the
+216,282-coordinate literal inside the degree-64 ceiling (56 distinct minimal
+polynomials, 25 of degree at least 32), and handed it to the owner verifier,
+whose home-field construction of 466 relative merges at degree 64 was still
+running after ninety minutes; no verdict yet, and session 105 runs in parallel
+on the child Z5 + 10 and on a field-minimizing re-presentation of the parent.
 Session 56 (line 2) built the 18-label register-free string-net of the Z9+9
 partner and session 59 completed its certificates exactly: vacuum-sector
 dimension 18 with a 9-dimensional centre (C^6 + M_2(C)^3), all hexagon-patch

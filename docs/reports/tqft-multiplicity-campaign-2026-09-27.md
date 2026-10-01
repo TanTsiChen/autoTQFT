@@ -5360,6 +5360,40 @@ a literal emission within the interface, which session 104 attempts, with
 the owner verifier as the authority. The verifier's wall budget may bind at
 216,282 coordinates with coefficients up to degree 64.
 
+## Session 104 (2026-10-01): the chart-4 F of (Z2 x Z10) + 20 passes its full pentagon audit and enters the owner verifier (interim record)
+
+Run `tqft-mult-104-20261001-102136`, interim record written while the
+session's single validate call is still inside the owner verifier; the
+final counts will be amended here when the session exits. Ten executions so
+far, no errors.
+
+- **The audit passed.** The staged pentagon audit of session 103's corrected
+  chart-4 assembly passed more than 96 million pentagon entries with zero
+  violations: six staged blocks (one of 1,067,477 and several of 3,503,600
+  entries, one block cut partway by the 781 s guard with no violation) and
+  the four-rho blocks evaluated in collected form (3,688,000 and
+  77,280,000 entries in 97 s and 198 s). Unitarity passed. The
+  canonical-literal emission succeeded: 216,282 coordinates whose
+  minimal-polynomial degrees are 1: 190,386; 2: 432; 4: 3,064; 8: 6,720;
+  16: 4,416; 32: 6,720; 64: 4,544, with 56 distinct minimal polynomials
+  (25 of degree at least 32), every one inside the degree-64 ceiling.
+- **The owner verifier accepted the literal and is computing.** Its exact
+  value reconstruction of the 216,282 coordinates finished quickly; its
+  coefficient home-field construction (466 relative merges) reached a home
+  field of degree 64 by merge 58, and merge 66, the factorization of a
+  degree-64 polynomial over that field, had run for more than forty
+  minutes at the time of this record (Julia process alive at 94 minutes
+  total, 1.4-2.7 GB). The launcher's identity budget of 3,600 s did not cut
+  the verification wall clock. No verdict yet; no receipt.
+
+Operator's reading. The bottleneck is not the mathematics but the
+presentation: 56 distinct minimal polynomials up to degree 64 force the
+verifier to build a home field of degree 64 or 128 by expensive merges. The
+remedy is a field-minimizing gauge before emission. Independently, the
+child Z5 + 10 (12,897 coordinates) can be validated on its own presentation
+whatever the parent's verification state. Session 105 is launched in
+parallel on both; the verifier is left running.
+
 ## The multiplicity budget conjecture (2026-09-28)
 
 Sessions 28, 30 and 31 produced two conjectural laws, now written up in

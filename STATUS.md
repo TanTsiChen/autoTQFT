@@ -33,11 +33,16 @@ The [modular-data and R-symbol study](docs/reports/modular-data-r-symbol-study-2
 has completed its bounded reading and exact C3/A2 convention controls, including
 genuine multiplicity. Its main project application is scoped theoretical
 predictions and constraints for later comparison with numerical observations;
-that bridge belongs to full-chain integration. No production F-completion
-capability, new category or measured solver speedup is established.
+that bridge belongs to full-chain integration. No production R-recovery or
+F-completion capability, new category or measured solver speedup is established.
+The existing [conditional TQFT output](docs/design/category-proposal-input.md#first-release-interpretation-boundary)
+remains the first-release interface obligation; this reading adds no new one.
 The [scientific-focus rule](docs/ROADMAP.md#sustained-execution-and-self-review)
 selects framework capability and structural outcomes, using research to expose
 gaps and qualify improvements. The
+[first-release scope reconciliation](docs/reports/active-documentation-inventory-2026-09-24.md#first-release-products-and-conditional-output-scope--2026-10-04)
+clarifies product/tool adoption and conditional TQFT output without adding an
+algorithm, inherited API requirement or release stream. The
 [active-document allocation correction](docs/reports/active-documentation-inventory-2026-09-24.md#framework-first-development-allocation--2026-09-30)
 is a scoped consistency pass, not blanket approval of every mathematical
 assertion, command or consumer across all maintained documentation.
@@ -485,7 +490,7 @@ sender HEAD, scientific claim or physical interpretation.
 | Independent category products and research-record consumers | Local full-chain receiving `220ff890f` / `040432d35`, on `receive/theory-product-input-20261004`, accepts the selected theory changes through `027813aad`. Theory retains its later cutovers while receiving the browser correction and new reader controls. [Scope and remaining tail](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#committed-product-receiving-and-browser-correction--2026-10-04); no remote publication or whole-reconstruction acceptance is claimed. |
 | Later caller/helper and shared-reader correction | Delivery `309aa42c`, implementation `9c9faf09`, is independently accepted at `f2a2269f5`. Theory receives its gate-selector correction; the [closeout](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#receiving-return-and-protocol-residue-review--2026-10-04) retains that receiver qualification. The later category-facing caller review is now closed at the separate scope below. Remote publication and whole-reconstruction acceptance remain open. |
 | Scientific target association and downstream consumers | Theory receives only the `category_input.py` repair at `175fe6a4f`, preserving original task/proof bytes while excluding regenerated explanations from target identity. The [committed-consumer closeout](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#committed-consumer-receiving-closeout--2026-10-04) reviews `dda85c8e4` through `2c7a41f6b` with sixteen passing controls; no further theory-code dependency is found. Lattice/feedback/material implementation stays with full-chain, without blanket whole-owner or release acceptance. |
-| Reconstruction publication preparation | Full-chain `465373502` records scoped acceptance of theory's documentation-only `8c754e642`; theory [receives the navigation correction](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#theory-receives-the-full-chain-handoff-correction--2026-10-04) from `0a48d0403` without inheriting old numerical interfaces. The [complete-cutover packet](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#complete-cutover-publication-packet--2026-10-04) maps the local theory implementation and proposed necessary consumers against published `c23e371bc`. Consumer-closure confirmation, actual assembled-head qualification and independent publication review remain open; no whole-branch or numerical acceptance is claimed. |
+| Reconstruction publication preparation | Full-chain `465373502` records scoped acceptance of theory's documentation-only `8c754e642`. Theory receives the scoped corrections `0a48d0403` and `531a418ad` through `cb58085c`, without inheriting old interfaces or importing other-owner task state. The [assembled candidate](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#complete-theory-candidate-assembly-and-qualification--2026-10-04) `a0b4f93c` contains the complete theory package and already integrated proof consumers on published `c23e371bc`. Its 33 focused controls and native environment preflight pass; one ordinary gate with complete Worker/method regressions is running on immutable source. Consumer-closure confirmation, final qualification and independent publication review remain open. Documentation receipt, local assembly and tests do not imply remote publication, whole-reconstruction acceptance or numerical acceptance. |
 
 **F-R2's supplied-witness automatic input is integrated and published.**
 PR #125, merged at `5ca520ce`, publishes the qualified original-proof-bound

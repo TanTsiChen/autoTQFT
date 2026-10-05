@@ -61,6 +61,12 @@ does not qualify an untested automatic input path. This does not transfer DSH
 repair or numerical execution to theory. The [bounded owner packet](reports/theory-p1r-owner-handoff-2026-09-30.md)
 separates sender qualification, consumer acceptance and publication.
 
+The [first-release interpretation boundary](design/category-proposal-input.md#first-release-interpretation-boundary)
+states the supported output and nonclaims. Modular-data literature or a useful
+research supplement does not add witness discovery, inverse category inference
+or a numerical measurement campaign to this handoff. Preserve mathematical
+meaning and actual consumers, not the predecessor's task/session envelopes.
+
 Whole-repository P1-R is the agreed reconstruction, not an open-ended maintenance
 programme. Each session completes its scientific and architectural responsibilities
 on its new line; full-chain coordinates shared consumers and combines their

@@ -45,7 +45,10 @@ Theory is a [programmable research package backed by exact mathematics](docs/ARC
 Agents and researchers can develop and revise methods; direct callers can use
 mathematical operations without conceptually launching a search campaign.
 Complete category DBs, scoped research findings and reusable methods are distinct
-products. Keeping a method does not make it trusted acceptance code.
+products with a [preservation and adoption boundary](docs/ARCHITECTURE.md#research-products-and-maintained-tools).
+Keeping a method does not make it trusted acceptance code. The already scoped
+[conditional TQFT output](docs/design/category-proposal-input.md#first-release-interpretation-boundary)
+is separate from category validity and from full-chain observation comparison.
 
 The current complete-category acceptance path within that research loop is:
 

@@ -94,12 +94,11 @@ a proposal campaign. Neither entry mode imposes a universal completion solver
 or a fixed constructor-only research strategy.
 
 Category DBs are scientific products independent of the active run that
-generated them. Research results and methods are also products, not automatic
-additions to the trusted core. Keep necessary data/proof once, actual source
-recoverable through Git, and concise input/environment and reproduction
-information; not a checkout or full parent copy per experiment. This does not
-activate the future product DB/writer, require a common memory service, or
-promise generic reconstruction of categories from numerical observations.
+generated them. Findings and methods are distinct products under the
+[preservation and adoption boundary](#research-products-and-maintained-tools),
+not automatic additions to the trusted core. These products do not activate the
+future DB/writer, require a common memory service or promise generic category
+reconstruction from numerical observations.
 
 These are target boundaries. Current owners below remain implemented authority;
 their package names do not decide the future layout or prove sufficient
@@ -146,6 +145,39 @@ particular, proposal success is not category existence, verifier success is not
 novelty, and one pair decision is not a global quotient. The identity step is
 not a retention prerequisite: the evidence owner retains complete positive
 N/F or N/F/R with an explicit unresolved identity when no such proof exists.
+
+### Research products and maintained tools
+
+Research preservation, experimental reuse and adoption into maintained tools
+are distinct decisions. Their storage follows the product, not the campaign
+that happened to produce it:
+
+| Content | Maintained location and meaning |
+| --- | --- |
+| Complete category | External data storage holds complete NF/NFR and its bound original proof, with optional separately scoped construction information. The public reader does not need the producing research ledger, constructor or host. This is not M4 writer activation. |
+| Finding or experimental method | An authorized external research root holds actual source, necessary helpers, inputs, assumptions, conclusions and supporting or failed evidence. The current method path uses version and experiment directories plus its existing run ledger; selected earlier roots support inspection and untrusted reuse. This layout is not a required successor protocol or an independent proof of the method. |
+| Maintained mathematical tool | Git holds the qualified implementation at its scientific owner, affected tests and instructions. A new useful function need not become a constructor family or host program. Adopt a replacement through the existing scientific qualification boundary, not a new registry. |
+| Explanatory report | A concise repository report identifies the question, attribution, applicability, evidence location and recoverable source/environment. It does not replace original data, program bytes or mathematical proof. |
+
+The [method-research policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
+owns experimental authority and trusted adoption. A study can yield a category,
+a partial result or reusable source without any change to the maintained core.
+Conversely, a demonstrated capability or cost gap can justify a new tool on its
+first use. Decide from its scientific responsibility and whole consumer, not
+from a requirement to absorb every contributed campaign or preserve every old API.
+
+Keep necessary evidence once and actual source recoverable; uncommitted generated
+source must be retained explicitly. Git cannot recover data or programs never
+committed to it. Follow the existing [storage lifecycle](INSTALL_AND_OPERATE.md#close-completed-work-without-retaining-every-working-copy)
+for staging, expanded checkouts and remaining consumers. No automatic archive,
+memory service or permanent copy of each run is implied. The
+[operating guide](INSTALL_AND_OPERATE.md#generated-category-method-research)
+documents current source/report and category-root selectors.
+
+Conditional modular/TQFT data are another scoped mathematical result bound to
+the original category and required extra structure, not an expansion of the
+category proof. The [first-release interpretation boundary](design/category-proposal-input.md#first-release-interpretation-boundary)
+keeps their derivation with theory and observation comparison with full-chain.
 
 ## 2. Live owners
 

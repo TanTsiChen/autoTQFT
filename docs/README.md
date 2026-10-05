@@ -13,6 +13,8 @@ It is not a second status page.
 | How does theory research serve framework development? | [P1-A capability allocation](ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation) |
 | What reconstruction does P1-R cover, and when is it complete? | [Scientific and architectural reconstruction](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research) and [P1-R scope and acceptance](ROADMAP.md#p1-r--physical-repository-focus-and-usability) |
 | What is the theory package, and how does reconstruction converge on release? | [Responsibility/product boundaries](ARCHITECTURE.md#theory-package-boundary), [minimum mainline scope](design/theory-development-execution-plan.md#minimum-mainline-scope) and [finite cutovers with completion evidence](design/theory-development-execution-plan.md#finite-transition-to-the-first-release) |
+| Where do theory findings and methods live, and when do they become tools? | [Research preservation, reuse and maintained-tool adoption](ARCHITECTURE.md#research-products-and-maintained-tools) |
+| Which modular/TQFT outputs belong to the first release? | [Conditional interpretation and owner boundary](design/category-proposal-input.md#first-release-interpretation-boundary); [bounded literature study](design/theory-development-execution-plan.md#modular-data-and-r-symbol-literature-inquiry) is not another release stream |
 | Which modules own the live scientific path? | [Architecture](ARCHITECTURE.md) |
 | What scientific problem is the project solving? | [Science overview](SCIENCE_OVERVIEW.md) |
 | How is the repository installed and operated? | [Install and operate](INSTALL_AND_OPERATE.md) |

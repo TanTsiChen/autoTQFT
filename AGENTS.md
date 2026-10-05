@@ -111,7 +111,9 @@ This acceptance path is not the whole research loop. The
 [theory package boundary](docs/ARCHITECTURE.md#theory-package-boundary) preserves
 direct mathematical calls, open experimental methods and distinct category,
 research-finding and method products. A partial investigation need not manufacture
-a complete category, and preserving method source does not make it trusted code.
+a complete category. The [product boundary](docs/ARCHITECTURE.md#research-products-and-maintained-tools)
+separates preservation, experimental reuse and trusted-tool adoption; none
+requires inheriting the original campaign's interfaces.
 
 For the current braided pilots, only complete exact `N/F/R` enters a positive
 terminal. A ring, family label, ansatz, model response, numerical fit, partial

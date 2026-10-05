@@ -9,15 +9,19 @@ in [Status](../STATUS.md) and the [Roadmap](ROADMAP.md).
 
 ```mermaid
 flowchart TD
-    P["Category and symmetry proposals"] --> C["Exact completion: complete N/F or N/F/R"]
-    C --> V["Qualified verification and scoped identity"]
-    V --> T["Typed target, construction lineage, and proposal guidance"]
+    P["Category and symmetry proposals"] --> C["Necessary construction/completion"]
+    D["Supplied complete N/F or N/F/R"] --> V["Qualified complete verification"]
+    C --> V
+    V --> Q["Independent category data and proof"]
+    Q -. selected scope .-> I["Identity/equivalence or conditional TQFT interpretation"]
+    Q --> T["Category input and available construction information"]
+    I -. available scoped results .-> T
     T --> H["Construction and model proposals"]
     H --> N["Explicit model, conformance, numerics, observations"]
     N --> A["Analysis and realization assessment"]
     T --> A
     H --> B["Complementary construction and presentation results"]
-    V --> K["Retained evidence and research history"]
+    Q --> K["Scientific products and scoped research records"]
     A --> K
     B --> K
     K --> E["External comparison and benchmarks"]
@@ -46,8 +50,8 @@ The active Python packages are:
 
 | Component | Responsibility |
 |---|---|
-| `autotqft.search` | candidate envelopes and finite-symmetry parameter constructors |
-| `autotqft.completion` | exact completion and coordinate accounting |
+| `autotqft.search` | structured proposal dispatch, complete-input callers and open method research; not a required mathematical-object envelope |
+| `autotqft.completion` | independent constructions, necessary exact completion and coordinate accounting |
 | `autotqft.verification` | complete-spec validation, exact execution, receipts |
 | `autotqft.identity` | exact identity/equivalence kernels |
 | `autotqft.evidence` | content references, atomic retention, public reopen |
@@ -118,17 +122,21 @@ failure remain distinct outcomes.
 Identity/equivalence declares the transformation scope it has exhausted. It
 does not infer a global quotient from a local pair result.
 
-Evidence uses canonical exact bytes and content references. Retained results
-are written to a fresh staging root, validated, published root-last, atomically
-renamed, and reopened through the public validator. An interrupted staging
-root is diagnostic only.
+Evidence uses canonical exact bytes and content references through the owning
+writer/reader. Owners check complete recorded inputs and proof joins; they need
+not all use the same staging/rename protocol. An incomplete write is not a
+completed proof. Research source and findings have their own
+[preservation and adoption boundary](ARCHITECTURE.md#research-products-and-maintained-tools),
+not category-validity authority.
 
 ## External inputs and comparison
 
 External source snapshots are authenticated, source-local inputs. They are
-kept behind a source firewall during source-blind proposal. Comparison occurs
-after a complete verified identity has frozen and produces a scoped match,
-mismatch, unresolved, or conflict result.
+kept behind a source firewall during source-blind proposal. Comparison fixes
+its actual subjects and checks the evidence and mapping required by the claim;
+a field-level assertion need not first become a complete category. Exact
+category identity requires its own proof. Results remain scoped matches,
+mismatches, unresolved questions or conflicts.
 
 No external source is automatically an oracle, and no mismatch is
 automatically a source-error or global-novelty claim.
@@ -154,10 +162,13 @@ claim-scoped writer experiments remain evidence for their own contracts only.
 
 ## Construction and realization
 
-A verified category may enter a registered typed construction that produces a
-TQFT presentation. A realization target may then guide Hamiltonian proposal
-and numerical study. Exact categorical evidence and empirical finite-size
-evidence remain separate claim graphs.
+A verified category supplies construction input; the separately scoped
+[conditional interpretation](design/category-proposal-input.md#first-release-interpretation-boundary)
+checks required extra structure before deriving TQFT predictions. A family
+label or registration supplies neither that structure nor its proof. Full-chain
+owns target exposure and observation comparison; theory owns the mathematical
+producer and numerical methods owns measurements. Exact categorical evidence
+and empirical finite-size evidence remain separate claims.
 
 The physical development mainline is a general lattice study. Coupled-wire,
 continuum many-body/FQHE, and action/presentation studies retain useful outputs

@@ -45,10 +45,11 @@ establish one another. Analog/digital labels alone do not determine the claim.
 DFT combined with strong-correlation numerical methods belongs to a later
 material-modeling extension, outside the current version's design scope.
 
-The complete-category acceptance order is proposal, necessary exact completion,
-verification, scoped identity/equivalence, and retained evidence. It is a path
-within theory research, not a required workflow for every mathematical call or
-partial finding. Realization can consume a suitable
+Complete-category acceptance constructs or completes only missing data, then
+verifies the full declared NF/NFR and retains its evidence. Scoped identity and
+physical interpretation are separate operations, not retention prerequisites.
+This is a path within theory research, not a required workflow for every
+mathematical call or partial finding. Realization can consume a suitable
 fixed target while theory development continues independently. Keep exact
 category validity, numerical support, and product/database authority distinct;
 progress in one does not establish the others.
@@ -110,7 +111,7 @@ does not qualify the surrounding research framework. Preserve necessary
 scientific/permission assertions while replacing tests that only freeze retired
 packaging; do not declare completion from either a test total or a source count.
 
-The [theory package boundary](docs/ARCHITECTURE.md#theory-package-boundary) keeps
+The [theory product boundary](docs/ARCHITECTURE.md#research-products-and-maintained-tools) keeps
 complete category data, research findings and method implementations as distinct
 scientific products. Deterministic verification does not prescribe the agent's
 construction, decomposition or method-revision strategy. Preserve necessary

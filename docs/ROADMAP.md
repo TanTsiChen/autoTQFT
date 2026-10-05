@@ -125,23 +125,32 @@ rewrite belongs to the remaining work.
 
 Execute the remaining dependencies in this order:
 
-1. Prepare one complete theory reconstruction delivery under the
+1. Confirm the necessary consumer closure of the complete theory reconstruction
+   candidate under the
    [PR scope boundary](FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary), using the
    [source and consumer map](reports/theory-p1r-owner-handoff-2026-09-30.md#complete-cutover-publication-packet--2026-10-04).
-   Reuse the already accepted mathematical/product work and scoped receiving;
-   agreement on local sources is not yet a main-branch delivery. Theory and
+   Reuse the assembled source recorded in [Status](../STATUS.md#receiving-and-shared-baseline)
+   and the already accepted mathematical/product work; local assembly and
+   scoped receiving are not yet a main-branch delivery. Theory and
    full-chain confirm the required consumer closure, including actual host
    adapters and tests, without importing the receiver's unrelated lattice work.
    Do not resend accepted units for another receipt or add a compatibility layer
    merely to split publication. Fixed sources, not each owner's next HEAD,
    determine the package.
-2. Assemble that agreed package from reviewed published main and qualify the
-   actual combined source. Exercise the scalar/matrix NF/NFR and genuine-
+2. Complete qualification on the actual agreed package based on reviewed
+   published main. Reassemble only for a required source/dependency correction;
+   do not restart a qualified unit merely because another owner has a new HEAD.
+   Exercise the scalar/matrix NF/NFR and genuine-
    multiplicity boundaries, open method research and the affected real consumers;
    preserve complete positives with unknown identity and all typed nonresults.
    Reuse adequate unchanged scientific proofs, but rerun changed joins and
-   required program/native controls. Resolve predecessor disposition, affected
-   active guidance and temporary-material lifetimes in the same delivery.
+   required program/native controls. Reconcile P1-A's advertised capabilities
+   and all five P1-R structural conditions against actual source and evidence,
+   including research-product reuse and the existing conditional TQFT output
+   boundary. Repair demonstrated gaps along the affected whole chain, not by
+   adding a new study to prove unchanged mathematics. Resolve predecessor
+   disposition, affected active guidance and temporary-material lifetimes in
+   the same delivery; report the still-joint scale/release duties separately.
 3. After affected checks and the ordinary push gate pass, publish the complete
    cutover for independent review when authorized. Review may use its focused
    commits; fix findings in the same PR and merge only a working whole. This
@@ -2524,7 +2533,8 @@ is different and must be resolved or explicitly scoped before release.
 | Nontrivial construction and proposal | Qualified structured constructors and supplied/generated exact data or finite programs reach complete verification through actual method-neutral entrypoints. Use Rep(A4) gauge controls, the retained rank-11/multiplicity-9 affine case and the rank-14/multiplicity-2 D(A4) case for their distinct demonstrated obligations, plus scalar restrictions. These are reusable controls, not a universal family whitelist, rank ceiling, novelty proof or instruction to rerun exposed model questions. |
 | Executable and extensible method research | The existing isolated loop supports candidate-specific construction/completion experiments, revision, useful readable results and fresh-output verification. A new experimental method uses the ordinary data/program and result interfaces, without a second verifier or category-record protocol. Replacing a trusted method requires affected scientific qualification, not permanent retention of its predecessor. Reuse the substantive generated affine study and real completion study at their scopes; missing evidence must be named before another run. Experimental code cannot approve itself or edit trusted acceptance. |
 | Exact correctness and useful performance | Qualify the advertised matrix predicates using mathematical review, appropriate independent controls, scalar specialization, complete nontrivial positive inputs and discriminating negative/complex-gauge cases. A reduction discharges every premise and omitted predicate. Measure complete-path time/memory and internal progress; do not replace validation by sampling or claim a universal verifier cost bound. Independent qualification does not require duplicate execution of every ordinary candidate. |
-| Scoped identity and research knowledge | Actual consumers can compare the selected complete matrix subjects with exact label/basis witnesses and supported pair decisions, retain finite partitions and reopen their evidence. Unknown identity remains unknown and cannot count as proved distinctness or novelty. Research diagnostics and derived relations retain their own authority and assumptions; report export is not classification. |
+| Scoped identity and research products | Actual consumers can compare the selected complete matrix subjects with exact label/basis witnesses and supported pair decisions, retain finite partitions and reopen their evidence. Unknown identity remains unknown and cannot count as proved distinctness or novelty. Findings and experimental source remain inspectable/reusable at the [product boundary](ARCHITECTURE.md#research-products-and-maintained-tools), with actual inputs, assumptions and evidence; preservation does not adopt them into trusted tools. A report need not carry a category and does not prove classification. |
+| Conditional modular/TQFT data | Preserve the [existing interpretation scope](design/category-proposal-input.md#first-release-interpretation-boundary), including complete matrix input with a supplied compatible witness. Exact values, conventions, applicability and original subject association reach actual consumers. Missing structure and operational failures remain nonpredictions without rejecting the category. This requires neither a universal physical interpreter nor metric/ribbon discovery, general S/T-to-category inference or a new numerical campaign. |
 | Actual downstream use | Theory delivers public matrix inputs, applicable group/module/fusion-basis/metric data and its already scoped mathematical operations. Full-chain implements and accepts the actual affected consumers at an explicit source, including a matrix task/worker path, not only an exporter. This receiving obligation does not assign lattice construction, target selection, comparison/feedback or numerical implementation to theory. Preserve the existing F-R2 split. N/F, N/F/R, physical interpretation and numerical realization remain separate; no physical realization for every category is promised. |
 | Whole-repository maintainability and handoff | Trace a candidate through clear stage owners and explain how a method/kernel is extended or replaced without parallel acceptance or evidence machinery. Remove qualified duplicate/obsolete responsibilities; meet the [P1-R structural and physical conditions](#p1-r--physical-repository-focus-and-usability). Counts do not substitute for this architectural acceptance. Preserve needed mathematics, independent controls, current commands/docs, original-result reads, recoverable source/environment and storage closeout. |
 
@@ -2534,6 +2544,12 @@ same unchecked formula cannot qualify the matrix extension. Already adequate
 evidence is reused at its actual scope. Expanding an advertised domain requires
 its own justification; finite controls do not promise arbitrary-input
 completion, universal performance or general GL quotient exhaustion.
+
+The completed modular-data/R-symbol inquiry supplies research evidence and
+convention controls, not another first-release implementation stream. Preserve
+the F-R2 producer/consumer responsibilities above; do not require classification
+table reproduction, production R recovery or additional observables solely from
+that reading. A concrete defect in a supported claim still takes priority.
 
 ### External evidence and issue admission
 

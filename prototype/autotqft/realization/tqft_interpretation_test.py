@@ -533,20 +533,37 @@ class SelfDualInterpretationTest(unittest.TestCase):
 
 class MatrixInterpretationTest(unittest.TestCase):
     def test_task_owns_exact_witness_intake_and_preserves_unavailable_research(self):
-        from autotqft.realization import lattice_task, tqft_interpretation as owner
-        category, witness = self.inputs()
-        category['construction_context']['recorded_construction'] = {'references': {}}
-        witness['gram']['0|0|0'] = [[{'rat': [2**80 + 1, 1]}]]
+        from autotqft.evidence import exact_json, reference
+        from autotqft.realization import category_input, lattice_task, tqft_interpretation as owner
+        from autotqft.verification import closed_object
+
+        # Exercise the real complete-proof reader and task resources. Only the
+        # optional interpreter's nonresults are controlled; this is not a new
+        # matrix-interpretation or supplied-witness validity qualification.
+        spec = presentation('0010')
+        spec_raw = exact_json.canonical_bytes(spec)
+        execution = closed_object.execute_closed_presentation(
+            reference.build('witness-intake', 'spec@v3', spec_raw), spec_raw,
+            'braided_fusion_category', scalar_only=True)
+        self.assertEqual(execution.receipt['body']['outcome'], 'PROVED')
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary); (root/'category').mkdir()
+            root = Path(temporary)
+            category_root = root/'category'
+            closed_object.persist_closed_execution(execution, category_root)
+            category, _ = category_input.read_category_input(category_root)
+            original = {p.name: p.read_bytes() for p in category_root.iterdir()}
+            _, witness = self.inputs(spec)
+            witness['complete_presentation_reference'] = category['construction_context']['subject']
+            witness['gram']['0|0|0'] = [[{'rat': [2**80 + 1, 1]}]]
             brief = root/'brief.md'; brief.write_text('Research the complete category without inferring extra structure.')
             path = root/'witness.json'; raw = json.dumps(witness).encode(); path.write_bytes(raw)
             for status in ('inapplicable', 'unsupported', 'unresolved'):
                 answer = {'profile': MATRIX_PROFILE, 'status': status, 'derived_data': None}
-                with patch.object(lattice_task, 'read_category_input', return_value=(category, {})), \
+                with self.subTest(status=status), \
+                        patch.object(subprocess, 'Popen', side_effect=AssertionError('task recomputed category')), \
                         patch.object(owner, 'interpret_category_input', return_value=answer) as produce:
                     task = root/status
-                    lattice_task.prepare_lattice_task(task, category_root=root/'category', brief=brief,
+                    lattice_task.prepare_lattice_task(task, category_root=category_root, brief=brief,
                         interpretation_profile=MATRIX_PROFILE, interpretation_witness=path,
                         interpretation_seconds=7, allow_uninterpreted=True)
                     produce.assert_called_once()
@@ -557,6 +574,9 @@ class MatrixInterpretationTest(unittest.TestCase):
                     self.assertEqual(json.loads(inputs['category.json']), category)
                     self.assertEqual(json.loads(inputs['interpretation.json']), answer)
                     self.assertEqual(inputs['interpretation-witness.json'], raw)
+                    self.assertEqual(inputs['retained-complete_presentation.json'], spec_raw)
+                    self.assertEqual(json.loads(inputs['retained-verification_receipt.json']), execution.receipt)
+            self.assertEqual({p.name: p.read_bytes() for p in category_root.iterdir()}, original)
             with patch.object(lattice_task, 'read_category_input') as read:
                 for kwargs in ({'interpretation_witness': raw}, {'interpretation_seconds': 2},
                         {'interpretation': raw, 'interpretation_profile': MATRIX_PROFILE},

@@ -2423,3 +2423,50 @@ live-model test, full upstream harness audit or blanket semantic approval of
 all active documents. No other-owner implementation or frozen gate source is
 edited. The changed guidance travels with the existing
 [remaining theory delivery](theory-p1r-owner-handoff-2026-09-30.md#combined-source-qualification-and-receiving-tail--2026-10-04).
+
+### First-release products and conditional-output scope — 2026-10-04
+
+Base: `510cb6b6`. The current tracked-prose screen covers 121 active Markdown
+paths under the existing historical exclusions. Review affected entrypoints,
+ownership and release instructions against
+the current method source/report readers, independent category proof reader and
+supplied-witness TQFT producer. This is a targeted scope/consistency review, not
+semantic qualification of every theorem, command or other-owner implementation.
+
+Two current summaries still suggest the predecessor chain: continuity puts
+identity inside a fixed acceptance order, while the system overview describes
+candidate envelopes as the research owner's responsibility and folds identity
+into verification. Correct them in place. The overview also stops prescribing
+one staging/rename protocol to all evidence owners or complete category identity
+as a prerequisite for every source-local assertion comparison.
+
+The architecture now owns a compact preservation/reuse/tool-adoption map.
+Complete category products, findings, experimental methods and maintained code
+retain different authority and actual source requirements. The public category
+design owns the first-release conditional modular/TQFT boundary: preserve the
+qualified F-R2 path and conventions, not a general witness solver or inverse
+classifier. The completed Ng–Rowell–Wen study remains research evidence, without
+a new production method or release task. Current interfaces and profile names
+are implementation facts, not mandatory successor designs.
+
+Reconcile the roadmap, reconstruction plan, entry guides, operating instructions,
+session boundary and status through those owners. Remaining execution is the
+actual complete candidate's qualification and necessary consumer-closure
+confirmation, coherent independent review/publication, then joint structure/
+scale and M3 qualification. Existing unfinished obligations remain; no closed
+case or receiving unit is reopened and no other-owner implementation is absorbed.
+
+This is a documentation-only increment. The running `a0b4f93c` qualification
+source is unchanged; its terminal result must be recorded separately. Carry the
+reviewed guidance with the final delivery after the frozen run ends. No scientific
+data, runtime code, permissions, other-owner checkout or remote ref is changed.
+
+Validation: all 1,858 local links in the 121 active documents and 325 in the
+two updated reports resolve, including Markdown anchors. Lifecycle inventory,
+task-ledger validation, whitespace checks and all 20 privacy self-tests pass.
+The reports and ledger preserve their previous bytes as exact prefixes; the
+checkpoint changes only the current focus review, retaining all 64 completed
+entries and 14 remaining duty groups. Fifteen Markdown files and the existing
+two task records change; no executable source or scientific artifact changes.
+These checks establish the documentation increment, not mathematical or
+combined-release qualification.

@@ -1975,3 +1975,86 @@ preserved and will receive this guidance delta before qualification. It is not
 yet committed or running a long test. This documentation receipt neither
 restarts a completed scientific study nor expands the candidate into the
 sender's later lattice implementation.
+
+### Complete theory candidate assembly and qualification — 2026-10-04
+
+Local candidate `a0b4f93c` on `publish/theory-reconstruction-20261004` is assembled
+from published main `c23e371bc` and reviewed theory source `cb58085c`. It contains
+the complete theory operations/products/research path and the already integrated
+proof consumers, not the later selected-occurrence, lattice-material or numerical
+reconstruction. Outside coordination records, its source matches that theory
+delivery except an omitted unrelated blank-line removal in a lattice test.
+Original implementation and scientific contributions retain their attribution
+in the source commits and receiving records; no old branch history is rewritten.
+
+The published ledger's original 3,908 events remain byte-for-byte intact.
+All 219 missing theory events are replayed through the committed writer, with
+no changed terminal states for existing main tasks. The publication checkpoint
+preserves all fourteen prior completions and six duty groups, adding only the
+current candidate task and its qualification dependency. It does not replace
+another session's checkpoint with the theory session's state.
+
+On the assembled source, 33 focused method/product/claim-boundary tests pass in
+2.902 s, along with lifecycle, ledger, whitespace and staged privacy checks.
+The external environment is reused, not copied. Initial preflight found local
+data/work and Julia-project bindings pointing outside this new checkout; those
+local settings are corrected. The subsequent theory environment check, including
+the native exact-core gate, passes. No package, mathematical input or runtime
+acceptance rule is changed to obtain that result.
+
+One serial qualification is now launched on clean fixed `a0b4f93c`:
+`./scripts/prepush_suites.sh --theory-regressions`. The `theory-cutover-a0b4`
+tmux session has one compute window and one read-only progress window. Output
+is `work/theory-complete-cutover-mxTSuP/qualification.log` under the configured
+external data root; its sibling source and runner are retained until qualification
+and the receiving/review dependency end. No additional environment, scientific
+data copy or live-model run is created. This known-long scope has prior runtime
+of tens of minutes; suite/native events, not an invented percentage, show progress.
+
+The terminal condition is the ordinary gate and complete Worker/method success
+messages plus `qualification_exit=0`. It is currently pending, not a gate pass.
+Keep the candidate source unchanged while the job runs; a demonstrated failure
+requires a scoped repair and new qualification. Consumer-scope confirmation,
+independent publication review, remote publication and joint P1-A/P1-R/M3
+acceptance remain separate and unfinished.
+
+### First-release scope clarification for receiving — 2026-10-04
+
+The [documentation reconciliation](active-documentation-inventory-2026-09-24.md#first-release-products-and-conditional-output-scope--2026-10-04)
+clarifies research-product preservation versus maintained-tool adoption and the
+already scoped F-R2 modular/TQFT output. It fixes misleading current summaries,
+not mathematical APIs or runtime permissions. No R-recovery service, observation
+classifier, new numerical campaign or repeated producer receipt is requested.
+Full-chain should reconcile affected guidance into its current owner documents
+without replacing its newer implementation or task state. This delivery does
+not imply its acceptance of the complete publication package. The frozen
+candidate remains unchanged; incorporate this prose increment at final assembly
+with its own documentation checks, preserving the exact source of gate evidence.
+
+### Conditional-output consumer fixture repair — 2026-10-04
+
+On candidate `a0b4f93c`, six selected interpretation/consumer controls reproduce
+one failure: the task witness-intake test supplies a partial mocked category
+without `retained_result`. The reconstructed task reader now uses the actual
+proof kind, rather than optional construction or identity, to select its bound
+resources. This is an incomplete fixture, not evidence of a production category
+failure or a reason to restore the retired protocol.
+
+The repair starts from a real verified scalar proof and its public category
+reader. Only the optional interpreter's three nonresults are controlled. It
+checks exact large-integer witness transport, original presentation/receipt
+resources, no backend invocation during task preparation and unchanged original
+proof bytes. This is a transport/nonresult control, not new matrix-interpretation
+or witness-validity qualification. The separate matrix controls keep their scope.
+
+Trace analogous reader mocks in category handoff, input, interpretation and
+lattice research tests. Existing complete-view and explicitly transport-only
+fixtures need no production workaround. On the corrected test source, six
+targeted controls pass in 1.399 s, 27 proof/handoff controls in 1.862 s and three
+analogous transport controls in 0.088 s; these sets overlap. Lifecycle, whitespace
+and the 20-case privacy self-test pass. Logs remain with the candidate's existing
+external qualification output, including the original failing reproduction.
+Only a test changes; mathematical/runtime code, public contracts, original
+scientific data and other-owner trees remain untouched. The running frozen
+qualification source is not patched; carry this repair into the final package
+after that job ends and retain the separate validation scopes.

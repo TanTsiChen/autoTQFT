@@ -470,6 +470,48 @@ does not derive S/T, dimensions, entropy constants or ground-space counts.
 Its unassessed status is not a claim that the required structures do not
 exist or that no realization is possible.
 
+### First-release interpretation boundary
+
+For the [first matrix research release](../ROADMAP.md#first-matrix-research-release),
+preserve and qualify the already supported conditional interpretation path,
+including supplied matrix witnesses. It is not a promise to interpret every
+verified category, discover missing unitary/ribbon structure or infer a complete
+category from numerical observations. Complete NF remains useful without R;
+complete NFR remains useful without a successful physical interpretation.
+
+Theory owns the mathematical derivation and checks on the original presentation
+and required extra structure. The result preserves exact values, label/dual
+order, normalization, gauge/orientation conventions, assumptions and original
+subject/witness association. Supported profiles supply dimensions, normalized
+S, twists/topological T, Gauss anomaly and central charge modulo eight, with
+conditional closed-surface dimensions and TEE. They do not supply absolute
+central charge, finite-lattice degeneracy, a gap or realization evidence.
+Unavailable structure, failed supplied premises and operational failure retain
+different meanings; none invalidates the original complete category proof.
+
+Full-chain owns target exposure, actual consumer preparation, comparison with
+observations and feedback; numerics owns measurements and their uncertainty,
+convergence and applicability. Numerical methods co-reviews changed physical
+conventions, but this theory output does not impose a new numerical campaign
+or expose target answers to the blind role. Preserve the existing F-R2 split.
+
+Select the mathematical inputs/results before reusing code. The implemented
+profile names and category-input/task envelopes below are not successor API
+requirements. Direct mathematics must not require a research session or lattice
+task; the consumer boundary supplies the necessary original-proof association.
+Retain a scoped derived supplement, not another copy of N/F/R or a rewritten DB.
+Reconstruction may change packaging with affected consumer qualification; it
+neither reopens already received unchanged mathematics nor mandates a new service.
+
+The [modular-data/R-symbol inquiry](theory-development-execution-plan.md#modular-data-and-r-symbol-literature-inquiry)
+supports conventions and possible later mathematical constraints. Its bounded
+study is not a production R-recovery tool, a modular-data catalogue importer or
+a new first-release gate. A future operation on partial S/T should take those
+actual inputs without inventing a category proof; approximate observations do
+not become exact category data by passing through a formula.
+
+### Implemented scalar interpretation profiles
+
 The live [`tqft_interpretation`](../../prototype/autotqft/realization/tqft_interpretation.py)
 consumer supplies explicitly bounded profiles through `interpret_retained_category`.
 `strict-pointed-v4-positive-ribbon@v1` retains its F=1/sign-braiding scope and

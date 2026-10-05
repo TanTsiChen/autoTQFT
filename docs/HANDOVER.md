@@ -33,15 +33,21 @@ research and direct mathematical calls. Its complete-category acceptance path is
 method-labelled untrusted proposal
   -> construction or necessary exact completion to complete N/F or N/F/R
   -> qualified exact verification
-  -> scoped identity/equivalence where computed
   -> content-bound retained evidence
+
+scoped identity/equivalence and conditional TQFT interpretation: separate operations
 ```
 
 Bounded enumeration and symmetry/structured construction are search lanes.
 LLM, GAP, deterministic constructors, literature and humans supply proposal
 and research methods. Results and failures inform revision and later research;
 experimental code cannot self-certify. Trusted tools can evolve through
-separate qualification, not through their proposer declaring success.
+separate qualification, not through their proposer declaring success. The
+[product boundary](ARCHITECTURE.md#research-products-and-maintained-tools)
+separates preservation, experimental reuse and maintained-tool adoption. The
+[conditional interpretation boundary](design/category-proposal-input.md#first-release-interpretation-boundary)
+keeps theory's supported mathematical output distinct from downstream target
+comparison and numerical measurements.
 
 Development delivers a framework for symmetry plus LLM category proposal on
 high-rank/multiplicity problems, including complete generators and isolated

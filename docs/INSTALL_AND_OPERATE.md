@@ -1674,6 +1674,15 @@ supplies the actual statement, coordinate conventions and effective limits.
 This is the high-rank/genuine-multiplicity research entrypoint, not another
 launcher or a fixed constructor menu.
 
+The [product boundary](ARCHITECTURE.md#research-products-and-maintained-tools)
+separates experimental source/results from maintained tools and independent
+category proofs. Current method versions and experiments live under the Worker
+root's `method-experiments/`, with the existing ledger recording their links.
+The selectors below permit inspection and untrusted reuse, not installation in
+the core or automatic qualification. Preserve actual generated source and needed
+evidence when retiring a run; a summary or Git history cannot replace uncommitted
+method bytes. Follow the [work-unit storage lifecycle](#close-completed-work-without-retaining-every-working-copy).
+
 Choose a specific mathematical question, the complete output profile, selected
 inputs, measured/estimated complete-path cost and an ending condition before
 launch. Reuse qualified work where it answers that question. A research run

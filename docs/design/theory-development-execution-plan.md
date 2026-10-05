@@ -41,6 +41,13 @@ its mathematical agenda is not a parallel development target. Coordinate
 GAP, literature or human) remain separate.
 Neither proposal origin nor experimental code grants validity authority.
 
+The [product boundary](../ARCHITECTURE.md#research-products-and-maintained-tools)
+locates complete categories, findings, experimental source and maintained tools.
+The [conditional TQFT output boundary](category-proposal-input.md#first-release-interpretation-boundary)
+preserves the already scoped F-R2 mathematical producer and actual consumers.
+These are parts of the existing release, not additional frameworks. First-release
+capability criteria are not a queue to repeat completed research or receiving.
+
 The [P1-R scope](../ROADMAP.md#p1-r--physical-repository-focus-and-usability)
 is this agreed reconstruction line, including all its scientific and architectural
 work. Extract a necessary, adaptable structure from the supported science and
@@ -200,6 +207,10 @@ owns the later bridge using the actual theoretical and numerical products.
 Numerical methods continues its own development without a new interface or
 measurement obligation from this reading. Observational agreement, necessary
 consistency and complete category verification retain different meanings.
+For the first release, preserve the existing
+[conditional interpretation](category-proposal-input.md#first-release-interpretation-boundary)
+and its actual consumers; the completed inquiry adds no generic R/F recovery,
+modular-data importer or inverse numerical classifier to that scope.
 
 Design any selected operation from its mathematical inputs and outputs before
 choosing reusable code. Do not inherit the current comparison module's session,
@@ -343,6 +354,13 @@ category product; category readers must not reconstruct a campaign ledger.
 Retaining an exact proof and a construction record serves different claims.
 Reuse adequate writers/readers, but replace coupled packaging at its boundary
 where necessary. This does not require a new DB or memory service.
+
+The same principle applies to conditional TQFT data: preserve the qualified
+mathematical operation and original category/witness meaning, not automatically
+the current category-input, task or interpretation envelope. Whole-chain tests
+must exercise necessary consumer bindings as well as independent mathematics.
+Do not import target selection, observation comparison or numerical planning
+into the theory core to make that boundary look self-contained.
 
 **Outside this reconstruction:** a universal arbitrary-N completion solver,
 unrestricted high-rank classification, a full R4/external census, compulsory new

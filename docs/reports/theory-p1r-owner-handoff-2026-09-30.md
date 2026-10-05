@@ -2130,10 +2130,12 @@ trusted tool adoption remains separately qualified. Unavailable interpretation
 cannot refute a proved category. Supplied modular data and numerical observations
 retain their distinct mathematical and physical scopes.
 
-The session agreement is narrowed before publication: theory uses a separate
-PR including its necessary shared consumers. The proposed general joint-cutover
-exception is not adopted. Historical numerical reader/output names also cease
-to be current reconstruction instructions. This is a guidance correction only;
+The session agreement and agent entrypoint are reconciled before PR creation:
+theory uses a separate PR including its necessary shared consumers. The proposed
+general joint-cutover exception is not adopted. Historical numerical reader/output
+names also cease to be current reconstruction instructions. Architecture now
+states the same F-R2 mathematical-producer/physical-consumer ownership as the
+scoped design; its older wording must not reassign the implemented producer. This is a guidance correction only;
 the qualified mathematical/runtime source is unchanged. Independent PR review,
 merge, joint scale/structural acceptance and final release qualification remain
 separate. Numerical reconstruction is not received by this package.

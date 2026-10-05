@@ -534,10 +534,11 @@ and exact outbound-diff reviews.
 
 ## Privacy and publication
 
-Keep unrelated owner work in separate deliveries. Publish reconstruction as a
-complete usable cutover, including necessary shared consumers; when splitting
-would break main, use the agreed bounded joint PR rather than compatibility
-scaffolding or mismatched sequential merges. Follow the
+Keep category/theory science and repository-wide reconstruction in separate
+publication heads and PRs from numerical/full-chain increments. Publish each
+complete responsibility with its necessary shared-consumer adaptations; scope
+follows responsibility rather than directory names. Do not restore obsolete
+interfaces solely to split a coupled theory cutover. Follow the
 [PR scope boundary](docs/FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary) for owner
 agreement, fixed sources, validation and independent review of the actual head.
 

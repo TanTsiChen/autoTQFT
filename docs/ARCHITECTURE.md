@@ -204,8 +204,12 @@ deterministic policies. Theory handoffs preserve complete N/F versus N/F/R,
 verification and identity scope; physical interpretation is a separate consumer.
 Public interfaces and physical representations may evolve through
 [implemented, validated proposals](FULLCHAIN_PARALLEL_WORK.md#public-contract-evolution).
-Full-chain coordinates acceptance; changes to category meaning need theory
-co-review, not a transfer of the interpretation implementation into theory.
+Full-chain coordinates acceptance and role exposure. Theory owns the
+original-proof/supplied-witness mathematical interpretation; full-chain owns
+its target, comparison and feedback consumers. Numerical methods co-reviews
+consequential physical conventions and owns numerical observations. Scientific
+co-review does not transfer downstream lattice or numerical implementation to
+theory; preserve the [first-release interpretation boundary](design/category-proposal-input.md#first-release-interpretation-boundary).
 
 The [first matrix research release](ROADMAP.md#first-matrix-research-release)
 preserves these scientific responsibilities, not necessarily their current API

@@ -137,8 +137,9 @@ Execute the remaining dependencies in this order:
    Do not resend accepted units for another receipt or add a compatibility layer
    merely to split publication. Fixed sources, not each owner's next HEAD,
    determine the package.
-2. Complete qualification on the actual agreed package based on reviewed
-   published main. Reassemble only for a required source/dependency correction;
+2. Reuse the [completed candidate qualification](reports/theory-p1r-owner-handoff-2026-09-30.md#complete-publication-candidate-qualified--2026-10-04)
+   on the actual assembled source and conclude the agreed consumer closure.
+   Reassemble only for a required source/dependency correction;
    do not restart a qualified unit merely because another owner has a new HEAD.
    Exercise the scalar/matrix NF/NFR and genuine-
    multiplicity boundaries, open method research and the affected real consumers;

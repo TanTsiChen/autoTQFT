@@ -2058,3 +2058,46 @@ Only a test changes; mathematical/runtime code, public contracts, original
 scientific data and other-owner trees remain untouched. The running frozen
 qualification source is not patched; carry this repair into the final package
 after that job ends and retain the separate validation scopes.
+
+### Complete publication candidate qualified — 2026-10-04
+
+The frozen `a0b4f93c` job terminates with both success markers and
+`qualification_exit=0 elapsed_seconds=2396`. Ordinary G0/G1, all 137 Worker/method
+regressions (1735.364 s), 31 common public joins (12.743 s) and the native
+scientific kernel pass. The ordinary selector skips one optional native direct-CLI
+control; its earlier explicit qualification is not represented as a new run.
+The finished job's sole passive tmux observer is removed after worker exit.
+
+Candidate `76e68fa7` then carries the first-release guidance through `536207173`
+and the test-only repair `b1bda3f2`. Comparison against the gate source confirms
+that the only changed executable file is that test; no production mathematical,
+runtime, schema or host source changes. Publication-main ledger bytes and every
+original main checkpoint completion/duty remain intact. Scope notes use the
+existing ledger writer; the theory checkpoint does not replace main's state.
+
+On `76e68fa7`, the TypeScript build and eleven selected actual DSH composition
+controls pass in 62.48 s (64 s whole command). The other 58 composition cases
+are unselected, not newly qualified. These use the real installed CLI, bundle
+and Python Worker with a scripted model: exact integer inputs/allocation, grants,
+independent proofs, complete matrix NF/NFR with unknown identity, selected-bundle
+isolation, accounted execution, free exploration, named symmetry and refusal/
+drift controls. All selected workers dispose correctly. This is not a live-model
+efficacy or new discovery study. Six conditional-output consumer controls also
+pass on that source in 1.414 s, including the repaired complete-proof fixture.
+
+The static dependency review and actual consumers support the candidate's
+already integrated proof intake. The later selected-occurrence/lattice delta
+remains separately scoped; no further shared mathematical/product dependency
+is identified. **Next receiving action:** full-chain confirms this fixed consumer
+closure or names a necessary inseparable delta and its affected checks. This
+does not request another receipt of unchanged mathematics or completion of
+unrelated lattice/numerical work. Independent review of the final package and
+separately authorized publication remain; joint structure/scale and M3 stay open.
+
+Keep the one candidate checkout for that review/publication dependency, with
+reused environment and host dependencies, not copies. The existing external
+work root retains commands, terminal logs and the original failing test
+reproduction. Test-owned run outputs are cleaned; original scientific products
+are unchanged. The final records-only commit does not claim a new native gate
+or alter the qualified executable source. No remote ref or other-owner tree is
+changed by this closeout.

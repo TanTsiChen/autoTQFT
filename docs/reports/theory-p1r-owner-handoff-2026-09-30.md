@@ -2250,3 +2250,50 @@ that earlier receipt again. No push, PR update, merge, new consumer acceptance
 or whole-repository closeout is claimed. The next local action is independent
 review and separately authorized publication of this already qualified delta,
 not another mathematical campaign or replacement framework.
+
+
+### Independent full-chain receiving of the boundary correction — 2026-10-05
+
+Full-chain receives the `cf5ae3078` correction at **`a79988d5`** after reviewing
+sender closeout `213953e11`. The newer consumer selects one original category
+occurrence without reopening unrelated results; its lazy research imports,
+reader-rendering independence and material ownership are preserved. Only the
+mathematical import and optional identity diagnostics cross that newer join.
+Those independent lattice changes are not added to this theory PR.
+
+The independent review confirms that default validation returns a complete
+proof without identity, explicit identity reuses that proof, and TQFT mathematics
+takes mathematical inputs rather than a task/view envelope. Current proof reads
+work with the old archive reader unavailable; the expressly historical reader
+remains solely for the needed original format. Fourteen moved mathematical
+definitions are unchanged. This is bounded architectural acceptance, not a
+claim that all repository legacy code or joint release duties are closed.
+
+Validation on the actual receiving paths:
+
+- All 66 selected publication proof, context, handoff, scalar/matrix TQFT and
+  optional-identity tests pass on `213953e11` in 75.740 s, without skips.
+- A separate cold native matrix call works while research, completion, Worker,
+  realization and the historical archive imports are unavailable. Eight derived
+  outputs exactly match the scalar C4 interpretation.
+- The integrated full-chain consumer suite runs 185 tests in 93.200 s:
+  183 pass and two optional MPS tests skip for an absent optional dependency.
+- An extra actual DSH control initially fails because it expects identity from
+  proof-only validation. The revised test preserves proof reopening and original
+  bytes while requiring uncomputed identity, no identity artifact and no
+  identity-positive occurrence. The separate explicit-identity test remains.
+  The repaired publication selection passes all six actual DSH/Worker controls
+  in 58.27 s, including scalar and matrix proof-only outputs; the full-chain
+  selection passes all four controls in 8.22 s. Both TypeScript builds pass.
+
+This is a test-consumer correction, not a mathematical or production-behavior
+repair. Analogous host expectations were checked without restoring implicit
+identity or weakening complete-proof checks. The scripted host controls are not
+live-model efficacy tests. Earlier sender qualifications retain their sources.
+
+The existing candidate and environment are reused; receiving drivers and logs
+remain under `WORK/theory-complete-cutover-mxTSuP/independent-boundary-receiving`.
+No original DB, proof archive or numerical reconstruction is changed. Publish
+this bounded PR #157 increment through the ordinary gate and request independent
+remote review; do not merge automatically. Full-chain continues its independent
+lattice research after the publication handoff.

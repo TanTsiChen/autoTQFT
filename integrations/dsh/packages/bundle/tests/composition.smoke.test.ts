@@ -568,7 +568,7 @@ assert not contract_errors(json.loads((r/'run/autotqft-dsh-run.json').read_text(
       const body = result.manifest!.body
       expect(body.validation_requests).toHaveLength(1)
       expect(body.validation_requests[0]).toMatchObject({
-        outcome: 'verifier_positive_identity_terminal', verification_proved: true,
+        outcome: 'verifier_positive', verification_proved: true,
         complete_verification_root: 'verification/0001',
       })
       const reopened = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
@@ -592,8 +592,11 @@ with patch('subprocess.Popen',side_effect=AssertionError('retained read ran a ba
     assert view['complete_presentation']==read_presentation_inputs(execution)['spec']
     assert view['retained_result_reference']['artifact_id']==execution.receipt['receipt_id']
     run=inspect_category_run(root)
-    assert run['complete_category_input_ordinals']==run['positive_validation_ordinals']==[1]
+    assert run['complete_category_input_ordinals']==[1]
+    assert run['positive_validation_ordinals']==[]
+    assert row['identity'] is None and 'identity_evidence' not in row
 assert original=={p.name:p.read_bytes() for p in proof.iterdir() if p.is_file()}
+assert not (root/'identities').exists()
 assert not (root/'validations/0001/RESULT.json').exists()
 `, result.runRoot], { env: process.env, encoding: 'utf8', timeout: 30_000 })
       expect(reopened.status, reopened.stderr).toBe(0)

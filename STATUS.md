@@ -58,8 +58,13 @@ checks retain their source-specific qualifications. The integrated PR #157 candi
 passes eleven assembled boundary controls, the ordinary development gate,
 three actual DSH/Worker scripted controls and 19 browser-driver controls.
 Its later full-chain receiving and separate-PR guidance remain intact.
-This bounded correction is locally qualified and ready for independent review;
-its remote publication and whole-repository release qualification remain separate.
+Full-chain independently receives this correction at `a79988d5`, preserving its
+newer selected-occurrence and lattice material interfaces. The extra actual-host
+test exposed a stale implicit-identity expectation; the fixture now checks a
+proof-only result, and all six selected publication controls pass. See the
+[receiving record](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#independent-full-chain-receiving-of-the-boundary-correction--2026-10-05).
+Remote publication, independent PR review and whole-repository release
+qualification remain separate; no automatic merge is requested.
 See the [boundary correction](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#residual-boundary-correction--2026-10-05).
 
 The agreed independent mathematical/product and research-caller cutovers are

@@ -3015,7 +3015,7 @@ def construct(p):
             self.assertEqual(feedback["counts"], {"complete_verified_identity_unresolved":4, "invalid_output":1})
             with patch.object(subprocess, "Popen", side_effect=AssertionError("partition ran algebra")), \
                     patch.object(CLOSED, "_implementation_snapshot", side_effect=AssertionError("current-code lock")), \
-                    patch.object(VALIDATE, "_complete_input", wraps=VALIDATE._complete_input) as parent_read:
+                    patch.object(VALIDATE, "_mathematical_input", wraps=VALIDATE._mathematical_input) as parent_read:
                 complete = _call(worker, "feedback", feedback_request)
             self.assertEqual(parent_read.call_count, 4)  # each candidate/proof join once, not once per edge
             view = complete["selected_partition"]
@@ -3662,7 +3662,7 @@ def construct(p):
             self.assertEqual(row["classification"], "execution_unavailable")
             self.assertEqual(row["reason"], "no backend here")
             # The worker's own failure to ingest an output is retained as ingestion_failure.
-            with patch.object(VERBS.CONTRACT, "complete_input", side_effect=RuntimeError("ingestion broke")):
+            with patch.object(VERBS.CONTRACT, "validate_complete_spec_v3", side_effect=RuntimeError("ingestion broke")):
                 row = _call(worker, "run_method", {"name": "narrow", "slots": 1, "parameters": [{"n": 2}]})["experiments"][0]
             self.assertEqual(row["classification"], "ingestion_failure")
             self.assertIn("RuntimeError", row["reason"])

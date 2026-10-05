@@ -2464,8 +2464,8 @@ there is no migration, new envelope, acceptance authority or compatibility layer
 
 Validation at the corrected source:
 
-- **86 distinct publication tests pass** across the focused and extended
-  selections and the corrected matrix rerun. They include real scalar NF/NFR
+- **88 distinct publication tests pass** across the focused and extended
+  selections, the corrected matrix rerun and two existing boundary controls. They include real scalar NF/NFR
   CLI proofs/export; native matrix proof/reopening with a constructed basis;
   genuine multiplicity-two NF/NFR and altered-F/R controls; actual confined
   methods; original-input corruption checks; coefficient and splitting inputs;
@@ -2473,10 +2473,14 @@ Validation at the corrected source:
 - **79 tests pass** on the newer full-chain consumer tree, without skips,
   covering category input, category handoff and the new confined-method loop.
   Later selected-occurrence/material work is preserved by scoped patching.
-- Two test-fixture adjustments were required: create the native proof output's
-  parent directory, and compare the matrix method's retained input with the
-  wrapper it actually emitted. The latter retains the exact-value assertion;
-  downstream proof, mutation and reuse assertions are preserved and pass.
+- Harness adjustments preserve the existing assertions: create the native proof
+  output's parent directory; compare retained input with the emitted wrapper;
+  inject intake failure at fresh coordinate accounting; and observe the renamed
+  mathematical-input reader when checking one read per selected parent.
+  The normal gate exposed the stale injection; the follow-up search found the
+  stale reader spy. Both complete controls then passed in 645.331 s, including
+  real NF/NFR matrix comparisons, retained reads and adverse evidence cases.
+  These final changes affect tests only; the production correction is unchanged.
 
 The common parser is exercised before expensive coordinate accounting, and
 retained reads no longer redo that accounting. Resource/literal guards and

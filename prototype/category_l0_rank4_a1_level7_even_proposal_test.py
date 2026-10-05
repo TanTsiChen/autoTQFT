@@ -6,7 +6,7 @@ import os
 
 from autotqft.evidence import exact_json as CI
 from autotqft.search import bounded_scalar as COHORT
-from autotqft.search import subcategory as SUBCATEGORY
+from autotqft.completion import subcategory as SUBCATEGORY
 from autotqft.identity import spine as FUSION
 import based_ring_exact_structure_independent as INDEPENDENT
 import solver_verifier_complete_based_ring_isomorphism as FIBRE

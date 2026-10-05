@@ -7,6 +7,13 @@ claim-scoped command belongs with its test, task, or dated report.
 autoTQFT is research software. Environment success proves that dependencies
 run; it grants no scientific, release, database, or product authority.
 
+The [theory reconstruction study](design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+uses focused checks in the existing test entry points, not a new test runner.
+Current commands describe implemented behavior, not interfaces that a replacement
+must preserve. Do not infer new commands, permissions, data conversion or
+mandatory reruns from the target architecture. Each cutover updates affected
+commands with its qualification.
+
 ## Supported layout
 
 Use one primary Git worktree for core development and an external data root:
@@ -209,8 +216,9 @@ These are selected cyclic-quotient twists, not arbitrary cocycles or gauging.
 The default zero parameter preserves untwisted outputs. Nonzero values refuse
 the ordinary `with_construction_data` and `orthonormal` exports: projective
 actions and a nontrivial ambient associator need their own compatible data.
-Pass the complete returned spec through the existing `presented.BRAIDED`
-input and verifier; no runtime-family choice is added. The qualified rank-14
+Pass the complete returned spec to `verification.closed_object` with
+`--profile braided_fusion_category`; no proposal parameter or runtime-family
+choice is needed. The qualified rank-14
 cases take about 15 seconds to construct and 102--114 seconds to verify/retain,
 before actual receiving. Reuse their recorded qualification; new scientific
 work uses a fixed source, fresh output and meaningful internal progress.
@@ -255,10 +263,13 @@ apply the [test-selection and autonomous-acceptance boundary](design/first-round
 local correctness, actual integration and independent research decisions need
 different evidence. Record why a complete autonomous episode is needed or why
 existing evidence remains applicable; elapsed time alone does not decide this.
-The active finite-symmetry vertical can be checked with:
+Select affected checks from the following; the presented-input suite exercises
+the current independent-proof CLI, while the finite-symmetry evidence suite
+qualifies needed original archive reads with disposable fixtures:
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
+AUTOTQFT_TEST_NATIVE_OBJECT_VERIFY=1 "$AUTOTQFT_PYTHON" -B -m unittest autotqft.search.presented_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.quantum_group_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
@@ -296,40 +307,60 @@ N/F with empty R. Send its exact bytes through
 do not select the braided-only `scalar_only` option or pass it off as N/F/R.
 The current braided public proposer is unchanged.
 
-For a supported complete scalar or matrix N/F or N/F/R proposal, the existing
-writer can also retain the full verification from its single execution:
+For a supported structured scalar or matrix N/F or N/F/R parameter, resolve,
+verify and retain one independent complete proof:
 
 ```sh
-"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry \
-  --run-real --source-root "$AUTOTQFT_PROPOSAL_ROOT" \
-  --source-candidate candidate.json --output "$AUTOTQFT_WORK/category" \
-  --verification-output "$AUTOTQFT_WORK/complete-verification"
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.execution \
+  "$AUTOTQFT_PROPOSAL_ROOT/parameter.json" "$AUTOTQFT_WORK/category-proof"
 ```
 
-Set `--source-mode external_validation_no_ingest` for externally supplied
-construction checks, or `synthetic_regression` for labelled regression inputs;
-the default `research` makes no source-blindness or reproduction claim.
-Use `source_blind_discovery` or `source_blind_production` only for an explicitly
-declared study with the corresponding information boundary and evidence.
-The API keyword is `source_mode`. This records origin throughout
-the request, proposal and retained construction; it grants no scientific or
-ingest authority. A known external construction must not inherit a source-blind
-discovery label. Existing results retain their recorded mode without migration.
+The input is the parameter itself, not a candidate envelope. The single output
+must be fresh, outside the checkout, with an existing parent.
+`autotqft.verification.closed_object.reopen_closed_execution(path)` reads all
+original input/runtime/proof bytes without a process. Complete proofs preserve
+the requested NF/NFR scope and supplied mathematical witnesses. Optional
+`CONSTRUCTION.json` records useful group/module/basis information without a
+second N/F/R copy. An optional-information write failure does not erase a
+successfully retained proof. The CLI does not compute identity or claim
+discovery, coverage, blindness or DB admission; record actual source exposure
+in the study, not in a mandatory category wrapper.
 
-Set `AUTOTQFT_PROPOSAL_ROOT` to the existing method-labelled proposal and its
-referenced artifacts. Both output roots must be fresh, separate, outside the
-checkout, and have existing parents. Omit `--verification-output` for the
-unchanged compact result. The API keyword is `verification_output_directory`;
-`autotqft.verification.closed_object.reopen_closed_execution(path)` reads that
-complete proof without a process. This option retains actual input, source,
-runtime and proof bytes through the existing writer, not a second verification
-or a new archive schema. A completed positive proof may remain if later identity
-fails; matching negative and operational verifier results are also preserved
-before rejection. Their outcomes retain their exact scope: a positive proof
-alone is not successful search, and an operational stop is not refutation.
-Neither is automatic resume. The writer does not backfill missing attachments
-in historical compact results. Known-long
+Supplied complete data does not need a structured parameter:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.verification.closed_object verify \
+  "$AUTOTQFT_PROPOSAL_ROOT/spec.json" "$AUTOTQFT_WORK/category-proof" \
+  --profile fusion_category
+```
+
+Select `braided_fusion_category` only for complete N/F/R. Optional
+`--splitting-basis`, `--coefficient-coordinates` and `--near-group-source`
+pass mathematical inputs to their qualified verifier routes, not cached
+verdicts. Both commands return zero for PROVED and two for a retained nonpositive
+outcome. Construction/backend/I/O exceptions propagate; an operational failure
+is not refutation. Neither command is automatic resume.
+
+The retired structured `CandidateExecution` and compact-archive writer are
+not current APIs. Needed original compact archives remain readable under their
+recorded joins; they may lack runtime/implementation bytes required by a full
+standalone proof and cannot be converted by relabelling a receipt. Do not
+backfill them from today's runtime or rewrite completed DBs. Known-long
 constructors/tests still require a frozen safe copy and monitored `tmux` task.
+
+Complete output from `method-development.run_method` / `apply_method` takes a
+different, direct route: one `candidates/NNNN-input.json` contains exact
+`spec@v3`, or the same spec with optional mathematical witnesses. The run-local
+input id is accounting, not category identity. `validate` retains the ordinary
+closed proof under `verification/NNNN` without a second `validations/RESULT`
+archive. Read `retained_root` from the result; do not synthesize its location.
+Method source/version/input provenance remains in the research ledger and
+method files. If computed, scalar identity evidence is separately recorded in
+the validation row and `identities/NNNN.json`. A bare category/proof export
+does not invent that provenance or identity; `category_handoff` can join an
+explicit run validation to them. Positive category validity is independent of
+identity availability, while failed verification or proof retention remains a
+nonresult. Original completed products are not rewritten.
 
 For a reviewed development-local proposal, put one local Codex command per
 line in the ignored
@@ -367,8 +398,9 @@ old aggregate or fill in missing historical attachments.
 An original aggregate is complete only with root-level `OBSERVATION.json` and
 all of its publicly checked members. A partial root from a failed attempt is
 diagnostic output, not resume input.
-Single-construction results in the local implementation use
-`finite-symmetry-verified-category@v4-candidate`; v2/v3 use their producing
+The retained compact members use
+`finite-symmetry-verified-category@v4-candidate`; new executions instead write
+independent complete proofs. v2/v3 use their producing
 reader or an explicit one-time conversion, not a current compatibility branch.
 See the [receiving boundary](design/single-construction-retention-review.md)
 before shared cutover. v4 records source mode and construction directly; it
@@ -506,7 +538,12 @@ method selections retain the selected complete inputs.
 `stacking.propose` accepts their explicit full `subcategories`, `pairs` and
 `product_subcategories` selections. Default pair enumeration remains scalar
 braided only. All products materialize complete data once during proposal;
-allow for that cost before validation. Each candidate slot's
+allow for that cost before validation. Their candidate artifact is the plain
+complete input, not a structured parameter plus candidate envelope. The run
+row records its `categorical_profile`, parent selection and construction origin;
+validation does not reconstruct the product. Direct mathematical callers use
+`completion.deligne.product_spec` with the same complete factors and explicit
+NF/NFR scope. Each candidate slot's
 `proposal_cost` records local wall/Python/child CPU cost separately from
 verification and model cost. If either factor is N/F-only, the product is
 N/F-only; two braided factors produce N/F/R. These are deterministic
@@ -712,6 +749,13 @@ those complete bytes. Use a fresh external root; retain stderr outside it:
 
 These commands use the shared scalar/matrix execution owner. A complete heavy
 workload remains a claim-selected run, not an ordinary development-gate command.
+For complete N/F/R select `--profile braided_fusion_category`. Both direct
+profiles automatically use the qualified Python exact domain when eligible;
+other scalar fields, matrix input and input-contract failures retain the native
+route. Callers need no research-run record or arithmetic-selection flag. A
+backend failure is not a negative category verdict. The retained proof can be
+read by the category-input consumer without the original input file or producer;
+reopening does not perform another solve, verification or identity calculation.
 For a matrix input with an already proposed complete exact coefficient home,
 the same `verify` command accepts `--coefficient-coordinates COORDINATES.json`.
 The native `CoefficientFields.coefficient_home_coordinates(home;
@@ -1251,10 +1295,11 @@ This test also checks read-only export, preserved origin and algebraic-root
 values, corrupt/missing evidence, matching human/JSON views and fresh-output
 behavior. It also checks V4 and recorded Z/2 x Z/4 maps against complete N,
 wrong/duplicate/missing coordinates, explicit rejection of retired v2 storage, original
-construction reads and explicit task-resource transport. Optional complete
-proof retention is checked against the same single real verification call,
-invalid destinations and a later identity failure. Exporting an already
-retained current-format v4 result starts no native process or constructor.
+construction reads and explicit task-resource transport. Current Worker
+complete-proof retention is checked against one real verification call and
+a later identity failure. The presented-input suite checks the direct CLI,
+fresh output and optional-information failure boundaries. Exporting an already
+retained v4 archive starts no native process or constructor.
 For needed older data, perform a one-time conversion using its producing Git
 revision and compare complete scientific data and the actual consumer. Current
 main has no v2/v3 reader and never migrates implicitly on read. Preserve original
@@ -1264,10 +1309,11 @@ Complete primary-proof reads also start no native process or constructor.
 Matrix navigation exposes the full ordered multiplicity bases and exact blocks;
 missing unit coordinates are Kronecker identities. Fusion-only input carries no R.
 
-For retained constructions, `export_category_input(root)["construction_context"]` supplies the small
-index. Pass a reference from its `recorded_construction.references` to
-`autotqft.evidence.finite_symmetry.read_retained_artifact(root, reference)` to
-obtain the original bytes. The existing lattice-task `resources` argument
+For retained constructions, `export_category_input(root)["construction_context"]`
+supplies the small index. `category_input.read_category_input(root)` returns the
+checked view and advertised original artifact bytes for either supported product.
+The old `finite_symmetry.read_retained_artifact` operation is scoped to original
+compact archives, not the new proof product. The existing lattice-task `resources` argument
 accepts `(flat_name, "reference", raw_bytes)`; full-chain owns automatic staging.
 Never promise task access to unstaged files or use provenance-only code
 references as current-source fallbacks. The index alone is not an archive.
@@ -1759,9 +1805,13 @@ accepts the exact source document and emits complete normal-gauge N/F through
 `SpecIO.matrix_spec`. Return the spec and applicable auxiliary source/coordinates,
 then call ordinary `validate`. No host verifier is included or imported by the
 method. Reuse keeps the selected version's actual helper files, not today's
-bundle. No backend failure
-permits an unrestricted fallback. Select resources under the approximately
-32-GB time-first policy, considering concurrent work.
+bundle. No backend failure permits an unrestricted fallback. Select the
+method grant from the execution host's actual authorized resources and the
+aggregate concurrent workload, following the [time-first resource policy](#memory-budget-and-host-safety).
+There is no repository-wide memory amount. The explicit per-method grant
+remains an execution boundary, distinct from a resource estimate or the
+host's capacity; changing it is a launch-owner decision, not a permission
+the generated method can grant itself.
 
 Both languages have disposable private `HOME`/`TMPDIR` storage for ordinary
 installed-library work. It is not a result channel: only declared outputs are

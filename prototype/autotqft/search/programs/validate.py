@@ -1,11 +1,9 @@
-"""The one validation verb: route a candidate through the public evidence bridge.
+"""Worker accounting for candidate execution and optional identity comparisons.
 
-Completion, verification, identity, and evidence decide; this module only
-reports the typed outcome back to the worker.  The bridge raises one
-rejection type for every non-terminal end; the outcome class is recovered
-from the exception chain so that a resource, runtime, or domain stop is
-reported as ``unresolved`` or ``unsupported`` and never as a verifier
-rejection (a typed nonresult is not a mathematical statement).
+Complete method and constructed data use the same closed verifier/proof store.
+Research parameters select mathematical constructors before that boundary. The Worker accounts for
+their typed proofs, not rediscovered files or exception-carried verdicts;
+method provenance and optional identity remain separate research records.
 """
 
 from __future__ import annotations
@@ -19,32 +17,23 @@ import resource
 import time
 from types import SimpleNamespace
 
-from autotqft.completion import ConstructionUnsupported, finite_symmetry as COMPLETE
-from autotqft.evidence import exact_json as CI, files as FILES
-from autotqft.evidence import finite_symmetry as BRIDGE
+from autotqft.completion import ConstructionUnsupported
+from autotqft.completion import contract as COMPLETION_CONTRACT
+from autotqft.evidence import exact_json as CI, files as FILES, reference as REFERENCE
+from autotqft.evidence import category_contract as CONTRACT, construction as CONSTRUCTION
 from autotqft.identity import complete_scalar as SCALAR_IDENTITY
 from autotqft.identity import presentation_pair as PAIR
 from autotqft.identity import selected_partition as PARTITION
-from autotqft.search import candidate as CANDIDATE
+from autotqft.search import candidate as CANDIDATE, execution as EXECUTION
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.search.programs.method_development import candidate_outcome, PRIOR_REPORT_SELECTION
 from autotqft.search.programs.retained import retained_roots
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
 
-_STAGES = ("completion", "verification", "identity", "retention")
-
-
 def _children_cpu_seconds():
     usage = resource.getrusage(resource.RUSAGE_CHILDREN)
     return usage.ru_utime + usage.ru_stime
-
-
-def _identity_of(output):
-    """Read the retained identity envelope (id and domain only) from RESULT.json."""
-    result = json.loads((output / "RESULT.json").read_text(encoding="utf-8"))
-    identity = result["body"]["braided_category_identity"]
-    return {"id": identity["id"], "domain": identity["domain"]} if identity else None
 
 
 def _chain(exc):
@@ -58,19 +47,11 @@ def _chain(exc):
 
 
 def classify(exc):
-    """Map the bridge's exception chain onto an outcome class and a one-line reason.
+    """Classify a failed operation; never derive a verifier verdict from text.
 
-    ``verifier_rejection`` is reserved for a typed exact rejection of the
-    candidate: the exact constructor refused the parameter
-    (``ParameterRejected``) or the qualified verifier's receipt
-    is bound to this input and says ``DISPROVED`` or ``INPUT_INVALID``.
-    Human-readable exception text cannot select an outcome, including a
-    construction-domain limitation or the verifier's typed UNSUPPORTED.
-    Everything else is a nonresult:
-    ``unsupported`` for a domain the binding does not cover and
-    ``unresolved`` for runtime unavailability, resource exhaustion, kernel
-    disagreement, contract drift, and any failure the chain does not type.
-    A nonresult is never a mathematical statement about the candidate.
+    Parameter/domain failures keep their owning types. Nested operational
+    causes remain nonresults. Verification outcomes come from the attempt's
+    bound execution, not an exception.
     """
     chain = _chain(exc)
     reason = _reason(chain)
@@ -79,10 +60,6 @@ def classify(exc):
         return "unresolved", reason
     if any(isinstance(e, ConstructionUnsupported) for e in chain):
         return "unsupported", reason
-    for error in chain:
-        if isinstance(error, BRIDGE.FiniteSymmetryVerifiedCategoryRejected) and error.receipt_outcome is not None:
-            return {"DISPROVED": "verifier_rejection", "INPUT_INVALID": "verifier_rejection",
-                    "UNSUPPORTED": "unsupported"}.get(error.receipt_outcome, "unresolved"), reason
     if any(isinstance(e, CANDIDATE.ParameterRejected) for e in chain):
         return "verifier_rejection", reason
     return "unresolved", reason
@@ -102,34 +79,93 @@ def _reason(chain):
     return type(innermost).__name__
 
 
-def stage_of(exc):
-    """The pipeline stage the bridge stopped in, read from its exception chain.
+def _complete_input(record, run_root):
+    profile = record["categorical_profile"]
+    if profile not in CLOSED.PROPOSITION_PROFILES:
+        raise ValueError("unsupported complete-input profile")
+    raw = FILES.read_regular(Path(CANDIDATE.resolve_file(run_root, record["artifact"])))
+    spec, auxiliary = CONTRACT.complete_input(CI.loads_canonical_document(raw),
+                                              braided=profile == "braided_fusion_category")
+    return spec, CI.canonical_bytes(spec), auxiliary
 
-    The evidence owner runs completion, verification, identity, and retention
-    in order and records its actual stage. Direct owner calls use their public
-    exception types, never a class-name or message match. This is not proof of verification;
-    the saved whole execution is reopened separately for that claim.
-    """
-    chain = _chain(exc)
-    for error in chain:
-        if (isinstance(error, BRIDGE.FiniteSymmetryVerifiedCategoryRejected) and
-                getattr(error, "stage_reached", None) in _STAGES):
-            return error.stage_reached
-    for types, stage in (
-            ((SCALAR_IDENTITY.CompleteScalarIdentityRejected,
-              SCALAR_IDENTITY.CompleteScalarIdentityUnavailable,
-              SCALAR_IDENTITY.CompleteScalarIdentityDisagreement), "identity"),
-            ((CLOSED.ClosedObjectRejected,), "verification"),
-            ((CANDIDATE.ParameterRejected, ConstructionUnsupported,
-              COMPLETE.FiniteSymmetryCompletionUnavailable), "completion")):
-        if any(isinstance(error, types) for error in chain):
-            return stage
-    return "verification"
+
+def parameter_input(record, run_root):
+    """Read an original research parameter without constructing its output."""
+    path = Path(CANDIDATE.resolve_file(run_root, record["artifact"]))
+    candidate = CI.loads_canonical_document(FILES.read_regular(path))
+    candidate, parameter, _raw = CANDIDATE.load_parameter_candidate(candidate, root=path.parent)
+    if (candidate["candidate_record_id"] != record["candidate_record_id"] or
+            candidate["body"]["origin"]["coordinate_lane"] != "symmetry_coordinate"):
+        raise ValueError("structured input changed its recorded research occurrence")
+    payload = candidate["body"]["payload"]
+    reference = {"schema": REFERENCE.SCHEMA,
+                 "artifact_id": "source-parameter-sha256-" + payload["sha256"],
+                 "artifact_schema": payload["payload_schema"], "media_type": payload["media_type"],
+                 "byte_count": payload["byte_length"], "sha256": payload["sha256"]}
+    return parameter, reference
+
+
+def _verify_input(record, run_root, proof_output, ordinal, attempt):
+    """Resolve research input, then use one mathematical verification product."""
+    information = None
+    if "categorical_profile" in record:
+        spec, raw, auxiliary = _complete_input(record, run_root)
+        profile = record["categorical_profile"]
+    else:
+        attempt.stage = "completion"
+        parameter, attempt.parameter_reference = parameter_input(record, run_root)
+        spec, presentation, construction, auxiliary = EXECUTION.resolve_parameter(parameter)
+        profile = {"complete-exact-nfr-presentation@v1": "braided_fusion_category",
+                   "complete-exact-nf-presentation@v1": "fusion_category"}[presentation]
+        raw = CI.canonical_bytes(spec)
+        if construction is not None:
+            information = {key: value for key, value in construction["body"].items() if key != "spec"}
+    attempt.stage = "verification"
+    schema = "complete-exact-%s-presentation@v1" % (
+        "nfr" if profile == "braided_fusion_category" else "nf")
+    subject = COMPLETION_CONTRACT.artifact_reference(raw, schema)
+    inputs = {target: CI.canonical_bytes(auxiliary[source]) for source, target in (
+        ("splitting_basis", "splitting_basis_raw"),
+        ("coefficient_coordinates", "coefficient_home_raw"),
+        ("near_group_source", "near_group_source_raw")) if source in auxiliary}
+    attempt.execution = CLOSED.execute_closed_presentation(subject, raw, profile, **inputs)
+    body = attempt.execution.receipt["body"]
+    if (body["subject"] != subject or body["proposition_profile"] != CLOSED.PROPOSITION_PROFILES[profile] or
+            CI.canonical_bytes(CLOSED.read_presentation_inputs(attempt.execution)) !=
+            CI.canonical_bytes({"spec": spec, **auxiliary})):
+        raise CLOSED.ClosedObjectRejected("complete verification returned a different mathematical input or profile")
+    attempt.stage = "retention"
+    attempt.retained_verification = CLOSED.persist_closed_execution(attempt.execution, proof_output)
+    if attempt.execution.receipt["body"]["outcome"] != "PROVED":
+        attempt.stage = "verification"
+        return None
+    if information is not None:
+        CONSTRUCTION.retain(proof_output, attempt.retained_verification, information,
+                            source=attempt.parameter_reference)
+    # Identity is a separate scientific product. It is not embedded in, or
+    # required to reopen, the complete category/proof product.
+    if spec["indexing"] == "scalar@v1" and profile == "braided_fusion_category":
+        attempt.stage = "identity"
+        attempt.identity_wall_budget_seconds = SCALAR_IDENTITY.wall_budget_seconds(dict(os.environ))
+        kernel = SCALAR_IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+        identity_raw = CI.canonical_bytes(kernel)
+        reference = REFERENCE.build("identity-%d" % ordinal, kernel["schema"], identity_raw)
+        directory = run_root / "identities"
+        directory.mkdir(exist_ok=True)
+        FILES.write_bytes_new(directory / ("%04d.json" % ordinal), identity_raw)
+        semantic = kernel["semantic_subject"]
+        attempt.identity_evidence = {
+            "verification": RECEIPT.document_reference(attempt.retained_verification.receipt),
+            "kernel": reference,
+            "path": "identities/%04d.json" % ordinal,
+        }
+        attempt.identity = {"id": semantic["id"], "domain": semantic["domain"]}
+    attempt.stage = "retention"
 
 
 @parameters({
     "type": "object",
-    "properties": {"candidate_record_id": {"type": "string", "description": "A theory-candidate@v1 record id returned by propose."}},
+    "properties": {"candidate_record_id": {"type": "string", "description": "A run-local input record id returned by a proposal or method experiment."}},
     "required": ["candidate_record_id"],
 })
 def validate_candidate(params, worker, program):
@@ -149,26 +185,21 @@ def validate_candidate(params, worker, program):
     if isinstance(owner, str) and owner != program.manifest["name"]:
         raise WorkerRefused("invalid_request", "candidate %s was written by program %s; validate it through that program's validate verb"
                             % (record_id[:48], owner))
-    try:
-        identity_budget = SCALAR_IDENTITY.wall_budget_seconds(dict(os.environ))
-    except SCALAR_IDENTITY.CompleteScalarIdentityUnavailable as exc:
-        raise WorkerRefused("invalid_request", str(exc)) from exc
+    supplied = "categorical_profile" in record
     ordinal = len(worker.ledger["validations"]) + 1
-    output = worker.run_root / "validations" / ("%04d" % ordinal)
-    output.parent.mkdir(parents=True, exist_ok=True)
     proof_output = worker.run_root / "verification" / ("%04d" % ordinal)
     proof_output.parent.mkdir(parents=True, exist_ok=True)
-    proof_existed = proof_output.exists()
     started = time.time()
     cpu0 = time.process_time()
     children0 = _children_cpu_seconds()
     entry = {"ordinal": ordinal, "candidate_record_id": record_id, "requested_by": "model",
-             "stage": "completion", "outcome": "unresolved", "seconds": 0.0, "cpu_seconds": 0.0,
+             "stage": "verification" if supplied else "completion", "outcome": "unresolved", "seconds": 0.0, "cpu_seconds": 0.0,
              "verifier_cpu_seconds": 0.0, "verification_proved": False,
              "verification_outcome": None, "verification_receipt_id": None,
              "complete_verification_root": None,
-             "identity_wall_budget_seconds": identity_budget}
-    rejected_execution = None
+             "identity_wall_budget_seconds": None}
+    attempt = SimpleNamespace(stage="verification" if supplied else "completion", execution=None,
+                              retained_verification=None, identity=None, parameter_reference=None)
     # The candidate summary follows the current attempt; earlier successes
     # remain independently readable in their validation rows and retained roots.
     record["outcome"] = entry["outcome"]
@@ -177,56 +208,54 @@ def validate_candidate(params, worker, program):
     worker.ledger["validations"].append(entry)
     worker.checkpoint()  # the in-flight validation is visible on disk while the owners run
     try:
-        summary = BRIDGE.run_real(
-            record["artifact"].split("/", 1)[1],
-            source_root=os.fspath(worker.run_root / "candidates"),
-            output_directory=os.fspath(output),
-            verification_output_directory=os.fspath(proof_output))
-        identity = _identity_of(output)
-    except Exception as exc:  # the bridge's typed end; class and stage recovered from the chain
+        _verify_input(record, worker.run_root, proof_output, ordinal, attempt)
+    except Exception as exc:  # An operation failed, not a mathematical verdict.
         entry["outcome"], entry["reason"] = classify(exc)
-        entry["stage"] = stage_of(exc)
-        rejected_execution = next((error.execution for error in _chain(exc)
-            if isinstance(error, BRIDGE.FiniteSymmetryVerifiedCategoryRejected) and
-            error.execution is not None), None)
+        entry["stage"] = attempt.stage
+        if attempt.stage != "completion":
+            entry["outcome"] = "unresolved"
         record["outcome"] = entry["outcome"]
-    else:
-        entry["outcome"] = "verifier_positive_identity_terminal" if identity else "unresolved"
-        entry["stage"] = "retention" if identity else "identity"
-        if identity is None:
-            entry["reason"] = "complete category and construction retained; exact identity is not computed"
-            if summary.get("identity_unavailable"):
-                entry["reason"] += "; " + summary["identity_unavailable"]
-        entry["verification_proved"] = True
-        entry["retained_root_reference"] = summary["result_id"]
-        entry["identity"] = identity
-        entry["retained_root"] = "validations/%04d" % ordinal
-        record["outcome"] = entry["outcome"]
-        record["retained_root_reference"] = entry["retained_root_reference"]
-        if identity:
-            record["identity_id"] = identity["id"]
     finally:
-        # Only this attempt's independently reopened whole execution can
-        # establish the saved-proof claim. Never adopt a pre-existing root or
-        # infer it merely from an exception name. This is not automatic resume.
-        if not proof_existed and (proof_output / "RECEIPT.json").is_file():
-            try:
-                execution = CLOSED.reopen_closed_execution(proof_output)
-                if (rejected_execution is not None and
-                        execution.receipt != rejected_execution.receipt):
-                    raise ValueError("retained verification differs from this attempt's verdict")
-            except (OSError, ValueError) as exc:
-                entry["complete_verification_read_error"] = type(exc).__name__
-            else:
-                entry["verification_proved"] = execution.receipt["body"]["outcome"] == "PROVED"
-                entry["verification_outcome"] = execution.receipt["body"]["outcome"]
-                entry["verification_receipt_id"] = execution.receipt["receipt_id"]
-                entry["complete_verification_root"] = "verification/%04d" % ordinal
-                if not entry["verification_proved"]:
-                    kernel = RECEIPT.recorded_kernel(execution.receipt, execution.artifact_bytes,
-                                                     schema=CLOSED.KERNEL_SCHEMA)
-                    entry["reason"] = entry["verification_outcome"] + ": " + kernel["detail"]
-        if rejected_execution is not None and entry["complete_verification_root"] is None:
+        entry["identity_wall_budget_seconds"] = getattr(attempt, "identity_wall_budget_seconds", None)
+        if attempt.parameter_reference is not None:
+            entry["parameter_reference"] = attempt.parameter_reference
+        if "retained_root_reference" not in entry:
+            entry["stage"] = attempt.stage
+        # The writer already checked and reopened these exact bytes. Retain
+        # that returned execution, including on a later failure/interruption;
+        # never scan a path which might belong to an earlier attempt.
+        execution = attempt.retained_verification
+        if execution is not None:
+            outcome = execution.receipt["body"]["outcome"]
+            entry["verification_proved"] = outcome == "PROVED"
+            entry["verification_outcome"] = outcome
+            entry["verification_receipt_id"] = execution.receipt["receipt_id"]
+            entry["complete_verification_root"] = "verification/%04d" % ordinal
+            if outcome == "PROVED":
+                # A later identity failure cannot negate an independently
+                # retained positive category. Preserve the failure separately.
+                entry["retained_root"] = entry["complete_verification_root"]
+                entry["retained_root_reference"] = execution.receipt["receipt_id"]
+                entry["outcome"] = ("verifier_positive_identity_terminal" if attempt.identity
+                                    else "verifier_positive")
+                entry["identity"] = attempt.identity
+                if attempt.identity:
+                    entry["identity_evidence"] = attempt.identity_evidence
+                    record["identity_id"] = attempt.identity["id"]
+                elif "reason" not in entry:
+                    entry["reason"] = "complete category and proof retained; exact identity is not computed"
+                record["outcome"] = entry["outcome"]
+                record["retained_root_reference"] = execution.receipt["receipt_id"]
+            if outcome != "PROVED":
+                kernel = RECEIPT.recorded_kernel(execution.receipt, execution.artifact_bytes,
+                                                 schema=CLOSED.KERNEL_SCHEMA)
+                entry["outcome"] = {"DISPROVED": "verifier_rejection",
+                                    "INPUT_INVALID": "verifier_rejection",
+                                    "UNSUPPORTED": "unsupported"}.get(outcome, "unresolved")
+                entry["stage"] = attempt.stage
+                entry["reason"] = outcome + ": " + kernel["detail"]
+                record["outcome"] = entry["outcome"]
+        if attempt.execution is not None and execution is None:
             entry["outcome"] = record["outcome"] = "unresolved"
         entry["seconds"] = round(time.time() - started, 3)
         entry["cpu_seconds"] = round(time.process_time() - cpu0, 3)
@@ -252,6 +281,7 @@ def validate_candidate(params, worker, program):
             "retained_root_reference": entry.get("retained_root_reference"),
             "identity": ({"status": "computed", **entry["identity"]}
                          if entry.get("identity") else {"status": "not_computed"}),
+            **({"identity_evidence": entry["identity_evidence"]} if "identity_evidence" in entry else {}),
             "identity_comparison": entry["identity_comparison"],
             "complete_verification_root": entry["complete_verification_root"],
             "retained_root": entry.get("retained_root"),
@@ -264,6 +294,46 @@ _MATRIX_PROPOSITIONS = {"fusion_category": "fusion-category-validity@v1",
                         "braided_fusion_category": "braided-fusion-category-validity@v1"}
 
 
+def read_validation_input(record, validation, run_root, execution):
+    """Check a research occurrence against its independently readable proof.
+
+    No current constructor/parameter validator runs. Complete supplied values
+    must match exactly; structured input provenance and any recorded restriction
+    relation retain their own checks, without becoming category-validity rules.
+    """
+    original = CLOSED.read_presentation_inputs(execution)
+    if "categorical_profile" in record:
+        spec, _raw, auxiliary = _complete_input(record, run_root)
+        profile = record["categorical_profile"]
+        if CI.canonical_bytes(original) != CI.canonical_bytes({"spec": spec, **auxiliary}):
+            raise ValueError("complete proof differs from its original mathematical input")
+    else:
+        parameter, source = parameter_input(record, run_root)
+        if validation.get("parameter_reference") != source:
+            raise ValueError("construction proof changed its recorded parameter source")
+        receipt_path = CANDIDATE.resolve_file(
+            run_root, validation["complete_verification_root"] + "/RECEIPT.json")
+        recorded = CONSTRUCTION.read(Path(receipt_path).parent, execution)
+        if recorded is not None and recorded[0].get("source") != source:
+            raise ValueError("construction information changed its recorded input source")
+        body = parameter["body"]
+        profile = {"complete-exact-nfr-presentation@v1": "braided_fusion_category",
+                   "complete-exact-nf-presentation@v1": "fusion_category"}[body["requested_output"]]
+        if "spec" in body and CI.canonical_bytes(body["spec"]) != CI.canonical_bytes(original["spec"]):
+            raise ValueError("supplied presentation differs from the original complete proof")
+        if parameter["schema"] in ("symmetry-scalar-subcategory-parameter@v1-candidate",
+                                    "symmetry-fusion-subcategory-parameter@v1-candidate",
+                                    "symmetry-braided-subcategory-parameter@v1-candidate"):
+            from autotqft.completion.subcategory import check_restriction
+            check_restriction(body["parent"]["spec"], body["simple_labels"], original["spec"])
+        for name in ("splitting_basis", "coefficient_coordinates", "near_group_source"):
+            if name in body and CI.canonical_bytes(body[name]) != CI.canonical_bytes(original.get(name)):
+                raise ValueError("complete proof changed its supplied mathematical witness")
+    if execution.receipt["body"]["proposition_profile"] != CLOSED.PROPOSITION_PROFILES[profile]:
+        raise ValueError("complete proof differs from its original NF/NFR profile")
+    return original
+
+
 def _matrix_parent(run_root, candidate, validation, profile):
     """Read the selected complete NF or NFR proof; never silently discard R."""
     ordinal = validation.get("ordinal")
@@ -272,13 +342,22 @@ def _matrix_parent(run_root, candidate, validation, profile):
             validation.get("candidate_record_id") != candidate.get("candidate_record_id")):
         raise ValueError("matrix comparison changed its candidate/validation occurrence")
     CANDIDATE.resolve_file(run_root, relative + "/RECEIPT.json")
-    result_root = "validations/%04d" % ordinal
-    if validation.get("retained_root") != result_root:
-        raise ValueError("matrix comparison needs the original complete construction join")
-    CANDIDATE.resolve_file(run_root, result_root + "/RESULT.json")
-    opened = BRIDGE.inspect_retained_result(run_root / result_root)
     execution = CLOSED.reopen_closed_execution(run_root / relative)
     receipt = execution.receipt
+    if validation.get("retained_root") == relative:
+        if (validation.get("retained_root_reference") != receipt["receipt_id"] or
+                validation.get("verification_receipt_id") != receipt["receipt_id"]):
+            raise ValueError("matrix comparison does not bind its original complete input and proof")
+        read_validation_input(candidate, validation, run_root, execution)
+        return _matrix_profile(execution, profile)
+    # Original structured archives keep their producing protocol; new Worker
+    # attempts never write this second result/proof join.
+    from autotqft.evidence import finite_symmetry as BRIDGE
+    result_root = "validations/%04d" % ordinal
+    if validation.get("retained_root") != result_root:
+        raise ValueError("matrix comparison needs the original complete category/proof join")
+    CANDIDATE.resolve_file(run_root, result_root + "/RESULT.json")
+    opened = BRIDGE.inspect_retained_result(run_root / result_root)
     if (opened["source_candidate_raw"] != Path(CANDIDATE.resolve_file(run_root, candidate["artifact"])).read_bytes() or
             opened["result"]["result_id"] != validation.get("retained_root_reference") or
             opened["result"]["body"]["artifacts"]["verification_receipt"] != RECEIPT.document_reference(receipt) or

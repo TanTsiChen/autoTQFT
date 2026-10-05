@@ -45,8 +45,10 @@ establish one another. Analog/digital labels alone do not determine the claim.
 DFT combined with strong-correlation numerical methods belongs to a later
 material-modeling extension, outside the current version's design scope.
 
-The theory order is proposal, exact completion, verification,
-identity/equivalence, and retained evidence. Realization can consume a suitable
+The complete-category acceptance order is proposal, necessary exact completion,
+verification, scoped identity/equivalence, and retained evidence. It is a path
+within theory research, not a required workflow for every mathematical call or
+partial finding. Realization can consume a suitable
 fixed target while theory development continues independently. Keep exact
 category validity, numerical support, and product/database authority distinct;
 progress in one does not establish the others.
@@ -74,20 +76,46 @@ with the new capability unavailable, as well as testing the new capability.
 
 ### P1-R supports scientific research
 
-P1-R improves the organization, usability, maintainability and extensibility of
-the scientific implementation. It is not a deletion/ablation programme or a
-search for the smallest possible codebase. Scientific work determines needed
-capabilities; implementation quality determines how to support them. Clarify
-responsibilities, interfaces and data flow, and improve practical method and
-backend replacement. This may require adding, separating or reorganizing code.
-Remove confirmed redundancy or obsolete implementations when justified, not
-because deletion is an expected output of each work unit.
+P1-R names the agreed reconstruction line, with its scientific and architectural
+work completed together, not an indefinitely open repository-improvement axis.
+Rebuild from required scientific capabilities and actual research/direct-consumer
+use cases. Extract useful mathematics and necessary structure; do not inherit
+the old module/interface inventory and repeatedly ablate it. Old workflows have
+no default right to survive. Whole redundant chains can then be excluded rather
+than wrapped, while qualified kernels and necessary independent checks remain.
+The finite scope limits scientific obligations, not the removal of redundancy
+within them. Known unnecessary structure cannot be excused as later maintenance.
 
-This is a clarification of P1-R, not a new research direction or a transfer of
-responsibility from the development session to runtime agents. Support the
+This defines the reconstruction task, not a new research direction or a transfer
+of responsibility from the development session to runtime agents. Support the
 current context-bearing research practice, including substantive research and
 human scientific discussion. Reduced human participation is not an independent
 success criterion. Existing information and verification boundaries remain.
+
+Reconstructing the framework mainline can be appropriate when local improvements
+leave important responsibilities coupled. Preserve scientific meaning and
+qualified mathematics, not every old interface or package dependency. Define
+the target inputs/results and allowed dependencies before choosing inherited
+functions; inspect their required dependency closure. Compare in-place
+reorganization and bounded replacement from actual consumers; do not settle
+the choice from a diagram or from how many old tests still pass.
+One maintained path should replace its predecessor after qualification, not
+become a permanent wrapper or parallel stack. Keep design research, discussed
+choices, implementation and acceptance explicitly distinct.
+
+Scientific preservation and structural acceptance are separate propositions.
+Check consequential boundaries with the excluded producer, host or protocol
+unavailable, and trace the actual caller switch. A lower kernel's independence
+does not qualify the surrounding research framework. Preserve necessary
+scientific/permission assertions while replacing tests that only freeze retired
+packaging; do not declare completion from either a test total or a source count.
+
+The [theory package boundary](docs/ARCHITECTURE.md#theory-package-boundary) keeps
+complete category data, research findings and method implementations as distinct
+scientific products. Deterministic verification does not prescribe the agent's
+construction, decomposition or method-revision strategy. Preserve necessary
+evidence/source, not every run copy; retaining research neither promotes it into
+the core nor requires a common memory system.
 
 Judge refactoring by scientific correctness, actual research use, complete-path
 cost and ease of understanding and changing methods. Existing-case test passes
@@ -95,10 +123,13 @@ alone do not establish that a removed research interface is unnecessary.
 Neither a simple diagram nor a file/line count proves completion. The
 [roadmap](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability) owns
 acceptance and the unchanged scale constraints; they are not deletion quotas.
-Resolve named structural obligations and conclude the release refactor when
-its acceptance conditions hold; continuing research does not keep P1-R open
-indefinitely. This clarification adds no task stream, runtime mechanism or
-release gate.
+Complete the agreed scientific/architectural responsibilities, caller changes,
+retirement, receiving and instructions on the new line. Do not move missing
+reconstruction work outside its scope to claim completion. Resolve the existing
+joint scale question on the implemented result, without silently extending the
+task through successive small cuts. Later research, maintenance or a possible
+better architecture does not reopen a qualified reconstruction automatically.
+This clarification adds no task stream, runtime mechanism or release gate.
 
 ### Name proposal roles explicitly
 
@@ -124,6 +155,10 @@ proposed unit with at least one concrete open alternative using existing evidenc
 - What scientific question, usable agent capability, release gap or whole-chain
   maintenance responsibility will change? Is it release-required at its agreed
   scope, continuing research, or maintenance? What is lost if it is not done now?
+- Which session owns the changed operation and research question? Separate
+  owned implementation, required consumer evidence and scientific co-review;
+  a downstream calculation involving categories does not transfer its workflow
+  or research agenda to theory. Follow the existing session allocation.
 - Why choose it over an alternative from the project's actual open needs,
   rather than only another step in the same case? Would it still be first
   without the time already invested? Should we leave this route altogether?
@@ -545,8 +580,10 @@ Code volume, abstraction count, and number of receipts are not progress.
 
 ### One owner per stage
 
-Search, completion, verification, identity, and evidence each have one live
-package owner. Do not keep predecessors alive through wrappers, call another
+Search, completion, verification, identity, and evidence each need one current
+responsibility owner. Their current packages are not a permanent target layout;
+a reviewed replacement must make ownership clearer without losing mathematics.
+Do not keep predecessors alive through wrappers, call another
 stage's private helper, mutate `sys.path`, or create a parallel framework for
 one experiment.
 

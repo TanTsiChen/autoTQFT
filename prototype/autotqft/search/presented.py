@@ -19,17 +19,8 @@ class _Presented:
     def __init__(self, name, *, braided):
         self.name, self.braided = name, braided
         self.FAMILY = "untrusted-presented-%s-presentation@v1" % name
-        self.CONSTRUCTOR_ROUTE = "presented-%s-passthrough-constructor@v1" % name
         self.PRESENTATION_PROFILE = "complete-exact-%s-presentation@v1" % ("nfr" if braided else "nf")
-        for kind in ("parameter", "stratum", "construction"):
-            setattr(self, kind.upper() + "_SCHEMA", "symmetry-presented-%s-%s@v1-candidate" % (name, kind))
-
-    def stratum_document(self):
-        return {"schema": self.STRATUM_SCHEMA, "stratum_id": self.FAMILY, "body": {
-            "family": self.FAMILY, "constructor_route": self.CONSTRUCTOR_ROUTE,
-            "finite": False, "max_rank": None,
-            "scope": "one complete presented category; no method correctness, coverage or novelty claim",
-        }}
+        self.PARAMETER_SCHEMA = "symmetry-presented-%s-parameter@v1-candidate" % name
 
     def build_parameter(self, method, input_parameters, spec, *, splitting_basis=None,
                         coefficient_coordinates=None, near_group_source=None):
@@ -54,25 +45,12 @@ class _Presented:
                 raise ValueError("presented method input must be a JSON object")
             if not isinstance(spec, dict):
                 raise ValueError("presented presentation must be a JSON object")
-            CONTRACT.validate_complete_spec_v3(spec, braided=self.braided)
-            for name in ("splitting_basis", "coefficient_coordinates", "near_group_source"):
-                auxiliary = body.get(name)
-                if auxiliary is not None and (not isinstance(auxiliary, dict) or spec["indexing"] != "multiplicity@v2"):
-                    raise ValueError("%s requires a matrix presentation and a JSON object" % name)
-            if body.get("near_group_source") is not None and body.get("splitting_basis") is not None:
-                raise ValueError("select one complete coherence witness")
+            CONTRACT.complete_input({"spec": spec, **{
+                name: body[name] for name in ("splitting_basis", "coefficient_coordinates", "near_group_source")
+                if body.get(name) is not None}}, braided=self.braided)
         except (KeyError, TypeError, ValueError, jsonschema.ValidationError) as exc:
             raise ParameterRejected("invalid presented parameter: " + str(exc)) from exc
         return document
-
-    def construct(self, parameter):
-        spec = self.validate_parameter(parameter)["body"]["spec"]
-        return {"schema": self.CONSTRUCTION_SCHEMA, "body": {
-            "constructor_route": self.CONSTRUCTOR_ROUTE,
-            "structural_checks": {"rank": len(spec["labels"]), "passthrough": True},
-            "spec": spec,
-        }}
-
 
 FUSION = _Presented("fusion", braided=False)
 BRAIDED = _Presented("braided", braided=True)

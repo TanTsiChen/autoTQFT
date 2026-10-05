@@ -7,7 +7,9 @@ product of the factor coordinates (unit-input blocks use the strict identity).
 Rational and canonically indexed algebraic coordinates use exact products.
 Construction is complete coordinate materialization, never validity. Matrix
 fusion bases use (left_index - 1) * right_multiplicity + right_index.
-All outputs use the existing presented-data proposal/proof consumer.
+The output is mathematical data for the complete verifier, not a research
+parameter or a category-validity claim. Direct callers and research methods
+use this same operation without registering a construction family.
 An explicit tensor-closed set of simple pairs selects a complete full
 subcategory directly. Omitting that selection continues to mean the whole
 product.

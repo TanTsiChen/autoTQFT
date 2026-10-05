@@ -23,5 +23,10 @@ selected inputs, validate every candidate, and use the feedback to revise or
 conclude. Complete validity, scoped identity and novelty remain separate.
 Generated code cannot install tools or change trusted repository source.
 
+For a structure, decomposition or other partial investigation, the same method
+program supports `untrusted-research-report` instead of a category output.
+Keep assumptions and evidence explicit; do not fabricate a category to retain
+useful research. A report or successful method is not a category proof.
+
 Report the exact owners' bound validity/equivalence results at their declared
 scope. Never self-approve those claims or infer novelty or release from them.

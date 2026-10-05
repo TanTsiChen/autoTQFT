@@ -38,9 +38,10 @@ qualification are separate claims; never self-approve them.
    Emit meaningful phase/progress JSON lines on stderr, including inside long
    operations; observation is not a proof or percentage.
 4. Call `autotqft_method_development_validate` on each written
-   `candidate_record_id`. The shared owners perform necessary completion,
-   full exact verification, applicable identity and retention. Complete supplied
-   data are checked, not solved again. Research reports do not create candidates.
+   `candidate_record_id`. It identifies this run's input, not a category class.
+   Complete supplied data goes directly to full exact verification and proof
+   retention, without a parameter/candidate envelope or missing-data solve.
+   Research reports do not create candidates.
 5. Call `autotqft_method_development_feedback` with `name` for complete outcome
    counts and a page of experiments/comparisons. `start` defaults to 1 and
    `limit` to 16 (maximum 32); each collection's `*_page` reports its total and
@@ -176,7 +177,13 @@ not imply a failed coherence equation. `read_method` preserves these recorded
 diagnostics for authorized later research without replaying missing ones.
 
 Read `verification_proved`, `verification_outcome`,
-`complete_verification_root` and identity separately. A complete matrix N/F
+`complete_verification_root` and identity separately. `verifier_positive` means
+the complete category/proof is retained while identity remains uncomputed.
+Follow the returned `retained_root`; complete method output uses the existing
+closed-proof product without a second RESULT archive. Method/source/input
+provenance stays in the research record. Computed scalar identity evidence is a
+separate product, not a prerequisite for reading the complete category. A
+complete matrix N/F
 or N/F/R proof with `complete_verified_identity_unresolved` remains useful
 verified-presentation evidence, not a distinct category or novelty. No method
 qualification is required and no successful experiment certifies a whole

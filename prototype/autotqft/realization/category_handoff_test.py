@@ -6,13 +6,16 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from autotqft.completion import ConstructionUnsupported
 from autotqft.dshworker import Worker, WorkerRefused
-from autotqft.evidence import finite_symmetry
+from autotqft.evidence import construction, exact_json
+from autotqft.verification import closed_object
+from autotqft.search import execution
 from autotqft.realization import category_handoff, category_input, lattice_task, tqft_interpretation, research_loop
 
 
@@ -78,7 +81,7 @@ class CategoryHandoffTest(unittest.TestCase):
         for row, failure in zip(cls.proposed["candidates"][3:], (
                 MemoryError("injected resource stop"),
                 ConstructionUnsupported("outside the covered construction domain"))):
-            with patch.object(finite_symmetry, "_resolve", side_effect=failure):
+            with patch.object(execution, "resolve_parameter", side_effect=failure):
                 cls.results.append(cls.worker.dispatch("finite-symmetry.validate", {
                     "candidate_record_id": row["candidate_record_id"]}))
         cls.worker.checkpoint()
@@ -102,7 +105,7 @@ class CategoryHandoffTest(unittest.TestCase):
         self.assertEqual(resource["identity_comparison"]["status"], "not_computed")
 
     def test_matrix_witness_reaches_both_research_entries_without_rejecting_category(self):
-        archive = self.category_run/'validations/0001'
+        archive = self.category_run/'verification/0001'
         category = category_input.export_category_input(archive)
         witness = {'complete_presentation_reference': category['construction_context']['subject'],
                    'gram': {}, 'twists': {}}
@@ -161,11 +164,12 @@ class CategoryHandoffTest(unittest.TestCase):
         category = json.loads(files["category.json"])
         target = json.loads(files["interpretation.json"])
         self.assertEqual(target["retained_result_reference"], category["retained_result_reference"])
-        self.assertEqual(category["source_candidate"]["candidate_record_id"], self.results[0]["candidate_record_id"])
-        self.assertEqual(category["source_parameter"]["body"]["matrix_code"], "0010")
+        self.assertIsNone(category["source_candidate"])
+        self.assertIsNone(category["source_parameter"])
         self.assertEqual(set(category["complete_presentation"]) & {"N", "F", "R"}, {"N", "F", "R"})
         self.assertEqual(target["status"], "interpreted")
         feedback = json.loads(files["category-feedback.json"])
+        self.assertEqual(feedback["validations"][0]["candidate_record_id"], self.results[0]["candidate_record_id"])
         self.assertEqual(len(feedback["proposals"]), 5)
         self.assertEqual(len(feedback["validations"]), 4)
         self.assertEqual(feedback["positive_validation_ordinals"], [1, 2])
@@ -180,7 +184,7 @@ class CategoryHandoffTest(unittest.TestCase):
     def test_real_category_target_reference_and_operator_thread_remain_joined(self):
         from autotqft.realization import operator_program, study_handoff
         from autotqft.realization.lattice_task import json_text, binding
-        root = self.category_run/'validations/0001'
+        root = self.category_run/'verification/0001'
         task = self.output('reference-task')
         lattice_task.prepare_lattice_task(task, category_root=root, brief=self.brief)
         worker = Worker(self.output('reference-run'), 'lattice-proposal', task)
@@ -212,8 +216,103 @@ class CategoryHandoffTest(unittest.TestCase):
         self.assertTrue(summary["task_created"])
         self.assertEqual(summary["category_feedback"]["validations"][1]["identity_comparison"]["status"], "duplicate")
 
+    def test_run_selected_task_survives_retirement_of_its_producer(self):
+        producer = self.output("retired-producer")
+        shutil.copytree(self.category_run, producer)
+        task = self.output("independent-selected-task")
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("handoff starts no backend")):
+            prepared = category_handoff.prepare_category_run_task(
+                task, run_root=producer, validation=1, brief=self.brief)
+        self.assertEqual(prepared["status"], "proposal_input_ready")
+        _manifest, before, _ = lattice_task.read_task(task)
+        selected = json.loads(before["category.json"])
+        self.assertEqual(selected["retained_result_reference"],
+                         prepared["category_feedback"]["validations"][0]["retained_result_reference"])
+        shutil.rmtree(producer)  # Only this test's copied producer is retired.
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("task read starts no backend")):
+            _manifest, after, _ = lattice_task.read_task(task)
+            lattice = Worker(self.output("independent-lattice"), "lattice-proposal", task)
+            pieces, offset = [], 0
+            while offset is not None:
+                reply = lattice.dispatch("lattice-proposal.read",
+                                         {"resource": "inputs/category.json", "offset": offset})
+                pieces.append(reply["text"])
+                offset = reply["next_offset"]
+            lattice.close()
+        self.assertEqual(after, before)
+        self.assertEqual(json.loads("".join(pieces))["complete_presentation"],
+                         selected["complete_presentation"])
+        self.assertIsNone(selected["source_candidate"])
+        self.assertEqual(prepared["category_feedback"]["validations"][2]["outcome"], "unresolved")
+
+
+    def test_independent_product_reads_without_research_or_constructor_imports(self):
+        product = self.output("independent-category")
+        shutil.copytree(self.category_run / "verification/0001", product)
+        expected, artifacts = category_input.read_category_input(product)
+        self.assertFalse((self.category_run / "validations").exists())
+        self.assertNotIn("RESULT.json", {p.name for p in product.iterdir()})
+        information = json.loads((product / construction.FILE).read_bytes())
+        self.assertNotIn("spec", information["information"])
+        # An unbound old summary must not select a different proof or load the
+        # retired archive protocol in this fresh consumer process.
+        (product / "RESULT.json").write_bytes(b'{"note":"unbound research summary"}')
+        script = """
+import importlib.abc, json, subprocess, sys
+class NoResearch(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if (fullname == 'autotqft.dshworker' or fullname.startswith('autotqft.search') or
+                fullname == 'autotqft.evidence.finite_symmetry' or
+                fullname.startswith('autotqft.completion')):
+            raise AssertionError('category product imported research/construction: ' + fullname)
+sys.meta_path.insert(0, NoResearch())
+def forbidden(*args, **kwargs):
+    raise AssertionError('category read launched a backend')
+subprocess.Popen = forbidden
+from autotqft.realization.category_input import read_category_input, read_category_artifacts
+view, artifacts = read_category_input(sys.argv[1])
+refs = list(view['construction_context']['recorded_construction']['references'].values())
+assert refs
+assert read_category_artifacts(sys.argv[1], refs) == [artifacts[r['artifact_id']] for r in refs]
+print(json.dumps(view))
+"""
+        result = subprocess.run([sys.executable, "-B", "-c", script, str(product)],
+                                capture_output=True, text=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), expected)
+        task = self.output("independent-task")
+        lattice_task.prepare_lattice_task(task, category_root=product, brief=self.brief)
+        _manifest, files, _raw = lattice_task.read_task(task)
+        references = expected["construction_context"]["recorded_construction"]["references"]
+        for reference in references.values():
+            self.assertIn(artifacts[reference["artifact_id"]], files.values())
+
+    def test_optional_construction_failure_does_not_erase_an_independent_proof(self):
+        product = self.output("optional-record")
+        shutil.copytree(self.category_run / "verification/0001", product)
+        saved = closed_object.reopen_closed_execution(product)
+        original = construction.read(product, saved)
+        (product / construction.FILE).unlink()
+        with patch.object(construction.os, "link", side_effect=OSError("publication interrupted")):
+            with self.assertRaises(OSError):
+                construction.retain(product, saved, original[0]["information"], source=original[0]["source"])
+        self.assertFalse((product / construction.FILE).exists())
+        self.assertFalse(list(product.glob(".construction-*")))
+        self.assertEqual(category_input.export_category_input(product)["retained_result"], saved.receipt)
+        construction.retain(product, saved, original[0]["information"], source=original[0]["source"])
+        before = (product / construction.FILE).read_bytes()
+        with self.assertRaises(FileExistsError):
+            construction.retain(product, saved, {})
+        self.assertEqual((product / construction.FILE).read_bytes(), before)
+        changed = json.loads(before)
+        changed["subject"]["sha256"] = "0" * 64
+        (product / construction.FILE).write_bytes(exact_json.canonical_bytes(changed))
+        with self.assertRaises(ValueError):
+            category_input.read_category_input(product)
+        self.assertEqual(closed_object.reopen_closed_execution(product).receipt, saved.receipt)
+
     def test_retained_target_and_prepared_task_need_no_worker_or_inference(self):
-        root = self.category_run / "validations/0001"
+        root = self.category_run / "verification/0001"
         task = self.output("supplied-task")
         lattice_task.prepare_lattice_task(task, category_root=root, brief=self.brief,
             interpretation_profile=tqft_interpretation.PROFILE,
@@ -240,12 +339,12 @@ class CategoryHandoffTest(unittest.TestCase):
         self.assertEqual(lattice_task.read_task(task), expected)
 
     def test_prepared_task_cannot_substitute_target_even_with_rebound_manifest(self):
-        root = self.category_run / "validations/0001"
+        root = self.category_run / "verification/0001"
         task = self.output("supplied-task")
         lattice_task.prepare_lattice_task(task, category_root=root, brief=self.brief)
         manifest, inputs, _ = lattice_task.read_task(task)
         category = json.loads(inputs["category.json"])
-        category["source_candidate"]["candidate_record_id"] = "substituted-candidate"
+        category["complete_presentation"]["R"]["0,0,0"] = "-1"
         inputs["category.json"] = lattice_task.json_text(category).encode()
         changed = self.output("changed")
         lattice_task.freeze_task(changed, role="lattice_proposer", files={
@@ -257,7 +356,7 @@ class CategoryHandoffTest(unittest.TestCase):
                          ("stage_incomplete", "prepare_proposal", "ValueError"))
 
     def test_prepared_task_reaches_lattice_worker_when_optional_diagnostic_is_unavailable(self):
-        root = self.category_run / "validations/0001"
+        root = self.category_run / "verification/0001"
         task = self.output("diagnostic-task")
         lattice_task.prepare_lattice_task(task, category_root=root, brief=self.brief,
             resources=[("category-reopen.json", "reference", b"Original research resource; preserve it.")])
@@ -288,7 +387,7 @@ class CategoryHandoffTest(unittest.TestCase):
         self.assertEqual(lattice_task.read_task(task), expected)
 
     def test_category_source_selection_is_explicit_and_preserves_nonresults(self):
-        root = self.category_run / "validations/0001"
+        root = self.category_run / "verification/0001"
         for sources in ({}, {"category_root": root, "validation": 1},
                         {"category_root": root, "category_run": self.category_run},
                         {"category_run": self.category_run}, {"category_run": self.category_run, "validation": True}):
@@ -355,7 +454,7 @@ class CategoryHandoffTest(unittest.TestCase):
                 a, b = ledger["candidates"][1:3]
                 (copied / a["artifact"]).write_bytes((copied / b["artifact"]).read_bytes())
             elif case == "result":
-                p = copied / "validations/0001/RESULT.json"
+                p = copied / "verification/0001/RECEIPT.json"
                 p.write_bytes(p.read_bytes() + b"\n")
             elif case == "ordinal":
                 ledger["validations"][0]["ordinal"] = 2
@@ -369,9 +468,9 @@ class CategoryHandoffTest(unittest.TestCase):
     def test_symlinked_sources_and_output_under_the_run_are_rejected(self):
         copied = self.output("linked")
         shutil.copytree(self.category_run, copied)
-        p = copied / "validations/0001"
+        p = copied / "verification/0001"
         shutil.rmtree(p)
-        p.symlink_to(self.category_run / "validations/0001", target_is_directory=True)
+        p.symlink_to(self.category_run / "verification/0001", target_is_directory=True)
         with self.assertRaises(ValueError):
             category_handoff.inspect_category_run(copied)
         with self.assertRaises(ValueError):
@@ -384,7 +483,7 @@ class CategoryHandoffTest(unittest.TestCase):
                 category_handoff.prepare_category_run_task(self.output(str(ordinal)), run_root=self.category_run,
                                                            validation=ordinal, brief=self.brief)
         with self.assertRaises(ValueError):
-            lattice_task.prepare_lattice_task(self.output("both"), category_root=self.category_run / "validations/0001",
+            lattice_task.prepare_lattice_task(self.output("both"), category_root=self.category_run / "verification/0001",
                                               brief=self.brief, interpretation=self.brief,
                                               interpretation_profile=tqft_interpretation.PROFILE)
 

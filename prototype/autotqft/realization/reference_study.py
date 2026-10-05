@@ -19,14 +19,14 @@ import subprocess
 import numpy as np
 import sympy as sp
 
-from autotqft.evidence import exact_json, finite_symmetry
+from autotqft.completion.pointed import BICHARACTER
+from autotqft.evidence import construction, exact_json, reference
 from autotqft.lattice.expressions import constant, load
 from autotqft.lattice.model import interpret
 from autotqft.realization.category_input import export_category_input
 from autotqft.realization.dense_reference import solve, local_projection
 from autotqft.realization.proposal import file_binding, prepare_proposal
-from autotqft.search import candidate
-from autotqft.search.pointed_quadratic import BICHARACTER as pointed_bicharacter
+from autotqft.verification import closed_object
 from autotqft.verification.scalar_spec import validate_complete
 
 
@@ -97,7 +97,7 @@ def exact(value):
     return int(value) if value.q == 1 else {"rational": [int(value.p), int(value.q)]}
 
 
-def derive_pointed_data(spec, parameter):
+def derive_pointed_data(spec, matrix):
     """A checked positive ribbon interpretation of this strict pointed profile.
 
     The retained receipt establishes complete braided N/F/R. Positivity,
@@ -110,8 +110,8 @@ def derive_pointed_data(spec, parameter):
     require(len(labels) == 4 and labels[0] == spec["unit"], "Unsupported pointed interpretation profile.")
     require(all(value == {"rat": [1, 1]} for value in spec["F"].values()), "This example requires F=1.")
     expected_n = {(labels[a], labels[b], labels[a ^ b], 1) for a, b in product(range(4), repeat=2)}
-    require(set(map(tuple, spec["N"])) == expected_n, "Fusion does not match the declared V4 coordinates.")
-    matrix = parameter["body"]["matrix"]
+    require({tuple(row) for row in spec["N"] if row[3]} == expected_n,
+            "Fusion does not match the declared V4 coordinates.")
     require(len(matrix) == 2 and all(len(row) == 2 and all(type(x) is int and x in (0, 1) for x in row)
                                    for row in matrix), "Invalid sign-bicharacter matrix.")
     r = []
@@ -192,38 +192,46 @@ def write_json(path, value):
 
 
 def known_categories(root, retained_controls=None):
-    """Write known seeds, or reopen completed controls through the public reader."""
-    source = root / "category-proposals"
-    source.mkdir()
+    """Verify known mathematical inputs, or read original complete proofs.
+
+    Selected coordinates identify this control, not a research parameter,
+    producer identity or an old archive layout. Reading does not reconstruct
+    the category or run its verifier; the interpretation below checks actual
+    complete N/F/R against the selected coordinates.
+    """
     seeds = json.loads((ROOT / SEED_PATH).read_text())
     targets, category_roots = [], {}
     for seed in seeds["targets"]:
         name = seed["id"]
         if name not in ("toric_code", "three_fermion"):
             raise ValueError("The selected known control collection changed.")
-        parameter = pointed_bicharacter.build_parameter(seed["construction_coordinates"]["sign_bicharacter_matrix"])
-        parameter_name = name + "-parameter.json"
-        (source / parameter_name).write_bytes(exact_json.canonical_bytes(parameter))
-        proposed = candidate.build_parameter_candidate(
-            os.fspath(source), parameter_name, pointed_bicharacter.PARAMETER_SCHEMA,
-            "symmetry_coordinate", "deterministic_constructor", "known-pointed-realization-control@v1")
-        candidate_name = name + "-candidate.json"
-        (source / candidate_name).write_bytes(exact_json.canonical_bytes(proposed))
+        matrix = seed["construction_coordinates"]["sign_bicharacter_matrix"]
         retained = (root if retained_controls is None else retained_controls) / ("category-" + name)
         if retained_controls is None:
+            if os.path.lexists(retained):
+                raise FileExistsError("Known category output already exists: " + os.fspath(retained))
             print("Verifying and retaining known input: " + name, flush=True)
-            finite_symmetry.run_real(candidate_name, source_root=source, output_directory=retained)
+            information = BICHARACTER.construct(matrix)
+            raw = exact_json.canonical_bytes(information.pop("spec"))
+            subject = reference.build("known-pointed-" + name, "spec@v3", raw)
+            execution = closed_object.persist_closed_execution(
+                closed_object.execute_closed_presentation(subject, raw, "braided_fusion_category"), retained)
+            outcome = execution.receipt["body"]["outcome"]
+            if outcome != "PROVED":
+                raise RuntimeError("Known category verification returned " + outcome)
+            construction.retain(retained, execution, information)
         else:
             print("Reopening completed known input: " + name, flush=True)
         exported = export_category_input(retained)
-        if exported["source_parameter"] != parameter:
-            raise ValueError("The retained category is not the selected known control parameter.")
+        require(exported["presentation_summary"]["completeness"] == "complete_N_F_R",
+                "The selected known control requires a complete braided proof, not only N/F.")
         category_roots[name] = retained
-        data = derive_pointed_data(exported["complete_presentation"], exported["source_parameter"])
+        data = derive_pointed_data(exported["complete_presentation"], matrix)
         targets.append({
             "id": name, "category_input": exported,
             "input_selection": {"method": "known_literature_control_not_source_blind_search",
                                 "category_execution": "fresh_public_writer" if retained_controls is None else "read_only_completed_input",
+                                "construction_coordinates": deepcopy(seed["construction_coordinates"]),
                                 "seed_binding": file_binding(ROOT / SEED_PATH)},
             "interpretation": {
                 "profile": "checked_strict_V4_positive_pointed_example",

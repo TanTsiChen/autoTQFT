@@ -24,7 +24,10 @@ do not replace isolated scientific numerical planning and initial analysis.
 Qualified category/TQFT inputs support lattice-model proposals, finite-size
 numerical characterization and evidence-based feedback. Category proof alone
 is not a physical realization result; the [session agreement](FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation)
-keeps these responsibilities distinct. The theory contribution to this loop is:
+keeps these responsibilities distinct.
+
+The [theory package](ARCHITECTURE.md#theory-package-boundary) supports open method
+research and direct mathematical calls. Its complete-category acceptance path is:
 
 ```text
 method-labelled untrusted proposal
@@ -45,7 +48,12 @@ high-rank/multiplicity problems, including complete generators and isolated
 mathematical methods. Research exposes capability gaps and qualifies the tools;
 neither a case's next question nor an incoming campaign extends the release
 agenda automatically. Whole-repository P1-A/P1-R closeout remains the goal, not
-one case study or theory-only cut. “Rapid” never weakens complete N/F or N/F/R
+one case study or theory-only cut. P1-R is the agreed reconstruction line, with
+scientific and architectural duties completed there; extract necessary structure
+from the supported science instead of inheriting and repeatedly pruning the old
+framework. Its [finite scope](ROADMAP.md#p1-r--physical-repository-focus-and-usability)
+is not permission to leave known redundancy or defer required work to maintenance.
+“Rapid” never weakens complete N/F or N/F/R
 verification and declared identity scope. The roadmap's
 [P1-A allocation](ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation)
 owns development selection; independent research retains its value without
@@ -100,6 +108,25 @@ current. Do not restore deleted flat owners through compatibility wrappers.
 
 ## Work order
 
+The current [reconstruction plan](design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+targets clear control-path ownership with qualified mathematical inheritance,
+not a second
+permanent framework or mandatory replacement of an adequate existing operation.
+The [finite units](design/theory-development-execution-plan.md#finite-transition-to-the-first-release)
+start with corrected boundaries and tests, then independent mathematical/product
+operations, open-method and actual caller cutover, capability/receiving
+reconciliation and joint closeout. Earlier transition tests remain valid, but
+architectural completion is reopened as recorded in Status. Category DBs,
+findings and methods retain distinct authority. Define target inputs/results
+and dependency direction before choosing an API or inherited dependency closure.
+Reuse existing executable checks and inspect actual dependencies;
+do not start another heavy study merely because a documentation batch is complete.
+Status records completed units; the roadmap selects the next responsibility.
+Apply the plan's [implementation/receiving boundary](design/theory-development-execution-plan.md#implementation-and-receiving-ownership):
+theory owns its category research/operation/product chain, not every downstream
+calculation involving categories. Keep consumer implementation and category
+meaning co-review distinct; existing F-R2 assignments remain unchanged.
+
 The [roadmap](ROADMAP.md) is the only current ordered backlog and release map;
 read it rather than reconstructing priority from dated reports or task order.
 Apply the [development decision rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
@@ -152,7 +179,7 @@ from transport.
 
 | Owner | Delivery or receiving obligation |
 | --- | --- |
-| Theory | Deliver qualified complete-data/method increments and shared P1-R guidance separately from numerical changes. Include actual consumers, exact scope, adverse controls and complete costs. Own the all-active documentation inventory and coordinated update; attribute original campaign research separately from later repairs/adoption. |
+| Theory | Prepare the complete reconstruction and required consumers under the [PR scope rule](FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary), separately from unrelated lattice/numerical work. Include exact source, adverse controls and complete costs. Use the [current delivery map](reports/theory-p1r-owner-handoff-2026-09-30.md#complete-cutover-publication-packet--2026-10-04), not the whole development branch. Own the all-active documentation inventory and coordinated update; attribute original campaign research separately from later repairs/adoption. |
 | Full-chain | Receive on an explicit combined head through category input, actual lattice-task preparation and worker reads. Preserve complete N/F versus N/F/R, bases/metrics, optional symmetry data and unresolved identity. Own shared-consumer integration and harness behavior; current experiments and defects belong in Status and the ledger. |
 | Numerical | Own numerical methods, execution and measurement/precision qualification. Jointly review duality, orientation, metric or modular conventions when the theory increment affects physical inputs or interpretation. Unchanged category storage or research-tool guidance does not require another numerical study. |
 

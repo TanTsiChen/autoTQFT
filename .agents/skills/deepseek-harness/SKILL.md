@@ -81,9 +81,10 @@ re-run the autoTQFT dsh integration checks.
   loading; the explicit copied directory is the only filesystem skill root.
 - `method-development` (served alone or in free exploration) executes a
   model-proposed method inside the worker's confined execution backend and
-  routes each complete scalar or matrix presentation through the complete
-  N/F or N/F/R input family into the unchanged exact owners. Methods and
-  research reports remain untrusted; the worker does not certify a method
+  sends complete scalar or matrix N/F or N/F/R data directly to the shared exact
+  verifier and independent proof writer, without construction-parameter or
+  result-archive wrapping. Methods and research reports remain untrusted; the
+  worker does not certify a method
   version or its declared domain. Local execution/revision and authorized
   prior-run source reuse use the existing
   [method program skill](../program-method-development/SKILL.md).

@@ -41,14 +41,21 @@ The [category input exporter](docs/design/category-proposal-input.md) supplies
 complete retained data and provenance for proposal development through public
 theory readers, with physical TQFT interpretation explicitly separate.
 
-The current theory loop is:
+Theory is a [programmable research package backed by exact mathematics](docs/ARCHITECTURE.md#theory-package-boundary).
+Agents and researchers can develop and revise methods; direct callers can use
+mathematical operations without conceptually launching a search campaign.
+Complete category DBs, scoped research findings and reusable methods are distinct
+products. Keeping a method does not make it trusted acceptance code.
+
+The current complete-category acceptance path within that research loop is:
 
 ```text
 method-labelled untrusted proposal
   -> construction or necessary completion to complete N/F or N/F/R
   -> qualified exact verification
-  -> scoped identity/equivalence where computed
   -> retained result and claim-selected evidence
+
+scoped identity/equivalence: optional, separately recorded claims
 ```
 
 Complete supplied data need no missing-data solve. Complete positive results
@@ -79,9 +86,10 @@ The completed high-multiplicity generated-method study qualifies its named
 known-case question, not general research effectiveness, novelty or model
 advantage. [Status](STATUS.md) records the qualified scopes and actual receiving;
 neither a constructor nor an earlier acceptance qualifies later increments.
-Only complete verifier-positive categories count as positive scientific
-outputs. Proposal/failure records and incomplete attempts remain separately
-labelled diagnostic evidence, never category results.
+Only complete verifier-positive categories count as positive category outputs.
+Methods, structural findings, counterexamples and incomplete research retain
+their own assumptions and evidence strength; they are not category-validity
+claims or reasons to expand the core automatically.
 
 External source assertions also support [targeted exact validation](sources/README.md#targeted-fp-scientific-comparison)
 without category enumeration. Such field-level proofs and counterexamples
@@ -131,19 +139,34 @@ vertical, unresolved scientific claims, and retained long computations.
 release nodes. External-database reproduction and long inherited calculations
 do not serialize disjoint rapid-search or repository development.
 The goal remains whole-repository P1-A/P1-R implementation, qualification,
-integration and closeout. A scalar pilot, high-multiplicity case study or local
+integration and closeout. P1-R now means the agreed new reconstruction line's
+scientific and architectural work, not an endless maintenance or ablation queue.
+Extract necessary structure from the science; old interfaces and workflows are
+not inherited by default. A scalar pilot, high-multiplicity case study or local
 refactor is an intermediate result, not completion of either whole goal.
 The [development decision rule](PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
 selects useful work against alternatives; an optional case's next subproblem
 does not automatically become the project's next task.
+
+The [minimum mainline scope](docs/design/theory-development-execution-plan.md#minimum-mainline-scope)
+defines a shared mathematical-operation/product path for direct consumers and
+open method research, with selective inheritance of qualified mathematics,
+not a requirement to keep old runtime interfaces. Its finite cutovers must
+change actual responsibility boundaries and callers, with important excluded
+dependencies tested unavailable; existing capability tests are a scientific
+baseline, not reconstruction completion.
+The operator guide names the current executor CLI; retained data and original
+readers are unchanged. Status records completed
+work, the roadmap owns subsequent order, and the plan names completion evidence.
 
 The [first matrix research release](docs/ROADMAP.md#first-matrix-research-release)
 delivers a usable, extensible agent-facing framework for high-rank/multiplicity
 research: usable methods, complete exact verification, scoped identity, actual
 receiving and whole-repository P1-A/P1-R closeout. It is not a promise to solve
 every category problem or discover a new category on demand.
-P1-R [organizes and improves the supporting implementation](PROJECT_CONTINUITY.md#p1-r-supports-scientific-research);
-it is not a deletion target or a transfer away from the current research mode.
+P1-R [rebuilds the supporting implementation](PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)
+at its defined scope; scientific preservation and architectural replacement
+must both be qualified on the new line, not delegated to a parallel old route.
 The [earlier scalar qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md)
 retains its bounded local M3 evidence; it is not qualification of the expanded
 matrix release, remote publication, production activation or refactor completion.

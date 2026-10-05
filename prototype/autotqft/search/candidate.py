@@ -1,4 +1,4 @@
-"""Method-labelled untrusted parameter input for finite-symmetry search."""
+"""Untrusted structured parameters and complete mathematical research inputs."""
 
 from __future__ import annotations
 
@@ -20,6 +20,28 @@ _SCHEMA_PATH = _PROTOTYPE / "schemas" / "theory_candidate_v1.schema.json"
 
 class ParameterRejected(ValueError):
     """The selected proposal's mathematical input failed its parameter check."""
+
+
+def write_complete_input(run_root, ordinal, value, profile):
+    """Write supplied mathematical data once and return its run-local locator.
+
+    The producing caller checks its intake; full scientific verification is
+    still owed. Provenance and accounting belong to the caller's research row,
+    not a second envelope around the complete data.
+    """
+    if type(ordinal) is not int or ordinal < 1:
+        raise ValueError("a complete input needs a positive run-local ordinal")
+    if profile not in ("fusion_category", "braided_fusion_category"):
+        raise ValueError("unsupported complete-input profile")
+    artifact = "candidates/%04d-input.json" % ordinal
+    target = Path(run_root) / artifact
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # An uncommitted slot can contain bytes left by failed ingestion. The
+    # ledger chooses fresh committed ordinals; retry may replace that scratch
+    # file. Completed proof publication has its own non-overwriting writer.
+    target.write_bytes(CI.canonical_bytes(value))
+    return {"candidate_record_id": "complete-input:%d" % ordinal,
+            "artifact": artifact, "categorical_profile": profile}
 
 
 def parameter_body(document, schema, family, profile="complete-exact-nfr-presentation@v1"):

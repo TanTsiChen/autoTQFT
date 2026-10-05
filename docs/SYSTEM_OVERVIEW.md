@@ -30,6 +30,16 @@ Each arrow is checked. No component acquires the next component's authority by
 producing a plausible input. This is a logical research flow; current live
 owners and capabilities remain separately identified below and in Status.
 
+The theory portion is a [programmable research package](ARCHITECTURE.md#theory-package-boundary),
+not only the linear acceptance path in this diagram. Research may revise a
+construction, representation or algorithm; direct consumers may call a mathematical
+operation without a search campaign. Complete categories, scoped findings and
+method source are different products. Source locations below describe the live
+implementation, not required successor interfaces. The
+[reconstruction plan](design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+separates scientific invariants from replaceable protocols, with selective
+mathematical reuse and tested dependency boundaries; Status records progress.
+
 ## Live theory components
 
 The active Python packages are:
@@ -86,7 +96,7 @@ classes. They are not scientific catalogs.
 
 Completion proves that every coordinate required by the asserted profile has
 been materialized. It may use a family theorem, explicit construction, exact
-solver, or other registered method. Completeness of emitted coordinates does
+solver, or another applicable method. Completeness of emitted coordinates does
 not prove their coherence; the verifier remains downstream.
 
 Partial output, numerical approximations, or a solver's internal success flag

@@ -26,6 +26,8 @@ This supports several distinct scientific outputs:
 
 - complete verified categories, typed TQFT presentations, and scoped identity
   or classification results;
+- mathematical constructions, reductions, counterexamples and reusable method
+  implementations, with their assumptions and evidence strength explicit;
 - physical candidates and checked construction claims, including new or
   simpler realizations and independent constructions of a previously studied
   target;
@@ -100,7 +102,14 @@ The maintained type boundaries are specified in
 
 ## Category discovery proposition
 
-The active scientific loop is:
+Exact mathematical requirements do not determine an affordable construction or
+completion strategy. Category research includes inventing and revising ansatze,
+bases, decompositions and algorithms, using the package's qualified tools to test
+them. LLM reasoning is a research method, not evidence of correctness or an assumed
+advantage. The [theory package boundary](ARCHITECTURE.md#theory-package-boundary)
+supports that open research and independent mathematical calls.
+
+The complete-category acceptance path within that research loop is:
 
 ```text
 method-labelled untrusted proposal

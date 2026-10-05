@@ -13,10 +13,14 @@ import json
 from pathlib import Path, PurePosixPath
 
 from autotqft.evidence.exact_json import canonical_bytes
+from autotqft.evidence import reference as REFERENCE
+from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.realization.category_input import export_category_input
 from autotqft.realization.lattice_task import binding, json_text, prepare_lattice_task
 from autotqft.realization.tqft_interpretation import PROFILE, InterpretationUnavailable
 from autotqft.search import programs
+from autotqft.search.programs.validate import read_validation_input
+from autotqft.verification import closed_object as CLOSED, receipt as RECEIPT
 
 
 POSITIVE = "verifier_positive_identity_terminal"
@@ -38,6 +42,35 @@ def _read(root, relative):
     return path.read_bytes()
 
 
+def _complete_product(root, row, candidates):
+    """Join a run occurrence to its independent proof and optional identity."""
+    relative = "verification/%04d" % row["ordinal"]
+    _read(root, relative + "/RECEIPT.json")
+    execution = CLOSED.reopen_closed_execution(root / relative)
+    receipt = execution.receipt
+    if (row.get("retained_root") != relative or row.get("complete_verification_root") != relative or
+            row.get("retained_root_reference") != receipt["receipt_id"] or
+            row.get("verification_receipt_id") != receipt["receipt_id"] or
+            receipt["body"]["outcome"] != "PROVED"):
+        raise ValueError("The recorded validation receipt differs from the retained complete proof.")
+    original = CLOSED.read_presentation_inputs(execution)
+    for candidate in candidates:
+        read_validation_input(candidate, row, root, execution)
+    reference, identity = RECEIPT.document_reference(receipt), None
+    evidence = row.get("identity_evidence")
+    if evidence is not None:
+        relative_identity = "identities/%04d.json" % row["ordinal"]
+        if evidence.get("verification") != reference or evidence.get("path") != relative_identity:
+            raise ValueError("Identity evidence does not bind this complete verification.")
+        raw = _read(root, relative_identity)
+        kernel = json.loads(raw)
+        if evidence.get("kernel") != REFERENCE.build("identity-%d" % row["ordinal"], IDENTITY.KERNEL_SCHEMA, raw):
+            raise ValueError("Identity evidence changed its recorded kernel.")
+        IDENTITY.validate_complete_scalar_braided_identity_kernel(canonical_bytes(original["spec"]), kernel)
+        identity = {k: kernel["semantic_subject"][k] for k in ("id", "domain")}
+    return relative, reference, identity
+
+
 def inspect_category_run(run_root):
     """Return all recorded worker outcomes and evidence-checked positive joins.
 
@@ -56,7 +89,8 @@ def inspect_category_run(run_root):
     if any(not isinstance(c, dict) for c in candidates + ledger["errors"]):
         raise ValueError("Malformed category proposal accounting.")
     fields = ("ordinal", "program", "matrix_code", "candidate_record_id", "artifact",
-              "outcome", "ruleset", "producer_kind")
+              "outcome", "ruleset", "producer_kind", "method", "version", "experiment",
+              "reuse_of", "method_origin", "categorical_profile")
     proposal_views = [{k: row[k] for k in fields if k in row} for row in candidates]
     outcomes = []
     prior_identities = []
@@ -64,7 +98,7 @@ def inspect_category_run(run_root):
         if (not isinstance(row, dict) or type(row.get("ordinal")) is not int or
                 row["ordinal"] != ordinal or not isinstance(row.get("outcome"), str) or
                 row["outcome"] not in {
-                    POSITIVE, "verifier_rejection", "unresolved", "unsupported"}):
+                    POSITIVE, "verifier_positive", "verifier_rejection", "unresolved", "unsupported"}):
             raise ValueError("Category validation ordinals must preserve the recorded sequence.")
         view = {k: row[k] for k in (
             "ordinal", "candidate_record_id", "stage", "outcome", "reason",
@@ -74,33 +108,35 @@ def inspect_category_run(run_root):
             raise ValueError("A validation must join a recorded category proposal.")
         view["identity_comparison"] = {
             "status": "not_computed", "prior_validation_ordinals": [], "novelty_assessed": False}
-        if row.get("outcome") == POSITIVE or row.get("retained_root") is not None:
-            relative = "validations/%04d" % ordinal
+        if row.get("outcome") in {POSITIVE, "verifier_positive"} or row.get("retained_root") is not None:
             identified = row["outcome"] == POSITIVE
-            if (row.get("retained_root") != relative or
-                    row.get("stage") != ("retention" if identified else "identity") or
-                    row.get("verification_proved") is not True):
-                raise ValueError("A complete positive validation must bind its retained construction and proof.")
-            _read(root, relative + "/RESULT.json")
-            exported = export_category_input(root / relative)
-            result = exported["retained_result"]
-            original_identity = result["body"]["braided_category_identity"]
-            identity = {k: original_identity[k] for k in ("id", "domain")} if original_identity else None
-            source_raw = canonical_bytes(exported["source_candidate"])
-            if (row.get("retained_root_reference") != result["result_id"] or
-                    row.get("identity") != identity or
-                    bool(identity) != identified or
-                    row["candidate_record_id"] != exported["source_candidate"]["candidate_record_id"] or
-                    any(_read(root, c.get("artifact")) != source_raw for c in matches)):
+            if row.get("retained_root") == "verification/%04d" % ordinal:
+                relative, reference, identity = _complete_product(root, row, matches)
+            else:
+                relative = "validations/%04d" % ordinal
+                if row.get("retained_root") != relative:
+                    raise ValueError("A complete positive validation must bind its retained construction and proof.")
+                _read(root, relative + "/RESULT.json")
+                exported = export_category_input(root / relative)
+                result = exported["retained_result"]
+                reference = exported["retained_result_reference"]
+                original_identity = result["body"]["braided_category_identity"]
+                identity = {k: original_identity[k] for k in ("id", "domain")} if original_identity else None
+                source_raw = canonical_bytes(exported["source_candidate"])
+                if (row.get("retained_root_reference") != result["result_id"] or
+                        row["candidate_record_id"] != exported["source_candidate"]["candidate_record_id"] or
+                        any(_read(root, c.get("artifact")) != source_raw for c in matches)):
+                    raise ValueError("Category proposal, validation and retained evidence do not match.")
+                if row.get("verification_receipt_id") != result["body"]["artifacts"]["verification_receipt"]["artifact_id"]:
+                    raise ValueError("The recorded validation receipt differs from the retained complete proof.")
+            if row.get("identity") != identity or bool(identity) != identified or row.get("verification_proved") is not True:
                 raise ValueError("Category proposal, validation and retained evidence do not match.")
-            if row.get("verification_receipt_id") != result["body"]["artifacts"]["verification_receipt"]["artifact_id"]:
-                raise ValueError("The recorded validation receipt differs from the retained complete proof.")
             previous = [i for i, value in prior_identities if value == identity] if identified else []
             if identified:
                 prior_identities.append((ordinal, identity))
             view.update({
                 "retained_root": relative,
-                "retained_result_reference": exported["retained_result_reference"],
+                "retained_result_reference": reference,
                 "complete_category_input_ready": True,
                 "identity": identity,
                 "identity_comparison": {

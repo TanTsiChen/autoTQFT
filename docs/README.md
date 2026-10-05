@@ -11,7 +11,8 @@ It is not a second status page.
 | What happens next, and in what order? | [Roadmap](ROADMAP.md) |
 | What must the first theory research release actually deliver? | [Matrix research scope and acceptance](ROADMAP.md#first-matrix-research-release) |
 | How does theory research serve framework development? | [P1-A capability allocation](ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation) |
-| What does P1-R improve, and how is it accepted? | [Research-supporting refactoring](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research) and [P1-R acceptance](ROADMAP.md#p1-r--physical-repository-focus-and-usability) |
+| What reconstruction does P1-R cover, and when is it complete? | [Scientific and architectural reconstruction](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research) and [P1-R scope and acceptance](ROADMAP.md#p1-r--physical-repository-focus-and-usability) |
+| What is the theory package, and how does reconstruction converge on release? | [Responsibility/product boundaries](ARCHITECTURE.md#theory-package-boundary), [minimum mainline scope](design/theory-development-execution-plan.md#minimum-mainline-scope) and [finite cutovers with completion evidence](design/theory-development-execution-plan.md#finite-transition-to-the-first-release) |
 | Which modules own the live scientific path? | [Architecture](ARCHITECTURE.md) |
 | What scientific problem is the project solving? | [Science overview](SCIENCE_OVERVIEW.md) |
 | How is the repository installed and operated? | [Install and operate](INSTALL_AND_OPERATE.md) |
@@ -26,6 +27,11 @@ The [active-document inventory](reports/active-documentation-inventory-2026-09-2
 records the whole-repository review scope and update batches at its named
 baseline. Inclusion is not semantic approval; current review policy remains in
 [Documentation](DOCUMENTATION.md#whole-repository-review-scope).
+
+For the current three-owner reconstruction discussion, the
+[theory recommendation report](reports/theory-joint-reconstruction-recommendations-2026-10-03.md)
+proposes a repository responsibility/dependency map and receiving order. It is
+decision input to the existing joint plan, not an approved architecture.
 
 ## Scientific contracts
 

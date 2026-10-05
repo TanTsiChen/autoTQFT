@@ -20,6 +20,10 @@ import time
 
 
 MAX_OUTPUT_BYTES = 4 * 1024**2
+# Standard process keys, local to this boundary. The numerical driver is
+# independently executable; importing it just to share constants couples lifetimes.
+THREAD_ENV = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+              "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS", "BLIS_NUM_THREADS")
 
 
 def positive_limits(**values):
@@ -279,7 +283,6 @@ def isolated_python(code, inputs, outputs, *, seconds=30, max_seconds=60,
         if framework.is_file():
             executables.append(framework.resolve())
         runner = "import runpy; runpy.run_path(" + repr(str(source / "code.txt")) + ",run_name='__main__')"
-        from autotqft.realization.numerical_execution import THREAD_ENV
         execution, emitted = run_confined([sys.executable, "-I", "-B", "-c", runner],
             source=source, root=root, executables=executables,
             read_roots=[Path(sys.base_prefix).resolve(), Path(sys.prefix).resolve()],

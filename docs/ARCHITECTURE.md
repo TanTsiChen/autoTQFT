@@ -33,31 +33,112 @@ self-approve results or change trusted acceptance; verifier changes need their
 own scientific qualification. Information-access and numerical-role boundaries
 still apply.
 
-Theory [P1-R improves research-supporting structure](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research).
-The development session and runtime research agents use the scientific owners
-below; clearer interfaces and needed abstractions are valid improvements even
-when they add code. Research tests and improves this framework; contributed
+Theory [P1-R rebuilds research-supporting structure](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)
+on the agreed line, completing scientific preservation and architectural
+replacement together. Required science and use cases select its structure;
+the old module list is not a migration checklist. The development session and
+runtime research agents use the scientific owners below; needed abstractions
+remain valid even when they add code. Research tests this framework; contributed
 campaigns do not automatically become additional architecture layers. Adopt
 useful mathematics or tools into the appropriate owner after qualification, while retaining
 independent results separately. This is not a change of research mode or
 responsibility.
 
-The maintained theory acceptance path within that research loop is:
+### Theory package boundary
+
+Theory is a **programmable category/TQFT research package backed by qualified
+exact mathematics**. Deterministic acceptance does not prescribe a practical
+construction or completion strategy. Agents and researchers may choose
+ansatze, gauges, decompositions, algorithms and experiments, inspect failures
+and revise methods. Their reasoning and experimental programs have no authority
+to approve their own results. The package serves both that research loop and
+direct mathematical calls from other consumers; a full-chain verification
+request must not conceptually require a category-search campaign.
+
+This is a reusable domain package, not the owner of every calculation mentioning
+categories. Lattice construction and its analytical checking, target selection,
+observation comparison and feedback remain full-chain research/consumer work;
+numerical operations and empirical assessment remain numerical-owned. The
+[theory implementation boundary](design/theory-development-execution-plan.md#implementation-and-receiving-ownership)
+preserves the already assigned F-R2 mathematical producer without absorbing its
+consumers. A public call or scientific co-review does not transfer the caller's
+research question, implementation or controller to theory.
+
+The reconstruction target separates four responsibilities, not four new
+frameworks or a decided directory layout:
+
+- **Mathematical data:** exact N/F(/R), supported coefficient fields, units,
+  multiplicity coordinates, bases and gauge conventions, together with the
+  inputs and witnesses required for a particular operation. Preserve these
+  meanings when choosing or replacing their representation; a research-run
+  envelope is not part of the mathematical object.
+- **Mathematical operations:** construction, necessary completion, verification,
+  supported derived structures and scoped comparison. Preserve qualified
+  kernels and independent controls; do not couple mathematical validity to a
+  particular research host, constructor catalogue or experiment history.
+- **Research execution:** authorized method execution, intermediate
+  results, failures and revision. A method may study a structure or produce a
+  partial result without manufacturing a category candidate. New trusted
+  algorithms require their own mathematical and implementation qualification.
+- **Scientific products:** complete category data with proof and claim scope,
+  and separately attributed research findings and method source with assumptions
+  and supporting evidence. Preservation, scientific qualification and adoption
+  into maintained tools are different decisions. Conjectures, derivations,
+  exact certificates and numerical observations retain their evidence types.
+
+Direct callers and research methods use the same mathematical operations and
+product readers. Research execution adds authorized experiments, feedback and
+revision; it does not own a second representation, verifier or DB. A direct
+operation can use the native runtime and retain its evidence without requiring
+a proposal campaign. Neither entry mode imposes a universal completion solver
+or a fixed constructor-only research strategy.
+
+Category DBs are scientific products independent of the active run that
+generated them. Research results and methods are also products, not automatic
+additions to the trusted core. Keep necessary data/proof once, actual source
+recoverable through Git, and concise input/environment and reproduction
+information; not a checkout or full parent copy per experiment. This does not
+activate the future product DB/writer, require a common memory service, or
+promise generic reconstruction of categories from numerical observations.
+
+These are target boundaries. Current owners below remain implemented authority;
+their package names do not decide the future layout or prove sufficient
+modularity. The [reconstruction plan](design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+selects a replacement control path with selective inheritance of qualified
+mathematics, finite cutovers and explicit completion evidence. Isolation during
+development is not permanent maintenance of two frameworks. Exact APIs and
+file moves are not predetermined. Select adequate functions and their necessary
+dependency closure; neither whole existing packages nor new interfaces are
+mandatory. A reconstruction unit does not automatically introduce a new runtime
+layer, permission or data migration. The
+[minimum mainline scope and concrete cutover](design/theory-development-execution-plan.md#minimum-mainline-scope)
+separate scientific guarantees from replaceable protocols. Mathematical
+operations and category products must not depend on research hosts, campaign
+accounting or downstream consumers. Hosts and consumers call these owners,
+not the reverse. Existing operation tests alone do not establish that cutover.
+
+The DSH adapter keeps authorization, method/research bookkeeping and feedback
+through `dshworker.py` and `search.programs`. Those host duties are distinct
+from independent mathematical operations, category-product reads, confined
+execution and the persistent exact-verification backend. Current helpers are
+captured for a new method version; recorded reuse uses the original helpers.
+The [theory host boundary](design/theory-development-execution-plan.md#theory-research-and-the-dsh-adapter)
+does not require extracting every host verb, a second method manager or a
+uniform controller across the three domains. Adapter functions may depend on
+their host; scientific operations and reusable category products may not depend
+on a whole producing session. [Status](../STATUS.md#current-code-state) separates
+qualified local cutovers from pending receiving and joint release acceptance.
+
+The target **complete-category acceptance path**, within rather than equal to
+the research loop, is:
 
 ```text
-proposal                 untrusted, method-labelled
-  |
-  v
-construction/completion  complete N/F or N/F/R; solve only missing data
-  |
-  v
-exact verification       qualified verdict for the frozen complete bytes
-  |
-  v
-identity/equivalence     scoped exact comparison where computed
-  |
-  v
-retained evidence        content-bound, root-last, reopenable
+complete supplied data --------------------------+
+                                                v
+proposal -> construction/completion -> exact verification -> retained evidence
+            solve only missing data     complete NF/NFR        reopenable
+
+scoped identity/equivalence and derived structures: optional separate operations
 ```
 
 No stage may infer a stronger claim from a prior stage's success. In
@@ -72,11 +153,11 @@ The live Python code is under `prototype/autotqft/`:
 
 | Package | Responsibility | Main public boundary |
 | --- | --- | --- |
-| `search` | method-neutral candidate envelope and exact finite-symmetry constructors | validate/build parameter candidates; construct complete family data |
+| `search` | research intake, execution and structured proposal methods | candidate/complete-input contracts, parameter resolution/CLI, and method/program verbs |
 | `completion` | exact proposal materialization and necessary multi-output accounting | return the complete construction and useful mathematical metadata; retain request/bundle accounting only for genuine solver batches |
 | `verification` | complete-spec validation, shared scalar/matrix execution, and typed receipts | `closed_object.execute_closed_presentation`; freeze or reopen one complete presentation |
 | `identity` | based-ring spine, scalar SP2, scoped finite-abelian source orbits and exact matrix pair/finite-partition evidence | compute or validate the selected identity/equivalence claim for the same complete proofs; no implicit global matrix quotient |
-| `evidence` | canonical JSON, references, atomic files, and retained result | run or reopen one complete finite-symmetry result |
+| `evidence` | canonical JSON, references, atomic files, and retained result | retain already computed category/proof data or reopen original evidence; no mathematical execution |
 | `backends` | runtime adapters and scoped exact kernels | observe the configured exact runtime; evaluate explicitly supplied finite operator questions without assigning category or phase evidence |
 | `lattice` | v2 model-definition interpretation, independent of the theory loop | `Geometry`/`expand_domain`, `LocalSpace`, `resolve_terms`, and unified `interpret` |
 | `realization` | category input, lattice proposal, physical handoff, numerical study and frozen comparison | Public readers; separate proposal, numerical and comparison roles; `study_handoff` joins; complete and partial numerical consumers with independent execution |
@@ -95,7 +176,8 @@ Full-chain coordinates acceptance; changes to category meaning need theory
 co-review, not a transfer of the interpretation implementation into theory.
 
 The [first matrix research release](ROADMAP.md#first-matrix-research-release)
-uses these same owners. A matrix proposal, candidate-local proof reduction or
+preserves these scientific responsibilities, not necessarily their current API
+or module layout. A matrix proposal, candidate-local proof reduction or
 necessary research-result output does not introduce another lane, verifier
 framework or evidence registry. Python owns control and readable results;
 selected native mathematics remains where justified by exactness, independence
@@ -109,27 +191,72 @@ real consumers and removes replaced responsibilities, not just adapters.
 The ordinary worker entry is `propose → validate`. The program registry in
 [`search.programs`](../prototype/autotqft/search/programs/__init__.py)
 binds manifests and advertises verbs; it owns no science. A supplied or
-generated complete presentation takes the same path as a structured
-construction, without an unnecessary missing-data solve.
+generated complete presentation joins a structured construction at the same
+complete verifier, without a constructor call or an unnecessary missing-data solve.
 
 | Step | Actual source boundary | Consumed and produced claim |
 | --- | --- | --- |
-| Propose | [`search.candidate`](../prototype/autotqft/search/candidate.py), [`search.presented`](../prototype/autotqft/search/presented.py), selected family/program verbs | Method-labelled untrusted parameters or complete data. Coordinate accounting is not coherence. |
+| Propose | [`evidence.category_contract.complete_input`](../prototype/autotqft/evidence/category_contract.py) for complete method data; [`search.candidate`](../prototype/autotqft/search/candidate.py) and selected family/program verbs for structured proposals | Complete exact data and optional mathematical witnesses, or method-labelled constructor parameters. Coordinate accounting is not coherence. |
 | Dispatch and account | [`search.programs.validate.validate_candidate`](../prototype/autotqft/search/programs/validate.py) | One attempted validation, its typed outcome, full proof location and optional retained category; failures and retries remain visible. |
-| Construct or pass through | [`completion.finite_symmetry.complete_parameter`](../prototype/autotqft/completion/finite_symmetry.py) | One complete N/F or N/F/R plus useful construction information. Its single constructor table owns supported routes, not a plugin or validity registry. |
+| Execute the attempt | [`search.programs.validate`](../prototype/autotqft/search/programs/validate.py) resolves structured research parameters through `search.execution.resolve_parameter`, then uses the same checker/writer as complete method inputs | Research adapters account for attempts, not mathematical validity. Complete-data intake bypasses construction; neither Worker route needs a research-shaped RESULT. |
+| Resolve complete data | [`completion.pointed`](../prototype/autotqft/completion/pointed.py), `tambara_yamagami`, `subcategory`, `deligne`, `representations` and `quantum_group` for mathematical operations; [`search.execution.complete_parameter`](../prototype/autotqft/search/execution.py) for research schema dispatch | Direct construction takes mathematical coordinates, not a candidate/parameter document. Complete inputs bypass construction and missing-data solving. Operations return complete data and applicable construction information, not validity. |
 | Verify | [`verification.closed_object.execute_closed_presentation`](../prototype/autotqft/verification/closed_object.py), [`verification.local_batch`](../prototype/autotqft/verification/local_batch.py) | Frozen complete subject, declared fusion/braided profile, exact kernel and bound receipt; optional mathematical inputs retain their own premises. |
 | Identify where supported | [`identity.complete_scalar`](../prototype/autotqft/identity/complete_scalar.py), [`identity.presentation_pair`](../prototype/autotqft/identity/presentation_pair.py) | Complete scalar SP2, or separately selected matrix pair evidence. No inferred global matrix quotient. |
-| Retain and reopen | [`evidence.finite_symmetry.run_real`](../prototype/autotqft/evidence/finite_symmetry.py), `inspect_retained_result` | Original candidate, construction, complete proof and optional identity. Full validity survives unavailable identity. |
+| Retain and reopen | [`verification.closed_object.persist_closed_execution`](../prototype/autotqft/verification/closed_object.py) and `reopen_closed_execution`; [`evidence.category`](../prototype/autotqft/evidence/category.py) selects and reads products for research and public consumers; optional [`evidence.construction`](../prototype/autotqft/evidence/construction.py) information | Complete data/proof is independent of research records and optional identity. Supplemental construction coordinates are bound to the subject, not additional proof authority. The shared reader loads the scoped original-archive reader only for an actual old archive. |
 | Deliver | [`realization.category_input`](../prototype/autotqft/realization/category_input.py), `category_handoff`, `lattice_task` | Read-only complete category view and actual prepared task/worker input. Physical interpretation remains separate. |
 
-The evidence owner calls its stage owners directly; the table is not a second
-orchestration layer. The optional standalone closed-proof root preserves a
+This table describes the implemented path, not whole-repository acceptance.
+Complete method outputs and materialized Deligne products bypass presented-parameter/candidate wrappers and
+the research-shaped RESULT writer. They are plain complete inputs (with optional
+mathematical witnesses), verified and retained in the existing closed-proof
+format. Their method/input provenance stays in the experiment ledger and their
+optional scalar identity kernel is retained separately. A proved category is
+`verifier_positive` when identity is uncomputed; unknown identity is not a
+category nonresult. Constructor schema dispatch now belongs to the research
+executor; mathematical construction and restriction do not import search.
+Structured Worker attempts now retain the same independent proof product.
+Useful group/module/fusion-basis information is separate recorded data without
+another N/F/R copy; its presence does not prove representation laws or physical
+symmetry. The public product reader needs no research modules or constructor.
+Product selection belongs to `evidence.category`, not each consumer's directory
+heuristic. A recorded `RECEIPT.json` takes precedence over unrelated `RESULT.json`;
+a malformed receipt or missing bound member fails rather than falling back to
+an old summary. This call-local read view introduces no stored contract or
+second acceptance path. Research selection can still skip unrequested IDs
+using headers, but selected IDs and bytes must cross the complete evidence read.
+The run consumer separately checks the original parameter occurrence, supplied
+mathematical witnesses and any recorded restriction relation. The
+[boundary reset](reports/p1r-release-target-review-2026-09-21.md#reconstruction-boundary-reset--2026-10-03)
+reopens architectural closeout while preserving the qualified changes below.
+The known-category reference caller now constructs directly and retains the
+independent complete proof, with optional construction information. Its selected
+mathematical coordinates, not a research parameter identity, bind the control.
+The structured CLI now resolves a parameter to the same complete proof and
+optional construction information. It has no candidate/result wrapper, second
+output or required identity step. `CandidateExecution` and the compact writer
+are retired. `evidence.finite_symmetry` only reads needed original v4 archives;
+their receipt/kernel joins need not include the entire independently reopenable
+runtime/implementation closure. No read invents those missing bytes. Older
+formats use their producing revision or an explicitly scoped conversion with
+original evidence, not a permanent runtime compatibility stack.
+The evidence writers accept already computed results, not execution authority.
+The Worker consumes the attempt's stage, typed execution and successful writer
+return without reopening its just-written proof or reading RESULT for identity.
+Nested operational causes still distinguish constructor failures from invalid
+inputs; they cannot mint a verifier verdict. Independent reads continue to check
+the original evidence. Supplied complete Worker inputs retain their method and
+input provenance but have no synthetic constructor route or CONSTRUCTION file.
+Original structured archives retain their existing construction/proof joins.
+New products use the independently readable proof plus optional construction
+information; interrupted metadata or identity production cannot erase a proof
+already retained successfully. Direct closed verification and category reads bypass the
+research candidate entirely. The optional standalone closed-proof root preserves a
 negative or operational execution as well as a positive one. A positive bare
 proof can be consumed without invented constructor provenance. A malformed
 identity or wrong proof binding is refused, not treated as ordinary unavailable
 identity. The method feedback owner derives its mathematical counterexample
 only from the retained verifier outcome, not an exception message. Worker
-classification uses that receipt's typed outcome and the evidence owner's
+classification uses that receipt's typed outcome and the execution owner's
 actual stage. A construction-domain stop uses `completion.ConstructionUnsupported`;
 other runtime failures remain unresolved. Diagnostic wording selects neither
 the outcome nor the stage, and recorded history is not reclassified on read.
@@ -181,7 +308,7 @@ Missing caches compile in-process under the same confinement; no scientific
 result, verifier state or historical outcome is reused by that mechanism.
 
 Retained method inputs keep recorded mathematics distinct from proof authority.
-`evidence.finite_symmetry.construction_splitting_basis` projects existing
+`evidence.construction.splitting_basis` projects existing
 construction data for fresh verification and research; it does not construct
 missing modules or bases. The research reader may expose a recorded basis that
 the original proof did not select. Reopening still checks only that proof's
@@ -237,10 +364,13 @@ packaging is converted once at its producing revision with complete-value,
 proof-subject and consumer checks; original DBs are not rewritten.
 
 Whole and explicitly selected Deligne products share one fusion/materialization
-owner. It constructs only selected simple pairs and their complete fusion
+owner, `completion.deligne`. It constructs only selected simple pairs and their complete fusion
 outputs; escaping summands reject the selection rather than being clipped.
-The existing presented-data path owns child verification and retention. There
-is no intermediate ambient product category or second selection protocol.
+Stacking writes the already complete output through the same plain-input owner
+as experimental methods, then uses the shared checker and independent proof.
+Parent selection, deterministic construction origin and proposal cost remain
+research records. No presented-parameter envelope, intermediate ambient product
+category or second selection protocol is needed.
 
 Reopening checks recorded bytes, full proof/identity and required construction
 joins. It does not call today's constructor, re-prove coherence, reconstruct
@@ -330,6 +460,9 @@ lineage. The independent Python C7 path reconstructs its own coordinates,
 action and character lattice; sharing the primary compiler does not qualify
 an independent replay. This scalar action does not implement general matrix
 basis changes.
+The finite-family quotient includes this same compiler in its isolated source
+set; its native controls exercise that set rather than relying on files present
+only in the full checkout.
 Stored identity domains are explicit constants in these actual owners and
 native `ScalarIdentity`; there is no `identity.domains` loader, global domain
 table, registry digest or table-count gate. Identity equality includes the
@@ -402,9 +535,13 @@ metadata cannot certify a twisted/projective construction. Native A1 semisum
 reuse preserves the full exact q-6j gauge and has independent formula checks.
 None of these constructor improvements authorizes skipping verification.
 
-`search.subcategory` and `search.deligne` own complete scalar/matrix
-restriction and tensor products. Selection requires unit, duals and all tensor
-summands. Multiplicity indices and exact coordinates retain their conventions.
+`completion.subcategory` and `completion.deligne` own complete scalar/matrix
+restriction and tensor products, callable without research modules.
+`search.subcategory` only packages research selections.
+Selection requires unit, duals and all tensor
+summands. Subcategory proposals select `FUSION` or `BRAIDED` for either indexing;
+scalar indexing does not require a separate proposal/constructor protocol.
+Multiplicity indices and exact coordinates retain their conventions.
 An N/F factor selects N/F; braiding requires both braided factors. Explicit
 product subcategories need only materialize the whole selected child, not the
 ambient product, but still require full parent inputs and child verification.
@@ -1093,8 +1230,9 @@ mathematical checking.
 
 The physical census is in [status](../STATUS.md#current-code-state).
 The [P1-R roadmap](ROADMAP.md#p1-r--physical-repository-focus-and-usability)
-owns the whole-repository target and unresolved work; neither the first extraction
-wave nor documentation contraction closes it. Lean source generation remains
+owns the finite reconstruction scope and unresolved joint scale disposition;
+neither the first extraction wave nor documentation contraction closes it.
+Lean source generation remains
 `GENERATED / NOT_CHECKED` without actual separate Lean evidence. Unavailable
 historical G5 proof bytes remain unavailable, not silently regenerated authority.
 
@@ -1135,9 +1273,23 @@ lifetime.
 statements, inputs, attempts and feedback in the existing worker ledger.
 `run_method`/`apply_method` select authorized retained inputs or current/prior
 research reports, execute through the existing confined backend, and admit
-complete output through `search.presented`. The only category execution
+complete output through the shared mathematical input contract. The only category execution
 profiles are complete N/F and complete N/F/R, each accepting scalar or
 multiplicity indexing. A report produces no category or verdict.
+Generated and reused methods share one execution/intake path. Their `validate`
+entry delegates to `search.programs.validate` and the ordinary evidence/verifier
+owners directly; complete outputs bypass the constructor table and never solve
+missing coordinates. Actual method,
+version and input provenance survives without a synthetic construction record.
+Failure feedback reads the selected original receipt/kernel, whereas
+report/history reads need no verifier. A revision or authorized source reuse
+creates a fresh experimental output, never an inherited validity verdict.
+Recorded helpers remain the method's actual mathematical source, not today's
+helper bundle or an admission hash. Current helpers are captured only when
+creating a method version; even a cold import or advertisement of recorded
+method tools does not read that bundle. Local execution, authorized reuse and
+history reads use the selected recorded inputs. These are research-specific consumers of
+the shared operations, not a second mathematical pipeline or research store.
 
 `search.programs.retained` owns the shared `list_retained` verb, served directly
 by method-development, stacking and gauging. Standalone method research can

@@ -20,6 +20,13 @@ selects development work, not runtime research questions or a compulsory
 constructor catalogue. A larger parameter or unimplemented known construction
 is not by itself a novelty opportunity or a framework gap.
 
+This is the search part of the [theory research package](ARCHITECTURE.md#theory-package-boundary),
+not its only caller or product. Direct verification/comparison need not create
+a search run, and a method investigation need not manufacture a complete category
+to preserve useful results. The [reconstruction plan](design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+uses those boundaries for finite cutovers; it does not require a new candidate
+format or a second set of tools.
+
 ## Search contract
 
 Every proposal is an immutable method-labelled record containing:

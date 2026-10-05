@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from autotqft.search import execution as EXECUTION
+from autotqft.evidence import finite_symmetry_test as ARCHIVE
 from autotqft.identity import spine as FUSION
 
 import contextlib
@@ -14,7 +16,9 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -25,6 +29,183 @@ from autotqft.search import braided_ty, candidate, pointed_quadratic
 from autotqft.search.pointed_quadratic import BICHARACTER as pointed_bicharacter
 from autotqft.search.representation import DIHEDRAL
 from autotqft.verification import closed_object, scalar_spec
+
+
+class IndependentProofContextTest(unittest.TestCase):
+    """Complete proof and optional construction cross the actual task boundary."""
+
+    def setUp(self):
+        from autotqft.evidence import construction
+
+        temporary = tempfile.TemporaryDirectory(prefix="autotqft-proof-context-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.archive = self.root / 'proof'
+        self.spec = pointed_bicharacter.construct(pointed_bicharacter.all_parameters()[0])['body']['spec']
+        raw = exact_json.canonical_bytes(self.spec)
+        self.execution = closed_object.execute_closed_presentation(
+            reference.build('complete-input', 'spec@v3', raw), raw,
+            'braided_fusion_category', scalar_only=True)
+        self.assertEqual(self.execution.receipt['body']['outcome'], 'PROVED')
+        closed_object.persist_closed_execution(self.execution, self.archive)
+        self.information = {'abelian_group': {'cyclic_orders': [2, 2], 'label_coordinates': {
+            '0': [0, 0], 'e1': [1, 0], 'e2': [0, 1], 'e12': [1, 1]}},
+            'research_note': 'Construction coordinates do not assert physical symmetry.'}
+        self.context = construction.retain(self.archive, self.execution, self.information)
+
+    def test_original_context_reaches_task_worker_and_candidate(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization.study_handoff import reopen_proposal
+
+        original = {p.name: p.read_bytes() for p in self.archive.iterdir()}
+        # A separate research note is not part of the complete proof closure.
+        (self.archive / 'research-note.txt').write_text('Unrelated unfinished research.')
+        brief = self.root / 'brief.md'
+        brief.write_text('Read complete category input; author a finite definition control.')
+        task = self.root / 'task'
+        run = self.root / 'run'
+        with patch.object(subprocess, 'Popen', side_effect=AssertionError('recomputed original category')):
+            view, _ = category_input.read_category_input(self.archive)
+            self.assertEqual(view['complete_presentation'], self.spec)
+            self.assertEqual(view['identity_status'], 'not_computed')
+            self.assertEqual(view['construction_context']['recorded_construction']['references']['construction'], self.context)
+            raw, = category_input.read_category_artifacts(self.archive, [self.context])
+            self.assertEqual(json.loads(raw)['information'], self.information)
+            lattice_task.prepare_lattice_task(task, category_root=self.archive, brief=brief)
+            _, inputs, _ = lattice_task.read_task(task)
+            self.assertEqual(inputs['retained-construction.json'], original['CONSTRUCTION.json'])
+            worker = Worker(run, 'lattice-proposal', task)
+            self.addCleanup(worker.close)
+            observed = worker.dispatch('lattice-proposal.read', {'resource': 'inputs/retained-construction.json'})
+            self.assertEqual(json.loads(observed['text'])['information'], self.information)
+            repo = Path(__file__).resolve().parents[3]
+            worker.dispatch('lattice-proposal.write', {'name': 'model.json', 'text':
+                (repo / 'harness/contracts/examples/lattice-v2/binary-cell.json').read_text()})
+            worker.dispatch('lattice-proposal.write', {'name': 'source.md', 'text': 'Density model transport control.'})
+            worker.dispatch('lattice-proposal.propose', {'model': 'model.json', 'source': 'source.md',
+                'assembly_notes': ['No category realization or source-fidelity claim.']})
+            worker.checkpoint()
+            selected = reopen_proposal(run, 'r0001', self.archive)
+            self.assertEqual(selected['record']['status'], 'definition_valid_proposal')
+            rendered = copy.deepcopy(view)
+            rendered['read_boundary'] = {
+                'reopen': 'autotqft.evidence.category.read', 'scope': 'Original complete proof.'}
+            rendered['presentation_conventions']['F'] += ' See the original machine indexing.'
+            rendered['presentation_conventions']['R'] += ' The recorded coordinates are unchanged.'
+            rendered['physical_interpretation']['scope'] += ' No physical qualification is added.'
+            with patch('autotqft.realization.study_handoff.export_category_input', return_value=rendered):
+                self.assertEqual(reopen_proposal(run, 'r0001', self.archive), selected)
+        self.assertEqual(original, {name: (self.archive / name).read_bytes() for name in original})
+
+    def test_optional_context_has_no_proof_authority_and_absence_is_supported(self):
+        from autotqft.evidence import construction
+
+        context_path = self.archive / construction.FILE
+        original = context_path.read_bytes()
+        changed = json.loads(original)
+        changed['subject']['sha256'] = '0' * 64
+        context_path.write_bytes(exact_json.canonical_bytes(changed))
+        self.assertEqual(closed_object.reopen_closed_execution(self.archive).receipt, self.execution.receipt)
+        with self.assertRaisesRegex(ValueError, 'does not bind'):
+            construction.read(self.archive, self.execution)
+        context_path.unlink()
+        view = category_input.export_category_input(self.archive)
+        self.assertEqual(view['complete_presentation'], self.spec)
+        self.assertEqual(view['read_boundary']['construction'], 'not_recorded_by_complete_verification')
+        subject = self.execution.receipt['body']['subject']
+        proof_file = self.archive / (subject['sha256'] + '.bin')
+        proof_file.write_bytes(b'corrupt')
+        with self.assertRaises(ValueError):
+            category_input.export_category_input(self.archive)
+
+    def test_unbound_result_does_not_change_proof_selection_or_consumers(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization import operator_program
+        from autotqft.search.programs import retained
+
+        before, artifacts = category_input.read_category_input(self.archive)
+        original = {p.name: p.read_bytes() for p in self.archive.iterdir()}
+        receipt_id = self.execution.receipt['receipt_id']
+        (self.archive / 'RESULT.json').write_bytes(b'{"note":"unbound old summary"}')
+        worker = SimpleNamespace(run_root=None)
+        with patch.dict(os.environ, {'AUTOTQFT_RETAINED_ROOTS': str(self.root)}), \
+                patch.object(finite_symmetry, 'inspect_retained_result', side_effect=AssertionError('read old archive')), \
+                patch.object(subprocess, 'Popen', side_effect=AssertionError('read executed backend')):
+            self.assertEqual(category_input.read_category_input(self.archive), (before, artifacts))
+            subject = self.execution.receipt['body']['subject']
+            self.assertEqual(category_input.read_category_artifacts(self.archive, [subject, subject]),
+                             [artifacts[subject['artifact_id']]] * 2)
+            listing = retained.list_retained({}, worker, None)
+            self.assertEqual([r['result_id'] for r in listing['retained']], [receipt_id])
+            self.assertEqual(listing['unavailable_inputs'], [])
+            selected, = retained.retained_roots(worker, result_ids={receipt_id},
+                include_execution=True, include_mathematical_inputs=True)
+            self.assertEqual(selected['execution'].receipt, self.execution.receipt)
+            self.assertEqual(selected['spec'], self.spec)
+            self.assertEqual(operator_program.scan([self.root])[0]['result_id'], receipt_id)
+            stack = Worker(self.root / 'stack', 'stacking')
+            children = stack.dispatch('stacking.list_subcategories', {'parent_id': receipt_id})
+            self.assertEqual(children['parent_id'], receipt_id)
+            self.assertTrue(children['subcategories'])
+        self.assertTrue(all((self.archive / name).read_bytes() == raw for name, raw in original.items()))
+
+    def test_damaged_receipt_and_bound_bytes_never_fall_back_to_old_summary(self):
+        from autotqft.search.programs import retained
+
+        subject = self.execution.receipt['body']['subject']
+        (self.archive / 'RESULT.json').write_bytes(b'{"note":"cannot replace original proof"}')
+        receipt = self.archive / 'RECEIPT.json'
+        raw = receipt.read_bytes()
+        worker = SimpleNamespace(run_root=None)
+        with patch.dict(os.environ, {'AUTOTQFT_RETAINED_ROOTS': str(self.root)}), \
+                patch.object(finite_symmetry, 'inspect_retained_result', side_effect=AssertionError('fallback to archive')):
+            for damage in ('invalid_json', 'directory', 'dangling_symlink', 'missing_bound_input'):
+                with self.subTest(damage=damage):
+                    receipt.unlink()
+                    if damage == 'directory':
+                        receipt.mkdir()
+                    elif damage == 'dangling_symlink':
+                        receipt.symlink_to('missing-receipt')
+                    else:
+                        receipt.write_bytes(b'{' if damage == 'invalid_json' else raw)
+                    if damage == 'missing_bound_input':
+                        (self.archive / (subject['sha256'] + '.bin')).unlink()
+                    with self.assertRaises((OSError, ValueError)):
+                        category_input.export_category_input(self.archive)
+                    with self.assertRaises((OSError, ValueError)):
+                        category_input.read_category_artifacts(self.archive, [subject])
+                    listing = retained.list_retained({}, worker, None)
+                    self.assertEqual(listing['retained'], [])
+                    self.assertEqual(len(listing['unavailable_inputs']), 1)
+                    if damage == 'directory':
+                        receipt.rmdir()
+                    else:
+                        receipt.unlink()
+                    receipt.write_bytes(raw)
+
+    def test_research_inventory_does_not_import_the_old_archive_reader(self):
+        (self.archive / 'RESULT.json').write_bytes(b'{"note":"unbound summary"}')
+        script = '''
+import importlib.abc, os, subprocess, sys
+from types import SimpleNamespace
+class NoArchive(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname == 'autotqft.evidence.finite_symmetry':
+            raise AssertionError('independent proof imported the old archive reader')
+sys.meta_path.insert(0, NoArchive())
+def forbidden(*args, **kwargs):
+    raise AssertionError('inventory launched a backend')
+subprocess.Popen = forbidden
+os.environ['AUTOTQFT_RETAINED_ROOTS'] = sys.argv[1]
+from autotqft.search.programs.retained import list_retained
+view = list_retained({}, SimpleNamespace(run_root=None), None)
+assert [row['result_id'] for row in view['retained']] == [sys.argv[2]], view
+assert view['unavailable_inputs'] == []
+'''
+        completed = subprocess.run([sys.executable, '-B', '-c', script, str(self.root),
+                                    self.execution.receipt['receipt_id']],
+                                   capture_output=True, text=True, timeout=20)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
 
 
 class FusionGroupMapTest(unittest.TestCase):
@@ -279,8 +460,11 @@ class RepresentationInputTest(unittest.TestCase):
             cls.cases[mode] = root, {p.name: p.read_bytes() for p in root.iterdir()}
         # Fresh format controls: no claim these newly written records are old
         # scientific runs. Original completed DB reads are qualified separately.
-        for filename in ("SPEC.json", "VERIFICATION_KERNEL.json", "IDENTITY_KERNEL.json"):
-            assert len({files[filename] for _,files in cls.cases.values()}) == 1
+        proofs = [closed_object.reopen_closed_execution(root) for root, _files in cls.cases.values()]
+        assert len({proof.artifact_bytes(proof.receipt["body"]["subject"]["artifact_id"])
+                    for proof in proofs}) == 1
+        assert len({(root.parent.parent / "identities/0001.json").read_bytes()
+                    for root, _files in cls.cases.values()}) == 1
 
     def test_recorded_data_reaches_actual_lattice_reader_without_reconstruction(self):
         from autotqft.dshworker import Worker
@@ -297,8 +481,8 @@ class RepresentationInputTest(unittest.TestCase):
             rows = {row["role"]: row for row in context["structures"]}
             row = rows["construction_group_and_modules"]
             construction = context["recorded_construction"]["references"]["construction"]
-            raw = finite_symmetry.read_retained_artifact(root, construction)
-            self.assertEqual(row["data"], json.loads(raw)["body"]["representation_data"])
+            raw, = category_input.read_category_artifacts(root, [construction])
+            self.assertEqual(row["data"], json.loads(raw)["information"]["representation_data"])
             self.assertEqual(row["sources"], [context["subject"], construction])
             self.assertEqual(row["data"]["group"]["order"], 6)
             self.assertEqual([m["label"] for m in row["data"]["simple_modules"]],
@@ -330,7 +514,7 @@ class RepresentationInputTest(unittest.TestCase):
             root, original = self.cases[mode]
             with patch.object(representations, "group_representation",
                               side_effect=AssertionError("source replay")):
-                self.assertEqual(finite_symmetry.reopen(root)["disposition"], "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
+                self.assertEqual(closed_object.reopen_closed_execution(root).receipt["body"]["outcome"], "PROVED")
                 context = category_input.export_category_input(root)["construction_context"]
                 self.assertNotIn("construction_group_and_modules", {row["role"] for row in context["structures"]})
                 self.assertIn("original construction bytes remain readable", context["scope"])
@@ -339,7 +523,7 @@ class RepresentationInputTest(unittest.TestCase):
                 task = self.parent / (mode + "-task")
                 lattice_task.prepare_lattice_task(task, category_root=root, brief=brief)
                 _, inputs, _ = lattice_task.read_task(task)
-                recorded = json.loads(inputs["retained-construction.json"])["body"]
+                recorded = json.loads(inputs["retained-construction.json"])["information"]
                 self.assertEqual(recorded.get("representation_data"), [] if mode == "malformed" else None)
             self.assertEqual({p.name: p.read_bytes() for p in root.iterdir()}, original)
 
@@ -370,7 +554,7 @@ class RepresentationInputTest(unittest.TestCase):
     def test_subcategory_proposal_keeps_category_when_optional_metadata_is_invalid(self):
         from autotqft.dshworker import Worker
         root, original = self.cases["malformed"]
-        spec = json.loads(original["SPEC.json"])
+        spec = category_input.export_category_input(root)["complete_presentation"]
         with patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": str(root.parent)}):
             worker = Worker(self.parent / "subcategory-reader", "stacking")
             parent, = worker.dispatch("stacking.list_retained", {})["retained"]
@@ -446,7 +630,7 @@ class CategoryInputTest(unittest.TestCase):
             proof_root = cls.parent / (name + "-complete-proof") if name == "z2_z4" else None
             with patch.object(finite_symmetry.CLOSED, "execute_closed_presentation",
                               wraps=finite_symmetry.CLOSED.execute_closed_presentation) as verifier:
-                completed = finite_symmetry.run_real(
+                completed = ARCHIVE.write_archive(
                     candidate_file, source_root=source, output_directory=root,
                     verification_output_directory=proof_root)
                 assert verifier.call_count == 1
@@ -457,12 +641,44 @@ class CategoryInputTest(unittest.TestCase):
                 "files": {p.name: p.read_bytes() for p in root.iterdir()},
             }
 
+    def test_original_compact_archive_is_selected_only_without_a_receipt(self):
+        from autotqft.evidence import category as CATEGORY
+        from autotqft.search.programs import retained
+
+        case = self.cases['strict']
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive = root / 'original'
+            shutil.copytree(case['root'], archive)
+            before, _ = category_input.read_category_input(archive)
+            worker = SimpleNamespace(run_root=None)
+            with patch.dict(os.environ, {'AUTOTQFT_RETAINED_ROOTS': str(root)}), \
+                    patch.object(subprocess, 'Popen', side_effect=AssertionError('archive re-executed')):
+                selected, = retained.retained_roots(worker, result_ids={case['result_id']},
+                    include_execution=True, include_mathematical_inputs=True)
+                self.assertEqual(selected['spec'], case['spec'])
+                self.assertFalse(selected['complete_proof_only'])
+                self.assertNotIn('execution', selected)
+                reference = before['construction_context']['subject']
+                self.assertEqual(category_input.read_category_artifacts(archive, [reference]),
+                                 [case['files']['SPEC.json']])
+                (archive / 'RECEIPT.json').symlink_to('missing-receipt')
+                self.assertEqual(CATEGORY.marker(archive), 'RECEIPT.json')
+                with patch.object(finite_symmetry, 'inspect_retained_result', side_effect=AssertionError('downgrade')):
+                    with self.assertRaises((OSError, ValueError)):
+                        category_input.export_category_input(archive)
+                    listing = retained.list_retained({}, worker, None)
+                    self.assertEqual(listing['retained'], [])
+                    self.assertEqual(len(listing['unavailable_inputs']), 1)
+            self.assertEqual(case['files'], {p.name: p.read_bytes() for p in archive.iterdir()
+                                          if p.name != 'RECEIPT.json'})
+
     def test_complete_data_across_constructor_routes(self):
         routes = set()
         for case in self.cases.values():
             with self.subTest(root=case["root"].name), patch.object(
                     finite_symmetry, "_read_regular", wraps=finite_symmetry._read_regular) as reads, patch.object(
-                    category_input, "read_retained_artifacts",
+                    finite_symmetry, "read_retained_artifacts",
                     side_effect=AssertionError("export reread its checked construction closure")):
                 exported = category_input.export_category_input(case["root"])
                 paths = [Path(call.args[0]) for call in reads.call_args_list]
@@ -809,7 +1025,7 @@ class CategoryInputTest(unittest.TestCase):
             # Only the optional group hint is adversarial here. The unchanged
             # category still has its actual complete positive retained proof.
             with self.subTest(mutation=mutation), patch.object(
-                    category_input, "inspect_retained_result", return_value=supplied):
+                    finite_symmetry, "inspect_retained_result", return_value=supplied):
                 changed = category_input.export_category_input(case["root"])
                 self.assertEqual(changed["construction_context"]["structures"], context["structures"][1:])
                 self.assertEqual(changed["complete_presentation"], exported["complete_presentation"])
@@ -828,42 +1044,6 @@ class CategoryInputTest(unittest.TestCase):
         self.assertEqual({p.name: p.read_bytes() for p in case["root"].iterdir()}, case["files"])
         self.assertTrue(all(self.cases[name]["proof_root"] is None for name in ("strict", "quadratic", "ty")))
 
-    def test_invalid_verification_destinations_refuse_before_computation(self):
-        category = self.parent / "must-not-start-category"
-        existing = self.cases["z2_z4"]["proof_root"]
-        for proof in (category, existing, self.parent / "missing-parent" / "proof"):
-            with self.subTest(proof=proof.name), patch.object(subprocess, "Popen",
-                    side_effect=AssertionError("invalid output started a process")), \
-                    self.assertRaises(finite_symmetry.FiniteSymmetryVerifiedCategoryRejected):
-                finite_symmetry.run_real("not-read.json", source_root=self.parent,
-                                         output_directory=category, verification_output_directory=proof)
-            self.assertFalse(category.exists())
-
-    def test_complete_proof_survives_a_later_identity_failure(self):
-        case = self.cases["z2_z4"]
-        execution = closed_object.reopen_closed_execution(case["proof_root"])
-        # Reuse only this already real, complete proof to isolate the failure
-        # boundary. No synthetic or mocked mathematical verdict is supplied.
-        category, saved = self.parent / "failed-identity-category", self.parent / "saved-complete-proof"
-        with patch.object(subprocess, "Popen", side_effect=AssertionError("persistence control ran a process")), \
-                patch.object(finite_symmetry.CLOSED, "execute_closed_presentation", return_value=execution), \
-                patch.object(finite_symmetry.IDENTITY, "compute_complete_scalar_braided_identity_kernel",
-                             side_effect=RuntimeError("identity failure control")), \
-                self.assertRaises(finite_symmetry.FiniteSymmetryVerifiedCategoryRejected):
-            finite_symmetry.run_real(
-                "z2_z4-candidate.json", source_root=self.parent / "source",
-                output_directory=category, verification_output_directory=saved)
-        self.assertFalse(category.exists())
-        self.assertEqual(closed_object.reopen_closed_execution(saved).receipt, execution.receipt)
-        self.assertEqual({p.name: p.read_bytes() for p in case["root"].iterdir()}, case["files"])
-
-    def test_cli_routes_the_optional_complete_proof_output(self):
-        with patch.object(finite_symmetry, "run_real", return_value={}) as run, \
-                contextlib.redirect_stdout(io.StringIO()):
-            finite_symmetry.main(["--run-real", "--source-root", "source", "--source-candidate", "candidate.json",
-                                  "--output", "category", "--verification-output", "proof"])
-        self.assertEqual(run.call_args.kwargs["verification_output_directory"], "proof")
-
     def test_worker_validates_once_and_keeps_whole_proof_if_identity_fails(self):
         from autotqft.dshworker import Worker
         identity = finite_symmetry.IDENTITY
@@ -875,7 +1055,7 @@ class CategoryInputTest(unittest.TestCase):
                 failure = (patch.object(identity, "_run_kernel", side_effect=
                            identity.CompleteScalarIdentityUnavailable("identity failure control"))
                            if fail_identity else contextlib.nullcontext())
-                with failure, patch.object(finite_symmetry, "_resolve", wraps=finite_symmetry._resolve) as construct, \
+                with failure, patch.object(EXECUTION, "resolve_parameter", wraps=EXECUTION.resolve_parameter) as construct, \
                         patch.object(finite_symmetry.CLOSED, "execute_closed_presentation",
                                      wraps=finite_symmetry.CLOSED.execute_closed_presentation) as verify:
                     result = worker.dispatch("finite-symmetry.validate", {
@@ -889,9 +1069,9 @@ class CategoryInputTest(unittest.TestCase):
                 self.assertEqual(worker.ledger["validations"][0]["complete_verification_root"],
                                  result["complete_verification_root"])
                 if fail_identity:
-                    self.assertEqual((result["outcome"], result["stage_reached"]), ("unresolved", "identity"))
+                    self.assertEqual((result["outcome"], result["stage_reached"]), ("verifier_positive", "identity"))
                     self.assertEqual(result["identity"], {"status": "not_computed"})
-                    self.assertEqual(result["retained_root"], "validations/0001")
+                    self.assertEqual(result["retained_root"], "verification/0001")
                     self.assertIn("CompleteScalarIdentityUnavailable", worker.ledger["validations"][0]["reason"])
                 else:
                     self.assertEqual(result["outcome"], "verifier_positive_identity_terminal")
@@ -913,7 +1093,7 @@ class CategoryInputTest(unittest.TestCase):
         original = closed_object.reopen_closed_execution(proof).receipt
         (root / "verification").mkdir()
         (root / "verification" / "0001").symlink_to(proof, target_is_directory=True)
-        with patch.object(finite_symmetry, "_resolve", side_effect=AssertionError("adopted old proof")):
+        with patch.object(closed_object, "reopen_closed_execution", side_effect=AssertionError("adopted old proof")):
             result = worker.dispatch("finite-symmetry.validate", {
                 "candidate_record_id": record["candidate_record_id"]})
         self.assertEqual(result["outcome"], "unresolved")
@@ -936,7 +1116,7 @@ class CategoryInputTest(unittest.TestCase):
         for path in root.glob("*.bin"):
             path.unlink()
         original = {path.name: path.read_bytes() for path in root.iterdir()}
-        with patch.object(finite_symmetry, "_resolve", side_effect=AssertionError("constructor replay")), \
+        with patch.object(ARCHIVE, "complete", side_effect=AssertionError("constructor replay")), \
                 patch.object(subprocess, "Popen", side_effect=AssertionError("native process")):
             for read in (finite_symmetry.reopen, finite_symmetry.inspect_retained_result,
                          category_input.export_category_input,
@@ -1092,7 +1272,7 @@ class CategoryInputTest(unittest.TestCase):
             (("complete_presentation", "N", 0, 3), True),
             (("complete_presentation", "N", 0, 3), 1.0),
             (("presentation_summary", "rank"), 3),
-            (("presentation_conventions", "R"), "different braiding convention"),
+            (("complete_presentation", "indexing"), "different braiding convention"),
             (("physical_interpretation", "status"), "interpreted"),
             (("construction_context", "subject", "sha256"), "0" * 64),
             (("construction_context", "recorded_construction", "references"), {}),
@@ -1122,7 +1302,7 @@ class CategoryInputTest(unittest.TestCase):
     def test_reopen_needs_no_process_and_preserves_the_retained_root(self):
         for case in self.cases.values():
             with patch.object(subprocess, "Popen", side_effect=AssertionError("backend on export")), \
-                    patch.object(finite_symmetry, "_resolve", side_effect=AssertionError("constructor on export")):
+                    patch.object(ARCHIVE, "complete", side_effect=AssertionError("constructor on export")):
                 exported = category_input.export_category_input(case["root"])
                 for ref in exported["construction_context"]["recorded_construction"]["references"].values():
                     finite_symmetry.read_retained_artifact(case["root"], ref)
@@ -1202,7 +1382,8 @@ class CategoryInputTest(unittest.TestCase):
 class ExplicitUnitProofTest(unittest.TestCase):
     def test_original_primary_proofs_reach_inventory_and_lattice_task(self):
         from autotqft.dshworker import Worker
-        from autotqft.search import deligne, subcategory
+        from autotqft.completion import deligne
+        from autotqft.completion import subcategory
 
         with tempfile.TemporaryDirectory(prefix="autotqft-unit-proof-test-") as directory:
             root = Path(directory)

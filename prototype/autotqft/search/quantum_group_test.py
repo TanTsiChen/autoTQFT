@@ -10,6 +10,8 @@ import tempfile
 from collections import Counter
 from unittest.mock import Mock, patch
 
+from autotqft.search import execution as EXECUTION
+from autotqft.evidence import finite_symmetry_test as ARCHIVE
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
 from autotqft.evidence import finite_symmetry as EVIDENCE
@@ -264,7 +266,7 @@ def main():
         root = Path(temporary)
         candidate_file = _write_source(root, parameter)
         output = root / "retained"
-        result = EVIDENCE.run_real(
+        result = ARCHIVE.write_archive(
             candidate_file, source_root=root, output_directory=output,
             environment=os.environ.copy())
         assert EVIDENCE.reopen(output) == result

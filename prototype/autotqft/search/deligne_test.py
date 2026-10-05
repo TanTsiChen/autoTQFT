@@ -13,8 +13,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
-from autotqft.search import deligne as STACKED
+from autotqft.completion import deligne as STACKED
 from autotqft.search import subcategory as SUBCATEGORY
+from autotqft.completion import subcategory as SUBCATEGORY_MATH
 from autotqft.search.candidate import ParameterRejected
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.verification import scalar as SCALAR
@@ -57,7 +58,7 @@ class StackedScalarTest(unittest.TestCase):
                 CONTRACT.validate_complete_spec_v3(explicit, braided=True)
                 self.assertEqual(FUSION.braiding_transparency(explicit), FUSION.braiding_transparency(implicit))
                 self.assertEqual(STACKED.product_spec(explicit, explicit), STACKED.product_spec(implicit, implicit))
-                child = SUBCATEGORY.restrict_spec(explicit, ["1", "x"])
+                child = SUBCATEGORY_MATH.restrict_spec(explicit, ["1", "x"])
                 self.assertEqual(child["F"], explicit["F"])
                 self.assertEqual(child["R"], explicit["R"])
                 for table in ("F", "R"):
@@ -113,7 +114,7 @@ class StackedScalarTest(unittest.TestCase):
                   "N": [[str(a), str(b), str(a ^ b), 1] for a in range(64) for b in range(64)]}
         with patch.object(FUSION, "fusion_subrings", side_effect=AssertionError("eager census")), \
                 patch.object(FUSION, "generated_subring", wraps=FUSION.generated_subring) as closure:
-            page = SUBCATEGORY.subcategory_structure(parent, braided=False, limit=2)
+            page = SUBCATEGORY_MATH.subcategory_structure(parent, braided=False, limit=2)
         self.assertEqual(page["subcategories"], [
             {"simple_labels": ["0"], "rank": 1}, {"simple_labels": ["0", "63"], "rank": 2}])
         self.assertEqual(closure.call_count, 3)  # empty closure, second set, one lookahead
@@ -123,23 +124,23 @@ class StackedScalarTest(unittest.TestCase):
         self.assertEqual(page["enumeration_order"], "lectic_parent_basis")
         self.assertNotIn("braiding_transparency", page)
         small = _v4(0)
-        whole = SUBCATEGORY.subcategory_structure(small)
+        whole = SUBCATEGORY_MATH.subcategory_structure(small)
         rows, start = [], 1
         while start is not None:
-            part = SUBCATEGORY.subcategory_structure(small, start_ordinal=start, limit=2)
+            part = SUBCATEGORY_MATH.subcategory_structure(small, start_ordinal=start, limit=2)
             rows.extend(part["subcategories"])
             start = part["next_ordinal"]
             self.assertEqual(part["total_subcategory_count"], None if start else len(whole["subcategories"]))
         self.assertEqual(rows, whole["subcategories"])
         self.assertTrue(whole["complete_list"])
-        exhausted = SUBCATEGORY.subcategory_structure(small, start_ordinal=100, limit=2)
+        exhausted = SUBCATEGORY_MATH.subcategory_structure(small, start_ordinal=100, limit=2)
         self.assertEqual(exhausted["subcategories"], [])
         self.assertEqual(exhausted["total_subcategory_count"], len(rows))
         self.assertIsNone(exhausted["next_ordinal"])
         self.assertFalse(exhausted["complete_list"])
         for params in ({"start_ordinal": 0}, {"start_ordinal": True}, {"limit": 0}, {"limit": True}):
             with self.assertRaises(ValueError):
-                SUBCATEGORY.subcategory_structure(small, **params)
+                SUBCATEGORY_MATH.subcategory_structure(small, **params)
 
     def test_grading_distinguishes_invertibles_and_keeps_whole_adjoint_children(self):
         from autotqft.completion import representations as REP
@@ -153,11 +154,11 @@ class StackedScalarTest(unittest.TestCase):
             self.assertEqual(len(view["universal_grading"]["components"]), group_order)
             self.assertEqual(len(FUSION.invertible_fusion_group(parent)["simple_labels"]), invertibles)
             self.assertEqual(FUSION.fusion_grading(dict(parent, N=list(reversed(parent["N"])), F={}, R={})), view)
-            child = SUBCATEGORY.restrict_spec(parent, selected)
+            child = SUBCATEGORY_MATH.restrict_spec(parent, selected)
             SPEC.validate_complete(child)
             for component in view["universal_grading"]["components"][1:]:
                 with self.assertRaisesRegex(ValueError, "contain the parent unit"):
-                    SUBCATEGORY.restrict_spec(parent, component["basis_labels"])
+                    SUBCATEGORY_MATH.restrict_spec(parent, component["basis_labels"])
             reordered = dict(parent, labels=list(reversed(parent["labels"])))
             changed = FUSION.fusion_grading(reordered)
             self.assertEqual(changed["adjoint_simple_labels"], list(reversed(selected)))
@@ -207,7 +208,7 @@ class StackedScalarTest(unittest.TestCase):
                 self.assertNotIn("F", view)
                 self.assertNotIn("R", view)
                 if "F" in spec:
-                    child = SUBCATEGORY.restrict_spec(spec, expected)
+                    child = SUBCATEGORY_MATH.restrict_spec(spec, expected)
                     SPEC.validate_complete(child)
             self.assertEqual(spec, original)
         self.assertEqual([len(FUSION.invertible_fusion_group(s)["simple_labels"])
@@ -291,7 +292,7 @@ class StackedScalarTest(unittest.TestCase):
         before = copy.deepcopy(parent)
         for images in itertools.permutations(["unit-image", "a", "b", "c"]):
             mapping = dict(zip(parent["labels"], images, strict=True))
-            child = SUBCATEGORY.restrict_spec(parent, parent["labels"], label_map=mapping)
+            child = SUBCATEGORY_MATH.restrict_spec(parent, parent["labels"], label_map=mapping)
             self.assertEqual(child["unit"], mapping[parent["unit"]])
             self.assertEqual(child["labels"], list(images))
             self.assertEqual(child["N"], [[mapping[a], mapping[b], mapping[c], n] for a, b, c, n in parent["N"]])
@@ -303,7 +304,7 @@ class StackedScalarTest(unittest.TestCase):
         for mapping in ({}, {a: "same" for a in parent["labels"]},
                         {a: (None if a == parent["unit"] else a) for a in parent["labels"]}):
             with self.assertRaises(ValueError):
-                SUBCATEGORY.restrict_spec(parent, parent["labels"], label_map=mapping)
+                SUBCATEGORY_MATH.restrict_spec(parent, parent["labels"], label_map=mapping)
 
     def test_complete_subcategory_selection_uses_one_ambient_monodromy(self):
         from autotqft.completion import representations as REP
@@ -312,13 +313,13 @@ class StackedScalarTest(unittest.TestCase):
                     STACKED.product_spec(_z2(semion=True), _z2(semion=True)), REP.quantum_double()]
         for parent in parents:
             with patch.object(PRODUCTS, "multiply", wraps=PRODUCTS.multiply) as products:
-                view = SUBCATEGORY.subcategory_structure(parent)
+                view = SUBCATEGORY_MATH.subcategory_structure(parent)
             self.assertEqual(products.call_count, 1)
             expected = []
             for mask in range(1 << len(parent["labels"])):
                 labels = [a for i, a in enumerate(parent["labels"]) if mask & (1 << i)]
                 try:
-                    child = SUBCATEGORY.restrict_spec(parent, labels)
+                    child = SUBCATEGORY_MATH.restrict_spec(parent, labels)
                 except ValueError:
                     continue
                 expected.append((labels, FUSION.braiding_transparency(child)["transparent_simple_objects"]))
@@ -328,10 +329,10 @@ class StackedScalarTest(unittest.TestCase):
                 self.assertEqual(row["simple_labels"], labels)
                 self.assertEqual(row["transparent_simple_labels"], center)
                 self.assertEqual(row["nondegenerate"], center == [parent["unit"]])
-                SUBCATEGORY.restrict_spec(parent, row["centralizer_simple_labels"])
+                SUBCATEGORY_MATH.restrict_spec(parent, row["centralizer_simple_labels"])
             changed = copy.deepcopy(parent)
             changed["labels"] = list(reversed(parent["labels"]))
-            reordered = SUBCATEGORY.subcategory_structure(changed)
+            reordered = SUBCATEGORY_MATH.subcategory_structure(changed)
             def unordered(rows):
                 return {frozenset(r["simple_labels"]): (frozenset(r["centralizer_simple_labels"]),
                         frozenset(r["transparent_simple_labels"]), r["nondegenerate"]) for r in rows}
@@ -350,7 +351,7 @@ class StackedScalarTest(unittest.TestCase):
         for row in view["subcategories"]:
             self.assertEqual(dimension(row["simple_labels"]) * dimension(row["centralizer_simple_labels"]), 36)
         for labels in self_centralizing:
-            child = SUBCATEGORY.restrict_spec(parent, labels)
+            child = SUBCATEGORY_MATH.restrict_spec(parent, labels)
             self.assertEqual(tuple(len(child[key]) for key in ("N", "F", "R")), (11, 24, 6))
             self.assertEqual(SCALAR.check_braided(SCALAR.selected_presentation(CI.canonical_bytes(child)))["outcome"], "PROVED")
 
@@ -363,7 +364,7 @@ class StackedScalarTest(unittest.TestCase):
         factor = ["1*1", "x*1"]
         selected = set.intersection(*(set(view["centralizing_simple_objects"][a]) for a in factor))
         self.assertEqual(selected, {"1*1", "1*x"})
-        child = SUBCATEGORY.restrict_spec(parent, list(reversed(sorted(selected))))
+        child = SUBCATEGORY_MATH.restrict_spec(parent, list(reversed(sorted(selected))))
         self.assertEqual(child["labels"], ["1*1", "1*x"])
         self.assertEqual((len(child["N"]), len(child["F"]), len(child["R"])), (4, 1, 1))
         self.assertEqual(next(iter(child["F"].values())), {"rat": [-1, 1]})
@@ -376,11 +377,11 @@ class StackedScalarTest(unittest.TestCase):
             for mask in range(1 << len(spec["labels"])):
                 subset = [a for i, a in enumerate(spec["labels"]) if mask & (1 << i)]
                 try:
-                    SUBCATEGORY.restrict_spec(spec, subset)
+                    SUBCATEGORY_MATH.restrict_spec(spec, subset)
                 except ValueError:
                     continue
                 centralizer = set.intersection(*(set(relation[a]) for a in subset))
-                SUBCATEGORY.restrict_spec(spec, sorted(centralizer))
+                SUBCATEGORY_MATH.restrict_spec(spec, sorted(centralizer))
         self.assertEqual(len(products.call_args.args[0]), view["evaluated_nonunit_channel_products"])
 
     def test_transparency_refuses_missing_coordinates_and_keeps_failures_nonterminal(self):
@@ -428,11 +429,11 @@ class StackedScalarTest(unittest.TestCase):
                 self.assertEqual(selected_spec, expected)
                 # The public parent-restriction constructor retains the very
                 # same complete child, including unit-output coordinates.
-                restricted = SUBCATEGORY.restrict_spec(whole, list(reversed(expected["labels"])))
+                restricted = SUBCATEGORY_MATH.restrict_spec(whole, list(reversed(expected["labels"])))
                 self.assertEqual({k: v for k, v in restricted.items() if k not in {"ring", "cat"}},
                                  {k: v for k, v in expected.items() if k not in {"ring", "cat"}})
-                parameter = SUBCATEGORY.SCALAR.build_parameter("retained-control", whole, expected["labels"])
-                construction = SUBCATEGORY.SCALAR.construct(parameter)
+                parameter = SUBCATEGORY.BRAIDED.build_parameter("retained-control", whole, expected["labels"])
+                construction = SUBCATEGORY.BRAIDED.construct(parameter)
                 self.assertEqual(construction["body"]["spec"], restricted)
                 accepted += 1
             self.assertEqual(accepted, 5)
@@ -461,21 +462,21 @@ class StackedScalarTest(unittest.TestCase):
         for selected in ([], [labels[1]], [parent["unit"], "missing"],
                          [parent["unit"]] * 2, labels[:3], [True]):
             with self.assertRaises(ValueError):
-                SUBCATEGORY.SCALAR.build_parameter("retained-control", parent, selected)
+                SUBCATEGORY.BRAIDED.build_parameter("retained-control", parent, selected)
         for table in ("F", "R"):
             incomplete = copy.deepcopy(parent)
             incomplete[table].pop(next(iter(incomplete[table])))
             # Even selecting only the unit does not accept a partial parent.
             with self.assertRaises(ValueError):
-                SUBCATEGORY.restrict_spec(incomplete, [parent["unit"]])
-        parameter = SUBCATEGORY.SCALAR.build_parameter("retained-control", parent, labels)
+                SUBCATEGORY_MATH.restrict_spec(incomplete, [parent["unit"]])
+        parameter = SUBCATEGORY.BRAIDED.build_parameter("retained-control", parent, labels)
         for key, value in (("scientific_verdict", "PROVED"), ("unexpected", False)):
             changed = copy.deepcopy(parameter)
             changed["body"][key] = value
-            self.assertEqual(SUBCATEGORY.SCALAR.construct(changed), SUBCATEGORY.SCALAR.construct(parameter))
+            self.assertEqual(SUBCATEGORY.BRAIDED.construct(changed), SUBCATEGORY.BRAIDED.construct(parameter))
         changed = copy.deepcopy(parameter)
         changed["body"]["simple_labels"] = [parent["unit"]]
-        self.assertEqual(SUBCATEGORY.SCALAR.construct(changed)["body"]["spec"]["labels"], [parent["unit"]])
+        self.assertEqual(SUBCATEGORY.BRAIDED.construct(changed)["body"]["spec"]["labels"], [parent["unit"]])
         self.assertEqual(parent, original)
         # Duality is checked even for a tensor-closed finite monoid.
         monoid = _z2()
@@ -483,22 +484,22 @@ class StackedScalarTest(unittest.TestCase):
         monoid["F"] = {"x|x|x|x|x|x": {"rat": [1, 1]}}
         monoid["R"] = {"x|x|x": {"rat": [1, 1]}}
         with self.assertRaisesRegex(ValueError, "dual"):
-            SUBCATEGORY.restrict_spec(monoid, monoid["labels"])
+            SUBCATEGORY_MATH.restrict_spec(monoid, monoid["labels"])
 
     def test_subcategory_retains_only_supplied_original_gauge_representation_data(self):
         from autotqft.completion import representations as REP
         parent, data = REP.quantum_double(with_construction_data=True)
         original = CI.canonical_bytes(data)
         for labels in FUSION.full_fusion_subcategories(parent):
-            parameter = SUBCATEGORY.SCALAR.build_parameter("parent", parent, labels, representation_data=data)
+            parameter = SUBCATEGORY.BRAIDED.build_parameter("parent", parent, labels, representation_data=data)
             parameter["body"]["simple_labels"].reverse()  # direct selection, not builder-normalized
             original_parameter = CI.canonical_bytes(parameter)
             with patch.object(SPEC, "validate_complete", wraps=SPEC.validate_complete) as checks:
-                body = SUBCATEGORY.SCALAR.construct(parameter)["body"]
+                body = SUBCATEGORY.BRAIDED.construct(parameter)["body"]
             self.assertEqual(checks.call_count, 2)  # whole parent, then whole child
             self.assertEqual(checks.call_args_list[0].args[0], parent)
             self.assertEqual(checks.call_args_list[1].args[0], body["spec"])
-            self.assertEqual(body["spec"], SUBCATEGORY.restrict_spec(parent, labels))
+            self.assertEqual(body["spec"], SUBCATEGORY_MATH.restrict_spec(parent, labels))
             child = body["representation_data"]
             self.assertEqual(child["group"], data["group"])
             self.assertEqual(child["simple_modules"], [row for row in data["simple_modules"] if row["label"] in labels])
@@ -525,18 +526,18 @@ class StackedScalarTest(unittest.TestCase):
             else:
                 broken["fusion_basis"]["channels"][-1]["injection"] = []
             with self.subTest(mutation=mutation):
-                parameter = SUBCATEGORY.SCALAR.build_parameter("parent", parent, selected, representation_data=broken)
+                parameter = SUBCATEGORY.BRAIDED.build_parameter("parent", parent, selected, representation_data=broken)
                 self.assertEqual(parameter["body"]["parent"]["representation_data"], broken)
-                body = SUBCATEGORY.SCALAR.construct(parameter)["body"]
-                self.assertEqual(body["spec"], SUBCATEGORY.restrict_spec(parent, selected))
+                body = SUBCATEGORY.BRAIDED.construct(parameter)["body"]
+                self.assertEqual(body["spec"], SUBCATEGORY_MATH.restrict_spec(parent, selected))
                 self.assertNotIn("representation_data", body)
                 self.assertIn("representation_data_unavailable", body)
-        old = SUBCATEGORY.SCALAR.build_parameter("parent", parent, selected)
-        self.assertNotIn("representation_data", SUBCATEGORY.SCALAR.construct(old)["body"])
+        old = SUBCATEGORY.BRAIDED.build_parameter("parent", parent, selected)
+        self.assertNotIn("representation_data", SUBCATEGORY.BRAIDED.construct(old)["body"])
         module_only = copy.deepcopy(data)
         module_only.pop("fusion_basis")
-        parameter = SUBCATEGORY.SCALAR.build_parameter("parent", parent, selected, representation_data=module_only)
-        self.assertNotIn("fusion_basis", SUBCATEGORY.SCALAR.construct(parameter)["body"]["representation_data"])
+        parameter = SUBCATEGORY.BRAIDED.build_parameter("parent", parent, selected, representation_data=module_only)
+        self.assertNotIn("fusion_basis", SUBCATEGORY.BRAIDED.construct(parameter)["body"]["representation_data"])
         self.assertEqual(CI.canonical_bytes(data), original)
 
     def test_restriction_validates_pairs_full_factors_and_duals(self):
@@ -770,7 +771,7 @@ class MatrixDeligneTest(unittest.TestCase):
                 left, right = (unit, matrix) if left_unit else (matrix, unit)
                 actual = STACKED.product_spec(left, right, braided=braided)
                 mapping = {a: "u*" + a if left_unit else a + "*u" for a in matrix["labels"]}
-                expected = SUBCATEGORY.restrict_spec(matrix if braided else dict(matrix, R={}),
+                expected = SUBCATEGORY_MATH.restrict_spec(matrix if braided else dict(matrix, R={}),
                     matrix["labels"], label_map=mapping, braided=braided)
                 for name in ("labels", "unit", "N", "F", "R", "indexing", "multiplicity_free"):
                     self.assertEqual(actual[name], expected[name])
@@ -880,12 +881,13 @@ class MatrixBraidingStructureTest(unittest.TestCase):
             # F does not enter this conditional query; its complete proof is
             # required separately by the public category consumer.
             self.assertEqual(FUSION.braiding_transparency(dict(spec, F=None)), actual)
-            selected = SUBCATEGORY.subcategory_structure(spec)
+            selected = SUBCATEGORY_MATH.subcategory_structure(spec)
             self.assertEqual(selected["ambient_transparent_simple_labels"], actual["transparent_simple_objects"])
             self.assertEqual([row["simple_labels"] for row in selected["subcategories"]],
                              FUSION.full_fusion_subcategories(spec))
-            with self.assertRaisesRegex(ValueError, "scalar subcategory contract"):
-                SUBCATEGORY.SCALAR.build_parameter("parent", spec, spec["labels"])
+            parameter = SUBCATEGORY.BRAIDED.build_parameter("parent", spec, spec["labels"])
+            self.assertEqual(SUBCATEGORY.BRAIDED.construct(parameter)["body"]["spec"],
+                             SUBCATEGORY_MATH.restrict_spec(spec, spec["labels"]))
 
     def test_matrix_restriction_preserves_each_index_and_explicit_profile(self):
         from autotqft.completion import representations as REP
@@ -917,8 +919,8 @@ class MatrixBraidingStructureTest(unittest.TestCase):
                 self.assertEqual(CI.canonical_bytes(parameter), original_parameter)
                 CONTRACT.validate_complete_spec_v3(child, braided=constructor.braided)
                 with patch.object(constructor, "construct", side_effect=AssertionError("provenance read constructed data")):
-                    SUBCATEGORY.check_restriction(source, parameter["body"]["simple_labels"], child)
-                    SUBCATEGORY.check_restriction(source, parameter["body"]["simple_labels"],
+                    SUBCATEGORY_MATH.check_restriction(source, parameter["body"]["simple_labels"], child)
+                    SUBCATEGORY_MATH.check_restriction(source, parameter["body"]["simple_labels"],
                                                  dict(child, ring="renamed", cat="renamed"))
                     for field in ("unit", "N", "F", "R"):
                         changed = copy.deepcopy(child)
@@ -929,10 +931,10 @@ class MatrixBraidingStructureTest(unittest.TestCase):
                         else:
                             changed[field] = "wrong-parent-coordinate"
                         with self.subTest(field=field), self.assertRaises(ValueError):
-                            SUBCATEGORY.check_restriction(source, parameter["body"]["simple_labels"], changed)
+                            SUBCATEGORY_MATH.check_restriction(source, parameter["body"]["simple_labels"], changed)
                 # Numeric simple labels must never be confused with Hom indices.
                 mapping = {a: str(i + 2) for i, a in enumerate(labels)}
-                transported = SUBCATEGORY.restrict_spec(source, labels, label_map=mapping,
+                transported = SUBCATEGORY_MATH.restrict_spec(source, labels, label_map=mapping,
                                                         braided=constructor.braided)
                 self.assertEqual(transported["N"], [[mapping[a], mapping[b], mapping[c], n]
                                                     for a, b, c, n in expected["N"]])
@@ -941,7 +943,7 @@ class MatrixBraidingStructureTest(unittest.TestCase):
                         parts = key.split("|")
                         target = "|".join([mapping[a] for a in parts[:arity]] + parts[arity:])
                         self.assertEqual(transported[name][target], value)
-                view = SUBCATEGORY.subcategory_structure(source, braided=constructor.braided)
+                view = SUBCATEGORY_MATH.subcategory_structure(source, braided=constructor.braided)
                 if not constructor.braided:
                     self.assertNotIn("ambient_transparent_simple_labels", view)
                     self.assertTrue(all("nondegenerate" not in row for row in view["subcategories"]))
@@ -976,7 +978,7 @@ class MatrixBraidingStructureTest(unittest.TestCase):
         with patch("subprocess.Popen", side_effect=AssertionError("optional query launched a process")):
             with self.assertRaises(PRODUCTS.ExactProductRequiresNative):
                 FUSION.braiding_transparency(spec)
-            view = SUBCATEGORY.subcategory_structure(spec)
+            view = SUBCATEGORY_MATH.subcategory_structure(spec)
         self.assertEqual(view["subcategories"], [
             {"simple_labels": ["1"], "rank": 1}, {"simple_labels": ["1", "tau"], "rank": 2}])
         self.assertEqual(view["total_subcategory_count"], 2)
@@ -989,11 +991,11 @@ class MatrixBraidingStructureTest(unittest.TestCase):
         for failure in (ValueError("bad coordinates"), RuntimeError("internal error")):
             with patch.object(FUSION, "braiding_transparency", side_effect=failure), \
                     self.assertRaises(type(failure)):
-                SUBCATEGORY.subcategory_structure(spec)
+                SUBCATEGORY_MATH.subcategory_structure(spec)
         broken = copy.deepcopy(spec)
         broken["R"].pop(next(iter(broken["R"])))
         with self.assertRaisesRegex(ValueError, "complete strict-unit N/R accounting"):
-            SUBCATEGORY.subcategory_structure(broken)
+            SUBCATEGORY_MATH.subcategory_structure(broken)
 
     def test_unsupported_field_and_incomplete_data_do_not_claim_a_relation(self):
         import sympy

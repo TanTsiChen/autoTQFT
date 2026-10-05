@@ -14,11 +14,12 @@ PYTHON = os.environ.get("AUTOTQFT_PYTHON", sys.executable)
 
 
 def create_category(driver, root):
-    """One real, small complete category; browser transport is not involved."""
+    """One original compact-archive fixture for the browser's read-only path."""
     code = """
 from pathlib import Path
 import sys
-from autotqft.evidence import exact_json, finite_symmetry
+from autotqft.evidence import exact_json
+from autotqft.evidence.finite_symmetry_test import write_archive
 from autotqft.search import candidate
 from autotqft.search.pointed_quadratic import BICHARACTER
 root=Path(sys.argv[1]); source=root/'input'; source.mkdir(parents=True)
@@ -28,7 +29,7 @@ proposal=candidate.build_parameter_candidate(str(source),'parameter.json',
     BICHARACTER.PARAMETER_SCHEMA,'symmetry_coordinate','deterministic_enumerator',
     'browser-complete-reader-control@v1')
 (source/'candidate.json').write_bytes(exact_json.canonical_bytes(proposal))
-finite_symmetry.run_real('candidate.json',source_root=source,output_directory=root/'result')
+write_archive('candidate.json',source_root=source,output_directory=root/'result')
 """
     result = driver["repository_python"](PYTHON, code, str(root))
     if result.returncode:
@@ -183,6 +184,74 @@ class BrowserDriverTest(unittest.TestCase):
             self.assertTrue(reopened["reopened"], reopened)
             self.assertTrue(reopened["identity_id"], reopened)
             self.assertEqual(reopened["completeness"], "complete_N_F_R")
+
+    def test_method_identity_is_read_from_its_explicit_run_validation(self):
+        import runpy
+        import tempfile
+
+        driver = runpy.run_path(str(DRIVER))
+        with tempfile.TemporaryDirectory() as temporary:
+            result = driver["repository_python"](PYTHON, """
+import sys
+from autotqft.search.programs.method_development_test import WORKER, PROGRAM, SOURCE_OK, _propose, _run_and_validate
+w=WORKER.Worker(sys.argv[1], PROGRAM)
+_propose(w, SOURCE_OK)
+_, validations=_run_and_validate(w, 'cyclic-pointed', [{'n':2}])
+assert validations[0]['outcome']=='verifier_positive_identity_terminal', validations
+w.checkpoint()
+""", temporary)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            bare = driver["reopen_retained"](PYTHON, temporary, "verification/0001")
+            self.assertTrue(bare["reopened"], bare)
+            self.assertIsNone(bare["identity_id"])
+            received = driver["reopen_retained"](PYTHON, temporary, "verification/0001", validation=1)
+            self.assertTrue(received["reopened"], received)
+            self.assertTrue(received["identity_id"], received)
+
+    def test_structured_verifier_case_reads_identity_from_its_selected_validation(self):
+        import runpy
+        import tempfile
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+
+        driver = runpy.run_path(str(DRIVER))
+        run_program = driver["run_program"]
+        entry = next(e for e in driver["PLAN"] if e["key"] == "finite-symmetry")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            args = SimpleNamespace(keep=True, port_base=3000, model="scripted",
+                route="scripted", effort="max", headed=False, slow_ms=0,
+                timeout=30, idle_grace=5, python=PYTHON)
+
+            def server(program, port, run_root, *arguments, **keywords):
+                def start():
+                    result = driver["repository_python"](PYTHON, """
+import sys
+from autotqft.dshworker import Worker
+w=Worker(sys.argv[1], 'finite-symmetry')
+candidate=w.dispatch('finite-symmetry.propose', {'slots':1,'matrix_codes':['0010']})['candidates'][0]
+w.dispatch('finite-symmetry.validate', {'candidate_record_id':candidate['candidate_record_id']})
+w.checkpoint(); w.close()
+""", str(run_root))
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    return "scripted-browser"
+                return Mock(session="scripted", start=start)
+
+            def outcome(operator, run_root, expect, *arguments, **keywords):
+                ledger = driver["read_json"](run_root / "worker/ledger.json")
+                return driver["summarize"](ledger, expect, python=PYTHON), 0, "satisfied"
+
+            operator = Mock()
+            operator.labels.return_value = {"workspace": True, "preset": True, "model_button": "scripted"}
+            operator.transcript.return_value = "verifier_positive_identity_terminal"
+            retained = []
+            with patch.dict(run_program.__globals__, {
+                    "Server": server, "Operator": Mock(return_value=operator), "wait_outcome": outcome}):
+                result = run_program(entry, 0, args, root / "report", retained, [])
+            self.assertEqual(result["status"], "passed", result)
+            self.assertTrue(result["reopen"]["identity_id"], result)
+            self.assertEqual(result["reopen"]["completeness"], "complete_N_F_R")
+            self.assertEqual(retained, [str(Path(result["run_root"]) / "verification")])
 
     def test_polling_and_timeout_use_the_selected_repository_interpreter(self):
         result = isolated_driver(

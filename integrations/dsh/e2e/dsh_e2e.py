@@ -302,6 +302,7 @@ def summarize(ledger, expect, *, python):
         "verifier_proved": len(proved),
         "unsupported": len(unsupported),
         "retained_root": positive[0].get("retained_root") if positive else None,
+        "validation_ordinal": positive[0].get("ordinal") if positive else None,
         "identity_id": (positive[0].get("identity") or {}).get("id") if positive else None,
         "verifier_cpu_seconds": round(sum(v.get("verifier_cpu_seconds", 0) for v in validations), 3),
         "in_flight": any(v.get("seconds", 0) == 0 for v in validations),
@@ -419,16 +420,22 @@ def wait_outcome(operator, run_root, expect, timeout, idle_grace, on_progress, *
     return summarize(read_json(Path(run_root) / "worker" / "ledger.json") or {}, expect, python=python), approvals, "timeout"
 
 
-def reopen_retained(python, run_root, retained_root):
-    """Use the shared complete-input reader for result roots and primary proofs."""
+def reopen_retained(python, run_root, retained_root, *, validation=None):
+    """Read the category; an explicit run validation can also supply identity."""
     code = (
         "import json,sys\nfrom autotqft.realization.category_input import export_category_input\n"
         "view=export_category_input(sys.argv[1])\n"
         "identity=view['retained_result']['body'].get('braided_category_identity')\n"
+        "if len(sys.argv)>2:\n"
+        " from autotqft.realization.category_handoff import inspect_category_run\n"
+        " row=inspect_category_run(sys.argv[2])['validations'][int(sys.argv[3])-1]\n"
+        " assert row['retained_result_reference']==view['retained_result_reference']\n"
+        " identity=row.get('identity')\n"
         "print(json.dumps({'result_id':view['retained_result_reference']['artifact_id'],"
         "'identity_id':identity['id'] if identity else None,"
         "'completeness':view['presentation_summary']['completeness']}))\n")
-    result = repository_python(python, code, os.fspath(Path(run_root) / retained_root))
+    result = repository_python(python, code, os.fspath(Path(run_root) / retained_root),
+                               *([os.fspath(run_root), str(validation)] if validation is not None else []))
     if result.returncode != 0:
         return {"reopened": False, "stderr_tail": result.stderr[-400:]}
     try:
@@ -488,7 +495,8 @@ def run_program(entry, index, args, report_root, retained_dirs, method_roots):
             result["error"] = "the assistant transcript never showed the typed outcome to the operator"
             return result
         if entry["expect"] == "verifier":
-            reopened = reopen_retained(args.python, run_root, state["retained_root"])
+            reopened = reopen_retained(args.python, run_root, state["retained_root"],
+                                       validation=state.get("validation_ordinal"))
             result["reopen"] = reopened
             if not reopened.get("reopened") or not reopened.get("identity_id"):
                 result["error"] = "retained root did not reopen as terminal: %s" % reopened
@@ -508,7 +516,7 @@ def run_program(entry, index, args, report_root, retained_dirs, method_roots):
             positives = [v for v in (read_json(run_root / "worker" / "ledger.json") or {}).get("validations", [])
                          if v.get("outcome") == "verifier_positive_identity_terminal"]
             for validation in positives:
-                reopened = reopen_retained(args.python, run_root, validation["retained_root"])
+                reopened = reopen_retained(args.python, run_root, validation["retained_root"], validation=validation["ordinal"])
                 if not reopened.get("reopened") or not reopened.get("identity_id"):
                     result["error"] = "retained root %s did not reopen as terminal: %s" % (validation["retained_root"], reopened)
                     return result

@@ -9,11 +9,12 @@ to the [roadmap](../ROADMAP.md); `T-KB-CHAR` retains the product-migration dutie
 
 ## Current research boundary
 
-The [single-construction owner](single-construction-retention-review.md)
-retains the original candidate, mathematical parameter, construction, complete
-presentation, full proof and optional scoped identity. A bare complete proof
-may be used without inventing absent construction provenance. Complete N/F and
-N/F/R remain different profiles, and neither alone is physical qualification.
+The [single-construction boundary](single-construction-retention-review.md)
+retains an independent complete presentation/proof with optional original
+construction information. Candidate/parameter/method provenance and optional
+scoped identity remain research records, not prerequisites for reading the
+category. A bare proof does not invent absent provenance. Complete N/F and N/F/R
+remain different profiles, and neither alone is physical qualification.
 
 The [category-input consumer](category-proposal-input.md) exposes the checked
 presentation and available construction information in its original gauge.
@@ -69,9 +70,13 @@ property is not a property merely of the constructor's label.
    necessary one-time format conversions preserve originals and qualify their
    own affected consumers; no permanent legacy branch is implied.
 
-The current implementation owners are `completion.finite_symmetry`,
-`evidence.finite_symmetry` and `realization.category_input`, with their
-documented public boundaries. Generated-method selection uses
+Mathematical constructions live in `completion` without search dependencies;
+research schema dispatch belongs to `search.execution`. Proof retention uses
+`verification.closed_object`, optional original context uses
+`evidence.construction`, and public consumption uses
+`realization.category_input`. `evidence.finite_symmetry` only reads needed
+original compact archives, not a second current write format.
+Generated-method selection uses
 `search.programs.retained`. These responsibilities do not imply identical
 software layers for category research, lattice proposal and numerical research.
 

@@ -8,6 +8,13 @@ use case for the theory framework. Development uses such research to expose
 and resolve capability gaps; this does not promise discovery or exhaustive
 coverage, or require implementing a catalogue of families before release.
 
+This coordinate is a research route inside the
+[theory package](../ARCHITECTURE.md#theory-package-boundary), not the framework's
+outer boundary. Agents may invent decompositions and construction/completion
+methods as well as propose parameters. Useful methods and structural findings
+retain their own evidence without being installed as trusted constructors;
+every complete category still meets the ordinary exact acceptance boundary.
+
 This document defines the stable scientific contract. Current families and
 execution order are in [status](../../STATUS.md) and the
 [roadmap](../ROADMAP.md).

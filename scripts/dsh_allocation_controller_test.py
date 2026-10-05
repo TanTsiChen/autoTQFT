@@ -58,6 +58,14 @@ DET, MOD = "deterministic_enumerator", "untrusted_worker"
 
 
 class DshAllocationControllerTest(unittest.TestCase):
+    def test_complete_proof_is_terminal_without_inventing_identity_yield(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as root:
+            run = _write_run(root, "complete", "finite-symmetry", [("untrusted_worker", "verifier_positive", None, 2.0)])
+            result = module.build([run / "autotqft-dsh-run.json"], "finite-symmetry", 4, 1, 4)
+            row = result["evidence"]["methods"]["model"]
+            self.assertEqual((row["terminal"], row["terminal_positive"], row["distinct_identities"], row["unresolved"]), (1, 1, 0, 0))
+
     def test_input_roots_find_deep_runs_once_for_reporting_and_allocation(self):
         from dsh_yield_report import report
         module = _load_module()

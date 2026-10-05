@@ -82,6 +82,7 @@ _COMMON_COMPONENT_FILES = (
     "prototype/jl/src/ClosedScalar.jl",
     "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/CoefficientFields.jl",
+    "prototype/jl/src/CanonicalGaugeLattice.jl",
     "prototype/jl/src/GaugeClasses.jl",
 )
 

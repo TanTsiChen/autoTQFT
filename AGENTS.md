@@ -19,6 +19,9 @@ Then inspect `git status`, active `tmux` sessions/processes, and the task ledger
 plus `tasks/checkpoint.json`. The ledger/checkpoint preserve detailed backlog
 and coordination context; they do not override current priority. Reconcile any
 disagreement instead of silently choosing the most recent-looking paragraph.
+All three reconstruction sessions follow the
+[current-guidance rule](docs/DOCUMENTATION.md#reconstruction-guidance): historical
+interfaces and unreceived policy proposals cannot silently become requirements.
 Full-chain development also follows the
 [concurrent-theory tracking rule](PROJECT_CONTINUITY.md#track-concurrent-theory-development)
 at work-unit, interface-change and integration checkpoints.
@@ -88,20 +91,27 @@ not activity counts; do not add a framework, reviewer agent or per-edit gate.
 
 ### Complete category boundary
 
-The live theory chain is:
+The live complete-category acceptance chain is:
 
 ```text
 method-labelled proposal
   -> structured construction or necessary exact completion
   -> complete N/F or N/F/R accounting
   -> qualified exact verification
-  -> scoped identity/equivalence where computed
   -> retained evidence
+
+scoped identity/equivalence: optional, separately recorded claims
 ```
 
 Complete supplied data require verification, not a missing-data solve. A
 complete positive proof can be retained with identity explicitly unresolved;
 it does not count as a proved distinct category or novelty.
+
+This acceptance path is not the whole research loop. The
+[theory package boundary](docs/ARCHITECTURE.md#theory-package-boundary) preserves
+direct mathematical calls, open experimental methods and distinct category,
+research-finding and method products. A partial investigation need not manufacture
+a complete category, and preserving method source does not make it trusted code.
 
 For the current braided pilots, only complete exact `N/F/R` enters a positive
 terminal. A ring, family label, ansatz, model response, numerical fit, partial
@@ -122,8 +132,16 @@ in immutable contracts; use the less ambiguous lane names in current prose.
 
 After P0 correctness/receiving closeout, theory development prioritizes the
 usable high-rank/genuine-multiplicity research framework: P1-A closes capability
-and qualification gaps; P1-R closes concrete whole-chain ownership, usability
-and maintenance gaps. Research through symmetry, LLM proposal and mathematical
+and qualification gaps; P1-R completes the agreed reconstruction line's
+scientific and architectural work. Extract necessary structure from supported
+science and use cases, not by repeatedly pruning or wrapping the old framework.
+Old interfaces have no default inheritance right; missing reconstruction duties
+cannot be deferred to maintenance to claim completion. Follow the
+[finite scope](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability).
+The [implementation/receiving boundary](docs/design/theory-development-execution-plan.md#implementation-and-receiving-ownership)
+separates theory-owned work from consumer implementation and scientific co-review;
+needing category mathematics does not assign a downstream research system to theory.
+Research through symmetry, LLM proposal and mathematical
 methods discovers those gaps and tests their resolution. A case's next theorem,
 larger parameter or contributed campaign does not automatically extend either
 release task. Preserve independent research and its attribution without making
@@ -173,7 +191,7 @@ separate.
 
 ## Repository architecture
 
-New live theory ownership is under:
+Until a reviewed cutover, current live theory ownership is under:
 
 - `prototype/autotqft/search/`
 - `prototype/autotqft/completion/`
@@ -183,7 +201,11 @@ New live theory ownership is under:
 - `prototype/autotqft/backends/`
 
 The flat Python/Julia prototype corpus is claim-scoped or historical unless
-the lifecycle inventory says otherwise. Do not add:
+the lifecycle inventory says otherwise. Package names are current locations,
+not a permanent design constraint. Follow the
+[reconstruction study](docs/design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+and roadmap for the agreed bounded cutovers; planning alone does not qualify
+implementation or authorize a duplicate mathematical core. Do not add:
 
 - a flat live owner;
 - a compatibility wrapper for a deleted predecessor;
@@ -241,7 +263,12 @@ Minimal does not mean opaque: a long exact call must expose meaningful internal
 progress before a real launch. A concrete mathematical or interface requirement
 can justify an abstraction on its first use; a second use is useful evidence,
 not an admission gate. Reuse existing contracts when they fit, and evolve them
-when the supported scientific meaning requires it.
+when scientific meaning or a clear responsibility boundary requires it.
+Reconstruction inherits scientific obligations, not automatically their old
+interfaces. Define the target inputs, results and dependency direction first;
+then select adequate implementations and their necessary dependency closure.
+Test important boundaries with the excluded layer unavailable. Existing-case
+passes establish their scientific scope, not architectural completion.
 
 Retire code only after establishing that its responsibility is obsolete,
 duplicated or covered by a qualified replacement. Retirement is not required
@@ -464,17 +491,26 @@ Defaults are not an enforcement lock: explicit launches and custom agent
 profiles must also comply. This rule does not authorize delegation, change
 permissions, or select models for the project's scientific proposal experiments.
 
-Scientific agent runs use the shared DSH launcher model interface, defaulting
-to `gpt-6-astra` with effort `max` for every role. Explicit CLI or machine-local
+Scientific agent runs default to `gpt-6-astra` with effort `max` for every role,
+independently of the selected host. Explicit CLI or machine-local
 configuration may select another model/effort; never silently downgrade after
 an error. Keep credential and provider configuration local, and retain actual
-effective model/effort in run evidence. See the
+effective model/effort in run evidence. Existing DSH runs use the shared launcher;
+scientific operations and products do not acquire a host-session dependency
+from that choice. Qualify the selected host's actual research and recovery path.
+See the existing DSH
 [operating interface](docs/INSTALL_AND_OPERATE.md#local-codex-login-for-model-tests).
 These configurable scientific defaults are distinct from the development
 subagent requirement above. Frozen experiments retain their declared models.
 
 The main workflow reviews exact bytes, reruns focused checks, and performs
 integration. Worker status is never acceptance evidence.
+
+For theory reconstruction, follow the
+[research/DSH boundary](docs/design/theory-development-execution-plan.md#theory-research-and-the-dsh-adapter)
+and [shared adapter coordination](docs/FULLCHAIN_PARALLEL_WORK.md#shared-host-adapter-changes).
+Preserve useful host services and actual method research; neither inheriting
+the whole Worker protocol nor building a replacement runtime is the goal.
 
 ## Documentation
 
@@ -496,10 +532,12 @@ and exact outbound-diff reviews.
 
 ## Privacy and publication
 
-Keep category/theory scientific advances and repository-wide refactoring in
-separate publication heads and PRs from numerical/full-chain work. Follow the
-[PR scope boundary](docs/FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary) for bases,
-cross-side dependencies and validation of the actual proposed head.
+Keep unrelated owner work in separate deliveries. Publish reconstruction as a
+complete usable cutover, including necessary shared consumers; when splitting
+would break main, use the agreed bounded joint PR rather than compatibility
+scaffolding or mismatched sequential merges. Follow the
+[PR scope boundary](docs/FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary) for owner
+agreement, fixed sources, validation and independent review of the actual head.
 
 Do not persist credentials, personal paths, private endpoints, raw conversation
 content, or unnecessary host/process details. Run the privacy self-test and

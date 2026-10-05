@@ -227,7 +227,10 @@ It prints the tokenized `dsh web:` URL; open it, start a session in the
 `autoTQFT scratch` workspace, and talk to the `autoTQFT proposer` preset.
 `--retained-roots` names directories whose immediate subdirectories are
 retained roots (for `stacking` and `list_retained`); the current run's
-`validations/` is always included.
+`verification/` and original `validations/` roots are also included.
+New stacking products supply complete data directly to the shared verifier;
+their parent selections and construction origin remain in the research ledger,
+not a second category envelope.
 
 Options shared by both modes: `--route relay-anthropic|relay-openai|openai-codex`,
 `--model`, `--effort <supported-effort>`, `--identity-budget <seconds>` (a

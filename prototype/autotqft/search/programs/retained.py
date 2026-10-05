@@ -16,8 +16,8 @@ import os
 from pathlib import Path
 
 from autotqft.backends.algebraic_products import ExactProductRequiresNative
-from autotqft.evidence import finite_symmetry as BRIDGE
-from autotqft.evidence import files as FILES
+from autotqft.evidence import category as CATEGORY
+from autotqft.evidence import files as FILES, construction as CONSTRUCTION
 from autotqft.identity import spine as FUSION
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.verification import closed_object as CLOSED
@@ -33,7 +33,7 @@ def _roots(worker):
         if not base.is_dir():
             continue
         for child in sorted(base.iterdir()):
-            if (child / "RESULT.json").is_file() or (child / "RECEIPT.json").is_file():
+            if CATEGORY.marker(child) is not None:
                 yield child
 
 
@@ -58,52 +58,40 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
         # Each observation crosses the public evidence boundary. A path's old
         # verdict cannot authorize new bytes or permanently hide a repaired root.
         try:
-            proof_only = not (directory / "RESULT.json").is_file()
-            identifier_key = "receipt_id" if proof_only else "result_id"
+            marker = CATEGORY.marker(directory)
             if result_ids is not None:
-                header = json.loads(FILES.read_regular(directory / ("RECEIPT.json" if proof_only else "RESULT.json")))
+                if marker is None:
+                    raise ValueError("retained category marker disappeared")
+                identifier_key = "receipt_id" if marker == "RECEIPT.json" else "result_id"
+                header = json.loads(FILES.read_regular(directory / marker))
                 if not isinstance(header, dict) or header.get(identifier_key) not in result_ids:
                     continue
+            inspected = CATEGORY.read(directory, include_construction=(
+                include_representation or include_mathematical_inputs))
+            result = inspected["result"]
+            profile = inspected["proposition_profile"]
+            proof_only = inspected["execution"] is not None
+            if result_ids is not None and inspected["result_reference"]["artifact_id"] not in result_ids:
+                continue
             representation, mathematical_inputs, execution = None, {}, None
-            if proof_only:
-                execution = CLOSED.reopen_closed_execution(directory)
-                result = execution.receipt
-                body = result["body"]
-                profile = body["proposition_profile"]
-                if (body["outcome"] != "PROVED" or profile not in {
-                        "fusion-category-validity@v1", "braided-fusion-category-validity@v1"}):
-                    raise ValueError("retained input requires a complete positive N/F or N/F/R proof")
-                spec = json.loads(execution.artifact_bytes(body["subject"]["artifact_id"]))
-                if include_mathematical_inputs:
-                    for name, schemas in (
-                            ("splitting_basis", (CLOSED.SPLITTING_BASIS_SCHEMA,)),
-                            ("coefficient_coordinates", (CLOSED.COEFFICIENT_COORDINATES_SCHEMA,)),
-                            ("near_group_source", CLOSED.NEAR_GROUP_SOURCE_SCHEMAS)):
-                        for reference in body["execution_trace"][0]["evidence_artifacts"]:
-                            if reference["artifact_schema"] in schemas:
-                                mathematical_inputs[name] = json.loads(execution.artifact_bytes(reference["artifact_id"]))
-                if not include_execution:
-                    execution = None
+            if proof_only and include_mathematical_inputs:
+                mathematical_inputs = CLOSED.read_presentation_inputs(inspected["execution"])
+                spec = mathematical_inputs.pop("spec")
             else:
-                inspected = BRIDGE.inspect_retained_result(directory)
-                result = inspected["result"]
-                profile = {
-                    "complete-exact-nf-presentation@v1": "fusion-category-validity@v1",
-                    "complete-exact-nfr-presentation@v1": "braided-fusion-category-validity@v1",
-                }[inspected["complete_presentation_reference"]["artifact_schema"]]
                 spec = json.loads(inspected["complete_spec_raw"])
                 if include_mathematical_inputs:
                     mathematical_inputs = dict(inspected["proof_inputs"])
-                    if not {"splitting_basis", "near_group_source"} & mathematical_inputs.keys():
-                        basis = BRIDGE.construction_splitting_basis(
-                            spec, inspected["construction_data"]["construction"])
-                        if basis is not None:
-                            mathematical_inputs["splitting_basis"] = basis
-                if include_representation and "construction_data" in inspected:
-                    representation = inspected["construction_data"]["construction"]["body"].get("representation_data")
-                del inspected
-            if result_ids is not None and result.get(identifier_key) not in result_ids:
-                continue
+            information = inspected.get("construction_data", {}).get("construction", {}).get("body")
+            if include_representation and information is not None:
+                representation = information.get("representation_data")
+            if include_mathematical_inputs and not {"splitting_basis", "near_group_source"} & mathematical_inputs.keys():
+                basis = CONSTRUCTION.splitting_basis(spec, information)
+                if basis is not None:
+                    mathematical_inputs["splitting_basis"] = basis
+            if include_execution:
+                execution = inspected["execution"]
+            result_id = inspected["result_reference"]["artifact_id"]
+            del inspected
         except (OSError, ValueError) as exc:
             if unavailable is not None:
                 unavailable.append({"input_ordinal": ordinal, "error_type": type(exc).__name__})
@@ -113,7 +101,7 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
         body = result.get("body", {})
         identity = body.get("braided_category_identity") or {}
         row = {
-            "result_id": result.get(identifier_key),
+            "result_id": result_id,
             "reopened_by_evidence_owner": True,
             "directory": os.fspath(directory),
             "constructor_route": body.get("constructor_route"),

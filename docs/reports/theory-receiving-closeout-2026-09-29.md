@@ -1341,6 +1341,59 @@ privacy scan, ledger validation and whitespace review. The original objective,
 completed history, fourteen duty groups, M3 acceptance and historical producer/
 probe sections are preserved. No runtime source is changed by these records.
 
+## Checked-input reuse theory co-review — 2026-10-01
+
+Review **`02498093`** over `b3cd8dc5`, without importing its implementation or
+another owner's checkpoint. The three changed production files reuse the
+already read manifest bytes, already checked model bytes and operation-local
+lattice-run inputs. The new private helper stays inside the existing handoff
+owner; public completed/recovery results are unchanged. There is no persistent
+cache, removed evidence predicate, second interpreter or new framework.
+Category readers, completion, verification, identity, evidence, the physical
+interpretation producer and native mathematics are unchanged.
+
+**No actionable theory-facing defect was found in this bounded review.**
+Independent checks on an immutable candidate source reuse the qualified
+environment, with one thread and fresh external temporary outputs:
+
+| Check | Result and scope |
+| --- | --- |
+| Five complete affected modules: lattice interpretation/program, study handoff, proposal-check feedback and construction research | **217 tests pass**, no skips, 28.273 s (28.833 s whole process), maximum RSS 236,208,128 bytes, zero swaps. Includes original/changed evidence, adverse results, role boundaries, continued studies, pending-job recovery and incomplete stages. |
+| Additional exact/read consistency probe | Passes in 0.968 s whole process, maximum RSS 136,445,952 bytes. Large integers and written decimals remain exact; duplicate/nonfinite/malformed JSON is refused. One manifest read supplies both its decoded value and returned bytes, even if the disposable path changes immediately afterward. A later call sees the mutation and refuses it. |
+| Original complete A2 rank-7/max-2 and affine rank-11/max-9 task/Worker/proposal reads | Included in that probe. The physical model is derived from its checked bytes with one model read. Exact decimal input, complete category and absent optional interpretation are preserved. Changed proposal bytes are refused on the next call; restoring the disposable fixture restores the original result. All **57 original proof files remain unchanged**, with backend launches forbidden. |
+| Instrumented feedback controls | Two tests from the 217-test selection pass again in 0.314 s (0.708 s whole process), maximum RSS 130,203,648 bytes. All six successful comparison-feedback calls and the check-feedback call read their own checked task once. These are not additional distinct suite tests. |
+
+The two original-proof roots are a narrower input set than the prior
+110-file metric/ribbon review. No parent coherence solve, interpretation kernel,
+live model or new numerical research is run. The suite's tiny physical fixtures
+test consumers; they do not establish realization of either category. All
+processes report zero swaps. No complete-path speedup is inferred without a
+matched timing experiment: the demonstrated gain is simpler, internally
+consistent input ownership and removal of same-operation reads.
+
+`02498093` also commits full-chain's earlier "Theory handoff reviewed on main
+#138" report. It supplies the local receiving record for `a4bc07ad` central-module
+N/F, the bounded `4f0aaa2b` Multiplicity Laws review, catalogue reconciliation
+and guidance through `15b11b4b`. Preserve the receiver's original 334-file check
+and scope; this co-review does not rerun or broaden it. Those records are
+locally received, not yet published. Missing original campaign category/proof
+data remain missing; receiving a research review does not verify those claims.
+
+The same commit's full-chain trace closes its bounded F-R3/F-R4 investigation
+and reader replacement. Its recorded main/candidate census is 458/225,171 and
+458/225,327 sources/lines, respectively; this is owner evidence, not a new
+theory census or a sufficient contraction plan. No whole runner, independent
+numerical check or research/checkpoint/transport lifetime is proved redundant.
+
+Conclude this co-review and return it for actual-head independent publication
+review. Do not start another reader optimization or repeated category trial by
+default. The joint structure/scale decision, separate record publication and
+final M3 qualification remain open. `WORK/theory-reader-coreview.3sRC0wKJ`
+retains about 304 KiB of commands, probes, logs and results. All checks are
+terminal; the clean 95 MiB source and empty test staging are removed, with
+source recoverable at the reviewed commit. No environment/database copy,
+remaining owned worker/watcher, remote action or numerical #136 acceptance.
+
 ## Merged-main closeout — 2026-10-01
 
 After the four exact-head independent reviews found no actionable issues, the
@@ -1528,3 +1581,131 @@ The subsequent automatic-input increment is recorded at `b3cd8dc5` in the
 [complete-call trace](fullchain-p1r-trace-2026-10-01.md) resolves the bounded
 F-R3/F-R4 investigation. Those later receiving scopes do not rewrite this
 pre-implementation record or close the remaining theory-record publication.
+
+## PR #141–#144 publication and theory receiving — 2026-10-01
+
+The user authorized merge and receiving after the independent reviews. All
+four current heads match their reviewed sources, have passing remote checks
+and report passing ordinary publication gates. Merge in dependency order,
+retargeting each successor to main only after its predecessor merges:
+
+| Delivery | Reviewed head | Main merge |
+| --- | --- | --- |
+| [#141](https://github.com/TanTsiChen/autoTQFT/pull/141), central-module and bounded campaign records | `d92ad046` | `7fcfa9e9` |
+| [#142](https://github.com/TanTsiChen/autoTQFT/pull/142), framework guidance and receiving responsibilities | `67ec684e` | `79f7253a` |
+| [#143](https://github.com/TanTsiChen/autoTQFT/pull/143), automatic supplied-witness matrix inputs | `fb876c48` | `11b68834` |
+| [#144](https://github.com/TanTsiChen/autoTQFT/pull/144), operation-local checked-input reuse | `a66aa608` | `c23e371b` |
+
+Every intermediate main tree equals the corresponding reviewed head. The final
+main tree is exactly `a66aa608`; original author commits, including `b3cd8dc5`
+and `02498093`, remain reachable. No branch deletion, force push or history
+rewrite occurs. These are separately reviewed and published scopes, not a
+single undifferentiated theory/numerical delivery.
+
+Theory receives main `c23e371b` into its clean local `9a3fabc3`. Conflicts are
+limited to current documents, independently appended receiving records and task
+state. Preserve both owners' evidence, the later theory co-reviews, the local
+checkpoint objective and all fourteen duty groups. The local ledger stays an
+exact prefix; five missing incoming note events are appended through the
+existing task writer. All incoming event meanings remain present. Another
+owner's checkpoint does not replace theory's plan.
+
+Production code equals published main. The only retained executable-file
+difference is one previously removed blank line in `lattice_program_test.py`.
+No mathematical kernel, verification predicate, proof record, numerical
+implementation or public contract is modified during receiving. Bounded tests
+run on this combined source while executable files remain unchanged, reusing
+the qualified environment and fresh temporary outputs, without another source
+or environment copy:
+
+| Merged-source check | Result |
+| --- | --- |
+| Five complete reader/continuation modules | **217 passed**, no skips, 26.977 s; 27.685 s whole process, maximum RSS 236,814,336 bytes, zero swaps. |
+| Matrix/scalar interpretation, category handoff and confined operator modules | **62 passed**, no skips, 75.380 s; 75.853 s whole process, maximum RSS 1,745,338,368 bytes, zero swaps. |
+
+The independent PR-head original-data checks remain attributed to their
+reviews: #141 reopens the central-module proof/method consumers with 334
+original files unchanged; #143/#144 exercise A2/affine automatic inputs, actual
+small ED, comparison and feedback with 110 original files unchanged. This
+receiving run does not repeat those original-data probes, parent proofs, a
+live-model study or the full gate. The tiny physical controls are not a
+microscopic realization or acceptance of numerical #136.
+
+Conclude this publication/receiving unit. F-R2 is closed for supplied witnesses,
+and the bounded F-R3/F-R4 replacements are published; witness discovery,
+new-category identity and continuing research are separate propositions. The
+joint P1-R structural/scale outcome and final M3 candidate qualification remain
+open. Main has 458 executable sources /225,332 physical lines, and the local
+combined source has 458 /225,331 because of that blank line; these counts do
+not establish structural completion or change the approved constraints.
+
+`WORK/theory-pr141-144-receiving.56vNo84B` retains the small test driver, logs
+and results. Tests are terminal and their temporary fixtures are cleaned;
+source is recoverable from the merge history and the existing environment is
+reused. There is no additional frozen checkout, database copy or owned heavy
+background computation. Active status, execution order and the owner packet
+record this receiving boundary without rewriting historical qualification.
+The 13 changed Markdown documents pass 705 local file/anchor checks; source
+lifecycle, the 4,035-event ledger, append-only invariants, staged privacy scan
+and whitespace checks pass. All fourteen local duty groups and the historical
+theory report prefix remain intact. The retained run material is about 300 KiB.
+
+## Theory current-source research qualification — 2026-10-01
+
+This finite unit checks the research chain on **`728e3e71`**, following the
+received #141–#144 source and implementation-first owner decision. It changes
+no production code, mathematical predicate or public contract. Run the existing
+`scripts/prepush_suites.sh --theory-regressions` on one fixed source, reusing
+the qualified environment and using independent temporary outputs. This adds
+the complete Worker/method-development modules to the ordinary G0/G1 scope;
+it does not create a new mandatory gate or repeat a live-model campaign.
+
+The complete command exits **0**:
+
+| Qualification scope | Result |
+| --- | --- |
+| Ordinary G0/G1, including the exact native scientific kernel | Pass; matrix equivalence, based-ring and C4 propositions retain their distinct assertions. |
+| Complete Worker/method-development modules | **127 passed**, no skips, 2,048.676 s. |
+| Common category, physical and numerical research joins | **31 passed**, no skips, 14.364 s. |
+
+Whole-command time is **2,794.50 s** (46.6 minutes); `/usr/bin/time -l` reports
+maximum RSS **3,052,568,576 bytes** and zero swaps. This is reported process
+usage, not a measurement of aggregate host memory or a universal performance
+bound. Internal phase/equation and suite output remains available throughout
+the expensive checks. Record this as a known-long qualification; do not make
+the full specialized regressions mandatory for every small edit.
+
+The full method regressions exercise actual output verification, revision,
+untrusted reuse, useful typed nonresults and original-proof matrix comparison
+across studies without re-proving the parents. The common joins check scoped
+public use and role exposure, not a physical realization. No new actionable
+code failure is found in this tested scope. Original large-category proofs
+and substantive model studies are reused, not rerun or copied.
+
+The instruction review covers the current method skill, proposal/construction
+designs, research-loop boundaries, operating/resource guidance and theory
+priority/owner map. Two stale instructions are corrected in their owners:
+
+- Method execution now points to the actual-host, aggregate-workload resource
+  policy instead of a universal 32-GB amount. An explicit per-method execution
+  grant remains launch-owned; a generated method cannot enlarge it.
+- The roadmap no longer lists the received supplied-witness F-R2 interface as
+  a next delivery. Agreed owner implementations and affected receiving precede
+  the joint scale decision and final candidate qualification.
+
+This is combined-source qualification and current research-entry review, not
+a new category, a fresh audit of every theorem/active document, whole-P1-R
+acceptance or M3 readiness. Reuse unchanged original scientific and consumer
+evidence; the remaining owner implementations, consequential co-review and
+final joint acceptance retain their existing scopes.
+
+The small driver, qualification log and result live in
+`WORK/theory-m3-qualification.8Rf13xpN` (about 3 MiB). After successful terminal,
+clean-source and open-file checks, the owned 95-MiB frozen checkout and empty
+temporary-output directory are removed, and its sole passive watcher is closed.
+Source is recoverable at the recorded Git revision; the existing environment
+remains available. No environment/database copy or owned computation remains.
+The changed documents pass 818 local file/anchor checks; lifecycle, the
+4,038-event ledger, history-preservation, privacy and whitespace checks pass.
+All fourteen duty groups remain. Conclude this unit without closing the
+separate joint release obligations.

@@ -566,7 +566,7 @@ def _graded_double_controls():
     """Nonabelian matrix Gram convention and complete independent Hom counts."""
     from itertools import product
     import sympy as S
-    from autotqft.search import subcategory as SUB
+    from autotqft.completion import subcategory as SUB
     source = FR.REP._double_modules("A4")
     group,field,modules,dimensions = source
     fusion = FR.REP.quantum_double_fusion(group="A4")
@@ -629,13 +629,13 @@ def _graded_double_controls():
     else:
         raise AssertionError("inverse Gram without the required transpose passed")
     # Even discarded parent channels must be complete before a restriction.
-    assert len(SUB._representation_subset(changed,labels[:3],construction)["fusion_basis"]["channels"]) == 9
+    assert len(SUB.restrict_representation(changed,labels[:3],construction)["fusion_basis"]["channels"]) == 9
     for key in ("injections","coordinate_metric"):
         incomplete = copy.deepcopy(construction)
         row = next(row for row in incomplete["fusion_basis"]["channels"] if row["labels"] == ["0:3"]*3)
         row[key].pop()
         try:
-            SUB._representation_subset(changed,labels[:3],incomplete)
+            SUB.restrict_representation(changed,labels[:3],incomplete)
         except ValueError:
             pass
         else:

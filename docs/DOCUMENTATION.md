@@ -85,6 +85,38 @@ owner; other guides link to it. Do not copy development release constraints into
 runtime scientific-agent skills or call a targeted consistency pass a complete
 scientific/semantic audit. Documentation work also needs a finite outcome.
 
+### Reconstruction guidance
+
+Theory, numerical and lattice reconstruction follow the
+[scientific implementation principles](../AGENTS.md#minimal-implementation-rule)
+and their [agreed responsibilities](FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation).
+Distinguish a required scientific capability from its predecessor's interface.
+Operating examples, historical reports, passing fixtures and provisional
+replacements do not make old object shapes, protocols or host dependencies
+successor requirements.
+
+When changing reconstruction guidance, reconcile its active entry points and
+links in the same unit. Update conflicting current prose; keep historical
+evidence explicitly historical. A report must not become a second current plan,
+and a copied checklist must not reopen completed work or conceal an unfinished
+obligation. Current implementation facts belong in Status; acceptance criteria
+and independent receiving are separate from those facts.
+
+Proposed shared boundary, scope or publication changes remain proposals until
+their applicable decision and receiving are recorded through the existing
+handoff. A sender's commit, test pass or stronger wording alone does not change
+another owner's obligations or the user's publication instructions. Publication
+packaging follows scientific responsibilities; it must not reshape the successor
+around obsolete interfaces. Each receiver reconciles its own current guidance,
+without overwriting newer owner work or importing another session's task state.
+Record a user decision and affected-owner acceptance separately; neither is
+inferred from the other.
+
+This applies equally to all three sessions and adds no runtime agent restriction,
+per-edit approval or new policy system. Clear scientific boundaries support
+method invention and replacement; they do not freeze an API, mandate a universal
+Worker or enlarge reconstruction to include every future research opportunity.
+
 ## Required document shape
 
 A maintained document should make these points clear near the beginning:

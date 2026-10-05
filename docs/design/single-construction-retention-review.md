@@ -13,6 +13,9 @@ constructor-independent reader changes through `ab5a9a7b` are locally received
 at `95917577`; their [separate return](../reports/theory-increment-receiving-2026-09-26.md)
 does not itself establish publication. These completed duties are not pending
 design approval or a reason to repeat unchanged construction/proof studies.
+The current independent-product replacement below has its own
+[qualification and receiving scope](../reports/theory-p1r-owner-handoff-2026-09-30.md#direct-structured-cli-and-archive-writer-retirement--2026-10-04);
+the earlier receiving does not automatically accept it.
 
 The [original decision](https://github.com/TanTsiChen/autoTQFT/pull/67),
 [first implementation qualification](../reports/theory-search-campaign-review-2026-09-22.md#single-construction-replacement-and-formula-qualification)
@@ -29,24 +32,28 @@ information directly. A generic solver request, one-member proposal bundle
 and materialization-origin record add no independent proposition on this route.
 
 ```text
-original candidate + mathematical parameter
+mathematical coordinates or supplied complete data
   -> complete construction and presentation
-  -> qualified N/F or N/F/R proof + optional scoped identity
-  -> existing retained-result reader -> category input/task
+  -> independent qualified N/F or N/F/R proof
+  -> category input/task, with available original construction information
 ```
 
-This is not conversion to a bare proof root. A bare `RECEIPT.json` consumer
-does not invent construction provenance and cannot replace a result that
-actually records it. Nor does this unit remove genuine multi-output solving,
-empty-domain accounting, finite enumeration or coverage evidence.
+The proof does not require a research record or identity. Optional construction
+information is retained separately beside it, without duplicate N/F/R. A bare
+proof does not invent provenance; a reader must not discard context that was
+actually recorded. Genuine multi-output solving, empty-domain accounting,
+finite enumeration and coverage evidence keep their distinct responsibilities.
 
 ## Current ownership and information mapping
 
-- [Completion](../../prototype/autotqft/completion/finite_symmetry.py) returns
-  complete construction data directly; there is no six-member wrapper.
-- [Retention and read](../../prototype/autotqft/evidence/finite_symmetry.py)
-  own the current `finite-symmetry-verified-category@v4-candidate` shape,
-  using the existing writer and atomic files, not a parallel store.
+- Mathematical operations in `completion` return complete construction data
+  without research protocols. [Research dispatch](../../prototype/autotqft/search/execution.py)
+  selects the existing structured proposal adapters; there is no six-member wrapper.
+- [Complete proof retention/read](../../prototype/autotqft/verification/closed_object.py)
+  own the ordinary product; [construction information](../../prototype/autotqft/evidence/construction.py)
+  records optional useful context. The [original archive reader](../../prototype/autotqft/evidence/finite_symmetry.py)
+  checks needed `finite-symmetry-verified-category@v4-candidate` data but has
+  no production writer.
 - [Category input](../../prototype/autotqft/realization/category_input.py),
   [task preparation](../../prototype/autotqft/realization/lattice_task.py),
   [run handoff](../../prototype/autotqft/realization/category_handoff.py) and
@@ -55,11 +62,11 @@ empty-domain accounting, finite enumeration or coverage evidence.
 
 | Material | Current single-construction treatment |
 | --- | --- |
-| Candidate and parameter | Preserve the actual input bytes, mathematical coordinates, method/source provenance and optional untrusted splitting basis. Descriptive text and old stratum/ruleset IDs do not decide validity. |
-| Construction | Preserve its route, input relation and available group/module/fusion-basis data. Reference the separately retained complete spec instead of embedding a duplicate. No new stratum/ruleset sidecars. |
-| Source mode | Record it directly in the result. Preserve `source_blind_discovery`, `source_blind_production`, `external_validation_no_ingest` and `synthetic_regression` without inferring mode from proposer kind. A label is not independent proof of blindness. |
+| Candidate and parameter | Actual research inputs and method/source provenance stay in research records. Direct mathematical callers need no such envelope. The complete proof retains its actual mathematical inputs and witnesses. |
+| Construction | Preserve available route, group/module/fusion-basis data bound to the proved presentation without duplicating it. This information is not additional proof authority. |
+| Source mode | Preserve actual exposure in the research study and original archive where recorded, not a mandatory category wrapper. Do not infer blindness from a proposer kind or label. |
 | Complete presentation and proof | Preserve every N/F(/R) entry, zero, multiplicity index, coefficient choice and gauge, with its complete proof/profile/subject joins. |
-| Identity | Preserve its actual scope and availability. Unknown identity does not invalidate a complete category or establish distinctness/novelty. |
+| Identity | Retain separately at its actual scope when computed. Unknown identity does not invalidate a complete category or establish distinctness/novelty. |
 | Attempt accounting | The existing category worker ledger retains failures, duplicates and unresolved attempts. One valid output is not finite-family coverage. |
 
 New results do not write `SOLVER_REQUEST.json`, `PROPOSAL_BUNDLE.json` or
@@ -70,8 +77,8 @@ its later contraction has a separate proof obligation.
 
 ## Public consumer requirements
 
-New tasks must advertise exactly the available result, candidate, parameter,
-construction, presentation, proof and optional identity resources. They have
+New tasks must advertise exactly the available construction, presentation,
+proof and optional research/identity resources, without requiring absent ones. They have
 no `retained-solver_request.json`, `retained-proposal_bundle.json` or
 `retained-origin.json`, nor promises of retired stratum/ruleset attachments.
 `construction-context.json` indexes actual staged resources; it does not
@@ -79,9 +86,10 @@ recreate deleted records or duplicate the complete data.
 
 Check the real category exporter, task preparation, worker reads and run
 handoff, not only attachment names. Preserve complete matrix data even when
-identity is unresolved; such a result must not lose its construction metadata
-by falling into the bare-proof path. Generated-method feedback and selected
-matrix parents must retain their candidate/proof/profile joins. Optional
+identity is unresolved; a proof product must not lose its recorded construction
+metadata merely because it lacks a research result wrapper. Generated-method
+feedback retains its actual input/proof/profile joins. Selected matrix parents
+need complete proofs, not a recreated candidate envelope. Optional
 unavailable diagnostics are not a category failure.
 
 Selected category inputs for generated methods use the existing complete-output
@@ -103,10 +111,13 @@ automatically specify a categorical action, microscopic symmetry, positive
 metric or physical TQFT. This storage change does not alter numerical
 interpretation or permit a target answer to enter blind analysis.
 
-## One current format; original evidence stays unchanged
+## One current write path; original evidence stays unchanged
 
-Current code reads v4, not a permanent v2/v3 branch. Needed older results may
-be converted once using their producing revision. Compare the complete
+New executions use the independent complete-proof writer, not compact v4.
+Needed v4 archives remain readable without reconstruction; older versions use
+their producing revision or a scoped conversion. A compact archive may lack
+the runtime/implementation bytes needed by the independent proof reader: never
+invent those bytes or call a renamed receipt a converted proof. Compare the complete
 scientific values, proof subjects, identity scope, representation information
 and actual consumers. Preserve original files and the conversion's mapping;
 never migrate implicitly during a read, rerun today's constructor to fill a
@@ -125,8 +136,9 @@ checks, not automatic inheritance from that acceptance.
 Use retained scientific evidence rather than copying databases or repeating
 long constructors solely for packaging. Required controls cover:
 
-1. Scalar N/F/R with supported identity, matrix N/F/R with unresolved identity,
-   and matrix N/F, across the four source modes.
+1. Scalar N/F/R, matrix N/F/R and matrix N/F with their full independent proof;
+   optional identity stays separate. Original archives preserve recorded source
+   modes without turning them into category-validity conditions.
 2. Complete original or explicitly converted A2 neutral, cyclic S3/A4 double
    and tensor data through public/task/worker paths. No constructor or native
    subprocess runs during reads; original evidence remains unchanged.

@@ -20,7 +20,7 @@ this work.
 
 | Development session | Responsibility | Handoff and excluded authority |
 | --- | --- | --- |
-| Theory | Develop and qualify the high-rank/multiplicity research framework: symmetry plus LLM category proposal, candidate-specific methods, exact completion/verification/identity and retained evidence; whole-chain modularity and maintainability. Research reveals gaps and tests improvements, rather than imposing a parallel case-completion agenda. Bounded enumeration supports explicit finite claims and controls. | Complete typed category data and scoped evidence through public readers; experimental code is not trusted acceptance and complete data is not an implicit physical TQFT interpretation. |
+| Theory | Develop and qualify the high-rank/multiplicity category research framework: symmetry plus LLM category proposal, candidate-specific methods, exact completion/verification/identity and retained evidence; modularity and maintainability of that owned chain. Research reveals gaps and tests improvements, rather than imposing a parallel case-completion agenda. Bounded enumeration supports explicit finite claims and controls. | Complete typed category data, scoped operations and evidence through public boundaries. Scientific co-review or downstream use does not transfer lattice construction, target comparison, feedback or numerical implementation to theory. Experimental code is not trusted acceptance; complete data is not an implicit physical TQFT interpretation. |
 | Full-chain integration | Develop the lattice proposer's autonomous construction research, tools and consequential method evolution; organize F studies, comparison/feedback, public-input receiving and shared-consumer integration. | Research loops preserve independent checking and original evidence. Checked physical inputs enter isolated numerical roles; development context is not an undeclared input. |
 | Numerical methods | ED/DMRG solvers, convergence, spectral coverage, state and measurement semantics, numerical research judgment, complexity reduction and performance; minimal C job/resource tools and durable execution. | Coherent numerical capabilities include affected direct consumers, applicability and validation. Full-chain independently reviews shared integration; category meaning requires theory co-review. |
 
@@ -34,6 +34,23 @@ agents or merge their context and checking boundaries. Development builds and
 qualifies those capabilities; it does not substitute its own research answers
 for the isolated scientific roles.
 
+Theory's [framework-mainline reconstruction study](design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+proceeds through bounded capability-preserving units; its current progress is
+recorded in Status, not a request to pause other owners. It preserves both theory-agent
+research and direct full-chain mathematical calls; complete category DBs,
+findings and method source are distinct products. Before a changed public API,
+result layout or consumer cutover, theory supplies the old/new boundary, inherited
+scientific guarantees, affected readers and qualification evidence. Full-chain
+reviews its actual consumers; numerical methods co-reviews changed physical
+meaning, not every internal theory reorganization. No receiving claim follows
+from accepting this direction, and numerical-to-category inference remains
+scoped research rather than a promised universal inverse solver.
+Review the proposed public boundary before a relevant cutover; accept changed
+consumers as usable batches arrive. Final joint closeout combines those actual
+acceptances rather than deferring all receiving until theory refactoring ends.
+Reuse unchanged evidence; do not restart numerical studies to acknowledge an
+internal theory change.
+
 For F-R2 TQFT interpretation, theory owns the original-parent/supplied-witness
 mathematical connection, native deadline/progress and public derived output.
 Full-chain owns explicit witness/budget forwarding, task/Worker/comparison
@@ -44,15 +61,27 @@ does not qualify an untested automatic input path. This does not transfer DSH
 repair or numerical execution to theory. The [bounded owner packet](reports/theory-p1r-owner-handoff-2026-09-30.md)
 separates sender qualification, consumer acceptance and publication.
 
-Whole-repository P1-R is a joint responsibility: each session identifies and
-qualifies changes in its owned chain; full-chain coordinates shared consumers
-and combines nonoverlapping outcomes. A repeated representation is not proven
-redundant when scientific meaning, input mutability or recovery lifetime differs.
-Actual complete-call traces precede F-R3/F-R4 consolidation. Do not assign the
-remaining repository gap to one session or count proposed changes as savings.
-Scope/constraint changes require an explicit decision; independent capability
-work need not await it. Final joint claims require the roadmap's structural
-and scientific acceptance, not merely an interface test or a source count.
+Whole-repository P1-R is the agreed reconstruction, not an open-ended maintenance
+programme. Each session completes its scientific and architectural responsibilities
+on its new line; full-chain coordinates shared consumers and combines their
+actual receiving. Extract useful structures from required science rather than
+inherit old interfaces or repeatedly ablate old workflows. Do not shift unfinished
+reconstruction to later maintenance, claim joint acceptance from one local unit,
+or make every future owner update a prerequisite. A repeated representation is
+not proven redundant when scientific meaning, input mutability or recovery
+lifetime differs.
+The published F-R3/F-R4 trace closes its bounded consolidation. The later
+full-chain handoff `18f7f92f8` keeps the complete original numerical-result
+reader and detached numerical operation with numerical methods; full-chain
+coordinates and independently receives their shared consumers. Theory returns
+only its remaining category-chain obligations, reusing closed kernel and
+original-proof reviews. Do not assign the remaining repository gap to one
+session or count proposed changes as savings. Complete the agreed finite
+implementation and consumer-receiving units before the joint scale decision,
+as the user directs; that decision is not an implementation prerequisite.
+Scope/constraint changes still require an explicit decision. Final joint claims
+require the roadmap's structural and scientific acceptance, not merely an
+interface test or a source count.
 
 All development sessions follow the shared
 [task-selection rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
@@ -167,7 +196,36 @@ episode checks composition but does not replace targeted checks for state
 selection, physical/diagnostic distinctions, decoding/allocation or retained
 evidence. Neither side's passing tests alone establish the other's acceptance.
 
+### Shared host adapter changes
+
+Use the useful qualified DSH services through explicit domain bindings; current
+Worker, program and Session packaging is not a required successor interface.
+Scientific operations, necessary domain research state and independently usable
+products keep their owning meanings. Common transport does not imply a common
+research controller, runtime context, grant or information exposure.
+
+Any of the three sessions may propose and own a justified shared-adapter change.
+Name one editing owner and the affected consumers in the existing handoff before
+coupled edits; full-chain coordinates integration and actual receiving. Keep one
+implementation of each needed common transport/lifecycle responsibility, not
+per-domain Worker forks or a universal context/registry. Check other roles where
+shared behavior changes. Independent domain work continues between handoffs.
+
+Theory applies its [research/DSH boundary](design/theory-development-execution-plan.md#theory-research-and-the-dsh-adapter),
+including open method execution, feedback, reusable findings and independent
+category products. Joint design input is reviewed against the owner's actual
+code and scientific goals; it is not blanket acceptance of another worktree,
+new runtime permission or a requirement to copy numerical/lattice organization.
+Record accepted design, implemented cutover, qualification and consumer receiving
+separately. Use the [existing owner packet](reports/theory-p1r-owner-handoff-2026-09-30.md#theory-review-of-the-joint-host-boundary--2026-10-04)
+for the current theory disposition, not another coordination mechanism.
+
 ## Starting and closing work
+
+Apply the [reconstruction guidance rule](DOCUMENTATION.md#reconstruction-guidance)
+to active instructions received with each coherent unit. Sender guidance does
+not become a joint decision solely by being committed; every owner, including
+full-chain, records its actual scoped reconciliation.
 
 Read AGENTS.md, this agreement and current status/roadmap. Identify the owning
 session, receiving branch and selected reviewed baseline. Theory, full-chain
@@ -253,20 +311,37 @@ or delete original scientific evidence merely because receiving passed.
 
 ## PR scope boundary
 
-Category/theory iterations, including scientific-mainline advances and
-repository-wide refactoring, use their own publication branch, head and PR.
-Do not combine them with numerical-method or full-chain increments in one PR,
-or carry unpublished category work into a numerical/full-chain PR. Scope follows
-the actual work, not directory names: a theory-led repository refactor remains
-a separate delivery when it touches shared files. Numerical and full-chain
-changes may share a PR when they form one coherent reviewed delivery.
+Publish a complete usable responsibility and its necessary consumer changes,
+not an internal module or an entire long-lived development branch by default.
+Review can proceed by focused commits and owner responsibilities before that
+delivery is complete. Local incremental receiving does not require incremental
+main-branch cutovers.
 
-Start each publication branch from a named, reviewed published-main commit.
-When a cross-side public-interface change has producer/consumer dependencies,
-declare those dependencies and order separate PRs. After a prerequisite lands,
-prepare the dependent publication head on the resulting main. Independent work
-may continue in parallel. Local combined snapshots can qualify compatibility;
-they do not authorize publishing a mixed scope.
+Keep unrelated theory, lattice and numerical work in separate deliveries.
+For the current reconstruction, the theory package includes its coupled
+mathematical operations, independent products, research/direct callers and
+required shared consumers. If separate producer/consumer merges would leave
+main incomplete, use one bounded joint cutover PR. Theory and full-chain agree
+the necessary dependency closure on named sources and review their respective
+responsibilities; sharing a PR does not transfer implementation ownership or
+authorize inclusion of unrelated lattice or numerical reconstruction. Do not
+restore obsolete interfaces solely to divide a working change into more PRs.
+Separate prerequisite PRs remain appropriate when each merged state works on
+its declared scope; sequential merges are not an atomic cutover.
+
+Numerical reconstruction is delivered as its own complete owner package after
+its full E2E qualification, including affected direct consumers. Public meaning
+and dependencies can be reviewed earlier. Neither that owner E2E nor a theory
+package pass establishes final joint release qualification; unrelated theory
+and lattice work need not wait for numerical readiness.
+
+Start a publication branch from a named, reviewed published-main commit and
+assemble only the agreed delivery. Before the first review push, complete its
+required consumer join, affected whole-path checks and ordinary development-push
+gate on the actual proposed head. A draft PR may then expose the complete
+cutover for contributor review without claiming final release acceptance.
+Independent review is required before merge; corrections stay in that PR and
+refresh affected validation. Push and merge remain separately authorized.
 
 Before each push for a PR, inspect both its commits and its full diff against
 the intended base. Keep only the declared delivery and its necessary receiving
@@ -274,7 +349,10 @@ changes. Review and test the exact proposed head, including applicable E2E
 checks; refresh affected validation when integration changes that head. A pass
 on an earlier combined snapshot does not qualify a differently assembled head.
 Preserve contributor credit and replay coordination events through their
-existing writers when separating deliveries.
+existing writers when assembling deliveries. Do not copy another session's
+checkpoint or turn all its local history into publication scope. The existing
+handoff names sources, included/excluded responsibilities, validation and
+remaining dependencies; no new publication framework or gate is needed.
 
 ## Accepted full-chain handoffs
 

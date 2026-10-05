@@ -18,6 +18,7 @@ import sys
 from autotqft.realization.category_input import read_category_input
 from autotqft.lattice.expressions import loads
 from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, text_page
+from autotqft.verification.receipt import SCHEMA as RECEIPT_SCHEMA
 
 
 KINDS = {"category", "brief", "reference", "physical_interpretation",
@@ -275,15 +276,16 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     selected = [(name, "reference", _REPO / path) for name, path in REFERENCES.items()]
     context = category.get("construction_context")
     references = {}
-    if context and "construction" in context["recorded_construction"]["references"]:
-        references = {**category["retained_result"]["body"]["artifacts"],
-                      **context["recorded_construction"]["references"],
-                      "result": category["retained_result_reference"]}
-    elif category.get("identity_status") == "not_computed":
-        # A complete primary proof is useful without a classification terminal.
-        # Preserve its existing archive, not a fabricated finite-symmetry RESULT.
-        references = {"complete_presentation": context["subject"],
-                      "verification_receipt": category["retained_result_reference"]}
+    if context:
+        # The checked archive type owns these roles. Neither identity status
+        # nor optional construction provenance distinguishes a result from a proof.
+        if category["retained_result"]["schema"] == RECEIPT_SCHEMA:
+            references = {"complete_presentation": context["subject"],
+                          "verification_receipt": category["retained_result_reference"],
+                          **context["recorded_construction"]["references"]}
+        else:
+            references = {**category["retained_result"]["body"]["artifacts"],
+                          "result": category["retained_result_reference"]}
     if references:
         readable = []
         for role, ref in references.items():

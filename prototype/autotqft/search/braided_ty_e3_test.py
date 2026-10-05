@@ -9,12 +9,15 @@ from unittest.mock import patch
 
 import sympy
 
+from autotqft.search import execution as EXECUTION
+from autotqft.evidence import finite_symmetry_test as ARCHIVE
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import finite_symmetry as EVIDENCE
 from autotqft.search import candidate as CANDIDATE
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.backends import exact_algebraic as ALGEBRAIC
 from . import braided_ty as TY
+from autotqft.completion import tambara_yamagami as MATH
 
 
 def _rank_mod2(matrix):
@@ -102,10 +105,10 @@ def _exercise_exact_values():
         value = sympy.expand_complex(
             sympy.cos(sympy.pi * exponent / 8) +
             sympy.I * sympy.sin(sympy.pi * exponent / 8))
-        assert TY._root_of_unity(exponent, 16) == ALGEBRAIC.serialize(value)
+        assert MATH._root_of_unity(exponent, 16) == ALGEBRAIC.serialize(value)
     for sign in (-1, 1):
         value = sign / sympy.sqrt(8)
-        assert TY._inverse_sqrt_value(8, sign_bit=0, tau_sign=sign) == (
+        assert MATH._inverse_sqrt_value(8, sign_bit=0, tau_sign=sign) == (
             ALGEBRAIC.serialize(value))
 
 
@@ -143,9 +146,8 @@ def _exercise_denominator_and_action():
     assert view["source_parameter_count"] == 896 and view["automorphism_count"] == 168
     assert [tuple(row["member_point_ordinals"]) for row in view["orbits"]] == orbits
     assert not view["category_validity_established"] and not view["sp2_identity_partition_computed"]
-    with patch.object(TY.E3, "stratum_document", wraps=TY.E3.stratum_document) as generated:
+    with patch.object(TY.E3, "stratum_document", side_effect=AssertionError("parameter enumeration reads description")):
         parameters = TY.E3.all_parameters()
-        assert generated.call_count == 1
     assert len(parameters) == len(points)
     for parameter, point in zip(parameters, points, strict=True):
         assert parameter["body"]["point_ordinal"] == point["ordinal"]
@@ -206,7 +208,7 @@ def _exercise_real_complete_category(parameter):
         root = Path(temporary)
         candidate_name = _write_candidate(root, parameter)
         output = root / "verified-category"
-        summary = EVIDENCE.run_real(
+        summary = ARCHIVE.write_archive(
             candidate_name, source_root=os.fspath(root),
             output_directory=os.fspath(output),
             environment=os.environ.copy())

@@ -22,10 +22,11 @@ as requirements to recreate them before the matrix research release.
 
 ## 1. Purpose
 
-Make dsh the native agent platform of autoTQFT: where a model proposes,
-explores, requests validation, and proposes programs, with every autoTQFT
-capability exposed as a dsh tool, skill, or policy plugin. autoTQFT keeps
-every scientific decision:
+Use dsh as the integrated agent host where a model proposes, explores, requests
+validation and develops mathematical methods. Expose useful research operations
+through tools and skills without making the host, a program catalogue or a
+tool per mathematical function compulsory for direct scientific use. autoTQFT
+keeps every scientific decision:
 
 > dsh, its plugins, the model, a session, a tool call, or a proposed program
 > is a method. Methods have no validity authority. Only the existing exact
@@ -54,7 +55,7 @@ research or execution gap.
 | Invariant | Response in revision 3 |
 |---|---|
 | No second framework | dsh is external and pinned; the autoTQFT plugin tree registers on documented dsh extension points only |
-| One owner per stage | stage owners unchanged; the Python worker calls only public entrypoints (`autotqft.evidence.finite_symmetry.run_real`, the candidate envelope, program modules) |
+| One owner per stage | research programs resolve their inputs and call independent mathematical operations, the shared complete verifier and proof writer; direct mathematical calls and product reads require no Worker |
 | Proposal origin has no validity authority | tool outputs carry `authority = untrusted_proposal_only_no_verdict_no_writer`; validation delegates to the qualified exact owners, which alone produce proofs, scoped identity and retained categories. No tool accepts a model-supplied verdict or activates a product writer |
 | No generic durable supervisor; `tmux` owns durability | the run surface is one dsh process started inside a named `tmux` session; the plugin tree never spawns supervisors |
 | Never hot-patch a running frozen task | run profiles use `patchReload: startup`; the host compares its installed configuration patches and actual tool exposure with the selected checkout/program declarations. `profile_drift` concerns that host boundary, not a worker/program source-hash lock or proof of source immutability |
@@ -110,8 +111,10 @@ python -B -m autotqft.dshworker  (Python, one per dsh process)
    methods: hello, list_programs, ledger, validate_run_manifest, <program>.<verb>
    verbs:   describe, stratum, parameter_orbits, propose, validate, list_retained;
             generated methods use propose_method, run_method, feedback and revision
-   calls only: autotqft.search.programs.<name>, autotqft.search.candidate,
-               autotqft.evidence.finite_symmetry.run_real (completion → verification → identity → evidence)
+   calls: autotqft.search.programs.<name>
+          structured parameters → search.execution.resolve_parameter → complete data
+          complete method/stacking data → shared closed verifier → independent proof
+          optional identity and provenance → research records, not another category product
 ```
 
 Repository layout:
@@ -199,8 +202,9 @@ revision without rewriting their retained data.
 The `method-development` program (ADR 0057, decisions 88 to 94) is the one
 lane in which model-written code runs: `propose_method` freezes a statement
 and Python source as a version, `run_method` executes it inside the
-confined worker backend and writes a candidate for each complete emitted
-scalar or matrix N/F or N/F/R presentation through its typed input family; the shared
+confined worker backend and records each emitted scalar or matrix N/F or N/F/R
+input with its exact data and requested profile, without a synthetic construction
+parameter or second category archive; the shared
 `validate` decides it, `feedback` returns typed diagnostics with the first
 failing equation, and `revise_method`/`conclude_method` record a changed method
 or an explicit conclusion. Existing run allocations and execution grants bound

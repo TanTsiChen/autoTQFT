@@ -585,6 +585,8 @@ def execute_closed_presentation(
     A near-group source instead selects its qualified sufficient theorem and
     full normal-gauge F binding. An unbound source returns a nonresult without
     a generic fallback. These two coherence witnesses are mutually exclusive.
+    Arithmetic selection belongs here for both direct and research callers;
+    scalar_only narrows the accepted domain, not access to Python arithmetic.
     """
     if categorical_profile not in PROPOSITION_PROFILES:
         raise ClosedObjectRejected("unsupported closed-object profile")
@@ -594,9 +596,8 @@ def execute_closed_presentation(
         raise ClosedObjectRejected("closed-object subject bytes are not frozen")
     if near_group_source_raw is not None and splitting_basis_raw is not None:
         raise ClosedObjectRejected("select one complete coherence witness")
-    python_input = (SCALAR.selected_presentation(
+    python_input = SCALAR.selected_presentation(
         subject_raw, braided=categorical_profile == "braided_fusion_category")
-        if scalar_only or categorical_profile == "fusion_category" else None)
     if python_input is None:
         from autotqft.verification import local_batch
         try:
@@ -963,6 +964,23 @@ def resolve_recorded_braided_child(receipt_raw, read_artifact):
 
 
 
+def read_presentation_inputs(execution):
+    """Read the exact mathematical input of an already opened complete proof.
+
+    This does not execute, infer construction provenance or assign identity.
+    Optional witnesses/coordinates are the original C0 inputs, not new claims.
+    """
+    body = execution.receipt["body"]
+    document = {"spec": CI.loads_exact_json(execution.artifact_bytes(body["subject"]["artifact_id"]).decode("utf-8"))}
+    for name, schemas in (("splitting_basis", (SPLITTING_BASIS_SCHEMA,)),
+                          ("coefficient_coordinates", (COEFFICIENT_COORDINATES_SCHEMA,)),
+                          ("near_group_source", NEAR_GROUP_SOURCE_SCHEMAS)):
+        for reference in body["execution_trace"][0]["evidence_artifacts"]:
+            if reference["artifact_schema"] in schemas:
+                document[name] = CI.loads_exact_json(execution.artifact_bytes(reference["artifact_id"]).decode("utf-8"))
+    return document
+
+
 def persist_closed_execution(execution, output_root):
     """Retain an existing receipt and all its bytes, publishing the root last.
 
@@ -1019,11 +1037,9 @@ def reopen_closed_execution(output_root):
 
     execution = resolve_recorded_execution(read_leaf("RECEIPT.json"),
         lambda reference: read_leaf(reference["sha256"] + ".bin"))
-    expected = {"RECEIPT.json"} | {
-        reference["sha256"] + ".bin"
-        for reference in RECEIPT.artifact_references(execution.receipt).values()}
-    if {path.name for path in root.iterdir()} != expected:
-        raise ClosedObjectRejected("retained directory has missing or unbound files")
+    # The receipt selects the complete proof closure. Unrelated research or
+    # construction records confer no proof authority and need not be present
+    # to read it; their own consumers check any separate claims.
     return execution
 
 

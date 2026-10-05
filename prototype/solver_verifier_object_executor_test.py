@@ -1,7 +1,9 @@
 """Focused controls for typed one-closed-presentation receipt production."""
 
 import copy
+from contextlib import redirect_stdout
 import hashlib
+from io import StringIO
 import os
 import pickle
 from pathlib import Path
@@ -16,6 +18,7 @@ from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import closed_object as EXECUTOR
 from autotqft.verification import local_batch as BATCH
 from autotqft.completion import representations as REPRESENTATIONS
+from autotqft.realization import category_input as CATEGORY_INPUT
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,6 +46,116 @@ def _positive_kernel():
     }
 
 
+def _exercise_independent_math_and_proof(kind="scalar"):
+    """Qualify selected mathematical reuse, not the whole research mainline."""
+    # Fresh interpreters matter: an import guard in this test process would
+    # miss dependencies already loaded by the ordinary consumer tests above.
+    program = r'''
+import importlib.abc
+import subprocess
+import sys
+from unittest import mock
+
+phase, kind, destination = sys.argv[1:]
+blocked = ("autotqft.search", "autotqft.dshworker", "autotqft.realization",
+           "autotqft.evidence.finite_symmetry")
+if phase == "read":
+    blocked += ("autotqft.completion",)
+
+def forbidden(name):
+    return any(name == prefix or name.startswith(prefix + ".") for prefix in blocked)
+
+class WithoutResearchHost(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if forbidden(fullname):
+            raise AssertionError("mathematical boundary imported " + fullname)
+
+assert not any(forbidden(name) for name in sys.modules)
+sys.meta_path.insert(0, WithoutResearchHost())
+from autotqft.verification import closed_object as executor
+from autotqft.evidence import exact_json as canonical
+from autotqft.evidence import reference
+
+profile = "fusion_category" if kind in ("subcategory-nf", "deligne-nf") else "braided_fusion_category"
+sizes = {"scalar": (3, 1), "matrix": (4, 2), "pointed-v4": (4, 1),
+         "pointed-z2-z4": (8, 1), "pointed-z3-z3": (9, 1), "bicharacter": (4, 1),
+         "ty-v4": (5, 1), "ty-e3": (9, 1), "subcategory-scalar": (3, 1),
+         "subcategory-matrix": (4, 2), "subcategory-nf": (4, 2), "a1": (2, 1),
+         "deligne-scalar": (4, 1), "deligne-matrix": (4, 2),
+         "deligne-nf": (4, 2), "deligne-selected": (4, 2)}
+if phase == "produce":
+    from autotqft.completion import representations, pointed, tambara_yamagami, subcategory, quantum_group
+    if kind.startswith("deligne-"):
+        from autotqft.completion import deligne
+        factor = (pointed.V4.construct([1, 0], 0)["spec"] if kind == "deligne-scalar"
+                  else representations.group_representation("a4"))
+        unit = dict(schema="spec@v3", indexing="scalar@v1", labels=["u"], unit="u",
+                    ring="Vec", cat="Vec", N=[["u", "u", "u", 1]], F={}, R={},
+                    multiplicity_free=True, unrecognised=[])
+        other = pointed.BICHARACTER.construct([[0, 0], [1, 0]])["spec"] if kind == "deligne-selected" else unit
+        selected = [[a, other["unit"]] for a in factor["labels"]] if kind == "deligne-selected" else None
+        spec = deligne.product_spec(factor, other, simple_pairs=selected, braided=profile != "fusion_category")
+    elif kind in ("scalar", "matrix") or kind.startswith("subcategory-"):
+        spec = (representations.group_representation("dihedral", 3)
+                if kind in ("scalar", "subcategory-scalar")
+                else representations.group_representation("a4"))
+        if kind.startswith("subcategory-"):
+            if profile == "fusion_category":
+                spec["R"] = {}
+            spec = subcategory.restrict_spec(spec, spec["labels"], braided=profile != "fusion_category")
+    elif kind.startswith("pointed-"):
+        operation = {"pointed-v4": pointed.V4, "pointed-z2-z4": pointed.Z2_Z4,
+                     "pointed-z3-z3": pointed.Z3_Z3}[kind]
+        spec = operation.construct([1, 1], 1)["spec"]
+    elif kind == "bicharacter":
+        spec = pointed.BICHARACTER.construct([[0, 0], [1, 0]])["spec"]
+    elif kind.startswith("ty-"):
+        group = tambara_yamagami.V4 if kind == "ty-v4" else tambara_yamagami.E3
+        matrix = [[int(i == j) for i in range(group.dimension)] for j in range(group.dimension)]
+        spec = tambara_yamagami.braided_elementary_two(
+            group, matrix, 1, [1] * group.dimension, 1)["spec"]
+    else:
+        assert kind == "a1"
+        spec = quantum_group.generate_a1(1)
+    raw = canonical.canonical_bytes(spec)
+    subject = reference.build("independent-complete-input", "spec@v3", raw)
+    execution = executor.execute_closed_presentation(subject, raw, profile)
+    assert execution.receipt["body"]["outcome"] == "PROVED"
+    retained = executor.persist_closed_execution(execution, destination)
+    assert retained.receipt == execution.receipt
+    assert retained.artifact_bytes(subject["artifact_id"]) == raw
+else:
+    # A later reader has no constructor, research run or verifier execution.
+    with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("reader launched backend")), \
+            mock.patch.object(executor, "execute_closed_presentation",
+                              side_effect=AssertionError("reader reran verification")):
+        retained = executor.reopen_closed_execution(destination)
+    raw = retained.artifact_bytes(retained.receipt["body"]["subject"]["artifact_id"])
+    spec = canonical.loads_exact_json(raw.decode("utf-8"))
+    assert retained.receipt["body"]["outcome"] == "PROVED"
+    assert retained.receipt["body"]["proposition_profile"] == (
+        "fusion-category-validity@v1" if profile == "fusion_category" else
+        "braided-fusion-category-validity@v1")
+assert (len(spec["labels"]), max(row[3] for row in spec["N"])) == sizes[kind]
+assert not any(forbidden(name) for name in sys.modules)
+print(phase + ": " + kind + " independent complete proof PASS")
+'''
+    with tempfile.TemporaryDirectory(prefix="independent-complete-proof-") as temporary:
+        destination = Path(temporary) / "proof"
+        for phase in ("produce", "read"):
+            before = ({p.name: p.read_bytes() for p in destination.iterdir()}
+                      if phase == "read" else None)
+            # This bounds a small regression control, not scientific execution.
+            result = subprocess.run([sys.executable, "-B", "-c", program,
+                                     phase, kind, str(destination)],
+                                    capture_output=True, text=True, timeout=180)
+            assert result.returncode == 0, result.stdout + result.stderr
+            assert f"{phase}: {kind} independent complete proof PASS" in result.stdout
+            if before is not None:
+                assert before == {p.name: p.read_bytes() for p in destination.iterdir()}
+    print("INDEPENDENT_MATH_AND_PROOF_" + kind.upper() + "_PASS")
+
+
 def _exercise_python_scalar():
     scalar = EXECUTOR.SCALAR
     spec = REPRESENTATIONS.group_representation("dihedral", 3)
@@ -52,23 +165,49 @@ def _exercise_python_scalar():
     # Real primary production, complete retention and replay must not need an
     # unused Julia installation. This does not replace the independent C6 run.
     with mock.patch("subprocess.Popen", side_effect=AssertionError("Python primary launched a process")), \
-            tempfile.TemporaryDirectory(prefix="python-primary-retention-") as temporary:
+            tempfile.TemporaryDirectory(prefix="python-primary-retention-") as temporary, \
+            mock.patch.dict(os.environ, {}, clear=True):
         reference = REFERENCE.build("python-primary-input", "spec@v3", raw)
         execution = EXECUTOR.execute_closed_presentation(
-            reference, raw, "braided_fusion_category", environment={}, scalar_only=True)
+            reference, raw, "braided_fusion_category", environment={})
         assert execution.receipt["body"]["outcome"] == "PROVED"
         runtime_id = execution.receipt["body"]["runtime_contract"]["artifact_id"]
         runtime = CI.loads_exact_json(execution.artifact_bytes(runtime_id).decode())
         assert runtime["body"]["julia_runtime"] is None
         destination = Path(temporary) / "complete"
-        EXECUTOR.persist_closed_execution(execution, destination)
+        source = Path(temporary) / "input.json"
+        source.write_bytes(raw)
+        summary = StringIO()
+        with redirect_stdout(summary):
+            assert EXECUTOR.main(["verify", str(source), str(destination),
+                                  "--profile", "braided_fusion_category"]) == 0
+        observed = CI.loads_exact_json(summary.getvalue())
+        assert observed["outcome"] == "PROVED" and observed["fresh_verification_executed"] is True
+        assert observed["identity_executed"] is False and observed["release_authority"] is False
+        source.unlink()
+        original = {p.name: p.read_bytes() for p in destination.iterdir()}
         with mock.patch.object(EXECUTOR, "_implementation_snapshot",
-                side_effect=AssertionError("recorded Python proof requested current sources")):
+                side_effect=AssertionError("recorded Python proof requested current sources")), \
+                mock.patch.object(scalar, "check", side_effect=AssertionError("reader repeated verification")):
             recorded = EXECUTOR.reopen_closed_execution(destination)
-        assert recorded.receipt == execution.receipt
-        assert recorded.artifact_ids == execution.artifact_ids
-        assert all(recorded.artifact_bytes(key) == execution.artifact_bytes(key)
-                   for key in execution.artifact_ids)
+            assert recorded.artifact_bytes(recorded.receipt["body"]["subject"]["artifact_id"]) == raw
+            view = CATEGORY_INPUT.export_category_input(destination)
+            assert view["complete_presentation"] == spec
+            assert view["presentation_summary"]["completeness"] == "complete_N_F_R"
+            replay = StringIO()
+            with redirect_stdout(replay):
+                assert EXECUTOR.main(["reopen", str(destination)]) == 0
+            assert CI.loads_exact_json(replay.getvalue()) == dict(observed, fresh_verification_executed=False)
+        assert original == {p.name: p.read_bytes() for p in destination.iterdir()}
+        assert RECEIPT.recorded_kernel(execution.receipt, execution.artifact_bytes, schema=EXECUTOR.KERNEL_SCHEMA) == (
+            RECEIPT.recorded_kernel(recorded.receipt, recorded.artifact_bytes, schema=EXECUTOR.KERNEL_SCHEMA))
+        with mock.patch.object(EXECUTOR, "_run_python_kernel", side_effect=OSError("runtime unavailable")):
+            try:
+                EXECUTOR.execute_closed_presentation(reference, raw, "braided_fusion_category", environment={})
+            except EXECUTOR.ClosedObjectUnavailable:
+                pass
+            else:
+                raise AssertionError("operational failure became a mathematical verdict")
     def run(value):
         encoded = CI.canonical_bytes(value)
         return EXECUTOR._run_python_kernel(scalar.selected_presentation(encoded),
@@ -216,7 +355,10 @@ def _exercise_retention(execution):
                 path.write_bytes(raw)
         extra = destination / "unbound.bin"
         extra.write_bytes(b"unbound")
-        rejects(lambda: EXECUTOR.reopen_closed_execution(destination), "unbound extra file")
+        independent = EXECUTOR.reopen_closed_execution(destination)
+        assert independent.receipt == execution.receipt
+        assert independent.artifact_ids == execution.artifact_ids
+        assert "unbound.bin" not in independent.artifact_ids
         extra.unlink()
         source = destination / "RECEIPT.json"
         original = source.read_bytes()
@@ -339,6 +481,18 @@ def _exercise_matrix_cli():
         assert braided_receipt["body"]["proposition_profile"] == "braided-fusion-category-validity@v1"
         assert braided_receipt["body"]["verification_route_profile"] == "exact-matrix-closed-object@v1"
         assert len(braided_receipt["body"]["execution_trace"]) == 3
+        spec.unlink()
+        # The actual consumer needs only the original proof, not a candidate,
+        # Worker, constructor, source input, current implementation or backend.
+        with mock.patch("subprocess.Popen", side_effect=AssertionError("matrix reader ran a process")), \
+                mock.patch.object(EXECUTOR, "_implementation_snapshot", side_effect=AssertionError("reader required current code")):
+            for name, completeness in (("verified", "complete_N_F"), ("braided", "complete_N_F_R")):
+                archive = root / name
+                original = {p.name: p.read_bytes() for p in archive.iterdir()}
+                view = CATEGORY_INPUT.export_category_input(archive)
+                assert view["complete_presentation"] == document
+                assert view["presentation_summary"]["completeness"] == completeness
+                assert original == {p.name: p.read_bytes() for p in archive.iterdir()}
         malformed = root / "malformed.json"
         malformed.write_bytes(b"{}")
         failure = subprocess.run(command + ["verify", str(malformed), str(root / "invalid")],
@@ -346,9 +500,12 @@ def _exercise_matrix_cli():
         assert failure.returncode == 2
         invalid = EXECUTOR.reopen_closed_execution(root / "invalid")
         assert invalid.receipt["body"]["outcome"] == "INPUT_INVALID"
+        rejects(lambda: CATEGORY_INPUT.export_category_input(root / "invalid"), "nonproof as a category")
 
 
 def main():
+    for kind in ("scalar", "pointed-v4", "bicharacter", "subcategory-scalar", "deligne-scalar"):
+        _exercise_independent_math_and_proof(kind)
     _exercise_python_scalar()
     _exercise_progress_transport()
     _exercise_recorded_implementation()
@@ -381,6 +538,10 @@ def main():
         "subject bytes outside their artifact reference")
     if os.environ.get("JULIA_BIN") and os.environ.get(
             "JULIA_VERIFY_PROJECT"):
+        for kind in ("matrix", "pointed-z2-z4", "pointed-z3-z3", "ty-v4", "ty-e3",
+                     "subcategory-matrix", "subcategory-nf", "a1", "deligne-matrix",
+                     "deligne-nf", "deligne-selected"):
+            _exercise_independent_math_and_proof(kind)
         execution = EXECUTOR.execute_closed_presentation(
             subject, subject_raw, "braided_fusion_category")
         receipt = execution.receipt

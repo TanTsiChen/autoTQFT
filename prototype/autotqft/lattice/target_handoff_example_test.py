@@ -96,8 +96,8 @@ class TargetHandoff(unittest.TestCase):
 
     def inputs(self, index=0):
         target = self.targets[index]
-        return deepcopy(target["complete_presentation"]), {
-            "body": {"matrix": target["construction_coordinates"]["sign_bicharacter_matrix"]}}
+        return (deepcopy(target["complete_presentation"]),
+                deepcopy(target["construction_coordinates"]["sign_bicharacter_matrix"]))
 
     def test_same_s_does_not_determine_twists_or_constructor(self):
         a, b = [derive_pointed_data(*self.inputs(i)) for i in range(2)]
@@ -109,11 +109,10 @@ class TargetHandoff(unittest.TestCase):
                           len(b["lagrangian_subgroups_in_this_pointed_profile"])], [2, 0])
 
     def test_complete_braided_input_can_lack_modularity(self):
-        spec, parameter = self.inputs()
+        spec, _matrix = self.inputs()
         spec["R"] = {key: {"rat": [1, 1]} for key in spec["R"]}
-        parameter["body"]["matrix"] = [[0, 0], [0, 0]]
         with self.assertRaisesRegex(ValueError, "not nondegenerate"):
-            derive_pointed_data(spec, parameter)
+            derive_pointed_data(spec, [[0, 0], [0, 0]])
 
     def test_tee_uses_output_dimension_and_does_not_discriminate_pair(self):
         data = [derive_pointed_data(*self.inputs(i)) for i in range(2)]
@@ -197,21 +196,21 @@ class TargetHandoff(unittest.TestCase):
             check_model_and_request(self.model, request)
 
     def test_archived_coordinates_cannot_override_actual_r(self):
-        spec, parameter = self.inputs()
-        _, wrong_parameter = self.inputs(1)
+        spec, _matrix = self.inputs()
+        _, wrong_matrix = self.inputs(1)
         with self.assertRaisesRegex(ValueError, "Stored R disagrees"):
-            derive_pointed_data(spec, wrong_parameter)
+            derive_pointed_data(spec, wrong_matrix)
 
     def test_labels_have_no_reserved_scientific_meaning(self):
-        spec, parameter = self.inputs()
-        original = derive_pointed_data(spec, parameter)
+        spec, matrix = self.inputs()
+        original = derive_pointed_data(spec, matrix)
         names = dict(zip(spec["labels"], ["vac", "u", "v", "uv"]))
         spec["labels"] = [names[x] for x in spec["labels"]]
         spec["unit"] = names[spec["unit"]]
         spec["N"] = [[names[a], names[b], names[c], n] for a, b, c, n in spec["N"]]
         for kind in ("F", "R"):
             spec[kind] = {"|".join(names[x] for x in key.split("|")): value for key, value in spec[kind].items()}
-        renamed = derive_pointed_data(spec, parameter)
+        renamed = derive_pointed_data(spec, matrix)
         for key in ("normalized_S", "twists", "R_table", "z_vec_z2_matches_complete_nfr_in_declared_gauge"):
             self.assertEqual(original[key], renamed[key])
 

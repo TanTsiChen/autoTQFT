@@ -14,8 +14,10 @@ import subprocess
 import tempfile
 import time
 
+from autotqft.search import execution as EXECUTION
+from autotqft.evidence import finite_symmetry_test as ARCHIVE
 from autotqft.evidence import exact_json as CI
-from autotqft.completion import finite_symmetry as COMPLETION
+from autotqft.search import execution as COMPLETION
 from autotqft.evidence import finite_symmetry as EVIDENCE
 from autotqft.search import candidate as CANDIDATE
 from autotqft.verification import closed_object as CLOSED
@@ -344,34 +346,10 @@ def _local_controls():
         assert (len(proposal_spec["N"]), len(proposal_spec["F"]),
                 len(proposal_spec["R"])) == (16, 27, 9)
         assert batch["body"]["constructor_route"] == V4.CONSTRUCTOR_ROUTE
-        source = EVIDENCE._parse_source(candidate_raw, CI.canonical_bytes(parameter))
-        resolved = EVIDENCE._resolve(source, "synthetic_regression")
-
-        original_execute = CLOSED.execute_closed_presentation
-        calls = []
-
-        def fake_execute(reference, raw, profile, *, environment=None, scalar_only=False):
-            assert profile == "braided_fusion_category" and scalar_only is True
-            calls.append((reference, raw, environment))
-            return "POINTED_QUADRATIC_V4_VERIFIED"
-
-        CLOSED.execute_closed_presentation = fake_execute
-        try:
-            try:
-                EVIDENCE._production_verify(
-                    source, resolved,
-                    {"AUTOTQFT_TEST": "quadratic-v4"})
-            except EVIDENCE.FiniteSymmetryVerifiedCategoryRejected:
-                pass
-            else:
-                raise AssertionError(
-                    "finite-symmetry verification accepted an untyped result")
-        finally:
-            CLOSED.execute_closed_presentation = original_execute
-        assert len(calls) == 1
-        assert calls[0][0] == resolved["proposal_reference"]
-        assert calls[0][1] == CI.canonical_bytes(proposal_spec)
-        assert calls[0][2] == {"AUTOTQFT_TEST": "quadratic-v4"}
+        resolved, profile, construction, auxiliary = EXECUTION.resolve_parameter(parameter)
+        assert resolved == proposal_spec
+        assert profile == EXECUTION.BRAIDED_PRESENTATION_PROFILE
+        assert construction == batch and not auxiliary
 
     z2_z4_stratum = Z2_Z4.stratum_document()
     z2_z4_body = z2_z4_stratum["body"]
@@ -569,7 +547,7 @@ def _real_z2_z4_member(output_directory, p_parameters, q01_parameter):
             source,
             Z2_Z4.build_parameter(p_parameters, q01_parameter), Z2_Z4,
             producer_kind="deterministic_constructor")
-        summary = EVIDENCE.run_real(
+        summary = ARCHIVE.write_archive(
             "candidate.json", source_root=os.fspath(source),
             output_directory=output_directory, environment=os.environ.copy())
     assert EVIDENCE.reopen(output_directory) == summary
@@ -597,7 +575,7 @@ def _real_z3_z3_control(output_directory):
         _write_source(
             source, Z3_Z3.build_parameter([1, 1], 0), Z3_Z3,
             producer_kind="deterministic_constructor")
-        summary = EVIDENCE.run_real(
+        summary = ARCHIVE.write_archive(
             "candidate.json", source_root=os.fspath(source),
             output_directory=output_directory, environment=os.environ.copy())
     assert EVIDENCE.reopen(output_directory) == summary

@@ -27,7 +27,6 @@ from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.backends import confined as CONFINED
 from autotqft.backends import julia_process as JULIA
 from autotqft.search import candidate as CANDIDATE
-from autotqft.search.presented import FUSION, BRAIDED
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.search.programs.retained import retained_roots
 from autotqft.search.programs import validate as VALIDATE
@@ -53,18 +52,12 @@ DEFAULT_SECONDS = 30
 STDERR_TAIL = 2000
 STREAM_TAIL = 65536
 _NAME = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
-# Freeze the shared pure mathematics in the existing helper, without granting
-# the confined process access to a checkout or today's implementation on reuse.
-_KIT_SOURCE = (
-    "_EXACT_ALGEBRAIC_SOURCE = %r\n\n" % resource_files("autotqft.backends").joinpath("exact_algebraic.py").read_text(encoding="utf-8")
-    + "_TENSOR_BASIS_SOURCE = %r\n\n" % resource_files("autotqft.completion").joinpath("tensor_basis.py").read_text(encoding="utf-8")
-    + Path(__file__).with_name("kit.py").read_text(encoding="utf-8"))
 _JULIA_HELPERS = ("SpecIO.jl", "Exact.jl", "CoefficientFields.jl",
                   "CyclicNearGroupCuntzCategory.jl", "SparsePoly.jl",
                   "CyclicNearGroupInvariantTarget.jl", "CyclicNearGroupInvariantArtifact.jl")
 _JULIA_SOURCE = Path(__file__).resolve().parents[4] / "jl" / "src"
-_PRESENTATIONS = {FUSION.PRESENTATION_PROFILE: FUSION,
-                  BRAIDED.PRESENTATION_PROFILE: BRAIDED}
+_PRESENTATIONS = {"complete-exact-nf-presentation@v1": "fusion_category",
+                  "complete-exact-nfr-presentation@v1": "braided_fusion_category"}
 REPORT_PROFILE = "untrusted-research-report"
 _INPUT_FILES_SCHEMA = {
     "type": "object", "additionalProperties": {"oneOf": [
@@ -330,8 +323,7 @@ def _statement(statement):
         jsonschema.Draft202012Validator(STATEMENT_SCHEMA).validate(statement)
     except jsonschema.ValidationError as exc:
         _refuse("invalid_request", "statement is invalid: " + exc.message[:300])
-    constructor = _PRESENTATIONS.get(statement["output_profile"])
-    if constructor is None:
+    if statement["output_profile"] not in _PRESENTATIONS:
         if "max_rank" in statement:
             _refuse("invalid_request", "research reports do not declare a category max_rank")
     elif "max_rank" not in statement:
@@ -394,7 +386,15 @@ def _text(params, key, *, required):
     return value
 
 
-def _program_text(source_raw, kit_source=_KIT_SOURCE, language="python"):
+def _python_kit_source():
+    """Capture current helpers only for a new version, never for a recorded read/run."""
+    return (
+        "_EXACT_ALGEBRAIC_SOURCE = %r\n\n" % resource_files("autotqft.backends").joinpath("exact_algebraic.py").read_text(encoding="utf-8")
+        + "_TENSOR_BASIS_SOURCE = %r\n\n" % resource_files("autotqft.completion").joinpath("tensor_basis.py").read_text(encoding="utf-8")
+        + Path(__file__).with_name("kit.py").read_text(encoding="utf-8"))
+
+
+def _program_text(source_raw, *, kit_source, language):
     """The exact program bytes a version executes: the kit and the generated source as separate modules."""
     if language == "julia":
         # JSON is an installed dependency, not generated or loaded from a checkout.
@@ -444,7 +444,7 @@ def _write_version(worker, method, version, statement, source_raw, rationale, pr
     name = method["name"]
     directory = _root(worker) / name / ("v%04d" % version)
     extension = "py" if language == "python" else "jl"
-    kit_raw = _KIT_SOURCE.encode() if language == "python" else b""
+    kit_raw = _python_kit_source().encode("utf-8") if language == "python" else b""
     record = {
         "name": name, "version": version, "language": language,
         "predecessor": predecessor, "addresses": list(addresses),
@@ -506,7 +506,7 @@ def describe(params, worker, program):
             "theorem_dependencies": ["the theorem or classification each construction step depends on"],
             "input_domain": {"description": "which inputs the method claims to handle",
                              "parameter_schema": {"type": "object", "properties": {}, "required": []}},
-            "output_profile": BRAIDED.PRESENTATION_PROFILE,
+            "output_profile": "complete-exact-nfr-presentation@v1",
             "intended_benefit": "the scientific construction or proof question this method addresses; known controls and unresolved identity remain useful",
             "max_rank": 8,
         },
@@ -907,7 +907,7 @@ def _julia_helpers(directory, *, read=None):
     return helpers
 
 
-def _ingest(worker, record, files, statement, provenance, ruleset, candidates_root, experiment_dir, written):
+def _ingest(worker, record, files, statement, provenance, ruleset, experiment_dir, written):
     """Turn the confined execution's output file into a candidate or a typed class."""
     spec, problem = _decode_output(files["output-spec.json"], _grant(worker)["output_bytes"])
     if problem is not None:
@@ -943,34 +943,30 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
         if cls is not None:
             record.update(classification=cls, reason=reason)
             return
-        constructor = _PRESENTATIONS[statement["output_profile"]]
+        profile = _PRESENTATIONS[statement["output_profile"]]
         try:
-            parameter = constructor.build_parameter(provenance, record["input"], spec, **auxiliary)
-        except ValueError as exc:
+            CONTRACT.complete_input({"spec": spec, **auxiliary}, braided=profile == "braided_fusion_category")
+        except (ValueError, jsonschema.ValidationError) as exc:
             record.update(classification="invalid_output", reason=str(exc)[:500])
-            if isinstance(exc.__cause__, CONTRACT.IncompletePresentation):
-                record["coordinate_diagnostics"] = exc.__cause__.coordinate_diagnostics
+            if isinstance(exc, CONTRACT.IncompletePresentation):
+                record["coordinate_diagnostics"] = exc.coordinate_diagnostics
             return
         candidate_ordinal = len(worker.ledger["candidates"]) + 1
-        stem = "%04d" % candidate_ordinal
-        candidates_root.mkdir(parents=True, exist_ok=True)
-        (candidates_root / (stem + "-parameter.json")).write_bytes(CI.canonical_bytes(parameter))
-        envelope = CANDIDATE.build_parameter_candidate(
-            os.fspath(candidates_root), stem + "-parameter.json", constructor.PARAMETER_SCHEMA,
-            "symmetry_coordinate", "untrusted_worker", ruleset,
-            presentation_profile=spec["indexing"],
-            blocking_profile="braided_fusion_category" if constructor.braided else "fusion_category")
-        (candidates_root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
+        # Mathematical output is not a constructor parameter. Origin and input
+        # accounting stay in the research record, outside the category product.
+        supplied = CANDIDATE.write_complete_input(
+            worker.run_root, candidate_ordinal,
+            {"spec": spec, **auxiliary} if auxiliary else spec, profile)
         candidate = {"ordinal": candidate_ordinal, "program": PROGRAM_NAME,
                      "method": record["name"], "version": record["version"], "experiment": record["reference"],
                      "reuse_of": record["reuse_of"],
-                     "candidate_record_id": envelope["candidate_record_id"],
-                     "artifact": "candidates/" + stem + "-candidate.json",
+                     **supplied,
+                     "method_origin": CI.copy_exact(provenance),
                      "outcome": "proposed", "ruleset": ruleset, "producer_kind": "untrusted_worker"}
         worker.ledger["candidates"].append(dict(candidate))
         written.append(candidate)
         record.update(classification="candidate_written", reason=None,
-                      candidate_record_id=envelope["candidate_record_id"], artifact=candidate["artifact"],
+                      candidate_record_id=candidate["candidate_record_id"], artifact=candidate["artifact"],
                       rank=len(spec["labels"]))
     finally:
         # One disposition for the whole decoded, bounded, privacy-checked
@@ -991,7 +987,6 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
     reuse_of = reuse["reuse_of"] if reuse is not None else None
     if input_files:
         provenance = {**provenance, "input_files": CI.copy_exact(input_files)}
-    candidates_root = worker.run_root / "candidates"
     experiments, written = [], []
     # A recorded preparation failure may have no directory. Conversely, an
     # interrupted older attempt may have a directory but no ledger entry.
@@ -1061,7 +1056,7 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
                                       (result.get("reason") or "no diagnostic")[:STDERR_TAIL],
                                       _tail(files.get("stderr.txt", b""))))
                 else:
-                    _ingest(worker, record, files, statement, provenance, ruleset, candidates_root, experiment_dir, written)
+                    _ingest(worker, record, files, statement, provenance, ruleset, experiment_dir, written)
         except Exception as exc:  # Preparation/ingestion failure is a nonresult, not missing history.
             record.update(classification="ingestion_failure",
                           reason="the worker could not prepare or ingest this attempt: %s: %s" % (type(exc).__name__, _scrub(str(exc))[:200]))
@@ -1237,11 +1232,10 @@ def _diagnose(worker, record, validation):
         execution = CLOSED.reopen_closed_execution(worker.run_root / row["complete_verification_root"])
         receipt = execution.receipt
         body = receipt["body"]
-        profile = {CLOSED.PROPOSITION_PROFILES["fusion_category"]: FUSION.PRESENTATION_PROFILE,
-                   CLOSED.PROPOSITION_PROFILES["braided_fusion_category"]: BRAIDED.PRESENTATION_PROFILE}.get(body["proposition_profile"])
+        profile = {CLOSED.PROPOSITION_PROFILES[target]: name for name, target in _PRESENTATIONS.items()}.get(body["proposition_profile"])
         reference = body["subject"]
         if (receipt["receipt_id"] != row["verification_receipt_id"] or reference["artifact_schema"] != profile or
-                profile not in (FUSION.PRESENTATION_PROFILE, BRAIDED.PRESENTATION_PROFILE) or
+                profile not in _PRESENTATIONS or
                 body["outcome"] == "PROVED" or body["outcome"] != validation["verification_outcome"]):
             raise ValueError("original verification diagnostic differs from this attempt")
         kernel = RECEIPT.recorded_kernel(receipt, execution.artifact_bytes, schema=CLOSED.KERNEL_SCHEMA)

@@ -2,6 +2,7 @@
 
 import ast
 import os
+from pathlib import Path
 import subprocess
 
 from autotqft.evidence import exact_json as CI
@@ -43,12 +44,17 @@ def check(mode, context, prefix, reconstruction):
     if not julia or not project:
         print(mode + " quotient progress: UNRUN")
         return
-    completed = subprocess.run(
-        [julia, "--startup-file=no", "--history-file=no",
-         "--project=" + project, os.path.join(
-             HERE, "jl", "scalar_quotient_test.jl"), mode],
-        cwd=QUOTIENT._REPO, check=False,
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    # Exercise the same isolated mathematical source set as production. A
+    # checkout-local run can silently supply a missing transitive include.
+    files = {path.removeprefix("prototype/"): snapshot[path]
+             for path in QUOTIENT._JULIA_SNAPSHOT_FILES}
+    files["jl/scalar_quotient_test.jl"] = Path(HERE, "jl", "scalar_quotient_test.jl").read_bytes()
+    with QUOTIENT.PROCESS.staged_julia_inputs(files, prefix="scalar-quotient-progress-") as root:
+        completed = subprocess.run(
+            QUOTIENT.PROCESS.configured_julia_command(os.environ,
+                Path(root, "jl", "scalar_quotient_test.jl"), mode, repo=QUOTIENT._REPO),
+            cwd=QUOTIENT._REPO, check=False,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     assert completed.returncode == 0, (
         completed.stdout + b"\n" + completed.stderr).decode("utf-8", "replace")
     assert "scalar_" + mode + "_quotient_test: PASS\n" in completed.stdout.decode("utf-8")

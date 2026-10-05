@@ -12,6 +12,9 @@ their respective rules.
 ## Scientific reasoning
 
 - Candidate generation and verification authority must remain separate.
+- Deterministic mathematical predicates do not prescribe an effective research
+  strategy. Support method construction, decomposition and revision, not only
+  parameter selection from a fixed tool menu.
 - A claim is useful only when its proposition, scope, assumptions and evidence
   are explicit.
 - Exact verification, numerical evidence, human interpretation and LLM output
@@ -32,6 +35,9 @@ their respective rules.
 
 - The durable product is an artifact and claim history, not a mutable status
   table or a one-shot pipeline report.
+- Complete category data, research findings and method source are distinct
+  products. Preservation, qualification and adoption into trusted tools are
+  different decisions; none requires a shared memory framework by default.
 - Preserve actual inputs, mathematical conventions and producing-source
   provenance. This does not require a shared memory service, current-code
   locks or permanent compatibility with every experiment format.

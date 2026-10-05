@@ -131,7 +131,9 @@ else
         "$worker_suite.test_interrupted_proposal_batches_keep_completed_slots" \
         "$worker_suite.test_refusals_survive_the_module_entry_point" \
         "$worker_suite.test_failed_retries_do_not_borrow_an_earlier_terminal" \
-        "$worker_suite.test_validation_outcome_classes_follow_the_exception_chain" \
+        "$worker_suite.test_bound_verification_outcomes_reach_accounting_without_exceptions" \
+        "$worker_suite.test_operation_failures_do_not_mint_verifier_outcomes" \
+        "$worker_suite.test_validation_cause_depth_preserves_nonresults_and_stage" \
         "$worker_suite.test_reader_survives_a_nonblocking_stdin_descriptor" \
         "$worker_suite.test_run_manifest_contract_is_enforced_by_the_worker" \
         "$worker_suite.test_program_manifests_are_validated_against_the_contract_at_load" \

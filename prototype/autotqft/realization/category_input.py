@@ -16,16 +16,12 @@ import re
 
 from autotqft.backends.algebraic_products import ExactProductRequiresNative
 from autotqft.evidence.exact_json import canonical_bytes, loads_exact_json
-from autotqft.evidence.finite_symmetry import (
-    inspect_retained_result,
-    read_retained_artifacts,
-)
+from autotqft.evidence import category as CATEGORY
 from autotqft.identity.spine import braiding_transparency, fusion_grading, invertible_fusion_group
 from autotqft.verification.scalar_spec import (
     CompleteScalarSpecRejected,
     check_finite_abelian_fusion_labels,
 )
-from autotqft.verification import closed_object as CLOSED, receipt as RECEIPT
 
 
 def export_category_input(retained_root):
@@ -44,27 +40,9 @@ def read_category_input(retained_root):
     this call-local snapshot is not a cache or independent proof authority.
     No method, family name or selected target determines acceptance here.
     """
-    proof_only = (Path(retained_root) / "RECEIPT.json").exists()
-    if proof_only:
-        execution = CLOSED.reopen_closed_execution(retained_root)
-        receipt = execution.receipt
-        body = receipt["body"]
-        if body["outcome"] != "PROVED":
-            raise ValueError("A category input requires a complete positive proof, not a failed or unresolved execution.")
-        inspected = {
-            "result": receipt, "result_reference": RECEIPT.document_reference(receipt),
-            "complete_presentation_reference": body["subject"],
-            "complete_spec_raw": execution.artifact_bytes(body["subject"]["artifact_id"]),
-            "construction_artifacts": {"availability": "not_recorded_by_complete_verification", "references": {}},
-            "source_candidate_raw": None, "source_parameter_raw": None,
-            "artifact_bytes": {ref["artifact_id"]: execution.artifact_bytes(ref["artifact_id"])
-                               for ref in RECEIPT.artifact_references(receipt).values()},
-        }
-        inspected["artifact_bytes"][receipt["receipt_id"]] = execution.artifact_bytes(receipt["receipt_id"])
-        braided = body["proposition_profile"] == "braided-fusion-category-validity@v1"
-    else:
-        inspected = inspect_retained_result(retained_root)
-        braided = inspected["complete_presentation_reference"]["artifact_schema"] == "complete-exact-nfr-presentation@v1"
+    inspected = CATEGORY.read(retained_root)
+    proof_only = inspected["execution"] is not None
+    braided = inspected["proposition_profile"] == "braided-fusion-category-validity@v1"
     spec = loads_exact_json(inspected["complete_spec_raw"].decode("utf-8"))
     subject = inspected["complete_presentation_reference"]
     structures = []
@@ -200,14 +178,15 @@ def read_category_input(retained_root):
         document["read_boundary"] = {
             "reopen": "autotqft.verification.closed_object.reopen_closed_execution",
             "scope": "Complete positive original primary proof, without fresh algebra, identity or physical interpretation.",
-            "construction": "not_recorded_by_complete_verification",
+            "construction": "recorded_bytes_only" if "construction_data" in inspected else "not_recorded_by_complete_verification",
         }
         document["identity_status"] = "not_computed"
-        document["construction_context"]["scope"] = (
-            "Complete N-derived groups and grading, conditional on the original full proof. "
-            "Optional complete double-braiding diagnostics use the selected local exact arithmetic; "
-            "omission means uncomputed, not trivial or absent braiding. "
-            "No construction provenance, metric, categorical action, identity or physical symmetry is inferred.")
+        if "construction_data" not in inspected:
+            document["construction_context"]["scope"] = (
+                "Complete N-derived groups and grading, conditional on the original full proof. "
+                "Optional complete double-braiding diagnostics use the selected local exact arithmetic; "
+                "omission means uncomputed, not trivial or absent braiding. "
+                "No construction provenance, metric, categorical action, identity or physical symmetry is inferred.")
     elif inspected["result"]["body"]["braided_category_identity"] is None:
         document["identity_status"] = "not_computed"
     if not proof_only:
@@ -235,24 +214,17 @@ def read_category_input(retained_root):
 
 def read_category_artifacts(retained_root, references):
     """Read advertised members of either existing archive, without new algebra."""
-    if not (Path(retained_root) / "RECEIPT.json").exists():
-        return read_retained_artifacts(retained_root, references)
-    execution = CLOSED.reopen_closed_execution(retained_root)
-    known = RECEIPT.artifact_references(execution.receipt)
-    root = RECEIPT.document_reference(execution.receipt)
-    known[root["artifact_id"]] = root
-    rows = []
-    for reference in references:
-        if known.get(reference["artifact_id"]) != reference:
-            raise ValueError("Requested category member differs from the original proof closure.")
-        rows.append(execution.artifact_bytes(reference["artifact_id"]))
-    return rows
+    return CATEGORY.read_artifacts(retained_root, references)
 
 
 def check_category_input(original, current):
     """Check an immutable task view against a freshly qualified public export.
 
-    Complete data, origins, conventions and retained evidence stay exact.
+    Complete data, their machine-declared indexing, origins and retained
+    evidence stay exact. The caller binds the original task bytes; this check
+    does not require today's reader descriptions to reproduce those bytes.
+    Rendered conventions remain original explanatory material, not a second
+    mathematical convention overriding the proved presentation's schema/indexing.
     Construction context may gain entries or a different valid coordinate
     choice. Recheck historical group claims against N instead of requiring the
     current export to choose them again. Optional diagnostic availability and
@@ -263,14 +235,22 @@ def check_category_input(original, current):
     """
     if canonical_bytes(original) == canonical_bytes(current):
         return []
-    previous, exported = deepcopy(original), deepcopy(current)
-    context = previous.pop("construction_context", None)
-    present = exported.pop("construction_context", None)
-    if context is None:
-        # Tasks before construction enrichment omitted these two annotations.
-        exported.get("presentation_summary", {}).pop("completeness", None)
-        exported.get("read_boundary", {}).pop("construction", None)
-    if canonical_bytes(previous) != canonical_bytes(exported):
+    fields = ("status", "retained_result_reference", "retained_result",
+              "source_candidate", "source_parameter", "complete_presentation",
+              "source_mode", "identity_status")
+    if any((key in original) != (key in current) or
+           canonical_bytes(original.get(key)) != canonical_bytes(current.get(key))
+           for key in fields):
+        raise ValueError("Proposal target differs from its publicly reopened category.")
+    context, present = original.get("construction_context"), current.get("construction_context")
+    previous = deepcopy(original.get("presentation_summary", {}))
+    exported = deepcopy(current.get("presentation_summary", {}))
+    if 'completeness' not in previous:
+        # The earlier view omitted this derived annotation, not complete data.
+        exported.pop("completeness", None)
+    if (canonical_bytes(previous) != canonical_bytes(exported) or
+            original.get("physical_interpretation", {}).get("status") !=
+            current.get("physical_interpretation", {}).get("status")):
         raise ValueError("Proposal target differs from its publicly reopened category.")
     if context is None:
         return []

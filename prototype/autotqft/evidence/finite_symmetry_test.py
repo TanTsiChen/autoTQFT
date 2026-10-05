@@ -1,31 +1,32 @@
 #!/usr/bin/env python3
-"""Focused controls for the contracted finite-symmetry result boundary."""
+"""Read-only original archive controls and disposable archive fixtures."""
 
 from __future__ import annotations
 
 import contextlib
 import copy
 import hashlib
-import io
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
 from unittest.mock import patch
+from types import SimpleNamespace
 
-from autotqft.evidence import exact_json as CI
+from autotqft.search import execution as EXECUTION
+from autotqft.evidence import exact_json as CI, construction as CONSTRUCTION
 from autotqft.evidence import category_contract as SPEC_CONTRACT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
-from autotqft.completion import finite_symmetry as COMPLETION, contract as CONTRACT
+from autotqft.search import execution as COMPLETION
+from autotqft.completion import contract as CONTRACT
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.identity import spine as SPINE
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
-from autotqft.search import deligne as STACKED
+from autotqft.completion import deligne as STACKED
 from autotqft.search.presented import BRAIDED as PRESENTED
 from autotqft.search import subcategory as SUBCATEGORY
 from autotqft.search.representation import DIHEDRAL, S3_DOUBLE
@@ -40,10 +41,146 @@ POINTED_QUADRATIC_Z2_Z4 = POINTED_QUADRATIC_MODULE.Z2_Z4
 POINTED_QUADRATIC_Z3_Z3 = POINTED_QUADRATIC_MODULE.Z3_Z3
 
 
-def _rejects(action, label):
+
+# Compact original archives are read-only in production. These fixtures exercise
+# their recorded joins; they are not a compatibility writer or a new public API.
+FIXTURE = sys.modules[__name__]
+
+
+def load_candidate_source(source_candidate_file, source_root):
+    path = Path(CANDIDATE.resolve_file(source_root, source_candidate_file))
+    return RESULT._parse_source(RESULT._read_regular(path, "archive fixture input"), root=source_root)
+
+
+def prepare_presentation(source, spec, profile, source_mode, *, construction=None):
+    """Retain actual inputs and optional construction around complete data.
+
+    Supplied data needs no constructor or synthetic construction artifact.
+    Method provenance remains in the source input; neither is proof authority.
+    """
+    if source_mode not in CONTRACT.SOURCE_MODES:
+        RESULT._reject("unsupported finite-symmetry source mode")
+    spec_raw = CI.canonical_bytes(spec)
+    presentation = CONTRACT.artifact_reference(spec_raw, profile)
+    candidate_reference = RESULT._reference(source["candidate"]["candidate_record_id"],
+                                      CANDIDATE.SCHEMA, source["candidate_raw"])
+    references = [candidate_reference, source["parameter_reference"], presentation]
+    raw_by_id = {
+        source["candidate"]["candidate_record_id"]: source["candidate_raw"],
+        source["parameter_reference"]["artifact_id"]: source["parameter_raw"],
+        presentation["artifact_id"]: spec_raw,
+    }
+    construction_data, construction_references = {}, {}
+    if construction is not None:
+        # Store the complete output once, not both inside CONSTRUCTION and SPEC.
+        recorded = {"schema": construction["schema"], "body": {
+            **{k: v for k, v in construction["body"].items() if k != "spec"},
+            "parameter": source["parameter_reference"], "complete_presentation": presentation,
+        }}
+        construction_raw = CI.canonical_bytes(recorded)
+        producer = RESULT._reference("construction", recorded["schema"], construction_raw)
+        references.append(producer)
+        raw_by_id[producer["artifact_id"]] = construction_raw
+        construction_references["construction"] = producer
+        construction_data["construction"] = recorded
+    # The retained-result boundary checks the published proof and joins.
+    return {
+        "source_mode": source_mode, "presentation_profile": profile,
+        "proposal_reference": presentation, "spec": spec,
+        "spec_raw": spec_raw,
+        "construction_artifacts": {"availability": "retained" if construction is not None else "not_recorded",
+            "references": construction_references, "provenance_only": []},
+        **({"construction_data": construction_data} if construction_data else {}),
+        "artifact_bytes": raw_by_id,
+        "artifact_inventory": sorted(
+            ({"artifact_id": ref["artifact_id"], "byte_count": ref["byte_count"], "sha256": ref["sha256"]}
+             for ref in references),
+            key=lambda row: row["artifact_id"]),
+    }
+
+
+def complete(source, source_mode):
+    """Build an original archive fixture, not a live production path."""
+    spec, profile, construction, _auxiliary = EXECUTION.resolve_parameter(source["parameter"])
+    return prepare_presentation(source, spec, profile, source_mode,
+                                         construction=construction)
+
+
+def verify(source, resolved, environment):
+    reference, raw = resolved["proposal_reference"], resolved["spec_raw"]
+    braided = resolved["presentation_profile"] == EXECUTION.BRAIDED_PRESENTATION_PROFILE
+    categorical_profile = "braided_fusion_category" if braided else "fusion_category"
+    scalar_only = braided and resolved["spec"]["indexing"] == "scalar@v1"
+    splitting_basis = source["parameter"]["body"].get("splitting_basis")
+    if splitting_basis is None:
+        splitting_basis = CONSTRUCTION.splitting_basis(
+            resolved["spec"], resolved.get("construction_data", {}).get("construction", {}).get("body"))
+    coefficient_coordinates = source["parameter"]["body"].get("coefficient_coordinates")
+    near_group_source = source["parameter"]["body"].get("near_group_source")
+    auxiliary = {} if splitting_basis is None else {"splitting_basis_raw": CI.canonical_bytes(splitting_basis)}
+    if coefficient_coordinates is not None:
+        auxiliary["coefficient_home_raw"] = CI.canonical_bytes(coefficient_coordinates)
+    if near_group_source is not None:
+        auxiliary["near_group_source_raw"] = CI.canonical_bytes(near_group_source)
+    execution = CLOSED.execute_closed_presentation(
+        reference, raw, categorical_profile, environment=environment, scalar_only=scalar_only, **auxiliary)
+    if not isinstance(execution, CLOSED.ClosedObjectExecution):
+        raise RESULT.FiniteSymmetryVerifiedCategoryRejected("complete verifier returned an untyped execution")
+    receipt = execution.receipt
+    kernel = RECEIPT.recorded_kernel(receipt, execution.artifact_bytes, schema=CLOSED.KERNEL_SCHEMA)
+    proof = RESULT.bind_complete_proof(
+        reference, CI.canonical_bytes(receipt), CI.canonical_bytes(kernel),
+        categorical_profile=categorical_profile, scalar_only=scalar_only,
+        splitting_basis=splitting_basis, coefficient_coordinates=coefficient_coordinates,
+        near_group_source=near_group_source)
+    return dict(proof, execution=execution)
+
+
+def write_archive(source_candidate_file, *, source_root, output_directory,
+                  environment=None, verification_output_directory=None,
+                  source_mode="research"):
+    """Make a disposable original-format fixture for reader qualification only."""
+    if source_mode not in CONTRACT.SOURCE_MODES:
+        RESULT._reject("unsupported archive source mode")
+    target = Path(output_directory)
+    if target.exists():
+        RESULT._reject("archive fixture output exists")
+    source = load_candidate_source(source_candidate_file, source_root)
+    resolved = complete(source, source_mode)
+    configured = os.environ.copy() if environment is None else environment
+    proof = verify(source, resolved, configured)
+    if verification_output_directory is not None:
+        CLOSED.persist_closed_execution(proof["execution"], verification_output_directory)
+    if proof["receipt"]["body"]["outcome"] != "PROVED":
+        raise ValueError("archive fixtures require a complete positive proof")
+    identity, identity_raw, unavailable = None, None, None
+    if resolved["spec"]["indexing"] == "scalar@v1" and resolved["presentation_profile"] == EXECUTION.BRAIDED_PRESENTATION_PROFILE:
+        try:
+            identity = IDENTITY.compute_complete_scalar_braided_identity_kernel(resolved["spec_raw"], configured)
+        except IDENTITY.CompleteScalarIdentityUnavailable as exc:
+            unavailable = type(exc).__name__
+        else:
+            identity_raw = CI.canonical_bytes(identity)
+    result = RESULT._document(source, resolved, proof, identity, identity_raw)
+    retained = {**resolved["artifact_bytes"],
+                proof["receipt"]["receipt_id"]: proof["receipt_raw"],
+                proof["kernel_reference"]["artifact_id"]: proof["kernel_raw"]}
+    if identity_raw is not None:
+        retained[result["body"]["artifacts"]["identity_kernel"]["artifact_id"]] = identity_raw
+    target.mkdir()
+    for role, reference in result["body"]["artifacts"].items():
+        (target / RESULT._ARTIFACT_FILES[role]).write_bytes(retained[reference["artifact_id"]])
+    for artifact_id, name in RESULT._sidecars(result).items():
+        (target / name).write_bytes(retained[artifact_id])
+    (target / RESULT.RESULT_FILE).write_bytes(CI.canonical_bytes(result))
+    summary = RESULT.reopen(target)
+    return dict(summary, **({"identity_unavailable": unavailable} if unavailable else {}))
+
+
+def _rejects(action, label, error=RESULT.FiniteSymmetryVerifiedCategoryRejected):
     try:
         action()
-    except RESULT.FiniteSymmetryVerifiedCategoryRejected:
+    except error:
         return
     raise AssertionError("finite-symmetry result accepted " + label)
 
@@ -162,7 +299,7 @@ def _exercise_constructed_splitting_selection():
             "fusion_basis": {"channels":[]}}
     resolved = {"spec":{"indexing":"multiplicity@v2"},
                 "construction_data":{"construction":{"body":{"representation_data":data}}}}
-    witness = RESULT.construction_splitting_basis(resolved["spec"], resolved["construction_data"]["construction"])
+    witness = CONSTRUCTION.splitting_basis(resolved["spec"], resolved["construction_data"]["construction"]["body"])
     assert witness == data
     body = {"subject":reference,"outcome":"PROVED","execution_trace":[{"evidence_artifacts":[]}]}
     # Mock only the already-qualified proof reader to isolate the exact join;
@@ -189,9 +326,9 @@ def _exercise_constructed_splitting_selection():
                 construction = constructor.construct(constructor.build_parameter(cyclic_cocycle=1))["body"]
             build.assert_called_once_with(group=group, cyclic_cocycle=1, with_splitting_basis=True)
             assert construction["splitting_basis"] == projective and "representation_data" not in construction
-            assert RESULT.construction_splitting_basis({"indexing":"scalar@v1"},{"body":construction}) is None
+            assert CONSTRUCTION.splitting_basis({"indexing":"scalar@v1"},construction) is None
         resolved["construction_data"]["construction"]["body"] = {"splitting_basis":projective}
-        assert RESULT.construction_splitting_basis(resolved["spec"], resolved["construction_data"]["construction"]) == projective
+        assert CONSTRUCTION.splitting_basis(resolved["spec"], resolved["construction_data"]["construction"]["body"]) == projective
         raw = CI.canonical_bytes(projective)
         body["execution_trace"][0]["evidence_artifacts"] = [REFERENCE.build(
             "splitting-basis-sha256-"+hashlib.sha256(raw).hexdigest(),CLOSED.SPLITTING_BASIS_SCHEMA,raw)]
@@ -214,12 +351,11 @@ def _identity(spec_raw):
     }
 
 
-def _operations(events, *, interrupt=False):
+def _operations(events):
     def verify(_source, resolved, _environment):
         events.append("verify")
-        if interrupt:
-            raise RuntimeError("synthetic verifier interruption")
-        return _proof(resolved["proposal_reference"])
+        proof = _proof(resolved["proposal_reference"])
+        return dict(proof, execution=SimpleNamespace(receipt=proof["receipt"]))
 
     def identity_compute(spec_raw, _environment):
         events.append("identity-compute")
@@ -235,9 +371,6 @@ def _operations(events, *, interrupt=False):
         "proof_validate": RESULT._proved_proof,
         "identity_compute": identity_compute,
         "identity_validate": identity_validate,
-        "mkdtemp": tempfile.mkdtemp,
-        "replace": os.replace,
-        "rmtree": shutil.rmtree,
     }
 
 
@@ -245,20 +378,17 @@ def _operations(events, *, interrupt=False):
 def _patched_operations(operations):
     with contextlib.ExitStack() as stack:
         for owner, name, replacement in (
-                (RESULT, "_production_verify", "verify"),
+                (FIXTURE, "verify", "verify"),
                 (RESULT, "_proved_proof", "proof_validate"),
                 (IDENTITY, "compute_complete_scalar_braided_identity_kernel", "identity_compute"),
-                (IDENTITY, "validate_complete_scalar_braided_identity_kernel", "identity_validate"),
-                (tempfile, "mkdtemp", "mkdtemp"),
-                (os, "replace", "replace"),
-                (shutil, "rmtree", "rmtree")):
+                (IDENTITY, "validate_complete_scalar_braided_identity_kernel", "identity_validate")):
             stack.enter_context(patch.object(owner, name, operations[replacement]))
         yield
 
 
 def _run(candidate_file, source, output, operations):
     with _patched_operations(operations):
-        return RESULT.run_real(candidate_file, source_root=source, output_directory=output)
+        return write_archive(candidate_file, source_root=source, output_directory=output)
 
 
 def _reopen(output, operations):
@@ -275,13 +405,6 @@ def main():
     # not scalar SP2; the recorded request/proof determines NF versus NFR.
     assert result_schema["properties"]["body"]["properties"]["parameter_schema"] == {
         "type": "string", "minLength": 1}
-    stream = io.StringIO()
-    with contextlib.redirect_stdout(stream):
-        assert RESULT.main([]) == 0
-    assert stream.getvalue() == (
-        "finite-symmetry verified category: UNRUN "
-        "(explicit --run-real required)\n")
-
     with tempfile.TemporaryDirectory(
             prefix="autotqft-finite-symmetry-result-test-") as temporary:
         parent = Path(temporary)
@@ -307,9 +430,9 @@ def main():
         operations = _operations(events)
         control_output = parent / "control-output"
         guided_output = parent / "guided-output"
-        with patch.object(RESULT, "_resolve", wraps=RESULT._resolve) as completed:
-            with patch.object(POINTED, "_construction_document",
-                              wraps=POINTED._construction_document) as formulas:
+        with patch.object(FIXTURE, "complete", wraps=complete) as completed:
+            with patch.object(POINTED.math, "construct",
+                              wraps=POINTED.math.construct) as formulas:
                 control = _run(control_file, source, control_output, operations)
                 assert completed.call_count == 1
                 # Fresh output is referenced without repeating its formula;
@@ -318,7 +441,7 @@ def main():
         guided = _run(guided_file, source, guided_output, operations)
         assert events.count("verify") == 2
         assert events.count("identity-compute") == 2
-        assert events.count("identity-validate") == 2  # One complete staging read per result.
+        assert events.count("identity-validate") == 2  # One complete original read per fixture.
         assert control["disposition"] == (
             "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
         with _patched_operations(_operations([])):
@@ -346,7 +469,7 @@ def main():
             SPINE._canonical_based_ring_cached.cache_clear()
             output = parent / type(failure).__name__
             with patch.object(SPINE, "_tensor_graph", side_effect=failure):
-                unresolved = RESULT.run_real(control_file, source_root=source,
+                unresolved = write_archive(control_file, source_root=source,
                                              output_directory=output)
             assert unresolved["disposition"] == "COMPLETE_VERIFIED_IDENTITY_UNRESOLVED"
             assert unresolved["identity_unavailable"] == "CompleteScalarIdentityUnavailable"
@@ -373,7 +496,7 @@ def main():
         for mode in sorted(CONTRACT.SOURCE_MODES):
             mode_output = parent / mode
             with _patched_operations(_operations([])):
-                summary = RESULT.run_real(control_file, source_root=source,
+                summary = write_archive(control_file, source_root=source,
                                           output_directory=mode_output, source_mode=mode)
                 inspected = RESULT.inspect_retained_result(mode_output)
                 assert inspected["source_mode"] == inspected["result"]["body"]["source_mode"] == mode
@@ -384,14 +507,14 @@ def main():
                 assert not (mode_output / "PROPOSAL_BUNDLE.json").exists()
                 assert RESULT.reopen(mode_output) == summary
         with patch.object(POINTED, "construct", side_effect=AssertionError("invalid mode entered algebra")):
-            _rejects(lambda: RESULT.run_real(control_file, source_root=source,
+            _rejects(lambda: write_archive(control_file, source_root=source,
                      output_directory=parent / "wrong-mode", source_mode="unknown"),
                      "an unknown source mode")
 
         parameter_path = source / "control-parameter.json"
         parameter_raw = parameter_path.read_bytes()
         original_candidate_loader = CANDIDATE.load_parameter_candidate
-        original_source = RESULT._load_source(control_file, source)
+        original_source = load_candidate_source(control_file, source)
         original_completion = COMPLETION.complete_parameter(original_source["parameter"])
         assert set(original_completion) == {"schema", "body"}
 
@@ -401,13 +524,13 @@ def main():
             return frozen
 
         with patch.object(CANDIDATE, "load_parameter_candidate", side_effect=swap_parameter_after_load) as intake:
-            frozen_source = RESULT._load_source(control_file, source)
+            frozen_source = load_candidate_source(control_file, source)
             assert COMPLETION.complete_parameter(frozen_source["parameter"]) == original_completion
         assert intake.call_count == 1
         parameter_path.write_bytes(parameter_raw)
         with patch.object(CANDIDATE, "load_parameter_candidate", side_effect=AssertionError("completion repeats intake")), \
-                patch.object(RESULT, "_closed_construction", side_effect=AssertionError("fresh construction reopens itself")):
-            resolved = RESULT._resolve(original_source, "synthetic_regression")
+                patch.object(RESULT, "_closed_presentation", side_effect=AssertionError("fresh construction reopens itself")):
+            resolved = complete(original_source, "synthetic_regression")
         assert resolved["spec"] == original_completion["body"]["spec"]
         for arguments in ({}, {"root": source, "parameter_raw": parameter_raw},
                           {"parameter_raw": parameter_raw + b"\n"}):
@@ -467,7 +590,7 @@ def main():
         def no_work(*_args, **_kwargs):
             raise AssertionError("retained read entered construction or algebra")
 
-        with patch.object(RESULT, "_resolve", no_work), \
+        with patch.object(FIXTURE, "complete", no_work), \
                 patch.object(COMPLETION, "FAMILIES", {}), \
                 patch.object(POINTED, "construct", no_work), \
                 patch.object(POINTED, "validate_parameter", no_work), \
@@ -560,39 +683,10 @@ def main():
             "changed verification receipt bytes")
         receipt_path.write_bytes(receipt_raw)
 
-        with patch.object(RESULT, "_resolve", no_work):
+        with patch.object(FIXTURE, "complete", no_work):
             _rejects(
                 lambda: _run(control_file, source, control_output, operations),
                 "a completed result as resume input before starting work")
-
-        interrupted_output = parent / "interrupted-output"
-        _rejects(
-            lambda: _run(
-                control_file, source, interrupted_output,
-                _operations([], interrupt=True)),
-            "an interrupted verifier")
-        assert not interrupted_output.exists()
-        assert not tuple(parent.glob(".autotqft-finite-symmetry-*"))
-
-        def reject_identity(*_args):
-            raise ValueError("synthetic invalid identity kernel")
-
-        with patch.object(os, "replace", wraps=os.replace) as published:
-            _rejects(lambda: _run(control_file, source, interrupted_output, {
-                **operations, "identity_validate": reject_identity,
-                "replace": published}), "invalid identity before publication")
-            assert published.call_count == 0
-        assert not interrupted_output.exists()
-        assert not tuple(parent.glob(".autotqft-finite-symmetry-*"))
-
-        def interrupted_publish(*_args):
-            raise OSError("synthetic publication interruption")
-
-        _rejects(lambda: _run(control_file, source, interrupted_output,
-                            {**operations, "replace": interrupted_publish}),
-                 "interruption after complete staging")
-        assert not interrupted_output.exists()
-        assert not tuple(parent.glob(".autotqft-finite-symmetry-*"))
 
         wrong_file, _wrong_candidate = _write_source(
             source, "wrong-lane", pointed, POINTED,
@@ -640,56 +734,18 @@ def main():
             for reference in inspected["construction_artifacts"]["references"].values():
                 assert RESULT.read_retained_artifact(output, reference)
 
-        from autotqft.search.programs import validate as VALIDATE
-        for stage, owner, method, failure in (
-                ("retention", RESULT, "_fresh_target", ValueError("candidate output unavailable")),
-                ("completion", RESULT, "_load_source", ValueError("publication input unreadable")),
-                ("completion", RESULT, "_resolve", ValueError("reopen construction failed")),
-                ("retention", RESULT.tempfile, "mkdtemp", OSError("candidate staging failed")),
-                ("verification", RESULT, "_production_verify", ValueError("parameter proof failed")),
-                ("identity", IDENTITY, "compute_complete_scalar_braided_identity_kernel",
-                 ValueError("candidate identity failed")),
-                ("retention", RESULT, "_document",
-                 RESULT.FiniteSymmetryVerifiedCategoryRejected("parameter result schema failed"))):
-            for error in (failure, MemoryError("allocation failed"), ArithmeticError("exact operation failed")):
-                output = parent / (stage + "-" + type(error).__name__)
-                with _patched_operations(operations), patch.object(owner, method, side_effect=error):
-                    try:
-                        RESULT.run_real(control_file, source_root=source, output_directory=output)
-                    except RESULT.FiniteSymmetryVerifiedCategoryRejected as exc:
-                        assert exc.stage_reached == VALIDATE.stage_of(exc) == stage
-                        assert VALIDATE.classify(exc)[0] == "unresolved"
-                        assert (exc if isinstance(error, RESULT.FiniteSymmetryVerifiedCategoryRejected)
-                                else exc.__cause__) is error
-                    else:
-                        raise AssertionError("failed owning stage became a positive result")
-                assert not output.exists()
-
-        # User/process interruption is not an ordinary research nonresult.
-        for interruption in (KeyboardInterrupt(), SystemExit(2)):
-            output = parent / type(interruption).__name__
-            with _patched_operations(operations), patch.object(RESULT, "_production_verify", side_effect=interruption):
-                try:
-                    RESULT.run_real(control_file, source_root=source, output_directory=output)
-                except (KeyboardInterrupt, SystemExit) as exc:
-                    assert exc is interruption
-                else:
-                    raise AssertionError("process interruption became an ordinary result")
-            assert not output.exists()
-        assert not list(parent.glob(".autotqft-finite-symmetry-*"))
-
-        production_cases = (
+        original_cases = (
                 ("pointed", control_file), ("stacked", "stacked-candidate.json"),
                 ("braided-subcategory", "braided-subcategory-candidate.json"))
-        for stem, candidate_file in production_cases:
+        for stem, candidate_file in original_cases:
             real_output = parent / (stem + "-production-output")
-            with patch.object(RESULT, "_resolve", wraps=RESULT._resolve) as completed:
-                real = RESULT.run_real(
+            with patch.object(FIXTURE, "complete", wraps=complete) as completed:
+                real = write_archive(
                     candidate_file, source_root=os.fspath(source),
-                    output_directory=os.fspath(real_output), repo=RESULT.DEFAULT_REPO,
+                    output_directory=os.fspath(real_output),
                     environment=os.environ.copy())
                 assert completed.call_count == 1
-            with patch.object(RESULT, "_resolve", no_work), \
+            with patch.object(FIXTURE, "complete", no_work), \
                     patch.object(POINTED, "stratum_document", no_work), \
                     patch("subprocess.Popen", no_work):
                 assert RESULT.reopen(real_output) == real
@@ -747,7 +803,10 @@ import sys
 from autotqft.realization.category_input import export_category_input
 from autotqft.evidence.exact_json import canonical_bytes
 sys.stdout.buffer.write(canonical_bytes(export_category_input(sys.argv[1])))
-assert 'autotqft.completion.finite_symmetry' not in sys.modules
+# Original structured records still have a candidate parser; their product
+# cutover is separate. Reading must not load dispatch or proposal constructors.
+assert not any('autotqft.search.' + name in sys.modules for name in (
+    'execution', 'subcategory', 'pointed_quadratic', 'braided_ty', 'representation', 'quantum_group'))
 """, os.fspath(real_output)], capture_output=True, check=True, timeout=30)
             assert cold.stdout == CI.canonical_bytes(export_category_input(real_output))
             assert original_files == {p.name: p.read_bytes() for p in real_output.iterdir()}
@@ -768,8 +827,8 @@ assert 'autotqft.completion.finite_symmetry' not in sys.modules
     print(
         "autotqft.evidence.finite_symmetry_test: PASS "
         "finite_and_composition_controls=true complete=true qualified_verifier=true identity=true "
-        f"production_vertical={len(production_cases)} completion_calls=1 reopen_completion_calls=0 "
-        "closed_artifacts=true atomic=true resume=false authority=false")
+        f"real_archive_fixtures={len(original_cases)} completion_calls=1 reopen_completion_calls=0 "
+        "original_artifacts=true read_only=true authority=false")
 
 
 if __name__ == "__main__":

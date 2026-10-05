@@ -20,6 +20,7 @@ import time
 
 import jsonschema
 
+from autotqft.evidence import category as CATEGORY
 from autotqft.realization.lattice_task import (
     REFERENCES, artifact_name, binding, json_text, prepare_lattice_task, read_task)
 from autotqft.search.programs import AUTHORITY
@@ -218,8 +219,7 @@ def _classify(path):
             bindings = {"model_sha256": _sha(files["model.json"]), "policy_sha256": _sha(files["policy.json"])}
             return {**row, "kind": "numerical_task", "readable": True, "reason": None,
                     "files": sorted(files), "bindings": bindings, "thread": None}
-        if ((root / "RESULT.json").is_file() and (root / "SPEC.json").is_file() or
-                (root / "RECEIPT.json").is_file()):
+        if CATEGORY.marker(root) is not None:
             from autotqft.realization.category_input import export_category_input
             # The public export already checks the complete recorded proof and
             # identity joins. Derive this row from that same checked result.

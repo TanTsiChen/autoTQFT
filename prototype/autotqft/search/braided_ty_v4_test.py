@@ -11,7 +11,7 @@ import sympy
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import finite_symmetry as EVIDENCE
-from autotqft.completion import finite_symmetry as COMPLETION
+from autotqft.search import execution as COMPLETION
 from autotqft.completion import tambara_yamagami as TY_FUSION
 from autotqft.search import candidate as CANDIDATE
 from autotqft.verification import closed_object as CLOSED
@@ -21,7 +21,7 @@ from autotqft.evidence import category_contract as DBS
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.backends import exact_algebraic as ALGEBRAIC
-from . import braided_ty as MATH
+from autotqft.completion import tambara_yamagami as MATH
 from .braided_ty import V4 as TY
 
 
@@ -162,8 +162,8 @@ def _exercise_parameter_and_construction_contracts():
     assert anisotropic_construction["body"]["structural_checks"][
         "nonrational_coordinate_count"] > 0
     assert MATH._sigma3_exponents_for(
-        TY.geometry, anisotropic,
-        MATH._sigma1_exponents_for(TY.geometry, anisotropic))["0"] % 2 == 1
+        TY.geometry, anisotropic["body"],
+        MATH.refinement_exponents(TY.geometry, anisotropic["body"]["matrix"], anisotropic["body"]["generator_delta_signs"]))["0"] % 2 == 1
 
     bad_ordinal = copy.deepcopy(parameters[0])
     bad_ordinal["body"]["point_ordinal"] = True

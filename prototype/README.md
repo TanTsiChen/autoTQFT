@@ -11,7 +11,8 @@ development entrypoints.
 
 ## Live scientific path
 
-All new theory-side production ownership is under `autotqft/`:
+Current theory-side production ownership is under `autotqft/`; the following
+is the complete-category acceptance path, not every possible research call:
 
 ```text
 autotqft.search
@@ -24,30 +25,34 @@ autotqft.search
 `autotqft.backends` supplies selected exact arithmetic, native process adapters
 and runtime observation. These do not themselves grant scientific authority.
 
+The [reconstruction plan](../docs/design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+clarifies the mainline through bounded cutovers and inherited mathematics.
+It does not prescribe new package names or a parallel public interface.
+Do not implement a second prototype stack from this source map.
+
 | Package | Responsibility |
 |---|---|
-| `autotqft.search` | method-labelled candidates, structured constructors and confined experimental methods |
+| `autotqft.search` | candidate execution, method-labelled inputs, structured constructors and confined experimental methods |
 | `autotqft.completion` | complete-coordinate accounting and exact materialization |
 | `autotqft.verification` | complete-spec validation, exact verification, receipts |
 | `autotqft.identity` | exact based-ring/scalar SP2 and scoped matrix witnesses, comparisons and partitions |
 | `autotqft.evidence` | canonical bytes, references, atomic retention, reopen |
 | `autotqft.backends` | shared exact arithmetic and native execution boundary |
 
-The shared structured-construction entrypoint is
-`autotqft.evidence.finite_symmetry.run_real`; `reopen` validates its public
-result. A method-labelled candidate contributes only proposal provenance. The
-retained category requires complete exact N/F or N/F/R at its requested profile,
-qualified verification, root-last retention and public reopen. Unknown identity
-does not invalidate a complete proof, but cannot count as proved distinctness.
-The current owner supports scalar and multiplicity matrix inputs; the selected
-braided distinct-identity terminal additionally needs complete N/F/R and its
-qualified identity result.
-Its optional `verification_output_directory` retains the whole exact proof
-through the same closed-object writer, independently of later identity
-success. The worker supplies that destination by default. A complete positive
-proof can supply category input independently of identity, but cannot establish
-distinctness or recreate a missing candidate/construction join. This is not
-general resume. See the [public handoff contract](../docs/design/category-proposal-input.md).
+The structured research CLI is
+`python -m autotqft.search.execution parameter.json fresh-proof-directory`.
+It resolves the parameter through the mathematical operations and retains one
+complete `closed_object` execution, including negative or operational outcomes.
+Successful construction may add optional original information beside that proof;
+there is no candidate envelope, second result archive or required identity step.
+Plain complete data uses `verification.closed_object` directly. Both scalar
+and multiplicity matrix inputs retain their exact N/F or N/F/R proof scope.
+Unknown identity does not invalidate a complete positive proof or prove
+distinctness. Research provenance and optional identity remain separate.
+`evidence.finite_symmetry` only reads needed original compact archives; it
+does not write new ones or backfill missing complete-proof attachments. This
+is not database migration or resume. See the
+[public handoff contract](../docs/design/category-proposal-input.md).
 
 For a supplied complete exact cyclic near-group source,
 `autotqft.completion.cyclic_near_group.complete` emits unverified full matrix
@@ -164,6 +169,7 @@ These tests do not launch a model or establish new-category yield.
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
+AUTOTQFT_TEST_NATIVE_OBJECT_VERIFY=1 "$AUTOTQFT_PYTHON" -B -m unittest autotqft.search.presented_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.quantum_group_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test

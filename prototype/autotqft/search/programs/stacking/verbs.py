@@ -9,9 +9,9 @@ from itertools import combinations_with_replacement, islice
 
 from autotqft.evidence import exact_json as CI
 from autotqft.search import candidate as CANDIDATE
-from autotqft.search import deligne as CONSTRUCTOR
-from autotqft.search import presented as PRESENTED
+from autotqft.completion import deligne as CONSTRUCTOR
 from autotqft.search import subcategory as SUBCATEGORY
+from autotqft.completion import subcategory as SUBCATEGORY_MATH
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.search.programs import retained as RETAINED
 
@@ -20,7 +20,7 @@ DETERMINISTIC_RULESET = "deterministic-retained-pair-enumeration@v1"
 MODEL_RULESET = "dsh-tools-on-retained-pair-selection@v1"
 
 
-def _product_parameter(left, right, simple_pairs=None):
+def _product_input(left, right, simple_pairs=None):
     """Use one product algorithm and the existing complete-data proof boundary.
 
     Products are explicit complete-data proposals, not a second retained
@@ -30,13 +30,7 @@ def _product_parameter(left, right, simple_pairs=None):
                   "braided-fusion-category-validity@v1" for row in (left, right))
     spec = CONSTRUCTOR.product_spec(left["spec"], right["spec"],
                                     simple_pairs=simple_pairs, braided=braided)
-    method = {"method_id": "deterministic-deligne-product@v1",
-              "origin": "deterministic-construction"}
-    parameters = {"left_id": left["result_id"], "right_id": right["result_id"]}
-    if simple_pairs is not None:
-        parameters["simple_pairs"] = simple_pairs
-    constructor = PRESENTED.BRAIDED if braided else PRESENTED.FUSION
-    return constructor, constructor.build_parameter(method, parameters, spec)
+    return spec, "braided_fusion_category" if braided else "fusion_category"
 
 
 def _refuse(cls, reason):
@@ -56,7 +50,7 @@ def describe(params, worker, program):
             "profiles": "Products and full subcategories accept complete scalar or matrix N/F and N/F/R parents. An explicit pair containing an NF factor produces NF, forgetting any other factor's braiding; two braided factors produce NFR. Matrix Hom indices use the lexicographic tensor-product basis. Default pairs remain scalar braided, so no larger matrix product is silently launched. A proof-only parent is named by its receipt_id in result_id; it has no asserted category identity.",
             "product_subcategory_selection": "Use product_subcategories with left_id, right_id and explicit simple_pairs. Unit, dual and every positive tensor summand must stay inside the selection. Construct and verify the child's complete N/F or N/F/R directly; do not first validate a larger ambient product or infer its validity from the child. Every product materializes once during propose and uses the existing complete-data proposal/proof boundary; proposal_cost records local construction and artifact cost, separate from validation and model cost.",
             "subcategory_selection": "list_subcategories(parent_id) visits embedded full fusion subcategories on demand in lectic parent-basis order, with ambient centralizers and internal transparent centers when computable. Follow next_ordinal; total_subcategory_count is null until exhaustion, and complete_list only means this response contains the entire list. Ordinals are view positions, not category identities. Unsupported optional arithmetic preserves the selected fusion rows and marks braiding_transparency.status=not_computed; omitted centers and nondegeneracy are unknown, not negative. No identity quotient or child validity follows.",
-            "how": "Call list_retained (include_structure=true for exact N, invertible fusion group, adjoint/universal grading, self-braiding and transparency/centralizers), then propose with slots and one of pairs, subcategories or product_subcategories. invertible_fusion_group.simple_labels selects the maximal pointed full subcategory. fusion_grading.adjoint_simple_labels selects the adjoint full subcategory; the neutral grading degree is 1, and nonneutral components need not be fusion subcategories. Grading and invertible groups are distinct and neither supplies a physical symmetry action or identifies the constructor group. Intersect centralizing_simple_objects rows to select a full subcategory's centralizer, not necessarily the ambient transparent center. Omit all selection options for deterministic pairs. Validation owns complete child construction, exact checking, identity and retention; no ambient coverage follows."}
+            "how": "Call list_retained (include_structure=true for exact N, invertible fusion group, adjoint/universal grading, self-braiding and transparency/centralizers), then propose with slots and one of pairs, subcategories or product_subcategories. invertible_fusion_group.simple_labels selects the maximal pointed full subcategory. fusion_grading.adjoint_simple_labels selects the adjoint full subcategory; the neutral grading degree is 1, and nonneutral components need not be fusion subcategories. Grading and invertible groups are distinct and neither supplies a physical symmetry action or identifies the constructor group. Intersect centralizing_simple_objects rows to select a full subcategory's centralizer, not necessarily the ambient transparent center. Omit all selection options for deterministic pairs. Products are constructed during propose and passed unchanged to validate. Single-parent subcategories are constructed during validate. Both use full exact verification, optional identity and retention; no ambient coverage follows."}
 
 
 @parameters({"type": "object", "properties": {
@@ -79,7 +73,7 @@ def list_subcategories(params, worker, program):
             _refuse("unavailable", "a retained input could not be reopened; no subcategory conclusion")
         _refuse("invalid_request", "subcategory selection requires an allowed complete retained parent")
     parent = parents[parent_id]
-    view = SUBCATEGORY.subcategory_structure(parent["spec"], start_ordinal=start, limit=limit, braided=(
+    view = SUBCATEGORY_MATH.subcategory_structure(parent["spec"], start_ordinal=start, limit=limit, braided=(
         parent.get("categorical_profile", "braided-fusion-category-validity@v1") == "braided-fusion-category-validity@v1"))
     rows = view.pop("subcategories")
     return {"authority": AUTHORITY, "parent_id": parent_id, **view,
@@ -185,19 +179,17 @@ def propose(params, worker, program):
                 if selection["simple_pairs"] is None:
                     raise ValueError("a product subcategory requires explicit simple pairs")
                 left_id, right_id = selection["left_id"], selection["right_id"]
-                constructor, parameter = _product_parameter(rows[left_id], rows[right_id], selection["simple_pairs"])
+                spec, profile = _product_input(rows[left_id], rows[right_id], selection["simple_pairs"])
             elif subcategories is not None:
                 parent = rows[selection["parent_id"]]
                 braided = parent.get("categorical_profile", "braided-fusion-category-validity@v1") == "braided-fusion-category-validity@v1"
-                constructor = (SUBCATEGORY.FUSION if not braided else
-                               SUBCATEGORY.SCALAR if parent["spec"]["indexing"] == "scalar@v1"
-                               else SUBCATEGORY.BRAIDED)
+                constructor = SUBCATEGORY.BRAIDED if braided else SUBCATEGORY.FUSION
                 parameter = constructor.build_parameter(
                     selection["parent_id"], parent["spec"], selection["simple_labels"],
                     representation_data=parent.get("representation_data"))
             else:
                 left_id, right_id = selection
-                constructor, parameter = _product_parameter(rows[left_id], rows[right_id])
+                spec, profile = _product_input(rows[left_id], rows[right_id])
         except (CONSTRUCTOR.DeligneProductUnavailable, OSError, MemoryError) as exc:
             record.update(outcome="unresolved", reason="complete product construction unavailable: " + type(exc).__name__)
         except (KeyError, TypeError, ValueError) as exc:
@@ -206,13 +198,19 @@ def propose(params, worker, program):
                           reason="retained input unavailable" if unreadable else
                                  "unknown retained root" if isinstance(exc, KeyError) else str(exc))
         else:
-            stem = "%04d" % ordinal
-            payload_file = stem + "-parameter.json"
-            (root / payload_file).write_bytes(CI.canonical_bytes(parameter))
-            envelope = CANDIDATE.build_parameter_candidate(os.fspath(root), payload_file, constructor.PARAMETER_SCHEMA, "symmetry_coordinate", kind, ruleset)
-            (root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
-            record.update(candidate_record_id=envelope["candidate_record_id"],
-                          artifact="candidates/" + stem + "-candidate.json", outcome="proposed")
+            if subcategories is None:
+                record.update(CANDIDATE.write_complete_input(worker.run_root, ordinal, spec, profile),
+                              method_origin={"method_id": "deterministic-deligne-product@v1",
+                                             "origin": "deterministic-construction"})
+            else:
+                stem = "%04d" % ordinal
+                payload_file = stem + "-parameter.json"
+                (root / payload_file).write_bytes(CI.canonical_bytes(parameter))
+                envelope = CANDIDATE.build_parameter_candidate(os.fspath(root), payload_file, constructor.PARAMETER_SCHEMA, "symmetry_coordinate", kind, ruleset)
+                (root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
+                record.update(candidate_record_id=envelope["candidate_record_id"],
+                              artifact="candidates/" + stem + "-candidate.json")
+            record["outcome"] = "proposed"
         children = resource.getrusage(resource.RUSAGE_CHILDREN)
         record["proposal_cost"] = {"wall_seconds": time.monotonic() - started,
                                    "python_cpu_seconds": time.process_time() - cpu,

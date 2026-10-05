@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 def tensor_controls():
     from autotqft.completion import representations as REP
-    from autotqft.search import deligne as PRODUCT
+    from autotqft.completion import deligne as PRODUCT
     from autotqft.backends import julia_process as PROCESS
     from autotqft.realization import category_input
 
@@ -322,7 +322,7 @@ def graded_splitting_controls():
     import sympy as S
     from autotqft.backends import exact_algebraic as ALGEBRAIC, julia_process as PROCESS
     from autotqft.completion import representations as REP
-    from autotqft.search import deligne as PRODUCT
+    from autotqft.completion import deligne as PRODUCT
     from autotqft.realization import category_input
 
     examples = {}

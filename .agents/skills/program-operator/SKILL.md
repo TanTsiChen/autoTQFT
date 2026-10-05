@@ -30,12 +30,23 @@ recorded bytes; a definition-valid revision is not a checked model, a frozen
 analysis is not a phase, and a `completed` terminal is not a scientific result.
 
 **Prepare, then dispatch.** `autotqft_operator_prepare(transition, ...)` writes
-the next role's input through the repository's existing writers. Every
-argument is a path from the inventory, a revision identifier, a catalogue name
-(`brief`, `policy`) or a program name. There is no field for free text and you
-must not try to smuggle text through any argument. A refused preparation tells
-you what was missing or invalid; correct it or report it. Then call
-`autotqft_operator_dispatch(prepared)` with the prepared ordinal. The host
+the next role's input through the repository's existing writers. Select existing
+paths under the scanned roots, recorded revisions, catalogued briefs/policies
+and supported programs/profiles; use the advertised numeric limits. There is
+no field for an authored role prompt. A refused preparation tells you what was
+missing or invalid; correct it or report it.
+
+For `lattice_task`, choose either an existing `interpretation` file or
+`interpretation_profile`. The matrix profile
+`matrix-supplied-unitary-ribbon@v1` uses an existing
+`interpretation_witness` file and a positive finite `interpretation_seconds`
+budget. Interpretation and witness files must stay within the scanned roots. The existing
+category-input owner checks the supplied data; a profile name alone is not
+a witness. An unavailable optional interpretation leaves the complete category
+usable and establishes no physical claim. These options belong only to this
+transition; they do not become inputs to a blind numerical role.
+
+Then call `autotqft_operator_dispatch(prepared)` with the prepared ordinal. The host
 stops at its approval panel; the human allows or rejects. After approval the
 role runs in its own tmux session and outlives this conversation.
 

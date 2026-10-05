@@ -302,8 +302,10 @@ scans `AUTOTQFT_OPERATOR_ROOTS` (colon-separated) plus its own
 `operator/tasks` and `operator/runs`; `scan()` classifies immediate children as
 `dsh_run` (`launch.json`, optional `autotqft-dsh-run@v1` manifest, worker
 ledger), `prepared_task` (`inputs.json`), `numerical_task`, `execution_receipt`,
-`retained_category` (`RESULT.json` + `SPEC.json`) or `unreadable`. Threads
-group rows by the sha256 of their bound `category.json`. `TRANSITIONS` is the
+`retained_category` (independent `RECEIPT.json` proof or original
+`RESULT.json` + `SPEC.json` archive) or `unreadable`. A category marker triggers
+the public proof reader; its presence alone grants no validity. Threads group
+rows by the sha256 of their bound `category.json`. `TRANSITIONS` is the
 fixed table; `prepare` calls only `lattice_task.prepare_lattice_task`,
 `proposal_check_program.prepare_check_task`, `study_handoff.prepare_*` and
 `numerical_jobs.prepare`, with briefs and policies chosen by catalogue name.
@@ -371,17 +373,21 @@ yield. Every new category output still needs full verification.
 
 ### 4.1 Adding a program
 
+An experimental mathematical method normally uses the existing method-development
+program; neither a new mathematical function nor complete data needs a new DSH
+program or constructor-family entry. Add a program for a justified distinct
+tool/domain boundary, not to register every research method.
+
 1. Create `prototype/autotqft/search/programs/<name>/` with `__init__.py`,
    `program.json`, and `verbs.py` (or reuse `programs/unsupported.py` for a
-   proposal-only program). A constructor-backed program needs a constructor
-   under `autotqft.search` that the completion owner
-   (`autotqft.completion.finite_symmetry`) can complete, one family entry in
-   that owner's `FAMILIES` table, and
-   its parameter schema in
-   `prototype/schemas/finite_symmetry_verified_category_v4_candidate.schema.json`;
-   the evidence and verifier owners derive their bindings from the shared
-   table. Expose only the genuinely supported program subset; do not recreate
-   the deleted per-family completion wrappers or duplicate route tables.
+   proposal-only program). A named structured constructor uses a research
+   parameter adapter under `autotqft.search` and its entry in
+   `search.execution.FAMILIES`. Mathematical operations belong below that
+   dispatch, take mathematical inputs and do not import the research adapter.
+   Update the candidate parameter contract only where that program uses it.
+   Verification and proof reading operate on complete data and do not derive
+   authority from the family table. Expose only the genuinely supported subset;
+   do not recreate deleted completion wrappers or duplicate route tables.
 2. `propose` writes `candidates/NNNN-parameter.json` and the
    `theory-candidate@v1` envelope `NNNN-candidate.json` through
    `autotqft.search.candidate.build_parameter_candidate`, appends a record
@@ -477,26 +483,31 @@ per-run `DSH_HOME` after the manifest exists unless `--keep-home`.
 
 ## 7. Validation outcomes
 
-`validate_candidate` calls the public bridge
-`autotqft.evidence.finite_symmetry.run_real` on the frozen candidate with
-`validations/NNNN` as the result directory and `verification/NNNN` for the
-whole closed-object proof. It constructs once. The bridge records its actual
-stage; the verb reads that stage and typed causes, not diagnostic wording.
+`validate_candidate` resolves structured parameters through
+`search.execution.resolve_parameter`; complete method or stacking data bypass
+construction. Both use the same closed verifier and retain one independent
+proof under `verification/NNNN`, with optional construction information and no
+second RESULT archive. Research provenance and optional identity remain in the
+run. The attempt holds its actual stage, typed execution and successful writer
+return. The verb uses that state, not exception-carried verifier verdicts or
+rediscovered output files.
 The implementation owner is
 [`search.programs.validate`](../../../prototype/autotqft/search/programs/validate.py),
-not this explanatory table. Operational runtime/resource failures take
-precedence over a domain or rejection cause in the same exception chain.
+not this explanatory table. Without a successfully retained positive proof,
+operational runtime/resource failures take precedence over a domain or rejection
+cause in the same exception chain. A later optional-identity failure cannot
+negate an already retained positive category.
 
-| chain contains | outcome | stage |
+| operation result or failure | outcome | stage |
 |---|---|---|
-| an operational runtime/resource failure, other than the explicit construction-domain type | `unresolved` | actual bridge stage |
-| `ConstructionUnsupported` | `unsupported` | actual bridge stage, normally completion |
-| bound verifier receipt outcome `UNSUPPORTED` | `unsupported` | actual bridge stage, normally verification |
-| bound verifier receipt outcome `UNRESOLVED`, `IMPLEMENTATION_FAILURE` or `INPUT_INCOMPLETE` | `unresolved` | actual bridge stage |
-| an input owner's `ParameterRejected`, or a bound verifier receipt outcome `DISPROVED` or `INPUT_INVALID` | `verifier_rejection` | actual bridge stage |
-| anything else, including an untyped failure whose message says "unsupported" or "DISPROVED" | `unresolved` | actual bridge stage; direct calls fall back to public owner exception types, never message/class-name matching |
-| no exception, with complete proof and computed identity | `verifier_positive_identity_terminal` | retention |
-| no exception, with complete proof but identity not computed | `unresolved` (complete result retained) | identity |
+| an operational runtime/resource failure before successful proof retention, other than the explicit construction-domain type | `unresolved` | actual attempt stage |
+| `ConstructionUnsupported` | `unsupported` | actual attempt stage, normally completion |
+| bound verifier receipt outcome `UNSUPPORTED` | `unsupported` | actual attempt stage, normally verification |
+| bound verifier receipt outcome `UNRESOLVED`, `IMPLEMENTATION_FAILURE` or `INPUT_INCOMPLETE` | `unresolved` | actual attempt stage |
+| an input owner's `ParameterRejected`, or a bound verifier receipt outcome `DISPROVED` or `INPUT_INVALID` | `verifier_rejection` | actual attempt stage |
+| anything else, including an untyped failure whose message says "unsupported" or "DISPROVED" | `unresolved` | actual attempt stage; diagnostic text does not select it |
+| retained complete positive proof and computed identity | `verifier_positive_identity_terminal` | retention |
+| retained complete positive proof but identity not computed, including a later identity failure | `verifier_positive` | retention, or the recorded later failure stage |
 
 The existing parameter checks alone raise `ParameterRejected`; the completion
 router does not rerun them. Failures while constructing or decoding generated
@@ -506,12 +517,17 @@ input refusal `contract_rejection`, not `mathematical_counterexample`; only a
 bound complete `DISPROVED` receipt supports the latter. After fixing the
 runtime, the same input can be tried again without inheriting a refutation.
 
-On a failed terminal, `verification_proved` is established by independently
-reopening this attempt's newly written complete proof, not by its stage name
-or a pre-existing directory. `complete_verification_root` is retained in the
-worker and run manifests; it conveys neither identity nor a successful search
-terminal. The reason string is the deepest owner-typed message plus the
-foreign exception's class name; it never carries paths or commands. Verifier
+For every attempt, `verification_proved` comes from this attempt's
+successfully returned closed-proof writer. That writer validates and reopens
+its output; the Worker does not repeat that read or adopt a pre-existing path.
+A writer failure is not success merely because files exist. Subsequent
+independent consumers reopen the original proof at their own boundary. `complete_verification_root` is retained in the
+worker and run manifests. Its presence alone conveys no verdict; the checked
+receipt determines complete validity, separately from identity. A browser case
+requiring computed identity selects the original validation occurrence instead
+of expecting identity inside the category product. The reason string is the
+deepest owner-typed message plus the foreign exception's class name; it never
+carries paths or commands. Verifier
 CPU is the delta of `RUSAGE_CHILDREN`. For an explicit
 `AUTOTQFT_IDENTITY_WALL_SECONDS`, the identity owner applies one process
 deadline to Python canonical-N preparation and native exact execution through
@@ -519,9 +535,10 @@ the shared process executor; exhaustion surfaces as
 `CompleteScalarIdentityUnavailable`. It does not bound completion,
 verification or all later Python result checks.
 
-The retained-root inventory (`programs/retained.py`) lists a directory only
-after the evidence owner's `reopen` accepted it; Boolean tokens in
-`RESULT.json` grant nothing.
+The retained-root inventory (`programs/retained.py`) reads independent proofs
+through `closed_object` and original archives through their scoped reader.
+Only complete positive evidence is listed; directory names or summary tokens
+grant no validity or identity.
 
 ## 8. Tests and gates
 

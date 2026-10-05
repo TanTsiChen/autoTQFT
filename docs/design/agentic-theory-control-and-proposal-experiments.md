@@ -14,7 +14,14 @@ theory session under the [three-session agreement](../FULLCHAIN_PARALLEL_WORK.md
 The [P1-R clarification](../../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)
 supports this mode through usable, adaptable tools; it is not a new research
 direction, a deletion objective or a responsibility transfer. An LLM is one
-replaceable proposal method. The historical standalone S1/S2 controls use the
+replaceable research method, not merely a parameter generator. It may develop
+constructions, decompositions, ansatze and algorithms, inspect failures and
+revise methods through the authorized tools. Deterministic acceptance does not
+make that strategy predetermined or establish an LLM advantage. The
+[theory package boundary](../ARCHITECTURE.md#theory-package-boundary) separates
+those research choices from reusable mathematical operations and retained
+scientific products; its reconstruction plan does not change current grants.
+The historical standalone S1/S2 controls use the
 local zero-tool response contract. The current DSH search surface is a
 separately labelled tools-on method, including confined generated
 scalar/matrix constructions. The policy also permits scoped mathematical case
@@ -34,8 +41,10 @@ development is not split among agents merely to create concurrency.
 
 ## What the model may propose
 
-The model output is untrusted and mechanically checkable. Its useful role is
-measured rather than restricted in advance to constructor selection:
+Model output is untrusted. Structured proposals must meet the applicable
+mechanical contract; a research argument or report is not automatically a
+machine-checked mathematical claim. The model's useful role is measured rather
+than restricted in advance to constructor selection:
 
 - a point in a finite symmetry parameter space;
 - a complete exact N/F or N/F/R table;

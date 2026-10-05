@@ -372,6 +372,31 @@ def validate_complete_spec_v3(doc, *, braided):
     return doc
 
 
+def complete_input(document, *, braided):
+    """Read complete mathematical data and optional proof inputs, not provenance.
+
+    Coordinate accounting is not coherence. Returned values keep their exact
+    coefficients, explicit zeros and conventions; no candidate or method
+    protocol is required and no missing coordinate is constructed.
+    """
+    if not isinstance(document, dict):
+        raise ValueError("complete input must be a JSON object")
+    spec = document.get("spec", document)
+    auxiliary = ({name: value for name, value in document.items() if name != "spec"}
+                 if "spec" in document else {})
+    if not isinstance(spec, dict):
+        raise ValueError("complete presentation must be a JSON object")
+    if set(auxiliary) - {"splitting_basis", "coefficient_coordinates", "near_group_source"}:
+        raise ValueError("complete input contains non-mathematical fields")
+    validate_complete_spec_v3(spec, braided=braided)
+    if auxiliary and (spec["indexing"] != "multiplicity@v2" or
+                      any(not isinstance(value, dict) for value in auxiliary.values())):
+        raise ValueError("auxiliary inputs require a matrix presentation and JSON objects")
+    if "near_group_source" in auxiliary and "splitting_basis" in auxiliary:
+        raise ValueError("select one complete coherence witness")
+    return spec, auxiliary
+
+
 def validate_spec_document(doc):
     """Validate any supported specification without changing its semantics."""
     version = doc.get("schema") if isinstance(doc, dict) else None

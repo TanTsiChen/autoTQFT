@@ -17,6 +17,11 @@ The [first matrix release](ROADMAP.md#first-matrix-research-release) owns its
 acceptance scope. Product views, writers and signatures remain separately
 selected work; no draft type below activates them.
 
+The [theory reconstruction study](design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+distinguishes category data, findings and methods as products; it does not select
+this proposed registry or require new shared envelopes. The current exact formats
+and evidence boundaries remain authoritative until a justified, reviewed change.
+
 ## 1. Authority and extension
 
 This document proposes a candidate shared vocabulary for future autoTQFT

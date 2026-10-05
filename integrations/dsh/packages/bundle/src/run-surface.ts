@@ -196,7 +196,7 @@ export function profileDrift(input: {
   return null
 }
 
-const CANDIDATE_OUTCOMES = new Set(['proposed', 'malformed_or_off_stratum', 'exact_parameter_rejection', 'complete_materialization_only', 'unsupported', 'verifier_rejection', 'unresolved', 'verifier_positive_identity_terminal'])
+const CANDIDATE_OUTCOMES = new Set(['proposed', 'malformed_or_off_stratum', 'exact_parameter_rejection', 'complete_materialization_only', 'unsupported', 'verifier_rejection', 'unresolved', 'verifier_positive', 'verifier_positive_identity_terminal'])
 
 type NumericalTurnOutcome = 'completed' | 'failed' | 'interrupted' | 'unavailable'
 const numericalRetryPolicy = resolveRetryPolicy(undefined, 'numerical inference recovery')

@@ -704,6 +704,15 @@ equal amplitude/phase products locally. The Julia source-orbit function accepts 
 option, with complete source validation on every call. Neither option is a
 resume mode or permission to accept an unchecked category.
 
+For in-process use, `construct_cyclic_near_group_category(invariants)` takes the
+exact mathematical tuple directly. `encode_exact_invariant_artifact(invariants;
+pairing_parameter=p)` serializes cyclic inputs; explicit noncyclic inputs carry
+`group_orders` and their whole pairing instead. No `source_branch`, proposer,
+ruleset, ansatz name or blindness declaration is required. Supplied research
+annotations are retained but never used to decide mathematical validity;
+fresh encoding does not invent authority flags. Encoding alone checks no
+source equations: construction or the selected verifier must still check them.
+
 For a complete source with already proposed field coordinates, the constructor
 accepts the same code-free coordinate format described below:
 

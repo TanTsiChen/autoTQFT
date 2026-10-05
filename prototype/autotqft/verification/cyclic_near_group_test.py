@@ -46,8 +46,58 @@ class CompletionCoordinatesTest(unittest.TestCase):
                 with self.subTest(raw=raw), self.assertRaises(ValueError):
                     COMPLETION.complete("source", "output", coefficient_home_raw=raw)
             with self.assertRaises(ValueError):
-                COMPLETION.complete("source", "output", coefficient_arithmetic="qqbar",
+                    COMPLETION.complete("source", "output", coefficient_arithmetic="qqbar",
                                     coefficient_home_raw=b'{"fields":[],"values":[]}')
+
+
+class SourceSchemaTest(unittest.TestCase):
+    """Input-shape controls only; the native owner checks source equations."""
+
+    def test_math_fields_required_research_annotations_optional(self):
+        from jsonschema import Draft202012Validator, ValidationError
+        from referencing import Registry, Resource
+
+        schemas = COMPLETION.PROTOTYPE / "schemas"
+        cyclic = CI.loads_exact_json((schemas /
+            "cyclic_near_group_exact_invariants_v1_candidate.schema.json").read_text())
+        abelian = CI.loads_exact_json((schemas /
+            "abelian_near_group_exact_invariants_v1_candidate.schema.json").read_text())
+        registry = Registry().with_resource(cyclic["$id"], Resource.from_contents(cyclic))
+        for schema in (cyclic, abelian):
+            Draft202012Validator.check_schema(schema)
+            validator = Draft202012Validator(schema, registry=registry)
+            properties = schema["properties"]["body"]["properties"]
+            body = dict(family=properties["family"]["const"],
+                equation_profile=properties["equation_profile"]["const"],
+                order=1, multiplicity=1, a=[dict(rat=[1, 1])],
+                b=[dict(rat=[0, 1])], c=dict(rat=[1, 1]))
+            is_abelian = schema is abelian
+            if is_abelian:
+                body.update(order=4, multiplicity=4, group_orders=[2, 2],
+                    pairing=[[dict(rat=[1, 1])] * 4] * 4,
+                    a=body["a"] * 4, b=body["b"] * 4)
+            else:
+                body["pairing_parameter"] = 0
+            # Shape validation is not a certificate for these placeholder b values.
+            domain = "abelian" if is_abelian else "cyclic"
+            source = dict(schema=schema["properties"]["schema"]["const"], body=body,
+                artifact_id=f"{domain}-near-group-exact-invariants-sha256-" + "0" * 64)
+            validator.validate(source)
+            for metadata in ({"proposal_origin": {"producer_kind": "research_method"}},
+                    {"source_firewall": {"exact_literature_solution_values_available_to_proposer": True}},
+                    dict(authority="untrusted claim", ansatz_key=None, source_branch=None,
+                         compiler_input_complete=False, category_coordinate_closure_assertion="claimed",
+                         authorities={"category_validity_authority": True})):
+                validator.validate(dict(source, body=dict(body, **metadata)))
+            for field in schema["properties"]["body"]["required"]:
+                incomplete = dict(body)
+                del incomplete[field]
+                with self.subTest(domain=domain, field=field), self.assertRaises(ValidationError):
+                    validator.validate(dict(source, body=incomplete))
+            for patch_data in (dict(order=True), dict(multiplicity=0), dict(a=["approximate"]),
+                               dict(equation_profile="another theorem"), dict(unknown_math=1)):
+                with self.subTest(domain=domain, patch=patch_data), self.assertRaises(ValidationError):
+                    validator.validate(dict(source, body=dict(body, **patch_data)))
 
 
 class SourceIdentityBindingTest(unittest.TestCase):
@@ -245,12 +295,10 @@ pulled = merge(primary, (pairing=primary.pairing[indices,indices],
     a=primary.a[indices], b=primary.b[indices], source_branch="automorphism-control"))
 delta = (C.Q(1) + sqrt(C.Q(5))) / 2
 trivial = (order=1, multiplicity=1, delta=delta, pairing=reshape([C.Q(1)],1,1),
-    a=[C.Q(1)], b=[-inv(delta)], c=C.Q(1), source_branch="trivial-control")
+    a=[C.Q(1)], b=[-inv(delta)], c=C.Q(1))
 for (name, invs, p) in [("primary",primary,1), ("pulled",pulled,1),
         ("conjugate",conjugate,2), ("trivial",trivial,0)]
-    document = A.build_exact_invariant_artifact(invs; pairing_parameter=p,
-        ansatz_key=name, producer_kind="deterministic_constructor",
-        producer_ruleset="complete-matrix-calibration@v1")
+    document = A.build_exact_invariant_artifact(invs; pairing_parameter=p)
     orbit = O.canonical_exact_invariant_orbit(document)
     encoded = Dict("canonical_tuple"=>orbit.canonical_tuple,
         "canonical_sha256"=>orbit.canonical_sha256,
@@ -459,7 +507,8 @@ def source_method_controls(root, *, output=None):
     validations = [call("validate", candidate_record_id=row["candidate_record_id"])
                    for row in run["candidates"]]
     assert [row["verification_outcome"] for row in validations] == ["PROVED"] * 3 + ["UNRESOLVED"]
-    assert [row["outcome"] for row in validations] == ["unresolved"] * 4
+    assert [row["outcome"] for row in validations] == ["verifier_positive"] * 3 + ["unresolved"]
+    assert all(row["identity"]["status"] == "not_computed" for row in validations)
     assert all(row["retained_root"] for row in validations[:3]) and validations[3]["retained_root"] is None
     proof_roots = {worker.run_root / row[key] for row in validations
                    for key in ("retained_root", "complete_verification_root") if row[key]}
@@ -570,8 +619,7 @@ invs=(order=4,multiplicity=4,group_orders=(2,2),delta=2+2r,
     pairing=[Q(-1)^sum(x.*y) for x in coords,y in coords],
     a=[i^(-x[1]^2-x[2]^2+2x[2]) for x in coords],
     b=[-inv(2+2r),(-1-i)/(2r),(-1+i)/(2r),Q(1)/2],c=Q(1),source_branch="V4-public-control")
-firewall=Dict(field=>false for field in A._FIREWALL_FIELDS)
-firewall["exact_literature_solution_values_available_to_proposer"]=true
+firewall=Dict("exact_literature_solution_values_available_to_proposer"=>true)
 document=A.build_exact_invariant_artifact(invs;ansatz_key="V4-control",
     producer_kind="deterministic_constructor",producer_ruleset="complete-public-control",
     source_firewall=firewall)

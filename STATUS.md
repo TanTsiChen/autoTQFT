@@ -49,7 +49,7 @@ assertion, command or consumer across all maintained documentation.
 
 ## Current code state
 
-The current bounded correction removes three residual dependencies: Worker
+The earlier bounded correction removes three residual dependencies: Worker
 validation no longer computes optional scalar identity; `verification.tqft`
 no longer needs the downstream category-input view; and the shared reader
 normalizes old construction packaging without imposing it on current proofs.
@@ -66,6 +66,16 @@ proof-only result, and all six selected publication controls pass. See the
 Remote publication, independent PR review and whole-repository release
 qualification remain separate; no automatic merge is requested.
 See the [boundary correction](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#residual-boundary-correction--2026-10-05).
+
+The [near-group mathematical-input correction](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#independent-near-group-mathematical-boundary-receiving--2026-10-05)
+is independently received from the frozen increment over `f741ec12c`.
+Research origin, source-access declarations and descriptive labels no longer
+gate construction, source comparison or the selected theorem verifier. All
+exact equations, complete N/F and original byte binding remain. The 136 native
+boundary and 153 exactification assertions, 39 publication tests and 34 combined
+consumer tests pass, together with native V4 export and a cold original-proof
+read without research/constructor/Worker access. Publication uses existing
+PR #157; independent review, merge and whole-release qualification are separate.
 
 The agreed independent mathematical/product and research-caller cutovers are
 **implemented and qualified locally**. The

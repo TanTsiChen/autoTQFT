@@ -158,6 +158,111 @@ end
     @test_throws ArgumentError C5.matching_source_automorphisms(v4_source, v4_source)
 end
 
+@testset "near-group mathematics does not require research declarations" begin
+    Q = Cuntz.Q
+    delta = (Q(1) + sqrt(Q(5))) / 2
+    trivial = (order=1, multiplicity=1, delta=delta,
+        pairing=reshape([Q(1)], 1, 1), a=[Q(1)], b=[-inv(delta)], c=Q(1))
+    i, r = sqrt(Q(-1)), sqrt(Q(2))
+    coordinates = vec(collect(Iterators.product(0:1, 0:1)))
+    v4 = (order=4, multiplicity=4, group_orders=(2,2), delta=2+2r,
+        pairing=[Q(-1)^sum(x.*y) for x in coordinates, y in coordinates],
+        a=[i^(-x[1]^2-x[2]^2+2x[2]) for x in coordinates],
+        b=[-inv(2+2r), (-1-i)/(2r), (-1+i)/(2r), Q(1)/2], c=Q(1))
+    for (invariants, parameter) in ((trivial, 0), (v4, nothing))
+        # Neither in-memory mathematics nor its serializable input needs a
+        # campaign, ansatz name, branch label, producer or blindness assertion.
+        direct = Cuntz.construct_cyclic_near_group_category(invariants)
+        @test !hasproperty(direct, :source_branch)
+        plain = Artifact.build_exact_invariant_artifact(invariants; pairing_parameter=parameter)
+        @test isempty(intersect(keys(plain["body"]), Artifact._RESEARCH_FIELDS))
+        expected = SpecIO.matrix_spec(direct.labels, direct.unit, direct.fusion, direct.F;
+            ring=direct.ring, cat=direct.category)
+        old_annotations = Dict{String,Any}(
+            "authority" => "untrusted_exact_cyclic_near_group_invariants_no_category_verdict",
+            "ansatz_key" => "archived-control", "source_branch" => "archived-source",
+            "proposal_origin" => Dict("producer_kind"=>"exact_solver", "producer_ruleset"=>"control"),
+            "source_firewall" => Dict(
+                "exact_literature_solution_values_available_to_proposer"=>false,
+                "external_database_rows_available_to_proposer"=>false,
+                "post_freeze_comparison_answers_available_to_proposer"=>false,
+                "proposal_origin_consumed_by_compiler"=>false),
+            "compiler_input_complete" => true,
+            "category_coordinate_closure_assertion" => "not_claimed",
+            "authorities" => Dict("category_validity_authority"=>false))
+        if parameter === nothing
+            old_annotations["authority"] = "untrusted_exact_abelian_near_group_invariants_no_category_verdict"
+        end
+        annotations = [Dict{String,Any}(), old_annotations,
+            Dict("source_firewall"=>Dict("exact_literature_solution_values_available_to_proposer"=>true)),
+            Dict("proposal_origin"=>Dict("producer_kind"=>"research_method")),
+            Dict("authority"=>"untrusted assertion", "ansatz_key"=>nothing,
+                "source_branch"=>nothing, "compiler_input_complete"=>false,
+                "category_coordinate_closure_assertion"=>"claimed",
+                "source_firewall"=>Dict("proposal_origin_consumed_by_compiler"=>true),
+                "authorities"=>Dict("category_validity_authority"=>true, "novelty_authority"=>true))]
+        @test Artifact.encode_exact_invariant_artifact(invariants;
+            pairing_parameter=parameter, producer_kind="research_method")["body"]["proposal_origin"] ==
+            Dict("producer_kind"=>"research_method")
+        mktempdir() do directory
+            spec = joinpath(directory, "complete.json")
+            write(spec, SpecIO.canonical_json(expected))
+            loaded = Verify._load_matrix_spec_envelope(spec)
+            # Independent complete pentagon control, not only a source replay.
+            @test Verify.verify_fusion_category_v2(spec)[1] == :PROVED
+            for (index, metadata) in enumerate(annotations)
+                document = deepcopy(plain)
+                merge!(document["body"], metadata)
+                document["artifact_id"] = Artifact._artifact_id(document["body"])
+                source = joinpath(directory, "source-$index.json")
+                raw = Artifact.write_exact_invariant_artifact(source, document)
+                for arithmetic in (:qqbar, :relative_field)
+                    events = Any[]
+                    constructed = Artifact.construct_category_from_exact_invariant_artifact(source;
+                        coefficient_arithmetic=arithmetic, progress=e->push!(events,e)).category
+                    @test SpecIO.matrix_spec(constructed.labels, constructed.unit,
+                        constructed.fusion, constructed.F;
+                        ring=constructed.ring, cat=constructed.category) == expected
+                    @test count(e->e.phase=="CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" &&
+                        e.state=="RETURNED", events) == 1
+                end
+                @test Verify.verify_category_from_exact_invariant_artifact(
+                    Artifact, loaded, source)[1] == :PROVED
+                if parameter !== nothing
+                    @test C5.canonical_exact_invariant_orbit(document) ==
+                        C5.canonical_exact_invariant_orbit(plain)
+                    @test C5.matching_source_automorphisms(plain, document) == [0]
+                end
+                @test read(source) == raw
+                @test read(spec, String) == SpecIO.canonical_json(expected)
+            end
+            # Research declarations cannot bypass equations or full F binding.
+            invalid = deepcopy(plain)
+            invalid["body"]["authorities"] = Dict("category_validity_authority"=>true)
+            invalid["body"]["b"][1] = Dict("rat"=>[0,1])
+            invalid["artifact_id"] = Artifact._artifact_id(invalid["body"])
+            bad_path = joinpath(directory, "invalid.json")
+            write(bad_path, SpecIO.canonical_json(invalid))
+            for arithmetic in (:qqbar, :relative_field)
+                @test_throws Artifact.InvariantArtifactRejected Artifact.construct_category_from_exact_invariant_artifact(
+                    bad_path; coefficient_arithmetic=arithmetic)
+            end
+            @test Verify.verify_category_from_exact_invariant_artifact(
+                Artifact, loaded, bad_path)[1] == :UNRESOLVED
+            source = joinpath(directory, "source-1.json")
+            labels, unit, N, F, R = loaded.data
+            key, indices = first((k,j) for (k,b) in F for j in keys(b)
+                if !(k[5]==unit && k[6]==unit && j==(1,1,1,1)))
+            changed = deepcopy(F); changed[key][indices] += 1
+            @test Verify.verify_category_from_exact_invariant_artifact(Artifact,
+                merge(loaded, (data=(labels,unit,N,changed,R),)), source)[1] == :UNRESOLVED
+            missing = deepcopy(F); delete!(missing[key],indices)
+            @test Verify.verify_category_from_exact_invariant_artifact(Artifact,
+                merge(loaded, (data=(labels,unit,N,missing,R),)), source)[1] == :INPUT_INCOMPLETE
+        end
+    end
+end
+
 println(
     "cyclic_near_group_corollary5_equivalence_test: " *
     "complete decoded-value witnesses, canonical orbits, source refusal and observer controls PASS")

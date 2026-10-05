@@ -2297,3 +2297,124 @@ No original DB, proof archive or numerical reconstruction is changed. Publish
 this bounded PR #157 increment through the ordinary gate and request independent
 remote review; do not merge automatically. Full-chain continues its independent
 lattice research after the publication handoff.
+
+### Near-group mathematical input boundary — 2026-10-05
+
+A native audit of `f741ec12c` reproduces one further reconstruction residual:
+identical exact source values and complete N/F are refused when a cyclic source
+declares literature access or a proposer name outside the old whitelist. The
+source ID was rebound in these controls, so this is not stale evidence. The
+same shared source reader gates construction, source-equivalence comparison
+and the sufficient-theorem verifier. The in-memory mathematical checker also
+required a descriptive branch label. Existing tests preserved these old
+research-protocol requirements instead of the intended mathematical boundary.
+
+The working-tree correction keeps one source owner and the same equations:
+
+- The cyclic and noncyclic input schemas require mathematical fields only.
+  Research origin, ruleset, ansatz/branch labels, blindness declarations and
+  historical authority flags are optional annotations, never proof premises.
+- Fresh encoding no longer invents authority/firewall declarations. Direct
+  exact tuples need no research record; supplied annotations remain readable.
+  Exactification and source assembly no longer reject a descriptive label.
+- Existing stored-byte binding, exact coefficient/embedding replay, every
+  source equation and complete normal-gauge N/F binding remain. Mathematical
+  branches and conventions are unchanged. Invalid auxiliary premises remain
+  `UNRESOLVED`, not refutation or permission for a generic fallback.
+- Source-blind information access remains a research-caller responsibility;
+  this change grants no additional access. Supplied declarations cannot grant
+  validity, identity, novelty, execution or release authority.
+
+| Focused qualification | Result and scope |
+| --- | --- |
+| Native source equivalence and new boundary controls | 38 existing plus 98 new assertions pass; repeated on final source in 54.637 s. Cyclic and V4 inputs preserve complete N/F and `PROVED` under metadata changes or absence. Wrong equations, altered F and missing F keep their distinct refusals/nonresults. Generic pentagons independently check the two complete controls. |
+| Existing source, coefficient and V4 suite | All 536 assertions pass in 700.969 s, including selected Z13/Z15 source arithmetic and complete V4 verification. This ran before the two additional label-only guards in exactification/source assembly were removed; their equations and arithmetic were not changed. |
+| Exactification/source-assembly follow-through | All 153 assertions pass on final source in 33.259 s, including absent/empty/non-string annotations and unchanged exact recognition/residual obligations. |
+| Python input and method controls | Eleven input/schema/orbit controls and 27 method-advertisement controls pass together in 1.321 s. |
+| Actual confined native method | The existing Worker test passes in 96.874 s with neither provenance nor branch labels in its source. Complete output is `PROVED`; altered F is `UNRESOLVED`. No live model, new grant or verifier import in the method is used. |
+| Public construction, proof and receiving | Trivial/Z3/conjugate complete construction, original proof reads, source partition, coordinate refusal and typed source-theorem controls pass. The fresh feedback attempt, separate R checks, completeness controls and V4 consumer then pass; V4 exposes 29 N rows, 698 F entries and no R, with identity uncomputed and original bytes unchanged. |
+
+The initial public run stopped at an unchanged baseline assertion expecting
+`unresolved` for all four method validations. Its actual outcomes were three
+`verifier_positive`/`PROVED` records and the expected invalid-source nonresult;
+identity was not computed. Correct that test to require the already adopted
+separation, including an explicit identity-state assertion. No production
+validation/status behavior is changed to satisfy the old test. The corrected
+tail uses a fresh method run over the already completed, reopened proof inputs;
+it reuses no partial solve or verifier state. All remaining public controls
+complete. The final follow-through driver exits successfully in 413.587 s.
+
+This is one coupled theory correction over `f741ec12c`, not another framework,
+mathematical family or research campaign. Review the shared source owner,
+schema, helper guidance and affected callers together; do not publish just a
+producer or schema fragment. Necessary consumer checks concern optional source
+annotations, unchanged complete proof access and separate identity/R claims.
+No lattice/numerical implementation, old-result rewrite or new compatibility
+layer is required. The ordinary release gate, independent receiving/review and
+publication remain separate; no push or merge is made by this work unit.
+
+One fixed source copy and the existing qualified environment were reused for
+the serial tests, with one compute task and one passive observer. The first
+worker exited before the final label/test corrections were copied in. Retain
+the initial failure log/ledger, final logs, exact drivers, base commit and
+source patches under `DATA/work/theory-near-group-boundary.o60nua4e`.
+The disposable source copy and generated public test products are removed after
+the worker exits; the compute session and observer are closed. Existing DBs,
+original scientific proofs and other-session trees remain untouched.
+
+### Independent near-group mathematical-boundary receiving — 2026-10-05
+
+Receive the owner's frozen source delta over `f741ec12c` after independent
+review and actual native/public-consumer execution. Its twelve changed source,
+schema and test files match the owner's retained final qualification patch.
+The active theory tree, its task state and original scientific data are not
+modified. The existing publication and full-chain checkouts and qualified
+environment are reused; no additional source or environment copy is created.
+
+The reproduced residual was a scientific-boundary error: a shared mathematical
+reader rejected otherwise identical exact inputs because of proposer whitelists,
+source-access declarations or descriptive branch labels. The correction removes
+those acceptance conditions at their one owner and the two label-only helpers.
+It does not add a protocol adapter. Cyclic and noncyclic source shapes now require
+mathematical premises; optional research annotations remain inert recorded data.
+Fresh serialization invents no authority flags. Exact source equations, selected
+coefficient embeddings, complete normal-gauge N/F and stored-byte binding remain
+necessary. A declared authority cannot bypass a failed equation or incomplete F.
+
+The analogous-path review covers construction, source equivalence, the sufficient
+source theorem, exactification, method helper exposure and category export.
+No remaining caller consumes the removed whitelist/flag constants. Mathematical
+branch choices remain explicit mathematical inputs; descriptive labels have no
+such role. The native constructor still reports runtime failure as a nonresult.
+The optional-identity status correction is confined to its stale test: complete
+verification does not silently request identity. No new actionable issue was
+found in this bounded increment.
+
+| Independent check | Result and actual scope |
+| --- | --- |
+| Native source/equivalence and boundary controls | 136 assertions pass in 50.429 s, including generic pentagon controls for complete cyclic and V4 presentations, annotation invariance, and adverse equation/F cases. |
+| Exactification/source assembly | 153 assertions pass in 30.710 s; exact recognition obligations remain unchanged with optional labels. |
+| Publication schema/method consumers | 39 tests pass in 93.457 s without skips, including actual confined Julia construction followed by ordinary positive and altered-F verification. |
+| Combined full-chain consumers | 34 tests pass in 1.375 s without skips; eleven input tests overlap the publication selection. Newer selected-occurrence and lattice material consumers remain intact. |
+| Native V4 construction to public proof/export | Passes in 54.552 s: 29 N rows, 698 F entries, no R, and identity explicitly uncomputed. Original proof bytes remain unchanged. |
+| Cold original-proof export | Passes in 0.262 s with research, completion, the historical archive reader and lattice Worker imports unavailable, and subprocess launch forbidden. |
+
+The unchanged larger source/field controls retain the owner's earlier
+536-assertion qualification and its stated source boundary; they are not reported
+as newly rerun here. Local drivers, source delta and compact logs remain under
+`WORK/theory-complete-cutover-mxTSuP/near-group-receiving`. These are exact
+mathematical/public-consumer and actual confined-method tests, not live-model
+research or numerical phase evidence. NF is not silently promoted to NFR,
+identity, novelty or a microscopic TQFT realization.
+
+Publish this bounded theory correction through existing PR #157 after the
+ordinary development gate. Independent PR review and merge remain separate.
+Numerical reconstruction is still unreceived; later lattice reconstruction is
+not part of this theory publication. The joint structural/scale and full release
+obligations remain open. Return to consequential lattice construction and
+parameter/feedback work after this receiving and publication boundary.
+
+Full-chain acceptance commit: `eb284018`. This publication contains the same
+scientific source delta and its necessary shared consumers, without importing
+the later lattice reconstruction. Source ownership and the original owner
+qualification remain attributed separately from this independent acceptance.

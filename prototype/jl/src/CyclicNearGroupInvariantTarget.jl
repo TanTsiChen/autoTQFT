@@ -1295,8 +1295,6 @@ complete N/F presentation and pass the independent matrix verifier.
 function complete_invariants(
         branch::CyclicNearGroupBranch, b;
         source_branch=branch_key(branch), progress=nothing)
-    source_branch isa AbstractString && !isempty(source_branch) ||
-        reject("source branch must be a nonempty string")
     invariants = (
         order = branch.order,
         multiplicity = branch.multiplicity,
@@ -1305,7 +1303,7 @@ function complete_invariants(
         a = copy(branch.a),
         b = b,
         c = branch.c,
-        source_branch = String(source_branch),
+        source_branch = source_branch,
     )
     CyclicNearGroupCuntzCategory.validate_cyclic_near_group_invariants(
         invariants; progress=progress)

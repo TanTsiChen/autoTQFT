@@ -4053,9 +4053,11 @@ include("CyclicNearGroupInvariantArtifact.jl")
 function construct(p)
     @assert !isdefined(@__MODULE__, :Verify)
     C, A = CyclicNearGroupCuntzCategory, CyclicNearGroupInvariantArtifact
-    document = A.encode_exact_invariant_artifact(C.z3_plus_3_invariants();
-        pairing_parameter=1, ansatz_key="confined-construction-control",
-        producer_kind="untrusted_worker", producer_ruleset="complete-construction-control")
+    invariants = Base.structdiff(C.z3_plus_3_invariants(), (source_branch=nothing,))
+    document = A.encode_exact_invariant_artifact(invariants; pairing_parameter=1)
+    @assert !haskey(document["body"], "proposal_origin")
+    @assert !haskey(document["body"], "source_branch")
+    @assert !haskey(document["body"], "source_firewall")
     observe = e -> begin
         JSON.print(stderr, Dict("phase"=>e.phase, "completed"=>e.completed, "total"=>e.total))
         println(stderr)

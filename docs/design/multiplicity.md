@@ -394,6 +394,12 @@ source reader checks all source premises; its explicit verification entrypoint
 then binds the full normal-gauge table, including zeros and multiplicity
 indices. Labels and gauge must match; no equivalence is inferred. A constructor
 output, source origin, family tag or saved Boolean is never sufficient.
+Only mathematical source fields are required. Proposal origin, ansatz/branch
+labels, source-blind declarations and historical authority flags are optional
+annotations, never mathematical premises or a way to bypass an equation.
+The shared reader preserves supplied annotations and the existing stored-byte
+binding; fresh encoding does not invent research provenance or permissions.
+Research information-access restrictions remain with the research caller.
 An unbound auxiliary source returns a nonresult without starting the generic
 pentagons. The generic verifier and its independent controls remain available.
 The existing public closed-object proof retains the actual source bytes and

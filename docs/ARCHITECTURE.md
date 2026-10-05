@@ -458,7 +458,9 @@ not parallel acceptance frameworks:
   every source premise and every supplied normal-gauge F value. Bad
   source/gauge is a nonresult without implicit generic fallback. It is
   mutually exclusive with a supplied splitting basis; any requested R still
-  receives full ordinary checks.
+  receives full ordinary checks. Construction, source comparison and this proof
+  share the mathematical input owner; research-origin/firewall annotations are
+  optional data, not mathematical prerequisites or authority.
 
 The [complete-input proof contract](design/multiplicity.md#d32-checker-first-verify-before-solve)
 owns the equations and proof premises. Constructor shortcuts and sufficient

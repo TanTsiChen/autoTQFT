@@ -207,8 +207,7 @@ function _sum_exact(values, initial=Q(0))
 end
 
 function _require_invariant_fields(invariants)
-    required = (:order, :multiplicity, :delta, :pairing, :a, :b, :c,
-                :source_branch)
+    required = (:order, :multiplicity, :delta, :pairing, :a, :b, :c)
     for field in required
         hasproperty(invariants, field) ||
             reject("invariant payload is missing $(String(field))")
@@ -458,9 +457,6 @@ function validate_cyclic_near_group_invariants(invariants; progress=nothing)
     a = invariants.a
     b = invariants.b
     c = invariants.c
-    invariants.source_branch isa AbstractString &&
-        !isempty(invariants.source_branch) ||
-        reject("source branch must be a nonempty string")
     equation_errors = Dict(
         "B_ZERO" => "equation 3.3 b(0) failed",
         "FOURIER" => "equation 3.3 Fourier relation failed",
@@ -661,10 +657,12 @@ function _construct_validated_cyclic_near_group_category(
             amplitude * phase
         end
     end
-    (labels=domain.labels, unit=domain.unit, fusion=domain.fusion, F=F,
+    result = (labels=domain.labels, unit=domain.unit, fusion=domain.fusion, F=F,
      R=Dict{NTuple{3,String},Dict{NTuple{2,Int},Exact}}(),
      ring=ring_name, category=category_name, maximum_multiplicity=n,
-     categorical_profile="fusion_category", source_branch=invariants.source_branch)
+     categorical_profile="fusion_category")
+    hasproperty(invariants, :source_branch) ?
+        merge(result, (source_branch=invariants.source_branch,)) : result
 end
 
 """Compile the calibrated exact `Z3+3` system through the generic compiler."""

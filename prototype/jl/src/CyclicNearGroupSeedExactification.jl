@@ -907,8 +907,6 @@ validation failure therefore cannot be mistaken for failed root recognition.
 function exactify_b_approximation(
         branch::Target.CyclicNearGroupBranch, approximation;
         source_branch=Target.branch_key(branch), progress=nothing, options...)
-    source_branch isa AbstractString && !isempty(source_branch) ||
-        reject("source branch must be a nonempty string")
     recognized = recognize_b_approximation(
         branch, approximation; progress=progress, options...)
     invariants = try

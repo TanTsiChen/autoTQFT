@@ -846,8 +846,10 @@ pentagon solve or its independent proof.
 
 ### Z14 and related nonintegral source methods
 
-Preserve the original sign/branch, source-firewall and complete source/F
-denominators. The [source-method report](../reports/source-question-admission-audit-2026-09-11.md)
+Preserve the original mathematical sign/branch and complete source/F
+denominators. Research records retain their actual source-access conditions;
+those conditions and descriptive branch labels are not mathematical input
+requirements. The [source-method report](../reports/source-question-admission-audit-2026-09-11.md)
 records exact reductions and the maintained
 [normal-gauge constructor](../reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement).
 Do not restore retired word/context expansion or fixed campaign orchestration.

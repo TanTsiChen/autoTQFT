@@ -2101,3 +2101,39 @@ reproduction. Test-owned run outputs are cleaned; original scientific products
 are unchanged. The final records-only commit does not claim a new native gate
 or alter the qualified executable source. No remote ref or other-owner tree is
 changed by this closeout.
+
+### Full-chain publication receiving — 2026-10-04
+
+Full-chain reviews fixed candidate `9038942dc`, assembled on published
+`c23e371bc`, against the already received mathematical source and the active
+full-chain consumers at `531a418ad`. The necessary consumer closure is present:
+complete proof access, optional construction information, positive verification
+without proved identity, task preparation and existing DSH/CLI research callers.
+No additional lattice or numerical reconstruction dependency is identified for
+this theory delivery. The later selected-occurrence/material/research-decision
+changes remain a separate full-chain unit; this receiving does not claim that
+the publication candidate implements them.
+
+Fifteen independent consumer tests pass on `9038942dc` in 1.910 s, without skips.
+They cover original proof reads with producer/research imports unavailable,
+producer retirement, explicit target bindings, optional matrix-witness exposure,
+unavailable interpretation and the repaired complete-proof task fixture.
+These controls complement the earlier qualified native kernel, 137 Worker/method
+regressions and selected actual-host checks; they do not repeat the high-rank
+campaigns, qualify a new live-model study or establish numerical phase evidence.
+Only the documented test fixture differs in executable source from the
+gate-qualified `a0b4f93c`.
+
+The first-release product and conditional-TQFT scope is accepted. Preserve
+original complete categories, independent findings and experimental source;
+trusted tool adoption remains separately qualified. Unavailable interpretation
+cannot refute a proved category. Supplied modular data and numerical observations
+retain their distinct mathematical and physical scopes.
+
+The session agreement is narrowed before publication: theory uses a separate
+PR including its necessary shared consumers. The proposed general joint-cutover
+exception is not adopted. Historical numerical reader/output names also cease
+to be current reconstruction instructions. This is a guidance correction only;
+the qualified mathematical/runtime source is unchanged. Independent PR review,
+merge, joint scale/structural acceptance and final release qualification remain
+separate. Numerical reconstruction is not received by this package.

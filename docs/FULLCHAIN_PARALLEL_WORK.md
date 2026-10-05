@@ -76,12 +76,13 @@ reconstruction to later maintenance, claim joint acceptance from one local unit,
 or make every future owner update a prerequisite. A repeated representation is
 not proven redundant when scientific meaning, input mutability or recovery
 lifetime differs.
-The published F-R3/F-R4 trace closes its bounded consolidation. The later
-full-chain handoff `18f7f92f8` keeps the complete original numerical-result
-reader and detached numerical operation with numerical methods; full-chain
-coordinates and independently receives their shared consumers. Theory returns
-only its remaining category-chain obligations, reusing closed kernel and
-original-proof reviews. Do not assign the remaining repository gap to one
+The published F-R3/F-R4 trace closes its bounded consolidation. Numerical
+methods owns physical solve/state/measurement operations, independent results
+and necessary pending-execution dependencies; full-chain independently receives
+their shared consumers. Historical reader names, research envelopes and output
+layouts are not successor requirements. Theory returns its remaining
+category-chain obligations, reusing qualified kernels and original-proof reviews.
+Do not assign the remaining repository gap to one
 session or count proposed changes as savings. Complete the agreed finite
 implementation and consumer-receiving units before the joint scale decision,
 as the user directs; that decision is not an implementation prerequisite.
@@ -323,17 +324,18 @@ Review can proceed by focused commits and owner responsibilities before that
 delivery is complete. Local incremental receiving does not require incremental
 main-branch cutovers.
 
-Keep unrelated theory, lattice and numerical work in separate deliveries.
-For the current reconstruction, the theory package includes its coupled
-mathematical operations, independent products, research/direct callers and
-required shared consumers. If separate producer/consumer merges would leave
-main incomplete, use one bounded joint cutover PR. Theory and full-chain agree
-the necessary dependency closure on named sources and review their respective
-responsibilities; sharing a PR does not transfer implementation ownership or
-authorize inclusion of unrelated lattice or numerical reconstruction. Do not
-restore obsolete interfaces solely to divide a working change into more PRs.
-Separate prerequisite PRs remain appropriate when each merged state works on
-its declared scope; sequential merges are not an atomic cutover.
+Category/theory science and repository-wide reconstruction use their own
+publication branch, head and PR, separate from numerical/full-chain increments.
+Scope follows scientific responsibility rather than directory names: this
+theory cutover includes its mathematical operations, independent products,
+research/direct callers and necessary shared-consumer adaptations. Theory and
+full-chain confirm that dependency closure on named sources and review their
+respective responsibilities. This is not a general mixed-PR exception, a transfer
+of ownership or permission to include independently useful lattice/numerical
+reconstruction. Do not restore obsolete interfaces solely to split one coupled
+theory responsibility. Separate prerequisite PRs remain appropriate when each
+merged state works on its declared scope. Numerical and full-chain changes may
+share their own PR when they form one coherent reviewed delivery.
 
 Numerical reconstruction is delivered as its own complete owner package after
 its full E2E qualification, including affected direct consumers. Public meaning

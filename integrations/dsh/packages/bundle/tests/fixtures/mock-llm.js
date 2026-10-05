@@ -4,6 +4,7 @@
  * Step 1 calls the always-denied policy canary (a model-visible denial the
  * session log keeps) and `autotqft_finite_symmetry_propose` for two slots;
  * step 2 optionally validates the first record (`AUTOTQFT_MOCK_VALIDATE=1`);
+ * step 3 can explicitly identify its retained proof (`AUTOTQFT_MOCK_IDENTIFY=1`);
  * the last step answers with the tool text. Test infrastructure only.
  */
 import { LlmAdapter, ReasoningEffortId, ToolCallId } from '@deepseek-ai/dsh-llm'
@@ -103,6 +104,12 @@ class AutotqftMockAdapter extends LlmAdapter {
     }
     if (needsValidation) {
       yield* callBlocks([toolCall('mock-validate', PREFIX + '_validate', { candidate_record_id: JSON.parse(record[1]) })], 0)
+      return
+    }
+    const validation = /"validation_ordinal"\s*:\s*(\d+)/.exec(text)
+    if (process.env.AUTOTQFT_MOCK_IDENTIFY === '1' && validation
+      && !/"identification"\s*:/.test(text) && !/budget_exhausted.*validation/.test(text)) {
+      yield* callBlocks([toolCall('mock-identify', PREFIX + '_identify', { validation_ordinal: Number(validation[1]) })], 0)
       return
     }
     yield* textBlocks(`mock proposer done: ${text.slice(0, 400)}`)

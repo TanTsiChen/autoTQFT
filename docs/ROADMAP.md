@@ -122,23 +122,30 @@ partial findings need no carrier category. The boundary reset rejected
 preserving old candidate/parameter/result protocols inside mathematics. Current
 cutovers must keep that result; neither another facade nor a general Worker
 rewrite belongs to the remaining work.
+The bounded residual correction separates optional identity execution from
+validation, TQFT mathematics from the downstream view, and historical packaging
+from current product reads. Qualify affected consumers and deliver that delta;
+it neither restarts reconstruction nor adds another scientific release duty.
 
 Execute the remaining dependencies in this order:
 
-1. Confirm the necessary consumer closure of the complete theory reconstruction
-   candidate under the
+1. Preserve the already confirmed consumer closure of the complete theory
+   reconstruction candidate under the
    [PR scope boundary](FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary), using the
    [source and consumer map](reports/theory-p1r-owner-handoff-2026-09-30.md#complete-cutover-publication-packet--2026-10-04).
    Reuse the assembled source recorded in [Status](../STATUS.md#receiving-and-shared-baseline)
    and the already accepted mathematical/product work; local assembly and
-   scoped receiving are not yet a main-branch delivery. Theory and
-   full-chain confirm the required consumer closure, including actual host
-   adapters and tests, without importing the receiver's unrelated lattice work.
+   scoped receiving are not yet a main-branch delivery. Full-chain has confirmed
+   the closure on `9038942dc`, including actual host adapters and tests.
+   Integrate the qualified residual boundary correction through `93b8c5c36`
+   into the existing separate theory PR #157, preserving later receiving
+   guidance and excluding unrelated lattice/numerical work. Check the actual
+   updated consumers before requesting review of that increment.
    Do not resend accepted units for another receipt or add a compatibility layer
    merely to split publication. Fixed sources, not each owner's next HEAD,
    determine the package.
 2. Reuse the [completed candidate qualification](reports/theory-p1r-owner-handoff-2026-09-30.md#complete-publication-candidate-qualified--2026-10-04)
-   on the actual assembled source and conclude the agreed consumer closure.
+   for unchanged mathematics and qualify the actual updated source's joins.
    Reassemble only for a required source/dependency correction;
    do not restart a qualified unit merely because another owner has a new HEAD.
    Exercise the scalar/matrix NF/NFR and genuine-

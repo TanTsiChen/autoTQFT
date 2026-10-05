@@ -49,9 +49,9 @@ def read_category_input(retained_root):
     data, sources = None, [subject]
     construction = inspected["construction_artifacts"]
     representation_data = None
-    if "construction_data" in inspected:
+    if "construction" in inspected:
         construction_reference = construction["references"]["construction"]
-        recorded_body = inspected["construction_data"]["construction"]["body"]
+        recorded_body = inspected["construction"]
         # Recorded coordinates are a proposed group map, not proof or a
         # family-name dispatch. The complete N predicate below must pass.
         try:
@@ -131,9 +131,9 @@ def read_category_input(retained_root):
         "retained_result_reference": inspected["result_reference"],
         "retained_result": inspected["result"],
         "source_candidate": (None if proof_only else loads_exact_json(
-            inspected["source_candidate_raw"].decode("utf-8"))),
+            inspected["provenance"]["candidate_raw"].decode("utf-8"))),
         "source_parameter": (None if proof_only else loads_exact_json(
-            inspected["source_parameter_raw"].decode("utf-8"))),
+            inspected["provenance"]["parameter_raw"].decode("utf-8"))),
         "complete_presentation": spec,
         "construction_context": {
             "subject": subject, "structures": structures, "relations": [],
@@ -178,10 +178,10 @@ def read_category_input(retained_root):
         document["read_boundary"] = {
             "reopen": "autotqft.verification.closed_object.reopen_closed_execution",
             "scope": "Complete positive original primary proof, without fresh algebra, identity or physical interpretation.",
-            "construction": "recorded_bytes_only" if "construction_data" in inspected else "not_recorded_by_complete_verification",
+            "construction": "recorded_bytes_only" if "construction" in inspected else "not_recorded_by_complete_verification",
         }
         document["identity_status"] = "not_computed"
-        if "construction_data" not in inspected:
+        if "construction" not in inspected:
             document["construction_context"]["scope"] = (
                 "Complete N-derived groups and grading, conditional on the original full proof. "
                 "Optional complete double-braiding diagnostics use the selected local exact arithmetic; "
@@ -190,7 +190,7 @@ def read_category_input(retained_root):
     elif inspected["result"]["body"]["braided_category_identity"] is None:
         document["identity_status"] = "not_computed"
     if not proof_only:
-        document["source_mode"] = inspected["source_mode"]
+        document["source_mode"] = inspected["provenance"]["mode"]
     if spec["indexing"] == "multiplicity@v2":
         document["presentation_conventions"].update(
             F="Keys a|b|c|d|e|f|alpha|beta|gamma|delta; source-row (e,alpha,beta), target-column (f,gamma,delta), with bounds N_ab^e,N_ec^d,N_bc^f,N_af^d. All entries including zeros preserve the recorded gauge.",
@@ -201,7 +201,7 @@ def read_category_input(retained_root):
         document["physical_interpretation"]["scope"] = (
             "Complete fusion N/F is a construction input, not a braided target or an identification of its center. "
             "Unitary/pivotal structure and a relation to any physical target require separate qualification.")
-    if "construction_data" in inspected and representation_data is None:
+    if "construction" in inspected and representation_data is None:
         document["construction_context"]["scope"] += (
             " No supported group/module metadata view is supplied; original construction bytes remain readable.")
     if spec["indexing"] == "scalar@v1" and any(

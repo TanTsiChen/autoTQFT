@@ -87,7 +87,7 @@ class ModularQuantityTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        from autotqft.realization.tqft_interpretation import derive_pointed, derive_self_dual, POINTED_PROFILE
+        from autotqft.verification.tqft import derive_pointed, derive_self_dual, POINTED_PROFILE
         from autotqft.realization.tqft_interpretation_test import (
             presentation, fibonacci_presentation, ising_presentation, cyclic_four_presentation)
         cls.targets = [derive_pointed(presentation('0010')), derive_self_dual(fibonacci_presentation()),
@@ -523,7 +523,7 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertEqual(handoff.reopen_lattice_run(feedback.run_root)['responses'][-1]['decision'], 'continue')
 
     def quantity_worker(self, numerical_run=None, prediction=None):
-        from autotqft.realization.tqft_interpretation import derive_pointed
+        from autotqft.verification.tqft import derive_pointed
         from autotqft.realization.tqft_interpretation_test import presentation
         if numerical_run is None:
             self.prepare()
@@ -544,7 +544,7 @@ class StudyHandoffTest(unittest.TestCase):
 
     def modular_handoff(self, method):
         from autotqft.realization import dense_reference, low_energy, mps, observables as obs
-        from autotqft.realization.tqft_interpretation import derive_pointed, POINTED_PROFILE
+        from autotqft.verification.tqft import derive_pointed, POINTED_PROFILE
         from autotqft.realization.mps_test import OPTIONS
         policy = {'max_dimension': 32, 'max_cells': 8, 'max_runs': 1,
                   'memory_bytes': 512*2**20, 'quality_tolerance': 1e-9}

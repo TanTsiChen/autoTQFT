@@ -103,6 +103,11 @@ method-labelled proposal
 scoped identity/equivalence: optional, separately recorded claims
 ```
 
+Optional claims must be optional in execution, not only in metadata:
+complete validation returns without identity; a later identity operation reads
+the original proof without construction or reverification. Mathematical tools
+take their data and necessary witnesses, not a downstream task/view envelope.
+
 Complete supplied data require verification, not a missing-data solve. A
 complete positive proof can be retained with identity explicitly unresolved;
 it does not count as a proved distinct category or novelty.

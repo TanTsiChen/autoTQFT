@@ -1749,7 +1749,7 @@ print(json_text(result))
       expect(run.manifest?.body.dsh.registered_tools).toContain('autotqft_gauging_validate')
       expect(run.manifest?.body.dsh.registered_tools).toContain('autotqft_method_development_run_method')
       expect(run.manifest?.body.candidates.map((c: { outcome: string }) => c.outcome))
-        .toEqual(['verifier_positive_identity_terminal', 'proposed'])
+        .toEqual(['verifier_positive', 'proposed'])
       expect(run.manifest?.body.validation_requests[0].complete_verification_root).toBe('verification/0001')
       expect(existsSync(join(run.runRoot, 'verification', '0001', 'RECEIPT.json'))).toBe(true)
       expect(existsSync(join(run.runRoot, 'validations', '0001', 'RESULT.json'))).toBe(false)
@@ -1757,6 +1757,31 @@ print(json_text(result))
       const worker = JSON.parse(readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8'))
       expect(worker.validations).toHaveLength(1)
       expect(worker.candidates.map((row: { program: string }) => row.program)).toEqual(['finite-symmetry', 'finite-symmetry'])
+    } finally { cleanup(run.runRoot) }
+  }, SMOKE_TIMEOUT_MS)
+
+  it('identifies an explicitly selected complete proof without another validation', () => {
+    const run = launch('explicit-identity', 'mock-llm.patch.yml', [], undefined, false, {
+      AUTOTQFT_MOCK_VALIDATE: '1', AUTOTQFT_MOCK_IDENTIFY: '1',
+    })
+    try {
+      expect(run.status, run.stderr.slice(-2000)).toBe(0)
+      expect(run.workerAlive).toBe('')
+      expect(run.manifest?.body.terminal.state).toBe('completed')
+      expect(run.manifest?.body.dsh.registered_tools).toContain('autotqft_finite_symmetry_identify')
+      const worker = JSON.parse(readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8'))
+      expect(worker.validations).toHaveLength(1)
+      expect(worker.validations[0]).toMatchObject({
+        outcome: 'verifier_positive_identity_terminal', verification_proved: true,
+        identification: { status: 'computed' }, retained_root: 'verification/0001',
+      })
+      expect(readdirSync(join(run.runRoot, 'verification'))).toEqual(['0001'])
+      expect(readdirSync(join(run.runRoot, 'identities'))).toEqual(['0001.json'])
+      const budget = JSON.parse(readFileSync(join(run.runRoot, 'policy/budget.json'), 'utf8'))
+      expect(budget.validation_requests).toBe(2)
+      expect(run.manifest?.body.validation_requests).toHaveLength(1)
+      expect(run.manifest?.body.validation_requests[0].cpu_seconds)
+        .toBe(worker.validations[0].cpu_seconds + worker.validations[0].verifier_cpu_seconds)
     } finally { cleanup(run.runRoot) }
   }, SMOKE_TIMEOUT_MS)
 
@@ -1784,7 +1809,7 @@ print(json_text(result))
       expect(run.workerAlive).toBe('')
       expect(run.manifest?.body.terminal.state).toBe('completed')
       expect(run.manifest?.body.candidates.map((c: { outcome: string }) => c.outcome))
-        .toEqual(['verifier_positive_identity_terminal', 'proposed'])
+        .toEqual(['verifier_positive', 'proposed'])
       expect(run.manifest?.body.dsh.registered_tools).toContain('autotqft_symmetry_validate')
       expect(run.manifest?.body.dsh.registered_tools).not.toContain('autotqft_finite_symmetry_propose')
       expect(run.manifest?.body.validation_requests[0].complete_verification_root).toBe('verification/0001')

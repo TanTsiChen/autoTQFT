@@ -81,7 +81,7 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                 spec = json.loads(inspected["complete_spec_raw"])
                 if include_mathematical_inputs:
                     mathematical_inputs = dict(inspected["proof_inputs"])
-            information = inspected.get("construction_data", {}).get("construction", {}).get("body")
+            information = inspected.get("construction")
             if include_representation and information is not None:
                 representation = information.get("representation_data")
             if include_mathematical_inputs and not {"splitting_basis", "near_group_source"} & mathematical_inputs.keys():

@@ -1907,7 +1907,14 @@ the authorized root. Failure diagnostics are read only
 for experiments in the response. Paging does not bound an explicitly selected
 report body or source text, impose an experiment quota or alter saved records.
 
-Read complete verification and identity separately. A complete matrix proof
+Read complete verification and identity separately. Category-program
+`validate` returns the complete proof without computing identity. To identify a
+scalar braided result, call that program's `identify` with the returned
+`validation_ordinal` and optional positive `seconds`. It reads the original
+proof, including on retry, and never repeats completion or verification.
+The existing validation-call budget covers both operations; validation-row costs
+include its subsequent identity work. A stopped identity calculation leaves the
+complete category usable. A complete matrix proof
 with unresolved identity remains usable category evidence; the method-yield
 report calls it `complete_verified_identity_unresolved`, not distinctness or
 novelty. Missing-coordinate feedback identifies incomplete data, not a

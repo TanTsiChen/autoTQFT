@@ -454,8 +454,10 @@ specified target braided category is a separate obligation. See
 [Hu, Geer and Wu](https://arxiv.org/abs/1502.03433). Do not fabricate braiding or
 finite-symmetry parameters to fit a different archive profile.
 
-Physical-structure witnesses supply premises to `tqft_interpretation`, which
-owns conditional predictions. Fusion-space metrics do not specify microscopic
+Physical-structure witnesses supply premises to `verification.tqft`, which
+owns conditional predictions. `realization.tqft_interpretation` binds these
+mathematical results to the checked consumer view; the mathematics imports no
+category-input or research-host module. Fusion-space metrics do not specify microscopic
 onsite Hilbert spaces. New supplements preserve their exact subjects and remain
 separate from immutable completed category evidence. Generated programs retain
 the existing execution and adoption boundary. No supplement dictates an exact
@@ -514,6 +516,8 @@ not become exact category data by passing through a formula.
 
 The live [`tqft_interpretation`](../../prototype/autotqft/realization/tqft_interpretation.py)
 consumer supplies explicitly bounded profiles through `interpret_retained_category`.
+It delegates mathematics to [`verification.tqft`](../../prototype/autotqft/verification/tqft.py);
+direct mathematical callers do not need a downstream task or category-input envelope.
 `strict-pointed-v4-positive-ribbon@v1` retains its F=1/sign-braiding scope and
 historical output. `pointed-v4-fourth-root-positive-ribbon@v1` also accepts
 nontrivial associators when every supplied F/R coefficient is an exact fourth

@@ -25,6 +25,7 @@ from unittest.mock import patch
 from autotqft.evidence import exact_json, finite_symmetry, reference
 from autotqft.completion import contract as completion_contract, representations
 from autotqft.realization import category_input, lattice_task, tqft_interpretation, research_loop
+from autotqft.verification import tqft as TQFT
 from autotqft.search import braided_ty, candidate, pointed_quadratic
 from autotqft.search.pointed_quadratic import BICHARACTER as pointed_bicharacter
 from autotqft.search.representation import DIHEDRAL
@@ -52,6 +53,18 @@ class IndependentProofContextTest(unittest.TestCase):
             '0': [0, 0], 'e1': [1, 0], 'e2': [0, 1], 'e12': [1, 1]}},
             'research_note': 'Construction coordinates do not assert physical symmetry.'}
         self.context = construction.retain(self.archive, self.execution, self.information)
+
+    def test_current_product_view_does_not_inherit_historical_source_envelopes(self):
+        from autotqft.evidence import category
+        original = {p.name: p.read_bytes() for p in self.archive.iterdir()}
+        with patch.object(finite_symmetry, 'inspect_retained_result', side_effect=AssertionError('old archive reader')), \
+                patch.object(subprocess, 'Popen', side_effect=AssertionError('read computed mathematics')):
+            opened = category.read(self.archive)
+            self.assertEqual(opened['construction'], self.information)
+            for retired in ('construction_data', 'source_candidate_raw', 'source_parameter_raw', 'provenance'):
+                self.assertNotIn(retired, opened)
+            self.assertNotIn('construction', category.read(self.archive, include_construction=False))
+        self.assertEqual(original, {p.name: p.read_bytes() for p in self.archive.iterdir()})
 
     def test_original_context_reaches_task_worker_and_candidate(self):
         from autotqft.dshworker import Worker
@@ -303,7 +316,7 @@ class FusionGroupMapTest(unittest.TestCase):
                     self.assertIn("fusion_labels", views[-1])
                     task = root / (name + "-task")
                     lattice_task.prepare_lattice_task(task, category_root=archive, brief=brief,
-                        interpretation_profile=tqft_interpretation.POINTED_PROFILE, allow_uninterpreted=True)
+                        interpretation_profile=TQFT.POINTED_PROFILE, allow_uninterpreted=True)
                     worker = Worker(root / (name + "-worker"), "lattice-proposal", task)
                     for index, structure in enumerate(structures):
                         answer = worker.dispatch("lattice-proposal.read", {
@@ -455,7 +468,10 @@ class RepresentationInputTest(unittest.TestCase):
             with patch.object(DIHEDRAL, "construct", side_effect=recorded) as calls:
                 result = worker.dispatch("finite-symmetry.validate", {
                     "candidate_record_id": proposal["candidate_record_id"]})
-            assert calls.call_count == 1 and result["outcome"] == "verifier_positive_identity_terminal"
+            assert calls.call_count == 1 and result["outcome"] == "verifier_positive"
+            identity = worker.dispatch("finite-symmetry.identify", {
+                "validation_ordinal": result["validation_ordinal"]})
+            assert identity["outcome"] == "verifier_positive_identity_terminal"
             root = worker.run_root / result["retained_root"]
             cls.cases[mode] = root, {p.name: p.read_bytes() for p in root.iterdir()}
         # Fresh format controls: no claim these newly written records are old
@@ -562,7 +578,7 @@ class RepresentationInputTest(unittest.TestCase):
                 {"parent_id": parent["result_id"], "simple_labels": [spec["unit"]]}]})["candidates"]
             self.assertEqual(row["outcome"], "proposed", row)
             result = worker.dispatch("stacking.validate", {"candidate_record_id": row["candidate_record_id"]})
-            self.assertEqual(result["outcome"], "verifier_positive_identity_terminal", result)
+            self.assertEqual(result["outcome"], "verifier_positive", result)
             child = category_input.export_category_input(worker.run_root / result["retained_root"])
             self.assertEqual(child["complete_presentation"]["labels"], [spec["unit"]])
             self.assertNotIn("construction_group_and_modules", [r["role"] for r in child["construction_context"]["structures"]])
@@ -584,8 +600,8 @@ class PhysicalCoherenceBoundaryTest(unittest.TestCase):
             verified = closed_object.execute_closed_presentation(
                 ref, raw, 'braided_fusion_category', scalar_only=True)
             self.assertEqual(verified.receipt['body']['outcome'], outcome)
-            conditional = tqft_interpretation.derive_self_dual(
-                spec, profile=tqft_interpretation.UNITARY_SELF_DUAL_PROFILE)
+            conditional = TQFT.derive_self_dual(
+                spec, profile=TQFT.UNITARY_SELF_DUAL_PROFILE)
             self.assertEqual(conditional['status'], 'interpreted')
             self.assertFalse(conditional['checks']['coherence_reverified'])
             derived.append(conditional['derived_data'])
@@ -737,7 +753,7 @@ class CategoryInputTest(unittest.TestCase):
                     patch.object(subprocess, "Popen", side_effect=AssertionError("read started native work")):
                 task = self.parent / ("one-read-" + name)
                 lattice_task.prepare_lattice_task(task, category_root=root, brief=brief,
-                    interpretation_profile=tqft_interpretation.PROFILE, allow_uninterpreted=True)
+                    interpretation_profile=TQFT.PROFILE, allow_uninterpreted=True)
                 self.assertEqual(checked.call_count, 1)
                 self.assertEqual(diagnostic.call_count, 1)
             _, inputs, _ = lattice_task.read_task(task)
@@ -769,7 +785,7 @@ class CategoryInputTest(unittest.TestCase):
         output = self.parent / "nontrivial-task"
         with patch.object(subprocess, "Popen", side_effect=AssertionError("backend on handoff")):
             lattice_task.prepare_lattice_task(output, category_root=case["root"], brief=brief,
-                interpretation_profile=tqft_interpretation.FOURTH_ROOT_PROFILE)
+                interpretation_profile=TQFT.FOURTH_ROOT_PROFILE)
         _, files, _ = lattice_task.read_task(output)
         category = json.loads(files["category.json"])
         target = json.loads(files["interpretation.json"])
@@ -780,8 +796,8 @@ class CategoryInputTest(unittest.TestCase):
         self.assertTrue(target["checks"]["nontrivial_associator_in_supplied_gauge"])
         self.assertEqual(target["derived_data"]["chiral_central_charge_mod_8"], 0)
         self.assertEqual({p.name: p.read_bytes() for p in case["root"].iterdir()}, case["files"])
-        for profile, selected in ((tqft_interpretation.PROFILE, case),
-                                  (tqft_interpretation.FOURTH_ROOT_PROFILE, self.cases["quadratic"])):
+        for profile, selected in ((TQFT.PROFILE, case),
+                                  (TQFT.FOURTH_ROOT_PROFILE, self.cases["quadratic"])):
             destination = self.parent / ("unavailable-" + profile)
             with self.assertRaises(tqft_interpretation.InterpretationUnavailable):
                 lattice_task.prepare_lattice_task(destination, category_root=selected["root"], brief=brief,
@@ -811,9 +827,9 @@ class CategoryInputTest(unittest.TestCase):
         old_task, new_task = (self.parent / name for name in ('signed-old-task', 'signed-new-task'))
         with patch.object(subprocess, 'Popen', side_effect=AssertionError('No new computation on retained input')):
             lattice_task.prepare_lattice_task(old_task, category_root=case['root'], brief=brief,
-                interpretation_profile=tqft_interpretation.SELF_DUAL_PROFILE, allow_uninterpreted=True)
+                interpretation_profile=TQFT.SELF_DUAL_PROFILE, allow_uninterpreted=True)
             lattice_task.prepare_lattice_task(new_task, category_root=case['root'], brief=brief,
-                interpretation_profile=tqft_interpretation.UNITARY_SELF_DUAL_PROFILE)
+                interpretation_profile=TQFT.UNITARY_SELF_DUAL_PROFILE)
             old_files = lattice_task.read_task(old_task)[1]
             files = lattice_task.read_task(new_task)[1]
             self.assertEqual(files['category.json'], old_files['category.json'])
@@ -847,7 +863,7 @@ class CategoryInputTest(unittest.TestCase):
             task = self.parent / ('pointed-' + name)
             with patch.object(subprocess, 'Popen', side_effect=AssertionError('Read started a backend')):
                 lattice_task.prepare_lattice_task(task, category_root=root, brief=brief,
-                    interpretation_profile=tqft_interpretation.POINTED_PROFILE)
+                    interpretation_profile=TQFT.POINTED_PROFILE)
                 files = lattice_task.read_task(task)[1]
                 category = json.loads(files['category.json'])
                 target = json.loads(files['interpretation.json'])
@@ -896,7 +912,7 @@ class CategoryInputTest(unittest.TestCase):
     def test_supplied_interpretation_binds_the_exact_category_at_normal_entry(self):
         from autotqft.dshworker import Worker
         case = self.cases['quadratic_modular']
-        target = tqft_interpretation.interpret_retained_category(case['root'], profile=tqft_interpretation.FOURTH_ROOT_PROFILE)
+        target = tqft_interpretation.interpret_retained_category(case['root'], profile=TQFT.FOURTH_ROOT_PROFILE)
         raw = lattice_task.json_text(target).encode()
         calls = []
         def launch(program, task, run):
@@ -1060,6 +1076,8 @@ class CategoryInputTest(unittest.TestCase):
                                      wraps=finite_symmetry.CLOSED.execute_closed_presentation) as verify:
                     result = worker.dispatch("finite-symmetry.validate", {
                         "candidate_record_id": record["candidate_record_id"]})
+                    self.assertEqual(result["outcome"], "verifier_positive")
+                    result = worker.dispatch("finite-symmetry.identify", {"validation_ordinal": result["validation_ordinal"]})
                 self.assertEqual((construct.call_count, verify.call_count), (1, 1))
                 self.assertTrue(result["verification_proved"])
                 self.assertEqual(result["complete_verification_root"], "verification/0001")
@@ -1069,10 +1087,10 @@ class CategoryInputTest(unittest.TestCase):
                 self.assertEqual(worker.ledger["validations"][0]["complete_verification_root"],
                                  result["complete_verification_root"])
                 if fail_identity:
-                    self.assertEqual((result["outcome"], result["stage_reached"]), ("verifier_positive", "identity"))
+                    self.assertEqual((result["outcome"], result["identification"]["status"]), ("verifier_positive", "unresolved"))
                     self.assertEqual(result["identity"], {"status": "not_computed"})
                     self.assertEqual(result["retained_root"], "verification/0001")
-                    self.assertIn("CompleteScalarIdentityUnavailable", worker.ledger["validations"][0]["reason"])
+                    self.assertIn("CompleteScalarIdentityUnavailable", result["identification"]["reason"])
                 else:
                     self.assertEqual(result["outcome"], "verifier_positive_identity_terminal")
                 worker.checkpoint()  # the actual dispatch loop persists before receiving
@@ -1414,7 +1432,7 @@ class ExplicitUnitProofTest(unittest.TestCase):
                     exported = category_input.export_category_input(archive)
                     self.assertEqual(exported["complete_presentation"], spec)
                     lattice_task.prepare_lattice_task(root / (name + "-task"), category_root=archive,
-                        brief=brief, interpretation_profile=tqft_interpretation.PROFILE, allow_uninterpreted=True)
+                        brief=brief, interpretation_profile=TQFT.PROFILE, allow_uninterpreted=True)
                     self.assertEqual(FUSION.braiding_transparency(spec)["transparent_simple_objects"], ["1"])
                     self.assertEqual(subcategory.subcategory_structure(spec)["total_subcategory_count"], 1)
                     subcategory.restrict_spec(spec, ["1"])

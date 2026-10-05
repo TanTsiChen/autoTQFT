@@ -31,8 +31,17 @@ def read(root, *, include_construction=True):
     selected = marker(root)
     if selected == "RESULT.json":
         from autotqft.evidence.finite_symmetry import inspect_retained_result
-        inspected = inspect_retained_result(root)
-        inspected["execution"] = None
+        original = inspect_retained_result(root)
+        # Historical packaging ends here. Current consumers receive the same
+        # mathematical information, not the old construction document nesting.
+        inspected = {key: original[key] for key in (
+            "result", "result_reference", "complete_presentation_reference",
+            "complete_spec_raw", "construction_artifacts", "artifact_bytes", "proof_inputs")}
+        inspected.update(execution=None, provenance={
+            "candidate_raw": original["source_candidate_raw"],
+            "parameter_raw": original["source_parameter_raw"], "mode": original["source_mode"]})
+        if include_construction and "construction_data" in original:
+            inspected["construction"] = original["construction_data"]["construction"]["body"]
         inspected["proposition_profile"] = {
             "complete-exact-nf-presentation@v1": "fusion-category-validity@v1",
             "complete-exact-nfr-presentation@v1": "braided-fusion-category-validity@v1",
@@ -52,7 +61,6 @@ def read(root, *, include_construction=True):
         "complete_presentation_reference": body["subject"],
         "complete_spec_raw": execution.artifact_bytes(body["subject"]["artifact_id"]),
         "construction_artifacts": {"availability": "not_recorded_by_complete_verification", "references": {}},
-        "source_candidate_raw": None, "source_parameter_raw": None,
         "artifact_bytes": {ref["artifact_id"]: execution.artifact_bytes(ref["artifact_id"])
                            for ref in RECEIPT.artifact_references(receipt).values()},
     }
@@ -60,7 +68,7 @@ def read(root, *, include_construction=True):
     recorded = CONSTRUCTION.read(root, execution) if include_construction else None
     if recorded is not None:
         information, reference, raw = recorded
-        inspected["construction_data"] = {"construction": {"body": information["information"]}}
+        inspected["construction"] = information["information"]
         inspected["construction_artifacts"] = {"availability": "retained", "references": {"construction": reference}}
         inspected["artifact_bytes"][reference["artifact_id"]] = raw
     return inspected

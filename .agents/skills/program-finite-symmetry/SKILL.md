@@ -90,9 +90,12 @@ claim validity, existence, equivalence, novelty, or release.
    `{}` because `(p,r,kappa,lambda)=(2,1,1,1)` is fixed. Neither selects a
    physical symmetry action or supplies a unitary/ribbon interpretation.
 4. `autotqft_finite_symmetry_validate` with a record id: runs completion,
-   the qualified exact verifier, proof retention and identity where supported.
+   the qualified exact verifier and proof retention, without identity.
    It spends verifier CPU and is budgeted per run; the policy denies calls beyond budget.
-   Its `identity_comparison` immediately reports whether an earlier successful
+5. Optional `autotqft_finite_symmetry_identify` with the returned
+   `validation_ordinal` and optional positive `seconds`: identifies a scalar
+   braided proof in place, without reconstructing or reverifying it. This call
+   uses the existing validation-call budget. Its `identity_comparison` reports whether an earlier successful
    validation in this run has the same qualified identity and domain. Use this
    feedback when choosing a later proposal. `first_observed` is only local to
    the run; `duplicate` remains a valid known category, and neither is novelty.
@@ -128,7 +131,8 @@ useful model allocation.
   separately scoped near-group N/F compiler.
 
 Call validate directly after propose; it owns complete construction as well as
-verification, identity and retention. The redundant unverified materialize
+verification and retention. Identity is a separate optional call; retries reuse
+the original proof. The redundant unverified materialize
 verb is retired. A returned complete_verification_root names independently
 reopenable whole verification evidence, even if identity later fails; it is
 not a retained category identity, automatic resume or a database update.

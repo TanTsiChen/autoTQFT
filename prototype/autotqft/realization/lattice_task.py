@@ -264,7 +264,7 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     """
     if interpretation is not None and interpretation_profile is not None:
         raise ValueError("Select a supplied interpretation or an implemented profile, not both.")
-    from autotqft.realization.tqft_interpretation import MATRIX_PROFILE
+    from autotqft.verification.tqft import MATRIX_PROFILE
     if ((interpretation_witness is not None or interpretation_seconds is not None) and
             interpretation_profile != MATRIX_PROFILE):
         raise ValueError("Witness and native seconds accompany the supplied matrix interpretation profile.")

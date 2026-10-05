@@ -13,10 +13,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from autotqft.realization.tqft_interpretation import (
+from autotqft.verification.tqft import (
     FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE, POINTED_PROFILE, MATRIX_PROFILE,
     derive_pointed, derive_self_dual,
-    interpret_category_input, pointed_v4_genus_dimension)
+    pointed_v4_genus_dimension)
+from autotqft.realization.tqft_interpretation import interpret_category_input
+from autotqft.verification import tqft as MATH
 from autotqft.search import pointed_quadratic
 from autotqft.search.pointed_quadratic import BICHARACTER as pointed_bicharacter
 
@@ -55,6 +57,29 @@ def cyclic_four_presentation():
 
 
 class PointedInterpretationTest(unittest.TestCase):
+    def test_mathematics_import_and_execution_need_no_research_or_consumer(self):
+        probe = '''
+import importlib.abc, json, sys
+class CoreOnly(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname == 'autotqft.dshworker' or fullname.startswith((
+                'autotqft.search', 'autotqft.realization', 'autotqft.evidence.finite_symmetry')):
+            raise AssertionError('mathematics imported a research/consumer/archive owner: ' + fullname)
+sys.meta_path.insert(0, CoreOnly())
+from autotqft.verification import tqft
+spec = json.load(sys.stdin)
+result = tqft.derive_pointed(spec, profile=tqft.POINTED_PROFILE)
+assert result['status'] == 'interpreted', result
+spec['indexing'] = 'multiplicity@v2'
+assert tqft.derive_matrix(spec, {}, None, 1)['status'] == 'inapplicable'
+print(json.dumps(result))
+'''
+        spec = cyclic_four_presentation()
+        result = subprocess.run([sys.executable, '-B', '-c', probe], input=json.dumps(spec),
+                                text=True, capture_output=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), derive_pointed(spec, profile=POINTED_PROFILE))
+
     def interpret(self, spec, **kwargs):
         return derive_pointed(spec, profile=POINTED_PROFILE, **kwargs)
 
@@ -639,17 +664,18 @@ class MatrixInterpretationTest(unittest.TestCase):
                 self.assertEqual(run()['status'],'unresolved')
         self.assertEqual((category,witness),before)
         from autotqft.realization import tqft_interpretation as owner
-        self.assertNotIn(MATRIX_PROFILE,owner.PROFILES)  # No unusable automatic CLI choice.
+        self.assertNotIn(MATRIX_PROFILE,MATH.PROFILES)  # No unusable automatic CLI choice.
         category['presentation_summary']['completeness']='complete_N_F'
         with patch.object(backend,'capture_process') as call:
             self.assertEqual(run()['status'],'unsupported')
             call.assert_not_called()
         category['presentation_summary']['completeness']='complete_N_F_R'
         with patch.object(owner,'export_category_input',return_value=category) as read, \
-                patch.object(owner,'_derive_matrix',return_value={'status':'unresolved'}) as derive:
+                patch.object(MATH,'derive_matrix',return_value={'status':'unresolved'}) as derive:
             result=owner.interpret_retained_category('original-root',profile=MATRIX_PROFILE,witness=witness,seconds=5)
             read.assert_called_once_with('original-root')
-            derive.assert_called_once_with(category,witness,5,None)
+            derive.assert_called_once_with(category['complete_presentation'],
+                                          category['construction_context']['subject'],witness,5,None)
             self.assertEqual(result['complete_presentation_reference'],witness['complete_presentation_reference'])
 
     def test_real_native_deadline_and_staging_cleanup(self):

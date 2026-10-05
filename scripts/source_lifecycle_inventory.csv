@@ -259,6 +259,7 @@ prototype/autotqft/verification/scalar_coverage.py,claim-scoped
 prototype/autotqft/verification/scalar_coverage_integration_test.py,claim-scoped
 prototype/autotqft/verification/scalar_coverage_test.py,claim-scoped
 prototype/autotqft/verification/scalar_spec.py,live-core
+prototype/autotqft/verification/tqft.py,live-core
 prototype/based_ring_canonical_lrat.py,claim-scoped
 prototype/based_ring_canonical_lrat_test.py,claim-scoped
 prototype/based_ring_canonical_sat.py,claim-scoped

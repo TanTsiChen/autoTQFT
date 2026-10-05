@@ -42,6 +42,11 @@ qualification are separate claims; never self-approve them.
    Complete supplied data goes directly to full exact verification and proof
    retention, without a parameter/candidate envelope or missing-data solve.
    Research reports do not create candidates.
+   Validation never runs identity. If scalar braided identity is needed, call
+   `autotqft_method_development_identify` with the returned `validation_ordinal`
+   and an optional positive `seconds` allowance. It reads the original complete
+   proof; retries neither reconstruct nor reverify it. Matrix comparison is
+   separately scoped below. Both operations use the existing validation-call budget.
 5. Call `autotqft_method_development_feedback` with `name` for complete outcome
    counts and a page of experiments/comparisons. `start` defaults to 1 and
    `limit` to 16 (maximum 32); each collection's `*_page` reports its total and

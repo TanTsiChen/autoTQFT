@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Program 5, extensions (pointed-out half). Exact domain in this version: pointed braided fusion categories over the abelian group Z2 x Z4 (a split extension of Z2 by Z4), selected by a quadratic form from the frozen 64-point Z2 x Z4 stratum through the existing exact constructor. Propose selects parameter codes; validate constructs the complete scalar N/F/R presentation and runs the common exact verification, identity and retention path. Non-split and non-abelian extensions refuse as unsupported.",
+ "description": "Program 5, extensions (pointed-out half). Exact domain in this version: pointed braided fusion categories over the abelian group Z2 x Z4 (a split extension of Z2 by Z4), selected by a quadratic form from the frozen 64-point Z2 x Z4 stratum through the existing exact constructor. Propose selects parameter codes; validate constructs the complete scalar N/F/R presentation and runs the common exact verification and retention path; optional identify reads the retained scalar proof without repeating verification. Non-split and non-abelian extensions refuse as unsupported.",
  "verbs": [
   {
    "name": "describe",
@@ -56,7 +56,8 @@
    "output_schema": {
     "type": "object"
    }
-  }
+  },
+  {"name": "identify", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.validate", "function": "identify_candidate", "output_schema": {"type": "object"}}
  ],
  "allowed_dsh_tools": [
   "skill",

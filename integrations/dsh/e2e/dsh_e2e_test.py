@@ -72,6 +72,14 @@ class BrowserDriverTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("--python", result.stdout)
 
+    def test_identity_controls_request_the_separate_operation(self):
+        import runpy
+        driver = runpy.run_path(str(DRIVER))
+        for entry in driver["PLAN"]:
+            if entry["expect"] == "verifier" or entry["expect"].startswith("method_"):
+                self.assertIn("identify(validation_ordinal)", entry["request"], entry["key"])
+        self.assertTrue(any(word in "verifier_positive" for word in driver["OUTCOME_WORDS"]))
+
     def test_repository_classifier_preserves_counterexamples_over_later_success(self):
         ledger = self.ledger()
         self.assertTrue(self.summarize(ledger, "method_verified")["satisfied"])
@@ -122,7 +130,7 @@ class BrowserDriverTest(unittest.TestCase):
                "verification_proved": True, "verification_outcome": "PROVED",
                "verification_receipt_id": "proof", "complete_verification_root": "verification/0001",
                "retained_root": "validations/0001", "seconds": 1}
-        for outcome in ("unsupported", "unresolved"):
+        for outcome in ("verifier_positive", "unsupported", "unresolved"):
             row["outcome"] = outcome
             state = self.summarize({"validations": [row]}, "verifier_proved")
             self.assertTrue(state["satisfied"])
@@ -230,7 +238,9 @@ import sys
 from autotqft.dshworker import Worker
 w=Worker(sys.argv[1], 'finite-symmetry')
 candidate=w.dispatch('finite-symmetry.propose', {'slots':1,'matrix_codes':['0010']})['candidates'][0]
-w.dispatch('finite-symmetry.validate', {'candidate_record_id':candidate['candidate_record_id']})
+validated=w.dispatch('finite-symmetry.validate', {'candidate_record_id':candidate['candidate_record_id']})
+assert validated['outcome']=='verifier_positive' and validated['identity']['status']=='not_computed'
+w.dispatch('finite-symmetry.identify', {'validation_ordinal':validated['validation_ordinal']})
 w.checkpoint(); w.close()
 """, str(run_root))
                     self.assertEqual(result.returncode, 0, result.stderr)

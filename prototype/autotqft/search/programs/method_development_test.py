@@ -245,7 +245,8 @@ def _propose(worker, source, name="cyclic-pointed", statement=STATEMENT):
                                             "rationale": "a bounded cyclic pointed construction"})
 
 
-def _run_and_validate(worker, name, inputs, version=None):
+def _run_and_validate(worker, name, inputs, version=None, *, identify=True):
+    """Exercise the full research loop; validation and optional identity are separate calls."""
     params = {"name": name, "slots": len(inputs), "parameters": inputs}
     if version is not None:
         params["version"] = version
@@ -254,6 +255,9 @@ def _run_and_validate(worker, name, inputs, version=None):
         if experiment["classification"] == "candidate_written":
             assert not (worker.run_root / experiment["path"] / "spec.json").exists()
     validations = [_call(worker, "validate", {"candidate_record_id": c["candidate_record_id"]}) for c in run["candidates"]]
+    if identify:
+        validations = [_call(worker, "identify", {"validation_ordinal": row["validation_ordinal"]})
+                       if row["verification_proved"] else row for row in validations]
     return run, validations
 
 
@@ -1130,12 +1134,13 @@ with patch('importlib.resources.files', side_effect=without_current_helpers):
             program = replies[1]["result"]["programs"][0]
             self.assertEqual(program["name"], PROGRAM)
             self.assertEqual([v["name"] for v in program["verbs"]],
-                             ["describe", "list_retained", "propose_method", "revise_method", "run_method", "validate", "compare_matrix", "feedback",
+                             ["describe", "list_retained", "propose_method", "revise_method", "run_method", "validate", "identify", "compare_matrix", "feedback",
                               "conclude_method", "list_methods", "read_method", "apply_method"])
             roles = {v["name"]: v["role"] for v in program["verbs"]}
             self.assertEqual(roles["run_method"], "propose")
             self.assertEqual(roles["apply_method"], "propose")
             self.assertEqual(roles["validate"], "validate")
+            self.assertEqual(roles["identify"], "validate")
             self.assertEqual(roles["compare_matrix"], "validate")
             self.assertEqual(roles["read_method"], "knowledge")
             described = replies[2]["result"]
@@ -3156,7 +3161,7 @@ def construct(p):
                 run = _call(worker, "run_method", {"name": "cyclic-pointed", "slots": 1, "parameters": [{"n": 2}]})
                 write = VALIDATE.FILES.write_bytes_new
                 def write_identity(path, raw):
-                    if path.parent.name == "identities":
+                    if "identities" in path.parts:
                         raise OSError("identity retention failure")
                     return write(path, raw)
                 fault = {
@@ -3169,6 +3174,10 @@ def construct(p):
                 }[stage]
                 with fault:
                     validation = _call(worker, "validate", {"candidate_record_id": run["candidates"][0]["candidate_record_id"]})
+                    if stage.startswith("identity"):
+                        self.assertEqual(validation["outcome"], "verifier_positive")
+                        validation = _call(worker, "identify", {"validation_ordinal": validation["validation_ordinal"]})
+                        self.assertEqual(validation["identification"]["status"], "unresolved")
                 complete = stage.startswith("identity")
                 self.assertEqual(validation["outcome"], "verifier_positive" if complete else "unresolved", validation)
                 self.assertEqual(validation["verification_proved"], complete)
@@ -3185,12 +3194,18 @@ def construct(p):
                     original = {p.name: p.read_bytes() for p in retained.iterdir()}
                     self.assertEqual(_call(worker, "feedback", {"name": "cyclic-pointed"})["counts"],
                                      {"complete_verified_identity_unresolved": 1})
-                    retry = _call(worker, "validate", {"candidate_record_id": run["candidates"][0]["candidate_record_id"]})
+                    with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("identity reran verifier")), \
+                            patch.object(EXECUTION, "resolve_parameter", side_effect=AssertionError("identity reran constructor")):
+                        retry = _call(worker, "identify", {"validation_ordinal": validation["validation_ordinal"]})
                     self.assertEqual(retry["outcome"], "verifier_positive_identity_terminal", retry)
-                    self.assertNotEqual(retry["retained_root"], validation["retained_root"])
+                    self.assertEqual(retry["retained_root"], validation["retained_root"])
+                    self.assertEqual(len(worker.ledger["validations"]), 1)
+                    with patch.object(VALIDATE.SCALAR_IDENTITY, "compute_complete_scalar_braided_identity_kernel",
+                                      side_effect=AssertionError("identity recomputed")):
+                        self.assertEqual(_call(worker, "identify", {"validation_ordinal": 1})["identity"], retry["identity"])
                     self.assertEqual(original, {p.name: p.read_bytes() for p in retained.iterdir()})
 
-    def test_interruption_after_complete_product_preserves_its_recorded_identity_join(self):
+    def test_interruption_after_complete_product_preserves_proof_without_identity(self):
         with tempfile.TemporaryDirectory() as root:
             worker = WORKER.Worker(root, PROGRAM)
             _propose(worker, SOURCE_OK)
@@ -3205,13 +3220,13 @@ def construct(p):
                 _call(worker, "validate", {"candidate_record_id": run["candidates"][0]["candidate_record_id"]})
             worker.checkpoint()
             row = worker.ledger["validations"][0]
-            self.assertEqual(row["outcome"], "verifier_positive_identity_terminal")
-            self.assertEqual(worker.ledger["candidates"][0]["identity_id"], row["identity"]["id"])
-            self.assertIn("identity_evidence", row)
+            self.assertEqual(row["outcome"], "verifier_positive")
+            self.assertNotIn("identity_id", worker.ledger["candidates"][0])
+            self.assertNotIn("identity_evidence", row)
             with patch.object(subprocess, "Popen", side_effect=AssertionError("consumer executes")):
                 received = category_handoff.inspect_category_run(root)
             self.assertEqual(received["complete_category_input_ordinals"], [1])
-            self.assertEqual(received["positive_validation_ordinals"], [1])
+            self.assertEqual(received["positive_validation_ordinals"], [])
 
     def test_authorized_untrusted_reuse_without_hashes_or_proof_reopening(self):
         with tempfile.TemporaryDirectory() as tmp, \
@@ -3242,7 +3257,10 @@ def construct(p):
                 self.assertEqual(reuser.ledger["validations"], [])
                 validated = _call(reuser, "validate", {"candidate_record_id":
                     applied["candidates"][0]["candidate_record_id"]})
-                self.assertEqual(validated["outcome"], "verifier_positive_identity_terminal")
+                self.assertEqual(validated["outcome"], "verifier_positive")
+                identified = _call(reuser, "identify", {
+                    "validation_ordinal": validated["validation_ordinal"]})
+                self.assertEqual(identified["outcome"], "verifier_positive_identity_terminal")
                 inspected = CLOSED.reopen_closed_execution(second / validated["retained_root"])
                 self.assertEqual(inspected.receipt["body"]["outcome"], "PROVED")
                 self.assertFalse((second / validated["retained_root"] / "CONSTRUCTION.json").exists())
@@ -3274,7 +3292,7 @@ def construct(p):
                 for receiver in (reuser, later):
                     _refused(self, receiver, "apply_method", request, "invalid_request")
                 self.assertEqual(category_handoff.inspect_category_run(second)["validations"][0]["identity"]["id"],
-                                 validated["identity"]["id"])
+                                 identified["identity"]["id"])
 
     def test_recorded_nonresults_reach_feedback_and_method_reads(self):
         """Injected kernel outcomes test transport, not mathematical conclusions."""
@@ -3498,7 +3516,8 @@ def construct(p):
                 worker.dispatch("finite-symmetry.validate", {"candidate_record_id": second})
             self.assertIn("method-development", caught.exception.reason)
             self.assertEqual(worker.ledger["validations"], [])
-            self.assertEqual(_call(worker, "validate", {"candidate_record_id": first})["outcome"], "verifier_positive_identity_terminal")
+            self.assertEqual(_call(worker, "validate", {"candidate_record_id": first})["outcome"], "verifier_positive")
+            self.assertEqual(_call(worker, "identify", {"validation_ordinal": 1})["outcome"], "verifier_positive_identity_terminal")
             rejected = _call(worker, "validate", {"candidate_record_id": second})
             self.assertEqual(rejected["outcome"], "verifier_rejection")
             self.assertEqual(rejected["verification_outcome"], "DISPROVED")

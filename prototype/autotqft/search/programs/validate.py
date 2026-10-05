@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import re
 import resource
+import tempfile
 import time
 from types import SimpleNamespace
 
@@ -105,7 +106,7 @@ def parameter_input(record, run_root):
     return parameter, reference
 
 
-def _verify_input(record, run_root, proof_output, ordinal, attempt):
+def _verify_input(record, run_root, proof_output, attempt):
     """Resolve research input, then use one mathematical verification product."""
     information = None
     if "categorical_profile" in record:
@@ -142,24 +143,6 @@ def _verify_input(record, run_root, proof_output, ordinal, attempt):
     if information is not None:
         CONSTRUCTION.retain(proof_output, attempt.retained_verification, information,
                             source=attempt.parameter_reference)
-    # Identity is a separate scientific product. It is not embedded in, or
-    # required to reopen, the complete category/proof product.
-    if spec["indexing"] == "scalar@v1" and profile == "braided_fusion_category":
-        attempt.stage = "identity"
-        attempt.identity_wall_budget_seconds = SCALAR_IDENTITY.wall_budget_seconds(dict(os.environ))
-        kernel = SCALAR_IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
-        identity_raw = CI.canonical_bytes(kernel)
-        reference = REFERENCE.build("identity-%d" % ordinal, kernel["schema"], identity_raw)
-        directory = run_root / "identities"
-        directory.mkdir(exist_ok=True)
-        FILES.write_bytes_new(directory / ("%04d.json" % ordinal), identity_raw)
-        semantic = kernel["semantic_subject"]
-        attempt.identity_evidence = {
-            "verification": RECEIPT.document_reference(attempt.retained_verification.receipt),
-            "kernel": reference,
-            "path": "identities/%04d.json" % ordinal,
-        }
-        attempt.identity = {"id": semantic["id"], "domain": semantic["domain"]}
     attempt.stage = "retention"
 
 
@@ -169,7 +152,7 @@ def _verify_input(record, run_root, proof_output, ordinal, attempt):
     "required": ["candidate_record_id"],
 })
 def validate_candidate(params, worker, program):
-    """Run completion, qualified exact verification, identity, and retention for one candidate and report only the typed outcome."""
+    """Verify and retain one complete category; identity is a separate optional identify call."""
     from autotqft.dshworker import WorkerRefused
     record_id = params.get("candidate_record_id")
     if not isinstance(record_id, str) or not record_id:
@@ -199,7 +182,7 @@ def validate_candidate(params, worker, program):
              "complete_verification_root": None,
              "identity_wall_budget_seconds": None}
     attempt = SimpleNamespace(stage="verification" if supplied else "completion", execution=None,
-                              retained_verification=None, identity=None, parameter_reference=None)
+                              retained_verification=None, parameter_reference=None)
     # The candidate summary follows the current attempt; earlier successes
     # remain independently readable in their validation rows and retained roots.
     record["outcome"] = entry["outcome"]
@@ -208,7 +191,7 @@ def validate_candidate(params, worker, program):
     worker.ledger["validations"].append(entry)
     worker.checkpoint()  # the in-flight validation is visible on disk while the owners run
     try:
-        _verify_input(record, worker.run_root, proof_output, ordinal, attempt)
+        _verify_input(record, worker.run_root, proof_output, attempt)
     except Exception as exc:  # An operation failed, not a mathematical verdict.
         entry["outcome"], entry["reason"] = classify(exc)
         entry["stage"] = attempt.stage
@@ -216,7 +199,6 @@ def validate_candidate(params, worker, program):
             entry["outcome"] = "unresolved"
         record["outcome"] = entry["outcome"]
     finally:
-        entry["identity_wall_budget_seconds"] = getattr(attempt, "identity_wall_budget_seconds", None)
         if attempt.parameter_reference is not None:
             entry["parameter_reference"] = attempt.parameter_reference
         if "retained_root_reference" not in entry:
@@ -232,18 +214,12 @@ def validate_candidate(params, worker, program):
             entry["verification_receipt_id"] = execution.receipt["receipt_id"]
             entry["complete_verification_root"] = "verification/%04d" % ordinal
             if outcome == "PROVED":
-                # A later identity failure cannot negate an independently
-                # retained positive category. Preserve the failure separately.
                 entry["retained_root"] = entry["complete_verification_root"]
                 entry["retained_root_reference"] = execution.receipt["receipt_id"]
-                entry["outcome"] = ("verifier_positive_identity_terminal" if attempt.identity
-                                    else "verifier_positive")
-                entry["identity"] = attempt.identity
-                if attempt.identity:
-                    entry["identity_evidence"] = attempt.identity_evidence
-                    record["identity_id"] = attempt.identity["id"]
-                elif "reason" not in entry:
-                    entry["reason"] = "complete category and proof retained; exact identity is not computed"
+                entry["outcome"] = "verifier_positive"
+                entry["identity"] = None
+                if "reason" not in entry:
+                    entry["reason"] = "complete category and proof retained"
                 record["outcome"] = entry["outcome"]
                 record["retained_root_reference"] = execution.receipt["receipt_id"]
             if outcome != "PROVED":
@@ -260,20 +236,30 @@ def validate_candidate(params, worker, program):
         entry["seconds"] = round(time.time() - started, 3)
         entry["cpu_seconds"] = round(time.process_time() - cpu0, 3)
         entry["verifier_cpu_seconds"] = round(_children_cpu_seconds() - children0, 3)
-    # Compare qualified identities only within this run and the same domain.
-    # Expose this immediately to the proposer; the host's final manifest is
-    # too late to inform its next proposal in the current session.
-    prior = [row["ordinal"] for row in worker.ledger["validations"][:-1]
-             if row.get("outcome") == "verifier_positive_identity_terminal"
-             and entry.get("identity") is not None
-             and row.get("identity") == entry["identity"]]
-    entry["identity_comparison"] = {
-        "scope": "earlier successful validations in this run and identity domain",
-        "status": ("duplicate" if prior else "first_observed") if entry.get("identity") else "not_computed",
-        "prior_validation_ordinals": prior,
-        "novelty_assessed": False,
-    }
-    return {"authority": AUTHORITY, "candidate_record_id": record_id, "outcome": entry["outcome"],
+    _refresh_identity_comparisons(worker.ledger["validations"])
+    return _validation_view(entry)
+
+
+def _refresh_identity_comparisons(validations):
+    """Keep occurrence summaries correct even when identification is out of order."""
+    previous = {}
+    for entry in validations:
+        identity = entry.get("identity")
+        key = (identity["domain"], identity["id"]) if identity else None
+        prior = list(previous.get(key, ())) if key else []
+        entry["identity_comparison"] = {
+            "scope": "earlier successful validations in this run and identity domain",
+            "status": ("duplicate" if prior else "first_observed") if key else "not_computed",
+            "prior_validation_ordinals": prior, "novelty_assessed": False,
+        }
+        if key:
+            previous.setdefault(key, []).append(entry["ordinal"])
+
+
+def _validation_view(entry):
+    """One research occurrence, with validity and optional identity kept distinct."""
+    return {"authority": AUTHORITY, "candidate_record_id": entry["candidate_record_id"],
+            "validation_ordinal": entry["ordinal"], "outcome": entry["outcome"],
             "stage_reached": entry["stage"], "verification_proved": entry["verification_proved"],
             "verification_outcome": entry["verification_outcome"],
             "verification_receipt_id": entry["verification_receipt_id"],
@@ -282,12 +268,102 @@ def validate_candidate(params, worker, program):
             "identity": ({"status": "computed", **entry["identity"]}
                          if entry.get("identity") else {"status": "not_computed"}),
             **({"identity_evidence": entry["identity_evidence"]} if "identity_evidence" in entry else {}),
+            **({"identification": entry["identification"]} if "identification" in entry else {}),
             "identity_comparison": entry["identity_comparison"],
             "complete_verification_root": entry["complete_verification_root"],
             "retained_root": entry.get("retained_root"),
             "seconds": entry["seconds"],
             "verifier_cpu_seconds": entry["verifier_cpu_seconds"],
             "identity_wall_budget_seconds": entry["identity_wall_budget_seconds"]}
+
+
+@parameters({"type": "object", "properties": {
+    "validation_ordinal": {"type": "integer", "minimum": 1,
+        "description": "The complete positive validation returned by validate; its proof is reused without verification."},
+    "seconds": {"type": "number", "exclusiveMinimum": 0,
+        "description": "Optional identity wall budget; otherwise use the launch identity budget. No identity implies no novelty claim."},
+}, "required": ["validation_ordinal"]})
+def identify_candidate(params, worker, program):
+    """Optionally identify an existing scalar N/F/R proof; failures and retries never rerun its verifier."""
+    from autotqft.dshworker import WorkerRefused
+    ordinal = params.get("validation_ordinal")
+    if type(ordinal) is not int or not 1 <= ordinal <= len(worker.ledger["validations"]):
+        raise WorkerRefused("invalid_request", "select one existing validation ordinal")
+    entry = worker.ledger["validations"][ordinal - 1]
+    record = next((row for row in worker.ledger["candidates"]
+                   if row.get("candidate_record_id") == entry["candidate_record_id"]), None)
+    if record is None or record.get("program", program.manifest["name"]) != program.manifest["name"]:
+        raise WorkerRefused("invalid_request", "identify through the program that owns this input")
+    if not entry.get("verification_proved") or entry.get("retained_root") != "verification/%04d" % ordinal:
+        raise WorkerRefused("invalid_request", "identification requires an independently retained complete positive proof")
+    environment = dict(os.environ)
+    if "seconds" in params:
+        seconds = params["seconds"]
+        if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0:
+            raise WorkerRefused("invalid_request", "identity seconds must be positive and finite")
+        environment["AUTOTQFT_IDENTITY_WALL_SECONDS"] = str(seconds)
+    started, cpu0, children0 = time.monotonic(), time.process_time(), _children_cpu_seconds()
+    result = {"status": "unresolved", "reason": "identification interrupted; the complete proof is unchanged"}
+    try:
+        path = CANDIDATE.resolve_file(worker.run_root, entry["retained_root"] + "/RECEIPT.json")
+        execution = CLOSED.reopen_closed_execution(Path(path).parent)
+        receipt = execution.receipt
+        if (receipt["receipt_id"] != entry.get("verification_receipt_id") or
+                receipt["receipt_id"] != entry.get("retained_root_reference") or
+                receipt["body"]["outcome"] != "PROVED"):
+            raise ValueError("identification changed its original positive proof")
+        inputs = CLOSED.read_presentation_inputs(execution)
+        spec = inputs["spec"]
+        if (receipt["body"]["proposition_profile"] != "braided-fusion-category-validity@v1" or
+                spec["indexing"] != "scalar@v1"):
+            raise ConstructionUnsupported("scalar identity requires complete scalar N/F/R; use scoped matrix comparison for matrix proofs")
+        raw = CI.canonical_bytes(spec)
+        relative = "identities/%04d.json" % ordinal
+        proof_reference = RECEIPT.document_reference(receipt)
+        evidence = entry.get("identity_evidence")
+        if evidence is not None:
+            if evidence.get("path") != relative or evidence.get("verification") != proof_reference:
+                raise ValueError("identity does not bind this original proof")
+            identity_raw = FILES.read_regular(Path(CANDIDATE.resolve_file(worker.run_root, relative)))
+            kernel = CI.loads_canonical_document(identity_raw)
+            if evidence.get("kernel") != REFERENCE.build("identity-%d" % ordinal, kernel["schema"], identity_raw):
+                raise ValueError("recorded identity bytes changed")
+            SCALAR_IDENTITY.validate_complete_scalar_braided_identity_kernel(raw, kernel)
+        else:
+            entry["identity_wall_budget_seconds"] = SCALAR_IDENTITY.wall_budget_seconds(environment)
+            kernel = SCALAR_IDENTITY.compute_complete_scalar_braided_identity_kernel(raw, environment)
+            identity_raw = CI.canonical_bytes(kernel)
+            directory = worker.run_root / "identities"
+            directory.mkdir(exist_ok=True)
+            # Only an uncommitted scratch result can exist here. Once the join
+            # is recorded, later calls read it above rather than replacing it.
+            with tempfile.TemporaryDirectory(prefix=".identity-", dir=directory) as staging:
+                source = Path(staging) / "kernel.json"
+                FILES.write_bytes_new(source, identity_raw)
+                os.replace(source, worker.run_root / relative)
+            evidence = {
+                "verification": proof_reference, "path": relative,
+                "kernel": REFERENCE.build("identity-%d" % ordinal, kernel["schema"], identity_raw)}
+        entry.update(identity_evidence=evidence,
+                     identity={k: kernel["semantic_subject"][k] for k in ("id", "domain")},
+                     outcome="verifier_positive_identity_terminal")
+        if next(row for row in reversed(worker.ledger["validations"])
+                if row["candidate_record_id"] == entry["candidate_record_id"]) is entry:
+            record.update(outcome=entry["outcome"], identity_id=entry["identity"]["id"])
+        result = {"status": "computed"}
+    except Exception as exc:
+        outcome, reason = classify(exc)
+        result = {"status": "unsupported" if outcome == "unsupported" else "unresolved", "reason": reason}
+    finally:
+        # These remain whole-occurrence costs, as before, but identify is no
+        # longer compulsory or paid again through verification on a retry.
+        entry["seconds"] += round(time.monotonic() - started, 3)
+        entry["cpu_seconds"] += round(time.process_time() - cpu0, 3)
+        entry["verifier_cpu_seconds"] += round(_children_cpu_seconds() - children0, 3)
+        entry["identification"] = result
+        _refresh_identity_comparisons(worker.ledger["validations"])
+        worker.checkpoint()
+    return _validation_view(entry)
 
 
 _MATRIX_PROPOSITIONS = {"fusion_category": "fusion-category-validity@v1",

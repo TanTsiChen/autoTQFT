@@ -1,6 +1,6 @@
 # Project status
 
-Theory state reconciled: 2026-10-04; scientific qualifications and other-owner
+Theory state reconciled: 2026-10-05; scientific qualifications and other-owner
 scopes retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
@@ -48,6 +48,19 @@ is a scoped consistency pass, not blanket approval of every mathematical
 assertion, command or consumer across all maintained documentation.
 
 ## Current code state
+
+The current bounded correction removes three residual dependencies: Worker
+validation no longer computes optional scalar identity; `verification.tqft`
+no longer needs the downstream category-input view; and the shared reader
+normalizes old construction packaging without imposing it on current proofs.
+The corrected 119-test affected-consumer run, independent mathematical/product
+controls, three actual-host scripted controls and 19 browser-driver controls
+qualify this local delta. Its bounded implementation is now integrated locally
+into the existing PR #157 candidate, retaining that candidate's later full-chain
+receiving and separate-PR guidance. Qualification of this assembled head and
+independent review of the increment remain pending; earlier checks are not a
+whole-repository release qualification.
+See the [boundary correction](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#residual-boundary-correction--2026-10-05).
 
 The agreed independent mathematical/product and research-caller cutovers are
 **implemented and qualified locally**. The

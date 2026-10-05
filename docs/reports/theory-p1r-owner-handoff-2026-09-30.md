@@ -39,6 +39,69 @@ incremental receiving, incorporating theory's newly selected control cutover.
 They are decision input, not an accepted layout or a replacement for the other
 owners' plans. Independent theory implementation need not wait for that review.
 
+## Residual boundary correction — 2026-10-05
+
+The review of theory source `95cecd15a` found three executable boundary
+residuals, not a defect in the qualified category mathematics and not a reason
+to restart reconstruction. Correct them in the theory development worktree;
+do not hot-patch the separately running publication candidate.
+
+| Residual | Corrected responsibility |
+| --- | --- |
+| Worker validation still executes optional scalar identity before returning; retry repeats complete verification. | `validate` ends at the retained complete proof. Explicit `identify(validation_ordinal, seconds)` reads that original proof, records its own result and reuses recorded identity on later calls. Its failure cannot negate validity. The existing call budget and whole-occurrence cost accounting apply. |
+| TQFT mathematics imports the downstream category-input producer and takes its envelope. | `verification.tqft` owns the existing scalar/matrix mathematics, supplied data, subject and witness. `realization.tqft_interpretation` is only the consumer join; no old import aliases are added. |
+| Current product views mimic historical construction document nesting and empty candidate/parameter bytes. | `evidence.category.read` normalizes old archives once. Current products expose optional construction information directly; original archives, references and consumer-visible scientific data are unchanged. |
+
+Implementation is local at `256145a7d`, with diagnostic separation at
+`d67e4a10f`, explicit consumer-test calls at `f4af026f0` and browser requests at
+`9eb8f90d`. Optional identification cannot overwrite verification/retention
+diagnostics. Matrix-only gauging does not advertise scalar identity. Browser
+controls that require identity now explicitly request it; complete-proof-only
+controls do not acquire an identity requirement or budget.
+
+The first broad run on `256145a7d` ran 220 tests in 825.431 seconds and failed
+with five failures and two errors; it is **not** passing qualification. Three
+failures were stale verb-list/reader-shape expectations; two matrix subtests
+exposed the overwritten validation diagnostic. Two errors were consumer
+fixtures still expecting validation to compute identity. The affected checks
+were corrected and rerun. A later browser-driver run found the same fixture
+assumption; the explicit two-operation fixture now passes.
+
+| Qualification | Source and result |
+| --- | --- |
+| Existing scalar/matrix TQFT mathematics, including native execution | Initial 35 controls pass. Static comparison with `95cecd15a` preserves 14 mathematical function bodies/signatures; the matrix entry changes only its input boundary, not the native predicate. |
+| Corrected complete proof, original reader, representation input, Worker and method consumers | `f4af026f0`: 119 tests pass in 164.647 seconds, including complete matrix NF/NFR positive/negative controls, identity failure/retry, original-byte preservation and out-of-order comparisons. |
+| Independent mathematical/product imports | Cold TQFT import blocks research, Worker, realization and the old archive reader. The separate genuine-multiplicity construction/proof/read control passes on `f4af026f0`. |
+| Actual DSH host/bundle/Worker, scripted model | `f4af026f0`: build and three selected controls pass; explicit identity uses one original validation/proof, accounts its call, and does not reconstruct or reverify. The other 67 host controls were not selected. |
+| Browser driver and downstream joins | `9eb8f90d`: all 19 browser-driver controls pass in 6.345 seconds, retaining the standalone interpreter boundary. Two selected proof/target consumer controls pass in 0.190 seconds on `f4af026f0`. |
+
+The remaining changes after these code sources are documentation/checkpoint
+closeout only. Lifecycle and relevant privacy/diff checks pass. This does not
+rerun the full publication gate, a live-model study or the other owners' E2E.
+
+Receiving scope is limited to the changed research verb, direct mathematical
+imports and normalized reader consumers. Actual category inputs, retained
+mathematics, native predicates and numerical/lattice responsibilities do not
+change. Existing accepted deliveries stay accepted at their recorded sources;
+this locally qualified delta still needs integration and review on the
+publication candidate. Its running source was not hot-patched.
+No remote publication, whole-repository closeout, new category or physical
+qualification is claimed.
+
+Self-review: this unit removes the three demonstrated dependencies and migrates
+their actual callers. It adds no compatibility facade, research memory,
+universal protocol, verifier or scientific release requirement. Stop the unit
+after affected controls and handoff are complete; that local correction is now
+closed. Do not expand it into unrelated Worker replacement or another
+mathematical campaign. All 14 remaining duty groups retain their prior scope.
+
+Retention: `WORK/theory-boundary-correction.1zB1jo` keeps the initial failure and
+final qualification logs and commands. The one owned frozen checkout was
+removed after all children finished; its sources remain recoverable from the
+commits above. The temporary progress session is stopped. No completed DB,
+original proof, shared environment or other owner's candidate was removed or
+copied.
+
 ## Read first: ownership and already completed work
 
 The exact-integer integration [PR #121](https://github.com/TanTsiChen/autoTQFT/pull/121)
@@ -2139,3 +2202,32 @@ scoped design; its older wording must not reassign the implemented producer. Thi
 the qualified mathematical/runtime source is unchanged. Independent PR review,
 merge, joint scale/structural acceptance and final release qualification remain
 separate. Numerical reconstruction is not received by this package.
+
+### Residual correction integrated into the publication candidate — 2026-10-05
+
+Receive the bounded `95cecd15a..93b8c5c36` theory correction into the existing
+PR #157 candidate at `9cb6076d2`. Preserve the later full-chain consumer receipt,
+F-R2 ownership clarification and separate-publication scope. Do not merge the
+long-lived development branch or replace main's checkpoint/ledger with its
+parallel theory records. Record this receiving through the committed task writer.
+
+The source delta contains the three qualified boundaries described above and
+their actual callers, including explicit browser identity requests. It adds no
+mathematical predicate, compatibility facade or other-owner implementation.
+Reconcile the remaining execution-plan and roadmap wording with the accepted
+separate theory PR; the old general mixed-PR exception is not restored.
+
+Eleven assembled proof-reader, cold-import, identity-diagnostic/retry and
+conditional-output consumer controls pass in 1.379 seconds. Qualification next
+uses the existing ordinary development gate and selected actual DSH controls on
+one committed candidate. Prior 119-test, native TQFT and genuine-multiplicity
+evidence retains its recorded source; no new high-rank campaign is required for
+unchanged mathematics. The final candidate run is not yet a pass.
+
+Reuse the one existing candidate checkout and qualified environment. Fresh logs
+and commands belong to
+`WORK/theory-complete-cutover-mxTSuP/boundary-qualification.JFviIj`; no additional
+source or environment copy is created. Keep the candidate fixed while its job
+uses it. The primary theory tree remains available for guidance reconciliation.
+No push, PR update, merge, new consumer acceptance or whole-repository closeout
+is claimed by this local integration; independent review remains separate.

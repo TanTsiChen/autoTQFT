@@ -21,7 +21,8 @@ from autotqft.realization import category_handoff, construction_research, propos
 from autotqft.realization import numerical_storage
 from autotqft.realization.category_input import check_category_input, export_category_input
 from autotqft.realization.lattice_task import binding, definition_or_source_defects, freeze_task, json_text, prepare_lattice_task, read_task, reference_name, REFERENCES
-from autotqft.realization.tqft_interpretation import PROFILE, InterpretationUnavailable
+from autotqft.verification.tqft import PROFILE
+from autotqft.realization.tqft_interpretation import InterpretationUnavailable
 
 
 CHECK_BRIEF = """Check the supplied microscopic model and source formula independently.

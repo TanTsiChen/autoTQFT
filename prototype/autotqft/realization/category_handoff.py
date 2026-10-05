@@ -17,7 +17,8 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.realization.category_input import export_category_input
 from autotqft.realization.lattice_task import binding, json_text, prepare_lattice_task
-from autotqft.realization.tqft_interpretation import PROFILE, InterpretationUnavailable
+from autotqft.verification.tqft import PROFILE
+from autotqft.realization.tqft_interpretation import InterpretationUnavailable
 from autotqft.search import programs
 from autotqft.search.programs.validate import read_validation_input
 from autotqft.verification import closed_object as CLOSED, receipt as RECEIPT
@@ -101,7 +102,7 @@ def inspect_category_run(run_root):
                     POSITIVE, "verifier_positive", "verifier_rejection", "unresolved", "unsupported"}):
             raise ValueError("Category validation ordinals must preserve the recorded sequence.")
         view = {k: row[k] for k in (
-            "ordinal", "candidate_record_id", "stage", "outcome", "reason",
+            "ordinal", "candidate_record_id", "stage", "outcome", "reason", "identification",
             "verification_proved", "seconds", "cpu_seconds", "verifier_cpu_seconds") if k in row}
         matches = [c for c in candidates if c.get("candidate_record_id") == row.get("candidate_record_id")]
         if not matches or not row.get("candidate_record_id"):

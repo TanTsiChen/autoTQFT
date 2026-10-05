@@ -28,6 +28,14 @@ method-labelled proposal
 scoped identity/equivalence: optional, separately recorded claims
 ```
 
+In the research caller, `validate` ends at retained complete proof.
+Optional scalar `identify(validation_ordinal, seconds)` reads that original
+proof; a stopped identity run is retried without construction or verification.
+The mathematical TQFT producer takes data and necessary witnesses directly;
+the downstream category-view join belongs to the consumer adapter.
+Historical archive nesting is translated only at `evidence.category.read`,
+not reproduced in current mathematical products.
+
 Complete supplied data skip missing-data solving. Complete N/F and braided
 N/F/R retain different claims; unknown identity does not invalidate a positive
 complete proof or establish distinctness. Physical qualification and novelty
@@ -97,11 +105,12 @@ studies, interfaces or package dependencies as release duties. The existing
 work unit and receiving record suffice; no new checklist service or release gate.
 
 Implementation ownership and publication scope are different boundaries. The
-[PR scope rule](../FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary) permits the complete
-theory reconstruction and its necessary full-chain consumers to share one
-bounded cutover when splitting would leave main incomplete. It does not import
-the whole lattice reconstruction, transfer its research agenda or authorize
-publication. The existing [delivery map](../reports/theory-p1r-owner-handoff-2026-09-30.md#complete-cutover-publication-packet--2026-10-04)
+[PR scope rule](../FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary) gives theory
+its own complete reconstruction PR, including necessary shared-consumer
+adaptations. This is not a general mixed-PR exception or permission to import
+independently useful lattice/numerical reconstruction. It neither transfers
+the research agenda nor authorizes publication. The existing
+[delivery map](../reports/theory-p1r-owner-handoff-2026-09-30.md#complete-cutover-publication-packet--2026-10-04)
 records fixed sources, required joins and the consumer-owner confirmation.
 
 ## Select and conclude a work unit
@@ -191,7 +200,7 @@ The completed inquiry covered:
    possible realizations remain distinct; the tables were not reproduced.
 3. Mapping to current exact-input, construction, matrix-verification
    and scoped-identity owners. The report compares the paper's S convention
-   with `realization/tqft_interpretation.py` and its Hom-space matrices with
+   with `verification/tqft.py` and its Hom-space matrices with
    `evidence/category_contract.py` and the method helper. Do not replace R in
    an existing F gauge without the corresponding basis transformation.
 4. Exact C3 and original A2 rank-7/max-2 controls: all 58 indicator pairs,

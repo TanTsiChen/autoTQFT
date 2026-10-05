@@ -105,6 +105,7 @@ The maintained scalar/matrix theory implementation is stage-shaped:
 | proposal | `prototype/autotqft/search/` |
 | exact completion | `prototype/autotqft/completion/` |
 | exact verification | `prototype/autotqft/verification/` |
+| conditional TQFT mathematics | `prototype/autotqft/verification/tqft.py`, independent of the downstream view adapter |
 | identity/equivalence | `prototype/autotqft/identity/` |
 | retained evidence | `prototype/autotqft/evidence/` |
 | exact runtime boundary | `prototype/autotqft/backends/` and selected `prototype/jl/` kernels |

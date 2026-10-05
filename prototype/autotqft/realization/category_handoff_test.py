@@ -15,6 +15,7 @@ from autotqft.completion import ConstructionUnsupported
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.evidence import construction, exact_json
 from autotqft.verification import closed_object
+from autotqft.verification import tqft as TQFT
 from autotqft.search import execution
 from autotqft.realization import category_handoff, category_input, lattice_task, tqft_interpretation, research_loop
 
@@ -75,8 +76,10 @@ class CategoryHandoffTest(unittest.TestCase):
             "slots": 5, "matrix_codes": ["invalid", "0010", "0100", "1011", "1101"]})
         cls.results = []
         for row in cls.proposed["candidates"][1:3]:
-            cls.results.append(cls.worker.dispatch("finite-symmetry.validate", {
-                "candidate_record_id": row["candidate_record_id"]}))
+            verified = cls.worker.dispatch("finite-symmetry.validate", {
+                "candidate_record_id": row["candidate_record_id"]})
+            cls.results.append(cls.worker.dispatch("finite-symmetry.identify", {
+                "validation_ordinal": verified["validation_ordinal"]}))
         # No synthetic positive evidence: only nonresult paths are injected.
         for row, failure in zip(cls.proposed["candidates"][3:], (
                 MemoryError("injected resource stop"),
@@ -132,7 +135,7 @@ class CategoryHandoffTest(unittest.TestCase):
                 result = research_loop.run_loop(self.output('matrix-loop-'+str(ordinal)), sources=sources,
                     initial=True, max_rounds=0, max_check_rounds=1, policy={}, launch=launch,
                     proposal_brief='Explore this complete parent; absent physical structure is not rejection.',
-                    interpretation_profile=tqft_interpretation.MATRIX_PROFILE,
+                    interpretation_profile=TQFT.MATRIX_PROFILE,
                     interpretation_witness=supplied, interpretation_seconds=6)
                 self.assertEqual(result['status'], 'candidate_not_submitted', result)
                 produce.assert_called_once()
@@ -145,10 +148,10 @@ class CategoryHandoffTest(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 if command == 'task':
                     result = lattice_task.main(['--category-root', str(archive),
-                        '--interpretation-profile', tqft_interpretation.MATRIX_PROFILE, *arguments])
+                        '--interpretation-profile', TQFT.MATRIX_PROFILE, *arguments])
                 else:
                     result = category_handoff.main(['prepare', str(self.category_run), '--validation', '1',
-                        '--profile', tqft_interpretation.MATRIX_PROFILE, *arguments])
+                        '--profile', TQFT.MATRIX_PROFILE, *arguments])
             self.assertEqual(result, 0)
             self.assertEqual((output/'interpretation-witness.json').read_bytes(), raw)
 
@@ -315,7 +318,7 @@ print(json.dumps(view))
         root = self.category_run / "verification/0001"
         task = self.output("supplied-task")
         lattice_task.prepare_lattice_task(task, category_root=root, brief=self.brief,
-            interpretation_profile=tqft_interpretation.PROFILE,
+            interpretation_profile=TQFT.PROFILE,
             resources=[("retained-note.md", "reference", b"Explicit input resource; no new scientific claim.")])
         expected = lattice_task.read_task(task)
         launches = []
@@ -485,7 +488,7 @@ print(json.dumps(view))
         with self.assertRaises(ValueError):
             lattice_task.prepare_lattice_task(self.output("both"), category_root=self.category_run / "verification/0001",
                                               brief=self.brief, interpretation=self.brief,
-                                              interpretation_profile=tqft_interpretation.PROFILE)
+                                              interpretation_profile=TQFT.PROFILE)
 
     def test_cli_keeps_nonresults_machine_readable(self):
         stream = io.StringIO()

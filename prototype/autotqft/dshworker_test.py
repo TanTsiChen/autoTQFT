@@ -149,7 +149,7 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(hello["selected_program"], "finite-symmetry")
             self.assertEqual([p["name"] for p in hello["programs"]], ["finite-symmetry"])
             self.assertEqual([v["name"] for v in hello["programs"][0]["verbs"]],
-                             ["describe", "stratum", "parameter_orbits", "propose", "validate"])
+                             ["describe", "stratum", "parameter_orbits", "propose", "validate", "identify"])
             proposed = replies[2]["result"]["candidates"]
             self.assertEqual([c["outcome"] for c in proposed], ["proposed", "proposed"])
             self.assertTrue(all(c["candidate_record_id"].startswith("theory-candidate-sha256:") for c in proposed))
@@ -193,6 +193,11 @@ class DshWorkerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             worker = WORKER.Worker(root, "free-exploration")
             programs = {p["name"]:p for p in worker.hello({})["programs"]}
+            for name in (*expected, "stacking", "method-development"):
+                self.assertIn("identify", [verb["name"] for verb in programs[name]["verbs"]])
+            # The current gauging program produces only matrix data; do not
+            # advertise a scalar-only operation that can never apply there.
+            self.assertNotIn("identify", [verb["name"] for verb in programs["gauging"]["verbs"]])
             for name, families in expected.items():
                 for verb in programs[name]["verbs"]:
                     field = verb["parameters"].get("properties", {}).get("family")
@@ -256,7 +261,7 @@ class DshWorkerTest(unittest.TestCase):
                     self.assertEqual(described["denominator"], {"kind": "finite", "count": 4})
                     self.assertEqual(described["supported_families"], ["a1-wzw", "odd-metaplectic-so5"])
                     self.assertEqual([v["name"] for v in worker.registry[name].advertise()["verbs"]],
-                                     ["describe", "stratum", "propose", "validate"])
+                                     ["describe", "stratum", "propose", "validate", "identify"])
                     for invalid in ({"family": "s3-drinfeld-double"}, {"sketch": "another root"},
                                     {"global_form": "unimplemented"}):
                         with self.assertRaises(WORKER.WorkerRefused) as caught:
@@ -324,10 +329,10 @@ class DshWorkerTest(unittest.TestCase):
             # Restoring the real environment permits the same input to reach
             # a complete verified result; the earlier failure is not sticky.
             retry = worker.dispatch("symmetry.validate", {"candidate_record_id": row["candidate_record_id"]})
-            self.assertEqual(retry["outcome"], "verifier_positive_identity_terminal", retry)
+            self.assertEqual(retry["outcome"], "verifier_positive", retry)
             self.assertTrue(retry["verification_proved"])
             self.assertEqual(candidate_outcome(worker.ledger["validations"])[0],
-                             "terminal_complete_verified_identity")
+                             "complete_verified_identity_unresolved")
 
     def test_proposal_only_programs_refuse_as_unsupported(self):
         for program in ("rings", "orbifold"):
@@ -1086,7 +1091,7 @@ class DshWorkerTest(unittest.TestCase):
             "proposition_profile": "braided-fusion-category-validity@v1",
             "complete_presentation_reference": {"artifact_schema": "complete-exact-nfr-presentation@v1"},
             "complete_spec_raw": CI.canonical_bytes(spec), "proof_inputs": {},
-            "construction_data": {"construction": {"body": {"representation_data": basis}}}}
+            "construction": {"representation_data": basis}}
         # Mock only the proof reader: these exercise data routing, not a
         # scientific assertion about the intentionally incomplete basis.
         with tempfile.TemporaryDirectory() as root, \
@@ -1110,7 +1115,7 @@ class DshWorkerTest(unittest.TestCase):
                                   side_effect=AssertionError("selected input was replaced")):
                     self.assertEqual(selected(), {"spec": spec, **supplied})
             inspected["proof_inputs"] = {}
-            body = inspected["construction_data"]["construction"]["body"]
+            body = inspected["construction"]
             projective = {**basis, "graded_associator": {"untrusted": True}}
             body["splitting_basis"] = projective
             self.assertEqual(selected(), {"spec": spec, "splitting_basis": projective})
@@ -1699,6 +1704,7 @@ class DshWorkerTest(unittest.TestCase):
             proposal, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
             request = {"candidate_record_id": proposal["candidate_record_id"]}
             first = worker.dispatch("finite-symmetry.validate", request)
+            first = worker.dispatch("finite-symmetry.identify", {"validation_ordinal": first["validation_ordinal"]})
             self.assertEqual(first["outcome"], category_handoff.POSITIVE)
             original_root = worker.run_root / first["retained_root"]
             original = {p.name: p.read_bytes() for p in original_root.iterdir()}
@@ -1717,7 +1723,6 @@ class DshWorkerTest(unittest.TestCase):
             for owner, function, stage, proved in (
                     (EXECUTION, "resolve_parameter", "completion", False),
                     (CLOSED, "execute_closed_presentation", "verification", False),
-                    (IDENTITY, "_run_kernel", "identity", True),
                     (CONSTRUCTION, "retain", "retention", True)):
                 with patch.object(owner, function, side_effect=fail):
                     result = worker.dispatch("finite-symmetry.validate", request)
@@ -1735,7 +1740,7 @@ class DshWorkerTest(unittest.TestCase):
             with patch.object(subprocess, "Popen", side_effect=AssertionError("handoff recomputed science")):
                 before = category_handoff.inspect_category_run(worker.run_root)
                 self.assertEqual(before["positive_validation_ordinals"], [1])
-                self.assertEqual(before["complete_category_input_ordinals"], [1, 4, 5])
+                self.assertEqual(before["complete_category_input_ordinals"], [1, 4])
                 ready = category_handoff.prepare_category_run_task(
                     root / "task", run_root=worker.run_root, validation=1, brief=brief)
                 self.assertEqual(ready["status"], "proposal_input_ready")
@@ -1746,6 +1751,7 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(unavailable["status"], "category_not_ready")
                 self.assertFalse((root / "no-task").exists())
             last = worker.dispatch("finite-symmetry.validate", request)
+            last = worker.dispatch("finite-symmetry.identify", {"validation_ordinal": last["validation_ordinal"]})
             self.assertEqual(last["outcome"], category_handoff.POSITIVE)
             self.assertEqual(last["identity_comparison"]["prior_validation_ordinals"], [1])
             self.assertEqual(last["identity"]["id"], first["identity"]["id"])
@@ -1754,10 +1760,75 @@ class DshWorkerTest(unittest.TestCase):
                              original_spec)
             self.assertEqual([row["outcome"] for row in worker.ledger["validations"]],
                              [category_handoff.POSITIVE, "unresolved", "unresolved",
-                              "verifier_positive", "verifier_positive", category_handoff.POSITIVE])
+                              "verifier_positive", category_handoff.POSITIVE])
             self.assertTrue(all(row["seconds"] >= 0 and row["cpu_seconds"] >= 0 and
                                 row["verifier_cpu_seconds"] >= 0 for row in worker.ledger["validations"]))
             self.assertEqual({p.name: p.read_bytes() for p in original_root.iterdir()}, original)
+
+    def test_optional_identity_does_not_replace_validation_diagnostics(self):
+        from autotqft.evidence import construction as CONSTRUCTION
+        from autotqft.identity import complete_scalar as IDENTITY
+        from autotqft.realization.category_handoff import inspect_category_run
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "finite-symmetry")
+            row, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
+            with patch.object(CONSTRUCTION, "retain", side_effect=OSError("optional metadata unavailable")):
+                verified = worker.dispatch("finite-symmetry.validate", {"candidate_record_id": row["candidate_record_id"]})
+            self.assertTrue(verified["verification_proved"])
+            self.assertIn("OSError", verified["reason"])
+            request = {"validation_ordinal": verified["validation_ordinal"]}
+            with patch.object(IDENTITY, "compute_complete_scalar_braided_identity_kernel", side_effect=MemoryError()):
+                failed = worker.dispatch("finite-symmetry.identify", request)
+            self.assertEqual(failed["reason"], verified["reason"])
+            self.assertEqual(failed["identification"], {"status": "unresolved", "reason": "MemoryError"})
+            received = inspect_category_run(root)["validations"][0]
+            self.assertEqual(received["identification"], failed["identification"])
+            succeeded = worker.dispatch("finite-symmetry.identify", request)
+            self.assertEqual(succeeded["identification"], {"status": "computed"})
+            self.assertEqual(succeeded["reason"], verified["reason"])
+            self.assertEqual(len(worker.ledger["validations"]), 1)
+
+    def test_optional_identity_selection_order_and_retry_preserve_validation_history(self):
+        from autotqft.verification import closed_object as CLOSED
+        from autotqft.identity import complete_scalar as IDENTITY
+        from autotqft.realization.category_handoff import inspect_category_run
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "free-exploration")
+            row, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
+            request = {"candidate_record_id": row["candidate_record_id"]}
+            with patch.object(IDENTITY, "compute_complete_scalar_braided_identity_kernel",
+                              side_effect=AssertionError("validation entered optional identity")):
+                for _ in range(2):
+                    self.assertEqual(worker.dispatch("finite-symmetry.validate", request)["outcome"], "verifier_positive")
+            original = {p.relative_to(root): p.read_bytes() for p in (Path(root)/"verification").rglob('*') if p.is_file()}
+            before = json.dumps(worker.ledger, sort_keys=True)
+            for params in ({}, *({"validation_ordinal": n} for n in (None, False, 0, -1, 3, 1.0)),
+                           *({"validation_ordinal": 1, "seconds": s} for s in (True, 0, -1, float('inf'), float('nan')))):
+                with self.subTest(params=params), self.assertRaises(WORKER.WorkerRefused):
+                    worker.dispatch("finite-symmetry.identify", params)
+                self.assertEqual(json.dumps(worker.ledger, sort_keys=True), before)
+            with self.assertRaises(WORKER.WorkerRefused):
+                worker.dispatch("symmetry.identify", {"validation_ordinal": 1})
+            with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("identification verified again")):
+                second = worker.dispatch("finite-symmetry.identify", {"validation_ordinal": 2})
+                self.assertEqual(second["identity_comparison"]["status"], "first_observed")
+                first = worker.dispatch("finite-symmetry.identify", {"validation_ordinal": 1})
+                self.assertEqual(first["identity_comparison"]["status"], "first_observed")
+                self.assertEqual(worker.ledger["validations"][1]["identity_comparison"]["prior_validation_ordinals"], [1])
+            with patch.object(EXECUTION, "resolve_parameter", side_effect=RuntimeError("later construction unavailable")):
+                self.assertEqual(worker.dispatch("finite-symmetry.validate", request)["outcome"], "unresolved")
+            with patch.object(IDENTITY, "compute_complete_scalar_braided_identity_kernel",
+                              side_effect=AssertionError("recorded identity recomputed")):
+                self.assertEqual(worker.dispatch("finite-symmetry.identify", {"validation_ordinal": 1})["identification"]["status"], "computed")
+            self.assertEqual(worker.ledger["candidates"][0]["outcome"], "unresolved")
+            self.assertNotIn("identity_id", worker.ledger["candidates"][0])
+            with self.assertRaises(WORKER.WorkerRefused):
+                worker.dispatch("finite-symmetry.identify", {"validation_ordinal": 3})
+            received = inspect_category_run(root)
+            self.assertEqual(received["complete_category_input_ordinals"], [1, 2])
+            self.assertEqual(received["positive_validation_ordinals"], [1, 2])
+            self.assertEqual(len(worker.ledger["validations"]), 3)
+            self.assertEqual(original, {p.relative_to(root): p.read_bytes() for p in (Path(root)/"verification").rglob('*') if p.is_file()})
 
     def test_invalid_optional_identity_budget_preserves_the_complete_category(self):
         from autotqft.identity import complete_scalar as IDENTITY
@@ -1767,14 +1838,18 @@ class DshWorkerTest(unittest.TestCase):
             worker = WORKER.Worker(root, "finite-symmetry")
             row, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
             params = {"candidate_record_id": row["candidate_record_id"]}
+            with patch.object(IDENTITY, "compute_complete_scalar_braided_identity_kernel",
+                              side_effect=AssertionError("validation computes identity")):
+                verified = worker.dispatch("finite-symmetry.validate", params)
+            request = {"validation_ordinal": verified["validation_ordinal"]}
             for value in ("NaN", "nan", "Infinity", "-inf", "1e999", "0", "-1", "bad"):
                 with self.subTest(value=value), patch.dict(os.environ, {
                         "AUTOTQFT_IDENTITY_WALL_SECONDS": value}), \
                         patch.object(IDENTITY, "compute_complete_scalar_braided_identity_kernel") as identity:
-                    result = worker.dispatch("finite-symmetry.validate", params)
+                    result = worker.dispatch("finite-symmetry.identify", request)
                     identity.assert_not_called()
                 self.assertEqual(result["outcome"], "verifier_positive")
-                self.assertEqual(result["stage_reached"], "identity")
+                self.assertEqual(result["identification"]["status"], "unresolved")
                 saved = CLOSED.reopen_closed_execution(Path(root) / result["retained_root"])
                 self.assertEqual(saved.receipt["body"]["outcome"], "PROVED")
                 self.assertIsNone(result["identity_wall_budget_seconds"])
@@ -1782,9 +1857,11 @@ class DshWorkerTest(unittest.TestCase):
             # A repaired optional setting can identify the same candidate;
             # earlier independently proved products remain available.
             with patch.dict(os.environ, {"AUTOTQFT_IDENTITY_WALL_SECONDS": "100"}):
-                repaired = worker.dispatch("finite-symmetry.validate", params)
+                repaired = worker.dispatch("finite-symmetry.identify", request)
             self.assertEqual(repaired["outcome"], "verifier_positive_identity_terminal")
             self.assertEqual(repaired["identity_wall_budget_seconds"], 100.0)
+            self.assertEqual(len(worker.ledger["validations"]), 1)
+            self.assertEqual(repaired["retained_root"], verified["retained_root"])
             worker.checkpoint()
             self.assertEqual(json.loads((Path(root) / "worker/ledger.json").read_bytes())["validations"],
                              worker.ledger["validations"])
@@ -1824,14 +1901,15 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(CLOSED.reopen_closed_execution(
                 worker.run_root / "verification/0003").receipt["body"]["outcome"], "PROVED")
 
+            verified = worker.dispatch("finite-symmetry.validate", request)
             with patch.object(IDENTITY, "compute_complete_scalar_braided_identity_kernel",
                               side_effect=KeyboardInterrupt()), self.assertRaises(KeyboardInterrupt):
-                worker.dispatch("finite-symmetry.validate", request)
+                worker.dispatch("finite-symmetry.identify", {"validation_ordinal": verified["validation_ordinal"]})
             interrupted = worker.ledger["validations"][-1]
             self.assertTrue(interrupted["verification_proved"])
             self.assertEqual(interrupted["complete_verification_root"], "verification/0004")
             self.assertEqual(interrupted["outcome"], "verifier_positive")
-            self.assertEqual(interrupted["stage"], "identity")
+            self.assertEqual(interrupted["identification"]["status"], "unresolved")
             self.assertEqual(interrupted["retained_root"], "verification/0004")
             self.assertEqual(interrupted["retained_root_reference"], interrupted["verification_receipt_id"])
 

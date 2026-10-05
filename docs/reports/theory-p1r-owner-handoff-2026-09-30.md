@@ -2217,17 +2217,36 @@ mathematical predicate, compatibility facade or other-owner implementation.
 Reconcile the remaining execution-plan and roadmap wording with the accepted
 separate theory PR; the old general mixed-PR exception is not restored.
 
-Eleven assembled proof-reader, cold-import, identity-diagnostic/retry and
-conditional-output consumer controls pass in 1.379 seconds. Qualification next
-uses the existing ordinary development gate and selected actual DSH controls on
-one committed candidate. Prior 119-test, native TQFT and genuine-multiplicity
-evidence retains its recorded source; no new high-rank campaign is required for
-unchanged mathematics. The final candidate run is not yet a pass.
+The assembled executable source is **`cf5ae30784aa71c07668f4230ce969823fd1b787`**.
+It stayed fixed throughout qualification; subsequent closeout edits change only
+guidance and task records, not qualified executable source.
 
-Reuse the one existing candidate checkout and qualified environment. Fresh logs
-and commands belong to
+| Qualification | Result on the assembled source |
+| --- | --- |
+| Proof reader, cold import, identity diagnostics/retry and conditional-output joins | Eleven controls pass in 1.379 s. |
+| Ordinary development gate | Pass in 757.54 s, including 40 Worker/method controls, 31 common consumer controls and the native scientific kernel. The opt-in genuine-multiplicity CLI test is not enabled in this ordinary gate and is skipped; its prior recorded qualification is not counted as a new pass. |
+| TypeScript build and actual DSH/Worker scripted controls | Build passes; three selected controls pass in 6.98 s, with 67 other tests unselected. They exercise selected small work, named symmetry construction and explicit identity without repeated validation. |
+| Browser-driver controls | Nineteen pass in 5.900 s. This is not a live-model or browser campaign. |
+
+The driver finishes with `gate=0 host=0 browser=0`. Prior 119-test, native TQFT
+and genuine-multiplicity evidence retains its recorded source; no new high-rank
+campaign is required for unchanged mathematics. The bounded caller review finds
+no additional actionable issue in optional identity, yield accounting, moved
+mathematical imports or historical construction reads. This sender review does
+not replace independent review of the increment.
+
+The run reuses the one existing candidate checkout and qualified environment.
+Logs and the exact driver remain at
 `WORK/theory-complete-cutover-mxTSuP/boundary-qualification.JFviIj`; no additional
-source or environment copy is created. Keep the candidate fixed while its job
-uses it. The primary theory tree remains available for guidance reconciliation.
-No push, PR update, merge, new consumer acceptance or whole-repository closeout
-is claimed by this local integration; independent review remains separate.
+source or environment copy is created. The completed compute session and its
+sole passive watcher are retired. Retain the candidate for review/publication;
+no original proof or DB is changed or removed.
+
+Review this correction against the existing PR #157 head `9cb6076d2`, using the
+three responsibility boundaries above and their changed actual consumers.
+The earlier full-chain acceptance of `9038942dc` remains valid at its stated
+scope; it is not independent acceptance of this later increment. Do not request
+that earlier receipt again. No push, PR update, merge, new consumer acceptance
+or whole-repository closeout is claimed. The next local action is independent
+review and separately authorized publication of this already qualified delta,
+not another mathematical campaign or replacement framework.

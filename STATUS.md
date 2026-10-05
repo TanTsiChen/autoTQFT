@@ -53,13 +53,13 @@ The current bounded correction removes three residual dependencies: Worker
 validation no longer computes optional scalar identity; `verification.tqft`
 no longer needs the downstream category-input view; and the shared reader
 normalizes old construction packaging without imposing it on current proofs.
-The corrected 119-test affected-consumer run, independent mathematical/product
-controls, three actual-host scripted controls and 19 browser-driver controls
-qualify this local delta. Its bounded implementation is now integrated locally
-into the existing PR #157 candidate, retaining that candidate's later full-chain
-receiving and separate-PR guidance. Qualification of this assembled head and
-independent review of the increment remain pending; earlier checks are not a
-whole-repository release qualification.
+The corrected 119-test affected-consumer run and independent mathematical/product
+checks retain their source-specific qualifications. The integrated PR #157 candidate at `cf5ae307` also
+passes eleven assembled boundary controls, the ordinary development gate,
+three actual DSH/Worker scripted controls and 19 browser-driver controls.
+Its later full-chain receiving and separate-PR guidance remain intact.
+This bounded correction is locally qualified and ready for independent review;
+its remote publication and whole-repository release qualification remain separate.
 See the [boundary correction](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#residual-boundary-correction--2026-10-05).
 
 The agreed independent mathematical/product and research-caller cutovers are

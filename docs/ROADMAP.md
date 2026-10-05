@@ -137,10 +137,11 @@ Execute the remaining dependencies in this order:
    and the already accepted mathematical/product work; local assembly and
    scoped receiving are not yet a main-branch delivery. Full-chain has confirmed
    the closure on `9038942dc`, including actual host adapters and tests.
-   Integrate the qualified residual boundary correction through `93b8c5c36`
-   into the existing separate theory PR #157, preserving later receiving
-   guidance and excluding unrelated lattice/numerical work. Check the actual
-   updated consumers before requesting review of that increment.
+   The residual boundary correction through `93b8c5c36` is integrated and
+   locally qualified at `cf5ae307`, preserving later receiving guidance and
+   excluding unrelated lattice/numerical work. Submit this bounded increment
+   to the existing separate theory PR #157 for independent review when
+   authorized; the changed consumers are already checked at that source.
    Do not resend accepted units for another receipt or add a compatibility layer
    merely to split publication. Fixed sources, not each owner's next HEAD,
    determine the package.

@@ -928,14 +928,12 @@ def _ingest(worker, record, files, statement, provenance, ruleset, experiment_di
             record.update(classification="research_report", reason="Untrusted analysis, not a category proof or method certification.",
                           report_bytes=len(files["output-spec.json"]))
             return
-        auxiliary = {}
-        if "spec" in spec:
-            auxiliary = {key: value for key, value in spec.items() if key != "spec"}
-            spec = spec["spec"]
-            if (set(auxiliary) - {"splitting_basis", "coefficient_coordinates", "near_group_source"} or
-                    type(spec) is not dict or any(type(value) is not dict for value in auxiliary.values())):
-                record.update(classification="invalid_output", reason="a matrix proposal needs spec and optional splitting_basis/coefficient_coordinates/near_group_source objects")
-                return
+        document = spec
+        try:
+            spec, auxiliary = CONTRACT.split_input(document)
+        except ValueError as exc:
+            record.update(classification="invalid_output", reason=str(exc)[:500])
+            return
         grant = _grant(worker)
         cls, reason = _output_bounds(spec, statement, **auxiliary,
             max_literal_degree=grant.get("max_literal_degree", MAX_LITERAL_DEGREE),
@@ -945,7 +943,7 @@ def _ingest(worker, record, files, statement, provenance, ruleset, experiment_di
             return
         profile = _PRESENTATIONS[statement["output_profile"]]
         try:
-            CONTRACT.complete_input({"spec": spec, **auxiliary}, braided=profile == "braided_fusion_category")
+            CONTRACT.validate_complete_spec_v3(spec, braided=profile == "braided_fusion_category")
         except (ValueError, jsonschema.ValidationError) as exc:
             record.update(classification="invalid_output", reason=str(exc)[:500])
             if isinstance(exc, CONTRACT.IncompletePresentation):
@@ -956,7 +954,7 @@ def _ingest(worker, record, files, statement, provenance, ruleset, experiment_di
         # accounting stay in the research record, outside the category product.
         supplied = CANDIDATE.write_complete_input(
             worker.run_root, candidate_ordinal,
-            {"spec": spec, **auxiliary} if auxiliary else spec, profile)
+            document, profile)
         candidate = {"ordinal": candidate_ordinal, "program": PROGRAM_NAME,
                      "method": record["name"], "version": record["version"], "experiment": record["reference"],
                      "reuse_of": record["reuse_of"],

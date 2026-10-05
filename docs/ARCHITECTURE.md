@@ -344,6 +344,14 @@ Missing caches compile in-process under the same confinement; no scientific
 result, verifier state or historical outcome is reused by that mechanism.
 
 Retained method inputs keep recorded mathematics distinct from proof authority.
+`evidence.category_contract` owns the mathematical input shape and optional-value
+semantics shared by complete method outputs and structured research adapters.
+An omitted or null witness is absent; an empty object is still a supplied witness.
+Input selection does not rewrite the original research data. A supplied coherence
+witness takes precedence over optional construction enrichment; two supplied
+coherence witnesses remain an error. Fresh intake checks complete coordinates
+before verification. Reopening compares the original selected inputs with the
+retained proof, without repeating fresh intake or selecting a new witness.
 `evidence.construction.splitting_basis` projects existing
 construction data for fresh verification and research; it does not construct
 missing modules or bases. The research reader may expose a recorded basis that

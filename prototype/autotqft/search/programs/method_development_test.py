@@ -1447,6 +1447,56 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
         if cls._double is not None:
             cls._double.stop()
 
+    def test_optional_inputs_survive_method_verification_receiving_and_reuse(self):
+        for presentation in (FUSION, BRAIDED):
+            with self.subTest(profile=presentation.name), tempfile.TemporaryDirectory() as tmp:
+                worker = WORKER.Worker(tmp, PROGRAM)
+                source = SOURCE_OK.replace("def construct(parameters):", "def original(parameters):") + '''
+def construct(parameters):
+    spec = original(parameters)
+    if parameters.get("k") == -1:
+        spec["F"][next(iter(spec["F"]))] = rational(2)
+    return {"spec": spec, "splitting_basis": None,
+            "coefficient_coordinates": None, "near_group_source": None}
+'''
+                if not presentation.braided:
+                    source = source.replace('    return {"spec": spec,', '    spec["R"] = {}\n    return {"spec": spec,')
+                statement = dict(STATEMENT, output_profile=presentation.PRESENTATION_PROFILE)
+                _propose(worker, source, statement=statement)
+                run, checked = _run_and_validate(worker, "cyclic-pointed",
+                    [{"n": 2}, {"n": 2, "k": -1}], identify=False)
+                self.assertEqual(len(run["candidates"]), 2, run)
+                self.assertEqual([row["verification_outcome"] for row in checked], ["PROVED", "DISPROVED"])
+                candidate = worker.ledger["candidates"][0]
+                path = Path(tmp) / candidate["artifact"]
+                original = path.read_bytes()
+                supplied = CI.loads_canonical_document(original)
+                self.assertEqual(set(supplied), {"spec", "splitting_basis", "coefficient_coordinates", "near_group_source"})
+                self.assertTrue(all(supplied[key] is None for key in supplied if key != "spec"))
+                proof = CLOSED.reopen_closed_execution(Path(tmp) / checked[0]["retained_root"])
+                self.assertEqual(CLOSED.read_presentation_inputs(proof), {"spec": supplied["spec"]})
+                worker.checkpoint()
+                # Reading the original proof does not rerun fresh coordinate
+                # accounting, constructors, or the native mathematical backend.
+                with patch.object(VERBS.CONTRACT, "validate_complete_spec_v3", side_effect=AssertionError("fresh intake")), \
+                        patch.object(EXECUTION, "resolve_parameter", side_effect=AssertionError("research resolution")), \
+                        patch.object(subprocess, "Popen", side_effect=AssertionError("proof execution")):
+                    received = category_handoff.inspect_category_run(tmp)
+                    self.assertEqual(received["complete_category_input_ordinals"], [1])
+                    inputs = VERBS._input_files(worker, {"parent.json": checked[0]["retained_root_reference"]})
+                self.assertEqual(json.loads(inputs["parent.json"]), {"spec": supplied["spec"]})
+                self.assertEqual(path.read_bytes(), original)
+                # Reuse consumes the proof's actual mathematical inputs, not
+                # the producer's optional-field spelling or a previous verdict.
+                _propose(worker, 'import json\ndef construct(parameters):\n    return json.load(open("parent.json"))\n',
+                         name="reuse-input", statement=statement)
+                reused = _call(worker, "run_method", {"name": "reuse-input", "slots": 1,
+                    "parameters": [{"n": 2}], "input_files": {"parent.json": checked[0]["retained_root_reference"]}})
+                self.assertEqual(len(reused["candidates"]), 1, reused)
+                rechecked = _call(worker, "validate", {"candidate_record_id": reused["candidates"][0]["candidate_record_id"]})
+                self.assertEqual(rechecked["verification_outcome"], "PROVED")
+                self.assertEqual(path.read_bytes(), original)
+
     def test_large_exact_coordinates_need_launch_scope_not_a_new_acceptance_path(self):
         # Vec(Z3) in a deliberately large rational fusion basis. Coherence and
         # braiding are still checked by the ordinary complete verifier.
@@ -2472,7 +2522,7 @@ def construct(parameters):
                     run, validations = _run_and_validate(worker, name, [{"n": 2}])
                 self.assertEqual(run["experiments"][0]["classification"], "candidate_written")
                 mathematical_input = CI.loads_canonical_document((Path(tmp) / "candidates" / "0001-input.json").read_bytes())
-                self.assertEqual(mathematical_input, {"spec": spec, **auxiliary} if auxiliary else spec)
+                self.assertEqual(mathematical_input, {"spec": spec, **auxiliary})
                 self.assertEqual(worker.ledger["candidates"][0]["categorical_profile"],
                                  "braided_fusion_category" if constructor.braided else "fusion_category")
                 validation, = validations

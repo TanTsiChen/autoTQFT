@@ -2418,3 +2418,76 @@ Full-chain acceptance commit: `eb284018`. This publication contains the same
 scientific source delta and its necessary shared consumers, without importing
 the later lattice reconstruction. Source ownership and the original owner
 qualification remain attributed separately from this independent acceptance.
+
+### Optional mathematical-input boundary audit — 2026-10-05
+
+Receiving baseline: theory PR #157 at `45cb99140`; the newer full-chain
+consumer baseline is `f6aced821`. The review's explicit-null failure was
+reproduced for all three optional fields through the real scalar CLI.
+The defect was in ownership of input semantics, not an incorrect coherence
+verdict: parameter validation treated null as absence, resolution serialized it
+as an actual witness, and retained research reads interpreted it independently.
+
+The through-chain audit covers structured proposals, confined method outputs,
+constructor enrichment, scalar/native matrix verification, original proof
+reopening, method reuse, category export and full-chain receiving. It found the
+following related boundary defects and inconsistencies:
+
+- A null splitting basis suppressed the basis already supplied by a constructor.
+  Reopening could also compare an absent original field against the actual
+  recorded basis and refuse an otherwise valid proof.
+- Resolution could append an inferred splitting basis after a source witness
+  was explicitly supplied, producing two mutually exclusive coherence inputs.
+  The selection control uses untrusted objects; it makes no source-validity
+  claim. Real complete verification remains responsible for every premise.
+- Method-output intake independently parsed optional fields, so the same null
+  spelling had different semantics across research entries. Its accepted-data
+  writer also rebuilt the wrapper instead of preserving the supplied input.
+- Reading complete method evidence repeated fresh coordinate accounting. The
+  original proof/input comparison is sufficient at this boundary; current
+  proposal intake must not govern whether recorded evidence can be reopened.
+
+The existing `evidence.category_contract` now owns optional-value selection and
+mathematical input parsing. Omitted/null values are absent; empty objects,
+incorrect non-null types and conflicting supplied witnesses remain distinct.
+Fresh intake still performs full coordinate accounting before the qualified
+verifier. Structured resolution uses a recorded construction basis only when no
+coherence witness was supplied. The exact verifier's raw-byte contract, equations,
+input bindings and scientific authority are unchanged.
+
+Method output is retained in its supplied mathematical shape, including a
+`spec` wrapper and null fields when present. Proofs bind the actual mathematical
+inputs used. Research readers compare those inputs with the original recorded
+source without construction, new witness selection or fresh completeness
+validation. Historical archives retain their original products and checks;
+there is no migration, new envelope, acceptance authority or compatibility layer.
+
+Validation at the corrected source:
+
+- **86 distinct publication tests pass** across the focused and extended
+  selections and the corrected matrix rerun. They include real scalar NF/NFR
+  CLI proofs/export; native matrix proof/reopening with a constructed basis;
+  genuine multiplicity-two NF/NFR and altered-F/R controls; actual confined
+  methods; original-input corruption checks; coefficient and splitting inputs;
+  ordinary exact fallback after a false basis; and fresh method reuse.
+- **79 tests pass** on the newer full-chain consumer tree, without skips,
+  covering category input, category handoff and the new confined-method loop.
+  Later selected-occurrence/material work is preserved by scoped patching.
+- Two test-fixture adjustments were required: create the native proof output's
+  parent directory, and compare the matrix method's retained input with the
+  wrapper it actually emitted. The latter retains the exact-value assertion;
+  downstream proof, mutation and reuse assertions are preserved and pass.
+
+The common parser is exercised before expensive coordinate accounting, and
+retained reads no longer redo that accounting. Resource/literal guards and
+failed-output retention still pass their existing controls. No test was removed
+or skipped to obtain these results. These are real mathematical backends,
+confined-method and public-consumer tests, not a new live-model research campaign
+or full release qualification. The final ordinary publication gate and remote
+head are recorded in the PR after push.
+
+The receiving patch stays on the existing separate theory PR #157. The active
+theory worktree is untouched, numerical reconstruction remains unreceived, and
+no automatic merge is authorized by this closeout. Local compact drivers/logs
+remain under `WORK/theory-complete-cutover-mxTSuP/optional-input-receiving`;
+no new checkout, environment or archive copy was created for this audit.

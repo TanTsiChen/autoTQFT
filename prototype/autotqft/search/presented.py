@@ -45,9 +45,8 @@ class _Presented:
                 raise ValueError("presented method input must be a JSON object")
             if not isinstance(spec, dict):
                 raise ValueError("presented presentation must be a JSON object")
-            CONTRACT.complete_input({"spec": spec, **{
-                name: body[name] for name in ("splitting_basis", "coefficient_coordinates", "near_group_source")
-                if body.get(name) is not None}}, braided=self.braided)
+            CONTRACT.complete_input({"spec": spec, **CONTRACT.auxiliary_inputs(body)},
+                                    braided=self.braided)
         except (KeyError, TypeError, ValueError, jsonschema.ValidationError) as exc:
             raise ParameterRejected("invalid presented parameter: " + str(exc)) from exc
         return document

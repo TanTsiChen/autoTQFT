@@ -372,28 +372,47 @@ def validate_complete_spec_v3(doc, *, braided):
     return doc
 
 
+def auxiliary_inputs(document):
+    """Select supplied mathematical witnesses without changing the source.
+
+    An omitted or null optional value is absent. Empty objects and malformed
+    non-null values remain supplied inputs; this selection grants no validity.
+    Research adapters may use it on their outer parameter body, whereas a
+    mathematical wrapper must also pass ``split_input``'s field checks.
+    """
+    return {name: document[name] for name in
+            ("splitting_basis", "coefficient_coordinates", "near_group_source")
+            if document.get(name) is not None}
+
+
+def split_input(document):
+    """Read the mathematical input shape, without counting or proving equations."""
+    if not isinstance(document, dict):
+        raise ValueError("complete input must be a JSON object")
+    spec = document.get("spec", document)
+    if not isinstance(spec, dict):
+        raise ValueError("complete presentation must be a JSON object")
+    if "spec" in document and set(document) - {
+            "spec", "splitting_basis", "coefficient_coordinates", "near_group_source"}:
+        raise ValueError("complete input contains non-mathematical fields")
+    auxiliary = auxiliary_inputs(document) if "spec" in document else {}
+    if auxiliary and (spec.get("indexing") != "multiplicity@v2" or
+                      any(not isinstance(value, dict) for value in auxiliary.values())):
+        raise ValueError("auxiliary inputs require a matrix presentation and JSON objects")
+    if "near_group_source" in auxiliary and "splitting_basis" in auxiliary:
+        raise ValueError("select one complete coherence witness")
+    return spec, auxiliary
+
+
 def complete_input(document, *, braided):
-    """Read complete mathematical data and optional proof inputs, not provenance.
+    """Account for complete mathematical data and optional inputs, not provenance.
 
     Coordinate accounting is not coherence. Returned values keep their exact
     coefficients, explicit zeros and conventions; no candidate or method
     protocol is required and no missing coordinate is constructed.
     """
-    if not isinstance(document, dict):
-        raise ValueError("complete input must be a JSON object")
-    spec = document.get("spec", document)
-    auxiliary = ({name: value for name, value in document.items() if name != "spec"}
-                 if "spec" in document else {})
-    if not isinstance(spec, dict):
-        raise ValueError("complete presentation must be a JSON object")
-    if set(auxiliary) - {"splitting_basis", "coefficient_coordinates", "near_group_source"}:
-        raise ValueError("complete input contains non-mathematical fields")
+    spec, auxiliary = split_input(document)
     validate_complete_spec_v3(spec, braided=braided)
-    if auxiliary and (spec["indexing"] != "multiplicity@v2" or
-                      any(not isinstance(value, dict) for value in auxiliary.values())):
-        raise ValueError("auxiliary inputs require a matrix presentation and JSON objects")
-    if "near_group_source" in auxiliary and "splitting_basis" in auxiliary:
-        raise ValueError("select one complete coherence witness")
     return spec, auxiliary
 
 

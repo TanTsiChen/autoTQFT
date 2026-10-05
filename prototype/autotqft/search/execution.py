@@ -16,6 +16,7 @@ from types import MappingProxyType
 
 from autotqft.completion import contract as COMPLETION_CONTRACT
 from autotqft.evidence import exact_json as CI, files as FILES, construction as CONSTRUCTION
+from autotqft.evidence import category_contract as CONTRACT
 from autotqft.search import presented as PRESENTED
 from autotqft.verification import closed_object as CLOSED
 
@@ -143,12 +144,12 @@ def resolve_parameter(parameter):
         profile = getattr(constructor, "PRESENTATION_PROFILE", BRAIDED_PRESENTATION_PROFILE)
     information = None if construction is None else {
         key: value for key, value in construction["body"].items() if key != "spec"}
-    auxiliary = {key: value for key, value in parameter["body"].items()
-                 if key in ("splitting_basis", "coefficient_coordinates", "near_group_source")}
-    if "splitting_basis" not in auxiliary:
+    auxiliary = CONTRACT.auxiliary_inputs(parameter["body"])
+    if not {"splitting_basis", "near_group_source"}.intersection(auxiliary):
         basis = CONSTRUCTION.splitting_basis(spec, information)
         if basis is not None:
             auxiliary["splitting_basis"] = basis
+    spec, auxiliary = CONTRACT.split_input({"spec": spec, **auxiliary})
     return spec, profile, construction, auxiliary
 
 

@@ -14,6 +14,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -77,7 +78,104 @@ def run_cli(parameter, output):
     return status, CI.loads_exact_json(stdout.getvalue())
 
 
+def matrix_subcategory_parameter():
+    """A complete Vec(Z2) matrix presentation with untrusted basis data."""
+    spec = z2()
+    spec.update(indexing="multiplicity@v2",
+                F={key + "|1|1|1|1": value for key, value in spec["F"].items()},
+                R={key + "|1|1": value for key, value in spec["R"].items()})
+    one = {"rat": [1, 1]}
+    data = {"group": {}, "simple_modules": [
+        {"label": a, "vector_space_dimension": 1} for a in spec["labels"]],
+        "fusion_basis": {"indexing": "multiplicity@v2", "channels": [
+            {"labels": [a, b, c], "injections": [[[one]]], "coordinate_metric": [[one]]}
+            for a, b, c, _ in spec["N"]],
+            "object_gram_matrices": {a: [[one]] for a in spec["labels"]}}}
+    return COMPLETION.SUBCATEGORY.BRAIDED.build_parameter(
+        "parent", spec, spec["labels"], representation_data=data)
+
+
 class StructuredProofCLITest(unittest.TestCase):
+    def test_null_optional_witnesses_reach_complete_proof_and_export(self):
+        from autotqft.realization.category_input import export_category_input
+        names = ("splitting_basis", "coefficient_coordinates", "near_group_source")
+        for presentation, spec in ((FUSION, dict(z2(), R={})), (BRAIDED, z2(semion=True))):
+            for fields in tuple((name,) for name in names) + (names,):
+                with self.subTest(profile=presentation.name, fields=fields), tempfile.TemporaryDirectory() as tmp:
+                    parameter = presentation.build_parameter(METHOD, {}, spec)
+                    parameter["body"].update(dict.fromkeys(fields))
+                    presentation.validate_parameter(parameter)
+                    original = CI.canonical_bytes(parameter)
+                    source, output = Path(tmp) / "parameter.json", Path(tmp) / "proof"
+                    source.write_bytes(original)
+                    status, result = run_cli(source, output)
+                    self.assertEqual((status, result["verification_outcome"]), (0, "PROVED"))
+                    proof = CLOSED.reopen_closed_execution(output)
+                    self.assertEqual(CLOSED.read_presentation_inputs(proof), {"spec": spec})
+                    self.assertEqual(export_category_input(output)["complete_presentation"], spec)
+                    self.assertEqual(source.read_bytes(), original)
+
+    def test_optional_shape_preserves_actual_witnesses_and_refuses_conflicts(self):
+        spec = matrix_subcategory_parameter()["body"]["parent"]["spec"]
+        for name in ("splitting_basis", "coefficient_coordinates", "near_group_source"):
+            with self.subTest(name=name):
+                self.assertEqual(CONTRACT.complete_input({"spec": z2(), name: None}, braided=True), (z2(), {}))
+                self.assertEqual(CONTRACT.complete_input({"spec": spec, name: {}}, braided=True), (spec, {name: {}}))
+                for value in (False, 0, "", [], [None]):
+                    with self.assertRaises(ValueError):
+                        CONTRACT.complete_input({"spec": spec, name: value}, braided=True)
+                with self.assertRaises(ValueError):
+                    CONTRACT.complete_input({"spec": z2(), name: {}}, braided=True)
+        for extra in ({"unknown": None}, {"splitting_basis": {}, "near_group_source": {}}):
+            with self.assertRaises(ValueError):
+                CONTRACT.complete_input({"spec": spec, **extra}, braided=True)
+
+    def test_explicit_coherence_input_precedes_optional_constructed_basis(self):
+        parameter = matrix_subcategory_parameter()
+        spec, _, construction, original = EXECUTION.resolve_parameter(parameter)
+        basis = original["splitting_basis"]
+        self.assertIsInstance(basis, dict)
+        # Resolution selects inputs; deliberately untrusted objects below
+        # must still be checked by the verifier, not accepted as proofs here.
+        for supplied, expected in (({"splitting_basis": None}, original),
+                ({"splitting_basis": {}}, {"splitting_basis": {}}),
+                ({"near_group_source": {}, "splitting_basis": None}, {"near_group_source": {}})):
+            changed = CI.copy_exact(parameter)
+            changed["body"].update(supplied)
+            self.assertEqual(EXECUTION.resolve_parameter(changed)[3], expected)
+        information = dict(construction["body"], splitting_basis=None)
+        self.assertEqual(EXECUTION.CONSTRUCTION.splitting_basis(spec, information), basis)
+        with self.assertRaisesRegex(ValueError, "one complete coherence witness"):
+            EXECUTION.resolve_parameter(dict(parameter, body={**parameter["body"],
+                "splitting_basis": {}, "near_group_source": {}}))
+
+    @unittest.skipUnless(os.environ.get("AUTOTQFT_TEST_NATIVE_OBJECT_VERIFY") == "1",
+                         "requires the configured native exact-verifier control")
+    def test_constructed_basis_and_null_source_reopen_without_reselection(self):
+        parameter = matrix_subcategory_parameter()
+        parameter["body"].update(splitting_basis=None, coefficient_coordinates=None, near_group_source=None)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            name, envelope = ARCHIVE._write_source(root, "input", parameter,
+                COMPLETION.SUBCATEGORY.BRAIDED, "untrusted_worker", "optional-input-control")
+            record = {"artifact": name, "candidate_record_id": envelope["candidate_record_id"]}
+            attempt = SimpleNamespace()
+            output = root / "verification/0001"
+            output.parent.mkdir()
+            VALIDATE._verify_input(record, root, output, attempt)
+            self.assertEqual(attempt.execution.receipt["body"]["outcome"], "PROVED")
+            validation = {"complete_verification_root": "verification/0001",
+                          "parameter_reference": attempt.parameter_reference}
+            original = {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+            with patch.object(EXECUTION, "resolve_parameter", side_effect=AssertionError("reselected input")), \
+                    patch.object(CONTRACT, "validate_complete_spec_v3", side_effect=AssertionError("fresh intake")), \
+                    patch("subprocess.Popen", side_effect=AssertionError("reexecuted proof")):
+                proof = CLOSED.reopen_closed_execution(output)
+                inputs = VALIDATE.read_validation_input(record, validation, root, proof)
+                self.assertIn("splitting_basis", inputs)
+                self.assertNotIn("near_group_source", inputs)
+            self.assertEqual(original, {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()})
+
     def test_construct_once_and_read_without_archive_or_research_host(self):
         from autotqft.search.pointed_quadratic import BICHARACTER
         from autotqft.evidence import construction

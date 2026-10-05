@@ -62,10 +62,10 @@ def splitting_basis(spec, information):
     """Select supplied exact basis coordinates, not a verification verdict."""
     if information is None or spec["indexing"] != "multiplicity@v2":
         return None
-    if "splitting_basis" in information:
+    if information.get("splitting_basis") is not None:
         return information["splitting_basis"]
     data = information.get("representation_data")
-    if data is None or "fusion_basis" not in data:
+    if data is None or data.get("fusion_basis") is None:
         return None
     return {"simple_modules": [
         {"label": row["label"], "vector_space_dimension": row["vector_space_dimension"]}

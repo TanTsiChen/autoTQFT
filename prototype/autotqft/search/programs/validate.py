@@ -80,13 +80,12 @@ def _reason(chain):
     return type(innermost).__name__
 
 
-def _complete_input(record, run_root):
+def _mathematical_input(record, run_root):
     profile = record["categorical_profile"]
     if profile not in CLOSED.PROPOSITION_PROFILES:
         raise ValueError("unsupported complete-input profile")
     raw = FILES.read_regular(Path(CANDIDATE.resolve_file(run_root, record["artifact"])))
-    spec, auxiliary = CONTRACT.complete_input(CI.loads_canonical_document(raw),
-                                              braided=profile == "braided_fusion_category")
+    spec, auxiliary = CONTRACT.split_input(CI.loads_canonical_document(raw))
     return spec, CI.canonical_bytes(spec), auxiliary
 
 
@@ -110,8 +109,9 @@ def _verify_input(record, run_root, proof_output, attempt):
     """Resolve research input, then use one mathematical verification product."""
     information = None
     if "categorical_profile" in record:
-        spec, raw, auxiliary = _complete_input(record, run_root)
+        spec, raw, auxiliary = _mathematical_input(record, run_root)
         profile = record["categorical_profile"]
+        CONTRACT.validate_complete_spec_v3(spec, braided=profile == "braided_fusion_category")
     else:
         attempt.stage = "completion"
         parameter, attempt.parameter_reference = parameter_input(record, run_root)
@@ -379,7 +379,7 @@ def read_validation_input(record, validation, run_root, execution):
     """
     original = CLOSED.read_presentation_inputs(execution)
     if "categorical_profile" in record:
-        spec, _raw, auxiliary = _complete_input(record, run_root)
+        spec, _raw, auxiliary = _mathematical_input(record, run_root)
         profile = record["categorical_profile"]
         if CI.canonical_bytes(original) != CI.canonical_bytes({"spec": spec, **auxiliary}):
             raise ValueError("complete proof differs from its original mathematical input")
@@ -402,8 +402,8 @@ def read_validation_input(record, validation, run_root, execution):
                                     "symmetry-braided-subcategory-parameter@v1-candidate"):
             from autotqft.completion.subcategory import check_restriction
             check_restriction(body["parent"]["spec"], body["simple_labels"], original["spec"])
-        for name in ("splitting_basis", "coefficient_coordinates", "near_group_source"):
-            if name in body and CI.canonical_bytes(body[name]) != CI.canonical_bytes(original.get(name)):
+        for name, value in CONTRACT.auxiliary_inputs(body).items():
+            if CI.canonical_bytes(value) != CI.canonical_bytes(original.get(name)):
                 raise ValueError("complete proof changed its supplied mathematical witness")
     if execution.receipt["body"]["proposition_profile"] != CLOSED.PROPOSITION_PROFILES[profile]:
         raise ValueError("complete proof differs from its original NF/NFR profile")

@@ -11,6 +11,18 @@ Nothing you do here grants scientific authority. The model proposes; the
 exact completion, verification, identity, and evidence owners decide; you
 watch and approve.
 
+A person, script or external agent can use the headless research run in
+section 3; the browser in section 2 supports interactive conversation and
+approval. The separate operator surface is an optional operations helper,
+not a required agent supervising every research run. The shared launcher
+selects one role: `free-exploration` and `method-development` expose category
+research, not a union of category, lattice and numerical contexts. See the
+[method-research operating instructions](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research)
+for allowed inputs, execution grants and independent scientific products.
+This documents the current integration, not a mandatory successor launcher or
+search policy. The [deferred entry design](../../../docs/design/theory-development-execution-plan.md#research-entry-and-route-choice)
+keeps mathematical route choice separate and leaves entry placement open.
+
 ## 1. Prerequisites
 
 | Need | Where it comes from |
@@ -72,7 +84,7 @@ stays; delete it yourself when it is no longer evidence you want.
 |---|---|---|---|
 | `finite-symmetry` | V4 bicharacters, quadratic V4/Z2 x Z4/Z3 x Z3, braided TY V4/E3, dihedral rotation orders 3–12, A1 levels 1–4, fixed SO(5)₂, untwisted S3 double and two S4-ring tensor constructions | "Read the program-finite-symmetry skill, choose a supported family and exact natural parameters, propose one slot, validate it, and report the typed outcome and retained references." | complete N/F/R plus applicable identity, or an explicit nonresult; V4's default domain admits 8 of the 16 binary matrix codes |
 | `symmetry` | the same A1 levels 1–4 and fixed SO(5)₂, without a second implementation | "Read program-symmetry, describe, propose one a1-wzw slot with parameters [{level: 1}], validate, and report the typed outcome and retained reference." | complete N/F/R plus applicable identity or explicit nonresult; general root data/global forms remain unsupported |
-| `extension` | quadratic forms on `Z2 x Z4` (64 codes) | same shape, "propose one slot on Z2 x Z4" | `verifier_positive_identity_terminal` in about 80 s (rank 8) |
+| `extension` | quadratic forms on `Z2 x Z4` (64 codes) | same shape, "propose one slot on Z2 x Z4" | complete rank-eight proof; identity requires a separate request |
 | `stacking` | complete scalar/matrix Deligne products and full subcategories; default pairs remain scalar braided | "List the retained roots, select the intended parents and complete output profile, propose and validate, then report verification and identity separately." | explicit matrix or N/F parents are supported; an N/F factor gives an N/F product, while two braided factors give N/F/R. Full product/child verification is separate from unresolved identity. Review known complete-path cost before a long selection |
 | `free-exploration` | supported constructors plus method-development | "List the programs, choose a suitable constructor or propose and test an exact generated method, validate every candidate and use the feedback." | complete verified evidence with scoped identity, or a typed rejection/nonresult; no new tool installation |
 | `method-development` | a generated Python or explicitly granted Julia method in the confined backend; complete scalar/matrix N/F or N/F/R, or an untrusted research report | "Read program-method-development and describe. Inspect authorized prior methods and feedback when relevant; develop a justified method or derivative, run it and verify every category output." | Complete proof may be retained with unresolved identity. `read_method` exposes source, rationale and feedback; a changed derivative names its predecessor without inheriting authority. `compare_matrix` checks a selected pair, not global identity or novelty. |
@@ -113,9 +125,9 @@ session can validate a finite-symmetry slot and then stack it with itself.
 |---|---|
 | `verifier_positive_identity_terminal` | complete verification and a supported exact identity are retained; follow the returned `retained_root` rather than assuming an archive type |
 | `verifier_positive` | the complete category/proof is retained; identity is not computed, so no distinctness or novelty follows |
-| `verifier_rejection` | a typed parameter/contract refusal or a bound verifier rejection; only a complete `DISPROVED` receipt is a mathematical counterexample |
+| `verifier_rejection` | a typed parameter/contract refusal or a bound verifier rejection; only a recorded `DISPROVED` mathematical check is a counterexample |
 | `unresolved` | a runtime, resource, budget or incomplete-input stop; read `stage_reached`, `verification_outcome` and any separately retained proof. New attempts with a successfully retained complete positive proof remain `verifier_positive` after an optional identity failure; older recorded outcomes are not rewritten |
-| `unsupported` | an explicit construction-domain stop or a bound verifier `UNSUPPORTED` receipt; `stage_reached` distinguishes them, and neither refutes the category |
+| `unsupported` | an explicit construction-domain stop or a bound verifier `UNSUPPORTED` record; `stage_reached` distinguishes them, and neither refutes the category |
 
 The redundant unverified `materialize` tool is retired. `validate` invokes
 completion only when data must be constructed. Complete method outputs go
@@ -140,7 +152,7 @@ failure; validity alone is not a discovery or distinct-category search yield.
 An identity stage label by itself never establishes `verification_proved`.
 Method feedback names a complete positive proof with unknown identity
 `complete_verified_identity_unresolved`; it remains usable category input.
-Inspect the typed receipt, not the reason text, to distinguish
+Inspect the original typed verification record, not the reason text, to distinguish
 `mathematical_counterexample` from `contract_rejection`.
 
 ### 2.3 The identity budget

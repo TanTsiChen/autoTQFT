@@ -71,8 +71,8 @@ def check_supplied_interpretation(raw, category):
     input reader enforces exact category association and explicit nonpredictions;
     a status string or matching hash does not establish physical correctness.
     """
-    from autotqft.evidence.exact_json import loads_exact_json
-    document = loads_exact_json(raw.decode("utf-8"))
+    from autotqft.evidence.exact_json import loads_source_json, reject_floats
+    document = loads_source_json(raw, allow_float=True)
     # Old task views predate construction_context; their original subject
     # remains readable without rewriting the immutable task.
     subject = (category["construction_context"]["subject"] if "construction_context" in category
@@ -89,6 +89,9 @@ def check_supplied_interpretation(raw, category):
                 not document.get("checks") or not document.get("limitations") or
                 not (document.get("physical_scope") or document.get("physical_structure"))):
             raise ValueError("Supplied predictions need their checks, physical structure/scope and limitations.")
+        # Exact theory predictions stay exact. Operational diagnostics and
+        # descriptive metadata are not mathematical coefficients.
+        reject_floats(document["derived_data"])
     elif document.get("derived_data") is not None:
         raise ValueError("An unavailable interpretation cannot supply positive derived predictions.")
     return document

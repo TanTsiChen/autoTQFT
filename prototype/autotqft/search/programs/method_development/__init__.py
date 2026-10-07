@@ -22,7 +22,7 @@ def candidate_outcome(validations):
     for row in validations:
         if (row.get("outcome") == "verifier_rejection" and row.get("stage") == "verification" and
                 row.get("verification_outcome") == "DISPROVED" and
-                bool(row.get("verification_receipt_id")) and
+                bool(row.get("verification_record_id") or row.get("verification_receipt_id")) and
                 bool(row.get("complete_verification_root"))):
             return "mathematical_counterexample", row
     for row in validations:
@@ -34,7 +34,7 @@ def candidate_outcome(validations):
     for row in validations:
         if (row.get("outcome") in {"verifier_positive", "unsupported", "unresolved"} and
                 row.get("verification_proved") is True and row.get("verification_outcome") == "PROVED" and
-                row.get("verification_receipt_id") and row.get("complete_verification_root")):
+                (row.get("verification_record_id") or row.get("verification_receipt_id")) and row.get("complete_verification_root")):
             return "complete_verified_identity_unresolved", row
     last = validations[-1]
     return ("unsupported" if last.get("outcome") == "unsupported" else "unresolved"), last

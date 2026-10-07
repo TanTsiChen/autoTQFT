@@ -139,6 +139,15 @@ def main():
         INDEPENDENT.reconcile_upper_central_presentation_fibre(
             ty_c4, transitions, tokens))
     assert independent_fibre == primary_fibre
+    # Display tokens describe original external assertions. They do not
+    # choose the mathematics or acquire a Unicode normalization convention.
+    unicode_tokens = ['é', 'e\u0301', tokens[-1]]
+    primary_unicode = PRIMARY.reconcile_upper_central_presentation_fibre(
+        ty_c4, transitions, unicode_tokens)
+    assert primary_unicode == INDEPENDENT.reconcile_upper_central_presentation_fibre(
+        ty_c4, transitions, unicode_tokens)
+    assert primary_unicode == {
+        **primary_fibre, 'source_ring_display_tokens': unicode_tokens}
     assert primary_fibre["coordinate_fibres_complete"] is True
     assert primary_fibre["unique_inter_presentation_map_claimed"] is False
     assert primary_fibre["transitions"][1]["coordinate_fibre"] == {

@@ -20,7 +20,6 @@ from collections import Counter
 from decimal import Decimal
 import os
 import re
-import unicodedata
 
 import sympy
 
@@ -149,11 +148,10 @@ class _RestrictedFPTeX:
     def __init__(self, text):
         if (
                 not isinstance(text, str) or not text or
-                unicodedata.normalize("NFC", text) != text or
                 any(ord(character) < 32 and character not in "\t\n\r"
                     for character in text)):
             raise AnyonWikiFPDimensionRejected(
-                "FP symbolic token is empty, non-NFC, or contains controls")
+                "FP symbolic token is empty or contains controls")
         self.text = text.replace(r"\left", "").replace(
             r"\right", "").replace(r"\limits", "")
         self.index = 0

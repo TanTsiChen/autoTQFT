@@ -1,7 +1,8 @@
 """Research proposals selecting a full fusion subcategory of a parent."""
 
+from copy import deepcopy
+
 from autotqft.completion import subcategory as MATH
-from autotqft.evidence import exact_json as CI
 from autotqft.search.candidate import ParameterRejected, parameter_body
 
 class _Subcategory:
@@ -35,14 +36,14 @@ class _Subcategory:
         labels = MATH.validate_selection(parent, simple_labels, braided=self.braided)
         body = {
             "family": self.FAMILY,
-            "parent": {"retained_root_id": parent_id, "spec": CI.copy_exact(parent)},
+            "parent": {"retained_root_id": parent_id, "spec": deepcopy(parent)},
             "simple_labels": labels, "requested_output": self.PRESENTATION_PROFILE,
         }
         if representation_data is not None:
             # Retain the whole optional witness as proposal data. Its narrower
             # restriction checks belong to construction enrichment, not the
             # independent complete N/F(/R) parameter's admissibility.
-            body["parent"]["representation_data"] = CI.copy_exact(representation_data)
+            body["parent"]["representation_data"] = deepcopy(representation_data)
         return self._document("parameter", body)
 
     def _body(self, document):

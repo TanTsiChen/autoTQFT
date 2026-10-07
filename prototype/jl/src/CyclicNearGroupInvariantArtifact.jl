@@ -24,6 +24,7 @@ using ..CyclicNearGroupCuntzCategory
 using ..CyclicNearGroupInvariantTarget
 using ..SpecIO
 import ..CoefficientFields
+include("NearGroupSource.jl")
 
 export SCHEMA,
        ABELIAN_SCHEMA,
@@ -206,17 +207,11 @@ function _derived_invariants(body; progress=nothing, coefficient_arithmetic=:qqb
                 proposed_coefficient_home=proposed_coefficient_home)
             coefficient_home = parameters.home
             coefficient_replay = parameters.replay
-            CyclicNearGroupCuntzCategory.visit_cyclic_near_group_b_residuals(
-                    order, parameters.delta, parameters.pairing, parameters.a,
-                    parameters.b, parameters.c, parameters.sqrt_order,
-                    parameters.conjugate_pairing, parameters.conjugate_b;
-                    progress=progress, group_orders=group_orders) do equation
-                iszero(equation.residual) || _reject("exact invariant equations failed")
-            end
+            NearGroupSource.check_source_equations(invariants, parameters; progress=progress)
         end
     catch error
-        if error isa ErrorException && startswith(
-                error.msg, "cyclic near-group Cuntz construction:")
+        if error isa NearGroupSource.SourceRejected || (error isa ErrorException && startswith(
+                error.msg, "cyclic near-group Cuntz construction:"))
             _reject("exact invariant equations failed")
         end
         rethrow(error)
@@ -424,32 +419,6 @@ function load_exact_invariant_artifact(
         proposed_coefficient_home=proposed_coefficient_home)
 end
 
-function _checked_field_coordinates(home::CoefficientFields.CoefficientHome, sources, progress;
-        phase="CUNTZ_BASE_COEFFICIENT_REPLAY")
-    Cuntz = CyclicNearGroupCuntzCategory
-    home.field === nothing && error("cyclic dimension requires a nonrational field")
-    base = home.field
-    image_equals = home.image_equals
-    polynomial_ring, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
-    coordinates = Dict{Cuntz.Exact,Any}()
-    Cuntz._run_counted_progress_stage(progress, phase, length(sources)) do advance
-        for (ordinal, value) in enumerate(sources)
-            coordinates[value] = if haskey(home.val2field, value)
-                home.val2field[value]
-            else
-                polynomial = Nemo.minpoly(polynomial_ring, value)
-                Nemo.degree(polynomial) == 1 || error("source coordinate is absent")
-                base(-Nemo.coeff(polynomial, 0) / Nemo.coeff(polynomial, 1))
-            end
-            parent(coordinates[value]) === base || error("source coordinate is in another field")
-            image_equals(coordinates[value],value) ||
-                error("base coefficient coordinate failed exact replay")
-            advance(("BASE_COEFFICIENT", ordinal))
-        end
-    end
-    (coordinates=coordinates, image_equals=image_equals)
-end
-
 function _source_field_parameters(invariants, progress; proposed_coefficient_home=nothing)
     Cuntz = CyclicNearGroupCuntzCategory
     n = invariants.order
@@ -459,11 +428,6 @@ function _source_field_parameters(invariants, progress; proposed_coefficient_hom
         group_orders=group_orders)
     length(invariants.b) == n && all(v -> v isa Cuntz.Exact, invariants.b) ||
         _reject("b must contain one exact value per group element")
-    sqrt_order = sqrt(Cuntz.Q(n))
-    conjugate_pairing, conjugate_b = conj.(invariants.pairing), conj.(invariants.b)
-    sources = unique(vcat(vec(invariants.pairing), invariants.a, invariants.b,
-        vec(conjugate_pairing), conjugate_b,
-        Cuntz.Exact[invariants.delta, sqrt_order, invariants.c]))
     started = time_ns()
     native_progress = (phase, kind, id, ordinal, count, state; message="") ->
         Cuntz._emit_progress(progress, phase, state,
@@ -485,20 +449,12 @@ function _source_field_parameters(invariants, progress; proposed_coefficient_hom
         supplied = group_orders !== nothing ? nothing : n==15 ?
             CyclicNearGroupInvariantTarget.z15_source_field_coordinates(invariants;progress=progress) :
             CyclicNearGroupInvariantTarget.z14_source_field_coordinates(invariants;progress=progress)
-        supplied === nothing ?
-            CoefficientFields.relative_coefficient_home(sources; progress=native_progress) :
+        supplied === nothing ? nothing :
             CoefficientFields.relative_coefficient_home(supplied.field, supplied.base_root,
                 supplied.polynomial, supplied.root, supplied.coordinates;
                 progress=native_progress, descriptor=false, keep_relative=n==15)
     end
-    replay = _checked_field_coordinates(home, sources, progress;
-        phase="CYCLIC_SOURCE_FIELD_REPLAY")
-    coordinates = replay.coordinates
-    mapped(values) = map(value -> coordinates[value], values)
-    (home=home, replay=replay, delta=coordinates[invariants.delta], sqrt_order=coordinates[sqrt_order],
-        pairing=mapped(invariants.pairing), a=mapped(invariants.a),
-        b=mapped(invariants.b), c=coordinates[invariants.c],
-        conjugate_pairing=mapped(conjugate_pairing), conjugate_b=mapped(conjugate_b))
+    NearGroupSource.field_parameters(invariants, progress; proposed_coefficient_home=home)
 end
 
 """Read a strict source document or path and compile it after checking its equations.
@@ -529,7 +485,7 @@ function construct_category_from_exact_invariant_artifact(
                 proposed_coefficient_home=proposed_coefficient_home)
     end
     compiled = CyclicNearGroupCuntzCategory.
-        _construct_validated_cyclic_near_group_category(
+        normal_gauge_category(
             validated.invariants;
             ring=ring, category=category, progress=progress)
     (

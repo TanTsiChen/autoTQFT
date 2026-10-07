@@ -22,7 +22,8 @@ export SpecificationInputError, VerifierCapabilityError,
 const SPEC_FIELDS = Set([
     "schema", "ring", "cat", "labels", "unit", "N", "F", "R",
     "unrecognised", "multiplicity_free"])
-const SPEC_V3_FIELDS = union(SPEC_FIELDS, Set(["indexing"]))
+const SPEC_V3_FIELDS = union(setdiff(SPEC_FIELDS,
+    Set(["ring", "cat", "unrecognised", "multiplicity_free"])), Set(["indexing"]))
 
 is_json_integer(x) = x isa Integer && !(x isa Bool)
 
@@ -270,12 +271,16 @@ function _load_common(path, expected_schema;
     j = document === nothing ?
         load_spec_document(path) :
         document
-    _exact_fields(
-        j, expected_fields, "$expected_schema document")
+    fields = expected_schema == "spec@v3" && j isa AbstractDict ?
+        union(expected_fields, intersect(Set(keys(j)),
+            Set(["ring", "cat", "unrecognised", "multiplicity_free"]))) : expected_fields
+    _exact_fields(j, fields, "$expected_schema document")
     j["schema"] == expected_schema ||
         throw(SpecificationInputError("expected a $expected_schema document"))
-    j["ring"] isa String || throw(SpecificationInputError("ring must be a string"))
-    j["cat"] isa String || throw(SpecificationInputError("cat must be a string"))
+    for name in ("ring", "cat")
+        !haskey(j, name) || j[name] isa String ||
+            throw(SpecificationInputError("$name must be a string when supplied"))
+    end
 
     raw_labels = j["labels"]
     raw_labels isa AbstractVector && !isempty(raw_labels) ||
@@ -312,12 +317,12 @@ function _load_common(path, expected_schema;
 
     j["F"] isa AbstractDict || throw(SpecificationInputError("F must be an object"))
     j["R"] isa AbstractDict || throw(SpecificationInputError("R must be an object"))
-    raw_unrecognised = j["unrecognised"]
+    raw_unrecognised = get(j, "unrecognised", String[])
     raw_unrecognised isa AbstractVector && all(x -> x isa String, raw_unrecognised) ||
         throw(SpecificationInputError("unrecognised must be an array of strings"))
-    j["multiplicity_free"] isa Bool ||
+    multiplicity_free = get(j, "multiplicity_free", all(n <= 1 for n in values(Nd)))
+    multiplicity_free isa Bool ||
         throw(SpecificationInputError("multiplicity_free must be a boolean"))
-    multiplicity_free = j["multiplicity_free"]
     multiplicity_free && any(n > 1 for n in values(Nd)) &&
         throw(SpecificationInputError(
             "multiplicity_free=true contradicts a fusion coefficient greater than one"))
@@ -530,14 +535,16 @@ JSON for the exact checkers.  The SOLVER proposes; `Verify.verify_fusion_categor
 for identical content (N rows sorted, object keys sorted)."""
 function emit_spec(labels, unit, Nd, ftab, path;
                    rtab = Dict{NTuple{3,String},Nemo.QQBarFieldElem}(),
-                   ring = "solved", cat = "solved")
+                   ring = nothing, cat = nothing)
     N = [Any[a, b, c, n] for ((a, b, c), n) in sort(collect(Nd))]
     F = Dict(join(k, "|") => serialize_qqbar(v) for (k, v) in ftab)
     Rr = Dict(join(k, "|") => serialize_qqbar(v) for (k, v) in rtab)
     o = Dict("schema" => "spec@v3", "indexing" => "scalar@v1",
-             "ring" => ring, "cat" => cat, "labels" => labels,
+             "labels" => labels,
              "unit" => unit, "N" => N, "F" => F, "R" => Rr,
              "unrecognised" => String[], "multiplicity_free" => true)
+    ring === nothing || (o["ring"] = ring)
+    cat === nothing || (o["cat"] = cat)
     open(path, "w") do fh; write(fh, canonical_json(o)); end
     path
 end
@@ -556,8 +563,8 @@ share one encoding only within this invocation; every coordinate is emitted.
 function matrix_spec(
         labels, unit, Nd, fblocks;
         rblocks = Dict(),
-        ring = "matrix-solved",
-        cat = "matrix-solved",
+        ring = nothing,
+        cat = nothing,
         coordinate_advance = nothing)
     fusion_rows = [
         Any[a, b, c, multiplicity]
@@ -589,8 +596,6 @@ function matrix_spec(
     document = Dict{String,Any}(
         "schema" => "spec@v3",
         "indexing" => "multiplicity@v2",
-        "ring" => ring,
-        "cat" => cat,
         "labels" => labels,
         "unit" => unit,
         "N" => fusion_rows,
@@ -600,6 +605,8 @@ function matrix_spec(
         "multiplicity_free" =>
             all(multiplicity <= 1
                 for multiplicity in values(Nd)))
+    ring === nothing || (document["ring"] = ring)
+    cat === nothing || (document["cat"] = cat)
     document
 end
 

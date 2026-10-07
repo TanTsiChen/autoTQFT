@@ -20,8 +20,7 @@ from autotqft.realization.lattice_task import binding, json_text, prepare_lattic
 from autotqft.verification.tqft import PROFILE
 from autotqft.realization.tqft_interpretation import InterpretationUnavailable
 from autotqft.search import programs
-from autotqft.search.programs.validate import read_validation_input
-from autotqft.verification import closed_object as CLOSED, receipt as RECEIPT
+from autotqft.search.programs.validate import read_validation_input, read_validation_proof
 
 
 POSITIVE = "verifier_positive_identity_terminal"
@@ -46,18 +45,10 @@ def _read(root, relative):
 def _complete_product(root, row, candidates):
     """Join a run occurrence to its independent proof and optional identity."""
     relative = "verification/%04d" % row["ordinal"]
-    _read(root, relative + "/RECEIPT.json")
-    execution = CLOSED.reopen_closed_execution(root / relative)
-    receipt = execution.receipt
-    if (row.get("retained_root") != relative or row.get("complete_verification_root") != relative or
-            row.get("retained_root_reference") != receipt["receipt_id"] or
-            row.get("verification_receipt_id") != receipt["receipt_id"] or
-            receipt["body"]["outcome"] != "PROVED"):
-        raise ValueError("The recorded validation receipt differs from the retained complete proof.")
-    original = CLOSED.read_presentation_inputs(execution)
+    inspected = read_validation_proof(root, row)
     for candidate in candidates:
-        read_validation_input(candidate, row, root, execution)
-    reference, identity = RECEIPT.document_reference(receipt), None
+        read_validation_input(candidate, row, root, inspected)
+    reference, identity = inspected["result_reference"], None
     evidence = row.get("identity_evidence")
     if evidence is not None:
         relative_identity = "identities/%04d.json" % row["ordinal"]
@@ -67,7 +58,7 @@ def _complete_product(root, row, candidates):
         kernel = json.loads(raw)
         if evidence.get("kernel") != REFERENCE.build("identity-%d" % row["ordinal"], IDENTITY.KERNEL_SCHEMA, raw):
             raise ValueError("Identity evidence changed its recorded kernel.")
-        IDENTITY.validate_complete_scalar_braided_identity_kernel(canonical_bytes(original["spec"]), kernel)
+        IDENTITY.validate_complete_scalar_braided_identity_kernel(inspected["complete_spec_raw"], kernel)
         identity = {k: kernel["semantic_subject"][k] for k in ("id", "domain")}
     return relative, reference, identity
 
@@ -188,7 +179,7 @@ def select_category(*, category_run=None, validation=None, category_root=None):
             raise ValueError("Select a retained category or a worker validation, not both.")
         root = Path(category_root).resolve(strict=True)
         category = export_category_input(root)
-        identity = category["retained_result"]["body"].get("braided_category_identity")
+        identity = category["retained_result"].get("body", {}).get("braided_category_identity")
         return {"source_scope": "explicit_retained_category",
                 "retained_result_reference": category["retained_result_reference"],
                 "identity": {k: identity[k] for k in ("id", "domain")} if identity else None,

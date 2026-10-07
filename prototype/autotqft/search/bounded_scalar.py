@@ -25,8 +25,9 @@ import jsonschema
 
 from autotqft.completion import contract as COMPLETION, scalar as PROPOSAL_ADAPTER
 from autotqft.evidence import exact_json as CI, files as EVIDENCE_FILES, reference as REFERENCE
-from autotqft.verification import environment as VERIFY_ENVIRONMENT, receipt as RECEIPT
-from autotqft.verification import local_batch as LOCAL_CAMPAIGN
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
+from autotqft.evidence import category_record as CATEGORY
+from autotqft.backends import category_execution as EXECUTION
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.search import rings as L0_CANON
 from autotqft.evidence import category_contract as DBS
@@ -51,7 +52,7 @@ def verification_invocation_profile(
             row["attempt"]
             for run in ring_runs for row in run["braiding_attempts"]]
         for summary in fusion_summaries + braided_summaries:
-            if type(summary["receipts"]) is not list:
+            if type(summary["records"]) is not list:
                 raise BoundedCohortUnavailable(
                     "verification invocation summary is incomplete")
     except BoundedCohortUnavailable:
@@ -63,9 +64,9 @@ def verification_invocation_profile(
         "primary_verification_invocation_count": len(fusion_summaries),
         "braided_child_verification_invocation_count": len(braided_summaries),
         "primary_empty_verification_invocation_count": sum(
-            not summary["receipts"] for summary in fusion_summaries),
+            not summary["records"] for summary in fusion_summaries),
         "braided_child_empty_verification_invocation_count": sum(
-            not summary["receipts"] for summary in braided_summaries),
+            not summary["records"] for summary in braided_summaries),
     }
 
 
@@ -124,13 +125,14 @@ def _canonical_bytes(value: Any) -> bytes:
     return CI.canonical_bytes(value)
 
 
-def _expected_archive_binding(summary, receipt):
+def _expected_archive_binding(summary, row):
+    proof = CATEGORY.CategoryRecord.load(row["record"].encode("utf-8"))
     return {
         "attempt_id": summary["attempt_record_reference"]["artifact_id"],
         "attempt_record": _copy_exact(summary["attempt_record_reference"]),
         "proposal_bundle": _copy_exact(summary["proposal_bundle"]),
-        "presentation": _copy_exact(receipt["body"]["subject"]),
-        "receipt": RECEIPT.document_reference(receipt, primary_only=False),
+        "presentation": _copy_exact(row["proposal_artifact"]),
+        "category_record": CATEGORY.reference(proof),
     }
 
 
@@ -203,7 +205,7 @@ class BoundedCohort:
         except jsonschema.ValidationError as exc:
             raise BoundedCohortRejected(
                 "released L0 record does not form a scalar N input") from exc
-        if len(labels) != categorical_rank or not document["multiplicity_free"]:
+        if len(labels) != categorical_rank or not document.get("multiplicity_free", True):
             raise BoundedCohortRejected(
                 "released L0 pilot record changed its declared scope")
         return document
@@ -516,12 +518,12 @@ class BoundedCohort:
             _fusion_raws, fusion_summary = ATTEMPT.summarize_verified_attempt(
                 fusion, fusion_verifications, "fusion")
             if recorded_run is not None and fusion_summary != recorded_run["fusion_attempt"]:
-                raise BoundedCohortRejected("fresh C4 receipt differs from COMPLETE ring gate")
+                raise BoundedCohortRejected("fresh NF record differs from COMPLETE ring gate")
             braiding_attempts = []
             live_survivors = []
             for parent_ordinal, parent in enumerate(fusion_verifications, 1):
-                parent_receipt = fusion_summary["receipts"][parent_ordinal - 1]
-                outcome = parent.receipt["body"]["outcome"]
+                parent_record = parent.category_record
+                outcome = parent_record.outcome
                 if outcome != "PROVED":
                     continue
                 if recorded_run is None:
@@ -552,17 +554,17 @@ class BoundedCohort:
                     "attempt": child_summary,
                 }
                 if recorded_run is not None and row != stored:
-                    raise BoundedCohortRejected("fresh C5 receipt or parent differs from COMPLETE ring gate")
+                    raise BoundedCohortRejected("fresh NFR record or parent differs from COMPLETE ring gate")
                 braiding_attempts.append(row)
                 braiding_ordinal = len(braiding_attempts)
-                for child_ordinal, (child, child_receipt) in enumerate(zip(
-                        braided_verifications, child_summary["receipts"]), 1):
-                    child_outcome = child_receipt["body"]["outcome"]
+                for child_ordinal, child in enumerate(braided_verifications, 1):
+                    child_record = child.category_record
+                    child_outcome = child_record.outcome
                     if child_outcome != "PROVED":
                         continue
                     locator = self._survivor_locator(
                         ring, parent_ordinal, braiding_ordinal, child_ordinal,
-                        parent_receipt, child_receipt, survivor_start + len(live_survivors))
+                        parent_record, child_record, survivor_start + len(live_survivors))
                     live_survivors.append((locator, parent, child))
             run = {
                 "cohort_ordinal": ring["cohort_ordinal"],
@@ -581,7 +583,7 @@ class BoundedCohort:
 
     def _survivor_locator(self,
             ring, parent_ordinal, braiding_ordinal, child_ordinal,
-            parent_receipt, child_receipt, survivor_ordinal):
+            parent_record, child_record, survivor_ordinal):
         return {
             "survivor_ordinal": survivor_ordinal,
             "cohort_ordinal": ring["cohort_ordinal"],
@@ -589,8 +591,8 @@ class BoundedCohort:
             "parent_verification_ordinal": parent_ordinal,
             "braiding_attempt_ordinal": braiding_ordinal,
             "child_verification_ordinal": child_ordinal,
-            "parent_receipt_id": parent_receipt["receipt_id"],
-            "child_receipt_id": child_receipt["receipt_id"],
+            "parent_record_id": CATEGORY.reference(parent_record)["artifact_id"],
+            "child_record_id": CATEGORY.reference(child_record)["artifact_id"],
         }
 
     def validate_ring_run(self, ring, run, *, base_directory, session_binding):
@@ -620,7 +622,7 @@ class BoundedCohort:
             if parent_binding is not None and record["body"]["parent"]["binding"] != parent_binding:
                 raise ValueError("R return substituted another original F attempt")
             # The archive owner checked the entire summary in this read.
-            return summary["receipts"]
+            return list(zip(summary["records"], state["category_records"]))
 
         try:
             if (run["cohort_ordinal"] != ring["cohort_ordinal"] or
@@ -630,7 +632,7 @@ class BoundedCohort:
             fusion_rows = checked_rows(run["fusion_attempt"], "fusion", ordinal,
                                        [ring["input_reference"]])
             proved = [index for index, row in enumerate(fusion_rows, 1)
-                      if row["body"]["outcome"] == "PROVED"]
+                      if row[1].outcome == "PROVED"]
             if [row["parent_verification_ordinal"] for row in run["braiding_attempts"]] != proved:
                 raise ValueError("ring run did not open every proved F parent")
             children = []
@@ -645,19 +647,17 @@ class BoundedCohort:
                         not 1 <= parent_ordinal <= len(fusion_rows)):
                     raise ValueError("R return or F parent ordinal is invalid")
                 parent = fusion_rows[parent_ordinal - 1]
-                parent_receipt = parent
+                parent_row, parent_record = parent
                 child_rows = checked_rows(row["attempt"], "braiding", ordinal, [
-                    parent_receipt["body"]["subject"], REFERENCE.build(
-                        parent_receipt["receipt_id"], RECEIPT.SCHEMA,
-                        _canonical_bytes(parent_receipt))], parent_binding={
+                    parent_row["proposal_artifact"]], parent_binding={
                             "parent_attempt_id": run["fusion_attempt"]["attempt_record_reference"]["artifact_id"],
                             "parent_attempt_record": run["fusion_attempt"]["attempt_record_reference"],
                             "parent_proposal_bundle": run["fusion_attempt"]["proposal_bundle"],
-                            "parent_presentation": parent_receipt["body"]["subject"],
-                            "positive_parent_receipt": RECEIPT.document_reference(parent_receipt)})
-                if (parent_receipt["body"]["outcome"] != "PROVED" or
-                        any(child["body"]["parent_receipt_ids"] !=
-                            [parent_receipt["receipt_id"]] for child in child_rows)):
+                            "parent_presentation": parent_row["proposal_artifact"],
+                            "positive_parent_record": CATEGORY.reference(parent_record)})
+                if (parent_record.outcome != "PROVED" or
+                        any(child.fusion_parent is None or
+                            child.fusion_parent.raw != parent_record.raw for _row, child in child_rows)):
                     raise ValueError("dependent R changed its exact proved F parent")
                 children.append((parent, child_rows))
             return fusion_rows, children, presentations
@@ -667,19 +667,21 @@ class BoundedCohort:
     def _identity_archive_join(self, identity, locator, ring_runs):
         run = ring_runs[locator["cohort_ordinal"] - 1]
         fusion_summary = run["fusion_attempt"]
-        parent_row = fusion_summary["receipts"][
+        parent_row = fusion_summary["records"][
             locator["parent_verification_ordinal"] - 1]
         braided_summary = run["braiding_attempts"][
             locator["braiding_attempt_ordinal"] - 1]["attempt"]
-        child_row = braided_summary["receipts"][
+        child_row = braided_summary["records"][
             locator["child_verification_ordinal"] - 1]
+        parent_binding = _expected_archive_binding(fusion_summary, parent_row)
+        child_binding = _expected_archive_binding(braided_summary, child_row)
         if (type(identity) is not dict or set(identity) != {
                 "fusion_archive_binding", "braided_archive_binding", "kernel"} or
                 run["ring_id"] != locator["ring_id"] or
-                parent_row["receipt_id"] != locator["parent_receipt_id"] or
-                child_row["receipt_id"] != locator["child_receipt_id"] or
-                identity["fusion_archive_binding"] != _expected_archive_binding(fusion_summary, parent_row) or
-                identity["braided_archive_binding"] != _expected_archive_binding(braided_summary, child_row)):
+                parent_binding["category_record"]["artifact_id"] != locator["parent_record_id"] or
+                child_binding["category_record"]["artifact_id"] != locator["child_record_id"] or
+                identity["fusion_archive_binding"] != parent_binding or
+                identity["braided_archive_binding"] != child_binding):
             raise BoundedCohortRejected("identity crossed its frozen archive occurrence")
 
     def _identity_phase(self, frozen_validity, live_survivors, *, environment):
@@ -722,9 +724,7 @@ class BoundedCohort:
                 continue
             try:
                 session.close()
-            except (LOCAL_CAMPAIGN.LocalVerificationCampaignUnavailable,
-                    PROPOSAL_ADAPTER.CausalProposalCampaignUnavailable,
-                    OSError) as exc:
+            except (RuntimeError, OSError) as exc:
                 if first_error is None:
                     first_error = exc
         return first_error
@@ -782,14 +782,15 @@ class BoundedCohort:
         rows = []
         for ordinal, (braiding, (parent, child_rows)) in enumerate(
                 zip(complete["run"]["braiding_attempts"], children), 1):
-            for child_ordinal, child in enumerate(child_rows, 1):
-                if child["body"]["outcome"] != "PROVED":
+            parent_row, parent_record = parent
+            for child_ordinal, (child_row, child_record) in enumerate(child_rows, 1):
+                if child_record.outcome != "PROVED":
                     continue
                 locator = self._survivor_locator(ring,
                     braiding["parent_verification_ordinal"], ordinal, child_ordinal,
-                    parent, child, start + len(rows))
-                rows.append((locator, raws[parent["body"]["subject"]["artifact_id"]],
-                             raws[child["body"]["subject"]["artifact_id"]]))
+                    parent_record, child_record, start + len(rows))
+                rows.append((locator, raws[parent_row["proposal_artifact"]["artifact_id"]],
+                             raws[child_row["proposal_artifact"]["artifact_id"]]))
         return rows
 
     def _result_document(self, plan, completes, locators, identities, implementation):
@@ -867,7 +868,7 @@ class BoundedCohort:
         proposer = verifier = None
         completes, live = [], []
         try:
-            verifier = LOCAL_CAMPAIGN.LocalVerificationCampaignSession(environment=clean)
+            verifier = EXECUTION.CategoryVerificationSession(environment=clean)
             for ring in plan["cohort"]["rings"]:
                 ring_id = ring["ring_id"]
                 path = output / "rings" / ring_id
@@ -898,7 +899,7 @@ class BoundedCohort:
                 completes.append(complete)
                 live.extend(survivors)
                 print(f"bounded rank={self.rank} ring={ring_id} state=COMPLETE "
-                      f"F={len(run['fusion_attempt']['receipts'])} "
+                      f"F={len(run['fusion_attempt']['records'])} "
                       f"R_batches={len(run['braiding_attempts'])} "
                       f"positive_NFR={len(survivors)}", file=sys.stderr, flush=True)
         finally:
@@ -1097,8 +1098,6 @@ def _copy_inventory(source: Path, destination: Path, inventory) -> None:
 def _resume_bindings(repo, environment):
     """Conservative producer-reuse boundary, never a completed-result read gate."""
     _sources, _rows, proposer_digest = PROPOSAL_ADAPTER.snapshot_proposer_sources()
-    (_implementation, _raw, implementation, _components,
-     _verifier_sources) = LOCAL_CAMPAIGN.snapshot_implementation()
     observed = RUNTIME.observe(environment, observation_context="first_positive_solver_process",
                                operational_timeout_seconds=None, repo=repo,
                                bind_dependencies=True)
@@ -1116,7 +1115,8 @@ def _resume_bindings(repo, environment):
         controls.append([relative, len(raw), _sha256(raw)])
     # This one attempt-local comparison needs actual sources and dependencies,
     # not component graphs or three hashes of the same runtime observation.
-    return {"proposer_snapshot": proposer_digest, "verifier_snapshot": implementation["sha256"],
+    return {"proposer_snapshot": proposer_digest, "verifier_sources": [[name, len(raw), _sha256(raw)]
+                for name, raw in EXECUTION.batch_sources().items()],
             "runtime": observed["body"], "control_sources": controls}
 
 

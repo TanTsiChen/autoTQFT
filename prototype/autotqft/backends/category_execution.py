@@ -1,0 +1,435 @@
+"""Category execution, with a separate retained-proof entry.
+
+Direct mathematics does not require Python-source packaging. A retained proof
+executes its selected implementation from frozen source, rather than attaching
+today's disk files to functions imported earlier into a long-lived process.
+This adapter is not a research controller or a resume service.
+"""
+
+from contextlib import ExitStack
+import json
+import os
+from pathlib import Path
+import selectors
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+from autotqft.backends import julia_process as PROCESS
+from autotqft.evidence import exact_json as JSON
+
+_REPO = Path(__file__).resolve().parents[3]
+_PYTHON_SOURCES = (
+    "prototype/autotqft/__init__.py",
+    "prototype/autotqft/backends/__init__.py",
+    "prototype/autotqft/evidence/__init__.py",
+    "prototype/autotqft/verification/__init__.py",
+    "prototype/autotqft/verification/category.py",
+    "prototype/autotqft/verification/scalar.py",
+    "prototype/autotqft/verification/based_ring.py",
+    "prototype/autotqft/backends/exact_algebraic.py",
+    "prototype/autotqft/backends/scalar_alphabets.py",
+    "prototype/autotqft/backends/category_execution.py",
+    "prototype/autotqft/backends/julia_process.py",
+    "prototype/autotqft/evidence/category_contract.py",
+    "prototype/autotqft/evidence/exact_json.py",
+    "prototype/autotqft/evidence/category_record.py",
+    "prototype/autotqft/evidence/files.py",
+    "prototype/autotqft/evidence/reference.py",
+    "prototype/schemas/spec_v3.schema.json",
+)
+_NATIVE_SOURCES = (
+    "prototype/jl/category_verify.jl",
+    "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/SpecIO.jl",
+    "prototype/jl/src/Exact.jl",
+    "prototype/jl/src/ClosedScalar.jl",
+    "prototype/jl/src/CoefficientFields.jl",
+)
+_NEAR_GROUP_SOURCES = (
+    "prototype/jl/src/CyclicNearGroupCuntzCategory.jl",
+    "prototype/jl/src/NearGroupSource.jl",
+)
+
+
+def _sources(root, names):
+    return {name: (root / name).read_bytes() for name in names}
+
+
+def batch_sources():
+    """Actual scalar-batch sources for conservative unfinished-attempt reuse."""
+    return _sources(_REPO, _PYTHON_SOURCES + _NATIVE_SOURCES)
+
+
+def native_check(raw, *, braided, dependent, environment, source_root=None,
+                 new_session=True, deadline=None, progress=None,
+                 splitting_basis=None, coefficient_coordinates=None, near_group_source=None):
+    """Return kernel results or a transport nonresult, with selected source.
+
+    The kernel owns mathematical stages. This adapter never infers a completed
+    proof from progress or an abnormal process exit. Source capture precedes
+    execution and survives launch, deadline, exit and decoding failures.
+    """
+    sources = {}
+    try:
+        runtime = PROCESS.JuliaProcessRuntime.from_environment(environment)
+        selected = _NATIVE_SOURCES + (_NEAR_GROUP_SOURCES if near_group_source is not None else ())
+        sources = _sources(_REPO if source_root is None else Path(source_root), selected)
+        witnesses = {name: value for name, value in (
+            ("splitting_basis", splitting_basis), ("coefficient_coordinates", coefficient_coordinates),
+            ("near_group_source", near_group_source))
+            if value is not None}
+        with PROCESS.staged_julia_inputs({**sources, "input.json": raw,
+                                         **{name + ".json": value for name, value in witnesses.items()}},
+                                        prefix="autotqft-category-native-") as root:
+            command = runtime.command(Path(root) / "prototype/jl/category_verify.jl",
+                "R" if dependent else "NFR" if braided else "NF", Path(root) / "input.json",
+                *[str(Path(root) / (name + ".json")) if name in witnesses else ""
+                  for name in ("splitting_basis", "coefficient_coordinates", "near_group_source")])
+            process = PROCESS.capture_process(command, repo=root, environment=environment,
+                deadline=deadline, observe_stderr_line=progress, new_session=new_session)
+        if process.returncode:
+            raise RuntimeError("exact category process failed: " + process.stderr.decode("utf-8", errors="replace"))
+        result = JSON.loads_source_json(process.stdout, "category kernel result")
+        if (not isinstance(result, dict) or not isinstance(result.get("runtime"), dict)
+                or result["runtime"].get("backend") != "julia"):
+            raise RuntimeError("exact kernel omitted its actual runtime observation")
+    except Exception as error:
+        result = dict(runtime={}, fusion=None, braiding=None)
+        result["braiding" if dependent else "fusion"] = dict(outcome="UNRESOLVED", detail=str(error))
+    return result, sources
+
+
+def verify_record(raw, *, braided, fusion_parent=None, environment=None,
+                  deadline=None, progress=None, splitting_basis=None, coefficient_coordinates=None,
+                  near_group_source=None):
+    """Execute once on retained source and return a complete scientific record.
+
+    Source/transport failures raise operational exceptions, not input rejection.
+    The deadline covers the entire child process, including input algebra. The
+    parent is read once by that process; retaining the result never reruns math.
+    """
+    from autotqft.evidence.category_record import CategoryRecord
+    if not isinstance(raw, bytes) or type(braided) is not bool:
+        raise TypeError("verification requires original bytes and an explicit scope")
+    if fusion_parent is not None and (not isinstance(fusion_parent, CategoryRecord)
+            or not braided or fusion_parent.scope != "NF" or fusion_parent.outcome != "PROVED"):
+        raise ValueError("dependent verification needs a complete positive NF record")
+    witnesses = {name: value for name, value in (
+        ("splitting_basis", splitting_basis), ("coefficient_coordinates", coefficient_coordinates),
+        ("near_group_source", near_group_source))
+        if value is not None}
+    if any(not isinstance(value, bytes) for value in witnesses.values()):
+        raise TypeError("mathematical witnesses require original bytes")
+    sources = _sources(_REPO, _PYTHON_SOURCES)
+    files = {**sources, "input.json": raw,
+             **{name + ".json": value for name, value in witnesses.items()}}
+    if fusion_parent is not None:
+        files["parent.json"] = fusion_parent.raw
+    with PROCESS.staged_julia_inputs(files, prefix="autotqft-category-proof-") as root:
+        env = dict(os.environ if environment is None else environment)
+        env.update(PYTHONPATH=str(Path(root) / "prototype"), PYTHONDONTWRITEBYTECODE="1", TMPDIR=root)
+        command = [sys.executable, "-B", "-m", "autotqft.backends.category_execution",
+                   "NFR" if braided else "NF", str(_REPO),
+                   "" if deadline is None else str(deadline)]
+        process = PROCESS.capture_process(command, repo=root, environment=env,
+            deadline=deadline, observe_stderr_line=progress)
+    if process.returncode:
+        raise RuntimeError("category proof execution failed: " + process.stderr.decode("utf-8", errors="replace"))
+    record = CategoryRecord.load(process.stdout)
+    if (record.input_bytes != raw or record.scope != ("NFR" if braided else "NF")
+            or record.witnesses != witnesses or
+            (record.fusion_parent.raw if record.fusion_parent is not None else None) != (
+                None if fusion_parent is None else fusion_parent.raw)):
+        raise RuntimeError("category proof process returned a different mathematical request")
+    return record
+
+
+class _LineWorker:
+    """Serial process transport only; no verdicts, recovery or proof cache."""
+
+    def __init__(self, command, *, root, environment, new_session):
+        self.new_session = new_session and os.name == "posix"
+        self.process = subprocess.Popen(command, cwd=root, env=environment,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            bufsize=0, start_new_session=self.new_session)
+        self.failed = False
+        self.ordinal = 0
+
+    def request(self, document, *, deadline=None, progress=None):
+        if self.failed or self.process.poll() is not None:
+            raise RuntimeError("category worker is no longer available")
+        try:
+            PROCESS.remaining_seconds(deadline)
+            self.ordinal += 1
+            pending_request = memoryview(json.dumps(dict(document, request_id=self.ordinal), allow_nan=False).encode() + b"\n")
+            while pending_request:
+                pending_request = pending_request[self.process.stdin.write(pending_request):]
+            self.process.stdin.flush()
+            output, diagnostic, pending = b"", bytearray(), b""
+            response = None
+            output_ended = False
+            with selectors.DefaultSelector() as selected:
+                for stream in (self.process.stdout, self.process.stderr):
+                    selected.register(stream, selectors.EVENT_READ)
+                while selected.get_map():
+                    ready = selected.select(0 if response is not None else PROCESS.remaining_seconds(deadline))
+                    if response is not None and not ready:
+                        return response
+                    for key, _ in ready:
+                        stream = key.fileobj
+                        raw = os.read(stream.fileno(), 65536)
+                        if not raw:
+                            selected.unregister(stream)
+                            if stream is self.process.stdout:
+                                output_ended = True
+                            continue
+                        if stream is self.process.stdout:
+                            output += raw
+                            if b"\n" in output:
+                                if not output.endswith(b"\n") or output.count(b"\n") != 1:
+                                    raise RuntimeError("category worker returned an invalid response boundary")
+                                response = JSON.loads_source_json(output, "category worker response", allow_float=True)
+                                if not isinstance(response, dict):
+                                    raise RuntimeError("category worker response is not an object")
+                                returned_id = response.pop("request_id", None)
+                                if type(returned_id) is not int or returned_id != self.ordinal:
+                                    raise RuntimeError("category worker responded to a different request")
+                        else:
+                            diagnostic.extend(raw)
+                            lines = (pending + raw).split(b"\n")
+                            pending = lines.pop()
+                            for line in lines:
+                                if progress is not None:
+                                    try:
+                                        progress(line + b"\n")
+                                    except Exception:
+                                        pass  # Observation cannot change mathematical output.
+                    if output_ended:
+                        break  # Do not wait for a descendant retaining stderr.
+            if response is not None:
+                return response
+            raise RuntimeError("category worker ended without a complete response: " +
+                               diagnostic.decode("utf-8", errors="replace"))
+        except BaseException:
+            self.failed = True
+            self.close(abort=True)
+            raise
+
+    def close(self, *, abort=False):
+        child = self.process
+        try:
+            if child.poll() is None and not abort:
+                child.stdin.close()
+                try:
+                    child.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    abort = True
+            # A crashed owning process can leave a native child in its group.
+            # Kill that group even if the immediate process has already exited.
+            if (abort and self.new_session) or child.poll() is None:
+                if self.new_session:
+                    try:
+                        os.killpg(child.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                else:
+                    try:
+                        child.kill()
+                    except ProcessLookupError:
+                        pass
+                child.wait()
+        finally:
+            for stream in (child.stdin, child.stdout, child.stderr):
+                stream.close()
+        if not abort and child.returncode:
+            raise RuntimeError("category worker did not close normally")
+
+
+class _NativeSession:
+    """Reuse compiled exact mathematics; reset N proof state at every batch."""
+
+    def __init__(self):
+        self.stack = ExitStack()
+        self.worker = None
+        self.sources = {}
+        self.reset = True
+        self.failed = False
+
+    def __call__(self, raw, *, braided, dependent, environment, source_root=None,
+                 deadline=None, progress=None, splitting_basis=None,
+                 coefficient_coordinates=None, near_group_source=None, **_options):
+        try:
+            if any(value is not None for value in (splitting_basis, coefficient_coordinates, near_group_source)):
+                raise ValueError("this batch consumes complete inputs without auxiliary witnesses")
+            origin = _REPO if source_root is None else Path(source_root)
+            if self.worker is None:
+                self.sources = _sources(origin, _NATIVE_SOURCES)
+                self.root = Path(self.stack.enter_context(PROCESS.staged_julia_inputs(
+                    self.sources, prefix="autotqft-category-kernel-")))
+                runtime = PROCESS.JuliaProcessRuntime.from_environment(environment)
+                self.worker = _LineWorker(runtime.command(self.root / "prototype/jl/category_verify.jl", "worker"),
+                    root=self.root, environment=environment, new_session=False)
+            with PROCESS.staged_julia_inputs({"input.json": raw}, prefix="autotqft-category-input-") as path:
+                args = ["R" if dependent else "NFR" if braided else "NF", str(Path(path) / "input.json"), "", "", ""]
+                result = self.worker.request(dict(args=args, reset=self.reset), deadline=deadline, progress=progress)
+            self.reset = False
+            if not isinstance(result, dict) or result.get("runtime", {}).get("backend") != "julia":
+                raise RuntimeError("category worker omitted its actual runtime observation")
+            return result, dict(self.sources)
+        except BaseException:
+            self.failed = True
+            raise
+
+    def close(self):
+        try:
+            if self.worker is not None:
+                self.worker.close(abort=self.failed)
+        finally:
+            self.stack.close()
+
+
+class CategoryVerificationSession:
+    """Original category records with one frozen Python and lazy native process.
+
+    Each batch returns all records in input order or fails without publishing a
+    prefix. No verdict is carried across batches; all F and R checks run. The
+    native kernel may share the exact N check within a single batch only.
+    """
+
+    def __init__(self, *, environment=None):
+        self.environment = dict(os.environ if environment is None else environment)
+        self.stack = ExitStack()
+        self.worker = None
+        self.closed = False
+
+    def verify_many(self, inputs, *, braided, fusion_parent=None, deadline=None, progress=None):
+        from autotqft.evidence.category_record import CategoryRecord
+        inputs = tuple(inputs)
+        if any(not isinstance(raw, bytes) for raw in inputs) or type(braided) is not bool:
+            raise TypeError("batch verification requires original input bytes and an explicit scope")
+        if fusion_parent is not None and (not isinstance(fusion_parent, CategoryRecord)
+                or not braided or fusion_parent.scope != "NF" or fusion_parent.outcome != "PROVED"):
+            raise ValueError("dependent verification needs a complete positive NF record")
+        if self.closed:
+            raise RuntimeError("category verification session is closed")
+        if not inputs:
+            return ()
+        try:
+            if self.worker is None:
+                self.root = Path(self.stack.enter_context(PROCESS.staged_julia_inputs(
+                    _sources(_REPO, _PYTHON_SOURCES), prefix="autotqft-category-batch-")))
+                env = dict(self.environment, PYTHONPATH=str(self.root / "prototype"),
+                           PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(self.root))
+                self.worker = _LineWorker([sys.executable, "-B", "-m", "autotqft.backends.category_execution",
+                    "worker", str(_REPO)], root=self.root, environment=env, new_session=True)
+            with tempfile.TemporaryDirectory(prefix="batch-", dir=self.root) as temporary:
+                path = Path(temporary)
+                for ordinal, raw in enumerate(inputs):
+                    (path / f"input-{ordinal}.json").write_bytes(raw)
+                if fusion_parent is not None:
+                    (path / "parent.json").write_bytes(fusion_parent.raw)
+                response = self.worker.request(dict(path=str(path), count=len(inputs),
+                    braided=braided, deadline=deadline), deadline=deadline, progress=progress)
+                if response != {"completed": len(inputs)}:
+                    raise RuntimeError("category worker did not return the complete batch")
+                records = tuple(CategoryRecord.load((path / f"record-{i}.json").read_bytes())
+                                for i in range(len(inputs)))
+                for raw, record in zip(inputs, records):
+                    if (record.input_bytes != raw or record.scope != ("NFR" if braided else "NF")
+                            or record.witnesses or (record.fusion_parent.raw if record.fusion_parent else None)
+                            != (fusion_parent.raw if fusion_parent else None)):
+                        raise RuntimeError("category batch changed its original input or NF proof")
+                return records
+        except BaseException:
+            self.close(abort=True)
+            raise
+
+    def close(self, *, abort=False):
+        if self.closed:
+            return
+        self.closed = True
+        try:
+            if self.worker is not None:
+                self.worker.close(abort=abort)
+        finally:
+            self.stack.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, *_args):
+        self.close(abort=kind is not None)
+
+
+def _serve():
+    from autotqft.evidence.category_record import CategoryRecord, reopen
+    from autotqft.verification.category import verify
+    sources = _sources(Path.cwd(), _PYTHON_SOURCES)
+    native = _NativeSession()
+    def progress(line):
+        sys.stderr.buffer.write(line)
+        sys.stderr.buffer.flush()
+    try:
+        for line in sys.stdin.buffer:
+            request = JSON.loads_source_json(line, "category batch request", allow_float=True)
+            path = Path(request["path"])
+            parent = reopen(path / "parent.json") if (path / "parent.json").exists() else None
+            native.reset = True
+            last, interval = 0, 60
+            for ordinal in range(request["count"]):
+                now = time.monotonic()
+                if ordinal == 0 or now - last >= interval:
+                    progress(json.dumps(dict(phase="CATEGORY_BATCH", completed=ordinal,
+                        total=request["count"], state="STARTED" if ordinal == 0 else "PROGRESS")).encode() + b"\n")
+                    if ordinal:
+                        interval = min(interval * 2, 1800)
+                    last = now
+                raw = (path / f"input-{ordinal}.json").read_bytes()
+                result = verify(raw, braided=request["braided"],
+                    fusion_input=None if parent is None else parent.input_bytes,
+                    native_source_root=sys.argv[2], native_check=native,
+                    deadline=request["deadline"], progress=progress)
+                if native.failed:
+                    raise RuntimeError("category batch lost its native worker; no successful prefix")
+                record = CategoryRecord.build(raw=raw, braided=request["braided"],
+                    checks=result.checks, runtime=result.runtime,
+                    sources={**sources, **result.native_sources}, fusion_parent=parent)
+                (path / f"record-{ordinal}.json").write_bytes(record.raw)
+            progress(json.dumps(dict(phase="CATEGORY_BATCH", completed=request["count"],
+                total=request["count"], state="RETURNED")).encode() + b"\n")
+            print(json.dumps(dict(request_id=request["request_id"], completed=request["count"])), flush=True)
+    finally:
+        native.close()
+
+
+def _main():
+    if sys.argv[1] == "worker":
+        return _serve()
+    from autotqft.evidence.category_record import CategoryRecord, reopen
+    from autotqft.verification.category import verify
+    root = Path.cwd()
+    raw = (root / "input.json").read_bytes()
+    parent = reopen(root / "parent.json") if (root / "parent.json").exists() else None
+    witnesses = {name: (root / (name + ".json")).read_bytes()
+                 for name in ("splitting_basis", "coefficient_coordinates", "near_group_source")
+                 if (root / (name + ".json")).exists()}
+    def progress(line):
+        sys.stderr.buffer.write(line)
+        sys.stderr.buffer.flush()
+    result = verify(raw, braided=sys.argv[1] == "NFR",
+        fusion_input=None if parent is None else parent.input_bytes,
+        native_source_root=sys.argv[2], native_new_session=False,
+        deadline=None if not sys.argv[3] else float(sys.argv[3]), progress=progress, **witnesses)
+    sources = _sources(root, _PYTHON_SOURCES)
+    sources.update(result.native_sources)
+    record = CategoryRecord.build(raw=raw, braided=sys.argv[1] == "NFR",
+        checks=result.checks, runtime=result.runtime, sources=sources, fusion_parent=parent,
+        witnesses=witnesses)
+    sys.stdout.buffer.write(record.raw)
+
+
+if __name__ == "__main__":
+    _main()

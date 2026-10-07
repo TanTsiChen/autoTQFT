@@ -205,7 +205,7 @@ def propose(params, worker, program):
             else:
                 stem = "%04d" % ordinal
                 payload_file = stem + "-parameter.json"
-                (root / payload_file).write_bytes(CI.canonical_bytes(parameter))
+                (root / payload_file).write_bytes(CI.source_bytes(parameter))
                 envelope = CANDIDATE.build_parameter_candidate(os.fspath(root), payload_file, constructor.PARAMETER_SCHEMA, "symmetry_coordinate", kind, ruleset)
                 (root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
                 record.update(candidate_record_id=envelope["candidate_record_id"],

@@ -39,6 +39,7 @@ prototype/anyonwiki_sl2_source_semantics_test.py,claim-scoped
 prototype/autotqft/__init__.py,live-core
 prototype/autotqft/backends/__init__.py,live-core
 prototype/autotqft/backends/algebraic_products.py,live-core
+prototype/autotqft/backends/category_execution.py,live-core
 prototype/autotqft/backends/confined.py,live-core
 prototype/autotqft/backends/exact_algebraic.py,live-core
 prototype/autotqft/backends/exact_runtime.py,live-core
@@ -69,6 +70,7 @@ prototype/autotqft/evidence/__init__.py,live-core
 prototype/autotqft/evidence/agent_run.py,claim-scoped
 prototype/autotqft/evidence/category.py,live-core
 prototype/autotqft/evidence/category_contract.py,live-core
+prototype/autotqft/evidence/category_record.py,live-core
 prototype/autotqft/evidence/construction.py,live-core
 prototype/autotqft/evidence/exact_json.py,live-core
 prototype/autotqft/evidence/exact_json_test.py,claim-scoped
@@ -243,14 +245,15 @@ prototype/autotqft/search/scalar_attempt_test.py,claim-scoped
 prototype/autotqft/search/subcategory.py,live-core
 prototype/autotqft/verification/__init__.py,live-core
 prototype/autotqft/verification/based_ring.py,live-core
+prototype/autotqft/verification/category.py,live-core
+prototype/autotqft/verification/category_test.py,claim-scoped
 prototype/autotqft/verification/closed_object.py,live-core
+prototype/autotqft/verification/closed_object_test.py,claim-scoped
 prototype/autotqft/verification/cyclic_near_group.py,live-core
 prototype/autotqft/verification/cyclic_near_group_test.py,claim-scoped
 prototype/autotqft/verification/environment.py,live-core
 prototype/autotqft/verification/independent_based_ring.py,live-core
 prototype/autotqft/verification/independent_scalar_c6.py,live-core
-prototype/autotqft/verification/local_batch.py,live-core
-prototype/autotqft/verification/local_batch_test.py,claim-scoped
 prototype/autotqft/verification/matrix_polynomials.py,claim-scoped
 prototype/autotqft/verification/matrix_polynomials_test.py,claim-scoped
 prototype/autotqft/verification/receipt.py,live-core
@@ -307,6 +310,8 @@ prototype/jl/build_sysimage.jl,claim-scoped
 prototype/jl/c4_test.jl,claim-scoped
 prototype/jl/canonical_gauge_lattice_saturation_test.jl,claim-scoped
 prototype/jl/canonical_identity_test.jl,claim-scoped
+prototype/jl/category_compare.jl,live-core
+prototype/jl/category_verify.jl,live-core
 prototype/jl/cyclic_near_group_corollary5_equivalence_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_cuntz_category_generate.jl,live-core
 prototype/jl/cyclic_near_group_cuntz_category_test.jl,claim-scoped
@@ -320,7 +325,6 @@ prototype/jl/finite_group_matrix_rep_category_test.jl,claim-scoped
 prototype/jl/gate_test.jl,claim-scoped
 prototype/jl/latest_sysimage.sh,claim-scoped
 prototype/jl/matrix_equivalence_driver.jl,claim-scoped
-prototype/jl/matrix_equivalence_parent_receipt_driver.jl,claim-scoped
 prototype/jl/matrix_equivalence_parent_receipt_test.jl,claim-scoped
 prototype/jl/matrix_equivalence_persisted_replay_test.jl,claim-scoped
 prototype/jl/matrix_equivalence_test.jl,claim-scoped
@@ -343,7 +347,6 @@ prototype/jl/scalar_quotient_test.jl,claim-scoped
 prototype/jl/scalar_refinements_test.jl,claim-scoped
 prototype/jl/scientific_cr1_independent_c7_invariant_driver.jl,live-core
 prototype/jl/scientific_exact_verifier_progress.jl,live-core
-prototype/jl/scientific_local_verification_driver.jl,live-core
 prototype/jl/scientific_scalar_braiding_count_candidate_driver.jl,claim-scoped
 prototype/jl/scientific_scalar_category_proposal_driver.jl,claim-scoped
 prototype/jl/scientific_scalar_coverage_driver.jl,claim-scoped
@@ -368,10 +371,11 @@ prototype/jl/src/CyclicNearGroupSeedExactification.jl,claim-scoped
 prototype/jl/src/Exact.jl,live-core
 prototype/jl/src/ExactIdeals.jl,live-core
 prototype/jl/src/GaugeClasses.jl,live-core
-prototype/jl/src/MatrixEquivalence.jl,claim-scoped
-prototype/jl/src/MatrixEquivalencePersistedReplay.jl,claim-scoped
+prototype/jl/src/MatrixEquivalence.jl,live-core
+prototype/jl/src/MatrixEquivalencePersistedReplay.jl,live-core
 prototype/jl/src/MatrixFusionScheme.jl,claim-scoped
-prototype/jl/src/MatrixGaugeWitnessDualBasis.jl,claim-scoped
+prototype/jl/src/MatrixGaugeWitnessDualBasis.jl,live-core
+prototype/jl/src/NearGroupSource.jl,live-core
 prototype/jl/src/Obstructions.jl,claim-scoped
 prototype/jl/src/OddMetaplecticSO5.jl,live-core
 prototype/jl/src/PauliAlgebra.jl,live-core

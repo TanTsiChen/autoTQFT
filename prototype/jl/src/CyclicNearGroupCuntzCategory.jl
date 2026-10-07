@@ -20,6 +20,7 @@ using Nemo
 export validate_cyclic_near_group_base,
        visit_cyclic_near_group_b_residuals,
        visit_normal_gauge_F,
+       normal_gauge_category,
        cyclic_near_group_b_equation_residuals,
        validate_cyclic_near_group_invariants,
        construct_cyclic_near_group_category,
@@ -525,14 +526,15 @@ function construct_cyclic_near_group_category(
         () -> validate_cyclic_near_group_invariants(
             invariants; progress=progress), progress,
         "CUNTZ_INVARIANT_REPLAY", 1)
-    _construct_validated_cyclic_near_group_category(
+    normal_gauge_category(
         invariants; ring=ring, category=category, progress=progress)
 end
 
 """Visit every normal-gauge F coordinate as two exact multiplicative factors.
 
-Use the public constructor unless the strict artifact reader has just checked
-every source equation. The callback receives (key, indices, amplitude, phase),
+Use a checked source constructor when source validity is required. This formula
+operation assumes those premises; it neither checks them nor proves a category.
+The callback receives (key, indices, amplitude, phase),
 including zeros. Construction multiplies the factors; complete-input proof
 may instead check their exact image in its already validated source field.
 This algebraic stream grants no category verdict and saves no partial table.
@@ -638,7 +640,12 @@ function visit_normal_gauge_F(visit, invariants;
     (labels=labels, unit="g0", fusion=fusion, maximum_multiplicity=n)
 end
 
-function _construct_validated_cyclic_near_group_category(
+"""Assemble the normal-gauge formulas, without certifying the source or category.
+
+This is the shared formula owner for both exact source-checking arithmetic
+routes. Calling it directly supplies an untrusted proposal, never a proof.
+"""
+function normal_gauge_category(
         invariants; ring=nothing, category=nothing, progress=nothing)
     n = invariants.order
     group_name = _group_orders(invariants) === nothing ? "Z$(n)" :

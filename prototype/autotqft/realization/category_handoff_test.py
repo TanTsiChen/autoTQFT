@@ -14,10 +14,10 @@ from unittest.mock import patch
 from autotqft.completion import ConstructionUnsupported
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.evidence import construction, exact_json
-from autotqft.verification import closed_object
 from autotqft.verification import tqft as TQFT
 from autotqft.search import execution
 from autotqft.realization import category_handoff, category_input, lattice_task, tqft_interpretation, research_loop
+from autotqft.evidence import category as CATEGORY_PROOF
 
 
 class LedgerShapeTest(unittest.TestCase):
@@ -293,26 +293,28 @@ print(json.dumps(view))
     def test_optional_construction_failure_does_not_erase_an_independent_proof(self):
         product = self.output("optional-record")
         shutil.copytree(self.category_run / "verification/0001", product)
-        saved = closed_object.reopen_closed_execution(product)
-        original = construction.read(product, saved)
+        saved = CATEGORY_PROOF.read(product)
+        subject = saved["complete_presentation_reference"]
+        original = construction.read(product, subject)
         (product / construction.FILE).unlink()
         with patch.object(construction.os, "link", side_effect=OSError("publication interrupted")):
             with self.assertRaises(OSError):
-                construction.retain(product, saved, original[0]["information"], source=original[0]["source"])
+                construction.retain(product, subject, original[0]["information"], source=original[0]["source"])
         self.assertFalse((product / construction.FILE).exists())
         self.assertFalse(list(product.glob(".construction-*")))
-        self.assertEqual(category_input.export_category_input(product)["retained_result"], saved.receipt)
-        construction.retain(product, saved, original[0]["information"], source=original[0]["source"])
+        self.assertEqual(category_input.export_category_input(product)["retained_result"], saved["result"])
+        construction.retain(product, subject, original[0]["information"], source=original[0]["source"])
         before = (product / construction.FILE).read_bytes()
         with self.assertRaises(FileExistsError):
-            construction.retain(product, saved, {})
+            construction.retain(product, subject, {})
         self.assertEqual((product / construction.FILE).read_bytes(), before)
         changed = json.loads(before)
         changed["subject"]["sha256"] = "0" * 64
         (product / construction.FILE).write_bytes(exact_json.canonical_bytes(changed))
         with self.assertRaises(ValueError):
             category_input.read_category_input(product)
-        self.assertEqual(closed_object.reopen_closed_execution(product).receipt, saved.receipt)
+        from autotqft.evidence import category_record
+        self.assertEqual(category_record.reopen(product / category_record.FILE).raw, saved["record"].raw)
 
     def test_retained_target_and_prepared_task_need_no_worker_or_inference(self):
         root = self.category_run / "verification/0001"
@@ -457,7 +459,7 @@ print(json.dumps(view))
                 a, b = ledger["candidates"][1:3]
                 (copied / a["artifact"]).write_bytes((copied / b["artifact"]).read_bytes())
             elif case == "result":
-                p = copied / "verification/0001/RECEIPT.json"
+                p = copied / "verification/0001/CATEGORY.json"
                 p.write_bytes(p.read_bytes() + b"\n")
             elif case == "ordinal":
                 ledger["validations"][0]["ordinal"] = 2

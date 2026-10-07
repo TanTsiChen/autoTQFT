@@ -11,9 +11,10 @@ of the knowledge base — the level below the ADRs' principles.
 
 Reviewed: 2026-09-25. The entity tables, DDL and product/genesis requirements
 below do not describe an active writer or prerequisites for ordinary matrix
-research. The current path retains a complete exact N/F or N/F/R presentation,
-its qualified verification through the
-[complete-proof owner](../../prototype/autotqft/verification/closed_object.py).
+research. The current path checks complete exact N/F or N/F/R through the
+[qualified verifier](../../prototype/autotqft/verification/category.py) and
+retains its actual evidence through the
+[complete-proof owner](../../prototype/autotqft/evidence/category_record.py).
 Optional original construction information, research provenance and identity
 retain their separate scopes; compact v4 archives are read-only.
 An unresolved identity may remain unresolved in a valid research result;

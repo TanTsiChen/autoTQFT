@@ -49,8 +49,9 @@ finite enumeration and coverage evidence keep their distinct responsibilities.
 - Mathematical operations in `completion` return complete construction data
   without research protocols. [Research dispatch](../../prototype/autotqft/search/execution.py)
   selects the existing structured proposal adapters; there is no six-member wrapper.
-- [Complete proof retention/read](../../prototype/autotqft/verification/closed_object.py)
-  own the ordinary product; [construction information](../../prototype/autotqft/evidence/construction.py)
+- [Complete proof retention/read](../../prototype/autotqft/evidence/category.py)
+  own the ordinary product, including the full proved N/F parent of a checked
+  R child; [construction information](../../prototype/autotqft/evidence/construction.py)
   records optional useful context. The [original archive reader](../../prototype/autotqft/evidence/finite_symmetry.py)
   checks needed `finite-symmetry-verified-category@v4-candidate` data but has
   no production writer.

@@ -19,12 +19,12 @@ The following is its complete-category acceptance path, not a mandatory
 sequence for every mathematical call or research output:
 
 ```text
-method-labelled proposal
-  -> construction or necessary exact completion
+complete supplied/generated N/F or N/F/R
   -> complete coordinate accounting
   -> qualified exact verification
   -> retained evidence and actual downstream use
 
+optional research tools -> complete data, or separate findings/method source
 scoped identity/equivalence: optional, separately recorded claims
 ```
 
@@ -35,6 +35,16 @@ The mathematical TQFT producer takes data and necessary witnesses directly;
 the downstream category-view join belongs to the consumer adapter.
 Historical archive nesting is translated only at `evidence.category.read`,
 not reproduced in current mathematical products.
+
+Shared supplied-input intake gives omitted and JSON-null optional witnesses
+the same absent meaning. Non-null malformed witnesses remain errors; ordinary
+finite research parameters are not exact category coefficients. Method source,
+helpers and a finding's selected inputs/report have their own retention lifetime,
+not a dependency on retaining the entire producer ledger. Explicit withdrawals,
+current execution grants and fresh category verification remain effective.
+Category selection may use a small existing-address hint to avoid opening
+unselected large proofs; it is neither authority nor a validity cache, and
+missing/stale hints do not replace checking original evidence.
 
 Complete supplied data skip missing-data solving. Complete N/F and braided
 N/F/R retain different claims; unknown identity does not invalidate a positive
@@ -65,7 +75,10 @@ not inherited by default. This is not a transfer of scientific responsibility.
 Agents may develop authorized isolated methods, inspect useful failures and
 revise research.
 Current program/data interfaces are implemented entry points, not required
-interfaces for their replacement. Follow the
+interfaces for their replacement. The
+[construction procedure](#construction-procedure-for-the-successor) governs
+actual reuse and replacement; repeating the boundary definition or passing
+another predecessor regression suite is not its implementation. Follow the
 [case-study policy](agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research);
 do not add a common memory system, optimizer agent, method-approval layer or
 second verifier merely to call this a research framework.
@@ -237,12 +250,16 @@ implementation or release gate follows from the completed study.
 
 ## Framework-mainline reconstruction study
 
-**Boundedly rebuild the coupled framework connections; selectively inherit
-qualified mathematics.** Neither a wholesale mathematical rewrite nor further
-wrapping of the old research protocol is the default. Define inputs, outputs
-and allowed dependencies from the scientific responsibility, then inspect the
-actual functions and their dependency closure. Reuse, extract or replace them
-accordingly. An existing interface has no presumption of preservation or removal.
+**Rebuild the mathematical execution/product connections from their scientific
+requirements; selectively inherit qualified mathematics.** The current reconstructed
+interfaces are comparison material, not the default foundation. Repeated residual
+couplings in shared input formats, parent-relation checks and execution packaging
+reopen architectural acceptance of that mainline. This is a bounded replacement
+of connections, not a wholesale mathematical rewrite, another wrapper or a
+permanent parallel stack. Define inputs, results and allowed dependencies before
+selecting functions and their necessary dependency closure. Keep useful kernels,
+independent assurance and original products. Neither an old nor a newly introduced
+interface has an automatic right to survive.
 
 The [boundary audit](../reports/p1r-release-target-review-2026-09-21.md#reconstruction-boundary-reset--2026-10-03)
 reopened architectural acceptance of the former first two batches and guided
@@ -251,7 +268,55 @@ remain evidence at their stated scopes, not a reason to inherit coupled APIs or
 restart the old third batch. The correction did not change scientific
 acceptance, research permissions, completed DBs or other sessions' ownership.
 Boundary specifications and tests define the intended replacement; actual
-implementation and caller qualification establish it.
+implementation and caller qualification establish it. The
+[semantic acceptance below](#semantic-reconstruction-acceptance) supplements
+module-isolation controls: moving an old protocol inside a new module does not
+remove its preconditions. The preparation unit established documents and
+executable probes. The following bounded input/product replacement removes
+description and fusion-encoding coupling and gives complete proof files one
+evidence owner. Its [local qualification](../reports/theory-p1r-owner-handoff-2026-09-30.md#mathematical-intake-and-complete-proof-product-replacement--2026-10-05)
+does not close the whole successor or select a new research launcher.
+
+The current actual-caller replacement also connects the research Worker's
+validation, optional scalar identity, exact matrix comparison, feedback and
+public handoff to the independent product. Matrix comparison is a mathematical
+operation conditional on complete positive parents; the evidence consumer joins
+those original proofs, rather than making the kernel accept a research receipt.
+Check stages belong to the verifier and are read directly for diagnosis. Ordinary
+mathematical JSON is not canonical-identity text. The
+[encoding-boundary repair](../reports/theory-p1r-owner-handoff-2026-09-30.md#end-to-end-encoding-responsibility-repair--2026-10-06)
+applies that rule to the shared Python/Julia codecs and actual research,
+conditional TQFT and receiving consumers. Opaque labels/descriptions preserve
+code points, including distinct composed/decomposed labels. Finite numerical
+research inputs are not exact category coefficients; original proof bytes are
+not rewritten. Qualify this distinction across the whole call/readback path,
+not only at verifier intake. Original-input joins preserve proposed witness
+annotations; a mathematical operation may select its coordinates without
+rewriting that original input. Method resource checks inspect the fields used
+by the mathematical owner, not arbitrary dictionary keys inside notes.
+Category labels/descriptions share the total output-byte limit rather than
+independent character ceilings. Exercise actual method output, verification,
+receiving and reuse together, including altered-original negative controls. The
+[research-caller record](../reports/theory-p1r-owner-handoff-2026-09-30.md#research-worker-and-comparison-cutover--2026-10-05)
+states its qualification. The raw-input file adapter and known-reference
+producer now also write independent category records; the old raw CLI is
+removed without a shim. Optional scalar attempts, bounded cohorts and C8/C7
+object-proof consumers now use the independent category records, preserving
+original parents, complete returns, occurrence accounting and useful execution
+reuse. The joint quotient consumes C8's complete positive pair union directly;
+terminal accounting takes explicit original NF records, not a duplicated family
+manifest. Coverage remains a distinct mathematical proposition, never inferred
+from successful object checks or an empty solver return.
+
+Qualification of this coupled cutover is recorded in the
+[consumer report](../reports/theory-p1r-owner-handoff-2026-09-30.md#independent-records-through-scalar-consumers--2026-10-06).
+Next reconcile actual remaining execution and historical-reader responsibilities,
+retire superseded ones at a whole responsibility boundary, and qualify affected
+capabilities/consumers on the resulting source. Do not retain a permanent old
+executor, rebuild a receipt facade or add another optional algorithm merely to
+avoid this closeout. Completed historical data remain unchanged and required
+original reads remain explicit. This is implementation of the existing finite
+cutover, not another framework or a broadened scientific gate.
 
 ### Confirmed constraints
 
@@ -276,16 +341,23 @@ registry, shared memory service or method-approval platform by default.
 
 ### Research role and transferable lessons
 
-The two contributed campaigns motivate an open mathematical workbench, not an
-extra agent manager. In the first, agents wrote exact recoupling algorithms,
-tested ansatze and revised them after counterexamples. Its
+The contributed agentic research branches motivate an open mathematical
+workbench, not an extra agent manager. In the first, agents wrote exact
+recoupling algorithms, tested ansatze and revised them after counterexamples. Its
 [historical matrix gap](../reports/theory-search-campaign-review-2026-09-22.md#historical-matrix-capability-versus-usable-research)
 was partly between an existing kernel and the usable method interface, not
 simply a missing verifier; that gap was subsequently repaired. In the second,
 experiments generated conjectures and conditional certificates as well as
 reported categories. The [bounded receiving review](../reports/multiplicity-laws-receiving-2026-09-30.md)
-keeps missing original category evidence and unproved premises unresolved.
-Neither campaign is imported wholesale or converted into new release gates.
+keeps unlocated original category/run products and unproved premises unresolved.
+The committed research programs, reports and Lean sources are available for
+study; their availability is distinct from original-product receiving. Neither
+that receiving nor replay of an entire campaign is a framework-handoff gate.
+The [later wild-methods continuation](https://github.com/TanTsiChen/autoTQFT/blob/bd79d08fa64edf9168c10f144437f1978c6729f3/docs/reports/tqft-multiplicity-campaign-2026-09-27.md)
+also reports changes of construction route, partial calculations and abandoned
+ansatze. Its additional reports are evidence of research behavior, not independent
+verification of categories whose original programs/proofs are not supplied.
+None of these deliveries is imported wholesale or converted into new release gates.
 
 Thus theory agents need to choose mathematical representations, construct or
 complete data, invent methods and investigate implications. Their role is not
@@ -471,11 +543,72 @@ cost. Reuse unchanged studies; name a missing behavioral proposition before
 starting another live-agent run. This is part of P1-A/P1-R, not a separate host
 replacement project or a requirement to support a second harness.
 
+The existing headless research entry can be invoked by a person, a script or
+an external coding/research agent. That caller is not another mandatory role
+inside the theory package. This is an available host integration, not the
+prescribed successor entry. Its actual-use checks establish that path's
+behavior, not an obligation to inherit its launcher, Worker or program menu.
+Reuse adequate host services and unchanged evidence, while choosing interfaces
+from the required responsibilities rather than waiting for an old interface
+to exhibit a bug. A real-model check does not establish model superiority or
+discovery; browser controls do not make a UI a required research dependency.
+
+### Research entry and route choice
+
+This records a design boundary for later work, not a successor implementation.
+The current priority remains reconstruction and qualification of the complete
+theory scientific core: mathematical inputs and operations, exact acceptance,
+independent products and their actual research/consumer uses. Whether research
+uses separate domain-local entries, a shared project entry or a justified
+combination remains undecided. Do not implement a launcher or global controller
+to settle this question ahead of the core boundaries.
+
+An entry stays thin: supply the research question, selected inputs and tools,
+and the applicable resource/access conditions. Route choice belongs to the
+research decision. A human may select a route through an external agent or
+leave the choice to the research agent. The agent may select, revise or combine
+methods in response to mathematical structure and observed costs, within the
+requested scientific scope and permissions. Available tools and defaults must
+be explicit; a host's current menu must not define the framework's mathematical
+scope or require every new method to become a registered program.
+
+Bounded rank/ring enumeration and symmetry/structured construction remain
+complementary routes. Neither is a compulsory first step for the other, and
+deterministic enumeration need not pass through an LLM. LLM-assisted reasoning
+may serve either route, including a finite subproblem within a structured
+construction. Preserve each claim's actual denominator: exhaustive ring
+enumeration does not prove exhaustive category completion, and a sampled or
+structured search cannot silently replace requested exhaustive coverage. Both
+routes use the applicable shared mathematics and complete acceptance/product
+boundaries; supplied complete data skip missing-data solving. Development
+priority for symmetry/LLM high-rank/multiplicity research is not a runtime ban
+on choosing enumeration. This decision neither removes supported enumeration
+nor adds comprehensive DSH enumeration integration to the first release.
+
+Revisit entry placement after the core's required public operations and products
+are qualified, before a successor-entry cutover. Compare actual standalone and
+cross-domain use cases, needed host services, ownership and complete-path cost;
+do not assume either one global launcher or one launcher per domain. Theory
+owns its research semantics and scientific tools; full-chain coordinates
+affected shared integration and receiving; numerical methods retains its own
+research and compute lifecycle. Agree one editing owner for a coupled adapter
+change without requiring identical research controllers. Use the existing
+[shared coordination](../FULLCHAIN_PARALLEL_WORK.md#shared-host-adapter-changes),
+not a new runtime, routing registry or planning framework.
+
+The selected use path must preserve task scope, allowed inputs/tools, grants,
+feedback and independently readable products on the reconstructed owners.
+Qualify that actual path without treating old-entry compatibility or every old
+program-menu example as release criteria. Retain the useful existing integration
+while this later design choice is open; it does not block core reconstruction.
+
 ### Finite transition to the first release
 
 The [roadmap](../ROADMAP.md#next-execution-sequence) owns order. This sequence
-defines P1-R's agreed reconstruction, replacing interface-preserving migration
-and indefinite old-code ablation. Its finite boundary is the supported scientific
+defines P1-R's agreed reconstruction, replacing compatibility-led migration
+and indefinite old-code ablation. Reusing an interface is appropriate when its
+responsibility and dependencies fit; changing it is not an end in itself.
+Its finite boundary is the supported scientific
 capabilities and use cases, not a quota of changes or permission to leave known
 redundancy. All required scientific and architectural work is completed on this
 line. These are work units, not new release tiers or a task registry. Existing
@@ -491,67 +624,20 @@ entry points do not prescribe successor interfaces.
 | Unit | Whole responsibility and callers | Evidence that ends the unit |
 | --- | --- | --- |
 | Boundary reset | Separate scientific invariants from replaceable protocols; correct current instructions and status. Put executable independence controls in existing tests. | The actual couplings and allowed dependency directions are explicit. Baseline tests state exactly which paths they exercise; known architectural gaps remain open. No new framework implementation in this planning unit. |
-| Independent mathematical/product path | Selectively reuse or extract the complete-data checker, necessary constructors and proof write/read operations. Remove research packaging from their inputs/results and reverse dependencies; choose the API from this responsibility. | With old research protocols unavailable, direct NF/NFR scalar/matrix inputs reach qualified mathematics, retain complete proof and reopen without their producer. Invalid, incomplete, unsupported and operational cases remain distinct. Demonstrate changed coupled boundaries, not just the already independent lower verifier. |
+| Independent mathematical/product path | Build the successor's actual data/operation/product path under the construction procedure below. Borrow adequate mathematics and necessary evidence mechanisms after inspecting their execution dependencies; do not start by wrapping or repairing the old executor. | With excluded old control paths unavailable, direct NF/NFR scalar/matrix inputs reach qualified mathematics, retain complete proof and reopen without their producer. One-pass proofs and proofs using an already proved N/F parent reach the same product boundary with all original evidence. Valid input encodings and unrelated host configuration do not change mathematical acceptance; missing/altered parents and bad coordinates still fail. Show the actual path and dependency selection, not just a lower-verifier pass. |
 | Open research and actual caller switch | Connect authorized methods and ordinary/direct consumers to that path. A new isolated method can use helpers, emit complete data or a scoped finding, fail and revise without changing trusted acceptance or registering a construction family. | Actual generated/reused output, feedback and revision preserve scientific outcomes and grants. A complete positive remains positive with unknown identity. Consumer tests show the real cutover and predecessor disposition; a new facade over the old protocol does not qualify. |
 | Capability and receiving reconciliation | Reconcile remaining construction/completion, scoped operations, bounded/external controls, high-rank/multiplicity domains and public readers against the resulting owners. | Every advertised capability and affected consumer has qualified evidence; needed original results remain readable. Full-chain accepts changed public behavior on its actual source. Record complete-path cost and source effects; no permanent parallel stack. |
 | Reconstruction acceptance and release handoff | Conclude the new line's scientific and architectural duties, actual receiving, affected instructions and storage disposition; join the agreed owner units for the existing structural/scale decision. | The agreed responsibilities and all five P1-R conditions hold on explicit combined source, with independent review and required qualification. Settle any remaining scale conflict explicitly; do not export unfinished reconstruction to maintenance, waive a constraint or remove science to satisfy it. M3 additionally requires its P1-A and publication qualification; record these outcomes separately. |
 
-The complete-method vertical now selects the existing closed verifier and
-proof store, not a new category format. Generated/reused complete inputs bypass
-presented parameters, candidate envelopes and the research-shaped RESULT writer;
-provenance and optional identity remain separate research products. Qualify
-actual feedback, revision, comparison and consumers on this path. The following
-qualified unit extracts pointed/TY/subcategory mathematics and moves schema dispatch
-up to `search.execution`, retiring the reverse `completion`-to-search owner.
-Preserve useful construction metadata and qualify direct construction, proof
-retention and fresh reads with research unavailable, plus actual proposal
-callers. Structured Worker attempts now join that independent product path;
-useful construction information remains separately readable without a research
-host or a second complete presentation. Their original parameter/proof joins
-belong to the run reader. Deligne tensor products now have an independent
-mathematical owner, and the stacking caller uses the shared plain complete-input
-writer instead of presented parameters. The known-category reference caller constructs and
-verifies independently, binding selected controls through actual complete data
-and mathematical coordinates, not source parameters or identity. The structured
-CLI now also retains the independent proof, without an attempt/result wrapper
-or second output. The retired compact archive has only a scoped original-data
-reader; missing runtime/implementation proof bytes cannot be synthesized from
-today's environment. Its disposable fixture writer is test-only, not another
-runtime API. The method-source audit now removes the current-helper dependency
-from cold imports, recorded reads and reuse. Current helpers are captured only
-for a new version; existing confined execution and mathematical owners remain
-independent tools, while grants, research selection, accounting and feedback
-stay in the host. No second method manager is justified by these duties. The
-[local capability/host reconciliation](../reports/theory-p1r-owner-handoff-2026-09-30.md#capability-and-actual-host-consumer-reconciliation--2026-10-04)
-now qualifies the actual DSH product join and removes confined execution's
-numerical-controller import. Numerical execution remains an independent
-single-file driver; sharing a few standard environment names must not couple
-these lifetimes. The earlier proof/context and research-record consumers now
-have [independent receiving](../reports/theory-p1r-owner-handoff-2026-09-30.md#committed-product-receiving-and-browser-correction--2026-10-04)
-at `220ff890f` / `040432d35`; the browser correction reads identity from the
-selected validation rather than requiring it inside the category product.
-The [combined sender qualification](../reports/theory-p1r-owner-handoff-2026-09-30.md#combined-source-qualification-and-receiving-tail--2026-10-04)
-passes. The [theory-local structural disposition](../reports/theory-p1r-owner-handoff-2026-09-30.md#theory-local-reconstruction-disposition--2026-10-04)
-concludes these finite implementation units at their qualified local scope,
-not all five whole-repository conditions. The subsequent product-selection repair
-is committed at `9c9faf09`: `evidence.category` owns directory selection and
-proof/context reads, preserving independent current proofs and necessary original
-archives. Its 102 affected controls and overlapping 11-test boundary review pass.
-The [receiving return](../reports/theory-p1r-owner-handoff-2026-09-30.md#receiving-return-and-protocol-residue-review--2026-10-04)
-now records independent acceptance of that fixed correction and later caller
-packet at `f2a2269f5`. Theory's [scientific co-review](../reports/theory-p1r-owner-handoff-2026-09-30.md#consumer-scientific-bindings-and-release-gap-disposition--2026-10-04)
-of the subsequent selected-product, target-binding and feedback working repairs
-passes. Theory has [received the independent target-binding delta](../reports/theory-p1r-owner-handoff-2026-09-30.md#selected-target-binding-return--2026-10-04);
-coherent routing/feedback delivery remains full-chain-owned. The subsequent
-[committed-consumer reconciliation](../reports/theory-p1r-owner-handoff-2026-09-30.md#committed-consumer-receiving-closeout--2026-10-04)
-closes the category-facing review of `dda85c8e4` through `2c7a41f6b`, without an
-additional shared category-code dependency. It qualifies those actual consumers,
-not the owner's entire reconstruction or another mathematical capability task.
-Do not keep extracting host verbs
-without a demonstrated whole-path need. Receive usable product units
-in parallel; neither pending receiving nor another owner's reconstruction
-holds up unrelated theory work. Do not restore removed wrappers to accommodate
-a test or replace unchanged mathematical kernels merely to complete a package move.
+Earlier mathematical/product, method and caller cutovers retain their
+[source-scoped qualification](../reports/theory-p1r-owner-handoff-2026-09-30.md#theory-local-reconstruction-disposition--2026-10-04)
+and [independent receiving](../reports/theory-p1r-owner-handoff-2026-09-30.md#receiving-return-and-protocol-residue-review--2026-10-04).
+Those reports are historical evidence, not a prescribed successor interface or
+closure of the reopened architectural obligations. The semantic acceptance
+below and current Status govern the next implementation. Preserve qualified
+mathematics, useful products and retired responsibilities; neither repeat closed
+receipts nor restore wrappers merely for old tests. Full-chain may receive
+complete usable units locally while independent theory work continues.
 
 The first research vertical is grounded in the existing
 [actual completion study](../reports/theory-high-multiplicity-receiving-2026-09-25.md#f-actual-completion-research-and-independent-run-accounting),
@@ -585,17 +671,82 @@ whole-path cost on fixed inputs, not wrapper timings or different denominators.
 Python/native choices follow the measured kernel and mathematical need, not a
 language-wide rewrite bundled into the reconstruction.
 
+### Construction procedure for the successor
+
+The scientific responsibilities and acceptance behaviors are already defined.
+The remaining work is implementation, not another boundary-definition cycle.
+Use the current implementation as scientific reference and a source of reusable
+algorithms, **not the default call graph of the successor**. A new branch,
+directory, facade or renamed owner does not establish a new mainline. Existing
+files may be reused when the resulting responsibility is genuinely independent;
+an empty repository or a wholesale mathematical rewrite is not required. The
+same applies to protocols and interfaces: retain or replace them according to
+the resulting complete chain, not similarity to the old version. A copied
+precondition is a defect when it mixes responsibilities or excludes valid
+scientific input, not merely because it existed before.
+
+1. **Start the selected path from its mathematical request and result.** In the
+   existing work-unit record, name the actual entry, operations, product and
+   necessary runtime. Do not first instantiate an old campaign, candidate,
+   receipt hierarchy or executor and then adapt the request to it. A retained
+   format or interface needs a concrete role in this path, not compatibility
+   with its predecessor as the justification.
+2. **Select implementations with their real dependencies.** Before borrowing
+   a function or coherent group of functions, inspect what it executes, reads
+   and requires: configuration, metadata, source snapshots, subprocesses and
+   failure handling as well as imports. Algorithmic qualification does not
+   qualify that surrounding behavior. Reuse a whole module only when those
+   responsibilities belong together; otherwise extract or replace the coupled
+   part. Describe consequential choices in the same work-unit note, not a new
+   per-function registry, approval process or automatic source blacklist.
+3. **Produce a running mathematical/product path before adapting research
+   callers.** Its first deliverable accepts supplied complete scalar and genuine-
+   multiplicity NF/NFR, verifies them, retains their full evidence and reopens it
+   without the producer. Cover both one-pass proof and proved NF plus checked R;
+   complete input performs no missing-data solve or compulsory identity. Preserve
+   existing qualified predicates and independent controls. This is the first
+   implementation milestone, not the entire P1-A/P1-R capability qualification.
+4. **Test independence through the selected path.** Exclude old control modules,
+   vary permitted encodings and unrelated host settings, and make unused backend
+   sources unavailable. Inspect copied preconditions too: import isolation alone
+   cannot find them. Check adverse mathematics, exact bases/embeddings, typed
+   nonresults and original-proof tampering alongside those variations. The
+   semantic obligations below apply to the resulting behavior, not a fixture's
+   current function names or an old snapshot file list.
+5. **Switch and qualify the actual callers.** Connect optional construction/
+   completion, enumeration, scoped operations and open research to the qualified
+   path; preserve separate findings/method products. Replace their execution and
+   proof joins, not by making the old search sequence a mandatory core pipeline.
+   A new method can bypass these tools and submit complete data directly. Qualify
+   affected high-rank/reduction cases and public consumers at their declared
+   scopes. Retire replaced production responsibility with its callers; do not
+   close it through a hidden old route or keep two permanent implementations.
+   Needed original evidence and supported scientific capabilities remain available.
+
+At implementation selection, the first retained proof, and caller closeout,
+review the actual path against these steps. Keep scientific qualification,
+architectural independence and consumer receiving as separate conclusions.
+A passing lower kernel cannot establish a surrounding boundary, and a few fixed
+regressions cannot establish whole-mainline replacement. In particular, exercise
+proposal builders and actual payload writers/readers, not only hand-built valid
+objects delivered directly to the verifier. Mathematical coordinate comparison
+and original-byte proof binding are different responsibilities. Use existing tests and
+records; this procedure adds neither a runtime harness nor per-edit approval.
+
 ### Stopping and reconsideration boundary
 
 The boundary reset ends with corrected current instructions and executable
 checks of selected inheritance boundaries. It does not implement the replacement.
-Before implementing the next unit, trace its scientific inputs/results and
-allowed dependencies without assuming the old API. Before closing it, show the
-actual before/after call path, tested forbidden dependencies and caller switch.
-Reuse an adequate owner; do not replace it merely to produce a structural diff.
-Stop and reconsider if the path recreates candidate/campaign packaging inside
-mathematics, adds another status reinterpretation, needs a generic host/store,
-weakens a scientific predicate or absorbs unrelated owner work.
+Proceed to the running successor in the construction procedure, not another
+preparation-only unit. Before closing it, show the actual before/after call path,
+tested excluded dependencies and caller switch. Retain an adequate owner only
+after checking its behavior on that path; neither its age nor its name decides.
+If reuse requires restoring caller metadata, a research environment restriction,
+unused backend files or old orchestration, stop expanding that dependency and
+extract/replace the responsible connection. Do not accumulate local exceptions
+or silently switch the old implementation back on to make a test pass. Reconsider
+the selected implementation, not the already agreed scientific scope. A generic
+host/store, weakened predicate or unrelated owner work is outside this unit.
 
 At subsequent units, compare the new line with its agreed scientific use cases
 and architectural responsibilities, not with the size of the old code corpus.
@@ -611,26 +762,135 @@ and separately authorized scope additions remain distinct.
 
 The runtime research harness supplies authorized execution, tools, progress,
 results and instructions. Its host is replaceable and carries no mathematical
-authority. The development reconstruction harness is just focused checks in
-existing tests plus review of actual dependencies and consumers. Neither needs
-a new manager, registry, universal envelope or separate test runner.
+authority. The development reconstruction harness is the semantic obligations
+below, ordinary tests and review of actual dependencies/consumers. It is not
+another runtime agent, manager, registry, universal envelope, hash lock or test
+runner. Passing a negative-import test establishes only that import boundary.
 
-`prototype/solver_verifier_object_executor_test.py` checks selected scalar and
-genuine-multiplicity construction, exact verification and proof retention in
-fresh interpreters with the old search/Worker/result and downstream modules
-unavailable. A separate reader process also lacks constructors and cannot run
-a backend or fresh verification. These checks qualify selective mathematical
-inheritance, **not** the current constructor dispatcher, candidate executor,
-method-output protocol or public category reader as a reconstructed whole.
+Use the existing controls at their actual boundaries:
 
-As those boundaries change, extend their owning tests to cover:
+- `autotqft.verification.category_test` exercises the independent mathematical
+  operation, original proof product and cold reader with excluded old control
+  modules unavailable, including parent-bound and genuine-multiplicity routes.
+- `autotqft.completion.scalar_test` checks same-gauge scalar output/archived
+  input semantics, receipt-free prepared R completion and real N-to-F-to-R
+  completion/return retention into the independent category record. Complete
+  but unproved N/F can enter completion; false mathematics cannot thereby
+  acquire validity. Its native boundary control excludes old proof/research
+  owners. The locally qualified scalar-consumer cutover preserves separate
+  attempt provenance, coverage/empty-locus premises and quotient-read controls;
+  migration to one verifier/product does not collapse those claims.
+- `autotqft.search.programs.method_development_test` exercises supplied output,
+  failure/revision/reuse and report-only research. Constructor dispatch is
+  unavailable in the supplied-data controls; report-only controls forbid the
+  actual verifier entry. Comparisons/readback must not reverify their parents.
+- `autotqft.dshworker_test` checks actual complete-data, subcategory and tensor
+  proposal/verification callers using independent records. Reads, optional
+  identity and receiving must not reconstruct or reverify their proved inputs.
+  Original-format controls keep their original reader scope; an old function
+  name alone does not make a test obsolete.
+- `autotqft.identity.complete_scalar_test`, the matrix/tensor/splitting controls
+  in `solver_verifier_object_matrix_test`, and
+  `autotqft.verification.cyclic_near_group_test` exercise their mathematical
+  operations through the independent verifier/product. Do not restore an old
+  receipt executor to keep a current scientific test running. Original-format
+  reader tests are a separate responsibility from these fresh checks.
+- `autotqft.search.presented_test`, pointed quadratic/TY product controls and
+  `autotqft.realization.category_input_test.CategoryInputTest` use the current
+  CLI/record and actual public consumers. Supplied data bypass construction;
+  optional identity is separate, and cold consumers cannot invoke algebra.
+  `OriginalPresentedArchiveTest` and `OriginalCompactArchiveTest` isolate
+  necessary original-format behavior from those current controls. They now read
+  captured original compact-archive bytes, without a permanent fixture producer.
+  No current record is converted to an old receipt for qualification. The
+  original primary/dependent/source proof controls in
+  `autotqft.verification.closed_object_test` take an explicitly selected original
+  corpus; its reader remains independent of fresh verification.
+- `autotqft.identity.presentation_pair_test` exercises direct conditional
+  comparison against actual complete NF/NFR products. The native differential
+  and serialized-certificate suites retain full gauge, trace, all-map negative
+  and coefficient-home controls without a second parent-receipt executor.
+  Original pair reads use captured original producer bytes; their proof is not
+  recreated by converting a current record. Actual method/Worker controls own
+  selected-partition and complete-parent admission checks.
+- `solver_verifier_object_executor_test` runs the earlier semantic probes and
+  current scalar/matrix/parent-product obligations directly through the
+  independent mathematical operation and record. Its actual Worker/task
+  consumers require the whole original proof. The old object/batch executor,
+  dedicated native dispatcher and exclusive process-protocol tests are retired;
+  shared exact mathematics and current process-reuse controls remain.
 
-- complete mathematical intake without candidate/parameter or ledger wrappers;
-- a new isolated method and a partial finding without changing core acceptance;
-- independent verification, identity and retention outcomes through real callers;
-- producer-independent original reads and affected downstream consumers; and
-- complete positive, negative, incomplete, unsupported and operational controls,
-  preserving exact coefficients, multiplicities and every reduction premise.
+Inspect what a negative control intercepts after a caller moves: blocking an
+unused old function cannot demonstrate independence of the new route. Exercise
+the actual forbidden boundary and assert it was not called, including when
+production code catches an injected exception. Keep adverse mathematical
+controls alongside the independence checks. These are scripted behavior tests,
+not evidence of model research effectiveness or a newly discovered category.
+Reuse them before adding tests or another model run; test a missing research
+behavior, not adherence to a predetermined algorithm or constructor catalogue.
+
+### Semantic reconstruction acceptance
+
+The successor is selected by these behaviors, not a prescribed package layout,
+serialized schema, class or function signature. Existing call wiring in tests
+may change together with its owner; do not keep a compatibility layer to satisfy
+an old test. In particular, `spec@v3`, `ClosedObjectExecution`, receipt taxonomies
+and campaign interfaces are not mandatory successor contracts.
+
+| Obligation | Discriminating evidence |
+| --- | --- |
+| Mathematical intake and relations | Complete scalar and genuine-multiplicity NF/NFR work without descriptive names or research provenance. Names, N-row order, valid explicit zeros and valid explicit versus implicit strict-unit F/R do not change mathematical acceptance or same-coordinate parent/restriction relations. Validate supplied coordinates and explicit unit values before semantic omission; duplicate/unknown coordinates, wrong units and changed nonunit data remain errors. Public N operations normalize validated coefficients rather than inherit a sparse-only storage precondition. This is not an unproved gauge-equivalence claim. Do not synthesize fake names or campaign records inside an adapter. |
+| Exact scientific acceptance | Preserve coefficient embeddings, ordered bases, complete coordinate domains, NF versus NFR, every coherence predicate and all sufficient-theorem premises. Wrong data, incomplete data, unsupported arithmetic and operational failure remain distinct. Complete input invokes no missing-data solver. |
+| Verification and products | Retain the exact subject, declared proposition, complete checked evidence and sufficient recoverable source. One-pass proofs and complete proofs using a proved N/F parent must both reach ordinary category products with their full original evidence; a bare child or missing/altered parent is insufficient. Do not relabel a child or repeat full verification merely to satisfy storage. Distinguish semantic comparison from original-byte binding: encoding changes may have different references, while tampering with a bound proof must fail. Reopen without the constructor, research ledger, current runtime or fresh algebra. Unknown identity does not undo validity. |
+| Execution responsibilities | Describe what process reuse, progress, source freezing and conservative whole-unit recovery actually protect. Keep needed mechanisms; retain sources for the actual selected execution, not an unused backend's deployment closure. Deterministic operations take explicit mathematical/runtime inputs; unrelated ambient DB/research settings do not gate them. Research hosts still enforce their information-access policy. Test a Python-only route without unused native sources and native routes under their actual required configuration. A snapshot or a class named campaign is not by itself a defect. Test actual direct use, not a second launcher or a source-name blacklist. |
+| Research and extensions | A method can choose, replace or combine mathematical algorithms, emit complete data or a scoped finding, receive failure feedback and revise without joining a constructor catalogue or changing trusted acceptance. No completion call or carrier category is required. Findings/source are separate products. Host grants remain execution conditions, not mathematical capability or validity claims. Identity and conditional TQFT operations remain optional, scoped consumers. |
+| Whole-chain replacement | On the selected successor, qualify actual direct/research/downstream consumers and the declared high-rank/multiplicity domains. Record the old responsibility retired and remaining dependencies. No hidden call back into the old production orchestration, permanent dual stack, or completion claim based only on passing probes. |
+
+The earlier executable probes remain in the existing
+`prototype/solver_verifier_object_executor_test.py`:
+
+- `ReconstructionBoundaryTest` checks missing descriptions, description-neutral
+  completion, equivalent fusion encodings, name-free composition and
+  constructor-output acceptance. It exposed failures on the audited baseline;
+  it must pass through the actual successor before accepting that boundary,
+  not through invented metadata or expected-failure annotations.
+- `ReconstructionScientificControls` checks real exact positives/refutations,
+  malformed/missing coordinates, changed parent data, operational failure,
+  original-byte binding and producer-independent reading.
+- `ReconstructionNativeControls` reuses real matrix NF/NFR verification and
+  cold product reads with genuine multiplicity, nameless N-to-F-to-R completion
+  and the independent C6 replay without descriptive transport fields. Missing
+  native configuration fails this explicit selection instead of silently skipping it.
+- `ReconstructionProductBoundaryTest` uses the same independent-process control
+  for scalar and genuine-multiplicity proofs from proved N/F plus checked R.
+  It checks original parent evidence, ordinary retention, cold reads, all
+  advertised artifact bytes, actual inventory/selected-proof/task/Worker use and
+  missing/altered-parent refusals. Typed readers are reuse candidates, not
+  successor class/receipt requirements; no general proof-graph framework is prescribed.
+
+These initial probes are necessary but not the whole acceptance suite. The A1
+output test stubs native materialization only to isolate its boundary; it does
+not qualify the q6j kernel. The matrix control is rank four/max two, not a
+high-rank qualification. The existing rank-14/max-2, affine and near-group
+qualifications remain scientific baselines; select affected complete cases and
+their adverse/witness controls for the successor before release. Open-method
+revision, changed native predicates/reductions, conditional outputs and actual
+receiving need their own existing-owner tests. Track missing coverage explicitly,
+not as a passing skip or an obligation to repeat all historical campaigns.
+For the parent-bound product cutover, include full-chain's actual inventory,
+selected-product and category-to-lattice/task consumers. These local controls
+do not replace independent full-chain receiving. Preserve original proof closure throughout; a
+fresh primary verification in a receiving fixture would hide the open gap.
+This closes an already supported proof route; it does not force methods to use
+parent reuse or reopen deferred method-coupling/performance experiments.
+
+Use the [operator commands](../INSTALL_AND_OPERATE.md#theory-reconstruction-development-checks).
+Run affected probes before inheritance, after a responsibility is replaced and
+at its closeout. In the existing task record, state the input/result, necessary
+dependencies, actual behavior changed, evidence and remaining gap. Review against
+an alternative task at those checkpoints. A semantic test can pass while a new
+wrapper still hides old coupling; inspect the actual path and each required
+nonmathematical input before closing the unit. No per-edit approval is added.
 
 The lifecycle inventory checks source classification/private calls, not all
 public dependency directions. A passing inventory or existing suite cannot

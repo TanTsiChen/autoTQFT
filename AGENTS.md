@@ -94,11 +94,13 @@ not activity counts; do not add a framework, reviewer agent or per-edit gate.
 The live complete-category acceptance chain is:
 
 ```text
-method-labelled proposal
-  -> structured construction or necessary exact completion
-  -> complete N/F or N/F/R accounting
+complete supplied/generated N/F or N/F/R
+  -> exact coordinate accounting
   -> qualified exact verification
   -> retained evidence
+
+optional research tools: construction, completion, enumeration, analysis
+  -> complete data for verification, or separate findings and method source
 
 scoped identity/equivalence: optional, separately recorded claims
 ```
@@ -108,7 +110,9 @@ complete validation returns without identity; a later identity operation reads
 the original proof without construction or reverification. Mathematical tools
 take their data and necessary witnesses, not a downstream task/view envelope.
 
-Complete supplied data require verification, not a missing-data solve. A
+Research tools may be selected, combined, revised or bypassed; this diagram
+does not prescribe a research algorithm. Complete supplied data require
+verification, not a missing-data solve. A
 complete positive proof can be retained with identity explicitly unresolved;
 it does not count as a proved distinct category or novelty.
 
@@ -212,7 +216,10 @@ the lifecycle inventory says otherwise. Package names are current locations,
 not a permanent design constraint. Follow the
 [reconstruction study](docs/design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
 and roadmap for the agreed bounded cutovers; planning alone does not qualify
-implementation or authorize a duplicate mathematical core. Do not add:
+implementation or authorize a duplicate mathematical core. Reuse an existing
+implementation, protocol or interface when it fits the required responsibility;
+difference from its predecessor is not an acceptance criterion. Audit actual
+preconditions and consumers, not age, names or import isolation alone. Do not add:
 
 - a flat live owner;
 - a compatibility wrapper for a deleted predecessor;
@@ -272,10 +279,23 @@ can justify an abstraction on its first use; a second use is useful evidence,
 not an admission gate. Reuse existing contracts when they fit, and evolve them
 when scientific meaning or a clear responsibility boundary requires it.
 Reconstruction inherits scientific obligations, not automatically their old
-interfaces. Define the target inputs, results and dependency direction first;
-then select adequate implementations and their necessary dependency closure.
+interfaces. For theory the responsibilities are already defined: follow the
+[successor construction procedure](docs/design/theory-development-execution-plan.md#construction-procedure-for-the-successor),
+not another planning/reset cycle. Start the actual mathematical/product path
+without an inherited control chain; borrow implementations only after reviewing
+their necessary execution dependencies and preconditions. A qualified algorithm
+does not qualify its surrounding module, source manifest or host policy.
 Test important boundaries with the excluded layer unavailable. Existing-case
-passes establish their scientific scope, not architectural completion.
+passes establish their scientific scope, not architectural completion. Import
+isolation cannot detect an old protocol copied into the new owner. Theory's
+[semantic reconstruction acceptance](docs/design/theory-development-execution-plan.md#semantic-reconstruction-acceptance)
+also varies nonmathematical descriptions and equivalent input encodings while
+retaining adverse mathematical and original-evidence controls. Known target
+failures are not passing skips or permanent expected failures.
+Do not confuse deterministic serialization with mathematical validity. Preserve
+opaque text and labels without Unicode normalization; check exact numbers and
+coordinates at their mathematical owner. Research parameters, annotations and
+timings may use finite JSON numbers without becoming exact proof coefficients.
 
 Retire code only after establishing that its responsibility is obsolete,
 duplicated or covered by a qualified replacement. Retirement is not required
@@ -285,8 +305,8 @@ interface or mathematical route is unnecessary. Do not retain obsolete paths
 indefinitely once their remaining obligations are resolved.
 
 Scientific code quality is a correctness condition. A reviewer must be able to
-trace one candidate through completion, verification, identity, and evidence
-without following chronological wrappers.
+trace an input through its required operations, verification and evidence,
+with optional claims kept separate, without following chronological wrappers.
 
 Hashes identify inputs and retained evidence; they do not prove mathematics.
 Do not add current-code/version hash locks or process self-sealing to ordinary

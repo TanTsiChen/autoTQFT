@@ -1,6 +1,6 @@
 # Project status
 
-Theory state reconciled: 2026-10-05; scientific qualifications and other-owner
+Theory state reconciled: 2026-10-07; scientific qualifications and other-owner
 scopes retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
@@ -49,48 +49,75 @@ assertion, command or consumer across all maintained documentation.
 
 ## Current code state
 
-The earlier bounded correction removes three residual dependencies: Worker
-validation no longer computes optional scalar identity; `verification.tqft`
-no longer needs the downstream category-input view; and the shared reader
-normalizes old construction packaging without imposing it on current proofs.
-The corrected 119-test affected-consumer run and independent mathematical/product
-checks retain their source-specific qualifications. The integrated PR #157 candidate at `cf5ae307` also
-passes eleven assembled boundary controls, the ordinary development gate,
-three actual DSH/Worker scripted controls and 19 browser-driver controls.
-Its later full-chain receiving and separate-PR guidance remain intact.
-Full-chain independently receives this correction at `a79988d5`, preserving its
-newer selected-occurrence and lattice material interfaces. The extra actual-host
-test exposed a stale implicit-identity expectation; the fixture now checks a
-proof-only result, and all six selected publication controls pass. See the
-[receiving record](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#independent-full-chain-receiving-of-the-boundary-correction--2026-10-05).
-Remote publication, independent PR review and whole-repository release
-qualification remain separate; no automatic merge is requested.
-See the [boundary correction](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#residual-boundary-correction--2026-10-05).
+The theory successor is implemented and locally qualified at the scopes below,
+but not yet independently accepted or published as the complete reconstruction.
+The [finite capability/consumer reconciliation](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#finite-release-capability-and-consumer-reconciliation--2026-10-06)
+maps the eight M3 duties and five P1-R conditions to actual owners and evidence.
+The [current combined-source gate](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#current-combined-source-gate--2026-10-06)
+now passes, together with the complete 150-test Worker/method regression on the
+same executable bytes. Earlier failed invocations retain their failure records.
+Remaining work is independent actual-consumer receiving, source/storage
+closeout and the joint structural/scale and release decision, not repeating
+completed caller migrations or inventing another core replacement.
+The [pre-handoff adversarial research audit](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#pre-handoff-research-path-adversarial-audit--2026-10-07)
+adds actual external-agent direct use, high-multiplicity DSH tool/Worker use,
+report-only revision/reuse and scaled timeout controls. No new mathematical
+acceptance defect was found in that scope. The ambiguous historical receipt
+reader is now explicitly named; entry and report-selection instructions are
+corrected, with 40 affected tests and eight original-proof controls passing.
+Long-call host configuration and the second campaign's unlocated original
+category/run products remain scoped limits, not mathematical negatives or
+whole-release acceptance. Its committed research programs and reports are
+available; their study and framework receiving do not wait for those products.
 
-The [near-group mathematical-input correction](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#independent-near-group-mathematical-boundary-receiving--2026-10-05)
-is independently received from the frozen increment over `f741ec12c`.
-Research origin, source-access declarations and descriptive labels no longer
-gate construction, source comparison or the selected theorem verifier. All
-exact equations, complete N/F and original byte binding remain. The 136 native
-boundary and 153 exactification assertions, 39 publication tests and 34 combined
-consumer tests pass, together with native V4 export and a cold original-proof
-read without research/constructor/Worker access. Publication uses existing
-PR #157; independent review, merge and whole-release qualification are separate.
+The [receiver-probe recheck and fixed source tail](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#receiver-probe-recheck-and-fixed-source-tail--2026-10-07)
+now reproduces the receiver's original requests against the corrected source:
+all five structured variants prove, producer-ledger-independent method/report
+operations return, and only the selected category is fully read. The adverse
+inexact coefficient remains invalid. This is sender confirmation using the
+receiver's probes, not that owner's acceptance. Remote PR #157 remains open at
+the earlier `a2b277f25`; the current fixed delivery is the qualified shared
+snapshot plus its small source/instruction tail, not that PR or clean `f741ec12c`.
 
-The agreed independent mathematical/product and research-caller cutovers are
-**implemented and qualified locally**. The
-[theory-local structural disposition](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#theory-local-reconstruction-disposition--2026-10-04)
-maps them to the five P1-R conditions without declaring whole-repository
-acceptance. A subsequent review identified inconsistent retained-product
-selection; the [shared-reader repair](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#shared-category-reader-repair--2026-10-04)
-addresses that finite consumer boundary, not another mathematical reconstruction.
-Public input/artifact reads, research selection and operator discovery now share
-the evidence owner. The [fixed receiving packet](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#fixed-receiving-packet--2026-10-04)
-delivers committed source `9c9faf09`, now independently received at
-`f2a2269f5`. The [receiving closeout](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#receiving-return-and-protocol-residue-review--2026-10-04)
-records that bounded acceptance and the returned gate-selector correction. The earlier
-boundary reset rejected interface-preserving migration; new results do not
-restore the retired candidate/result production protocol.
+The complete-data chain now has separate mathematical, execution and product
+owners: `verification.category` returns exact checks; `backends.category_execution`
+executes the actual retained source once; `evidence.category_record` retains
+and reopens the original result. The shared `evidence.category` reader serves
+direct and research consumers. Proved NF plus checked R retains its complete
+original parent evidence; conditional R checks alone do not prove a category.
+Ordinary cold reads do not execute a verifier, constructor or backend.
+The [qualified executor retirement](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#original-proof-readers-without-fresh-object-executors--2026-10-06)
+removes fresh legacy object/batch/pair execution and its exclusive fixture
+production. Necessary original readers and independent mathematical controls
+remain; old DBs and original proofs are not rewritten.
+
+Supplied/generated NF/NFR, structured constructors, optional scalar completion,
+bounded enumeration and open methods use this common proof boundary, without
+requiring a shared search sequence. Explicit zero fusion rows, legal strict-unit
+encodings, optional annotations and distinct nonnormalized Unicode labels do
+not change mathematical acceptance. Exact coordinates remain exact; ordinary
+finite research parameters are not mistaken for coefficients. The coupled
+batch/coverage path preserves full family and original-parent accounting,
+reuses one lazy native runtime, and does not cache F/R checks. Optional identity
+and conditional TQFT interpretation remain separate from complete validity;
+operational failure is never a mathematical refutation.
+
+The [matrix reduction transfer](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#matrix-reduction-witness-transfer--2026-10-05)
+and [near-group theorem transfer](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#near-group-theorem-transfer--2026-10-05)
+retain complete premises, original witnesses and full subject binding.
+Qualified examples include complete D(A4) rank-14/max-2 under both generic and
+splitting verification, and the original rank-26/max-25 near-group NF with all
+500,477 F entries. The [source-boundary correction](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#near-group-mathematical-input-boundary--2026-10-06)
+gives construction, verification and source comparison the same mathematical
+coordinates without research-annotation prerequisites. These are scoped
+capability qualifications, not universal completion, classification or speedup
+claims. The forced-native D(S3) HNF identity diagnostic remains unqualified;
+it is not a missing category-validity proof or a new release gate.
+
+The detailed [handoff report](docs/reports/theory-p1r-owner-handoff-2026-09-30.md)
+preserves reproduced defects, intermediate failures, completed corrections and
+their original source scopes. Its earlier statements of then-unfinished work
+are historical evidence, not additional current TODOs.
 
 P1-R's scope is now the [agreed scientific and architectural reconstruction](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability),
 not all future repository improvement. Local qualifications above retain their
@@ -108,18 +135,31 @@ co-review; it does not absorb lattice/physical-comparison or numerical work.
 | Supplied/generated complete data | Plain exact NF/NFR goes directly to the shared verifier and independent proof, without synthetic construction parameters, candidate envelopes or a research-shaped RESULT. Method provenance and optional identity stay in research records. [Complete-input cutover](docs/reports/p1r-release-target-review-2026-09-21.md#complete-method-input-and-independent-product-cutover--2026-10-03). |
 | Construction and structured proposals | Pointed/TY/subcategory mathematics is independent of research dispatch. Structured Worker attempts retain the same complete proof, plus optional original construction information without a second N/F/R copy. [Construction](docs/reports/p1r-release-target-review-2026-09-21.md#construction-mathematics-and-research-dispatch--2026-10-03) and [structured products](docs/reports/p1r-release-target-review-2026-09-21.md#structured-worker-independent-products--2026-10-04). |
 | Deligne/stacking | One mathematical owner constructs complete whole or tensor-closed selected products; stacking and methods share plain-input writing. Actual matrix/scalar consumers and four cold construction/proof/read paths pass. [Deligne qualification](docs/reports/p1r-release-target-review-2026-09-21.md#deligne-mathematics-and-complete-stacking-inputs--2026-10-04). |
-| Direct CLI and known controls | Both use independent construction/proof/read operations. `CandidateExecution` and the compact production writer are retired; only required original-archive reads remain. [Known controls](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#known-reference-caller-cutover--2026-10-04) and [direct CLI](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#direct-structured-cli-and-archive-writer-retirement--2026-10-04). |
+| Direct CLI and known controls | The structured CLI, raw-data `evidence.category` CLI and known controls write the independent category record; public/task consumers read it directly. The old `closed_object` CLI and earlier `CandidateExecution`/compact writer are removed. Optional scalar/batch callers also use the independent record; duplicate fresh object/batch execution is retired, with necessary original readers retained. See the [direct-producer cutover](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#raw-input-and-known-reference-producer-cutover--2026-10-05) and [qualified retirement](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#original-proof-readers-without-fresh-object-executors--2026-10-06). |
 | Method execution and host services | Current helpers are captured only for new method versions; reuse keeps original inputs/helpers. Grants, accounting, feedback and revision remain host duties; mathematics and confined execution do not import numerical orchestration. [Method ownership](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#method-source-and-reuse-ownership--2026-10-04) and [actual-host reconciliation](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#capability-and-actual-host-consumer-reconciliation--2026-10-04). |
 
-The [combined sender gate](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#combined-source-qualification-and-receiving-tail--2026-10-04)
-passes on executable source `4e1d5ead5`: 137 Worker/method tests, 31 common
-consumer tests and the native scientific kernel, in 2,428.12 s. Later changes
-through `4046cd9ee` are instructions/records only; seven focused boundary checks
-also pass on `18b3a52f5`. The optional native CLI case skipped by the ordinary
-gate retains its earlier explicitly enabled qualification. The completed gate's
-expanded source and sole passive watcher are retired; logs, outcome and
-recoverable source/environment remain. This is not a new live-agent study,
-independent receiving or final-release qualification.
+The independent deep-audit findings now have a locally qualified
+[intake/product-lifetime correction](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#intake-and-research-product-lifetime-corrections--2026-10-06):
+shared null/finite-parameter meaning, selected methods/findings independent of
+producer-ledger lifetime, and explicit category selection without unrelated
+full-proof reads. Final 82 unit tests pass, including actual CLI/Worker,
+confined methods and native matrix controls; original proof/pair and shared
+contract checks also pass. Intermediate failures and their corrections are
+recorded separately. This does not change exact mathematical predicates or
+imply whole P1-A/P1-R completion, a full release gate or independent acceptance.
+The [finite capability/consumer reconciliation](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#finite-release-capability-and-consumer-reconciliation--2026-10-06)
+now maps all eight M3 duties to implemented owners and scoped evidence. Current
+rank-11/max-9 full N/F/R verification passes in 22.391 s; actual task/Worker
+reads preserve every byte, and 31 public/conditional-interpretation tests pass
+without skips. No additional core tool requirement is identified by this review.
+Current-source ordinary G0/G1 now passes in 721.09 s, including all 49
+core/batch/CLI and 31 shared consumer tests plus the native scientific kernel.
+The full 150 Worker/method tests also pass on the same executable bytes; no
+selected unit test is skipped. The gate's private-source preparation failure
+was corrected without changing numerical code or weakening acceptance.
+Next receive the affected consumers independently, then conclude the joint
+structural/scale and release decisions. Do not repeat completed retirements
+or expand the mathematical-family list by default.
 
 Unchanged science keeps its original evidence, not an automatic rerun:
 the [complete C2 method transfer](docs/reports/method-development-loop-2026-09-17.md#complete-coordinate-construction-and-qualification)
@@ -141,8 +181,9 @@ No new framework, verifier, permission or completed-DB rewrite is introduced.
 Full-chain `f2a2269f5` accepts the fixed caller/helper and shared-reader packet
 after the earlier `220ff890f` / `040432d35` proof/context and research-record
 receiving. Theory receives the returned gate-selector correction without
-merging other-owner implementation or coordination state. The finite local
-implementation and receiving sequence is concluded. Theory's
+merging other-owner implementation or coordination state. That finite delivery's
+implementation and receiving sequence is concluded, not the newly reopened
+mainline architectural acceptance. Theory's
 [committed-consumer reconciliation](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#committed-consumer-receiving-closeout--2026-10-04)
 now closes the category-facing review of full-chain `dda85c8e4`, with sixteen
 focused controls passing on its committed continuation `2c7a41f6b`. Selected
@@ -434,18 +475,25 @@ Later A2/local-module and matrix-method work is not original campaign output.
 
 The [bounded intake](docs/reports/multiplicity-laws-receiving-2026-09-30.md) of
 `9d88e5d8` checks selected exact certificate arithmetic and theorem hypotheses.
-Its reported high-multiplicity category results await original category/proof
-and method artifacts. The universal budget is not adopted as a rejection rule;
-no campaign code, Lean dependency or new release prerequisite is imported.
-This is a distinct research delivery, not acceptance of new categories or novelty.
+The [material-location follow-through](docs/reports/multiplicity-laws-receiving-2026-09-30.md#material-availability-and-framework-follow-through--2026-10-07)
+confirms that its research programs, reports and Lean sources are available in
+Git. The later `bd79d08fa` wild-methods branch adds research records, not the
+original run products. Those products have not been located for the reported
+high-multiplicity category results; only their independent category receiving
+remains pending. This does not block study of the available methods or framework
+handoff. The universal budget is not adopted as a rejection rule; no campaign
+code, Lean dependency or new release prerequisite is imported. This is a
+distinct research delivery, not acceptance of new categories or novelty.
 
 ### Repository contraction and scientific evidence
 
-The [shared-reader repair](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#shared-category-reader-repair--2026-10-04)
-measures **462 executable sources /226,704 lines**, including tests, on
-committed `9c9faf09`: live-core 185 /76,663, claim-scoped 276 /149,924 and historical
-1 /117. Against the unchanged **300 /120,000** constraints, the remaining
-**162-file /106,704-line** gap is not covered by verified replacements.
+The [current local reconstruction census](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#current-combined-source-gate--2026-10-06)
+measures **467 executable sources /226,140 lines**, including tests, on working
+source over `f741ec12c`: live-core 193 /78,593, claim-scoped 273 /147,430 and
+historical 1 /117. Against the unchanged **300 /120,000** constraints, the
+remaining **167-file /106,140-line** gap is not covered by a qualified
+whole-repository replacement. Earlier committed measurements retain their
+recorded source scope.
 The [earlier combined measurement](docs/reports/p1r-release-target-review-2026-09-21.md#combined-reconstruction-and-receiving-boundary--2026-10-03)
 retains its source-specific counts; neither is a census or projected merge of
 every other session's latest tree.

@@ -10,6 +10,8 @@ See EGNO, Tensor Categories, Definition 4.11.1 (full tensor subcategory).
 
 from __future__ import annotations
 
+from copy import deepcopy
+
 import jsonschema
 
 from autotqft.backends.algebraic_products import ExactProductRequiresNative
@@ -135,18 +137,17 @@ def check_restriction(parent, simple_labels, spec):
     labels = selected_labels(parent, simple_labels)
     selected = set(labels)
     if (spec.get("labels") != labels or any(spec.get(key) != parent[key] for key in (
-            "schema", "indexing", "unit", "multiplicity_free", "unrecognised")) or
-            spec.get("N") != [row for row in parent["N"] if set(row[:3]) <= selected]):
+            "schema", "indexing", "unit")) or
+            CONTRACT.fusion_coefficients(labels, spec["N"]) != {
+                key: value for key, value in CONTRACT.fusion_coefficients(
+                    parent["labels"], parent["N"]).items() if set(key) <= selected}):
         raise ValueError("recorded child differs from the selected parent coordinates")
     for name, arity in (("F", 6), ("R", 3)):
-        count = 0
-        for key, value in parent[name].items():
-            if set(key.split("|")[:arity]) <= selected:
-                count += 1
-                if spec[name].get(key) != value:
-                    raise ValueError("recorded child changed a parent coordinate")
-        if len(spec[name]) != count:
-            raise ValueError("recorded child contains nonselected coordinates")
+        projected = dict(parent, **{name: {
+            key: value for key, value in parent[name].items()
+            if set(key.split("|")[:arity]) <= selected}})
+        if CONTRACT.symbol_coordinates(spec, name) != CONTRACT.symbol_coordinates(projected, name):
+            raise ValueError("recorded child changed a parent coordinate")
 
 
 def _restrict_complete_spec(parent, labels, label_map=None, braided=True):
@@ -159,7 +160,7 @@ def _restrict_complete_spec(parent, labels, label_map=None, braided=True):
     for name, arity in (("F", 6), ("R", 3)):
         spec[name] = {key: value for key, value in parent[name].items()
                       if set(key.split("|")[:arity]) <= selected}
-    spec = CI.copy_exact(spec)
+    spec = deepcopy(spec)
     if label_map is not None:
         if (type(label_map) is not dict or set(label_map) != selected or
                 any(type(a) is not str or not a for a in label_map.values()) or
@@ -175,7 +176,8 @@ def _restrict_complete_spec(parent, labels, label_map=None, braided=True):
                 transported["|".join([label_map[a] for a in parts[:arity]] + parts[arity:])] = value
             spec[name] = transported
     for name in ("ring", "cat"):
-        spec[name] = "full-subcategory(" + spec[name] + ")"
+        if name in spec:
+            spec[name] = "full-subcategory(" + spec[name] + ")"
     validate_complete(spec, braided)
     return spec
 
@@ -188,7 +190,8 @@ def restrict_representation(parent, labels, data):
     proofs or an identification of the child with all representations of G.
     """
     try:
-        data = CI.loads_canonical_document(CI.canonical_bytes(data))
+        CI.reject_floats(data)
+        data = deepcopy(data)
         modules = data["simple_modules"]
         by_label = {row["label"]: row for row in modules}
         if (type(data["group"]) is not dict or len(by_label) != len(modules) or

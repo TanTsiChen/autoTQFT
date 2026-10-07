@@ -226,7 +226,7 @@ def _classify(path):
             category = export_category_input(root)
             result = category["retained_result"]
             sha = _sha(json_text(category).encode("utf-8"))
-            identity = result["body"].get("braided_category_identity")
+            identity = result.get("body", {}).get("braided_category_identity")
             return {**row, "kind": "retained_category", "readable": True, "reason": None,
                     "disposition": ("TERMINAL_COMPLETE_VERIFIED_IDENTITY" if identity else "COMPLETE_VERIFIED_IDENTITY_UNRESOLVED"),
                     "result_id": category["retained_result_reference"]["artifact_id"],

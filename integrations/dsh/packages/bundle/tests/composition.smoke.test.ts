@@ -571,11 +571,12 @@ assert not contract_errors(json.loads((r/'run/autotqft-dsh-run.json').read_text(
         outcome: 'verifier_positive', verification_proved: true,
         complete_verification_root: 'verification/0001',
       })
+      expect(existsSync(join(result.runRoot, 'identities'))).toBe(false)
       const reopened = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
 from pathlib import Path
 import json,sys
 from unittest.mock import patch
-from autotqft.verification.closed_object import reopen_closed_execution,read_presentation_inputs
+from autotqft.evidence.category import read, mathematical_inputs
 from autotqft.realization.category_input import export_category_input
 from autotqft.realization.category_handoff import inspect_category_run
 root=Path(sys.argv[1])
@@ -585,18 +586,18 @@ assert request['complete_verification_root']==row['complete_verification_root']=
 proof=root/row['retained_root']
 original={p.name:p.read_bytes() for p in proof.iterdir() if p.is_file()}
 with patch('subprocess.Popen',side_effect=AssertionError('retained read ran a backend')):
-    execution=reopen_closed_execution(proof)
-    assert execution.receipt['body']['outcome']=='PROVED'
-    assert execution.receipt['receipt_id']==row['retained_root_reference']==row['verification_receipt_id']
+    original_product=read(proof)
+    assert original_product['record'].outcome=='PROVED'
+    assert original_product['result_reference']['artifact_id']==row['retained_root_reference']==row['verification_record_id']
     view=export_category_input(proof)
-    assert view['complete_presentation']==read_presentation_inputs(execution)['spec']
-    assert view['retained_result_reference']['artifact_id']==execution.receipt['receipt_id']
+    assert view['identity_status']=='not_computed'
+    assert view['complete_presentation']==mathematical_inputs(original_product)['spec']
+    assert view['retained_result_reference']==original_product['result_reference']
     run=inspect_category_run(root)
     assert run['complete_category_input_ordinals']==[1]
     assert run['positive_validation_ordinals']==[]
-    assert row['identity'] is None and 'identity_evidence' not in row
 assert original=={p.name:p.read_bytes() for p in proof.iterdir() if p.is_file()}
-assert not (root/'identities').exists()
+assert (proof/'CATEGORY.json').is_file() and not (proof/'RECEIPT.json').exists()
 assert not (root/'validations/0001/RESULT.json').exists()
 `, result.runRoot], { env: process.env, encoding: 'utf8', timeout: 30_000 })
       expect(reopened.status, reopened.stderr).toBe(0)
@@ -1754,7 +1755,8 @@ print(json_text(result))
       expect(run.manifest?.body.candidates.map((c: { outcome: string }) => c.outcome))
         .toEqual(['verifier_positive', 'proposed'])
       expect(run.manifest?.body.validation_requests[0].complete_verification_root).toBe('verification/0001')
-      expect(existsSync(join(run.runRoot, 'verification', '0001', 'RECEIPT.json'))).toBe(true)
+      expect(existsSync(join(run.runRoot, 'verification', '0001', 'CATEGORY.json'))).toBe(true)
+      expect(existsSync(join(run.runRoot, 'verification', '0001', 'RECEIPT.json'))).toBe(false)
       expect(existsSync(join(run.runRoot, 'validations', '0001', 'RESULT.json'))).toBe(false)
       expect(run.manifest?.body.session.canary_denied).toBe(true)
       const worker = JSON.parse(readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8'))
@@ -1816,7 +1818,8 @@ print(json_text(result))
       expect(run.manifest?.body.dsh.registered_tools).toContain('autotqft_symmetry_validate')
       expect(run.manifest?.body.dsh.registered_tools).not.toContain('autotqft_finite_symmetry_propose')
       expect(run.manifest?.body.validation_requests[0].complete_verification_root).toBe('verification/0001')
-      expect(existsSync(join(run.runRoot, 'verification', '0001', 'RECEIPT.json'))).toBe(true)
+      expect(existsSync(join(run.runRoot, 'verification', '0001', 'CATEGORY.json'))).toBe(true)
+      expect(existsSync(join(run.runRoot, 'verification', '0001', 'RECEIPT.json'))).toBe(false)
       expect(existsSync(join(run.runRoot, 'validations', '0001', 'RESULT.json'))).toBe(false)
       const requests = run.manifest!.body.validation_requests as { cpu_seconds: number }[]
       const total = requests.reduce((sum, row) => sum + row.cpu_seconds, 0)

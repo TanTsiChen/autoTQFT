@@ -1,4 +1,4 @@
-"""Complete a supplied exact finite abelian n'=n source through one Cuntz kernel.
+"""Complete five-field exact finite abelian G+|G| source JSON through one Cuntz kernel.
 
 The native constructor checks every source equation and emits every N/F
 coordinate. This boundary supplies no category verdict or source-orbit identity.
@@ -15,8 +15,6 @@ from autotqft.verification.environment import scrub_source_blind
 
 
 PROTOTYPE = Path(__file__).resolve().parents[2]
-SOURCE_SCHEMA = "cyclic-near-group-exact-invariants@v1-candidate"
-ABELIAN_SOURCE_SCHEMA = "abelian-near-group-exact-invariants@v1-candidate"
 
 
 def complete(source_path, output_path, *, coefficient_arithmetic="relative_field",
@@ -26,6 +24,9 @@ def complete(source_path, output_path, *, coefficient_arithmetic="relative_field
     The native owner checks the proposed field, every source image and every
     source equation. The coordinate format is shared with exact verification;
     it changes neither the source contract nor the complete N/F obligation.
+    Source JSON supplies group_orders, pairing, a, b and c; whitespace and
+    annotations are inert. Historical artifact conversion belongs to readers,
+    not this constructor. No canonical text or artifact ID is required.
     Return the written, unverified spec bytes. The ordinary verifier binds the
     selected source and complete presentation; no generation receipt is needed.
     """
@@ -37,7 +38,8 @@ def complete(source_path, output_path, *, coefficient_arithmetic="relative_field
     if coefficient_home_raw is not None:
         if coefficient_arithmetic != "relative_field" or not isinstance(coefficient_home_raw, bytes):
             raise ValueError("coefficient coordinates require exact bytes and relative-field arithmetic")
-        CI.loads_canonical_document(coefficient_home_raw)
+        if type(CI.loads_source_json(coefficient_home_raw)) is not dict:
+            raise ValueError("coefficient coordinates require an exact JSON object")
         arguments.append("--coefficient-coordinates-stdin")
         input_options = {"input": coefficient_home_raw}
     environment = scrub_source_blind(os.environ if environment is None else environment)

@@ -5,7 +5,7 @@ Recorded complete NF/NFR, source, receipt/kernel and optional identity joins are
 checked under their original contract. This archive need not contain every
 runtime/implementation byte required by a standalone complete proof. Reading it
 does not manufacture that missing closure or rerun today's constructor.
-New callers persist closed_object executions, not this retired archive format.
+New callers persist independent CategoryRecords, not this retired archive format.
 Needed older formats are read at their producing revision or converted once
 with all original evidence available; completed scientific data stays unchanged.
 """
@@ -237,7 +237,7 @@ def _closed_presentation(source, proposal_reference, producer, spec, spec_raw, r
         presentation_profile = proposal_reference["artifact_schema"]
         COMPLETION_CONTRACT.validate_artifact_bytes(proposal_reference, spec_raw, "complete presentation")
         if (presentation_profile not in ("complete-exact-nf-presentation@v1",
-                                             "complete-exact-nfr-presentation@v1") or spec["unrecognised"]):
+                                             "complete-exact-nfr-presentation@v1") or spec.get("unrecognised", [])):
             _reject("recorded complete presentation profile changed")
         construction_data, construction_references = {}, {}
         if producer is not None:

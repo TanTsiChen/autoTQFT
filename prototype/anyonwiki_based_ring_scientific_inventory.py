@@ -11,7 +11,6 @@ from collections import Counter
 import hashlib
 import os
 import re
-import unicodedata
 
 
 RING = re.compile(r"^FR_[0-9]+_[0-9]+_[0-9]+_[0-9]+$")
@@ -125,9 +124,6 @@ def _decoded_heading(raw):
     except UnicodeDecodeError as exc:
         raise AnyonWikiBasedRingInventoryRejected(
             "based-ring page heading is not UTF-8") from exc
-    if unicodedata.normalize("NFC", value) != value:
-        raise AnyonWikiBasedRingInventoryRejected(
-            "based-ring page heading is not NFC")
     return value
 
 
@@ -417,8 +413,7 @@ def _source_adjoint_and_upper_series(body, labels):
                 raise AnyonWikiBasedRingInventoryRejected(
                     "upper-central ring display token is not UTF-8") from exc
             if (
-                    not decoded or unicodedata.normalize("NFC", decoded) !=
-                    decoded or any(ord(character) < 32 for character in decoded)):
+                    not decoded or any(ord(character) < 32 for character in decoded)):
                 raise AnyonWikiBasedRingInventoryRejected(
                     "upper-central ring display token is not portable text")
             ring_display_tokens.append(decoded)

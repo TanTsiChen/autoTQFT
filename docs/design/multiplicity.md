@@ -347,8 +347,9 @@ A quotient grading is sufficient when every map preserves it and the supplied
 ambient associator has the stated values; the full original group need not be
 copied into the certificate merely to increase the finite denominator.
 
-The existing closed-object interface accepts optional frozen
-`splitting_basis_raw` bytes. They contain `simple_modules` with labels and
+The independent `verification.category.verify` and
+`backends.category_execution.verify_record` accept optional frozen
+`splitting_basis` bytes. They contain `simple_modules` with labels and
 positive integer `vector_space_dimension`, and the existing `fusion_basis`
 channel/injection layout. No new category-spec field is introduced. The
 original auxiliary bytes are bound and retained alongside the complete
@@ -389,21 +390,26 @@ states the forward theorem premises and the full coefficient-convention bridge;
 finite controls check the transcription, not a universal claim by sampling.
 
 `check_matrix_fusion_domain` owns the complete N/F, normalized-unit and rigidity
-checks shared by direct and source-theorem verification. The existing strict
-source reader checks all source premises; its explicit verification entrypoint
+checks shared by direct and source-theorem verification. `NearGroupSource`
+checks all source premises for both construction and verification; the verifier
 then binds the full normal-gauge table, including zeros and multiplicity
 indices. Labels and gauge must match; no equivalence is inferred. A constructor
 output, source origin, family tag or saved Boolean is never sufficient.
 Only mathematical source fields are required. Proposal origin, ansatz/branch
 labels, source-blind declarations and historical authority flags are optional
 annotations, never mathematical premises or a way to bypass an equation.
-The shared reader preserves supplied annotations and the existing stored-byte
-binding; fresh encoding does not invent research provenance or permissions.
+Mathematical coefficient fields require exact literals. JSON whitespace and
+opaque annotations do not change the premises. The original evidence preserves
+all supplied bytes, while mathematical views/reuse project the five source
+fields. A `body` annotation in such a source is not a legacy artifact envelope;
+stored-byte binding does not become a constructor-input encoding rule.
 Research information-access restrictions remain with the research caller.
 An unbound auxiliary source returns a nonresult without starting the generic
 pentagons. The generic verifier and its independent controls remain available.
-The existing public closed-object proof retains the actual source bytes and
-complete subject. There is no new receipt schema, proof registry or positive
+The independent category record retains the actual mathematical source bytes
+and complete subject. Original packaged sources are projected at the read
+boundary, not accepted as an implicit verifier protocol. There is no separate
+near-group receipt schema, proof registry or positive
 parent requirement. R and physical refinements have separate predicates.
 
 The selected-source identity consumer may use this exact proof as its
@@ -418,8 +424,9 @@ tuple modulo all group automorphisms decides the equivalence in
 [Evans--Gannon Corollary 5](https://arxiv.org/html/1208.1500v1#S3.SS5).
 [Reutter Theorem 1](https://arxiv.org/pdf/1906.09710v2) bridges unitary and
 complex-linear monoidal equivalence once those unitary structures exist; it
-does not construct missing structures. `selected_source_partition` reads
-the source from each original canonical proof and checks the full selected
+does not construct missing structures. `selected_category_partition` consumes
+each original positive source-theorem product through the shared evidence
+reader and checks the full selected
 denominator. It compares full canonical tuples, not digest equality. This
 also covers the supplied noncyclic normal forms, without classifying all
 categories on that group or twisted-action sectors. Galois equivalence,

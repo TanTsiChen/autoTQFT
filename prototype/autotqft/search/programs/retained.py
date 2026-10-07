@@ -3,7 +3,7 @@
 Sources: the colon-separated directories in ``AUTOTQFT_RETAINED_ROOTS`` (each
 holding retained roots as immediate subdirectories) and the current run
 root's ``validations`` and ``verification``. Complete proof-only N/F and
-N/F/R inputs have receipt IDs and no asserted category identity. Exposes
+N/F/R inputs have product references and no asserted category identity. Exposes
 only recorded scientific scope, never external status or novelty. Retention
 does not establish source-blindness: an allowed root can contain literature
 inputs. The launch owner selects roots under the study's information boundary.
@@ -17,10 +17,10 @@ from pathlib import Path
 
 from autotqft.backends.algebraic_products import ExactProductRequiresNative
 from autotqft.evidence import category as CATEGORY
-from autotqft.evidence import files as FILES, construction as CONSTRUCTION
+from autotqft.evidence import files as FILES, construction as CONSTRUCTION, category_record as RECORD
+from autotqft.evidence.exact_json import loads_source_json
 from autotqft.identity import spine as FUSION
 from autotqft.search.programs import AUTHORITY, parameters
-from autotqft.verification import closed_object as CLOSED
 
 def _roots(worker):
     candidates = []
@@ -37,8 +37,33 @@ def _roots(worker):
                 yield child
 
 
+def _selected_roots(worker, pending):
+    """Try current-record address hints first, without making them authority."""
+    deferred = []
+    for ordinal, directory in enumerate(_roots(worker), 1):
+        if pending is not None:
+            if not pending:
+                return
+            if CATEGORY.marker(directory) == RECORD.FILE:
+                try:
+                    hint = FILES.read_regular(directory / (RECORD.FILE + ".id")).decode("ascii")
+                except (OSError, ValueError):
+                    hint = None
+                if hint is not None and hint not in pending:
+                    deferred.append((ordinal, directory))
+                    continue
+        yield ordinal, directory
+    # Hints can be absent/stale or the selected original can be damaged. Resolve
+    # remaining IDs from originals; a hint never permanently hides a repaired
+    # or relocated product, and no cached verdict survives between observations.
+    for ordinal, directory in deferred:
+        if not pending:
+            return
+        yield ordinal, directory
+
+
 def retained_roots(worker, *, result_ids=None, unavailable=None, include_representation=False,
-                   include_mathematical_inputs=False, include_execution=False):
+                   include_mathematical_inputs=False, include_proof=False):
     """Yield checked roots individually; only consumers retain their selected data.
 
     A raw header is only a routing hint. Every selected result still crosses
@@ -51,15 +76,16 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
     Mathematical inputs include recorded construction splittings even when an
     older proof used generic pentagons. This never changes that proof's inputs
     or certifies the supplied basis; fresh outputs check all their premises.
-    Selected proof-only roots can also return their original execution for
-    comparison. A complete result alone does not supply a missing proof closure.
+    Selected roots can also return the evidence owner's checked view for
+    comparison. A result summary alone does not supply missing proof.
     """
-    for ordinal, directory in enumerate(_roots(worker), 1):
+    pending = None if result_ids is None else set(result_ids)
+    for ordinal, directory in _selected_roots(worker, pending):
         # Each observation crosses the public evidence boundary. A path's old
         # verdict cannot authorize new bytes or permanently hide a repaired root.
         try:
             marker = CATEGORY.marker(directory)
-            if result_ids is not None:
+            if result_ids is not None and marker != RECORD.FILE:
                 if marker is None:
                     raise ValueError("retained category marker disappeared")
                 identifier_key = "receipt_id" if marker == "RECEIPT.json" else "result_id"
@@ -70,17 +96,15 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                 include_representation or include_mathematical_inputs))
             result = inspected["result"]
             profile = inspected["proposition_profile"]
-            proof_only = inspected["execution"] is not None
+            proof_only = "provenance" not in inspected
             if result_ids is not None and inspected["result_reference"]["artifact_id"] not in result_ids:
                 continue
-            representation, mathematical_inputs, execution = None, {}, None
-            if proof_only and include_mathematical_inputs:
-                mathematical_inputs = CLOSED.read_presentation_inputs(inspected["execution"])
+            representation, mathematical_inputs = None, {}
+            if include_mathematical_inputs:
+                mathematical_inputs = CATEGORY.mathematical_inputs(inspected)
                 spec = mathematical_inputs.pop("spec")
             else:
-                spec = json.loads(inspected["complete_spec_raw"])
-                if include_mathematical_inputs:
-                    mathematical_inputs = dict(inspected["proof_inputs"])
+                spec = loads_source_json(inspected["complete_spec_raw"])
             information = inspected.get("construction")
             if include_representation and information is not None:
                 representation = information.get("representation_data")
@@ -88,8 +112,7 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                 basis = CONSTRUCTION.splitting_basis(spec, information)
                 if basis is not None:
                     mathematical_inputs["splitting_basis"] = basis
-            if include_execution:
-                execution = inspected["execution"]
+            proof = inspected if include_proof else None
             result_id = inspected["result_reference"]["artifact_id"]
             del inspected
         except (OSError, ValueError) as exc:
@@ -119,10 +142,12 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
             row["representation_data"] = representation
         if include_mathematical_inputs:
             row["mathematical_inputs"] = mathematical_inputs
-        if include_execution and execution is not None:
-            row["execution"] = execution
+        if include_proof:
+            row["proof"] = proof
+        if pending is not None:
+            pending.discard(row["result_id"])
         yield row
-        del row, spec, execution
+        del row, spec
 
 
 def order_key(row):

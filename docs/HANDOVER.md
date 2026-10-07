@@ -12,6 +12,15 @@ This handover is deliberately short. Current facts live in
 [STATUS.md](../STATUS.md), execution order in the [roadmap](ROADMAP.md), and
 module ownership in the [architecture](ARCHITECTURE.md). Do not rebuild a
 second status timeline here.
+For theory reconstruction, begin with the
+[successor construction procedure](design/theory-development-execution-plan.md#construction-procedure-for-the-successor)
+and its semantic acceptance. The independent mathematical/product path and
+its raw/structured CLI, research Worker and known-reference callers are locally
+qualified. Bounded scalar/batch execution and runtime reuse are the next actual
+caller cutover, not another boundary-definition round. Qualified mathematics is
+selectively reusable; current modules and control paths are not the successor
+skeleton. A passing preservation suite does not close architectural independence;
+the [current residuals](../STATUS.md#current-code-state) remain open.
 
 Theory, full-chain integration and numerical methods are the three development
 sessions in the [working agreement](FULLCHAIN_PARALLEL_WORK.md). Numerical
@@ -66,7 +75,7 @@ owns development selection; independent research retains its value without
 becoming an extra release condition.
 
 The shared construction/result path retains complete scalar and matrix N/F
-or N/F/R through the same closed-object owner, preserving unknown identity.
+or N/F/R through independent verification and category records, preserving unknown identity.
 Supplied-source cyclic fusion results retain their scoped source identity,
 not an implied braiding or unrestricted GL quotient. Selected exact matrix
 pair and finite-partition evidence is separate from global identity. Use the
@@ -119,14 +128,14 @@ targets clear control-path ownership with qualified mathematical inheritance,
 not a second
 permanent framework or mandatory replacement of an adequate existing operation.
 The [finite units](design/theory-development-execution-plan.md#finite-transition-to-the-first-release)
-start with corrected boundaries and tests, then independent mathematical/product
-operations, open-method and actual caller cutover, capability/receiving
-reconciliation and joint closeout. Earlier transition tests remain valid, but
-architectural completion is reopened as recorded in Status. Category DBs,
-findings and methods retain distinct authority. Define target inputs/results
-and dependency direction before choosing an API or inherited dependency closure.
-Reuse existing executable checks and inspect actual dependencies;
-do not start another heavy study merely because a documentation batch is complete.
+retain their acceptance boundaries; the preparation unit is already complete.
+Qualify the remaining supported routes of the running successor, then switch
+actual direct/open-research callers and reconcile capabilities/receiving. Earlier
+transition tests remain valid at their scientific scopes, not as architectural
+acceptance. Category DBs, findings and methods retain distinct authority. Inspect
+actual execution dependencies when borrowing implementations; do not restore
+old policy to satisfy an old fixture or launch a heavy study just because this
+documentation refinement is complete.
 Status records completed units; the roadmap selects the next responsibility.
 Apply the plan's [implementation/receiving boundary](design/theory-development-execution-plan.md#implementation-and-receiving-ownership):
 theory owns its category research/operation/product chain, not every downstream

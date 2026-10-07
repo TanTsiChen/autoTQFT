@@ -55,7 +55,7 @@ def propose(params, worker, program):
     ordinal = len(worker.ledger["candidates"]) + 1
     stem = "%04d" % ordinal
     payload = stem + "-parameter.json"
-    FILES.write_bytes_new(root / payload,CI.canonical_bytes(parameter))
+    FILES.write_bytes_new(root / payload,CI.source_bytes(parameter))
     ruleset = "dsh-tools-on-a4-quotient-gauging-selection@v1"
     envelope = CANDIDATE.build_parameter_candidate(
         root,payload,CONSTRUCTOR.PARAMETER_SCHEMA,"symmetry_coordinate","untrusted_worker",ruleset,

@@ -18,11 +18,12 @@ product.
 
 from __future__ import annotations
 
+from copy import deepcopy
 from itertools import product
+import json
 
 import jsonschema
 
-from autotqft.evidence import exact_json as CI
 from autotqft.evidence import category_contract as CONTRACT
 from autotqft.backends import algebraic_products as PRODUCTS
 from autotqft.verification import scalar_spec as SPEC
@@ -39,23 +40,22 @@ def _reject(message):
     raise DeligneProductRejected(message)
 
 
-def _copy_exact(value):
-    try:
-        return CI.copy_exact(value)
-    except (TypeError, UnicodeError, ValueError) as exc:
-        raise DeligneProductRejected("Deligne value is not exact JSON") from exc
-
-
 def _factor_spec(spec, where, *, braided=True):
-    exact = _copy_exact(spec)
-    if not braided:
-        # Forget a supplied braiding explicitly when selecting the NF profile.
-        exact["R"] = {}
     try:
+        if not isinstance(spec, dict):
+            raise ValueError("factor must be a complete presentation object")
+        exact = deepcopy(spec)
+        if not braided:
+            # Forget a supplied braiding explicitly when selecting the NF profile.
+            exact["R"] = {}
         if exact.get("indexing") == "scalar@v1":
             (SPEC.validate_complete if braided else SPEC.validate_complete_fusion)(exact)
         else:
             CONTRACT.validate_complete_spec_v3(exact, braided=braided)
+        for table in ("F", "R"):
+            # Lookup supplies strict-unit identities, so supplied unit values
+            # must agree before they can be left implicit in the factor view.
+            exact[table] = CONTRACT.symbol_coordinates(exact, table)
     except (TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise DeligneProductRejected("Deligne factor spec is not complete (%s)" % where) from exc
     return exact
@@ -82,7 +82,8 @@ def _product_structure(left, right, simple_pairs):
     # Preserve factor order and the injective nested-product encoding. Only
     # selected simples need names; names are never parsed back into pairs.
     nested = any("*" in a for spec in (left, right) for a in spec["labels"])
-    pairs = {pair: CI.canonical_json(list(pair)) if nested else "*".join(pair) for pair in selected}
+    pairs = {pair: json.dumps(list(pair), ensure_ascii=False, separators=(",", ":"))
+             if nested else "*".join(pair) for pair in selected}
     components = {label: pair for pair, label in pairs.items()}
     if len(components) != len(pairs):
         _reject("product label encoding is not injective")
@@ -198,14 +199,14 @@ def _product_complete_specs(left, right, simple_pairs=None, *, braided=True):
         r = {key: next(values) for key in r}
         spec = {
             "schema": "spec@v3", "indexing": "multiplicity@v2" if matrix else "scalar@v1",
-            "ring": "stacked(" + left["ring"] + "," + right["ring"] + ")",
-            "cat": "stacked(" + left["cat"] + "," + right["cat"] + ")",
             "labels": labels, "unit": unit, "N": n, "F": f, "R": r,
             "unrecognised": [], "multiplicity_free": all(m <= 1 for a, b, c, m in n),
         }
-        if restricted:
-            for field in ("ring", "cat"):
-                spec[field] = "tensor-closed(" + spec[field] + ")"
+        for field in ("ring", "cat"):
+            if field in left and field in right:
+                spec[field] = "stacked(" + left[field] + "," + right[field] + ")"
+                if restricted:
+                    spec[field] = "tensor-closed(" + spec[field] + ")"
         if not matrix:
             (SPEC.validate_complete if braided else SPEC.validate_complete_fusion)(spec)
         else:

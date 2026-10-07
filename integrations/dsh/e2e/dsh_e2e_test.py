@@ -46,6 +46,34 @@ def isolated_driver(code, *arguments, document=None):
 
 
 class BrowserDriverTest(unittest.TestCase):
+    def test_new_category_record_reopens_without_a_legacy_receipt(self):
+        result = isolated_driver(r'''
+import json, runpy, sys, tempfile
+driver = runpy.run_path(sys.argv[1])
+with tempfile.TemporaryDirectory() as temporary:
+    create = driver["repository_python"](sys.argv[2], """
+import sys
+from pathlib import Path
+from autotqft.backends.category_execution import verify_record
+from autotqft.evidence.category_record import FILE, retain
+from autotqft.evidence.exact_json import canonical_bytes
+from autotqft.verification.category_test import c2
+root = Path(sys.argv[1]) / 'record'; root.mkdir()
+proof = verify_record(canonical_bytes(c2()), braided=True)
+assert proof.outcome == 'PROVED'
+retain(proof, root / FILE)
+assert not (root / 'RECEIPT.json').exists()
+""", temporary)
+    assert create.returncode == 0, create.stderr
+    reopened = driver["reopen_retained"](sys.argv[2], temporary, "record")
+    assert reopened["reopened"], reopened
+    assert reopened["identity_id"] is None and reopened["completeness"] == "complete_N_F_R"
+    assert "autotqft" not in sys.modules and "jsonschema" not in sys.modules
+    print(json.dumps(reopened))
+''', PYTHON)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(json.loads(result.stdout)["reopened"])
+
     def summarize(self, ledger, expect, *, python=PYTHON):
         result = isolated_driver(
             "import json,runpy,sys\n"

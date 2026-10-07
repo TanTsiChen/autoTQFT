@@ -15,18 +15,23 @@ FILE = "CONSTRUCTION.json"
 SCHEMA = "category-construction-information@v1"
 
 
-def retain(root, execution, information, *, source=None):
-    """Write original useful construction data; never duplicate N/F/R or proof."""
-    if execution.receipt["body"]["outcome"] != "PROVED":
-        raise ValueError("construction information requires a complete positive proof")
+def retain(root, subject, information, *, source=None):
+    """Bind proposed construction information to exact data, not an executor.
+
+    This does not prove the category or any representation law. Category callers
+    publish it beside their positive proof; mathematical operations never need it.
+    """
+    REFERENCE.validate(subject)
     if type(information) is not dict or "spec" in information:
         raise ValueError("construction information must not duplicate the complete presentation")
     if source is not None:
         REFERENCE.validate(source)
-    document = {"subject": execution.receipt["body"]["subject"], "information": information}
+    document = {"subject": subject, "information": information}
     if source is not None:
         document["source"] = source
-    raw = CI.canonical_bytes(document)
+    # These are untrusted construction/research inputs, not a category proof.
+    # Mathematical consumers check selected coordinates; annotations stay inert.
+    raw = CI.source_bytes(document)
     # Publish a complete optional record without replacing an earlier one.
     # Failure leaves the separately published category proof usable.
     with tempfile.TemporaryDirectory(prefix=".construction-", dir=root) as staging:
@@ -37,20 +42,21 @@ def retain(root, execution, information, *, source=None):
     return REFERENCE.build("construction-information", SCHEMA, raw)
 
 
-def read(root, execution):
+def read(root, subject):
     """Read only the supplied information and its original complete subject.
 
     An absent record means not recorded, not absent mathematical structure.
     A malformed record is a storage/input error, never a category refutation;
     callers can still use the independent complete proof without this record.
     """
+    REFERENCE.validate(subject)
     path = Path(root) / FILE
     if not path.exists() and not path.is_symlink():
         return None
     raw = FILES.read_regular(path, "construction information")
-    document = CI.loads_canonical_document(raw)
+    document = CI.loads_source_json(raw, "construction information", allow_float=True)
     if (type(document) is not dict or set(document) - {"subject", "information", "source"} or
-            document.get("subject") != execution.receipt["body"]["subject"] or
+            document.get("subject") != subject or
             type(document.get("information")) is not dict or "spec" in document["information"]):
         raise ValueError("construction information does not bind the complete presentation")
     if "source" in document:

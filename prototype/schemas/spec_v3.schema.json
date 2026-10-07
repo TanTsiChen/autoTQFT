@@ -7,15 +7,11 @@
   "required": [
     "schema",
     "indexing",
-    "ring",
-    "cat",
     "labels",
     "unit",
     "N",
     "F",
-    "R",
-    "unrecognised",
-    "multiplicity_free"
+    "R"
   ],
   "additionalProperties": false,
   "properties": {

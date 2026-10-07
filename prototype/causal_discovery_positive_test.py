@@ -64,10 +64,11 @@ def main():
         def forbidden_verify_one(*_arguments, **_keywords):
             raise AssertionError("complete F control used a per-proposal verifier")
 
+        original = ATTEMPT.CategoryVerificationSession.verify_many
         with patch.object(ATTEMPT.CompletedScalarAttempt, "verify_one",
                           forbidden_verify_one), \
-                patch.object(ATTEMPT.LOCAL_BATCH, "execute_primary_batch",
-                             wraps=ATTEMPT.LOCAL_BATCH.execute_primary_batch) as batch, \
+                patch.object(ATTEMPT.CategoryVerificationSession, "verify_many",
+                             autospec=True, side_effect=original) as batch, \
                 patch.object(ATTEMPT, "_open_completed_attempt_state",
                              wraps=ATTEMPT._open_completed_attempt_state) as opened:
             attempt = ATTEMPT.supervise_scalar_fusion(
@@ -80,15 +81,13 @@ def main():
                 attempt, verifications, "fusion")
         assert opened.call_count == 2  # Publication and fresh verification.
         assert batch.call_count == 1
-        assert len(batch.call_args.args[0]) == len(verifications) == 2
-        assert len(summary["receipts"]) == len(attempt.proposal_ids) == 2
-        assert all(row.receipt["body"]["outcome"] == "PROVED"
+        assert len(batch.call_args.args[1]) == len(verifications) == 2
+        assert len(summary["records"]) == len(attempt.proposal_ids) == 2
+        assert all(row.category_record.outcome == "PROVED"
                    for row in verifications)
-        assert all(
-            row["body"]["verification_route_profile"] ==
-                "exact-scalar-closed-object@v1"
-            and row["body"]["solver_invoked"] is False
-            for row in summary["receipts"])
+        assert all(row.category_record.scope == "NF" and row.category_record.fusion_parent is None
+                   for row in verifications)
+
         assert all(getattr(attempt, field) is False for field in (
             "scientific_authority", "causal_invocation_provenance_authority",
             "release_authority", "writer_authority", "product_authority"))
@@ -110,9 +109,9 @@ def main():
         assert opened.call_count == 1 and reopened == raw_by_id
         assert state["record"] == attempt.record
         for field, value in (
-                ("receipts", list(reversed(summary["receipts"]))),
-                ("receipts", summary["receipts"][:-1]),
-                ("receipts", [summary["receipts"][0]] * 2)):
+                ("records", list(reversed(summary["records"]))),
+                ("records", summary["records"][:-1]),
+                ("records", [summary["records"][0]] * 2)):
             changed = copy.deepcopy(summary)
             changed[field] = value
             _must_fail(lambda: ATTEMPT.reopen_recorded_verifications(changed, base, "fusion"))

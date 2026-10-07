@@ -71,8 +71,9 @@ property is not a property merely of the constructor's label.
    own affected consumers; no permanent legacy branch is implied.
 
 Mathematical constructions live in `completion` without search dependencies;
-research schema dispatch belongs to `search.execution`. Proof retention uses
-`verification.closed_object`, optional original context uses
+research schema dispatch belongs to `search.execution`. Complete predicates
+belong to `verification.category`; proof retention uses
+`evidence.category_record`. Optional original context uses
 `evidence.construction`, and public consumption uses
 `realization.category_input`. `evidence.finite_symmetry` only reads needed
 original compact archives, not a second current write format.

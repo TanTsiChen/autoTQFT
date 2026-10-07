@@ -16,14 +16,15 @@ import sympy
 _T = sympy.Symbol("_nf_t")
 
 
-# Compiled exact-arithmetic backend (Sage QQbar), used by `zero_status` when available. QQbar decides
+# Optional exact-arithmetic backend, selected only by zero_status(..., backend="sage"). QQbar decides
 # equality of algebraic numbers over the algebraic closure of Q with no primitive-element / minpoly
 # construction, so it stays cheap on the number-field TOWERS (e.g. degree-6 CRootOf composites) where
 # sympy's minimal_polynomial stalls in Hensel lifting. UNTRUSTED like any tool but for `zero_status` it is
 # the exact test itself. Selected substrate controls live in
 # `numberfield_test.py --full-composita`; they use exact expectations, not
 # numerical proximity. A pass is not Lean evidence or qualification of an
-# untested backend. Absent (outside Sage) -> None -> sympy fallback.
+# untested backend. The default SymPy route never probes the surrounding Sage
+# environment. An explicitly selected but unavailable Sage route is unknown.
 _QQBAR = None
 
 
@@ -33,7 +34,7 @@ class FieldConstructionError(ValueError):
 
 def _qqbar_is_zero(x):
     """Exact zero test of the concrete (symbol-free) algebraic number x via Sage QQbar, or None if
-    Sage is unavailable or x is not coercible to an algebraic number (then the caller falls back)."""
+    Sage is unavailable or x is not coercible (the selected route remains unknown)."""
     global _QQBAR
     if _QQBAR is None:
         try:
@@ -47,16 +48,20 @@ def _qqbar_is_zero(x):
     try:
         return bool(QQbar(SR(x)).is_zero())
     except Exception:                                                 # noqa: BLE001
-        return None                                                  # not algebraic / uncoercible
+        return None                                                  # exact Sage operation unavailable
 
 
-def zero_status(x):
+def zero_status(x, *, backend="sympy"):
     """Decide a concrete exact algebraic value, or return ``unknown``.
 
     A failed exact backend cannot fall back to Expr.equals: that API may use
     numerical sampling/evaluation. Consumers retain unknown as a nonresult.
     Symbolic placeholders and floating-point inputs are not concrete values.
+    Backend choice is explicit, not an import-time property of the host. Sage
+    remains an opt-in exact tool; its failure does not silently select SymPy.
     """
+    if backend not in {"sympy", "sage"}:
+        raise ValueError("exact zero backend must be sympy or sage")
     x = sympy.expand(x)
     if x == 0:
         return "zero"
@@ -64,9 +69,9 @@ def zero_status(x):
         return "unknown"
     if x.is_Rational:
         return "nonzero"
-    z = _qqbar_is_zero(x)
-    if z is not None:
-        return "zero" if z else "nonzero"
+    if backend == "sage":
+        z = _qqbar_is_zero(x)
+        return "unknown" if z is None else "zero" if z else "nonzero"
     try:
         return "zero" if sympy.minimal_polynomial(x, _T) == _T else "nonzero"
     except (sympy.PolynomialError, sympy.polys.polyerrors.NotAlgebraic,

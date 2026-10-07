@@ -9,27 +9,29 @@ and operational failures remain nonresults.
 from __future__ import annotations
 
 import contextlib
+import copy
 import io
+import json
 import os
 import subprocess
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from autotqft.search import execution as EXECUTION
-from autotqft.evidence import finite_symmetry_test as ARCHIVE
-from autotqft.verification import closed_object as CLOSED
 from autotqft.completion import ConstructionUnsupported
 from autotqft.search import execution as COMPLETION
 from autotqft.evidence import category_contract as CONTRACT
 from autotqft.evidence import exact_json as CI
-from autotqft.evidence import finite_symmetry as RESULT
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.presented import FUSION, BRAIDED
 from autotqft.search.programs import validate as VALIDATE
+from autotqft.evidence import category as CATEGORY_PROOF
+from autotqft.evidence import category_record as RECORD
+from autotqft.identity import complete_scalar as IDENTITY
+from autotqft.backends import category_execution as VERIFICATION
 
 METHOD = {"method_id": "cyclic-pointed", "version_id": "method-version-sha256-" + "a" * 64,
           "source_sha256": "b" * 64, "statement_sha256": "c" * 64, "origin": "generated-method"}
@@ -60,7 +62,7 @@ def cyclic_trivial(n):
 
 
 def write_candidate(root, stem, parameter, ruleset="dsh-generated-method@v1:test"):
-    (root / (stem + "-parameter.json")).write_bytes(CI.canonical_bytes(parameter))
+    (root / (stem + "-parameter.json")).write_bytes(CI.source_bytes(parameter))
     envelope = CANDIDATE.build_parameter_candidate(
         os.fspath(root), stem + "-parameter.json", parameter["schema"],
         "symmetry_coordinate", "untrusted_worker", ruleset,
@@ -78,103 +80,109 @@ def run_cli(parameter, output):
     return status, CI.loads_exact_json(stdout.getvalue())
 
 
-def matrix_subcategory_parameter():
-    """A complete Vec(Z2) matrix presentation with untrusted basis data."""
-    spec = z2()
-    spec.update(indexing="multiplicity@v2",
-                F={key + "|1|1|1|1": value for key, value in spec["F"].items()},
-                R={key + "|1|1": value for key, value in spec["R"].items()})
-    one = {"rat": [1, 1]}
-    data = {"group": {}, "simple_modules": [
-        {"label": a, "vector_space_dimension": 1} for a in spec["labels"]],
-        "fusion_basis": {"indexing": "multiplicity@v2", "channels": [
-            {"labels": [a, b, c], "injections": [[[one]]], "coordinate_metric": [[one]]}
-            for a, b, c, _ in spec["N"]],
-            "object_gram_matrices": {a: [[one]] for a in spec["labels"]}}}
-    return COMPLETION.SUBCATEGORY.BRAIDED.build_parameter(
-        "parent", spec, spec["labels"], representation_data=data)
-
-
 class StructuredProofCLITest(unittest.TestCase):
-    def test_null_optional_witnesses_reach_complete_proof_and_export(self):
-        from autotqft.realization.category_input import export_category_input
-        names = ("splitting_basis", "coefficient_coordinates", "near_group_source")
-        for presentation, spec in ((FUSION, dict(z2(), R={})), (BRAIDED, z2(semion=True))):
-            for fields in tuple((name,) for name in names) + (names,):
-                with self.subTest(profile=presentation.name, fields=fields), tempfile.TemporaryDirectory() as tmp:
-                    parameter = presentation.build_parameter(METHOD, {}, spec)
-                    parameter["body"].update(dict.fromkeys(fields))
-                    presentation.validate_parameter(parameter)
-                    original = CI.canonical_bytes(parameter)
-                    source, output = Path(tmp) / "parameter.json", Path(tmp) / "proof"
-                    source.write_bytes(original)
-                    status, result = run_cli(source, output)
-                    self.assertEqual((status, result["verification_outcome"]), (0, "PROVED"))
-                    proof = CLOSED.reopen_closed_execution(output)
-                    self.assertEqual(CLOSED.read_presentation_inputs(proof), {"spec": spec})
-                    self.assertEqual(export_category_input(output)["complete_presentation"], spec)
+    def test_optional_absence_and_finite_parameters_reach_cli_and_worker(self):
+        from autotqft.dshworker import Worker
+
+        variants = ({}, *({name: None} for name in CONTRACT.WITNESS_NAMES),
+                    dict.fromkeys(CONTRACT.WITNESS_NAMES))
+        for owner in (FUSION, BRAIDED):
+            spec = z2() if owner.braided else dict(z2(), R={})
+            for auxiliary in variants:
+                with self.subTest(profile=owner.PRESENTATION_PROFILE, auxiliary=auxiliary), \
+                        tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    parameter = owner.build_parameter(METHOD, {"tolerance": 0.5}, spec)
+                    parameter["body"].update(auxiliary)
+                    original = CI.source_bytes(parameter)
+                    self.assertEqual(owner.validate_parameter(parameter), parameter)
+                    resolved, profile, construction, witnesses = EXECUTION.resolve_parameter(parameter)
+                    self.assertEqual((resolved, profile, construction, witnesses),
+                                     (spec, owner.PRESENTATION_PROFILE, None, {}))
+                    worker = Worker(root / "worker", "finite-symmetry")
+                    self.addCleanup(worker.close)
+                    envelope = write_candidate(worker.run_root, "input", parameter)
+                    candidate = {"ordinal": 1, "program": "finite-symmetry", "outcome": "proposed",
+                                 "candidate_record_id": envelope["candidate_record_id"],
+                                 "artifact": "input-candidate.json"}
+                    worker.ledger["candidates"].append(candidate)
+                    source = worker.run_root / "input-parameter.json"
+                    with patch.object(EXECUTION, "complete_parameter", side_effect=AssertionError("constructor")):
+                        status, reply = run_cli(source, root / "cli")
+                        result = worker.dispatch("finite-symmetry.validate", {
+                            "candidate_record_id": candidate["candidate_record_id"]})
+                    self.assertEqual((status, reply["verification_outcome"]), (0, "PROVED"))
+                    self.assertEqual(result["verification_outcome"], "PROVED", result)
+                    for destination in (root / "cli", worker.run_root / result["retained_root"]):
+                        proof = RECORD.reopen(destination / RECORD.FILE)
+                        self.assertEqual(proof.witnesses, {})
+                        self.assertEqual(CI.loads_source_json(proof.input_bytes), spec)
                     self.assertEqual(source.read_bytes(), original)
+                    self.assertEqual(CI.source_bytes(parameter), original)
 
-    def test_optional_shape_preserves_actual_witnesses_and_refuses_conflicts(self):
-        spec = matrix_subcategory_parameter()["body"]["parent"]["spec"]
-        for name in ("splitting_basis", "coefficient_coordinates", "near_group_source"):
-            with self.subTest(name=name):
-                self.assertEqual(CONTRACT.complete_input({"spec": z2(), name: None}, braided=True), (z2(), {}))
-                self.assertEqual(CONTRACT.complete_input({"spec": spec, name: {}}, braided=True), (spec, {name: {}}))
-                for value in (False, 0, "", [], [None]):
-                    with self.assertRaises(ValueError):
-                        CONTRACT.complete_input({"spec": spec, name: value}, braided=True)
-                with self.assertRaises(ValueError):
-                    CONTRACT.complete_input({"spec": z2(), name: {}}, braided=True)
-        for extra in ({"unknown": None}, {"splitting_basis": {}, "near_group_source": {}}):
-            with self.assertRaises(ValueError):
-                CONTRACT.complete_input({"spec": spec, **extra}, braided=True)
+    def test_null_absence_does_not_relax_nonnull_witnesses_or_exact_coefficients(self):
+        for name in CONTRACT.WITNESS_NAMES:
+            for value in ({}, [], 0, False, "absent"):
+                parameter = BRAIDED.build_parameter(METHOD, {}, z2())
+                parameter["body"][name] = value
+                with self.subTest(name=name, value=value), self.assertRaises(CANDIDATE.ParameterRejected):
+                    EXECUTION.resolve_parameter(parameter)
+        with self.assertRaises(ValueError):
+            CONTRACT.split_input({"spec": z2(), "unknown": None})
+        for table in ("F", "R"):
+            spec = z2()
+            spec[table][next(iter(spec[table]))] = {"rat": [1.0, 1]}
+            with self.subTest(table=table), self.assertRaises(CANDIDATE.ParameterRejected):
+                BRAIDED.build_parameter(METHOD, {"tolerance": 0.5}, spec)
+        for value in (float("nan"), float("inf"), -float("inf")):
+            with self.subTest(value=value), self.assertRaises(CANDIDATE.ParameterRejected):
+                BRAIDED.build_parameter(METHOD, {"tolerance": value}, z2())
 
-    def test_explicit_coherence_input_precedes_optional_constructed_basis(self):
-        parameter = matrix_subcategory_parameter()
-        spec, _, construction, original = EXECUTION.resolve_parameter(parameter)
-        basis = original["splitting_basis"]
-        self.assertIsInstance(basis, dict)
-        # Resolution selects inputs; deliberately untrusted objects below
-        # must still be checked by the verifier, not accepted as proofs here.
-        for supplied, expected in (({"splitting_basis": None}, original),
-                ({"splitting_basis": {}}, {"splitting_basis": {}}),
-                ({"near_group_source": {}, "splitting_basis": None}, {"near_group_source": {}})):
-            changed = CI.copy_exact(parameter)
-            changed["body"].update(supplied)
-            self.assertEqual(EXECUTION.resolve_parameter(changed)[3], expected)
-        information = dict(construction["body"], splitting_basis=None)
-        self.assertEqual(EXECUTION.CONSTRUCTION.splitting_basis(spec, information), basis)
-        with self.assertRaisesRegex(ValueError, "one complete coherence witness"):
-            EXECUTION.resolve_parameter(dict(parameter, body={**parameter["body"],
-                "splitting_basis": {}, "near_group_source": {}}))
+    def test_optional_subcategory_metadata_is_not_an_exact_coefficient(self):
+        from autotqft.search import subcategory
 
-    @unittest.skipUnless(os.environ.get("AUTOTQFT_TEST_NATIVE_OBJECT_VERIFY") == "1",
-                         "requires the configured native exact-verifier control")
-    def test_constructed_basis_and_null_source_reopen_without_reselection(self):
-        parameter = matrix_subcategory_parameter()
-        parameter["body"].update(splitting_basis=None, coefficient_coordinates=None, near_group_source=None)
+        parameter = subcategory.BRAIDED.build_parameter("parent", z2(), ["1", "x"],
+            representation_data={"research_note": {"tolerance": 0.5}})
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            name, envelope = ARCHIVE._write_source(root, "input", parameter,
-                COMPLETION.SUBCATEGORY.BRAIDED, "untrusted_worker", "optional-input-control")
-            record = {"artifact": name, "candidate_record_id": envelope["candidate_record_id"]}
-            attempt = SimpleNamespace()
-            output = root / "verification/0001"
-            output.parent.mkdir()
-            VALIDATE._verify_input(record, root, output, attempt)
-            self.assertEqual(attempt.execution.receipt["body"]["outcome"], "PROVED")
-            validation = {"complete_verification_root": "verification/0001",
-                          "parameter_reference": attempt.parameter_reference}
-            original = {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
-            with patch.object(EXECUTION, "resolve_parameter", side_effect=AssertionError("reselected input")), \
-                    patch.object(CONTRACT, "validate_complete_spec_v3", side_effect=AssertionError("fresh intake")), \
-                    patch("subprocess.Popen", side_effect=AssertionError("reexecuted proof")):
-                proof = CLOSED.reopen_closed_execution(output)
-                inputs = VALIDATE.read_validation_input(record, validation, root, proof)
-                self.assertIn("splitting_basis", inputs)
-                self.assertNotIn("near_group_source", inputs)
-            self.assertEqual(original, {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()})
+            source = root / "input.json"
+            source.write_bytes(CI.source_bytes(parameter))
+            status, reply = run_cli(source, root / "category")
+            self.assertEqual((status, reply["verification_outcome"]), (0, "PROVED"))
+            proof = RECORD.reopen(root / "category" / RECORD.FILE)
+            self.assertEqual(CI.loads_source_json(proof.input_bytes)["F"], z2()["F"])
+
+    def test_descriptions_do_not_gate_the_actual_cli(self):
+        from autotqft.realization.category_input import export_category_input
+        parameter = BRAIDED.build_parameter(METHOD, {}, z2(semion=True))
+        parameter["body"]["spec"]["cat"] = "e\u0301"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, output = root / "parameter.json", root / "proof"
+            source.write_text(json.dumps(parameter, ensure_ascii=False, indent=2))
+            with patch.dict(sys.modules, {"autotqft.verification.closed_object": None,
+                                          "autotqft.verification.local_batch": None}):
+                status, summary = run_cli(source, output)
+            self.assertEqual(status, 0, summary)
+            self.assertEqual(export_category_input(output)["complete_presentation"], parameter["body"]["spec"])
+
+    def test_negative_is_retained_and_process_failure_is_not_refutation(self):
+        from autotqft.realization.category_input import export_category_input
+        parameter = BRAIDED.build_parameter(METHOD, {}, z2(wrong_associator=True))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, output = root / "parameter.json", root / "proof"
+            source.write_bytes(CI.canonical_bytes(parameter))
+            status, summary = run_cli(source, output)
+            self.assertEqual(status, 2, summary)
+            self.assertEqual(summary["verification_outcome"], "DISPROVED")
+            self.assertEqual(RECORD.reopen(output / RECORD.FILE).outcome, "DISPROVED")
+            with self.assertRaises(ValueError):
+                export_category_input(output)
+            with patch.object(VERIFICATION, "verify_record", side_effect=TimeoutError("operational limit")), \
+                    self.assertRaises(TimeoutError):
+                run_cli(source, root / "unfinished")
+            self.assertFalse((root / "unfinished").exists())
 
     def test_construct_once_and_read_without_archive_or_research_host(self):
         from autotqft.search.pointed_quadratic import BICHARACTER
@@ -192,18 +200,20 @@ from autotqft.search import execution
 assert execution.main(sys.argv[1:]) == 0
 assert not any(name in sys.modules for name in (
     'autotqft.evidence.finite_symmetry', 'autotqft.evidence.finite_symmetry_test',
-    'autotqft.dshworker'))
+    'autotqft.dshworker', 'autotqft.verification.closed_object',
+    'autotqft.verification.receipt', 'autotqft.verification.local_batch'))
 """, str(source), str(output)], capture_output=True, text=True, timeout=60)
             self.assertEqual(cold.returncode, 0, cold.stderr)
             summary = CI.loads_exact_json(cold.stdout)
             self.assertEqual(summary["verification_outcome"], "PROVED")
             self.assertFalse(summary["category_identity_computed"])
-            proof = CLOSED.reopen_closed_execution(output)
-            spec = CLOSED.read_presentation_inputs(proof)["spec"]
+            proof = RECORD.reopen(output / RECORD.FILE)
+            spec = CI.loads_source_json(proof.input_bytes)
             self.assertEqual(spec, BICHARACTER.construct(parameter)["body"]["spec"])
-            information, _ref, _raw = construction.read(output, proof)
+            information, _ref, _raw = construction.read(output, CATEGORY_PROOF.read(output)["complete_presentation_reference"])
             self.assertNotIn("spec", information["information"])
             self.assertFalse((output / "RESULT.json").exists())
+            self.assertFalse((output / "RECEIPT.json").exists())
             source.unlink()  # This proof does not require the research input.
             original = {p.name: p.read_bytes() for p in output.iterdir()}
             read = subprocess.run([sys.executable, "-B", "-c", """
@@ -213,7 +223,9 @@ view = export_category_input(sys.argv[1])
 assert view['presentation_summary']['completeness'] == 'complete_N_F_R'
 assert not any(name in sys.modules for name in (
     'autotqft.search.execution', 'autotqft.search.candidate',
-    'autotqft.evidence.finite_symmetry', 'autotqft.dshworker'))
+    'autotqft.evidence.finite_symmetry', 'autotqft.dshworker',
+    'autotqft.verification.closed_object', 'autotqft.verification.receipt',
+    'autotqft.verification.local_batch'))
 """, str(output)], capture_output=True, text=True, timeout=30)
             self.assertEqual(read.returncode, 0, read.stderr)
             self.assertEqual(original, {p.name: p.read_bytes() for p in output.iterdir()})
@@ -228,14 +240,33 @@ assert not any(name in sys.modules for name in (
                 source, output = root / "parameter.json", root / "proof"
                 source.write_bytes(CI.canonical_bytes(presentation.build_parameter(METHOD, {}, spec)))
                 with patch.object(EXECUTION, "complete_parameter", side_effect=AssertionError("constructor")), \
-                        patch.object(CLOSED, "execute_closed_presentation", wraps=CLOSED.execute_closed_presentation) as verify:
+                        patch.object(VERIFICATION, "verify_record", wraps=VERIFICATION.verify_record) as verify:
                     status, summary = run_cli(source, output)
                 self.assertEqual(status, 0, summary)
                 self.assertEqual(verify.call_count, 1)
-                proof = CLOSED.reopen_closed_execution(output)
-                self.assertEqual(CLOSED.read_presentation_inputs(proof), {"spec": spec})
+                proof = RECORD.reopen(output / RECORD.FILE)
+                self.assertEqual(CI.loads_source_json(proof.input_bytes), spec)
                 self.assertEqual(export_category_input(output)["presentation_summary"]["completeness"], completeness)
                 self.assertFalse((output / "CONSTRUCTION.json").exists())
+
+    def test_optional_construction_basis_has_the_same_absence_semantics(self):
+        from autotqft.evidence import construction
+
+        spec = {"indexing": "multiplicity@v2"}
+        modules = [{"label": "1", "vector_space_dimension": 1}]
+        basis = {"1|1|1|1": [[{"rat": [1, 1]}]]}
+        data = {"simple_modules": modules, "fusion_basis": basis}
+        for supplied in ({}, {"splitting_basis": None}):
+            information = {**supplied, "representation_data": data}
+            before = copy.deepcopy(information)
+            self.assertEqual(construction.splitting_basis(spec, information),
+                             {"simple_modules": modules, "fusion_basis": basis})
+            self.assertEqual(information, before)
+        self.assertIsNone(construction.splitting_basis(spec,
+            {"representation_data": {"fusion_basis": None}}))
+        # A malformed non-null witness stays supplied; selection cannot repair it.
+        self.assertEqual(construction.splitting_basis(spec,
+            {"splitting_basis": {}, "representation_data": data}), {})
 
     def test_auxiliary_routing_does_not_turn_untrusted_witnesses_into_proof(self):
         spec = PresentedMatrixTest.fusion_spec()
@@ -244,44 +275,66 @@ assert not any(name in sys.modules for name in (
         for auxiliary in (
                 {"splitting_basis": {"simple_modules": [], "fusion_basis": {}},
                  "coefficient_coordinates": {"fields": [], "values": []}},
-                {"near_group_source": {"schema": CLOSED.NEAR_GROUP_SOURCE_SCHEMAS[0]},
+                {"near_group_source": {"group_orders": [3], "pairing": [], "a": [], "b": [], "c": {"rat": [1, 1]}},
                  "coefficient_coordinates": {"fields": [], "values": []}}):
             with self.subTest(auxiliary=tuple(auxiliary)), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 source, output = root / "parameter.json", root / "proof"
                 source.write_bytes(CI.canonical_bytes(FUSION.build_parameter(METHOD, {}, spec, **auxiliary)))
                 error = RuntimeError("boundary-only sentinel")
-                with patch.object(CLOSED, "execute_closed_presentation", side_effect=error) as execute, \
+                with patch.object(VERIFICATION, "verify_record", side_effect=error) as execute, \
                         self.assertRaises(RuntimeError) as caught:
                     run_cli(source, output)
                 self.assertIs(caught.exception, error)
                 call = execute.call_args
-                self.assertEqual(call.args[1], CI.canonical_bytes(spec))
-                self.assertEqual(call.args[2], "fusion_category")
-                for key, argument in (("splitting_basis", "splitting_basis_raw"),
-                                      ("coefficient_coordinates", "coefficient_home_raw"),
-                                      ("near_group_source", "near_group_source_raw")):
+                self.assertEqual(CI.loads_source_json(call.args[0]), spec)
+                self.assertFalse(call.kwargs["braided"])
+                for key in ("splitting_basis", "coefficient_coordinates", "near_group_source"):
                     if key in auxiliary:
-                        self.assertEqual(call.kwargs[argument], CI.canonical_bytes(auxiliary[key]))
+                        self.assertEqual(CI.loads_source_json(call.kwargs[key]), auxiliary[key])
                     else:
-                        self.assertNotIn(argument, call.kwargs)
+                        self.assertNotIn(key, call.kwargs)
                 self.assertFalse(output.exists())
 
     @unittest.skipUnless(os.environ.get("AUTOTQFT_TEST_NATIVE_OBJECT_VERIFY") == "1",
                          "requires the configured native exact-verifier control")
     def test_native_genuine_multiplicity_complete_product(self):
+        from autotqft.realization import category_input, lattice_task
+        from autotqft.dshworker import Worker
         spec = PresentedMatrixTest.fusion_spec()
+        spec["cat"] = "cafe\u0301"
+        spec.pop("multiplicity_free", None)
+        spec.pop("unrecognised", None)
         self.assertGreater(max(row[3] for row in spec["N"]), 1)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source, output = root / "parameter.json", root / "proof"
-            source.write_bytes(CI.canonical_bytes(FUSION.build_parameter(METHOD, {}, spec)))
+            source.write_bytes(CI.source_bytes(FUSION.build_parameter(METHOD, {}, spec)))
             status, summary = run_cli(source, output)
             self.assertEqual(status, 0, summary)
-            proof = CLOSED.reopen_closed_execution(output)
-            self.assertEqual(proof.receipt["body"]["proposition_profile"], "fusion-category-validity@v1")
-            self.assertEqual(CLOSED.read_presentation_inputs(proof), {"spec": spec})
+            proof = RECORD.reopen(output / RECORD.FILE)
+            self.assertEqual(proof.scope, "NF")
+            self.assertEqual(CI.loads_source_json(proof.input_bytes), spec)
             self.assertFalse(summary["category_identity_computed"])
+            original = {p.name: p.read_bytes() for p in output.iterdir()}
+            brief = root / "brief.md"
+            brief.write_text("Complete fusion input; no braiding or physical target is asserted.")
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("read invoked algebra")):
+                view = category_input.export_category_input(output)
+                self.assertEqual(view["presentation_summary"]["completeness"], "complete_N_F")
+                lattice_task.prepare_lattice_task(root / "task", category_root=output, brief=brief)
+                worker = Worker(root / "run", "lattice-proposal", root / "task")
+                try:
+                    pages, offset = [], 0
+                    while offset is not None:
+                        observed = worker.dispatch("lattice-proposal.read", {
+                            "resource": "inputs/retained-complete_presentation.json", "offset": offset})
+                        pages.append(observed["text"])
+                        offset = observed["next_offset"]
+                    self.assertEqual(json.loads("".join(pages)), spec)
+                finally:
+                    worker.close()
+            self.assertEqual(original, {p.name: p.read_bytes() for p in output.iterdir()})
 
     def test_output_refusal_precedes_construction(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -303,7 +356,7 @@ assert not any(name in sys.modules for name in (
             source.write_bytes(CI.canonical_bytes(BRAIDED.build_parameter(METHOD, {}, z2())))
             for failure in (MemoryError("resource"), RuntimeError("backend"), KeyboardInterrupt(), SystemExit(2)):
                 with self.subTest(failure=type(failure).__name__), \
-                        patch.object(CLOSED, "execute_closed_presentation", side_effect=failure), \
+                        patch.object(VERIFICATION, "verify_record", side_effect=failure), \
                         self.assertRaises(type(failure)) as caught:
                     run_cli(source, root / "proof")
                 self.assertIs(caught.exception, failure)
@@ -319,7 +372,7 @@ assert not any(name in sys.modules for name in (
             with patch.object(construction, "retain", side_effect=OSError("optional record failed")), \
                     self.assertRaises(OSError):
                 run_cli(source, output)
-            self.assertEqual(CLOSED.reopen_closed_execution(output).receipt["body"]["outcome"], "PROVED")
+            self.assertEqual(RECORD.reopen(output / RECORD.FILE).outcome, "PROVED")
             self.assertFalse((output / "CONSTRUCTION.json").exists())
 
     def test_progress_is_operational_and_best_effort(self):
@@ -335,6 +388,34 @@ assert not any(name in sys.modules for name in (
 
 
 class PresentedScalarTest(unittest.TestCase):
+    def test_parameter_payload_is_exact_data_not_an_identity_encoding(self):
+        parameter = BRAIDED.build_parameter(METHOD, {"description": "cafe\u0301"},
+                                            dict(z2(), cat="e\u0301"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw = json.dumps(parameter, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
+            for source, accepted in ((raw, True),
+                    (raw.replace(b'"schema":', b'"schema": "duplicate", "schema":', 1), False),
+                    (raw.replace(b'"description":', b'"tolerance": 0.1, "description":', 1), True),
+                    (raw.replace(b'"description":', b'"invalid": NaN, "description":', 1), False)):
+                (root / "input.json").write_bytes(source)
+                if not accepted:
+                    with self.assertRaises(ValueError):
+                        CANDIDATE.build_parameter_candidate(
+                            root, "input.json", parameter["schema"], "symmetry_coordinate",
+                            "untrusted_worker", "data-reader-control")
+                    continue
+                envelope = CANDIDATE.build_parameter_candidate(
+                    root, "input.json", parameter["schema"], "symmetry_coordinate",
+                    "untrusted_worker", "data-reader-control")
+                _, parsed, original = CANDIDATE.load_parameter_candidate(envelope, root=root)
+                self.assertEqual(parsed, json.loads(source))
+                self.assertEqual(original, source)
+                # Equivalent JSON is still not the original bound file.
+                (root / "input.json").write_bytes(CI.source_bytes(parameter))
+                with self.assertRaisesRegex(ValueError, "bytes changed"):
+                    CANDIDATE.load_parameter_candidate(envelope, root=root)
+
     def test_parameter_contract_round_trip(self):
         parameter = BRAIDED.build_parameter(METHOD, {"n": 2, "semion": True}, z2(semion=True))
         self.assertEqual(parameter["schema"], BRAIDED.PARAMETER_SCHEMA)
@@ -376,62 +457,33 @@ class PresentedScalarTest(unittest.TestCase):
         BRAIDED.build_parameter(METHOD, {"pad": "x" * 20000}, z2())
 
     def test_real_vertical_and_mathematical_counterexample(self):
-        """The shared operations return a complete category or a bound DISPROVED result."""
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp) / "candidates"
-            root.mkdir()
-            write_candidate(root, "semion", BRAIDED.build_parameter(METHOD, {"n": 2, "semion": True}, z2(semion=True)))
-            output = Path(tmp) / "semion-output"
-            with patch.object(COMPLETION, "complete_parameter", side_effect=AssertionError("complete data invoked constructor")):
-                summary = ARCHIVE.write_archive("semion-candidate.json", source_root=os.fspath(root),
-                                          output_directory=os.fspath(output))
-            self.assertEqual(summary["disposition"], "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
-            self.assertEqual(RESULT.reopen(output), summary)
-            inspected = RESULT.inspect_retained_result(output, summary)
-            self.assertNotIn("constructor_route", inspected["result"]["body"])
-            self.assertNotIn("construction", inspected["result"]["body"]["artifacts"])
-            self.assertNotIn("construction_data", inspected)
-            self.assertFalse((output / "CONSTRUCTION.json").exists())
-            self.assertEqual(inspected["construction_artifacts"]["availability"], "not_recorded")
-            self.assertEqual(inspected["result"]["body"]["parameter_schema"], BRAIDED.PARAMETER_SCHEMA)
-            self.assertEqual(CI.loads_canonical_document(inspected["source_parameter_raw"])["body"]["method"], METHOD)
-            self.assertEqual(inspected["complete_spec_raw"], CI.canonical_bytes(z2(semion=True)))
-            write_candidate(root, "wrong", BRAIDED.build_parameter(METHOD, {"n": 2, "wrong": True}, z2(wrong_associator=True)))
-            status, summary = run_cli(root / "wrong-parameter.json", Path(tmp) / "wrong-output")
-            self.assertEqual(status, 2)
-            self.assertEqual(summary["verification_outcome"], "DISPROVED")
-            self.assertEqual(CLOSED.reopen_closed_execution(Path(tmp) / "wrong-output").receipt["body"]["outcome"], "DISPROVED")
-
-    def test_original_presented_construction_reads_without_producer(self):
-        """Old recorded provenance is readable; new output does not recreate it."""
-        from autotqft.realization.category_input import export_category_input
-
-        def recorded_construction(source, mode):
-            spec = source["parameter"]["body"]["spec"]
-            return ARCHIVE.prepare_presentation(source, spec, BRAIDED.PRESENTATION_PROFILE, mode,
-                construction={"schema": "symmetry-presented-braided-construction@v1-candidate", "body": {
-                    "constructor_route": "presented-braided-passthrough-constructor@v1",
-                    "structural_checks": {"rank": len(spec["labels"]), "passthrough": True}, "spec": spec}})
-
+        """Verify and retain first; identity is a separate read-only operation."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            write_candidate(root, "input", BRAIDED.build_parameter(METHOD, {}, z2()))
-            old, current = root / "original", root / "current"
-            with patch.object(ARCHIVE, "complete", side_effect=recorded_construction):
-                previous = ARCHIVE.write_archive("input-candidate.json", source_root=root, output_directory=old)
-            original = {p.name: p.read_bytes() for p in old.iterdir()}
-            self.assertIn("CONSTRUCTION.json", original)
-            ARCHIVE.write_archive("input-candidate.json", source_root=root, output_directory=current)
-            with patch.object(BRAIDED, "validate_parameter", side_effect=AssertionError("read uses current intake")), \
-                    patch("subprocess.Popen", side_effect=AssertionError("read reexecutes algebra")):
-                self.assertEqual(RESULT.reopen(old), previous)
-                old_view, new_view = export_category_input(old), export_category_input(current)
-                for field in ("complete_presentation", "source_candidate", "source_parameter", "presentation_summary"):
-                    self.assertEqual(old_view[field], new_view[field])
-                self.assertEqual(old_view["retained_result"]["body"]["artifacts"]["verification_receipt"],
-                                 new_view["retained_result"]["body"]["artifacts"]["verification_receipt"])
-            self.assertFalse((current / "CONSTRUCTION.json").exists())
-            self.assertEqual(original, {p.name: p.read_bytes() for p in old.iterdir()})
+            parameter = BRAIDED.build_parameter(METHOD, {"n": 2, "semion": True}, z2(semion=True))
+            write_candidate(root, "semion", parameter)
+            output = root / "semion-output"
+            with patch.object(COMPLETION, "complete_parameter", side_effect=AssertionError("complete data invoked constructor")):
+                status, summary = run_cli(root / "semion-parameter.json", output)
+            self.assertEqual(status, 0, summary)
+            self.assertFalse(summary["category_identity_computed"])
+            proof = RECORD.reopen(output / RECORD.FILE)
+            inspected = CATEGORY_PROOF.read(output)
+            self.assertEqual(proof.raw, inspected["record"].raw)
+            self.assertEqual(CI.loads_source_json(proof.input_bytes), parameter["body"]["spec"])
+            self.assertNotIn("construction", inspected)
+            self.assertEqual(inspected["construction_artifacts"]["references"], {})
+            self.assertFalse((output / "CONSTRUCTION.json").exists())
+            original = {p.name: p.read_bytes() for p in output.iterdir()}
+            with patch.object(VERIFICATION, "verify_record", side_effect=AssertionError("identity reverified category")):
+                identity = IDENTITY.compute_complete_scalar_braided_identity_kernel(proof.input_bytes)
+            self.assertTrue(identity["semantic_subject"])
+            self.assertEqual(original, {p.name: p.read_bytes() for p in output.iterdir()})
+            write_candidate(root, "wrong", BRAIDED.build_parameter(METHOD, {"n": 2, "wrong": True}, z2(wrong_associator=True)))
+            status, summary = run_cli(root / "wrong-parameter.json", root / "wrong-output")
+            self.assertEqual(status, 2)
+            self.assertEqual(summary["verification_outcome"], "DISPROVED")
+            self.assertEqual(RECORD.reopen(root / "wrong-output" / RECORD.FILE).outcome, "DISPROVED")
 
     def test_fresh_incomplete_input_stops_before_verification(self):
         parameter = BRAIDED.build_parameter(METHOD, {}, z2())
@@ -439,7 +491,7 @@ class PresentedScalarTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_candidate(root, "input", parameter)
-            with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("incomplete data reached verifier")), \
+            with patch.object(VERIFICATION, "verify_record", side_effect=AssertionError("incomplete data reached verifier")), \
                     patch.object(COMPLETION, "complete_parameter", side_effect=AssertionError("incomplete data invoked solver")), \
                     self.assertRaises(CANDIDATE.ParameterRejected):
                 run_cli(root / "input-parameter.json", root / "category")
@@ -447,36 +499,30 @@ class PresentedScalarTest(unittest.TestCase):
 
     def test_task_attachments_follow_result_type_not_construction_or_identity(self):
         from autotqft.realization import lattice_task
-        from autotqft.verification import closed_object as CLOSED
 
         for presentation, spec in ((FUSION, dict(z2(), R={})), (BRAIDED, z2(semion=True))):
             with self.subTest(profile=presentation.PRESENTATION_PROFILE), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 write_candidate(root, "input", presentation.build_parameter(METHOD, {}, spec))
-                category, proof = root / "category", root / "proof"
-                ARCHIVE.write_archive("input-candidate.json", source_root=root, output_directory=category,
-                            verification_output_directory=proof)
-                inspected = RESULT.inspect_retained_result(category)
-                direct = CLOSED.execute_closed_presentation(
-                    inspected["complete_presentation_reference"], CI.canonical_bytes(spec),
-                    "braided_fusion_category" if presentation.braided else "fusion_category",
-                    scalar_only=presentation.braided)
-                self.assertEqual(direct.receipt, CLOSED.reopen_closed_execution(proof).receipt)
-                original = {p: p.read_bytes() for folder in (category, proof) for p in folder.iterdir()}
+                category = root / "category"
+                status, summary = run_cli(root / "input-parameter.json", category)
+                self.assertEqual(status, 0, summary)
+                proof = RECORD.reopen(category / RECORD.FILE)
+                self.assertEqual(proof.scope, "NFR" if presentation.braided else "NF")
+                self.assertEqual(CI.loads_source_json(proof.input_bytes), spec)
+                original = {p: p.read_bytes() for p in category.iterdir()}
                 brief = root / "brief.md"
                 brief.write_text("Inspect the complete data; no physical target is assumed.")
                 with patch("subprocess.Popen", side_effect=AssertionError("task preparation launched algebra")):
-                    for archive in (category, proof):
-                        task = root / (archive.name + "-task")
-                        lattice_task.prepare_lattice_task(task, category_root=archive, brief=brief)
-                        _, files, _ = lattice_task.read_task(task)
-                        self.assertEqual(CI.loads_exact_json(files["retained-verification_receipt.json"].decode("utf-8")), direct.receipt)
-                        self.assertNotIn("retained-construction.json", files)
-                        if archive == category:
-                            self.assertEqual(CI.loads_exact_json(files["retained-result.json"].decode("utf-8")), inspected["result"])
-                            self.assertEqual(CI.loads_exact_json(files["retained-source_parameter.json"].decode("utf-8"))["body"]["method"], METHOD)
-                        else:
-                            self.assertNotIn("retained-result.json", files)
+                    task = root / "category-task"
+                    lattice_task.prepare_lattice_task(task, category_root=category, brief=brief)
+                    _, files, _ = lattice_task.read_task(task)
+                    self.assertEqual(files["retained-verification_record.json"], proof.raw)
+                    self.assertEqual(files["retained-complete_presentation.json"], proof.input_bytes)
+                    self.assertNotIn("retained-construction.json", files)
+                    self.assertNotIn("retained-verification_receipt.json", files)
+                    self.assertNotIn("retained-result.json", files)
+                    self.assertNotIn("retained-source_parameter.json", files)
                 self.assertEqual(original, {p: p.read_bytes() for p in original})
 
 
@@ -561,6 +607,93 @@ class PresentedMatrixTest(unittest.TestCase):
         self.assertEqual(len(BRAIDED.build_parameter(METHOD, {}, spec)["body"]["spec"]["labels"]), 17)
 
 class StructuredBoundaryTest(unittest.TestCase):
+    def test_scoped_gauging_parent_uses_same_coordinates_not_serialization(self):
+        from copy import deepcopy
+        from autotqft.completion import representations as REP
+
+        parent = REP.quantum_double(group="A4")
+        original = deepcopy(parent)
+        unit = parent["unit"]
+        child = dict(deepcopy(parent), cat="cafe\u0301")
+        child.pop("multiplicity_free", None)
+        child.pop("unrecognised", None)
+        child["N"].reverse()
+        child["N"].append([unit, unit, child["labels"][1], 0])
+        fkey = "|".join([unit] * 6 + ["1"] * 4)
+        rkey = "|".join([unit] * 3 + ["1"] * 2)
+        child["F"][fkey] = child["R"][rkey] = {"rat": [1, 1]}
+        CONTRACT.validate_complete_spec_v3(child, braided=True)
+        request = COMPLETION.A4_QUOTIENT_GAUGING.build_parameter("parent", child, [0, 1, 3, 2])
+        self.assertEqual(request["body"]["parent"]["spec"], child)
+
+        class ParentAccepted(Exception):
+            pass
+
+        def modules(group):
+            if group == "S4":
+                raise ParentAccepted
+            self.assertEqual(group, "A4")
+            return "parent-source"
+
+        # The real complete parent above is the reference. Isolate this guard
+        # from repeating its constructor or materializing the larger child;
+        # this proves admission semantics, not a complete gauging computation.
+        with patch.object(REP, "_double_modules", side_effect=modules), \
+                patch.object(REP, "_cyclic_double_twist", return_value=("parent-source", None)), \
+                patch.object(REP, "_complete_double", return_value=parent):
+            with self.assertRaises(ParentAccepted):
+                REP.a4_quotient_gauging(child, [0, 1, 3, 2])
+            wrong = deepcopy(child)
+            wrong["F"][fkey] = {"rat": [0, 1]}
+            with self.assertRaises(ConstructionUnsupported) as stopped:
+                REP.a4_quotient_gauging(wrong, [0, 1, 3, 2])
+            self.assertEqual(VALIDATE.classify(stopped.exception)[0], "unsupported")
+            wrong = deepcopy(child)
+            wrong["R"][next(iter(parent["R"]))] = {"rat": [7, 1]}
+            with self.assertRaises(ConstructionUnsupported):
+                REP.a4_quotient_gauging(wrong, [0, 1, 3, 2])
+        request["body"]["parent"]["spec"]["N"][0][3] = 99
+        self.assertNotEqual(request["body"]["parent"]["spec"], child)
+        self.assertEqual(parent, original)
+
+    def test_subcategory_worker_write_proof_and_actual_receiving(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization import category_handoff, category_input
+        from autotqft.completion import subcategory
+        for braided in (False, True):
+            parent = dict(z2(), cat="cafe\u0301")
+            for name in ("ring", "multiplicity_free", "unrecognised"):
+                parent.pop(name)
+            if not braided:
+                parent["R"] = {}
+            profile = "braided_fusion_category" if braided else "fusion_category"
+            with self.subTest(profile=profile), tempfile.TemporaryDirectory() as tmp:
+                worker = Worker(Path(tmp), "stacking")
+                self.addCleanup(worker.close)
+                seed = {"ordinal": 1, "program": "stacking", "outcome": "proposed",
+                        **CANDIDATE.write_complete_input(worker.run_root, 1, parent, profile)}
+                worker.ledger["candidates"].append(seed)
+                first = worker.dispatch("stacking.validate", {"candidate_record_id": seed["candidate_record_id"]})
+                self.assertTrue(first["verification_proved"], first)
+                proposed = worker.dispatch("stacking.propose", {"slots": 1, "subcategories": [{
+                    "parent_id": first["retained_root_reference"], "simple_labels": parent["labels"]}]})
+                candidate = proposed["candidates"][0]
+                self.assertEqual(candidate["outcome"], "proposed", proposed)
+                parameter, reference = VALIDATE.parameter_input(candidate, worker.run_root)
+                self.assertEqual(parameter["body"]["parent"]["spec"], parent)
+                proved = worker.dispatch("stacking.validate", {"candidate_record_id": candidate["candidate_record_id"]})
+                self.assertTrue(proved["verification_proved"], proved)
+                self.assertEqual(worker.ledger["validations"][1]["parameter_reference"], reference)
+                originals = {p: p.read_bytes() for p in Path(tmp).rglob("*") if p.is_file()}
+                with patch.object(subcategory, "restrict_spec", side_effect=AssertionError("read constructed")), \
+                        patch.object(subcategory, "validate_complete", side_effect=AssertionError("read validated schema")), \
+                        patch("subprocess.Popen", side_effect=AssertionError("read ran a backend")):
+                    category_handoff.inspect_category_run(worker.run_root)
+                    view = category_input.export_category_input(worker.run_root / proved["retained_root"])
+                self.assertEqual(view["complete_presentation"]["cat"], "full-subcategory(cafe\u0301)")
+                self.assertEqual(view["complete_presentation"]["F"], parent["F"])
+                self.assertEqual({p: p.read_bytes() for p in originals}, originals)
+
     def test_mathematical_operations_reject_bad_inputs_without_proposal_documents(self):
         from autotqft.completion import pointed, tambara_yamagami as ty, subcategory
 
@@ -586,13 +719,14 @@ class StructuredBoundaryTest(unittest.TestCase):
                 self.assertNotIsInstance(caught.exception, subcategory.SubcategoryInputRejected)
 
     def test_scalar_decoder_failures_are_nonresults_at_f_and_r(self):
-        from autotqft.verification import scalar as SCALAR, closed_object as CLOSED
+        from autotqft.verification import scalar as SCALAR
 
         spec = z2()
         spec["R"]["x|x|1"] = {"rat": [-1, 1]}
         selected = SCALAR.selected_presentation(CI.canonical_bytes(spec))
         self.assertEqual(SCALAR.check_stages(selected)[1]["outcome"], "PROVED")
-        decode = SCALAR.exact_value
+        source_name = "prototype/autotqft/verification/scalar.py"
+        read_bytes = Path.read_bytes
         for stage, value in (("F", 1), ("R", -1)):
             malformed = CI.copy_exact(spec)
             legacy = SCALAR.selected_presentation(CI.canonical_bytes(malformed))
@@ -602,35 +736,35 @@ class StructuredBoundaryTest(unittest.TestCase):
             self.assertEqual(predicate(legacy)["outcome"], "INPUT_INVALID")
             for error in (MemoryError, ArithmeticError, RuntimeError):
                 with self.subTest(stage=stage, error=error.__name__), tempfile.TemporaryDirectory() as tmp:
-                    failure = error("injected exact decoder failure")
-                    def fail_at_selected_value(item):
-                        if item == value:
-                            raise failure
-                        return decode(item)
+                    fault = (f'    if s == {value}:\n'
+                             f'        raise {error.__name__}("injected exact decoder failure")\n').encode()
+                    def inject_decoder_failure(path, *args, **kwargs):
+                        raw = read_bytes(path, *args, **kwargs)
+                        if path == VERIFICATION._REPO / source_name:
+                            anchor = b"def exact_value(s):\n"
+                            self.assertEqual(raw.count(anchor), 1)
+                            return raw.replace(anchor, anchor + fault, 1)
+                        return raw
                     root = Path(tmp)
                     parameter = BRAIDED.build_parameter(METHOD, {}, spec)
                     write_candidate(root, "input", parameter)
-                    with patch.object(SCALAR, "exact_value", side_effect=fail_at_selected_value):
-                        def run():
-                            return run_cli(root / "input-parameter.json", root / "verification")
-                        if error is MemoryError:
-                            with self.assertRaises(MemoryError) as caught:
-                                run()
-                            self.assertIs(caught.exception, failure)
-                            self.assertEqual(VALIDATE.classify(caught.exception)[0], "unresolved")
-                        else:
-                            status, summary = run()
-                            self.assertEqual(status, 2)
-                            self.assertEqual(summary["verification_outcome"], "IMPLEMENTATION_FAILURE")
+                    # Inject into the source actually run by the retained-proof
+                    # process, not the unused parent interpreter's imported code.
+                    with patch.object(Path, "read_bytes", inject_decoder_failure):
+                        status, summary = run_cli(root / "input-parameter.json", root / "verification")
+                    self.assertEqual(status, 2)
+                    self.assertEqual(summary["verification_outcome"], "UNRESOLVED")
                     self.assertFalse((root / "category").exists())
-                    self.assertFalse(list(root.glob(".autotqft-finite-symmetry-*")))
-                    if error is MemoryError:
-                        # The caller does not wrap the resource failure or
-                        # fabricate a receipt for an interrupted execution.
-                        self.assertFalse((root / "verification").exists())
-                    else:
-                        receipt = CLOSED.reopen_closed_execution(root / "verification").receipt
-                        self.assertEqual(receipt["body"]["outcome"], "IMPLEMENTATION_FAILURE")
+                    record = RECORD.reopen(root / "verification" / RECORD.FILE)
+                    self.assertEqual(record.outcome, "UNRESOLVED")
+                    self.assertIn(fault, record.sources[source_name])
+                    failed = record.body["checks"][-1]
+                    self.assertEqual(failed["stage"], "fusion" if stage == "F" else "braiding")
+                    self.assertIn("injected exact decoder failure", failed["detail"])
+                    if stage == "R":
+                        self.assertEqual(record.body["checks"][1]["outcome"], "PROVED")
+                    with self.assertRaisesRegex(ValueError, "complete positive proof"):
+                        CATEGORY_PROOF.read(root / "verification")
 
     def test_presented_result_survives_catalogue_retirement(self):
         from autotqft.realization.category_input import export_category_input
@@ -640,7 +774,9 @@ class StructuredBoundaryTest(unittest.TestCase):
             parameter = BRAIDED.build_parameter(METHOD, {}, z2())
             write_candidate(root, "input", parameter)
             output = root / "category"
-            summary = ARCHIVE.write_archive("input-candidate.json", source_root=root, output_directory=output)
+            status, summary = run_cli(root / "input-parameter.json", output)
+            self.assertEqual(status, 0, summary)
+            proof = RECORD.reopen(output / RECORD.FILE)
             view = export_category_input(output)
             original = {p.name: p.read_bytes() for p in output.iterdir()}
             for families in ({}, {BRAIDED.PARAMETER_SCHEMA: {"route": "not-a-constructor"}}):
@@ -648,7 +784,7 @@ class StructuredBoundaryTest(unittest.TestCase):
                      patch.object(BRAIDED, "validate_parameter", side_effect=AssertionError("current validator")), \
                      patch.object(BRAIDED, "PRESENTATION_PROFILE", "retired"), \
                      patch("subprocess.Popen", side_effect=AssertionError("recorded read launched backend")):
-                    self.assertEqual(RESULT.reopen(output), summary)
+                    self.assertEqual(RECORD.reopen(output / RECORD.FILE).raw, proof.raw)
                     self.assertEqual(export_category_input(output), view)
             self.assertEqual({p.name: p.read_bytes() for p in output.iterdir()}, original)
 
@@ -773,19 +909,18 @@ class StructuredBoundaryTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             parameter = c.build_parameter("parent", spec, spec["labels"])
-            from autotqft.evidence.finite_symmetry_test import _write_source
-            name, _ = _write_source(root, "input", parameter, c,
-                                    "deterministic_constructor", "subcategory-control")
+            (root / "input.json").write_bytes(CI.source_bytes(parameter))
             output = root / "category"
-            result = ARCHIVE.write_archive(name, source_root=root, output_directory=output,
-                                     environment=dict(os.environ, AUTOTQFT_DISPLAY_NOTE="unused"))
+            status, summary = run_cli(root / "input.json", output)
+            self.assertEqual(status, 0, summary)
+            proof = RECORD.reopen(output / RECORD.FILE)
             child = c.construct(parameter)["body"]["spec"]
             with patch.object(c, "validate_parameter", side_effect=AssertionError("current validator")), \
                  patch.object(c, "construct", side_effect=AssertionError("current constructor")), \
                  patch.object(COMPLETION, "FAMILIES", {}), \
                  patch.object(COMPLETION.SUBCATEGORY.MATH, "validate_complete", side_effect=AssertionError("current input schema")), \
                  patch("subprocess.Popen", side_effect=AssertionError("read launched a backend")):
-                self.assertEqual(RESULT.reopen(output), result)
+                self.assertEqual(RECORD.reopen(output / RECORD.FILE).raw, proof.raw)
                 check = COMPLETION.SUBCATEGORY.MATH.check_restriction
                 check(spec, parameter["body"]["simple_labels"], child)
                 wrong = CI.copy_exact(child)
@@ -803,12 +938,12 @@ class StructuredBoundaryTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check(spec, parameter["body"]["simple_labels"], wrong)
             stored = CI.loads_canonical_document((output / "CONSTRUCTION.json").read_bytes())
-            self.assertNotIn("spec", stored["body"])
-            self.assertNotIn("stratum", stored["body"])
-            self.assertNotIn("ruleset", stored["body"])
+            self.assertNotIn("spec", stored["information"])
+            self.assertNotIn("stratum", stored["information"])
+            self.assertNotIn("ruleset", stored["information"])
+            self.assertEqual(stored["subject"], CATEGORY_PROOF.read(output)["complete_presentation_reference"])
 
     def test_subcategory_selection_order_reaches_retained_public_input(self):
-        from autotqft.evidence.finite_symmetry_test import _write_source
         from autotqft.realization.category_input import export_category_input
 
         for c in (COMPLETION.SUBCATEGORY.FUSION, COMPLETION.SUBCATEGORY.BRAIDED):
@@ -825,16 +960,19 @@ class StructuredBoundaryTest(unittest.TestCase):
                     self.assertEqual(c.validate_parameter(supplied), canonical)
                     expected = c.construct(canonical)["body"]["spec"]
                     root = Path(tmp)
-                    name, _ = _write_source(root, "input", supplied, c,
-                                            "untrusted_worker", "selection-order-control")
+                    source = root / "input.json"
+                    source.write_bytes(original)
                     output = root / "category"
-                    summary = ARCHIVE.write_archive(name, source_root=root, output_directory=output)
+                    status, summary = run_cli(source, output)
+                    self.assertEqual(status, 0, summary)
+                    proof = RECORD.reopen(output / RECORD.FILE)
                     with patch.object(c, "construct", side_effect=AssertionError("read constructed")), \
                             patch("subprocess.Popen", side_effect=AssertionError("read launched backend")):
-                        self.assertEqual(RESULT.reopen(output), summary)
+                        self.assertEqual(RECORD.reopen(output / RECORD.FILE).raw, proof.raw)
                         view = export_category_input(output)
                     self.assertEqual(view["complete_presentation"], expected)
-                    self.assertEqual(CI.canonical_bytes(view["source_parameter"]), original)
+                    self.assertEqual(source.read_bytes(), original)
+                    self.assertIsNone(view["source_parameter"])
                     self.assertEqual(CI.canonical_bytes(supplied), original)
                     self.assertEqual(view["presentation_summary"]["completeness"],
                                      "complete_N_F_R" if c.braided else "complete_N_F")
@@ -843,33 +981,59 @@ class StructuredBoundaryTest(unittest.TestCase):
         for note in ("construction", "previous-experiment", None, ["unused"], {"note": True}):
             parameter = FUSION.build_parameter(METHOD, {}, dict(z2(), R={}))
             parameter["parameter_id"] = note
-            original = CI.canonical_bytes(parameter)
+            original = CI.source_bytes(parameter)
             with self.subTest(note=note), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 write_candidate(root, "input", parameter)
                 output = root / "category"
-                summary = ARCHIVE.write_archive("input-candidate.json", source_root=root, output_directory=output)
-                inspected = RESULT.inspect_retained_result(output, summary)
-                self.assertEqual(inspected["source_parameter_raw"], original)
-                self.assertEqual(inspected["complete_spec_raw"], CI.canonical_bytes(parameter["body"]["spec"]))
-                self.assertNotEqual(inspected["parameter_reference"]["artifact_id"], note)
+                status, summary = run_cli(root / "input-parameter.json", output)
+                self.assertEqual(status, 0, summary)
+                proof = RECORD.reopen(output / RECORD.FILE)
+                self.assertEqual((root / "input-parameter.json").read_bytes(), original)
+                self.assertEqual(CI.loads_source_json(proof.input_bytes), parameter["body"]["spec"])
+                self.assertEqual(set(p.name for p in output.iterdir()), {RECORD.FILE, RECORD.FILE + ".id"})
+                self.assertEqual((output / (RECORD.FILE + ".id")).read_text(),
+                                 RECORD.reference(proof)["artifact_id"])
 
-    def test_retained_parameter_address_is_read_not_regenerated(self):
-        parameter = FUSION.build_parameter(METHOD, {}, dict(z2(), R={}))
-        original_parse = RESULT._parse_source
 
-        def named_input(*args, **kwargs):
-            source = original_parse(*args, **kwargs)
-            source["parameter_reference"]["artifact_id"] = "recorded-parameter-address"
-            return source
+class OriginalPresentedArchiveTest(unittest.TestCase):
+    """Only original archive semantics; not the producer for current science."""
+
+    def test_original_presented_construction_reads_without_producer(self):
+        """Old recorded provenance is readable; new output does not recreate it."""
+        from autotqft.evidence import finite_symmetry_test as ARCHIVE, finite_symmetry as RESULT
+        from autotqft.realization.category_input import export_category_input
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            old, current = root / "original", root / "current"
+            ARCHIVE.original_archive("presented", old)
+            parameter = CI.loads_source_json(RESULT.read_retained_artifact(old, RESULT.inspect_retained_result(old)["parameter_reference"]))
             write_candidate(root, "input", parameter)
-            output = root / "category"
-            # Use the ordinary writer with a different producing address rule.
-            with patch.object(RESULT, "_parse_source", side_effect=named_input):
-                summary = ARCHIVE.write_archive("input-candidate.json", source_root=root, output_directory=output)
+            previous = RESULT.reopen(old)
+            original = {p.name: p.read_bytes() for p in old.iterdir()}
+            self.assertIn("CONSTRUCTION.json", original)
+            status, summary = run_cli(root / "input-parameter.json", current)
+            self.assertEqual(status, 0, summary)
+            with patch.object(BRAIDED, "validate_parameter", side_effect=AssertionError("read uses current intake")), \
+                    patch("subprocess.Popen", side_effect=AssertionError("read reexecutes algebra")):
+                self.assertEqual(RESULT.reopen(old), previous)
+                old_view, new_view = export_category_input(old), export_category_input(current)
+                for field in ("complete_presentation", "presentation_summary"):
+                    self.assertEqual(old_view[field], new_view[field])
+                self.assertEqual(old_view["source_parameter"],
+                                 CI.loads_source_json((root / "input-parameter.json").read_bytes()))
+                self.assertIsNone(new_view["source_parameter"])
+                self.assertEqual(new_view["retained_result"]["format"], "exact-category-record@1")
+            self.assertFalse((current / "CONSTRUCTION.json").exists())
+            self.assertEqual(original, {p.name: p.read_bytes() for p in old.iterdir()})
+
+    def test_retained_parameter_address_is_read_not_regenerated(self):
+        from autotqft.evidence import finite_symmetry_test as ARCHIVE, finite_symmetry as RESULT
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            output = ARCHIVE.original_archive("named-nf", root / "category")
+            summary = RESULT.reopen(output)
             before = {p.name: p.read_bytes() for p in output.iterdir()}
             with patch.object(COMPLETION, "complete_parameter", side_effect=AssertionError("read constructed")), \
                     patch("subprocess.Popen", side_effect=AssertionError("read launched backend")):

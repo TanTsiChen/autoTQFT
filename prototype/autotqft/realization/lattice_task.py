@@ -18,7 +18,6 @@ import sys
 from autotqft.realization.category_input import read_category_input
 from autotqft.lattice.expressions import loads
 from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, text_page
-from autotqft.verification.receipt import SCHEMA as RECEIPT_SCHEMA
 
 
 KINDS = {"category", "brief", "reference", "physical_interpretation",
@@ -275,17 +274,9 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         raise ValueError("A nonempty research brief is required.")
     selected = [(name, "reference", _REPO / path) for name, path in REFERENCES.items()]
     context = category.get("construction_context")
-    references = {}
-    if context:
-        # The checked archive type owns these roles. Neither identity status
-        # nor optional construction provenance distinguishes a result from a proof.
-        if category["retained_result"]["schema"] == RECEIPT_SCHEMA:
-            references = {"complete_presentation": context["subject"],
-                          "verification_receipt": category["retained_result_reference"],
-                          **context["recorded_construction"]["references"]}
-        else:
-            references = {**category["retained_result"]["body"]["artifacts"],
-                          "result": category["retained_result_reference"]}
+    # The public category reader owns original member roles and bytes. Task
+    # preparation does not infer a proof layout from a receipt/result format.
+    references = category["retained_members"]
     if references:
         readable = []
         for role, ref in references.items():
@@ -306,12 +297,12 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
             InterpretationUnavailable, interpret_category_input)
         options = {}
         if interpretation_profile == MATRIX_PROFILE:
-            from autotqft.evidence.exact_json import loads_exact_json
+            from autotqft.evidence.exact_json import loads_source_json
             raw = None
             if interpretation_witness is not None:
                 raw = (interpretation_witness if isinstance(interpretation_witness, bytes) else
                        Path(interpretation_witness).read_bytes())
-            options = {"witness": loads_exact_json(raw.decode("utf-8")) if raw is not None else None,
+            options = {"witness": loads_source_json(raw, allow_float=True) if raw is not None else None,
                        "seconds": interpretation_seconds,
                        "progress": lambda event: print(json_text(event), file=sys.stderr, flush=True)}
         interpreted = interpret_category_input(category, profile=interpretation_profile, **options)

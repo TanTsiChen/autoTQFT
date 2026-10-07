@@ -367,22 +367,22 @@ end
     @test_throws ErrorException Artifact.CoefficientFields.CoefficientHome(
         home.route,home.field,home.embedding_root+1,home.val2field,nothing)
     @test parameters.replay.image_equals === home.image_equals
-    @test_throws ErrorException Artifact._checked_field_coordinates(
+    @test_throws ErrorException Artifact.NearGroupSource.replay_coefficients(
         Artifact.CoefficientFields.CoefficientHome(home.route,home.field,
             home.embedding_root,changed,nothing),
         [value], nothing)
-    @test_throws ErrorException Artifact._checked_field_coordinates(
+    @test_throws ErrorException Artifact.NearGroupSource.replay_coefficients(
         Artifact.CoefficientFields.CoefficientHome(home.route,home.field,
             home.embedding_root+1,home.val2field,nothing), [value], nothing)
     # A root of a reducible defining polynomial need not give an injective
     # map. Matching only its rational input coordinates would miss this.
     polynomial_ring, t = Artifact.Nemo.polynomial_ring(Artifact.Nemo.QQ, "t")
     foreign, _ = Artifact.Nemo.number_field(t^2 - 2, "foreign"; cached=false)
-    @test_throws ErrorException Artifact._checked_field_coordinates(
+    @test_throws ErrorException Artifact.NearGroupSource.replay_coefficients(
         Artifact.CoefficientFields.CoefficientHome(home.route,home.field,
             home.embedding_root,Dict(Cuntz.Q(1) => foreign(1)),nothing), [Cuntz.Q(1)], nothing)
     quotient, _ = Artifact.Nemo.number_field((t^2 - 5) * (t - 1), "bad"; check=false)
-    @test_throws ErrorException Artifact._checked_field_coordinates(
+    @test_throws ErrorException Artifact.NearGroupSource.replay_coefficients(
         Artifact.CoefficientFields.CoefficientHome("bad",quotient,
             sqrt(Cuntz.Q(5)),Dict(),nothing),
         [Cuntz.Q(1)], nothing)
@@ -666,7 +666,9 @@ end
         cli_progress = joinpath(directory, "cli-progress.log")
         driver = joinpath(@__DIR__, "cyclic_near_group_cuntz_category_generate.jl")
         project = dirname(Base.active_project())
-        cli_source = joinpath(directory, "primary.json")
+        cli_source = joinpath(directory, "primary-mathematics.json")
+        source_invariants = load_exact_invariant_artifact(joinpath(directory, "primary.json")).invariants
+        write(cli_source, JSON.json(Artifact.NearGroupSource.source_data(source_invariants)))
         run(pipeline(`$(Base.julia_cmd()) --startup-file=no --history-file=no --threads=1 --project=$project $driver $cli_source $cli_spec relative_field`;
             stdout=devnull, stderr=cli_progress))
         ordinary = ordinary_categories["primary"]
@@ -744,12 +746,12 @@ end
             home = checked.coefficient_home
             values = collect(keys(home.val2field))
             poisoned = copy(home.val2field);poisoned[home.embedding_root]+=1
-            @test_throws ErrorException Artifact._checked_field_coordinates(
+            @test_throws ErrorException Artifact.NearGroupSource.replay_coefficients(
                 Artifact.CoefficientFields.CoefficientHome(home.route,home.field,
                     home.embedding_root,poisoned,nothing),values,nothing)
             wrong_root = conj(home.embedding_root)
             @test wrong_root!=home.embedding_root && iszero(evaluate(defining_polynomial(home.field),wrong_root))
-            @test_throws ErrorException Artifact._checked_field_coordinates(
+            @test_throws ErrorException Artifact.NearGroupSource.replay_coefficients(
                 Artifact.CoefficientFields.CoefficientHome(home.route,home.field,
                     wrong_root,home.val2field,nothing),values,nothing)
             changed = copy(b);changed[3]+=1

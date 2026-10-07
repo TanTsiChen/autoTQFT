@@ -39,7 +39,7 @@ def write_complete_input(run_root, ordinal, value, profile):
     # An uncommitted slot can contain bytes left by failed ingestion. The
     # ledger chooses fresh committed ordinals; retry may replace that scratch
     # file. Completed proof publication has its own non-overwriting writer.
-    target.write_bytes(CI.canonical_bytes(value))
+    target.write_bytes(CI.source_bytes(value))
     return {"candidate_record_id": "complete-input:%d" % ordinal,
             "artifact": artifact, "categorical_profile": profile}
 
@@ -95,7 +95,7 @@ def _candidate_id(body):
 
 
 def load_parameter_candidate(document, *, root=None, parameter_raw=None):
-    """Validate once and return the envelope, exact parameter and frozen bytes.
+    """Validate once and return the envelope, research parameter and frozen bytes.
 
     Use source files OR already frozen payload bytes, never both. Consumers
     use the returned bytes; later filesystem changes cannot replace this input.
@@ -125,12 +125,11 @@ def load_parameter_candidate(document, *, root=None, parameter_raw=None):
             len(raw) != payload["byte_length"] or
             hashlib.sha256(raw).hexdigest() != payload["sha256"]):
         raise ValueError("finite-symmetry parameter bytes changed")
-    parameter = CI.loads_exact_json(raw.decode("utf-8"))
+    parameter = CI.loads_source_json(raw, "finite-symmetry parameter", allow_float=True)
     if (
-            CI.canonical_bytes(parameter) != raw or
             not isinstance(parameter, dict) or
             parameter.get("schema") != payload["payload_schema"]):
-        raise ValueError("finite-symmetry parameter is not canonical exact JSON")
+        raise ValueError("finite-symmetry parameter is not a JSON object of its declared schema")
     return document, parameter, raw
 
 

@@ -22,6 +22,11 @@ permissions. Keep host adapters outside mathematical operations and category
 products; it is not a new common agent framework. The
 [development boundary checks](theory-development-execution-plan.md#executable-support-not-another-harness)
 are ordinary focused tests, not another runtime agent or approval layer.
+Their [semantic obligations](theory-development-execution-plan.md#semantic-reconstruction-acceptance)
+test more than import isolation: mathematical behavior must not depend on
+descriptions or valid serialization choices. A failing reconstruction probe
+records an unmet boundary, not a reason to weaken scientific checks or change
+the runtime agent's permissions.
 
 ## Cross-domain interface
 

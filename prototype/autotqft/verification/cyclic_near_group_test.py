@@ -7,11 +7,12 @@ in this test. The old Julia orbit algorithm supplies the comparison values.
 
 import argparse
 import copy
-import hashlib
+import json
 from itertools import permutations, product
 import os
 from pathlib import Path
 import subprocess
+import sys
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -20,11 +21,13 @@ from autotqft.backends.julia_process import JuliaProcessRuntime
 from autotqft.completion import cyclic_near_group as COMPLETION
 from autotqft.evidence import exact_json as CI, files as FILES, reference as REFERENCE
 from autotqft.identity import cyclic_near_group as IDENTITY
-from autotqft.identity.cyclic_near_group import canonical_source_orbit
 from autotqft.identity import spine as SPINE
 from autotqft.verification import cyclic_near_group as SOURCE_PARENT
-from autotqft.verification import closed_object as CLOSED, receipt as RECEIPT
+from autotqft.backends import category_execution as EXECUTION
+from autotqft.verification import category as VERIFY
+from autotqft.evidence import category_record as RECORD
 from autotqft.realization.category_input import export_category_input
+from autotqft.evidence import category as CATEGORY_PROOF
 
 
 class CompletionCoordinatesTest(unittest.TestCase):
@@ -40,14 +43,23 @@ class CompletionCoordinatesTest(unittest.TestCase):
             self.assertEqual(run.call_args.kwargs["cwd"], Path("/unused-checkout"))
             read.assert_called_once_with(Path.cwd() / "spec.json")
 
-    def test_noncanonical_or_wrong_arithmetic_refuses_before_launch(self):
+    def test_malformed_or_wrong_arithmetic_refuses_before_launch(self):
         with patch.object(COMPLETION.subprocess, "run", side_effect=AssertionError("unexpected process")):
-            for raw in (b"", b"[]", b'{"fields":[],"fields":[]}', b'{ "fields":[]}', {}):
+            for raw in (b"", b"[]", b'{"fields":[],"fields":[]}', b'{"fields":[0.1]}', {}):
                 with self.subTest(raw=raw), self.assertRaises(ValueError):
                     COMPLETION.complete("source", "output", coefficient_home_raw=raw)
             with self.assertRaises(ValueError):
                     COMPLETION.complete("source", "output", coefficient_arithmetic="qqbar",
                                     coefficient_home_raw=b'{"fields":[],"values":[]}')
+
+    def test_exact_coordinate_text_is_forwarded_without_identity_encoding(self):
+        runtime = SimpleNamespace(command=lambda *args: args)
+        with patch.object(COMPLETION.JuliaProcessRuntime, "from_environment", return_value=runtime), \
+                patch.object(COMPLETION.subprocess, "run", return_value=SimpleNamespace(returncode=0)) as run, \
+                patch.object(FILES, "read_regular", return_value=b"unverified candidate"):
+            for raw in (b'{"fields":[],"values":[]}', b'{ "fields": [],\n "values": [] }'):
+                COMPLETION.complete("source", "output", coefficient_home_raw=raw)
+                self.assertEqual(run.call_args.kwargs["input"], raw)
 
 
 class SourceSchemaTest(unittest.TestCase):
@@ -102,13 +114,12 @@ class SourceSchemaTest(unittest.TestCase):
 
 class SourceIdentityBindingTest(unittest.TestCase):
     def test_only_the_proved_source_can_supply_an_orbit(self):
-        source = dict(schema=COMPLETION.SOURCE_SCHEMA, body=dict(order=1))
+        source = dict(group_orders=[])
         subject = REFERENCE.build("source-view-control", "spec@v3", b"{}")
-        proof = SimpleNamespace(receipt=dict(body=dict(subject=subject)),
-                                artifact_bytes=lambda key: b"{}")
-        with patch.object(SOURCE_PARENT, "source_theorem_parent", return_value=source) as parent, \
-                patch.object(IDENTITY, "canonical_source_orbit", return_value={}) as orbit, \
-                patch.object(RECEIPT, "document_reference", return_value={}), \
+        proof = dict(complete_presentation_reference=subject, result_reference={},
+                     complete_spec_raw=b'{"labels":[],"unit":"g0","N":[]}')
+        with patch.object(CATEGORY_PROOF, "near_group_source", return_value=source) as parent, \
+                patch.object(IDENTITY, "source_orbit", return_value={}) as orbit, \
                 patch.object(SOURCE_PARENT, "check_cyclic_fusion_structure",
                              side_effect=ValueError("optional coordinates unavailable")):
             result = IDENTITY.inspect_source_parent(proof)
@@ -143,10 +154,9 @@ class CyclicFusionStructureTest(unittest.TestCase):
                 rows.append([a, b, c, value])
         return dict(schema="spec@v3", labels=labels, unit=group[0], N=rows), data
 
-    def check(self, spec, data, *, subject=None):
-        raw = CI.canonical_bytes(spec)
-        subject = subject or REFERENCE.build("fusion-structure-control", "spec@v3", raw)
-        return SOURCE_PARENT.check_cyclic_fusion_structure(raw, subject, data, "noninvertible")
+    def check(self, spec, data):
+        return SOURCE_PARENT.check_cyclic_fusion_structure(
+            spec["labels"], spec["unit"], spec["N"], data, "noninvertible")
 
     def test_complete_N_with_arbitrary_names_and_dense_independent_controls(self):
         for n in (1, 3, 5, 13):
@@ -165,7 +175,7 @@ class CyclicFusionStructureTest(unittest.TestCase):
                 dense = dict(spec, N=list(reversed(spec["N"] + extra)))
                 original = copy.deepcopy(dense)
                 result = self.check(dense, data)
-                self.assertEqual(dict(result, subject=check["subject"]), check)
+                self.assertEqual(result, check)
                 self.assertEqual(dense, original)
 
     def test_zero_rows_do_not_hide_malformed_or_duplicate_coordinates(self):
@@ -197,7 +207,7 @@ class CyclicFusionStructureTest(unittest.TestCase):
             with self.subTest(mode=mode), self.assertRaises(ValueError):
                 self.check(changed, data)
 
-    def test_bad_maps_changed_subject_and_copy_isolation(self):
+    def test_bad_maps_wrong_unit_and_copy_isolation(self):
         spec, data = self.inputs(3)
         for value in ([0], [3], [True], [1.0], [1, 0]):
             changed = copy.deepcopy(data)
@@ -211,9 +221,40 @@ class CyclicFusionStructureTest(unittest.TestCase):
         wrong = copy.deepcopy(spec)
         wrong["unit"] = "object-1"
         with self.assertRaises(ValueError):
-            self.check(wrong, data, subject=check["subject"])
+            self.check(wrong, data)
         check["data"]["label_coordinates"]["object-1"] = [0]
         self.assertEqual(self.check(spec, data)["data"], data)
+
+    def test_math_has_no_proof_or_serialization_dependency(self):
+        spec, data = self.inputs(3)
+        renamed = {a: a + "e\u0301" for a in spec["labels"] if a != "noninvertible"}
+        renamed["noninvertible"] = "noninvertible"
+        spec = dict(labels=[renamed[a] for a in spec["labels"]], unit=renamed[spec["unit"]],
+                    N=[[*(renamed[a] for a in row[:3]), row[3]] for row in spec["N"]])
+        data["label_coordinates"] = {renamed[a]: x for a, x in data["label_coordinates"].items()}
+        expected = self.check(spec, data)
+        for options in ({}, dict(indent=2, ensure_ascii=False)):
+            self.assertEqual(self.check(CI.loads_source_json(json.dumps(spec, **options).encode()), data), expected)
+        program = '''
+import json, sys
+for name in ("autotqft.verification.closed_object", "autotqft.verification.receipt",
+             "autotqft.evidence.category", "autotqft.evidence.category_record",
+             "autotqft.search", "autotqft.backends.category_execution",
+             "autotqft.backends.julia_process"):
+    sys.modules[name] = None
+from autotqft.verification.cyclic_near_group import check_cyclic_fusion_structure
+spec, data = json.load(sys.stdin)
+result = check_cyclic_fusion_structure(spec["labels"], spec["unit"], spec["N"], data, "noninvertible")
+assert result["status"] == "passed" and "subject" not in result
+'''
+        result = subprocess.run([sys.executable, "-B", "-c", program],
+            input=json.dumps([spec, data]).encode(), capture_output=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+
+    def test_empty_product_is_the_trivial_group(self):
+        spec, data = self.inputs(1)
+        data = dict(cyclic_orders=[], label_coordinates={spec["unit"]: []})
+        self.assertEqual(self.check(spec, data)["noninvertible_self_multiplicity"], 1)
 
 
 class AbelianSourceOrbitTest(unittest.TestCase):
@@ -234,30 +275,23 @@ class AbelianSourceOrbitTest(unittest.TestCase):
         self.assertEqual(list(SPINE.abelian_automorphisms([])), [(0,)])
 
     def test_whole_source_orbit_pulls_pairing_a_and_b_together(self):
-        body = dict(order=4, multiplicity=4, group_orders=[2, 2],
-            family="finite_abelian_near_group_n_equals_order",
-            equation_profile="evans_gannon_finite_abelian_n_equals_order@v1",
+        body = dict(group_orders=[2, 2],
             pairing=[[dict(rat=[4*i+j, 1]) for j in range(4)] for i in range(4)],
             a=[dict(rat=[i, 1]) for i in range(4)], b=[dict(rat=[i+4, 1]) for i in range(4)],
             c=dict(rat=[1, 1]))
-        def source(b):
-            return dict(schema=COMPLETION.ABELIAN_SOURCE_SCHEMA, body=b,
-                artifact_id="abelian-near-group-exact-invariants-sha256-" + hashlib.sha256(
-                    b"autoTQFT\0abelian-near-group-exact-invariants@v1\0" + CI.canonical_bytes(b)).hexdigest())
-        reference = canonical_source_orbit(source(body))
+        reference = IDENTITY.source_orbit(body)
         self.assertEqual(reference["orbit_size"], 6)
         for p in SPINE.abelian_automorphisms([2, 2]):
             pulled = dict(body, a=[body["a"][i] for i in p], b=[body["b"][i] for i in p],
                           pairing=[[body["pairing"][i][j] for j in p] for i in p])
-            self.assertEqual(canonical_source_orbit(source(pulled)), reference)
+            self.assertEqual(IDENTITY.source_orbit(pulled), reference)
         for change in (dict(group_orders=[4, 4]), dict(group_orders=[True, 4]),
-                       dict(group_orders=[4]), dict(group_orders=[2, 3], order=6),
-                       dict(group_orders=[4, 2], order=8),
-                       dict(pairing=[[0]]), dict(multiplicity=True)):
+                       dict(group_orders=[2, 3]), dict(group_orders=[4, 2]),
+                       dict(pairing=[[0]]), dict(a=[]), dict(b=[])):
             with self.assertRaises(ValueError):
-                canonical_source_orbit(source(dict(body, **change)))
+                IDENTITY.source_orbit(dict(body, **change))
         changed = dict(body, c=dict(rat=[-1, 1]))
-        self.assertNotEqual(canonical_source_orbit(source(changed)), reference)
+        self.assertNotEqual(IDENTITY.source_orbit(changed), reference)
 
     def test_complete_noncyclic_N_and_wrong_cyclic_relabel(self):
         labels = ["x0", "x1", "x2", "x3", "r"]
@@ -265,15 +299,13 @@ class AbelianSourceOrbitTest(unittest.TestCase):
         for a in labels[:4]:
             rows.extend([[a, "r", "r", 1], ["r", a, "r", 1], ["r", "r", a, 1]])
         rows.append(["r", "r", "r", 4])
-        raw = CI.canonical_bytes(dict(schema="spec@v3", labels=labels, unit="x0", N=rows))
-        subject = REFERENCE.build("V4-N-only-control", "spec@v3", raw)
         data = dict(cyclic_orders=[2, 2], label_coordinates={a: [i % 2, i // 2]
                     for i, a in enumerate(labels[:4])})
-        check = SOURCE_PARENT.check_cyclic_fusion_structure(raw, subject, data, "r")
+        check = SOURCE_PARENT.check_cyclic_fusion_structure(labels, "x0", rows, data, "r")
         self.assertEqual((check["checked_products"], check["checked_nonzero_rows"]), (25, 29))
         self.assertEqual(check["predicate"], "complete_N_equals_abelian_near_group_n_equals_order")
         with self.assertRaises(ValueError):
-            SOURCE_PARENT.check_cyclic_fusion_structure(raw, subject,
+            SOURCE_PARENT.check_cyclic_fusion_structure(labels, "x0", rows,
                 dict(cyclic_orders=[4], label_coordinates={a: [i] for i, a in enumerate(labels[:4])}), "r")
 
 
@@ -382,20 +414,23 @@ def construct_and_prove(source_path, root, environment):
     """Exercise the ordinary construction, verification and retention owners."""
     root = Path(root)
     root.mkdir(exist_ok=False)
-    raw = COMPLETION.complete(source_path, root / "spec.json", environment=environment)
-    subject = REFERENCE.build("closed-presentation-sha256-" + hashlib.sha256(raw).hexdigest(),
-                              "spec@v3", raw)
-    proof = CLOSED.execute_closed_presentation(subject, raw, "fusion_category",
-        near_group_source_raw=FILES.read_regular(source_path), environment=environment)
-    assert proof.receipt["body"]["outcome"] == "PROVED"
-    return CLOSED.persist_closed_execution(proof, root / "verification")
+    mathematical_source = root / "source.json"
+    FILES.write_bytes_new(mathematical_source, CI.source_bytes(
+        CATEGORY_PROOF.source_coordinates(CI.loads_source_json(FILES.read_regular(source_path)))))
+    raw = COMPLETION.complete(mathematical_source, root / "spec.json", environment=environment)
+    proof = EXECUTION.verify_record(raw, braided=False,
+        near_group_source=FILES.read_regular(mathematical_source), environment=environment)
+    assert proof.outcome == "PROVED", proof.body["checks"]
+    (root / "verification").mkdir()
+    return RECORD.retain(proof, root / "verification" / RECORD.FILE)
+
 
 
 def source_theorem_controls(root, environment):
     """Actual public theorem proofs, nonresults and algebra-free original reads."""
     from autotqft.realization.category_input import export_category_input
     root = Path(root)
-    source_raw = (root / "primary.source.json").read_bytes()
+    source_raw = (root / "primary" / "source.json").read_bytes()
     spec_raw = (root / "primary" / "spec.json").read_bytes()
     coordinates = (root / "primary.coordinates.json").read_bytes()
     spec = CI.loads_canonical_document(spec_raw)
@@ -406,7 +441,8 @@ def source_theorem_controls(root, environment):
     del missing["F"][zero_key]
     unit = copy.deepcopy(spec)
     unit["F"]["|".join([spec["unit"]] * 6 + ["1"] * 4)] = {"rat": [2, 1]}
-    source_bad = (root / "primary.bad-source.json").read_bytes()
+    source_bad = CI.source_bytes(CATEGORY_PROOF.source_coordinates(
+        CI.loads_source_json((root / "primary.bad-source.json").read_bytes())))
     cases = (("positive", spec_raw, source_raw, "PROVED"),
              ("ordinary", spec_raw, None, "PROVED"),
              ("wrong-F", CI.canonical_bytes(wrong), source_raw, "UNRESOLVED"),
@@ -415,32 +451,26 @@ def source_theorem_controls(root, environment):
              ("source", spec_raw, source_bad, "UNRESOLVED"))
     results = []
     for name, raw, source, outcome in cases:
-        subject = REFERENCE.build("source-proof-" + name, "spec@v3", raw)
-        execution = CLOSED.execute_closed_presentation(
-            subject, raw, "fusion_category", environment=environment,
-            near_group_source_raw=source,
-            coefficient_home_raw=coordinates if name == "positive" else None)
-        assert execution.receipt["body"]["outcome"] == outcome
-        references = RECEIPT.artifact_references(execution.receipt)
-        retained = [ref for ref in references.values()
-                    if ref["artifact_schema"] in CLOSED.NEAR_GROUP_SOURCE_SCHEMAS]
-        assert len(retained) == int(source is not None)
-        if source is not None:
-            assert execution.artifact_bytes(retained[0]["artifact_id"]) == source
+        execution = EXECUTION.verify_record(raw, braided=False, environment=environment,
+            near_group_source=source,
+            coefficient_coordinates=coordinates if name == "positive" else None)
+        assert execution.outcome == outcome, (name, execution.body["checks"])
+        assert execution.witnesses.get("near_group_source") == source
         target = root / ("source-proof-" + name)
-        CLOSED.persist_closed_execution(execution, target)
+        target.mkdir()
+        RECORD.retain(execution, target / RECORD.FILE)
         results.append((target, execution))
     before = {path: path.read_bytes() for target, _ in results
               for path in target.rglob("*") if path.is_file()}
     with patch("subprocess.Popen", side_effect=AssertionError("algebra on original read")):
         for target, execution in results:
-            reopened = CLOSED.reopen_closed_execution(target)
-            assert reopened.receipt == execution.receipt
-            assert reopened.artifact_ids == execution.artifact_ids
+            reopened = RECORD.reopen(target / RECORD.FILE)
+            assert reopened.raw == execution.raw
             if target.name == "source-proof-positive":
-                assert SOURCE_PARENT.source_theorem_parent(reopened) == CI.loads_canonical_document(source_raw)
+                assert CATEGORY_PROOF.near_group_source(CATEGORY_PROOF.read(target)) == \
+                    CATEGORY_PROOF.source_coordinates(CI.loads_canonical_document(source_raw))
             else:
-                must_fail(lambda: SOURCE_PARENT.source_theorem_parent(reopened))
+                must_fail(lambda: CATEGORY_PROOF.near_group_source(CATEGORY_PROOF.read(target)))
         for target, _ in results:
             if target.name in {"source-proof-positive", "source-proof-ordinary"}:
                 received = export_category_input(target)
@@ -449,13 +479,13 @@ def source_theorem_controls(root, environment):
             else:
                 must_fail(lambda: export_category_input(target))
     assert all(path.read_bytes() == raw for path, raw in before.items())
-    assert (root / "primary.source.json").read_bytes() == source_raw
+    assert (root / "primary" / "source.json").read_bytes() == source_raw
     assert (root / "primary" / "spec.json").read_bytes() == spec_raw
-    with patch.object(CLOSED, "_implementation_snapshot", side_effect=AssertionError("launch")), \
-            patch("subprocess.Popen", side_effect=AssertionError("launch")):
-        must_fail(lambda: CLOSED.execute_closed_presentation(
-            cases[0][0], spec_raw, "fusion_category", near_group_source_raw=source_raw,
-            splitting_basis_raw=b"{}"))
+    with patch("subprocess.Popen", side_effect=AssertionError("launch")):
+        refused = VERIFY.verify(spec_raw, braided=False,
+            near_group_source=source_raw, splitting_basis=b"{}")
+    assert refused.outcome == "UNSUPPORTED"
+    assert refused.checks[-1]["stage"] == "intake"
     print("PUBLIC_SOURCE_THEOREM_AND_NONRESULT_CONTROLS_PASS", flush=True)
 
 
@@ -465,17 +495,20 @@ def source_method_controls(root, *, output=None):
     Reuse the full Z3 control prepared above; this is interface qualification,
     not another construction, an LLM experiment or evidence of discovery.
     """
+    import base64
     from autotqft import dshworker as WORKER
-    from autotqft.evidence import finite_symmetry as BRIDGE
     from autotqft.realization.category_input import export_category_input
     from autotqft.search.presented import FUSION
     from autotqft.search.programs import validate as VALIDATE
     root = Path(root)
     spec = CI.loads_canonical_document((root / "primary" / "spec.json").read_bytes())
-    source = CI.loads_canonical_document((root / "primary.source.json").read_bytes())
+    source = CATEGORY_PROOF.source_coordinates(CI.loads_canonical_document(
+        (root / "primary.source.json").read_bytes()))
     coordinates = CI.loads_canonical_document((root / "primary.coordinates.json").read_bytes())
-    bad_source = CI.loads_canonical_document((root / "primary.bad-source.json").read_bytes())
-    conjugate = dict(near_group_source=CI.loads_canonical_document((root / "conjugate.source.json").read_bytes()),
+    bad_source = CATEGORY_PROOF.source_coordinates(CI.loads_canonical_document(
+        (root / "primary.bad-source.json").read_bytes()))
+    conjugate = dict(near_group_source=CATEGORY_PROOF.source_coordinates(
+        CI.loads_canonical_document((root / "conjugate.source.json").read_bytes())),
         coefficient_coordinates=CI.loads_canonical_document((root / "conjugate.coordinates.json").read_bytes()))
     program = ("import json\ndef construct(p):\n    value = " + repr(dict(near_group_source=source,
                coefficient_coordinates=coordinates)) + "\n    if p['kind'] == 'conjugate':\n"
@@ -497,8 +530,8 @@ def source_method_controls(root, *, output=None):
         return worker.dispatch("method-development." + verb, parameters)
     call("propose_method", name="source-proof", statement=statement, python_source=program,
          rationale="Qualify source-witness intake without giving a method validity authority.")
-    inputs = {name + ".json": CLOSED.reopen_closed_execution(
-        root / name / "verification").receipt["receipt_id"] for name in ("primary", "conjugate")}
+    inputs = {name + ".json": RECORD.reference(RECORD.reopen(
+        root / name / "verification" / RECORD.FILE))["artifact_id"] for name in ("primary", "conjugate")}
     with patch.dict(os.environ, AUTOTQFT_RETAINED_ROOTS=os.pathsep.join(
             str(root / name) for name in ("primary", "conjugate"))):
         run = call("run_method", name="source-proof", slots=4, input_files=inputs,
@@ -551,24 +584,22 @@ def source_method_controls(root, *, output=None):
             must_fail(lambda: VALIDATE.read_matrix_partition(worker.run_root, **selection))
             assert reads.call_count == 2
         for index, row in enumerate(validations):
-            execution = CLOSED.reopen_closed_execution(
-                worker.run_root / row["complete_verification_root"])
+            proof = RECORD.reopen(worker.run_root / row["complete_verification_root"] / RECORD.FILE)
             proof_source = (source, conjugate["near_group_source"], source, bad_source)[index]
-            source_ref, = [ref for ref in RECEIPT.artifact_references(execution.receipt).values()
-                           if ref["artifact_schema"] in CLOSED.NEAR_GROUP_SOURCE_SCHEMAS]
-            assert execution.artifact_bytes(source_ref["artifact_id"]) == CI.canonical_bytes(proof_source)
+            assert proof.witnesses["near_group_source"] == CI.source_bytes(proof_source)
+            assert proof.outcome == row["verification_outcome"]
         received = export_category_input(worker.run_root / validations[0]["retained_root"])
         assert received["complete_presentation"] == spec
         assert received["identity_status"] == "not_computed"
-        positive = CLOSED.reopen_closed_execution(
-            worker.run_root / validations[0]["complete_verification_root"])
-        kernel = RECEIPT.recorded_kernel(
-            positive.receipt, positive.artifact_bytes, schema=CLOSED.KERNEL_SCHEMA)
+        positive = RECORD.reopen(worker.run_root / validations[0]["complete_verification_root"] / RECORD.FILE)
         for changed_source in (None, bad_source):
-            must_fail(lambda: BRIDGE._proved_proof(positive.receipt["body"]["subject"],
-                CI.canonical_bytes(positive.receipt), CI.canonical_bytes(kernel),
-                categorical_profile="fusion_category", scalar_only=False,
-                coefficient_coordinates=coordinates, near_group_source=changed_source))
+            changed = CI.loads_source_json(positive.raw)
+            if changed_source is None:
+                changed["body"]["witnesses"].pop("near_group_source")
+            else:
+                changed["body"]["witnesses"]["near_group_source"] = base64.b64encode(
+                    CI.source_bytes(changed_source)).decode("ascii")
+            must_fail(lambda: RECORD.CategoryRecord.load(CI.source_bytes(changed)))
     assert all(path.read_bytes() == raw for path, raw in before.items())
     print("GENERATED_METHOD_SOURCE_PROOF_AND_FEEDBACK_PASS", flush=True)
 
@@ -577,7 +608,7 @@ def source_braiding_controls(root, environment, *, output=None):
     """The source theorem proves only N/F; R still needs the ordinary checks."""
     from autotqft.search.programs.method_development.kit import root_of_unity
     root = Path(root)
-    source = (root / "trivial.source.json").read_bytes()
+    source = (root / "trivial" / "source.json").read_bytes()
     spec = CI.loads_canonical_document((root / "trivial" / "spec.json").read_bytes())
     rho, = [label for label in spec["labels"] if label != spec["unit"]]
     spec["R"] = {"|".join((rho, rho, output, "1", "1")): root_of_unity(10, exponent)
@@ -586,19 +617,19 @@ def source_braiding_controls(root, environment, *, output=None):
         if mode == "wrong-R":
             spec["R"] = {key: {"rat": [1, 1]} for key in spec["R"]}
         raw = CI.canonical_bytes(spec)
-        reference = REFERENCE.build("source-braided-" + mode, "spec@v3", raw)
-        proof = CLOSED.execute_closed_presentation(reference, raw,
-            "braided_fusion_category", environment=environment, near_group_source_raw=source)
-        kernel = RECEIPT.recorded_kernel(
-            proof.receipt, proof.artifact_bytes, schema=CLOSED.KERNEL_SCHEMA)
-        assert kernel["fusion"]["outcome"] == "PROVED"
-        assert "source theorem" in kernel["fusion"]["detail"]
-        assert proof.receipt["body"]["outcome"] == ("PROVED" if mode == "positive" else "DISPROVED")
-        assert "hex" in kernel["braided"]["detail"]
+        proof = EXECUTION.verify_record(raw, braided=True, environment=environment, near_group_source=source)
+        fusion, braiding = proof.body["checks"][1:]
+        assert fusion["stage"] == "fusion" and fusion["outcome"] == "PROVED"
+        assert "source theorem" in fusion["detail"]
+        assert proof.outcome == ("PROVED" if mode == "positive" else "DISPROVED")
+        assert braiding["stage"] == "braiding" and "hex" in braiding["detail"]
         target = (root if output is None else Path(output)) / ("source-braided-" + mode)
-        CLOSED.persist_closed_execution(proof, target)
+        target.mkdir()
+        RECORD.retain(proof, target / RECORD.FILE)
         with patch("subprocess.Popen", side_effect=AssertionError("algebra on braided read")):
-            assert CLOSED.reopen_closed_execution(target).receipt == proof.receipt
+            assert RECORD.reopen(target / RECORD.FILE).raw == proof.raw
+
+
     print("SOURCE_THEOREM_DOES_NOT_REPLACE_BRAIDING_CHECKS_PASS", flush=True)
 
 
@@ -640,52 +671,53 @@ A.write_exact_invariant_artifact(joinpath(output,"source.json"),document)
     proof = construct_and_prove(root / "source.json", root / "result", environment)
     original = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
     with patch("subprocess.Popen", side_effect=AssertionError("recorded theorem read")):
-        reopened = CLOSED.reopen_closed_execution(root / "result" / "verification")
-        result = IDENTITY.inspect_source_parent(reopened)
+        reopened = RECORD.reopen(root / "result" / "verification" / RECORD.FILE)
+        parent = CATEGORY_PROOF.read(root / "result" / "verification")
+        result = IDENTITY.inspect_source_parent(parent)
         received = export_category_input(root / "result" / "verification")
-        assert reopened.receipt == proof.receipt
-        assert result["source"] == CI.loads_canonical_document((root / "source.json").read_bytes())
+        assert reopened.raw == proof.raw
+        assert result["source"] == CATEGORY_PROOF.source_coordinates(
+            CI.loads_canonical_document((root / "source.json").read_bytes()))
         assert result["source_orbit"]["automorphism_denominator"] == 6
         assert result["invertible_objects"]["data"]["cyclic_orders"] == [2, 2]
         assert received["presentation_summary"]["completeness"] == "complete_N_F"
         assert received["identity_status"] == "not_computed"
         counts = {key: len(received["complete_presentation"][key]) for key in ("N", "F", "R")}
         assert counts == dict(N=29, F=698, R=0)
-        isolated = IDENTITY.inspect_source_parent(reopened)
+        isolated = IDENTITY.inspect_source_parent(parent)
         isolated["invertible_objects"]["data"]["cyclic_orders"][0] = 99
-        assert IDENTITY.inspect_source_parent(reopened) == result
+        assert IDENTITY.inspect_source_parent(parent) == result
     assert all(p.read_bytes() == raw for p, raw in original.items())
     print("COMPLETE_NONCYCLIC_PUBLIC_CONSUMER_PASS", counts, flush=True)
     return result
 
 
 def selected_partition_controls(inputs, root):
-    """Consume complete theorem parents; never reconstruct source, F or metrics."""
-    executions = [e for _, e in inputs]
-    selected = [dict(subject=execution.receipt["body"]["subject"],
-        parent_receipt=RECEIPT.document_reference(execution.receipt))
-        for _, execution in inputs]
-    with patch.object(SOURCE_PARENT, "source_theorem_parent",
-            side_effect=AssertionError("incomplete selection reached proof consumption")):
-        for bad in (executions[:1], executions+executions[:1], [{}, {}]):
-            must_fail(lambda: IDENTITY.selected_source_partition(selected, bad))
-        must_fail(lambda: IDENTITY.selected_source_partition(selected+selected[:1], executions))
+    """Consume original complete theorem parents without new algebra."""
     with patch("subprocess.Popen", side_effect=AssertionError("partition launched algebra")), \
-            patch.object(CLOSED, "_implementation_snapshot", side_effect=AssertionError("current code")):
-        result = IDENTITY.selected_source_partition(selected, executions)
-        assert IDENTITY.selected_source_partition(reversed(selected), reversed(executions)) == result
-        for source_raw, execution in inputs:
-            assert SOURCE_PARENT.source_theorem_parent(execution) == CI.loads_canonical_document(source_raw)
-            must_fail(lambda: SOURCE_PARENT.source_theorem_parent(execution.receipt))
-            references = RECEIPT.artifact_references(execution.receipt)
-            selected_refs = [ref for ref in references.values() if ref['artifact_schema'] in
-                {*CLOSED.NEAR_GROUP_SOURCE_SCHEMAS, 'spec@v3', CLOSED.KERNEL_SCHEMA}]
-            assert len(selected_refs) == 3
-            for ref in selected_refs:
-                store = {key: execution.artifact_bytes(key) for key in execution.artifact_ids}
-                store[ref['artifact_id']] += b' '
-                broken = CLOSED.ClosedObjectExecution(CI.canonical_bytes(execution.receipt), store)
-                must_fail(lambda: SOURCE_PARENT.source_theorem_parent(broken))
+            patch.object(EXECUTION, "_sources", side_effect=AssertionError("current code")):
+        parents = [CATEGORY_PROOF.read(path) for _, path in inputs]
+        for bad in (parents[:1], parents+parents[:1]):
+            must_fail(lambda: IDENTITY.selected_category_partition(bad))
+        result = IDENTITY.selected_category_partition(parents)
+        assert IDENTITY.selected_category_partition(reversed(parents)) == result
+        for (source_raw, path), parent in zip(inputs, parents):
+            assert CATEGORY_PROOF.near_group_source(parent) == \
+                CATEGORY_PROOF.source_coordinates(CI.loads_canonical_document(source_raw))
+            # One original record owns the input, source witness and full checks.
+            # Altering any of them cannot inherit that record's proof binding.
+            original = (path / RECORD.FILE).read_bytes()
+            read_regular = RECORD.FILES.read_regular
+            for field in ("input", "witnesses", "checks"):
+                changed = CI.loads_source_json(original, allow_float=True)
+                changed["body"][field] = None
+                def altered(candidate, *args, **kwargs):
+                    if Path(candidate) == path / RECORD.FILE:
+                        return CI.source_bytes(changed)
+                    return read_regular(candidate, *args, **kwargs)
+                with patch.object(RECORD.FILES, "read_regular", side_effect=altered):
+                    must_fail(lambda: CATEGORY_PROOF.read(path))
+            assert (path / RECORD.FILE).read_bytes() == original
     assert result["plan"]["status"] == "COMPLETE"
     assert result["plan"]["selected_member_count"] == 2
     assert sorted(map(len,result["plan"]["classes"])) == [1,1]
@@ -694,7 +726,7 @@ def selected_partition_controls(inputs, root):
     assert result["selected_scope_only"] is True
     path = root / "selected-partition.json"
     FILES.write_bytes_new(path, CI.canonical_bytes(result))
-    assert CI.canonical_bytes(IDENTITY.selected_source_partition(selected, executions)) == path.read_bytes()
+    assert CI.canonical_bytes(IDENTITY.selected_category_partition(parents)) == path.read_bytes()
     print("COMPLETE_SELECTED_SOURCE_PARTITION_PASS", flush=True)
 
 
@@ -712,10 +744,12 @@ def main():
     for name in ("primary", "pulled", "conjugate", "trivial"):
         source = CI.loads_canonical_document((root / (name + ".source.json")).read_bytes())
         expected = CI.loads_canonical_document((root / (name + ".orbit.json")).read_bytes())
-        orbits[name] = canonical_source_orbit(source)
-        assert orbits[name] == expected
+        orbits[name] = IDENTITY.source_orbit(CATEGORY_PROOF.source_coordinates(source))
+        expected_tuple = CATEGORY_PROOF.source_coordinates(dict(body=expected["canonical_tuple"]))
+        assert orbits[name] == dict(canonical_tuple=expected_tuple,
+            automorphism_denominator=expected["automorphism_denominator"], orbit_size=expected["orbit_size"])
         source["body"]["b"].pop()
-        must_fail(lambda: canonical_source_orbit(source))
+        must_fail(lambda: IDENTITY.source_orbit(CATEGORY_PROOF.source_coordinates(source)))
     assert orbits["primary"] == orbits["pulled"]
     assert orbits["primary"]["canonical_tuple"] != orbits["conjugate"]["canonical_tuple"]
     partition_inputs = []
@@ -727,23 +761,22 @@ def main():
             (5, 5, 0) if name == "trivial" else (19, 263, 0))
         coordinate_raw = (root / (name + ".coordinates.json")).read_bytes()
         transported = root / (name + ".coordinate-spec.json")
-        assert COMPLETION.complete(root / (name + ".source.json"), transported,
+        assert COMPLETION.complete(root / name / "source.json", transported,
             coefficient_home_raw=coordinate_raw, environment=env) == spec_raw
         assert transported.read_bytes() == spec_raw
         assert (root / (name + ".coordinates.json")).read_bytes() == coordinate_raw
         source_raw = (root / (name + ".source.json")).read_bytes()
         before = {p: p.read_bytes() for p in (root / name).rglob("*") if p.is_file()}
-        with patch.object(CLOSED, "_implementation_snapshot", side_effect=AssertionError("current source")), \
+        with patch.object(EXECUTION, "_sources", side_effect=AssertionError("current source")), \
                 patch("subprocess.Popen", side_effect=AssertionError("process on retained read")):
-            reopened = CLOSED.reopen_closed_execution(root / name / "verification")
-            assert reopened.receipt == execution.receipt
-            assert reopened.artifact_ids == execution.artifact_ids
-            result = IDENTITY.inspect_source_parent(reopened)
+            reopened = RECORD.reopen(root / name / "verification" / RECORD.FILE)
+            assert reopened.raw == execution.raw
+            result = IDENTITY.inspect_source_parent(CATEGORY_PROOF.read(root / name / "verification"))
             assert result["source_orbit"] == orbits[name]
-            assert result["source"] == CI.loads_canonical_document(source_raw)
-            assert result["subject"] == execution.receipt["body"]["subject"]
-            assert result["parent_receipt"] == RECEIPT.document_reference(execution.receipt)
-            assert reopened.artifact_bytes(result["subject"]["artifact_id"]) == spec_raw
+            assert result["source"] == CATEGORY_PROOF.source_coordinates(CI.loads_canonical_document(source_raw))
+            assert result["subject"] == RECORD.input_reference(execution)
+            assert result["parent_proof"] == RECORD.reference(execution)
+            assert reopened.input_bytes == spec_raw
             received = export_category_input(root / name / "verification")
             assert received["complete_presentation"] == spec
             assert received["presentation_summary"]["completeness"] == "complete_N_F"
@@ -756,13 +789,13 @@ def main():
             assert structure["checks"][0]["checked_nonzero_rows"] == len(spec["N"])
         assert all(p.read_bytes() == raw for p, raw in before.items())
         if name != "trivial":
-            partition_inputs.append((source_raw, execution))
+            partition_inputs.append((source_raw, root / name / "verification"))
         print("COMPLETE_MATRIX_AND_REOPEN_PASS", name, flush=True)
     selected_partition_controls(partition_inputs, root)
     coordinates = CI.loads_canonical_document((root / "primary.coordinates.json").read_bytes())
     for mode in ("unknown-key", "missing-images", "wrong-field", "wrong-image", "bad-source"):
         changed = copy.deepcopy(coordinates)
-        source_path = root / "primary.source.json"
+        source_path = root / "primary" / "source.json"
         if mode == "unknown-key":
             changed["accepted"] = True
         elif mode == "missing-images":
@@ -775,7 +808,9 @@ def main():
                 if changed["values"][i][1] != changed["values"][j][1])
             changed["values"][first][1] = changed["values"][second][1]
         else:
-            source_path = root / "primary.bad-source.json"
+            source_path = root / "primary.bad-mathematics.json"
+            FILES.write_bytes_new(source_path, CI.source_bytes(CATEGORY_PROOF.source_coordinates(
+                CI.loads_source_json((root / "primary.bad-source.json").read_bytes()))))
             changed = CI.loads_canonical_document((root / "primary.bad-coordinates.json").read_bytes())
         rejected = root / (mode + ".must-not-exist.json")
         failures = []

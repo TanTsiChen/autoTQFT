@@ -126,9 +126,12 @@ candidate, and a fresh same-implementation replay does not raise the result to
 E3.
 
 Independence is component- and proposition-specific. The current
-[ordinary receipt](../prototype/autotqft/verification/receipt.py) explicitly
-records non-independent execution; [reopening](../prototype/autotqft/verification/closed_object.py)
-validates stored evidence without claiming another mathematical computation.
+[ordinary category record](../prototype/autotqft/evidence/category_record.py)
+retains the actual complete checks, source and runtime without claiming an
+independent second verification.
+[Reopening](../prototype/autotqft/evidence/category.py) validates the original
+evidence, not another mathematical computation or assurance rung. Needed older
+receipt proofs keep their original reader and recorded scope.
 The [Python/Julia based-ring differential](../prototype/rung0_differential.py)
 checks its finite fixture set, not all ranks or a universal encoding theorem.
 [Witness replay](design/replayable-witnesses.md) removes the Groebner search

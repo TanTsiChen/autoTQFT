@@ -104,12 +104,21 @@ for t in fusion_rings_test.py \
          autotqft/evidence/scalar_batch_test.py \
          numberfield_test.py \
          autotqft/evidence/finite_symmetry_test.py \
+         autotqft/verification/closed_object_test.py \
          autotqft/identity/spine_canonical_layout_test.py \
          autotqft/realization/operator_program_test.py \
          autotqft/search/presented_test.py; do
     echo "suite: $t"
     "$PY" "$t"
 done
+
+# Current complete verification has no dependency on the original archive
+# fixture producer. Keep its actual intake, failure, process and product checks.
+echo "suite: independent category core, batch and raw-input boundary"
+"$PY" -B -m unittest -v \
+    autotqft.verification.category_test.CategoryCoreTest \
+    autotqft.verification.category_test.CategoryBatchTest \
+    autotqft.verification.category_test.CategoryCommandTest
 
 if [ "$theory_regressions" -eq 1 ]; then
     echo "suite: complete Worker and method-development regressions"

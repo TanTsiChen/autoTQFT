@@ -4,7 +4,7 @@
   "title": "Untrusted exact scalar R-family coverage candidate over one proved F parent",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema","solver_request","fusion_parent_subject","fusion_parent_receipt","exact_coordinate_domain","presentation_profile","member_proposition_profile","solver_route_profile","coverage_domain_profile","coverage_route","proposal_bindings","coverage","witness_artifacts"],
+  "required": ["schema","solver_request","fusion_parent_subject","fusion_parent_record","exact_coordinate_domain","presentation_profile","member_proposition_profile","solver_route_profile","coverage_domain_profile","coverage_route","proposal_bindings","coverage","witness_artifacts"],
   "properties": {
     "schema": {
       "const": "scientific-scalar-braiding-coverage-candidate@v1-candidate"
@@ -15,7 +15,7 @@
     "fusion_parent_subject": {
       "$ref": "#/$defs/artifactReference"
     },
-    "fusion_parent_receipt": {
+    "fusion_parent_record": {
       "$ref": "#/$defs/artifactReference"
     },
     "exact_coordinate_domain": {

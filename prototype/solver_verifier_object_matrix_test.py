@@ -1,4 +1,4 @@
-"""Exact genuine-multiplicity control for the typed object executor."""
+"""Complete matrix verification, reductions and original category records."""
 
 import copy
 import os
@@ -8,11 +8,10 @@ import tempfile
 from unittest import mock
 
 from autotqft.evidence import exact_json as CI
-from autotqft.verification import receipt as RECEIPT
-from autotqft.evidence import reference as REFERENCE
-from autotqft.verification import closed_object as EXECUTOR
-from autotqft.verification import local_batch as BATCH
-from solver_verifier_object_executor_test import _exercise_retention, rejects
+from autotqft.backends import category_execution as EXECUTOR
+from autotqft.verification import category as VERIFY
+from autotqft.evidence import category as CATEGORY_PROOF
+from autotqft.evidence import category_record as RECORD
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -132,13 +131,11 @@ end
         # The ordinary public proof and retained reader need no new certificate,
         # receipt protocol, constructor replay or current-source lock.
         destination = root / "complete-result"
-        assert EXECUTOR.main(["verify", str(root / "m4.json"), str(destination),
-                              "--profile", "braided_fusion_category"]) == 0
-        execution = EXECUTOR.reopen_closed_execution(destination)
-        assert execution.receipt["body"]["outcome"] == "PROVED"
-        _exercise_retention(execution)
+        assert CATEGORY_PROOF.main(["verify", str(root / "m4.json"), str(destination),
+                                   "--scope", "NFR"]) == 0
+        assert RECORD.reopen(destination / RECORD.FILE).outcome == "PROVED"
         with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("retained read ran a process")), \
-                mock.patch.object(BATCH, "snapshot_implementation", side_effect=AssertionError("current-source lock")):
+                mock.patch.object(EXECUTOR, "_sources", side_effect=AssertionError("current-source lock")):
             assert category_input.export_category_input(destination)["complete_presentation"] == examples["m4"]
     print("COMPLETE_TENSOR_PROOF_PASS exact_factors=true full_NF_NFR=true generic_fallback=true public_retention=true")
 
@@ -163,7 +160,6 @@ def splitting_controls():
     basis = {"simple_modules": [{"label": row["label"], "vector_space_dimension": row["vector_space_dimension"]}
                                 for row in data["simple_modules"]], "fusion_basis": data["fusion_basis"]}
     raw, basis_raw = CI.canonical_bytes(spec), CI.canonical_bytes(basis)
-    subject = REFERENCE.build("splitting-basis-complex-a4", "spec@v3", raw)
     with tempfile.TemporaryDirectory(prefix="complete-splitting-controls-") as temporary:
         root = Path(temporary)
         for name, document in (("spec", spec), ("basis", basis), ("wrong-basis", original_data)):
@@ -254,64 +250,62 @@ println("COMPLETE_SPLITTING_NATIVE_PASS coordinates=123 complex_gauge=true input
                                                   repo=Path(HERE).parent)
         subprocess.run(command, check=True, env=dict(os.environ))
         destination = root / "complete-result"
-        with mock.patch.object(BATCH, "validate_kernel_batch", wraps=BATCH.validate_kernel_batch) as validate:
-            assert EXECUTOR.main(["verify", str(root / "spec.json"), str(destination),
-                "--profile", "braided_fusion_category", "--splitting-basis", str(root / "basis.json")]) == 0
-        execution = EXECUTOR.reopen_closed_execution(destination)
-        assert execution.receipt["body"]["outcome"] == "PROVED"
-        args, kwargs = validate.call_args
-        changed = copy.deepcopy(args[0])
-        changed["results"][0]["splitting_basis_sha256"] = "0" * 64
-        rejects(lambda: BATCH.validate_kernel_batch(changed, *args[1:], **kwargs), "substituted splitting bytes")
-        rejects(lambda: BATCH.validate_kernel_batch(*args, **(kwargs | {"splitting_evidence": None})), "unrequested basis")
-        refs = RECEIPT.artifact_references(execution.receipt)
-        certificate_ref, = [ref for ref in refs.values() if ref["artifact_schema"] == EXECUTOR.SPLITTING_BASIS_SCHEMA]
-        assert execution.artifact_bytes(certificate_ref["artifact_id"]) == basis_raw
-        _exercise_retention(execution)
+        execution = EXECUTOR.verify_record(raw, braided=True, splitting_basis=basis_raw)
+        destination.mkdir()
+        RECORD.retain(execution, destination / RECORD.FILE)
+        assert execution.outcome == "PROVED"
+        assert execution.witnesses == {"splitting_basis": basis_raw}
+        records = [execution]
+
+
         # A valid splitting proof can bypass the proposed coordinate map,
         # but never makes a malformed supplied field an acceptable input.
         for polynomial in (["-1/1", "0/1", "1/1"], ["-2/1", "0/1", "1/1"]):
             coordinates = CI.canonical_bytes({"fields": [{"polynomial": polynomial,
                 "root": {"rat": [1, 1]}}], "values": []})
-            rejected = EXECUTOR.execute_closed_presentation(subject, raw, "braided_fusion_category",
-                splitting_basis_raw=basis_raw, coefficient_home_raw=coordinates)
-            assert rejected.receipt["body"]["outcome"] == "IMPLEMENTATION_FAILURE"
-            _exercise_retention(rejected)
+            rejected = EXECUTOR.verify_record(raw, braided=True,
+                splitting_basis=basis_raw, coefficient_coordinates=coordinates)
+            assert rejected.outcome == "UNRESOLVED"
+            records.append(rejected)
         with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("retained category ran a process")), \
-                mock.patch.object(BATCH, "snapshot_implementation", side_effect=AssertionError("current-source lock")):
+                mock.patch.object(EXECUTOR, "_sources", side_effect=AssertionError("current-source lock")):
             assert category_input.export_category_input(destination)["complete_presentation"] == spec
         for label, value in (("malformed", b"{"), ("wrong-coherent-basis", CI.canonical_bytes(original_data))):
-            fallback = EXECUTOR.execute_closed_presentation(subject, raw, "braided_fusion_category",
-                                                            splitting_basis_raw=value)
-            assert fallback.receipt["body"]["outcome"] == "PROVED", label
-            _exercise_retention(fallback)
+            fallback = EXECUTOR.verify_record(raw, braided=True, splitting_basis=value)
+            assert fallback.outcome == "PROVED", label
+            records.append(fallback)
         missing = copy.deepcopy(spec)
         del missing["F"][next(iter(missing["F"]))]
         missing_raw = CI.canonical_bytes(missing)
-        incomplete = EXECUTOR.execute_closed_presentation(REFERENCE.build("missing-F", "spec@v3", missing_raw),
-            missing_raw, "braided_fusion_category", splitting_basis_raw=basis_raw)
-        assert incomplete.receipt["body"]["outcome"] == "INPUT_INCOMPLETE"
-        _exercise_retention(incomplete)
+        incomplete = EXECUTOR.verify_record(missing_raw, braided=True, splitting_basis=basis_raw)
+        assert incomplete.outcome == "INPUT_INCOMPLETE"
+        records.append(incomplete)
         bad = copy.deepcopy(spec)
         bad["R"][next(iter(bad["R"]))] = {"rat": [0, 1]}
         bad_raw = CI.canonical_bytes(bad)
-        disproved = EXECUTOR.execute_closed_presentation(REFERENCE.build("wrong-R", "spec@v3", bad_raw),
-            bad_raw, "braided_fusion_category", splitting_basis_raw=basis_raw)
-        assert disproved.receipt["body"]["outcome"] == "DISPROVED"
-        _exercise_retention(disproved)
+        disproved = EXECUTOR.verify_record(bad_raw, braided=True, splitting_basis=basis_raw)
+        assert disproved.outcome == "DISPROVED"
+        records.append(disproved)
         nf = copy.deepcopy(spec)
         nf["R"] = {}
         nf_raw = CI.canonical_bytes(nf)
-        fusion = EXECUTOR.execute_closed_presentation(REFERENCE.build("complete-NF", "spec@v3", nf_raw),
-            nf_raw, "fusion_category", splitting_basis_raw=basis_raw)
-        assert fusion.receipt["body"]["outcome"] == "PROVED"
-        _exercise_retention(fusion)
-        with mock.patch.object(BATCH.LocalVerificationCampaignSession, "_state",
-                side_effect=BATCH.LocalVerificationCampaignUnavailable("controlled runtime failure")):
-            unavailable = EXECUTOR.execute_closed_presentation(subject, raw, "braided_fusion_category",
-                                                               splitting_basis_raw=basis_raw)
-        assert unavailable.receipt["body"]["outcome"] == "IMPLEMENTATION_FAILURE"
-        _exercise_retention(unavailable)
+        fusion = EXECUTOR.verify_record(nf_raw, braided=False, splitting_basis=basis_raw)
+        assert fusion.outcome == "PROVED"
+        records.append(fusion)
+        unavailable = EXECUTOR.verify_record(raw, braided=True, splitting_basis=basis_raw,
+            environment=dict(os.environ, JULIA_BIN="/nonexistent-category-runtime"))
+        assert unavailable.outcome == "UNRESOLVED"
+        records.append(unavailable)
+        for ordinal, record in enumerate(records):
+            path = root / ("retained-%d.json" % ordinal)
+            RECORD.retain(record, path)
+            with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("retention reran math")), \
+                    mock.patch.object(EXECUTOR, "_sources", side_effect=AssertionError("current-source lock")):
+                reopened = RECORD.reopen(path)
+                assert reopened.raw == record.raw
+                assert reopened.witnesses == record.witnesses
+
+
     assert original != spec
     print("COMPLETE_SPLITTING_PUBLIC_PASS full_NF_NFR=true fallback=true full_R=true evidence=true consumer=true")
 
@@ -455,11 +449,11 @@ end
         subprocess.run(PROCESS.configured_julia_command(dict(os.environ), native, Path(HERE) / "jl", folder,
                                                        repo=Path(HERE).parent), check=True, env=dict(os.environ))
         destination = folder / "complete-result"
-        assert EXECUTOR.main(["verify", str(folder / "multiplicity-spec.json"), str(destination),
-            "--profile", "braided_fusion_category", "--splitting-basis", str(folder / "multiplicity-basis.json")]) == 0
-        execution = EXECUTOR.reopen_closed_execution(destination)
-        assert execution.receipt["body"]["outcome"] == "PROVED"
-        _exercise_retention(execution)
+        assert CATEGORY_PROOF.main(["verify", str(folder / "multiplicity-spec.json"), str(destination),
+            "--scope", "NFR", "--splitting-basis", str(folder / "multiplicity-basis.json")]) == 0
+        record = RECORD.reopen(destination / RECORD.FILE)
+        assert record.outcome == "PROVED"
+        assert record.witnesses["splitting_basis"] == (folder / "multiplicity-basis.json").read_bytes()
         with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("retained read executed algebra")):
             assert category_input.export_category_input(destination)["complete_presentation"] == examples["multiplicity"][0]
     print("GRADED_SPLITTING_PASS complete_cocycles=true multiplicity=true mixed_grades=true public_NFR=true")
@@ -472,9 +466,8 @@ def main():
         open(certificate_path, encoding="utf-8").read())
     presentation = certificate["classes"][0]["representative_spec"]
     raw = CI.canonical_bytes(presentation)
-    subject = REFERENCE.build(
-        "typed-closed-object-a4-matrix-control",
-        "complete-exact-nf-presentation@v1", raw)
+
+
 
     if not (os.environ.get("JULIA_BIN") and os.environ.get(
             "JULIA_VERIFY_PROJECT")):
@@ -482,26 +475,12 @@ def main():
             "solver_verifier_object_matrix_test: runtime unavailable; "
             "no scientific verdict")
         return
-    execution = EXECUTOR.execute_closed_presentation(
-        subject, raw, "fusion_category")
-    receipt = execution.receipt
-    RECEIPT.validate_scoped(receipt)
-    body = receipt["body"]
-    assert body["outcome"] == "PROVED"
-    assert body["verification_scope"] == "one_closed_presentation"
-    assert body["verification_route_profile"] == (
-        "exact-matrix-closed-object@v1")
-    assert [row["cost_class"] for row in body["predicate_plan"]] == [
-        "C0_contract_bytes", "C4_global_coherence"]
-    kernel_reference, = [ref for ref in body["execution_trace"][-1]["evidence_artifacts"]
-                         if ref["artifact_schema"] == EXECUTOR.KERNEL_SCHEMA]
-    kernel = CI.loads_exact_json(
-        execution.artifact_bytes(
-            kernel_reference["artifact_id"]).decode("utf-8"))
-    assert kernel["indexing"] == "multiplicity@v2"
-    assert kernel["fusion"]["outcome"] == "PROVED"
-    assert kernel["categorical_profile"] == "fusion_category"
-    assert kernel["braided"] is None
+    execution = EXECUTOR.verify_record(raw, braided=False)
+    assert execution.outcome == "PROVED" and execution.scope == "NF"
+    assert [(row["stage"], row["outcome"]) for row in execution.body["checks"]] == [
+        ("intake", "PROVED"), ("fusion", "PROVED")]
+
+
     # Use the existing native arithmetic constructor/codec, not a second
     # Python implementation of number fields or exact coordinate recognition.
     with tempfile.TemporaryDirectory(prefix="matrix-coordinate-control-") as temporary:
@@ -521,62 +500,45 @@ JSON.print(stdout, CF.coefficient_home_coordinates(home; encode_scalar=Verify.Ex
 ''', os.path.join(HERE, "jl"), str(source)], check=True, capture_output=True)
         coordinates = CI.loads_exact_json(encoded.stdout.decode("utf-8"))
         coordinate_raw = CI.canonical_bytes(coordinates)
-        with mock.patch.object(BATCH, "_launch_worker", wraps=BATCH._launch_worker) as launch, \
-                mock.patch.object(BATCH, "snapshot_implementation", wraps=BATCH.snapshot_implementation) as snapshot, \
-                mock.patch.object(BATCH, "validate_kernel_batch", wraps=BATCH.validate_kernel_batch) as validate:
-            transported = EXECUTOR.execute_closed_presentation(
-                subject, raw, "fusion_category", coefficient_home_raw=coordinate_raw)
-        assert launch.call_count == snapshot.call_count == validate.call_count == 1
-        arguments, keywords = validate.call_args
-        emitted = copy.deepcopy(arguments[0])
-        emitted["results"][0]["coefficient_home_sha256"] = "0" * 64
-        rejects(lambda: BATCH.validate_kernel_batch(emitted, *arguments[1:], **keywords),
-                "worker silently substituted coordinate input")
-        rejects(lambda: BATCH.validate_kernel_batch(*arguments, **(keywords | {"coefficient_evidence": None})),
-                "worker used unrequested coordinates")
-        transported_body = transported.receipt["body"]
-        assert transported_body["outcome"] == "PROVED"
-        assert transported_body["verification_route_profile"] == body["verification_route_profile"]
-        assert transported_body["execution_trace"][1:] == body["execution_trace"][1:]
-        assert not any(ref["artifact_schema"] == BATCH.CAMPAIGN_BATCH_SCHEMA
-                       for ref in RECEIPT.artifact_references(transported.receipt).values())
-        assert transported.artifact_bytes(kernel_reference["artifact_id"]) == execution.artifact_bytes(
-            kernel_reference["artifact_id"])
-        refs = [ref for ref in transported_body["execution_trace"][0]["evidence_artifacts"]
-                if ref["artifact_schema"] == EXECUTOR.COEFFICIENT_COORDINATES_SCHEMA]
-        assert len(refs) == 1
-        assert transported.artifact_bytes(refs[0]["artifact_id"]) == coordinate_raw
-        _exercise_retention(transported)
-        braided = EXECUTOR.execute_closed_presentation(
-            subject, raw, "braided_fusion_category", coefficient_home_raw=coordinate_raw)
-        assert braided.receipt["body"]["outcome"] == "INPUT_INCOMPLETE"
-        assert braided.receipt["body"]["execution_trace"][1]["outcome"] == "PROVED"
+        transported = EXECUTOR.verify_record(raw, braided=False,
+            coefficient_coordinates=coordinate_raw)
+        assert transported.outcome == "PROVED" and transported.scope == execution.scope
+        assert transported.body["checks"] == execution.body["checks"]
+        assert transported.witnesses == {"coefficient_coordinates": coordinate_raw}
+        path = Path(temporary) / "transported.json"
+        RECORD.retain(transported, path)
+        with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("no reexecution")):
+            assert RECORD.reopen(path).raw == transported.raw
+        braided = EXECUTOR.verify_record(raw, braided=True, coefficient_coordinates=coordinate_raw)
+        assert braided.outcome == "INPUT_INCOMPLETE"
+        assert braided.body["checks"][-1]["stage"] == "intake"
+
+
 
         missing = copy.deepcopy(presentation)
         del missing["F"][next(iter(missing["F"]))]
         missing_raw = CI.canonical_bytes(missing)
-        missing_subject = REFERENCE.build("incomplete-matrix-control", "spec@v3", missing_raw)
-        incomplete = EXECUTOR.execute_closed_presentation(
-            missing_subject, missing_raw, "fusion_category", coefficient_home_raw=coordinate_raw)
-        assert incomplete.receipt["body"]["outcome"] == "INPUT_INCOMPLETE"
+        incomplete = EXECUTOR.verify_record(missing_raw, braided=False,
+            coefficient_coordinates=coordinate_raw)
+        assert incomplete.outcome == "INPUT_INCOMPLETE"
         broken = copy.deepcopy(coordinates)
         broken["values"] = []
         for label, bad in (("missing-images", CI.canonical_bytes(broken)),
                            ("malformed", b'{"fields":[],"fields":[],"values":[]}')):
-            failed = EXECUTOR.execute_closed_presentation(
-                subject, raw, "fusion_category", coefficient_home_raw=bad)
-            assert failed.receipt["body"]["outcome"] == "IMPLEMENTATION_FAILURE", label
+            failed = EXECUTOR.verify_record(raw, braided=False, coefficient_coordinates=bad)
+            assert failed.outcome == "UNRESOLVED", label
             destination = Path(temporary) / label
-            EXECUTOR.persist_closed_execution(failed, destination)
+            RECORD.retain(failed, destination)
             with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("no reexecution")):
-                assert EXECUTOR.reopen_closed_execution(destination).receipt == failed.receipt
+                assert RECORD.reopen(destination).raw == failed.raw
         scalar = CI.canonical_bytes(dict(presentation, indexing="scalar@v1"))
-        rejects(lambda: EXECUTOR.execute_closed_presentation(
-            REFERENCE.build("wrong-route", "spec@v3", scalar), scalar,
-            "fusion_category", coefficient_home_raw=coordinate_raw), "matrix coordinates on a scalar route")
+        invalid = VERIFY.verify(scalar, braided=False, coefficient_coordinates=coordinate_raw)
+        assert invalid.outcome == "INPUT_INVALID"
+
+
     print(
         "solver_verifier_object_matrix_test: exact A4 N=2 matrix "
-        "fusion-object receipt, exact coordinate transport, retained positives/nonresults "
+        "independent NF record, exact coordinate transport, retained positives/nonresults "
         "and no solver/set/equivalence authority passed")
     splitting_controls()
     graded_splitting_controls()

@@ -18,6 +18,9 @@ import unittest
 from unittest.mock import patch
 
 from autotqft import dshworker as WORKER
+from autotqft.evidence import category as CATEGORY_PROOF
+from autotqft.evidence import category_record as RECORD
+from autotqft.backends import category_execution as VERIFICATION
 
 
 def _z5():
@@ -611,7 +614,6 @@ class DshWorkerTest(unittest.TestCase):
         from autotqft.completion import representations as REP
         from autotqft.search.programs import retained as RETAINED
         from autotqft.realization import category_input, category_handoff
-        from autotqft.verification import closed_object as CLOSED
         with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}):
             worker = WORKER.Worker(root, "finite-symmetry")
             candidate, = worker.dispatch("finite-symmetry.propose", {
@@ -624,12 +626,12 @@ class DshWorkerTest(unittest.TestCase):
             worker.checkpoint()  # Match the actual dispatch loop before receiving.
             product = Path(root) / result["retained_root"]
             self.assertFalse((Path(root) / "validations").exists())
-            proof = CLOSED.reopen_closed_execution(product)
-            saved = INFORMATION.read(product, proof)[0]["information"]["representation_data"]
+            proof = CATEGORY_PROOF.read(product)
+            saved = INFORMATION.read(product, proof["complete_presentation_reference"])[0]["information"]["representation_data"]
             self.assertEqual(len(saved["fusion_basis"]["channels"]), 11)
             original = {p.name: p.read_bytes() for p in product.iterdir()}
             with patch.object(REP, "group_representation", side_effect=AssertionError("read reconstructed category")), \
-                    patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("read reverified category")), \
+                    patch.object(VERIFICATION, "verify_record", side_effect=AssertionError("read reverified category")) as verify, \
                     patch("subprocess.Popen", side_effect=AssertionError("read launched a backend")):
                 view, _artifacts = category_input.read_category_input(product)
                 represented, = [s for s in view["construction_context"]["structures"]
@@ -639,6 +641,7 @@ class DshWorkerTest(unittest.TestCase):
                                                   include_mathematical_inputs=True)
                 self.assertEqual(retained["representation_data"], saved)
                 self.assertEqual(category_handoff.inspect_category_run(root)["complete_category_input_ordinals"], [1])
+            verify.assert_not_called()
             self.assertEqual({p.name: p.read_bytes() for p in product.iterdir()}, original)
 
     def test_graded_doubles_are_fixed_and_proposal_does_not_construct(self):
@@ -1079,6 +1082,63 @@ class DshWorkerTest(unittest.TestCase):
             with patch.object(RETAINED.CATEGORY, "read", side_effect=AssertionError("unrequested proof read")):
                 self.assertEqual(list(RETAINED.retained_roots(worker, result_ids={"absent"})), [])
 
+    def test_selected_current_category_reads_only_its_original_record(self):
+        from autotqft.verification.category_test import check, c2
+        from autotqft.evidence import category_record as RECORD
+        from autotqft.search.programs import retained as RETAINED
+        from autotqft.search.programs.method_development import verbs
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}):
+            worker = WORKER.Worker(Path(tmp), "method-development")
+            paths, ids = [], []
+            for ordinal in range(3):
+                spec = dict(c2(), cat="lookup control %d" % ordinal)
+                record = check(spec)
+                self.assertEqual(record.outcome, "PROVED")
+                path = Path(tmp)/"verification"/str(ordinal)/RECORD.FILE
+                path.parent.mkdir(parents=True)
+                RECORD.retain(record, path)
+                paths.append(path)
+                ids.append(RECORD.reference(record)["artifact_id"])
+            originals = {path: path.read_bytes() for path in paths}
+            wanted = {"chosen.json": ids[-1]}
+            read = RETAINED.FILES.read_regular
+            full_reads = []
+
+            def trace(path, *args, **kwargs):
+                if path.name == RECORD.FILE:
+                    full_reads.append(path)
+                return read(path, *args, **kwargs)
+
+            with patch.object(RETAINED.FILES, "read_regular", trace):
+                files = verbs._input_files(worker, wanted)
+            self.assertEqual(json.loads(files["chosen.json"])["spec"]["cat"], "lookup control 2")
+            self.assertEqual(full_reads, [paths[-1]])
+            # A missing or stale hint is not missing evidence. Direct reads and
+            # complete inventory require no index, and selection falls back.
+            hint = paths[-1].with_name(RECORD.FILE + ".id")
+            hint_raw = hint.read_bytes()
+            for replaced in (None, b"stale lookup", ids[0].encode("ascii")):
+                if replaced is None:
+                    hint.unlink()
+                else:
+                    hint.write_bytes(replaced)
+                self.assertEqual(verbs._input_files(worker, wanted), files)
+            hint.write_bytes(hint_raw)
+            self.assertEqual(len(list(RETAINED.retained_roots(worker))), 3)
+            # Correct routing cannot bless an altered original. A later repair
+            # is observable without invalidating any cache or refreshing hints.
+            paths[-1].write_bytes(b"damaged original")
+            failures = []
+            self.assertEqual(list(RETAINED.retained_roots(worker, result_ids={ids[-1]}, unavailable=failures)), [])
+            self.assertEqual(len(failures), 1)
+            paths[-1].write_bytes(originals[paths[-1]])
+            self.assertEqual(verbs._input_files(worker, wanted), files)
+            # A false matching hint on another proof cannot supply that ID.
+            other_hint = paths[0].with_name(RECORD.FILE + ".id")
+            other_hint.write_bytes(hint_raw)
+            self.assertEqual(verbs._input_files(worker, wanted), files)
+            self.assertEqual({path: path.read_bytes() for path in paths}, originals)
+
     def test_method_inputs_include_recorded_construction_without_changing_proof_inputs(self):
         from autotqft.evidence import exact_json as CI
         from autotqft.search.programs import retained as RETAINED
@@ -1109,7 +1169,9 @@ class DshWorkerTest(unittest.TestCase):
             self.assertNotIn("mathematical_inputs", plain)
             # Explicit prior inputs retain precedence, even a basis that was
             # inapplicable and therefore not a positive coherence certificate.
-            for supplied in ({"splitting_basis": {}}, {"near_group_source": {"untrusted": True}}):
+            source = {"group_orders": [], "pairing": [[{"rat": [1, 1]}]],
+                      "a": [{"rat": [1, 1]}], "b": [{"rat": [1, 1]}], "c": {"rat": [1, 1]}}
+            for supplied in ({"splitting_basis": {}}, {"near_group_source": source}):
                 inspected["proof_inputs"] = supplied
                 with patch.object(RETAINED.CONSTRUCTION, "splitting_basis",
                                   side_effect=AssertionError("selected input was replaced")):
@@ -1170,7 +1232,6 @@ class DshWorkerTest(unittest.TestCase):
 
     def test_retained_listing_does_not_accumulate_complete_presentations(self):
         import weakref
-        from types import SimpleNamespace
         from autotqft.evidence import exact_json as CI
         from autotqft.search.deligne_test import _z2
         from autotqft.search.programs import retained as RETAINED
@@ -1210,13 +1271,14 @@ class DshWorkerTest(unittest.TestCase):
                     (member / "RESULT.json").write_text("{}", encoding="utf-8")
                 with patch.object(RETAINED, "_roots", return_value=iter(members)), \
                         patch.object(RETAINED.CATEGORY, "read", side_effect=inspect) as reader, \
-                        patch.object(RETAINED, "json", SimpleNamespace(loads=decode)):
+                        patch.object(RETAINED, "loads_source_json", side_effect=decode):
                     listed = worker.dispatch("stacking.list_retained", {"include_structure": structure})
                 self.assertEqual(reader.call_count, len(members))
                 self.assertEqual(listed["unavailable_inputs"], [])
                 self.assertEqual([row["result_id"] for row in listed["retained"]],
                                  ["result-%02d" % i for i in sorted(range(12), key=lambda n: (n % 3, n))])
                 self.assertTrue(all(("structure" in row) == structure for row in listed["retained"]))
+                self.assertEqual(len(references), len(members))
                 self.assertLessEqual(max(peaks), 2)
                 self.assertFalse(any(ref() is not None for ref in references))
 
@@ -1260,9 +1322,7 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertFalse(any(ref() is not None for ref in references))
 
     def test_retained_matrix_roots_survive_unavailable_braiding_diagnostics(self):
-        from autotqft.completion import contract as CONTRACT
         from autotqft.evidence import exact_json as CI
-        from autotqft.verification import closed_object as CLOSED
         from autotqft.realization.tqft_interpretation_test import fibonacci_presentation
         fifth_roots = _z5()
         supported = dict(fifth_roots, R={key: {"rat": [1, 1]} for key in fifth_roots["R"]})
@@ -1277,14 +1337,14 @@ class DshWorkerTest(unittest.TestCase):
                             F={key + "|1|1|1|1": value for key, value in scalar["F"].items()},
                             R={key + "|1|1": value for key, value in scalar["R"].items()})
                 raw = CI.canonical_bytes(spec)
-                subject = CONTRACT.artifact_reference(raw, "complete-exact-nfr-presentation@v1")
-                execution = CLOSED.execute_closed_presentation(subject, raw, "braided_fusion_category")
-                self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
+                execution = VERIFICATION.verify_record(raw, braided=True)
+                self.assertEqual(execution.outcome, "PROVED")
                 parent_root = proofs / str(ordinal)
-                CLOSED.persist_closed_execution(execution, parent_root)
+                parent_root.mkdir()
+                RECORD.retain(execution, parent_root / RECORD.FILE)
                 original.update({path: path.read_bytes() for path in parent_root.iterdir()})
-                parents[execution.receipt["receipt_id"]] = (spec, ordinal == 2)
-            with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("reader recomputed proof")), \
+                parents[RECORD.reference(execution)["artifact_id"]] = (spec, ordinal == 2)
+            with patch.object(VERIFICATION, "verify_record", side_effect=AssertionError("reader recomputed proof")), \
                     patch("subprocess.Popen", side_effect=AssertionError("reader launched native process")):
                 listed = worker.dispatch("stacking.list_retained", {"include_structure": True})
                 self.assertEqual(listed["unavailable_inputs"], [])
@@ -1327,9 +1387,8 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(worker.ledger["validations"], [])
 
     def test_complete_matrix_proofs_drive_subcategory_proposal_and_verification(self):
-        from autotqft.completion import representations as REP, contract as CONTRACT
+        from autotqft.completion import representations as REP
         from autotqft.evidence import exact_json as CI
-        from autotqft.verification import closed_object as CLOSED
         from autotqft.search.programs import retained as RETAINED
         from autotqft.realization.category_input import export_category_input
         from autotqft.realization import category_handoff as HANDOFF
@@ -1346,17 +1405,15 @@ class DshWorkerTest(unittest.TestCase):
             parents = []
             for braided in (False, True):
                 source = spec if braided else dict(spec, R={})
-                profile = "complete-exact-nfr-presentation@v1" if braided else "complete-exact-nf-presentation@v1"
                 raw = CI.canonical_bytes(source)
-                subject = CONTRACT.artifact_reference(raw, profile)
-                execution = CLOSED.execute_closed_presentation(subject, raw,
-                    "braided_fusion_category" if braided else "fusion_category")
-                self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
+                execution = VERIFICATION.verify_record(raw, braided=braided)
+                self.assertEqual(execution.outcome, "PROVED")
                 parent_root = proofs / ("parent-nfr" if braided else "parent-nf")
-                CLOSED.persist_closed_execution(execution, parent_root)
+                parent_root.mkdir()
+                RECORD.retain(execution, parent_root / RECORD.FILE)
                 original.update({path: path.read_bytes() for path in parent_root.iterdir()})
-                parents.append((source, execution.receipt["receipt_id"], braided))
-            with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("reader recomputed proof")), \
+                parents.append((source, RECORD.reference(execution)["artifact_id"], braided))
+            with patch.object(VERIFICATION, "verify_record", side_effect=AssertionError("reader recomputed proof")), \
                     patch.object(REP, "alternating_four", side_effect=AssertionError("reader reconstructed parent")), \
                     patch("subprocess.Popen", side_effect=AssertionError("reader launched native process")):
                 listed = worker.dispatch("stacking.list_retained", {"include_structure": True})
@@ -1426,7 +1483,7 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(len(worker.ledger["candidates"]), 8)
                 self.assertEqual(sum("candidate_record_id" not in row for row in worker.ledger["candidates"]), 2)
             # Damaged selected proof is unavailable, not an absent or disproved category.
-            path = next(p for p in original if p.name.endswith(".bin"))
+            path = proofs / "parent-nf" / RECORD.FILE
             path.write_bytes(b"damaged test-only evidence")
             failures = []
             self.assertEqual(list(RETAINED.retained_roots(worker, result_ids={parents[0][1]}, unavailable=failures)), [])
@@ -1436,9 +1493,8 @@ class DshWorkerTest(unittest.TestCase):
 
 
     def test_complete_products_bypass_presented_parameters_and_share_independent_proofs(self):
-        from autotqft.completion import representations as REP, contract as CONTRACT
+        from autotqft.completion import representations as REP
         from autotqft.evidence import exact_json as CI
-        from autotqft.verification import closed_object as CLOSED
         from autotqft.completion import deligne as DELIGNE
         from autotqft.search import candidate as CANDIDATE, presented as PRESENTED
         from autotqft.search.deligne_test import _z2
@@ -1458,15 +1514,13 @@ class DshWorkerTest(unittest.TestCase):
                                         ("nfr", source, True), ("z2", _z2(), True),
                                         ("z2nf", dict(_z2(), R={}), False), ("semion", _z2(semion=True), True)):
                 raw = CI.canonical_bytes(spec)
-                subject = CONTRACT.artifact_reference(raw,
-                    "complete-exact-nfr-presentation@v1" if braided else "complete-exact-nf-presentation@v1")
-                execution = CLOSED.execute_closed_presentation(subject, raw,
-                    "braided_fusion_category" if braided else "fusion_category")
-                self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
+                execution = VERIFICATION.verify_record(raw, braided=braided)
+                self.assertEqual(execution.outcome, "PROVED")
                 parent = proofs / ("parent-" + name)
-                CLOSED.persist_closed_execution(execution, parent)
+                parent.mkdir()
+                RECORD.retain(execution, parent / RECORD.FILE)
                 original.update({path: path.read_bytes() for path in parent.iterdir()})
-                identifiers[name] = execution.receipt["receipt_id"]
+                identifiers[name] = RECORD.reference(execution)["artifact_id"]
             pairs = [[identifiers[name], identifiers["z2"]] for name in ("nf", "nfr", "nfr")]
             candidates = worker.dispatch("stacking.propose", {"slots": 3, "pairs": pairs})["candidates"]
             self.assertEqual([row["outcome"] for row in candidates], ["proposed"] * 3)
@@ -1693,7 +1747,6 @@ class DshWorkerTest(unittest.TestCase):
 
     def test_failed_retries_do_not_borrow_an_earlier_terminal(self):
         from autotqft.evidence import construction as CONSTRUCTION
-        from autotqft.verification import closed_object as CLOSED
         from autotqft.identity import complete_scalar as IDENTITY
         from autotqft.realization import category_handoff, category_input, lattice_task
         import subprocess
@@ -1722,7 +1775,7 @@ class DshWorkerTest(unittest.TestCase):
 
             for owner, function, stage, proved in (
                     (EXECUTION, "resolve_parameter", "completion", False),
-                    (CLOSED, "execute_closed_presentation", "verification", False),
+                    (VERIFICATION, "verify_record", "verification", False),
                     (CONSTRUCTION, "retain", "retention", True)):
                 with patch.object(owner, function, side_effect=fail):
                     result = worker.dispatch("finite-symmetry.validate", request)
@@ -1789,7 +1842,6 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(len(worker.ledger["validations"]), 1)
 
     def test_optional_identity_selection_order_and_retry_preserve_validation_history(self):
-        from autotqft.verification import closed_object as CLOSED
         from autotqft.identity import complete_scalar as IDENTITY
         from autotqft.realization.category_handoff import inspect_category_run
         with tempfile.TemporaryDirectory() as root:
@@ -1809,12 +1861,13 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(json.dumps(worker.ledger, sort_keys=True), before)
             with self.assertRaises(WORKER.WorkerRefused):
                 worker.dispatch("symmetry.identify", {"validation_ordinal": 1})
-            with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("identification verified again")):
+            with patch.object(VERIFICATION, "verify_record", side_effect=AssertionError("identification verified again")) as verify:
                 second = worker.dispatch("finite-symmetry.identify", {"validation_ordinal": 2})
                 self.assertEqual(second["identity_comparison"]["status"], "first_observed")
                 first = worker.dispatch("finite-symmetry.identify", {"validation_ordinal": 1})
                 self.assertEqual(first["identity_comparison"]["status"], "first_observed")
                 self.assertEqual(worker.ledger["validations"][1]["identity_comparison"]["prior_validation_ordinals"], [1])
+            verify.assert_not_called()
             with patch.object(EXECUTION, "resolve_parameter", side_effect=RuntimeError("later construction unavailable")):
                 self.assertEqual(worker.dispatch("finite-symmetry.validate", request)["outcome"], "unresolved")
             with patch.object(IDENTITY, "compute_complete_scalar_braided_identity_kernel",
@@ -1832,7 +1885,6 @@ class DshWorkerTest(unittest.TestCase):
 
     def test_invalid_optional_identity_budget_preserves_the_complete_category(self):
         from autotqft.identity import complete_scalar as IDENTITY
-        from autotqft.verification import closed_object as CLOSED
 
         with tempfile.TemporaryDirectory() as root:
             worker = WORKER.Worker(root, "finite-symmetry")
@@ -1850,8 +1902,8 @@ class DshWorkerTest(unittest.TestCase):
                     identity.assert_not_called()
                 self.assertEqual(result["outcome"], "verifier_positive")
                 self.assertEqual(result["identification"]["status"], "unresolved")
-                saved = CLOSED.reopen_closed_execution(Path(root) / result["retained_root"])
-                self.assertEqual(saved.receipt["body"]["outcome"], "PROVED")
+                saved = RECORD.reopen(Path(root) / result["retained_root"] / RECORD.FILE)
+                self.assertEqual(saved.outcome, "PROVED")
                 self.assertIsNone(result["identity_wall_budget_seconds"])
                 json.dumps(worker.ledger, allow_nan=False)
             # A repaired optional setting can identify the same candidate;
@@ -1867,39 +1919,38 @@ class DshWorkerTest(unittest.TestCase):
                              worker.ledger["validations"])
 
     def test_validation_consumes_only_this_attempts_writer_result(self):
-        from autotqft.verification import closed_object as CLOSED
         from autotqft.identity import complete_scalar as IDENTITY
 
         with tempfile.TemporaryDirectory() as root:
             worker = WORKER.Worker(root, "finite-symmetry")
             proposal, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
             request = {"candidate_record_id": proposal["candidate_record_id"]}
-            with patch.object(CLOSED, "reopen_closed_execution", wraps=CLOSED.reopen_closed_execution) as read:
+            with patch.object(RECORD, "retain", wraps=RECORD.retain) as write, \
+                    patch.object(RECORD, "reopen", side_effect=AssertionError("writer reopened its checked proof")):
                 first = worker.dispatch("finite-symmetry.validate", request)
                 self.assertTrue(first["verification_proved"])
-                # The writer reopens once; the Worker does not reopen again.
-                self.assertEqual(read.call_count, 1)
+                write.assert_called_once()
 
             existing = worker.run_root / "verification/0002"
             existing.mkdir()
-            with patch.object(CLOSED, "reopen_closed_execution") as read:
+            with patch.object(RECORD, "reopen") as read:
                 refused = worker.dispatch("finite-symmetry.validate", request)
                 read.assert_not_called()
             self.assertEqual((refused["outcome"], refused["stage_reached"]), ("unresolved", "retention"))
             self.assertFalse(refused["verification_proved"])
             self.assertIsNone(refused["complete_verification_root"])
 
-            persist = CLOSED.persist_closed_execution
+            persist = RECORD.retain
             def fail_after_write(execution, target):
                 persist(execution, target)
                 raise OSError("writer did not return successfully")
-            with patch.object(CLOSED, "persist_closed_execution", side_effect=fail_after_write):
+            with patch.object(RECORD, "retain", side_effect=fail_after_write):
                 failed = worker.dispatch("finite-symmetry.validate", request)
             self.assertEqual((failed["outcome"], failed["stage_reached"]), ("unresolved", "retention"))
             self.assertFalse(failed["verification_proved"])
             self.assertIsNone(failed["complete_verification_root"])
-            self.assertEqual(CLOSED.reopen_closed_execution(
-                worker.run_root / "verification/0003").receipt["body"]["outcome"], "PROVED")
+            self.assertEqual(RECORD.reopen(
+                worker.run_root / "verification/0003" / RECORD.FILE).outcome, "PROVED")
 
             verified = worker.dispatch("finite-symmetry.validate", request)
             with patch.object(IDENTITY, "compute_complete_scalar_braided_identity_kernel",
@@ -1911,42 +1962,36 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(interrupted["outcome"], "verifier_positive")
             self.assertEqual(interrupted["identification"]["status"], "unresolved")
             self.assertEqual(interrupted["retained_root"], "verification/0004")
-            self.assertEqual(interrupted["retained_root_reference"], interrupted["verification_receipt_id"])
+            self.assertEqual(interrupted["retained_root_reference"], interrupted["verification_record_id"])
 
     def test_bound_verification_outcomes_reach_accounting_without_exceptions(self):
-        from autotqft.verification import closed_object as CLOSED
         from autotqft.search.candidate import ParameterRejected
-        original = CLOSED._run_python_kernel
 
         for outcome, expected in (("DISPROVED", "verifier_rejection"),
                                   ("INPUT_INVALID", "verifier_rejection"),
                                   ("UNSUPPORTED", "unsupported"),
                                   ("INPUT_INCOMPLETE", "unresolved"),
-                                  ("UNRESOLVED", "unresolved"),
-                                  ("IMPLEMENTATION_FAILURE", "unresolved")):
+                                  ("UNRESOLVED", "unresolved")):
             with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as root:
                 worker = WORKER.Worker(root, "finite-symmetry")
                 proposal, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
                 request = {"candidate_record_id": proposal["candidate_record_id"]}
-                def kernel(*args, **kwargs):
-                    proved, runtime = original(*args, **kwargs)
-                    if outcome == "DISPROVED":
-                        proved.update(outcome=outcome, braided=None)
-                        proved["fusion"].update(outcome=outcome, detail="injected coherence counterexample")
-                        return proved, runtime
-                    return CLOSED._kernel_result("braided_fusion_category", outcome,
-                        "typed accounting control", contract={"outcome": outcome, "detail": "control"}), runtime
-                with patch.object(CLOSED, "_run_python_kernel", side_effect=kernel):
+                def controlled(raw, *, braided, **_options):
+                    return RECORD.CategoryRecord.build(raw=raw, braided=braided,
+                        checks=[dict(stage="intake",outcome="PROVED",detail="controlled intake"),
+                                dict(stage="fusion",outcome=outcome,detail="typed accounting control")],
+                        runtime={}, sources={})
+                with patch.object(VERIFICATION, "verify_record", side_effect=controlled):
                     result = worker.dispatch("finite-symmetry.validate", request)
                 self.assertEqual((result["outcome"], result["stage_reached"]), (expected, "verification"))
                 self.assertEqual(result["verification_outcome"], outcome)
                 self.assertIsNone(result["retained_root"])
-                saved = CLOSED.reopen_closed_execution(worker.run_root / result["complete_verification_root"])
-                self.assertEqual(saved.receipt["body"]["outcome"], outcome)
+                saved = RECORD.reopen(worker.run_root / result["complete_verification_root"] / RECORD.FILE)
+                self.assertEqual(saved.outcome, outcome)
 
                 # A misplaced constructor exception cannot impersonate that
                 # verifier result or borrow the first attempt's proof.
-                with patch.object(CLOSED, "execute_closed_presentation", side_effect=ParameterRejected("DISPROVED")):
+                with patch.object(VERIFICATION, "verify_record", side_effect=ParameterRejected("DISPROVED")):
                     failed = worker.dispatch("finite-symmetry.validate", request)
                 self.assertEqual((failed["outcome"], failed["stage_reached"]), ("unresolved", "verification"))
                 self.assertIsNone(failed["verification_outcome"])

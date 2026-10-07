@@ -53,17 +53,18 @@ is separate from category validity and from full-chain observation comparison.
 The current complete-category acceptance path within that research loop is:
 
 ```text
-method-labelled untrusted proposal
-  -> construction or necessary completion to complete N/F or N/F/R
+complete supplied/generated N/F or N/F/R
   -> qualified exact verification
   -> retained result and claim-selected evidence
 
+optional research tools -> complete data, or separate findings/method source
 scoped identity/equivalence: optional, separately recorded claims
 ```
 
-Complete supplied data need no missing-data solve. Complete positive results
-remain usable when identity is unresolved, without a distinctness or novelty
-claim.
+Construction, completion and enumeration are available methods, not compulsory
+research stages. Complete supplied data need no missing-data solve. Complete
+positive results remain usable when identity is unresolved, without a
+distinctness or novelty claim.
 
 The bounded-enumeration/coverage lane and the symmetry/structured-construction
 lane are both scientific search coordinates. “Category” names their common
@@ -118,8 +119,14 @@ lifecycle is not a deletion list. Entries in
 `scripts/source_lifecycle_inventory.csv` cover every executable source. Its
 enforced scientific-package/kernel boundaries and remaining operational gaps
 are described in [architecture](docs/ARCHITECTURE.md#3-repository-lifecycle);
-classification is not retention or refactor-completion evidence. Scalar and
-matrix verification now share execution and receipt reopening. The public
+classification is not retention or refactor-completion evidence. Fresh scalar
+and matrix verification use the independent mathematical operation and original
+`CATEGORY.json` product. The raw-data `evidence.category` CLI, structured CLI,
+research Worker, known-reference producer and bounded scalar batches use that
+path. Current scientific/consumer controls use independent records. The replaced
+fresh verification executor and its native driver are retired; required original-
+proof reading remains separately scoped.
+Historical receipts remain original-reader inputs. The public
 construction-input reader also accepts complete primary scalar/matrix N/F and
 N/F/R proofs without inventing identity or physical predictions. Authorized
 experimental methods remain untrusted source, without a separate qualification
@@ -129,9 +136,10 @@ acceptance remains a separate task. The public
 cyclic matrix consumer additionally joins complete supplied sources, N/F and
 scoped source identity; this does not provide unrestricted matrix GL identity
 or finish physical contraction of the legacy corpus. It replaces the old
-Z5-specific fresh verification producer. Fresh C7 pairs retain their original
-pair/result/replay evidence through the general executor; finite partition
-planning uses the identity-stage graph owner. The obsolete category-v2 archive
+Z5-specific fresh verification producer. Fresh research comparisons consume two
+complete original products, then run exact matrix comparison and mathematical
+certificate replay without category re-verification or a parent-receipt wrapper.
+Finite partition planning uses the identity-stage graph owner. The obsolete category-v2 archive
 protocol remains readable at its qualified producing revision, not through a
 second current-main identity or archive implementation.
 
@@ -158,7 +166,16 @@ open method research, with selective inheritance of qualified mathematics,
 not a requirement to keep old runtime interfaces. Its finite cutovers must
 change actual responsibility boundaries and callers, with important excluded
 dependencies tested unavailable; existing capability tests are a scientific
-baseline, not reconstruction completion.
+baseline, not reconstruction completion. The
+[construction harness](docs/design/theory-development-execution-plan.md#semantic-reconstruction-acceptance)
+also tests semantic independence from old input/protocol assumptions. Current
+reconstructed interfaces are selective reuse candidates, not the default
+foundation. Follow the [successor construction procedure](docs/design/theory-development-execution-plan.md#construction-procedure-for-the-successor):
+the independent scalar/matrix mathematical/product slice and its structured
+CLI, public consumers and research Worker path are implemented locally. Qualify
+the assembled research path and remaining direct/reference caller replacements,
+not another boundary-definition round or a wrapper around the old executor.
+Original scientific qualifications remain evidence at their scope.
 The operator guide names the current executor CLI; retained data and original
 readers are unchanged. Status records completed
 work, the roadmap owns subsequent order, and the plan names completion evidence.

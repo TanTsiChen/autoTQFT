@@ -65,13 +65,15 @@ receiving remain separately qualified claims. The
 [receiving report](../../docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md)
 records actual downstream checks and the remaining physical-interpretation gap.
 
-The normal category path is `propose → validate`: validation owns complete
-construction, exact verification, identity and retention. The separate
-unverified `materialize` verb is retired; historical run records are unchanged.
-Validation also preserves independently reopenable whole verification under
-its run-relative `complete_verification_root`, even if identity subsequently
-fails. That proof alone establishes neither identity nor search success. It is
-not automatic resume, and existing outputs are never adopted or overwritten.
+The normal category path is `propose → validate`: validation constructs only
+missing data, verifies the complete presentation and retains its independent
+proof. Complete method outputs need no construction. Identity is an optional
+later `identify` or scoped matrix-comparison call, not part of validation.
+It reads the original proof without construction or reverification; failure
+does not invalidate a retained positive proof. The separate unverified
+`materialize` verb is retired; historical run records are unchanged. A proof
+alone establishes neither identity nor novelty. It is not automatic resume,
+and existing outputs are never adopted or overwritten.
 
 Category verbs' canonical output is ids, run-root paths, typed outcomes, and
 identity status; candidate bytes and exact presentations stay in the run
@@ -289,11 +291,11 @@ history summarization remains enabled. Complete delivery does not establish
 model retention or understanding. This changes delivery, not the retained
 scientific result or its authority.
 
-Known limit: a rank-16 stacking validation (the Deligne product of the V4
-root with itself) takes about thirteen minutes, most of it in the identity
-kernel's automorphism census; give it an identity budget above that (the
-accounted evidence run used 3600 s) or it ends as the typed nonresult
-`unresolved` at stage `identity`, never as a verdict.
+Historical rank-16 stacking measurements combined complete verification with
+the identity kernel's expensive automorphism census. They are not a timing or
+mandatory budget for the current proof-only validation. Request identity only
+when the question needs it; an identity timeout remains a separate nonresult
+and does not discard the complete positive proof.
 
 ## Interactive end-to-end test
 

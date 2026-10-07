@@ -20,13 +20,12 @@ import numpy as np
 import sympy as sp
 
 from autotqft.completion.pointed import BICHARACTER
-from autotqft.evidence import construction, exact_json, reference
+from autotqft.evidence import construction, exact_json, files, category_record as RECORD
 from autotqft.lattice.expressions import constant, load
 from autotqft.lattice.model import interpret
 from autotqft.realization.category_input import export_category_input
 from autotqft.realization.dense_reference import solve, local_projection
 from autotqft.realization.proposal import file_binding, prepare_proposal
-from autotqft.verification import closed_object
 from autotqft.verification.scalar_spec import validate_complete
 
 
@@ -100,10 +99,10 @@ def exact(value):
 def derive_pointed_data(spec, matrix):
     """A checked positive ribbon interpretation of this strict pointed profile.
 
-    The retained receipt establishes complete braided N/F/R. Positivity,
+    The retained proof establishes complete braided N/F/R. Positivity,
     rigidity and the selected pivotal/ribbon convention here use orthonormal
     one-dimensional fusion spaces, F=1, evaluation/coevaluation=1, d=1 and
-    theta_a=R(a,a). These are explicit additional structure, not receipt fields.
+    theta_a=R(a,a). These are explicit additional structure, not proof fields.
     """
     validate_complete(spec)
     labels = spec["labels"]
@@ -208,18 +207,22 @@ def known_categories(root, retained_controls=None):
         matrix = seed["construction_coordinates"]["sign_bicharacter_matrix"]
         retained = (root if retained_controls is None else retained_controls) / ("category-" + name)
         if retained_controls is None:
+            files.resolve_output_path(retained, ROOT, "known category output")
             if os.path.lexists(retained):
                 raise FileExistsError("Known category output already exists: " + os.fspath(retained))
+            if retained.parent.is_symlink() or not retained.parent.is_dir():
+                raise ValueError("Known category output needs an ordinary existing parent")
             print("Verifying and retaining known input: " + name, flush=True)
             information = BICHARACTER.construct(matrix)
-            raw = exact_json.canonical_bytes(information.pop("spec"))
-            subject = reference.build("known-pointed-" + name, "spec@v3", raw)
-            execution = closed_object.persist_closed_execution(
-                closed_object.execute_closed_presentation(subject, raw, "braided_fusion_category"), retained)
-            outcome = execution.receipt["body"]["outcome"]
+            raw = exact_json.source_bytes(information.pop("spec"))
+            from autotqft.backends.category_execution import verify_record
+            record = verify_record(raw, braided=True)
+            retained.mkdir()
+            RECORD.retain(record, retained / RECORD.FILE)
+            outcome = record.outcome
             if outcome != "PROVED":
                 raise RuntimeError("Known category verification returned " + outcome)
-            construction.retain(retained, execution, information)
+            construction.retain(retained, RECORD.input_reference(record), information)
         else:
             print("Reopening completed known input: " + name, flush=True)
         exported = export_category_input(retained)

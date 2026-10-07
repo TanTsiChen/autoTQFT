@@ -84,6 +84,10 @@ use cases. Extract useful mathematics and necessary structure; do not inherit
 the old module/interface inventory and repeatedly ablate it. Old workflows have
 no default right to survive. Whole redundant chains can then be excluded rather
 than wrapped, while qualified kernels and necessary independent checks remain.
+Conversely, reuse is not contamination: an existing implementation, protocol or
+interface should remain when it serves a clear necessary responsibility without
+irrelevant preconditions or redundant coupling. Neither novelty of design nor
+passing isolated kernels establishes whole-chain architectural acceptance.
 The finite scope limits scientific obligations, not the removal of redundancy
 within them. Known unnecessary structure cannot be excused as later maintenance.
 
@@ -93,22 +97,33 @@ current context-bearing research practice, including substantive research and
 human scientific discussion. Reduced human participation is not an independent
 success criterion. Existing information and verification boundaries remain.
 
-Reconstructing the framework mainline can be appropriate when local improvements
-leave important responsibilities coupled. Preserve scientific meaning and
-qualified mathematics, not every old interface or package dependency. Define
-the target inputs/results and allowed dependencies before choosing inherited
-functions; inspect their required dependency closure. Compare in-place
-reorganization and bounded replacement from actual consumers; do not settle
-the choice from a diagram or from how many old tests still pass.
-One maintained path should replace its predecessor after qualification, not
-become a permanent wrapper or parallel stack. Keep design research, discussed
-choices, implementation and acceptance explicitly distinct.
+Repeatedly restating boundaries did not prevent old policy from surviving inside
+apparently independent mathematical modules. The failure was to treat qualified
+mathematics as permission to inherit its surrounding implementation, then repair
+the old call path until selected tests passed. Do not repeat that construction
+strategy under a new branch or owner name. The responsibilities are defined;
+the [successor construction procedure](docs/design/theory-development-execution-plan.md#construction-procedure-for-the-successor)
+now requires a running mathematical/product path and inspected implementation
+dependencies before adapting research callers. Existing code supplies reference
+science and reusable algorithms, not the default successor skeleton. One
+maintained path replaces its predecessor after qualification; temporary migration
+does not justify a permanent wrapper or parallel stack. Keep design, implemented
+behavior, architectural qualification and receiving explicitly distinct.
 
 Scientific preservation and structural acceptance are separate propositions.
 Check consequential boundaries with the excluded producer, host or protocol
 unavailable, and trace the actual caller switch. A lower kernel's independence
-does not qualify the surrounding research framework. Preserve necessary
-scientific/permission assertions while replacing tests that only freeze retired
+does not qualify the surrounding research framework. Also change or omit
+nonmathematical metadata and vary valid encodings: copying old preconditions
+into an independently importable module preserves the coupling. Mathematical
+relation checks compare exact values under the declared conventions; original
+proof reads still bind their recorded bytes. Neither kind of equality replaces
+the other. In particular, deterministic JSON does not require NFC labels or
+descriptions. Preserve code points and distinguish exact mathematical fields
+from finite-number research inputs and diagnostics. Define these behaviors
+before choosing inherited interfaces and
+keep unmet obligations visibly open in ordinary tests and the current plan.
+Preserve necessary scientific/permission assertions while replacing tests that only freeze retired
 packaging; do not declare completion from either a test total or a source count.
 
 The [theory product boundary](docs/ARCHITECTURE.md#research-products-and-maintained-tools) keeps
@@ -535,6 +550,12 @@ roots. The main development worktree stays available for disjoint development.
 One watcher observes one worker and has no authority to supervise, resume,
 stop, or validate it. After host interruption, terminal artifacts—not watcher
 logs—decide whether a whole unit completed or may be reopened.
+
+Before reusing a snapshot for a different gate, check that its file layout
+meets the actual consumer's source requirements. Byte equality does not make
+hard links private files. Where private regular files are required, materialize
+them in that same snapshot before launch, preserving bytes and prior evidence;
+do not weaken the consumer or create another checkout to mask the mismatch.
 
 Concurrent heavy work is acceptable only after measuring CPU/memory headroom,
 separating write roots, and selecting a natural yield boundary. Do not create

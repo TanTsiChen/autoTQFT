@@ -102,6 +102,13 @@ and a copied checklist must not reopen completed work or conceal an unfinished
 obligation. Current implementation facts belong in Status; acceptance criteria
 and independent receiving are separate from those facts.
 
+For theory, the existing [construction procedure](design/theory-development-execution-plan.md#construction-procedure-for-the-successor)
+owns how agreed boundaries become an implementation. Preparation, scientific
+regression, architectural independence and consumer receiving must remain
+distinct in current claims. A documentation refinement cannot mark the next
+implementation unit complete; link to that procedure instead of copying another
+reset plan into every guide.
+
 Proposed shared boundary, scope or publication changes remain proposals until
 their applicable decision and receiving are recorded through the existing
 handoff. A sender's commit, test pass or stronger wording alone does not change

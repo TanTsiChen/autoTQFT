@@ -14,12 +14,10 @@ from autotqft.evidence import finite_symmetry as EVIDENCE
 from autotqft.search import execution as COMPLETION
 from autotqft.completion import tambara_yamagami as TY_FUSION
 from autotqft.search import candidate as CANDIDATE
-from autotqft.verification import closed_object as CLOSED
+from autotqft.verification import category as VERIFY
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.verification import scalar as SCALAR
 from autotqft.evidence import category_contract as DBS
-from autotqft.verification import receipt as RECEIPT
-from autotqft.evidence import reference as REFERENCE
 from autotqft.backends import exact_algebraic as ALGEBRAIC
 from autotqft.completion import tambara_yamagami as MATH
 from .braided_ty import V4 as TY
@@ -99,9 +97,8 @@ def _exercise_cyclic_four_fusion():
     for name, spec, expected in (("positive", positive, "PROVED"),
                                  ("wrong-inverse", negative, "DISPROVED")):
         raw = CI.canonical_bytes(spec)
-        reference = REFERENCE.build("TY-C4-" + name, "spec@v3", raw)
-        execution = CLOSED.execute_closed_presentation(reference, raw, "fusion_category")
-        assert execution.receipt["body"]["outcome"] == expected
+        execution = VERIFY.verify(raw, braided=False)
+        assert execution.outcome == expected, (name, execution.checks)
     return "C4 complete NF positive and inverse-character negative controls"
 
 
@@ -352,15 +349,6 @@ def _exercise_adapter_contract():
             "a category-coordinate TY parameter")
 
 
-def _subject(spec, artifact_id):
-    raw = CI.canonical_bytes(spec)
-    return (
-        REFERENCE.build(
-            artifact_id, "complete-exact-nfr-presentation@v1", raw),
-        raw,
-    )
-
-
 def _exercise_real_verifier_gate():
     if not (
             os.environ.get("JULIA_BIN") and
@@ -376,22 +364,15 @@ def _exercise_real_verifier_gate():
         batch = COMPLETION.complete_parameter(
             EVIDENCE._parse_source(candidate_raw, root=temporary)["parameter"])
     spec = batch["body"]["spec"]
-    reference, raw = _subject(spec, "braided-ty-v4-positive")
-    execution = CLOSED.execute_closed_presentation(
-        reference, raw, "braided_fusion_category", scalar_only=True)
-    RECEIPT.validate_scoped(execution.receipt)
-    assert execution.receipt["body"]["outcome"] == "PROVED"
+    raw = CI.canonical_bytes(spec)
+    assert VERIFY.verify(raw, braided=True).outcome == "PROVED"
 
     negative = copy.deepcopy(spec)
     negative["R"]["m|m|0"]["rat"][0] *= -1
     negative["cat"] += "-single-r-sign-negative-control"
     DBS.validate_spec_v3(negative)
-    negative_reference, negative_raw = _subject(
-        negative, "braided-ty-v4-focused-negative-control")
-    negative_execution = CLOSED.execute_closed_presentation(
-        negative_reference, negative_raw, "braided_fusion_category", scalar_only=True)
-    RECEIPT.validate_scoped(negative_execution.receipt)
-    assert negative_execution.receipt["body"]["outcome"] == "DISPROVED"
+    negative_raw = CI.canonical_bytes(negative)
+    assert VERIFY.verify(negative_raw, braided=True).outcome == "DISPROVED"
     return "independent positive and single-R-sign negative exact gates"
 
 

@@ -22,12 +22,18 @@ def zero_decision_controls():
         assert NF.zero_status(expression) == "unknown"
     for error in (NotImplementedError, ValueError, TypeError, sympy.PolynomialError,
                   sympy.polys.polyerrors.NotAlgebraic):
-        with patch.object(NF, "_qqbar_is_zero", return_value=None), \
-                patch.object(sympy, "minimal_polynomial", side_effect=error("exact backend unavailable")), \
+        with patch.object(sympy, "minimal_polynomial", side_effect=error("exact backend unavailable")), \
                 patch.object(sympy.Expr, "equals", side_effect=AssertionError("heuristic equality is not exact evidence")):
             assert NF.zero_status(sympy.sqrt(2)-sympy.sqrt(3)) == "unknown"
             assert NF.zero_status(0) == "zero"
             assert NF.zero_status(sympy.Rational(-1, 7)) == "nonzero"
+    with patch.object(NF, "_qqbar_is_zero", side_effect=AssertionError("ambient backend probe")):
+        assert NF.zero_status(sympy.sqrt(2)) == "nonzero"
+    for value, expected in ((None, "unknown"), (True, "zero"), (False, "nonzero")):
+        with patch.object(NF, "_qqbar_is_zero", return_value=value) as selected, \
+                patch.object(sympy, "minimal_polynomial", side_effect=AssertionError("silent fallback")):
+            assert NF.zero_status(phi**2-phi-1, backend="sage") == expected
+            selected.assert_called_once()
     print("EXACT_ZERO_DECISION_PASS backend_failure_is_unknown=true heuristic_fallback=false")
 
 
@@ -63,7 +69,7 @@ def literal_controls():
     print("EXACT_LITERAL_CONTROLS_PASS canonical_no_repair=true no_root_isolation=true")
 
 
-def compositum_controls():
+def compositum_controls(*, zero_backend="sympy"):
     """Full former migration battery, with exact expectations, not a tolerance.
 
     This known-long substrate qualification is explicitly selected, not added
@@ -90,7 +96,7 @@ def compositum_controls():
     for name, expression, expected in cases:
         print("EXACT_ZERO_START", name, flush=True)
         started = perf_counter()
-        assert NF.zero_status(expression) == ("zero" if expected else "nonzero"), name
+        assert NF.zero_status(expression, backend=zero_backend) == ("zero" if expected else "nonzero"), name
         print("EXACT_ZERO_PASS", name, perf_counter()-started, flush=True)
     x = sympy.Symbol("x")
     for name, generators, degree in (
@@ -346,7 +352,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--full-composita", action="store_true",
                         help="also qualify all former migration-battery exact zero and compositum cases")
+    parser.add_argument("--zero-backend", choices=("sympy", "sage"), default="sympy",
+                        help="explicit exact zero backend for the selected full-composita battery")
     options = parser.parse_args()
     main()
     if options.full_composita:
-        compositum_controls()
+        compositum_controls(zero_backend=options.zero_backend)

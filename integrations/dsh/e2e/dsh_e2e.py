@@ -426,7 +426,7 @@ def reopen_retained(python, run_root, retained_root, *, validation=None):
     code = (
         "import json,sys\nfrom autotqft.realization.category_input import export_category_input\n"
         "view=export_category_input(sys.argv[1])\n"
-        "identity=view['retained_result']['body'].get('braided_category_identity')\n"
+        "identity=view['retained_result'].get('body',{}).get('braided_category_identity')\n"
         "if len(sys.argv)>2:\n"
         " from autotqft.realization.category_handoff import inspect_category_run\n"
         " row=inspect_category_run(sys.argv[2])['validations'][int(sys.argv[3])-1]\n"

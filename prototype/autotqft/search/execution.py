@@ -1,6 +1,6 @@
 """Resolve structured research parameters to independently verified products.
 
-Direct mathematical callers can use the completion operations or closed_object
+Direct mathematical callers can use the completion operations or category.verify
 without research parameters. This small caller owns neither proof authority nor
 a second category archive, candidate ledger, identity or execution state machine.
 """
@@ -8,17 +8,17 @@ a second category archive, candidate ledger, identity or execution state machine
 from __future__ import annotations
 
 import argparse
+import json
+import math
 import os
 from pathlib import Path
 import sys
 import time
 from types import MappingProxyType
 
-from autotqft.completion import contract as COMPLETION_CONTRACT
-from autotqft.evidence import exact_json as CI, files as FILES, construction as CONSTRUCTION
-from autotqft.evidence import category_contract as CONTRACT
+from autotqft.evidence import exact_json as CI, files as FILES, construction as CONSTRUCTION, reference as REFERENCE
 from autotqft.search import presented as PRESENTED
-from autotqft.verification import closed_object as CLOSED
+from autotqft.backends import category_execution as VERIFICATION
 
 from autotqft.completion import ConstructionUnsupported
 from autotqft.search.candidate import ParameterRejected
@@ -28,6 +28,8 @@ from autotqft.search.pointed_quadratic import BICHARACTER as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search import subcategory as SUBCATEGORY
 from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, A4_DOUBLE, S3_TWISTED_DOUBLE, A4_TWISTED_DOUBLE, S4, A4_QUOTIENT_GAUGING
+from autotqft.evidence import category_record as RECORD
+from autotqft.evidence import category_contract as CONTRACT
 
 
 BRAIDED_PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
@@ -128,28 +130,34 @@ def _observed(phase, label, function, /, *args, **kwargs):
     return result
 
 
+def forward_progress(line):
+    """Forward kernel observations without giving them scientific authority."""
+    try:
+        sys.stderr.write(line.decode("utf-8", errors="replace"))
+        sys.stderr.flush()
+    except Exception:
+        pass
+
+
 def resolve_parameter(parameter):
     """Resolve a research parameter to mathematical data, not a result envelope."""
-    construction = None
     for presentation in (PRESENTED.FUSION, PRESENTED.BRAIDED):
         if parameter["schema"] == presentation.PARAMETER_SCHEMA:
-            spec = presentation.validate_parameter(parameter)["body"]["spec"]
-            profile = presentation.PRESENTATION_PROFILE
-            break
-    else:
-        construction = _observed("COMPLETE_PRESENTATION", "structured category construction",
-                                 complete_parameter, parameter)
-        spec = construction["body"]["spec"]
-        constructor = FAMILIES[parameter["schema"]]["constructor"]
-        profile = getattr(constructor, "PRESENTATION_PROFILE", BRAIDED_PRESENTATION_PROFILE)
-    information = None if construction is None else {
+            spec, auxiliary = presentation.mathematical_input(parameter)
+            return spec, presentation.PRESENTATION_PROFILE, None, auxiliary
+    construction = _observed("COMPLETE_PRESENTATION", "structured category construction",
+                             complete_parameter, parameter)
+    spec = construction["body"]["spec"]
+    constructor = FAMILIES[parameter["schema"]]["constructor"]
+    profile = getattr(constructor, "PRESENTATION_PROFILE", BRAIDED_PRESENTATION_PROFILE)
+    information = {
         key: value for key, value in construction["body"].items() if key != "spec"}
-    auxiliary = CONTRACT.auxiliary_inputs(parameter["body"])
-    if not {"splitting_basis", "near_group_source"}.intersection(auxiliary):
+    spec, auxiliary = CONTRACT.split_input({"spec": spec, **{
+        name: parameter["body"][name] for name in CONTRACT.WITNESS_NAMES if name in parameter["body"]}})
+    if "splitting_basis" not in auxiliary:
         basis = CONSTRUCTION.splitting_basis(spec, information)
         if basis is not None:
             auxiliary["splitting_basis"] = basis
-    spec, auxiliary = CONTRACT.split_input({"spec": spec, **auxiliary})
     return spec, profile, construction, auxiliary
 
 
@@ -158,37 +166,38 @@ def main(argv=None):
         description="resolve one structured parameter and retain its complete verification proof")
     parser.add_argument("parameter", type=Path, help="exact JSON structured research parameter")
     parser.add_argument("output", type=Path, help="fresh complete-proof directory")
+    parser.add_argument("--seconds", type=float, help="Optional verification wall budget; expiration is not a category refutation.")
     arguments = parser.parse_args(argv)
+    if arguments.seconds is not None and (not math.isfinite(arguments.seconds) or arguments.seconds <= 0):
+        parser.error("--seconds must be positive and finite")
     # Refuse a bad destination before entering construction or a native verifier.
     direct, _resolved = FILES.resolve_output_path(
         arguments.output, Path(__file__).resolve().parents[3], "complete category output")
     target = Path(direct)
     if os.path.lexists(target) or target.parent.is_symlink() or not target.parent.is_dir():
         raise ValueError("complete category output must be one fresh path")
-    parameter = CI.loads_exact_json(FILES.read_regular(
-        arguments.parameter, "structured category parameter").decode("utf-8"))
+    parameter = CI.loads_source_json(FILES.read_regular(
+        arguments.parameter, "structured category parameter"), allow_float=True)
     spec, profile, construction, auxiliary = resolve_parameter(parameter)
-    raw = CI.canonical_bytes(spec)
-    reference = COMPLETION_CONTRACT.artifact_reference(raw, profile)
+    # This is mathematical data transport, not a canonical-identity codec.
+    encode = CI.source_bytes
+    raw = encode(spec)
     braided = profile == BRAIDED_PRESENTATION_PROFILE
-    inputs = {argument: CI.canonical_bytes(auxiliary[key]) for key, argument in (
-        ("splitting_basis", "splitting_basis_raw"),
-        ("coefficient_coordinates", "coefficient_home_raw"),
-        ("near_group_source", "near_group_source_raw")) if key in auxiliary}
-    execution = _observed(
-        "QUALIFIED_EXACT_VERIFICATION", "closed-presentation verifier",
-        CLOSED.execute_closed_presentation, reference, raw,
-        "braided_fusion_category" if braided else "fusion_category",
-        scalar_only=braided and spec["indexing"] == "scalar@v1", **inputs)
-    _observed("RETAIN_COMPLETE_VERIFICATION", "complete verification evidence",
-              CLOSED.persist_closed_execution, execution, target)
-    outcome = execution.receipt["body"]["outcome"]
+    record = _observed("QUALIFIED_EXACT_VERIFICATION", "complete category verifier",
+        VERIFICATION.verify_record, raw, braided=braided, progress=forward_progress,
+        deadline=None if arguments.seconds is None else time.monotonic() + arguments.seconds,
+        **{key: encode(value) for key, value in auxiliary.items()})
+    target.mkdir()
+    _observed("RETAIN_COMPLETE_VERIFICATION", "complete original category record",
+              RECORD.retain, record, target / RECORD.FILE)
+    outcome = record.outcome
     if outcome == "PROVED" and construction is not None:
-        CONSTRUCTION.retain(target, execution,
+        subject = REFERENCE.build("category-input", "spec@v3", raw)
+        subject["artifact_id"] += "-" + subject["sha256"]
+        CONSTRUCTION.retain(target, subject,
                             {key: value for key, value in construction["body"].items() if key != "spec"})
     print(CI.canonical_json({
-        "receipt_id": execution.receipt["receipt_id"], "verification_outcome": outcome,
-        "proposition_profile": execution.receipt["body"]["proposition_profile"],
+        "category_record": RECORD.FILE, "verification_outcome": outcome, "scope": record.scope,
         "category_identity_computed": False, "release_authority": False,
     }))
     return 0 if outcome == "PROVED" else 2

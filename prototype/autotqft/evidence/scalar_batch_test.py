@@ -9,7 +9,8 @@ from unittest.mock import patch
 from autotqft.completion import contract as COMPLETION, scalar as SCALAR
 from autotqft.evidence import exact_json as CI, files as FILES, reference as REFERENCE
 from autotqft.evidence import scalar_batch as ARCHIVE
-from autotqft.verification import local_batch as VERIFY
+from autotqft.backends import category_execution as VERIFY
+from autotqft.verification.scalar_coverage import FUSION
 from solver_verifier_contract_test import mint_document_body
 
 
@@ -29,7 +30,7 @@ def category_output(mode, rows, detail="focused direct return"):
     }
 
 
-def build_batch():
+def build_batch(*, source_json=False):
     # The complete scientific values and duplicate occurrences stay unchanged;
     # one ordered record replaces separate origin and repeated-output artifacts.
     parent = {
@@ -40,7 +41,9 @@ def build_batch():
               ["x", "1", "x", 1], ["x", "x", "1", 1]],
         "F": {}, "R": {}, "unrecognised": [], "multiplicity_free": True,
     }
-    raw = CI.canonical_bytes(parent)
+    if source_json:
+        parent['cat'] = 'cafe\u0301'
+    raw = CI.source_bytes(parent) + b'\n' if source_json else CI.canonical_bytes(parent)
     ref = REFERENCE.build("normal-return-batch-archive-n-parent", "complete-exact-n-presentation@v1", raw)
     prepared = SCALAR.prepare_scalar_fusion(ref, raw, source_mode="synthetic_regression", environment={})
     rows = []
@@ -69,11 +72,11 @@ def retained(batch):
         return reference(raw, schema)
     with tempfile.TemporaryDirectory() as directory, patch.object(
             SCALAR, "run_category_driver", side_effect=AssertionError("read launched producer")), \
-            patch.object(VERIFY, "execute_primary_batch", side_effect=AssertionError("read ran verifier")), \
+            patch.object(VERIFY, "verify_record", side_effect=AssertionError("read ran verifier")), \
             patch.object(SCALAR, "complete_scalar_return", side_effect=AssertionError("read rematerialized return")), \
             patch.object(COMPLETION, "build_bundle", side_effect=AssertionError("read reminted bundle")), \
             patch.object(COMPLETION, "artifact_reference", side_effect=no_proposal_address), \
-            patch.object(ARCHIVE.FUSION, "build_candidate", side_effect=AssertionError("read rebuilt coverage")):
+            patch.object(FUSION, "build_candidate", side_effect=AssertionError("read rebuilt coverage")):
         state = ARCHIVE.archive_batch(batch, directory)
         same_batch(batch, state["batch"])
         reopened = ARCHIVE.load_archive_state(directory, state["manifest_id"])
@@ -310,6 +313,9 @@ def physical_controls():
 
 def controls():
     batch = build_batch()
+    # Input formatting is not a completion precondition. The original escaped,
+    # newline-terminated N input remains byte-bound through cold archive reads.
+    retained(build_batch(source_json=True))
     returned = retained(batch)
     assert sorted(len(row["origin_ids"]) for row in ARCHIVE.select(returned)) == [1, 2]
     assert returned.bundle["materialization_accounting"]["byte_duplicate_materializations"] == 1
@@ -398,18 +404,18 @@ def native_controls():
             # request, scope or identity while retaining valid archive hashes.
             from autotqft.verification.scalar_coverage_test import _remint
             ref = fusion.bundle["certificate_candidates"][0]["artifact"]
-            candidate = ARCHIVE.FUSION.loads_candidate(fusion.artifact_bytes(ref["artifact_id"]))
+            candidate = FUSION.loads_candidate(fusion.artifact_bytes(ref["artifact_id"]))
             for field in ("solver_route_profile", "member_proposition_profile",
                           "exact_coordinate_domain", "solver_request", "artifact_id", "artifact_schema"):
                 changed = copy.deepcopy(candidate)
                 if field in ("solver_route_profile", "member_proposition_profile"):
-                    changed = _remint(ARCHIVE.FUSION, changed, **{field: "different-scope@v1"})
+                    changed = _remint(FUSION, changed, **{field: "different-scope@v1"})
                 elif field in ("exact_coordinate_domain", "solver_request"):
                     value = dict(changed[field], artifact_id="different-parent")
-                    changed = _remint(ARCHIVE.FUSION, changed, **{field: value})
+                    changed = _remint(FUSION, changed, **{field: value})
                 raw = CI.canonical_bytes(changed)
                 replacement = REFERENCE.build(
-                    "different-candidate" if field == "artifact_id" else ARCHIVE.FUSION.candidate_reference(changed)["artifact_id"],
+                    "different-candidate" if field == "artifact_id" else FUSION.candidate_reference(changed)["artifact_id"],
                     "different-schema@v1" if field == "artifact_schema" else ref["artifact_schema"], raw)
                 body = fusion.bundle
                 body["certificate_candidates"][0]["artifact"] = replacement
@@ -425,18 +431,22 @@ def native_controls():
                     assert all(renamed.artifact_bytes(key) == fusion.artifact_bytes(key) for key in fusion.proposal_ids)
                 else:
                     reject(lambda: ARCHIVE.reconstruct(altered))
-        verified = VERIFY.verify_one_proposal(fusion, fusion.proposal_ids[0])
-        assert verified.receipt["body"]["outcome"] == "PROVED"
+        parent_ref, parent_raw = fusion.proposal(fusion.proposal_ids[0])
+        verified = VERIFY.verify_record(parent_raw, braided=False)
+        assert verified.outcome == "PROVED"
         braiding = retained(SCALAR.propose_scalar_braiding(
-            verified, full_domain=full_domain, source_mode="synthetic_regression"))
+            parent_ref, parent_raw, full_domain=full_domain, source_mode="synthetic_regression"))
         assert len(braiding.proposal_ids) == 1
         assert braiding.request["query_kind"] == (
             query if full_domain else "complete_partial_presentation")
-        child = VERIFY.verify_one_proposal(braiding, braiding.proposal_ids[0], parent_execution=verified)
-        assert child.receipt["body"]["outcome"] == "PROVED"
-        assert child.receipt["body"]["parent_receipt_ids"] == [verified.receipt["receipt_id"]]
-        assert all(row["cost_class"] != "C4_global_coherence" for row in child.receipt["body"]["predicate_plan"])
-        reject(lambda: VERIFY.verify_one_proposal(braiding, braiding.proposal_ids[0]))
+        child_raw = braiding.artifact_bytes(braiding.proposal_ids[0])
+        child = VERIFY.verify_record(child_raw, braided=True, fusion_parent=verified)
+        assert child.outcome == "PROVED"
+        assert child.fusion_parent.raw == verified.raw
+        assert [row["stage"] for row in child.body["checks"]] == ["intake", "fusion_binding", "braiding"]
+        # The same complete N/F/R can also be checked without any search parent.
+        assert VERIFY.verify_record(child_raw, braided=True).outcome == "PROVED"
+
         print("scalar_batch_test: native full_domain=%s F/R PASS" % full_domain, flush=True)
 
 

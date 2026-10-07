@@ -16,7 +16,7 @@ from autotqft.search import scalar_attempt as ATTEMPT
 from autotqft.search import scalar_attempt_test as FIXTURE
 from autotqft.completion import scalar as PROPOSER
 from autotqft.evidence import reference as REFERENCE
-from autotqft.verification import local_batch as VERIFIER
+from autotqft.backends import category_execution as VERIFIER
 
 
 class _ShortProgressWriter(io.BytesIO):
@@ -444,11 +444,11 @@ def main():
             assert proposer.worker_alive
 
             order.clear()
-            with VERIFIER.LocalVerificationCampaignSession() as verifier:
+            with VERIFIER.CategoryVerificationSession() as verifier:
                 parents = fusion.verify_many(verifier_session=verifier)
                 assert len(parents) == 1
                 parent = parents[0]
-                assert parent.receipt["body"]["outcome"] == "PROVED"
+                assert parent.category_record.outcome == "PROVED"
                 braided = ATTEMPT.supervise_scalar_braiding(
                     parent, base_directory=temporary,
                     attempt_nonce="persistent-braiding-0002",
@@ -459,7 +459,7 @@ def main():
                 children = braided.verify_many(
                     parent_verification=parent, verifier_session=verifier)
                 assert len(children) == 1
-                assert children[0].receipt["body"]["outcome"] == "PROVED"
+                assert children[0].category_record.outcome == "PROVED"
             assert proposer.telemetry["worker_process_started_count"] == 1
             assert proposer.telemetry["request_count"] == 2
             assert proposer.next_request_ordinal == 3

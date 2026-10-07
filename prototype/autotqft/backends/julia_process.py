@@ -22,8 +22,6 @@ import time
 import tomllib
 from typing import Callable, Mapping
 
-from . import confined
-
 
 class ExactBackendProcessConfigurationError(ValueError):
     """The configured Julia process boundary is incomplete."""
@@ -141,19 +139,22 @@ def remaining_seconds(deadline: float | None) -> float | None:
 
 
 def capture_process(command, *, repo, environment, deadline=None, text=False,
-                    stderr=subprocess.PIPE, observe_stderr_line=None):
+                    stderr=subprocess.PIPE, observe_stderr_line=None,
+                    new_session=True):
     """Capture one process under one deadline, optionally observing stderr live.
 
     Observation receives original byte lines and is verdict-inert. Both pipes
     are drained together; a silent child and a child writing large output obey
-    the same deadline. The returned stdout/stderr remain complete.
+    the same deadline. The returned stdout/stderr remain complete. A nested
+    process may remain in its owning runner's group so that runner's deadline
+    kills the whole calculation; local failure cleanup kills only that child.
     """
     if observe_stderr_line is not None and (not callable(observe_stderr_line) or stderr != subprocess.PIPE):
         raise ValueError("live observation needs a callable and captured stderr")
     remaining_seconds(deadline)
     with subprocess.Popen(command, cwd=repo, env=environment, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=stderr, text=text,
-                          start_new_session=(os.name == "posix")) as child:
+                          start_new_session=(os.name == "posix" and new_session)) as child:
         try:
             if observe_stderr_line is None:
                 stdout, stderr = child.communicate(timeout=remaining_seconds(deadline))
@@ -194,7 +195,7 @@ def capture_process(command, *, repo, environment, deadline=None, text=False,
             # The sysimage resolver can itself start Julia. Killing only its
             # shell would leave that probe running after the caller's deadline.
             try:
-                if os.name == "posix":
+                if os.name == "posix" and new_session:
                     os.killpg(child.pid, signal.SIGKILL)
                 else:
                     child.kill()
@@ -334,6 +335,7 @@ def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str],
     files = {"main.jl": code, **inputs}
     if "main.jl" in inputs or "Project.toml" in inputs or "Manifest.toml" in inputs:
         raise ValueError("Reserved Julia input name.")
+    from . import confined
     confined.positive_limits(seconds=seconds, memory_bytes=memory_bytes, output_bytes=output_bytes)
     if len(set(outputs)) != len(outputs) or any(
             not isinstance(name, str) or not name or PurePosixPath(name).name != name or

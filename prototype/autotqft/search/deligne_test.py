@@ -40,6 +40,87 @@ def _z2(*, semion=False, label="x", unit="1"):
 
 
 class StackedScalarTest(unittest.TestCase):
+    def test_construction_preserves_strings_without_identity_encoding(self):
+        from autotqft.search.presented import BRAIDED
+        from autotqft.verification import category
+        method = {"method_id": "direct-control", "origin": "generated-method"}
+        # Distinct exact simple names must not be Unicode-normalized or conflated.
+        parent = _z2(label="e\u0301*", unit="é*")
+        parent["cat"] = "cafe\u0301"
+        for name in ("multiplicity_free", "unrecognised", "ring"):
+            parent.pop(name)
+        original = copy.deepcopy(parent)
+        proposal = BRAIDED.build_parameter(method, {"note": "e\u0301"}, parent)
+        child = SUBCATEGORY_MATH.restrict_spec(parent, parent["labels"])
+        selected = SUBCATEGORY.BRAIDED.build_parameter("parent", parent, parent["labels"])
+        self.assertEqual(selected["body"]["parent"]["spec"], parent)
+        self.assertEqual(proposal["body"]["spec"], parent)
+        SUBCATEGORY_MATH.check_restriction(parent, parent["labels"], child)
+        product = STACKED.product_spec(parent, parent)
+        self.assertEqual(len(set(product["labels"])), 4)
+        self.assertEqual([json.loads(label) for label in product["labels"]],
+                         [list(pair) for pair in itertools.product(parent["labels"], repeat=2)])
+        self.assertEqual(category.verify(CI.source_bytes(product), braided=True).outcome, "PROVED")
+        proposal["body"]["spec"]["N"][0][3] = 7
+        child["N"][0][3] = 8
+        selected["body"]["parent"]["spec"]["N"][0][3] = 9
+        self.assertEqual(parent, original)
+
+    def test_restriction_relation_compares_coordinates_not_storage_choices(self):
+        import jsonschema
+        from autotqft.evidence import category_contract as CONTRACT
+        from autotqft.completion import representations as REP
+        for parent in (_z2(), REP.alternating_four()):
+            original = copy.deepcopy(parent)
+            labels = parent["labels"]
+            child = SUBCATEGORY_MATH.restrict_spec(parent, labels)
+            for name in ("cat", "ring", "multiplicity_free", "unrecognised"):
+                parent.pop(name, None)
+                child.pop(name, None)
+            child["N"].reverse()
+            child["N"].append([labels[0], labels[0], labels[1], 0])
+            scalar = parent["indexing"] == "scalar@v1"
+            units = ({"F": {"1|x|x|1|x|1": {"rat": [1, 1]}},
+                      "R": {"1|x|x": {"rat": [1, 1]}}} if scalar else
+                     {"F": {"1|3|3|3|3|3|1|1|1|1": {"rat": [1, 1]},
+                            "1|3|3|3|3|3|1|1|2|1": {"rat": [0, 1]}},
+                      "R": {"1|3|3|1|1": {"rat": [1, 1]}}})
+            for table, entries in units.items():
+                child[table].update(entries)
+            CONTRACT.validate_complete_spec_v3(child, braided=True)
+            # Both directions allow optional explicit identities, but preserve
+            # the exact nonunit coordinates and the ordered simple basis.
+            SUBCATEGORY_MATH.check_restriction(parent, labels, child)
+            SUBCATEGORY_MATH.check_restriction(child, labels, parent)
+            self.assertEqual(CONTRACT.fusion_coordinates(parent), CONTRACT.fusion_coordinates(child))
+            for table, entries in units.items():
+                for key, value in entries.items():
+                    wrong = copy.deepcopy(child)
+                    wrong[table][key] = {"rat": [1 - value["rat"][0], 1]}
+                    with self.assertRaises(jsonschema.ValidationError):
+                        SUBCATEGORY_MATH.check_restriction(parent, labels, wrong)
+                    with self.assertRaises(STACKED.DeligneProductRejected):
+                        STACKED.product_spec(wrong, _z2())
+                wrong = copy.deepcopy(child)
+                key = next(iter(original[table]))
+                wrong[table][key] = {"rat": [7, 1]}
+                with self.assertRaises(ValueError):
+                    SUBCATEGORY_MATH.check_restriction(parent, labels, wrong)
+            duplicate = copy.deepcopy(child)
+            duplicate["N"].append(duplicate["N"][-1])
+            with self.assertRaises(ValueError):
+                SUBCATEGORY_MATH.check_restriction(parent, labels, duplicate)
+            suffix = "" if scalar else "|1|1"
+            malformed_keys = ["1|absent|absent" + suffix, "1|1|" + labels[1] + suffix,
+                              "1|1|1|extra" if scalar else "1|1|1|2|2"]
+            if not scalar:
+                malformed_keys.append("1|1|1|01|01")
+            for key in malformed_keys:
+                malformed = copy.deepcopy(child)
+                malformed["R"][key] = {"rat": [1, 1]}
+                with self.assertRaises(jsonschema.ValidationError):
+                    SUBCATEGORY_MATH.check_restriction(parent, labels, malformed)
+
     def test_explicit_units_do_not_narrow_complete_consumers(self):
         import jsonschema
         from autotqft.evidence import category_contract as CONTRACT
@@ -489,11 +570,12 @@ class StackedScalarTest(unittest.TestCase):
     def test_subcategory_retains_only_supplied_original_gauge_representation_data(self):
         from autotqft.completion import representations as REP
         parent, data = REP.quantum_double(with_construction_data=True)
-        original = CI.canonical_bytes(data)
+        data["group"]["description"] = "cafe\u0301"
+        original = CI.source_bytes(data)
         for labels in FUSION.full_fusion_subcategories(parent):
             parameter = SUBCATEGORY.BRAIDED.build_parameter("parent", parent, labels, representation_data=data)
             parameter["body"]["simple_labels"].reverse()  # direct selection, not builder-normalized
-            original_parameter = CI.canonical_bytes(parameter)
+            original_parameter = CI.source_bytes(parameter)
             with patch.object(SPEC, "validate_complete", wraps=SPEC.validate_complete) as checks:
                 body = SUBCATEGORY.BRAIDED.construct(parameter)["body"]
             self.assertEqual(checks.call_count, 2)  # whole parent, then whole child
@@ -509,7 +591,7 @@ class StackedScalarTest(unittest.TestCase):
             self.assertEqual(child["fusion_basis"], expected)
             self.assertEqual(len(expected["channels"]), len(body["spec"]["N"]))
             self.assertIn("not identified", child["scope"])
-            self.assertEqual(CI.canonical_bytes(parameter), original_parameter)
+            self.assertEqual(CI.source_bytes(parameter), original_parameter)
         selected = ["A", "B", "C"]
         # An omitted unselected channel cannot become a valid child witness.
         # It must not prevent the independent complete category construction.
@@ -538,7 +620,10 @@ class StackedScalarTest(unittest.TestCase):
         module_only.pop("fusion_basis")
         parameter = SUBCATEGORY.BRAIDED.build_parameter("parent", parent, selected, representation_data=module_only)
         self.assertNotIn("fusion_basis", SUBCATEGORY.BRAIDED.construct(parameter)["body"]["representation_data"])
-        self.assertEqual(CI.canonical_bytes(data), original)
+        with self.assertRaises(ValueError):
+            SUBCATEGORY.BRAIDED.build_parameter("parent", parent, selected,
+                                                representation_data={"inexact": 0.1})
+        self.assertEqual(CI.source_bytes(data), original)
 
     def test_restriction_validates_pairs_full_factors_and_duals(self):
         z2 = _z2()

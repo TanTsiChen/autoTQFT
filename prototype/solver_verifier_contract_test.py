@@ -143,8 +143,10 @@ def _receipt_inputs():
 def _primary_receipt():
     subject, runtime, implementation, components, plan, trace = (
         _receipt_inputs())
-    return RECEIPT.build_primary(
-        subject=subject,
+    # Schema-only input for adversarial reader controls; no category proof.
+    return RECEIPT._build(
+        verifier_role="primary_exact", verification_scope="one_closed_presentation",
+        parent_receipt_ids=[], subject=subject,
         proposition_profile="fusion-category-pentagon@v1",
         verification_route_profile="python-exact-primary@v1",
         runtime_contract=runtime,
@@ -160,8 +162,7 @@ def direct_request_controls():
     """Every direct route keeps its quantifier/profile/parent; no dispatch occurs."""
     for route, fields in COMPLETION.DIRECT_REQUEST_FIELDS.items():
         parent = _reference("direct-parent")
-        inputs = ([parent] if fields["presentation_profile"] == "complete-exact-nf-presentation@v1"
-                  else [parent, _reference("direct-second-input")])
+        inputs = [parent]  # Completion takes mathematical data, not a verifier proof.
         arguments = dict(fields, solver_route_profile=route, input_artifacts=inputs,
                          exact_coordinate_domain=parent, source_mode="synthetic_regression")
         request = COMPLETION.build_request(**arguments)
@@ -416,14 +417,15 @@ def main():
         "execution_trace": child_trace,
         "outcome": "PROVED",
     }
-    child = RECEIPT.build_dependent_object_receipt(**child_arguments, fresh_process=True)
+    child = RECEIPT._build(verifier_role="dependent_exact", verification_scope="one_closed_presentation",
+                           **child_arguments, fresh_process=True)
     RECEIPT.validate_scoped(child)
     assert child["body"]["verifier_role"] == "dependent_exact"
     assert child["body"]["parent_receipt_ids"] == [primary["receipt_id"]]
     assert child["body"]["independent_from_parent"] is False
     assert child["body"]["parent_implementation_ids"] == []
     rejects(
-        lambda: RECEIPT.build_dependent_object_receipt(**{
+        lambda: RECEIPT._build(verifier_role="dependent_exact", verification_scope="one_closed_presentation", **{
             **child_arguments,
             "parent_receipt_ids": [],
         }),
@@ -513,6 +515,10 @@ def main():
     }
     family = RECEIPT.build_set_certificate_receipt(**family_arguments)
     RECEIPT.validate_scoped(family)
+    # Envelope validation cannot demand old object receipts: coverage owners
+    # separately require complete CategoryRecords and their exact denominator.
+    RECEIPT.validate_scoped(RECEIPT.build_set_certificate_receipt(
+        **dict(family_arguments, parent_receipt_ids=[])))
     # One frozen byte container replaces profile-specific copies, not any
     # proposition or proof check. Returned dictionaries are detached; nothing
     # may mutate a stored receipt or hide a collision, even for empty bytes.

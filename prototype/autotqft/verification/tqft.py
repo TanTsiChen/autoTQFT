@@ -21,7 +21,7 @@ from sympy import I
 from sympy.polys.polyerrors import CoercionFailed
 
 from autotqft.backends import exact_algebraic, julia_process
-from autotqft.evidence.exact_json import canonical_json, loads_exact_json
+from autotqft.evidence.exact_json import source_bytes, loads_source_json, reject_floats
 from autotqft.verification.environment import scrub_source_blind
 from autotqft.verification.scalar_spec import validate_complete
 
@@ -582,16 +582,18 @@ def derive_matrix(spec, subject, witness, seconds, progress=None):
         raise ValueError('Matrix interpretation requires an explicit positive finite native wall budget in seconds.')
     deadline = time.monotonic() + seconds
     try:
-        frozen_witness = canonical_json(witness).encode('utf-8')
-    except ValueError:
-        return unavailable('inapplicable', 'The supplied witness must use exact JSON values.')
-    witness = loads_exact_json(frozen_witness.decode('utf-8'))
+        frozen_witness = source_bytes(witness)
+    except (TypeError, ValueError):
+        return unavailable('inapplicable', 'The supplied witness must be JSON data.')
+    # Snapshot proposal data without imposing an identity/text protocol. The
+    # native mathematical owner checks every Gram/twist coefficient exactly.
+    witness = loads_source_json(frozen_witness, allow_float=True)
     repo = Path(__file__).resolve().parents[3]
 
     def observe(raw):
         if progress is not None:
             try:
-                event = loads_exact_json(raw.decode('utf-8'))
+                event = loads_source_json(raw, allow_float=True)
                 if isinstance(event, dict):
                     progress(event)
             except Exception:
@@ -600,8 +602,8 @@ def derive_matrix(spec, subject, witness, seconds, progress=None):
     try:
         environment = scrub_source_blind()
         with julia_process.staged_julia_inputs({
-                'spec.json': canonical_json(spec).encode('utf-8'),
-                'witness.json': canonical_json({k: witness[k] for k in ('gram', 'twists')}).encode('utf-8'),
+                'spec.json': source_bytes(spec),
+                'witness.json': source_bytes({k: witness[k] for k in ('gram', 'twists')}),
                 }, prefix='autotqft-unitary-modular-') as staged:
             command = julia_process.configured_julia_command(environment,
                 repo / 'prototype/jl/unitary_modular_driver.jl',
@@ -612,7 +614,7 @@ def derive_matrix(spec, subject, witness, seconds, progress=None):
             return unavailable('unresolved', 'The native interpretation process did not complete.',
                                exit_code=completed.returncode,
                                stderr_tail=completed.stderr[-4096:].decode('utf-8', errors='replace'))
-        native = loads_exact_json(completed.stdout.decode('utf-8'))
+        native = loads_source_json(completed.stdout, allow_float=True)
         outcome = native['outcome']
         if outcome != 'PROVED':
             status = {'DEGENERATE': 'inapplicable', 'DISPROVED': 'inapplicable',
@@ -643,6 +645,7 @@ def derive_matrix(spec, subject, witness, seconds, progress=None):
                 'entropy_convention': 'von Neumann disk S=alpha*boundary_length-gamma+corrections',
                 'assumptions': 'Vacuum sector; region/complement scales large relative to the correlation length; controlled boundary corrections.',
                 'discrimination': 'Total quantum dimension alone does not identify the TQFT.'}})
+        reject_floats(result)
     except (TimeoutError, subprocess.TimeoutExpired):
         return unavailable('unresolved', 'Native interpretation exhausted its wall budget; no scientific verdict.')
     except (OSError, ValueError, KeyError, TypeError) as exc:

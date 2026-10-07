@@ -34,7 +34,7 @@ Do not implement a second prototype stack from this source map.
 |---|---|
 | `autotqft.search` | candidate execution, method-labelled inputs, structured constructors and confined experimental methods |
 | `autotqft.completion` | complete-coordinate accounting and exact materialization |
-| `autotqft.verification` | complete-spec validation, exact verification, receipts |
+| `autotqft.verification` | complete-spec validation and exact mathematical checks, including optional bounded-batch callers |
 | `autotqft.identity` | exact based-ring/scalar SP2 and scoped matrix witnesses, comparisons and partitions |
 | `autotqft.evidence` | canonical bytes, references, atomic retention, reopen |
 | `autotqft.backends` | shared exact arithmetic and native execution boundary |
@@ -42,10 +42,12 @@ Do not implement a second prototype stack from this source map.
 The structured research CLI is
 `python -m autotqft.search.execution parameter.json fresh-proof-directory`.
 It resolves the parameter through the mathematical operations and retains one
-complete `closed_object` execution, including negative or operational outcomes.
+complete `CATEGORY.json` record, including negative or operational outcomes.
 Successful construction may add optional original information beside that proof;
 there is no candidate envelope, second result archive or required identity step.
-Plain complete data uses `verification.closed_object` directly. Both scalar
+Plain complete data uses `verification.category.verify` for mathematics or
+`evidence.category verify INPUT OUTPUT --scope NF|NFR` for file IO and retention.
+The old `closed_object` CLI is removed, not forwarded. Both scalar
 and multiplicity matrix inputs retain their exact N/F or N/F/R proof scope.
 Unknown identity does not invalidate a complete positive proof or prove
 distinctness. Research provenance and optional identity remain separate.
@@ -56,8 +58,10 @@ is not database migration or resume. See the
 
 For a supplied complete exact cyclic near-group source,
 `autotqft.completion.cyclic_near_group.complete` emits unverified full matrix
-N/F. Ordinary `verification.closed_object` verifies and retains it with the
-source; `identity.cyclic_near_group` reads the proved source and finite orbit
+N/F. `verification.category` and `backends.category_execution.verify_record`
+check and retain it with mathematical `group_orders/pairing/a/b/c` source data;
+the constructor's old artifact packaging does not enter the verifier.
+`identity.cyclic_near_group` reads the proved source and finite orbit
 or partitions an explicit selection. There is no second near-group archive.
 Its fusion-only scoped identity is not scalar SP2 or unrestricted GL. See the
 [operator commands](../docs/INSTALL_AND_OPERATE.md) and
@@ -103,7 +107,7 @@ selected independent assurance retain native execution. Python prepares the
 canonical N/source/Aut(N) context for every native identity and scalar-refinement
 call; Julia retains the exact F/R and refinement kernels. The Julia scalar core is:
 
-- `jl/scientific_local_verification_driver.jl` (selected scalar mode)
+- `jl/category_verify.jl` (complete NF/NFR or conditional R; scalar/matrix)
 - `jl/scalar_identity_driver.jl`
 - `jl/src/SpecIO.jl` (shared scalar/matrix bytes, exact values and proposal writers)
 - `jl/src/ClosedScalar.jl`

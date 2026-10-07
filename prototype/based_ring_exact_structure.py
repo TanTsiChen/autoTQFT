@@ -12,7 +12,6 @@ authority.
 """
 from itertools import product
 from math import factorial
-import unicodedata
 
 from autotqft.verification import based_ring as VBR
 from autotqft.identity import spine as FUSION
@@ -276,10 +275,9 @@ def _source_upper_inputs(transitions, ring_tokens, rank):
     for token in ring_tokens:
         if (
                 not isinstance(token, str) or not token or
-                unicodedata.normalize("NFC", token) != token or
                 any(ord(character) < 32 for character in token)):
             raise BasedRingExactStructureRejected(
-                "source upper-central ring token is not portable NFC text")
+                "source upper-central ring token is empty or contains controls")
         checked_tokens.append(token)
     return normalized, checked_tokens
 

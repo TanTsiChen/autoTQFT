@@ -56,6 +56,10 @@ def _must_fail(action):
 
 
 def main():
+    # Unknown symbolic grammar is still unsupported, but the parser must not
+    # replace or reject text merely for its Unicode normalization form.
+    assert FP._RestrictedFPTeX('e\u0301').text == 'e\u0301'
+    _must_fail(lambda: FP.parse_symbolic('e\u0301'))
     result = FP.validate_record(PAGE, MULTTAB, QDIMS, RING)
     assert result["symbolic_object_equalities_proved"] == 2
     assert result["symbolic_total_equality_proved"] is True

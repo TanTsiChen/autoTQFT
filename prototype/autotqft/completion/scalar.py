@@ -31,9 +31,7 @@ from autotqft.evidence import category_contract as db_schema
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.backends import julia_process as BACKEND
 from autotqft.backends import singular_progress as SINGULAR_TELEMETRY
-from autotqft.verification import closed_object as OBJECT
 from autotqft.evidence import reference as REFERENCE
-from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
 
 
 CATEGORY_OUTPUT_SCHEMA = (
@@ -64,14 +62,12 @@ def exact_scalar_input(raw, label):
     if not isinstance(raw, bytes):
         raise ProposalAdapterRejected(label + " bytes are not frozen")
     try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
+        document = CI.loads_source_json(raw, label)
         db_schema.validate_spec_v3(document)
     except (
             UnicodeDecodeError, TypeError, ValueError,
             jsonschema.ValidationError) as exc:
         raise ProposalAdapterRejected(label + " is not exact spec@v3") from exc
-    if CI.canonical_bytes(document) != raw:
-        raise ProposalAdapterRejected(label + " bytes are not canonical")
     return document
 
 
@@ -91,12 +87,22 @@ def validate_presentation(spec, mode, parent):
         db_schema.validate_spec_v3(spec)
     except (TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise ProposalAdapterRejected("scalar proposal is not exact spec@v3") from exc
-    if (spec["indexing"] != "scalar@v1" or spec["unrecognised"] or
-            spec["multiplicity_free"] is not True or
-            any(spec[key] != parent[key] for key in ("ring", "cat", "labels", "unit", "N"))):
+    if (spec["indexing"] != "scalar@v1" or spec.get("unrecognised", []) or
+            spec.get("multiplicity_free", True) is not True or
+            any(spec[key] != parent[key] for key in ("labels", "unit")) or
+            db_schema.fusion_coefficients(spec["labels"], spec["N"]) !=
+            db_schema.fusion_coefficients(parent["labels"], parent["N"])):
         raise ProposalAdapterRejected("scalar proposal changed its exact N parent")
     if mode == "braiding":
-        if spec["F"] != parent["F"]:
+        # Compare the same mathematical gauge, not its optional strict-unit
+        # spelling. The shared owner checks every omitted unit coordinate;
+        # original request and output bytes remain untouched in the archive.
+        try:
+            same_f = (db_schema.symbol_coordinates(spec, "F") ==
+                      db_schema.symbol_coordinates(parent, "F"))
+        except jsonschema.ValidationError as exc:
+            raise ProposalAdapterRejected("scalar F parent has invalid unit coordinates") from exc
+        if not same_f:
             raise ProposalAdapterRejected("braiding proposal changed its exact F parent")
     elif spec["R"]:
         raise ProposalAdapterRejected("fusion proposal unexpectedly selected R coordinates")
@@ -161,6 +167,7 @@ def validate_family_output(mode, output, input_document, witness_bytes):
 
 def validate_family_witnesses(mode, coverage, witness_bytes, *, completed=True):
     """Check the whole returned finite-domain payload without making a proof."""
+    from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
     if not completed:
         if coverage is not None or witness_bytes:
             raise ProposalAdapterRejected(
@@ -255,31 +262,37 @@ def prepare_scalar_fusion(
 
 
 def prepare_scalar_braiding(
-        parent_execution, *, full_domain=False, environment=None,
+        parent_reference, parent_raw, *, full_domain=False, environment=None,
         source_mode="source_blind_discovery"):
-    """Freeze per-F completion or finite R enumeration; neither proves coverage."""
+    """Prepare R completion on supplied complete N/F, not on a verifier receipt.
+
+    The solver receives data, not authority. Even complete N/F input is untrusted
+    here; any returned N/F/R still needs exact verification. Callers that reuse a
+    positive NF proof or claim coverage check it at those boundaries.
+    """
     if type(full_domain) is not bool:
         raise ProposalAdapterRejected(
             "full_domain must declare one exact Boolean quantifier choice")
-    try:
-        (_parent_receipt, parent_receipt_reference, parent_receipt_raw,
-         parent_reference, parent_raw) = OBJECT.validate_fusion_parent(parent_execution)
-    except (TypeError, ValueError, KeyError) as exc:
-        raise ProposalAdapterRejected("R proposal requires a positive exact F parent") from exc
-    input_document = exact_scalar_input(parent_raw, "category F parent")
+    input_document = exact_scalar_input(parent_raw, "category F input")
+    COMPLETION.validate_artifact_bytes(parent_reference, parent_raw, "category F input")
     if input_document["indexing"] != "scalar@v1" or input_document["R"]:
         raise ProposalAdapterRejected("R proposal requires scalar N/F with no supplied R")
+    try:
+        db_schema.validate_complete_spec_v3(input_document, braided=False)
+        db_schema.symbol_coordinates(input_document, "F")
+    except jsonschema.ValidationError as exc:
+        raise ProposalAdapterRejected("R proposal needs complete exact N/F coordinates") from exc
     route = ("scalar-hexagon-enumeration-normal-return-batch@v1" if full_domain
              else "scalar-hexagon-normal-return-batch@v1")
     request = COMPLETION.build_request(
         **COMPLETION.DIRECT_REQUEST_FIELDS[route],
-        input_artifacts=[parent_reference, parent_receipt_reference],
+        input_artifacts=[parent_reference],
         exact_coordinate_domain=parent_reference,
         solver_route_profile=route,
         source_mode=source_mode)
     return _prepared_scalar(
         request, "braiding", input_document,
-        [(parent_reference, parent_raw), (parent_receipt_reference, parent_receipt_raw)],
+        [(parent_reference, parent_raw)],
         environment)
 
 
@@ -365,6 +378,7 @@ def family_evidence(mode, request, output, input_document, witness_bytes):
     This is fresh materialization, never a recorded-return reconstruction.
     It neither runs algebra nor validates the truth of a candidate certificate.
     """
+    from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
     validate_family_output(mode, output, input_document, witness_bytes)
     certificates, retained_certificates, witnesses = [], [], []
     if output["execution_outcome"] == "COMPLETED" and output["coverage_candidate_payload"] is not None:
@@ -415,11 +429,11 @@ def propose_scalar_fusion(
 
 
 def propose_scalar_braiding(
-        parent_execution, *, full_domain=False, environment=None,
+        parent_reference, parent_raw, *, full_domain=False, environment=None,
         source_mode="source_blind_discovery"):
-    """Complete or enumerate the declared R domain over one exact proved F."""
+    """Complete or enumerate R on supplied N/F; no validity or coverage claim."""
     prepared = prepare_scalar_braiding(
-        parent_execution, full_domain=full_domain,
+        parent_reference, parent_raw, full_domain=full_domain,
         environment=environment, source_mode=source_mode)
     output = run_category_driver(
         prepared["mode"], prepared["driver_input_raw"], prepared["environment"])

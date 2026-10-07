@@ -36,13 +36,12 @@ results need not traverse a category-production workflow. The following path
 governs acceptance of a **complete category**, within that broader research loop:
 
 ```text
-method-labelled proposal with declared information access
-  -> cheap exact structural rejection
-  -> structured construction / necessary candidate-local completion
-  -> complete exact N/F or N/F/R
+complete supplied/generated exact N/F or N/F/R
   -> canonical exact verifier
   -> retained evidence
 
+optional methods: structural checks, construction, completion, enumeration
+  -> complete data, or separately retained findings and method source
 scoped identity/equivalence: optional, separately recorded claims
 ```
 
@@ -88,10 +87,14 @@ superseded engineering. A change to approved capabilities, scientific guarantees
 or physical repository constraints requires an explicit decision; reconciling
 obsolete tasks under the approved scope does not reopen that decision.
 
-Current release work starts with the [actual receiving/publication boundary](../STATUS.md#receiving-and-shared-baseline),
-not a repeat of accepted tools. Receive relevant committed main changes through
-their affected consumers, preserving local theory work and other owners' state.
-An uncommitted discussion reply is useful input, not an accepting commit.
+The theory successor is implemented under the
+[construction procedure](design/theory-development-execution-plan.md#construction-procedure-for-the-successor)
+and locally qualified on current source. Its next outcome is independent
+actual-consumer receiving, not another boundary definition or restart of the
+completed implementation. Preserve the
+[actual receiving/publication evidence](../STATUS.md#receiving-and-shared-baseline)
+at its source scope and receive relevant committed main changes through affected
+consumers, without overwriting local theory work or other owners' state.
 
 Theory closes the declared high-rank/genuine-multiplicity capability and
 qualification gaps and its own whole-chain P1-R responsibilities. Research
@@ -99,20 +102,15 @@ serves those outcomes; neither another known-case model trial nor the next
 optional theorem is an automatic release task. Preserve the records actually
 used by release claims and reconcile their active instructions.
 
-The agreed local implementation sequence is concluded at its
-[theory-local structural scope](reports/theory-p1r-owner-handoff-2026-09-30.md#theory-local-reconstruction-disposition--2026-10-04).
-Independent mathematical/product operations and the actual generated, structured,
-stacking, known-control and direct-CLI callers are implemented and qualified.
-The [combined sender gate](reports/theory-p1r-owner-handoff-2026-09-30.md#combined-source-qualification-and-receiving-tail--2026-10-04)
-passes on its recorded source. The later [shared-reader correction](reports/theory-p1r-owner-handoff-2026-09-30.md#shared-category-reader-repair--2026-10-04)
-addresses one demonstrated residual protocol-selection defect through the existing
-proof owners and affected consumers; its qualification is separate from that gate.
-That fixed delivery is now independently received at `f2a2269f5`; the
-[receiving return](reports/theory-p1r-owner-handoff-2026-09-30.md#receiving-return-and-protocol-residue-review--2026-10-04)
-closes its gate-selector correction and current-state reconciliation. This does
-not close the downstream caller audit, all five joint P1-R conditions,
-the physical size gap or release qualification. Do not restart earlier batches
-because their historical reports describe then-unfinished work.
+Previously delivered direct operations, product reads and research/consumer
+cutovers retain their source-specific qualifications and receiving. They are
+scientific baselines, not proof that their remaining input and execution
+protocols belong in the successor. The execution-inheritance findings led to
+the qualified replacements and retirements below; they are not a standing
+instruction to repeat them. Independent whole-reconstruction acceptance remains
+open. Evaluate further changes by actual mathematical responsibility and needed
+dependencies, not inheritance of the old executor or module inventory; do not
+restart earlier mathematics or mechanically migrate the old owners.
 
 The [minimum mainline scope](design/theory-development-execution-plan.md#minimum-mainline-scope)
 remains direct complete-data verification, optional construction/completion,
@@ -122,62 +120,83 @@ partial findings need no carrier category. The boundary reset rejected
 preserving old candidate/parameter/result protocols inside mathematics. Current
 cutovers must keep that result; neither another facade nor a general Worker
 rewrite belongs to the remaining work.
-The bounded residual correction separates optional identity execution from
-validation, TQFT mathematics from the downstream view, and historical packaging
-from current product reads. Qualify affected consumers and deliver that delta;
-it neither restarts reconstruction nor adds another scientific release duty.
+Scalar completion, archived attempts and bounded-coverage consumers now share
+the independent category operation/product, without making their sequence the
+framework's research algorithm. Their coupled qualification is locally complete
+at the [recorded scope](reports/theory-p1r-owner-handoff-2026-09-30.md#independent-records-through-scalar-consumers--2026-10-06).
+The qualified [retirement unit](reports/theory-p1r-owner-handoff-2026-09-30.md#scientific-controls-on-independent-verification--2026-10-06)
+has removed the unused proposal-route verifier dispatcher and qualified current
+mathematical/Worker/public-consumer controls on independent records at the
+reported scopes. The unchanged forced native D(S3) identity diagnostic remains
+unqualified; it is not a prerequisite for current category verification.
+Current supplied-data, family-product and public-consumer tests now use the
+independent record; original compact/presented archive checks are separate.
+The [pair-executor retirement](reports/theory-p1r-owner-handoff-2026-09-30.md#conditional-matrix-comparison-without-the-old-pair-executor--2026-10-06)
+separates direct conditional comparison from original pair reads and removes the
+old fresh pair/family execution protocol. The following
+[object/batch retirement](reports/theory-p1r-owner-handoff-2026-09-30.md#original-proof-readers-without-fresh-object-executors--2026-10-06)
+removes the obsolete fresh executor and fixture factory while preserving actual
+original proofs, shared mathematics and useful current process reuse. Its local
+current-source qualification is complete, including high-rank/multiplicity,
+source-theorem, adverse-witness and open-method controls. The received
+[intake/product-lifetime findings](reports/theory-p1r-owner-handoff-2026-09-30.md#intake-and-research-product-lifetime-corrections--2026-10-06)
+are also locally qualified with actual CLI, Worker, selected-source/report and
+original-proof controls; independent receiving remains separate. Do not repeat
+these completed local corrections or start another core reset. The subsequent
+[finite capability/consumer reconciliation](reports/theory-p1r-owner-handoff-2026-09-30.md#finite-release-capability-and-consumer-reconciliation--2026-10-06)
+maps all eight M3 duties to actual owners and scoped evidence, including current
+rank-11/max-9 full verification/task/Worker and conditional-output controls.
+It identifies no additional core tool required by the finite scope. The
+[current combined-source sender qualification](reports/theory-p1r-owner-handoff-2026-09-30.md#current-combined-source-gate--2026-10-06)
+now passes ordinary G0/G1 and the complete Worker/method regressions on the same
+executable bytes. Next independently receive the changed actual consumers and
+conclude the agreed joint structural/scale and release decisions. Earlier
+gate/receiving results retain their source scope; only the current qualification
+covers this successor, and it is not independent receiving.
+Reuse unchanged scientific evidence. Neither all historical campaigns nor a new
+discovery is an acceptance gate. Optional identity, TQFT outputs and original
+reads stay separate claims, not a mandatory research sequence.
 
-Execute the remaining dependencies in this order:
+The current focus remains the theory scientific core's complete reconstruction
+and affected-use qualification. The
+[research-entry and route-choice boundary](design/theory-development-execution-plan.md#research-entry-and-route-choice)
+is recorded for later design: entries stay thin and do not force enumeration
+or symmetry/LLM search. Decide domain-local versus shared project entry from
+the qualified core and actual consumers before any successor-entry cutover;
+neither layout nor inheritance of the old launcher is selected. This is not
+a new launcher implementation task or a reason to repeat host/model studies
+while core work remains. Existing usable integrations continue to serve their
+qualified scopes.
 
-1. Preserve the already confirmed consumer closure of the complete theory
-   reconstruction candidate under the
-   [PR scope boundary](FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary), using the
-   [source and consumer map](reports/theory-p1r-owner-handoff-2026-09-30.md#complete-cutover-publication-packet--2026-10-04).
-   Reuse the assembled source recorded in [Status](../STATUS.md#receiving-and-shared-baseline)
-   and the already accepted mathematical/product work; local assembly and
-   scoped receiving are not yet a main-branch delivery. Full-chain has confirmed
-   the closure on `9038942dc`, including actual host adapters and tests.
-   The residual correction through `93b8c5c36`, assembled at `cf5ae3078`, is
-   independently received by full-chain at `a79988d5`. Update the existing
-   separate theory PR #157 with this bounded correction and the migrated
-   proof-only host control; preserve later receiving guidance and exclude
-   unrelated lattice/numerical work. Independent remote review remains.
-   Do not resend accepted units for another receipt or add a compatibility layer
-   merely to split publication. Fixed sources, not each owner's next HEAD,
-   determine the package.
-2. Reuse the [completed candidate qualification](reports/theory-p1r-owner-handoff-2026-09-30.md#complete-publication-candidate-qualified--2026-10-04)
-   for unchanged mathematics and qualify the actual updated source's joins.
-   Reassemble only for a required source/dependency correction;
-   do not restart a qualified unit merely because another owner has a new HEAD.
-   Exercise the scalar/matrix NF/NFR and genuine-
-   multiplicity boundaries, open method research and the affected real consumers;
-   preserve complete positives with unknown identity and all typed nonresults.
-   Reuse adequate unchanged scientific proofs, but rerun changed joins and
-   required program/native controls. Reconcile P1-A's advertised capabilities
-   and all five P1-R structural conditions against actual source and evidence,
-   including research-product reuse and the existing conditional TQFT output
-   boundary. Repair demonstrated gaps along the affected whole chain, not by
-   adding a new study to prove unchanged mathematics. Resolve predecessor
-   disposition, affected active guidance and temporary-material lifetimes in
-   the same delivery; report the still-joint scale/release duties separately.
-3. After affected checks and the ordinary push gate pass, publish the complete
-   cutover for independent review when authorized. Review may use its focused
+The implementation, bounded capability reconciliation and current sender
+qualification are locally concluded, not independently accepted as the whole
+reconstruction. Keep native, original-proof and real method evidence at their
+declared scopes. Requalify affected changes when source changes; do not repeat
+unchanged mathematics merely to restart this sequence. Execute the remaining
+dependencies in this order:
+
+1. Complete independent affected-consumer receiving on fixed source. Full-chain
+   checks its actual category/task/Worker and selected method/report paths;
+   theory supplies complete mathematical/product evidence and co-reviews changed
+   category meanings. Retained original data remain read-only; necessary old
+   research packaging gets a scoped conversion, not a permanent compatibility
+   stack. Conclude affected instructions and temporary-material dependencies.
+2. When authorized and after qualification, publish the complete coupled theory
+   cutover for independent actual-head review. Review may use its focused
    commits; fix findings in the same PR and merge only a working whole. This
    theory milestone need not await unrelated numerical reconstruction or new
    mathematical results. It is not all-repository P1-A/P1-R or M3 acceptance.
-4. Join the remaining qualified owner packages, including numerical's complete
-   reconstruction and owner E2E when ready. Full-chain coordinates actual shared
+3. Join the remaining qualified owner packages, including numerical's complete
+   reconstruction and owner E2E when ready. Full-chain coordinates shared
    receiving, the existing joint structural/scale decision and final release
    qualification. Theory reviews affected category meanings and consumers;
    it does not take over another domain. Do not defer missing reconstruction
    to maintenance, assume owner completion or waive the physical constraints.
 
-The bounded high-rank/genuine-multiplicity capability and local structural
-reconciliation is concluded; original mathematical and research qualifications
-retain their scopes. Do not repeat it or start another campaign merely while
-other owners work. A demonstrated failure of an agreed reconstruction obligation
-is repaired on this same line; a further research or maintenance opportunity
-does not automatically extend P1-R.
+Original mathematical, research and receiving qualifications retain their
+scopes. This mainline rebuild has a finite scientific responsibility, not a
+small-patch restriction or a new mathematical capability list. Do not repeat unchanged
+campaigns while other owners work or renew P1-R for each optional research idea.
 
 The [finite-unit criteria](design/theory-development-execution-plan.md#finite-transition-to-the-first-release)
 remain the acceptance boundaries, not a reason to renew concluded implementation.

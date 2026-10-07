@@ -13,7 +13,8 @@ from solver_verifier_contract_test import changed_kernel_evidence, _remint as re
 from autotqft.completion import contract as COMPLETION
 from autotqft.evidence import exact_json as CI, reference as REFERENCE, files as FILES
 from autotqft.identity import scalar_quotient as QUOTIENT
-from autotqft.verification import closed_object as OBJECT, local_batch as CHILD
+from autotqft.backends import category_execution as EXECUTION
+from autotqft.evidence import category_record as CATEGORY
 from autotqft.verification import receipt as RECEIPT, scalar_coverage as COVERAGE
 
 
@@ -29,10 +30,23 @@ def _remint(coverage, candidate, **changes):
     return dict(copy.deepcopy(candidate), **changes)
 
 
-def _family(profile, reference, raw, receipt):
-    return RECEIPT.SuppliedParents(profile, [{
-        "subject_reference": reference, "subject_bytes": raw, "receipt": receipt}])
+def _family(profile, reference, raw, record):
+    assert record.input_bytes == raw
+    return [(reference, record)]
 
+
+def _changed_record(record, *, raw=None, outcome=None, parent=None, braided=None):
+    """Adversarial evidence, never a fresh scientific result."""
+    scope = record.scope == "NFR" if braided is None else braided
+    checks = record.body["checks"]
+    if outcome is not None:
+        checks = [dict(stage="intake", outcome=outcome, detail="negative control")]
+    if braided is not None:
+        stages = ["intake", "fusion"] + (["braiding"] if scope else [])
+        checks = [dict(stage=stage, outcome="PROVED", detail="scope control") for stage in stages]
+    return CATEGORY.CategoryRecord.build(raw=record.input_bytes if raw is None else raw,
+        braided=scope, checks=checks, runtime=record.body["runtime"], sources=record.sources,
+        fusion_parent=(record.fusion_parent if parent is None else parent) if braided is None else None)
 
 def _inputs(request, coverage, candidate, subjects, receipts, raw_by_id,
               domain_bytes, origin):
@@ -48,8 +62,8 @@ def _inputs(request, coverage, candidate, subjects, receipts, raw_by_id,
         resume_frontiers=[], raw_engine_candidates_seen=len(subjects),
         complete_presentations_materialized=len(subjects), all_raw_candidate_dispositions_accounted=True)
     return dict(request=request, bundle=bundle, candidate=candidate,
-                proposal_bytes_by_id=raw_by_id, disposition_receipts_by_proposal_id=receipts,
-                request_domain_bytes_by_id=domain_bytes)
+                proposal_bytes_by_id=raw_by_id, category_records_by_proposal_id=receipts,
+                domain_evidence_by_id=domain_bytes)
 
 
 def _kernel(execution, prefix):
@@ -63,31 +77,25 @@ def _premise_controls(coverage, inputs):
     pristine = copy.deepcopy(inputs)
     proposal_id = next(iter(inputs["proposal_bytes_by_id"]))
     domain_id = inputs["request"]["exact_coordinate_domain"]["artifact_id"]
-    receipt = inputs["disposition_receipts_by_proposal_id"][proposal_id]
+    receipt = inputs["category_records_by_proposal_id"][proposal_id]
     cases = []
-    for field in ("proposal_bytes_by_id", "disposition_receipts_by_proposal_id",
-                  "request_domain_bytes_by_id"):
+    for field in ("proposal_bytes_by_id", "category_records_by_proposal_id",
+                  "domain_evidence_by_id"):
         cases.extend([
             (field + " missing", {**inputs, field: {}}),
             (field + " ambient", {**inputs, field: {**inputs[field], "ambient": b"ambient"}})])
-    for field, key in (("proposal_bytes_by_id", proposal_id), ("request_domain_bytes_by_id", domain_id)):
+    for field, key in (("proposal_bytes_by_id", proposal_id), ("domain_evidence_by_id", domain_id)):
         cases.append((field + " changed bytes", {
             **inputs, field: {**inputs[field], key: inputs[field][key] + b"x"}}))
-    for outcome in ("DISPROVED", "INPUT_INVALID", "UNRESOLVED", "IMPLEMENTATION_FAILURE"):
-        def change(body):
-            body["outcome"] = outcome
-            body["execution_trace"] = [dict(body["execution_trace"][0], outcome=outcome)]
-        changed = remint_document(receipt, change)
-        RECEIPT.validate_scoped(changed)
+    for outcome in ("DISPROVED", "INPUT_INVALID", "INPUT_INCOMPLETE", "UNSUPPORTED", "UNRESOLVED"):
+        changed = _changed_record(receipt, outcome=outcome)
         cases.append((outcome + " counted point", {**inputs,
-            "disposition_receipts_by_proposal_id": {proposal_id: changed}}))
-    for label, mutate in (
-            ("wrong object subject", lambda body: body["subject"].update(artifact_id="another-subject")),
-            ("wrong object proposition", lambda body: body.update(proposition_profile=(
-                "fusion-category-validity@v1" if coverage._kind == "braiding" else
-                "braided-fusion-category-validity@v1")))):
-        changed = remint_document(receipt, mutate)
-        cases.append((label, {**inputs, "disposition_receipts_by_proposal_id": {proposal_id: changed}}))
+            "category_records_by_proposal_id": {proposal_id: changed}}))
+    for label, changed in (
+            ("wrong object input", _changed_record(receipt, raw=b"{}")),
+            ("wrong object scope", _changed_record(receipt, braided=coverage._kind != "braiding"))):
+        cases.append((label, {**inputs, "category_records_by_proposal_id": {proposal_id: changed}}))
+
     original = inputs["bundle"]
     post_archive = remint_document(original, lambda body: body.update(certificate_candidates=[]))
     # Both forms are legitimate; provenance comes from the unchanged producer bundle.
@@ -139,7 +147,7 @@ def _premise_controls(coverage, inputs):
         # A duplicate byte string with a second origin/identity is not a second root.
         reference = inputs["candidate"]["proposal_bindings"][0]["proposal_artifact"]
         alias = dict(reference, artifact_id="byte-identical-proposal")
-        alias_receipt = remint_document(receipt, lambda body: body.update(subject=alias))
+        alias_receipt = receipt
         aliased_candidate = _remint(coverage, inputs["candidate"], proposal_bindings=[
             {"solver_index": 1, "proposal_artifact": reference},
             {"solver_index": 2, "proposal_artifact": alias}])
@@ -148,11 +156,14 @@ def _premise_controls(coverage, inputs):
             {proposal_id: receipt, alias["artifact_id"]: alias_receipt},
             {proposal_id: inputs["proposal_bytes_by_id"][proposal_id],
              alias["artifact_id"]: inputs["proposal_bytes_by_id"][proposal_id]},
-            inputs["request_domain_bytes_by_id"], "alias/")))
+            inputs["domain_evidence_by_id"], "alias/")))
     if coverage._kind == "braiding":
-        changed = remint_document(receipt, lambda body: body.update(
-            parent_receipt_ids=["another-f-parent"]))
-        cases.append(("detached R child", dict(inputs, disposition_receipts_by_proposal_id={proposal_id: changed})))
+        parent_id = inputs["candidate"]["fusion_parent_record"]["artifact_id"]
+        cases.append(("missing separate NF proof", dict(inputs,
+            domain_evidence_by_id={key: raw for key, raw in inputs["domain_evidence_by_id"].items()
+                                   if key != parent_id})))
+        changed = _changed_record(receipt, parent=_changed_record(receipt.fusion_parent, raw=b"{}"))
+        cases.append(("detached R child", dict(inputs, category_records_by_proposal_id={proposal_id: changed})))
     with patch.object(coverage, "_execute_coverage", side_effect=AssertionError("invalid premise reached native staging")):
         for label, changed in cases:
             rejects(lambda: coverage.execute_family_coverage(
@@ -166,7 +177,7 @@ def _retained_controls(coverage, execution, inputs):
         request, bundle, candidate, receipts = coverage.read_covered_family(execution)
         assert (request, bundle, candidate, receipts) == (
             inputs["request"], inputs["bundle"], inputs["candidate"],
-            inputs["disposition_receipts_by_proposal_id"])
+            inputs["category_records_by_proposal_id"])
         # Exact raw bytes stored under a key do not replace a missing receipt binding.
         for reference in execution.receipt["body"]["execution_trace"][0]["evidence_artifacts"]:
             changed = remint_document(execution.receipt, lambda body: body["execution_trace"][0].update(
@@ -181,16 +192,15 @@ def _retained_controls(coverage, execution, inputs):
         if coverage._kind == "fusion":
             # Pure binding control, not a new scientific execution: an optional
             # request-input proof of the same object is not a second disposition.
-            optional = remint_document(receipts[proposal_id], lambda body: body.update(
-                verification_route_profile="optional-reference-proof@v1"))
-            optional_ref = RECEIPT.document_reference(optional, primary_only=False)
+            optional = _changed_record(receipts[proposal_id], braided=True)
+            optional_ref = CATEGORY.reference(optional)
             extended_request = remint_document(request, lambda body: body["input_artifacts"].append(optional_ref))
             extended_candidate = _remint(coverage, candidate,
                 solver_request=COMPLETION.document_reference(extended_request))
             extended = _inputs(extended_request, coverage, extended_candidate,
                 [row["proposal_artifact"] for row in candidate["proposal_bindings"]],
                 receipts, inputs["proposal_bytes_by_id"],
-                {**inputs["request_domain_bytes_by_id"], optional["receipt_id"]: CI.canonical_bytes(optional)},
+                {**inputs["domain_evidence_by_id"], optional_ref["artifact_id"]: optional.raw},
                 "extra-request-input/")
             bindings, artifacts, parents = coverage.validate_family_domain(**extended)
             def attach(body):
@@ -244,15 +254,8 @@ def _negative_f_member(request, coverage, claim, subject, raw, receipt):
     negative_raw = CI.canonical_bytes(negative)
     negative_subject = REFERENCE.build("scalar-c8-rank-one-negative",
         subject["artifact_schema"], negative_raw)
-    body = receipt["body"]
-    negative_receipt = RECEIPT.build_primary(
-        subject=negative_subject, proposition_profile=body["proposition_profile"],
-        verification_route_profile=body["verification_route_profile"],
-        runtime_contract=body["runtime_contract"], implementation=body["implementation"],
-        component_closure=body["component_closure"], predicate_plan=body["predicate_plan"],
-        execution_trace=[{"predicate_id": body["predicate_plan"][0]["predicate_id"],
-                          "outcome": "DISPROVED", "evidence_artifacts": [negative_subject]}],
-        outcome="DISPROVED")
+    negative_receipt = _changed_record(receipt, raw=negative_raw, outcome="DISPROVED")
+
     candidate = coverage.build_candidate(request, [subject, negative_subject], claim, {})
     inputs = _inputs(request, coverage, candidate, [subject, negative_subject],
         {subject["artifact_id"]: receipt, negative_subject["artifact_id"]: negative_receipt},
@@ -265,7 +268,8 @@ def _negative_f_member(request, coverage, claim, subject, raw, receipt):
 def _terminal_r_domains(parent_family, child_family, groups, coverage_execution, quotient_execution):
     for mutation in (
             lambda value: value.update(outcome="UNRESOLVED"),
-            lambda value: value.update(global_quotient_replayed=False)):
+            lambda value: value.update(global_quotient_replayed=False),
+            lambda value: value.update(quotient=dict(value["quotient"], automorphisms=[]))):
         changed = changed_kernel_evidence(quotient_execution, QUOTIENT.KERNEL_SCHEMAS["braiding"], mutation)
         rejects(lambda: QUOTIENT.terminal_braiding_partition(parent_family, groups, [], changed),
                 "a reminted positive quotient receipt with a contradictory kernel")
@@ -274,7 +278,8 @@ def _terminal_r_domains(parent_family, child_family, groups, coverage_execution,
     partition = QUOTIENT.terminal_braiding_partition(parent_family, groups, [], quotient_execution)
     assert "scientific_verdict" not in partition and "authority" not in partition
     assert partition["terminal_domains"][0]["terminal_kind"] == "nonempty_solution_family"
-    assert partition["positive_braided_family"] == child_family.manifest_reference()
+    assert partition["fusion_parent_members"] == [dict(subject=ref, category_record=CATEGORY.reference(record))
+        for ref, record in parent_family]
     assert partition["global_joint_quotient_receipt"] == RECEIPT.document_reference(
         quotient_execution.receipt, primary_only=False)
     for action, label in (
@@ -291,40 +296,38 @@ def _terminal_r_domains(parent_family, child_family, groups, coverage_execution,
         rejects(action, label)
 
 
-def check(kind):
+def check(kind, *, source_json=False):
     braided = kind == "braiding"
     coverage = COVERAGE.BRAIDING if braided else COVERAGE.FUSION
     parent = dict(schema="spec@v3", indexing="scalar@v1", labels=["1"], unit="1",
         N=[["1", "1", "1", 1]], F={}, R={}, unrecognised=[], multiplicity_free=True,
         ring="R1_SCALAR_BRAIDING_C8" if braided else "R1_SV_C8",
         cat="fusion-parent" if braided else "1")
-    parent_raw = CI.canonical_bytes(parent)
+    parent_raw = CI.canonical_bytes(parent) + (b"\n" if source_json else b"")
     parent_ref = REFERENCE.build(
         "scalar-braiding-c8-rank-one-f-parent" if braided else "scalar-c8-rank-one",
         "complete-exact-nf-presentation@v1" if braided else "complete-exact-scalar-presentation@v1",
         parent_raw)
-    parent_execution = OBJECT.execute_closed_presentation(parent_ref, parent_raw, "fusion_category")
-    parent_receipt = parent_execution.receipt
-    assert parent_receipt["body"]["outcome"] == "PROVED"
+    parent_record = EXECUTION.verify_record(parent_raw, braided=False)
+    assert parent_record.outcome == "PROVED"
     domain_bytes = {parent_ref["artifact_id"]: parent_raw}
     if braided:
         child_raw = CI.canonical_bytes(dict(parent, cat="unique-trivial-braided-child"))
         subject = REFERENCE.build("scalar-braiding-c8-rank-one-r-child",
                                   "complete-exact-nfr-presentation@v1", child_raw)
-        object_execution = CHILD.execute_braided_child_presentation(parent_execution, subject, child_raw)
+        object_record = EXECUTION.verify_record(child_raw, braided=True, fusion_parent=parent_record)
         raw = child_raw
-        domain_bytes[parent_receipt["receipt_id"]] = CI.canonical_bytes(parent_receipt)
+        domain_bytes[CATEGORY.reference(parent_record)["artifact_id"]] = parent_record.raw
     else:
-        subject, raw, object_execution = parent_ref, parent_raw, parent_execution
-    object_receipt = object_execution.receipt
-    assert object_receipt["body"]["outcome"] == "PROVED"
+        subject, raw, object_record = parent_ref, parent_raw, parent_record
+    assert object_record.outcome == "PROVED"
     if braided:
-        assert object_receipt["body"]["parent_receipt_ids"] == [parent_receipt["receipt_id"]]
+        assert object_record.fusion_parent.raw == parent_record.raw
     profile = "braided-fusion-category-validity@v1" if braided else "fusion-category-validity@v1"
     request = COMPLETION.build_request(
         query_kind="enumerate_declared_finite_solution_domain", target_profile=profile,
         presentation_profile=subject["artifact_schema"],
-        input_artifacts=[parent_ref, RECEIPT.document_reference(parent_receipt, primary_only=False)]
+        input_artifacts=[parent_ref]
             if braided else [subject],
         exact_coordinate_domain=parent_ref,
         solver_route_profile="exact-scalar-hexagon-enumeration@v1" if braided else
@@ -333,16 +336,16 @@ def check(kind):
         source_mode="synthetic_regression")
     if braided:
         claim = dict(dim=0, vdim=1, extracted=1, certified=True, trust="theorem", method="trivial (no R-keys)")
-        candidate = coverage.build_candidate(request, parent_ref, parent_receipt, [subject], claim, {})
+        candidate = coverage.build_candidate(request, parent_ref, parent_record, [subject], claim, {})
     else:
         claim = dict(scope="all_nondegenerate_gauge_orbits", certified=True, route="trivial",
                      reason="the unique rank-one associator is the complete exact locus")
         candidate = coverage.build_candidate(request, [subject], claim, {})
-    family = _family(profile, subject, raw, object_receipt)
+    family = _family(profile, subject, raw, object_record)
     origin = "rank-one-hexagon-solver/" if braided else "rank-one-solver/"
     def inputs_for(value):
         return _inputs(request, coverage, value, [subject],
-            {subject["artifact_id"]: object_receipt}, {subject["artifact_id"]: raw}, domain_bytes, origin)
+            {subject["artifact_id"]: object_record}, {subject["artifact_id"]: raw}, domain_bytes, origin)
     inputs = inputs_for(candidate)
     _premise_controls(coverage, inputs)
     with patch.object(COVERAGE.RUNTIME, "observe", wraps=COVERAGE.RUNTIME.observe) as observed:
@@ -357,8 +360,7 @@ def check(kind):
     body = execution.receipt["body"]
     RECEIPT.validate_scoped(execution.receipt)
     assert body["outcome"] == "PROVED" and body["verification_scope"] == "declared_solution_family"
-    expected_parents = {object_receipt["receipt_id"], parent_receipt["receipt_id"]}
-    assert body["parent_receipt_ids"] == sorted(expected_parents)
+    assert body["parent_receipt_ids"] == []
     assert [row["cost_class"] for row in body["predicate_plan"]] == ["C0_contract_bytes", "C8_set_claims"]
     if not braided:
         assert body["verifier_role"] == "set_certificate_exact_replay" and body["fresh_process"] is True
@@ -380,12 +382,11 @@ def check(kind):
             "a reminted positive R-family receipt with a contradictory kernel" if braided else
             "hash-consistent coverage evidence contradicting its kernel")
     if not braided:
-        primary = RECEIPT.ReceiptEvidence(object_receipt,
-            ((key, object_execution.artifact_bytes(key)) for key in object_execution.artifact_ids))
+        primary = object_record
         rejects(lambda: coverage.read_covered_family(primary),
                 "primary object evidence substituted for family coverage")
     with patch.object(QUOTIENT.RUNTIME, "observe", wraps=QUOTIENT.RUNTIME.observe) as observed:
-        proof = (QUOTIENT.execute_scalar_braiding_global_quotient(family, groups) if braided else
+        proof = (QUOTIENT.execute_scalar_braiding_global_quotient(groups) if braided else
                  QUOTIENT.execute_scalar_fusion_global_quotient(execution))
     assert observed.call_count == 1 and "native_observation" in observed.call_args.kwargs
     candidate_id, = [key for key in proof.artifact_ids
@@ -408,7 +409,7 @@ def check(kind):
                 patch("subprocess.Popen", side_effect=AssertionError("failure control launched algebra")):
             try:
                 if braided:
-                    QUOTIENT.execute_scalar_braiding_global_quotient(family, groups)
+                    QUOTIENT.execute_scalar_braiding_global_quotient(groups)
                 else:
                     QUOTIENT.execute_scalar_fusion_global_quotient(execution)
             except QUOTIENT.ScalarQuotientUnavailable as exc:
@@ -446,7 +447,7 @@ def check(kind):
         assert all(kernel[key] is False for key in (
             "fusion_validity_recomputed", "braided_child_validity_recomputed",
             "per_parent_coverage_recomputed", "pairwise_object_verification_invoked"))
-        parent_family = _family("fusion-category-validity@v1", parent_ref, parent_raw, parent_receipt)
+        parent_family = _family("fusion-category-validity@v1", parent_ref, parent_raw, parent_record)
         _terminal_r_domains(parent_family, family, groups, execution, proof)
         rejects(lambda: pickle.dumps(proof), "a serializable quotient execution")
     else:
@@ -455,7 +456,7 @@ def check(kind):
         rejects(lambda: copy.copy(execution), "a copyable execution")
         rejects(lambda: coverage.validate_candidate(_remint(
             coverage, candidate, coverage_route="full_ideal_child_chart_atlas")), "a route/certificate mismatch")
-        _negative_f_member(request, coverage, claim, subject, raw, object_receipt)
+        _negative_f_member(request, coverage, claim, subject, raw, object_record)
     rejects(lambda: pickle.dumps(execution), "a serializable execution")
     rejects(lambda: coverage.loads_candidate(CI.canonical_bytes(candidate) + b"\n"), "noncanonical candidate bytes")
     rejects(lambda: coverage.execute_family_coverage(**inputs, witness_bytes_by_logical_name={"ambient.json": b"ambient"}),
@@ -481,7 +482,7 @@ def main():
                               os.fspath(driver), "joint", *["unused"] * 6], capture_output=True, check=False)
     assert invalid.returncode != 0 and b"usage: scientific_scalar_coverage_driver.jl" in invalid.stderr
     for kind in ("fusion", "braiding"):
-        check(kind)
+        check(kind, source_json=kind == "braiding")
     print("scalar_coverage_test: PASS complete F/R coverage, separate quotient and all refusal obligations")
 
 

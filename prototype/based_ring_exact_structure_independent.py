@@ -6,7 +6,6 @@ axiom, enumerates every candidate basis subset, and reconstructs the adjoint
 series and universal grading by a different component relation.
 """
 from itertools import combinations, product
-import unicodedata
 
 
 PROFILE = "exact-based-ring-structure@candidate-v1"
@@ -365,7 +364,6 @@ def _independent_source_upper(transitions, tokens, rank):
     for token in tokens:
         if (
                 not isinstance(token, str) or not token or
-                unicodedata.normalize("NFC", token) != token or
                 any(ord(character) < 32 for character in token)):
             raise BasedRingExactStructureIndependentRejected(
                 "independent source ring token is invalid")

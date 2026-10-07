@@ -10,11 +10,11 @@ import hashlib
 import os
 from pathlib import Path
 import tempfile
+import jsonschema
 
 from autotqft.completion import contract as COMPLETION, scalar as SCALAR
 from autotqft.evidence import exact_json as CI, files as FILES, reference as REFERENCE
-from autotqft.verification import receipt as RECEIPT
-from autotqft.verification.scalar_coverage import FUSION
+from autotqft.evidence import category_contract as CATEGORY
 
 
 class ScalarBatchRejected(ValueError):
@@ -77,16 +77,8 @@ def reconstruct(assignments):
                 (mode != "braiding" and parent["F"])):
             raise ScalarBatchRejected("scalar return changed its N-only or N/F parent")
         if mode == "braiding":
-            receipt = CI.loads_canonical_document(inputs[1][1], "retained F receipt")
-            RECEIPT.validate_scoped(receipt)
-            proof = receipt["body"]
-            if (receipt["receipt_id"] != inputs[1][0]["artifact_id"] or
-                    inputs[1][0]["artifact_schema"] != RECEIPT.SCHEMA or
-                    proof["subject"] != inputs[0][0] or proof["outcome"] != "PROVED" or
-                    proof["verifier_role"] != "primary_exact" or
-                    proof["verification_scope"] != "one_closed_presentation" or
-                    proof["proposition_profile"] != "fusion-category-validity@v1"):
-                raise ScalarBatchRejected("R return changed its positive exact F receipt")
+            CATEGORY.validate_complete_spec_v3(parent, braided=False)
+            CATEGORY.symbol_coordinates(parent, "F")
         expected = [request_reference, bundle_reference, *body["input_artifacts"],
                     *(row["proposal_artifact"] for row in returned["proposals"]),
                     *(row["artifact"] for row in returned["certificate_candidates"]),
@@ -111,6 +103,7 @@ def reconstruct(assignments):
         certificates = returned["certificate_candidates"]
         auxiliary = returned["auxiliary_artifacts"]
         if mode in SCALAR.COVERAGE_MODES:
+            from autotqft.verification.scalar_coverage import FUSION
             coverage = returned["coverage"]
             witness_rows = [] if coverage is None else FUSION.witness_reference_rows(coverage)
             witnesses = {
@@ -149,7 +142,7 @@ def reconstruct(assignments):
             raw_by_id[bundle_reference["artifact_id"]], raw_by_id, references)
     except ScalarBatchRejected:
         raise
-    except (KeyError, IndexError, TypeError, ValueError) as exc:
+    except (KeyError, IndexError, TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise ScalarBatchRejected("invalid complete scalar return") from exc
 
 

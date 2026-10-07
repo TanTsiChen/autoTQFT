@@ -11,15 +11,12 @@ from collections import Counter
 from unittest.mock import Mock, patch
 
 from autotqft.search import execution as EXECUTION
-from autotqft.evidence import finite_symmetry_test as ARCHIVE
 from autotqft.evidence import exact_json as CI
-from autotqft.evidence import reference as REFERENCE
-from autotqft.evidence import finite_symmetry as EVIDENCE
-from autotqft.search import candidate as CANDIDATE
+from autotqft.evidence import category as EVIDENCE, category_record as RECORD
 from autotqft.completion import quantum_group as MATERIALIZER
 from autotqft.backends import julia_process as JULIA
 from autotqft.identity import complete_scalar as IDENTITY
-from autotqft.verification import closed_object as CLOSED, environment as ENV
+from autotqft.verification import category as VERIFY, environment as ENV
 from autotqft.verification import scalar_spec as SPEC
 from . import quantum_group as QUANTUM_GROUP
 
@@ -58,7 +55,6 @@ def _racah_index_controls():
           (coordinates, len(keys)), flush=True)
 
 
-
 def _rejects(action, label):
     try:
         action()
@@ -73,18 +69,6 @@ def _construct_output(constructor, parameter, spec):
     process.communicate.return_value = CI.canonical_bytes(spec), b""
     with patch.object(MATERIALIZER.subprocess, "Popen", return_value=process):
         return constructor.construct(parameter)
-
-
-def _write_source(root, parameter):
-    parameter_file = "metaplectic-parameter.json"
-    candidate_file = "metaplectic-candidate.json"
-    (root / parameter_file).write_bytes(CI.canonical_bytes(parameter))
-    candidate = CANDIDATE.build_parameter_candidate(
-        root, parameter_file, METAPLECTIC.PARAMETER_SCHEMA,
-        "symmetry_coordinate", "deterministic_constructor",
-        "fixed-odd-metaplectic-formula-feasibility@v1")
-    (root / candidate_file).write_bytes(CI.canonical_bytes(candidate))
-    return candidate_file
 
 
 def _a1_controls():
@@ -195,10 +179,7 @@ def _a1_controls():
             raw = originals[cross_root / row["spec"]]
             assert row["pair_ordinal"] == ordinal
             assert hashlib.sha256(raw).hexdigest() == row["spec_sha256"]
-            execution = CLOSED.execute_closed_presentation(
-                REFERENCE.build("a1-crosspath-%d" % ordinal, "spec@v3", raw), raw,
-                "braided_fusion_category", scalar_only=True)
-            assert execution.receipt["body"]["outcome"] == "PROVED"
+            assert VERIFY.verify(raw, braided=True).outcome == "PROVED"
             actual = identity(CI.loads_exact_json(raw.decode()), row["ordinary_spine_integration"])
             cross_ids.append(actual)
             assert actual["payload"]["based_ring_identity"] == identities[0]["payload"]["based_ring_identity"]
@@ -251,12 +232,8 @@ def main():
     # A constructor is not a verifier. The complete supplied proposal is
     # untrusted; the ordinary mathematical checker must catch this R defect.
     bad = _construct_output(METAPLECTIC, parameter, bad_spec)
-    from autotqft.verification import closed_object as CLOSED
     raw = CI.canonical_bytes(bad["body"]["spec"])
-    execution = CLOSED.execute_closed_presentation(
-        REFERENCE.build("quantum-group-bad-R", "spec@v3", raw), raw,
-        "braided_fusion_category", scalar_only=True)
-    assert execution.receipt["body"]["outcome"] == "DISPROVED"
+    assert VERIFY.verify(raw, braided=True).outcome == "DISPROVED"
     missing = copy.deepcopy(spec)
     missing["F"].pop(next(iter(missing["F"])))
     _rejects(lambda: _construct_output(METAPLECTIC, parameter, missing), "missing admissible F")
@@ -264,17 +241,22 @@ def main():
     with tempfile.TemporaryDirectory(
             prefix="autotqft-metaplectic-test-") as temporary:
         root = Path(temporary)
-        candidate_file = _write_source(root, parameter)
+        parameter_file = root / "parameter.json"
+        parameter_file.write_bytes(CI.canonical_bytes(parameter))
         output = root / "retained"
-        result = ARCHIVE.write_archive(
-            candidate_file, source_root=root, output_directory=output,
-            environment=os.environ.copy())
-        assert EVIDENCE.reopen(output) == result
-        retained = EVIDENCE.inspect_retained_result(output, result)
-        assert retained["complete_spec_raw"] == CI.canonical_bytes(spec)
-        assert result["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
-        assert result["complete_exact_nfr_materialized"] is True
-        assert result["public_durable_reopen_passed"] is True
+        assert EXECUTION.main([str(parameter_file), str(output)]) == 0
+        proof = RECORD.reopen(output / RECORD.FILE)
+        assert proof.outcome == "PROVED" and proof.scope == "NFR"
+        assert CI.loads_source_json(proof.input_bytes) == spec
+        kernel = IDENTITY.compute_complete_scalar_braided_identity_kernel(proof.input_bytes)
+        IDENTITY.validate_complete_scalar_braided_identity_kernel(proof.input_bytes, kernel)
+        original = {path: path.read_bytes() for path in output.iterdir()}
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("read reran math")):
+            retained = EVIDENCE.read(output)
+            assert retained["complete_spec_raw"] == proof.input_bytes
+            assert retained["record"].raw == proof.raw
+        assert all(path.read_bytes() == raw for path, raw in original.items())
+
 
     print(
         "autotqft.search.quantum_group_test: PASS fixed=(2,1,1,1) "

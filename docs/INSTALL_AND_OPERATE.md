@@ -28,6 +28,116 @@ parent/
 checkout. Heavy computations use additional frozen safe copies and fresh
 external output roots; they never write run artifacts into the repository.
 
+## Independent ED operations
+
+The [independent ED package](../prototype/autotqft/numerical/README.md) consumes
+the public physical lattice definition and ordinary arrays. It does not require
+a numerical-study task, Worker, old C connection or TeNPy. This is the ED
+delivery entry; the retained hosted commands later in this guide have not yet
+switched to it. The caller supplies the physical question and permitted methods
+in the research instruction, not a mode field to numerical functions.
+
+Use the exact base packages in `requirements.txt` and the bindings in
+`requirements-numerical.txt`, with real-double and complex-double PETSc/SLEPc
+builds as described in the standard-runtime instructions below. Set
+`AUTOTQFT_PYTHON` to that environment's interpreter. The host selects its
+authorized per-command thread count in `AUTOTQFT_JOB_THREADS`; this is an
+operator setting, not a fixed repository machine profile:
+
+```sh
+export PYTHONPATH="$PWD/prototype"
+export PYTHONDONTWRITEBYTECODE=1
+export OMP_NUM_THREADS="${AUTOTQFT_JOB_THREADS:?set the allocated thread count}"
+export OPENBLAS_NUM_THREADS="$OMP_NUM_THREADS" MKL_NUM_THREADS="$OMP_NUM_THREADS"
+export VECLIB_MAXIMUM_THREADS="$OMP_NUM_THREADS" NUMEXPR_NUM_THREADS="$OMP_NUM_THREADS"
+export BLIS_NUM_THREADS="$OMP_NUM_THREADS"
+```
+
+Run the ED/control qualification in two ordinary processes. The first also
+tests the command runner using disposable jobs; no model inference or large
+research campaign is started. All controls below run without TeNPy/QuSpin.
+
+```sh
+"$AUTOTQFT_PYTHON" -B - <<'PY'
+import numpy as np
+import unittest
+from autotqft.numerical import slepc_solver
+slepc_solver.runtime(np.dtype('float64'))
+unittest.main(module=None, argv=['ed-real', '-v',
+    'autotqft.numerical.solving_test',
+    'autotqft.numerical.hamiltonian_test',
+    'autotqft.numerical.states_test',
+    'autotqft.numerical.composition_test',
+    'autotqft.numerical.entanglement_test',
+    'autotqft.numerical.low_energy_test',
+    'autotqft.numerical.mes_test',
+    'autotqft.numerical.modular_test',
+    'autotqft.execution.local_test',
+    'autotqft.lattice.interpretation_test.GeometryDefinitions'])
+PY
+
+"$AUTOTQFT_PYTHON" -B - <<'PY'
+import numpy as np
+import unittest
+from autotqft.numerical import slepc_solver
+slepc_solver.runtime(np.dtype('complex128'))
+unittest.main(module=None, argv=['ed-complex', '-v',
+    'autotqft.numerical.solving_test',
+    'autotqft.numerical.hamiltonian_test.SolveComposition',
+    'autotqft.numerical.translations_test'])
+PY
+```
+
+PETSc has one scalar type per process. Real and complex Hamiltonian requests
+use separate processes; saved physical arrays can then be combined directly.
+The ordinary repository gate remains `./scripts/prepush_suites.sh` in its
+qualified base environment, separately from these affected ED tests.
+
+For one small developer reproduction, set `AUTOTQFT_MODEL` to
+`harness/contracts/examples/lattice-v2/edge-qubits.json` and
+`AUTOTQFT_ED_OUTPUT` to a fresh external directory. This named fixture and the
+explicit five-state request are a developer control, not a blind agent prompt.
+The same operations accept other physical inputs with caller-selected requests.
+
+```sh
+"$AUTOTQFT_PYTHON" -B - <<'PY'
+import json
+import os
+from pathlib import Path
+from autotqft.lattice import interpret, load
+from autotqft.numerical import ed, vectors
+from autotqft.numerical.hamiltonian import Hamiltonian
+
+model = load(os.environ['AUTOTQFT_MODEL'])
+h = Hamiltonian(interpret(model))
+output = Path(os.environ['AUTOTQFT_ED_OUTPUT'])
+output.mkdir(parents=True, exist_ok=False)
+energies, states, diagnostics = ed.solve(h.action(), 5, method='gd')
+vectors.save(output/'states.npz', states, h.basis)
+(output/'model.json').write_text(json.dumps(model, indent=2)+'\n')
+(output/'spectrum.json').write_text(json.dumps({
+    'energies': energies.tolist(), 'diagnostics': diagnostics}, indent=2)+'\n')
+saved, basis, indices = vectors.load(output/'states.npz')
+entropy = vectors.entropy(saved[:, :1], basis, indices=indices, region=[0, 1])
+(output/'entropy.json').write_text(json.dumps(entropy, indent=2)+'\n')
+print(energies.tolist())
+PY
+```
+
+This demonstrates solve/save/load/measurement, not a TEE or phase conclusion.
+Use explicit charge or momentum actions when scientifically appropriate; save
+expanded physical columns with their exact product indices. Subsequent MES,
+projection and modular operations use these same arrays and ordinary small
+records. Function help states each operation's conventions and diagnostics.
+
+Resource-requiring scripts can be submitted through
+[`execution.local`](../prototype/autotqft/execution/README.md). Estimate the
+actual command's peak resident data/workspace, using the selected block,
+dtype, solver and state count. A later expansion, recovery or measurement is
+a separate chosen command. Keep states outside the operational job directory.
+The caller decides dependencies, concurrency and review; C has no scientific
+mode, automatic solver switch or wall-time kill. Small analysis needs no job.
+
 ## Prerequisites
 
 The current checked environment expects:

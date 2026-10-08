@@ -1,0 +1,154 @@
+"""ED entropy-minimization candidates from explicit states and a physical cut.
+
+SciPy owns QR and constrained minimization. This module supplies the Renyi-2
+observable and its derivative. A stationary optimizer return is not evidence
+of an isolated minimum, a complete MES basis or topological order.
+"""
+
+import math
+
+import numpy as np
+from scipy import linalg, optimize
+
+from autotqft.numerical import vectors
+from autotqft.numerical.precision import double_array
+
+
+def _objective(blocks):
+    # Contract the smaller reduced density matrix. Prepare each coefficient
+    # layout once; no repeated coordinate enumeration or quartic purity cache.
+    blocks = [np.ascontiguousarray(b if b.shape[0] <= b.shape[1] else b.swapaxes(0, 1))
+              for b in blocks]
+    q = blocks[0].shape[2]
+    flat = [b.reshape(-1, q) for b in blocks]
+
+    def evaluate(x):
+        z = x[:q]+1j*x[q:]
+        norm = np.linalg.norm(z)
+        if not math.isfinite(norm) or norm == 0:
+            raise ValueError('Entropy requires a finite nonzero coefficient ray.')
+        c = z/norm
+        purity = 0.
+        u = np.zeros(q, np.complex128)
+        for b, a in zip(blocks, flat):
+            m = b @ c
+            rho = m @ m.conj().T
+            purity += float(np.vdot(rho, rho).real)
+            u += ((rho @ m).ravel().conj() @ a).conj()
+        gradient = -4*(u-purity*c)/(purity*norm)
+        return -math.log(purity), np.r_[gradient.real, gradient.imag]
+
+    return evaluate
+
+
+def minimize_entropy(states, basis, *, region, indices=None, starts=16, seed=0,
+                     initial=None, gradient_tolerance=1e-8, max_iterations=400,
+                     observer=None):
+    """Search complex rays in the supplied span for low Renyi-2 entropy.
+
+    ``initial``, if supplied, is a matrix of starting coefficients relative to
+    the original columns; it replaces random starts. Otherwise ``starts``
+    independent seeded complex rays are used. The columns must be numerically
+    independent, but need not be normalized or orthogonal. Native pivoted QR
+    chooses a stable orthonormal frame on the same physical basis/support.
+    Candidate rays are ``result['frame'] @ result['coordinates']``. Slice the
+    coordinates to select candidates; the original input columns are unchanged.
+    No inverse map back to an ill-conditioned input frame is performed.
+
+    Returns that ordinary frame array, candidate coordinates, every attempt, entropies and actual
+    ray overlaps. Native convergence/gradient diagnostics do not select a MES
+    basis, certify isolated minima or infer ground-space coverage. Compare
+    restarts, cuts and relevant state precision before physical interpretation.
+    Flat or incomplete searches remain inspectable. Fermionic cuts use the
+    same grading as vectors.entropy; physical entropy requires definite parity.
+
+    Defaults control numerical optimization, not physical acceptance. Optional
+    ``observer`` receives start, native-iteration and completion records without
+    extra observable evaluations. Its exceptions are counted separately in
+    ``observation_failures`` and do not discard candidates; numerical errors
+    still propagate. SciPy trust-constr enforces unit coefficient
+    norm; an unconstrained scale direction must not hide a nonstationary ray
+    behind a small coordinate gradient. No solve receipt or research session is used.
+    """
+    states = double_array(states, 'Selected ED columns')
+    if states.ndim != 2 or not 0 < states.shape[1] <= states.shape[0]:
+        raise ValueError('Supply a nonempty independent matrix of state columns.')
+    if not math.isfinite(gradient_tolerance) or gradient_tolerance <= 0:
+        raise ValueError('Use a positive finite optimizer gradient tolerance.')
+    if not isinstance(max_iterations, (int, np.integer)) or max_iterations < 1:
+        raise ValueError('Use a positive integer iteration count.')
+    region = list(region)
+    q = states.shape[1]
+    orthogonal, r, permutation = linalg.qr(states, mode='economic', pivoting=True)
+    resolution = np.finfo(np.float64).eps*max(states.shape)*abs(r[0, 0])
+    if np.any(abs(np.diag(r)) <= resolution):
+        raise ValueError('Selected columns are numerically dependent; select an independent span.')
+    blocks = vectors.schmidt_blocks(orthogonal, basis, region=region, indices=indices)
+    evaluate = _objective(blocks)
+    del blocks
+    if initial is None:
+        if not isinstance(starts, (int, np.integer)) or starts < 1:
+            raise ValueError('Use a positive integer number of random starts.')
+        rng = np.random.default_rng(seed)
+        seeds = rng.normal(size=(q, starts))+1j*rng.normal(size=(q, starts))
+    else:
+        initial = double_array(initial, 'Initial MES coefficients')
+        if (initial.ndim != 2 or initial.shape[0] != q or initial.shape[1] < 1
+                or not np.all(np.isfinite(initial))):
+            raise ValueError('Supply finite initial coefficients on the selected columns.')
+        seeds = r @ initial[permutation]
+    norms = np.linalg.norm(seeds, axis=0)
+    if np.any(norms == 0) or not np.all(np.isfinite(norms)):
+        raise ValueError('Initial coefficients must define finite nonzero rays.')
+    seeds /= norms
+    # There is only one physical ray in a one-dimensional span.
+    if q == 1:
+        seeds = seeds[:, :1]
+    unit_norm = optimize.NonlinearConstraint(
+        lambda x: np.dot(x, x), 1., 1., jac=lambda x: 2*x[None, :],
+        hess=lambda x, multipliers: 2*multipliers[0]*np.eye(2*q))
+    observation_failures = 0
+
+    def observe(**event):
+        nonlocal observation_failures
+        if observer is not None:
+            try:
+                observer(event)
+            except Exception:
+                observation_failures += 1
+
+    coordinates, attempts = [], []
+    for number, c in enumerate(seeds.T):
+        observe(event='start', attempt=number)
+
+        def callback(intermediate_result):
+            observe(event='iteration', attempt=number,
+                    renyi2_nats=float(intermediate_result.fun))
+
+        x0 = np.r_[c.real, c.imag]
+        if q == 1:
+            value, gradient = evaluate(x0)
+            result = optimize.OptimizeResult(x=x0, fun=value, grad=gradient, success=True,
+                                             status=0, message='One-dimensional span; no optimization.',
+                                             nit=0, nfev=1)
+        else:
+            result = optimize.minimize(evaluate, x0, method='trust-constr', jac=True,
+                                       constraints=unit_norm,
+                                       callback=callback if observer is not None else None,
+                                       options={'gtol': gradient_tolerance, 'maxiter': max_iterations})
+        c = result.x[:q]+1j*result.x[q:]
+        coordinates.append(c/np.linalg.norm(c))
+        attempt = {'renyi2_nats': float(result.fun), 'optimizer_success': bool(result.success),
+                   'status': int(result.status), 'message': str(result.message),
+                   'iterations': int(result.nit), 'evaluations': int(result.nfev),
+                   'gradient_norm': float(np.linalg.norm(result.grad)),
+                   'ray_gradient_norm': float(np.linalg.norm(result.grad)*np.linalg.norm(result.x)),
+                   'normalization_constraint_error': float(np.dot(result.x, result.x)-1)}
+        attempts.append(attempt)
+        observe(event='completed', attempt=number, **attempt)
+    coordinates = np.column_stack(coordinates)
+    return {'region': sorted(region), 'frame': orthogonal, 'coordinates': coordinates,
+            'overlap': coordinates.conj().T @ coordinates,
+            'input_frame_condition_number': float(np.linalg.cond(r)),
+            'attempts': attempts, 'observation_failures': observation_failures,
+            'scope': 'Renyi-2 optimization candidates in the supplied span and graded cut; no isolation, MES-basis completeness or physical-phase assertion.'}

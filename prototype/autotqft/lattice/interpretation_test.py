@@ -208,6 +208,52 @@ class SourceActions(unittest.TestCase):
 
 
 class GeometryDefinitions(unittest.TestCase):
+    def test_torus_band_uses_positions_and_survives_affine_and_chain_changes(self):
+        from fractions import Fraction
+        lattice = {'vectors': [[1, 0], [0, 1]], 'origin': [7, -3], 'basis': [
+            {'id': 'a', 'position': [0, 0]},
+            {'id': 'b', 'position': [{'rational': [1, 3]}, {'rational': [1, 3]}]}]}
+        instance = {'shape': [4, 3], 'periodic': [True, True]}
+        # Independent rational coordinate oracle includes the intra-cell site.
+        expected = {(tuple([x, y]), basis) for x in range(4) for y in range(3)
+                    for basis, s in [('a', 0), ('b', 1)]
+                    if ((Fraction(x, 4)+Fraction(s, 12)+Fraction(y, 3)+Fraction(s, 9)) % 1) < Fraction(1, 2)}
+        naive = {((x, y), basis) for x in range(4) for y in range(3) for basis in ('a', 'b')
+                 if (Fraction(x, 4)+Fraction(y, 3)) % 1 < Fraction(1, 2)}
+        self.assertNotEqual(expected, naive)
+        skew = deepcopy(lattice)
+        skew['vectors'] = [[2, 1], [0, 3]]
+        skew['basis'][1]['position'] = [{'rational': [2, 3]}, {'rational': [4, 3]}]
+        for definition in (lattice, skew):
+            for order in (None, {'axes': [0, 1], 'basis': ['b', 'a']}):
+                geometry = Geometry(definition, instance, order)
+                result = geometry.torus_band([1, 1])
+                self.assertEqual({geometry.factors[i] for i in result['factor_indices']}, expected)
+                self.assertEqual(result['boundary_cycle'], [-1, 1])
+                other = geometry.torus_band([1, 1], offset=0.5)
+                self.assertEqual(result['complement_factor_indices'], other['factor_indices'])
+                self.assertEqual(result, geometry.torus_band([1, 1], offset=-2))
+
+    def test_torus_band_seams_orientation_and_invalid_continuum_choices(self):
+        lattice = {'vectors': [[1, 0], [0, 1]], 'basis': [{'id': 'a', 'position': [0, 0]}]}
+        instance = {'shape': [4, 4], 'periodic': [True, True]}
+        geometry = Geometry(lattice, instance)
+        band = geometry.torus_band([1, 0], offset=0.75, width=0.5)
+        self.assertEqual({geometry.factors[i][0][0] for i in band['factor_indices']}, {3, 0})
+        self.assertEqual(band['boundary_cycle'], [0, 1])
+        reverse = geometry.torus_band([-1, 0], offset=0.25)
+        self.assertEqual(reverse['boundary_cycle'], [0, -1])
+        self.assertEqual({geometry.factors[i][0][0] for i in reverse['factor_indices']}, {2, 3})
+        for normal, options in [([0, 0], {}), ([2, 2], {}), ([True, 1], {}),
+                ([1], {}), ([1, 0], {'width': 1}), ([1, 0], {'width': 0}),
+                ([1, 0], {'offset': float('nan')}),
+                ([1, 0], {'offset': 0.01, 'width': 0.01})]:
+            with self.assertRaises(DefinitionError):
+                geometry.torus_band(normal, **options)
+        instance['periodic'] = [True, False]
+        with self.assertRaises(DefinitionError):
+            Geometry(lattice, instance).torus_band([1, 0])
+
     def test_six_existing_geometries_and_all_selected_patterns(self):
         data = load(EXAMPLES/"reference-cell-supports.json")
 

@@ -1,0 +1,121 @@
+# Physical ED operations
+
+These Python operations consume finite physical definitions and arrays.
+Use ordinary scripts and scientific files; no study registry or
+producer session is needed. Function help owns argument conventions and
+numerical defaults.
+
+This delivery qualifies independent ED. The calling research task determines
+the permitted methods; there is no research-mode parameter in these operations
+or in C. Finite DMRG reconstruction and host/comparison/feedback cutover are
+separate work. See the [reproduction commands](../../../docs/INSTALL_AND_OPERATE.md#independent-ed-operations).
+
+## Research role
+
+Answer the supplied physical question with actual double-precision calculations.
+Use an available qualified operation when it fits; develop isolated scientific
+code when a concrete missing capability or measured cost justifies it, and check
+that code against suitable references. Inherit the job's numerical thread
+settings; change them only for an explicit allocation or measured reason.
+Begin with practical small ED, or reuse qualified data that already supplies
+that baseline. Choose the next geometry, size, state count or permitted method
+from what it can resolve. Keep useful states for subsequent operations. Consult
+the [ED research notes](ed-research.md) when planning spectra, geometry comparisons
+or topological interpretation; operation help owns computational defaults.
+Inspect initialization and revisit numerical output, including quiet or waiting
+work. Elapsed time prompts review, not an automatic scientific rejection or stop.
+
+Keep returned-pair accuracy, lowest-state coverage, a candidate low-energy
+manifold and a physical gap distinct. First investigate low-energy structure
+and its physical explanation across informative sizes, topologies and boundaries.
+Use relevant local evidence and competing explanations. Pursue applicable TEE,
+MES and modular measurements when they can resolve that question or characterize
+a supported candidate. These are research priorities, not mandatory gates.
+Ordinary entropy is a useful primitive, not a required research stage.
+The default intrinsic-order study covers these quantities; Berry/Chern response
+and transport require an explicitly broader question.
+
+Reliable numerical defaults normally suffice. Change a setting for an observed
+reason, explaining what uncertainty the next calculation can resolve. A request
+flag is not a physical verdict. Judge whether uncertainty matters to the stated
+question before pursuing more precision, states or size. Preserve raw measured
+values and conventions; do not repair them into an expected theoretical answer.
+Make a useful finite physical assessment when the evidence warrants it;
+thermodynamic proof and complete TQFT identification are separate claims.
+Missing measurements are not negative evidence, and uncertain classification
+does not erase supported intrinsic order. A conventional-phase conclusion needs
+positive evidence for that explanation. If characterization is requested,
+account for applicable TEE, MES, S and T rather than stopping at an existence
+label. State unresolved observations and why the next calculation is useful or
+why to stop; do not repeat work just to complete an irrelevant requested window.
+
+## Operations
+
+| Input or operation | Python entry |
+| --- | --- |
+| Interpret the physical lattice contract | `autotqft.lattice.interpret` |
+| Matrix-free full/charge-sector action | `hamiltonian.Hamiltonian` |
+| Shared ordinary-translation orbits, explicit momentum blocks and physical expansion/compression | `Hamiltonian.translations(...).sector(momenta)` |
+| One explicit standard Hermitian solve, with optional retained initial columns | `ed.solve` |
+| Selected-method ED workspace, without constructing H or loading the native solver | `ed.solver_workspace_bytes` |
+| Physical chain coordinates and fermionic reordering | `basis.ProductBasis`, `basis.reorder_factors` |
+| Save/load physical vectors, select/concatenate support, contract overlaps, regional entropy | `vectors` |
+| Total-parity weights when needed, independently of regional entropy | `vectors.parity` |
+| Finite KP/LW entropy subtraction on explicitly selected regions and states | `entanglement.entropy_subtraction` |
+| ED Renyi-2 minimization in an explicit span and cut, with raw candidate overlaps and native convergence diagnostics | `mes.minimize_entropy` |
+| Explicit graded factor action and raw ED projection with direct subspace leakage | `vectors.permute`, `vectors.project` |
+| Phase-fixed two-cut representative, three-cut S and generators from an explicitly justified physical action | `modular.phase_fixed_overlap`, `modular.s_from_three_cuts`, `modular.from_action` |
+
+The short module names above are under `autotqft.numerical`. Inspect `help` on
+the operation you need. Select columns with ordinary slicing and form explicit
+coherent combinations with ordinary coefficients. Energy differences, plots,
+fits and further analyses can be ordinary numerical scripts over saved results;
+their assumptions and uncertainty remain part of the analysis.
+
+ED Schmidt entropy uses SciPy's native LAPACK `gesdd`, retrying `gesvd` only on
+nonconvergence. Both failures remain an error; neither path changes the input
+state, double precision or normalization criterion. This is a numerical default,
+not another research setting.
+
+An ED MES result retains an ordinary orthonormal `frame` array on the supplied
+physical basis/support and complex candidate `coordinates`. Form selected rays
+as `result['frame'] @ result['coordinates'][:, selected]`. The frame changes
+coordinates within the supplied span; it does not orthogonalize the MES rays.
+Their finite mutual overlaps remain measured observations. Save the frame with
+`vectors.save` and the small coordinate array with NumPy when needed. No producer
+or special MES archive is required. This avoids unstable inverse coefficients
+on nearly dependent input columns; `input_frame_condition_number` reports that
+input conditioning separately. Include the returned frame in retained memory.
+For another optimization using these coordinates as starts, supply this returned
+frame as the input columns. Two independently prepared frames need their actual
+cross overlap: compute overlaps of the physical rays, or use
+`C_left.conj().T @ (Q_left.conj().T @ Q_right) @ C_right` when both frames have
+the same physical support. Equal dimensions or self-Gram matrices do not make
+the middle factor the identity; `vectors.overlap` also handles distinct supports.
+
+An ED workspace estimate uses the actual selected sector dimension, arithmetic,
+method and requested count. It excludes the command's resident inputs, operator
+and preconditioner callbacks, and runtime; include these when estimating the
+whole command. It neither widens the window nor reserves another method.
+Measurements estimate their own retained data and workspace, not a completed
+solver. The experimental [ordinary-command runner](../execution/README.md)
+consumes resource requirements without interpreting these calculations.
+
+For a complete command, use the maximum simultaneously resident arrays and
+workspace of its selected operations, plus a runtime/allocator allowance.
+Charge and momentum solves use their actual block dimension; also account for
+physical support/orbit coordinates and their construction temporaries. Full
+product action can temporarily contract several columns together, and compact
+complex local factors can need complex work even for a real final operator.
+Coordinate expansion for saving or measurement is a separate phase from native
+iteration. Do not add another solver merely because a later recovery or window
+expansion is possible.
+
+For measurements, count the selected retained columns and the actual Schmidt
+coefficient blocks or projection buffers. Charge-supported columns do not
+require an ambient product-space ket. Sequential regions reuse workspace; their
+peaks are not added as if all were live together. Large outputs still occupy
+memory. Estimate from dimensions and representation, without running the solve
+or enumerating its support solely to obtain a cost forecast. Comparable measured
+costs help choose reasonable spare capacity; they do not replace accounting for
+a changed dimension, method, representation or requested count.

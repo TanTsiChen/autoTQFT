@@ -111,7 +111,12 @@ the original proof without construction or reverification. Mathematical tools
 take their data and necessary witnesses, not a downstream task/view envelope.
 
 Research tools may be selected, combined, revised or bypassed; this diagram
-does not prescribe a research algorithm. Complete supplied data require
+does not prescribe a research algorithm. Historical methods and records are
+resources to inspect, challenge or extend, not a route whitelist. Keep tools
+composable through their necessary mathematical inputs; a host should expose
+task-relevant operations and actionable diagnostics, with other capabilities
+discoverable on demand, not dump every internal interface into agent context.
+Complete supplied data require
 verification, not a missing-data solve. A
 complete positive proof can be retained with identity explicitly unresolved;
 it does not count as a proved distinct category or novelty.
@@ -120,7 +125,10 @@ This acceptance path is not the whole research loop. The
 [theory package boundary](docs/ARCHITECTURE.md#theory-package-boundary) preserves
 direct mathematical calls, open experimental methods and distinct category,
 research-finding and method products. A partial investigation need not manufacture
-a complete category. The [product boundary](docs/ARCHITECTURE.md#research-products-and-maintained-tools)
+a complete category. Conjectures, structures and theorems are legitimate outputs
+with their own premises and proof status; the category verifier is mandatory
+for complete-category claims, not a gate on all research products. The
+[product boundary](docs/ARCHITECTURE.md#research-products-and-maintained-tools)
 separates preservation, experimental reuse and trusted-tool adoption; none
 requires inheriting the original campaign's interfaces.
 

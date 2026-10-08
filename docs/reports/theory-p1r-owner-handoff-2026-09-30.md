@@ -5199,16 +5199,17 @@ into the new development baseline. The source is recoverable without another
 expanded checkout or category DB copy. Other owners' working trees, original
 proofs, shared environments and frozen running sources are untouched.
 
-A remaining **pre-existing consumer error** is explicit, not hidden by the
-passing extension tests. The [independent #158 review](https://github.com/TanTsiChen/autoTQFT/pull/158#issuecomment-6063049617)
-reproduces it on both `21538dcdc` and the extension head; a post-merge focused
-rerun also fails in 0.125 s:
+The [independent #158 review](https://github.com/TanTsiChen/autoTQFT/pull/158#issuecomment-6063049617)
+reproduces a test failure on both `21538dcdc` and the extension head; a post-merge
+focused rerun also fails in 0.125 s:
 `study_handoff_test.EpisodeHandoffTest.test_episode_rejects_omitted_checks_altered_response_and_wrong_category`.
-Selecting validation 2 from a one-entry list raises `IndexError` in
-`realization.category_handoff.select_category` instead of the intended
-`ValueError`. This is not an introduced #158 defect or an invalid category
-accepted as valid. It remains a bounded shared-consumer correction with explicit
-invalid-index and selected-only original-read controls. The full-chain owner's
+The initial diagnosis as a production selection defect was incorrect. The test
+replaces `inspect_category_run` with a fixed one-row view and thereby bypasses
+the real ordinal check. Actual invalid selection returns `ValueError` before
+indexing. The [post-merge boundary followup](theory-pr157-chain-audit-2026-10-08.md#post-merge-research-boundary-followup)
+corrects the transport-only test double and adds real Worker/product selection
+controls; it does not add a second production check. This is not an introduced
+#158 defect or an invalid category accepted as valid. The full-chain owner's
 separately repaired host startup-retry defect remains in its own delivery.
 
 Current guidance and the task record now end the theory reconstruction unit.

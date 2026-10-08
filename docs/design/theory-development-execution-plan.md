@@ -519,6 +519,18 @@ operational failures, revise it, and submit complete output for independent
 verification. Partial findings and reusable method source remain distinct
 products with their actual premises and evidence; they need no carrier category.
 
+The catalogue is not a research whitelist. Keep reusable tools independent of
+route selection and expose task-relevant operations with further capabilities
+discoverable on demand. Complete positive NFR supports an explicitly requested
+NF claim, never the converse; optional construction context and an unrelated
+damaged method index must not prevent access to independent checked mathematics.
+Safe, actionable boundary diagnostics are part of research usability, not
+permission to expose host paths or a requirement for another exception framework.
+Caller-selected computation budgets and host request waiting limits have
+different meanings. Do not silently impose a fixed research timeout or describe
+stopping an RPC wait as stopping the calculation. Shared lifetime changes need
+their own coordinated consumer qualification.
+
 The TypeScript bridge owns process transport, request/reply correlation and
 host delivery. Its Python entry currently also dispatches programs and carries
 theory method records, grants and accounting. Review that latter coupling through

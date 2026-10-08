@@ -2034,6 +2034,61 @@ class DshWorkerTest(unittest.TestCase):
             error.receipt_outcome = "DISPROVED"
             self.assertEqual(VALIDATE.classify(error)[0], "unresolved")
 
+    def test_research_diagnostics_are_owned_not_selected_by_class_name(self):
+        from autotqft.search.programs import validate as VALIDATE
+        message = "selected proof has no complete NF premise"
+        outcome, reason = VALIDATE.classify(VALIDATE.ResearchInputError(message))
+        self.assertEqual(outcome, "unresolved")
+        self.assertIn(message, reason)
+        # Keep the constructor owner's diagnosis, not its foreign cause's text.
+        unavailable = VALIDATE.EXECUTION.FiniteSymmetryCompletionUnavailable("constructor did not finish")
+        unavailable.__cause__ = OSError("private command detail")
+        self.assertEqual(VALIDATE.classify(unavailable), (
+            "unresolved", "FiniteSymmetryCompletionUnavailable: constructor did not finish (OSError)"))
+        # A foreign exception with a familiar name does not expose its message.
+        foreign = type("MatrixPairEquivalenceRejected", (ValueError,), {})("private command detail")
+        self.assertEqual(VALIDATE.classify(foreign), ("unresolved", "MatrixPairEquivalenceRejected"))
+        with tempfile.TemporaryDirectory() as temporary:
+            worker = WORKER.Worker(Path(temporary), "method-development")
+            self.addCleanup(worker.close)
+            reply = worker.dispatch("method-development.compare_matrix", {
+                "presentation_ids": ["missing-first", "missing-second"],
+                "categorical_profile": "fusion_category", "seconds": 1})
+            self.assertEqual((reply["outcome"], reply["stage"]), ("unresolved", "parents"))
+            self.assertIn("selected original complete proof", reply["reason"])
+
+    def test_optional_construction_damage_preserves_structured_research_input(self):
+        from autotqft.evidence import construction as CONSTRUCTION, exact_json as JSON
+        from autotqft.search.programs import validate as VALIDATE
+        from autotqft.realization import category_handoff
+        with tempfile.TemporaryDirectory() as temporary:
+            worker = WORKER.Worker(Path(temporary), "finite-symmetry")
+            self.addCleanup(worker.close)
+            proposed, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
+            checked = worker.dispatch("finite-symmetry.validate", {
+                "candidate_record_id": proposed["candidate_record_id"]})
+            self.assertEqual(checked["verification_outcome"], "PROVED", checked)
+            worker.checkpoint()
+            candidate, = worker.ledger["candidates"]
+            validation, = worker.ledger["validations"]
+            root = worker.run_root / checked["complete_verification_root"]
+            original = (root / RECORD.FILE).read_bytes()
+            path = root / CONSTRUCTION.FILE
+            damaged = json.loads(path.read_bytes())
+            damaged["subject"]["sha256"] = "0" * 64
+            path.write_bytes(JSON.source_bytes(damaged))
+            with patch.object(VERIFICATION, "verify_record", side_effect=AssertionError("input read reran proof")):
+                proof = VALIDATE.read_validation_proof(worker.run_root, validation)
+                inputs = VALIDATE.read_validation_input(candidate, validation, worker.run_root, proof)
+                self.assertEqual(inputs["spec"], json.loads(proof["complete_spec_raw"]))
+                selected = category_handoff.select_category(category_run=temporary, validation=1)
+                self.assertIsNotNone(selected)
+                # The occurrence must still bind its actual supplied source.
+                changed = dict(validation, parameter_reference={})
+                with self.assertRaisesRegex(ValueError, "recorded parameter source"):
+                    VALIDATE.read_validation_input(candidate, changed, worker.run_root, proof)
+            self.assertEqual((root / RECORD.FILE).read_bytes(), original)
+
     def test_validation_cause_depth_preserves_nonresults_and_stage(self):
         from autotqft.search.programs import validate as VALIDATE
         from autotqft.search.candidate import ParameterRejected

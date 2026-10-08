@@ -108,14 +108,18 @@ affected claim.
 
 Remaining work is separated by responsibility:
 
-1. **Concrete consumer correction.** The #158 independent review reproduced an
-   existing out-of-range category-selection `IndexError` on unmodified #157
-   main. Coordinate a bounded correction with the shared consumer owner:
-   invalid selections should give the documented typed refusal, while valid
-   selections still read only their original proof. It is not an extension
-   regression, a mathematical refutation or a reason to reopen reconstruction.
-   The receiver's separately repaired host startup-retry issue belongs to its
-   own publication, not another theory implementation.
+1. **Publish the qualified boundary correction at the next agreed checkpoint.**
+   The [local followup](reports/theory-pr157-chain-audit-2026-10-08.md#post-merge-research-boundary-followup)
+   completes explicit NF reuse of NFR proofs, comparison-scope binding,
+   independent optional context, isolated method discovery and safe diagnostics.
+   Direct/public/Worker and actual matrix research controls pass. The selection
+   `IndexError` was a test double bypassing the existing ordinal check; the
+   test and diagnosis are corrected without a duplicate production guard.
+   Preserve focused scope, ordinary publication qualification and independent
+   review; no new route or controller is needed. Separately coordinate host
+   timeout/cancellation versus computation lifetime, without mandatory research
+   bounds. Neither publication coordination nor a specialized tool's narrower
+   declared domain should turn this finished correction into another core reset.
 2. **User-selected scientific research.** Continue the Multiplicity Laws
    conjecture/proof and prior-art review, preserving the difference between
    kernel-checked conditional statements, the written categorical bridge,

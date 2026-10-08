@@ -58,6 +58,15 @@ baseline and the extension worktree now contain that same implementation.
 The [closeout record](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08)
 separates theory implementation/receiving/publication from joint P1-A/P1-R and
 M3 acceptance; the latter remain open.
+The separate local [research-boundary followup](docs/reports/theory-pr157-chain-audit-2026-10-08.md#post-merge-research-boundary-followup)
+now passes its affected qualification: explicit NF comparison reuses NFR proof
+without changing the comparison's scope, optional construction/index damage
+does not block independent inputs, and owned failures retain safe diagnostics.
+The complete category-input suite and actual matrix method/comparison/replay
+chain pass. These changes are not yet published or independently received;
+shared host cancellation/lifetime remains a separate coordination item, and
+specialized source-theorem tools retain their declared domains. This does not
+reopen the concluded core reconstruction or declare the project release ready.
 The [finite capability/consumer reconciliation](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#finite-release-capability-and-consumer-reconciliation--2026-10-06)
 maps the eight M3 duties and five P1-R conditions to actual owners and evidence.
 The [current combined-source gate](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#current-combined-source-gate--2026-10-06)

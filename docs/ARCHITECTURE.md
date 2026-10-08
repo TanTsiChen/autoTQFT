@@ -62,6 +62,18 @@ mandatory research sequence. A verifier improvement is possible after its
 affected predicates and premises are qualified; experimental self-checks do
 not install a new trusted proof route.
 
+Research freedom and interface restraint are complementary. Tools exchange the
+mathematical inputs needed for their operation, not a compulsory route, producer
+ledger or host session. Present task-relevant tools and sufficient failure
+diagnostics; make further capabilities discoverable/readable on demand rather
+than exposing every internal function or loading all history. Historical
+records can inform, contradict or inspire a new method without becoming an
+execution prerequisite. Complete-category publication requires qualified
+verification; a conjecture, mathematical structure, conditional theorem or
+experimental algorithm instead retains its own statement, premises and evidence.
+Neither independent research output nor improved model capability requires a
+new registered family, permanent module or research controller.
+
 This is a reusable domain package, not the owner of every calculation mentioning
 categories. Lattice construction and its analytical checking, target selection,
 observation comparison and feedback remain full-chain research/consumer work;
@@ -206,17 +218,20 @@ the selected theorem derives positive dimension and multiplicity. The shared
 `NearGroupSource` mathematical owner checks source equations and faithful
 coefficient images; `Verify` binds every supplied N/F coordinate. The new route
 loads neither the old invariant-artifact reader nor branch-search/completion
-code. Old artifact consumers temporarily delegate the same arithmetic/equations
-to that owner, pending actual caller replacement, not a second mathematical
-implementation. A failed source binding is UNRESOLVED without generic fallback;
+code. Current construction, verification and research consumers use these
+mathematical fields and the complete category record. Necessary original-format
+readers remain at the evidence boundary; historical source inputs are converted
+by their callers, not taught to the mathematical operation as another protocol.
+A failed source binding is UNRESOLVED without generic fallback;
 R, identity and physical qualification remain distinct.
 `Verify` owns their sufficient-premise and image checks and the complete generic
 fallback for a false splitting proposal. The product retains the original
 witness bytes alongside the exact subject; retention does not confer authority
 on an unused or rejected witness. Proved NF plus R keeps the parent's original
 witness inside the complete parent proof, without replaying it or duplicating it
-as a child input. The source-theorem transfer is qualified separately from
-actual production caller cutovers, which remain only partly complete.
+as a child input. The source-theorem and actual-caller qualifications have
+their separate evidence in the [completed theory cutover](reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08);
+they do not establish whole-repository release acceptance.
 
 The DSH adapter keeps authorization, method/research bookkeeping and feedback
 through `dshworker.py` and `search.programs`. Those host duties are distinct

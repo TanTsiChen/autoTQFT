@@ -1416,8 +1416,9 @@ import sys
 from autotqft.realization.study_handoff_test import setup_fixture, CATEGORY
 from autotqft.realization.study_handoff import prepare_comparison_task
 from autotqft.realization.lattice_task import binding, json_text
+from autotqft.lattice import materials
 r=Path(sys.argv[1]); setup_fixture(r)
-record=__import__('json').loads((r/'proposal/lattice/revisions/r0001/record.json').read_bytes())
+record=__import__('json').loads(materials.read(r/'proposal/lattice', 'revisions/r0001/record.json'))
 check={'subject':{k:record[k] for k in ('model_binding','source_binding')},
        'checker':{'name':'explicit routing nonresult','source_binding':binding(b'synthetic routing control')},
        'checks':[{'id':'source','area':'source_fidelity','status':'unsupported',

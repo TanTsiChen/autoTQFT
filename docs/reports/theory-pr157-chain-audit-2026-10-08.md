@@ -366,11 +366,22 @@ the repair adds no new verifier, retained format, version lock, persistent
 validity cache or constructor-on-read. Required original archive readers and
 the exact native mathematical predicates remain unchanged.
 
-The normal native pre-push hook runs the development gate on the final clean
-publication commit. Its actual terminal result and remote head are recorded in
-the accompanying PR publication comment; this report does not predeclare a
-future gate pass. The documentation-only validation closeout following the
-executable commit does not change the tested mathematical code.
+The first normal pre-push gate on `9b95ea30d` correctly blocked publication:
+one Worker retry test still asserted that single-result feedback equalled an
+exhaustive run audit. The observed differences were the intended inspection
+fields, not lost retry history. Its replacement checks all remaining attempt
+fields and exact task transport, checks that only the selected success is
+qualified, and still checks that an unsuccessful retry cannot create a task or
+borrow earlier proof/identity. The existing original-proof preservation and
+later successful-retry assertions remain. The related **26 Worker/handoff
+checks pass in 2.441 s**; this overlaps the broader run and is not an additional
+26 distinct tests. No production implementation was changed for this follow-up.
+
+The normal native pre-push hook is rerun on the final clean publication commit.
+Its actual terminal result and remote head are recorded in the accompanying PR
+publication comment; this report does not predeclare a future gate pass. The
+test/documentation closeout does not change the mathematical implementation
+qualified at `a2e8f4f5b`.
 
 ### Receiving and lifecycle limits
 

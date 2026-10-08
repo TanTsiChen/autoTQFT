@@ -263,11 +263,17 @@ def check_category_input(original, current):
         return []
     if (not isinstance(context, dict) or not isinstance(present, dict) or
             set(context) != {"subject", "structures", "relations", "recorded_construction", "scope"} or
-            any(encode(context[k]) != encode(present[k]) for k in ("subject", "recorded_construction")) or
+            encode(context["subject"]) != encode(present["subject"]) or
+            not isinstance(context["recorded_construction"], dict) or
+            not isinstance(present["recorded_construction"], dict) or
+            encode(context["recorded_construction"].get("references")) !=
+            encode(present["recorded_construction"].get("references")) or
             not isinstance(context["scope"], str) or not context["scope"].strip() or
             not isinstance(context["structures"], list) or not isinstance(context["relations"], list) or
             any(relation not in present["relations"] for relation in context["relations"])):
         raise ValueError("Proposal target construction evidence differs or is unsupported.")
+    # Original selected bytes remain binding. Availability and error diagnostics
+    # for unbound optional context do not change the proved category or target.
     subject = context["subject"]
     available = [subject, *context["recorded_construction"]["references"].values()]
     uncomputed = []

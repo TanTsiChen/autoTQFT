@@ -16,8 +16,9 @@ unchanged.
 
 The full-chain publication deliberately excludes the five-file extension patch
 from PR #158. Applying that extension to the published full-chain source restores
-the combined source used by the fermionic receiving qualification, apart from
-this publication note. No theory verifier/construction implementation is changed
+the scientific and host implementation used by the fermionic receiving
+qualification. The only further differences are this publication note and a
+three-line correction to an existing comparison smoke fixture, described below. No theory verifier/construction implementation is changed
 by the full-chain publication. Its method-development test adjustment follows
 the selected-category consumer and preserves the separate whole-run inventory
 assertions.
@@ -58,3 +59,34 @@ The two already allocated autonomous second studies remain outside the completed
 fermionic receiving claim. Publication does not change their frozen source,
 restart them or expand their allocation. Their eventual original numerical,
 comparison and lattice-feedback products require a separate read-only review.
+
+## Publication consumer checks
+
+On the extension-free full-chain publication, 412 of the 414 selected Python
+cases are qualified as passing; the two optional PDF cases remain unexecuted.
+The native launcher cases first ran before the local TypeScript build and failed
+at setup. After building, all 18 host cases pass, with their original assertions.
+The two optional MPS cases pass in the qualified numerical environment; two
+additional independent ED handoff controls also pass. The 28 selected material,
+physical-condition and numerical-input cases and six standalone file-host tests
+pass with the appropriate numerical dependencies configured.
+
+The complete four-file DSH selection has 79 passing controls and two optional
+PDF skips across the qualified environments. The first launch used an incorrect
+local DSH executable setting and is retained as a setup failure. With the fixed
+setting, 77 controls passed; two failures were investigated independently:
+
+- One comparison fixture still read `record.json` directly under a predecessor
+  revision path. It now uses the existing original-material reader. All frozen
+  comparison, numerical continuation and blind-history assertions are retained;
+  the actual native test passes after this three-line fixture correction.
+  Production readers and the scientific/host implementations are unchanged.
+- The scalar-identity control used the numerical environment, which lacks the
+  exact based-ring identity dependency. The original complete proof correctly
+  remains positive and identity unresolved. The unchanged test passes with the
+  qualified theory environment; its computed-identity assertion is not weakened.
+
+The TypeScript build passes. These checks introduce no model-generated scientific
+result. Local runtime paths, credentials, host settings and raw transcripts stay
+outside the publication. The existing autonomous E2E evidence applies to the
+unchanged scientific and host implementation, with the report's original limits.

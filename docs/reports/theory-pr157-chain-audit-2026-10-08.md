@@ -559,6 +559,21 @@ publication; the PR records their results and the ordinary final-head gate.
 Earlier passing controls whose source is unchanged are not represented as a
 second full 221-test run. This failed run is not a qualification pass.
 
+Both corrected native method chains passed on `1ddd60d78` (2 tests,
+290.015 seconds). Its first ordinary native pre-push gate then exposed another
+old coupling assertion in `ConstructedWitnessConsumerTest`: six combinations
+of NF/NFR and omitted/null/supplied witnesses expected the occurrence reader
+to load optional constructor context once. Required witnesses are already
+bound into the original proof; that additional read is no longer a premise.
+The control now requires no context read and checks the exact complete input
+and all recorded witnesses instead, retaining the downstream method-input,
+handoff, supplied-witness-tampering and original-bytes checks. Similar context
+call-count and NF/NFR-refusal assertions were searched across the theory tests.
+No production change is introduced. The failed gate is retained in the same
+work root's `output/push.log`; no remote ref was published. The entire affected
+presented-input module and final-head native gate are rerun, with their actual
+results recorded in the PR rather than predeclared here.
+
 ### Full-chain receiving packet
 
 This followup is a separate theory delivery over published main `8ae22bbf`,

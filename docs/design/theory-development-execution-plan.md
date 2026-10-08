@@ -250,13 +250,15 @@ implementation or release gate follows from the completed study.
 
 ## Framework-mainline reconstruction study
 
-**Rebuild the mathematical execution/product connections from their scientific
-requirements; selectively inherit qualified mathematics.** The current reconstructed
-interfaces are comparison material, not the default foundation. Repeated residual
-couplings in shared input formats, parent-relation checks and execution packaging
-reopen architectural acceptance of that mainline. This is a bounded replacement
-of connections, not a wholesale mathematical rewrite, another wrapper or a
-permanent parallel stack. Define inputs, results and allowed dependencies before
+**Rebuild mathematical execution/product connections from scientific
+requirements; selectively inherit qualified mathematics.** This procedure
+governed the now-published #157 reconstruction; #158 adds the separately reviewed
+optional pointed fermionic interpretation. The [unit closeout](../reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08)
+ends that implementation/receiving sequence. Earlier residual couplings in input
+formats, parent relations and execution packaging motivated the replacement;
+they are not declarations that the corrected path is still unaccepted. The
+procedure is not a standing instruction for another reset, wrapper or permanent
+parallel stack. For a newly demonstrated gap, define inputs, results and dependencies before
 selecting functions and their necessary dependency closure. Keep useful kernels,
 independent assurance and original products. Neither an old nor a newly introduced
 interface has an automatic right to survive.
@@ -633,8 +635,10 @@ Earlier mathematical/product, method and caller cutovers retain their
 [source-scoped qualification](../reports/theory-p1r-owner-handoff-2026-09-30.md#theory-local-reconstruction-disposition--2026-10-04)
 and [independent receiving](../reports/theory-p1r-owner-handoff-2026-09-30.md#receiving-return-and-protocol-residue-review--2026-10-04).
 Those reports are historical evidence, not a prescribed successor interface or
-closure of the reopened architectural obligations. The semantic acceptance
-below and current Status govern the next implementation. Preserve qualified
+a queue to repeat their work. The subsequent #157/#158 review, receiving and
+merge conclude the defined theory unit; joint structural/scale and M3 acceptance
+remain separate. The semantic acceptance below and current Status govern any
+newly justified implementation. Preserve qualified
 mathematics, useful products and retired responsibilities; neither repeat closed
 receipts nor restore wrappers merely for old tests. Full-chain may receive
 complete usable units locally while independent theory work continues.

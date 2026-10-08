@@ -202,7 +202,7 @@ separate.
 
 ## Repository architecture
 
-Until a reviewed cutover, current live theory ownership is under:
+Current live theory ownership is under:
 
 - `prototype/autotqft/search/`
 - `prototype/autotqft/completion/`

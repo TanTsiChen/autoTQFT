@@ -12,15 +12,15 @@ This handover is deliberately short. Current facts live in
 [STATUS.md](../STATUS.md), execution order in the [roadmap](ROADMAP.md), and
 module ownership in the [architecture](ARCHITECTURE.md). Do not rebuild a
 second status timeline here.
-For theory reconstruction, begin with the
-[successor construction procedure](design/theory-development-execution-plan.md#construction-procedure-for-the-successor)
-and its semantic acceptance. The independent mathematical/product path and
-its raw/structured CLI, research Worker and known-reference callers are locally
-qualified. Bounded scalar/batch execution and runtime reuse are the next actual
-caller cutover, not another boundary-definition round. Qualified mathematics is
-selectively reusable; current modules and control paths are not the successor
-skeleton. A passing preservation suite does not close architectural independence;
-the [current residuals](../STATUS.md#current-code-state) remain open.
+For theory, begin with the [published reconstruction closeout](reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08).
+Main `8ae22bbf` contains the independently reviewed #157 core/caller cutover and
+the separate #158 optional pointed fermionic interpretation. The agreed theory
+unit is concluded; bounded scalar/batch and direct/reference callers are not
+a remaining migration queue. The
+[construction procedure](design/theory-development-execution-plan.md#construction-procedure-for-the-successor)
+and semantic acceptance remain design guidance, not instructions to rebuild the
+same path again. Joint structural/scale and M3 decisions, other-owner packages
+and separately recorded research remain open at their own scopes.
 
 Theory, full-chain integration and numerical methods are the three development
 sessions in the [working agreement](FULLCHAIN_PARALLEL_WORK.md). Numerical

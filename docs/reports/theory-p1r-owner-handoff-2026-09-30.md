@@ -1,4 +1,4 @@
-# Theory P1-R: remaining owner decisions and receiving packet
+# Theory P1-R: owner boundaries and receiving record
 
 This bounded cross-session handoff started at theory source **`d746e0e8`**.
 The producer from **`220bdca4`** is now published through PR #125, merged at
@@ -11,7 +11,11 @@ owns release acceptance. No other session's worktree is changed by this packet.
 The [separate receiver record](theory-records-receiving-2026-10-01.md#separate-shared-guidance-receiving)
 now receives this documentation through `27d08f1a`; scientific records have
 their own `d92ad046` scope. The later full-chain implementation/publication
-batches remain separate from this owner-authored packet.
+batches remain separate from this owner-authored packet. The
+[2026-10-08 closeout](#published-theory-reconstruction-unit-closeout--2026-10-08)
+records the merged #157 core and separate #158 extension. Earlier pending
+actions below retain their historical source scope; they are not a current
+instruction to repeat the completed theory reconstruction.
 The [#141–#144 closeout](theory-receiving-closeout-2026-09-29.md#pr-141144-publication-and-theory-receiving--2026-10-01)
 now records independent review, sequential publication and theory receiving.
 F-R2 and the bounded F-R3/F-R4 replacements are closed at those scopes;
@@ -5163,3 +5167,59 @@ theory worktree is untouched, numerical reconstruction remains unreceived, and
 no automatic merge is authorized by this closeout. Local compact drivers/logs
 remain under `WORK/theory-complete-cutover-mxTSuP/optional-input-receiving`;
 no new checkout, environment or archive copy was created for this audit.
+
+## Published theory reconstruction unit closeout — 2026-10-08
+
+The authorized merge of independently reviewed #158 concludes the defined
+theory reconstruction unit together with #157. It does **not** declare joint
+whole-repository P1-A/P1-R or M3 complete.
+
+| Published unit | Fixed source and disposition |
+| --- | --- |
+| Complete-category core and actual callers | [#157](https://github.com/TanTsiChen/autoTQFT/pull/157) merged at `21538dcdc33ded78c13b5726b5cd782278d1ca47`. Its tree equals reviewed `3fd46638762999bff30bd8777bd577d77c70ac45`. Independent category-record receiving and subsequent review cover the complete mathematical/execution/product boundaries and necessary consumers. |
+| Optional pointed fermionic interpretation | [#158](https://github.com/TanTsiChen/autoTQFT/pull/158) merged at `8ae22bbfa6beb70ecc91530f86016e25c046db3f`. Its tree equals reviewed `25d8ea97449b913729b94dd478179a5b8e5c257c`; both remote privacy checks passed. The [extension report](pointed-fermionic-interpretation-2026-10-07.md#independent-review-receiving-and-merge--2026-10-08) separates sender gates, independent review, scripted receiving and later real-agent receiving. |
+
+The concluded responsibility is direct scalar/matrix NF/NFR verification;
+one execution/evidence owner; original-proof cold reading; optional
+construction, completion, bounded enumeration, identity and conditional
+interpretation; and actual CLI/Worker/method/public consumers. Qualified
+high-rank/genuine-multiplicity mathematics and necessary independent controls
+are retained. Methods and findings need not manufacture a category; optional
+identity/interpretation do not gate validity. DSH, research accounting and
+downstream decisions do not own mathematical acceptance. Retired fresh
+executors are not retained as a parallel route.
+
+Local baseline reconciliation uses main `8ae22bbf` for the theory development,
+main and extension worktrees. The old theory history diverged, so it was not
+force-updated or replayed wholesale. Its complete dirty source, including
+untracked research, is preserved in a local Git recovery ref; the unpublished
+Multiplicity Laws proof audit and research-architecture/open-discovery report
+are restored separately. No executable difference from merged main is carried
+into the new development baseline. The source is recoverable without another
+expanded checkout or category DB copy. Other owners' working trees, original
+proofs, shared environments and frozen running sources are untouched.
+
+A remaining **pre-existing consumer error** is explicit, not hidden by the
+passing extension tests. The [independent #158 review](https://github.com/TanTsiChen/autoTQFT/pull/158#issuecomment-6063049617)
+reproduces it on both `21538dcdc` and the extension head; a post-merge focused
+rerun also fails in 0.125 s:
+`study_handoff_test.EpisodeHandoffTest.test_episode_rejects_omitted_checks_altered_response_and_wrong_category`.
+Selecting validation 2 from a one-entry list raises `IndexError` in
+`realization.category_handoff.select_category` instead of the intended
+`ValueError`. This is not an introduced #158 defect or an invalid category
+accepted as valid. It remains a bounded shared-consumer correction with explicit
+invalid-index and selected-only original-read controls. The full-chain owner's
+separately repaired host startup-retry defect remains in its own delivery.
+
+Current guidance and the task record now end the theory reconstruction unit.
+Further work must name a real capability or consumer gap; the next optional
+theorem, rank increase, identity comparison or optimization does not renew P1-R.
+The user-selected Multiplicity Laws prior-art/proof review continues as science,
+with conditional formal statements, the written categorical bridge and novelty
+kept distinct. The already running C12 generic verifier retains its frozen
+source and original output; its unfinished result is not a release gate.
+
+Other owners' reconstruction/E2E, joint structural/scale resolution and final
+release qualification are still open. No new category, general fermionic/spin
+TQFT interpretation, Hamiltonian realization, R4 census, whole-repository size
+waiver or production DB activation follows from this closeout.

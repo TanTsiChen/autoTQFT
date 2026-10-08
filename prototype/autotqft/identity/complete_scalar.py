@@ -295,8 +295,8 @@ and the existing parent's deadline; there is no second supervisor or callback.
         command = PROCESS.configured_julia_command(
             environment, JULIA_DRIVER, *arguments, repo=_REPO, deadline=deadline)
         command = [sys.executable, "-B", "-m", "autotqft.identity.complete_scalar",
-                   "--prepare-native", CI.canonical_json({
-                       "arguments": arguments, "command": command})]
+                   "--prepare-native", CI.source_bytes({
+                       "arguments": arguments, "command": command}).decode("ascii")]
         completed = PROCESS.capture_process(
             command, repo=_PROTOTYPE, environment=environment, deadline=deadline,
             text=True, stderr=None)
@@ -346,7 +346,7 @@ The parent owns input validation, temporary files and process cancellation.
                 pass
         observe("STARTED")
         try:
-            spec = CI.loads_exact_json(Path(path).read_text(encoding="utf-8"))
+            spec = CI.loads_source_json(Path(path).read_bytes())
             result = SPINE.canonical_based_ring_context(
                 spec["labels"], spec["unit"], [row for row in spec["N"] if row[3]])
         except BaseException:
@@ -357,19 +357,19 @@ The parent owns input validation, temporary files and process cancellation.
 
     if batched:
         path = Path(arguments[1])
-        request = CI.loads_exact_json(path.read_text(encoding="utf-8"))
+        request = CI.loads_source_json(path.read_bytes())
         groups = request["n_groups"]
         for index, group in enumerate(groups, 1):
             group["layout"] = context(group["items"][0]["spec_path"],
                                       index, len(groups), group["n_identity_id"])
         prepared = path.with_name("prepared-request.json")
         with prepared.open("xb") as stream:
-            stream.write(CI.canonical_bytes(request))
+            stream.write(CI.source_bytes(request))
         command = [os.fspath(prepared) if value == os.fspath(path) else value for value in command]
     else:
         path = Path(arguments[0]).with_name("canonical-layout.json")
         with path.open("xb") as stream:
-            stream.write(CI.canonical_bytes(context(arguments[0])))
+            stream.write(CI.source_bytes(context(arguments[0])))
         command = command + ["--canonical-layout", os.fspath(path)]
     # -m starts at this owner's prototype root, independently of PYTHONPATH.
     # Preserve the configured native command's original repository cwd.
@@ -403,7 +403,7 @@ def _run_native_batch(prepared, environment, *, budget, fusion_only=False):
                          for i, items in enumerate(groups.values())]}
         path = root / "request.json"
         with path.open("xb") as stream:
-            stream.write(CI.canonical_bytes(request))
+            stream.write(CI.source_bytes(request))
         document = _run_native(["--batch", os.fspath(path), os.fspath(root)] +
                                (["fusion_category"] if fusion_only else []),
                                environment, budget=budget)
@@ -765,45 +765,34 @@ def validate_braided_kernel(kernel, labels, unit, fusion_rows, *, progress=None)
     return kernel
 
 def _validated_complete_spec(spec_raw, *, fusion_only=False):
-    """Parse one canonical complete scalar spec without re-proving validity."""
+    """Parse complete mathematical coordinates without re-proving validity."""
     try:
-        spec = CI.loads_exact_json(spec_raw.decode("utf-8"))
+        spec = CI.loads_source_json(spec_raw)
         (SPEC.validate_complete_fusion if fusion_only else SPEC.validate_complete)(spec)
     except (TypeError, UnicodeError, ValueError) as exc:
         raise CompleteScalarIdentityDisagreement(
             "complete scalar identity input is not an exact spec@v3") from exc
     if (
-            CI.canonical_bytes(spec) != spec_raw or
             spec["indexing"] != "scalar@v1" or
-            spec["multiplicity_free"] is not True or
-            spec["unrecognised"] != []):
+            spec.get("multiplicity_free", True) is not True or
+            spec.get("unrecognised", []) != []):
         raise CompleteScalarIdentityDisagreement(
-            "complete scalar identity input is not canonical and complete")
+            "complete scalar identity input is not complete")
     # SP2 uses positive sparse N, while complete spec@v3 also permits explicit
     # zero rows. Normalize only this parsed mathematical view after checking
-    # the original canonical bytes; never rewrite the supplied subject.
+    # the original input bytes; never rewrite the supplied subject.
     return dict(spec, N=[row for row in spec["N"] if row[3] != 0])
 
 
 def _identity_environment(environment):
-    if any(
-            os.environ.get(name, "").strip()
-            for name in (
-                VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT |
-                VERIFY_ENVIRONMENT.PRIOR_PRODUCT_ENVIRONMENT)):
-        raise CompleteScalarIdentityUnavailable(
-            "ambient source-firewall controls must be absent for identity")
+    # Identity consumes explicit mathematical data and the selected runtime.
+    # Access policy belongs to the research host; unrelated ambient database
+    # settings neither invalidate that input nor override explicit execution.
     try:
-        clean = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
+        return VERIFY_ENVIRONMENT.scrub_source_blind(environment)
     except (OSError, TypeError, ValueError) as exc:
         raise CompleteScalarIdentityUnavailable(
             "theory control firewall registry is unavailable") from exc
-    for name in ("JULIA_BIN", "JULIA_VERIFY_PROJECT"):
-        if clean.get(name, "").strip() != os.environ.get(name, "").strip():
-            raise CompleteScalarIdentityUnavailable(
-                "identity runtime must match the source-blind ambient "
-                "runtime")
-    return clean
 
 
 def _validate_fusion_subject(spec, subject):

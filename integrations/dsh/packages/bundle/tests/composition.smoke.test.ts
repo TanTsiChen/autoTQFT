@@ -568,17 +568,37 @@ assert not contract_errors(json.loads((r/'run/autotqft-dsh-run.json').read_text(
       const body = result.manifest!.body
       expect(body.validation_requests).toHaveLength(1)
       expect(body.validation_requests[0]).toMatchObject({
-        outcome: 'verifier_positive_identity_terminal', verification_proved: true,
+        outcome: 'verifier_positive', verification_proved: true,
         complete_verification_root: 'verification/0001',
       })
+      expect(existsSync(join(result.runRoot, 'identities'))).toBe(false)
       const reopened = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
 from pathlib import Path
-import sys
-from autotqft.verification.closed_object import reopen_closed_execution
-from autotqft.evidence.finite_symmetry import reopen
+import json,sys
+from unittest.mock import patch
+from autotqft.evidence.category import read, mathematical_inputs
+from autotqft.realization.category_input import export_category_input
+from autotqft.realization.category_handoff import inspect_category_run
 root=Path(sys.argv[1])
-assert reopen_closed_execution(root/'verification/0001').receipt['body']['outcome']=='PROVED'
-assert reopen(root/'validations/0001')['result_id']
+request=json.loads((root/'autotqft-dsh-run.json').read_bytes())['body']['validation_requests'][0]
+row=json.loads((root/'worker/ledger.json').read_bytes())['validations'][0]
+assert request['complete_verification_root']==row['complete_verification_root']==row['retained_root']
+proof=root/row['retained_root']
+original={p.name:p.read_bytes() for p in proof.iterdir() if p.is_file()}
+with patch('subprocess.Popen',side_effect=AssertionError('retained read ran a backend')):
+    original_product=read(proof)
+    assert original_product['record'].outcome=='PROVED'
+    assert original_product['result_reference']['artifact_id']==row['retained_root_reference']==row['verification_record_id']
+    view=export_category_input(proof)
+    assert view['identity_status']=='not_computed'
+    assert view['complete_presentation']==mathematical_inputs(original_product)['spec']
+    assert view['retained_result_reference']==original_product['result_reference']
+    run=inspect_category_run(root)
+    assert run['complete_category_input_ordinals']==[1]
+    assert run['positive_validation_ordinals']==[]
+assert original=={p.name:p.read_bytes() for p in proof.iterdir() if p.is_file()}
+assert (proof/'CATEGORY.json').is_file() and not (proof/'RECEIPT.json').exists()
+assert not (root/'validations/0001/RESULT.json').exists()
 `, result.runRoot], { env: process.env, encoding: 'utf8', timeout: 30_000 })
       expect(reopened.status, reopened.stderr).toBe(0)
     } finally { cleanup(result.runRoot) }
@@ -620,8 +640,11 @@ worker.checkpoint()
       expect(body.terminal.state).toBe('completed')
       expect(body.candidates, readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8')).toHaveLength(1)
       expect(body.candidates[0].identity.status).toBe('not_computed')
+      expect(body.candidates[0].candidate_record_id).toBe('complete-input:1')
+      expect(body.candidates[0].artifact).toBe('candidates/0001-input.json')
+      expect(body.candidates[0].outcome).toBe('verifier_positive')
       expect(body.candidates[0].identity.retained_root_reference).toBeTypeOf('string')
-      expect(body.validation_requests[0]).toMatchObject({ outcome: 'unresolved', verification_proved: true })
+      expect(body.validation_requests[0]).toMatchObject({ outcome: 'verifier_positive', verification_proved: true })
       const reopened = python(`
 from pathlib import Path
 import copy,json,sys
@@ -1730,12 +1753,40 @@ print(json_text(result))
       expect(run.manifest?.body.dsh.registered_tools).toContain('autotqft_gauging_validate')
       expect(run.manifest?.body.dsh.registered_tools).toContain('autotqft_method_development_run_method')
       expect(run.manifest?.body.candidates.map((c: { outcome: string }) => c.outcome))
-        .toEqual(['verifier_positive_identity_terminal', 'proposed'])
-      expect(existsSync(join(run.runRoot, 'validations', '0001', 'RESULT.json'))).toBe(true)
+        .toEqual(['verifier_positive', 'proposed'])
+      expect(run.manifest?.body.validation_requests[0].complete_verification_root).toBe('verification/0001')
+      expect(existsSync(join(run.runRoot, 'verification', '0001', 'CATEGORY.json'))).toBe(true)
+      expect(existsSync(join(run.runRoot, 'verification', '0001', 'RECEIPT.json'))).toBe(false)
+      expect(existsSync(join(run.runRoot, 'validations', '0001', 'RESULT.json'))).toBe(false)
       expect(run.manifest?.body.session.canary_denied).toBe(true)
       const worker = JSON.parse(readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8'))
       expect(worker.validations).toHaveLength(1)
       expect(worker.candidates.map((row: { program: string }) => row.program)).toEqual(['finite-symmetry', 'finite-symmetry'])
+    } finally { cleanup(run.runRoot) }
+  }, SMOKE_TIMEOUT_MS)
+
+  it('identifies an explicitly selected complete proof without another validation', () => {
+    const run = launch('explicit-identity', 'mock-llm.patch.yml', [], undefined, false, {
+      AUTOTQFT_MOCK_VALIDATE: '1', AUTOTQFT_MOCK_IDENTIFY: '1',
+    })
+    try {
+      expect(run.status, run.stderr.slice(-2000)).toBe(0)
+      expect(run.workerAlive).toBe('')
+      expect(run.manifest?.body.terminal.state).toBe('completed')
+      expect(run.manifest?.body.dsh.registered_tools).toContain('autotqft_finite_symmetry_identify')
+      const worker = JSON.parse(readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8'))
+      expect(worker.validations).toHaveLength(1)
+      expect(worker.validations[0]).toMatchObject({
+        outcome: 'verifier_positive_identity_terminal', verification_proved: true,
+        identification: { status: 'computed' }, retained_root: 'verification/0001',
+      })
+      expect(readdirSync(join(run.runRoot, 'verification'))).toEqual(['0001'])
+      expect(readdirSync(join(run.runRoot, 'identities'))).toEqual(['0001.json'])
+      const budget = JSON.parse(readFileSync(join(run.runRoot, 'policy/budget.json'), 'utf8'))
+      expect(budget.validation_requests).toBe(2)
+      expect(run.manifest?.body.validation_requests).toHaveLength(1)
+      expect(run.manifest?.body.validation_requests[0].cpu_seconds)
+        .toBe(worker.validations[0].cpu_seconds + worker.validations[0].verifier_cpu_seconds)
     } finally { cleanup(run.runRoot) }
   }, SMOKE_TIMEOUT_MS)
 
@@ -1763,10 +1814,13 @@ print(json_text(result))
       expect(run.workerAlive).toBe('')
       expect(run.manifest?.body.terminal.state).toBe('completed')
       expect(run.manifest?.body.candidates.map((c: { outcome: string }) => c.outcome))
-        .toEqual(['verifier_positive_identity_terminal', 'proposed'])
+        .toEqual(['verifier_positive', 'proposed'])
       expect(run.manifest?.body.dsh.registered_tools).toContain('autotqft_symmetry_validate')
       expect(run.manifest?.body.dsh.registered_tools).not.toContain('autotqft_finite_symmetry_propose')
-      expect(existsSync(join(run.runRoot, 'validations', '0001', 'RESULT.json'))).toBe(true)
+      expect(run.manifest?.body.validation_requests[0].complete_verification_root).toBe('verification/0001')
+      expect(existsSync(join(run.runRoot, 'verification', '0001', 'CATEGORY.json'))).toBe(true)
+      expect(existsSync(join(run.runRoot, 'verification', '0001', 'RECEIPT.json'))).toBe(false)
+      expect(existsSync(join(run.runRoot, 'validations', '0001', 'RESULT.json'))).toBe(false)
       const requests = run.manifest!.body.validation_requests as { cpu_seconds: number }[]
       const total = requests.reduce((sum, row) => sum + row.cpu_seconds, 0)
       expect(total).toBeGreaterThan(0)

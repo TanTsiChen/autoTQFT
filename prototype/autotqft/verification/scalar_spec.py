@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from copy import deepcopy
 
 import jsonschema
 
@@ -20,7 +21,6 @@ class CompleteScalarSpecRejected(ValueError):
 
 def _validate_common(document, *, braided):
     try:
-        CI.canonical_bytes(document)
         CONTRACT.validate_complete_spec_v3(document, braided=braided)
     except (TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise CompleteScalarSpecRejected(
@@ -28,8 +28,8 @@ def _validate_common(document, *, braided):
     if (
             document["schema"] != SCHEMA or
             document["indexing"] != "scalar@v1" or
-            document["multiplicity_free"] is not True or
-            document["unrecognised"] != []):
+            document.get("multiplicity_free", True) is not True or
+            document.get("unrecognised", []) != []):
         raise CompleteScalarSpecRejected(
             "presentation is not resolved multiplicity-free scalar data")
 
@@ -60,7 +60,19 @@ def check_finite_abelian_fusion_labels(spec_raw, subject, data):
         if (profile not in {SCHEMA, "complete-exact-nfr-presentation@v1"} or
                 REFERENCE.build(subject["artifact_id"], profile, spec_raw) != subject):
             raise ValueError("group map has the wrong presentation subject")
-        spec = CI.loads_canonical_document(spec_raw)
+        spec = CI.loads_source_json(spec_raw, "complete fusion input")
+        return dict(finite_abelian_fusion_labels(spec, data), subject=deepcopy(subject))
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        raise CompleteScalarSpecRejected("finite abelian fusion-label check failed: " + str(exc)) from exc
+
+
+def finite_abelian_fusion_labels(spec, data):
+    """Check the stated group law against all N, without an evidence envelope.
+
+    A consumer binds this mathematical result to its already reopened subject.
+    Serializing an equivalent view is not a substitute for original proof bytes.
+    """
+    try:
         labels, unit, rows = spec["labels"], spec["unit"], spec["N"]
         if (spec["schema"] != SCHEMA or spec["indexing"] != "scalar@v1" or
                 type(labels) is not list or not labels or
@@ -93,8 +105,8 @@ def check_finite_abelian_fusion_labels(spec_raw, subject, data):
                 raise ValueError("N differs from the supplied group law")
             pairs.add((a, b))
         return {"predicate": "complete_N_equals_coordinate_group_law",
-                "status": "passed", "subject": CI.copy_exact(subject),
-                "data": CI.copy_exact(data), "checked_products": len(pairs),
+                "status": "passed",
+                "data": deepcopy(data), "checked_products": len(pairs),
                 "scope": "All fusion labels and coefficients only; no F/R, action or physical claim."}
     except (AttributeError, KeyError, TypeError, ValueError) as exc:
         raise CompleteScalarSpecRejected("finite abelian fusion-label check failed: " + str(exc)) from exc

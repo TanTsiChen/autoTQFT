@@ -22,7 +22,6 @@
       "required": [
         "authority",
         "parameter_schema",
-        "constructor_route",
         "proposal_method_origin",
         "source_mode",
         "artifacts",
@@ -93,7 +92,6 @@
           "required": [
             "source_candidate",
             "source_parameter",
-            "construction",
             "complete_presentation",
             "verification_receipt",
             "verification_kernel"

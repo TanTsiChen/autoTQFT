@@ -68,6 +68,16 @@ source-count target proves that work complete. Python/native cutovers retain
 their exact scope and independent mathematics rather than reproduce one
 implementation in another language.
 
+The [theory reconstruction plan](design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+realizes these requirements through selective qualified-mathematics inheritance
+and finite control-path cutovers. Exact data/operations, open method research
+and scientific products have separate responsibilities. Direct operations/read,
+the existing genuine-multiplicity research vertical, remaining capability and
+consumer cutover, then joint closeout form the release path. APIs and any needed
+conversion follow actual consumers. Neither the plan nor the current layout
+by itself qualifies the whole reconstruction; each bounded unit needs its own
+implementation or justified reuse and affected qualification.
+
 ## Foundation authority
 
 The [contributing guide](../CONTRIBUTING.md) and

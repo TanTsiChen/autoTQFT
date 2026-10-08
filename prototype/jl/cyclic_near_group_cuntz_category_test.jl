@@ -342,7 +342,7 @@ end
     @test_throws ErrorException validate_cyclic_near_group_invariants(merge(n1,(delta=Float64(D),)))
     # The raw source-equation API is not a C*-category claim. Normal-gauge
     # construction additionally requires the canonical positive dimension.
-    @test_throws r"positive dimension" Cuntz._construct_validated_cyclic_near_group_category(
+    @test_throws r"positive dimension" Cuntz.normal_gauge_category(
         merge(n1,(delta=(Q(1)-sqrt(Q(5)))/2,)))
     bad = copy(primary.b); bad[1] += 1
     events = Any[]

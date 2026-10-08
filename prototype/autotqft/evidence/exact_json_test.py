@@ -50,8 +50,11 @@ def main():
     rejects(lambda: CI.loads_exact_json(source.decode()), "nonexact source as exact input")
     rejects(lambda: CI.reject_floats({"nested": [0, {"weight": 0.5}]}), "nested source float")
     CI.reject_floats({"nested": [0, {"label": "e\u0301"}]})
+    diagnostic = {'detail': 'original diagnostic e\u0301 \udcff'}
+    assert CI.loads_source_json(CI.source_bytes(diagnostic)) == diagnostic
     for invalid in (b'{"x":1,"x":2}', b'{"x":NaN}', b'{"x":Infinity}',
-                    b'{"x":-Infinity}', b'{', b'\xff'):
+                    b'{"x":-Infinity}', b'{"x":1e999}', b'{"x":-1e999}',
+                    b'{', b'\xff'):
         for allow_float in (False, True):
             rejects(lambda: CI.loads_source_json(invalid, allow_float=allow_float),
                     "malformed/duplicate/nonfinite source JSON")
@@ -116,9 +119,12 @@ def main():
     rejects(
         lambda: CI.canonical_json({"x": 0.5}),
         "floating-point canonical payload")
-    rejects(
-        lambda: CI.canonical_json({"x": "e\u0301"}),
-        "non-NFC canonical payload")
+    # Opaque mathematical labels are not normalized or filtered. Two distinct
+    # code-point sequences must survive together, even if visually identical.
+    unicode_labels = {"é": 1, "e\u0301": 2}
+    assert CI.canonical_json(unicode_labels) == '{"e\u0301":2,"é":1}'
+    assert CI.loads_exact_json('{"e\\u0301":2,"é":1}') == unicode_labels
+    assert CI.loads_canonical_document(CI.canonical_bytes(unicode_labels)) == unicode_labels
     assert CI.canonical_json({
         "😀": 0,
         "é": 1,
@@ -131,7 +137,7 @@ def main():
         '\u2028\u2029"}')
     assert CI.canonical_json('"\\\ud7ff\ue000\uffff\U0010ffff') == (
         '"\\"\\\\\ud7ff\ue000\uffff\U0010ffff"')
-    for invalid in ("\ud800", "\udfff", "\ud83d\ude00", "e\u0301"):
+    for invalid in ("\ud800", "\udfff", "\ud83d\ude00"):
         for value in (invalid, {invalid: 0}, {"nested": [invalid]}):
             rejects(lambda: CI.canonical_bytes(value), "inexact Unicode value/key")
             rejects(lambda: CI.iterative_canonical_bytes(value), "inexact streamed Unicode")
@@ -143,10 +149,13 @@ def main():
     ascii_value = {"lattice": [list(range(5000))], "other": [None, True, "quote\"\\\n"]}
     with patch.object(CI, "_exact_string", side_effect=AssertionError("ASCII input needs no Unicode traversal")):
         assert CI.loads_exact_json(json.dumps(ascii_value)) == ascii_value
-    for value in ("é", "😀", r"\u0301", {r"\ud800": ["\x00", "é"]}):
+    for value in ("é", "e\u0301", "😀", unicode_labels, r"\u0301", {r"\ud800": ["\x00", "é"]}):
         for ensure_ascii in (False, True):
             assert CI.loads_exact_json(json.dumps(value, ensure_ascii=ensure_ascii)) == value
-    for invalid in ('{"e\\u0301":0}', '{"x":"é"}', '{"x":"\\udfff"}'):
+            for allow_float in (False, True):
+                assert CI.loads_source_json(json.dumps(value, ensure_ascii=ensure_ascii).encode(),
+                                            allow_float=allow_float) == value
+    for invalid in ('{"x":"\\udfff"}', '{"\\ud800":0}'):
         rejects(lambda: CI.loads_exact_json(invalid), "decoded Unicode still checked")
     raw = CI.canonical_bytes(decoded)
     assert CI.loads_canonical_document(raw) == decoded
@@ -166,6 +175,8 @@ def main():
         {},
         [1, True, None, {"z": ["last"], "a": "first"}],
         {"😀": 0, "é": 1, "a": [2, 3]},
+        unicode_labels,
+        {"nested": ("e\u0301",)},
         tuple([1, {"nested": (2, 3)}]),
     ] + [vector["payload"] for vector in controls["vectors"]]
     for value in iterative_vectors:
@@ -177,18 +188,18 @@ def main():
 
     # The dense-integer fast path is a byte optimization, not a new value
     # domain. Compare with the independent streaming traversal, including
-    # mixed rows which must not coerce booleans or admit floats/Unicode.
+    # mixed rows which must not coerce booleans or admit floats/surrogates.
     for row in ([], [0] * 5000, list(range(-2500, 2500)),
-                [10**100, -10**120], [0, True, False], [0, "é"], [0, None]):
+                [10**100, -10**120], [0, True, False], [0, "é"], [0, "e\u0301"], [0, None]):
         for value in (row, tuple(row), [row, list(reversed(row))]):
             raw = CI.canonical_bytes(value)
             assert CI.canonical_bytes(CI.copy_exact(value)) == raw
             assert raw == CI.iterative_canonical_bytes(value)
             assert CI.canonical_bytes(CI.loads_exact_json(raw.decode())) == raw
-    for row in ([0, 0.0], [0, "e\u0301"], [0, "\ud800"]):
+    for row in ([0, 0.0], [0, "\ud800"]):
         rejects(lambda: CI.canonical_bytes(row), "inexact dense-row element")
     for invalid in (0.0, float("nan"), float("inf"), {1: 2}, b"bytes",
-                    {"nested": ("e\u0301",)}, {"\ud800": 0}, object()):
+                    {"\ud800": 0}, object()):
         rejects(lambda: CI.copy_exact(invalid), "inexact copied value")
     shared = [1, {"z": (2, 3)}]
     original = {"z": shared, "a": shared}
@@ -236,7 +247,7 @@ def main():
         assert CI.copy_exact(oversized) == expected
 
     generator = random.Random(20260728)
-    atoms = [None, False, True, -7, 0, 11, "", "ascii", "é", "😀", "\n"]
+    atoms = [None, False, True, -7, 0, 11, "", "ascii", "é", "e\u0301", "😀", "\n"]
 
     def exact_value(depth):
         if depth == 0 or generator.randrange(4) == 0:
@@ -247,7 +258,7 @@ def main():
                 for _ in range(generator.randrange(5))
             ]
         keys = generator.sample(
-            ["a", "b", "z", "é", "😀"], generator.randrange(6))
+            ["a", "b", "z", "é", "e\u0301", "😀"], generator.randrange(7))
         return {key: exact_value(depth - 1) for key in keys}
 
     for _case in range(500):
@@ -281,7 +292,7 @@ def main():
         lambda: CI.iterative_canonical_bytes(cyclic),
         "cyclic iterative canonical value")
     rejects(lambda: CI.mint_identity("test@v1", "TEST", cyclic, streaming=True), "cyclic streamed identity")
-    for invalid in (0.5, {1: "bad key"}, "e\u0301", "\ud800"):
+    for invalid in (0.5, {1: "bad key"}, "\ud800"):
         rejects(lambda: CI.mint_identity("test@v1", "TEST", invalid, streaming=True), "inexact streamed value")
     rejects(
         lambda: CI.loads_exact_json('{"x":1,"x":2}'),
@@ -298,9 +309,7 @@ def main():
     rejects(
         lambda: CI.loads_exact_json('{"x":NaN}'),
         "non-finite JSON input")
-    rejects(
-        lambda: CI.loads_exact_json('{"x":"e\\u0301"}'),
-        "escaped non-NFC JSON input")
+    assert CI.loads_exact_json('{"x":"e\\u0301"}') == {"x": "e\u0301"}
     rejects(
         lambda: CI.loads_exact_json('{"x":"\\ud800"}'),
         "lone JSON surrogate")

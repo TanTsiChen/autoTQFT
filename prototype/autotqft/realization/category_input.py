@@ -2,8 +2,8 @@
 
 The view is provisional consumer input, not a registered TQFT presentation,
 an admission record or a standalone replacement for the retained evidence.
-Finite-symmetry terminals retain their scoped identity; complete primary
-verification roots supply N/F or N/F/R without inventing identity or provenance.
+Finite-symmetry terminals retain their scoped identity; complete proof roots
+supply N/F or N/F/R without inventing identity or provenance.
 """
 
 from __future__ import annotations
@@ -15,17 +15,14 @@ from pathlib import Path
 import re
 
 from autotqft.backends.algebraic_products import ExactProductRequiresNative
-from autotqft.evidence.exact_json import canonical_bytes, loads_exact_json
-from autotqft.evidence.finite_symmetry import (
-    inspect_retained_result,
-    read_retained_artifacts,
-)
+from autotqft.evidence.exact_json import loads_exact_json, loads_source_json
+from autotqft.evidence import category as CATEGORY
 from autotqft.identity.spine import braiding_transparency, fusion_grading, invertible_fusion_group
 from autotqft.verification.scalar_spec import (
     CompleteScalarSpecRejected,
     check_finite_abelian_fusion_labels,
+    finite_abelian_fusion_labels,
 )
-from autotqft.verification import closed_object as CLOSED, receipt as RECEIPT
 
 
 def export_category_input(retained_root):
@@ -44,36 +41,18 @@ def read_category_input(retained_root):
     this call-local snapshot is not a cache or independent proof authority.
     No method, family name or selected target determines acceptance here.
     """
-    proof_only = (Path(retained_root) / "RECEIPT.json").exists()
-    if proof_only:
-        execution = CLOSED.reopen_closed_execution(retained_root)
-        receipt = execution.receipt
-        body = receipt["body"]
-        if body["outcome"] != "PROVED":
-            raise ValueError("A category input requires a complete positive proof, not a failed or unresolved execution.")
-        inspected = {
-            "result": receipt, "result_reference": RECEIPT.document_reference(receipt),
-            "complete_presentation_reference": body["subject"],
-            "complete_spec_raw": execution.artifact_bytes(body["subject"]["artifact_id"]),
-            "construction_artifacts": {"availability": "not_recorded_by_complete_verification", "references": {}},
-            "source_candidate_raw": None, "source_parameter_raw": None,
-            "artifact_bytes": {ref["artifact_id"]: execution.artifact_bytes(ref["artifact_id"])
-                               for ref in RECEIPT.artifact_references(receipt).values()},
-        }
-        inspected["artifact_bytes"][receipt["receipt_id"]] = execution.artifact_bytes(receipt["receipt_id"])
-        braided = body["proposition_profile"] == "braided-fusion-category-validity@v1"
-    else:
-        inspected = inspect_retained_result(retained_root)
-        braided = inspected["complete_presentation_reference"]["artifact_schema"] == "complete-exact-nfr-presentation@v1"
-    spec = loads_exact_json(inspected["complete_spec_raw"].decode("utf-8"))
+    inspected = CATEGORY.read(retained_root)
+    proof_only = "provenance" not in inspected
+    braided = inspected["proposition_profile"] == "braided-fusion-category-validity@v1"
+    spec = loads_source_json(inspected["complete_spec_raw"], "complete category input")
     subject = inspected["complete_presentation_reference"]
     structures = []
     data, sources = None, [subject]
     construction = inspected["construction_artifacts"]
     representation_data = None
-    if "construction_data" in inspected:
+    if "construction" in inspected:
         construction_reference = construction["references"]["construction"]
-        recorded_body = inspected["construction_data"]["construction"]["body"]
+        recorded_body = inspected["construction"]
         # Recorded coordinates are a proposed group map, not proof or a
         # family-name dispatch. The complete N predicate below must pass.
         try:
@@ -152,10 +131,11 @@ def read_category_input(retained_root):
         },
         "retained_result_reference": inspected["result_reference"],
         "retained_result": inspected["result"],
+        "retained_members": inspected["members"],
         "source_candidate": (None if proof_only else loads_exact_json(
-            inspected["source_candidate_raw"].decode("utf-8"))),
+            inspected["provenance"]["candidate_raw"].decode("utf-8"))),
         "source_parameter": (None if proof_only else loads_exact_json(
-            inspected["source_parameter_raw"].decode("utf-8"))),
+            inspected["provenance"]["parameter_raw"].decode("utf-8"))),
         "complete_presentation": spec,
         "construction_context": {
             "subject": subject, "structures": structures, "relations": [],
@@ -198,20 +178,21 @@ def read_category_input(retained_root):
     }
     if proof_only:
         document["read_boundary"] = {
-            "reopen": "autotqft.verification.closed_object.reopen_closed_execution",
-            "scope": "Complete positive original primary proof, without fresh algebra, identity or physical interpretation.",
-            "construction": "not_recorded_by_complete_verification",
+            "reopen": "autotqft.evidence.category.read",
+            "scope": "Complete positive original proof, including its required parent evidence; without fresh algebra, identity or physical interpretation.",
+            "construction": "recorded_bytes_only" if "construction" in inspected else "not_recorded_by_complete_verification",
         }
         document["identity_status"] = "not_computed"
-        document["construction_context"]["scope"] = (
-            "Complete N-derived groups and grading, conditional on the original full proof. "
-            "Optional complete double-braiding diagnostics use the selected local exact arithmetic; "
-            "omission means uncomputed, not trivial or absent braiding. "
-            "No construction provenance, metric, categorical action, identity or physical symmetry is inferred.")
+        if "construction" not in inspected:
+            document["construction_context"]["scope"] = (
+                "Complete N-derived groups and grading, conditional on the original full proof. "
+                "Optional complete double-braiding diagnostics use the selected local exact arithmetic; "
+                "omission means uncomputed, not trivial or absent braiding. "
+                "No construction provenance, metric, categorical action, identity or physical symmetry is inferred.")
     elif inspected["result"]["body"]["braided_category_identity"] is None:
         document["identity_status"] = "not_computed"
     if not proof_only:
-        document["source_mode"] = inspected["source_mode"]
+        document["source_mode"] = inspected["provenance"]["mode"]
     if spec["indexing"] == "multiplicity@v2":
         document["presentation_conventions"].update(
             F="Keys a|b|c|d|e|f|alpha|beta|gamma|delta; source-row (e,alpha,beta), target-column (f,gamma,delta), with bounds N_ab^e,N_ec^d,N_bc^f,N_af^d. All entries including zeros preserve the recorded gauge.",
@@ -222,7 +203,7 @@ def read_category_input(retained_root):
         document["physical_interpretation"]["scope"] = (
             "Complete fusion N/F is a construction input, not a braided target or an identification of its center. "
             "Unitary/pivotal structure and a relation to any physical target require separate qualification.")
-    if "construction_data" in inspected and representation_data is None:
+    if "construction" in inspected and representation_data is None:
         document["construction_context"]["scope"] += (
             " No supported group/module metadata view is supplied; original construction bytes remain readable.")
     if spec["indexing"] == "scalar@v1" and any(
@@ -235,24 +216,17 @@ def read_category_input(retained_root):
 
 def read_category_artifacts(retained_root, references):
     """Read advertised members of either existing archive, without new algebra."""
-    if not (Path(retained_root) / "RECEIPT.json").exists():
-        return read_retained_artifacts(retained_root, references)
-    execution = CLOSED.reopen_closed_execution(retained_root)
-    known = RECEIPT.artifact_references(execution.receipt)
-    root = RECEIPT.document_reference(execution.receipt)
-    known[root["artifact_id"]] = root
-    rows = []
-    for reference in references:
-        if known.get(reference["artifact_id"]) != reference:
-            raise ValueError("Requested category member differs from the original proof closure.")
-        rows.append(execution.artifact_bytes(reference["artifact_id"]))
-    return rows
+    return CATEGORY.read_artifacts(retained_root, references)
 
 
 def check_category_input(original, current):
     """Check an immutable task view against a freshly qualified public export.
 
-    Complete data, origins, conventions and retained evidence stay exact.
+    Complete data, their machine-declared indexing, origins and retained
+    evidence stay exact. The caller binds the original task bytes; this check
+    does not require today's reader descriptions to reproduce those bytes.
+    Rendered conventions remain original explanatory material, not a second
+    mathematical convention overriding the proved presentation's schema/indexing.
     Construction context may gain entries or a different valid coordinate
     choice. Recheck historical group claims against N instead of requiring the
     current export to choose them again. Optional diagnostic availability and
@@ -261,22 +235,35 @@ def check_category_input(original, current):
     newly qualified results. No task bytes or evidence are updated. The caller
     must obtain current through export_category_input.
     """
-    if canonical_bytes(original) == canonical_bytes(current):
+    # Compare original values and types, not canonical-identity Unicode policy.
+    encode = lambda value: json.dumps(value, ensure_ascii=True, sort_keys=True,
+                                     allow_nan=False, separators=(",", ":"))
+    if encode(original) == encode(current):
         return []
-    previous, exported = deepcopy(original), deepcopy(current)
-    context = previous.pop("construction_context", None)
-    present = exported.pop("construction_context", None)
-    if context is None:
-        # Tasks before construction enrichment omitted these two annotations.
-        exported.get("presentation_summary", {}).pop("completeness", None)
-        exported.get("read_boundary", {}).pop("construction", None)
-    if canonical_bytes(previous) != canonical_bytes(exported):
+    fields = ("status", "retained_result_reference", "retained_result",
+              "source_candidate", "source_parameter", "complete_presentation",
+              "source_mode", "identity_status")
+    if any((key in original) != (key in current) or
+           encode(original.get(key)) != encode(current.get(key))
+           for key in fields):
+        raise ValueError("Proposal target differs from its publicly reopened category.")
+    if "retained_members" in original and encode(original["retained_members"]) != encode(current["retained_members"]):
+        raise ValueError("Proposal target advertises changed original category members.")
+    context, present = original.get("construction_context"), current.get("construction_context")
+    previous = deepcopy(original.get("presentation_summary", {}))
+    exported = deepcopy(current.get("presentation_summary", {}))
+    if 'completeness' not in previous:
+        # The earlier view omitted this derived annotation, not complete data.
+        exported.pop("completeness", None)
+    if (encode(previous) != encode(exported) or
+            original.get("physical_interpretation", {}).get("status") !=
+            current.get("physical_interpretation", {}).get("status")):
         raise ValueError("Proposal target differs from its publicly reopened category.")
     if context is None:
         return []
     if (not isinstance(context, dict) or not isinstance(present, dict) or
             set(context) != {"subject", "structures", "relations", "recorded_construction", "scope"} or
-            any(canonical_bytes(context[k]) != canonical_bytes(present[k]) for k in ("subject", "recorded_construction")) or
+            any(encode(context[k]) != encode(present[k]) for k in ("subject", "recorded_construction")) or
             not isinstance(context["scope"], str) or not context["scope"].strip() or
             not isinstance(context["structures"], list) or not isinstance(context["relations"], list) or
             any(relation not in present["relations"] for relation in context["relations"])):
@@ -298,7 +285,7 @@ def check_category_input(original, current):
                 if not isinstance(record["scope"], str) or not record["scope"].strip():
                     raise ValueError("Proposal target construction scope is malformed.")
                 del record["scope"]
-        return canonical_bytes(item)
+        return encode(item)
 
     for structure in context["structures"]:
         if any(meaning(structure) == meaning(item) for item in present["structures"]):
@@ -309,8 +296,8 @@ def check_category_input(original, current):
                 any(source not in available for source in structure["sources"])):
             raise ValueError("Proposal target construction structure is unsupported or has changed sources.")
         if structure["kind"] == "finite_abelian_group" and structure["role"] == "fusion_labels":
-            checked = check_finite_abelian_fusion_labels(
-                canonical_bytes(original["complete_presentation"]), subject, structure["data"])
+            checked = dict(finite_abelian_fusion_labels(
+                original["complete_presentation"], structure["data"]), subject=subject)
             if meaning(structure) != meaning(dict(structure, checks=[checked])):
                 raise ValueError("Proposal target group claim differs from its complete-N check.")
             continue
@@ -425,18 +412,18 @@ def render_category_input(document):
                 "Check scope: " + quote(structure["checks"][0]["scope"]) + ".",
             ])
         context_lines.extend(["Scope: " + quote(context["scope"]), ""])
-    identity = result["body"].get("braided_category_identity")
+    identity = result.get("body", {}).get("braided_category_identity")
     source = document.get("source_candidate")
     return "\n".join([
         "# Category input for realization proposals", "",
         "Status: development input; physical TQFT interpretation is not assessed.", "",
         f"Result: {quote(document['retained_result_reference']['artifact_id'])}",
-        f"Retained format: {quote(result['schema'])}",
+        f"Retained format: {quote(result.get('format', result.get('schema')))}",
         f"Category identity: {quote(identity['id'] if identity else 'not_computed')}",
         f"Rank: {summary['rank']}; unit: {quote(summary['unit'])}.",
         f"Labels in presentation order: {quote(summary['labels'])}.",
         f"Stored coordinates: N={counts['N']}, F={counts['F']}, R={counts['R']}.",
-        f"Constructor route: {quote(result['body'].get('constructor_route'))}.",
+        f"Constructor route: {quote(result.get('body', {}).get('constructor_route'))}.",
         f"Proposal origin: {quote(source['body']['origin'] if source else None)}.", "",
         "The complete input below preserves all exact coefficients, parameters,",
         "origin and recorded evidence references. Keep the original retained root",

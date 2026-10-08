@@ -69,6 +69,16 @@ end
     @test reconstructed.b == primary.b
     @test reconstructed.invariants == primary
     @test reconstructed.recognition_parameters == [(8, 64), (8, 64)]
+    unlabelled = exactify_b_approximation(branch, exact_approximation;
+        precision_bits=512, enclosure_radius=big"1e-120",
+        recognition_schedule=[(4, 32), (8, 64)], source_branch=nothing)
+    @test unlabelled.invariants == merge(primary, (source_branch=nothing,))
+    @test unlabelled.b == reconstructed.b
+    @test unlabelled.recognition_parameters == reconstructed.recognition_parameters
+    for label in (nothing, "", Dict("note"=>"research annotation"))
+        @test complete_invariants(branch, primary.b; source_branch=label) ==
+            merge(primary, (source_branch=label,))
+    end
     # Exercise Nemo's actual found=false path, not just a mocked rejection.
     miss = try
         recognize_b_approximation(branch, exact_approximation;

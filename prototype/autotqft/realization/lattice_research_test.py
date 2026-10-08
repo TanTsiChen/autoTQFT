@@ -187,7 +187,7 @@ class RetrievalTest(unittest.TestCase):
             root = Path(root)
             (root / "brief.md").write_text("Research retention control.")
             (root / "category").mkdir()
-            with patch("autotqft.realization.lattice_task.read_category_input", return_value=({"fixture": True}, {})):
+            with patch("autotqft.realization.lattice_task.read_category_input", return_value=({"fixture": True, "retained_members": {}}, {})):
                 prepare_lattice_task(root / "task", category_root=root / "category", brief=root / "brief.md")
             worker = Worker(root / "run", "lattice-proposal", root / "task")
             call = lambda method, **params: worker.dispatch("lattice-proposal." + method, params)
@@ -339,7 +339,7 @@ def forbidden(name,fn):
             root = Path(root)
             (root / "brief.md").write_text("Research transport fixture only.")
             (root / "category").mkdir()
-            with patch("autotqft.realization.lattice_task.read_category_input", return_value=({"fixture": True}, {})):
+            with patch("autotqft.realization.lattice_task.read_category_input", return_value=({"fixture": True, "retained_members": {}}, {})):
                 prepare_lattice_task(root / "task", category_root=root / "category", brief=root / "brief.md")
             worker = Worker(root / "run", "lattice-proposal", root / "task")
             call = lambda method, **params: worker.dispatch("lattice-proposal." + method, params)
@@ -362,7 +362,7 @@ def forbidden(name,fn):
             saved = json.loads((root / "run/worker/ledger.json").read_text())
             self.assertEqual(len(saved["lattice_proposal"]["research"]), 1)
             self.assertEqual(saved["validations"], [])
-            with patch("autotqft.realization.study_handoff.export_category_input", return_value={"fixture": True}):
+            with patch("autotqft.realization.study_handoff.export_category_input", return_value={"fixture": True, "retained_members": {}}):
                 reopened = reopen_proposal(root / "run", "r0001", root / "category")
                 self.assertEqual(len(reopened["research"]), 1)
                 (root / "run/lattice" / ref["resource"]).write_text("changed diagnostic output")

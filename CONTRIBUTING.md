@@ -37,7 +37,8 @@ Every contribution should state:
 
 ## Code shape
 
-New live theory work belongs under the existing stage packages:
+Until a reviewed architectural cutover, live theory work uses the current stage
+packages:
 
 - `prototype/autotqft/search/`
 - `prototype/autotqft/completion/`
@@ -45,6 +46,12 @@ New live theory work belongs under the existing stage packages:
 - `prototype/autotqft/identity/`
 - `prototype/autotqft/evidence/`
 - `prototype/autotqft/backends/`
+
+These locations are not a required final layout. The
+[reconstruction plan](docs/design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+proceeds through finite, qualified cutovers, not a second package or an automatic
+source/API migration. Inherit qualified mathematics and inspect actual
+responsibility/consumer boundaries before implementing a replacement.
 
 Do not create a flat live owner, predecessor wrapper, parallel framework,
 cross-stage private call, or `sys.path` mutation. Reuse an existing contract

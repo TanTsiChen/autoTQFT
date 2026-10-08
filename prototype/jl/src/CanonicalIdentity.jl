@@ -7,7 +7,6 @@ bytes before treating an equal identifier as idempotent.
 module CanonicalIdentity
 
 import SHA
-import Unicode
 
 export canonical_json, canonical_bytes, canonical_envelope,
        canonical_envelope_bytes, identity_id, mint_identity,
@@ -31,8 +30,9 @@ Base.showerror(io::IO, error::IdentityCollisionError) =
 
 function _canonical_string(value::AbstractString)
     text = String(value)
-    Unicode.normalize(text, :NFC) == text ||
-        error("canonical identity strings must already be NFC")
+    # Preserve opaque text and mathematical labels, including decomposed
+    # Unicode. Deterministic serialization is not Unicode normalization.
+    isvalid(text) || error("canonical identity strings must be valid UTF-8")
     io = IOBuffer()
     write(io, '"')
     for character in text
@@ -139,8 +139,7 @@ function _parse_json_string!(parser::_ExactJSONParser)
         parser.position += 1
         if byte == UInt8('"')
             text = String(take!(io))
-            Unicode.normalize(text, :NFC) == text ||
-                error("canonical identity strings must already be NFC")
+            isvalid(text) || error("canonical identity strings must be valid UTF-8")
             return text
         elseif byte == UInt8('\\')
             _at_end(parser) && error("truncated JSON escape")

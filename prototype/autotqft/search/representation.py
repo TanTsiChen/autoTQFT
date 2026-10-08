@@ -12,12 +12,13 @@ separate; no family name or proposed parameter supplies validity authority.
 
 from __future__ import annotations
 
+from copy import deepcopy
 import sys
 
 import jsonschema
 
 from autotqft.completion import representations as REP
-from autotqft.evidence import category_contract as CONTRACT, exact_json as CI
+from autotqft.evidence import category_contract as CONTRACT
 
 from autotqft.search.candidate import ParameterRejected, parameter_body
 _MISSING = object()
@@ -180,7 +181,7 @@ class _A4QuotientGauging:
             "family": self.FAMILY, "requested_output": self.PRESENTATION_PROFILE,
             "parent": {"retained_root_id": parent_id, "spec": parent}, "section": section,
             **({"cyclic_cocycle":cyclic_cocycle} if cyclic_cocycle != 0 or type(cyclic_cocycle) is not int else {})}}
-        return CI.copy_exact(self.validate_parameter(document))
+        return deepcopy(self.validate_parameter(document))
 
     def validate_parameter(self, document):
         body = parameter_body(document,self.PARAMETER_SCHEMA,self.FAMILY)

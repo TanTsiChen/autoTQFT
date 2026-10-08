@@ -367,22 +367,22 @@ end
     @test_throws ErrorException Artifact.CoefficientFields.CoefficientHome(
         home.route,home.field,home.embedding_root+1,home.val2field,nothing)
     @test parameters.replay.image_equals === home.image_equals
-    @test_throws ErrorException Artifact._checked_field_coordinates(
+    @test_throws ErrorException Artifact.NearGroupSource.replay_coefficients(
         Artifact.CoefficientFields.CoefficientHome(home.route,home.field,
             home.embedding_root,changed,nothing),
         [value], nothing)
-    @test_throws ErrorException Artifact._checked_field_coordinates(
+    @test_throws ErrorException Artifact.NearGroupSource.replay_coefficients(
         Artifact.CoefficientFields.CoefficientHome(home.route,home.field,
             home.embedding_root+1,home.val2field,nothing), [value], nothing)
     # A root of a reducible defining polynomial need not give an injective
     # map. Matching only its rational input coordinates would miss this.
     polynomial_ring, t = Artifact.Nemo.polynomial_ring(Artifact.Nemo.QQ, "t")
     foreign, _ = Artifact.Nemo.number_field(t^2 - 2, "foreign"; cached=false)
-    @test_throws ErrorException Artifact._checked_field_coordinates(
+    @test_throws ErrorException Artifact.NearGroupSource.replay_coefficients(
         Artifact.CoefficientFields.CoefficientHome(home.route,home.field,
             home.embedding_root,Dict(Cuntz.Q(1) => foreign(1)),nothing), [Cuntz.Q(1)], nothing)
     quotient, _ = Artifact.Nemo.number_field((t^2 - 5) * (t - 1), "bad"; check=false)
-    @test_throws ErrorException Artifact._checked_field_coordinates(
+    @test_throws ErrorException Artifact.NearGroupSource.replay_coefficients(
         Artifact.CoefficientFields.CoefficientHome("bad",quotient,
             sqrt(Cuntz.Q(5)),Dict(),nothing),
         [Cuntz.Q(1)], nothing)
@@ -427,19 +427,14 @@ end
         ansatz_key="z1-serialization-is-not-validation",
         producer_kind="untrusted_worker",
         producer_ruleset="artifact-boundary-negative-control@v1")
-    @test all(value === false for value in
-        values(untrusted_document["body"]["authorities"]))
+    @test !haskey(untrusted_document["body"], "authorities")
     @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(
         untrusted_document)
     validated = validate_exact_invariant_artifact(first_artifact)
     @test validated.invariants == n1
     @test startswith(first_artifact["artifact_id"], Artifact.ID_PREFIX)
-    @test all(
-        value === false
-        for value in values(first_artifact["body"]["authorities"]))
-    @test all(
-        value === false
-        for value in values(first_artifact["body"]["source_firewall"]))
+    @test !haskey(first_artifact["body"], "authorities")
+    @test !haskey(first_artifact["body"], "source_firewall")
 
     primary = z3_plus_3_invariants()
     conjugate_system = z3_plus_3_invariants(conjugate_system=true)
@@ -476,15 +471,17 @@ end
     @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(stale_id)
 
     authority_mutation = deepcopy(first_artifact)
-    authority_mutation["body"]["authorities"]["novelty_authority"] = true
+    authority_mutation["body"]["authorities"] = Dict("novelty_authority" => true)
     rebind!(authority_mutation)
-    @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(authority_mutation)
 
     firewall_mutation = deepcopy(first_artifact)
-    firewall_mutation["body"]["source_firewall"][
-        "external_database_rows_available_to_proposer"] = true
+    firewall_mutation["body"]["source_firewall"] = Dict(
+        "external_database_rows_available_to_proposer" => true)
     rebind!(firewall_mutation)
-    @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(firewall_mutation)
+    for annotated in (authority_mutation, firewall_mutation), arithmetic in (:qqbar, :relative_field)
+        @test validate_exact_invariant_artifact(annotated;
+            coefficient_arithmetic=arithmetic).invariants == n1
+    end
 
     equation_mutation = deepcopy(first_artifact)
     equation_mutation["body"]["b"][1] = Dict("rat" => [0, 1])
@@ -504,7 +501,7 @@ end
     malformed_exact["body"]["a"] = Any[["not", "an", "exact", "value"]]
     @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(malformed_exact)
 
-    for invalid in (stale_id, authority_mutation, firewall_mutation,
+    for invalid in (stale_id,
             equation_mutation, noncanonical_exact, nonstring_key, malformed_exact)
         @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(
             invalid; coefficient_arithmetic=:relative_field)
@@ -523,8 +520,7 @@ end
         @__DIR__, "..", "schemas",
         "cyclic_near_group_exact_invariants_v1_candidate.schema.json"))
     @test schema["properties"]["schema"]["const"] == Artifact.SCHEMA
-    @test schema["properties"]["body"]["properties"][
-        "category_coordinate_closure_assertion"]["const"] == "not_claimed"
+    @test Set(schema["properties"]["body"]["required"]) == Artifact._BODY_FIELDS
 
     mktempdir() do directory
         path = joinpath(directory, "invariants.json")
@@ -670,7 +666,9 @@ end
         cli_progress = joinpath(directory, "cli-progress.log")
         driver = joinpath(@__DIR__, "cyclic_near_group_cuntz_category_generate.jl")
         project = dirname(Base.active_project())
-        cli_source = joinpath(directory, "primary.json")
+        cli_source = joinpath(directory, "primary-mathematics.json")
+        source_invariants = load_exact_invariant_artifact(joinpath(directory, "primary.json")).invariants
+        write(cli_source, JSON.json(Artifact.NearGroupSource.source_data(source_invariants)))
         run(pipeline(`$(Base.julia_cmd()) --startup-file=no --history-file=no --threads=1 --project=$project $driver $cli_source $cli_spec relative_field`;
             stdout=devnull, stderr=cli_progress))
         ordinary = ordinary_categories["primary"]
@@ -748,12 +746,12 @@ end
             home = checked.coefficient_home
             values = collect(keys(home.val2field))
             poisoned = copy(home.val2field);poisoned[home.embedding_root]+=1
-            @test_throws ErrorException Artifact._checked_field_coordinates(
+            @test_throws ErrorException Artifact.NearGroupSource.replay_coefficients(
                 Artifact.CoefficientFields.CoefficientHome(home.route,home.field,
                     home.embedding_root,poisoned,nothing),values,nothing)
             wrong_root = conj(home.embedding_root)
             @test wrong_root!=home.embedding_root && iszero(evaluate(defining_polynomial(home.field),wrong_root))
-            @test_throws ErrorException Artifact._checked_field_coordinates(
+            @test_throws ErrorException Artifact.NearGroupSource.replay_coefficients(
                 Artifact.CoefficientFields.CoefficientHome(home.route,home.field,
                     wrong_root,home.val2field,nothing),values,nothing)
             changed = copy(b);changed[3]+=1
@@ -847,8 +845,7 @@ end
 
 @testset "complete V4 source, Cuntz and matrix verifier" begin
     invs = v4_invariants()
-    firewall = Dict(field => false for field in Artifact._FIREWALL_FIELDS)
-    firewall["exact_literature_solution_values_available_to_proposer"] = true
+    firewall = Dict("exact_literature_solution_values_available_to_proposer" => true)
     document = build_exact_invariant_artifact(invs;
         ansatz_key="V4-known-exact-control", producer_kind="deterministic_constructor",
         producer_ruleset="finite-abelian-completion-control", source_firewall=firewall)
@@ -859,7 +856,7 @@ end
         invs; pairing_parameter=1, ansatz_key="wrong-domain", producer_kind="main_agent",
         producer_ruleset="control")
     for mutation in (:cyclic_schema, :wrong_group, :missing_pairing, :wrong_pairing,
-            :wrong_b, :authority, :origin_consumed, :noncanonical)
+            :wrong_b, :noncanonical)
         bad = deepcopy(document)
         body = bad["body"]
         if mutation == :cyclic_schema
@@ -872,10 +869,6 @@ end
             body["pairing"][2][3] = Dict("rat" => [-1, 1])
         elseif mutation == :wrong_b
             body["b"][2] = Dict("rat" => [0, 1])
-        elseif mutation == :authority
-            body["authorities"]["category_validity_authority"] = true
-        elseif mutation == :origin_consumed
-            body["source_firewall"]["proposal_origin_consumed_by_compiler"] = true
         else
             body["a"][1] = Dict("rat" => [2, 2])
         end

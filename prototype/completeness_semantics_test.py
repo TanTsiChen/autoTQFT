@@ -53,8 +53,7 @@ def exact_decision_failure_controls():
     assert FC.check_braided(good)["outcome"] == FC.PROVED
     canonical = META.canonical_spec(good)
     cases.append((good, FC.check_braided, "braiding_nondegenerate"))
-    with patch.object(NF, "_qqbar_is_zero", return_value=None), \
-            patch.object(sympy, "minimal_polynomial", side_effect=NotImplementedError("exact backend unavailable")), \
+    with patch.object(sympy, "minimal_polynomial", side_effect=NotImplementedError("exact backend unavailable")), \
             patch.object(sympy.Expr, "equals", side_effect=AssertionError("heuristic verdict after backend failure")):
         for spec, check, predicate in cases:
             result = check(spec)

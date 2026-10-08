@@ -19,7 +19,7 @@ qualification are separate claims; never self-approve them.
    Read the matrix conventions for multiplicity data; scalar pentagon and
    hexagon formulas are not matrix formulas.
    For retained parents, call `autotqft_method_development_list_retained` to
-   obtain the authorized result/receipt IDs; no stacking session is needed.
+   obtain the authorized product `result_id` values; no stacking session is needed.
    Optional `include_structure=true` adds exact fusion and applicable braiding
    diagnostics, not full F/R or physical qualification. Use `input_files` below
    to supply the selected complete data to a method. Unreadable inputs are
@@ -38,15 +38,24 @@ qualification are separate claims; never self-approve them.
    Emit meaningful phase/progress JSON lines on stderr, including inside long
    operations; observation is not a proof or percentage.
 4. Call `autotqft_method_development_validate` on each written
-   `candidate_record_id`. The shared owners perform necessary completion,
-   full exact verification, applicable identity and retention. Complete supplied
-   data are checked, not solved again. Research reports do not create candidates.
+   `candidate_record_id`. It identifies this run's input, not a category class.
+   Complete supplied data goes directly to full exact verification and proof
+   retention, without a parameter/candidate envelope or missing-data solve.
+   Research reports do not create candidates.
+   Validation never runs identity. If scalar braided identity is needed, call
+   `autotqft_method_development_identify` with the returned `validation_ordinal`
+   and an optional positive `seconds` allowance. It reads the original complete
+   proof; retries neither reconstruct nor reverify it. Matrix comparison is
+   separately scoped below. Both operations use the existing validation-call budget.
 5. Call `autotqft_method_development_feedback` with `name` for complete outcome
    counts and a page of experiments/comparisons. `start` defaults to 1 and
    `limit` to 16 (maximum 32); each collection's `*_page` reports its total and
    `next_start`. Follow the needed pages; a page is not the full denominator.
-   Select `report_reference` to read just that experiment and report, even
-   outside the current page. Empty optional `method_root`/`report_reference`
+   Select `report_reference` using the experiment's short `reference` (for
+   example `v0001/0002`) to read just that report, even outside the current page.
+   `read_method` uses this same selection within a method/version; `input_files`
+   instead uses the full experiment `path` as explained below.
+   Empty optional `method_root`/`report_reference`
    strings mean absent; an empty `selected_partition.candidate_record_ids` selects no
    partition. Use evidence to continue, compare, revise or stop.
 6. `autotqft_method_development_revise_method` freezes corrected source or a
@@ -93,6 +102,10 @@ qualification are separate claims; never self-approve them.
   premises. Splitting-basis and near-group-source proofs have different
   domains/failure behavior and cannot be combined. Exact source/gauge binding,
   complete predicates and requested R checks remain with the verifier.
+  Omitting one of these optional inputs or setting it to JSON `null` means
+  not supplied. A non-null malformed witness is not silently discarded.
+  Ordinary method parameters may contain finite JSON numbers; exact N/F/R
+  and witness coordinates still require their mathematical coefficient formats.
   If optional coefficient coordinates fail to load, `validate.reason` and
   `feedback` carry the retained failure detail: the category was not evaluated.
   Correct those coordinates or omit them when default arithmetic supports the
@@ -101,8 +114,13 @@ qualification are separate claims; never self-approve them.
 - For finite-abelian `G+|G|` source constructions under a Julia grant, read
   `describe.conventions.native_near_group_construction`. Reuse the frozen
   source reader, exact field and complete normal-gauge constructor; do not
-  duplicate its F formulas or import a host verifier. `SpecIO.matrix_spec`
-  assembles the same complete document as its file writer. Return complete
+  duplicate its F formulas or import a host verifier. Call
+  `NearGroupSource.construct_category(source)` with the same five-field
+  mathematical source used by verification; no source
+  artifact ID or canonical text is required. Exact coefficient coordinates
+  are optional arithmetic proposals whose images are checked. `SpecIO.matrix_spec`
+  assembles the returned category's N/F into the same complete document as its
+  file writer. Return complete
   `spec`, the applicable `near_group_source` and optional exact coordinates,
   then validate normally. Source equations are checked during construction;
   that check neither certifies the returned category nor covers arbitrary N,
@@ -112,7 +130,7 @@ qualification are separate claims; never self-approve them.
   omit `max_rank` and return a bounded JSON object. Finite numbers are allowed;
   assertions remain untrusted. Do not fabricate a category to carry a report.
 - Keep parameters small. `input_files` maps a flat JSON filename to an
-  authorized retained result/receipt ID, this run's report-experiment path,
+  authorized retained product ID, this run's report-experiment path,
   or `{method_root, report_path}` for an authorized prior report. Use the exact
   root selector from `list_methods` and full experiment `path` from `read_method`,
   not its short `reference`: original and reused experiments can share the same reference.
@@ -155,7 +173,7 @@ qualification are separate claims; never self-approve them.
 ## Read outcomes at their actual scope
 
 Report each typed experiment/validation outcome and reason. Only a complete
-verifier `DISPROVED` receipt supplies a mathematical counterexample on that
+verifier `DISPROVED` record supplies a mathematical counterexample on that
 input. Invalid output, unavailable execution, resource stop, ingestion failure,
 contract rejection, unsupported input and unresolved algebra are nonresults,
 not nonexistence or a counterexample to the mathematics.
@@ -176,7 +194,14 @@ not imply a failed coherence equation. `read_method` preserves these recorded
 diagnostics for authorized later research without replaying missing ones.
 
 Read `verification_proved`, `verification_outcome`,
-`complete_verification_root` and identity separately. A complete matrix N/F
+`complete_verification_root` and identity separately. `verifier_positive` means
+the complete category/proof is retained while identity remains uncomputed.
+Follow the returned `retained_root`; complete method output uses the independent
+`CATEGORY.json` product, referenced by `verification_record_id`, without a
+second RESULT archive. Method/source/input
+provenance stays in the research record. Computed scalar identity evidence is a
+separate product, not a prerequisite for reading the complete category. A
+complete matrix N/F
 or N/F/R proof with `complete_verified_identity_unresolved` remains useful
 verified-presentation evidence, not a distinct category or novelty. No method
 qualification is required and no successful experiment certifies a whole
@@ -184,7 +209,7 @@ method domain. A failed presentation does not rule out all completions of N.
 
 Use `autotqft_method_development_compare_matrix` only for a needed pair of
 complete positive matrix proofs. Select two `presentation_ids`: this run's
-proved candidate IDs or original receipt IDs from permitted retained proof
+proved candidate IDs or original product IDs from permitted retained proof
 roots (`list_retained` marks these `complete_proof_only`). In free-exploration,
 candidates may come from different proposal programs; first validate each
 through its own producer's verb. A retained RESULT summary alone does not
@@ -220,8 +245,9 @@ visible. Selected pair/partition results are not global identity or novelty.
 ## Optional reuse
 
 Use authorized history only when useful; no memory or continuation ritual is
-required. `autotqft_method_development_list_methods` reads the run index, not
-source, detailed outcomes or executable availability. Its local-method and
+required. `autotqft_method_development_list_methods` reads this run's method
+index and authorized retained method indexes, not source, detailed outcomes or
+executable availability. Its local-method and
 prior-version collections use the same `start`/`limit` paging and each report
 their own totals/next position. Inspect an actual version
 with `autotqft_method_development_read_method`: source, helpers, assumptions,
@@ -235,6 +261,16 @@ without opening execution inputs. The response's `source_included` makes that
 choice explicit. Omitted code is not missing evidence or permission to execute.
 Reading recorded research does not require its statement or source to satisfy
 today's execution contract; applying it does.
+
+Keep a selected method's `METHOD.json`, version source/helpers and statement
+together. A retained finding keeps its original `report.json` and scoped
+`FINDING.json` input/context. Neither requires the producer's `worker/ledger.json`
+for selected reading or authorized reuse. A missing or unreadable optional
+history is reported as `history_unavailable`, with unknown totals, not zero
+experiments. The ledger still owns the full attempt history and accounting.
+Explicit withdrawal in the method index still prevents execution after source
+has been copied; missing rationale does not erase it. These are untrusted
+research products, not method certification or another category DB.
 
 To adapt it, call `propose_method` with a new local name, explicit source,
 statement, rationale and `predecessor: {method_root, name, version}`. It uses

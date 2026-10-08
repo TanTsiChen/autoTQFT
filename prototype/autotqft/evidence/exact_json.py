@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
-import unicodedata
 
 
 IDENTITY_SCHEMA = "canonical-identity@v1"
@@ -26,12 +26,11 @@ class IdentityCollisionError(ValueError):
 
 
 def _exact_string(value):
-    # ASCII already is NFC and cannot contain a surrogate. Retained gauge
-    # signatures can be large strings; there is no Unicode work to repeat.
+    # Strings are opaque identifiers/text, not approximate numbers. Preserve
+    # their code points: normalization can merge distinct mathematical labels.
+    # Previously admitted canonical bytes and identities are unchanged.
     if value.isascii():
         return value
-    if unicodedata.normalize("NFC", value) != value:
-        raise ValueError("exact JSON strings must already be NFC")
     if _SURROGATE.search(value):
         raise ValueError("exact JSON strings cannot contain surrogates")
     return value
@@ -92,6 +91,16 @@ def canonical_bytes(value):
     return canonical_json(value).encode("utf-8")
 
 
+def source_bytes(value):
+    """Serialize ordinary JSON, including nonmathematical finite floats.
+
+    Mathematical consumers validate exact number/coordinate types at intake.
+    This also preserves diagnostic and descriptive strings in original records.
+    """
+    return json.dumps(value, ensure_ascii=True, allow_nan=False, sort_keys=True,
+                      separators=(",", ":")).encode("ascii")
+
+
 def copy_exact(value):
     """Detach an exact JSON value without encoding and reparsing a document.
 
@@ -123,33 +132,26 @@ def _source_json_object(pairs):
     return out
 
 
+def _finite_float(token):
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError("source JSON contains a non-finite floating value")
+    return value
+
+
 def loads_source_json(raw, label="source JSON", *, allow_float=False):
     """Decode historical/source bytes, not canonical scientific evidence.
 
-    Preserve source Unicode and optional floating metadata exactly as supplied.
+    Preserve source Unicode and decode optional finite floating metadata.
     Duplicate keys and non-finite JSON tokens are refused. The exact/canonical
-    readers retain their stronger coordinate and normalization requirements.
+    readers additionally reject floats; mathematical owners check coordinates.
     """
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError as exc:
         raise ValueError("%s is not UTF-8" % label) from exc
     try:
-        return json.loads(
-            text,
-            object_pairs_hook=_source_json_object,
-            parse_float=(
-                float if allow_float else
-                lambda _value: (
-                    (_ for _ in ()).throw(
-                        ValueError(
-                            "%s contains a floating-point JSON value" %
-                            label)))),
-            parse_constant=lambda _value: (
-                (_ for _ in ()).throw(
-                    ValueError(
-                        "%s contains a non-finite JSON value" % label))),
-        )
+        return _decode_json(text, allow_float=allow_float)
     except json.JSONDecodeError as exc:
         raise ValueError("%s is not valid JSON" % label) from exc
 
@@ -176,24 +178,16 @@ def loads_canonical_document(raw, label="exact document"):
 
 
 def loads_exact_json(text):
-    """Parse JSON with duplicate, float, non-finite, and Unicode rejection."""
+    """Parse exact-number JSON, preserving all valid Unicode code points."""
     if not isinstance(text, str):
         raise ValueError("exact JSON input must be text")
-
-    value = json.loads(
-        text,
-        object_pairs_hook=_source_json_object,
-        parse_float=lambda _value: (
-            (_ for _ in ()).throw(
-                ValueError("floating-point JSON is forbidden"))),
-        parse_constant=lambda _value: (
-            (_ for _ in ()).throw(
-                ValueError("non-finite JSON is forbidden"))))
-    # The decoder and hooks already enforce JSON types, uniqueness and exact
-    # numbers. Only decoded string/key normalization remains. Do not allocate
+    value = _decode_json(text, allow_float=False)
+    # UTF-8 canonical output requires scalar characters. Opaque source/diagnostic
+    # JSON instead keeps escaped text, including original surrogate escapes.
+    # Only decoded string/key validity remains. Do not allocate
     # and immediately discard a second serialization of the complete value.
     # Without non-ASCII input or Unicode escapes, every decoded string is
-    # ASCII: there is no normalization/surrogate work in dense integer lattices.
+    # ASCII: there is no surrogate work in dense integer lattices.
     if type(text) is str and text.isascii() and "\\u" not in text:
         return value
     pending = [value]
@@ -207,6 +201,17 @@ def loads_exact_json(text):
         elif isinstance(item, list):
             pending.extend(item)
     return value
+
+
+def _decode_json(text, *, allow_float):
+    """One JSON grammar; the consumer selects exact or finite numeric values."""
+    return json.loads(
+        text,
+        object_pairs_hook=_source_json_object,
+        parse_float=_finite_float if allow_float else lambda _value: (
+            (_ for _ in ()).throw(ValueError("floating-point JSON is forbidden"))),
+        parse_constant=lambda _value: (
+            (_ for _ in ()).throw(ValueError("non-finite JSON is forbidden"))))
 
 
 def iter_canonical_bytes(value):

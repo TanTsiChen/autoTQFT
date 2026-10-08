@@ -47,7 +47,7 @@ import .Verify.SpecIO: canonical_json
 import .Verify: CoefficientFields
 import Singular, Nemo, SHA
 
-export decide_pair, decide_proved_pair, replay_distinct_certificate,
+export decide_pair, compare_inputs, replay_distinct_certificate,
        witness_gauge_matrices, stderr_progress_callback,
        PAIR_SCHEMA, PAIR_RULESET
 
@@ -269,16 +269,6 @@ struct PairSide
     RM::Dict{NTuple{3,String},Dict{NTuple{2,Int},Nemo.QQBarFieldElem}}
 end
 
-struct ProvedParentPairInputError <: Exception
-    message::String
-end
-
-Base.showerror(io::IO, error::ProvedParentPairInputError) =
-    print(io, error.message)
-
-_parent_pair_error(message) =
-    throw(ProvedParentPairInputError(message))
-
 function _pair_side(path, loaded)
     labels, unit, Nd, FM, RM = loaded.data
     PairSide(path, labels, unit, Nd, FM, RM)
@@ -312,8 +302,8 @@ function _load_proved_side(
         path; progress = nothing, unit_id = "subject")
     # This performs the complete duplicate-key/schema/index/exact-root parse,
     # but deliberately does not replay based-ring, pentagon, or hexagon
-    # predicates.  The only public caller first validates an exact positive
-    # parent-pair dependency bound to these same bytes.
+    # predicates. The operation is conditional on complete positive category
+    # premises; the public product consumer checks the original parent proofs.
     _pair_side(
         path,
         Verify._load_matrix_spec_envelope(
@@ -976,151 +966,6 @@ function _subject_pair_unchanged(
         candidate_path, subjects["candidate"]) &&
         _subject_unchanged(
             reference_path, subjects["reference"])
-end
-
-function _validate_parent_artifact_reference(
-        reference, label; expected_schema = nothing)
-    reference isa AbstractDict ||
-        _parent_pair_error("$label artifact reference is absent")
-    Set(keys(reference)) == Set([
-        "schema", "artifact_id", "artifact_schema", "media_type",
-        "byte_count", "sha256"]) ||
-        _parent_pair_error("$label artifact-reference fields changed")
-    reference["schema"] == "scientific-artifact-reference@v1" ||
-        _parent_pair_error("$label artifact-reference schema changed")
-    reference["artifact_id"] isa AbstractString ||
-        _parent_pair_error("$label artifact identity is not a string")
-    reference["artifact_schema"] isa AbstractString ||
-        _parent_pair_error("$label artifact schema is not a string")
-    expected_schema === nothing ||
-        reference["artifact_schema"] == expected_schema ||
-        _parent_pair_error("$label artifact schema changed")
-    reference["media_type"] == "application/json" ||
-        _parent_pair_error("$label artifact is not exact JSON")
-    count = reference["byte_count"]
-    count isa Integer && !(count isa Bool) && count >= 0 ||
-        _parent_pair_error("$label byte count is invalid")
-    digest = reference["sha256"]
-    digest isa AbstractString &&
-        occursin(r"^[0-9a-f]{64}$", digest) ||
-        _parent_pair_error("$label digest is invalid")
-    nothing
-end
-
-function _validate_proved_parent_pair(
-        pair_path, candidate_path, reference_path, profile)
-    pair = Verify.load_spec_document(pair_path)
-    pair isa AbstractDict ||
-        _parent_pair_error("proved-parent pair is not an object")
-    Set(keys(pair)) == Set([
-        "schema", "canonicalizer", "digest_algorithm", "pair_id",
-        "body"]) ||
-        _parent_pair_error("proved-parent pair fields changed")
-    pair["schema"] ==
-        "scientific-exact-presentation-pair@v1-candidate" ||
-        _parent_pair_error("unsupported proved-parent pair schema")
-    pair["canonicalizer"] == "autotqft-exact-json@v1" ||
-        _parent_pair_error("proved-parent pair canonicalizer changed")
-    pair["digest_algorithm"] == "sha256" ||
-        _parent_pair_error("proved-parent pair digest algorithm changed")
-    pair_id = pair["pair_id"]
-    pair_id isa AbstractString &&
-        occursin(r"^exact-presentation-pair-sha256-[0-9a-f]{64}$", pair_id) ||
-        _parent_pair_error("proved-parent pair identity is malformed")
-
-    body = pair["body"]
-    body isa AbstractDict ||
-        _parent_pair_error("proved-parent pair body is absent")
-    Set(keys(body)) == Set([
-        "authority", "categorical_profile",
-        "member_proposition_profile", "members", "pair_semantics",
-        "scientific_verdict", "solution_family_exhaustion_authority",
-        "exact_equivalence_authority", "global_quotient_authority",
-        "category_identity_authority", "admission_authority",
-        "writer_authority", "product_authority"]) ||
-        _parent_pair_error("proved-parent pair body fields changed")
-    body["authority"] ==
-        "frozen_proved_parent_pair_no_equivalence_verdict_no_quotient_no_writer" ||
-        _parent_pair_error("proved-parent pair authority changed")
-    body["categorical_profile"] == profile ||
-        _parent_pair_error("proved-parent pair profile changed")
-    accepted_parent_profiles = profile == "fusion_category" ?
-        Set([
-            "fusion-category-validity@v1",
-            "braided-fusion-category-validity@v1"]) :
-        Set(["braided-fusion-category-validity@v1"])
-    body["member_proposition_profile"] in accepted_parent_profiles ||
-        _parent_pair_error(
-            "proved-parent proposition is too weak for this pair")
-    body["pair_semantics"] ==
-        "one_unordered_pair_of_proved_presentations" ||
-        _parent_pair_error("proved-parent pair semantics changed")
-    body["scientific_verdict"] == "NONE" ||
-        _parent_pair_error("proved-parent input acquired a verdict")
-    for key in (
-            "solution_family_exhaustion_authority",
-            "exact_equivalence_authority", "global_quotient_authority",
-            "category_identity_authority", "admission_authority",
-            "writer_authority", "product_authority")
-        body[key] === false ||
-            _parent_pair_error(
-                "proved-parent input acquired forbidden authority at $key")
-    end
-    members = body["members"]
-    members isa AbstractVector && length(members) == 2 ||
-        _parent_pair_error(
-            "proved-parent pair requires exactly two members")
-    ordering = Tuple{String,String}[]
-    subject_bindings = Tuple{Int,String}[]
-    for row in members
-        row isa AbstractDict && Set(keys(row)) == Set([
-            "subject", "parent_receipt", "parent_receipt_id"]) ||
-            _parent_pair_error("proved-parent pair member fields changed")
-        subject = row["subject"]
-        receipt = row["parent_receipt"]
-        _validate_parent_artifact_reference(subject, "proved parent subject")
-        _validate_parent_artifact_reference(
-            receipt, "proved parent receipt";
-            expected_schema =
-                "scientific-verification-receipt@v1-candidate")
-        receipt_id = row["parent_receipt_id"]
-        receipt_id isa AbstractString &&
-            receipt["artifact_id"] == receipt_id ||
-            _parent_pair_error("proved-parent receipt identity changed")
-        push!(ordering, (
-            String(subject["artifact_id"]), String(receipt_id)))
-        push!(subject_bindings, (
-            Int(subject["byte_count"]), String(subject["sha256"])))
-    end
-    ordering == sort(ordering) ||
-        _parent_pair_error("proved-parent pair members are not canonical")
-    if (length(unique(first.(ordering))) != 2 ||
-            length(unique(last.(ordering))) != 2) && members[1] != members[2]
-        _parent_pair_error("repeated pair endpoints must name the same complete parent proof")
-    end
-    expected_subjects = sort([
-        (filesize(path), _file_sha256(path))
-        for path in (candidate_path, reference_path)])
-    sort(subject_bindings) == expected_subjects ||
-        _parent_pair_error(
-            "proved-parent pair subjects differ from the exact input bytes")
-    pair
-end
-
-function _attach_proved_parent_evidence!(result, pair, pair_sha256)
-    body = pair["body"]
-    evidence = result["evidence"]
-    evidence["proved_parent_receipt_mode"] = true
-    evidence["frozen_pair_id"] = pair["pair_id"]
-    evidence["frozen_pair_sha256"] = pair_sha256
-    evidence["parent_receipt_ids"] = sort([
-        row["parent_receipt_id"] for row in body["members"]])
-    evidence[
-        "closed_object_proposition_consumed_from_parent_receipts"] =
-        body["member_proposition_profile"]
-    evidence["repeated_object_verification_skipped"] = true
-    evidence["global_quotient_claimed"] = false
-    result
 end
 
 function _field_descriptor(home)
@@ -2084,114 +1929,36 @@ function decide_pair(
     end
 end
 
-"""Internal proved-parent pair entry with an injectable coefficient-home route.
+"""Compare exact inputs, conditional on complete positive category premises.
 
-The public entry below always supplies `CoefficientFields.coefficient_home`.  The injection
-exists only so a separately labelled experiment can run the unchanged
-downstream pair proposition with a qualified non-default exact constructor.
+This mathematical operation neither reads a parent receipt nor proves category
+validity. Its caller owns those premises. All label maps, full gauge equations,
+supplied-witness checks and exact obstruction certificates use the same kernels
+as the independently verified-input route.
 """
-function _decide_proved_pair(
-        candidate_path, reference_path, profile, parent_pair_path;
-        progress = nothing,
-        supplied_witness = nothing,
+function compare_inputs(candidate_path, reference_path, profile;
+        progress = nothing, supplied_witness = nothing,
         coefficient_home_constructor = CoefficientFields.coefficient_home)
-    profile in ("fusion_category",
-                "braided_fusion_category") ||
-        return _result(
-            "INPUT_INVALID", profile, "UNSUPPORTED_PROFILE",
-            "the proved-parent pair decision accepts fusion_category or braided_fusion_category")
-    subject_binding = nothing
-    parent_pair_binding = nothing
-    try
-        subjects = _subject_pair(candidate_path, reference_path)
-        subject_binding = subjects
-        dependency = _subject_binding(
-            parent_pair_path, "proved_parent_pair")
-        parent_pair_binding = dependency
-        pair = _validate_proved_parent_pair(
-            parent_pair_path, candidate_path, reference_path, profile)
-        _subject_unchanged(parent_pair_path, dependency) ||
-            _parent_pair_error(
-                "proved-parent pair bytes changed while being validated")
-
-        A = _load_proved_side(
-            candidate_path;
-            progress = progress, unit_id = "candidate")
-        B = _load_proved_side(
-            reference_path;
-            progress = progress, unit_id = "reference")
-        result = _decide_loaded(
-            A, B, profile;
-            progress = progress,
+    profile in ("fusion_category", "braided_fusion_category") ||
+        return _result("INPUT_INVALID", profile, "UNSUPPORTED_PROFILE", "unsupported comparison profile")
+    subjects = _subject_pair(candidate_path, reference_path)
+    result = try
+        A = _load_proved_side(candidate_path; progress = progress, unit_id = "candidate")
+        B = _load_proved_side(reference_path; progress = progress, unit_id = "reference")
+        _decide_loaded(A, B, profile; progress = progress,
             supplied_witness = supplied_witness,
             coefficient_home_constructor = coefficient_home_constructor)
-        if !_subject_pair_unchanged(
-                candidate_path, reference_path, subjects) ||
-           !_subject_unchanged(parent_pair_path, dependency)
-            result = _result(
-                "INDETERMINATE", profile,
-                "SUBJECT_OR_PARENT_BYTES_CHANGED_DURING_DECISION",
-                "a presentation or proved-parent dependency changed while the pair was being evaluated")
-        else
-            _attach_proved_parent_evidence!(
-                result, pair, dependency["sha256"])
-        end
-        result["subjects"] = subjects
-        result
     catch error
-        error isa InterruptException && rethrow()
-        error isa OutOfMemoryError && rethrow()
-        result = if error isa ProvedParentPairInputError
-            _result(
-                "INPUT_INVALID", profile,
-                "PROVED_PARENT_PAIR_CONTRACT_FAILURE",
-                "the exact proved-parent pair dependency failed closed")
-        elseif error isa Verify.SpecificationInputError ||
-               error isa Verify.Exact.ExactInputError
-            # A positive parent receipt and an unparsable bound presentation
-            # contradict the execution chain.  This can never refute the
-            # mathematical pair proposition or either parent.
-            _result(
-                "INDETERMINATE", profile,
-                "PROVED_PARENT_RECONSTRUCTION_FAILURE",
-                "a receipt-bound exact parent could not be reconstructed")
-        elseif error isa Verify.VerifierCapabilityError
-            _result(
-                "UNSUPPORTED", profile,
-                "EXACT_VERIFIER_CAPABILITY_BOUNDARY",
-                "the exact pair engine cannot address these proved parents")
-        else
-            _result(
-                "INDETERMINATE", profile,
-                "IMPLEMENTATION_FAILURE",
-                "the proved-parent candidate-pair decision did not close")
-        end
-        result["detail"] *= "; " * Verify.failure_detail(error)
-        subject_binding === nothing ||
-            (result["subjects"] = subject_binding)
-        parent_pair_binding === nothing ||
-            (result["evidence"]["proved_parent_pair_input_sha256"] =
-                parent_pair_binding["sha256"])
-        result
+        (error isa InterruptException || error isa OutOfMemoryError) && rethrow()
+        _result(error isa Verify.VerifierCapabilityError ? "UNSUPPORTED" : "INDETERMINATE",
+            profile, "COMPARISON_NOT_COMPLETED", Verify.failure_detail(error))
     end
-end
-
-"""Decide one exact pair while consuming two already positive parent receipts.
-
-The proved-parent document is the same no-verdict frozen-family dependency
-used by the scalar C7 executor.  This route parses and reconstructs both
-complete exact matrix presentations, then runs the unchanged exhaustive C7
-pair engine.  It does not replay based-ring, pentagon, or hexagon predicates,
-and it grants no quotient, identity, admission, writer, or product authority.
-"""
-function decide_proved_pair(
-        candidate_path, reference_path, profile, parent_pair_path;
-        progress = nothing, supplied_witness = nothing)
-    _decide_proved_pair(
-        candidate_path, reference_path, profile, parent_pair_path;
-        progress = progress,
-        supplied_witness = supplied_witness,
-        coefficient_home_constructor = CoefficientFields.coefficient_home)
+    if !_subject_pair_unchanged(candidate_path, reference_path, subjects)
+        result = _result("INDETERMINATE", profile, "SUBJECT_BYTES_CHANGED",
+            "exact comparison input changed during the operation")
+    end
+    result["subjects"] = subjects
+    result
 end
 
 end # module

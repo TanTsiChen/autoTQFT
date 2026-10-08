@@ -34,7 +34,8 @@ SCHEMA = "autotqft-dsh-allocation@v1"
 AUTHORITY = "untrusted_proposal_only_no_verdict_no_writer"
 MANIFEST = "autotqft-dsh-run.json"
 TERMINAL_POSITIVE = "verifier_positive_identity_terminal"
-TERMINAL_OUTCOMES = frozenset({TERMINAL_POSITIVE, "verifier_rejection", "exact_parameter_rejection"})
+VERIFIED_POSITIVES = frozenset({"verifier_positive", TERMINAL_POSITIVE})
+TERMINAL_OUTCOMES = VERIFIED_POSITIVES | {"verifier_rejection", "exact_parameter_rejection"}
 METHOD_OF_KIND = {"deterministic_enumerator": "deterministic", "untrusted_worker": "model"}
 
 
@@ -129,7 +130,7 @@ def observe(paths, program):
             if outcome in TERMINAL_OUTCOMES:
                 m["terminal"] += 1
                 m["seconds_to_terminal"] += float(validation.get("seconds") or 0.0)
-            if outcome == TERMINAL_POSITIVE:
+            if outcome in VERIFIED_POSITIVES:
                 m["terminal_positive"] += 1
                 identity = validation.get("identity") or {}
                 if identity.get("id"):

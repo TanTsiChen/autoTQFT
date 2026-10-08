@@ -182,7 +182,7 @@ pass or a requirement to change the file.
 | [docs/DOCUMENTATION.md](../../docs/DOCUMENTATION.md) | 125 | Corrected here: scope all maintained prose by function, not filename or directory. |
 | [docs/FULLCHAIN_PARALLEL_WORK.md](../../docs/FULLCHAIN_PARALLEL_WORK.md) | 370 | [Theory handoff semantics reviewed](#theory-to-physical-research-boundary--2026-09-29): completeness, optional construction evidence, actual receiving and nonclaims. Other-owner execution/retention semantics still require co-review. |
 | [docs/HANDOVER.md](../../docs/HANDOVER.md) | 233 | [Reconciled](#public-category-and-module-guidance--2026-09-26): current research/receiving boundaries, whole-chain repair and qualified-progress reuse; remove a competing episode/defect queue. |
-| [docs/INSTALL_AND_OPERATE.md](../../docs/INSTALL_AND_OPERATE.md) | 3183 | [Theory research entrypoints reconciled](#matrix-research-operating-instructions--2026-09-26), including the public Python scalar-refinement call, plus [source-only setup/formal commands](#source-only-theory-setup-and-formal-run-lifecycle--2026-09-27). Full-chain/numerical command co-review remains. |
+| [docs/INSTALL_AND_OPERATE.md](../../docs/INSTALL_AND_OPERATE.md) | 3183 | [Theory research entrypoints reconciled](#matrix-research-operating-instructions--2026-09-26), including the public Python scalar-refinement call, plus [source-only setup/formal commands](#source-only-theory-setup-and-formal-run-lifecycle--2026-09-27). The [current-source research-entry recheck](theory-receiving-closeout-2026-09-29.md#theory-current-source-research-qualification--2026-10-01) corrects stale fixed-memory guidance while preserving launch-owned method grants. Full-chain/numerical command co-review remains. |
 | [docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md](../../docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md) | 918 | [Governance scope contracted](#research-versus-product-governance--2026-09-26): current evidence/retention versus future product records; preserve experimental-connection section unchanged for owner review. |
 | [docs/PRIVACY_AND_INFORMATION_POLICY.md](../../docs/PRIVACY_AND_INFORMATION_POLICY.md) | 127 | [Profile boundary reviewed unchanged](#research-versus-product-governance--2026-09-26): repository lint versus future surfaces; current self-controls/CI routing checked, not a fresh full-history leak audit. |
 | [docs/PROJECT_CONSTITUTION.md](../../docs/PROJECT_CONSTITUTION.md) | 407 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): preserve scientific responsibilities, not permanent historical implementations or speculative product prerequisites. |
@@ -229,7 +229,7 @@ pass or a requirement to change the file.
 | [docs/design/ring-enumerator.md](../../docs/design/ring-enumerator.md) | 143 | [Reviewed](#bounded-enumeration-instructions--2026-09-26): finite denominator, current Python/native owners, whole-subtree recovery and completed-read boundary. |
 | [docs/design/ring-pipeline.md](../../docs/design/ring-pipeline.md) | 286 | [Reviewed](#bounded-enumeration-instructions--2026-09-26): scalar completion/coverage stays distinct from matrix witness research; unresolved identity does not prevent positive retention. |
 | [docs/design/single-construction-retention-review.md](../../docs/design/single-construction-retention-review.md) | 137 | [Reviewed](#structured-research-and-lineage-instructions--2026-09-26): current direct complete-result chain, recorded mathematical method inputs and actual receiving cutoff remain distinct. |
-| [docs/design/symbolic-study.md](../../docs/design/symbolic-study.md) | 226 | Check the existing lattice research calculation/tool path; do not reintroduce retired producer stacks. |
+| [docs/design/symbolic-study.md](../../docs/design/symbolic-study.md) | 226 | [Reviewed unchanged](#operator-and-symbolic-tool-instructions--2026-10-01): existing confined calculations, finite algebra and original research reads retain their scopes; no second CAS or category verifier. This does not requalify historical methods or prove research utility. |
 | [docs/design/symmetry-native-proposal-lane.md](../../docs/design/symmetry-native-proposal-lane.md) | 326 | [Reconciled](#structured-research-and-lineage-instructions--2026-09-26): complete validity, construction coverage, identity and discovery have claim-specific requirements; revisions can occur between executions in one research run. |
 | [docs/design/theory-development-execution-plan.md](../../docs/design/theory-development-execution-plan.md) | 690 | The successor removes the competing queue and distinguishes locally completed responsibility replacements from connected receiving, remaining joint scale decisions and final release qualification. Primary N is implemented, not another pending scalar micro-optimization list. |
 
@@ -237,20 +237,20 @@ pass or a requirement to change the file.
 
 | Document | Baseline lines | Disposition / review focus |
 | --- | ---: | --- |
-| [.agents/skills/deepseek-harness/SKILL.md](../../.agents/skills/deepseek-harness/SKILL.md) | 205 | [Method-authority correction](#historical-navigation-and-method-authority--2026-09-27) and [actual host routing](#upstream-capabilities-versus-project-integration--2026-09-27); broader numerical claims still need their owner review. |
+| [.agents/skills/deepseek-harness/SKILL.md](../../.agents/skills/deepseek-harness/SKILL.md) | 205 | [Independent complete-input route reconciled](#independent-category-product-instructions--2026-10-04); earlier method authority and actual host routing remain scoped. Broader numerical claims still need their owner review. |
 | [.agents/skills/deepseek-harness/references/architecture.md](../../.agents/skills/deepseek-harness/references/architecture.md) | 125 | [Reconciled](#pinned-host-reference-contraction--2026-09-27): actual project chain versus optional upstream services; detailed APIs route to their pinned owner. |
 | [.agents/skills/deepseek-harness/references/cli-profiles-config.md](../../.agents/skills/deepseek-harness/references/cli-profiles-config.md) | 116 | [Reconciled](#pinned-host-reference-contraction--2026-09-27): installed CLI version/help and project launch/configuration boundaries; no provider or permission change. |
 | [.agents/skills/deepseek-harness/references/extension-points.md](../../.agents/skills/deepseek-harness/references/extension-points.md) | 142 | [Boundary corrected](#upstream-capabilities-versus-project-integration--2026-09-27): upstream options are not enabled project tools; remove nonexistent MCP command. |
 | [.agents/skills/deepseek-harness/references/plugin-authoring.md](../../.agents/skills/deepseek-harness/references/plugin-authoring.md) | 125 | [Current-source routing](#upstream-capabilities-versus-project-integration--2026-09-27): replace hypothetical project bundle/policy with actual owners; generic upstream mechanisms are not newly runtime-qualified. |
 | [.agents/skills/deepseek-harness/references/python-sdk.md](../../.agents/skills/deepseek-harness/references/python-sdk.md) | 100 | [Reconciled](#pinned-host-reference-contraction--2026-09-27): optional upstream client, not a second current project runner; pinned API/lifecycle checked. |
 | [.agents/skills/program-extension/SKILL.md](../../.agents/skills/program-extension/SKILL.md) | 53 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): finite Z2 x Z4 parameter scope, not arbitrary extensions. |
-| [.agents/skills/program-finite-symmetry/SKILL.md](../../.agents/skills/program-finite-symmetry/SKILL.md) | 132 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): advertised families, complete parameter denominator and common validation. |
+| [.agents/skills/program-finite-symmetry/SKILL.md](../../.agents/skills/program-finite-symmetry/SKILL.md) | 132 | [Complete validity and optional identity clarified](#independent-category-product-instructions--2026-10-04); advertised families and finite parameter denominator are unchanged. |
 | [.agents/skills/program-free-exploration/SKILL.md](../../.agents/skills/program-free-exploration/SKILL.md) | 25 | [Research scope reconciled](#matrix-research-operating-instructions--2026-09-26): report qualified owner results, without self-approval or inferred novelty/release. |
 | [.agents/skills/program-gauging/SKILL.md](../../.agents/skills/program-gauging/SKILL.md) | 26 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): original-parent A4-in-S4 zero/power-one operation, not arbitrary gauging. |
 | [.agents/skills/program-lattice-proposal/SKILL.md](../../.agents/skills/program-lattice-proposal/SKILL.md) | 294 | [Theory claim-boundary co-review complete, unchanged](#downstream-role-claim-boundaries--2026-10-01): complete NF/NFR, construction metadata, unqualified research and default blind-role separation agree with the public consumers. Detailed model operations and newer integration retain owner qualification. |
 | [.agents/skills/program-method-development/SKILL.md](../../.agents/skills/program-method-development/SKILL.md) | 194 | [Reviewed](#theory-program-instructions--2026-09-26): complete matrix inputs, optional proof/arithmetic inputs, typed feedback and authorized untrusted reuse; [assembly follow-through](method-development-loop-2026-09-17.md#assembly-delegates-complete-admission--2026-09-27) assigns completeness to shared intake and preserves explicit unit entries for verification. |
 | [.agents/skills/program-numerical-study/SKILL.md](../../.agents/skills/program-numerical-study/SKILL.md) | 686 | Co-review current blind numerical research, study controls and permitted inputs. |
-| [.agents/skills/program-operator/SKILL.md](../../.agents/skills/program-operator/SKILL.md) | 65 | Keep human operations separate from research authority and compute lifetime. |
+| [.agents/skills/program-operator/SKILL.md](../../.agents/skills/program-operator/SKILL.md) | 65 | [Reviewed/corrected](#operator-and-symbolic-tool-instructions--2026-10-01): document the supplied matrix interpretation/witness/deadline options, confined file selection and unchanged approval/role boundaries. No live dispatch qualification is claimed. |
 | [.agents/skills/program-orbifold/SKILL.md](../../.agents/skills/program-orbifold/SKILL.md) | 23 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): explicitly unsupported entry, not a new release requirement. |
 | [.agents/skills/program-proposal-check/SKILL.md](../../.agents/skills/program-proposal-check/SKILL.md) | 96 | [Theory claim-boundary co-review complete, unchanged](#downstream-role-claim-boundaries--2026-10-01): separate context, bound source and a passed control do not qualify a checker or refute its candidate. Physical-action algorithms remain separately qualified. |
 | [.agents/skills/program-rings/SKILL.md](../../.agents/skills/program-rings/SKILL.md) | 23 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): unsupported worker entry does not claim the separate bounded solver is absent. |
@@ -266,9 +266,9 @@ pass or a requirement to change the file.
 | Document | Baseline lines | Disposition / review focus |
 | --- | ---: | --- |
 | [integrations/dsh/README.md](../../integrations/dsh/README.md) | 326 | [Host/theory accounting reviewed unchanged](#host-accounting-and-theory-feedback-boundary--2026-09-29): absent accounting is not failure, and qualified proof authority remains separate. Other roles retain owner co-review. |
-| [integrations/dsh/docs/DEVELOPER_GUIDE.md](../../integrations/dsh/docs/DEVELOPER_GUIDE.md) | 470 | [Host/theory boundary corrected](#host-accounting-and-theory-feedback-boundary--2026-09-29): actual typed outcome/stage owner, completed-unit accounting, method charges and identity deadline; distinguish installed host configuration from retired theory-source locks. |
-| [integrations/dsh/docs/OPERATOR_GUIDE.md](../../integrations/dsh/docs/OPERATOR_GUIDE.md) | 385 | [Current typed outcomes/deadline clarified](#host-accounting-and-theory-feedback-boundary--2026-09-29); remaining other-role operations need owner co-review. |
-| [integrations/dsh/docs/PRD.md](../../integrations/dsh/docs/PRD.md) | 417 | [Current accounting requirements corrected](#host-accounting-and-theory-feedback-boundary--2026-09-29): no worker/program digest lock, no obsolete unnamed goals or lifecycle rule; preserve historical phases and actual host configuration checks. Other-role semantics remain open. |
+| [integrations/dsh/docs/DEVELOPER_GUIDE.md](../../integrations/dsh/docs/DEVELOPER_GUIDE.md) | 470 | [Independent execution/product instructions corrected](#independent-category-product-instructions--2026-10-04): mathematical operations versus structured dispatch, complete-data path, proof/identity separation and actual typed outcomes. Existing grant/accounting/deadline boundaries remain. |
+| [integrations/dsh/docs/OPERATOR_GUIDE.md](../../integrations/dsh/docs/OPERATOR_GUIDE.md) | 385 | [Current proof roots, optional identity and original archives reconciled](#independent-category-product-instructions--2026-10-04); supplied-witness options retain their prior scope. Remaining other-role operations need owner co-review. |
+| [integrations/dsh/docs/PRD.md](../../integrations/dsh/docs/PRD.md) | 417 | [Actual complete-input/product path reconciled](#independent-category-product-instructions--2026-10-04), with host-independent mathematical use and no mandatory tool per function. Preserve historical phases, actual host checks and prior retirement of source locks. Other-role semantics remain open. |
 | [integrations/dsh/docs/TROUBLESHOOTING.md](../../integrations/dsh/docs/TROUBLESHOOTING.md) | 214 | [Nullable source observation corrected](#host-accounting-and-theory-feedback-boundary--2026-09-29): a missing Git observation is not a current startup refusal or permission to infer immutability. Actual profile/accounting checks remain. |
 
 ### Module guides
@@ -2155,3 +2155,318 @@ original artifact or dated scientific evidence is changed. This is a bounded
 documentation ownership repair, not executable-code savings or whole P1-R
 acceptance; no mathematical or full G0/G1 qualification is rerun. Actual F-R2
 receiving and the sufficient joint structural/scale decision remain open.
+
+## Operator and symbolic-tool instructions — 2026-10-01
+
+On `6c996fae`, this closes the two previously unreviewed instruction rows
+through their actual consumers, not another category campaign or full gate.
+Read the operator skill and symbolic design, the preparation/dispatch owner,
+host approval policy, confined calculation/algebra calls and historical reader.
+The full-chain and numerical heads remain unchanged at this review.
+
+The operator skill and host operator guide omit the received F-R2 options.
+Both now describe the existing alternative between supplied interpretation and
+profile/witness/deadline, and preserve confined file selection. Preparation
+delegates to `lattice_task`; its producer checks the original category and
+supplied witness. The fixed transition filter does not forward those options
+to a blind numerical role. Dispatch still needs the host's approval and
+operational status does not become scientific evidence. No permission, runtime
+implementation, artifact format or public API changes.
+
+The symbolic design is unchanged. Its consumers use existing confined Python
+calculations, finite tensor expansion/checking and real-linear solving in a
+supplied span. They preserve interactions, parity strings, complete requested
+residuals, exceptional-parameter nonresults and source-bound outputs. They do
+not supply general symbolic completion, phase classification or another category
+verifier. The abstracts of the cited [stability result](https://arxiv.org/abs/1001.0344)
+and [Schrieffer--Wolff analysis](https://arxiv.org/abs/1105.0675) support the
+document's conditional theorem/approximation boundary; this is not a fresh
+proof audit or qualification of a new application.
+
+**33 existing focused tests pass**, no skips, 9.293 s (9.71 s whole process,
+149,471,232 B reported maximum RSS, zero swaps): nine operator controls,
+sixteen finite-algebra controls, three historical-reader controls and five
+confined public-consumer controls. Operator routing uses transport fixtures
+and mocked spawning, not a live approval UI or a new F-R2 native proof.
+The historical-reader controls preserve fixture bytes and expose scope defects;
+they do not revalidate historical mathematics. Finite algebra includes direct
+occupation/Kronecker controls. No model, numerical study or original-category
+proof is run.
+
+The skill validator passes using an existing offline PyYAML tool cache after
+the default/scientific interpreters report the missing tool dependency; the
+shared scientific environment is not changed. `WORK/theory-instruction-closeout.NIa1Y3`
+retains only the small driver, log and result; successful test staging is
+disposed of, without a source/environment/database copy. This closes the
+bounded instruction review/correction, not other-owner semantic acceptance,
+the remaining active-document review or joint P1-A/P1-R/M3.
+
+## Post-baseline active-file coverage — 2026-10-01
+
+Reconcile the fixed inventory against theory `a8ba5ffa`, not another document
+registry. All **120** inventoried paths remain tracked. Since `cef0267c`, the
+only added Markdown outside reports and decision records is
+[the full-chain P1-R replacement plan](../design/fullchain-p1r-replacement-plan.md);
+there are no deleted paths in that non-record delta. The inventory plus this
+review therefore covers **121 paths**. The original 120-file/43,232-line table
+remains the historical baseline, not a current size measurement or a claim
+that every scientific statement in 121 files is newly verified.
+
+Read the added plan completely. Its current scientific separation, received
+F-R2/F-R3/F-R4 scopes, implementation-before-scale-decision order and preserved
+constraints agree with the theory goal. Its reference to the numerical reader
+and detached-operation responsibilities is checked against the detailed
+full-chain handoff at `18f7f92f8`. The existing
+[owner packet](theory-p1r-owner-handoff-2026-09-30.md#requested-work-in-dependency-order)
+now requests those remaining deliveries, replacing its obsolete next-work
+listing of already closed F-R2/F-R3/F-R4 units. No new numerical implementation,
+reader protocol, category verifier or promised contraction is introduced.
+
+This closes the current file-coverage reconciliation and bounded theory review
+of the added plan. Existing per-file dispositions, including historical
+generated examples, remain; other-owner semantic acceptance and final combined
+candidate reconciliation are not inferred from path coverage. No runtime suite
+or scientific calculation is repeated for this documentation-only handoff.
+Changed-document link/anchor, privacy, lifecycle, checkpoint and ledger checks
+pass; all fourteen remaining duty groups and earlier completion history remain.
+
+## Theory reconstruction boundaries and planning — 2026-10-02
+
+The inspected implementation is **`a16365886`**. Reconcile the same **121 active
+paths**: all 120 original inventory entries plus the full-chain P1-R plan, with
+no added or removed current-document path. This is a scoped positioning and
+reconstruction-plan review, not a fresh audit of every formula, runtime command,
+external reference or other-owner scientific claim. Historical reports/ADRs and
+the earlier per-file dispositions retain their recorded scopes.
+
+The current package already supplies substantial qualified matrix mathematics
+and an actual method-research interface. The completed C2 transfer is evidence
+that a new selected construction can use those tools without an installed
+constructor or new acceptance path. It neither proves universal capability nor
+establishes that the surrounding organization is sufficiently clear.
+
+### Findings and coherent correction
+
+1. The execution plan explicitly said it was not a framework-rebuild proposal,
+   while current priority selected another independent capability investigation.
+   Replace those instructions with the requested boundary study and discussion
+   before implementation; do not stack an override above the old selection.
+2. Several guides called complete-category acceptance the entire theory loop.
+   Distinguish open method research and direct mathematical calls from that
+   acceptance path. Deterministic predicates do not prescribe an efficient
+   construction/completion strategy or prove model advantage.
+3. README called only verified categories positive scientific outputs. Narrow
+   that to category outputs; preserve findings, methods and counterexamples with
+   their own assumptions/evidence. Mechanical proposal checking does not turn
+   every research argument into a machine proof.
+4. Current package locations risk becoming permanent architecture constraints.
+   Keep them as the implemented map until a reviewed cutover, while the study
+   compares in-place reorganization and a bounded replacement entry path.
+   No observed seam by itself proves a whole owner redundant or justifies a
+   new facade, duplicate framework or mathematical rewrite.
+5. Product guidance must distinguish research/category deliverables from M4's
+   future authoritative writer. Keeping a method or finding is not trusted-tool
+   adoption, a category proof, or activation of a generic knowledge platform.
+
+The [architecture](../ARCHITECTURE.md#theory-package-boundary) owns the package
+position and product boundaries. The
+[existing execution plan](../design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+owns the inheritance map, five source-backed seams, migration alternatives and
+open design choices. The [roadmap](../ROADMAP.md#priority-order) owns current order
+and unchanged release requirements. No additional design registry was created.
+
+### Whole-active-set disposition
+
+| Surface | Paths | Scope of this pass |
+| --- | ---: | --- |
+| Project guides | 33 | Reconcile positioning, current versus proposed architecture, work order, scientific products and cross-session boundaries. Preserve existing mathematical/product requirements and other-owner duties. |
+| Scientific designs | 29 | Review relevant theory/research/retention and shared-consumer instructions. The new plan is not a new schema, numerical implementation or general completion/inference promise. Unaffected mathematical and physical designs remain unchanged. |
+| Runtime instructions | 23 | Keep existing executable tools and role grants. The free-exploration skill now points to the already implemented untrusted-report option for non-category research; the method skill already specifies its actual behavior. No developer migration or discussion policy is injected into runtime research. |
+| Host guides | 5 | Keep current DSH operation, transport and provider responsibilities. No host replacement, external-package patch or new agent manager is selected. |
+| Module guides | 10 | Clarify the current prototype map and historical/debug KB boundary where affected; retain existing native/kernel, bounded-enumeration, schema and external-source scopes. |
+| Examples/templates | 21 | Screen for conflicting theory scope/authority instructions; no scientific input, rendered example or authoring contract needs modification for this planning change. Earlier generated/historical dispositions remain. |
+
+The coherent correction changes **29 active Markdown files**, not every file
+merely to claim coverage. This appendix records the work in the existing report.
+The checkpoint keeps all **14** remaining duty groups and earlier completion
+history; it now selects the boundary study instead of another case. The task
+writer records this bounded planning unit separately from implementation.
+
+### Validation and stopping boundary
+
+The 121-active-document inline local link/anchor check finds **1,728 references,
+zero findings**, compared with 1,693 references and zero findings on the baseline.
+The final check including this updated report covers **1,982 references**, also
+with zero findings. Original report/ledger prefixes and earlier checkpoint
+completion history are unchanged; all fourteen duty groups are preserved.
+The privacy scanner's **20 self-tests** pass, as does the scoped changed-file
+scan. Scientific-reference structure passes for **82 registered dependencies**;
+source lifecycle passes with **181 live-core /276 claim-scoped /1 historical**.
+These are documentation/structural checks, not fresh qualification of the
+mathematics. No full gate, model experiment or heavy computation is needed or
+claimed for this prose-only change.
+
+**Stop before implementation.** Exact module/API boundaries, the first actual
+cutover case and result organization remain discussion items. No code move,
+runtime/API/schema change, data migration, remote action or change in another
+session's worktree occurred. Existing mathematical qualifications and original
+category/proof bytes are unchanged. Shared documentation is prepared for owner
+review; no receiving, whole P1-A/P1-R closeout or release acceptance is asserted.
+
+## Finite theory reconstruction and release plan — 2026-10-03
+
+The executable baseline remains **`a16365886`**. This continues the preceding
+design discussion and refines the existing plan; it does not implement a
+replacement or authorize a computation. The 121-path active-document inventory
+remains the consistency scope. Only affected current instructions are changed;
+the earlier report, source qualifications and other-owner acceptance retain
+their original scopes.
+
+### Evidence and decisions
+
+- Read the local numerical reconstruction draft based on `9b2099195` without
+  changing that worktree. Operation/policy separation, producer-independent
+  reads, selective mathematical reuse and consequential-choice tests transfer
+  to theory. Its solver/coverage workflow and conditional numerical evidence
+  do not replace theory's exact category predicates. This is learning from an
+  in-progress implementation, not accepting or qualifying the numerical rebuild.
+- Revisit the first campaign at `537ee9198` and the multiplicity-laws campaign
+  at `9d88e5d82`, alongside their retained theory reviews. Method invention,
+  ansatz revision and conjecture/certificate research motivate open mathematical
+  execution, not only constructor scheduling. Their results keep attribution
+  and evidence strength; reported categories without original proofs and
+  conditional mathematical claims remain unresolved. No campaign is absorbed
+  wholesale or added to release requirements.
+- The [architecture](../ARCHITECTURE.md#theory-package-boundary) now distinguishes
+  exact data, mathematical operations, research execution and scientific products.
+  Direct callers and open methods share scientific owners. These are four
+  responsibilities, not four new frameworks or a prescribed directory tree.
+- The [existing execution plan](../design/theory-development-execution-plan.md#finite-transition-to-the-first-release)
+  specifies four finite cutovers: direct operations/readers, open-method research,
+  remaining capabilities/actual consumers, then combined release closeout.
+  Prefer replacing the control path while selectively reusing qualified
+  mathematics; do not preserve every legacy workflow or rewrite sound kernels.
+- Select the existing rank-4/multiplicity-2 N/F-to-R study as the first research
+  vertical, reusing its genuine agent evidence. It is neither a mandatory model
+  rerun nor qualification of all high-rank behavior. Keep the distinct release
+  controls, required independent evidence, bounded/external claims and all
+  fourteen remaining duty groups. No new category, theorem or full R4 census
+  becomes a release gate.
+- Full-chain can review a changed public boundary before cutover and accept
+  usable increments afterward; final closeout joins those acceptances. Numerical
+  co-review concerns changed physical meaning, not every theory code move.
+  Unrelated numerical readiness does not block an independent theory batch.
+
+The roadmap remains the sole ordered release backlog. Each cutover names its
+responsibility, callers, scientific evidence and predecessor disposition in
+the existing work unit. Final APIs and any needed conversion follow actual
+consumers. The plan does not add a generic schema, theorem registry, memory
+service, per-experiment source/DB copies or perpetual compatibility machinery.
+P1-R ends at the existing structural and release conditions, not after an
+unbounded search for smaller code. Required mathematics is not deleted by quota.
+
+### Validation and boundary
+
+The active-document consistency pass reconciles the changed priority, entry-mode,
+first-vertical and implementation-authority instructions. Privacy self-tests
+pass all **20** controls; scientific-reference structure passes for **82**
+dependencies and source lifecycle remains **181 live-core /276 claim-scoped
+/1 historical**. Prior completion history and original report/ledger prefixes
+are unchanged; all **14** duty groups remain. Changed-text privacy passes for
+the **32** files in the accumulated documentation batch. The final inline local
+link/anchor check covers **122 documents** (121 active paths plus this report),
+**1,991 references**, with **zero findings**. Diff whitespace, checkpoint
+preservation and task-ledger checks pass. These checks do not qualify new
+mathematics, runtime behavior, a complete rebuilt framework or other-owner work.
+
+No executable code, original category/proof, environment, permission or other
+worktree changed. No new framework, data migration, experiment, commit, remote
+operation or release acceptance occurred. This closes the finite planning unit;
+implementation remains outside this batch and whole P1-A/P1-R remains open.
+
+### Implementation-stage consistency follow-through — 2026-10-03
+
+The later [combined theory reconciliation](p1r-release-target-review-2026-09-21.md#combined-reconstruction-and-receiving-boundary--2026-10-03)
+checks the same 121 active paths for contradictory phase instructions. It removes
+the remaining planning-only/stop-before-implementation wording from current
+contributors, agent guidance, roadmap and execution-plan text. Affected prototype
+and search guides point to the agreed finite cutovers. Status owns local results;
+the existing owner packet distinguishes code, guidance and scientific-record
+receiving. Historical planning evidence above remains unchanged. This is scoped
+instruction reconciliation, not full scientific approval of every active document.
+
+### Independent category product instructions — 2026-10-04
+
+While the combined source `4e1d5ead5` runs its isolated gate, review the affected
+host instructions against `search.execution`, `search.programs.validate`,
+`programs.retained` and the category/run readers. Five maintained surfaces still
+describe the retired path: the DSH developer, operator and requirements guides,
+the DSH development skill and the finite-symmetry runtime skill.
+
+Correct those surfaces in place: structured research dispatch belongs above
+mathematical operations; complete method/stacking inputs bypass construction;
+new output is one independent proof plus optional construction information;
+identity and provenance belong to the selected research record. The outcome
+table now preserves `verifier_positive` when complete proof exists but identity
+is uncomputed or fails. The run layout and retained-root instructions name
+current proof/identity locations and distinguish original archives. New
+mathematical functions/methods need not acquire a DSH program or family entry.
+
+Scientific scopes, permitted tools, grants and constructor domains
+are unchanged. The three advertisement/manifest/retained-catalogue controls
+pass; the received browser correction has its separately recorded real
+producer/consumer qualification. A targeted active-prose search finds no
+remaining live instruction invoking `CandidateExecution`,
+`completion.finite_symmetry` or `search.deligne`; retirement descriptions and
+original-archive guidance are intentionally preserved. This is not a fresh
+live-model test, full upstream harness audit or blanket semantic approval of
+all active documents. No other-owner implementation or frozen gate source is
+edited. The changed guidance travels with the existing
+[remaining theory delivery](theory-p1r-owner-handoff-2026-09-30.md#combined-source-qualification-and-receiving-tail--2026-10-04).
+
+### First-release products and conditional-output scope — 2026-10-04
+
+Base: `510cb6b6`. The current tracked-prose screen covers 121 active Markdown
+paths under the existing historical exclusions. Review affected entrypoints,
+ownership and release instructions against
+the current method source/report readers, independent category proof reader and
+supplied-witness TQFT producer. This is a targeted scope/consistency review, not
+semantic qualification of every theorem, command or other-owner implementation.
+
+Two current summaries still suggest the predecessor chain: continuity puts
+identity inside a fixed acceptance order, while the system overview describes
+candidate envelopes as the research owner's responsibility and folds identity
+into verification. Correct them in place. The overview also stops prescribing
+one staging/rename protocol to all evidence owners or complete category identity
+as a prerequisite for every source-local assertion comparison.
+
+The architecture now owns a compact preservation/reuse/tool-adoption map.
+Complete category products, findings, experimental methods and maintained code
+retain different authority and actual source requirements. The public category
+design owns the first-release conditional modular/TQFT boundary: preserve the
+qualified F-R2 path and conventions, not a general witness solver or inverse
+classifier. The completed Ng–Rowell–Wen study remains research evidence, without
+a new production method or release task. Current interfaces and profile names
+are implementation facts, not mandatory successor designs.
+
+Reconcile the roadmap, reconstruction plan, entry guides, operating instructions,
+session boundary and status through those owners. Remaining execution is the
+actual complete candidate's qualification and necessary consumer-closure
+confirmation, coherent independent review/publication, then joint structure/
+scale and M3 qualification. Existing unfinished obligations remain; no closed
+case or receiving unit is reopened and no other-owner implementation is absorbed.
+
+This is a documentation-only increment. The running `a0b4f93c` qualification
+source is unchanged; its terminal result must be recorded separately. Carry the
+reviewed guidance with the final delivery after the frozen run ends. No scientific
+data, runtime code, permissions, other-owner checkout or remote ref is changed.
+
+Validation: all 1,858 local links in the 121 active documents and 325 in the
+two updated reports resolve, including Markdown anchors. Lifecycle inventory,
+task-ledger validation, whitespace checks and all 20 privacy self-tests pass.
+The reports and ledger preserve their previous bytes as exact prefixes; the
+checkpoint changes only the current focus review, retaining all 64 completed
+entries and 14 remaining duty groups. Fifteen Markdown files and the existing
+two task records change; no executable source or scientific artifact changes.
+These checks establish the documentation increment, not mathematical or
+combined-release qualification.

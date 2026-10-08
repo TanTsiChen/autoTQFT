@@ -18,6 +18,7 @@ from autotqft.lattice.interpretation_test import square_source
 from autotqft.lattice.model import InterpretedModel
 from autotqft.realization import dense_reference as dense, proposal, reference_study as study
 from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.backends import category_execution as EXECUTION
 
 
 EXAMPLES = study.ROOT / "harness/contracts/examples/lattice-v2"
@@ -40,6 +41,173 @@ class ProposalTest(unittest.TestCase):
             self.assertEqual(result["assembly"]["source_fidelity"], "requires_separate_conformance_or_review")
             self.assertEqual(result["construction_relation"]["declaration"], {"suggested_output": "unverified category"})
             self.assertIn("unverified", result["construction_relation"]["status"])
+
+
+class KnownCategoryInputTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        directory = tempfile.TemporaryDirectory(prefix="known-category-input-")
+        cls.addClassCleanup(directory.cleanup)
+        cls.root = Path(directory.name)
+        cls.targets, cls.categories = study.known_categories(cls.root)
+        cls.original = {p.relative_to(cls.root): p.read_bytes()
+                        for p in cls.root.rglob("*") if p.is_file()}
+
+    def tearDown(self):
+        self.assertEqual({p.relative_to(self.root): p.read_bytes()
+                          for p in self.root.rglob("*") if p.is_file()}, self.original)
+
+    def test_fresh_inputs_keep_complete_data_without_research_or_identity(self):
+        seeds = json.loads((study.ROOT / study.SEED_PATH).read_text())["targets"]
+        self.assertEqual({p.name for p in self.root.iterdir()},
+                         {"targets.json", "category-toric_code", "category-three_fermion"})
+        for target, seed in zip(self.targets, seeds, strict=True):
+            exported = target["category_input"]
+            for key in ("indexing", "labels", "unit", "N", "F", "R"):
+                self.assertEqual(exported["complete_presentation"][key], seed["complete_presentation"][key])
+            self.assertIsNone(exported["source_parameter"])
+            self.assertIsNone(exported["source_candidate"])
+            self.assertEqual(exported["identity_status"], "not_computed")
+            self.assertEqual(exported["retained_result"]["outcome"], "PROVED")
+            self.assertEqual(study.RECORD.reopen(self.categories[target["id"]] / study.RECORD.FILE).scope, "NFR")
+            self.assertEqual(exported["construction_context"]["recorded_construction"]["availability"], "retained")
+            self.assertFalse((self.categories[target["id"]] / "RESULT.json").exists())
+            self.assertFalse((self.categories[target["id"]] / "RECEIPT.json").exists())
+        self.assertEqual([t["interpretation"]["data"]["chiral_central_charge_mod_8"] for t in self.targets], [0, 4])
+
+    def test_reopen_needs_only_complete_proof_not_constructor_or_source_parameter(self):
+        with tempfile.TemporaryDirectory() as directory:
+            parent = Path(directory)
+            output = parent / "study"
+            output.mkdir()
+            # Publish only the original proof bytes; optional construction
+            # information and producer research state are not prerequisites.
+            for name, root in self.categories.items():
+                destination = parent / ("category-" + name)
+                destination.mkdir()
+                study.RECORD.retain(study.RECORD.reopen(root / study.RECORD.FILE), destination / study.RECORD.FILE)
+            with patch.object(study.BICHARACTER, "construct", side_effect=AssertionError("read constructed input")), \
+                    patch.object(EXECUTION, "verify_record", side_effect=AssertionError("read reverified")), \
+                    patch.object(subprocess, "Popen", side_effect=AssertionError("read launched a process")):
+                reopened, _roots = study.known_categories(output, parent)
+            self.assertEqual([t["interpretation"] for t in reopened], [t["interpretation"] for t in self.targets])
+            self.assertTrue(all(t["input_selection"]["category_execution"] == "read_only_completed_input" for t in reopened))
+            self.assertTrue(all(t["category_input"]["construction_context"]["recorded_construction"]["availability"]
+                                == "not_recorded_by_complete_verification" for t in reopened))
+
+    def test_another_valid_category_cannot_be_selected_by_directory_name(self):
+        with tempfile.TemporaryDirectory() as directory:
+            parent = Path(directory)
+            output = parent / "study"
+            output.mkdir()
+            other = study.RECORD.reopen(self.categories["three_fermion"] / study.RECORD.FILE)
+            destination = parent / "category-toric_code"
+            destination.mkdir()
+            study.RECORD.retain(other, destination / study.RECORD.FILE)
+            with self.assertRaisesRegex(ValueError, "Stored R disagrees"):
+                study.known_categories(output, parent)
+            self.assertFalse((output / "targets.json").exists())
+
+    def test_actual_proposal_consumer_reads_the_independent_category(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source.md"
+            source.write_text(study.SOURCE, encoding="utf-8")
+            with patch.object(study.BICHARACTER, "construct", side_effect=AssertionError("consumer constructed input")), \
+                    patch.object(EXECUTION, "verify_record", side_effect=AssertionError("consumer reverified")):
+                received = proposal.prepare_proposal(EXAMPLES / "edge-qubits.json", source,
+                    method="known_control", assembly_notes=["Existing known-control input only."],
+                    category_root=self.categories["toric_code"])
+        self.assertEqual(received["category_input"], self.targets[0]["category_input"])
+        self.assertEqual(received["construction_relation"]["status"], "unverified_proposal_declaration")
+        self.assertEqual(received["assembly"]["source_fidelity"], "requires_separate_conformance_or_review")
+
+    def test_complete_dense_fusion_encoding_keeps_the_same_known_controls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            parent = Path(directory)
+            output = parent / "study"
+            output.mkdir()
+            for target in self.targets:
+                spec = deepcopy(target["category_input"]["complete_presentation"])
+                fusion = {tuple(row[:3]): row[3] for row in spec["N"]}
+                spec["N"] = [[a, b, c, fusion.get((a, b, c), 0)]
+                             for a in spec["labels"] for b in spec["labels"] for c in spec["labels"]]
+                raw = study.exact_json.canonical_bytes(spec)
+                record = EXECUTION.verify_record(raw, braided=True)
+                self.assertEqual(record.outcome, "PROVED")
+                destination = parent / ("category-" + target["id"])
+                destination.mkdir()
+                study.RECORD.retain(record, destination / study.RECORD.FILE)
+            reopened, _roots = study.known_categories(output, parent)
+            self.assertEqual([t["interpretation"] for t in reopened], [t["interpretation"] for t in self.targets])
+            self.assertTrue(all(len(t["category_input"]["complete_presentation"]["N"]) == 64 for t in reopened))
+
+    def test_failed_verification_is_retained_without_becoming_a_target(self):
+        broken = study.BICHARACTER.construct([[0, 0], [1, 0]])
+        broken["spec"]["F"][next(iter(broken["spec"]["F"]))] = {"rat": [0, 1]}
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.object(study.BICHARACTER, "construct", return_value=broken):
+            parent = Path(directory)
+            with self.assertRaisesRegex(RuntimeError, "verification returned DISPROVED"):
+                study.known_categories(parent)
+            root = parent / "category-toric_code"
+            self.assertEqual(study.RECORD.reopen(root / study.RECORD.FILE).outcome, "DISPROVED")
+            self.assertFalse((root / "CONSTRUCTION.json").exists())
+            self.assertFalse((parent / "targets.json").exists())
+            with self.assertRaisesRegex(ValueError, "complete positive proof"):
+                study.export_category_input(root)
+
+    def test_fusion_proof_is_not_a_complete_braided_control(self):
+        with tempfile.TemporaryDirectory() as directory:
+            parent = Path(directory)
+            output = parent / "study"
+            output.mkdir()
+            for target in self.targets:
+                spec = dict(target["category_input"]["complete_presentation"], R={})
+                raw = study.exact_json.source_bytes(spec)
+                record = EXECUTION.verify_record(raw, braided=False)
+                self.assertEqual(record.outcome, "PROVED")
+                destination = parent / ("category-" + target["id"])
+                destination.mkdir()
+                study.RECORD.retain(record, destination / study.RECORD.FILE)
+            with self.assertRaisesRegex(ValueError, "complete braided proof"):
+                study.known_categories(output, parent)
+            self.assertFalse((output / "targets.json").exists())
+
+    def test_existing_output_refuses_before_mathematics(self):
+        with patch.object(study.BICHARACTER, "construct", side_effect=AssertionError("existing output computed")), \
+                self.assertRaises(FileExistsError):
+            study.known_categories(self.root)
+
+    def test_protected_output_refuses_before_mathematics(self):
+        with patch.object(study.BICHARACTER, "construct", side_effect=AssertionError("protected output computed")), \
+                self.assertRaisesRegex(ValueError, "guarded scientific state"):
+            study.known_categories(study.ROOT / "kb")
+
+    def test_cold_reference_path_with_research_and_old_archive_unavailable(self):
+        program = """import importlib.abc, pathlib, sys
+from unittest.mock import patch
+class ExcludeResearch(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.startswith(('autotqft.search', 'autotqft.dsh', 'autotqft.evidence.finite_symmetry',
+                'autotqft.verification.closed_object', 'autotqft.verification.local_batch',
+                'autotqft.verification.receipt', 'autotqft.backends.confined')):
+            raise AssertionError('Excluded dependency: ' + fullname)
+sys.meta_path.insert(0, ExcludeResearch())
+from autotqft.realization.reference_study import known_categories
+targets, roots = known_categories(pathlib.Path(sys.argv[1]))
+from autotqft.evidence import category_record as record
+for root in roots.values():
+    proof = record.reopen(root / record.FILE)
+    assert proof.body['runtime']['backend'] == 'python'
+    assert not any(name.endswith('.jl') for name in proof.sources)
+assert len(targets) == 2 and len(roots) == 2
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            completed = subprocess.run([sys.executable, "-B", "-c", program, directory], cwd=directory,
+                env={**{key: value for key, value in os.environ.items() if not key.startswith('JULIA')},
+                     "PYTHONPATH": str(study.ROOT / "prototype")},
+                capture_output=True, text=True, timeout=30)
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
 
 
 class DenseReferenceTest(unittest.TestCase):

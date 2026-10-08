@@ -8,24 +8,26 @@ plane and it is not scientific authority by language choice.
 ## Live closure
 
 Selected theory entrypoints are
-`scientific_local_verification_driver.jl`, `scalar_identity_driver.jl`,
+`category_verify.jl`, `category_compare.jl`, `scalar_identity_driver.jl`,
 `scalar_independent_c6_driver.jl`, `cyclic_near_group_cuntz_category_generate.jl`,
 `quantum_group_generate.jl` and `algebraic_products.jl`. The complete
 lifecycle set, including shared exact codecs and optional symbolic consumers,
 is maintained in `scripts/source_lifecycle_inventory.csv`; this guide does not
 duplicate that changing inventory.
 
-`scientific_local_verification_driver.jl` shares the general exact operation
-across `single`, parent-dependent `child`, `batch` and `campaign` entry modes.
-Only a batch reuses its exact N-domain checks; each presentation still checks
-its complete F/R obligations. Campaigns reuse the process, not a cross-batch
-N cache. Dependent children consume a proved F parent and check complete R,
-without repeating pentagons. Unexpected shared-backend failures poison the
-worker. The modes retain different typed failure and parent-binding boundaries.
+`category_verify.jl` takes complete mathematical inputs for NF, NFR or
+conditional R-on-NF checks. The Python product owner binds a positive original
+NF proof to the conditional R result; the native operation does not mint that
+parent authority. Current batches reuse their process and exact N-domain
+checks while checking every supplied F/R; unexpected failures remain typed
+nonresults. The old receipt/batch/campaign dispatcher is retired.
 
-The shared verification driver's scalar mode parses a complete scalar spec
-and checks the declared based-ring, pentagon and hexagon predicates through
-`ClosedScalar.jl`; the separate scalar driver is retired. `scalar_identity_driver.jl`
+The verification entry parses complete scalar or matrix coordinates and checks
+the declared based-ring, pentagon and hexagon predicates through
+`ClosedScalar.jl` or `Verify.jl`. Optional checked witnesses select their
+qualified sufficient proof, never omit required premises.
+`category_compare.jl` separately performs conditional pair mathematics; its
+caller joins complete original parent proofs. `scalar_identity_driver.jl`
 computes the exact scalar SP2 identity for the same complete spec, consuming
 the canonical N layout prepared by Python. Its refinement profile also performs
 complete parent and child checks; use the public Python refinement operation

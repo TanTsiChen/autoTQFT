@@ -16,6 +16,7 @@ import tempfile
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
+from autotqft.evidence.category_contract import fusion_coefficients
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import scalar_spec as SCALAR_SPEC
 
@@ -159,12 +160,6 @@ def matrix_transport(spec, *, include_r):
     return {
         "schema": "spec@v3",
         "indexing": "multiplicity@v2",
-        "ring": (
-            "independent-scalar-c6-parent-bound-r" if include_r else
-            "independent-scalar-c6-parent-bound-f"),
-        "cat": (
-            "candidate-independent-braiding-presentation" if include_r else
-            "candidate-independent-presentation"),
         "labels": [token[label] for label in labels],
         "unit": token[unit],
         "N": n_rows,
@@ -213,9 +208,11 @@ def build_input(source_id, fusion, braided):
                 CI.canonical_bytes(f_sources[parent_id])):
             raise IndependentScalarC6Rejected("independent C6 R source changed its F binding")
         document = matrix_transport(row["spec"], include_r=True)
-        projection = dict(document, ring=f_documents[parent_id]["ring"],
-                          cat=f_documents[parent_id]["cat"], R={})
-        if projection != f_documents[parent_id]:
+        parent = f_documents[parent_id]
+        if (any(document[key] != parent[key] for key in (
+                "schema", "indexing", "labels", "unit", "F", "multiplicity_free", "unrecognised")) or
+                fusion_coefficients(document["labels"], document["N"]) !=
+                fusion_coefficients(parent["labels"], parent["N"])):
             raise IndependentScalarC6Rejected(
                 "independent C6 R transport changed its exact F parent")
         r_ids.add(presentation_id)

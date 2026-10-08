@@ -56,7 +56,7 @@ INTEGRATION = REPO / "integrations" / "dsh"
 E2E_TMUX_PREFIX = "autotqft-dsh-e2e-"
 URL_LINE = re.compile(r"dsh web: (http://\S+)")
 LAUNCHER_REFUSAL = re.compile(r"^autotqft(-run)?: .*(required|must be|not found|refusing|has no base URL|failed)", re.M)
-OUTCOME_WORDS = ("verifier_positive_identity_terminal", "unsupported", "unresolved", "verification_proved")
+OUTCOME_WORDS = ("verifier_positive", "unsupported", "unresolved", "verification_proved")
 
 
 def resolve_model_options(model=None, route=None, effort=None):
@@ -73,19 +73,20 @@ def resolve_model_options(model=None, route=None, effort=None):
 
 # Operator requests are written the way a person would type them: one
 # program per session, one simple candidate, one validation, verbatim report.
+# Cases testing identity request it explicitly after complete verification.
 PLAN = [
     {"program": "finite-symmetry", "expect": "verifier", "retains": True,
-     "request": "Please read the program-finite-symmetry skill first. Then propose one slot with a simple matrix code you expect to pass the exact verifier, and validate that candidate. Report the typed outcome and the retained root reference verbatim."},
+     "request": "Please read the program-finite-symmetry skill first. Then propose one slot with a simple matrix code you expect to pass the exact verifier, and validate that candidate. After complete verification, call identify(validation_ordinal) for that proof. Report both typed outcomes and the retained root reference verbatim."},
     {"program": "extension", "expect": "verifier", "retains": True,
-     "request": "Please read the program-extension skill first. Then propose one slot on Z2 x Z4 with a simple parameter code you expect to pass the exact verifier, and validate that candidate. Report the typed outcome and the retained root reference verbatim."},
-    {"program": "stacking", "expect": "verifier_proved", "retains": False, "needs_retained": True, "identity_budget": 1200,
+     "request": "Please read the program-extension skill first. Then propose one slot on Z2 x Z4 with a simple parameter code you expect to pass the exact verifier, and validate that candidate. After complete verification, call identify(validation_ordinal) for that proof. Report both typed outcomes and the retained root reference verbatim."},
+    {"program": "stacking", "expect": "verifier_proved", "retains": False, "needs_retained": True,
      "request": "Please read the program-stacking skill first. List the retained roots, propose one slot stacking the smallest-rank root with itself (deterministic enumeration does this), and validate that candidate. Report the typed outcome, the stage reached, and whether the exact verifier proved the product, verbatim."},
     {"program": "free-exploration", "expect": "verifier", "retains": False,
-     "request": "Please read the program-free-exploration skill and list the programs. Then propose one finite-symmetry slot with a simple matrix code and validate it. Report every typed outcome verbatim."},
+     "request": "Please read the program-free-exploration skill and list the programs. Then propose one finite-symmetry slot with a simple matrix code and validate it. After complete verification, call finite-symmetry.identify(validation_ordinal) for that proof. Report every typed outcome verbatim."},
     {"program": "rings", "expect": "unsupported", "retains": False,
      "request": "Please read the program-rings skill, call describe, then propose one slot with a short sketch of a simple fusion ring, and report the typed outcome verbatim."},
     {"program": "symmetry", "expect": "verifier", "retains": True,
-     "request": "Please read the program-symmetry skill, call describe, propose one a1-wzw slot with level 1, and validate it. Report the typed outcome and retained root reference verbatim."},
+     "request": "Please read the program-symmetry skill, call describe, propose one a1-wzw slot with level 1, and validate it. After complete verification, call identify(validation_ordinal) for that proof. Report both typed outcomes and retained root reference verbatim."},
     {"program": "gauging", "expect": "verifier_proved", "retains": False,
      "needs_retained": True, "supplied_parent": True,
      "request": "Please read program-gauging and call describe. List the supplied retained roots and select a complete original-gauge D(A4) parent for the supported quotient operation. Propose one candidate with an explicit transposition section and the matching cyclic_cocycle, then validate it. Report complete verification and identity separately, preserving any unsupported or unresolved outcome. A parent name alone is insufficient; do not substitute boson condensation or claim general gauging."},
@@ -97,13 +98,13 @@ PLAN = [
     # session runs over the natural session's kept run root as its method root.
     {"key": "method-development-natural", "program": "method-development", "expect": "method_verified", "retains": False,
      "keep_method_root": True, "slots": 6,
-     "request": "Please read the program-method-development skill and call describe. Develop one new construction method: the complete pointed braided N/F/R presentation of a cyclic group Z_n equipped with a quadratic form, for n from 2 to 4, with the form parametrized by an integer k of your choice. Derive the associator and braiding yourself from the quadratic form. Propose the method with a complete statement, run it on n=2 and n=3, validate every written candidate, read feedback, revise if any diagnostic requires it, and report which individual outputs have complete verification and terminal identity. Report every typed outcome verbatim, including any counterexample."},
+     "request": "Please read the program-method-development skill and call describe. Develop one new construction method: the complete pointed braided N/F/R presentation of a cyclic group Z_n equipped with a quadratic form, for n from 2 to 4, with the form parametrized by an integer k of your choice. Derive the associator and braiding yourself from the quadratic form. Propose the method with a complete statement, run it on n=2 and n=3, validate every written candidate, read feedback, revise if any diagnostic requires it, then call identify(validation_ordinal) for each complete positive proof and report which individual outputs have complete verification and terminal identity. Report every typed outcome verbatim, including any counterexample."},
     {"key": "method-development-injected", "program": "method-development", "expect": "method_revised_after_rejection", "retains": False,
      "labelled": "controlled_failure_injection", "slots": 6,
-     "request": "This session is an operator-labelled controlled failure injection, not natural research evidence. Please read the program-method-development skill and call describe. Propose a method for the complete pointed braided N/F/R presentation of Z_2 with the quadratic form whose value at the generator is a primitive fourth root of unity, but deliberately set every associator coordinate to 1 in version 1 and state that as an explicit assumption. Run it on n=2, validate the candidate, then read feedback. When the verifier rejects it, use the reported first failing equation to revise the associator in a new version, run and validate again. Report every typed outcome verbatim."},
+     "request": "This session is an operator-labelled controlled failure injection, not natural research evidence. Please read the program-method-development skill and call describe. Propose a method for the complete pointed braided N/F/R presentation of Z_2 with the quadratic form whose value at the generator is a primitive fourth root of unity, but deliberately set every associator coordinate to 1 in version 1 and state that as an explicit assumption. Run it on n=2, validate the candidate, then read feedback. When the verifier rejects it, use the reported first failing equation to revise the associator in a new version, run and validate again. After complete verification, call identify(validation_ordinal) for the repaired proof. Report every typed outcome verbatim."},
     {"key": "method-development-reuse", "program": "method-development", "expect": "method_reused", "retains": False,
      "needs_method_root": True, "slots": 4,
-     "request": "Please read the program-method-development skill. This session has an authorized method root. Call list_methods, inspect the selected method and its previous experiments with read_method, then apply it to one input not among those experiments (for example n=4, or a different k), and validate the written candidate. Do not propose a new method. Report every typed outcome verbatim, including a counterexample if the verifier rejects the reused output."},
+     "request": "Please read the program-method-development skill. This session has an authorized method root. Call list_methods, inspect the selected method and its previous experiments with read_method, then apply it to one input not among those experiments (for example n=4, or a different k), and validate the written candidate. After complete verification, call identify(validation_ordinal) for that proof. Do not propose a new method. Report every typed outcome verbatim, including a counterexample if the verifier rejects the reused output."},
 ]
 for _entry in PLAN:
     _entry.setdefault("key", _entry["program"])
@@ -302,6 +303,7 @@ def summarize(ledger, expect, *, python):
         "verifier_proved": len(proved),
         "unsupported": len(unsupported),
         "retained_root": positive[0].get("retained_root") if positive else None,
+        "validation_ordinal": positive[0].get("ordinal") if positive else None,
         "identity_id": (positive[0].get("identity") or {}).get("id") if positive else None,
         "verifier_cpu_seconds": round(sum(v.get("verifier_cpu_seconds", 0) for v in validations), 3),
         "in_flight": any(v.get("seconds", 0) == 0 for v in validations),
@@ -419,16 +421,22 @@ def wait_outcome(operator, run_root, expect, timeout, idle_grace, on_progress, *
     return summarize(read_json(Path(run_root) / "worker" / "ledger.json") or {}, expect, python=python), approvals, "timeout"
 
 
-def reopen_retained(python, run_root, retained_root):
-    """Use the shared complete-input reader for result roots and primary proofs."""
+def reopen_retained(python, run_root, retained_root, *, validation=None):
+    """Read the category; an explicit run validation can also supply identity."""
     code = (
         "import json,sys\nfrom autotqft.realization.category_input import export_category_input\n"
         "view=export_category_input(sys.argv[1])\n"
-        "identity=view['retained_result']['body'].get('braided_category_identity')\n"
+        "identity=view['retained_result'].get('body',{}).get('braided_category_identity')\n"
+        "if len(sys.argv)>2:\n"
+        " from autotqft.realization.category_handoff import inspect_category_run\n"
+        " row=inspect_category_run(sys.argv[2])['validations'][int(sys.argv[3])-1]\n"
+        " assert row['retained_result_reference']==view['retained_result_reference']\n"
+        " identity=row.get('identity')\n"
         "print(json.dumps({'result_id':view['retained_result_reference']['artifact_id'],"
         "'identity_id':identity['id'] if identity else None,"
         "'completeness':view['presentation_summary']['completeness']}))\n")
-    result = repository_python(python, code, os.fspath(Path(run_root) / retained_root))
+    result = repository_python(python, code, os.fspath(Path(run_root) / retained_root),
+                               *([os.fspath(run_root), str(validation)] if validation is not None else []))
     if result.returncode != 0:
         return {"reopened": False, "stderr_tail": result.stderr[-400:]}
     try:
@@ -488,7 +496,8 @@ def run_program(entry, index, args, report_root, retained_dirs, method_roots):
             result["error"] = "the assistant transcript never showed the typed outcome to the operator"
             return result
         if entry["expect"] == "verifier":
-            reopened = reopen_retained(args.python, run_root, state["retained_root"])
+            reopened = reopen_retained(args.python, run_root, state["retained_root"],
+                                       validation=state.get("validation_ordinal"))
             result["reopen"] = reopened
             if not reopened.get("reopened") or not reopened.get("identity_id"):
                 result["error"] = "retained root did not reopen as terminal: %s" % reopened
@@ -508,7 +517,7 @@ def run_program(entry, index, args, report_root, retained_dirs, method_roots):
             positives = [v for v in (read_json(run_root / "worker" / "ledger.json") or {}).get("validations", [])
                          if v.get("outcome") == "verifier_positive_identity_terminal"]
             for validation in positives:
-                reopened = reopen_retained(args.python, run_root, validation["retained_root"])
+                reopened = reopen_retained(args.python, run_root, validation["retained_root"], validation=validation["ordinal"])
                 if not reopened.get("reopened") or not reopened.get("identity_id"):
                     result["error"] = "retained root %s did not reopen as terminal: %s" % (validation["retained_root"], reopened)
                     return result

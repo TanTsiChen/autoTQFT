@@ -18,6 +18,7 @@ import collections
 import itertools
 
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence import category_contract as CONTRACT
 from autotqft.identity import spine as SPINE
 
 
@@ -662,7 +663,9 @@ def reconstruct(labels, unit, fusion_rows):
     Polynomial construction is independent of the native scheme constructor.
     The result carries no validity, equivalence or coverage verdict.
     """
-    ring = SPINE.canonical_based_ring(labels, unit, fusion_rows)
+    coefficients = CONTRACT.fusion_coefficients(labels, fusion_rows)
+    ring = SPINE.canonical_based_ring(labels, unit,
+                                    [[*key, value] for key, value in coefficients.items()])
     labels, unit = ring["labels"], ring["unit"]
     fusion = {tuple(row[:3]): row[3] for row in ring["N"]}
     source, blocks = _source_scheme(labels, unit, fusion)

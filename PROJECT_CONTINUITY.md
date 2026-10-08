@@ -45,8 +45,11 @@ establish one another. Analog/digital labels alone do not determine the claim.
 DFT combined with strong-correlation numerical methods belongs to a later
 material-modeling extension, outside the current version's design scope.
 
-The theory order is proposal, exact completion, verification,
-identity/equivalence, and retained evidence. Realization can consume a suitable
+Complete-category acceptance constructs or completes only missing data, then
+verifies the full declared NF/NFR and retains its evidence. Scoped identity and
+physical interpretation are separate operations, not retention prerequisites.
+This is a path within theory research, not a required workflow for every
+mathematical call or partial finding. Realization can consume a suitable
 fixed target while theory development continues independently. Keep exact
 category validity, numerical support, and product/database authority distinct;
 progress in one does not establish the others.
@@ -74,20 +77,61 @@ with the new capability unavailable, as well as testing the new capability.
 
 ### P1-R supports scientific research
 
-P1-R improves the organization, usability, maintainability and extensibility of
-the scientific implementation. It is not a deletion/ablation programme or a
-search for the smallest possible codebase. Scientific work determines needed
-capabilities; implementation quality determines how to support them. Clarify
-responsibilities, interfaces and data flow, and improve practical method and
-backend replacement. This may require adding, separating or reorganizing code.
-Remove confirmed redundancy or obsolete implementations when justified, not
-because deletion is an expected output of each work unit.
+P1-R names the agreed reconstruction line, with its scientific and architectural
+work completed together, not an indefinitely open repository-improvement axis.
+Rebuild from required scientific capabilities and actual research/direct-consumer
+use cases. Extract useful mathematics and necessary structure; do not inherit
+the old module/interface inventory and repeatedly ablate it. Old workflows have
+no default right to survive. Whole redundant chains can then be excluded rather
+than wrapped, while qualified kernels and necessary independent checks remain.
+Conversely, reuse is not contamination: an existing implementation, protocol or
+interface should remain when it serves a clear necessary responsibility without
+irrelevant preconditions or redundant coupling. Neither novelty of design nor
+passing isolated kernels establishes whole-chain architectural acceptance.
+The finite scope limits scientific obligations, not the removal of redundancy
+within them. Known unnecessary structure cannot be excused as later maintenance.
 
-This is a clarification of P1-R, not a new research direction or a transfer of
-responsibility from the development session to runtime agents. Support the
+This defines the reconstruction task, not a new research direction or a transfer
+of responsibility from the development session to runtime agents. Support the
 current context-bearing research practice, including substantive research and
 human scientific discussion. Reduced human participation is not an independent
 success criterion. Existing information and verification boundaries remain.
+
+Repeatedly restating boundaries did not prevent old policy from surviving inside
+apparently independent mathematical modules. The failure was to treat qualified
+mathematics as permission to inherit its surrounding implementation, then repair
+the old call path until selected tests passed. Do not repeat that construction
+strategy under a new branch or owner name. The responsibilities are defined;
+the [successor construction procedure](docs/design/theory-development-execution-plan.md#construction-procedure-for-the-successor)
+now requires a running mathematical/product path and inspected implementation
+dependencies before adapting research callers. Existing code supplies reference
+science and reusable algorithms, not the default successor skeleton. One
+maintained path replaces its predecessor after qualification; temporary migration
+does not justify a permanent wrapper or parallel stack. Keep design, implemented
+behavior, architectural qualification and receiving explicitly distinct.
+
+Scientific preservation and structural acceptance are separate propositions.
+Check consequential boundaries with the excluded producer, host or protocol
+unavailable, and trace the actual caller switch. A lower kernel's independence
+does not qualify the surrounding research framework. Also change or omit
+nonmathematical metadata and vary valid encodings: copying old preconditions
+into an independently importable module preserves the coupling. Mathematical
+relation checks compare exact values under the declared conventions; original
+proof reads still bind their recorded bytes. Neither kind of equality replaces
+the other. In particular, deterministic JSON does not require NFC labels or
+descriptions. Preserve code points and distinguish exact mathematical fields
+from finite-number research inputs and diagnostics. Define these behaviors
+before choosing inherited interfaces and
+keep unmet obligations visibly open in ordinary tests and the current plan.
+Preserve necessary scientific/permission assertions while replacing tests that only freeze retired
+packaging; do not declare completion from either a test total or a source count.
+
+The [theory product boundary](docs/ARCHITECTURE.md#research-products-and-maintained-tools) keeps
+complete category data, research findings and method implementations as distinct
+scientific products. Deterministic verification does not prescribe the agent's
+construction, decomposition or method-revision strategy. Preserve necessary
+evidence/source, not every run copy; retaining research neither promotes it into
+the core nor requires a common memory system.
 
 Judge refactoring by scientific correctness, actual research use, complete-path
 cost and ease of understanding and changing methods. Existing-case test passes
@@ -95,10 +139,13 @@ alone do not establish that a removed research interface is unnecessary.
 Neither a simple diagram nor a file/line count proves completion. The
 [roadmap](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability) owns
 acceptance and the unchanged scale constraints; they are not deletion quotas.
-Resolve named structural obligations and conclude the release refactor when
-its acceptance conditions hold; continuing research does not keep P1-R open
-indefinitely. This clarification adds no task stream, runtime mechanism or
-release gate.
+Complete the agreed scientific/architectural responsibilities, caller changes,
+retirement, receiving and instructions on the new line. Do not move missing
+reconstruction work outside its scope to claim completion. Resolve the existing
+joint scale question on the implemented result, without silently extending the
+task through successive small cuts. Later research, maintenance or a possible
+better architecture does not reopen a qualified reconstruction automatically.
+This clarification adds no task stream, runtime mechanism or release gate.
 
 ### Name proposal roles explicitly
 
@@ -124,6 +171,10 @@ proposed unit with at least one concrete open alternative using existing evidenc
 - What scientific question, usable agent capability, release gap or whole-chain
   maintenance responsibility will change? Is it release-required at its agreed
   scope, continuing research, or maintenance? What is lost if it is not done now?
+- Which session owns the changed operation and research question? Separate
+  owned implementation, required consumer evidence and scientific co-review;
+  a downstream calculation involving categories does not transfer its workflow
+  or research agenda to theory. Follow the existing session allocation.
 - Why choose it over an alternative from the project's actual open needs,
   rather than only another step in the same case? Would it still be first
   without the time already invested? Should we leave this route altogether?
@@ -500,6 +551,12 @@ One watcher observes one worker and has no authority to supervise, resume,
 stop, or validate it. After host interruption, terminal artifacts—not watcher
 logs—decide whether a whole unit completed or may be reopened.
 
+Before reusing a snapshot for a different gate, check that its file layout
+meets the actual consumer's source requirements. Byte equality does not make
+hard links private files. Where private regular files are required, materialize
+them in that same snapshot before launch, preserving bytes and prior evidence;
+do not weaken the consumer or create another checkout to mask the mismatch.
+
 Concurrent heavy work is acceptable only after measuring CPU/memory headroom,
 separating write roots, and selecting a natural yield boundary. Do not create
 anonymous background tasks merely because cores are idle.
@@ -545,8 +602,10 @@ Code volume, abstraction count, and number of receipts are not progress.
 
 ### One owner per stage
 
-Search, completion, verification, identity, and evidence each have one live
-package owner. Do not keep predecessors alive through wrappers, call another
+Search, completion, verification, identity, and evidence each need one current
+responsibility owner. Their current packages are not a permanent target layout;
+a reviewed replacement must make ownership clearer without losing mathematics.
+Do not keep predecessors alive through wrappers, call another
 stage's private helper, mutate `sys.path`, or create a parallel framework for
 one experiment.
 

@@ -8,8 +8,10 @@ abelian contract instead supplies cyclic factors and the whole pairing; both
 use the same source equations, exact-root codec and complete Cuntz compiler.
 The abelian contract makes no converse/classification assertion.
 
-Proposal provenance and source-firewall declarations are content-bound but are
-not consumed by invariant validation, Cuntz construction, or F compilation.
+Only mathematical fields are required. Optional research annotations, including
+historical authority/firewall declarations, are preserved by the record reader
+but never used as source equations or acceptance conditions. The existing
+artifact ID binds stored bytes; it supplies no mathematical authority.
 
 scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1
 """
@@ -22,6 +24,7 @@ using ..CyclicNearGroupCuntzCategory
 using ..CyclicNearGroupInvariantTarget
 using ..SpecIO
 import ..CoefficientFields
+include("NearGroupSource.jl")
 
 export SCHEMA,
        ABELIAN_SCHEMA,
@@ -34,8 +37,6 @@ export SCHEMA,
 
 const SCHEMA = "cyclic-near-group-exact-invariants@v1-candidate"
 const ID_PREFIX = "cyclic-near-group-exact-invariants-sha256-"
-const AUTHORITY =
-    "untrusted_exact_cyclic_near_group_invariants_no_category_verdict"
 const FAMILY = "cyclic_near_group_n_equals_order"
 const PROFILE = "evans_gannon_corollary5_n_equals_order@v1"
 const _DOMAIN = Vector{UInt8}(
@@ -43,46 +44,22 @@ const _DOMAIN = Vector{UInt8}(
 const ABELIAN_SCHEMA = "abelian-near-group-exact-invariants@v1-candidate"
 const _ABELIAN_FAMILY = "finite_abelian_near_group_n_equals_order"
 const _ABELIAN_PROFILE = "evans_gannon_finite_abelian_n_equals_order@v1"
-const _ABELIAN_AUTHORITY = "untrusted_exact_abelian_near_group_invariants_no_category_verdict"
 const _ABELIAN_DOMAIN = Vector{UInt8}(
     codeunits("autoTQFT\0abelian-near-group-exact-invariants@v1\0"))
-const _PRODUCER_KINDS = Set([
-    "deterministic_enumerator",
-    "deterministic_constructor",
-    "exact_solver",
-    "main_agent",
-    "untrusted_worker",
-    "human_proposal",
-])
-const _FALSE_AUTHORITIES = (
-    "scientific_authority",
-    "execution_authority",
-    "resume_authority",
-    "standalone_authority",
-    "category_validity_authority",
-    "category_existence_authority",
-    "category_identity_authority",
-    "solution_family_exhaustion_authority",
-    "equivalence_authority",
-    "external_comparison_authority",
-    "novelty_authority",
-    "admission_authority",
-    "release_authority",
-    "writer_authority",
-    "product_authority",
-)
 const _TOP_FIELDS = Set(["schema", "artifact_id", "body"])
 const _BODY_FIELDS = Set([
-    "authority",
     "family",
     "equation_profile",
-    "ansatz_key",
     "order",
     "multiplicity",
     "pairing_parameter",
     "a",
     "b",
     "c",
+])
+const _RESEARCH_FIELDS = Set([
+    "authority",
+    "ansatz_key",
     "source_branch",
     "proposal_origin",
     "source_firewall",
@@ -90,15 +67,8 @@ const _BODY_FIELDS = Set([
     "category_coordinate_closure_assertion",
     "authorities",
 ])
-const _ORIGIN_FIELDS = Set(["producer_kind", "producer_ruleset"])
 const _ABELIAN_BODY_FIELDS = union(
     setdiff(_BODY_FIELDS, Set(["pairing_parameter"])), Set(["group_orders", "pairing"]))
-const _FIREWALL_FIELDS = Set([
-    "exact_literature_solution_values_available_to_proposer",
-    "external_database_rows_available_to_proposer",
-    "post_freeze_comparison_answers_available_to_proposer",
-    "proposal_origin_consumed_by_compiler",
-])
 struct InvariantArtifactRejected <: Exception
     message::String
 end
@@ -107,22 +77,13 @@ Base.showerror(io::IO, error::InvariantArtifactRejected) =
 
 _reject(message) = throw(InvariantArtifactRejected(String(message)))
 
-function _fields(value, expected, label)
+function _fields(value, required, label; optional=Set{String}())
     value isa AbstractDict || _reject("$label must be an object")
     all(key isa String for key in keys(value)) ||
         _reject("$label keys must be strings")
-    Set(keys(value)) == expected ||
+    required ⊆ keys(value) && Set(keys(value)) ⊆ union(required, optional) ||
         _reject("$label field set changed")
     nothing
-end
-
-function _plain_string(value, label; maximum=200)
-    value isa AbstractString && !isempty(value) &&
-        ncodeunits(value) <= maximum ||
-        _reject("$label must be a bounded nonempty string")
-    selected = String(value)
-    occursin('\0', selected) && _reject("$label contains a null byte")
-    selected
 end
 
 function _machine_positive_integer(value, label)
@@ -211,9 +172,6 @@ function _derived_invariants(body; progress=nothing, coefficient_arithmetic=:qqb
     a = _decode_exact_vector(body["a"], order, "a")
     b = _decode_exact_vector(body["b"], order, "b")
     c = _decode_exact(body["c"], "c")
-    source_branch = _plain_string(
-        body["source_branch"], "source branch"; maximum=300)
-
     qorder = CyclicNearGroupCuntzCategory.Q(order)
     delta = (qorder + sqrt(qorder^2 + 4qorder)) / 2
     pairing = if abelian
@@ -234,8 +192,9 @@ function _derived_invariants(body; progress=nothing, coefficient_arithmetic=:qqb
         a = a,
         b = b,
         c = c,
-        source_branch = source_branch,
     )
+    haskey(body, "source_branch") &&
+        (invariants = merge(invariants, (source_branch=body["source_branch"],)))
     abelian && (invariants = merge(invariants, (group_orders=group_orders,)))
     coefficient_home = nothing
     coefficient_replay = nothing
@@ -248,17 +207,11 @@ function _derived_invariants(body; progress=nothing, coefficient_arithmetic=:qqb
                 proposed_coefficient_home=proposed_coefficient_home)
             coefficient_home = parameters.home
             coefficient_replay = parameters.replay
-            CyclicNearGroupCuntzCategory.visit_cyclic_near_group_b_residuals(
-                    order, parameters.delta, parameters.pairing, parameters.a,
-                    parameters.b, parameters.c, parameters.sqrt_order,
-                    parameters.conjugate_pairing, parameters.conjugate_b;
-                    progress=progress, group_orders=group_orders) do equation
-                iszero(equation.residual) || _reject("exact invariant equations failed")
-            end
+            NearGroupSource.check_source_equations(invariants, parameters; progress=progress)
         end
     catch error
-        if error isa ErrorException && startswith(
-                error.msg, "cyclic near-group Cuntz construction:")
+        if error isa NearGroupSource.SourceRejected || (error isa ErrorException && startswith(
+                error.msg, "cyclic near-group Cuntz construction:"))
             _reject("exact invariant equations failed")
         end
         rethrow(error)
@@ -266,7 +219,10 @@ function _derived_invariants(body; progress=nothing, coefficient_arithmetic=:qqb
     (invariants=invariants, coefficient_home=coefficient_home, coefficient_replay=coefficient_replay)
 end
 
-"""Validate one parsed artifact and return its exact compiler input.
+"""Check stored-byte binding and all mathematical source premises exactly once.
+
+Research annotations are optional and opaque here. Source-blind eligibility
+belongs to a research caller, not this constructor/verifier input boundary.
 
 The opt-in source field evaluates every original equation after proving its
 embedding faithful and replaying all input coordinates, including conjugates.
@@ -289,39 +245,16 @@ function validate_exact_invariant_artifact(
     abelian = document["schema"] == ABELIAN_SCHEMA
     document["artifact_id"] isa String || _reject("artifact ID is not a string")
     body = document["body"]
-    _fields(body, abelian ? _ABELIAN_BODY_FIELDS : _BODY_FIELDS, "artifact body")
-    body["authority"] == (abelian ? _ABELIAN_AUTHORITY : AUTHORITY) || _reject("authority changed")
+    _fields(body, abelian ? _ABELIAN_BODY_FIELDS : _BODY_FIELDS, "artifact body";
+        optional=_RESEARCH_FIELDS)
     body["family"] == (abelian ? _ABELIAN_FAMILY : FAMILY) || _reject("family changed")
     body["equation_profile"] == (abelian ? _ABELIAN_PROFILE : PROFILE) ||
         _reject("equation profile changed")
-    _plain_string(body["ansatz_key"], "ansatz key")
-    body["compiler_input_complete"] === true ||
-        _reject("compiler input is not declared complete")
-    body["category_coordinate_closure_assertion"] == "not_claimed" ||
-        _reject("invariant artifact claimed category-coordinate closure")
-
-    origin = body["proposal_origin"]
-    _fields(origin, _ORIGIN_FIELDS, "proposal origin")
-    origin["producer_kind"] in _PRODUCER_KINDS ||
-        _reject("producer kind is unsupported")
-    _plain_string(origin["producer_ruleset"], "producer ruleset")
-
-    firewall = body["source_firewall"]
-    _fields(firewall, _FIREWALL_FIELDS, "source firewall")
-    all(firewall[field] isa Bool for field in _FIREWALL_FIELDS) &&
-        firewall["proposal_origin_consumed_by_compiler"] === false &&
-        (abelian || all(firewall[field] === false for field in _FIREWALL_FIELDS)) ||
-        _reject("source firewall declaration changed")
-
-    authorities = body["authorities"]
-    _fields(authorities, Set(_FALSE_AUTHORITIES), "authority boundaries")
-    all(authorities[field] === false for field in _FALSE_AUTHORITIES) ||
-        _reject("artifact gained authority")
+    document["artifact_id"] == _artifact_id(body) ||
+        _reject("artifact ID does not bind the exact body")
     derived = _derived_invariants(body;
         progress=progress, coefficient_arithmetic=coefficient_arithmetic,
         proposed_coefficient_home=proposed_coefficient_home)
-    document["artifact_id"] == _artifact_id(body) ||
-        _reject("artifact ID does not bind the exact body")
 
     result = (document=document, invariants=derived.invariants)
     coefficient_arithmetic == :qqbar ? result :
@@ -331,7 +264,7 @@ end
 
 """Encode exact proposal values without proving their source equations.
 
-All authority flags remain false. Use this after in-process exactification
+No authority or source-blind declarations are invented. Use this after in-process exactification
 to avoid repeating its exact check merely for serialization. This encoding
 is not acceptance evidence: persisted compiler inputs must still cross the
 full `load_exact_invariant_artifact` validation boundary.
@@ -339,9 +272,9 @@ full `load_exact_invariant_artifact` validation boundary.
 function encode_exact_invariant_artifact(
         invariants;
         pairing_parameter=nothing,
-        ansatz_key,
-        producer_kind,
-        producer_ruleset,
+        ansatz_key=nothing,
+        producer_kind=nothing,
+        producer_ruleset=nothing,
         source_firewall=nothing)
     order = invariants.order
     group_orders = CyclicNearGroupCuntzCategory._group_orders(invariants)
@@ -363,16 +296,9 @@ function encode_exact_invariant_artifact(
     expected_delta = (qorder + sqrt(qorder^2 + 4qorder)) / 2
     invariants.delta == expected_delta ||
         _reject("dimension is not the canonical positive n'=n root")
-    selected_ansatz = _plain_string(ansatz_key, "ansatz key")
-    producer = _plain_string(producer_kind, "producer kind")
-    producer in _PRODUCER_KINDS || _reject("producer kind is unsupported")
-    ruleset = _plain_string(producer_ruleset, "producer ruleset")
-
     body = Dict{String,Any}(
-        "authority" => abelian ? _ABELIAN_AUTHORITY : AUTHORITY,
         "family" => abelian ? _ABELIAN_FAMILY : FAMILY,
         "equation_profile" => abelian ? _ABELIAN_PROFILE : PROFILE,
-        "ansatz_key" => selected_ansatz,
         "order" => order,
         "multiplicity" => invariants.multiplicity,
         "a" => [
@@ -382,18 +308,15 @@ function encode_exact_invariant_artifact(
             SpecIO.Exact.serialize_qqbar(value)
             for value in invariants.b],
         "c" => SpecIO.Exact.serialize_qqbar(invariants.c),
-        "source_branch" => String(invariants.source_branch),
-        "proposal_origin" => Dict{String,Any}(
-            "producer_kind" => producer,
-            "producer_ruleset" => ruleset,
-        ),
-        "source_firewall" => source_firewall === nothing ? Dict{String,Any}(
-            field => false for field in _FIREWALL_FIELDS) : deepcopy(source_firewall),
-        "compiler_input_complete" => true,
-        "category_coordinate_closure_assertion" => "not_claimed",
-        "authorities" => Dict{String,Any}(
-            field => false for field in _FALSE_AUTHORITIES),
     )
+    hasproperty(invariants, :source_branch) &&
+        (body["source_branch"] = deepcopy(invariants.source_branch))
+    ansatz_key === nothing || (body["ansatz_key"] = deepcopy(ansatz_key))
+    origin = Dict{String,Any}()
+    producer_kind === nothing || (origin["producer_kind"] = deepcopy(producer_kind))
+    producer_ruleset === nothing || (origin["producer_ruleset"] = deepcopy(producer_ruleset))
+    isempty(origin) || (body["proposal_origin"] = origin)
+    source_firewall === nothing || (body["source_firewall"] = deepcopy(source_firewall))
     if abelian
         body["group_orders"] = collect(group_orders)
         body["pairing"] = [[_encode_exact(invariants.pairing[x, y]) for y in 1:order]
@@ -417,9 +340,9 @@ second time without crossing a persistence or implementation boundary.
 function build_exact_invariant_artifact(
         invariants;
         pairing_parameter=nothing,
-        ansatz_key,
-        producer_kind,
-        producer_ruleset,
+        ansatz_key=nothing,
+        producer_kind=nothing,
+        producer_ruleset=nothing,
         progress=nothing,
         source_firewall=nothing)
     CyclicNearGroupCuntzCategory.validate_cyclic_near_group_invariants(
@@ -496,32 +419,6 @@ function load_exact_invariant_artifact(
         proposed_coefficient_home=proposed_coefficient_home)
 end
 
-function _checked_field_coordinates(home::CoefficientFields.CoefficientHome, sources, progress;
-        phase="CUNTZ_BASE_COEFFICIENT_REPLAY")
-    Cuntz = CyclicNearGroupCuntzCategory
-    home.field === nothing && error("cyclic dimension requires a nonrational field")
-    base = home.field
-    image_equals = home.image_equals
-    polynomial_ring, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
-    coordinates = Dict{Cuntz.Exact,Any}()
-    Cuntz._run_counted_progress_stage(progress, phase, length(sources)) do advance
-        for (ordinal, value) in enumerate(sources)
-            coordinates[value] = if haskey(home.val2field, value)
-                home.val2field[value]
-            else
-                polynomial = Nemo.minpoly(polynomial_ring, value)
-                Nemo.degree(polynomial) == 1 || error("source coordinate is absent")
-                base(-Nemo.coeff(polynomial, 0) / Nemo.coeff(polynomial, 1))
-            end
-            parent(coordinates[value]) === base || error("source coordinate is in another field")
-            image_equals(coordinates[value],value) ||
-                error("base coefficient coordinate failed exact replay")
-            advance(("BASE_COEFFICIENT", ordinal))
-        end
-    end
-    (coordinates=coordinates, image_equals=image_equals)
-end
-
 function _source_field_parameters(invariants, progress; proposed_coefficient_home=nothing)
     Cuntz = CyclicNearGroupCuntzCategory
     n = invariants.order
@@ -531,11 +428,6 @@ function _source_field_parameters(invariants, progress; proposed_coefficient_hom
         group_orders=group_orders)
     length(invariants.b) == n && all(v -> v isa Cuntz.Exact, invariants.b) ||
         _reject("b must contain one exact value per group element")
-    sqrt_order = sqrt(Cuntz.Q(n))
-    conjugate_pairing, conjugate_b = conj.(invariants.pairing), conj.(invariants.b)
-    sources = unique(vcat(vec(invariants.pairing), invariants.a, invariants.b,
-        vec(conjugate_pairing), conjugate_b,
-        Cuntz.Exact[invariants.delta, sqrt_order, invariants.c]))
     started = time_ns()
     native_progress = (phase, kind, id, ordinal, count, state; message="") ->
         Cuntz._emit_progress(progress, phase, state,
@@ -557,20 +449,12 @@ function _source_field_parameters(invariants, progress; proposed_coefficient_hom
         supplied = group_orders !== nothing ? nothing : n==15 ?
             CyclicNearGroupInvariantTarget.z15_source_field_coordinates(invariants;progress=progress) :
             CyclicNearGroupInvariantTarget.z14_source_field_coordinates(invariants;progress=progress)
-        supplied === nothing ?
-            CoefficientFields.relative_coefficient_home(sources; progress=native_progress) :
+        supplied === nothing ? nothing :
             CoefficientFields.relative_coefficient_home(supplied.field, supplied.base_root,
                 supplied.polynomial, supplied.root, supplied.coordinates;
                 progress=native_progress, descriptor=false, keep_relative=n==15)
     end
-    replay = _checked_field_coordinates(home, sources, progress;
-        phase="CYCLIC_SOURCE_FIELD_REPLAY")
-    coordinates = replay.coordinates
-    mapped(values) = map(value -> coordinates[value], values)
-    (home=home, replay=replay, delta=coordinates[invariants.delta], sqrt_order=coordinates[sqrt_order],
-        pairing=mapped(invariants.pairing), a=mapped(invariants.a),
-        b=mapped(invariants.b), c=coordinates[invariants.c],
-        conjugate_pairing=mapped(conjugate_pairing), conjugate_b=mapped(conjugate_b))
+    NearGroupSource.field_parameters(invariants, progress; proposed_coefficient_home=home)
 end
 
 """Read a strict source document or path and compile it after checking its equations.
@@ -601,7 +485,7 @@ function construct_category_from_exact_invariant_artifact(
                 proposed_coefficient_home=proposed_coefficient_home)
     end
     compiled = CyclicNearGroupCuntzCategory.
-        _construct_validated_cyclic_near_group_category(
+        normal_gauge_category(
             validated.invariants;
             ring=ring, category=category, progress=progress)
     (

@@ -19,9 +19,9 @@ import tempfile
 from autotqft.completion import contract as COMPLETION, scalar as ADAPTER
 from autotqft.evidence import exact_json as CI, files as EVIDENCE_FILES
 from autotqft.evidence import reference as REFERENCE, scalar_batch as BATCH_ARCHIVE
-from autotqft.verification import environment as VERIFY_ENVIRONMENT, receipt as RECEIPT
-from autotqft.verification import local_batch as LOCAL_BATCH
-from autotqft.verification import closed_object as OBJECT
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
+from autotqft.evidence import category_record as CATEGORY
+from autotqft.backends.category_execution import CategoryVerificationSession
 from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
 
 REPO = os.fspath(Path(__file__).resolve().parents[3])
@@ -120,7 +120,7 @@ def validate_record(record):
                 "scalar-hexagon-enumeration-normal-return-batch@v1"}:
             raise ValueError("unsupported archived scalar route")
         expected_inputs = (["complete-exact-n-presentation@v1"] if route.startswith("scalar-pentagon-")
-                           else [ADAPTER.FUSION_PRESENTATION_PROFILE, RECEIPT.SCHEMA])
+                           else [ADAPTER.FUSION_PRESENTATION_PROFILE])
         if [ref["artifact_schema"] for ref in request["input_artifacts"]] != expected_inputs:
             raise ValueError("attempt input schemas changed")
         session = body["producer_session"]
@@ -131,7 +131,7 @@ def validate_record(record):
             if parent is not None:
                 raise ValueError("F query acquired an upstream parent")
         else:
-            if type(parent) is not dict or set(parent) != {"record", "bundle", "receipt", "binding"}:
+            if type(parent) is not dict or set(parent) != {"record", "bundle", "category_record", "binding"}:
                 raise ValueError("R query lacks its exact archived parent")
             # A fusion parent has no parent of its own: recursive R ancestry is
             # outside this contract and is rejected before descending.
@@ -142,24 +142,20 @@ def validate_record(record):
             if not parent_request["solver_route_profile"].startswith("scalar-pentagon-"):
                 raise ValueError("R query parent is not an F query")
             bundle = COMPLETION.validate_bundle(parent["bundle"], parent_request)
-            receipt = RECEIPT.validate_scoped(parent["receipt"])
-            proof = receipt["body"]
+            proof = REFERENCE.validate(parent["category_record"])
             inputs = request["input_artifacts"]
             binding = {
                 "parent_attempt_id": parent_record["attempt_id"],
                 "parent_attempt_record": record_reference(parent_record),
                 "parent_proposal_bundle": COMPLETION.bundle_reference(bundle, parent_request),
                 "parent_presentation": inputs[0],
-                "positive_parent_receipt": inputs[1],
+                "positive_parent_record": proof,
             }
             if (parent["binding"] != binding or
                     bundle["execution_outcome"] != "COMPLETED" or
                     inputs[0] not in [r["proposal_artifact"] for r in bundle["proposals"]] or
-                    inputs[1] != RECEIPT.document_reference(receipt) or proof["subject"] != inputs[0] or
-                    proof["outcome"] != "PROVED" or proof["verifier_role"] != "primary_exact" or
-                    proof["verification_scope"] != "one_closed_presentation" or
-                    proof["proposition_profile"] != OBJECT.CHILD_PARENT_PROPOSITION_PROFILE):
-                raise ValueError("R request changed its complete F return or positive parent receipt")
+                    proof["artifact_schema"] != CATEGORY.FORMAT):
+                raise ValueError("R request changed its complete F return or positive parent record")
         return record
     except ScalarAttemptRejected:
         raise
@@ -325,7 +321,7 @@ class CompletedScalarAttempt:
 
 @dataclass(frozen=True, slots=True, repr=False, eq=False)
 class ArchivedScalarVerification:
-    """Receipt evidence and the complete batch location from which it was checked."""
+    """Original category evidence and its checked complete-batch occurrence."""
 
     _base_directory: str
     attempt_id: str
@@ -333,7 +329,7 @@ class ArchivedScalarVerification:
     _record_raw: bytes
     proposal_id: str
     _selection_raw: bytes
-    execution: object
+    category_record: CATEGORY.CategoryRecord
     _route: str
 
     verification_after_complete_archive_observed = True
@@ -343,10 +339,6 @@ class ArchivedScalarVerification:
     @property
     def selection(self):
         return CI.loads_canonical_document(self._selection_raw, "archived proposal selection")
-
-    @property
-    def receipt(self):
-        return self.execution.receipt
 
 
 def _open_completed_attempt_state(base_directory, attempt_id, batch_manifest_id):
@@ -365,11 +357,6 @@ def _open_completed_attempt_state(base_directory, attempt_id, batch_manifest_id)
         if (record["attempt_id"] != attempt_id or
                 CI.canonical_bytes(record["body"]["request"]) != CI.canonical_bytes(request)):
             raise ValueError("complete return differs from the exact prelaunch request")
-        parent = record["body"]["parent"]
-        if parent is not None:
-            receipt_id = request["input_artifacts"][1]["artifact_id"]
-            if CI.canonical_bytes(parent["receipt"]) != state["batch"].artifact_bytes(receipt_id):
-                raise ValueError("R return changed its original positive parent receipt")
     except (KeyError, OSError, TypeError, ValueError) as exc:
         raise ScalarAttemptRejected("completed scalar attempt cannot be reopened") from exc
     return {"base_directory": os.path.realpath(base_directory), "attempt_id": attempt_id,
@@ -397,132 +384,86 @@ def _fresh_completed_attempt_state(attempt):
 
 
 def summarize_verified_attempt(attempt, verifications, role):
-    """Record one complete just-verified batch, without another archive read.
-
-    The returned records are candidate accounting, not independent replay.
-    Each wrapper must belong to this exact request/batch, not merely the same
-    presentation. Later consumers must physically reopen the recorded attempt.
-    """
-    if type(attempt) is not CompletedScalarAttempt or role not in {
-            "fusion", "braiding"}:
+    """Retain original records in the existing attempt summary, in full order."""
+    if type(attempt) is not CompletedScalarAttempt or role not in {"fusion", "braiding"}:
         raise ScalarAttemptRejected("verified attempt or role is invalid")
     verifications = tuple(verifications)
-    record = attempt.record
     modes = {"fusion"} | ADAPTER.COVERAGE_MODES if role == "fusion" else {"braiding"}
-    if _mode(record["body"]["request"]) not in modes:
-        raise ScalarAttemptRejected("verified attempt role changed")
-    if any(type(row) is not ArchivedScalarVerification
-           for row in verifications) or tuple(
-            row.proposal_id for row in verifications) != attempt.proposal_ids:
-        raise ScalarAttemptRejected(
-            "verified attempt omitted, reordered or replaced a proposal")
-    receipts, raw_by_id = [], {}
+    if (_mode(attempt.record["body"]["request"]) not in modes or
+            any(type(row) is not ArchivedScalarVerification for row in verifications) or
+            tuple(row.proposal_id for row in verifications) != attempt.proposal_ids):
+        raise ScalarAttemptRejected("verified attempt omitted, reordered or replaced a proposal")
+    rows, raw_by_id = [], {}
     for verification in verifications:
         if (verification.attempt_id != attempt.attempt_id or
                 verification._batch_manifest_id != attempt.batch_manifest_id or
                 verification._record_raw != attempt._record_raw):
-            raise ScalarAttemptRejected(
-                "verification belongs to another archived attempt")
-        selection = verification.selection
-        receipt = verification.receipt
-        reference = selection["proposal_artifact"]
-        if (receipt["body"]["subject"] != reference or
+            raise ScalarAttemptRejected("verification belongs to another archived attempt")
+        reference, proof = verification.selection["proposal_artifact"], verification.category_record
+        if (not isinstance(proof, CATEGORY.CategoryRecord) or
+                proof.scope != ("NF" if role == "fusion" else "NFR") or
                 reference["artifact_id"] != verification.proposal_id):
-            raise ScalarAttemptRejected(
-                "verified attempt changed its exact proposal binding")
-        try:
-            raw = verification.execution.artifact_bytes(verification.proposal_id)
-        except (KeyError, TypeError, ValueError) as exc:
-            raise ScalarAttemptRejected(
-                "verified attempt lost its complete proposal bytes") from exc
-        _reference_matches_raw(reference, raw, "verified archived proposal")
-        raw_by_id[verification.proposal_id] = raw
-        receipts.append(CI.copy_exact(receipt))
-    summary = {
-        "attempt_record_reference": record_reference(record),
-        "proposal_bundle": attempt.proposal_bundle_reference,
-        "receipts": receipts,
-    }
-    validate_verification_summary(summary, role)
-    return raw_by_id, summary
+            raise ScalarAttemptRejected("verification changed its proposal or scope")
+        _reference_matches_raw(reference, proof.input_bytes, "verified archived proposal")
+        raw_by_id[verification.proposal_id] = proof.input_bytes
+        rows.append(dict(proposal_artifact=reference, record=proof.raw.decode("utf-8")))
+    return raw_by_id, dict(attempt_record_reference=record_reference(attempt.record),
+        proposal_bundle=attempt.proposal_bundle_reference, records=rows)
 
 
 def validate_verification_summary(summary, role):
-    """Check recorded receipts; only the original batch defines completeness."""
-    if role not in {"fusion", "braiding"}:
-        raise ScalarAttemptRejected("unknown verification role")
-    if (type(summary) is not dict or
-            set(summary) != {"attempt_record_reference", "proposal_bundle", "receipts"}
-            or type(summary["receipts"]) is not list):
-        raise ScalarAttemptRejected("invalid verification record")
-    for name, schema in (("attempt_record_reference", RECORD_SCHEMA),
-                         ("proposal_bundle", COMPLETION.BUNDLE_SCHEMA)):
-        try:
+    """Read the original category records; the batch separately fixes completeness."""
+    if (role not in {"fusion", "braiding"} or type(summary) is not dict or
+            set(summary) != {"attempt_record_reference", "proposal_bundle", "records"} or
+            type(summary["records"]) is not list):
+        raise ScalarAttemptRejected("invalid verification summary")
+    try:
+        for name, schema in (("attempt_record_reference", RECORD_SCHEMA),
+                             ("proposal_bundle", COMPLETION.BUNDLE_SCHEMA)):
             REFERENCE.validate(summary[name])
             if summary[name]["artifact_schema"] != schema:
                 raise ValueError("archive type changed")
-        except (KeyError, TypeError, ValueError) as exc:
-            raise ScalarAttemptRejected("verification record changed its archive reference") from exc
-    receipts = summary["receipts"]
-    expected_routes = (
-        {"shared-process-local-batch-exact-scalar-closed-object@v1",
-         "exact-scalar-closed-object@v1"}
-        if role == "fusion" else
-        {OBJECT.CHILD_ROUTE, OBJECT.CHILD_VERIFICATION_ROUTE_PROFILE})
-    proposal_ids = []
-    for receipt in receipts:
-        try:
-            RECEIPT.validate_scoped(receipt)
-        except (KeyError, TypeError, ValueError) as exc:
-            raise ScalarAttemptRejected(
-                "stored canonical verifier receipt is malformed") from exc
-        if (
-                receipt["body"]["verification_scope"] != "one_closed_presentation" or
-                receipt["body"]["verifier_role"] != (
-                    "primary_exact" if role == "fusion" else "dependent_exact") or
-                receipt["body"]["proposition_profile"] != (
-                    "fusion-category-validity@v1" if role == "fusion" else
-                    "braided-fusion-category-validity@v1") or
-                receipt["body"]["verification_route_profile"] not in
-                    expected_routes or
-                receipt["body"]["solver_invoked"] is not False):
-            raise ScalarAttemptRejected(
-                "causal attempt verification row changed its exact binding")
-        proposal_ids.append(receipt["body"]["subject"]["artifact_id"])
-    if proposal_ids != sorted(set(proposal_ids)):
-        raise ScalarAttemptRejected("verification receipts repeat or reorder a proposal")
-    return receipts
+        proofs, ids = [], []
+        for row in summary["records"]:
+            if type(row) is not dict or set(row) != {"proposal_artifact", "record"}:
+                raise ValueError("invalid original record binding")
+            proof = CATEGORY.CategoryRecord.load(row["record"].encode("utf-8"))
+            if proof.scope != ("NF" if role == "fusion" else "NFR"):
+                raise ValueError("category proof has another scope")
+            _reference_matches_raw(row["proposal_artifact"], proof.input_bytes, "recorded proposal")
+            proofs.append(proof)
+            ids.append(row["proposal_artifact"]["artifact_id"])
+        if ids != sorted(set(ids)):
+            raise ValueError("recorded proposals repeated or reordered")
+        return proofs
+    except (KeyError, TypeError, ValueError, AttributeError) as exc:
+        raise ScalarAttemptRejected("invalid original category evidence") from exc
 
 
 def reopen_recorded_verifications(summary, base_directory, role):
-    """Read all recorded selection/receipt bindings in one physical transaction.
-
-    This validates archive membership and recorded receipt structure, not the
-    receipt's mathematics. It creates no verification capability or new proof.
-    Search order, positive-parent dependency and route-specific process
-    accounting remain obligations of the enclosing scientific consumer.
-    """
-    receipts = validate_verification_summary(summary, role)
-    state = _open_completed_attempt_state(
-        base_directory, summary["attempt_record_reference"]["artifact_id"],
-        summary["proposal_bundle"]["artifact_id"])
-    proposal_ids = state["proposal_ids"]
+    """Join every original category record to its complete archived return."""
+    proofs = validate_verification_summary(summary, role)
+    state = _open_completed_attempt_state(base_directory,
+        summary["attempt_record_reference"]["artifact_id"], summary["proposal_bundle"]["artifact_id"])
     modes = {"fusion"} | ADAPTER.COVERAGE_MODES if role == "fusion" else {"braiding"}
     if (_mode(state["request"]) not in modes or
             record_reference(state["record"]) != summary["attempt_record_reference"] or
             state["batch_state"]["root_reference"] != summary["proposal_bundle"] or
-            [r["body"]["subject"] for r in receipts] != [
-                row["proposal_artifact"] for row in state["batch_state"]["batch"].bundle["proposals"]]):
-        raise ScalarAttemptRejected(
-            "recorded attempt differs from its complete archive")
-    return state, {key: state["batch_state"]["batch"].artifact_bytes(key)
-                   for key in proposal_ids}
-
+            [row["proposal_artifact"] for row in summary["records"]] !=
+            [row["proposal_artifact"] for row in state["batch_state"]["batch"].bundle["proposals"]]):
+        raise ScalarAttemptRejected("recorded attempt differs from its complete archive")
+    raws = {key: state["batch_state"]["batch"].artifact_bytes(key) for key in state["proposal_ids"]}
+    for row, proof in zip(summary["records"], proofs):
+        if raws[row["proposal_artifact"]["artifact_id"]] != proof.input_bytes:
+            raise ScalarAttemptRejected("proof input differs from its original proposal")
+        _check_record_parent(proof, state)
+    state["category_records"] = proofs
+    return state, raws
 
 def reopen_archive_qualified_verifications(verifications):
     """Reopen each complete attempt once, then check every supplied occurrence.
 
-    The state belongs only to this call. Every wrapper, selection, receipt and
+    The state belongs only to this call. Every wrapper, selection, category record and
     complete subject is still checked, including repeated occurrences. A later
     call reads all physical evidence again; no verification is reconstructed.
     """
@@ -539,61 +480,21 @@ def reopen_archive_qualified_verifications(verifications):
     return result
 
 
-def _positive_identity_receipt(receipt, level):
-    # The archive reopen already checked the complete receipt envelope.
-    body = receipt["body"]
-    expected = {
-        "F": {
-            "role": "primary_exact",
-            "proposition": "fusion-category-validity@v1",
-            "routes": {
-                "shared-process-local-batch-exact-scalar-closed-object@v1",
-                "exact-scalar-closed-object@v1"},
-            "subject_schema": "complete-exact-nf-presentation@v1",
-            "parents": 0,
-            "plan": [
-                ("contract", "C0_contract_bytes"),
-                ("fusion_coherence", "C4_global_coherence"),
-            ],
-        },
-        "R": {
-            "role": "dependent_exact",
-            "proposition": "braided-fusion-category-validity@v1",
-            "routes": {
-                "shared-process-local-batch-parent-dependent-scalar-or-"
-                "matrix-hexagon@v1",
-                "fresh-exact-parent-dependent-scalar-or-matrix-hexagon@v1"},
-            "subject_schema": "complete-exact-nfr-presentation@v1",
-            "parents": 1,
-            "plan": [
-                ("parent_receipt_contract", "C0_contract_bytes"),
-                ("parent_nf_binding", "C0_contract_bytes"),
-                ("braided_coherence", "C5_child_profile"),
-            ],
-        },
-    }[level]
-    actual_plan = [
-        (row["predicate_id"], row["cost_class"])
-        for row in body["predicate_plan"]]
-    if (
-            body["outcome"] != "PROVED" or
-            body["verification_scope"] != "one_closed_presentation" or
-            body["verifier_role"] != expected["role"] or
-            body["proposition_profile"] != expected["proposition"] or
-            body["verification_route_profile"] not in expected["routes"] or
-            body["subject"]["artifact_schema"] != expected["subject_schema"] or
-            len(body["parent_receipt_ids"]) != expected["parents"] or
-            actual_plan != expected["plan"] or
-            body["unknown_coordinates_selected"] is not False or
-            body["solver_invoked"] is not False or
-            body["heuristic_pruning_used"] is not False or
-            any(body[field] is not False for field in (
-                "search_authority", "admission_authority",
-                "writer_authority", "product_authority"))):
-        raise ScalarAttemptRejected(
-            "survivor identity receipt crossed its proved local-validity scope")
-    return receipt
-
+def _check_record_parent(proof, state):
+    """Bind an R extension to the exact NF proof selected before this attempt."""
+    expected = state["record"]["body"]["parent"]
+    parent = proof.fusion_parent
+    if expected is None:
+        if proof.scope != "NF" or parent is not None:
+            raise ScalarAttemptRejected("F verification acquired a parent or wrong scope")
+    elif (proof.scope != "NFR" or parent is None or
+            CATEGORY.reference(parent) != expected["category_record"]):
+        raise ScalarAttemptRejected("R verification changed its original NF proof")
+    elif state["request"]["input_artifacts"] != [expected["binding"]["parent_presentation"]]:
+        raise ScalarAttemptRejected("R verification changed its mathematical input")
+    if parent is not None:
+        _reference_matches_raw(expected["binding"]["parent_presentation"],
+                               parent.input_bytes, "original NF proof input")
 
 def _artifact_binding(reopened):
     state = reopened["state"]
@@ -602,14 +503,14 @@ def _artifact_binding(reopened):
         "attempt_record": CI.copy_exact(record_reference(state["record"])),
         "proposal_bundle": CI.copy_exact(state["batch_state"]["root_reference"]),
         "presentation": CI.copy_exact(reopened["proposal_reference"]),
-        "receipt": CI.copy_exact(reopened["receipt_reference"]),
+        "category_record": CATEGORY.reference(reopened["category_record"]),
     }
 
 
 def reopen_braided_occurrences(occurrences):
     """Open each complete F/R archive once and bind every positive occurrence.
 
-    This search boundary owns original attempt/parent and C4/C5 receipt joins.
+    This search boundary owns original attempt/parent and complete NF/NFR record joins.
     It returns complete raw inputs to the method-neutral identity owner; no
     algebra, identity, family coverage or persistent verification cache.
     """
@@ -631,19 +532,16 @@ def reopen_braided_occurrences(occurrences):
         if (_mode(fusion["state"]["request"]) not in {"fusion"} | ADAPTER.COVERAGE_MODES or
                 _mode(braided["state"]["request"]) != "braiding"):
             raise ScalarAttemptRejected("identity intake requires an F/dependent-R pair")
-        _positive_identity_receipt(fusion["receipt"], "F")
-        _positive_identity_receipt(braided["receipt"], "R")
+        if fusion["category_record"].outcome != "PROVED" or braided["category_record"].outcome != "PROVED":
+            raise ScalarAttemptRejected("identity requires complete positive NF/NFR records")
         parent = braided["state"]["record"]["body"]["parent"]
-        # Equal presentation/receipt bytes from another attempt do not make
+        # Equal presentation/proof bytes from another attempt do not make
         # that attempt the original producer parent of this R occurrence.
         if (parent["record"] != fusion["state"]["record"] or
                 parent["bundle"] != fusion["state"]["batch_state"]["batch"].bundle or
-                parent["receipt"] != fusion["receipt"] or
-                braided["receipt"]["body"]["parent_receipt_ids"] != [
-                    fusion["receipt"]["receipt_id"]]):
-            raise ScalarAttemptRejected("braided occurrence changed its original F attempt or receipt")
-        OBJECT.validate_fusion_parent(fusion["execution"],
-            request_inputs=braided["state"]["request"]["input_artifacts"])
+                parent["category_record"] != CATEGORY.reference(fusion["category_record"]) or
+                braided["category_record"].fusion_parent.raw != fusion["category_record"].raw):
+            raise ScalarAttemptRejected("braided occurrence changed its original F attempt or proof")
         prepared.append({"occurrence_id": row["occurrence_id"],
             "fusion_archive_binding": _artifact_binding(fusion),
             "braided_archive_binding": _artifact_binding(braided),
@@ -652,185 +550,92 @@ def reopen_braided_occurrences(occurrences):
 
 
 def _verification_from_state(verification, state):
-    if state["record_raw"] != verification._record_raw:
-        raise ScalarAttemptRejected(
-            "upstream verification record changed on fresh reopen")
-    if state["request"]["solver_route_profile"] != verification._route:
-        raise ScalarAttemptRejected(
-            "upstream verification route changed on fresh reopen")
-    batch_state = state["batch_state"]
-    selection, = BATCH_ARCHIVE.select(batch_state["batch"], [verification.proposal_id])
+    if (state["record_raw"] != verification._record_raw or
+            state["request"]["solver_route_profile"] != verification._route):
+        raise ScalarAttemptRejected("upstream verification changed its original attempt")
+    batch = state["batch_state"]["batch"]
+    selection, = BATCH_ARCHIVE.select(batch, [verification.proposal_id])
     if CI.canonical_bytes(selection) != verification._selection_raw:
-        raise ScalarAttemptRejected(
-            "upstream archived selection qualification changed")
-    try:
-        proposal = selection["proposal_artifact"]
-        proposal_raw = batch_state["batch"].artifact_bytes(verification.proposal_id)
-        receipt = verification.execution.receipt
-        RECEIPT.validate_scoped(receipt)
-        receipt_reference = RECEIPT.document_reference(receipt, primary_only=False)
-        receipt_raw = verification.execution.artifact_bytes(
-            receipt["receipt_id"])
-        execution_subject_raw = verification.execution.artifact_bytes(
-            proposal["artifact_id"])
-    except (KeyError, TypeError, ValueError) as exc:
-        raise ScalarAttemptRejected(
-            "upstream verification execution closure is incomplete") from exc
-    _reference_matches_raw(
-        receipt_reference, receipt_raw, "upstream verification receipt")
-    if (
-            receipt["body"]["subject"] != proposal or
-            execution_subject_raw != proposal_raw):
-        raise ScalarAttemptRejected(
-            "upstream verification subject differs from archived proposal")
-    return {
-        "state": state,
-        "selection": selection,
-        "proposal_reference": proposal,
-        "proposal_raw": proposal_raw,
-        "receipt": receipt,
-        "receipt_reference": receipt_reference,
-        "receipt_raw": receipt_raw,
-        "execution": verification.execution,
-    }
+        raise ScalarAttemptRejected("upstream verification selection changed")
+    proof = verification.category_record
+    if not isinstance(proof, CATEGORY.CategoryRecord):
+        raise ScalarAttemptRejected("upstream verification lacks original category evidence")
+    raw = batch.artifact_bytes(verification.proposal_id)
+    if proof.input_bytes != raw:
+        raise ScalarAttemptRejected("upstream proof differs from its archived proposal")
+    _check_record_parent(proof, state)
+    return dict(state=state, selection=selection, proposal_reference=selection["proposal_artifact"],
+                proposal_raw=raw, category_record=proof)
 
 
 def _fusion_parent_binding(parent_verification):
     reopened, = reopen_archive_qualified_verifications([parent_verification])
-    if parent_verification._route not in {
-            "scalar-pentagon-normal-return-batch@v1",
-            "scalar-pentagon-main-slice-normal-return-batch@v1",
-            "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1"}:
-        raise ScalarAttemptRejected("R producer parent is not an archived F verification")
-    try:
-        OBJECT.validate_fusion_parent(reopened["execution"])
-    except (KeyError, TypeError, ValueError) as exc:
-        raise ScalarAttemptRejected("R producer parent is not an exact positive F verification") from exc
+    proof = reopened["category_record"]
+    if proof.scope != "NF" or proof.outcome != "PROVED":
+        raise ScalarAttemptRejected("R parent needs complete positive NF evidence")
     state = reopened["state"]
-    binding = {
-        "parent_attempt_id": state["attempt_id"],
-        "parent_attempt_record": record_reference(state["record"]),
-        "parent_proposal_bundle": state["batch_state"]["root_reference"],
-        "parent_presentation": reopened["proposal_reference"],
-        "positive_parent_receipt": reopened["receipt_reference"],
-    }
-    return {"binding": binding, "execution": reopened["execution"], "snapshot": {
-        "record": state["record"], "bundle": state["batch_state"]["batch"].bundle,
-        "receipt": reopened["receipt"], "binding": binding}}
-
-
-def _archive_qualified_execution(
-        state, proposal_id, selection, reference, execution):
-    """Bind one already computed execution to its archived selection."""
-    receipt = execution.receipt
-    try:
-        RECEIPT.validate_scoped(receipt)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise ScalarAttemptRejected(
-            "archive-qualified verifier emitted an invalid receipt") from exc
-    if receipt["body"]["subject"] != reference:
-        raise ScalarAttemptRejected(
-            "archive-qualified verifier changed its exact proposal subject")
-    return ArchivedScalarVerification(
-        state["base_directory"], state["attempt_id"], state["batch_manifest_id"],
-        state["record_raw"], proposal_id, CI.canonical_bytes(selection),
-        execution, state["request"]["solver_route_profile"])
+    binding = dict(parent_attempt_id=state["attempt_id"],
+        parent_attempt_record=record_reference(state["record"]),
+        parent_proposal_bundle=state["batch_state"]["root_reference"],
+        parent_presentation=reopened["proposal_reference"],
+        positive_parent_record=CATEGORY.reference(proof))
+    return dict(binding=binding, category_record=proof, snapshot=dict(
+        record=state["record"], bundle=state["batch_state"]["batch"].bundle,
+        category_record=CATEGORY.reference(proof), binding=binding))
 
 
 def verify_many_archived_proposals(
         completed_attempt, proposal_ids=None, *, parent_verification=None,
         environment=None, verifier_session=None):
-    """Verify selected members after one complete physical batch reopen.
+    """Verify the selected original bytes, returning one independent record each.
 
-    ``None`` selects the complete returned batch.  An explicit subset remains
-    a subset and carries no coverage or completeness authority.  Archive,
-    owner and origin accounting is shared. Qualified Python batches use
-    ordinary item receipts; native batches share process/snapshot setup and
-    may reuse C1 only for the complete canonical exact-N domain. Every selected
-    presentation receives its own full C4 or C5 evaluation and subject-bound
-    receipt. An explicit persistent verifier retains its native protocol.
+    A supplied session reuses execution, not verdicts. An omitted session is
+    scoped to this batch. Empty selection launches nothing; a selected subset
+    grants no coverage or exhaustion claim. Every R result retains its full NF
+    parent; attempt provenance stays here, outside mathematical verification.
     """
     if type(completed_attempt) is not CompletedScalarAttempt:
-        raise ScalarAttemptRejected(
-            "archive-qualified verification requires an exact completed "
-            "attempt capability")
-    if (
-            verifier_session is not None and
-            type(verifier_session) is not
-                LOCAL_BATCH.LocalVerificationCampaignSession):
-        raise ScalarAttemptRejected(
-            "archive-qualified verification requires the canonical persistent "
-            "verifier session")
+        raise ScalarAttemptRejected("verification requires a completed attempt")
+    if verifier_session is not None and not isinstance(verifier_session, CategoryVerificationSession):
+        raise ScalarAttemptRejected("verification requires a category execution session")
     try:
-        selected_ids = BATCH_ARCHIVE.selection_ids(proposal_ids)
-    except BATCH_ARCHIVE.ScalarBatchRejected as exc:
-        raise ScalarAttemptRejected("multi-verification selection is malformed") from exc
-    state = _fresh_completed_attempt_state(completed_attempt)
-    try:
-        selected = BATCH_ARCHIVE.select(state["batch_state"]["batch"], selected_ids)
-    except BATCH_ARCHIVE.ScalarBatchRejected as exc:
-        raise ScalarAttemptRejected(
-            "multi-verification selection is outside its complete archive") from exc
+        ids = BATCH_ARCHIVE.selection_ids(proposal_ids)
+        state = _fresh_completed_attempt_state(completed_attempt)
+        selected = BATCH_ARCHIVE.select(state["batch_state"]["batch"], ids)
+    except (TypeError, ValueError) as exc:
+        raise ScalarAttemptRejected("invalid selection from the complete archive") from exc
     if not selected:
         return ()
-    selections = tuple(
-        (row, row["proposal_artifact"], state["batch_state"]["batch"].artifact_bytes(
-             row["proposal_artifact"]["artifact_id"])) for row in selected)
-    request = state["request"]
-    body = request
-    route = body["solver_route_profile"]
-    # The same fresh archive transaction has checked the full direct request.
-    # Dispatch still binds every selected presentation and the exact F parent.
-    items = [(reference, raw) for _qualification, reference, raw in selections]
-    backend = LOCAL_BATCH if verifier_session is None else verifier_session
-    options = {"environment": environment} if verifier_session is None else {}
-    upstream_parent = None
-    if route in {
-            "scalar-pentagon-normal-return-batch@v1",
-            "scalar-pentagon-main-slice-normal-return-batch@v1",
-            "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1"}:
-        if (
-                parent_verification is not None or
-                any(reference["artifact_schema"] !=
-                    ADAPTER.FUSION_PRESENTATION_PROFILE
-                    for _qualification, reference, _raw in selections)):
-            raise ScalarAttemptRejected(
-                "archived scalar F batch has the wrong verifier binding")
-        executions = backend.execute_primary_batch(items, "fusion_category", **options)
-    elif route in {
-            "scalar-hexagon-normal-return-batch@v1",
-            "scalar-hexagon-enumeration-normal-return-batch@v1"}:
-        if (
-                parent_verification is None or
-                any(reference["artifact_schema"] !=
-                    ADAPTER.BRAIDED_PRESENTATION_PROFILE
-                    for _qualification, reference, _raw in selections)):
-            raise ScalarAttemptRejected(
-                "archived scalar R batch has the wrong verifier binding")
-        upstream_parent = _fusion_parent_binding(parent_verification)
-        if (
-                state["record"]["body"]["parent"]["binding"] !=
-                upstream_parent["binding"]):
-            raise ScalarAttemptRejected(
-                "R verifier parent differs from the prelaunch parent binding")
-        try:
-            OBJECT.validate_fusion_parent(
-                upstream_parent["execution"], request_inputs=body["input_artifacts"])
-        except (KeyError, TypeError, ValueError) as exc:
-            raise ScalarAttemptRejected(
-                "R verifier parent differs from the archived producer request") from exc
-        executions = backend.execute_braided_child_batch(upstream_parent["execution"], items, **options)
+    braided = _mode(state["request"]) == "braiding"
+    parent = None
+    if braided:
+        upstream = _fusion_parent_binding(parent_verification)
+        if state["record"]["body"]["parent"]["binding"] != upstream["binding"]:
+            raise ScalarAttemptRejected("R verification substituted its original F attempt")
+        parent = upstream["category_record"]
+    elif parent_verification is not None:
+        raise ScalarAttemptRejected("F verification has no parent")
+    inputs = [state["batch_state"]["batch"].artifact_bytes(row["proposal_artifact"]["artifact_id"])
+              for row in selected]
+    options = dict(braided=braided, fusion_parent=parent)
+    if verifier_session is None:
+        with CategoryVerificationSession(environment=environment) as session:
+            records = session.verify_many(inputs, **options)
     else:
-        raise ScalarAttemptRejected(
-            "completed causal attempt has no registered batch verifier dispatch")
-    if len(executions) != len(selections):
-        raise ScalarAttemptRejected(
-            "local batch verifier lost an archived presentation")
-    return tuple(
-        _archive_qualified_execution(
-            state, reference["artifact_id"], qualification, reference, execution)
-        for (qualification, reference, _raw), execution in zip(selections, executions))
-
+        records = verifier_session.verify_many(inputs, **options)
+    if len(records) != len(selected):
+        raise ScalarAttemptRejected("verification lost a selected proposal")
+    result = []
+    for row, raw, proof in zip(selected, inputs, records):
+        if (not isinstance(proof, CATEGORY.CategoryRecord) or proof.input_bytes != raw or
+                proof.scope != ("NFR" if braided else "NF")):
+            raise ScalarAttemptRejected("verification changed its input or scope")
+        _check_record_parent(proof, state)
+        result.append(ArchivedScalarVerification(
+            state["base_directory"], state["attempt_id"], state["batch_manifest_id"],
+            state["record_raw"], row["proposal_artifact"]["artifact_id"],
+            CI.canonical_bytes(row), proof, state["request"]["solver_route_profile"]))
+    return tuple(result)
 
 def _supervise_prepared(
         prepared, base_directory, attempt_nonce, invocation_ordinal,
@@ -940,13 +745,13 @@ def supervise_scalar_braiding(
         raise ScalarAttemptRejected(
             "ordinary scalar R requires the ordinary persistent session")
     upstream_parent = _fusion_parent_binding(parent_verification)
-    prepared = ADAPTER.prepare_scalar_braiding(
-        upstream_parent["execution"], full_domain=full_domain, environment=environment,
-        source_mode=source_mode)
     binding = upstream_parent["binding"]
-    if prepared["request"]["input_artifacts"] != [
-            binding["parent_presentation"],
-            binding["positive_parent_receipt"]]:
+    parent_reference = binding["parent_presentation"]
+    prepared = ADAPTER.prepare_scalar_braiding(
+        parent_reference, upstream_parent["category_record"].input_bytes,
+        full_domain=full_domain, environment=environment,
+        source_mode=source_mode)
+    if prepared["request"]["input_artifacts"] != [parent_reference]:
         raise ScalarAttemptRejected(
             "R producer request differs from its archive-qualified parent")
     return _supervise_prepared(
@@ -970,8 +775,8 @@ def find_braided_positive(
     Return process-local handles and verifications, not another result schema.
     The selected pair is (proved F parent, proved complete N/F/R child). Archive
     reopening, identity and downstream export remain their existing operations.
-    Ordinary batch verification selects its qualified Python domain or native
-    fallback; this search does not require a native verification campaign.
+    One independent verification session shares execution across the opened
+    batches; native work starts only when the mathematical input requires it.
     """
     if not isinstance(base_directory, str) or not base_directory:
         raise ScalarAttemptRejected("braided search output is absent")
@@ -993,16 +798,17 @@ def find_braided_positive(
                       key=lambda item: positions[item[1].proposal_id])
 
     with ADAPTER.CausalProposalCampaignSession(
-            session_nonce=attempt_nonce, environment=environment) as proposer:
+            session_nonce=attempt_nonce, environment=environment) as proposer, \
+            CategoryVerificationSession(environment=environment) as verifier:
         fusion = supervise_scalar_fusion(
             n_reference, n_raw, base_directory=base,
             attempt_nonce=attempt_nonce + "-fusion",
             invocation_ordinal=proposer.next_request_ordinal,
             environment=environment, proposal_session=proposer)
-        parents = tuple(fusion.verify_many(environment=environment))
+        parents = tuple(fusion.verify_many(environment=environment, verifier_session=verifier))
         result.update(fusion_attempt=fusion, fusion_verifications=parents)
         for ordinal, parent in returned_order(fusion, parents):
-            if parent.receipt["body"]["outcome"] != "PROVED":
+            if parent.category_record.outcome != "PROVED":
                 continue
             braided = supervise_scalar_braiding(
                 parent, base_directory=base,
@@ -1010,12 +816,12 @@ def find_braided_positive(
                 invocation_ordinal=proposer.next_request_ordinal,
                 environment=environment, proposal_session=proposer)
             children = tuple(braided.verify_many(
-                parent_verification=parent, environment=environment))
+                parent_verification=parent, environment=environment, verifier_session=verifier))
             result["braiding_attempts"].append({
                 "parent_verification_ordinal": ordinal,
                 "attempt": braided, "verifications": children})
             for _, child in returned_order(braided, children):
-                if child.receipt["body"]["outcome"] == "PROVED":
+                if child.category_record.outcome == "PROVED":
                     result["selected"] = (parent, child)
                     return result
     return result
@@ -1047,8 +853,8 @@ def propose_archived_scalar_braiding_coverage_candidate(
         raise ScalarAttemptRejected(
             "braiding coverage proposer parent differs from the R archive")
     try:
-        OBJECT.validate_fusion_parent(
-            upstream["execution"], request_inputs=request["input_artifacts"])
+        if request["input_artifacts"] != [upstream["binding"]["parent_presentation"]]:
+            raise ValueError("R request changed its mathematical F input")
     except (KeyError, TypeError, ValueError) as exc:
         raise ScalarAttemptRejected(
             "R verifier parent differs from the archived producer request") from exc
@@ -1063,9 +869,8 @@ def propose_archived_scalar_braiding_coverage_candidate(
             "R-family replay order repeats one exact presentation")
 
     parent_reference = upstream["binding"]["parent_presentation"]
-    parent_receipt = upstream["execution"].receipt
-    parent_raw = upstream["execution"].artifact_bytes(
-        parent_reference["artifact_id"])
+    parent_record = upstream["category_record"]
+    parent_raw = parent_record.input_bytes
     scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
     with tempfile.TemporaryDirectory(
             prefix="autotqft-braiding-count-candidate-") as temporary:
@@ -1114,7 +919,7 @@ def propose_archived_scalar_braiding_coverage_candidate(
                     "braiding count witness is absent") from exc
     try:
         candidate = R_COVERAGE.build_candidate(
-            request, parent_reference, parent_receipt,
+            request, parent_reference, parent_record,
             proposal_references, coverage, witness_bytes,
             empty_locus=not proposal_references)
     except (KeyError, TypeError, ValueError) as exc:

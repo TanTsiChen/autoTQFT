@@ -46,6 +46,12 @@ before changing shared composition.
 
 ## Context and evidence
 
+The trace above describes the implemented adapter, not required successor API
+shapes. Theory's [research/host boundary](../../../../docs/design/theory-development-execution-plan.md#theory-research-and-the-dsh-adapter)
+and the [shared editing rule](../../../../docs/FULLCHAIN_PARALLEL_WORK.md#shared-host-adapter-changes)
+govern bounded reconstruction. They neither change current tool permissions nor
+require another harness, universal context or domain-specific Worker fork.
+
 Upstream model context is reconstructed from durable session events; live
 plugin events are a different interface. Read the pinned
 [event map](https://github.com/deepseek-ai/deepseek-harness/blob/a66e4702047846cdaa10c66c9d3df3951f5ea70d/docs/event-producer-consumer.md)

@@ -13,12 +13,15 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from autotqft.realization.tqft_interpretation import (
+from autotqft.verification.tqft import (
     FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE, POINTED_PROFILE, MATRIX_PROFILE,
     derive_pointed, derive_self_dual,
-    interpret_category_input, pointed_v4_genus_dimension)
+    pointed_v4_genus_dimension)
+from autotqft.realization.tqft_interpretation import interpret_category_input
+from autotqft.verification import tqft as MATH
 from autotqft.search import pointed_quadratic
 from autotqft.search.pointed_quadratic import BICHARACTER as pointed_bicharacter
+from autotqft.evidence import category as CATEGORY_PROOF
 
 
 def presentation(code):
@@ -55,6 +58,29 @@ def cyclic_four_presentation():
 
 
 class PointedInterpretationTest(unittest.TestCase):
+    def test_mathematics_import_and_execution_need_no_research_or_consumer(self):
+        probe = '''
+import importlib.abc, json, sys
+class CoreOnly(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname == 'autotqft.dshworker' or fullname.startswith((
+                'autotqft.search', 'autotqft.realization', 'autotqft.evidence.finite_symmetry')):
+            raise AssertionError('mathematics imported a research/consumer/archive owner: ' + fullname)
+sys.meta_path.insert(0, CoreOnly())
+from autotqft.verification import tqft
+spec = json.load(sys.stdin)
+result = tqft.derive_pointed(spec, profile=tqft.POINTED_PROFILE)
+assert result['status'] == 'interpreted', result
+spec['indexing'] = 'multiplicity@v2'
+assert tqft.derive_matrix(spec, {}, None, 1)['status'] == 'inapplicable'
+print(json.dumps(result))
+'''
+        spec = cyclic_four_presentation()
+        result = subprocess.run([sys.executable, '-B', '-c', probe], input=json.dumps(spec),
+                                text=True, capture_output=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), derive_pointed(spec, profile=POINTED_PROFILE))
+
     def interpret(self, spec, **kwargs):
         return derive_pointed(spec, profile=POINTED_PROFILE, **kwargs)
 
@@ -532,21 +558,100 @@ class SelfDualInterpretationTest(unittest.TestCase):
 
 
 class MatrixInterpretationTest(unittest.TestCase):
-    def test_task_owns_exact_witness_intake_and_preserves_unavailable_research(self):
-        from autotqft.realization import lattice_task, tqft_interpretation as owner
+    def test_native_diagnostics_and_progress_are_not_exact_coordinates(self):
+        from autotqft.backends import julia_process as backend
         category, witness = self.inputs()
-        category['construction_context']['recorded_construction'] = {'references': {}}
-        witness['gram']['0|0|0'] = [[{'rat': [2**80 + 1, 1]}]]
+        native = {'outcome': 'UNRESOLVED', 'reason': 'native diagnostic e\u0301',
+                  'data': {'elapsed_seconds': 0.125}}
+        event = {'phase': 'test_progress', 'elapsed_seconds': 0.125, 'detail': 'e\u0301'}
+        def capture(*args, **kwargs):
+            kwargs['observe_stderr_line'](json.dumps(event).encode())
+            return subprocess.CompletedProcess([], 0, json.dumps(native).encode(), b'')
+        events = []
+        with patch.object(backend, 'configured_julia_command', return_value=['not-executed']), \
+                patch.object(backend, 'capture_process', side_effect=capture):
+            result = interpret_category_input(category, profile=MATRIX_PROFILE, witness=witness,
+                                              seconds=1, progress=events.append)
+        self.assertEqual(result['status'], 'unresolved', result)
+        self.assertEqual(result['reason'], native['reason'])
+        self.assertEqual(result['diagnostics']['witness_result'], native['data'])
+        self.assertIsNone(result['derived_data'])
+        self.assertEqual(events, [event])
+
+    @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT'), 'native runtime not configured')
+    def test_native_unicode_description_and_distinct_labels_reach_retained_readback(self):
+        from autotqft.backends.category_execution import verify_record
+        from autotqft.evidence import category_record as record
+        from autotqft.realization import category_input, tqft_interpretation as owner
+
+        scalar = cyclic_four_presentation()
+        names = dict(zip(scalar['labels'], ['é', 'e\u0301', '\u4e8c', '😀']))
+        scalar.update(cat='cafe\u0301', labels=list(names.values()), unit=names[scalar['unit']])
+        scalar['N'] = [[names[a], names[b], names[c], m] for a,b,c,m in scalar['N']]
+        for table in ('F', 'R'):
+            scalar[table] = {'|'.join(names[x] for x in key.split('|')): value
+                             for key,value in scalar[table].items()}
+        expected = derive_pointed(scalar, profile=POINTED_PROFILE)['derived_data']
+        category, witness = self.inputs(scalar)
+        raw = json.dumps(category['complete_presentation'], ensure_ascii=False, indent=2).encode() + b'\n'
+        proof = verify_record(raw, braided=True, deadline=time.monotonic() + 90)
+        self.assertEqual(proof.outcome, 'PROVED', proof.body['checks'])
+        witness['complete_presentation_reference'] = record.input_reference(proof)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / record.FILE
+            record.retain(proof, path)
+            original = path.read_bytes()
+            exported = category_input.export_category_input(directory)
+            result = owner.interpret_retained_category(directory, profile=MATRIX_PROFILE,
+                                                       witness=witness, seconds=90)
+            self.assertEqual(result['status'], 'interpreted', result)
+            for key in ('labels', 'unit', 'duals', 'normalized_S', 'twists'):
+                self.assertEqual(result['derived_data'][key], expected[key], key)
+            self.assertEqual(result['supplied_witness'], witness)
+            self.assertEqual(owner.check_supplied_interpretation(json.dumps(result).encode(), exported), result)
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(record.reopen(path).input_bytes, raw)
+        # Ordinary JSON transport does not certify approximate witness entries.
+        witness['complete_presentation_reference'] = category['construction_context']['subject']
+        witness['twists'][scalar['unit']] = {'rat': [1.0, 1]}
+        bad = interpret_category_input(category, profile=MATRIX_PROFILE, witness=witness, seconds=90)
+        self.assertEqual(bad['status'], 'inapplicable', bad)
+        self.assertEqual(bad['diagnostics']['native_outcome'], 'INPUT_INVALID')
+        self.assertIsNone(bad['derived_data'])
+
+    def test_task_owns_exact_witness_intake_and_preserves_unavailable_research(self):
+        from autotqft.evidence import exact_json
+        from autotqft.realization import category_input, lattice_task, tqft_interpretation as owner
+        from autotqft.backends.category_execution import verify_record
+        from autotqft.evidence import category_record
+
+        # Exercise the real complete-proof reader and task resources. Only the
+        # optional interpreter's nonresults are controlled; this is not a new
+        # matrix-interpretation or supplied-witness validity qualification.
+        spec = presentation('0010')
+        spec_raw = exact_json.canonical_bytes(spec)
+        execution = verify_record(spec_raw, braided=True)
+        self.assertEqual(execution.outcome, 'PROVED')
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary); (root/'category').mkdir()
+            root = Path(temporary)
+            category_root = root/'category'
+            category_root.mkdir()
+            category_record.retain(execution, category_root / category_record.FILE)
+            category, _ = category_input.read_category_input(category_root)
+            original = {p.name: p.read_bytes() for p in category_root.iterdir()}
+            _, witness = self.inputs(spec)
+            witness['complete_presentation_reference'] = category['construction_context']['subject']
+            witness['gram']['0|0|0'] = [[{'rat': [2**80 + 1, 1]}]]
+            witness['research_note'] = {'text': 'e\u0301', 'elapsed_seconds': 0.125}
             brief = root/'brief.md'; brief.write_text('Research the complete category without inferring extra structure.')
             path = root/'witness.json'; raw = json.dumps(witness).encode(); path.write_bytes(raw)
             for status in ('inapplicable', 'unsupported', 'unresolved'):
                 answer = {'profile': MATRIX_PROFILE, 'status': status, 'derived_data': None}
-                with patch.object(lattice_task, 'read_category_input', return_value=(category, {})), \
+                with self.subTest(status=status), \
+                        patch.object(subprocess, 'Popen', side_effect=AssertionError('task recomputed category')), \
                         patch.object(owner, 'interpret_category_input', return_value=answer) as produce:
                     task = root/status
-                    lattice_task.prepare_lattice_task(task, category_root=root/'category', brief=brief,
+                    lattice_task.prepare_lattice_task(task, category_root=category_root, brief=brief,
                         interpretation_profile=MATRIX_PROFILE, interpretation_witness=path,
                         interpretation_seconds=7, allow_uninterpreted=True)
                     produce.assert_called_once()
@@ -557,6 +662,9 @@ class MatrixInterpretationTest(unittest.TestCase):
                     self.assertEqual(json.loads(inputs['category.json']), category)
                     self.assertEqual(json.loads(inputs['interpretation.json']), answer)
                     self.assertEqual(inputs['interpretation-witness.json'], raw)
+                    self.assertEqual(inputs['retained-complete_presentation.json'], spec_raw)
+                    self.assertEqual(inputs['retained-verification_record.json'], execution.raw)
+            self.assertEqual({p.name: p.read_bytes() for p in category_root.iterdir()}, original)
             with patch.object(lattice_task, 'read_category_input') as read:
                 for kwargs in ({'interpretation_witness': raw}, {'interpretation_seconds': 2},
                         {'interpretation': raw, 'interpretation_profile': MATRIX_PROFILE},
@@ -619,17 +727,18 @@ class MatrixInterpretationTest(unittest.TestCase):
                 self.assertEqual(run()['status'],'unresolved')
         self.assertEqual((category,witness),before)
         from autotqft.realization import tqft_interpretation as owner
-        self.assertNotIn(MATRIX_PROFILE,owner.PROFILES)  # No unusable automatic CLI choice.
+        self.assertNotIn(MATRIX_PROFILE,MATH.PROFILES)  # No unusable automatic CLI choice.
         category['presentation_summary']['completeness']='complete_N_F'
         with patch.object(backend,'capture_process') as call:
             self.assertEqual(run()['status'],'unsupported')
             call.assert_not_called()
         category['presentation_summary']['completeness']='complete_N_F_R'
         with patch.object(owner,'export_category_input',return_value=category) as read, \
-                patch.object(owner,'_derive_matrix',return_value={'status':'unresolved'}) as derive:
+                patch.object(MATH,'derive_matrix',return_value={'status':'unresolved'}) as derive:
             result=owner.interpret_retained_category('original-root',profile=MATRIX_PROFILE,witness=witness,seconds=5)
             read.assert_called_once_with('original-root')
-            derive.assert_called_once_with(category,witness,5,None)
+            derive.assert_called_once_with(category['complete_presentation'],
+                                          category['construction_context']['subject'],witness,5,None)
             self.assertEqual(result['complete_presentation_reference'],witness['complete_presentation_reference'])
 
     def test_real_native_deadline_and_staging_cleanup(self):
@@ -688,6 +797,60 @@ class MatrixInterpretationTest(unittest.TestCase):
 
 
 class TQFTInterpretationTest(unittest.TestCase):
+    def test_unicode_category_and_finite_metadata_survive_complete_receiving(self):
+        from autotqft.backends.category_execution import verify_record
+        from autotqft.evidence import category_record as record, construction
+        from autotqft.verification.category_test import c2
+        from autotqft.realization import category_input, lattice_task, tqft_interpretation as owner
+
+        spec = c2()
+        spec['F']['x|x|x|x|1|1'] = {'rat': [-1, 1]}
+        spec['R']['x|x|1'] = phase(1)
+        names = {'1': 'é', 'x': 'e\u0301'}
+        spec.update(labels=list(names.values()), unit=names['1'], cat='cafe\u0301')
+        spec['N'] = [[names[a], names[b], names[c], m] for a,b,c,m in spec['N']]
+        for table in ('F', 'R'):
+            spec[table] = {'|'.join(names[x] for x in key.split('|')): value
+                           for key,value in spec[table].items()}
+        raw = json.dumps(spec, ensure_ascii=False, indent=2).encode() + b'\n'
+        proof = verify_record(raw, braided=True)
+        self.assertEqual(proof.outcome, 'PROVED', proof.body['checks'])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            retained = root / 'category'
+            retained.mkdir()
+            record.retain(proof, retained / record.FILE)
+            information = {'notes': {'é': 1, 'e\u0301': 2}, 'elapsed_seconds': 0.125}
+            construction.retain(retained, record.input_reference(proof), information)
+            before = {p.name: p.read_bytes() for p in retained.iterdir()}
+            category = category_input.export_category_input(retained)
+            result = owner.interpret_category_input(category, profile=POINTED_PROFILE)
+            self.assertEqual(result['status'], 'interpreted', result)
+            self.assertEqual(result['derived_data']['labels'], spec['labels'])
+            result['diagnostics'] = {'elapsed_seconds': 0.125, 'note': 'e\u0301'}
+            encoded = json.dumps(result).encode()
+            self.assertEqual(owner.check_supplied_interpretation(encoded, category), result)
+            brief = root / 'brief.md'
+            brief.write_text('Inspect supplied category data without inferring physical realization.')
+            with patch.object(subprocess, 'Popen', side_effect=AssertionError('receiving recomputed mathematics')):
+                task = root / 'task'
+                lattice_task.prepare_lattice_task(task, category_root=retained, brief=brief, interpretation=encoded)
+                _, inputs, _ = lattice_task.read_task(task)
+                self.assertEqual(inputs['interpretation.json'], encoded)
+                self.assertEqual(json.loads(inputs['category.json']), category)
+                self.assertEqual(json.loads(inputs['retained-construction.json'])['information'], information)
+            self.assertEqual({p.name: p.read_bytes() for p in retained.iterdir()}, before)
+            self.assertEqual(record.reopen(retained / record.FILE).input_bytes, raw)
+            altered = deepcopy(result)
+            altered['derived_data']['twists'][0] = 1.0
+            with self.assertRaises(ValueError):
+                owner.check_supplied_interpretation(json.dumps(altered).encode(), category)
+            altered = dict(result, complete_presentation_reference={})
+            with self.assertRaises(ValueError):
+                owner.check_supplied_interpretation(json.dumps(altered).encode(), category)
+            with self.assertRaises(ValueError):
+                owner.check_supplied_interpretation(b'{"status":"interpreted","status":"unresolved"}', category)
+
     def test_explicit_trivial_multiplicity_indices_preserve_physical_predictions(self):
         from autotqft.evidence.category_contract import validate_complete_spec_v3
         from autotqft.realization.tqft_interpretation import interpret_category_input

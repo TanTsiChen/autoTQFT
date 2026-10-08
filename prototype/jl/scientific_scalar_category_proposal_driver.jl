@@ -16,13 +16,9 @@ using SHA
 const OUTPUT_SCHEMA = "scientific-scalar-category-proposal-output@v1-candidate"
 
 function _spec_document(source, Ftab, Rtab)
-    Dict{String,Any}(
+    document = Dict{String,Any}(
         "schema" => "spec@v3",
         "indexing" => "scalar@v1",
-        "ring" => String(source["ring"]),
-        # Solver position is provenance, not a presentation coordinate.  Keep
-        # it in origin_id so duplicate coordinate tables can coalesce exactly.
-        "cat" => String(source["cat"]),
         "labels" => String.(source["labels"]),
         "unit" => String(source["unit"]),
         "N" => source["N"],
@@ -34,6 +30,12 @@ function _spec_document(source, Ftab, Rtab)
             for (key, value) in Rtab),
         "unrecognised" => String[],
         "multiplicity_free" => true)
+    # Descriptions are optional. Solver position belongs in origin_id, not in
+    # a mathematical coordinate or a synthetic name on the presentation.
+    for key in ("ring", "cat")
+        haskey(source, key) && (document[key] = source[key])
+    end
+    document
 end
 
 function _result(mode, outcome, detail, proposals, raw_count;

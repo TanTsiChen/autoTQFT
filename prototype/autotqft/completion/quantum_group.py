@@ -12,6 +12,7 @@ import subprocess
 
 from autotqft.backends import julia_process as JULIA
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence.category_contract import fusion_coefficients
 from autotqft.verification import environment as ENV, scalar_spec as SPEC
 
 _REPO = Path(__file__).resolve().parents[3]
@@ -96,10 +97,10 @@ def generate_a1(level, *, environment=None, launch_observer=None):
         raise ValueError("A1 level must be a positive integer")
     spec = _native_spec("a1", str(level), environment=environment,
                         launch_observer=launch_observer)
-    if (spec["ring"] != "A1-level-%d-fusion-ring" % level or
-            spec["cat"] != "A1-level-%d-positive-q6j-gauge" % level or
-            spec["labels"] != [str(label) for label in range(level + 1)] or
-            spec["unit"] != "0" or spec["N"] != fusion_rows(level)):
+    if (spec["labels"] != [str(label) for label in range(level + 1)] or
+            spec["unit"] != "0" or
+            fusion_coefficients(spec["labels"], spec["N"]) !=
+            fusion_coefficients(spec["labels"], fusion_rows(level))):
         raise ValueError("A1 complete fusion input changed")
     return spec
 
@@ -107,9 +108,8 @@ def generate_a1(level, *, environment=None, launch_observer=None):
 def generate_so5(*, environment=None):
     """Construct the fixed complete SO(5)2 member, without validity authority."""
     spec = _native_spec("so5", environment=environment)
-    if (spec["ring"] != "odd-metaplectic-so5-fusion-ring" or
-            spec["cat"] != "odd-metaplectic-so5-p2-r1-kappa1-lambda1" or
-            spec["labels"] != list(_SO5_LABELS) or spec["unit"] != "1" or
-            spec["N"] != _so5_fusion_rows()):
+    if (spec["labels"] != list(_SO5_LABELS) or spec["unit"] != "1" or
+            fusion_coefficients(spec["labels"], spec["N"]) !=
+            fusion_coefficients(spec["labels"], _so5_fusion_rows())):
         raise ValueError("SO(5)2 complete fusion input changed")
     return spec

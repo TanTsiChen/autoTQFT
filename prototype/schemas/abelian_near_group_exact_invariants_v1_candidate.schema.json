@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/abelian_near_group_exact_invariants_v1_candidate.schema.json",
-  "description": "Untrusted complete noncyclic finite-abelian G+|G| source input, not N/F or classification. Canonical invariant factors divide their successors and have the first coordinate varying fastest. Cyclic inputs retain their existing contract. The exact compiler checks every pairing and source equation.",
+  "description": "Untrusted complete noncyclic finite-abelian G+|G| source input, not N/F or classification. Canonical invariant factors divide their successors and have the first coordinate varying fastest. The exact compiler checks every pairing and source equation. Research annotations are optional and never mathematical premises.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "artifact_id", "body"],
@@ -11,12 +11,12 @@
     "body": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["authority", "family", "equation_profile", "ansatz_key", "order", "multiplicity", "group_orders", "pairing", "a", "b", "c", "source_branch", "proposal_origin", "source_firewall", "compiler_input_complete", "category_coordinate_closure_assertion", "authorities"],
+      "required": ["family", "equation_profile", "order", "multiplicity", "group_orders", "pairing", "a", "b", "c"],
       "properties": {
-        "authority": {"const": "untrusted_exact_abelian_near_group_invariants_no_category_verdict"},
+        "authority": {},
         "family": {"const": "finite_abelian_near_group_n_equals_order"},
         "equation_profile": {"const": "evans_gannon_finite_abelian_n_equals_order@v1"},
-        "ansatz_key": {"$ref": "cyclic_near_group_exact_invariants_v1_candidate.schema.json#/properties/body/properties/ansatz_key"},
+        "ansatz_key": {},
         "order": {"type": "integer", "minimum": 1},
         "multiplicity": {"type": "integer", "minimum": 1},
         "group_orders": {"type": "array", "minItems": 2, "items": {"type": "integer", "minimum": 2}},
@@ -24,22 +24,12 @@
         "a": {"$ref": "cyclic_near_group_exact_invariants_v1_candidate.schema.json#/properties/body/properties/a"},
         "b": {"$ref": "cyclic_near_group_exact_invariants_v1_candidate.schema.json#/properties/body/properties/b"},
         "c": {"$ref": "cyclic_near_group_exact_invariants_v1_candidate.schema.json#/$defs/algnum"},
-        "source_branch": {"$ref": "cyclic_near_group_exact_invariants_v1_candidate.schema.json#/properties/body/properties/source_branch"},
-        "proposal_origin": {"$ref": "cyclic_near_group_exact_invariants_v1_candidate.schema.json#/properties/body/properties/proposal_origin"},
-        "source_firewall": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["exact_literature_solution_values_available_to_proposer", "external_database_rows_available_to_proposer", "post_freeze_comparison_answers_available_to_proposer", "proposal_origin_consumed_by_compiler"],
-          "properties": {
-            "exact_literature_solution_values_available_to_proposer": {"type": "boolean"},
-            "external_database_rows_available_to_proposer": {"type": "boolean"},
-            "post_freeze_comparison_answers_available_to_proposer": {"type": "boolean"},
-            "proposal_origin_consumed_by_compiler": {"const": false}
-          }
-        },
-        "compiler_input_complete": {"const": true},
-        "category_coordinate_closure_assertion": {"const": "not_claimed"},
-        "authorities": {"$ref": "cyclic_near_group_exact_invariants_v1_candidate.schema.json#/$defs/authorities"}
+        "source_branch": {},
+        "proposal_origin": {},
+        "source_firewall": {},
+        "compiler_input_complete": {},
+        "category_coordinate_closure_assertion": {},
+        "authorities": {}
       }
     }
   }

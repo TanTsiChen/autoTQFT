@@ -4354,3 +4354,1331 @@ F-R2 has a concrete public-consumer gap; F-R3/F-R4 still require their bounded
 full-chain traces, not a presumed removal. None supplies booked savings yet.
 Theory's received responsibilities are not reopened merely to fill the queue;
 new implementation needs an identified structural or capability outcome.
+
+## Independent complete verification boundary — 2026-10-03
+
+This is the first authorized batch of the
+[finite reconstruction plan](../design/theory-development-execution-plan.md#finite-transition-to-the-first-release),
+locally qualified on `a16365886` plus the bounded working delta. It is neither
+a replacement framework nor whole P1-A/P1-R or release completion.
+
+The actual caller trace finds an adequate existing independent path:
+`verification.closed_object.execute_closed_presentation` / its CLI → qualified
+scalar or matrix predicates → `persist_closed_execution` / `reopen_closed_execution`
+→ the public `realization.category_input` reader. Research membership and run
+accounting belong in `search.programs.validate`, not this operation.
+`evidence.finite_symmetry` additionally materializes a proposal and retains its
+construction context; that distinct responsibility is not made redundant by a
+complete-data call. Optional identity does not gate the independent proof.
+No wrapper, runner, schema, registry, verifier or store is added or retired.
+
+One real inconsistency was reproduced: with eligible complete scalar N/F/R and
+no configured native runtime, the ordinary API raised `ClosedObjectUnavailable`
+while the same input with `scalar_only=True` was `PROVED`. The scientific owner
+now performs its existing Python-domain selection for both complete profiles.
+The narrow flag still restricts its domain; callers do not need it merely to
+access eligible Python arithmetic. Matrix/other-field selection, all complete
+predicates, typed nonresults, actual subject binding and original-proof reads
+remain unchanged. This is a dependency/usability repair, not a new algorithm or
+a demonstrated speedup for high-rank mathematics.
+
+Qualification:
+
+- Extended the existing `solver_verifier_object_executor_test.py`, rather than
+  retain a second direct-operation test suite. Its complete run passes in
+  **83.13 s**, maximum reported RSS **1,762,885,632 bytes**, zero swaps. The
+  default scalar API and CLI work without Julia; original-proof reads work after
+  removal of the temporary input, with current-source collection and fresh
+  computation forbidden. Exact failure controls and retained-evidence checks
+  remain in the same test owner.
+- The genuine-multiplicity CLI control constructs Rep(A4), rank 4 / maximum
+  fusion multiplicity 2, with 19 N rows, 123 F coordinates and 15 R coordinates.
+  Complete NF and NFR pass; the actual category-input reader preserves every
+  original coordinate and their distinct completeness types without a backend.
+  Invalid input is not accepted as a category.
+- A preliminary direct-API control also passes complete NF/NFR, missing F
+  (`INPUT_INCOMPLETE`), invalid input (`INPUT_INVALID`) and unavailable backend
+  (`ClosedObjectUnavailable`) cases in **73.58 s**, maximum reported RSS
+  **1,767,931,904 bytes**, zero swaps. Its overlapping temporary test additions
+  were removed in favor of the existing executor/consumer controls; no separate
+  test runner or frozen checkout is retained.
+- Existing Python complete-batch and exact-parent controls pass, including
+  changed F, zero R, explicit-zero/dense N and unavailable-runtime behavior.
+  `finite_symmetry_test` passes its completion/verification/identity and atomic
+  read controls. The selected `FusionGroupMapTest` and `CategoryInputTest` run
+  **44 tests in 3.322 s**, all passing.
+
+All test outputs use temporary directories and are disposed by their existing
+owners. No original category DB, retained research evidence, installed native
+environment or other session's source is modified. No new persistent source,
+DB copy or computation remains. This is focused qualification, not the full
+publication gate, independent review, receiving, a new category, novelty or
+physical qualification.
+
+The self-review ends this bounded path: its direct API/reader already had the
+right ownership, and the demonstrated entry inconsistency is now repaired.
+Further scalar tuning would not advance the planned reconstruction. Next trace
+the existing open-method failure/revision/report/complete-output path against
+these same operations, using the retained genuine-multiplicity completion study
+and rerunning only affected obligations. Remaining capability/consumer cutover
+and the joint structural/scale decision stay open.
+
+## Open-method research boundary — 2026-10-03
+
+The second reconstruction batch qualifies the existing open-method path on
+`a16365886` plus the preceding direct-operation delta. It was selected before
+broader capability moves to establish that direct and research callers use the
+same mathematical owners. No new production or test code was necessary in this
+batch; passing examples are not a claim that the entire repository is minimal.
+
+The traced responsibilities are:
+
+| Responsibility | Existing owner and boundary |
+| --- | --- |
+| Run or reuse a method | `method_development.verbs.run_method` / `apply_method` share `_execute`, authorized inputs and the existing confined Python/Julia backends. Research accounting and explicit revision stay here. |
+| Receive complete data | `_ingest` uses the complete NF/NFR `search.presented` profiles. Their materialization is a passthrough, not a missing-data solve or a method certificate. |
+| Decide category validity | The program's `validate` uses shared `search.programs.validate` → `evidence.finite_symmetry` → `verification.closed_object`, the same scientific owner as direct calls. |
+| Explain a failed attempt | Feedback reads that attempt's retained receipt and kernel. Intake, execution and resource failures remain nonresults; a rejected presentation does not refute its fusion ring or method domain. |
+| Preserve research findings and source | Reports use the existing experiment output and selected-report reader; method source/helpers and assumptions use the existing version record. Neither needs a carrier category or acquires proof authority. |
+| Consume a completed category | The public category-input and task readers preserve complete data, original proof and unknown identity independently of the experimental source. |
+
+These distinctions justify keeping research accounting out of direct operations
+while retaining it in the research entry. A report, a method and a verified
+category have different consumers; forcing them into one new envelope would
+not simplify those responsibilities. No current-code lock, method-certification
+registry, compatibility runner, alternative verifier or common memory layer is
+introduced. No predecessor was established redundant by this trace.
+
+### Current-source qualification
+
+Thirteen existing tests in `autotqft.search.programs.method_development_test`
+pass in **134.129 s** (**134.80 s** process wall), maximum reported RSS
+**1,877,377,024 bytes**, zero swaps, no skipped tests. The real confined Python
+backend is available and used; this is not the fallback unconfined loop test.
+The selected controls cover:
+
+- Complete multiplicity-two NF/NFR, missing-coordinate feedback and explicit
+  source repair; invertible wrong F/R blocks reach the full pentagon/hexagon
+  checks and fail. The same positive proofs reach actual category/task/Worker
+  consumers with complete zero coordinates and unknown identity preserved.
+- A refused auxiliary source theorem stays `UNRESOLVED`; removing the
+  inapplicable witness and requesting ordinary full verification succeeds.
+  Original failure evidence is unchanged. A scalar negative-and-revision
+  control separately checks exact diagnostic binding and fresh reuse.
+- A rank-11 / multiplicity-9 workload report remains an untrusted finding with
+  no candidate or verification, even when its payload claims `PROVED`. Its
+  coordinate count is checked by the existing independent path enumeration.
+- Prior-report selection and untrusted method reuse, inspection without
+  execution-source files, malformed/incomplete and unavailable/resource
+  feedback, completed-prefix accounting after interruption, and real attempts
+  to modify trusted validation/evidence.
+
+This selects the existing complete-matrix, source-nonresult/revision,
+controlled-revision, report, prior-report, untrusted-reuse, partial/interrupted
+batch, typed-nonresult, source-independent-read, incomplete-feedback,
+backend-diagnostic and confinement controls. It adds no second command registry
+or per-edit gate. The full publication suite, unrelated comparison campaigns
+and a new live-model run were not requested or rerun.
+
+### Original agent research, not another supplied-answer trial
+
+The two actual studies in
+[the completion receiving report](theory-high-multiplicity-receiving-2026-09-25.md#f-actual-completion-research-and-independent-run-accounting)
+are read in place from `WORK/matrix-research-receiving-ui7r2d4v` using its
+unchanged `receive_completion.py` and current public consumers. Current method
+reads also recover both studies' reports, original source and outcomes without
+execution or current-source collection. The first retains two reports, an
+implementation failure and its revised complete candidate; the second retains
+two reports and its complete candidate.
+
+Each original positive proof still supplies rank 4 / multiplicity 2, all
+123 F and 15 R coordinates, fixed N/F, exact matrix navigation and the
+two-dimensional identity unit block. Eight resources /17 pages match per
+study. The 62 and 52 original run files and their five shared parent files
+remain unchanged. The combined current-reader check takes **0.323 s**; this is
+reader qualification, not a completion or performance rerun.
+
+The first original terminal still says `accounting_mismatch`; it has not been
+rewritten as a successful run. Current handoff selects its independently
+proved complete result without treating that run-level state as mathematical
+authority. Both identities remain uncomputed and neither result establishes
+novelty or physical TQFT qualification. No study, proof or method-source copy is
+kept by this check; temporary consumer inputs and result summaries are removed
+by their existing context owners.
+
+### Boundary decision
+
+Conclude this bounded qualification. The open-method entry already supplies
+the required failure/revision, report and complete-output loop over the shared
+operations. Do not add a reconstruction harness or rerun this known answer to
+manufacture implementation activity. This does not certify broad research
+effectiveness, other high-rank domains or whole P1-R modularity.
+
+Next enter batch 3 through construction/materialization and its real program
+callers: distinguish needed family mathematics from duplicated dispatch,
+coordinate admission and result handling, and choose a whole-responsibility
+change only from that trace. Preserve direct mathematical access and original
+readers. Remaining advertised operations, independent assurance, actual
+receiving and the joint structural/scale decision remain open.
+
+## Construction and structured-operation ownership — 2026-10-03
+
+This batch-3 unit follows the preceding two qualifications on `a16365886` plus
+the working delta. It was chosen before scoped-identity work to reconcile the
+actual construction callers, not to add another family or framework.
+
+The trace distinguishes necessary boundaries:
+
+- The 14 bounded public families select parameters for the same constructors
+  dispatched by `completion.finite_symmetry`; they are not another solver.
+  Public search windows do not cap direct representation/A1 mathematics.
+- Direct representation/tensor-basis and selected native formula/source
+  kernels produce exact data. Generated methods may use those tools or their
+  own experimental mathematics; complete supplied data enter `search.presented`
+  without a missing-data solve. Construction never grants coherence authority.
+- Products materialize once during proposal. Single-parent subcategories
+  materialize during validation. Both reach the common closed-object proof and
+  retained-result consumers. Full parent and child accounting check different
+  subjects; later file intake crosses a mutable boundary, not a repeated check
+  within one trusted operation.
+
+One unnecessary distinction is removed across its owner, dispatch, actual
+Worker caller and tests: the scalar-only braided subcategory proposal duplicated
+the already scalar/matrix-capable `BRAIDED` operation. Current proposals now use
+only `FUSION` and `BRAIDED`; mathematical indexing remains in the complete data.
+The dispatch has 19 rather than 20 routes, with no lost mathematical domain.
+No compatibility constructor, forwarding alias, schema, runner or store is
+added. The stacking instruction also now states correctly when products and
+single-parent children are constructed. Mathematical kernels are unchanged.
+
+Qualification separates pre-change evidence from the final delta:
+
+- Before the cutover, 23 selected Worker controls pass in **376.822 s**
+  (377.08 s process wall, maximum RSS 1,921,810,432 bytes, zero swaps). They cover
+  the public family parameters, typed constructor failures, original-gauge
+  gauging input, and actual complete matrix NF/NFR subcategory/product proofs
+  and consumers. These timings measure a test suite, not one construction.
+- On the final implementation, the full `search.presented_test` and
+  `search.deligne_test` modules plus four affected Worker controls pass:
+  **52 tests /56.563 s**, 56.89 s process wall, maximum RSS 611,287,040 bytes,
+  zero swaps. Complete matrix/scalar coordinates, explicit zero/unit entries,
+  exact tensor-product bases, full restrictions, nonclosed/incomplete inputs,
+  optional metadata, typed failures and current callers remain covered.
+- `evidence.finite_symmetry_test` passes in **3.85 s**, including one fresh
+  completion and no completion on reopening, atomic publication, negative
+  controls and the complete production path.
+- A real complete result is generated with the old scalar-only constructor
+  before editing. After its removal, the original result/public reader works
+  with the entire current constructor table disabled and subprocesses forbidden;
+  all nine test files are unchanged. The new braided constructor produces the
+  identical complete mathematical subject. The existing evidence reader keeps
+  its original restriction check, not the retired construction implementation.
+  Old uncompleted scalar-only parameters must be proposed through the current
+  profile; no completed DB is migrated or rewritten.
+
+Four original complete results also pass current public export, task preparation
+and actual Worker reads with reconstruction, fresh source collection and
+subprocesses forbidden:
+
+| Retained case | Rank / maximum multiplicity | Complete F / R | Reader seconds |
+| --- | --- | --- | --- |
+| Affine local-module result | 7 /3 | 3,367 /97 | 0.118 |
+| Cyclic Z17 near-group | 18 /17 | 118,101 /0 (NF) | 2.691 |
+| Noncyclic Z4 x Z4 near-group | 17 /16 | 94,370 /0 (NF) | 0.915 |
+| Complete C2 method transfer | 8 /2 | 34,635 /229 | 1.734 |
+
+All 28 original files remain unchanged; identity stays uncomputed. The inputs
+and original mathematical qualification are in the
+[high-multiplicity receiving report](theory-high-multiplicity-receiving-2026-09-25.md)
+and [complete C2 transfer](method-development-loop-2026-09-17.md#complete-coordinate-construction-and-qualification).
+This is consumer preservation, not a fresh proof, independent receiving,
+novelty or physical qualification. A first temporary reader probe completed its
+affine check but used the exact-data encoder for a floating timing statistic;
+correcting that diagnostic to ordinary JSON required no production change.
+
+Conclude the construction/structured-operation unit. The source change removes
+a redundant protocol choice, not a mathematical capability; it establishes no
+solver speedup or sufficient whole-repository scale reduction. Other kernels
+and independent controls remain necessary. Test outputs are disposable; no
+new source/environment snapshot, DB copy, model run or long campaign is kept.
+The nine-file cutover control is removed after its successful read; no research
+evidence is deleted. The lifecycle and 82 scientific-reference checks, 123-document
+local-link check, changed-file privacy scan and diff checks pass. All 14
+remaining duty groups and the existing completed-history list are preserved.
+Next reconcile scoped identity/retention callers, then the relevant bounded and
+external obligations. Batch 3, combined receiving, the joint scale decision,
+full publication qualification and whole P1-A/P1-R remain open.
+
+## Scoped identity and original-proof consumers — 2026-10-03
+
+This is the next bounded unit of reconstruction batch 3 on `a16365886` plus
+the existing working delta. It selects the actual identity/retention chain
+before another mathematical experiment. The question is whether different
+entrypoints duplicate scientific responsibility, not whether similarly named
+checks can be deleted. No production implementation changes are justified by
+this unit; adequate current owners remain in use.
+
+| Responsibility | Maintained owner and boundary |
+| --- | --- |
+| Complete scalar identity | `identity.complete_scalar`, `spine` and the qualified exact kernels compute the full supported F or joint F/R orbit. The native primary coordinate/action compiler is already shared. `independent_scalar` reconstructs its own minimizer fibre, coordinates and saturated lattice; it must not be merged into that primary compiler. |
+| Selected matrix comparison | `identity.presentation_pair` resolves the full original positive parents, then owns one native decision/certificate lifetime and its original evidence. A supplied gauge is input, not proof authority; failed search or witness replay is not DISTINCT. |
+| Finite selected partition | `identity.selected_partition` owns graph mathematics. The pair reader and Worker feedback bind their distinct selections to complete original proofs before invoking it. Source-theorem equivalence retains its narrower finite-abelian assumptions; none of these is a global matrix identity or family census. |
+| Research accounting | `search.programs.validate` owns candidate/validation occurrences, permitted retained inputs and feedback. Same-run construction joins and cross-run proof references remain distinct from the reusable mathematical operation; no copied parent DB or new candidate occurrence is required for comparison. |
+| Retention | `evidence.finite_symmetry` checks the construction/result/optional-identity join; `verification.closed_object` resolves the complete recorded execution. The result summary alone is not its full implementation/kernel closure. Unknown identity does not erase complete validity. |
+
+Some complete-proof parsing repeats when one independently callable boundary
+feeds another. `ClosedObjectExecution` is a byte container, not an unforgeable
+proof capability; removing the receiving check or adding a public
+`already_checked` switch would change acceptance. The direct partition owner
+already resolves each selected original parent once within its own operation.
+No new cache, trusted token, reader framework, schema or lifetime mechanism is
+introduced to optimize the remaining boundary reads. This decision does not
+rule out a later whole-path improvement with a demonstrated useful workload.
+
+Fresh bounded qualification:
+
+- `presentation_pair_test --selected-partition` passes in **85.81 s**, maximum
+  RSS **1,764,081,664 bytes**, zero swaps. Three actual complete NF proofs,
+  including multiplicity two, feed an equivalent and a distinct pair, recorded
+  certificate replay and the two-class selected view. Thirty semantic-negative
+  controls reject altered propositions/parents even with consistent byte
+  references. Scope, missing-proof and duplicate selections are checked; the
+  partition resolves exactly three parents, without repeating their algebra.
+- The full `identity.independent_scalar_test` passes in **39.44 s**, maximum
+  RSS **736,837,632 bytes**, zero swaps. Rank one, semion/anti-semion, asymmetric
+  gauge and relabelling agree with the live primary owner. Poisoning the
+  primary C7 entry does not stop independent replay; partial automorphism
+  fibres, nonsaturated lattices, multiplicity scalarization and false authority
+  are refused. Explicit zero/unit entries retain their original presentation.
+- **16 tests pass in 74.651 s** (74.97 s process wall, maximum RSS
+  **1,805,008,896 bytes**, zero swaps): all selected-partition tests, four
+  method-development comparison/feedback controls and eight Worker
+  retained-input/outcome controls. The graph test checks all 729 four-member
+  edge assignments against an independent closure oracle. Actual consumers
+  preserve whole selections across paging, refuse report-as-proof authority,
+  reread changed inputs, avoid accumulating full presentations and keep
+  operational failures distinct from mathematical negatives. An initial
+  invocation used an incorrect unittest class name; the corrected complete
+  selection above is the qualification result, not that selection error.
+- Five existing pair/scalar boundary groups pass in **0.50 s**: supplied
+  parents, pair scope, serialized replay/partial failure, configured native
+  deadline and saturated-character validation. This is boundary testing, not
+  another independent matrix-equation compiler.
+
+Original research evidence is also read with subprocesses and current-source
+collection forbidden, reusing the existing receiving scripts without writing
+their original summaries:
+
+- All **15 S16 complete positive parents and seven retained equivalence
+  witnesses** still give eight classes among the explicit fifteen, using the
+  already qualified twist lower bound. The read takes **1.563 s**; **119
+  original files** are unchanged. This is neither a runtime DISTINCT
+  certificate from twists nor a family classification, novelty, unitarity or
+  multiplicity-greater-than-one result.
+- The original near-group Worker feedback reproduces its full **three-member,
+  two-class** selected source partition in **3.455 s**; **45 original files**
+  are unchanged. Global identity and novelty remain uncomputed. The two-read
+  process takes 5.32 s, maximum RSS 514,080,768 bytes, zero swaps.
+
+The [receiving report](theory-high-multiplicity-receiving-2026-09-25.md)
+retains those studies' actual mathematical scopes and attribution. The previous
+construction unit's unchanged finite-symmetry tests retain optional-identity
+failure and atomic publication coverage; its four high-rank original consumer
+checks are not rerun. The known-long full scalar suite, full matrix research
+loop, model studies and heavy campaigns are not launched.
+
+Conclude this unit rather than force a new implementation or continue local
+identity tuning. It establishes scoped capability inheritance and actual
+consumer preservation, not a new speedup, sufficient physical contraction or
+whole-release acceptance. All launched checks have ended; their scratch
+outputs are disposed by the existing test owners. No source/environment copy,
+new DB, persistent test store or evidence rewrite is added. Next reconcile
+claim-required bounded completion and external controls; only a named affected
+obligation can reopen a closed census or reference calculation. Combined
+receiving, the joint structural/scale decision, publication and whole
+P1-A/P1-R closeout remain open.
+
+## Bounded completion and external-control inheritance — 2026-10-03
+
+This closes the remaining bounded unit of reconstruction batch 3 on
+`a16365886` plus the working delta. Scalar completion returns untrusted complete
+batches; `scalar_attempt` retains invocation/parent causality, `scalar_batch`
+owns the original archive, and `bounded_scalar` owns its explicit finite
+selection and whole-ring recovery. Complete object verification, coverage,
+finite-family quotient and source comparison keep different propositions.
+The [closed R4 reference](source-question-admission-audit-2026-09-11.md#joined-ten-ring-proof-audit)
+and targeted external claims are inherited at their recorded scopes, not
+restarted as censuses or promoted to unrestricted classification.
+
+A real whole-path regression is reproduced: the rank-one native coverage test
+reaches the quotient owner but its staged `GaugeClasses.jl` cannot load
+`CanonicalGaugeLattice.jl`. The coordinate/action consolidation at `fbe5d855b`
+introduced the dependency; the quotient's explicit source set omitted it.
+Native tests launched in the full checkout could still pass because that file
+was present there. The initial public-chain test fails after **13.92 s**, as
+`ScalarQuotientUnavailable`, not a mathematical negative. No original proof is
+changed or invalidated by this execution-packaging defect.
+
+The common quotient source set now includes its shared mathematical owner for
+both F and joint F/R. The existing quotient progress/control test runs against
+that exact staged source set through the configured process boundary, instead
+of the checkout. It fails with the same missing-include error before the source
+fix and passes afterward. This changes two existing files, not the mathematical
+algorithm or an evidence format; it introduces no dependency resolver, registry,
+hash lock, compatibility layer or additional runner.
+
+The analogous source sets are inspected before the fix: quotient, fusion C8,
+braiding C8, local verification, scalar proposal and generated-method helpers.
+All literal `include` forms in these sets are checked, including the relative
+`SparsePoly.jl` helper; the missing quotient edge is the only omission found.
+All six sets close their current includes after the fix. Matrix comparison and
+scalar identity/refinement load their qualified source tree, not this subset
+staging protocol. This bounded source check is diagnostic evidence, not a new
+runtime gate or a claim to solve arbitrary Julia dependency analysis.
+
+| Qualification | Final result |
+| --- | --- |
+| Actual public F/R coverage and separate finite quotients, original-parent/denominator and refusal controls | PASS, **44.00 s**, maximum RSS 1,390,706,688 bytes |
+| Existing quotient controls on the staged sources, both profiles and meaningful internal progress | PASS, **32.20 s**, maximum RSS 1,122,926,592 bytes; 40 fusion and 38 braided progress events |
+| Full bounded-cohort tests | **7 pass /49.313 s**; 49.57 s process wall, maximum RSS 736,804,864 bytes |
+| Archive physical/semantic controls, Python attempt controls, full exact modular comparison and independent source-native interpretation controls | PASS, **8.98 s**, maximum RSS 121,683,968 bytes |
+
+All report zero swaps. The bounded-cohort controls preserve empty/negative
+returns, complete occurrence counts, interrupted-ring recomputation and fresh
+verification of reused complete rings. Completed-result reads remain separate
+from producing-source/dependency reuse checks. The external controls preserve
+complete mapping fibres, exact field/root ordering (319 polynomials /976 roots),
+and the distinct authority of source extraction, mathematical comparison and
+category equivalence; 891 source-value mutations are checked. Neither an absent
+source field nor an unavailable exact operation becomes a negative theorem.
+
+Current original-proof readers also reopen all **71 complete R4 NF** and **119
+complete R4 NFR** presentations, with subprocesses and current-source collection
+forbidden. The NF read takes **0.640 s** (1.18 s process wall, maximum RSS
+82,329,600 bytes) and preserves 1,846 files; the dependent-NFR read takes
+**2.123 s** (2.33 s process wall, maximum RSS 267,468,800 bytes) and preserves
+7,010 files, including exact NF-parent/child joins. These reads are not fresh
+C8, quotient, independent-witness or native algebra replays. The previous
+ten-ring coverage/quotient/empty-domain qualification keeps its original scope
+and evidence. Retired orchestration scripts are not restored merely to repeat
+their commands.
+
+Conclude batch 3's finite theory-side capability/consumer reconciliation with
+this repair. The alternative of restarting R4 or a broader external census
+would not address the demonstrated packaging gap. No new scientific family,
+classification, model trial or performance gain is claimed. The transient
+tests clean their own staging; no checkout/environment/DB copy is retained.
+No required first-release external-union or higher-rank census obligation is
+discovered or silently closed: broader research/product duties remain in the
+existing task routing.
+
+Next is batch 4's theory-side combined-source and structural reconciliation,
+followed by actual required receiving and publication qualification. Review the
+five P1-R properties, remaining owner implementations and the measured scale
+gap together; a set of passing bounded controls cannot waive those obligations.
+Whole P1-A/P1-R, the joint scale decision, independent acceptance and publication
+are not complete.
+
+Final local checks pass: source-lifecycle coverage (181 live, 276 claim-scoped,
+one historical), 82 registered scientific dependencies, all 123 selected
+document-link checks, privacy scanning of 44 changed paths, ledger validation
+and `git diff --check`. All 14 remaining duty groups and the existing completed
+history are preserved. No full publication gate, new independent receiving,
+commit, push or merge is claimed.
+
+## Combined reconstruction and receiving boundary — 2026-10-03
+
+**Scope:** the theory tree at `a16365886` plus the locally qualified batches
+above. This is batch 4's finite theory-side reconciliation and delivery
+preparation, not the final combined release candidate. Other sessions' later
+work is not imported or accepted by this review. The alternative was another
+C2/near-group investigation; no missing release capability requires that study
+to answer the present structural and receiving questions.
+
+### Actual responsibility chain
+
+`completion.finite_symmetry.complete_parameter` accepts a mathematical
+parameter, not a Worker or run ledger. Its one constructor table returns data
+without granting coherence. `verification.closed_object` directly verifies
+frozen complete data and retains/reopens its proof without a candidate or
+campaign. `evidence.finite_symmetry.run_real` is the optional proposal-to-result
+composition: it calls the existing completion, proof and identity owners and
+atomically retains their joined evidence. It does not implement those predicates
+again. Its completed reader does not import the fresh constructor dispatcher.
+
+`search.programs.validate` adds run membership, attempt accounting, feedback
+and the optional full execution output. Those duties remain outside direct
+mathematical verification. Complete proof and constructed-category roots have
+different content and consumers; neither root alone establishes physical
+qualification. `realization.category_input` accepts either original positive
+root through its public reader, and task/Worker consumers keep NF/NFR and
+optional interpretation distinct. The confined method owner retains source,
+inputs, reports, failures and revision without giving a method authority over
+fresh verification. It also supports a useful report without a carrier category.
+
+Thus the reviewed callers use one maintained mathematical implementation per
+qualified responsibility. Constructor modules under `search` are a location,
+not evidence that a second completion API is necessary. This unit establishes
+no reason to add a facade, runner, universal result envelope, memory service or
+new verifier, or to remove independent mathematics. It is not a proof that
+every remaining module is minimal or that whole-repository P1-R is complete.
+
+### Five structural conditions and the remaining boundary
+
+| P1-R condition | Local source and qualification evidence | What is not closed here |
+| --- | --- | --- |
+| Scientific ownership | Direct operations and research callers share completion, closed-object proof, scoped identity and retained readers. The scalar-only subcategory protocol has no remaining live caller; common NF/NFR profiles cover both indexings. | Joint acceptance of the selected delivery and remaining other-owner changes. |
+| Direct data flow | Independent proof-to-category reads, method-to-complete-output verification, structured children and original-proof comparison use the same objects and declared profiles. Complete supplied data are not solved again. | Actual receiving on an agreed delivery source, not merely the sender's consumer tests. |
+| Maintainability | One subcategory restriction implementation and one common isolated quotient source set replace the identified duplication/omission. Native progress controls now exercise the source set actually staged by production. Distinct proof/identity/coverage responsibilities remain. | The physical scale conflict and whole-owner structural decision; a short diff cannot settle them. |
+| Practical extension/replacement | Existing confined Python/Julia methods, exact helpers, reports and failure/revision controls support new algorithms without installing a constructor or changing acceptance. Recorded NF-to-R and C2 studies retain their own scientific scopes. | Universal completion, general method effectiveness and new mathematical discoveries are neither demonstrated nor release prerequisites. |
+| Preserved usable science | Prior batches cover scalar and genuine-multiplicity NF/NFR, exact fields/zeros/bases, negative and operational outcomes, independent identity, complete original reads and bounded/external controls. No mathematical predicate changes in this reconciliation. | Full candidate qualification, claim-required assurance and receiver acceptance must still name their actual source and scope. |
+
+The existing first-release capability table maps to those same controls:
+direct operation/read covers complete data, construction/actual consumers
+covers structured and supplied proposals, the open-method unit covers research
+and revision, and identity/bounded/external units preserve their distinct claims.
+The high-rank original controls and independent mathematical qualifications are
+inherited at their recorded domains, not re-established by a small integration
+test. No uncovered additional first-release algorithm is identified by this
+bounded reconciliation. That is not arbitrary-N completion, an all-source
+mathematical audit, or permission to omit remaining release duties.
+
+### Physical source and storage outcome
+
+The unchanged lifecycle inventory and counting rules give the current working
+tree below. Counts include tests; these regions are disjoint physical paths,
+not one request's execution closure or a division of deletion targets.
+
+| Region | Sources | Lines |
+| --- | ---: | ---: |
+| Six theory Python packages | 106 | 50,647 |
+| Native mathematical source | 37 | 34,790 |
+| Other native drivers and controls | 63 | 22,800 |
+| Remaining prototype/shared source | 87 | 32,813 |
+| Realization | 98 | 67,645 |
+| Lattice | 12 | 2,472 |
+| Integration | 26 | 6,399 |
+| Operations/shared source | 29 | 7,804 |
+| **Total** | **458** | **225,370** |
+
+The combined uncommitted implementation/control delta has ten Python paths:
+five production files net **-8 lines**, five tests net **+47 lines**, and no new
+executable source. Against the unchanged 300-source /120,000-line constraints,
+the remaining gap is **158 sources /105,370 lines**. No qualified replacement
+map accounts for that gap. It cannot be closed by declaring this batch complete,
+excluding tests, removing necessary mathematics or silently relaxing a ceiling.
+The approved joint decision follows the remaining owner implementations and
+actual receiving; this local measurement is input, not that decision.
+
+No checkout, environment or category DB copy is created for this unit. The
+bounded existing tests own disposable scratch; original scientific artifacts
+remain in their existing locations. No other session's process or storage is
+removed. Source remains in the working tree until an authorized coherent commit;
+the reviewed working delta is not yet a recoverable published delivery.
+
+Active-document reconciliation removes obsolete planning-only/stop-before-
+implementation instructions from the contributing guide, agent router,
+roadmap and execution plan. Other current guides use the same finite-cutover
+boundary; they do not repeat batch status. This is a targeted consistency review
+across the existing 121-path active-document selection, not blanket scientific
+approval of those documents or a rewrite of historical reports.
+
+The existing [owner packet](theory-p1r-owner-handoff-2026-09-30.md#local-reconstruction-batches-for-the-next-receiving-unit--2026-10-03)
+is the receiving interface. Keep the implementation, shared guidance and
+scientific records distinct; do not turn the whole unpublished branch history
+into an undifferentiated consumer change. No new schema, physical prediction,
+runtime grant, numerical implementation or M4 writer/DB activation is included.
+
+### Combined-source checks and conclusion
+
+Eight existing real-consumer controls pass in **369.584 s** (369.94 s process
+wall time, maximum RSS 1,866,514,432 bytes, zero swaps). The exact selection is
+four `DshWorkerTest` methods and four `CategoryHandoffTest` methods:
+
+- `test_stacking_full_subcategory_structure_selection_and_refusal`;
+- `test_complete_matrix_proofs_drive_subcategory_proposal_and_verification`;
+- `test_complete_products_share_the_presented_proof_consumer`;
+- `test_stacking_backend_failures_are_not_parameter_refutations`;
+- `test_actual_program_output_becomes_a_complete_readable_lattice_task`;
+- `test_prepared_task_reaches_lattice_worker_when_optional_diagnostic_is_unavailable`;
+- `test_unavailable_interpretation_preserves_verified_category_status`; and
+- `test_source_substitution_and_changed_positive_evidence_are_rejected`.
+
+These cover changed construction/verification composition, complete scalar and
+matrix NF/NFR, preserved proof-only parents, scoped comparison, typed backend
+failure and actual task/Worker reads. They are a combined-consumer check, not a
+new live-agent study, independent reviewer acceptance or high-rank mathematical
+requalification. No speedup comparison is claimed.
+
+Three fresh interpreter import probes establish that the direct closed-object,
+parameter-construction and retained-result owners do not load the Worker or
+method-program host. The direct proof and retained-result imports also do not
+load the fresh constructor dispatcher. Existing source-lifecycle and language-
+boundary tests pass; lifecycle remains 181 live, 276 claim-scoped and one
+historical source, with 82 registered scientific dependencies. All ten changed
+Python files parse. These are structural checks, not an independence proof for
+the mathematical algorithms.
+
+**Conclude this finite local reconciliation.** The next unit is qualification
+and independent receiving of the coherent source delivery, followed by joint
+closeout in the approved order. Reuse the preceding native quotient, independent
+identity, original high-rank/agent/R4 and external evidence at its actual scope;
+none is automatically restarted. The full ordinary release gate was not rerun,
+no source was committed/pushed/merged and no other-owner receiving is invented.
+
+Final guidance checks pass: 20 privacy self-tests, privacy scanning of all 44
+changed paths, 124 selected documents with 2,073 local links and zero findings,
+ledger validation (4,061 events, 378 tasks, 36 open), and `git diff --check`.
+All 14 remaining duty groups, completed checkpoint history and the committed
+ledger prefix remain intact. All checks launched by this unit have ended.
+
+## Selected reconstruction delivery qualification — 2026-10-03
+
+The coherent local source is **`9c454a0d`**. Three code commits preserve the
+separate review boundaries: direct scalar verification (`deda4230`), common
+NF/NFR subcategory callers (`ed4ed77f`) and isolated quotient source closure
+(`ffa06082`). The fourth commits the agreed guidance and preceding evidence.
+No remote push, PR, merge or independent receiving is performed by this unit.
+
+The existing `scripts/prepush_suites.sh --theory-regressions` started at
+13:28 UTC on a clean frozen worktree. This is the ordinary development gate
+plus full Worker/method regressions required by the changed shared consumers,
+not every campaign or a new test harness. Reuse preceding native quotient,
+high-rank, original-proof and external qualification where unchanged.
+
+At launch, local run material was `WORK/theory-reconstruction-qualification-l3dDfT`:
+`source/`, `run-gate.sh`, `gate.log`, and `exit-code` when the command ends.
+Tmux session `theory-reconstruction-qualification` ran with one compute window
+and one passive progress window. It did not depend on the interactive Codex
+terminal. There is no partial gate resume or duplicate run.
+
+Existing Python, Julia depot and DSH dependencies are reused without installation
+or a copied environment. The Julia project and repository root bind the frozen
+source; data/work/temporary output belong to this task. This avoids the primary
+local configuration's unrelated historical full-chain output paths. No auth or
+DB is copied. Capacity was 48 GiB RAM /14 cores, 83% memory free and 102 GiB disk
+free; the gate is serial with one native/BLAS thread. Its previous same-scope
+run took 2,794.50 s with about 3.05 GB reported maximum RSS.
+
+**The complete command passes, exit 0**, finishing at 14:11:50 UTC:
+
+| Scope | Observed result |
+| --- | --- |
+| Ordinary G0/G1, including the native scientific kernel | Pass. |
+| Complete Worker and method-development modules | 127 tests, no skips, 1,963.497 s; pass. |
+| Common category, physical and numerical research joins | 31 tests, no skips, 12.293 s; pass. |
+
+Whole-command time is **2,630.36 s** (43.8 minutes). `/usr/bin/time -l` reports
+maximum RSS **3,009,265,664 bytes** and zero swaps; this is process usage, not
+aggregate host memory or a performance bound. No controlled speedup comparison
+is made. Native phase and equation output remained available through the heavy
+checks. No new actionable code failure was found; this is not a live-model run
+or fresh high-rank/campaign/R4 mathematical qualification.
+
+The source remained at `9c454a0d` with a clean tracked/untracked status. After
+terminal, child-process and open-file checks, the owned 99-MiB expanded worktree
+and empty work/temporary directories were removed, and the sole owned tmux
+compute/progress session was closed. About **3 MiB** remains: log, exit code,
+actual launcher, run note and the used dependency configuration (moved from the
+source's ignored `env.local` to `environment.local`). The exact source remains
+reachable in local Git, and the reused dependencies remain available. No original
+proof, category DB, environment or other-owner process was removed.
+
+**Conclude this finite qualification unit.** Later records-only commits are not
+the tested head. The updated owner packet supplies source/scope for independent
+review and actual receiving; neither is invented by the sender's pass. Other-owner
+implementation, joint structural/scale decisions, whole P1-A/P1-R and release
+acceptance remain open. No remote publication is performed. Do not repeat this
+qualification or reopen unchanged science merely because those duties remain.
+
+The final records pass privacy and whitespace checks; 124 selected documents
+have 2,076 checked internal links and no findings. Ledger validation covers
+4,064 events /379 tasks /36 open. All fourteen remaining duty groups, earlier
+completed checkpoint history and the committed ledger prefix are preserved.
+
+## Candidate execution and evidence boundary — 2026-10-03
+
+This is the first bounded implementation unit after the corrected minimum-mainline
+scope, based on `f2bbe6c76` plus the local reconstruction changes. It is not
+completion of batch 1, all four cutovers, P1-A/P1-R or the release.
+
+Previously, `validate_candidate` invoked `evidence.finite_symmetry.run_real`;
+the evidence owner constructed, verified, identified and published. The Worker
+then recovered the stage/verdict from exception chains and reopened new output
+files to recover proof and identity state. The replacement is:
+
+```text
+Worker candidate selection/accounting
+  -> search.execution.CandidateExecution
+       -> existing complete_parameter / execute_closed_presentation / optional identity
+       -> existing closed-proof writer + category evidence writer
+  <- actual stage + typed execution + successful retention result
+```
+
+`evidence.finite_symmetry` now owns candidate/provenance byte intake, proof
+binding, atomic category retention and original-result readers, not mathematical
+execution. Its old `run_real` implementation is removed, not kept as a wrapper.
+The executor CLI and `realization.reference_study` use the same replacement.
+Direct complete-data verification and proof-only category input still bypass
+candidate/construction packaging entirely. No new schema, checker, store,
+process supervisor, plugin interface or code/version lock is introduced.
+
+Nonpositive verification is an ordinary typed execution result. Category
+retention still requires PROVED. The Worker accepts the proof writer's already
+checked return once; independent consumers still reopen the original evidence.
+A late identity failure/interruption preserves a successfully retained proof;
+a failed writer or pre-existing path is not adopted merely because files exist.
+Typed constructor failures keep their distinction from operational failures,
+but only the completion stage may classify an exception as an input/domain
+refusal. A misplaced constructor exception during verification is not a verdict.
+
+Qualification includes the complete evidence-boundary module; complete presented
+profiles and constructor faults; the actual Worker retry/interruption/retention
+boundary; original category input and prepared lattice consumers; and the real
+native multiplicity-two method control. The latter covers complete NF and NFR,
+invertible wrong F and wrong R blocks reaching the pentagon/hexagon checks,
+failure feedback and actual receiving. Synthetic accounting controls separately
+cover all six nonpositive verifier outcomes; they do not claim mathematical
+counterexamples. Old test patches were migrated to the actual new owner rather
+than retaining obsolete execution aliases.
+
+Final combined focused regression: **73 tests pass, no skips, 155.848 s**.
+The selection is the full `search.presented_test` and
+`realization.category_input_test` modules; method development's
+`MethodDevelopmentLoopTest.test_complete_matrix_worker_proofs_and_negative_feedback`;
+and the seven Worker controls for invalid candidate IDs, operation-failure
+classification, identity-budget preflight, nested nonresults, writer-return
+consumption, failed retries and all typed nonpositive verifier outcomes.
+The separate `evidence.finite_symmetry_test` module also passes. These are actual
+Python/native controls, not a full gate or live-model run. The earlier failed
+consumer run exposed stale test patch targets after the owner move; those tests
+were migrated and are included in the passing final run.
+
+The next unit is complete-data intake: generated/supplied complete Worker data
+still use the existing presented parameter and passthrough construction record.
+Remove unneeded construction work while preserving actual method provenance,
+independent complete verification and original DB readers. Then close the
+generated/reused-method and remaining consumer cutovers. This change is not a
+new high-rank result, fresh campaign validation or controlled performance claim.
+Whole-release qualification, live-model study and independent receiver acceptance
+are not established by these focused controls. No remote action is performed.
+
+## Supplied complete-data cutover — 2026-10-03
+
+This unit follows `f7599c9ac` and implements the remaining supplied-data branch
+of reconstruction batch 1. `CandidateExecution` selects mathematical intake:
+already complete scalar/matrix NF/NFR is checked as supplied input and reaches
+the common complete verifier; structured parameters still invoke their actual
+mathematical constructor. Both branches share proof, optional identity and
+retention. No solver, field/coherence kernel or mathematical predicate changes.
+
+The presented passthrough constructors and their unused stratum/construction
+API are removed from `search.presented` and the completion table. The existing
+method/input document remains actual provenance, not a fabricated construction.
+The same result format permits absent construction reference/route together;
+the evidence reader requires such a result to bind the supplied complete data
+and its declared profile. Real construction/group/basis evidence is retained.
+No new format version, alternate store, compatibility dispatcher, harness or
+hash/version lock is added. Original construction-bearing results remain
+readable by the same evidence owner without the producer or fresh algebra.
+
+The actual-consumer test exposed an assumption in `prepare_lattice_task`:
+construction presence selected result attachments, while unknown identity
+selected a bare receipt. A supplied-data result therefore became mislabeled
+as a receipt. The corrected path uses the already checked archive's actual
+type and declared artifact roles, independent of construction or identity.
+This is a narrow shared-consumer change requiring full-chain review, not a
+lattice/numerical research implementation. Source/method provenance, complete
+proof, unknown matrix identity and physical qualification stay separate.
+
+Qualification covers **83 distinct focused tests across grouped runs**, plus
+the separate `evidence.finite_symmetry_test` module. The 76-test core selection
+extends the preceding 73-test selection with original construction-bearing
+reads, fresh incomplete-input refusal and direct/result/proof-only task
+attachment controls. Its first run exposed the attachment error above. After
+that repair, all 75 other tests passed in the 154.854 s run; the new test alone
+used bytes where the exact JSON helper requires text. The corrected complete
+18-test presented module passed, without a production-code workaround.
+
+Seven further controls exercise coefficient coordinates/splitting and fresh
+method reuse; complete scalar/matrix product consumers; source-nonresult
+feedback/revision; scalar counterexample/revision; a report with no category
+carrier; prior report selection; and authorized untrusted method reuse. Six
+passed in the 531.396 s run (1,808,154,624-byte maximum RSS, zero swaps).
+The scalar revision test's writer-failure mock incorrectly returned MagicMock
+instead of its intended None. Correcting that test double, not the production
+boundary, makes it pass. The final 19-test presented/scalar-revision selection
+passes in **1.239 s**. Final ordinary matrix NF/NFR, invertible wrong F/R and
+actual task/Worker consumption passes in **90.781 s**; the separate evidence
+module passes again. The last metadata wording is `not_recorded`, not a claim
+that the input's external producer never performed construction. The heavier
+six-case auxiliary/reuse test was not rerun for that annotation-only change.
+Retired mock targets use actual owners rather than restored production aliases.
+
+Three fresh interpreter probes confirm that complete verification, parameter
+construction and original result readers do not import the Worker/program
+host. Lifecycle remains 182 live-core, 276 claim-scoped and one historical
+source. Privacy self-tests and scoped scan, affected-document links, ledger
+validation and diff checks pass. No controlled speedup, new mathematical
+capability, full publication gate or live-model run is claimed.
+
+**Close batch 1's local implementation/qualification.** Complete-data input,
+shared execution, independent product and actual consumer cutover are now
+implemented together. Next conclude batch 2's open-method and separate-product
+responsibilities using these changed-consumer checks and inherited studies;
+then reconcile remaining advertised capability callers and justified
+predecessors. Do not add a replacement when the existing owner is adequate.
+Independent review/receiving and combined P1-A/P1-R release closeout remain open.
+The existing owner packet records the changed result/task boundary. Temporary
+test proofs are disposable; no original DB, new persistent checkout or
+other-owner worktree is modified. No remote action is performed.
+
+## Open-method caller closeout — 2026-10-03
+
+Base `e265121ea`; close reconstruction batch 2 after the actual execution/writer
+and supplied-data cutovers, rather than count the earlier unchanged-owner
+qualification as an architectural replacement. This unit was chosen over
+another known-category or optimization campaign because the changed research
+caller and product boundaries needed a finite conclusion.
+
+The source trace reconciles the whole method path:
+
+| Responsibility | Maintained implementation and disposition |
+| --- | --- |
+| Source, helpers, assumptions and revision | `propose_method` / `revise_method` retain the actual version inputs. `apply_method` reuses authorized recorded source under the new run's grant; no inherited verdict or current-helper lock. Keep this owner. |
+| Experimental execution and accounting | `run_method` / `apply_method` share `_execute`, Python/Julia confinement, input selection and per-attempt ledger/checkpoint. Partial batches preserve completed attempts, not live solver state. Keep this owner. |
+| Complete output | `_ingest` keeps actual method/version/input provenance through `search.presented`; shared validation uses `CandidateExecution` and the complete checker without a passthrough constructor or synthetic artifact. The preceding cutover already moved this caller. |
+| Feedback and repair | The shared typed validation supplies status; `_diagnose` reads the original nonpositive receipt/kernel, and explicit revision produces a fresh candidate. Correct stale feedback that claimed a construction was retained. No mathematical verdict is derived from prose. |
+| Non-category findings and historical reads | Reports, recorded source and history remain independently readable and untrusted; no fake category, verifier execution, method certification or new research store. Keep existing readers. |
+| Complete category consumption | The common evidence/category/task owners preserve the supplied exact data, proof and actual provenance independently of method execution and identity availability. The preceding narrow full-chain receiving obligation remains open. |
+
+No further method host, profile, registry, kernel or schema is needed for these
+responsibilities. The production delta corrects the feedback and selected-pair
+error wording; it does not change a mathematical predicate. Existing regression
+controls now explicitly forbid constructor calls during generated, revised and
+reused complete-data validation, and check actual provenance and construction-free
+original reads. This is boundary qualification, not a new mathematical capability.
+
+Validation: **17 controls pass in 2.184 s** (128,040,960-byte maximum RSS, zero
+swaps). They cover scalar generation, failure/revision, authorized reuse,
+source-independent report/history reads, recorded native helpers and malformed
+helper refusal, typed outcomes, independent reports/prior-report inputs,
+execution grants, partial/interrupted batch accounting, reuse checkpoints and
+real confinement against trusted writes, checkout/ledger reads, network and
+child processes. **Two matrix controls pass in 122.659 s** (1,774,272,512-byte
+maximum RSS, zero swaps): `test_complete_matrix_worker_proofs_and_negative_feedback`
+checks complete rank-4/multiplicity-2 NF/NFR, invertible wrong F/R and actual
+category/task/Worker reads; `test_matrix_source_nonresult_feedback_and_revision`
+checks that an inapplicable source theorem is unresolved, then freshly verifies
+the explicitly revised ordinary input. No skips or failures occur in these runs.
+
+Reuse the unchanged auxiliary/reuse controls from the preceding 83-test unit,
+the native execution qualification and the original NF-to-R agent studies at
+their recorded scopes. No new live-model run, high-rank campaign, native-helper
+implementation change, full gate rerun or speedup claim is made. The untrusted
+rank-11/multiplicity-9 workload report exercises the separate report product;
+it is not a completed category. No scientific evidence or completed DB is
+rewritten, and temporary test outputs are cleaned by their existing fixtures.
+Lifecycle remains 182 live-core, 276 claim-scoped and one historical source;
+the scoped privacy scan/self-test and six-document link check pass. No new
+persistent process, checkout or database remains from these controls.
+
+**Conclude batch 2 locally.** Next reconcile remaining advertised capabilities
+and real callers on the shared path (batch 3), not repeat this method loop or
+add a replacement for its adequate owners. Distinct high-rank mathematics,
+independent assurance, receiving and joint structural/scale release conditions
+remain required at their agreed scopes. This does not close whole P1-A/P1-R,
+claim receiver acceptance or authorize remote publication.
+
+## Reconstruction boundary reset — 2026-10-03
+
+Audited source: `e276af059`. The earlier execution/writer split, removal of the
+supplied-data passthrough constructor and method regression results remain
+valid. **Reopen their architectural completion claims.** They improved a
+transition path, but did not establish the independent framework boundaries
+required by P1-R. This corrects the preceding batch conclusions; it does not
+rewrite their test results or invalidate complete mathematical evidence.
+
+### Source-backed diagnosis and decision
+
+| Remaining coupling | Actual owner and effect |
+| --- | --- |
+| Complete data still require research packaging in the ordinary path | `method_development.verbs._ingest` creates a presented parameter and candidate; `search.execution.complete/verify` decodes that shape and uses evidence preparation/binding. Removing the fake constructor did not remove this dependency. |
+| Construction points back into research | `completion.finite_symmetry` imports search parameter/constructor wrappers. Lower `completion.representations` and `tensor_basis` are separately usable; inheriting the entire dispatcher would retain the wrong boundary. |
+| Category product contains campaign accounting | `evidence.finite_symmetry._document` emits parameter schema, proposal inventory, slot/materialization/category counts and accounting flags. Necessary provenance is not a reason to make this whole protocol part of category data/proof. |
+| Validity and identity need a status round trip | `search.programs.validate` marks a retained positive without identity as outer `unresolved`; `method_development.candidate_outcome` later reconstructs `complete_verified_identity_unresolved` from the exact proof fields. Those fields preserve science, but the protocol needlessly couples different claims. |
+| The checks did not test these dependencies | The lifecycle inventory checks classification, private cross-stage calls and dynamic-source ownership, not all public dependency directions. Existing consumer regressions also assert aspects of the old protocol. Passing them was insufficient evidence of a rebuilt framework. |
+
+The planning error was to treat scientific inheritance as a preference for
+existing API/envelope ownership, then treat changed callers plus passing
+regressions as architectural acceptance. The active plan concretely prescribed
+the candidate executor, existing formats and result readers; the harness guide
+also said executable interfaces would not change. Those instructions conflicted
+with the more general principle of inheriting mathematics rather than old
+coupling. No hidden missing mathematical kernel or false proof is established
+by this architectural audit.
+
+Choose **bounded replacement of the coupled framework connections with selective
+mathematical inheritance**, not a wholesale mathematical rewrite and not another
+adapter around the same protocol. Define mathematical inputs/results and allowed
+dependencies before choosing inherited functions and their dependency closure.
+Preserve exact conventions, complete predicates, useful method freedom, grants,
+independent assurance and original category/proof evidence. Current APIs, method
+verbs, constructor dispatch and campaign-shaped results have no automatic
+preservation requirement. Retaining findings/source does not install them into
+trusted mathematics. Neither source-count reduction nor a new package layout
+is the acceptance criterion.
+
+### Executable boundary evidence
+
+The existing `solver_verifier_object_executor_test.py` now contains focused
+fresh-interpreter controls. The test producer blocks imports of `autotqft.search`,
+`autotqft.dshworker`, `autotqft.realization` and
+`autotqft.evidence.finite_symmetry`, then constructs, completely verifies and
+retains scalar rank-3/max-1 and matrix rank-4/max-2 braided inputs. A separate
+reader process additionally blocks constructors and forbids backend launches
+and fresh verification. The exact subject and complete proof are retained;
+all archive files remain byte-for-byte unchanged on read. Temporary proof
+directories are cleaned by the existing temporary-directory mechanism.
+
+Both controls pass: **25.65 s combined** on the final test source, maximum RSS
+**1,762,279,424 bytes**, zero swaps; the initial run took 27.82 s. The matrix case
+executes the actual native complete checker, not a mock proof. These are
+inheritance/boundary controls, not a speed comparison,
+new category, high-rank qualification or live-agent study. They do not qualify
+the current dispatcher, candidate executor, method-output protocol or public
+category consumer as the replacement architecture. No test requires a known
+bad dependency to remain; uncovered boundaries stay explicit in the plan.
+
+The lifecycle check and its adversarial controls pass: 182 live-core, 276
+claim-scoped and one historical source, with no new executable file. Privacy
+self-tests (20 cases), the scoped scan, 15-document/882-link check, ledger
+validation and diff checks pass. The full gate, old method suite and live-model
+qualification are not rerun for this planning/test-only change.
+
+### Scope and next decision
+
+This unit changes active planning/instructions, task state and the existing
+test module only. No runtime framework, verifier kernel, data schema, completed
+DB, permission or numerical/lattice implementation changes. Current operator
+commands remain supported; no new CLI, registry, test runner or approval layer
+is introduced. The corrected sequence is boundary checks, independent
+mathematical/product connections, open-method and actual caller cutover,
+capability/receiving reconciliation, then joint release closeout.
+
+The active-document consistency pass covers the current fact/priority/module
+owners, development/harness guidance, operator and handover entry points and
+the theory paragraph of the joint plan. Historical reports retain their earlier
+facts with this explicit correction; runtime method instructions still describe
+the implemented API. This is not blanket scientific approval of all repository
+documents. Other owners' implementations and previously closed duties are not
+reopened. The useful supplied-data/task attachment repair remains a bounded
+pending receiving unit, not acceptance of this future architecture.
+
+Stop this unit at the corrected boundary plan and executable checks. The next
+implementation must demonstrate removal of actual research/product coupling
+and a real caller switch; another pass of the independent lower verifier does
+not suffice. Combined P1-A/P1-R, consumer acceptance, joint scale decision and
+separately authorized publication remain open.
+
+## Complete method input and independent product cutover — 2026-10-03
+
+Starting from `b22190116`, select the complete-method boundary over another
+construction-family reorganization: it removes research packaging from a real
+agent-produced input all the way through verification, retention, feedback and
+receiving. The lower mathematical checker and original-proof store already
+satisfy this responsibility; do not create another verifier, category format,
+registry or mandatory research workflow.
+
+| Boundary | Implemented owner and replacement |
+| --- | --- |
+| Generated or reused complete output | `method_development.verbs` writes the exact spec, or spec plus selected mathematical auxiliary inputs, directly. It no longer creates a presented parameter or candidate envelope. `category_contract.complete_input` owns completeness/auxiliary accounting without proving coherence. |
+| Complete verification and product | `programs.validate` passes those mathematical inputs to the existing closed verifier and proof writer. The retained root is the existing independent `verification/<ordinal>` product, without a method-shaped RESULT or artificial construction. |
+| Research provenance and optional identity | Method source/version, experiment, input and origin remain in research records. A scalar identity kernel lives outside the complete proof and binds to that original proof. Matrix identity remains explicitly uncomputed unless a separate qualified comparison establishes its scoped claim. |
+| Real callers | Method feedback, matrix parent comparison, retained-input reads, the category handoff, DSH accounting/yield and the browser operator reader consume the changed boundary. Structured constructions still use their current executor/result; this is not a compatibility wrapper around that path. |
+
+The runtime method no longer imports the presented parameter constructors.
+The scalar caller control makes the old parameter/candidate builders, candidate
+executor, passthrough completion and result writer fail if invoked. Its complete
+input still verifies, retains and reaches the actual read-only consumer. Host
+modules still import the old owners for structured inputs; full dispatcher and
+public dependency independence is **not** claimed by this bounded cutover.
+
+### Scientific invariants and defects caught during qualification
+
+Complete NF/NFR, exact coefficients, declared bases, explicit zero rows and all
+selected auxiliary premises are unchanged. A returned proof must bind the full
+requested mathematical input and profile before it is retained. An injected
+proof for another subject is refused, even when its verdict would otherwise be
+a useful negative. Wrong input/profile/auxiliary joins also fail at original-read
+and comparison boundaries; a run ledger is not proof authority.
+
+Two initial design errors were exposed and corrected before closeout:
+
+- A run-local input occurrence was initially used as the mathematical subject.
+  The matrix-partition control detected that identical presentations acquired
+  different subjects. The implementation now uses the existing immutable
+  mathematical artifact reference. Distinct experiments still have distinct
+  run-local IDs, but identical mathematical bytes/profile share a subject. This
+  introduces no source/version lock or new hashing mechanism.
+- An identity failure initially risked obscuring a successfully retained
+  category. Complete positive proofs now remain `verifier_positive` through
+  identity execution, configuration or storage failures, with identity explicitly
+  absent and the operational reason preserved. Verifier or proof-writer failure
+  still cannot create a usable category. Retry writes a fresh proof root and
+  leaves the earlier evidence unchanged. One final accounting path records the
+  already retained products on success and interruption; it does not synthesize
+  a second result or lose a completed identity join between return and accounting.
+
+Bare category reads do not acquire identity from a side file. The run consumer
+joins an explicitly recorded scalar kernel to the original proof and validates
+that scientific link without new algebra. A changed identity side file refuses
+that join without preventing an independent read of the complete category.
+Positive validity is counted separately from computed/distinct identity yield;
+unknown identity no longer requires an outer `unresolved` status round trip.
+
+Qualification also found stale fixtures using retired `run_real`/`_resolve`
+entry points and a scripted model extracting only hash-shaped candidate IDs.
+They now use the current executor where structured construction is actually
+under test, and consume the opaque returned ID field. No retired API or ID
+format requirement is restored to make tests pass.
+
+### Qualification and remaining boundary
+
+The final focused Python run passes **111 tests in 9.076 s**: method intake,
+failure/revision/reuse/interruption and exact-integer controls, presented-input
+controls for the still-live structured path, actual category handoff, yield and
+allocation reporting, and the standalone browser driver. The initial combined
+invocation omitted the scripts directory from its test import path and failed
+18 script-loader checks; the corrected invocation passes without a source fix.
+
+Five selected native method tests pass across separate runs: complete matrix
+NF/NFR and invertible wrong-F/wrong-R negatives; coefficient/splitting inputs
+and reuse; coordinate failure feedback; source-theorem nonresult/revision; and
+selected matrix comparison/partition, self-maps and cross-run/cross-program
+original-parent joins. The final ordinary matrix positive/negative rerun takes
+**87.165 s** (maximum RSS **1,912,684,544 bytes**); the comparison run takes
+**590.155 s** (maximum RSS **1,785,118,720 bytes**). These are qualification
+costs, not a performance improvement or new mathematical discovery. Auxiliary
+read/feedback controls passed before the separately repaired comparison rerun.
+
+The TypeScript build and five selected actual DSH composition tests pass
+(**52.38 s**): structured exact method inputs/feedback/allocation, structured
+complete-proof retention, matrix NF and NFR with uncomputed identity, and final
+manifest/worker disposal. These use the real host and Python/native workers
+with a disclosed scripted provider, not a live model. The remaining 64
+composition tests are not selected; the full gate is not rerun for this unit.
+
+The bounded native/host checks use one disposable frozen source and the existing
+qualified environment; they do not launch a new high-rank search. Scientific
+kernel predicates, old category/proof data, method execution grants and other
+sessions' implementations are not changed. No new executable source, public
+category format or permanent parallel framework is added.
+
+Lifecycle and its adversarial checks pass with the unchanged 182 live-core,
+276 claim-scoped and one historical source. The privacy self-test (20 cases),
+scoped changed-file scan, ten-document/752-link check, ledger validation and
+diff checks pass. Temporary source and test outputs are disposed at this local
+closeout; source is recoverable in Git and unchanged original scientific
+evidence stays in its existing location. No receiving dependency is created on
+the temporary checkout.
+The cleanup audit also found an idle native child from the earlier interrupted
+test, identified by this task's source cwd and stderr log. It was stopped before
+removing the roughly 98 MiB temporary source/log root; unrelated sessions and
+original scientific data were untouched. This is scoped test cleanup, not a
+claim that every backend interruption path has been newly qualified.
+
+The next independent unit is the structured-construction dependency and product
+boundary: separate mathematical construction from search parameters/accounting,
+then switch its actual callers using the inherited qualified kernels. Another
+method pilot or local algebra optimization has less value while that concrete
+coupling remains. Stop this unit at the complete-method path and affected
+consumers; full P1-A/P1-R, independent receiving, joint scale/structural decision
+and final release qualification remain open. Publication is separate.
+
+## Construction mathematics and research dispatch — 2026-10-03
+
+Scope: `T-THEORY-CONSTRUCTION-MATH-BOUNDARY-20261003`, following
+`dbc5071a1`. This addresses the remaining reverse dependency, not another
+scientific family or local algebra optimization. The mathematical output is
+complete exact data plus useful construction information; the search program
+chooses and records proposals. Neither construction nor its structural checks
+supplies a validity, identity, novelty or physical verdict.
+
+| Responsibility | Owner after this cutover |
+| --- | --- |
+| Pointed quadratic/sign-bicharacter formulas | `completion.pointed`; plain exact parameters, group coordinates and complete N/F/R |
+| TY fusion and elementary-two braiding | `completion.tambara_yamagami`; explicit bicharacter and sign choices, no proposal document or finite-domain enumeration needed to construct |
+| Full subcategory restriction and supplied module/basis restriction | `completion.subcategory`; complete parent and closed simple selection; all multiplicity indices, zero entries and original basis conventions retained |
+| Existing representation and quantum-group kernels | Their existing `completion` owners, unchanged |
+| Finite proposal domains and schema dispatch | Existing search family adapters and `search.execution`; not a mathematical constructor registry |
+| Original restriction evidence check | The lower mathematical check, without importing current proposal code or reconstructing/reverifying a category |
+
+The old `completion.finite_symmetry` owner is removed, not kept as a forwarder.
+Formulas are moved, not copied into a parallel stack. Search adapters still own
+their finite stratum, schema and method accounting; these are not arguments to
+the lower operations. Useful mathematical sources and coordinate descriptions
+remain available. Existing structured-result packaging is deliberately not
+claimed closed by moving its dispatcher.
+Original structured-result readers still parse their recorded candidate
+provenance. The cold-reader regression therefore forbids current dispatch and
+proposal constructors; the stronger search-unavailable condition applies to
+the independent proof product. Do not confuse these two boundaries or restore
+the retired dispatcher to make an old test hook work.
+
+Subcategory construction checks the whole parent and emitted child once each,
+including when supplied representation metadata is present. Domain validation
+raises its input-specific error; failures after valid selection remain ordinary
+construction nonresults. This preserves the earlier input-versus-operational
+boundary without importing `ParameterRejected` into the mathematics.
+Regressions explicitly inject failures after admission and preserve the
+actionable mathematical diagnostic for invalid selections.
+
+Qualification (local closeout on 2026-10-04):
+
+- Comparing both implementations directly at the previous Git source gives
+  identical complete construction documents for all 1,091 points: quadratic
+  V4/32, Z2×Z4/64, Z3×Z3/27, strict sign-bicharacter V4/8, braided TY V4/64
+  and E3/896. Parameter domains and orbit partitions also agree. This comparison
+  uses exact data equality, not new hash baselines or retained duplicate DBs.
+- Twelve fresh-process construction → complete proof → retention/read controls
+  pass with research/Worker/result/downstream imports forbidden. They include
+  Rep(D3), Rep(A4) with multiplicity two, all four pointed domains, both TY
+  geometries, scalar/matrix/NF subcategory selections and A1 level one.
+  Fresh readers additionally lack construction imports and cannot invoke a
+  backend or verifier. Retained proof bytes are unchanged.
+- A wider 183-case collection exercised the actual structured Worker,
+  generated/reused methods, matrix comparison and original-data consumers.
+  It took 1,384.340 seconds and initially exposed nine named failing tests:
+  stale dispatch hooks, lost selection diagnostics and one old fixed proof
+  directory. Those controls pass after targeted repair. The final clean
+  24-test fast collection passes in 2.019 seconds. Native named controls also
+  pass for complete matrix NF/NFR and adverse feedback, coefficient/splitting
+  inputs and reuse, failure/revision, and product-proof receiving.
+- The disposable native rerun launcher accidentally supplied extra literal
+  `+` test selectors. Its named controls executed, but the command also reported
+  spurious module-import errors. The launcher was corrected and smoke-tested;
+  this is not reported as a single clean whole-suite or release-gate run.
+  The fixed proof-directory fixture also passes independently, using the
+  returned proof location's containing directory rather than a hard-coded
+  historical layout.
+- Existing pointed formula/coherence and automorphism controls pass; TY V4
+  complete NF/NFR positive/adverse controls and E3 exact values/full-domain
+  action/materialization pass. The E3 test previously expected a stratum
+  description call that the base already did not make; an explicit base
+  reproduction confirms zero calls. The corrected test forbids that redundant
+  dependency instead of reintroducing it into production.
+- Original-result/production composition controls pass, including three
+  production verticals, a single constructor call and zero reconstruction on
+  read. Current-data diagnostic/source hooks remain distinct from original
+  mathematical proof checks. The final 1,091-output comparison passes again
+  in 48.355 seconds after removing an unused duplicate refinement calculation.
+
+The final source inventory is 183 live-core, 276 claim-scoped and one historical
+source; inventory/reference checkers and their tests pass. The nine affected
+documents have 701 valid local links, and privacy, ledger and diff checks pass.
+No full release gate or live model campaign was rerun. The broad collection
+included a costly unchanged C7 comparison; reuse that qualification for an
+unchanged kernel rather than making it an automatic test for each owner move.
+
+Disposable source, successful test data and local launch scripts are removed
+at closeout; source is recoverable through Git. No original category/DB,
+campaign proof, environment, other worktree or receiving dependency is removed.
+
+Self-review: this is substantive responsibility separation, not proof of a
+new category, arbitrary-rank completion, or whole P1-R. The next finite unit
+must address structured product ownership and remaining mathematical imports,
+including the Deligne operation still under `search`, then reconcile declared
+capabilities and actual receiving. No new general harness, universal envelope,
+native kernel, permission or other-owner implementation is introduced.
+
+## Structured Worker independent products — 2026-10-04
+
+Base `5cefec5d1`; task `T-THEORY-STRUCTURED-WORKER-PRODUCT-20261004`.
+This bounded unit switches the actual structured Worker, not every old CLI or
+archive reader. It follows the independently retained complete-method path.
+No new verifier, research harness, model campaign or numerical/lattice method
+is introduced.
+
+Previously the Worker saved a complete verification product and then a second
+research-shaped RESULT archive, duplicating complete data/proof and coupling
+category access to candidate accounting and optional identity. Structured and
+complete-method inputs now converge before the one complete checker/writer.
+Constructor dispatch remains a research responsibility. New positive outputs
+use `verification/<ordinal>`; nonpositive receipts keep their typed outcomes.
+Unknown or failed identity cannot negate a successfully retained category.
+Failed proof publication cannot borrow an earlier proof or adopt a directory.
+
+Useful construction coordinates are not discarded. `evidence.construction`
+retains optional subject-bound information without another spec or verifier
+result. Its group/module/basis information is untrusted input, not independently
+proved representation laws, identity or physical symmetry. Exact splitting,
+coefficient and source-theorem premises used by verification remain in the
+proof itself. Optional construction publication is atomic and non-overwriting;
+its failure leaves the separately published proof usable. Proof reads select
+the receipt's artifact closure, not every file in the directory.
+
+The public category reader reads this product without search, Worker, old
+RESULT or constructor imports, and without launching a backend. Category-run
+receiving separately checks original parameter occurrences, supplied complete
+values/auxiliary inputs, NF/NFR scope and recorded subcategory restriction.
+Run matrix comparisons share that original-input check; retained-input reuse
+preserves the original proof inputs and optional construction coordinates.
+Task preparation includes the advertised construction artifact; actual
+lattice/physical algorithms are unchanged. Original structured archives still
+use their own reader; their direct CLI and known-reference callers have an
+explicit remaining disposition obligation, not an implied permanent shim.
+
+Local qualification:
+
+- Twenty category handoff/independence/optional-record controls plus five
+  retry, budget, interruption, typed-outcome and cause-chain tests pass:
+  **25 tests in 9.426 s**. A fresh interpreter rejects research/constructor
+  imports and backend launches while reading the actual Worker product.
+- Original structured-archive controls pass, including actual production
+  verticals, one constructor call and no constructor replay on reopen.
+  Independent Python complete-proof, retention, negative, recorded-source and
+  progress controls pass; unrelated files are not proof members.
+- Wider native/consumer collections exposed stale test assumptions: old
+  archive filenames, removed import aliases and old attempt hooks. Those
+  controls are migrated to their actual owners, not suppressed or restored as
+  compatibility interfaces. A new representation control also needed the same
+  post-dispatch checkpoint as the actual serving loop; no production write or
+  acceptance behavior was changed to accommodate it.
+- The full **54-test Worker** run took **450.272 s**: its 53 other controls,
+  including real multiplicity-two NF/NFR subcategory and Deligne products,
+  passed. The corrected checkpoint control then passed in the final **95-test
+  receiving/method collection, 60.458 s**, alongside complete category exports,
+  original structured archives, group/module/fusion-basis task/Worker reads,
+  browser and yield consumers, generated/reused methods, failure/revision,
+  interruption, report-only research and incomplete scalar/matrix inputs.
+  This is qualification across runs, not a clean first full invocation.
+- **19 presented-input controls, 0.784 s**, pass. Together these are **167
+  distinct unittest controls**; the earlier 25 are overlapping checks, not an
+  additional total. Independent proof-closure controls also pass truncation,
+  overwrite, symlink, root-publication interruption, forged evidence and
+  unrelated-file cases. Lifecycle (184 live-core, 276 claim-scoped, one
+  historical), 82 scientific references, privacy self-test/scan, local links
+  and diff checks pass. No full release gate or new live-model study ran.
+
+One complete pointed V4 output comparison uses the same mathematical input
+and one verification on each path. Counting category/proof/identity products,
+not source/ledger files, the original path writes **13 files / 313,068 bytes**;
+the new path writes **7 files / 294,533 bytes**. Complete presentations agree.
+Single-run elapsed values are not a speed benchmark: the Worker also accounts
+for its run, and warm/cold order is uncontrolled. The qualified improvement is
+removing a second product path and duplicate data, not accelerating algebra.
+
+Retention: one shared read-only test source served the bounded native runs and
+was refreshed only after its consumers exited. The task-owned expanded source,
+disposable controls and tmux session are retired after local commit; qualified
+tests and this report are recoverable in Git. There is no new persistent test
+DB, environment copy, original-proof deletion or receiver dependency. This unit
+adds one narrow optional-information owner, not a claim that repository source
+size or the remaining structural conditions have reached their final target.
+
+Self-review: preserve the qualified mathematics and useful information while
+removing a real caller's redundant product dependency. Do not extend this
+unit into physical interpretation, another optimization campaign or wholesale
+old-interface inheritance. Next resolve remaining direct CLI/archive callers
+and mathematical imports, including Deligne, then reconcile capabilities and
+actual receiving. Whole P1-A/P1-R, independent receiving and publication are
+not concluded by this unit.
+
+## Deligne mathematics and complete stacking inputs — 2026-10-04
+
+Work unit: `T-THEORY-DELIGNE-COMPLETE-INPUT-20261004`, over `027813aad`.
+This is a bounded mathematical-owner and actual-caller cutover, not another
+construction family, scientific discovery or full reconstruction closeout.
+
+The old stacking caller materialized complete N/F(/R), then wrapped it in a
+presented-parameter document and a second candidate envelope before recovering
+the same data for verification. The new path is:
+
+```text
+complete factors + explicit selection/profile
+  -> completion.deligne.product_spec
+  -> plain complete input
+  -> shared complete verifier
+  -> independent complete proof and ordinary readers
+```
+
+The mathematical implementation below the module documentation is unchanged.
+It keeps the exact coefficient arithmetic, lexicographic tensor basis, explicit
+zeros/unit blocks, full matrix coordinate denominator and closure checks.
+Selecting a full tensor subcategory does not materialize or claim validity of
+the larger ambient product. Construction alone still proves no category.
+
+The live owner moves from `search.deligne` to `completion.deligne` without a
+forwarding alias. Current callers use the mathematical owner. Stacking and
+experimental methods share `search.candidate.write_complete_input`, a narrow
+data writer returning a run-local locator, not a new proposal schema, proof or
+registry. Whole and selected products write one input file,
+not parameter plus envelope. Their parent selection, deterministic construction
+origin, distinct repeated occurrences, failed slots and proposal costs remain
+in research records. Single-parent subcategory proposals still select their
+explicit mathematical restriction; this change does not flatten all operations
+into complete-data proposals.
+
+Frozen-source qualification:
+
+- **26 mathematical controls pass, 56.111 s**: exact algebraic coefficients,
+  explicit units/zeros, full tensor-subcategory closure and complete matrix
+  products. The multiplicity-four Kronecker oracle checks arithmetic on a
+  declared nonrigid input, not category validity.
+- **55 Worker controls pass, 482.940 s**. Actual complete products include
+  rank-eight/multiplicity-two NF and NFR, selected rank-four/multiplicity-two
+  children and algebraic scalar factors. Seven complete product attempts write
+  seven input files, not fourteen parameter/envelope files. Their validation
+  explicitly forbids parameter dispatch and product reconstruction; actual
+  proof reads and matrix partition preserve complete subjects and original
+  parent bytes. Invalid selections, incomplete factors, backend failures,
+  duplicates and interrupted batches retain their separate outcomes.
+- **28 method/handoff controls pass, 3.152 s**, covering generated/reused
+  complete output, authorized method revision, incomplete scalar/matrix
+  feedback, retained validity despite optional identity failure, failed proof
+  publication and interruption. **Two additional actual-consumer controls pass,
+  56.744 s**: original explicit-unit proofs reach category/task/inventory
+  readers, and method intake retains its bounds and single successful copy.
+- These initial runs cover **111 distinct unittest controls**. Four additional fresh-process
+  construction/proof/read paths pass in **89.48 s whole-command time**:
+  algebraic scalar, genuine-multiplicity matrix NFR, matrix NF and a proper
+  selected product. Construction/verification reject research/Worker/old-result
+  imports; subsequent reads also reject constructors and backend or fresh
+  verifier execution. Retained proof bytes remain unchanged.
+- Pre-commit self-review found an unnecessary exclusive-write policy in the
+  new shared writer: failed ingestion could leave a partial scratch input and
+  block later attempts at that still-uncommitted candidate ordinal. Restore
+  the original method writer's scratch-file semantics, without changing
+  completed proof or DB protection. **34 affected controls pass, 3.126 s**,
+  after refreshing the same source only when earlier consumers had exited.
+  They include a new injected partial-write failure followed by successful
+  method ingestion and exact verification, interrupted stacking, distinct
+  selected-product attempts, typed operational failures and method/handoff
+  regressions. This brings the total to **112 distinct unittest controls
+  across runs**, not 145; the other 33 controls repeat prior coverage.
+- Lifecycle remains 184 live-core / 276 claim-scoped / one historical source.
+  Scientific-reference, privacy, active-link and diff checks pass. The final
+  source matches the refreshed test source. The unchanged mathematical and
+  native proof paths use their earlier qualification; affected input-I/O and
+  caller controls were rerun after the correction. No full release gate,
+  live-model campaign or independent receiving ran.
+
+Reported maximum RSS across these commands is 2,228,781,056 bytes; this is a
+qualification observation, not a resource limit. No algebra speedup is claimed:
+the mathematical implementation is unchanged. The structural benefit is one
+shared complete-input responsibility and no artificial parameter dispatch or
+duplicate proposal envelope for materialized products.
+
+Self-review: conclude this bounded caller switch, rather than continuing into
+larger products or another optimization case. No original DB, selected exact
+kernel, role permission or mathematical predicate changed. The one frozen
+source and disposable test outputs have no receiving dependency; retire them
+after the local commit, retaining the tests and qualification record in Git.
+
+The next unresolved responsibility is the original direct CLI/archive path,
+including the known-reference caller and needed original-data reads. Its
+disposition must preserve complete values, original proof subjects and useful
+identity/construction information; it is neither a blanket deletion nor a
+promise of permanent current-main compatibility. No numerical/lattice algorithm,
+new source lock, generic harness or additional verifier belongs to this unit.

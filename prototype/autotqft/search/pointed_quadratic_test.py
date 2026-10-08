@@ -6,6 +6,8 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import copy
+import contextlib
+import io
 import hashlib
 from itertools import product
 import os
@@ -14,11 +16,13 @@ import subprocess
 import tempfile
 import time
 
+from autotqft.search import execution as EXECUTION
 from autotqft.evidence import exact_json as CI
-from autotqft.completion import finite_symmetry as COMPLETION
-from autotqft.evidence import finite_symmetry as EVIDENCE
+from autotqft.search import execution as COMPLETION
+from autotqft.evidence import category as EVIDENCE, category_record as RECORD
+from autotqft.identity import complete_scalar as IDENTITY
+from unittest.mock import patch
 from autotqft.search import candidate as CANDIDATE
-from autotqft.verification import closed_object as CLOSED
 from . import pointed_quadratic as POINTED_QUADRATIC
 
 
@@ -339,39 +343,15 @@ def _local_controls():
         parameter = V4.build_parameter([1, 3], 1)
         candidate_raw = _write_source(root, parameter, V4)
         batch = COMPLETION.complete_parameter(
-            EVIDENCE._parse_source(candidate_raw, root=root)["parameter"])
+            CANDIDATE.load_parameter_candidate(CI.loads_canonical_document(candidate_raw), root=root)[1])
         proposal_spec = batch["body"]["spec"]
         assert (len(proposal_spec["N"]), len(proposal_spec["F"]),
                 len(proposal_spec["R"])) == (16, 27, 9)
         assert batch["body"]["constructor_route"] == V4.CONSTRUCTOR_ROUTE
-        source = EVIDENCE._parse_source(candidate_raw, CI.canonical_bytes(parameter))
-        resolved = EVIDENCE._resolve(source, "synthetic_regression")
-
-        original_execute = CLOSED.execute_closed_presentation
-        calls = []
-
-        def fake_execute(reference, raw, profile, *, environment=None, scalar_only=False):
-            assert profile == "braided_fusion_category" and scalar_only is True
-            calls.append((reference, raw, environment))
-            return "POINTED_QUADRATIC_V4_VERIFIED"
-
-        CLOSED.execute_closed_presentation = fake_execute
-        try:
-            try:
-                EVIDENCE._production_verify(
-                    source, resolved,
-                    {"AUTOTQFT_TEST": "quadratic-v4"})
-            except EVIDENCE.FiniteSymmetryVerifiedCategoryRejected:
-                pass
-            else:
-                raise AssertionError(
-                    "finite-symmetry verification accepted an untyped result")
-        finally:
-            CLOSED.execute_closed_presentation = original_execute
-        assert len(calls) == 1
-        assert calls[0][0] == resolved["proposal_reference"]
-        assert calls[0][1] == CI.canonical_bytes(proposal_spec)
-        assert calls[0][2] == {"AUTOTQFT_TEST": "quadratic-v4"}
+        resolved, profile, construction, auxiliary = EXECUTION.resolve_parameter(parameter)
+        assert resolved == proposal_spec
+        assert profile == EXECUTION.BRAIDED_PRESENTATION_PROFILE
+        assert construction == batch and not auxiliary
 
     z2_z4_stratum = Z2_Z4.stratum_document()
     z2_z4_body = z2_z4_stratum["body"]
@@ -425,7 +405,7 @@ def _local_controls():
             root, Z2_Z4.build_parameter([1, 1], 1), Z2_Z4,
             producer_kind="deterministic_constructor")
         batch = COMPLETION.complete_parameter(
-            EVIDENCE._parse_source(candidate_raw, root=root)["parameter"])
+            CANDIDATE.load_parameter_candidate(CI.loads_canonical_document(candidate_raw), root=root)[1])
         raw = CI.canonical_bytes(batch["body"]["spec"])
         completed = CI.loads_exact_json(raw.decode("utf-8"))
         assert (len(completed["N"]), len(completed["F"]),
@@ -478,7 +458,7 @@ def _local_controls():
             root, Z3_Z3.build_parameter([1, 1], 0), Z3_Z3,
             producer_kind="deterministic_constructor")
         batch = COMPLETION.complete_parameter(
-            EVIDENCE._parse_source(candidate_raw, root=root)["parameter"])
+            CANDIDATE.load_parameter_candidate(CI.loads_canonical_document(candidate_raw), root=root)[1])
         raw = CI.canonical_bytes(batch["body"]["spec"])
         completed = CI.loads_exact_json(raw.decode("utf-8"))
         assert (len(completed["N"]), len(completed["F"]),
@@ -560,30 +540,42 @@ def _julia_controls(constructions, z2_z4_control, z3_z3_control):
         assert CI.loads_exact_json(result.stdout) == expected
 
 
-def _real_z2_z4_member(output_directory, p_parameters, q01_parameter):
+def _real_member(output_directory, parameter, counts):
+    """Use the actual structured CLI; optional identity reads its original proof."""
     started = time.monotonic_ns()
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-pointed-z2-z4-real-source-") as temporary:
-        source = Path(temporary)
-        _write_source(
-            source,
-            Z2_Z4.build_parameter(p_parameters, q01_parameter), Z2_Z4,
-            producer_kind="deterministic_constructor")
-        summary = EVIDENCE.run_real(
-            "candidate.json", source_root=os.fspath(source),
-            output_directory=output_directory, environment=os.environ.copy())
-    assert EVIDENCE.reopen(output_directory) == summary
-    assert summary["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
-    assert summary["complete_exact_nfr_materialized"] is True
-    assert summary["public_durable_reopen_passed"] is True
-    spec = CI.loads_exact_json(
-        (Path(output_directory) / "SPEC.json").read_text(encoding="utf-8"))
-    assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (64, 343, 49)
-    assert all(summary[key] is False for key in (
-        "scientific_authority", "category_identity_authority",
-        "external_comparison_authority", "novelty_authority",
-        "release_authority", "product_authority"))
-    return summary, time.monotonic_ns() - started
+    with tempfile.TemporaryDirectory(prefix="autotqft-pointed-real-source-") as temporary:
+        source = Path(temporary) / "parameter.json"
+        source.write_bytes(CI.source_bytes(parameter))
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            status = EXECUTION.main([str(source), str(output_directory)])
+        summary = CI.loads_exact_json(stdout.getvalue())
+    assert status == 0 and summary["verification_outcome"] == "PROVED", summary
+    assert not summary["category_identity_computed"]
+    root = Path(output_directory)
+    original = {p.name: p.read_bytes() for p in root.iterdir()}
+    with patch("subprocess.Popen", side_effect=AssertionError("read reexecuted algebra")):
+        record = RECORD.reopen(root / RECORD.FILE)
+        inspected = EVIDENCE.read(root)
+    assert record.raw == inspected["record"].raw
+    spec = CI.loads_source_json(record.input_bytes)
+    assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == counts
+    assert record.scope == "NFR" and record.outcome == "PROVED"
+    with patch.object(EXECUTION.VERIFICATION, "verify_record",
+                      side_effect=AssertionError("identity repeated verification")):
+        identity = IDENTITY.compute_complete_scalar_braided_identity_kernel(record.input_bytes)
+    assert original == {p.name: p.read_bytes() for p in root.iterdir()}
+    return {
+        "result_id": RECORD.reference(record)["artifact_id"],
+        "verification_outcome": record.outcome,
+        "scope": record.scope,
+        "identity_computed_separately": True,
+    }, identity["semantic_subject"], time.monotonic_ns() - started
+
+
+def _real_z2_z4_member(output_directory, p_parameters, q01_parameter):
+    return _real_member(output_directory,
+                        Z2_Z4.build_parameter(p_parameters, q01_parameter), (64, 343, 49))
 
 
 def _real_z2_z4_control(output_directory):
@@ -591,53 +583,28 @@ def _real_z2_z4_control(output_directory):
 
 
 def _real_z3_z3_control(output_directory):
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-pointed-z3-z3-real-source-") as temporary:
-        source = Path(temporary)
-        _write_source(
-            source, Z3_Z3.build_parameter([1, 1], 0), Z3_Z3,
-            producer_kind="deterministic_constructor")
-        summary = EVIDENCE.run_real(
-            "candidate.json", source_root=os.fspath(source),
-            output_directory=output_directory, environment=os.environ.copy())
-    assert EVIDENCE.reopen(output_directory) == summary
-    assert summary["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
-    assert summary["complete_exact_nfr_materialized"] is True
-    assert summary["public_durable_reopen_passed"] is True
-    spec = CI.loads_exact_json(
-        (Path(output_directory) / "SPEC.json").read_text(encoding="utf-8"))
-    assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (81, 512, 64)
-    assert all(summary[key] is False for key in (
-        "scientific_authority", "category_identity_authority",
-        "external_comparison_authority", "novelty_authority",
-        "release_authority", "product_authority"))
+    summary, _identity, _elapsed = _real_member(output_directory, Z3_Z3.build_parameter([1, 1], 0), (81, 512, 64))
     print("z3_z3_real_control " + CI.canonical_json(summary))
-
 
 def _real_z2_z4_orbit_audit(output_directory, parameter_audit):
     root = Path(output_directory).absolute()
     root.mkdir()
-    control, control_elapsed = _real_z2_z4_member(
+    control, control_identity, control_elapsed = _real_z2_z4_member(
         root / "p11-q1", [1, 1], 1)
-    mate, mate_elapsed = _real_z2_z4_member(
+    mate, mate_identity, mate_elapsed = _real_z2_z4_member(
         root / "p17-q0", [1, 7], 0)
-    assert (control["braided_category_identity_id"] ==
-            mate["braided_category_identity_id"])
+    assert control_identity == mate_identity
     observation = {
         "parameter_audit": parameter_audit,
         "members": [
             {
                 "parameter_code": "p11-q1",
                 "result_id": control["result_id"],
-                "braided_category_identity_id":
-                    control["braided_category_identity_id"],
                 "elapsed_nanoseconds": control_elapsed,
             },
             {
                 "parameter_code": "p17-q0",
                 "result_id": mate["result_id"],
-                "braided_category_identity_id":
-                    mate["braided_category_identity_id"],
                 "elapsed_nanoseconds": mate_elapsed,
             },
         ],

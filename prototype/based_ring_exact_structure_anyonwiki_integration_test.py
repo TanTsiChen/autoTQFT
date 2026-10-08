@@ -12,7 +12,6 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-import unicodedata
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -120,8 +119,6 @@ def _independent_universal_grading(raw, ring):
                 "independent grading table leaves its degree set")
         decoded_table.append(decoded)
     group_name = name.group(1).decode("utf-8")
-    if unicodedata.normalize("NFC", group_name) != group_name:
-        raise AssertionError("independent grading group name is not NFC")
     return {
         "source_group_name_token": group_name,
         "degree_by_basis_label": degree_by_basis,
@@ -297,7 +294,7 @@ def _independent_upper_central_display(raw, ring):
         for raw_token in raw_tokens:
             token = b" ".join(raw_token.split()).decode("utf-8")
             if (
-                    not token or unicodedata.normalize("NFC", token) != token or
+                    not token or
                     any(ord(character) < 32 for character in token)):
                 raise AssertionError(
                     "independent ring display token is not portable")

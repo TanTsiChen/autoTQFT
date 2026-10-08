@@ -22,6 +22,7 @@ using .Exact, Nemo
 import JSON
 import Hecke
 export verify_based_ring, verify_fusion_category, verify_braided,
+       verify_category,
        verify_category_from_exact_invariant_artifact,
        check_matrix_fusion_domain,
        verify_braided_v2,
@@ -39,6 +40,112 @@ export verify_based_ring, verify_fusion_category, verify_braided,
        load_spec_document
 
 const QQBAR = QQBarField()
+
+function _load_complete_category(path; progress=nothing)
+    document = load_spec_document(path)
+    get(document, "schema", nothing) == "spec@v3" ||
+        throw(SpecificationInputError("complete category input requires exact spec@v3"))
+    scalar = get(document, "indexing", nothing) == "scalar@v1"
+    loaded = scalar ?
+        _load_spec_v3_scalar_envelope(path; document=document, progress=progress) :
+        _load_matrix_spec_envelope(path; document=document, progress=progress)
+    scalar, loaded
+end
+
+"""Check supplied complete N/F(/R), or R conditional on this exact N/F.
+
+The exact byte/index/basis convention is SpecIO's; descriptive names have no
+role. This operation performs neither construction nor classification. It
+loads the input once and reuses that same associator for both hexagons. A
+dependent call does not prove N/F: the caller owns its positive parent binding.
+Failures belong to the current stage and do not erase completed predicates.
+"""
+function verify_category(path; braided::Bool, dependent::Bool=false, progress=nothing,
+        splitting_path=nothing, coefficient_path=nothing, near_group_source=nothing,
+        based_ring_cache=nothing)
+    dependent && !braided && throw(ArgumentError("conditional R requires braided=true"))
+    fusion = braiding = nothing
+    stage = dependent ? :braiding : :fusion
+    try
+        scalar, loaded = _load_complete_category(path; progress=progress)
+        !braided && !isempty(loaded.data[5]) &&
+            throw(SpecificationInputError("N/F input must not supply an R table"))
+        scalar && (splitting_path !== nothing || coefficient_path !== nothing || near_group_source !== nothing) &&
+            throw(VerifierCapabilityError("auxiliary matrix witnesses require matrix indexing"))
+        dependent && (splitting_path !== nothing || near_group_source !== nothing) &&
+            throw(VerifierCapabilityError("conditional R does not use a fusion witness"))
+        near_group_source !== nothing && splitting_path !== nothing &&
+            throw(VerifierCapabilityError("select one fusion proof route, not two auxiliary witnesses"))
+        # Auxiliary coordinates propose arithmetic, not category data. Failed
+        # parsing/embedding remains a nonresult of the selected operation.
+        home = if coefficient_path === nothing
+            nothing
+        else
+            try
+                started = time_ns()
+                observation = progress === nothing ? nothing :
+                    (phase,kind,id,ordinal,count,state;message=nothing) -> progress((
+                        phase=phase, state=state, total=count,
+                        completed=state=="RETURNED" ? ordinal : max(0,ordinal-1),
+                        coordinate=(kind,id,message), orientation="coefficient-coordinates",
+                        elapsed_nanoseconds=Int(time_ns()-started)))
+                CoefficientFields.coefficient_home_from_coordinates(
+                    load_spec_document(coefficient_path); decode_scalar=SpecIO.rebuild_exact,
+                    progress=observation)
+            catch error
+                throw(ErrorException("coefficient coordinates could not be checked: " * sprint(showerror,error)))
+            end
+        end
+        splittings = if splitting_path === nothing
+            nothing
+        else
+            try
+                load_spec_document(splitting_path)
+            catch error
+                # A malformed optional basis selects the complete generic
+                # equations. Operational failures must not trigger fallback.
+                error isa SpecificationInputError || rethrow()
+                Dict{String,Any}()
+            end
+        end
+        if !dependent
+            # The serial batch owns this transient cache. Its exact domain key
+            # includes all N data; F/R predicates are never cached. No caller
+            # boolean, saved verdict or cross-batch proof is accepted.
+            based_ring = if based_ring_cache === nothing
+                nothing
+            else
+                certified = get!(based_ring_cache, _based_ring_domain_key(loaded)) do
+                    _certify_based_ring_domain_loaded(loaded)
+                end
+                certified.domain === nothing && return (fusion=certified.verdict, braiding=nothing)
+                certified.domain
+            end
+            fusion = near_group_source !== nothing ?
+                verify_category_from_near_group_source(first(near_group_source), loaded, last(near_group_source);
+                    progress=progress, proposed_coefficient_home=home, based_ring=based_ring) :
+                scalar ? _verify_fusion_category_loaded(loaded, based_ring; progress=progress) :
+                _verify_fusion_category_v2_loaded(loaded, based_ring; progress=progress,
+                    splitting_basis=splittings, coefficient_home=home)
+        end
+        if braided && (dependent || first(fusion) == :PROVED)
+            stage = :braiding
+            braiding = scalar ? _verify_braided_after_fusion_loaded(loaded; progress=progress) :
+                _verify_braided_after_fusion_v2_loaded(loaded; progress=progress, coefficient_home=home)
+        end
+    catch error
+        outcome = error isa SpecificationInputError || error isa Exact.ExactInputError ?
+            :INPUT_INVALID : error isa VerifierCapabilityError ? :UNSUPPORTED : :UNRESOLVED
+        verdict = (outcome, sprint(showerror, error))
+        if stage == :fusion
+            fusion = verdict
+        else
+            braiding = verdict
+        end
+    end
+    (fusion=fusion, braiding=braiding)
+end
+
 """Prove the supplied complete normal-gauge N/F by sufficient reconstruction.
 
 Evans--Gannon Corollary 5 (converse) supplies complete orthonormal binary
@@ -71,6 +178,34 @@ function verify_category_from_exact_invariant_artifact(
         error isa source.InvariantArtifactRejected || rethrow()
         return (:UNRESOLVED, "near-group source theorem premises did not bind; no generic fallback")
     end
+    _verify_near_group_binding(Cuntz, loaded, validated; progress=progress)
+end
+
+"""The same sufficient proof, from mathematical source data without an artifact.
+
+The caller selects the qualified source module as implementation, not authority
+supplied by a proposal. Original source bytes and selected code belong to the
+ordinary retained check. A rejected auxiliary source is a nonresult, never a
+refutation of the category and never an implicit expensive generic fallback.
+"""
+function verify_category_from_near_group_source(source, loaded, path;
+        progress=nothing, proposed_coefficient_home=nothing, based_ring=nothing)
+    domain = check_matrix_fusion_domain(loaded, based_ring; progress=progress)
+    domain === nothing || return domain
+    validated = try
+        source.load_source(path; progress=progress, proposed_coefficient_home=proposed_coefficient_home)
+    catch error
+        # This input is an auxiliary witness, not the category presentation.
+        # Both JSON decoding and mathematical source failures are nonresults;
+        # operational failures keep the outer stage's original diagnosis.
+        (error isa source.SourceRejected || error isa SpecificationInputError ||
+            error isa Exact.ExactInputError) || rethrow()
+        return (:UNRESOLVED, "near-group source theorem premises did not bind; no generic fallback")
+    end
+    _verify_near_group_binding(source.CyclicNearGroupCuntzCategory, loaded, validated; progress=progress)
+end
+
+function _verify_near_group_binding(Cuntz, loaded, validated; progress=nothing)
     labels, unit, N, F, _ = loaded.data
     replay = validated.coefficient_replay
     # Only coefficients actually checked above may use the source field, not

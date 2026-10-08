@@ -74,6 +74,16 @@ def check(spec):
             return _res(
                 INPUT_INVALID, "shape",
                 "%s is descriptive metadata and must be a string" % metadata)
+    return check_data(labels, unit, dual, coeffs)
+
+
+def check_data(labels, unit, dual, coeffs):
+    """Check the based-ring mathematics, without a presentation envelope.
+
+    ``coeffs`` is the validated sparse coefficient format shared with the
+    scalar predicates. Public exact N tables are validated and normalized by
+    their intake before reaching this kernel; metadata has no mathematical role.
+    """
     if not isinstance(labels, list) or not labels:
         return _res(INPUT_INVALID, "shape", "basis_labels must be a non-empty list")
     if any(not isinstance(a, str) or not a or "|" in a for a in labels):

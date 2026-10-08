@@ -264,7 +264,8 @@ introduced, and completed databases are not regenerated.
 Claim-scoped category-coordinate code includes:
 
 - `prototype/autotqft/completion/scalar.py`: N-only F queries and parent-bound R completion
-- `prototype/autotqft/verification/local_batch.py`: ordinary and dependent verification
+- `prototype/autotqft/backends/category_execution.py`: independent NF/NFR verification and serial execution reuse
+- `prototype/autotqft/evidence/category_record.py`: complete original object proof, including an NF parent when used
 - `prototype/autotqft/identity/scalar_quotient.py`: covered-family quotient proposals and checks
 - `prototype/autotqft/search/scalar_attempt.py`: prelaunch request, complete batch and exact parent handoff
 - `prototype/autotqft/search/bounded_scalar.py`: complete cohorts and whole-ring recovery
@@ -278,6 +279,10 @@ Claim-scoped category-coordinate code includes:
 The mixed proposal/verification/quotient adapter is retired. Direct callers use
 `completion.scalar.propose_scalar_fusion` with explicit `full_domain` or
 `empty_domain`, and `propose_scalar_braiding` with explicit `full_domain`.
+R completion takes supplied complete N/F bytes and their reference, not a
+positive verifier execution. Its input and return remain untrusted. The
+optional archived search binds the original F occurrence and proof separately;
+dependent verification and coverage check their own positive-parent premises.
 All returned rows are materialized; the flags select the request's quantifier,
 not a hidden candidate cap. Causal consumers use the same prepared request and
 complete-return assembler. A small durable request record binds the invocation

@@ -60,7 +60,13 @@ bad["id"] = "SP-" * bad["digest"][1:16]
 @test_throws ErrorException validate_identity(bad)
 
 @test_throws ErrorException canonical_json(Dict("x" => 0.5))
-@test_throws ErrorException canonical_json(Dict("x" => "e\u0301"))
+unicode_labels = Dict("é" => 1, "e\u0301" => 2)
+@test canonical_json(unicode_labels) == "{\"e\u0301\":2,\"é\":1}"
+@test loads_exact_json(canonical_json(unicode_labels)) == unicode_labels
+@test loads_exact_json("{\"e\\u0301\":2,\"é\":1}") == unicode_labels
+invalid_utf8 = String(UInt8[0xff])
+@test_throws ErrorException canonical_json(invalid_utf8)
+@test_throws ErrorException loads_exact_json("\"" * invalid_utf8 * "\"")
 @test canonical_json(Dict(
     "😀" => 0,
     "é" => 1,
@@ -75,7 +81,7 @@ bad["id"] = "SP-" * bad["digest"][1:16]
     """{"outer":{"x":1,"x":2}}""")
 @test_throws ErrorException loads_exact_json("""{"x":0.5}""")
 @test_throws ErrorException loads_exact_json("""{"x":1e2}""")
-@test_throws ErrorException loads_exact_json("""{"x":"e\\u0301"}""")
+@test loads_exact_json("""{"x":"e\\u0301"}""") == Dict("x" => "e\u0301")
 @test_throws ErrorException loads_exact_json("""{"x":"\\ud800"}""")
 @test_throws ErrorException loads_exact_json("""{"x":"\\udc00"}""")
 @test_throws ErrorException loads_exact_json("""{"x":1} trailing""")

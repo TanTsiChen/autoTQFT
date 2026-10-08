@@ -14,6 +14,7 @@
   {"name": "list_subcategories", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.stacking.verbs", "function": "list_subcategories", "output_schema": {"type": "object"}},
   {"name": "propose", "role": "propose", "firewall_class": "source_blind", "module": "autotqft.search.programs.stacking.verbs", "function": "propose", "output_schema": {"type": "object"}},
   {"name": "validate", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.validate", "function": "validate_candidate", "output_schema": {"type": "object"}},
+  {"name": "identify", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.validate", "function": "identify_candidate", "output_schema": {"type": "object"}},
   {"name": "compare_matrix", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.validate", "function": "compare_matrix", "output_schema": {"type": "object"}}
  ],
  "allowed_dsh_tools": ["skill", "todo_write"],

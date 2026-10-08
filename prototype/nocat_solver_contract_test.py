@@ -17,7 +17,7 @@ import jsonschema
 
 from autotqft.evidence import category_contract as db_schema
 from autotqft.evidence import reference as REFERENCE
-from autotqft.verification import local_batch as LOCAL
+from autotqft.verification import category as VERIFY
 from autotqft.completion import scalar as ADAPTERS
 
 
@@ -99,8 +99,8 @@ def main():
         assert all(set(row) == {"proposal_artifact", "origin_ids"} for row in body["proposals"])
         # A single fully checked witness refutes nonexistence. The complete
         # producer batch still contains every sibling and no coverage claim.
-        checked = LOCAL.verify_one_proposal(batch, batch.proposal_ids[0], environment=environment)
-        assert checked.receipt["body"]["outcome"] == "PROVED"
+        checked = VERIFY.verify(batch.proposal(batch.proposal_ids[0])[1], braided=False, environment=environment)
+        assert checked.outcome == "PROVED"
         assert not {"scientific_verdict", "search_exhaustion_authority"} & body.keys()
         assert body["certificate_candidates"] == []
         if count == 1:
@@ -140,8 +140,8 @@ def main():
         assert positive.bundle["certificate_candidates"] == []
         assert sorted(positive.proposal(key)[1] for key in positive.proposal_ids) == sorted(
             batch.proposal(key)[1] for key in batch.proposal_ids)
-        assert LOCAL.verify_one_proposal(
-            positive, positive.proposal_ids[0], environment=environment).receipt["body"]["outcome"] == "PROVED"
+        assert VERIFY.verify(positive.proposal(positive.proposal_ids[0])[1],
+            braided=False, environment=environment).outcome == "PROVED"
 
     print("NOCAT_GLOBAL_EMPTY_START R4_010", flush=True)
     spec = _r4_010()

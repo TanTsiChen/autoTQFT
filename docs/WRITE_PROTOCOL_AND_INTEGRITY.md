@@ -25,13 +25,18 @@ preservation of the autoTQFT knowledge base
 
 For the current theory chain, use the existing boundaries:
 
-- `verification.closed_object.persist_closed_execution` retains one complete
-  execution and publishes its receipt last; `reopen_closed_execution` checks
-  the recorded closure without running today's verifier or producer.
-- `evidence.finite_symmetry` retains a complete positive category, its actual
-  construction information and identity scope, using its existing staged
-  publication and public reader. Complete proofs with unresolved identity
-  remain usable without inventing a category identity.
+- `evidence.category_record.retain` publishes one complete `CATEGORY.json`;
+  its `reopen` checks the original record without running today's verifier or
+  producer. `evidence.category.read` selects current or necessary original
+  formats for public consumption. This includes the full proved N/F
+  parent of a checked R child, not just the child's direct references. Retention
+  also preserves typed negative/operational outcomes; only `read` exports a
+  complete positive category.
+- `evidence.construction` optionally retains original useful construction
+  information beside a complete positive proof, without duplicate N/F/R.
+  Identity remains a separate scoped result, not a retention prerequisite.
+  `evidence.finite_symmetry` is only a reader for original compact archives;
+  new executions do not use that retired writer or infer missing proof bytes.
 - `evidence.scalar_batch` retains a complete solver return, including its
   occurrence denominator and witnesses, before selection. It is not a category
   validity or coverage verdict.
@@ -448,6 +453,15 @@ remint completed results to match a design document. A byte address is not a
 proof or mathematical identity; repeated validation inside one checked operation
 needs a concrete scientific or mutable-input reason.
 
+Current theory JSON preserves opaque string code points, not Unicode
+normalization forms. The Python/Julia codecs no longer reject decomposed text;
+all previously admitted canonical byte vectors and identities are unchanged.
+This corrects the NFC precondition recorded in the historical ADR 0023, without
+reminting its existing evidence or imposing an identity envelope on ordinary
+mathematical input. Finite research metadata and exact mathematical values have
+different field owners; exact-number restrictions do not apply to timings or
+ordinary research parameters. Original source-path rules remain separate.
+
 For a future artifact format that explicitly adopts this proposal, its digest
 would be computed over a domain-separated canonical envelope:
 
@@ -465,7 +479,8 @@ canonical payload or an immutable referenced artifact.
 Each artifact schema MUST define canonical bytes completely, including as
 applicable:
 
-- Unicode normalization and text encoding;
+- UTF-8 encoding and preservation of opaque string code points (no silent
+  normalization of labels or descriptive text);
 - map-key order, array order, absent versus null fields, and duplicate-key
   rejection;
 - canonical integers, reduced rationals, and prohibition of decimal surrogates

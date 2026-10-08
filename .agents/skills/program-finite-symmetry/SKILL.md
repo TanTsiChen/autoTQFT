@@ -41,7 +41,8 @@ claim validity, existence, equivalence, novelty, or release.
    Every source ordinal remains listed in exactly one orbit; the original
    stratum and explicit repeated proposals remain available. This is a
    mathematical parameter view, not verified categories or an SP2 result.
-   Complete construction, verification and identity are still mandatory.
+   Complete construction and verification remain mandatory; parameter orbits
+   do not replace a category identity proof when distinctness is claimed.
 3. `autotqft_finite_symmetry_propose` with `family`, `slots` and optional
    `point_ordinals` or `parameters`: writes one `theory-candidate@v1` per slot. Omit selections
    for deterministic stratum order; repeated points remain repeated slots.
@@ -89,9 +90,12 @@ claim validity, existence, equivalence, novelty, or release.
    `{}` because `(p,r,kappa,lambda)=(2,1,1,1)` is fixed. Neither selects a
    physical symmetry action or supplies a unitary/ribbon interpretation.
 4. `autotqft_finite_symmetry_validate` with a record id: runs completion,
-   the qualified exact verifier, identity, and retention. It spends verifier
-   CPU and is budgeted per run; the policy denies calls beyond budget.
-   Its `identity_comparison` immediately reports whether an earlier successful
+   the qualified exact verifier and proof retention, without identity.
+   It spends verifier CPU and is budgeted per run; the policy denies calls beyond budget.
+5. Optional `autotqft_finite_symmetry_identify` with the returned
+   `validation_ordinal` and optional positive `seconds`: identifies a scalar
+   braided proof in place, without reconstructing or reverifying it. This call
+   uses the existing validation-call budget. Its `identity_comparison` reports whether an earlier successful
    validation in this run has the same qualified identity and domain. Use this
    feedback when choosing a later proposal. `first_observed` is only local to
    the run; `duplicate` remains a valid known category, and neither is novelty.
@@ -115,8 +119,9 @@ useful model allocation.
   parameter interface is not a global limit on category proposal.
 - A `verifier_positive_identity_terminal` outcome is retained evidence owned
   by autoTQFT; it is not novelty and not a census.
-- A matrix validation can have `verification_proved=true`, a `retained_root`
-  containing complete category and construction data, and unresolved identity.
+- A validation can return `verifier_positive` with `verification_proved=true`
+  and a `retained_root` containing complete category/proof data, optional
+  construction information, and no computed identity.
   Do not count it as a distinct identity or a failed category. Use an explicit
   selected matrix comparison when identity is part of the research question.
 - A typed nonresult (`unsupported`, `unresolved`, `implementation_failure`,
@@ -126,7 +131,8 @@ useful model allocation.
   separately scoped near-group N/F compiler.
 
 Call validate directly after propose; it owns complete construction as well as
-verification, identity and retention. The redundant unverified materialize
+verification and retention. Identity is a separate optional call; retries reuse
+the original proof. The redundant unverified materialize
 verb is retired. A returned complete_verification_root names independently
 reopenable whole verification evidence, even if identity later fails; it is
 not a retained category identity, automatic resume or a database update.

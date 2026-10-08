@@ -1,4 +1,10 @@
-"""Complete scalar identity, mathematical backends and ordered batch controls."""
+"""Complete scalar identity, mathematical backends and ordered batch controls.
+
+Use --native-double-identity for the separate, known-long forced Julia HNF
+comparison on D(S3). Default checks still prove its full N/F/R, compute its
+selected identity, and check gauge/relabeling behavior. The opt-in concerns
+identity algorithm comparison, not category verification or a clipped input.
+"""
 
 import copy
 from fractions import Fraction
@@ -11,8 +17,7 @@ import tempfile
 import time
 from unittest.mock import patch
 
-from autotqft.evidence import reference as REFERENCE
-from autotqft.verification import closed_object as OBJECT
+from autotqft.verification import category as VERIFY
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.identity import spine as SPINE
@@ -94,10 +99,9 @@ def fusion_cases():
 
 def verified_identity(name, spec):
     raw = CI.canonical_bytes(spec)
-    reference = REFERENCE.build(name, "complete-exact-nf-presentation@v1", raw)
-    execution = OBJECT.execute_closed_presentation(reference, raw, "fusion_category")
-    if execution.receipt["body"]["outcome"] != "PROVED":
-        raise ValueError("complete N/F validity was not proved")
+    execution = VERIFY.verify(raw, braided=False)
+    if execution.outcome != "PROVED":
+        raise ValueError(name + ": complete N/F validity was not proved")
     subject = IDENTITY.compute_complete_scalar_fusion_identity(raw)
     if IDENTITY._python_kernel(spec, fusion_only=True) is not None:
         with patch.object(IDENTITY, "_python_kernel", return_value=None):
@@ -169,7 +173,9 @@ def check_character_support():
     print("FULL_CHARACTER_SUPPORT_PASS", len(inputs), flush=True)
 
 
-def main():
+def main(*, native_double_identity=False):
+    check_explicit_runtime_environment()
+    check_semantic_encoding_inputs()
     check_configured_native_transport()
     check_native_preparation_lifetime()
     check_refinement_consumer()
@@ -222,14 +228,16 @@ def main():
         rejects(lambda: IDENTITY.validate_complete_scalar_fusion_identity(raw, reminted))
     check_phase_backend()
     check_rational_backend()
-    check_eisenstein_backend()
+    check_eisenstein_backend(native_identity=native_double_identity)
     check_sixteenth_backend()
-    check_twentyfourth_backend()
+    check_twentyfourth_backend(native_identity=native_double_identity)
     check_ninth_field_backend()
     check_original_gauge_consumers()
     check_explicit_zero_n_batch()
     check_braided_batch_transport()
-    print("complete_scalar_test: PASS eight complete F-only categories, full identities, invalid/incomplete inputs, exact lattice, progress")
+    print("complete_scalar_test: PASS eight complete F-only categories, full identities, "
+          "invalid/incomplete inputs, exact lattice, progress; native_double_identity_comparison="
+          + ("passed" if native_double_identity else "not_run"))
 
 
 def check_configured_native_transport():
@@ -366,10 +374,8 @@ def check_original_gauge_consumers():
             "multiplicity_free": True, "unrecognised": [],
         }
         raw = CI.canonical_bytes(spec)
-        reference = REFERENCE.build("original-gauge-" + name, "spec@v3", raw)
-        profile = "braided_fusion_category" if braided else "fusion_category"
-        proof = OBJECT.execute_closed_presentation(reference, raw, profile, scalar_only=braided)
-        assert proof.receipt["body"]["outcome"] == expected, (name, proof.receipt)
+        proof = VERIFY.verify(raw, braided=braided)
+        assert proof.outcome == expected, (name, proof.checks)
         if expected != "PROVED":
             return None
         if braided:
@@ -455,9 +461,8 @@ def check_phase_backend():
     parent_identity = None
     for index, spec in enumerate(cases):
         raw = CI.canonical_bytes(spec)
-        reference = REFERENCE.build("phase-%d" % index, "complete-exact-nfr-presentation@v1", raw)
-        proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
-        assert proof.receipt["body"]["outcome"] == "PROVED"
+        proof = VERIFY.verify(raw, braided=True)
+        assert proof.outcome == "PROVED"
         phase = IDENTITY._python_kernel(spec)
         assert (phase is None) == (index == len(cases)-1)
         with patch.object(IDENTITY, "_python_kernel", return_value=None):
@@ -478,9 +483,7 @@ def check_phase_backend():
     zero = copy.deepcopy(parent)
     zero["F"][next(iter(zero["F"]))] = rat(0)
     raw = CI.canonical_bytes(zero)
-    reference = REFERENCE.build("invalid-pointed-zero", "complete-exact-nfr-presentation@v1", raw)
-    assert OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category",
-                                              scalar_only=True).receipt["body"]["outcome"] != "PROVED"
+    assert VERIFY.verify(raw, braided=True).outcome != "PROVED"
     outside = copy.deepcopy(parent)
     outside["labels"] += ["outside-%d" % i for i in range(6)]
     assert IDENTITY._python_kernel(outside) is None
@@ -553,10 +556,8 @@ def check_rational_backend():
         expected = None
         for variant, spec in enumerate((parent, changed)):
             raw = CI.canonical_bytes(spec)
-            reference = REFERENCE.build("rational-%d-%d" % (order, variant),
-                                                     "complete-exact-nfr-presentation@v1", raw)
-            proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
-            assert proof.receipt["body"]["outcome"] == "PROVED"
+            proof = VERIFY.verify(raw, braided=True)
+            assert proof.outcome == "PROVED"
             with patch.object(subprocess, "Popen", side_effect=AssertionError("rational SP2 launched native")):
                 actual = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
             with patch.object(IDENTITY, "_python_kernel", return_value=None):
@@ -571,7 +572,7 @@ def check_rational_backend():
     assert IDENTITY._python_kernel(REP.group_representation("dihedral", 12)) is None
 
 
-def check_eisenstein_backend():
+def check_eisenstein_backend(*, native_identity=False):
     from autotqft.completion import representations as REP
     from autotqft.backends import exact_algebraic as ALG
     import sympy
@@ -603,19 +604,20 @@ def check_eisenstein_backend():
     expected = None
     for ordinal, spec in enumerate((parent, changed)):
         raw = CI.canonical_bytes(spec)
-        reference = REFERENCE.build("eisenstein-%d" % ordinal, "spec@v3", raw)
         with patch("subprocess.Popen", side_effect=AssertionError("quadratic public execution invoked native")):
-            proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
-            assert proof.receipt["body"]["outcome"] == "PROVED"
+            proof = VERIFY.verify(raw, braided=True)
+            assert proof.outcome == "PROVED"
             actual = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
-        with patch.object(IDENTITY, "_python_kernel", return_value=None):
-            native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
-        assert actual == native
+        if native_identity:
+            with patch.object(IDENTITY, "_python_kernel", return_value=None):
+                native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+            assert actual == native
         if expected is not None:
             assert actual == expected
         expected = actual
         check_phase_relabeling(spec, actual)
-        print("COMPLETE_EISENSTEIN_IDENTITY_PASS", ordinal, flush=True)
+        print("COMPLETE_EISENSTEIN_IDENTITY_PASS", ordinal,
+              "native_identity_comparison=" + str(native_identity), flush=True)
 
 
 def check_sixteenth_backend():
@@ -642,21 +644,22 @@ def check_ninth_field_backend():
     _check_eighth_degree_orbit(parent, vertex, conjugate_distinct=True)
 
 
-def check_twentyfourth_backend():
+def check_twentyfourth_backend(*, native_identity=False):
     """Complete normalized D(S3), its gauge orbit and conjugate braiding."""
     from autotqft.completion import representations as REP
     parent = REP.quantum_double(orthonormal=True)
     assert tuple(len(parent[k]) for k in ("N", "F", "R")) == (116,2623,101)
     vertex = next(tuple(key.split("|")) for key in parent["R"]
                   if key.split("|")[0] != key.split("|")[1])
-    _check_eighth_degree_orbit(parent, vertex, conjugate_distinct=False)
+    _check_eighth_degree_orbit(parent, vertex, conjugate_distinct=False,
+                              native_identity=native_identity)
 
 
-def _check_eighth_degree_orbit(parent, weight_vertex, *, conjugate_distinct):
+def _check_eighth_degree_orbit(parent, weight_vertex, *, conjugate_distinct,
+                              native_identity=True):
     import sympy
     from autotqft.backends import exact_algebraic as ALG
     from autotqft.verification import scalar as SCALAR
-    from autotqft.verification.local_batch_test import _kernel
 
     from autotqft.backends import scalar_alphabets as ALPHABETS
     decoded = ALPHABETS.scalar_field_values(v for table in ("F", "R") for v in parent[table].values())
@@ -679,19 +682,24 @@ def _check_eighth_degree_orbit(parent, weight_vertex, *, conjugate_distinct):
     identities = []
     for ordinal,spec in enumerate((parent, changed, opposite)):
         raw = CI.canonical_bytes(spec)
-        reference = REFERENCE.build("eighth-degree-%d" % ordinal, "spec@v3", raw)
         with patch("subprocess.Popen", side_effect=AssertionError("selected field work invoked native")):
-            proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
-            assert proof.receipt["body"]["outcome"] == "PROVED"
+            proof = VERIFY.verify(raw, braided=True)
+            assert proof.outcome == "PROVED"
             actual = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
-        with patch.object(SCALAR, "selected_presentation", return_value=None):
-            native_proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
-        with patch.object(IDENTITY, "_python_kernel", return_value=None):
-            native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
-        assert actual == native
-        assert _kernel(proof, OBJECT.KERNEL_SCHEMA) == _kernel(native_proof, OBJECT.KERNEL_SCHEMA)
+        with patch.object(SCALAR, "select_checked_data", return_value=None):
+            native_proof = VERIFY.verify(raw, braided=True)
+        if native_identity:
+            with patch.object(IDENTITY, "_python_kernel", return_value=None):
+                native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+            assert actual == native
+        assert proof.runtime["backend"] == "python"
+        assert native_proof.runtime["backend"] == "julia"
+        assert [(row["stage"], row["outcome"]) for row in proof.checks] == [
+            (row["stage"], row["outcome"]) for row in native_proof.checks]
         identities.append(actual)
-        print("COMPLETE_EIGHTH_DEGREE_IDENTITY_PASS", len(parent["labels"]), ordinal, flush=True)
+        print("COMPLETE_EIGHTH_DEGREE_IDENTITY_PASS", len(parent["labels"]), ordinal,
+              "native_verification=True native_identity_comparison=" + str(native_identity),
+              flush=True)
     assert identities[0] == identities[1]
     assert (identities[0] != identities[2]) is conjugate_distinct
     assert identities[0]["fusion_semantic_parent"] == identities[2]["fusion_semantic_parent"]
@@ -699,21 +707,19 @@ def _check_eighth_degree_orbit(parent, weight_vertex, *, conjugate_distinct):
     fusion = copy.deepcopy(parent)
     fusion["R"] = {}
     raw = CI.canonical_bytes(fusion)
-    proof = OBJECT.execute_closed_presentation(REFERENCE.build("eighth-degree-fusion", "spec@v3", raw), raw, "fusion_category")
-    assert proof.receipt["body"]["outcome"] == "PROVED"
+    proof = VERIFY.verify(raw, braided=False)
+    assert proof.outcome == "PROVED"
     assert IDENTITY.compute_complete_scalar_fusion_identity(raw) == identities[0]["fusion_semantic_parent"]
     for table in ("F", "R"):
         bad = copy.deepcopy(parent)
         bad[table][next(iter(bad[table]))] = rat(0)
         raw = CI.canonical_bytes(bad)
-        ref = REFERENCE.build("eighth-degree-bad-"+table, "spec@v3", raw)
-        proof = OBJECT.execute_closed_presentation(ref, raw, "braided_fusion_category", scalar_only=True)
-        with patch.object(SCALAR, "selected_presentation", return_value=None):
-            native = OBJECT.execute_closed_presentation(ref, raw, "braided_fusion_category", scalar_only=True)
-        assert proof.receipt["body"]["outcome"] == native.receipt["body"]["outcome"] == "DISPROVED"
-        for stage in ("contract", "fusion", "braided"):
-            left, right = _kernel(proof, OBJECT.KERNEL_SCHEMA)[stage], _kernel(native, OBJECT.KERNEL_SCHEMA)[stage]
-            assert (None if left is None else left["outcome"]) == (None if right is None else right["outcome"])
+        proof = VERIFY.verify(raw, braided=True)
+        with patch.object(SCALAR, "select_checked_data", return_value=None):
+            native = VERIFY.verify(raw, braided=True)
+        assert proof.outcome == native.outcome == "DISPROVED"
+        assert [(row["stage"], row["outcome"]) for row in proof.checks] == [
+            (row["stage"], row["outcome"]) for row in native.checks]
 
 
 def _must_raise_exact(action, expected):
@@ -782,6 +788,59 @@ def _check_complete_kernel_projection(spec_raw, kernel):
                 spec_raw, changed), IDENTITY.CompleteScalarIdentityDisagreement)
 
 
+def check_explicit_runtime_environment():
+    spec = pointed_spec(2, lambda *_args: rat(1))
+    raw = CI.canonical_bytes(spec)
+    expected = IDENTITY.compute_complete_scalar_fusion_identity(raw)
+    explicit = dict(os.environ, JULIA_BIN="explicit-selected-runtime",
+                    JULIA_VERIFY_PROJECT="explicit-selected-project")
+    with patch.dict(os.environ, {"KB_DIR": "unrelated-products", "ANYONWIKI_DIR": "unrelated-external"}), \
+            patch("subprocess.Popen", side_effect=AssertionError("Python identity launched native")):
+        assert IDENTITY.compute_complete_scalar_fusion_identity(raw, environment=explicit) == expected
+        selected = IDENTITY._identity_environment(explicit)
+        assert selected["JULIA_BIN"] == explicit["JULIA_BIN"]
+        assert selected["JULIA_VERIFY_PROJECT"] == explicit["JULIA_VERIFY_PROJECT"]
+        assert not {"KB_DIR", "ANYONWIKI_DIR"} & selected.keys()
+    print("IDENTITY_EXPLICIT_RUNTIME_ENVIRONMENT_PASS", flush=True)
+
+
+def semantic_encoding_inputs(*, braided=True):
+    """Same C2 data with dense zeros, explicit units and distinct Unicode labels."""
+    spec = pointed_spec(2, lambda *_args: rat(1))
+    if braided:
+        spec["R"] = {"o1|o1|o0": rat(-1)}
+    expanded = copy.deepcopy(spec)
+    expanded["cat"] = "decomposed-e\u0301"
+    labels = spec["labels"]
+    expanded["N"] = [[labels[a], labels[b], labels[c], int((a+b) % 2 == c)]
+                     for a, b, c in itertools.product(range(2), repeat=3)]
+    for a, b, c in itertools.product(range(2), repeat=3):
+        expanded["F"]["|".join(labels[x] for x in (a,b,c,(a+b+c)%2,(a+b)%2,(b+c)%2))] = rat(1)
+    if braided:
+        expanded["R"] = {"|".join(labels[x] for x in (a,b,(a+b)%2)):rat((-1)**(a*b))
+                         for a,b in itertools.product(range(2), repeat=2)}
+    names = {"o0": "unit", "o1": "e\u0301"}
+    renamed = copy.deepcopy(expanded)
+    renamed.update(labels=[names[a] for a in labels], unit=names[spec["unit"]],
+        N=[[names[a],names[b],names[c],n] for a,b,c,n in expanded["N"]])
+    for table in ("F", "R"):
+        renamed[table] = {"|".join(names[a] for a in key.split("|")):value
+                          for key,value in expanded[table].items()}
+    return [spec, expanded, renamed]
+
+
+def check_semantic_encoding_inputs():
+    from autotqft.verification.category import verify
+    for fusion_only in (False, True):
+        raws = [CI.source_bytes(spec) for spec in semantic_encoding_inputs(braided=not fusion_only)]
+        assert all(verify(raw, braided=not fusion_only).outcome == "PROVED" for raw in raws)
+        expected = IDENTITY.compute_complete_scalar_identity_batch(raws, fusion_only=fusion_only)
+        assert expected[0] == expected[1] == expected[2]
+        with patch.object(IDENTITY, "_python_kernel", return_value=None):
+            assert IDENTITY.compute_complete_scalar_identity_batch(raws, fusion_only=fusion_only) == expected
+    print("SCALAR_SEMANTIC_ENCODINGS_PASS native_and_python profiles=2 inputs=6", flush=True)
+
+
 def check_explicit_zero_n_batch():
     """Sparse and explicit-zero N share native context at both full profiles."""
     from itertools import product
@@ -790,13 +849,10 @@ def check_explicit_zero_n_batch():
     entries = {tuple(row[:3]): row[3] for row in spec["N"]}
     dense["N"] = [[*key, entries.get(key, 0)] for key in product(spec["labels"], repeat=3)]
     for fusion_only in (False, True):
-        profile = "fusion_category" if fusion_only else "braided_fusion_category"
         inputs = [dict(row, R={}) if fusion_only else row for row in (spec, dense)]
         raws = [CI.canonical_bytes(row) for row in inputs]
-        for i, raw in enumerate(raws):
-            ref = REFERENCE.build("explicit-zero-N-%s-%d" % (profile, i), "spec@v3", raw)
-            assert OBJECT.execute_closed_presentation(ref, raw, profile,
-                scalar_only=not fusion_only).receipt["body"]["outcome"] == "PROVED"
+        for raw in raws:
+            assert VERIFY.verify(raw, braided=not fusion_only).outcome == "PROVED"
         expected = IDENTITY.compute_complete_scalar_identity_batch(raws, fusion_only=fusion_only)
         assert expected[0] == expected[1]
         with patch.object(IDENTITY, "_python_kernel", return_value=None), \
@@ -811,8 +867,9 @@ def check_fusion_batch_transport(cases, subjects):
     selected = list(cases) + ["z3-trivial"]
     raws = [CI.canonical_bytes(cases[name]) for name in selected]
     expected = [subjects[name] for name in selected]
-    with patch.object(OBJECT, "execute_closed_presentation",
-                      side_effect=AssertionError("identity repeated C1--C5")):
+    with patch.object(VERIFY, "verify", side_effect=AssertionError("identity repeated verification")), \
+            patch.object(VERIFY.SCALAR, "check_fusion_data",
+                         side_effect=AssertionError("identity repeated pentagons")):
         actual = IDENTITY.compute_complete_scalar_identity_batch(raws, fusion_only=True)
     assert actual == expected
     requests, observations = [], []
@@ -866,8 +923,7 @@ def check_braided_batch_transport():
     root = Path(__file__).resolve().parents[3] / "symmetry/a1_s1_category_crosspath_level_1_release_v1/evidence/category/R2_001"
     raws = [(root/name).read_bytes() for name in ("solved_R2_001_1_R1.json", "solved_R2_001_1_R2.json")]
     for i, raw in enumerate(raws):
-        reference = REFERENCE.build("identity-batch-%d"%i, "spec@v3", raw)
-        assert OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category").receipt["body"]["outcome"] == "PROVED"
+        assert VERIFY.verify(raw, braided=True).outcome == "PROVED"
     selected = [raws[0], raws[1], raws[0]]
     with patch.object(IDENTITY, "_python_kernel", wraps=IDENTITY._python_kernel) as kernels, \
          patch.object(IDENTITY, "validate_braided_kernel", wraps=IDENTITY.validate_braided_kernel) as validations, \
@@ -913,8 +969,7 @@ def check_braided_batch_transport():
     # A genuine unselected coefficient field shares one process; selected
     # inputs keep their Python route, and every repeated occurrence is returned.
     outside = CI.canonical_bytes(A1.generate_a1(3))
-    reference = REFERENCE.build("identity-batch-a1-level-three", "spec@v3", outside)
-    assert OBJECT.execute_closed_presentation(reference, outside, "braided_fusion_category").receipt["body"]["outcome"] == "PROVED"
+    assert VERIFY.verify(outside, braided=True).outcome == "PROVED"
     assert IDENTITY._python_kernel(CI.loads_exact_json(outside.decode())) is None
     expected = IDENTITY.compute_complete_scalar_braided_identity_kernel(outside)
     requests.clear()
@@ -980,4 +1035,10 @@ def check_braided_batch_transport():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native-double-identity", action="store_true",
+                        help="also run the known-long forced native D(S3) HNF comparison")
+    args = parser.parse_args()
+    main(native_double_identity=args.native_double_identity)

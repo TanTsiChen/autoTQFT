@@ -752,10 +752,13 @@ function _prepare_fusion_orbit(
     all(value <= 1 for value in values(Nd)) ||
         error("scalar orbit refuses genuine fusion multiplicity")
     fkeys, rkeys = scalar_coordinates(labels, unit, Nd)
-    length(F) == length(fkeys) && Set(keys(F)) == Set(fkeys) ||
+    # Validity, including any explicit strict-unit coefficients, is the
+    # caller's premise. The gauge orbit uses the nonunit coordinates only;
+    # spelling out the already fixed unit entries must not change its domain.
+    Set(key for key in keys(F) if !(unit in key[1:3])) == Set(fkeys) ||
         error("scalar orbit input has an incomplete F universe")
     if braiding !== nothing
-        length(braiding) == length(rkeys) && Set(keys(braiding)) == Set(rkeys) ||
+        Set(key for key in keys(braiding) if !(unit in key[1:2])) == Set(rkeys) ||
             error("joint F/R orbit input has an incomplete R universe")
     end
     _observe(

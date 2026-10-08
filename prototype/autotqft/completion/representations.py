@@ -14,6 +14,7 @@ from copy import deepcopy
 from itertools import permutations, product
 from math import isqrt, lcm
 
+import jsonschema
 import sympy as S
 from sympy import Matrix, eye
 from sympy.polys.matrices import DomainMatrix as DM
@@ -1035,9 +1036,18 @@ def a4_quotient_gauging(parent, section, *, cyclic_cocycle=0, stage_observer=Non
     observe("GAUGING_PARENT",0,1)
     parent_source,parent_twist = _cyclic_double_twist(_double_modules("A4"),"A4",cyclic_cocycle,observe)
     expected = _complete_double(parent_source,"A4",observe,twist=parent_twist)
-    if (any(parent.get(key) != expected[key] for key in ("labels","unit","indexing","F","R")) or
-            CONTRACT.fusion_coefficients(parent["labels"], parent.get("N")) !=
-            {(a, b, c): n for a, b, c, n in expected["N"] if n}):
+    try:
+        same_parent = (
+            all(parent.get(key) == expected[key] for key in ("labels", "unit", "indexing")) and
+            all(CONTRACT.symbol_coordinates(parent, name) == CONTRACT.symbol_coordinates(expected, name)
+                for name in ("F", "R")) and
+            CONTRACT.fusion_coefficients(parent["labels"], parent.get("N")) ==
+            {(a, b, c): n for a, b, c, n in expected["N"] if n})
+    except jsonschema.ValidationError:
+        # A conflicting strict-unit entry is outside this fixed parent domain,
+        # not a backend failure or a proof that no category can exist.
+        same_parent = False
+    if not same_parent:
         raise ConstructionUnsupported("parent outside the exact original-gauge D(A4) domain")
     observe("GAUGING_PARENT",1,1)
     source = _double_modules("S4")

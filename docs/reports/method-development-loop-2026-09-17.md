@@ -4731,3 +4731,174 @@ phase, compute the full center or promote the experimental solver into the
 trusted framework. At the next work-unit boundary compare a different useful
 high-rank/genuine-multiplicity question with any concrete changed P1-R or
 receiving dependency; this successful point is not whole P1-A/P1-R closeout.
+
+## C2 equivariantization method-transfer preflight — 2026-10-02
+
+On executable source `1c6e18655`, select a finite transfer investigation over
+further HI central-algebra module construction. The latter already demonstrated
+complete selected module N/F. This inquiry asks whether the existing confined
+tools can transfer an original nonmonomial action on a nonintegral parent into
+complete equivariantized coordinates without another constructor framework.
+The current unit establishes exact fusion/basis sizes and executable research
+inputs, not that complete construction or a new release prerequisite.
+
+Inputs are the original A2 rank-7/max-2 complete N/F/R at
+`WORK/theory-a2-algebra.z4DQsJ/positive-proof`, its complete C7 tensorator at
+`WORK/theory-a2-projective.enHzaO/scalar-basis`, and the coherent action at
+`WORK/theory-a2-action.8ilduv/worker`. Current public readers bind the original
+parent and tensorator; the separately recorded action qualification remains
+its premise. No parent, C7 or action proof is recomputed.
+
+[EGNO, sections 2.7 and 4.15](https://math.mit.edu/~etingof/egnobookfinal.pdf)
+give the equivariant-object construction; [Burciu--Natale, Corollary 2.13 and
+Proposition 2.16](https://arxiv.org/pdf/1206.6625) describe its simple objects
+and Hom-space multiplicities. For this normalized C2 action with eta=1, each
+fixed simple has two sign choices and each free orbit gives one simple.
+The full tensorator acts on the original component coordinates of
+`Hom(U,V tensor W)`. Compute invariants by exact `ker(K-I)`, checking `K^2=I`;
+the character average `(dim+trace(K))/2` agrees with every kernel dimension.
+This agreement uses the same action matrices and is not an independent
+qualification of their mathematical correctness.
+
+The resulting fusion preflight has **rank 8, maximum multiplicity 2 and 226
+nonzero channels**, over a degree-8 field for the tensorator alphabet. Check
+unit, associativity, duality, Frobenius reciprocity, commutativity and the full
+forgetful fusion map. The strict Vec(C3)/inversion control gives the expected
+Rep(S3) fusion rules. The largest ambient Hom space has dimension four. The
+ordinary complete nonunit output layout would have **2,281 F blocks, 34,635 F
+coordinates and 229 R coordinates**, with largest associator block 14.
+These are full layout counts, not a sampled equation denominator or generated
+F/R values; the complete parent F/R may require a larger coefficient field.
+
+Direct preflight takes **0.91 s**, reported maximum RSS **107,593,728 bytes**,
+zero swaps. The same mathematical function, using the frozen shared exact
+algebraic helper, runs through the existing confined method/report owner.
+The positive returns an explicitly untrusted report and exact matching N;
+missing a multiplicity channel or breaking an involution produces two
+`implementation_failure` method outcomes. Those deliberately invalid research
+inputs yield no category candidate, validation, or mathematical refutation.
+The actual feedback consumer preserves all three outcomes and untrusted
+report status. This whole three-input run takes **1.86 s /107,134,976 bytes**,
+zero swaps; the positive confined computation takes 0.462 s. No live model
+comparison or general verifier qualification is claimed.
+
+The existing `tensor_basis.recouple` interface concerns concrete vector-space
+splittings. This semisimple-parent construction must instead transport parent
+F between direct-sum component trees; the retained module research already
+contains that representation. Reuse its conventions and the shared exact
+field/basis-change mathematics before introducing any public abstraction.
+Full construction must resolve the tensorator/injection orientation explicitly:
+fusion dimensions alone cannot distinguish transpose conventions. Then require
+complete F/R and fresh ordinary verification, including adverse and scalar
+controls. No general gauging, modularity, physical realization or novelty is
+inferred from the coherent action or this ring.
+
+`WORK/theory-c2-transfer.PDupod4e` retains about **172 KiB** of the actual method,
+driver, preflight and method ledger/reports/logs. Input staging was disposed
+of by the existing executor; no checkout, environment or original DB was
+copied and no worker remains. **Conclude the preflight; continue the finite
+full-coordinate transfer investigation.** No new trusted implementation is
+justified yet. P1-R follows any demonstrated responsibility gap; numerical
+receiving is user-notified, and joint M3/scale acceptance remains unchanged.
+
+### Complete-coordinate construction and qualification
+
+On executable source `669acf3a`, the same finite inquiry now produces the
+complete **rank-8/max-2 presentation: 226 N channels, 34,635 F and 229 R
+coordinates**. Its ordinary complete braided-category verifier returns
+**PROVED**. Exact categorical identity remains uncomputed; no novelty, UMTC
+or physical realization is established.
+
+The method computes invariant injection bases, checks every binary
+decomposition, composes full direct-sum component trees, and solves the exact
+right-tree/left-tree change of basis after applying the original parent F.
+Braiding similarly restricts the original R. In the recorded C7 convention,
+the injection-row matrix is U, the tensorator is `J=U^-T`, and the induced
+column map on injections is `J^-1 T(f)=U^T f`. These are distinct conventions;
+fusion dimensions alone would not settle them. The construction reuses the
+retained local-module tree convention, not a concrete-vector-space fiber
+functor for the nonintegral parent.
+
+The Python version uses the existing shared exact field/basis tools. Its
+strict Vec(C3)/inversion control generates all **24 F and 6 R** coordinates;
+the ordinary public bridge returns a complete **PROVED** result. Changing one
+F value from 1/2 to 1/3 returns **DISPROVED**. A subsequent driver read used a
+nonexistent helper name; correcting that driver reopens the original positive
+proof instead of repeating it. This control does not qualify the full parent.
+
+For the actual parent, Python decodes all **762** input literals but remains
+in common-field construction. End that diagnostic deliberately after
+**376.176 s**, sampled RSS **143,720,448 bytes**, with no candidate. The method
+feedback records `implementation_failure` following the external interrupt;
+this is neither a mathematics rejection nor an observed timeout. A separate
+35-generator containment probe is also interrupted after 154.39 s in SymPy's
+primitive-element/root-factor selection, before establishing containment.
+Do not infer a speedup factor from these incomplete runs.
+
+The alternative is the existing confined Julia/Nemo backend, using the same
+complete component-tree equations and the shared exact SpecIO assembler.
+It avoids constructing a common field during generation and returns the
+complete candidate in **90.334 s**, sampled RSS **866,402,304 bytes**; output is
+4,463,509 bytes. This is a workload-specific backend choice, not a Python–Julia
+migration or new trusted constructor. No installed source/API changes.
+
+The ordinary full matrix verifier completes its input/rigidity, faithful-field
+and coherence checks. The F calculation merges **1,302** coefficient values
+into a degree-32 working field, replays all **1,312** image values, and checks
+all **2,936** associator invertibility blocks. Its **6,494,272** pentagon
+predicates pass in **858.013 s**, including **139,943** already justified
+strict-unit identities. The subsequent joint F/R image replay checks **1,334**
+values; all **70,688** hexagon entry predicates pass in **1.951 s**. Neither
+equation set is sampled. The larger F field confirms why the preflight's
+degree-8 tensorator field was not a full-parent field claim. Internal events
+expose the expensive algebra and finite denominators; stage counts are not an
+overall completion percentage.
+
+Validation/retention takes **1,486.309 s**. The whole construction, ordinary
+verification, retention and feedback command takes **1,578.72 s**, reported
+maximum RSS **8,584,642,560 bytes**, zero swaps. Verification dominates this
+selected complete path. These measurements do not establish a universal cost
+bound or a speedup relative to the interrupted Python run.
+
+The actual feedback count is **one `complete_verified_identity_unresolved`**:
+`verification_outcome=PROVED`, with top-level `outcome=unresolved` only at the
+identity stage. The complete proof is at
+`full-parent-native/verification/0001`; the retained result is at
+`full-parent-native/validations/0001`, both below the work root. This is usable
+complete category data, not a proved new equivalence class.
+
+The public retained-result and handoff readers preserve every N/F/R coordinate,
+complete N/F/R status, unknown physical interpretation and uncomputed identity.
+Actual task preparation and the lattice Worker return the exact ordered bases
+and every value in a **14-by-14 F** and **2-by-2 R** block. A deleted explicit
+zero F coordinate is refused as incomplete. These checks finish in **3.95 s**,
+maximum RSS **358,105,088 bytes**, zero swaps; a subprocess prohibition confirms
+that reading launches no backend. A preliminary scalar reader probe compared
+the whole tool envelope to the mathematical projection and failed on legitimate
+transport metadata; correcting that probe's comparison requires no production
+change or new proof. This is theory's actual-consumer check, not another
+session's acceptance, a live LLM study or physical qualification.
+
+`WORK/theory-c2-transfer.PDupod4e` retains about **41 MiB** of actual methods,
+inputs' references, complete result/proof, controls and causal logs. The older
+transport snapshot differed in relevant mathematics/runtime; the qualified
+existing environment was reused without copying or installation. After all
+workers and consumer checks finished, the temporary **95 MiB** archive of
+`669acf3a` was moved to recoverable Trash and the empty temporary directory
+was removed.
+The source is also recoverable from Git; this is not a claim that Trash has
+freed disk space. The owned observer is closed, no computation remains, and a
+current-source post-cleanup read of the result and handoff passes without a
+backend. Original parent/action evidence stays in place and is not recomputed.
+
+**Conclude this finite framework inquiry.** Existing method-neutral Python and
+native tools can express and execute this nonmonomial semisimple-parent
+transfer, obtain complete qualified verification and consume its result
+without a new installed constructor,
+protocol or trusted acceptance path. The Julia implementation is exercised on
+this selected parent; the scalar construction control is the Python version.
+Do not infer arbitrary-group support, a complete gauging operation, autonomous
+model success or whole M3/P1-R completion. Compare a different useful framework
+question before selecting the next independent unit; the next theorem, another
+field optimization and this child's physical/identity research are not automatic
+release gates. Numerical receiving remains user-notified.

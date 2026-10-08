@@ -111,6 +111,7 @@ def _path_join_controls(ring):
 
 
 def main():
+    check_fusion_encoding()
     expected = retained_mathematics()
     ring = expected["based_ring"]
     rebuilt = MFA.reconstruct(ring["labels"], ring["unit"], ring["N"])
@@ -182,6 +183,19 @@ def main():
         rejects(lambda: MFA.check_reconstruction(value), "malformed problem")
     print("MATRIX POLYNOMIAL TEST PASS: independent full polynomial/action reconstruction;",
           len(mutations), "complete mathematical/claim mutations", flush=True)
+
+
+def check_fusion_encoding():
+    labels, unit = ["1", "x"], "1"
+    rows = [["1", "1", "1", 1], ["1", "x", "x", 1],
+            ["x", "1", "x", 1], ["x", "x", "1", 1]]
+    expected = MFA.reconstruct(labels, unit, rows)
+    dense = list(reversed(rows)) + [["1", "1", "x", 0]]
+    assert MFA.reconstruct(labels, unit, dense) == expected
+    for bad in (dense + [dense[-1]], rows + [["unknown", "1", "x", 0]],
+                rows + [["1", "1", "x", -1]], rows + [["1", "1", "x", False]]):
+        rejects(lambda: MFA.reconstruct(labels, unit, bad), "invalid zero-N coordinate")
+    print("MATRIX_POLYNOMIAL_N_ENCODING_PASS", flush=True)
 
 
 if __name__ == "__main__":

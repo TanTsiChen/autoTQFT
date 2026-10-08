@@ -19,6 +19,9 @@ Then inspect `git status`, active `tmux` sessions/processes, and the task ledger
 plus `tasks/checkpoint.json`. The ledger/checkpoint preserve detailed backlog
 and coordination context; they do not override current priority. Reconcile any
 disagreement instead of silently choosing the most recent-looking paragraph.
+All three reconstruction sessions follow the
+[current-guidance rule](docs/DOCUMENTATION.md#reconstruction-guidance): historical
+interfaces and unreceived policy proposals cannot silently become requirements.
 Full-chain development also follows the
 [concurrent-theory tracking rule](PROJECT_CONTINUITY.md#track-concurrent-theory-development)
 at work-unit, interface-change and integration checkpoints.
@@ -88,20 +91,38 @@ not activity counts; do not add a framework, reviewer agent or per-edit gate.
 
 ### Complete category boundary
 
-The live theory chain is:
+The live complete-category acceptance chain is:
 
 ```text
-method-labelled proposal
-  -> structured construction or necessary exact completion
-  -> complete N/F or N/F/R accounting
+complete supplied/generated N/F or N/F/R
+  -> exact coordinate accounting
   -> qualified exact verification
-  -> scoped identity/equivalence where computed
   -> retained evidence
+
+optional research tools: construction, completion, enumeration, analysis
+  -> complete data for verification, or separate findings and method source
+
+scoped identity/equivalence: optional, separately recorded claims
 ```
 
-Complete supplied data require verification, not a missing-data solve. A
+Optional claims must be optional in execution, not only in metadata:
+complete validation returns without identity; a later identity operation reads
+the original proof without construction or reverification. Mathematical tools
+take their data and necessary witnesses, not a downstream task/view envelope.
+
+Research tools may be selected, combined, revised or bypassed; this diagram
+does not prescribe a research algorithm. Complete supplied data require
+verification, not a missing-data solve. A
 complete positive proof can be retained with identity explicitly unresolved;
 it does not count as a proved distinct category or novelty.
+
+This acceptance path is not the whole research loop. The
+[theory package boundary](docs/ARCHITECTURE.md#theory-package-boundary) preserves
+direct mathematical calls, open experimental methods and distinct category,
+research-finding and method products. A partial investigation need not manufacture
+a complete category. The [product boundary](docs/ARCHITECTURE.md#research-products-and-maintained-tools)
+separates preservation, experimental reuse and trusted-tool adoption; none
+requires inheriting the original campaign's interfaces.
 
 For the current braided pilots, only complete exact `N/F/R` enters a positive
 terminal. A ring, family label, ansatz, model response, numerical fit, partial
@@ -122,8 +143,16 @@ in immutable contracts; use the less ambiguous lane names in current prose.
 
 After P0 correctness/receiving closeout, theory development prioritizes the
 usable high-rank/genuine-multiplicity research framework: P1-A closes capability
-and qualification gaps; P1-R closes concrete whole-chain ownership, usability
-and maintenance gaps. Research through symmetry, LLM proposal and mathematical
+and qualification gaps; P1-R completes the agreed reconstruction line's
+scientific and architectural work. Extract necessary structure from supported
+science and use cases, not by repeatedly pruning or wrapping the old framework.
+Old interfaces have no default inheritance right; missing reconstruction duties
+cannot be deferred to maintenance to claim completion. Follow the
+[finite scope](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability).
+The [implementation/receiving boundary](docs/design/theory-development-execution-plan.md#implementation-and-receiving-ownership)
+separates theory-owned work from consumer implementation and scientific co-review;
+needing category mathematics does not assign a downstream research system to theory.
+Research through symmetry, LLM proposal and mathematical
 methods discovers those gaps and tests their resolution. A case's next theorem,
 larger parameter or contributed campaign does not automatically extend either
 release task. Preserve independent research and its attribution without making
@@ -173,7 +202,7 @@ separate.
 
 ## Repository architecture
 
-New live theory ownership is under:
+Until a reviewed cutover, current live theory ownership is under:
 
 - `prototype/autotqft/search/`
 - `prototype/autotqft/completion/`
@@ -183,7 +212,14 @@ New live theory ownership is under:
 - `prototype/autotqft/backends/`
 
 The flat Python/Julia prototype corpus is claim-scoped or historical unless
-the lifecycle inventory says otherwise. Do not add:
+the lifecycle inventory says otherwise. Package names are current locations,
+not a permanent design constraint. Follow the
+[reconstruction study](docs/design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+and roadmap for the agreed bounded cutovers; planning alone does not qualify
+implementation or authorize a duplicate mathematical core. Reuse an existing
+implementation, protocol or interface when it fits the required responsibility;
+difference from its predecessor is not an acceptance criterion. Audit actual
+preconditions and consumers, not age, names or import isolation alone. Do not add:
 
 - a flat live owner;
 - a compatibility wrapper for a deleted predecessor;
@@ -241,7 +277,25 @@ Minimal does not mean opaque: a long exact call must expose meaningful internal
 progress before a real launch. A concrete mathematical or interface requirement
 can justify an abstraction on its first use; a second use is useful evidence,
 not an admission gate. Reuse existing contracts when they fit, and evolve them
-when the supported scientific meaning requires it.
+when scientific meaning or a clear responsibility boundary requires it.
+Reconstruction inherits scientific obligations, not automatically their old
+interfaces. For theory the responsibilities are already defined: follow the
+[successor construction procedure](docs/design/theory-development-execution-plan.md#construction-procedure-for-the-successor),
+not another planning/reset cycle. Start the actual mathematical/product path
+without an inherited control chain; borrow implementations only after reviewing
+their necessary execution dependencies and preconditions. A qualified algorithm
+does not qualify its surrounding module, source manifest or host policy.
+Test important boundaries with the excluded layer unavailable. Existing-case
+passes establish their scientific scope, not architectural completion. Import
+isolation cannot detect an old protocol copied into the new owner. Theory's
+[semantic reconstruction acceptance](docs/design/theory-development-execution-plan.md#semantic-reconstruction-acceptance)
+also varies nonmathematical descriptions and equivalent input encodings while
+retaining adverse mathematical and original-evidence controls. Known target
+failures are not passing skips or permanent expected failures.
+Do not confuse deterministic serialization with mathematical validity. Preserve
+opaque text and labels without Unicode normalization; check exact numbers and
+coordinates at their mathematical owner. Research parameters, annotations and
+timings may use finite JSON numbers without becoming exact proof coefficients.
 
 Retire code only after establishing that its responsibility is obsolete,
 duplicated or covered by a qualified replacement. Retirement is not required
@@ -251,8 +305,8 @@ interface or mathematical route is unnecessary. Do not retain obsolete paths
 indefinitely once their remaining obligations are resolved.
 
 Scientific code quality is a correctness condition. A reviewer must be able to
-trace one candidate through completion, verification, identity, and evidence
-without following chronological wrappers.
+trace an input through its required operations, verification and evidence,
+with optional claims kept separate, without following chronological wrappers.
 
 Hashes identify inputs and retained evidence; they do not prove mathematics.
 Do not add current-code/version hash locks or process self-sealing to ordinary
@@ -464,17 +518,26 @@ Defaults are not an enforcement lock: explicit launches and custom agent
 profiles must also comply. This rule does not authorize delegation, change
 permissions, or select models for the project's scientific proposal experiments.
 
-Scientific agent runs use the shared DSH launcher model interface, defaulting
-to `gpt-6-astra` with effort `max` for every role. Explicit CLI or machine-local
+Scientific agent runs default to `gpt-6-astra` with effort `max` for every role,
+independently of the selected host. Explicit CLI or machine-local
 configuration may select another model/effort; never silently downgrade after
 an error. Keep credential and provider configuration local, and retain actual
-effective model/effort in run evidence. See the
+effective model/effort in run evidence. Existing DSH runs use the shared launcher;
+scientific operations and products do not acquire a host-session dependency
+from that choice. Qualify the selected host's actual research and recovery path.
+See the existing DSH
 [operating interface](docs/INSTALL_AND_OPERATE.md#local-codex-login-for-model-tests).
 These configurable scientific defaults are distinct from the development
 subagent requirement above. Frozen experiments retain their declared models.
 
 The main workflow reviews exact bytes, reruns focused checks, and performs
 integration. Worker status is never acceptance evidence.
+
+For theory reconstruction, follow the
+[research/DSH boundary](docs/design/theory-development-execution-plan.md#theory-research-and-the-dsh-adapter)
+and [shared adapter coordination](docs/FULLCHAIN_PARALLEL_WORK.md#shared-host-adapter-changes).
+Preserve useful host services and actual method research; neither inheriting
+the whole Worker protocol nor building a replacement runtime is the goal.
 
 ## Documentation
 
@@ -496,10 +559,13 @@ and exact outbound-diff reviews.
 
 ## Privacy and publication
 
-Keep category/theory scientific advances and repository-wide refactoring in
-separate publication heads and PRs from numerical/full-chain work. Follow the
-[PR scope boundary](docs/FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary) for bases,
-cross-side dependencies and validation of the actual proposed head.
+Keep category/theory science and repository-wide reconstruction in separate
+publication heads and PRs from numerical/full-chain increments. Publish each
+complete responsibility with its necessary shared-consumer adaptations; scope
+follows responsibility rather than directory names. Do not restore obsolete
+interfaces solely to split a coupled theory cutover. Follow the
+[PR scope boundary](docs/FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary) for owner
+agreement, fixed sources, validation and independent review of the actual head.
 
 Do not persist credentials, personal paths, private endpoints, raw conversation
 content, or unnecessary host/process details. Run the privacy self-test and

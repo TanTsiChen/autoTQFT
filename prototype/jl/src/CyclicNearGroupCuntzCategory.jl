@@ -20,6 +20,7 @@ using Nemo
 export validate_cyclic_near_group_base,
        visit_cyclic_near_group_b_residuals,
        visit_normal_gauge_F,
+       normal_gauge_category,
        cyclic_near_group_b_equation_residuals,
        validate_cyclic_near_group_invariants,
        construct_cyclic_near_group_category,
@@ -207,8 +208,7 @@ function _sum_exact(values, initial=Q(0))
 end
 
 function _require_invariant_fields(invariants)
-    required = (:order, :multiplicity, :delta, :pairing, :a, :b, :c,
-                :source_branch)
+    required = (:order, :multiplicity, :delta, :pairing, :a, :b, :c)
     for field in required
         hasproperty(invariants, field) ||
             reject("invariant payload is missing $(String(field))")
@@ -458,9 +458,6 @@ function validate_cyclic_near_group_invariants(invariants; progress=nothing)
     a = invariants.a
     b = invariants.b
     c = invariants.c
-    invariants.source_branch isa AbstractString &&
-        !isempty(invariants.source_branch) ||
-        reject("source branch must be a nonempty string")
     equation_errors = Dict(
         "B_ZERO" => "equation 3.3 b(0) failed",
         "FOURIER" => "equation 3.3 Fourier relation failed",
@@ -529,14 +526,15 @@ function construct_cyclic_near_group_category(
         () -> validate_cyclic_near_group_invariants(
             invariants; progress=progress), progress,
         "CUNTZ_INVARIANT_REPLAY", 1)
-    _construct_validated_cyclic_near_group_category(
+    normal_gauge_category(
         invariants; ring=ring, category=category, progress=progress)
 end
 
 """Visit every normal-gauge F coordinate as two exact multiplicative factors.
 
-Use the public constructor unless the strict artifact reader has just checked
-every source equation. The callback receives (key, indices, amplitude, phase),
+Use a checked source constructor when source validity is required. This formula
+operation assumes those premises; it neither checks them nor proves a category.
+The callback receives (key, indices, amplitude, phase),
 including zeros. Construction multiplies the factors; complete-input proof
 may instead check their exact image in its already validated source field.
 This algebraic stream grants no category verdict and saves no partial table.
@@ -642,7 +640,12 @@ function visit_normal_gauge_F(visit, invariants;
     (labels=labels, unit="g0", fusion=fusion, maximum_multiplicity=n)
 end
 
-function _construct_validated_cyclic_near_group_category(
+"""Assemble the normal-gauge formulas, without certifying the source or category.
+
+This is the shared formula owner for both exact source-checking arithmetic
+routes. Calling it directly supplies an untrusted proposal, never a proof.
+"""
+function normal_gauge_category(
         invariants; ring=nothing, category=nothing, progress=nothing)
     n = invariants.order
     group_name = _group_orders(invariants) === nothing ? "Z$(n)" :
@@ -661,10 +664,12 @@ function _construct_validated_cyclic_near_group_category(
             amplitude * phase
         end
     end
-    (labels=domain.labels, unit=domain.unit, fusion=domain.fusion, F=F,
+    result = (labels=domain.labels, unit=domain.unit, fusion=domain.fusion, F=F,
      R=Dict{NTuple{3,String},Dict{NTuple{2,Int},Exact}}(),
      ring=ring_name, category=category_name, maximum_multiplicity=n,
-     categorical_profile="fusion_category", source_branch=invariants.source_branch)
+     categorical_profile="fusion_category")
+    hasproperty(invariants, :source_branch) ?
+        merge(result, (source_branch=invariants.source_branch,)) : result
 end
 
 """Compile the calibrated exact `Z3+3` system through the generic compiler."""

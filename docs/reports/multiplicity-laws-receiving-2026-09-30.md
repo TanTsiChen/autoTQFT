@@ -156,3 +156,62 @@ Focused record checks pass: source lifecycle, scientific-reference structure,
 privacy self-test (20 controls), changed-file privacy scan, task-ledger
 validation and diff whitespace. These do not add mathematical assurance to the
 arithmetic and hypothesis review described above.
+
+## Material availability and framework follow-through — 2026-10-07
+
+**Correction to the handoff wording.** Research material is available. The
+unlocated part is the original run products for particular reported categories,
+not the contribution as a whole. Remote tips were checked again, without
+merging or creating another checkout:
+
+| Delivery | Available material | Remaining receiving scope |
+| --- | --- | --- |
+| First search campaign, `537ee9198` | Committed programs/reports and the two supplied `tqft_search_20260918_*.zip` archives. Their entry lists were read without extraction. | Preserve its existing receiving scope; do not confuse its rank-22 results with the later multiplicity campaign. |
+| Multiplicity Laws campaign, `9d88e5d8` | The committed reports, 201 campaign-record files including 99 Python programs, and the Lean package. | Selected reported complete categories still need their original category/proof and executed method products located and inspected. Research source availability does not imply those products were committed. |
+| Wild-methods continuation, `bd79d08fa` | Descends from `9d88e5d8`; its entire added delta consists of four report/status/roadmap/ledger files. The earlier programs remain available unchanged. | Its later mathematical and category claims retain their reported scope; the added records do not supply new original run products. |
+
+The multiplicity campaign records its runs outside the source checkout, under
+`$AUTOTQFT_WORK/dsh-runs/tqft-mult-*`, and explicitly says outputs remain
+machine-local. Neither a registered campaign worktree nor these original run
+directories was found in the inspected local worktrees/shared data locations.
+The two supplied archives contain the first campaign, not the later run roots.
+This is a location result for the inspected sources, not evidence that the
+originals never existed or were deleted. Git can recover committed research
+source, but not uncommitted generated source or output from another host.
+
+**Using what is already supplied.** All 99 committed Python programs parse;
+two existing invalid-escape warnings are recorded, not suppressed. This is
+syntax inventory only, not execution, dependency qualification or mathematical
+acceptance. Direct inspection of `scratch/camod.py`, `scratch/ng_exact.py` and
+`scratch/s33-34/exact_certificates_check.py` separates useful module/ring
+calculations and exact conditional arithmetic from complete category proof.
+In particular, ring/module calculations do not construct F/R, finite grids do
+not prove a universal multiplicity budget, and certificate use still needs the
+categorical hypotheses above. `camod.py` also uses fixed-width NumPy integer
+arrays; a future shared exact tool would need a justified input range or an
+exact representation, not wholesale promotion of this research script.
+
+**Historical blocker versus current capability.** The continuation's session 91
+reports a degree-80 coefficient blocked by the old degree-64 literal interface.
+Current method research exposes launch-owned `max_literal_degree` and
+`max_literal_bits`; direct exact verification has no such method-intake ceiling.
+Five focused existing controls pass in **0.480 s**, covering enlarged bounds
+across F/R and auxiliary source/field/basis inputs, actual large-rational method
+execution and ordinary verification, malformed literals and reuse under a new
+grant. These are intake/selected-loop controls, not verification of the missing
+Z11+11 presentation or its degree-160 field. The default remains 64/256 unless
+the launch explicitly grants more; inspect `describe` before a large run.
+Session 104's expensive field construction and interrupted verification also
+remain unresolved for that original input. Supported field-coordinate witnesses
+provide a research route, not a demonstrated speedup or completed replay of it.
+The focused log is retained with the existing pre-handoff evidence under
+`WORK/theory-adversarial-handoff-20261007-nVGwrz/materials-literal-controls.log`.
+
+**Decision.** Continue independent framework receiving and study of the available
+programs without waiting for these particular run products. Keep only their
+category/claim receiving pending. Locating originals comes before any decision
+to reproduce a selected result; neither absence at the inspected paths nor a
+research report authorizes rerunning the whole campaign, adopting its code into
+the core, or promoting a category claim. This closes material-location and
+caller reconciliation, not a full scientific review of all 109 sessions. No
+production code, acceptance predicate, dependency, DB or release gate changes.

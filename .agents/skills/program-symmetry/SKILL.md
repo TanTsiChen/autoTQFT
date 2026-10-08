@@ -23,8 +23,11 @@ same inputs as the finite-symmetry program, not additional category identities.
 General root-data/global-form sketches and other parameters are unsupported.
 
 Pass each proposed `candidate_record_id` to `autotqft_symmetry_validate`.
-It materializes complete N/F/R and runs the common exact verification,
-identity and retention path. Report the typed outcome, stage and retained
+It materializes complete N/F/R and runs exact verification and retention.
+If scalar identity is needed, call `autotqft_symmetry_identify` with its
+`validation_ordinal` and optional positive `seconds`; this separately budgeted
+call reuses the original proof without reconstruction or verification.
+Report the typed outcome, stage and retained
 reference; a parameter or family name alone is not a positive result.
 Unavailable or unsupported outcomes are not nonexistence. No ribbon, modular,
 physical symmetry-action, novelty or release claim follows from this entrypoint.

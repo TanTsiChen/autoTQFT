@@ -11,9 +11,12 @@ of the knowledge base — the level below the ADRs' principles.
 
 Reviewed: 2026-09-25. The entity tables, DDL and product/genesis requirements
 below do not describe an active writer or prerequisites for ordinary matrix
-research. The current path retains a complete exact N/F or N/F/R presentation,
-its qualified verification and its actual identity/provenance scope through
-[complete-result evidence](../../prototype/autotqft/evidence/finite_symmetry.py).
+research. The current path checks complete exact N/F or N/F/R through the
+[qualified verifier](../../prototype/autotqft/verification/category.py) and
+retains its actual evidence through the
+[complete-proof owner](../../prototype/autotqft/evidence/category_record.py).
+Optional original construction information, research provenance and identity
+retain their separate scopes; compact v4 archives are read-only.
 An unresolved identity may remain unresolved in a valid research result;
 it is not a duplicate-free product catalogue entry. Supplied-data studies and
 source-blind production retain distinct input/provenance contracts.
@@ -27,6 +30,13 @@ current-code hash lock. Future product/annex admission, migration, independent
 union closure and one guarded writer remain separately scoped obligations in
 the ADRs and [roadmap](../ROADMAP.md#remaining-task-ledger-routing), not completed
 capabilities or additional universal M3 gates.
+
+The [theory package reconstruction](theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+plans independently usable category data and retained research/method results,
+not the implementation of the product tables below. Useful findings need their
+stated assumptions/evidence and method source needs recoverable code and a
+reproduction entry; neither must be packaged as a proved category. Storage
+organization remains for discussion before any migration.
 
 ## 1. Entity model (domain-driven)
 

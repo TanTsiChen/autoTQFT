@@ -4,6 +4,7 @@
  * Step 1 calls the always-denied policy canary (a model-visible denial the
  * session log keeps) and `autotqft_finite_symmetry_propose` for two slots;
  * step 2 optionally validates the first record (`AUTOTQFT_MOCK_VALIDATE=1`);
+ * step 3 can explicitly identify its retained proof (`AUTOTQFT_MOCK_IDENTIFY=1`);
  * the last step answers with the tool text. Test infrastructure only.
  */
 import { LlmAdapter, ReasoningEffortId, ToolCallId } from '@deepseek-ai/dsh-llm'
@@ -47,8 +48,8 @@ class AutotqftMockAdapter extends LlmAdapter {
   async * stream(options) {
     const results = options.messages.flatMap(message => message.content.filter(block => block.type === 'tool-result'))
     const text = results.map(block => block.content.filter(b => b.type === 'text').map(b => b.text).join('')).join('\n')
-    const record = /theory-candidate-sha256:[0-9a-f]{64}/.exec(text)
-    const needsValidation = process.env.AUTOTQFT_MOCK_VALIDATE === '1' && record !== null && !/"outcome": ?"(verifier_positive_identity_terminal|unresolved|verifier_rejection|unsupported)"/.test(text)
+    const record = /"candidate_record_id"\s*:\s*("(?:\\.|[^"\\])*")/.exec(text)
+    const needsValidation = process.env.AUTOTQFT_MOCK_VALIDATE === '1' && record !== null && !/"outcome": ?"(verifier_positive_identity_terminal|verifier_positive|unresolved|verifier_rejection|unsupported)"/.test(text)
     if (process.env.AUTOTQFT_PROGRAM === 'method-development') {
       if (process.env.AUTOTQFT_MOCK_EXACT_TRANSPORT && !options.system?.includes('autoTQFT transport:'))
         throw new Error('Exact input guidance missing from the actual model prompt')
@@ -89,7 +90,7 @@ class AutotqftMockAdapter extends LlmAdapter {
           ...(reuse ? { method_root: reuse.method_root } : {}),
         })], 0)
       }
-      else if (needsValidation) yield* callBlocks([toolCall('method-validate', 'autotqft_method_development_validate', { candidate_record_id: record[0] })], 0)
+      else if (needsValidation) yield* callBlocks([toolCall('method-validate', 'autotqft_method_development_validate', { candidate_record_id: JSON.parse(record[1]) })], 0)
       else yield* textBlocks(`Scripted category proposer inspected its execution grant: ${text.slice(0, 400)}`)
       return
     }
@@ -102,7 +103,13 @@ class AutotqftMockAdapter extends LlmAdapter {
       return
     }
     if (needsValidation) {
-      yield* callBlocks([toolCall('mock-validate', PREFIX + '_validate', { candidate_record_id: record[0] })], 0)
+      yield* callBlocks([toolCall('mock-validate', PREFIX + '_validate', { candidate_record_id: JSON.parse(record[1]) })], 0)
+      return
+    }
+    const validation = /"validation_ordinal"\s*:\s*(\d+)/.exec(text)
+    if (process.env.AUTOTQFT_MOCK_IDENTIFY === '1' && validation
+      && !/"identification"\s*:/.test(text) && !/budget_exhausted.*validation/.test(text)) {
+      yield* callBlocks([toolCall('mock-identify', PREFIX + '_identify', { validation_ordinal: Number(validation[1]) })], 0)
       return
     }
     yield* textBlocks(`mock proposer done: ${text.slice(0, 400)}`)

@@ -54,6 +54,9 @@ def main():
     result = INVENTORY.partition_page(raw, RING)
     assert result["exact_byte_partition"] is True
     assert result["scientific_truth_validated"] is False
+    unicode_raw = raw.replace(b'# source title', '# cafe\u0301'.encode())
+    assert INVENTORY.partition_page(unicode_raw, RING)['exact_byte_partition'] is True
+    assert INVENTORY._decoded_heading('cafe\u0301'.encode()) == 'cafe\u0301'
     assert INVENTORY.fusion_tensor_from_page(raw, RING) == {
         "rank": 1,
         "labels": ["1"],
@@ -119,8 +122,8 @@ def main():
         b"[ adjoint subring ]({% link concept %})"
         b"[ $$ \\mathbb{Z}_2 $$ ]({% link "
         b"pages/FRPages/FR_2_1_0_1.md %}).\n\n"
-        b"The [ upper central series ]({% link concept %}) is the following:\n"
-        b"$$\n\\text{Parent} \\underset{ \\mathbf{1}, \\mathbf{2} }"
+        b"The [ upper central series ]({% link concept %}) is the following:\n" +
+        '$$\n\\text{e\u0301} \\underset{ \\mathbf{1}, \\mathbf{2} }'.encode() +
         b"{\\supset} \\mathbb{Z}_2 \\underset{ \\mathbf{1} }"
         b"{\\supset} \\text{Trivial}\n$$\n",
         ["1", "2"])
@@ -128,7 +131,7 @@ def main():
     assert linked == "FR_2_1_0_1"
     assert upper["transition_basis_labels"] == [["1", "2"], ["1"]]
     assert upper["source_ring_display_tokens"] == [
-        r"\text{Parent}", r"\mathbb{Z}_2", r"\text{Trivial}"]
+        '\\text{e\u0301}', r"\mathbb{Z}_2", r"\text{Trivial}"]
 
     with tempfile.TemporaryDirectory() as root:
         os.makedirs(os.path.join(root, "pages", "Lists"))

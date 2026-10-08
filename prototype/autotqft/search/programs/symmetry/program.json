@@ -7,12 +7,13 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Program 2, symmetry: select the existing A1 levels 1 through 4 or the fixed SO(5)2 formula. Reuses finite-symmetry parameter proposal and the common complete N/F/R verification, identity and retention path. Other Lie types, global forms and metaplectic parameters remain unsupported. These five inputs are a public search window, not a category census or a general quantum-group capability limit.",
+ "description": "Program 2, symmetry: select the existing A1 levels 1 through 4 or the fixed SO(5)2 formula. Reuses finite-symmetry parameter proposal and the common complete N/F/R verification and retention path; optional identify reads the retained scalar proof without repeating verification. Other Lie types, global forms and metaplectic parameters remain unsupported. These five inputs are a public search window, not a category census or a general quantum-group capability limit.",
  "verbs": [
   {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "describe", "output_schema": {"type": "object"}},
   {"name": "stratum", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "stratum", "output_schema": {"type": "object"}},
   {"name": "propose", "role": "propose", "firewall_class": "source_blind", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "propose", "output_schema": {"type": "object"}},
-  {"name": "validate", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.validate", "function": "validate_candidate", "output_schema": {"type": "object"}}
+  {"name": "validate", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.validate", "function": "validate_candidate", "output_schema": {"type": "object"}},
+  {"name": "identify", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.validate", "function": "identify_candidate", "output_schema": {"type": "object"}}
  ],
  "allowed_dsh_tools": ["skill", "todo_write"],
  "skill": ".agents/skills/program-symmetry/SKILL.md",

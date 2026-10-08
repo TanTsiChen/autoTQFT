@@ -2,6 +2,8 @@
 """Focused exact feasibility controls for braided TY over E3=(Z/2)^3."""
 
 from collections import Counter
+import contextlib
+import io
 import os
 from pathlib import Path
 import tempfile
@@ -9,12 +11,14 @@ from unittest.mock import patch
 
 import sympy
 
+from autotqft.search import execution as EXECUTION
 from autotqft.evidence import exact_json as CI
-from autotqft.evidence import finite_symmetry as EVIDENCE
-from autotqft.search import candidate as CANDIDATE
+from autotqft.evidence import category as EVIDENCE, category_record as RECORD
+from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.backends import exact_algebraic as ALGEBRAIC
 from . import braided_ty as TY
+from autotqft.completion import tambara_yamagami as MATH
 
 
 def _rank_mod2(matrix):
@@ -102,10 +106,10 @@ def _exercise_exact_values():
         value = sympy.expand_complex(
             sympy.cos(sympy.pi * exponent / 8) +
             sympy.I * sympy.sin(sympy.pi * exponent / 8))
-        assert TY._root_of_unity(exponent, 16) == ALGEBRAIC.serialize(value)
+        assert MATH._root_of_unity(exponent, 16) == ALGEBRAIC.serialize(value)
     for sign in (-1, 1):
         value = sign / sympy.sqrt(8)
-        assert TY._inverse_sqrt_value(8, sign_bit=0, tau_sign=sign) == (
+        assert MATH._inverse_sqrt_value(8, sign_bit=0, tau_sign=sign) == (
             ALGEBRAIC.serialize(value))
 
 
@@ -143,9 +147,8 @@ def _exercise_denominator_and_action():
     assert view["source_parameter_count"] == 896 and view["automorphism_count"] == 168
     assert [tuple(row["member_point_ordinals"]) for row in view["orbits"]] == orbits
     assert not view["category_validity_established"] and not view["sp2_identity_partition_computed"]
-    with patch.object(TY.E3, "stratum_document", wraps=TY.E3.stratum_document) as generated:
+    with patch.object(TY.E3, "stratum_document", side_effect=AssertionError("parameter enumeration reads description")):
         parameters = TY.E3.all_parameters()
-        assert generated.call_count == 1
     assert len(parameters) == len(points)
     for parameter, point in zip(parameters, points, strict=True):
         assert parameter["body"]["point_ordinal"] == point["ordinal"]
@@ -184,16 +187,6 @@ def _exercise_complete_construction():
     return parameter
 
 
-def _write_candidate(root, parameter):
-    parameter_name = "e3-parameter.json"
-    candidate_name = "e3-candidate.json"
-    (root / parameter_name).write_bytes(CI.canonical_bytes(parameter))
-    candidate = CANDIDATE.build_parameter_candidate(
-        root, parameter_name, TY.E3.PARAMETER_SCHEMA,
-        "symmetry_coordinate", "deterministic_enumerator",
-        "braided-ty-e3-fixed-feasibility@v1")
-    (root / candidate_name).write_bytes(CI.canonical_bytes(candidate))
-    return candidate_name
 
 
 def _exercise_real_complete_category(parameter):
@@ -204,19 +197,29 @@ def _exercise_real_complete_category(parameter):
     with tempfile.TemporaryDirectory(
             prefix="autotqft-braided-ty-e3-real-") as temporary:
         root = Path(temporary)
-        candidate_name = _write_candidate(root, parameter)
+        source = root / "parameter.json"
+        source.write_bytes(CI.source_bytes(parameter))
         output = root / "verified-category"
-        summary = EVIDENCE.run_real(
-            candidate_name, source_root=os.fspath(root),
-            output_directory=os.fspath(output),
-            environment=os.environ.copy())
-        reopened = EVIDENCE.reopen(output)
-        retained = EVIDENCE.inspect_retained_result(output, reopened)
-        assert reopened == summary
-        assert summary["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
-        assert summary["complete_exact_nfr_materialized"] is True
-        assert retained["result"]["body"]["parameter_schema"] == (
-            TY.E3.PARAMETER_SCHEMA)
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            status = EXECUTION.main([str(source), str(output)])
+        summary = CI.loads_exact_json(stdout.getvalue())
+        assert status == 0 and summary["verification_outcome"] == "PROVED", summary
+        assert not summary["category_identity_computed"]
+        original = {p.name: p.read_bytes() for p in output.iterdir()}
+        with patch("subprocess.Popen", side_effect=AssertionError("read reexecuted algebra")):
+            reopened = RECORD.reopen(output / RECORD.FILE)
+            retained = EVIDENCE.read(output)
+        assert reopened.raw == retained["record"].raw
+        assert reopened.scope == "NFR" and reopened.outcome == "PROVED"
+        spec = CI.loads_source_json(reopened.input_bytes)
+        assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (88, 722, 71)
+        with patch.object(EXECUTION.VERIFICATION, "verify_record",
+                          side_effect=AssertionError("identity repeated verification")):
+            identity = IDENTITY.compute_complete_scalar_braided_identity_kernel(reopened.input_bytes)
+        assert identity["semantic_subject"]
+        assert original == {p.name: p.read_bytes() for p in output.iterdir()}
+
     return "complete-verified-sp2-retained-reopened"
 
 

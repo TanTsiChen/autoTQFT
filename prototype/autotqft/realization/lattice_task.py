@@ -263,7 +263,7 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     """
     if interpretation is not None and interpretation_profile is not None:
         raise ValueError("Select a supplied interpretation or an implemented profile, not both.")
-    from autotqft.realization.tqft_interpretation import MATRIX_PROFILE
+    from autotqft.verification.tqft import MATRIX_PROFILE
     if ((interpretation_witness is not None or interpretation_seconds is not None) and
             interpretation_profile != MATRIX_PROFILE):
         raise ValueError("Witness and native seconds accompany the supplied matrix interpretation profile.")
@@ -274,16 +274,9 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         raise ValueError("A nonempty research brief is required.")
     selected = [(name, "reference", _REPO / path) for name, path in REFERENCES.items()]
     context = category.get("construction_context")
-    references = {}
-    if context and "construction" in context["recorded_construction"]["references"]:
-        references = {**category["retained_result"]["body"]["artifacts"],
-                      **context["recorded_construction"]["references"],
-                      "result": category["retained_result_reference"]}
-    elif category.get("identity_status") == "not_computed":
-        # A complete primary proof is useful without a classification terminal.
-        # Preserve its existing archive, not a fabricated finite-symmetry RESULT.
-        references = {"complete_presentation": context["subject"],
-                      "verification_receipt": category["retained_result_reference"]}
+    # The public category reader owns original member roles and bytes. Task
+    # preparation does not infer a proof layout from a receipt/result format.
+    references = category["retained_members"]
     if references:
         readable = []
         for role, ref in references.items():
@@ -304,12 +297,12 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
             InterpretationUnavailable, interpret_category_input)
         options = {}
         if interpretation_profile == MATRIX_PROFILE:
-            from autotqft.evidence.exact_json import loads_exact_json
+            from autotqft.evidence.exact_json import loads_source_json
             raw = None
             if interpretation_witness is not None:
                 raw = (interpretation_witness if isinstance(interpretation_witness, bytes) else
                        Path(interpretation_witness).read_bytes())
-            options = {"witness": loads_exact_json(raw.decode("utf-8")) if raw is not None else None,
+            options = {"witness": loads_source_json(raw, allow_float=True) if raw is not None else None,
                        "seconds": interpretation_seconds,
                        "progress": lambda event: print(json_text(event), file=sys.stderr, flush=True)}
         interpreted = interpret_category_input(category, profile=interpretation_profile, **options)

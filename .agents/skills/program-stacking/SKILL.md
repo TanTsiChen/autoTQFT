@@ -65,8 +65,11 @@ accounting.
    and all-summand closure requirements apply. This directly constructs the
    complete child N/F or N/F/R without first constructing or validating a larger
    ambient product. It grants no ambient-category validity or coverage.
-4. `autotqft_stacking_validate`: runs the exact verifier, identity, and
-   retention on one candidate; budgeted per run.
+4. `autotqft_stacking_validate`: runs the exact verifier and retention on one
+   candidate, without identity; budgeted per run. Optional
+   `autotqft_stacking_identify` takes its `validation_ordinal` and optional
+   positive `seconds` to identify a scalar braided proof in place. This also
+   uses the validation-call budget; retries do not construct or verify again.
 5. When a selected pair of complete positive matrix proofs needs comparison,
    `autotqft_stacking_compare_matrix` uses the shared exact NF/NFR
    comparison owner. Select two `presentation_ids`: same-run candidate IDs,
@@ -100,14 +103,15 @@ after exact kernel optimizations; the earlier short-budget run was unresolved
 (see `docs/reports/dsh-phase-exit-2026-09-07.md`, section 4). Do not infer a
 uniform rank limit or reuse its timing as an ETA. A `validate` result with
 `verification_proved: true` and identity `not_computed` is a complete positive
-proof, not a rejection or distinct-category claim. Read the reason to distinguish
+proof, not a rejection or distinct-category claim. An optional identification
+reports its own outcome; read its reason to distinguish
 unsupported identity from a stopped calculation. A returned `retained_root`
 retains the category and construction even without identity; a
 `complete_verification_root` retains the proof separately.
 
 Call validate directly after propose. Complete product data already materialized
-by propose is passed unchanged, with ordinary verification, identity where
-available and retention. The redundant unverified materialize
+by propose is passed unchanged, with ordinary verification and retention.
+Identity is an explicit subsequent operation. The redundant unverified materialize
 verb is retired. A returned complete_verification_root names independently
 reopenable whole verification evidence, even if identity later fails; it is
 not a retained category identity, automatic resume or a database update.

@@ -194,7 +194,7 @@ def _validate_spec_common(doc, f_segments, r_segments, exact_roots=False):
         fusion = fusion_coefficients(labels, doc["N"], exact=exact_roots)
     except ValueError as exc:
         raise jsonschema.ValidationError(str(exc)) from exc
-    if doc["multiplicity_free"] and any(n > 1 for n in fusion.values()):
+    if (doc.get("multiplicity_free", False) or doc.get("indexing") == "scalar@v1") and any(n > 1 for n in fusion.values()):
         raise jsonschema.ValidationError(
             "multiplicity_free=true contradicts a fusion coefficient greater than one")
 
@@ -313,7 +313,7 @@ def validate_complete_spec_v3(doc, *, braided):
     if type(braided) is not bool:
         raise ValueError("complete presentation needs an explicit braided boolean")
     validate_spec_v3(doc)
-    if doc["unrecognised"]:
+    if doc.get("unrecognised", []):
         raise jsonschema.ValidationError("complete presentation has unresolved coordinates")
     products = {}
     for a, b, c, n in doc["N"]:
@@ -370,6 +370,105 @@ def validate_complete_spec_v3(doc, *, braided):
             % ("N/F/R" if braided else "N/F", nonunit_counts["F"], expected_f, nonunit_counts["R"], expected_r),
             diagnostics)
     return doc
+
+
+WITNESS_NAMES = ("splitting_basis", "coefficient_coordinates", "near_group_source")
+
+
+def split_input(document):
+    """Select a presentation and supplied witnesses; null means not supplied.
+
+    This only reads the input shape. It neither checks coordinates/coherence nor
+    drops malformed non-null witnesses, and leaves the original value untouched.
+    """
+    if not isinstance(document, dict):
+        raise ValueError("complete input must be a JSON object")
+    spec = document.get("spec", document)
+    auxiliary = ({name: value for name, value in document.items() if name != "spec"}
+                 if "spec" in document else {})
+    if not isinstance(spec, dict):
+        raise ValueError("complete presentation must be a JSON object")
+    if set(auxiliary) - set(WITNESS_NAMES):
+        raise ValueError("complete input contains non-mathematical fields")
+    auxiliary = {name: value for name, value in auxiliary.items() if value is not None}
+    if any(not isinstance(value, dict) for value in auxiliary.values()):
+        raise ValueError("auxiliary inputs must be JSON objects or null")
+    return spec, auxiliary
+
+
+def complete_input(document, *, braided):
+    """Check complete coordinates and witness applicability, not coherence.
+
+    Returned values keep exact coefficients, explicit zeros and conventions;
+    no candidate/method protocol or missing-data construction is required.
+    """
+    spec, auxiliary = split_input(document)
+    validate_complete_spec_v3(spec, braided=braided)
+    if auxiliary and spec["indexing"] != "multiplicity@v2":
+        raise ValueError("auxiliary inputs require a matrix presentation and JSON objects")
+    if "near_group_source" in auxiliary and "splitting_basis" in auxiliary:
+        raise ValueError("select one complete coherence witness")
+    return spec, auxiliary
+
+
+def symbol_coordinates(document, table):
+    """Same-basis F or R with checked strict-unit entries left implicit.
+
+    The caller has validated completeness and exact literals once. Check supplied
+    strict-unit values before omitting them; canonical literals preserve embeddings.
+    No nonunit coordinate is filled or changed. This is neither a gauge quotient
+    nor a proof of coherence, and never replaces original evidence bytes.
+    """
+    if table not in ("F", "R"):
+        raise ValueError("category symbols must be F or R")
+    unit = document["unit"]
+    scalar = document["indexing"] == "scalar@v1"
+    fusion = None
+    symbols = {}
+    for key, value in document[table].items():
+        parts = key.split("|")
+        if unit not in parts[:3 if table == "F" else 2]:
+            symbols[key] = value
+            continue
+        # Check precisely the coordinates being omitted, including on original
+        # proof reads that must not invoke a current whole-input validator.
+        arity, width = (6, 4) if table == "F" else (3, 2)
+        if (len(parts) != arity + (0 if scalar else width) or
+                any(a not in document["labels"] for a in parts[:arity])):
+            raise jsonschema.ValidationError("malformed strict-unit coordinate: " + key)
+        indices = (1,) * width if scalar else tuple(map(int, parts[arity:]))
+        if not scalar and any(str(i) != raw or i < 1 for i, raw in zip(indices, parts[arity:])):
+            raise jsonschema.ValidationError("invalid strict-unit index: " + key)
+        a, b, c = parts[:3]
+        channels = ((a, b, c), (b, a, c)) if table == "R" else (
+            (a, b, parts[4]), (parts[4], c, parts[3]),
+            (b, c, parts[5]), (a, parts[5], parts[3]))
+        if fusion is None:
+            fusion = fusion_coefficients(document["labels"], document["N"])
+        if any(i > fusion.get(channel, 0) for i, channel in zip(indices, channels)):
+            raise jsonschema.ValidationError("out-of-universe strict-unit coordinate: " + key)
+        if table == "F":
+            a, b, c, d, e, f = parts[:6]
+            alpha, beta, gamma, delta = indices
+            expected = int((e == b and f == d and beta == gamma) if a == unit else
+                           (e == a and f == c and beta == delta) if b == unit else
+                           (e == d and f == b and alpha == delta))
+        else:
+            alpha, beta = indices
+            expected = int(alpha == beta)
+        # Exact literal syntax is canonical: the integers 0 and 1 have only
+        # these rational encodings. An indexed irreducible degree >= 2 root
+        # cannot equal either integer. No numeric approximation is involved.
+        if value != {"rat": [expected, 1]}:
+            raise jsonschema.ValidationError("supplied strict-unit %s coordinate contradicts its identity: %s" % (table, key))
+    return symbols
+
+
+def fusion_coordinates(document):
+    """Same-coordinate N/F view binding a braiding to an already proved parent."""
+    return (document["labels"], document["unit"], document["indexing"],
+            fusion_coefficients(document["labels"], document["N"]),
+            symbol_coordinates(document, "F"))
 
 
 def validate_spec_document(doc):

@@ -4,13 +4,10 @@
   "title": "Untrusted global joint F/R presentation quotient candidate",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema","braided_family","presentation_profile","member_proposition_profile","equivalence_profile","quotient_ruleset","coverage_groups","pair_bindings","quotient_claim"],
+  "required": ["schema","presentation_profile","member_proposition_profile","equivalence_profile","quotient_ruleset","coverage_groups","pair_bindings","quotient_claim"],
   "properties": {
     "schema": {
       "const": "scientific-scalar-braiding-quotient-candidate@v1-candidate"
-    },
-    "braided_family": {
-      "$ref": "#/$defs/artifactReference"
     },
     "presentation_profile": {
       "$ref": "#/$defs/profile"
@@ -75,13 +72,13 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "group_index", "fusion_parent_subject", "fusion_parent_receipt",
+        "group_index", "fusion_parent_subject", "fusion_parent_record",
         "solver_proposal_bundle", "coverage_receipt", "member_subject_ids"
       ],
       "properties": {
         "group_index": {"type": "integer", "minimum": 1},
         "fusion_parent_subject": {"$ref": "#/$defs/artifactReference"},
-        "fusion_parent_receipt": {"$ref": "#/$defs/artifactReference"},
+        "fusion_parent_record": {"$ref": "#/$defs/artifactReference"},
         "solver_proposal_bundle": {"$ref": "#/$defs/artifactReference"},
         "coverage_receipt": {"$ref": "#/$defs/artifactReference"},
         "member_subject_ids": {
@@ -98,7 +95,7 @@
       "additionalProperties": false,
       "required": [
         "pair_index", "group_index", "local_solver_index",
-        "fusion_parent_subject", "proposal_artifact", "child_receipt"
+        "fusion_parent_subject", "proposal_artifact", "child_record"
       ],
       "properties": {
         "pair_index": {"type": "integer", "minimum": 1},
@@ -106,7 +103,7 @@
         "local_solver_index": {"type": "integer", "minimum": 1},
         "fusion_parent_subject": {"$ref": "#/$defs/artifactReference"},
         "proposal_artifact": {"$ref": "#/$defs/artifactReference"},
-        "child_receipt": {"$ref": "#/$defs/artifactReference"}
+        "child_record": {"$ref": "#/$defs/artifactReference"}
       }
     },
     "indexClass": {

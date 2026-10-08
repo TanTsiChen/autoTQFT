@@ -11,9 +11,11 @@ import ast
 from contextlib import contextmanager
 from importlib.resources import files as resource_files
 import json
+import math
 import os
 from pathlib import Path
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -27,13 +29,11 @@ from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.backends import confined as CONFINED
 from autotqft.backends import julia_process as JULIA
 from autotqft.search import candidate as CANDIDATE
-from autotqft.search.presented import FUSION, BRAIDED
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.search.programs.retained import retained_roots
 from autotqft.search.programs import validate as VALIDATE
 from autotqft.search.programs.method_development import candidate_outcome, PRIOR_REPORT_SELECTION
-from autotqft.verification import closed_object as CLOSED
-from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import category_record as RECORD
 
 PROGRAM_NAME = "method-development"
 ROOT_DIRECTORY = "method-experiments"
@@ -46,25 +46,18 @@ MAX_INPUT_BYTES = 4096
 MAX_SPEC_BYTES = 1048576
 MAX_LITERAL_DEGREE = 64
 MAX_LITERAL_BITS = 256
-MAX_LABEL_CHARS = 64
-MAX_NAME_CHARS = 200
 MAX_SECONDS = 60
 DEFAULT_SECONDS = 30
 STDERR_TAIL = 2000
 STREAM_TAIL = 65536
 _NAME = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
-# Freeze the shared pure mathematics in the existing helper, without granting
-# the confined process access to a checkout or today's implementation on reuse.
-_KIT_SOURCE = (
-    "_EXACT_ALGEBRAIC_SOURCE = %r\n\n" % resource_files("autotqft.backends").joinpath("exact_algebraic.py").read_text(encoding="utf-8")
-    + "_TENSOR_BASIS_SOURCE = %r\n\n" % resource_files("autotqft.completion").joinpath("tensor_basis.py").read_text(encoding="utf-8")
-    + Path(__file__).with_name("kit.py").read_text(encoding="utf-8"))
 _JULIA_HELPERS = ("SpecIO.jl", "Exact.jl", "CoefficientFields.jl",
                   "CyclicNearGroupCuntzCategory.jl", "SparsePoly.jl",
-                  "CyclicNearGroupInvariantTarget.jl", "CyclicNearGroupInvariantArtifact.jl")
+                  "CyclicNearGroupInvariantTarget.jl",
+                  "NearGroupSource.jl")
 _JULIA_SOURCE = Path(__file__).resolve().parents[4] / "jl" / "src"
-_PRESENTATIONS = {FUSION.PRESENTATION_PROFILE: FUSION,
-                  BRAIDED.PRESENTATION_PROFILE: BRAIDED}
+_PRESENTATIONS = {"complete-exact-nf-presentation@v1": "fusion_category",
+                  "complete-exact-nfr-presentation@v1": "braided_fusion_category"}
 REPORT_PROFILE = "untrusted-research-report"
 _INPUT_FILES_SCHEMA = {
     "type": "object", "additionalProperties": {"oneOf": [
@@ -97,8 +90,8 @@ _SCHEMA_KEYS = frozenset(("type", "properties", "required", "additionalPropertie
                           "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf",
                           "items", "minItems", "maxItems", "minLength", "maxLength", "description", "title"))
 _SCHEMA_TYPES = frozenset(("object", "integer", "number", "boolean", "string", "array"))
-_SCHEMA_INTEGER_KEYS = ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf",
-                        "minItems", "maxItems", "minLength", "maxLength")
+_SCHEMA_NUMBER_KEYS = ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf")
+_SCHEMA_INTEGER_KEYS = ("minItems", "maxItems", "minLength", "maxLength")
 _SCHEMA_MAX_NODES = 64
 _SCHEMA_MAX_DEPTH = 4
 
@@ -124,10 +117,10 @@ STATEMENT_SCHEMA = {
 
 CONVENTIONS = {
     "reynolds_basis": "The existing tensor_basis() module exposes reynolds_basis(target, source, inverses, dimension, projections=..., inner=None, seeds=None, inverse_actions=None). target/source are ordered square DomainMatrix action lists over one exact field; returned T has shape (target dimension, source dimension) and must satisfy target[g]*T == T*source[g]. Establish the complete positive Hom dimension separately, for example by an exact character trace; it is not a search cap. inverses[g] indexes the inverse group element. For projective actions, supply actual inverse target matrices in inverse_actions; ordinary inverse-element lookup need not invert those matrices. seeds optionally lists all permitted (row,column) matrix units, including the required grading condition. projections selects target-covector versus source-vector evaluation: the helper checks cyclicity and otherwise uses full matrices. inner is an optional exact Hermitian product, linear in its first argument, for normalization; the default fixes the first nonzero entry. Callers check action laws, full reconstructed intertwining, grading and complete tensor decomposition. These are candidate maps, not independent proof or category acceptance. Original method reuse retains the recorded helper; adapt explicitly to use newly exposed mathematics.",
-    "native_near_group_construction": "Julia methods may reuse the frozen finite-abelian G+|G| constructor instead of copying its F formulas. Include SpecIO.jl, CoefficientFields.jl, CyclicNearGroupCuntzCategory.jl, CyclicNearGroupInvariantTarget.jl and CyclicNearGroupInvariantArtifact.jl in that order. The last module supplies encode_exact_invariant_artifact(invariants; source/provenance options) and construct_category_from_exact_invariant_artifact(document; coefficient_arithmetic=:relative_field, proposed_coefficient_home=home, progress=callback). The latter checks all source equations and returns document, invariants and category; it gives no category verdict. Build an optional home with CoefficientFields.coefficient_home_from_coordinates(coordinates; decode_scalar=SpecIO.rebuild_exact). Build the complete spec with SpecIO.matrix_spec(category.labels, category.unit, category.fusion, category.F; ring=category.ring, cat=category.category). Return spec with near_group_source=document and any coefficient_coordinates, then validate normally. The construction covers positive-dimension cyclic or explicit finite-abelian multiplicity-equals-order input, not arbitrary N, R, identity or novelty. All helpers are pure mathematics/IO, not Verify.jl, and execute under the same confinement and resource grant; malformed source or runtime failure is not a category refutation. Original methods reuse their actual recorded helpers, not the current bundle.",
+    "native_near_group_construction": "Julia methods may reuse complete finite-abelian G+|G| construction mathematics. Include SpecIO.jl, CoefficientFields.jl, CyclicNearGroupCuntzCategory.jl and NearGroupSource.jl in that order. NearGroupSource.construct_category(source; progress=callback) checks every exact source equation using relative-field arithmetic and constructs every N/F coordinate; it is not a category verdict. Source is a JSON object with group_orders, the full pairing matrix, a, b and c; source_data(invariants) encodes these from native exact values. Nonmathematical annotations are inert. Optional proposed_coefficient_home is loaded by CoefficientFields.coefficient_home_from_coordinates(document; decode_scalar=SpecIO.rebuild_exact); all actual images are checked. coefficient_arithmetic=:qqbar selects the alternative exact arithmetic without supplied coordinates. Use SpecIO.matrix_spec(category.labels, category.unit, category.fusion, category.F; ring=category.ring, cat=category.category) and return {spec, near_group_source=source}, then validate normally. Optional coefficient_coordinates accelerate fresh verification, not certify it. No artifact ID, R, identity or novelty is required or inferred. Helpers run in the same confinement; original methods retain their actual recorded helpers.",
     "exact_algebraic": "Python methods may call autotqft_method_kit.exact_algebraic() for the version's frozen shared SymPy exact mathematics, without repository access. decode(literal) returns the exact selected embedding; serialize(expression) returns a canonical exact literal, and serialize(element, field=K) preserves coordinates in a SymPy exact domain. Field(generators) constructs a common number field; use f(expression) for its elements and f.K as K. This supports tensor_basis.recouple(..., field=K, encode=lambda value: algebra.serialize(value, field=K)) and exact matrix-witness calculations without writing a root codec. Preserve complete zeros, root embeddings and coordinates; no decimal approximation selects roots. Invalid literals and unavailable exact algebra are errors, never category verdicts. Load once per method invocation; cache repeated literal calculations within the finite research workload if useful. Reuse keeps recorded helper source. These shared tools generate data, not independent verification evidence; ordinary full verification or exact comparison remains required.",
     "tensor_basis": "Python methods may call autotqft_method_kit.tensor_basis() to load the version's frozen shared exact recoupling module (SymPy, no repository access). recouple(labels, dimensions, maps, fusion, field, encode=..., braid=None, projections=False, associator=None, cyclic_evaluation=False, observe=None) returns complete nonunit (F,R) tables including zeros. labels[0] is the strict unit; maps[(a,b,c)] contains ordered DomainMatrix injections V_c -> V_a tensor V_b (or reverse projections); fusion[(a,b,c)] is N_ab^c. All matrices use one exact field, left tensor index first. braid(a,b) is the full V_a tensor V_b -> V_b tensor V_a operator; omit it for NF. associator(a,b,c) is the ambient associator, not its inverse. encode converts a field value to a canonical exact literal. Full vector equations are the default; cyclic_evaluation requires separately checked intertwining/cyclicity premises and is not a verifier shortcut. observe(phase, completed, total) can emit internal progress. basis_change(right,left), kronecker(a,b) and column(matrix) are also available. Supplied representations, bases and these calculations are untrusted: assemble a complete spec and use ordinary fresh verification.",
-    "input_files": "Keep parameters small. run_method/apply_method input_files maps names such as parent.json and algebra.json to a retained result/receipt ID from the authorized canon, this run's research-report experiment path, or {method_root, report_path} for an authorized prior report listed by read_method. A retained input has spec plus recorded splitting_basis, coefficient_coordinates and near_group_source, using the same shape as a complete method output. Full results also supply an existing construction splitting basis when the original proof supplied neither basis nor near-group source; no modules or missing basis are reconstructed. Proof-only roots expose only their recorded inputs. Read value['spec'] for category data; return the whole value only if its mathematical inputs still apply. Auxiliary values are untrusted, not certified facts: a basis may never have been checked or may have led to generic verification. The original proof and its input selection remain unchanged. Reports keep their own JSON shape and remain untrusted. Every new category output is verified afresh, including all auxiliary premises; neither a parent proof nor a report certifies a method. IDs and report selections remain provenance, not source locks. Files are scoped copies, not host filesystem permission. Do not supply externally informed material to a source-blind run.",
+    "input_files": "Keep parameters small. run_method/apply_method input_files maps names such as parent.json and algebra.json to a retained result/receipt ID from the authorized canon, this run's research-report experiment path, or {method_root, report_path} for an authorized prior report listed by read_method. A retained input has spec plus original recorded splitting_basis, coefficient_coordinates and near_group_source. An archived witness keeps its original envelope; extract the current mathematical fields explicitly before proposing it again. Full results also supply an existing construction splitting basis when the original proof supplied neither basis nor near-group source; no modules or missing basis are reconstructed. Proof-only roots expose only their recorded inputs. Read value['spec'] for category data; return the whole value only if its mathematical inputs still apply. Auxiliary values are untrusted, not certified facts: a basis may never have been checked or may have led to generic verification. The original proof and its input selection remain unchanged. Reports keep their own JSON shape and remain untrusted. Every new category output is verified afresh, including all auxiliary premises; neither a parent proof nor a report certifies a method. IDs and report selections remain provenance, not source locks. Files are scoped copies, not host filesystem permission. Do not supply externally informed material to a source-blind run.",
     "representation_data": "To use a retained construction's group, simple modules and fusion bases, select input_files={'modules.json': {'result_id': ID, 'component': 'representation_data'}}. The separate file contains that recorded object unchanged, including exact action/grading/metric coordinates where present. The ordinary ID selector still returns only spec and proof auxiliary inputs. This never reconstructs missing data or infers an ordinary representation for a twisted construction or proof-only root. Recorded modules are untrusted research inputs: they do not establish a categorical symmetry action, compatible unitarity, physical qualification or a new output's validity. Check the construction's conventions and scope, and return complete spec with only the applicable verifier auxiliary inputs, not representation_data, for fresh exact validation.",
     "research_scope": (
         "Retained roots, reports and helpers remain subject to the study's declared information boundary. "
@@ -142,8 +135,8 @@ CONVENTIONS = {
         "Failure of one presentation is not nonexistence for its ring; a known construction remains useful evidence, not a new discovery. "
         "State theorem hypotheses and the exact scope of every asserted obstruction. "
         "See docs/design/agentic-theory-control-and-proposal-experiments.md for the scientific boundary."),
-    "research_report": "Declare output_profile=untrusted-research-report and omit max_rank for a calculation returning a diagnostic JSON object, not a category. Use the same construct(parameters) function and confined execution grant. Finite JSON numbers are allowed; all assertions, errors, timings and conclusions remain untrusted. No candidate, category verdict, distinctness or experimental category-method certification is granted. run_method returns report metadata; feedback with report_reference=<experiment reference> reads one bounded report. Revision and further in-run calculations use the existing verbs. Do not fabricate a category to carry analysis.",
-    "near_group_source": "A complete matrix proposal may also return near_group_source: an existing cyclic-near-group-exact-invariants@v1-candidate or abelian-near-group-exact-invariants@v1-candidate object. This explicitly selects the qualified finite-abelian positive-source theorem, with multiplicity equal to group order. Every source equation, complete N/F domain, normalized unit, rigidity and normal-gauge F coordinate is checked; complete binary-basis coherence then proves all pentagons. Different labels/gauge or invalid source give a nonresult, never refutation or automatic generic fallback. Do not combine with splitting_basis. Optional coefficient_coordinates must cover source values/conjugates; separately requested R uses ordinary full checks. Keep complete N/F or N/F/R in spec; the source is not a category by itself. Byte/literal grants apply to the combined output. No identity, novelty or physical claim follows.",
+    "research_report": "Declare output_profile=untrusted-research-report and omit max_rank for a calculation returning a diagnostic JSON object, not a category. Use the same construct(parameters) function and confined execution grant. Finite JSON numbers are allowed; all assertions, errors, timings and conclusions remain untrusted. No candidate, category verdict, distinctness or experimental category-method certification is granted. run_method returns report metadata; feedback with report_reference=<experiment reference> reads one bounded report. Selected findings retain their own inputs and report independently of campaign history; method source, helpers and explicit withdrawal are likewise retained per method. Revision and further in-run calculations use the existing verbs. Do not fabricate a category to carry analysis.",
+    "near_group_source": "A complete matrix proposal may return near_group_source with group_orders, pairing, a, b and c. Group factors are exact integers at least two (empty means the trivial group); pairing is the whole exact matrix, a/b exact vectors, c an exact scalar. This selects the qualified positive-source theorem with multiplicity equal to group order. Every source equation, complete N/F domain, normalized unit, rigidity and normal-gauge F coordinate is checked; complete basis coherence proves all pentagons. Different labels/gauge or invalid source give a nonresult, never refutation or automatic generic fallback. Do not combine with splitting_basis. Optional coefficient_coordinates must cover source values/conjugates; requested R uses ordinary complete checks. The source alone is not a category. No identity, novelty or physical claim follows.",
     "splitting_basis": "For a complete matrix N/F or N/F/R, construct(parameters) may return {spec: <the unchanged complete spec@v3>, splitting_basis: <an untrusted JSON object>} instead of the spec alone. This is still one output under the same combined byte grant. The basis object supplies simple_modules rows (label, positive integer vector_space_dimension) and fusion_basis (indexing=multiplicity@v2, channels with labels=[a,b,c] and injections, one (d_a*d_b)-by-d_c exact matrix per multiplicity). Tensor rows have left index first/right index fastest, with J_ab^c: V_c -> V_a tensor V_b and left_tree_i=sum_j right_tree_j*F[i,j]. An optional graded_associator member supplies multiplication_table (finite group, zero-based indices), unit, object_grades (each label maps to one index per vector coordinate), and values[g][h][k] (the actual ambient associator, not its inverse). The verifier checks all group laws, normalized nonzero cocycle values, grade-preserving injections and the triple equality with this associator multiplying the left tree. Without that member the ambient associator is identity. Every binary basis and triple equality is checked; false/missing premises use generic pentagons. Full input, rigidity, F invertibility and both requested hexagons remain. This neither proves module/metric/UMTC claims nor supplies missing F or R. A scalar presentation cannot use this optional input.",
     "presentation": "Complete spec@v3 with scalar@v1 or multiplicity@v2 indexing: labels (distinct strings without '|'), unit, N as rows [a,b,c,n] for every nonzero fusion multiplicity, F and R tables, ring and cat strings, unrecognised []. Declare complete-exact-nf-presentation@v1 (R empty, no braiding claim) or complete-exact-nfr-presentation@v1. Both profiles accept scalar@v1 or multiplicity@v2 under the declared method and launch bounds. A complete matrix proof with unsupported identity is usable category evidence, not a distinct search terminal or a theorem about the method.",
     "F_key": "a|b|c|d|e|f is the scalar F^{abc}_d from ((a b) c) with the intermediate e in a*b to (a (b c)) with the intermediate f in b*c; d must lie in e*c and in a*f. Every allowed nonunit coordinate must be listed, including zero. Unit legs may be implicit normalized identities; explicit admissible unit coordinates are preserved for exact verification.",
@@ -151,8 +144,8 @@ CONVENTIONS = {
     "matrix_keys": "F: a|b|c|d|e|f|alpha|beta|gamma|delta, source row (e,alpha,beta) and target column (f,gamma,delta), bounded by N_ab^e,N_ec^d,N_bc^f,N_af^d. R: a|b|c|alpha|beta, source row alpha<=N_ab^c, target column beta<=N_ba^c. Indices are canonical 1-based positive decimal integers; include zero entries. Normalized unit F/R blocks are Kronecker identities, not all-ones blocks. They may be implicit or supplied explicitly for exact checking. Matrix pentagons/hexagons contract every intermediate object and multiplicity index; the scalar equations below are not matrix formulas. Return the exact dict directly or use the optional kit with indexing='multiplicity@v2'. Its fkey takes four additional indices, rkey two; coordinate_universe enumerates nonunit keys. Set braided=False for N/F keys and pass R=None to presentation for N/F-only output. The helper preserves supplied tables without enumerating or checking completeness again; shared intake returns missing-coordinate diagnostics. No helper grants proof.",
     "pentagon": "for all a,b,c,d,e; f in a*b; g in f*c with N(g,d,e); k with N(a,k,e); l in c*d with N(b,l,k): F(f,c,d,e,g,l)*F(a,b,l,e,f,k) = sum over h in b*c with N(a,h,g) and N(h,d,k) of F(a,b,c,g,f,h)*F(a,h,d,e,g,k)*F(b,c,d,k,h,l).",
     "hexagons": "for all a,b,c,d; e in c*a with N(e,b,d); g in c*b with N(a,g,d): R(c,a,e)*F(a,c,b,d,e,g)*R(c,b,g) = sum over f in a*b of F(c,a,b,d,e,f)*F(a,b,c,d,f,g)*R(c,f,d), and the same equation with every R replaced by its inverse and the braiding arguments swapped (R(a,c,e), R(b,c,g), R(f,c,d)).",
-    "exact_literals": "{\"rat\": [p, q]} with q > 0 and gcd(p, q) = 1, or {\"coeffs\": [c0, ..., cn], \"root_order\": \"real_imag_lex_exact@v1\", \"root_index\": k} for an irreducible primitive integer polynomial with positive leading coefficient (ascending coefficients, degree >= 2) and the 1-based index of the selected root in the order of increasing real part then increasing imaginary part. autotqft_method_kit.root_of_unity(order, exponent) and rational(p, q) produce these. describe.limits gives this launch's max_literal_degree and max_literal_bits; defaults are %d and %d, not mathematical capability limits. Labels have at most %d characters, ring and cat at most %d." % (MAX_LITERAL_DEGREE, MAX_LITERAL_BITS, MAX_LABEL_CHARS, MAX_NAME_CHARS),
-    "coefficient_coordinates": "For a complete matrix N/F or N/F/R, the same output object may contain spec and optional coefficient_coordinates, independently of splitting_basis. Coordinates are untrusted arithmetic inputs, not a proof or saved verifier state. The object has fields and values arrays. Each field, base-first, has root (an exact literal) and polynomial (ascending, monic coefficients in the preceding field). Each values entry is [exact_literal, coordinate]. Coordinates use complete power-basis arrays recursively through the field tower, ending in canonical p/q strings over Q. Ordinary verification needs all nonrational F/R values and their conjugates; near_group_source fusion proof instead needs source values/conjugates, while any requested R still uses ordinary F/R arithmetic. Rational values need no separate coordinates and are embedded canonically. The verifier checks fields, embeddings and every actual value image, then the selected complete proof predicates; missing/incorrect coordinates cannot refute a category. A loader failure is IMPLEMENTATION_FAILURE, not a category verdict: read validate.reason or feedback for the cause, then correct the coordinates or omit them when supported default arithmetic covers the values. The same combined byte and exact-literal limits apply, including each field polynomial. Scalar presentations cannot use this input.",
+    "exact_literals": "{\"rat\": [p, q]} with q > 0 and gcd(p, q) = 1, or {\"coeffs\": [c0, ..., cn], \"root_order\": \"real_imag_lex_exact@v1\", \"root_index\": k} for an irreducible primitive integer polynomial with positive leading coefficient (ascending coefficients, degree >= 2) and the 1-based index of the selected root in the order of increasing real part then increasing imaginary part. autotqft_method_kit.root_of_unity(order, exponent) and rational(p, q) produce these. describe.limits gives this launch's max_literal_degree and max_literal_bits; defaults are %d and %d, not mathematical capability limits. Labels, descriptions and annotations share the total output-byte limit; they are not exact coefficients." % (MAX_LITERAL_DEGREE, MAX_LITERAL_BITS),
+    "coefficient_coordinates": "For a complete matrix N/F or N/F/R, the same output object may contain spec and optional coefficient_coordinates, independently of splitting_basis. Coordinates are untrusted arithmetic inputs, not a proof or saved verifier state. The object has fields and values arrays. Each field, base-first, has root (an exact literal) and polynomial (ascending, monic coefficients in the preceding field). Each values entry is [exact_literal, coordinate]. Coordinates use complete power-basis arrays recursively through the field tower, ending in canonical p/q strings over Q. Ordinary verification needs all nonrational F/R values and their conjugates; near_group_source fusion proof instead needs source values/conjugates, while any requested R still uses ordinary F/R arithmetic. Rational values need no separate coordinates and are embedded canonically. The verifier checks fields, embeddings and every actual value image, then the selected complete proof predicates; missing/incorrect coordinates cannot refute a category. A loader failure is UNRESOLVED, not a category verdict: read validate.reason or the original check stages in feedback, then correct the coordinates or omit them when supported default arithmetic covers the values. The same combined byte and exact-literal limits apply, including each field polynomial. Scalar presentations cannot use this input.",
     "source_contract": "The Python source must define construct(parameters) returning the declared complete spec@v3, a spec object with optional splitting_basis/coefficient_coordinates/near_group_source objects, or untrusted research-report JSON object. It is compiled as its own module (so a leading from __future__ import is allowed) and runs under python -I in a confined process with copied inputs, the interpreter's installed packages (sympy, numpy) readable, no network, no child processes, a wall-clock limit and a memory ceiling. It may import autotqft_method_kit: rational(p, q=1), integer(n), root_of_unity(order, exponent), fkey(a, b, c, d, e, f, *indices), rkey(a, b, c, *indices), coordinate_universe(labels, unit, fusion, indexing='scalar@v1', braided=True), presentation(labels, unit, fusion, F, R=None, ring='generated', cat='generated', indexing='scalar@v1'). Fusion lists [a,b,c,n] rows; indexing='multiplicity@v2' enables matrix coordinates. R=None selects N/F only; supplied R selects N/F/R. F/R map all allowed nonunit keys, including zeros, to exact literals. These helpers do not solve missing coordinates or test coherence.",
     "input_schema": "input_domain.parameter_schema is a bounded JSON Schema subset: keywords type, properties, required, additionalProperties (boolean), enum, const, minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, items, minItems, maxItems, minLength, maxLength, description, title; root type object; at most %d nodes and depth %d; no $ref, $defs, pattern or composition keywords." % (_SCHEMA_MAX_NODES, _SCHEMA_MAX_DEPTH),
 }
@@ -165,13 +158,16 @@ def _refuse(cls, reason):
 
 def _write_json(path, document):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(document, sort_keys=True, indent=1) + "\n", encoding="utf-8")
+    with tempfile.TemporaryDirectory(prefix=".metadata-", dir=path.parent) as temporary:
+        staged = Path(temporary) / path.name
+        staged.write_text(json.dumps(document, sort_keys=True, indent=1) + "\n", encoding="utf-8")
+        staged.replace(path)
 
 
 def _read_json(path):
-    document = json.loads(path.read_text(encoding="utf-8"))
+    document = CI.loads_source_json(path.read_bytes(), allow_float=True)
     if type(document) is not dict:
-        raise ValueError("method statement or ledger must be an object")
+        raise ValueError("method metadata must be an object")
     return document
 
 
@@ -253,8 +249,8 @@ def _method(worker, name, *, must_exist=True):
     return None
 
 
-def _version_record(ledger, name, version):
-    for record in (ledger.get("method_development") or {}).get("versions", []):
+def _version_record(versions, name, version):
+    for record in versions:
         if record["name"] == name and record["version"] == version:
             return record
     _refuse("invalid_request", "unknown version %s of method %s" % (version, name))
@@ -264,17 +260,53 @@ def _select_version(worker, method, params):
     version = params.get("version", method["latest_version"])
     if type(version) is not int or version < 1 or version > method["latest_version"]:
         _refuse("invalid_request", "version must be an integer from 1 to %d" % method["latest_version"])
-    return _version_record(worker.ledger, method["name"], version)
+    return _version_record(_state(worker)["versions"], method["name"], version)
 
 
 def _version_directory(worker, version):
     return _root(worker) / version["path"].split("/", 1)[1]
 
 
+def _method_product(root, name):
+    """Read one method's retained version index and explicit stop, not its run."""
+    if type(name) is not str or not _NAME.fullmatch(name):
+        raise ValueError("invalid method name")
+    path = Path(CANDIDATE.resolve_file(root, ROOT_DIRECTORY + "/" + name + "/METHOD.json"))
+    product = _read_json(path)
+    if (product.get("name") != name or type(product.get("versions")) is not list or
+            "concluded" not in product):
+        raise ValueError("incomplete retained method")
+    seen = set()
+    for row in product["versions"]:
+        if (type(row) is not dict or row.get("name") != name or
+                type(row.get("version")) is not int or row["version"] < 1 or
+                row["version"] in seen or row.get("language") not in ("python", "julia")):
+            raise ValueError("invalid retained method version")
+        seen.add(row["version"])
+    stop = product["concluded"]
+    if stop is not None and (type(stop) is not dict or stop.get("name") != name or
+            stop.get("outcome") not in ("withdrawn", "unresolved") or
+            type(stop.get("at_version")) is not int or stop["at_version"] not in seen):
+        raise ValueError("invalid retained method conclusion")
+    return product
+
+
+def _retain_method_index(worker, method, versions):
+    # The index carries only the selected method's attribution/version/stop
+    # information. Attempts and accounting stay in the run ledger; source and
+    # statements stay in their existing version directories, once each.
+    fields = ("name", "version", "language", "predecessor", "addresses")
+    product = {"name": method["name"], "concluded": method["concluded"],
+               "versions": [{key: row[key] for key in fields} for row in versions
+                            if row["name"] == method["name"]]}
+    _write_json(_root(worker) / method["name"] / "METHOD.json", product)
+
+
 # ---- statement and source admission ---------------------------------------
 
 def _is_scalar(value):
-    return value is None or type(value) in (bool, int, str)
+    return (value is None or type(value) in (bool, int, str) or
+            type(value) is float and math.isfinite(value))
 
 
 def _check_schema(schema, depth, counter):
@@ -317,9 +349,13 @@ def _check_schema(schema, depth, counter):
             raise ValueError("enum must list between 1 and 64 scalar values")
     if "const" in schema and not _is_scalar(schema["const"]):
         raise ValueError("const must be a scalar value")
+    for key in _SCHEMA_NUMBER_KEYS:
+        if key in schema and (type(schema[key]) not in (int, float) or
+                              type(schema[key]) is float and not math.isfinite(schema[key])):
+            raise ValueError(key + " must be a finite number")
     for key in _SCHEMA_INTEGER_KEYS:
-        if key in schema and (type(schema[key]) is not int or abs(schema[key]) > 10 ** 12):
-            raise ValueError(key + " must be an integer of magnitude at most 10^12")
+        if key in schema and type(schema[key]) is not int:
+            raise ValueError(key + " must be an integer")
     if "multipleOf" in schema and schema["multipleOf"] <= 0:
         raise ValueError("multipleOf must be positive")
     return schema
@@ -330,8 +366,7 @@ def _statement(statement):
         jsonschema.Draft202012Validator(STATEMENT_SCHEMA).validate(statement)
     except jsonschema.ValidationError as exc:
         _refuse("invalid_request", "statement is invalid: " + exc.message[:300])
-    constructor = _PRESENTATIONS.get(statement["output_profile"])
-    if constructor is None:
+    if statement["output_profile"] not in _PRESENTATIONS:
         if "max_rank" in statement:
             _refuse("invalid_request", "research reports do not declare a category max_rank")
     elif "max_rank" not in statement:
@@ -344,9 +379,13 @@ def _statement(statement):
         jsonschema.Draft202012Validator.check_schema(schema)
     except (ValueError, jsonschema.SchemaError) as exc:
         _refuse("invalid_request", "input_domain.parameter_schema is not an admitted bounded JSON Schema: " + str(exc)[:300])
-    if len(CI.canonical_bytes(statement)) > MAX_TEXT_BYTES:
+    # Keep the existing UTF-8 size allowance; ASCII escaping must not halve
+    # the usable budget for an otherwise identical non-ASCII statement.
+    raw = json.dumps(statement, ensure_ascii=False, allow_nan=False,
+                     sort_keys=True, separators=(",", ":")).encode("utf-8")
+    if len(raw) > MAX_TEXT_BYTES:
         _refuse("invalid_request", "statement exceeds %d bytes" % MAX_TEXT_BYTES)
-    return CI.copy_exact(statement)
+    return CI.loads_source_json(raw, allow_float=True)
 
 
 def _source(text, language="python"):
@@ -394,7 +433,15 @@ def _text(params, key, *, required):
     return value
 
 
-def _program_text(source_raw, kit_source=_KIT_SOURCE, language="python"):
+def _python_kit_source():
+    """Capture current helpers only for a new version, never for a recorded read/run."""
+    return (
+        "_EXACT_ALGEBRAIC_SOURCE = %r\n\n" % resource_files("autotqft.backends").joinpath("exact_algebraic.py").read_text(encoding="utf-8")
+        + "_TENSOR_BASIS_SOURCE = %r\n\n" % resource_files("autotqft.completion").joinpath("tensor_basis.py").read_text(encoding="utf-8")
+        + Path(__file__).with_name("kit.py").read_text(encoding="utf-8"))
+
+
+def _program_text(source_raw, *, kit_source, language):
     """The exact program bytes a version executes: the kit and the generated source as separate modules."""
     if language == "julia":
         # JSON is an installed dependency, not generated or loaded from a checkout.
@@ -444,7 +491,7 @@ def _write_version(worker, method, version, statement, source_raw, rationale, pr
     name = method["name"]
     directory = _root(worker) / name / ("v%04d" % version)
     extension = "py" if language == "python" else "jl"
-    kit_raw = _KIT_SOURCE.encode() if language == "python" else b""
+    kit_raw = _python_kit_source().encode("utf-8") if language == "python" else b""
     record = {
         "name": name, "version": version, "language": language,
         "predecessor": predecessor, "addresses": list(addresses),
@@ -460,6 +507,13 @@ def _write_version(worker, method, version, statement, source_raw, rationale, pr
                 (staged / filename).write_bytes((_JULIA_SOURCE / filename).read_bytes())
         (staged / "RATIONALE.md").write_text(rationale, encoding="utf-8")
         _write_json(staged / "STATEMENT.json", statement)
+    try:
+        _retain_method_index(worker, method, [*_state(worker)["versions"], record])
+    except Exception:
+        # This new version has never executed or entered the ledger. A failed
+        # publication must not leave an ordinal that makes retry impossible.
+        shutil.rmtree(directory)
+        raise
     _state(worker)["versions"].append(record)
     method["latest_version"] = version
     method["statement"] = statement
@@ -506,14 +560,14 @@ def describe(params, worker, program):
             "theorem_dependencies": ["the theorem or classification each construction step depends on"],
             "input_domain": {"description": "which inputs the method claims to handle",
                              "parameter_schema": {"type": "object", "properties": {}, "required": []}},
-            "output_profile": BRAIDED.PRESENTATION_PROFILE,
+            "output_profile": "complete-exact-nfr-presentation@v1",
             "intended_benefit": "the scientific construction or proof question this method addresses; known controls and unresolved identity remain useful",
             "max_rank": 8,
         },
 "selected_equivalence": "compare_matrix selects two presentation_ids: complete positive matrix candidate_record_ids from this run (including different programs), or original verification receipt_ids from permitted retained proof roots (complete_proof_only=true in list_retained). A RESULT summary cannot replace missing proof dependencies. Select an explicit categorical_profile (fusion_category for NF or braided_fusion_category for NFR), and a total seconds budget. Fresh validation remains with each producer; comparison reads original complete proofs in place, never copies or reverifies parents, decides one C7 pair and checks its certificate. Optional supplied_witness is the complete object, a local research-report experiment path, or {method_root, report_path} for an authorized prior report containing that object; use generated reports to avoid transcribing large exact matrices. The object names target_presentation_id, a complete target_to_source_labels bijection and every invertible target_basis_gauge block including unit channels, with exact literals. This route checks all F/R equations without map enumeration or gauge solving; a failed witness is unresolved, never DISTINCT. Select the same original proof twice for a tensor autoequivalence: its supplied witness is fully checked, not accepted by parent equality. Without a witness, identical complete subjects need no algebra; otherwise the existing bounded exact search applies. EQUIVALENT/DISTINCT concerns only the selected profile and pair, not permanent category identity, global partition or novelty. Every attempt and total cost stays in matrix_comparisons; method feedback includes comparisons touching that method's candidates.",
         "selected_partition": "feedback optionally accepts selected_partition with distinct candidate_record_ids from the reported method/version and an explicit categorical_profile. It reads every selected original complete matrix proof and terminal scoped comparison, then returns COMPLETE or PAIR_REQUIRED with next_pair. Equivalence paths and identical complete presentations avoid unnecessary pair solves. Optional identity_method=near_group_source is fusion-only: distinct representatives must carry canonical source/F theorem proofs on the same finite abelian group; finite full source orbits then supply theorem facts without reconstruction or a C7 solve. It is not a fallback for missing premises; automorphism costs depend on the group. Only the explicit finite selection is partitioned; all experiment outcomes and pair costs remain visible. No global identity, family coverage or novelty follows.",
         "authorized_method_roots": list(_method_roots(worker)),
-        "how": "Read the skill. Use list_retained for authorized parent result/receipt IDs, optionally include_structure=true for exact selection diagnostics; full data reach the method through input_files. Propose one method with a complete statement and source, run it on in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, or reuse an authorized method as untrusted source. Verify each category output; historical outcomes are feedback, not method certification. Unresolved identity stays explicit. Never self-approve validity, novelty or release.",
+        "how": "Read the skill. Use list_retained for authorized parent result/receipt IDs, optionally include_structure=true for exact selection diagnostics; full data reach the method through input_files. Propose one method with a complete statement and source, run it on in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, or reuse an authorized method as untrusted source. Optional identify(validation_ordinal, seconds) computes scalar braided identity from the original proof without construction or verification. Verify each category output; historical outcomes are feedback, not method certification. Unresolved identity stays explicit. Never self-approve validity, novelty or release.",
     }
 
 
@@ -553,8 +607,8 @@ def propose_method(params, worker, program):
             _refuse("invalid_request", "predecessor needs method_root, name and version")
         root = _authorized_method_root(worker, predecessor)
         try:
-            ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
-            _version_record(ledger, predecessor["name"], predecessor["version"])
+            product = _method_product(root, predecessor["name"])
+            _version_record(product["versions"], predecessor["name"], predecessor["version"])
         except (OSError, ValueError, TypeError, KeyError) as exc:
             _refuse("invalid_request", "predecessor input unavailable: " + type(exc).__name__)
         predecessor = CI.copy_exact(predecessor)
@@ -586,7 +640,7 @@ def revise_method(params, worker, program):
     del program
     method = _method(worker, params.get("name"))
     _concluded(method)
-    latest = _version_record(worker.ledger, method["name"], method["latest_version"])
+    latest = _version_record(_state(worker)["versions"], method["name"], method["latest_version"])
     rationale = _text(params, "rationale", required=True)
     directory = _version_directory(worker, latest)
     previous_language = latest.get("language", "python")
@@ -637,6 +691,8 @@ def _decode_output(raw, output_bytes=MAX_SPEC_BYTES):
     if len(raw) > output_bytes:
         return None, ("unsupported_output", "the emitted presentation exceeds %d bytes" % output_bytes)
     try:
+        # Decode untrusted outputs before their privacy check and disposition,
+        # including nonfinite numbers that the report/math owner then rejects.
         spec = json.loads(raw.decode("utf-8"), object_pairs_hook=_no_duplicate_keys)
     except (UnicodeDecodeError, ValueError) as exc:
         return None, ("invalid_output", "spec.json is not JSON: " + str(exc)[:200])
@@ -668,18 +724,12 @@ def _bounded_int(value, max_bits=MAX_LITERAL_BITS):
 
 def _literal_bounds(spec, splitting_basis=None, coefficient_coordinates=None, near_group_source=None, *,
                     max_literal_degree=MAX_LITERAL_DEGREE, max_literal_bits=MAX_LITERAL_BITS):
-    """The first exact literal, label or name outside the declared bounds, or None.
+    """The first mathematical literal outside the declared bounds, or None.
 
     These are launch-owned intake limits, not mathematical validity or a
     wall-time guarantee for exact algebra. All complete data and auxiliary
     inputs share them; the canonical literal and category checks still apply.
     """
-    for label in spec["labels"]:
-        if len(label) > MAX_LABEL_CHARS:
-            return "a label exceeds %d characters" % MAX_LABEL_CHARS
-    for name in ("ring", "cat"):
-        if type(spec.get(name)) is str and len(spec[name]) > MAX_NAME_CHARS:
-            return "%s exceeds %d characters" % (name, MAX_NAME_CHARS)
     def literal_problem(literal, where):
         if type(literal) is not dict:
             return None
@@ -699,24 +749,49 @@ def _literal_bounds(spec, splitting_basis=None, coefficient_coordinates=None, ne
         if not isinstance(entries, dict):
             continue
         for key, literal in entries.items():
-            index_space = 4 * (max_literal_bits + 1) if spec.get("indexing") == "multiplicity@v2" else 0
-            if len(key) > 6 * (MAX_LABEL_CHARS + 1) + index_space:
-                return "an %s key exceeds the label bounds" % table
             problem = literal_problem(literal, "%s[%s]" % (table, key))
             if problem is not None:
                 return problem
-    pending = [(splitting_basis, "splitting_basis"), (coefficient_coordinates, "coefficient_coordinates"),
-               (near_group_source, "near_group_source")]
+    # Select the fields consumed by each mathematical owner. An arbitrary
+    # annotation called "rat" or "polynomial" is not an exact coefficient.
+    # Shape/coherence checks still belong to the verifier; all output bytes
+    # (including annotations) already share the launch's output-size limit.
+    def mapping(value):
+        return value if type(value) is dict else {}
+
+    def rows(value):
+        return value if type(value) is list else []
+
+    pending = []
+    source = mapping(near_group_source)
+    pending.extend((source.get(name), "near_group_source")
+                   for name in ("group_orders", "pairing", "a", "b", "c"))
+    splitting = mapping(splitting_basis)
+    pending.extend((mapping(row).get("vector_space_dimension"), "splitting_basis")
+                   for row in rows(splitting.get("simple_modules")))
+    basis = mapping(splitting.get("fusion_basis"))
+    maps = "injection" if basis.get("indexing") == "scalar@v1" else "injections"
+    pending.extend((mapping(row).get(maps), "splitting_basis")
+                   for row in rows(basis.get("channels")))
+    graded = mapping(splitting.get("graded_associator"))
+    pending.extend((graded.get(name), "splitting_basis")
+                   for name in ("multiplication_table", "unit", "values"))
+    pending.extend((value, "splitting_basis")
+                   for value in mapping(graded.get("object_grades")).values())
+    coordinates = mapping(coefficient_coordinates)
+    for row in rows(coordinates.get("fields")):
+        field = mapping(row)
+        polynomial = field.get("polynomial")
+        if type(polynomial) is list and len(polynomial) > max_literal_degree + 1:
+            return "coefficient_coordinates: field polynomial exceeds degree %d" % max_literal_degree
+        pending.extend((field.get(name), "coefficient_coordinates") for name in ("root", "polynomial"))
+    pending.extend((value, "coefficient_coordinates") for value in rows(coordinates.get("values")))
     while pending:
         value, where = pending.pop()
         problem = literal_problem(value, where)
         if problem is not None:
             return problem
-        if type(value) is dict:
-            if "polynomial" in value and type(value["polynomial"]) is list and len(value["polynomial"]) > max_literal_degree + 1:
-                return "%s: field polynomial exceeds degree %d" % (where, max_literal_degree)
-            pending.extend((item, where) for item in value.values())
-        elif type(value) is list:
+        if type(value) is list:
             pending.extend((item, where) for item in value)
         elif type(value) is int and not _bounded_int(value, max_literal_bits):
             return "%s: integer exceeds %d bits" % (where, max_literal_bits)
@@ -782,11 +857,12 @@ def _inputs(params):
         _refuse("invalid_request", "parameters must list exactly one JSON object per slot")
     for item in inputs:
         try:
-            raw = CI.canonical_bytes(item)
+            raw = CI.source_bytes(item)
+            CI.loads_source_json(raw, allow_float=True)
         except (TypeError, ValueError) as exc:
-            _refuse("invalid_request", "each parameters object must be exact JSON (integers, strings, booleans, null, arrays, objects): " + str(exc)[:120])
+            _refuse("invalid_request", "each parameters object must be finite JSON: " + str(exc)[:120])
         if len(raw) > MAX_INPUT_BYTES:
-            _refuse("invalid_request", "each parameters object must be at most %d canonical bytes" % MAX_INPUT_BYTES)
+            _refuse("invalid_request", "each parameters object must be at most %d JSON bytes" % MAX_INPUT_BYTES)
     return slots, inputs
 
 
@@ -803,24 +879,31 @@ def read_report(root, record):
     return raw, payload
 
 
+def _read_finding(root, selection):
+    """Read one finding's own context and original report, never its campaign."""
+    path = Path(CANDIDATE.resolve_file(root, selection + "/FINDING.json"))
+    finding = _read_json(path)
+    if (finding.get("path") != selection or finding.get("classification") != "research_report" or
+            type(finding.get("report_bytes")) is not int or finding["report_bytes"] < 1):
+        raise ValueError("selection must name one retained research finding")
+    raw, payload = read_report(root, finding)
+    return finding, raw, payload
+
+
 def read_selected_report(worker, selection):
     """Resolve a local or authorized prior report for method and witness inputs."""
-    root, ledger = worker.run_root, worker.ledger
+    root = worker.run_root
     try:
         if type(selection) is dict:
             if (set(selection) != {"method_root", "report_path"} or
                     any(type(value) is not str or not value for value in selection.values())):
                 raise ValueError("select method_root and report_path")
             root = _selected_method_root(worker, selection["method_root"])
-            ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
             selection = selection["report_path"]
         if type(selection) is not str or not selection:
             raise ValueError("select a recorded research-report experiment path")
-        reports = [row for row in ledger["method_development"]["experiments"]
-                   if row["path"] == selection and row["classification"] == "research_report"]
-        if len(reports) != 1:
-            raise ValueError("selection must name exactly one recorded research report")
-        return read_report(root, reports[0])
+        _, raw, payload = _read_finding(root, selection)
+        return raw, payload
     except (OSError, TypeError, ValueError, KeyError, RecursionError) as exc:
         _refuse("invalid_request", "selected report unavailable: " + type(exc).__name__)
 
@@ -859,9 +942,9 @@ def _input_files(worker, selection):
     try:
         for name, (key, component) in requested.items():
             if component:
-                files[name] = CI.canonical_bytes(parents[key][component])
+                files[name] = CI.source_bytes(parents[key][component])
             else:
-                files[name] = CI.canonical_bytes({"spec": parents[key]["spec"], **parents[key]["mathematical_inputs"]})
+                files[name] = CI.source_bytes({"spec": parents[key]["spec"], **parents[key]["mathematical_inputs"]})
     except (OSError, TypeError, ValueError, RecursionError) as exc:
         _refuse("invalid_request", "selected mathematical input unavailable: " + type(exc).__name__)
     return files
@@ -907,7 +990,7 @@ def _julia_helpers(directory, *, read=None):
     return helpers
 
 
-def _ingest(worker, record, files, statement, provenance, ruleset, candidates_root, experiment_dir, written):
+def _ingest(worker, record, files, statement, provenance, ruleset, experiment_dir, written):
     """Turn the confined execution's output file into a candidate or a typed class."""
     spec, problem = _decode_output(files["output-spec.json"], _grant(worker)["output_bytes"])
     if problem is not None:
@@ -925,17 +1008,22 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
                 record.update(classification="invalid_output", reason="a research report must contain finite JSON numbers")
                 return
             (experiment_dir / "report.json").write_bytes(files["output-spec.json"])
+            finding = {key: record[key] for key in (
+                "name", "version", "language", "reference", "input", "input_files", "path",
+                "reuse_of") if key in record}
+            finding.update(classification="research_report", report_bytes=len(files["output-spec.json"]))
+            # A scoped finding and its selected inputs must survive retirement
+            # of the campaign ledger. Preserve only this result's context,
+            # not a second copy of the whole attempt history or report bytes.
+            _write_json(experiment_dir / "FINDING.json", finding)
             record.update(classification="research_report", reason="Untrusted analysis, not a category proof or method certification.",
-                          report_bytes=len(files["output-spec.json"]))
+                          report_bytes=finding["report_bytes"])
             return
-        auxiliary = {}
-        if "spec" in spec:
-            auxiliary = {key: value for key, value in spec.items() if key != "spec"}
-            spec = spec["spec"]
-            if (set(auxiliary) - {"splitting_basis", "coefficient_coordinates", "near_group_source"} or
-                    type(spec) is not dict or any(type(value) is not dict for value in auxiliary.values())):
-                record.update(classification="invalid_output", reason="a matrix proposal needs spec and optional splitting_basis/coefficient_coordinates/near_group_source objects")
-                return
+        try:
+            spec, auxiliary = CONTRACT.split_input(spec)
+        except ValueError as exc:
+            record.update(classification="invalid_output", reason=str(exc))
+            return
         grant = _grant(worker)
         cls, reason = _output_bounds(spec, statement, **auxiliary,
             max_literal_degree=grant.get("max_literal_degree", MAX_LITERAL_DEGREE),
@@ -943,34 +1031,30 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
         if cls is not None:
             record.update(classification=cls, reason=reason)
             return
-        constructor = _PRESENTATIONS[statement["output_profile"]]
+        profile = _PRESENTATIONS[statement["output_profile"]]
         try:
-            parameter = constructor.build_parameter(provenance, record["input"], spec, **auxiliary)
-        except ValueError as exc:
+            CONTRACT.complete_input({"spec": spec, **auxiliary}, braided=profile == "braided_fusion_category")
+        except (ValueError, jsonschema.ValidationError) as exc:
             record.update(classification="invalid_output", reason=str(exc)[:500])
-            if isinstance(exc.__cause__, CONTRACT.IncompletePresentation):
-                record["coordinate_diagnostics"] = exc.__cause__.coordinate_diagnostics
+            if isinstance(exc, CONTRACT.IncompletePresentation):
+                record["coordinate_diagnostics"] = exc.coordinate_diagnostics
             return
         candidate_ordinal = len(worker.ledger["candidates"]) + 1
-        stem = "%04d" % candidate_ordinal
-        candidates_root.mkdir(parents=True, exist_ok=True)
-        (candidates_root / (stem + "-parameter.json")).write_bytes(CI.canonical_bytes(parameter))
-        envelope = CANDIDATE.build_parameter_candidate(
-            os.fspath(candidates_root), stem + "-parameter.json", constructor.PARAMETER_SCHEMA,
-            "symmetry_coordinate", "untrusted_worker", ruleset,
-            presentation_profile=spec["indexing"],
-            blocking_profile="braided_fusion_category" if constructor.braided else "fusion_category")
-        (candidates_root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
+        # Mathematical output is not a constructor parameter. Origin and input
+        # accounting stay in the research record, outside the category product.
+        supplied = CANDIDATE.write_complete_input(
+            worker.run_root, candidate_ordinal,
+            {"spec": spec, **auxiliary} if auxiliary else spec, profile)
         candidate = {"ordinal": candidate_ordinal, "program": PROGRAM_NAME,
                      "method": record["name"], "version": record["version"], "experiment": record["reference"],
                      "reuse_of": record["reuse_of"],
-                     "candidate_record_id": envelope["candidate_record_id"],
-                     "artifact": "candidates/" + stem + "-candidate.json",
+                     **supplied,
+                     "method_origin": CI.loads_source_json(CI.source_bytes(provenance)),
                      "outcome": "proposed", "ruleset": ruleset, "producer_kind": "untrusted_worker"}
         worker.ledger["candidates"].append(dict(candidate))
         written.append(candidate)
         record.update(classification="candidate_written", reason=None,
-                      candidate_record_id=envelope["candidate_record_id"], artifact=candidate["artifact"],
+                      candidate_record_id=candidate["candidate_record_id"], artifact=candidate["artifact"],
                       rank=len(spec["labels"]))
     finally:
         # One disposition for the whole decoded, bounded, privacy-checked
@@ -979,6 +1063,7 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
         # never a category or a reusable report. Do not rewrite those bytes.
         if record.get("classification") not in {"candidate_written", "research_report"}:
             (experiment_dir / "spec.json").write_bytes(files["output-spec.json"])
+            (experiment_dir / "report.json").unlink(missing_ok=True)
 
 
 def _execute(worker, *, name, version, provenance, statement, program_raw, directory, inputs, seconds,
@@ -991,7 +1076,6 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
     reuse_of = reuse["reuse_of"] if reuse is not None else None
     if input_files:
         provenance = {**provenance, "input_files": CI.copy_exact(input_files)}
-    candidates_root = worker.run_root / "candidates"
     experiments, written = [], []
     # A recorded preparation failure may have no directory. Conversely, an
     # interrupted older attempt may have a directory but no ledger entry.
@@ -1002,7 +1086,7 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
         experiment_dir = directory / "experiments" / ("%04d" % ordinal)
         reference = "v%04d/%04d" % (version, ordinal)
         record = {"name": name, "version": version, "experiment": ordinal, "reference": reference,
-                  "input": CI.loads_canonical_document(CI.canonical_bytes(parameters_)), "language": language,
+                  "input": CI.loads_source_json(CI.source_bytes(parameters_), allow_float=True), "language": language,
                   "classification": None, "reason": None, "seconds": 0.0, "exit_code": None,
                   "peak_sampled_rss": None, "candidate_record_id": None, "artifact": None,
                   "path": os.fspath(experiment_dir.relative_to(worker.run_root)), "reuse_of": reuse_of}
@@ -1028,7 +1112,7 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
                 if language == "python":
                     options["max_seconds"] = grant["seconds"]
                 result, files = executor(program_raw,
-                    {**copied_inputs, "parameters.json": CI.canonical_bytes(record["input"])}, ["spec.json"], **options)
+                    {**copied_inputs, "parameters.json": CI.source_bytes(record["input"])}, ["spec.json"], **options)
                 record["seconds"] = round(time.monotonic() - started, 3)
                 # One diagnostic boundary feeds persistence and every public
                 # view. Keep the backend's original result and science bytes intact.
@@ -1061,14 +1145,14 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
                                       (result.get("reason") or "no diagnostic")[:STDERR_TAIL],
                                       _tail(files.get("stderr.txt", b""))))
                 else:
-                    _ingest(worker, record, files, statement, provenance, ruleset, candidates_root, experiment_dir, written)
+                    _ingest(worker, record, files, statement, provenance, ruleset, experiment_dir, written)
         except Exception as exc:  # Preparation/ingestion failure is a nonresult, not missing history.
             record.update(classification="ingestion_failure",
                           reason="the worker could not prepare or ingest this attempt: %s: %s" % (type(exc).__name__, _scrub(str(exc))[:200]))
         if record["classification"] not in EXPERIMENT_CLASSES:
             record.update(classification="ingestion_failure", reason="the attempt ended without a typed class")
-        # The ledger owns input, outcome and accounting together. Do not write
-        # a second input/result metadata copy beside the actual method outputs.
+        # The ledger owns all attempts and accounting. A completed finding
+        # retains only its selected context beside the original report.
         state["experiments"].append(record)
         experiments.append(record)
         if reuse is not None:
@@ -1147,8 +1231,10 @@ def _experiment_feedback(record, validations):
         if validation is not None:
             row["validation"] = {key: validation.get(key) for key in (
                 "ordinal", "outcome", "stage", "reason", "verification_proved", "verification_outcome",
-                "verification_receipt_id", "complete_verification_root", "identity",
-                "identity_comparison", "retained_root", "seconds", "verifier_cpu_seconds")}
+                "verification_record_id", "complete_verification_root", "identity",
+                "identity_comparison", "identification", "retained_root", "seconds", "verifier_cpu_seconds")}
+            if "verification_receipt_id" in validation:
+                row["validation"]["verification_receipt_id"] = validation["verification_receipt_id"]
     else:
         row["outcome_class"] = record["classification"]
     return row, validation
@@ -1210,11 +1296,17 @@ def _history(ledger, root, *, name, version, reuse_of, start, limit, report_refe
 # ---- feedback -------------------------------------------------------------
 
 def _recorded_diagnosis(diagnoses, record, validation):
+    # An original history read keeps its recorded reference; it neither remints
+    # the old receipt as a new product nor reruns a missing diagnostic.
+    field = "verification_record_id" if "verification_record_id" in validation else "verification_receipt_id"
+    proof_id = validation.get(field)
+    if not proof_id:
+        return None
     return next((row for row in diagnoses
         if row["reference"] == record["reference"] and row["name"] == record["name"]
         and row.get("reuse_of") == record.get("reuse_of")
         and row.get("validation_ordinal") == validation["ordinal"]
-        and row.get("verification_receipt_id") == validation["verification_receipt_id"]), None)
+        and row.get(field) == proof_id), None)
 
 
 def _diagnose(worker, record, validation):
@@ -1224,30 +1316,23 @@ def _diagnose(worker, record, validation):
     if recorded is not None:
         return recorded
     row = {"name": record["name"], "reference": record["reference"], "reuse_of": record.get("reuse_of"),
-           "verification_receipt_id": validation["verification_receipt_id"],
+           "verification_record_id": validation["verification_record_id"],
            "validation_ordinal": validation["ordinal"],
            "complete_verification_root": validation["complete_verification_root"],
            "diagnostic_only": True, "evidence": False, "cpu_seconds": 0.0}
     cpu0 = time.process_time()
     try:
-        # Validation binds the candidate to this receipt. Reopening owns the
+        # Validation binds the candidate to this record. Reopening owns the
         # original subject; an extra experiment copy adds no proof authority.
         if row["complete_verification_root"] != "verification/%04d" % validation["ordinal"]:
             raise ValueError("verification root differs from the selected attempt")
-        execution = CLOSED.reopen_closed_execution(worker.run_root / row["complete_verification_root"])
-        receipt = execution.receipt
-        body = receipt["body"]
-        profile = {CLOSED.PROPOSITION_PROFILES["fusion_category"]: FUSION.PRESENTATION_PROFILE,
-                   CLOSED.PROPOSITION_PROFILES["braided_fusion_category"]: BRAIDED.PRESENTATION_PROFILE}.get(body["proposition_profile"])
-        reference = body["subject"]
-        if (receipt["receipt_id"] != row["verification_receipt_id"] or reference["artifact_schema"] != profile or
-                profile not in (FUSION.PRESENTATION_PROFILE, BRAIDED.PRESENTATION_PROFILE) or
-                body["outcome"] == "PROVED" or body["outcome"] != validation["verification_outcome"]):
+        proof = RECORD.reopen(worker.run_root / row["complete_verification_root"] / RECORD.FILE)
+        if (RECORD.reference(proof)["artifact_id"] != row["verification_record_id"] or
+                proof.outcome == "PROVED" or proof.outcome != validation["verification_outcome"]):
             raise ValueError("original verification diagnostic differs from this attempt")
-        kernel = RECEIPT.recorded_kernel(receipt, execution.artifact_bytes, schema=CLOSED.KERNEL_SCHEMA)
-        row.update(status="diagnosed", outcome=kernel.get("outcome"),
-                   contract=kernel.get("contract"), fusion=kernel.get("fusion"), braided=kernel.get("braided"),
-                   first_failure=kernel.get("detail"))
+        checks = proof.body["checks"]
+        row.update(status="diagnosed", outcome=proof.outcome, scope=proof.scope,
+                   checks=checks, first_failure=checks[-1]["detail"])
     except Exception as exc:  # diagnostic unavailability is never a verdict
         row.update(status="unavailable", reason=type(exc).__name__)
     row["cpu_seconds"] = round(time.process_time() - cpu0, 3)
@@ -1342,7 +1427,7 @@ def feedback(params, worker, program):
             "matrix_comparisons": [VALIDATE.matrix_comparison_view(pair) for pair in comparisons],
             "matrix_comparisons_page": comparison_page,
             "classes": {"experiment": EXPERIMENT_CLASSES, "outcome": OUTCOME_CLASSES},
-            "note": "mathematical_counterexample means the qualified exact verifier's receipt says DISPROVED for the emitted presentation on that input; contract_rejection, unsupported, unresolved, resource_stop, implementation_failure, invalid_output and ingestion_failure are typed nonresults, not statements about any category"}
+            "note": "mathematical_counterexample means the original exact verification record says DISPROVED for the emitted presentation on that input; contract_rejection, unsupported, unresolved, resource_stop, implementation_failure, invalid_output and ingestion_failure are typed nonresults, not statements about any category"}
 
 
 # ---- explicit conclusion -------------------------------------------------
@@ -1367,6 +1452,7 @@ def conclude_method(params, worker, program):
     rationale = _text(params, "rationale", required=True)
     record = {"name": method["name"], "outcome": outcome, "at_version": method["latest_version"]}
     (_root(worker) / method["name"] / "CONCLUSION.md").write_text(rationale, encoding="utf-8")
+    _retain_method_index(worker, {**method, "concluded": record}, _state(worker)["versions"])
     method["concluded"] = record
     _state(worker)["conclusions"].append(record)
     worker.checkpoint()
@@ -1450,6 +1536,7 @@ def _read_method(root, record, *, include_source=True):
 })
 def read_method(params, worker, program):
     """Read recorded outcomes/rationale and optionally source, without execution or proof replay."""
+    from autotqft.dshworker import WorkerRefused
     del program
     start, limit = _page_request(params)
     name = params.get("name")
@@ -1460,15 +1547,30 @@ def read_method(params, worker, program):
         _refuse("invalid_request", "include_source must be boolean")
     if root_name is not None:
         root = _authorized_method_root(worker, params)
-        version, ledger = params["version"], None
+        version = params["version"]
+        try:
+            product = _method_product(root, name)
+            selected = _version_record(product["versions"], name, version)
+        except (OSError, ValueError) as exc:
+            _refuse("invalid_request", "method input unavailable: " + type(exc).__name__)
+        # Optional run history is not admission to the retained method/source.
+        ledger, history_unavailable = None, None
+        try:
+            ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
+            if (type(ledger.get("method_development")) is not dict or
+                    type(ledger["method_development"].get("experiments")) is not list):
+                raise ValueError("method history unavailable")
+        except (OSError, ValueError) as exc:
+            ledger, history_unavailable = None, type(exc).__name__
+        original = {"concluded": product["concluded"]}
     else:
         method = _method(worker, name)
-        version = _select_version(worker, method, params)["version"]
+        selected = _select_version(worker, method, params)
+        version = selected["version"]
         root, ledger = worker.run_root, worker.ledger
+        original, history_unavailable = method, None
     try:
-        if ledger is None:
-            ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
-        method = _read_method(root, _version_record(ledger, name, version), include_source=include_source)
+        method = _read_method(root, selected, include_source=include_source)
         source = {}
         if include_source:
             source = {"source": method["source_raw"].decode("utf-8"),
@@ -1476,8 +1578,7 @@ def read_method(params, worker, program):
                             else {key: raw.decode("utf-8") for key, raw in method["codecs"].items()})}
     except (OSError, ValueError, TypeError, KeyError) as exc:
         _refuse("invalid_request", "method input unavailable: " + type(exc).__name__)
-    state = ledger.get("method_development") or {}
-    original = next((m for m in state.get("methods", []) if m.get("name") == name), {})
+    state = {} if ledger is None else ledger.get("method_development") or {}
     notes = {}
     for key, path in (
             ("rationale", "%s/%s/v%04d/RATIONALE.md" % (ROOT_DIRECTORY, name, version)),
@@ -1489,8 +1590,31 @@ def read_method(params, worker, program):
                 notes[key] = EVIDENCE_FILES.read_regular(Path(CANDIDATE.resolve_file(root, path))).decode("utf-8")
             except (OSError, ValueError) as exc:
                 notes[key + "_unavailable"] = type(exc).__name__
-    entries, counts, _, experiment_page = _history(ledger, root,
-        name=name, version=version, reuse_of=None, start=start, limit=limit, report_reference=report_reference)
+    if ledger is not None:
+        try:
+            history = _history(ledger, root, name=name, version=version, reuse_of=None,
+                               start=start, limit=limit, report_reference=report_reference)
+        except (OSError, ValueError, TypeError, KeyError, WorkerRefused) as exc:
+            if root_name is None:
+                raise
+            ledger, history_unavailable = None, type(exc).__name__
+    if ledger is None:
+        entries, counts, experiment_page = [], None, None
+        if report_reference is not None:
+            # Exact selection can still read a retained finding; do not invent
+            # total outcome counts or pretend the retired history is empty.
+            if not re.fullmatch(r"v%04d/[0-9]{4,}" % version, report_reference):
+                _refuse("invalid_request", "report_reference must select this method version")
+            path = "%s/%s/v%04d/experiments/%s" % (
+                ROOT_DIRECTORY, name, version, report_reference.split("/")[1])
+            try:
+                finding, _, payload = _read_finding(root, path)
+            except (OSError, ValueError) as exc:
+                _refuse("invalid_request", "selected report unavailable: " + type(exc).__name__)
+            entries = [(None, {**_public_experiment(finding),
+                               "report": {"status": "available", "untrusted": True, "data": payload}}, None)]
+    else:
+        entries, counts, _, experiment_page = history
     experiments = []
     for experiment, row, validation in entries:
         if validation is not None:
@@ -1503,6 +1627,7 @@ def read_method(params, worker, program):
             **{key: method[key] for key in ("language", "statement", "predecessor", "addresses")},
             **notes,
             "concluded": original.get("concluded"), "historical_outcomes": counts, "experiments": experiments,
+            "history_unavailable": history_unavailable,
             "experiments_page": experiment_page,
             "source_included": include_source, **source,
             "note": "Recorded research, not rechecked proof or method certification. Missing recorded diagnostics are not recomputed. "
@@ -1512,7 +1637,7 @@ def read_method(params, worker, program):
 
 @parameters({"type": "object", "properties": _PAGE_PROPERTIES})
 def list_methods(params, worker, program):
-    """Page local methods and authorized prior versions from existing indexes; inspect one version with read_method."""
+    """Page retained method indexes, without requiring producer run histories."""
     del program
     start, limit = _page_request(params)
     own = [{"name": m["name"], "latest_version": m["latest_version"],
@@ -1521,18 +1646,16 @@ def list_methods(params, worker, program):
     available = []
     roots = _method_roots(worker)
     for selector, root in roots.items():
-        try:
-            ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
-        except (OSError, ValueError) as exc:
-            _refuse("invalid_request", "method index unavailable: " + type(exc).__name__)
-        state = ledger.get("method_development") or {}
-        methods = {m["name"]: m for m in state.get("methods", [])}
-        for version in state.get("versions", []):
-            method = methods[version["name"]]
-            conclusion = method.get("concluded")
-            available.append({"method_root": selector, "name": version["name"], "version": version["version"],
-                              "language": version["language"], "concluded": conclusion,
-                              "available": (conclusion or {}).get("outcome") != "withdrawn"})
+        for directory in sorted((root / ROOT_DIRECTORY).glob("*/METHOD.json")):
+            try:
+                method = _method_product(root, directory.parent.name)
+            except (OSError, ValueError) as exc:
+                _refuse("invalid_request", "method index unavailable: " + type(exc).__name__)
+            conclusion = method["concluded"]
+            for version in method["versions"]:
+                available.append({"method_root": selector, "name": version["name"], "version": version["version"],
+                                  "language": version["language"], "concluded": conclusion,
+                                  "available": (conclusion or {}).get("outcome") != "withdrawn"})
     own, own_page = _page(own, start, limit)
     available, available_page = _page(available, start, limit)
     return {"authority": AUTHORITY, "this_run": own, "this_run_page": own_page,
@@ -1573,13 +1696,12 @@ def apply_method(params, worker, program):
     reuse = next((r for r in state["reuses"] if r["reuse_of"] == reuse_of), None)
     # Honor explicit withdrawal even when this run already copied the source.
     try:
-        ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
-        method = next((m for m in (ledger.get("method_development") or {}).get("methods", [])
-                       if m.get("name") == name), {})
-        if (method.get("concluded") or {}).get("outcome") == "withdrawn":
+        product = _method_product(root, name)
+        if (product["concluded"] or {}).get("outcome") == "withdrawn":
             _refuse("invalid_request", "method explicitly withdrawn")
+        selected = _version_record(product["versions"], name, version)
         if reuse is None:
-            method = _read_method(root, _version_record(ledger, name, version))
+            method = _read_method(root, selected)
             language, statement = method["language"], _statement(method["statement"])
             source = _source(method["source_raw"].decode("utf-8"), language)
             program_raw = _program_text(source,

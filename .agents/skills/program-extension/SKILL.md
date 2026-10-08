@@ -36,7 +36,10 @@ refuses as `unsupported`.
    when the desired quadratic form is known; existing exact constructors
    check its domain, without extending the supported family.
 4. `autotqft_extension_validate` with a record id: completion, the qualified
-   exact verifier, identity, and retention. Budgeted per run.
+   exact verifier and retention. Budgeted per run; no automatic identity.
+5. Optional `autotqft_extension_identify` with the returned `validation_ordinal`
+   and optional positive `seconds`: compute scalar identity from that proof,
+   without reconstruction or verification. Uses the existing validation-call budget.
 
 ## Rules
 
@@ -47,7 +50,8 @@ refuses as `unsupported`.
 - A typed nonresult is not a mathematical fact about the parameter.
 
 Call validate directly after propose; it owns complete construction as well as
-verification, identity and retention. The redundant unverified materialize
+verification and retention. Identity is a separate optional call; retries reuse
+the original proof. The redundant unverified materialize
 verb is retired. A returned complete_verification_root names independently
 reopenable whole verification evidence, even if identity later fails; it is
 not a retained category identity, automatic resume or a database update.

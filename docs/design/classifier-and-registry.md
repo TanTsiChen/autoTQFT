@@ -12,10 +12,10 @@ one. Current release scope and remaining work belong to the
 | Responsibility | Current owner and boundary |
 | --- | --- |
 | Complete presentation | [Category contract](../../prototype/autotqft/evidence/category_contract.py): exact N/F or N/F/R, scalar or genuine matrix coordinates, all required multiplicity/unit/zero entries. A complete fusion presentation need not carry R. |
-| Exact validity | [Closed-object verification](../../prototype/autotqft/verification/closed_object.py): complete predicates for the selected supplied presentation, through qualified exact kernels or sufficient certificates. This does not complete arbitrary N or prove all its categorifications. |
+| Exact validity | [Complete-category verification](../../prototype/autotqft/verification/category.py): complete predicates for the selected supplied presentation, through qualified exact kernels or sufficient certificates. This does not complete arbitrary N or prove all its categorifications. |
 | Additional categorical structure | [Refinement profiles](categorical-refinement-profiles.md): each pivotal, spherical, balanced, ribbon or unitary claim has its own subject, premises and witness/completeness scope. A checked NF/NFR object does not automatically acquire all these structures. |
 | Scoped identity | [Presentation comparison](../../prototype/autotqft/identity/presentation_pair.py) and the declared scalar/finite-partition owners: preserve exact equivalence evidence and unresolved comparisons. Validity neither supplies identity nor proves novelty. |
-| Retention and consumers | [Complete-result evidence](../../prototype/autotqft/evidence/finite_symmetry.py): retain the proved data and its original proof/identity scope; unknown identity does not turn a valid research output into an invalid category. Product admission is separate. |
+| Retention and consumers | [Complete proofs](../../prototype/autotqft/evidence/category_record.py) retain the exact data and checked profile; [construction information](../../prototype/autotqft/evidence/construction.py) is optional. Original compact archives have a read-only owner. Unknown identity does not turn a valid output into an invalid category; product admission is separate. |
 
 Construction, supplied input and generated-method research reach these same
 scientific owners. A constructor name, a successful process, an external match
@@ -28,7 +28,7 @@ A verified failure of a required equation can refute **that complete
 presentation**. It does not refute every F/R completion of the same ring.
 Malformed/incomplete inputs, unsupported cases, timeouts, resource limits and
 implementation failures remain their typed nonresults, not mathematical
-refutations. See the [receipt owner](../../prototype/autotqft/verification/receipt.py).
+refutations. See the [complete-check owner](../../prototype/autotqft/verification/category.py) and [recorded evidence](../../prototype/autotqft/evidence/category_record.py).
 
 An already valid fusion or braided object is not disproved merely because a
 stronger structure was not supplied, not found or not supported. A failed

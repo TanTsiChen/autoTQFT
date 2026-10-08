@@ -23,9 +23,10 @@ Outcomes:
   UNRESOLVED                 -- an equation sympy could not exactly decide
 """
 import sympy
+import jsonschema
 
 from autotqft.verification import based_ring as VBR
-from autotqft.verification import scalar_spec as SPEC
+from autotqft.evidence import category_contract as CONTRACT
 from autotqft.backends import exact_algebraic as NF
 from autotqft.backends import scalar_alphabets as ALPHABETS
 from autotqft.evidence import exact_json as CI
@@ -137,13 +138,25 @@ def check(spec):
             INPUT_INVALID, "version",
             "fusion-category checking requires the registered fusion or braided "
             "presentation schema")
+    if "f_symbols" not in spec:
+        return _res(INPUT_INCOMPLETE, "f_symbols", "missing required field: f_symbols")
+    return _check_fusion_data(spec["basis_labels"], spec["unit_label"],
+        spec["dual"], spec["fusion_coefficients"], spec["f_symbols"])
 
-    labels = spec["basis_labels"]
-    unit = spec["unit_label"]
+
+def check_fusion_data(labels, unit, dual, coefficients, f_symbols):
+    """Exact complete scalar N/F, independent of research or receipt protocols."""
+    br = VBR.check_data(labels, unit, dual, coefficients)
+    if br["outcome"] != PROVED:
+        return _res(br["outcome"], "based_ring:" + str(br["predicate"]), br["detail"])
+    return _check_fusion_data(labels, unit, dual, coefficients, f_symbols)
+
+
+def _check_fusion_data(labels, unit, dual, coefficients, f_symbols):
 
     # ---- multiplicity-free scope ----
     N = {}
-    for e in spec["fusion_coefficients"]:
+    for e in coefficients:
         N[(e["a"], e["b"], e["c"])] = e["n"]
         if e["n"] > 1:
             return _res(UNSUPPORTED, "multiplicity",
@@ -154,12 +167,10 @@ def check(spec):
         return N.get((a, b, c), 0)
 
     # ---- F-symbols ----
-    if "f_symbols" not in spec:
-        return _res(INPUT_INCOMPLETE, "f_symbols", "missing required field: f_symbols")
-    if not isinstance(spec["f_symbols"], dict):
+    if not isinstance(f_symbols, dict):
         return _res(INPUT_INVALID, "f_symbols", "f_symbols must be an object")
     Ftab = {}
-    for key, v in spec["f_symbols"].items():
+    for key, v in f_symbols.items():
         if not isinstance(key, str):
             return _res(INPUT_INVALID, "f_symbols", "every F-symbol key must be a string")
         if isinstance(v, bool) or not isinstance(v, (str, int, sympy.Expr)):
@@ -267,7 +278,6 @@ def check(spec):
     # themselves make the reconstructed semisimple monoidal category rigid.
     # Under this skeletal convention, the simple dual selected by the based
     # ring is realised iff [F^{a,a*,a}_a]_{1,1} is nonzero.
-    dual = spec["dual"]
     for a in non:
         if FK(a, dual[a], a, a, unit, unit) == K.zero:
             return _res(DISPROVED, "rigidity",
@@ -340,14 +350,18 @@ def _braided_res(outcome, predicate, detail):
 
 def fusion_data(spec):
     """(labels, unit, Nc, F) for a spec already validated as a fusion category."""
-    labels = spec["basis_labels"]
-    unit = spec["unit_label"]
-    N = {(e["a"], e["b"], e["c"]): e["n"] for e in spec["fusion_coefficients"]}
+    return fusion_symbols(spec["basis_labels"], spec["unit_label"],
+                          spec["fusion_coefficients"], spec["f_symbols"])
+
+
+def fusion_symbols(labels, unit, coefficients, f_symbols):
+    """Scalar associator accessor in the checked strict-unit convention."""
+    N = {(e["a"], e["b"], e["c"]): e["n"] for e in coefficients}
 
     def Nc(a, b, c):
         return N.get((a, b, c), 0)
 
-    Ftab = {tuple(k.split("|")): exact_value(v) for k, v in spec["f_symbols"].items()}
+    Ftab = {tuple(k.split("|")): exact_value(v) for k, v in f_symbols.items()}
 
     def allowed(a, b, c, d, e, f):
         return Nc(a, b, e) and Nc(e, c, d) and Nc(b, c, f) and Nc(a, f, d)
@@ -395,57 +409,76 @@ def check_stages(spec):
 
 
 def selected_presentation(raw, *, braided=True):
-    """Select complete small rational/phase/bounded-field input, or native.
-
-    This chooses arithmetic, not scientific acceptance. Every selected input
-    still needs all based-ring, rigidity, invertibility, pentagon and hexagon
-    predicates. Other domains, incomplete and noncanonical inputs keep the
-    native contract; no equation or candidate is discarded by this selection.
-    """
+    """Read the historical scalar envelope at its remaining explicit callers."""
     try:
         spec = CI.loads_exact_json(raw.decode("utf-8"))
-        if (not isinstance(spec, dict) or not isinstance(spec.get("labels"), list)
-                or not 1 <= len(spec["labels"]) <= 9
-                or any(not isinstance(spec.get(table), dict) for table in ("F", "R"))):
-            return None
-        (SPEC.validate_complete if braided else SPEC.validate_complete_fusion)(spec)
-        positive_rows = [row for row in spec["N"] if row[3]]
-        atoms = {CI.canonical_json(value):value
-                 for table in ("F", "R") for value in spec[table].values()}
-        if all(set(value) == {"rat"}
-                for table in ("F", "R") for value in spec[table].values()):
-            decoded = {key:sympy.Rational(*value["rat"]) for key,value in atoms.items()}
-        else:
-            pointed = (len(positive_rows) == len(spec["labels"]) ** 2
-                and len({tuple(row[:2]) for row in positive_rows}) == len(positive_rows)
-                and all(row[3] == 1 for row in positive_rows))
-            phases = dict(ALPHABETS.phase_values_24()) if pointed else {}
-            if atoms.keys() <= phases.keys():
-                decoded = phases
-            else:
-                decoded = ALPHABETS.scalar_field_values(atoms.values())
-                if decoded is None:
-                    return None
-        fusion = {(a,b,c): value for a,b,c,value in spec["N"]}
-        dual = {}
-        for a in spec["labels"]:
-            partners = [b for b in spec["labels"] if fusion.get((a,b,spec["unit"]),0) == 1]
-            if len(partners) != 1:
-                return None
-            dual[a] = partners[0]
-        selected = dict(
-            schema_version="BraidedFusionCategoryPresentationSpec@v1-draft",
-            convention_version="autotqft-braided-conventions@v0-draft",
-            basis_labels=spec["labels"], unit_label=spec["unit"], dual=dual,
-            fusion_coefficients=[dict(a=a,b=b,c=c,n=n) for a,b,c,n in positive_rows],
-            f_symbols={key:decoded[CI.canonical_json(value)] for key,value in spec["F"].items()},
-            r_symbols={key:decoded[CI.canonical_json(value)] for key,value in spec["R"].items()})
-        if not braided:
-            selected.pop("r_symbols")
-            selected = as_fusion_spec(selected)
-        return selected
+        data = select_data(spec, braided=braided)
     except (UnicodeError, ValueError):
         return None
+    if data is None:
+        return None
+    selected = dict(
+        schema_version="BraidedFusionCategoryPresentationSpec@v1-draft",
+        convention_version="autotqft-braided-conventions@v0-draft",
+        basis_labels=data["labels"], unit_label=data["unit"], dual=data["dual"],
+        fusion_coefficients=data["coefficients"], f_symbols=data["f_symbols"],
+        r_symbols=data["r_symbols"])
+    if not braided:
+        selected.pop("r_symbols")
+        selected = as_fusion_spec(selected)
+    return selected
+
+
+def select_data(spec, *, braided=True):
+    """Read the existing raw-input selection boundary for remaining callers."""
+    try:
+        CONTRACT.validate_complete_spec_v3(spec, braided=braided)
+        return select_checked_data(spec)
+    except (UnicodeError, ValueError, jsonschema.ValidationError):
+        return None
+
+
+def select_checked_data(spec):
+    """Choose arithmetic for already validated complete mathematical data.
+
+    Selection is not acceptance. Unsupported alphabets return None for native
+    checking; unexpected arithmetic failures propagate as operational failures.
+    """
+    if (not isinstance(spec, dict) or not isinstance(spec.get("labels"), list)
+            or not 1 <= len(spec["labels"]) <= 9
+            or any(not isinstance(spec.get(table), dict) for table in ("F", "R"))):
+        return None
+    if spec["indexing"] != "scalar@v1" or not spec.get("multiplicity_free", True):
+        return None
+    positive_rows = [row for row in spec["N"] if row[3]]
+    atoms = {CI.canonical_json(value):value
+             for table in ("F", "R") for value in spec[table].values()}
+    if all(set(value) == {"rat"}
+            for table in ("F", "R") for value in spec[table].values()):
+        decoded = {key:sympy.Rational(*value["rat"]) for key,value in atoms.items()}
+    else:
+        pointed = (len(positive_rows) == len(spec["labels"]) ** 2
+            and len({tuple(row[:2]) for row in positive_rows}) == len(positive_rows)
+            and all(row[3] == 1 for row in positive_rows))
+        phases = dict(ALPHABETS.phase_values_24()) if pointed else {}
+        if atoms.keys() <= phases.keys():
+            decoded = phases
+        else:
+            decoded = ALPHABETS.scalar_field_values(atoms.values())
+            if decoded is None:
+                return None
+    fusion = {(a,b,c): value for a,b,c,value in spec["N"]}
+    dual = {}
+    for a in spec["labels"]:
+        partners = [b for b in spec["labels"] if fusion.get((a,b,spec["unit"]),0) == 1]
+        if len(partners) != 1:
+            return None
+        dual[a] = partners[0]
+    return dict(
+        labels=spec["labels"], unit=spec["unit"], dual=dual,
+        coefficients=[dict(a=a,b=b,c=c,n=n) for a,b,c,n in positive_rows],
+        f_symbols={key:decoded[CI.canonical_json(value)] for key,value in spec["F"].items()},
+        r_symbols={key:decoded[CI.canonical_json(value)] for key,value in spec["R"].items()})
 
 
 def check_braiding_after_fusion(spec):
@@ -460,7 +493,19 @@ def check_braiding_after_fusion(spec):
             INPUT_INVALID, "version",
             "braided checking requires the registered braided presentation schema")
 
-    labels, unit, Nc, F = fusion_data(spec)
+    if "r_symbols" not in spec:
+        return _braided_res(INPUT_INCOMPLETE, "r_symbols", "missing required field: r_symbols")
+    return check_braiding_data(spec["basis_labels"], spec["unit_label"],
+        spec["fusion_coefficients"], spec["f_symbols"], spec["r_symbols"])
+
+
+def check_braiding_data(labels, unit, coefficients, f_symbols, r_symbols):
+    """Both hexagons, conditional on these exact N/F having been proved.
+
+    The full category operation establishes that premise. This lower predicate
+    neither reads products nor upgrades an R-only result to complete N/F/R.
+    """
+    labels, unit, Nc, F = fusion_symbols(labels, unit, coefficients, f_symbols)
 
     # A braiding c_{a,b}: a⊗b -> b⊗a requires the fusion multiplicities to
     # agree channel by channel. Do not rely on the hexagon equations to expose
@@ -475,12 +520,10 @@ def check_braiding_after_fusion(spec):
                                                   b, a, c, Nc(b, a, c)))
 
     # ---- R-symbols ----
-    if "r_symbols" not in spec:
-        return _braided_res(INPUT_INCOMPLETE, "r_symbols", "missing required field: r_symbols")
-    if not isinstance(spec["r_symbols"], dict):
+    if not isinstance(r_symbols, dict):
         return _braided_res(INPUT_INVALID, "r_symbols", "r_symbols must be an object")
     Rtab = {}
-    for key, v in spec["r_symbols"].items():
+    for key, v in r_symbols.items():
         if not isinstance(key, str):
             return _braided_res(INPUT_INVALID, "r_symbols", "every R-symbol key must be a string")
         if isinstance(v, bool) or not isinstance(v, (str, int, sympy.Expr)):
@@ -571,7 +614,7 @@ def check_braiding_after_fusion(spec):
     zero = sympy.Integer(0)
     try:
         values = [zero, sympy.Integer(1),
-                  *(exact_value(v) for v in spec["f_symbols"].values()), *Rtab.values()]
+                  *(exact_value(v) for v in f_symbols.values()), *Rtab.values()]
         proposed = NF.Field(values)
         atoms = {value: proposed(value) for value in dict.fromkeys(values)}
         inverses = {value: proposed.zero if atoms[value] == proposed.zero else proposed.one / atoms[value]

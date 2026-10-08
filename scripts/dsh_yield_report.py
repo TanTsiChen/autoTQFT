@@ -30,6 +30,7 @@ from autotqft.search.programs.method_development import candidate_outcome
 
 MANIFEST = "autotqft-dsh-run.json"
 TERMINAL_POSITIVE = "verifier_positive_identity_terminal"
+VERIFIED_POSITIVES = frozenset({"verifier_positive", TERMINAL_POSITIVE})
 METHOD_RULESETS = ("dsh-generated-method@v1", "dsh-reused-generated-method@v1")
 # Column names are report vocabulary, not a second outcome classifier.
 OUTCOME_COLUMN = {"terminal_complete_verified_identity": "terminal_positive",
@@ -217,7 +218,7 @@ def report(paths):
             # each allowed request. Retries are separate costs, not new slots.
             group["validation_cpu_seconds"] = sum_cpu_seconds((
                 group["validation_cpu_seconds"], request.get("cpu_seconds")))
-            if request["outcome"] == TERMINAL_POSITIVE:
+            if request["outcome"] in VERIFIED_POSITIVES:
                 group["terminal_positive"] += 1
             elif request["outcome"] == "verifier_rejection":
                 group["verifier_rejections"] += 1

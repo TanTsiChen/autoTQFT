@@ -11,6 +11,18 @@ Nothing you do here grants scientific authority. The model proposes; the
 exact completion, verification, identity, and evidence owners decide; you
 watch and approve.
 
+A person, script or external agent can use the headless research run in
+section 3; the browser in section 2 supports interactive conversation and
+approval. The separate operator surface is an optional operations helper,
+not a required agent supervising every research run. The shared launcher
+selects one role: `free-exploration` and `method-development` expose category
+research, not a union of category, lattice and numerical contexts. See the
+[method-research operating instructions](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research)
+for allowed inputs, execution grants and independent scientific products.
+This documents the current integration, not a mandatory successor launcher or
+search policy. The [deferred entry design](../../../docs/design/theory-development-execution-plan.md#research-entry-and-route-choice)
+keeps mathematical route choice separate and leaves entry placement open.
+
 ## 1. Prerequisites
 
 | Need | Where it comes from |
@@ -72,7 +84,7 @@ stays; delete it yourself when it is no longer evidence you want.
 |---|---|---|---|
 | `finite-symmetry` | V4 bicharacters, quadratic V4/Z2 x Z4/Z3 x Z3, braided TY V4/E3, dihedral rotation orders 3–12, A1 levels 1–4, fixed SO(5)₂, untwisted S3 double and two S4-ring tensor constructions | "Read the program-finite-symmetry skill, choose a supported family and exact natural parameters, propose one slot, validate it, and report the typed outcome and retained references." | complete N/F/R plus applicable identity, or an explicit nonresult; V4's default domain admits 8 of the 16 binary matrix codes |
 | `symmetry` | the same A1 levels 1–4 and fixed SO(5)₂, without a second implementation | "Read program-symmetry, describe, propose one a1-wzw slot with parameters [{level: 1}], validate, and report the typed outcome and retained reference." | complete N/F/R plus applicable identity or explicit nonresult; general root data/global forms remain unsupported |
-| `extension` | quadratic forms on `Z2 x Z4` (64 codes) | same shape, "propose one slot on Z2 x Z4" | `verifier_positive_identity_terminal` in about 80 s (rank 8) |
+| `extension` | quadratic forms on `Z2 x Z4` (64 codes) | same shape, "propose one slot on Z2 x Z4" | complete rank-eight proof; identity requires a separate request |
 | `stacking` | complete scalar/matrix Deligne products and full subcategories; default pairs remain scalar braided | "List the retained roots, select the intended parents and complete output profile, propose and validate, then report verification and identity separately." | explicit matrix or N/F parents are supported; an N/F factor gives an N/F product, while two braided factors give N/F/R. Full product/child verification is separate from unresolved identity. Review known complete-path cost before a long selection |
 | `free-exploration` | supported constructors plus method-development | "List the programs, choose a suitable constructor or propose and test an exact generated method, validate every candidate and use the feedback." | complete verified evidence with scoped identity, or a typed rejection/nonresult; no new tool installation |
 | `method-development` | a generated Python or explicitly granted Julia method in the confined backend; complete scalar/matrix N/F or N/F/R, or an untrusted research report | "Read program-method-development and describe. Inspect authorized prior methods and feedback when relevant; develop a justified method or derivative, run it and verify every category output." | Complete proof may be retained with unresolved identity. `read_method` exposes source, rationale and feedback; a changed derivative names its predecessor without inheriting authority. `compare_matrix` checks a selected pair, not global identity or novelty. |
@@ -101,9 +113,9 @@ transparent sectors; neither supplies modular or physical symmetry data.
 
 Stacking needs retained roots to stack. Pass `--retained-roots <dir>[:<dir>]`
 naming directories whose immediate subdirectories are retained roots (for
-example an earlier run's `validations/`); the current run's own
-`validations/` is always included, so a free-exploration session can
-validate a finite-symmetry slot and then stack it with itself.
+example an earlier run's `verification/`, or `validations/` for original
+archives); both locations in the current run are included, so a free-exploration
+session can validate a finite-symmetry slot and then stack it with itself.
 
 ### 2.2 Reading a typed outcome
 
@@ -111,13 +123,16 @@ validate a finite-symmetry slot and then stack it with itself.
 
 | outcome | meaning |
 |---|---|
-| `verifier_positive_identity_terminal` | the exact verifier proved the complete presentation, identity was computed, and the evidence owner retained a root under `validations/<n>/`; `retained_root_reference` is its result id |
-| `verifier_rejection` | a typed parameter/contract refusal or a bound verifier rejection; only a complete `DISPROVED` receipt is a mathematical counterexample |
-| `unresolved` | a runtime, resource, budget or incomplete-input stop, or complete verification with identity not computed; read `stage_reached`, `verification_outcome` and the separately reopened proof indicated by `verification_proved` |
-| `unsupported` | an explicit construction-domain stop or a bound verifier `UNSUPPORTED` receipt; `stage_reached` distinguishes them, and neither refutes the category |
+| `verifier_positive_identity_terminal` | complete verification and a supported exact identity are retained; follow the returned `retained_root` rather than assuming an archive type |
+| `verifier_positive` | the complete category/proof is retained; identity is not computed, so no distinctness or novelty follows |
+| `verifier_rejection` | a typed parameter/contract refusal or a bound verifier rejection; only a recorded `DISPROVED` mathematical check is a counterexample |
+| `unresolved` | a runtime, resource, budget or incomplete-input stop; read `stage_reached`, `verification_outcome` and any separately retained proof. New attempts with a successfully retained complete positive proof remain `verifier_positive` after an optional identity failure; older recorded outcomes are not rewritten |
+| `unsupported` | an explicit construction-domain stop or a bound verifier `UNSUPPORTED` record; `stage_reached` distinguishes them, and neither refutes the category |
 
 The redundant unverified `materialize` tool is retired. `validate` invokes
-completion once, then verification, identity and retention. `propose` returns
+completion only when data must be constructed. Complete method outputs go
+directly to verification and independent proof retention; identity is separate.
+`propose` returns
 `proposed` slots or `malformed_or_off_stratum` for a code outside the
 stratum. A retained root is evidence owned by autoTQFT; it is not novelty and
 not a census entry. A typed nonresult is not a statement about the object.
@@ -133,11 +148,11 @@ all parameter points when direct mathematical input suffices. The closed S1
 
 `complete_verification_root`, when present, identifies this attempt's whole
 reopenable proof under `verification/NNNN`. It can survive a later identity
-failure; that does not make an unresolved slot a successful category search.
+failure; validity alone is not a discovery or distinct-category search yield.
 An identity stage label by itself never establishes `verification_proved`.
 Method feedback names a complete positive proof with unknown identity
 `complete_verified_identity_unresolved`; it remains usable category input.
-Inspect the typed receipt, not the reason text, to distinguish
+Inspect the original typed verification record, not the reason text, to distinguish
 `mathematical_counterexample` from `contract_rejection`.
 
 ### 2.3 The identity budget
@@ -145,9 +160,12 @@ Inspect the typed receipt, not the reason text, to distinguish
 `--identity-budget <seconds>` (environment `AUTOTQFT_IDENTITY_WALL_SECONDS`)
 bounds Python canonical-N preparation and native exact identity execution
 under one process deadline, not completion, verification or all later Python
-result checks. Exhausting it ends the validation as
-`unresolved` at stage `identity` with `verification_proved: true` when the
-verifier had already proved the presentation and its proof can be reopened.
+result checks. A retained complete category remains `verifier_positive` when
+identity is uncomputed. Direct complete-method validation also preserves this
+positive on an identity configuration/runtime/write failure, recording the
+reason separately; that failure cannot discard its independent proof. Older
+records may say `unresolved` at stage `identity`; read the original proof and do
+not promote it to distinctness.
 The selected rank-16 V4 product has completed in a qualified roughly
 thirteen-minute run; the older 240-second probe remains unresolved at its
 own budget. This is not a prediction for every product. Unset means no limit;
@@ -178,11 +196,18 @@ prepared tasks, numerical tasks, execution receipts, retained categories, and
 their reason. Rows sharing one category input share a `thread`.
 
 Ask it to prepare a step. `autotqft_operator_prepare` takes a transition name
-and inventory paths, a revision id, or a catalogue name. Briefs come from the
+and paths under the scanned roots, a revision id, or a catalogue name, with
+the transition's advertised profile and numeric options. Briefs come from the
 repository example plus `--operator-briefs`; numerical policies come from
 `--operator-policies`, where the numerical side places policy files. There is
 no free-text argument. The prepared input lands under `<run root>/operator/tasks/`
-and appears in the inventory.
+and appears in the inventory. For `lattice_task`, select either an existing
+`interpretation` file or an `interpretation_profile`; the matrix profile also
+takes `interpretation_witness` and `interpretation_seconds`. File paths are
+confined to the scanned roots. Follow the existing
+[supplied-witness instructions](../../../docs/INSTALL_AND_OPERATE.md#category-program-handoff)
+for the exact input and scope. An unavailable optional interpretation does not
+invalidate the complete category or confer a physical claim.
 
 Ask it to dispatch. `autotqft_operator_dispatch` stops at the orange
 **Waiting for approval** panel with the reason "autoTQFT dispatch starts a role
@@ -313,9 +338,10 @@ validation CPU, not model/provider cost or whole research latency.
 ```text
 <run root>/
   launch.json                 launch parameters (mode, program, route, model, effort, budget, tmux session name)
-  candidates/NNNN-parameter.json, NNNN-candidate.json
-  validations/NNNN/           one retained root per positive validation (RESULT.json, SPEC.json, receipts, kernels)
-  verification/NNNN/          whole closed-object proof, also retained when later identity fails
+  candidates/                 structured parameters/envelopes or complete method/stacking inputs; follow each ledger artifact
+  verification/NNNN/          independent closed proof; inspect its outcome, not just directory presence
+    CONSTRUCTION.json         optional subject-bound construction information, not additional proof authority
+  identities/NNNN.json        separately recorded exact identity where computed
   worker/ledger.json          the worker's ledger, checkpointed after every request and before each validation
   worker.log                  the owners' progress events and any traceback
   policy/budget.json          proposal, validation, and denial counters (and the allocation, when one applies)
@@ -327,6 +353,12 @@ validation CPU, not model/provider cost or whole research latency.
   workspace/                  the empty scratch workspace
   dsh-home/                   the per-run harness home (browser surface; accounted runs delete it unless --keep-home)
 ```
+
+Older runs may contain `validations/NNNN/RESULT.json` archives. Their scoped
+original reader remains available; new runs do not emit a second category copy
+there. A retained complete positive proof survives a later optional identity
+failure. Use the selected validation when an operation also needs its recorded
+identity or research provenance.
 
 `worker/ledger.json` is the quickest place to see what happened: candidates
 with their outcomes, validations with stage, seconds, verifier CPU, and

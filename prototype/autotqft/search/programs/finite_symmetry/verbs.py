@@ -108,7 +108,7 @@ def describe(params, worker, program):
         "constructor_route": constructor.CONSTRUCTOR_ROUTE,
         "parameter_schema": constructor.PARAMETER_SCHEMA,
         "supported_families": list(_PROGRAM_FAMILIES.get(m["name"], FAMILIES)),
-        "how": "Propose compact constructor parameters, or read stratum(family, start, limit) for a bounded page and select point_ordinals. Omit selections for deterministic stratum order. Call validate directly: it constructs complete N/F/R, runs the common exact verifier and identity, and retains evidence. Parameter counts are not distinct-category counts.",
+        "how": "Propose compact constructor parameters, or read stratum(family, start, limit) for a bounded page and select point_ordinals. Omit selections for deterministic stratum order. Call validate directly: it constructs complete N/F/R, runs the common exact verifier and retains evidence, without identity. Optional identify(validation_ordinal, seconds) computes scalar braided identity from the original proof; retries do not reconstruct or reverify. Parameter counts are not distinct-category counts.",
     }
     if m["name"] == "extension":
         result["supported_extensions"] = ["Z2 x Z4"]
@@ -230,7 +230,7 @@ def propose(params, worker, program):
         else:
             stem = "%04d" % ordinal
             payload_file = stem + "-parameter.json"
-            (root / payload_file).write_bytes(CI.canonical_bytes(parameter))
+            (root / payload_file).write_bytes(CI.source_bytes(parameter))
             envelope = CANDIDATE.build_parameter_candidate(
                 os.fspath(root), payload_file, constructor.PARAMETER_SCHEMA,
                 "symmetry_coordinate", kind, ruleset,

@@ -7,25 +7,41 @@ the first handoff in the [realization design](realization-protocol.md), using
 the existing theory evidence owner. The output layout is a development view,
 not a newly registered scientific contract or an admission record.
 
+This remains the current consumer contract during the
+[theory reconstruction study](theory-development-execution-plan.md#framework-mainline-reconstruction-study).
+The target keeps category data independent of their active producing run and
+preserves direct mathematical use by full-chain. No planned package layout
+changes this exporter, grants numerical observations exact-category authority,
+or turns an untrusted research report into category input. Actual interface
+changes need their affected consumer review and cutover.
+
 ## Supported input and public boundary
 
 `autotqft.realization.category_input.export_category_input(retained_root)` uses
-the existing reader for the selected archive: finite-symmetry results use
-`autotqft.evidence.finite_symmetry.inspect_retained_result`; complete primary
-verification roots containing `RECEIPT.json` use
-`autotqft.verification.closed_object.reopen_closed_execution`. The latter must
-prove the whole exact scalar/matrix N/F or N/F/R presentation. A negative,
+the shared `autotqft.evidence.category` reader. A declared `CATEGORY.json`
+selects the independent complete record; otherwise `RECEIPT.json` and then
+`RESULT.json` select their necessary original readers. A damaged selected
+product cannot fall back to another format or summary. The proof must
+cover the whole exact scalar/matrix N/F or N/F/R presentation. A negative,
 partial or unresolved verification cannot supply a category input. No category
 name, proposal method or selected-record allowlist determines acceptance.
+Complete proofs may be one-pass or a checked R child with its entire proved
+N/F parent. The latter retains the original child scope and every required
+parent artifact; it is not relabelled or re-verified to fit storage.
+`evidence.category.read` checks the selected complete positive product.
+`evidence.category_record.reopen` also reads current negative or operational
+records; `evidence.category.reopen_receipt_archive` is the explicit historical
+receipt reader. Descriptive names are optional mathematical
+input metadata; original subject bytes still remain bound to the proof.
 
-Single-construction retention uses one current v4 format in the same evidence
-owner. The [retention contract](single-construction-retention-review.md)
-records its implemented, received and published boundary; later reader/intake
-increments retain their separate accepting cutoffs. Results bind construction
-directly and record `source_mode`,
-without a generic solver request, proposal bundle or materialization origin.
-Current code does not read v2/v3. Needed older data are converted once using
-the producing revision, with complete scientific-value and consumer checks.
+New single-construction executions use the independent complete-proof format
+and optional original construction information. The
+[retention contract](single-construction-retention-review.md) records the current
+boundary and separate receiving cutoffs. The v4 compact archive is read-only;
+its original source-mode and construction joins remain checked. Current code
+does not read v2/v3. Needed older data use their producing revision or a scoped
+conversion with complete scientific-value and consumer checks. A compact
+receipt/kernel does not supply missing runtime/implementation proof bytes.
 Original results and prepared tasks remain unchanged on their original reader;
 current tasks for converted data are prepared explicitly, never reminted on read.
 
@@ -41,17 +57,22 @@ missing evidence from hashes or rerun today's constructor to fill a proof gap.
 The original eight-slot S2 and its then-current v3 reproduction remain documented
 in the [qualification](../reports/complete-theory-input-qualification-2026-09-10.md#historical-s2-and-current-scientific-reproduction).
 
-A complete primary proof remains useful when category identity is unresolved.
-Its export preserves the original receipt, reports `identity_status=not_computed`
+A complete proof remains useful when category identity is unresolved.
+Its export references the original proof, reports `identity_status=not_computed`
 and supplies no invented source candidate, construction provenance, distinctness
-or novelty. Complete fusion N/F is a construction input, not a braided target
+or novelty. Current structured Worker products may additionally retain
+`CONSTRUCTION.json`: useful group/module/basis coordinates and an original
+parameter reference, tied to the complete subject without another N/F/R copy.
+These optional bytes are untrusted construction information, not representation
+laws or proof authority. Research-source joins and any separately computed
+identity are read from the run, not required to open the category product.
+Complete fusion N/F is a construction input, not a braided target
 or an identification of its center. Validity, identity and physical
 interpretation remain separate; none requires reminting the original archive.
 
 The category-search worker can now derive a complete full fusion subcategory
 from a retained scalar or matrix N/F or N/F/R proof. Its complete child result
-uses the same `finite_symmetry.inspect_retained_result` boundary as other
-complete categories. The run handoff binds the recorded selection, complete
+uses the independent complete proof and public category reader. The run handoff binds the recorded selection, complete
 child proof and all retained parent coordinates. This checks provenance without
 constructing a category or treating the parent as the child's proof. The child
 is independently fully verified. Multiplicity indices, exact zeroes and gauge
@@ -64,9 +85,9 @@ The exported JSON contains:
 
 | Field | Content and purpose |
 | --- | --- |
-| `retained_result_reference` | Existing path-free binding to the original result or complete primary receipt bytes. |
-| `retained_result` | The original result document or primary receipt, not a newly fabricated terminal. Identity and construction data remain present only where originally recorded. |
-| `source_candidate` | Full original candidate, preserving method labels and origin; `null` for a bare primary proof that does not retain this provenance. |
+| `retained_result_reference` | Path-free binding to the entire original category record, or the original archive's result/root receipt bytes. |
+| `retained_result` | For `CATEGORY.json`, a compact format/scope/outcome view, not replacement evidence. For original formats, the original result document or root receipt. Identity and construction data remain present only where originally recorded. |
+| `source_candidate` | Full original candidate, preserving method labels and origin; `null` for a bare proof that does not retain this provenance. |
 | `source_parameter` | Full exact construction parameter; `null` when not recorded, never an inferred family name. |
 | `source_mode` | The recorded provenance mode in the current result, not an independent source-blindness proof. Conversion preserves the original mode rather than inferring it from a proposer label. |
 | `complete_presentation` | All original N/F or N/F/R data and presentation metadata, including every multiplicity index and exact algebraic-root choice. |
@@ -85,6 +106,23 @@ indexed, reference-based view when an actual consumer demonstrates that need.
 
 ## Construction information through existing owners
 
+For direct and Worker products, `category_input.read_category_input` reads the
+original complete proof plus optional `evidence.construction` information in
+one call. It can run without the Worker, search schemas, constructors or a
+backend. Its returned artifact bytes include the advertised construction
+reference, and task preparation transfers those exact bytes. Missing optional
+information means not recorded; a damaged record is an input error, not a
+refutation of the separately readable category proof. The selected product,
+not every file in its directory, owns the proof closure. Structured/raw CLI,
+research Worker and known-reference `CATEGORY.json` products are read without the old executor, receipt or research
+modules. Its exported `retained_result` is a compact format/scope/outcome view;
+`retained_result_reference` binds the entire original record, including source,
+witnesses and any complete NF parent. The view is not a replacement proof and
+does not duplicate that source bundle. Bounded scalar/batch execution retains
+its separate original-proof handling until its actual cutover; it does not
+impose that protocol on the independent category product.
+
+For the original read-only structured-archive protocol,
 `finite_symmetry.inspect_retained_result` includes `construction_artifacts`
 with the recorded construction reference and no synthetic stratum/ruleset or
 generic origin attachments. Unsupported historical storage fails explicitly
@@ -112,9 +150,10 @@ Repeated references retain their occurrences; any unavailable or changed
 member rejects the call. There is no retained cache or new evidence format.
 Separate task assembly uses
 `category_input.read_category_artifacts`, which selects this reader or the
-existing primary-proof reader and checks exact membership of each requested
-reference. For a primary proof, the task stages the original complete
-presentation and receipt, indexed through the same `construction-context.json`.
+complete-proof reader and checks exact membership of each requested reference
+in the full closure, including required parent evidence. For a complete proof,
+the task stages the original complete presentation and its proof product
+(record or original receipt), indexed through the same `construction-context.json`.
 It does not invent construction artifacts or claim every nested reference is
 staged. Original bytes and separate proof/identity qualification are unchanged.
 
@@ -207,8 +246,9 @@ tensor-auto-equivalence or microscopic action follows.
 
 `prepare_lattice_task` automatically stages the original terminal, its
 named artifacts and the recorded construction members through that public
-reader. `read_category_input` returns the checked view and original artifact
-bytes from one evidence-owner read. Task assembly stages those bytes and calls
+reader. `read_category_input` returns the checked view, its `retained_members`
+role-to-reference map and original bytes from one evidence-owner read. Task
+assembly uses that map, not a receipt-schema switch, stages those bytes and calls
 the pure `interpret_category_input` on that same view. Independent later reads
 recheck the original archive; there is no cross-call cache or reconstruction.
 Each staged member is an ordinary bound reference resource. A small optional
@@ -227,9 +267,12 @@ construction, complete proof and optional identity remain available, including
 for matrix data with unknown identity. Original v3 tasks keep their original
 resources on their producing reader; current code does not migrate them.
 
-Within the supported format, prepared tasks reopen through `check_category_input`: complete
-N/F/R, retained result/source bindings, conventions and physical interpretation
-must match the freshly qualified public export, with exact JSON types.
+Within the supported format, prepared tasks reopen through `check_category_input`:
+complete N/F or N/F/R, original evidence/source bindings, machine-declared
+conventions and category/interpretation status must match the freshly qualified
+public export, with exact JSON types. Reader names and explanatory rendering
+are not category identity; the caller still binds the original task bytes.
+Separately supplied physical claims retain their own evidence and consumer.
 Tasks preceding enrichment may omit its added annotations. Later
 construction descriptions, additional entries or a different valid coordinate
 choice do not rewrite the original task or invalidate its unchanged category.
@@ -427,8 +470,10 @@ specified target braided category is a separate obligation. See
 [Hu, Geer and Wu](https://arxiv.org/abs/1502.03433). Do not fabricate braiding or
 finite-symmetry parameters to fit a different archive profile.
 
-Physical-structure witnesses supply premises to `tqft_interpretation`, which
-owns conditional predictions. Fusion-space metrics do not specify microscopic
+Physical-structure witnesses supply premises to `verification.tqft`, which
+owns conditional predictions. `realization.tqft_interpretation` binds these
+mathematical results to the checked consumer view; the mathematics imports no
+category-input or research-host module. Fusion-space metrics do not specify microscopic
 onsite Hilbert spaces. New supplements preserve their exact subjects and remain
 separate from immutable completed category evidence. Generated programs retain
 the existing execution and adoption boundary. No supplement dictates an exact
@@ -443,8 +488,52 @@ does not derive S/T, dimensions, entropy constants or ground-space counts.
 Its unassessed status is not a claim that the required structures do not
 exist or that no realization is possible.
 
+### First-release interpretation boundary
+
+For the [first matrix research release](../ROADMAP.md#first-matrix-research-release),
+preserve and qualify the already supported conditional interpretation path,
+including supplied matrix witnesses. It is not a promise to interpret every
+verified category, discover missing unitary/ribbon structure or infer a complete
+category from numerical observations. Complete NF remains useful without R;
+complete NFR remains useful without a successful physical interpretation.
+
+Theory owns the mathematical derivation and checks on the original presentation
+and required extra structure. The result preserves exact values, label/dual
+order, normalization, gauge/orientation conventions, assumptions and original
+subject/witness association. Supported profiles supply dimensions, normalized
+S, twists/topological T, Gauss anomaly and central charge modulo eight, with
+conditional closed-surface dimensions and TEE. They do not supply absolute
+central charge, finite-lattice degeneracy, a gap or realization evidence.
+Unavailable structure, failed supplied premises and operational failure retain
+different meanings; none invalidates the original complete category proof.
+
+Full-chain owns target exposure, actual consumer preparation, comparison with
+observations and feedback; numerics owns measurements and their uncertainty,
+convergence and applicability. Numerical methods co-reviews changed physical
+conventions, but this theory output does not impose a new numerical campaign
+or expose target answers to the blind role. Preserve the existing F-R2 split.
+
+Select the mathematical inputs/results before reusing code. The implemented
+profile names and category-input/task envelopes below are not successor API
+requirements. Direct mathematics must not require a research session or lattice
+task; the consumer boundary supplies the necessary original-proof association.
+Retain a scoped derived supplement, not another copy of N/F/R or a rewritten DB.
+Reconstruction may change packaging with affected consumer qualification; it
+neither reopens already received unchanged mathematics nor mandates a new service.
+
+The [modular-data/R-symbol inquiry](theory-development-execution-plan.md#modular-data-and-r-symbol-literature-inquiry)
+supports conventions and possible later mathematical constraints. Its bounded
+study is not a production R-recovery tool, a modular-data catalogue importer or
+a new first-release gate. A future operation on partial S/T should take those
+actual inputs without inventing a category proof; approximate observations do
+not become exact category data by passing through a formula.
+
+### Implemented scalar interpretation profiles
+
 The live [`tqft_interpretation`](../../prototype/autotqft/realization/tqft_interpretation.py)
 consumer supplies explicitly bounded profiles through `interpret_retained_category`.
+It delegates mathematics to [`verification.tqft`](../../prototype/autotqft/verification/tqft.py);
+direct mathematical callers do not need a downstream task or category-input envelope.
 `strict-pointed-v4-positive-ribbon@v1` retains its F=1/sign-braiding scope and
 historical output. `pointed-v4-fourth-root-positive-ribbon@v1` also accepts
 nontrivial associators when every supplied F/R coefficient is an exact fourth
@@ -613,15 +702,18 @@ See the [producer packet](../reports/theory-p1r-owner-handoff-2026-09-30.md) and
 Accepting the shape of an independently supplied output is still not
 mathematical qualification of that output.
 
-Complete finite-abelian near-group N/F uses the same retained closed-object
+Complete finite-abelian near-group N/F uses the same independent category
 proof and category exporter as other complete inputs. The proof already binds
 the original exact source, complete N/F, conventions and verification evidence;
 there is no separate generation receipt or near-group archive to receive.
-`identity.cyclic_near_group.inspect_source_parent(execution)` additionally
-returns the original theorem-bound source, its scoped finite orbit and an
+`identity.cyclic_near_group.inspect_source_parent(parent)` consumes the result
+of `evidence.category.read(root, include_construction=False)` and returns the
+original theorem-bound mathematical source, its scoped finite orbit and an
 `invertible_objects` coordinate map checked against every N coefficient when
 available. The noninvertible object is outside that map. This read-only view
 does not add a physical symmetry, positive metric or global identity claim.
+Its `parent_proof` references the original product; the source's five mathematical
+fields do not manufacture a new proof or retain the old source envelope.
 An ordinary positive pentagon proof without the source theorem is insufficient
 for this view, but remains a usable complete category input.
 
@@ -640,7 +732,7 @@ or full external-database census is required for development targets.
 ## Category-program output to a proposal task
 
 [`category_handoff.inspect_category_run`](../../prototype/autotqft/realization/category_handoff.py)
-reads the existing category worker ledger and reopens every recorded positive
+by default reads the existing category worker ledger and reopens every recorded positive
 through the public exporter. It checks proposal bytes, candidate ID, validation
 ordinal, retained result and qualified identity against each other. The view
 preserves malformed proposal slots, all recorded validation outcomes and tool
@@ -648,19 +740,36 @@ errors without tracebacks. A supplied DSH manifest adds policy-denied requests.
 The worker ledger remains an operational snapshot, not category validity or a
 guarantee that a still-running producer has finished.
 
-All supported constructors and supplied/generated complete presentations use
-the same retained-result join. A complete category whose identity is uncomputed
-keeps its construction data and proof in `validations/<ordinal>`; it appears in
-`complete_category_input_ordinals`, while `positive_validation_ordinals` counts
-only existing identity terminals. The original unresolved worker outcome and
-`identity_comparison=not_computed` remain. A ledger flag alone establishes
-neither the category nor the candidate/construction join.
+Current structured constructions and supplied/generated complete presentations
+retain the same independent proof in `verification/<ordinal>`. Optional original
+construction information stays beside that proof without another N/F/R copy;
+identity evidence is separate. A complete positive proof with identity uncomputed
+has outcome `verifier_positive` and `identity_comparison=not_computed`, including
+after a later identity failure. It appears in `complete_category_input_ordinals`;
+`positive_validation_ordinals` counts only existing identity terminals. Neither
+an identity failure nor an unrelated research failure negates retained validity.
 
-An interrupted or failed attempt may have saved only a complete primary proof
-in `verification/<ordinal>`. That archive is independently usable through the
-explicit retained-root input above; run inspection does not reconstruct a
-missing construction result or invent its proposal provenance. A nonpositive
-receipt is never a category input.
+Selecting a validation uses that same reader with only the selected proof join
+enabled. Other ledger outcomes remain visible with `evidence_checked=false`,
+without readiness or checked identity-comparison claims. The two ordinal lists
+then contain only checked results, not every recorded positive. Optional DSH
+accounting and other products are not opened; whole-run inspection remains
+available when its complete evidence/accounting assessment is wanted.
+
+Each positive occurrence binds its original proposal/input to its proof,
+including the NF/NFR profile and any supplied reduction witnesses. It does not
+run today's constructor or parameter validator. Original compact results under
+`validations/<ordinal>` retain their scoped source/result checks; that layout
+is not a requirement for new output. A ledger flag alone establishes neither
+category validity nor the proposal/proof join.
+
+The independent proof is also usable by explicit retained-root selection,
+without a worker ledger or fabricated proposal provenance. This remains true
+after producer interruption. A nonpositive receipt is never a category input.
+Whole-run inspection checks all recorded outcomes for its own purpose; its
+unrelated results and host accounting are not scientific prerequisites for
+using one selected product. The [consumer co-review](../reports/theory-p1r-owner-handoff-2026-09-30.md#consumer-scientific-bindings-and-release-gap-disposition--2026-10-04)
+records the outstanding caller cutover and receiving boundary.
 
 The category `validate` tool also returns `identity_comparison` immediately:
 `first_observed`, `duplicate` or `not_computed`, with earlier matching validation
@@ -682,7 +791,7 @@ projection of genuinely higher-multiplicity data onto scalar coordinates.
 | Result | Consequence |
 | --- | --- |
 | `proposal_input_ready` | A fresh task contains the complete category, research brief, checked interpretation, full recorded category feedback and existing lattice authoring references. |
-| `category_not_ready` | No complete retained category is bound to the selected validation; preserve the rejection/nonresult and create no task. Any saved complete primary proof remains separately readable through explicit retained-root selection. |
+| `category_not_ready` | No complete retained category is bound to the selected validation; preserve the rejection/nonresult and create no task. Any saved complete proof remains separately readable through explicit retained-root selection. |
 | `interpretation_unavailable` | The selected category remains verified, but this profile cannot supply the requested physical interpretation; retain the separate reason and create no task. |
 | Inconsistent or missing source/evidence | Reject the handoff as an integrity/input failure, without a category nonexistence conclusion. |
 

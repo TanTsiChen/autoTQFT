@@ -174,9 +174,9 @@ def validate_direct_request(document):
     try:
         expected = DIRECT_REQUEST_FIELDS[document["solver_route_profile"]]
         inputs = document["input_artifacts"]
-        arity = 1 if expected["presentation_profile"] == "complete-exact-nf-presentation@v1" else 2
+        # Completion consumes data; dependent verification and coverage own proof.
         if (any(document[key] != value for key, value in expected.items()) or
-                len(inputs) != arity or document["exact_coordinate_domain"] != inputs[0]):
+                len(inputs) != 1 or document["exact_coordinate_domain"] != inputs[0]):
             raise ValueError("direct request fields differ")
     except (KeyError, TypeError, ValueError, IndexError) as exc:
         raise CompletionContractRejected("direct request changed its route, quantifier or parent") from exc

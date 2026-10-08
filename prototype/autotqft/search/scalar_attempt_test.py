@@ -13,12 +13,10 @@ from unittest.mock import Mock, patch
 
 from autotqft.evidence import exact_json as CI
 from autotqft.search import scalar_attempt as ATTEMPT
-from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import category_record as CATEGORY
 from autotqft.evidence import reference as REFERENCE
-from autotqft.verification import local_batch as LOCAL
-from autotqft.verification import closed_object as OBJECT
+from autotqft.backends import category_execution as EXECUTION
 from autotqft.completion import scalar as ADAPTER
-from solver_verifier_contract_test import mint_document_body
 
 
 class SimulatedCrash(RuntimeError):
@@ -89,64 +87,9 @@ def retained_paths(base, attempt):
             *[os.path.join(objects, name) for name in sorted(os.listdir(objects))]]
 
 
-def scientific_receipt_signature(verification):
-    """Compare mathematical stage disposition, not execution identities."""
-    body = verification.receipt["body"]
-    return (
-        body["outcome"],
-        tuple(
-            (row["predicate_id"], row["cost_class"], row["proposition"])
-            for row in body["predicate_plan"]),
-        tuple(
-            (row["predicate_id"], row["outcome"])
-            for row in body["execution_trace"]),
-    )
-
-
-def exact_kernel_bytes(execution):
-    schemas = {OBJECT.KERNEL_SCHEMA, OBJECT.CHILD_KERNEL_SCHEMA}
-    return frozenset(execution.artifact_bytes(reference["artifact_id"])
-        for row in execution.receipt["body"]["execution_trace"]
-        for reference in row["evidence_artifacts"]
-        if reference["artifact_schema"] in schemas)
-
-
-def counted_local_batch(action):
-    batch = ATTEMPT.LOCAL_BATCH
-    counts = {"snapshot": 0, "write": 0, "runtime": 0, "launch": 0}
-    originals = (
-        batch.snapshot_implementation,
-        batch._write_snapshot,
-        batch.RUNTIME.observe,
-        batch._launch_worker,
-    )
-
-    def snapshot(*arguments, **keywords):
-        counts["snapshot"] += 1
-        return originals[0](*arguments, **keywords)
-
-    def write(*arguments, **keywords):
-        counts["write"] += 1
-        return originals[1](*arguments, **keywords)
-
-    def runtime(*arguments, **keywords):
-        counts["runtime"] += 1
-        return originals[2](*arguments, **keywords)
-
-    def launch(*arguments, **keywords):
-        counts["launch"] += 1
-        return originals[3](*arguments, **keywords)
-
-    (batch.snapshot_implementation, batch._write_snapshot,
-     batch.RUNTIME.observe, batch._launch_worker) = (
-        snapshot, write, runtime, launch)
-    try:
-        result = action()
-    finally:
-        (batch.snapshot_implementation, batch._write_snapshot,
-         batch.RUNTIME.observe, batch._launch_worker) = originals
-    return result, counts
-
+def scientific_record_signature(verification):
+    proof = verification.category_record
+    return proof.scope, [(row["stage"], row["outcome"]) for row in proof.body["checks"]]
 
 def run_synthetic(base, nonce, output, *, ordinal=1, input_spec=None):
     original = ADAPTER.run_category_driver
@@ -178,24 +121,22 @@ def check_recorded_verifications(attempt, verifications, role, base):
         state, reopened = ATTEMPT.reopen_recorded_verifications(summary, base, role)
     assert opened.call_count == 1 and reopened == raw
     assert state["record_raw"] == CI.canonical_bytes(attempt.record)
-    assert len(summary["receipts"]) == len(attempt.proposal_ids)
-    assert set(summary) == {"attempt_record_reference", "proposal_bundle", "receipts"}
+    assert len(summary["records"]) == len(attempt.proposal_ids)
+    assert set(summary) == {"attempt_record_reference", "proposal_bundle", "records"}
     for rows in ([], [object()]):
         reject(lambda: ATTEMPT.summarize_verified_attempt(attempt, rows, role),
                "omitted or non-verification member")
-    for field, value in (("receipts", []), ("attempt_record_reference", {}),
+    for field, value in (("records", []), ("attempt_record_reference", {}),
                          ("proposal_bundle", {})):
         changed = copy.deepcopy(summary)
         changed[field] = value
         reject(lambda: ATTEMPT.reopen_recorded_verifications(changed, base, role),
                "changed recorded " + field)
     changed = copy.deepcopy(summary)
-    body = changed["receipts"][0]["body"]
-    body["verification_route_profile"] = "unrelated-exact-route@v1"
-    changed["receipts"][0] = mint_document_body(RECEIPT.SCHEMA, body)
-    RECEIPT.validate_scoped(changed["receipts"][0])
+    changed["records"][0]["record"] = "{}"
     reject(lambda: ATTEMPT.reopen_recorded_verifications(changed, base, role),
-           "valid receipt from unrelated route")
+           "missing original category proof")
+
     for target in retained_paths(base, attempt):
         saved = os.path.join(base, "absent-record-object")
         os.replace(target, saved)
@@ -225,14 +166,14 @@ def check_braided_search():
 
         # Control-only doubles: no mathematical result is qualified here.
         negative = SimpleNamespace(proposal_id="negative",
-                                   receipt={"body": {"outcome": "DISPROVED"}})
+                                   category_record=SimpleNamespace(outcome="DISPROVED"))
         other_negative = SimpleNamespace(proposal_id="other-negative",
-                                         receipt=negative.receipt)
+                                         category_record=negative.category_record)
         parents = [SimpleNamespace(proposal_id="parent-%s" % i,
-                   receipt={"body": {"outcome": "PROVED"}}) for i in range(3)]
+                   category_record=SimpleNamespace(outcome="PROVED")) for i in range(3)]
         positive = SimpleNamespace(proposal_id="positive",
-                                   receipt={"body": {"outcome": "PROVED"}})
-        other_positive = SimpleNamespace(proposal_id="other-positive", receipt=positive.receipt)
+                                   category_record=SimpleNamespace(outcome="PROVED"))
+        other_positive = SimpleNamespace(proposal_id="other-positive", category_record=positive.category_record)
 
         def attempt(rows, occurrences=None):
             return SimpleNamespace(verify_many=Mock(return_value=tuple(rows)),
@@ -244,7 +185,7 @@ def check_braided_search():
         children = [attempt(rows) for rows in
                     ((negative,), (negative, positive, other_negative))]
         with patch.object(ATTEMPT.ADAPTER, 'CausalProposalCampaignSession') as proposer, \
-                patch.object(ATTEMPT.LOCAL_BATCH, 'LocalVerificationCampaignSession') as verifier, \
+                patch.object(ATTEMPT, 'CategoryVerificationSession') as verifier, \
                 patch.object(ATTEMPT, 'supervise_scalar_fusion', return_value=fusion) as f, \
                 patch.object(ATTEMPT, 'supervise_scalar_braiding', side_effect=children) as r:
             result = search('ordered')
@@ -256,7 +197,7 @@ def check_braided_search():
             for call in [f.call_args, *r.call_args_list]:
                 assert not forbidden.intersection(call.kwargs['environment'])
             assert proposer.return_value.__exit__.call_count == 1
-            verifier.assert_not_called()
+            assert verifier.return_value.__exit__.call_count == proposer.return_value.__exit__.call_count
             # Rename opaque addresses and reverse inventory order without
             # changing solver order. Duplicate occurrences neither reorder
             # unique candidates nor launch a repeated parent search.
@@ -300,7 +241,7 @@ def check_braided_search():
                    (ATTEMPT.ScalarAttemptNonterminal,))
             assert failure.scientific_verdict is None
             assert proposer.return_value.__exit__.call_count == 6
-            verifier.assert_not_called()
+            assert verifier.return_value.__exit__.call_count == proposer.return_value.__exit__.call_count
 
         if not (os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT')):
             return
@@ -310,14 +251,12 @@ def check_braided_search():
             assert not forbidden.intersection(kwargs['environment'])
             launches.append(True)
             return original(*args, **kwargs)
-        with patch.object(ATTEMPT.ADAPTER, '_launch_worker', side_effect=launch), \
-                patch.object(ATTEMPT.LOCAL_BATCH, '_launch_worker',
-                             side_effect=AssertionError('selected Python search started a verifier worker')):
+        with patch.object(ATTEMPT.ADAPTER, '_launch_worker', side_effect=launch):
             result = search('real')
         assert len(launches) == 1
         parent, child = result['selected']
-        assert parent.receipt['body']['outcome'] == child.receipt['body']['outcome'] == 'PROVED'
-        assert child.receipt['body']['parent_receipt_ids'] == [parent.receipt['receipt_id']]
+        assert parent.category_record.outcome == child.category_record.outcome == 'PROVED'
+        assert child.category_record.fusion_parent.raw == parent.category_record.raw
         assert len(result['fusion_verifications']) == 2
         assert len(result['braiding_attempts']) == 1
         assert len(result['braiding_attempts'][0]['verifications']) == 2
@@ -330,7 +269,7 @@ def check_braided_search():
             by_id = {row.proposal_id: row for row in verified}
             first = next(by_id[row['proposal_artifact']['artifact_id']]
                          for row in current.reopen_proposal_batch().materializations
-                         if by_id[row['proposal_artifact']['artifact_id']].receipt['body']['outcome'] == 'PROVED')
+                         if by_id[row['proposal_artifact']['artifact_id']].category_record.outcome == 'PROVED')
             assert selected is first
         batches = [(result['fusion_attempt'], result['fusion_verifications'], 'fusion')]
         batches += [(x['attempt'], x['verifications'], 'braiding') for x in result['braiding_attempts']]
@@ -342,7 +281,7 @@ def check_braided_search():
                 assert raws == reopened
                 for mutation in ('omit', 'reorder', 'duplicate', 'role'):
                     changed = copy.deepcopy(summary)
-                    rows = changed['receipts']
+                    rows = changed['records']
                     if mutation == 'omit':
                         rows.pop()
                     elif mutation == 'reorder':
@@ -350,15 +289,12 @@ def check_braided_search():
                     elif mutation == 'duplicate':
                         rows[1] = copy.deepcopy(rows[0])
                     else:
-                        body = rows[0]['body']
-                        body['proposition_profile'] = 'wrong-role@v1'
-                        rows[0] = mint_document_body(RECEIPT.SCHEMA, body)
+                        rows[0]['record'] = "{}"
                     reject(lambda: ATTEMPT.reopen_recorded_verifications(
                         changed, os.path.join(root, 'real'), role), mutation)
                 bad = copy.deepcopy(summary)
-                body = bad['receipts'][0]['body']
-                body['subject'] = REFERENCE.build('another-proposal', body['subject']['artifact_schema'], b'{}')
-                bad['receipts'][0] = mint_document_body(RECEIPT.SCHEMA, body)
+                bad['records'][0]['proposal_artifact']['artifact_id'] = 'another-proposal'
+
                 reject(lambda: ATTEMPT.reopen_recorded_verifications(bad, os.path.join(root, 'real'), role),
                        'altered archived membership')
         reject(lambda: search('real'), 'reuse of completed search output')
@@ -414,8 +350,7 @@ def check_python():
         with patch.object(ATTEMPT.EVIDENCE_FILES, "write_bytes_new", traced_write), \
                 patch.object(ADAPTER, "run_category_driver", driver), \
                 patch.object(ATTEMPT.BATCH_ARCHIVE, "archive_batch", traced_archive), \
-                patch.object(LOCAL, "execute_primary_batch", side_effect=AssertionError("early verifier")), \
-                patch.object(LOCAL, "execute_braided_child_batch", side_effect=AssertionError("early child")):
+                patch.object(EXECUTION.CategoryVerificationSession, "verify_many", side_effect=AssertionError("early verifier")):
             attempt = ATTEMPT.supervise_scalar_fusion(reference, raw, base_directory=base,
                 attempt_nonce="success", invocation_ordinal=1, source_mode="synthetic_regression",
                 environment={})
@@ -428,10 +363,8 @@ def check_python():
         assert len(attempt.proposal_ids) == 1
         selection, = attempt.select_many()
         assert len(selection["origin_ids"]) == 2 and set(selection) == {"origin_ids", "proposal_artifact"}
-        with patch("subprocess.Popen", side_effect=AssertionError("rational F started native verifier")):
-            results, counts = counted_local_batch(attempt.verify_many)
-        assert len(results) == 1 and results[0].receipt["body"]["outcome"] == "PROVED"
-        assert counts == {"snapshot": 0, "write": 0, "runtime": 1, "launch": 0}, counts
+        results = attempt.verify_many()
+        assert len(results) == 1 and results[0].category_record.outcome == "PROVED"
         check_recorded_verifications(attempt, results, "fusion", base)
         # Native failure cannot manufacture a verification or invalidate the
         # independently completed producer archive. It remains the retry input.
@@ -440,11 +373,8 @@ def check_python():
                     Path(root, name).read_bytes()
                     for root, _directories, names in os.walk(base) for name in names}
         before_failure = frozen_attempt()
-        with patch.object(LOCAL.SCALAR, "selected_presentation", return_value=None), \
-                patch.object(LOCAL, "LocalVerificationCampaignSession",
-                    side_effect=LOCAL.LocalVerificationCampaignUnavailable("worker unavailable")):
-            reject(attempt.verify_many, "a failed worker as an archived proof",
-                   (LOCAL.LocalVerificationCampaignUnavailable,))
+        with patch.object(ATTEMPT, "CategoryVerificationSession", side_effect=RuntimeError("worker unavailable")):
+            reject(attempt.verify_many, "a failed worker as an archived proof", (RuntimeError,))
         assert frozen_attempt() == before_failure
         assert set(attempt.select_many()[0]) == {"origin_ids", "proposal_artifact"}
         parent = results[0]
@@ -455,16 +385,15 @@ def check_python():
             output["mode"] = mode
             output["complete_presentations"][0]["origin_id"] = "causal/braiding-main/point-000001"
             return output
-        with patch.object(ADAPTER, "run_category_driver", braided_driver), \
-                patch("subprocess.Popen", side_effect=AssertionError("synthetic parent join launched native")):
+        with patch.object(ADAPTER, "run_category_driver", braided_driver):
             braided = ATTEMPT.supervise_scalar_braiding(parent, base_directory=base,
                 attempt_nonce="dependent", invocation_ordinal=2,
                 source_mode="synthetic_regression", environment={})
             children = braided.verify_many(parent_verification=parent)
-        assert len(children) == 1 and children[0].receipt["body"]["outcome"] == "PROVED"
-        assert children[0].receipt["body"]["parent_receipt_ids"] == [parent.receipt["receipt_id"]]
+        assert len(children) == 1 and children[0].category_record.outcome == "PROVED"
+        assert children[0].category_record.fusion_parent.raw == parent.category_record.raw
         check_recorded_verifications(braided, children, "braiding", base)
-        for key in ("record", "bundle", "receipt", "binding"):
+        for key in ("record", "bundle", "category_record", "binding"):
             record = copy.deepcopy(braided.record)
             record["body"]["parent"][key] = {}
             record["attempt_id"] = ATTEMPT._record_id(record["body"])
@@ -503,7 +432,7 @@ def check_python():
         operations = (lambda a: a.reopen_record(), lambda a: a.reopen_proposal_batch(),
                       lambda a: a.select_many(), lambda a: a.verify_one(a.proposal_ids[0]),
                       lambda a: a.verify_many())
-        with patch.object(LOCAL, "execute_primary_batch", side_effect=AssertionError("corrupt input verified")):
+        with patch.object(EXECUTION.CategoryVerificationSession, "verify_many", side_effect=AssertionError("corrupt input verified")):
             for target in retained_paths(base, attempt):
                 saved = os.path.join(base, "missing")
                 os.replace(target, saved)
@@ -596,29 +525,22 @@ def main():
                 fusion_verification,
                 ATTEMPT.ArchivedScalarVerification)
             assert fusion_verification.verification_after_complete_archive_observed
-            assert fusion_verification.receipt["body"]["outcome"] == "PROVED"
+            assert fusion_verification.category_record.outcome == "PROVED"
             check_recorded_verifications(
                 real, [fusion_verification], "fusion", temporary)
-            f_reference = fusion_verification.receipt["body"]["subject"]
+            f_reference = fusion_verification.selection["proposal_artifact"]
             foreign_output = scalar_output()
             for row in foreign_output["complete_presentations"]:
-                row["spec"] = CI.loads_exact_json(fusion_verification.execution.artifact_bytes(
-                    f_reference["artifact_id"]).decode("utf-8"))
+                row["spec"] = CI.loads_exact_json(fusion_verification.category_record.input_bytes.decode("utf-8"))
             foreign = run_synthetic(temporary, "foreign-record-owner", foreign_output,
                                     input_spec=rank_one_n("real-runtime-n-only"))
             assert foreign.proposal_ids == real.proposal_ids
             reject(lambda: ATTEMPT.summarize_verified_attempt(
                 foreign, [fusion_verification], "fusion"),
                 "verification from another attempt with identical proposal bytes")
-            f_oracle = LOCAL.OBJECT.execute_closed_presentation(
-                f_reference, fusion_verification.execution.artifact_bytes(
-                    f_reference["artifact_id"]), "fusion_category")
-            assert exact_kernel_bytes(f_oracle) == exact_kernel_bytes(
-                fusion_verification.execution)
-            assert [
-                row["cost_class"]
-                for row in fusion_verification.receipt["body"]["predicate_plan"]
-            ] == ["C0_contract_bytes", "C4_global_coherence"]
+            f_oracle = EXECUTION.verify_record(fusion_verification.category_record.input_bytes, braided=False)
+            assert f_oracle.body["checks"] == fusion_verification.category_record.body["checks"]
+
             assert fusion_verification.archive_observation_authority is False
             assert fusion_verification.scientific_authority is False
             opened = []
@@ -648,12 +570,11 @@ def main():
             assert len(fusion_batch) == 1
             assert fusion_batch[0].proposal_id == fusion_verification.proposal_id
             assert fusion_batch[0].selection == fusion_verification.selection
-            assert scientific_receipt_signature(
-                fusion_batch[0]) == scientific_receipt_signature(
+            assert scientific_record_signature(
+                fusion_batch[0]) == scientific_record_signature(
                     fusion_verification)
-            assert fusion_batch[0].receipt["body"][
-                "verification_route_profile"] == (
-                    "exact-scalar-closed-object@v1")
+            assert fusion_batch[0].category_record.scope == "NF"
+
             assert real.verify_many([]) == ()
 
             def forbidden_open(*_arguments, **_keywords):
@@ -674,12 +595,11 @@ def main():
             reject(
                 lambda: real.verify_many(["proposal-outside-archive"]),
                 "an out-of-archive multi-verification proposal")
-            reject(
-                lambda: pickle.dumps(fusion_verification),
-                "serializable archive-qualified verification")
+            copied_proof = pickle.loads(pickle.dumps(fusion_verification))
+            assert ATTEMPT._fusion_parent_binding(copied_proof) == ATTEMPT._fusion_parent_binding(fusion_verification)
             reject(
                 lambda: ATTEMPT.supervise_scalar_braiding(
-                    fusion_verification.execution,
+                    fusion_verification.category_record,
                     base_directory=temporary,
                     attempt_nonce="naked-parent-0001",
                     invocation_ordinal=2,
@@ -703,52 +623,34 @@ def main():
             parent_binding = braided_state["record"]["body"]["parent"]["binding"]
             assert parent_binding["parent_attempt_id"] == real.attempt_id
             assert parent_binding["parent_presentation"] == (
-                fusion_verification.receipt["body"]["subject"])
-            assert parent_binding["positive_parent_receipt"] == (
-                RECEIPT.document_reference(fusion_verification.receipt, primary_only=False))
+                fusion_verification.selection["proposal_artifact"])
+            assert parent_binding["positive_parent_record"] == (
+                CATEGORY.reference(fusion_verification.category_record))
             reject(
                 lambda: braided.verify_one(
                     braided.proposal_ids[0],
-                    parent_verification=fusion_verification.execution),
+                    parent_verification=fusion_verification.category_record),
                 "a naked in-memory F execution at the R verifier handoff")
             braided_verification = braided.verify_one(
                 braided.proposal_ids[0],
                 parent_verification=fusion_verification)
-            braided_receipt = braided_verification.receipt
-            assert braided_receipt["body"]["outcome"] == "PROVED"
-            check_recorded_verifications(
-                braided, [braided_verification], "braiding", temporary)
-            r_reference = braided_receipt["body"]["subject"]
-            r_oracle = LOCAL.execute_braided_child_presentation(
-                fusion_verification.execution, r_reference,
-                braided_verification.execution.artifact_bytes(
-                    r_reference["artifact_id"]))
-            assert exact_kernel_bytes(r_oracle) == exact_kernel_bytes(
-                braided_verification.execution)
-            assert scientific_receipt_signature(f_oracle) == scientific_receipt_signature(
-                fusion_verification)
-            assert scientific_receipt_signature(r_oracle) == scientific_receipt_signature(
-                braided_verification)
-            assert braided_receipt["body"]["parent_receipt_ids"] == [
-                fusion_verification.receipt["receipt_id"]]
-            assert [
-                row["cost_class"]
-                for row in braided_receipt["body"]["predicate_plan"]
-            ] == [
-                "C0_contract_bytes", "C0_contract_bytes", "C5_child_profile"]
-            assert all(
-                row["cost_class"] != "C4_global_coherence"
-                for row in braided_receipt["body"]["predicate_plan"])
+            braided_record = braided_verification.category_record
+            assert braided_record.outcome == "PROVED"
+            check_recorded_verifications(braided, [braided_verification], "braiding", temporary)
+            r_oracle = EXECUTION.verify_record(braided_record.input_bytes,
+                braided=True, fusion_parent=fusion_verification.category_record)
+            assert r_oracle.body["checks"] == braided_record.body["checks"]
+            assert braided_record.fusion_parent.raw == fusion_verification.category_record.raw
+            assert [row["stage"] for row in braided_record.body["checks"]] == [
+                "intake", "fusion_binding", "braiding"]
+
             braided_batch = braided.verify_many(
                 parent_verification=fusion_verification)
             assert len(braided_batch) == 1
-            assert scientific_receipt_signature(
-                braided_batch[0]) == scientific_receipt_signature(
+            assert scientific_record_signature(
+                braided_batch[0]) == scientific_record_signature(
                     braided_verification)
-            assert braided_batch[0].receipt["body"][
-                "verification_route_profile"] == (
-                    "fresh-exact-parent-dependent-scalar-or-matrix-hexagon@v1")
-            assert braided_batch[0].receipt["body"]["fresh_process"] is False
+            assert braided_batch[0].category_record.scope == "NFR"
 
             class ForgedVerification(
                     ATTEMPT.ArchivedScalarVerification):

@@ -6,13 +6,13 @@ import os
 
 from autotqft.evidence import exact_json as CI
 from autotqft.search import bounded_scalar as COHORT
-from autotqft.search import subcategory as SUBCATEGORY
+from autotqft.completion import subcategory as SUBCATEGORY
 from autotqft.identity import spine as FUSION
 import based_ring_exact_structure_independent as INDEPENDENT
 import solver_verifier_complete_based_ring_isomorphism as FIBRE
 from autotqft.completion import quantum_group as A1
 from autotqft.identity import complete_scalar as IDENTITY
-from autotqft.verification import closed_object as OBJECT
+from autotqft.verification import category as VERIFY
 from autotqft.verification import independent_scalar_c6 as C6
 from autotqft.evidence import reference as REFERENCE
 
@@ -114,20 +114,11 @@ def main():
     reference = REFERENCE.build(
         "r4-a1-even-control-sha256-" + hashlib.sha256(raw).hexdigest(),
         "spec@v3", raw)
-    execution = OBJECT.execute_closed_presentation(
-        reference, raw, "braided_fusion_category")
-    receipt = execution.receipt
-    assert receipt["body"]["outcome"] == "PROVED"
-    assert receipt["body"]["verifier_role"] == "primary_exact"
-    assert receipt["body"]["solver_invoked"] is False
-    assert any(
-        row["cost_class"] == "C4_global_coherence"
-        for row in receipt["body"]["predicate_plan"])
-    assert any(
-        row["cost_class"] == "C5_child_profile"
-        for row in receipt["body"]["predicate_plan"])
-    assert execution.artifact_bytes(receipt["receipt_id"]) == (
-        CI.canonical_bytes(receipt))
+    checked = VERIFY.verify(raw, braided=True)
+    assert checked.scope == "NFR" and checked.outcome == "PROVED"
+    assert [(row["stage"], row["outcome"]) for row in checked.checks] == [
+        ("intake", "PROVED"), ("fusion", "PROVED"), ("braiding", "PROVED")]
+
 
     # Keep the scientific assurance direct: the shared independent C6 kernel
     # consumes the same complete bytes in one fresh Julia process.  R4_005

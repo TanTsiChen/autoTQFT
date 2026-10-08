@@ -41,19 +41,30 @@ The [category input exporter](docs/design/category-proposal-input.md) supplies
 complete retained data and provenance for proposal development through public
 theory readers, with physical TQFT interpretation explicitly separate.
 
-The current theory loop is:
+Theory is a [programmable research package backed by exact mathematics](docs/ARCHITECTURE.md#theory-package-boundary).
+Agents and researchers can develop and revise methods; direct callers can use
+mathematical operations without conceptually launching a search campaign.
+Complete category DBs, scoped research findings and reusable methods are distinct
+products with a [preservation and adoption boundary](docs/ARCHITECTURE.md#research-products-and-maintained-tools).
+Keeping a method does not make it trusted acceptance code. The already scoped
+[conditional TQFT output](docs/design/category-proposal-input.md#first-release-interpretation-boundary)
+is separate from category validity and from full-chain observation comparison.
+
+The current complete-category acceptance path within that research loop is:
 
 ```text
-method-labelled untrusted proposal
-  -> construction or necessary completion to complete N/F or N/F/R
+complete supplied/generated N/F or N/F/R
   -> qualified exact verification
-  -> scoped identity/equivalence where computed
   -> retained result and claim-selected evidence
+
+optional research tools -> complete data, or separate findings/method source
+scoped identity/equivalence: optional, separately recorded claims
 ```
 
-Complete supplied data need no missing-data solve. Complete positive results
-remain usable when identity is unresolved, without a distinctness or novelty
-claim.
+Construction, completion and enumeration are available methods, not compulsory
+research stages. Complete supplied data need no missing-data solve. Complete
+positive results remain usable when identity is unresolved, without a
+distinctness or novelty claim.
 
 The bounded-enumeration/coverage lane and the symmetry/structured-construction
 lane are both scientific search coordinates. “Category” names their common
@@ -79,9 +90,10 @@ The completed high-multiplicity generated-method study qualifies its named
 known-case question, not general research effectiveness, novelty or model
 advantage. [Status](STATUS.md) records the qualified scopes and actual receiving;
 neither a constructor nor an earlier acceptance qualifies later increments.
-Only complete verifier-positive categories count as positive scientific
-outputs. Proposal/failure records and incomplete attempts remain separately
-labelled diagnostic evidence, never category results.
+Only complete verifier-positive categories count as positive category outputs.
+Methods, structural findings, counterexamples and incomplete research retain
+their own assumptions and evidence strength; they are not category-validity
+claims or reasons to expand the core automatically.
 
 External source assertions also support [targeted exact validation](sources/README.md#targeted-fp-scientific-comparison)
 without category enumeration. Such field-level proofs and counterexamples
@@ -94,6 +106,7 @@ The maintained scalar/matrix theory implementation is stage-shaped:
 | proposal | `prototype/autotqft/search/` |
 | exact completion | `prototype/autotqft/completion/` |
 | exact verification | `prototype/autotqft/verification/` |
+| conditional TQFT mathematics | `prototype/autotqft/verification/tqft.py`, independent of the downstream view adapter |
 | identity/equivalence | `prototype/autotqft/identity/` |
 | retained evidence | `prototype/autotqft/evidence/` |
 | exact runtime boundary | `prototype/autotqft/backends/` and selected `prototype/jl/` kernels |
@@ -106,8 +119,14 @@ lifecycle is not a deletion list. Entries in
 `scripts/source_lifecycle_inventory.csv` cover every executable source. Its
 enforced scientific-package/kernel boundaries and remaining operational gaps
 are described in [architecture](docs/ARCHITECTURE.md#3-repository-lifecycle);
-classification is not retention or refactor-completion evidence. Scalar and
-matrix verification now share execution and receipt reopening. The public
+classification is not retention or refactor-completion evidence. Fresh scalar
+and matrix verification use the independent mathematical operation and original
+`CATEGORY.json` product. The raw-data `evidence.category` CLI, structured CLI,
+research Worker, known-reference producer and bounded scalar batches use that
+path. Current scientific/consumer controls use independent records. The replaced
+fresh verification executor and its native driver are retired; required original-
+proof reading remains separately scoped.
+Historical receipts remain original-reader inputs. The public
 construction-input reader also accepts complete primary scalar/matrix N/F and
 N/F/R proofs without inventing identity or physical predictions. Authorized
 experimental methods remain untrusted source, without a separate qualification
@@ -117,9 +136,10 @@ acceptance remains a separate task. The public
 cyclic matrix consumer additionally joins complete supplied sources, N/F and
 scoped source identity; this does not provide unrestricted matrix GL identity
 or finish physical contraction of the legacy corpus. It replaces the old
-Z5-specific fresh verification producer. Fresh C7 pairs retain their original
-pair/result/replay evidence through the general executor; finite partition
-planning uses the identity-stage graph owner. The obsolete category-v2 archive
+Z5-specific fresh verification producer. Fresh research comparisons consume two
+complete original products, then run exact matrix comparison and mathematical
+certificate replay without category re-verification or a parent-receipt wrapper.
+Finite partition planning uses the identity-stage graph owner. The obsolete category-v2 archive
 protocol remains readable at its qualified producing revision, not through a
 second current-main identity or archive implementation.
 
@@ -131,19 +151,43 @@ vertical, unresolved scientific claims, and retained long computations.
 release nodes. External-database reproduction and long inherited calculations
 do not serialize disjoint rapid-search or repository development.
 The goal remains whole-repository P1-A/P1-R implementation, qualification,
-integration and closeout. A scalar pilot, high-multiplicity case study or local
+integration and closeout. P1-R now means the agreed new reconstruction line's
+scientific and architectural work, not an endless maintenance or ablation queue.
+Extract necessary structure from the science; old interfaces and workflows are
+not inherited by default. A scalar pilot, high-multiplicity case study or local
 refactor is an intermediate result, not completion of either whole goal.
 The [development decision rule](PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
 selects useful work against alternatives; an optional case's next subproblem
 does not automatically become the project's next task.
+
+The [minimum mainline scope](docs/design/theory-development-execution-plan.md#minimum-mainline-scope)
+defines a shared mathematical-operation/product path for direct consumers and
+open method research, with selective inheritance of qualified mathematics,
+not a requirement to keep old runtime interfaces. Its finite cutovers must
+change actual responsibility boundaries and callers, with important excluded
+dependencies tested unavailable; existing capability tests are a scientific
+baseline, not reconstruction completion. The
+[construction harness](docs/design/theory-development-execution-plan.md#semantic-reconstruction-acceptance)
+also tests semantic independence from old input/protocol assumptions. Current
+reconstructed interfaces are selective reuse candidates, not the default
+foundation. Follow the [successor construction procedure](docs/design/theory-development-execution-plan.md#construction-procedure-for-the-successor):
+the independent scalar/matrix mathematical/product slice and its structured
+CLI, public consumers and research Worker path are implemented locally. Qualify
+the assembled research path and remaining direct/reference caller replacements,
+not another boundary-definition round or a wrapper around the old executor.
+Original scientific qualifications remain evidence at their scope.
+The operator guide names the current executor CLI; retained data and original
+readers are unchanged. Status records completed
+work, the roadmap owns subsequent order, and the plan names completion evidence.
 
 The [first matrix research release](docs/ROADMAP.md#first-matrix-research-release)
 delivers a usable, extensible agent-facing framework for high-rank/multiplicity
 research: usable methods, complete exact verification, scoped identity, actual
 receiving and whole-repository P1-A/P1-R closeout. It is not a promise to solve
 every category problem or discover a new category on demand.
-P1-R [organizes and improves the supporting implementation](PROJECT_CONTINUITY.md#p1-r-supports-scientific-research);
-it is not a deletion target or a transfer away from the current research mode.
+P1-R [rebuilds the supporting implementation](PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)
+at its defined scope; scientific preservation and architectural replacement
+must both be qualified on the new line, not delegated to a parallel old route.
 The [earlier scalar qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md)
 retains its bounded local M3 evidence; it is not qualification of the expanded
 matrix release, remote publication, production activation or refactor completion.

@@ -11,6 +11,23 @@ job control serve their specific consumers; they are not a common agent
 scheduler or an autonomous trusted-code adoption path. Model proposal policy is in
 [LLM proposal experiments](agentic-theory-control-and-proposal-experiments.md).
 
+The [theory package boundary](../ARCHITECTURE.md#theory-package-boundary) is broader
+than one proposal call: agents may research and revise methods, while qualified
+mathematical operations also serve direct callers. Research findings and method
+source are useful outputs without being complete categories or trusted code.
+The current host and program interfaces describe implemented behavior, not a
+constraint on their replacement. Theory reconstruction may replace coupling
+and protocol packaging without changing scientific authority or execution
+permissions. Keep host adapters outside mathematical operations and category
+products; it is not a new common agent framework. The
+[development boundary checks](theory-development-execution-plan.md#executable-support-not-another-harness)
+are ordinary focused tests, not another runtime agent or approval layer.
+Their [semantic obligations](theory-development-execution-plan.md#semantic-reconstruction-acceptance)
+test more than import isolation: mathematical behavior must not depend on
+descriptions or valid serialization choices. A failing reconstruction probe
+records an unmet boundary, not a reason to weaken scientific checks or change
+the runtime agent's permissions.
+
 ## Cross-domain interface
 
 Theory, realization, and external inputs communicate through typed artifacts,

@@ -12,6 +12,9 @@ local_git_vars=$(git rev-parse --local-env-vars 2>/dev/null || true)
 for local_git_var in $local_git_vars; do
   unset "$local_git_var"
 done
+# Synthetic repositories own their own frontier. A caller override must not
+# change cold/warm assertions or let these tests overwrite its real cache.
+unset AUTOTQFT_PRIVACY_FRONTIER
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/autotqft-privacy-test.XXXXXX") || exit 2
 cleanup() { rm -rf "$tmp"; }

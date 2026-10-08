@@ -22,6 +22,13 @@ does this through its
 [scientific owners](ARCHITECTURE.md#one-complete-category-through-the-actual-owners).
 Complete positive N/F or N/F/R remains useful when identity is uncomputed.
 
+Category DBs are not the only theory product. The
+[package boundary](ARCHITECTURE.md#theory-package-boundary) also preserves
+attributed mathematical findings and reusable method source, with assumptions
+and evidence strength distinct from category proof and trusted-tool adoption.
+The reconstruction study must organize these using necessary existing records
+and recoverable source, not activate the future governance platform below.
+
 A future authoritative product may organize immutable artifacts, claims/events
 and derived views. Those are logical responsibilities, not mandatory software
 layers or a shared memory service for every research system. Implement only

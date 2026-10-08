@@ -700,7 +700,15 @@ also binds its NF or NFR presentation profile.  This matters at rank one, where
 the exact nonunit F and R tables are both empty and the same coordinate bytes
 can inhabit two different typed stages.
 
-The main-agent handoff is `verify_one_proposal`: it dispatches one archived
+> **Successor implementation note (2026-10-06):** the route-coupled
+> `verify_one_proposal` dispatcher described below is retired. Callers submit
+> complete bytes with an explicit NF/NFR scope to the independent verifier;
+> the optional search owner binds producing occurrences, and an R extension
+> retains its complete positive NF parent. No proposer route selects validity
+> rules. Separate coverage/quotient obligations remain with their mathematical
+> owners. This historical implementation description is not a current API.
+
+The original main-agent handoff was `verify_one_proposal`: it dispatched one archived
 proposal by its exact request route to either the primary F verifier, the
 parent-dependent R-child verifier, or the primary complete A1 verifier.  The
 agent may choose scheduling and ordering, but cannot substitute the verifier,

@@ -22,7 +22,7 @@ from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import independent_scalar_c6 as C6
-from autotqft.verification import local_batch as VERIFY
+from autotqft.backends.category_execution import CategoryVerificationSession
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,9 +43,10 @@ def _emit_solved(directory):
     assert batch.bundle["execution_outcome"] == "COMPLETED"
     assert batch.bundle["materialization_accounting"]["raw_engine_candidates_seen"] == 4
     items = [batch.proposal(proposal_id) for proposal_id in batch.proposal_ids]
-    proofs = VERIFY.execute_primary_batch(items)
+    with CategoryVerificationSession() as verifier:
+        proofs = verifier.verify_many([raw for _, raw in items], braided=False)
     assert len(items) == len(proofs) == 4
-    assert all(proof.receipt["body"]["outcome"] == "PROVED" for proof in proofs)
+    assert all(proof.outcome == "PROVED" for proof in proofs)
     documents = [CI.loads_exact_json(raw.decode()) for _,raw in items]
     for index, document in enumerate(sorted(documents, key=lambda row: CI.canonical_json(row["F"])), 1):
         document["cat"] = "cat_%d" % index
@@ -77,6 +78,15 @@ def check_independent_bindings():
     request = C6.build_input("input-boundary-control", fusion, braided)
     assert isinstance(request, bytes)
     document = CI.loads_exact_json(request.decode("utf-8"))
+    for changed in (dict(spec, ring="unrelated description", cat="unrelated description"),
+                    {k: v for k, v in spec.items() if k not in {"ring", "cat"}},
+                    dict(spec, N=list(reversed(spec["N"])) + [["0", "0", "e1", 0]])):
+        changed_ref = REFERENCE.build("equivalent-N-F-input", "spec@v3", CI.canonical_bytes(changed))
+        equivalent = CI.loads_canonical_document(C6.build_input("input-boundary-control", fusion,
+            [dict(braided[0], spec=changed, presentation=changed_ref)]))
+        transported = equivalent["braided_presentations"][0]["transport"]
+        assert transported == document["braided_presentations"][0]["transport"]
+        assert "ring" not in transported and "cat" not in transported
     with mock.patch("subprocess.Popen", side_effect=AssertionError(
             "inconsistent C6 input reached the native process")) as process:
         stale = dict(reference, sha256="0" * 64)

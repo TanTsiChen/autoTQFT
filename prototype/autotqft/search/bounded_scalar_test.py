@@ -14,12 +14,14 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
 
 from autotqft.evidence import exact_json as CI, reference as REFERENCE
-from autotqft.verification import receipt as RECEIPT
+from autotqft.evidence import category_record as CATEGORY
 from autotqft.search import bounded_scalar as CORE
 
 def _reference(name, schema="synthetic-artifact@v1"):
@@ -27,46 +29,16 @@ def _reference(name, schema="synthetic-artifact@v1"):
     return REFERENCE.build(name, schema, raw)
 
 
-def _receipt(subject, outcome, role, parent_receipt_id=None):
-    plan = [{
-        "predicate_id": "contract",
-        "cost_class": "C0_contract_bytes",
-        "depends_on": [],
-        "proposition": "synthetic-exact-contract@v1",
-    }]
-    trace = [{
-        "predicate_id": "contract",
-        "outcome": outcome,
-        "evidence_artifacts": [_reference(
-            "evidence-" + subject["artifact_id"] + "-" + outcome.lower(),
-            "synthetic-exact-evidence@v1")],
-    }]
-    common = {
-        "subject": subject,
-        "runtime_contract": _reference(
-            "synthetic-runtime", "runtime-contract@v1"),
-        "implementation": _reference(
-            "synthetic-verifier", "validator-implementation@v1"),
-        "component_closure": [_reference(
-            "synthetic-component", "validator-component@v1")],
-        "predicate_plan": plan,
-        "execution_trace": trace,
-        "outcome": outcome,
-    }
-    if role == "fusion":
-        return RECEIPT.build_primary(
-            proposition_profile="fusion-category-validity@v1",
-            verification_route_profile=(
-                "shared-process-local-batch-exact-scalar-closed-object@v1"),
-            **common)
-    return RECEIPT.build_dependent_object_receipt(
-        proposition_profile="braided-fusion-category-validity@v1",
-        verification_route_profile=(
-            "shared-process-local-batch-parent-dependent-scalar-or-matrix-"
-            "hexagon@v1"),
-        parent_receipt_ids=[parent_receipt_id],
-        **common)
-
+def _record(raw, outcome, role, parent=None):
+    stages = ["intake", "fusion_binding" if parent is not None else "fusion"]
+    if role == "braiding":
+        stages.append("braiding")
+    return CATEGORY.CategoryRecord.build(raw=raw, braided=role == "braiding",
+        checks=[dict(stage=stage, outcome=outcome if i == len(stages)-1 else "PROVED",
+                     detail="synthetic orchestration control")
+                for i, stage in enumerate(stages)],
+        runtime={"synthetic": True}, sources={"fixture.py": b"# not scientific evidence"},
+        fusion_parent=parent)
 
 class _Verification:
     def __init__(self, ring_id, ordinal, outcome, role, parent=None):
@@ -78,9 +50,8 @@ class _Verification:
             "complete-exact-nf-presentation@v1" if role == "fusion" else
             "complete-exact-nfr-presentation@v1")
         self.reference = _reference(name, schema)
-        self.receipt = _receipt(
-            self.reference, outcome, role,
-            None if parent is None else parent.receipt["receipt_id"])
+        self.category_record = _record(("bounded-rank2-synthetic:" + name).encode(), outcome, role,
+            None if parent is None else parent.category_record)
         self.selection = {"proposal_artifact": copy.deepcopy(self.reference),
                           "origin_ids": ["synthetic-origin-" + name]}
 
@@ -183,7 +154,8 @@ def _summary(attempt, verifications, role):
             CORE.ATTEMPT.RECORD_SCHEMA, record_raw),
         "proposal_bundle": _reference("bundle-" + attempt.attempt_id,
                                       CORE.ATTEMPT.COMPLETION.BUNDLE_SCHEMA),
-        "receipts": [copy.deepcopy(row.receipt) for row in verifications],
+        "records": [dict(proposal_artifact=row.reference, record=row.category_record.raw.decode())
+                    for row in verifications],
     }
 
 
@@ -310,11 +282,14 @@ class _SyntheticExecution:
             parent = next(a for a in self.attempts.values()
                           if a.role == "fusion" and inputs[0]["artifact_id"] in a.proposal_ids)
             parent_summary = _summary(parent, parent.verifications, "fusion")[1]
+            parent_record = next(row.category_record for row in parent.verifications
+                                  if row.reference == inputs[0])
             record["body"]["parent"] = {"binding": {
                 "parent_attempt_id": parent_summary["attempt_record_reference"]["artifact_id"],
                 "parent_attempt_record": parent_summary["attempt_record_reference"],
                 "parent_proposal_bundle": parent_summary["proposal_bundle"],
-                "parent_presentation": inputs[0], "positive_parent_receipt": inputs[1]}}
+                "parent_presentation": inputs[0],
+                "positive_parent_record": CATEGORY.reference(parent_record)}}
         path = Path(keywords["base_directory"], "attempt-" + CORE._sha256(attempt.attempt_id.encode()))
         path.mkdir(parents=True)
         CORE.EVIDENCE_FILES.write_bytes_new(path / "fixture.json",
@@ -339,17 +314,17 @@ class _SyntheticExecution:
                 for i, outcome in enumerate(outcomes, 1)]
         return self._store(_Attempt(f"synthetic-{parent.ring_id}-R-{parent.ordinal}",
                            "braiding", rows, _Verifier.instances[-1]),
-            [parent.reference, RECEIPT.document_reference(parent.receipt, primary_only=False)], keywords)
+            [parent.reference], keywords)
 
     def reopen(self, summary, base, role):
-        CORE.ATTEMPT.validate_verification_summary(summary, role)
+        proofs = CORE.ATTEMPT.validate_verification_summary(summary, role)
         path = Path(base, "attempt-" + CORE._sha256(summary["attempt_record_reference"]["artifact_id"].encode()), "fixture.json")
         stored = CORE._read_document(path)
         if stored["summary"] != summary:
             raise ValueError("recorded synthetic summary changed")
-        raws = {row["body"]["subject"]["artifact_id"]: ("bounded-rank2-synthetic:" + row["body"]["subject"]["artifact_id"]).encode()
-                for row in summary["receipts"]}
-        return {"record": stored["record"]}, raws
+        raws = {row["proposal_artifact"]["artifact_id"]: proof.input_bytes
+                for row, proof in zip(summary["records"], proofs)}
+        return {"record": stored["record"], "category_records": proofs}, raws
 
     def load(self, base, attempt_id, manifest_id):
         self.replayed.append(attempt_id)
@@ -368,7 +343,7 @@ class _SyntheticExecution:
                                       ("braided", row["braided_verification"])):
                 attempt = next(a for a in self.attempts.values() if verification in a.verifications)
                 summary = _summary(attempt, attempt.verifications, attempt.role)[1]
-                selected = summary["receipts"][attempt.verifications.index(verification)]
+                selected = summary["records"][attempt.verifications.index(verification)]
                 body[key + "_archive_binding"] = CORE._expected_archive_binding(summary, selected)
             rows.append(dict(body, occurrence_id=row["occurrence_id"],
                              braided_raw=row["occurrence_id"].encode()))
@@ -379,7 +354,7 @@ class _SyntheticExecution:
         for target, name, replacement in (
             (CORE, "_resume_bindings", lambda *_: {"synthetic_control_sources": "unchanged"}),
             (CORE.PROPOSAL_ADAPTER, "CausalProposalCampaignSession", _Proposer),
-            (CORE.LOCAL_CAMPAIGN, "LocalVerificationCampaignSession", _Verifier),
+            (CORE.EXECUTION, "CategoryVerificationSession", _Verifier),
             (CORE.ATTEMPT, "supervise_scalar_fusion", self.fusion),
             (CORE.ATTEMPT, "supervise_scalar_braiding", self.braiding),
             (CORE.ATTEMPT, "summarize_verified_attempt", _summary),
@@ -398,6 +373,30 @@ class _SyntheticExecution:
 
 
 class BoundedScalarTests(unittest.TestCase):
+    def test_fresh_consumers_exclude_old_object_owners(self):
+        script = """
+import importlib.abc, sys
+forbidden = ("autotqft.verification.closed_object", "autotqft.verification.local_batch",
+             "autotqft.search.programs", "autotqft.dshworker")
+class Guard(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if any(fullname == name or fullname.startswith(name + ".") for name in forbidden):
+            raise AssertionError("retired execution owner imported: " + fullname)
+sys.meta_path.insert(0, Guard())
+from autotqft.search.scalar_attempt_test import check_python
+from autotqft.identity import scalar_quotient
+from autotqft.search import bounded_scalar
+check_python()
+for kind in ("fusion", "braiding"):
+    sources = scalar_quotient.snapshot_implementation(kind)[-1]
+    assert not any("closed_object.py" in name or "local_batch.py" in name for name in sources)
+assert not any(name in sys.modules for name in forbidden)
+"""
+        completed = subprocess.run([sys.executable, "-B", "-c", script],
+            cwd=CORE.REPO, env=dict(os.environ, PYTHONPATH=str(Path(CORE.REPO, "prototype"))),
+            capture_output=True, text=True, timeout=60)
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+
     def test_resume_compares_one_source_and_runtime_record(self):
         with mock.patch.object(CORE.RUNTIME, "observe", return_value={"body": {"runtime": "one"}}) as observe, \
              mock.patch.object(CORE.RUNTIME, "bind_observation", side_effect=AssertionError("duplicate attestation")):
@@ -408,13 +407,13 @@ class BoundedScalarTests(unittest.TestCase):
             self.assertEqual(observe.call_count, 2)
             self.assertTrue(observe.call_args.kwargs["bind_dependencies"])
             self.assertEqual(first["runtime"], {"runtime": "one"})
-            self.assertTrue(first["proposer_snapshot"] and first["verifier_snapshot"] and first["control_sources"])
+            self.assertTrue(first["proposer_snapshot"] and first["verifier_sources"] and first["control_sources"])
             observe.return_value = {"body": {"runtime": "changed"}}
             self.assertNotEqual(first, CORE._resume_bindings(CORE.REPO, environment))
             observe.return_value = {"body": {"runtime": "one"}}
-            snapshot = CORE.LOCAL_CAMPAIGN.snapshot_implementation()
-            with mock.patch.object(CORE.LOCAL_CAMPAIGN, "snapshot_implementation",
-                    return_value=(*snapshot[:2], dict(snapshot[2], sha256="0"*64), *snapshot[3:])):
+            snapshot = CORE.EXECUTION.batch_sources()
+            with mock.patch.object(CORE.EXECUTION, "batch_sources",
+                    return_value={**snapshot, "changed.py": b"changed"}):
                 self.assertNotEqual(first, CORE._resume_bindings(CORE.REPO, environment))
         self.assertNotIn("repository_commit", first)
 
@@ -571,13 +570,13 @@ class BoundedScalarTests(unittest.TestCase):
             plan = CORE._read_document(prior / CORE.PLAN_FILE)
             complete = CORE._read_document(path / CORE.RING_FILE)
             mutations = [lambda d: d["run"]["braiding_attempts"].pop(),
-                lambda d: d["run"]["braiding_attempts"][0]["attempt"]["receipts"].reverse(),
+                lambda d: d["run"]["braiding_attempts"][0]["attempt"]["records"].reverse(),
                 lambda d: d["run"].__setitem__("fusion_request_ordinal", True),
                 lambda d: d["run"]["braiding_attempts"][0].__setitem__("status", "UNSUPPORTED"),
                 lambda d: d["run"]["braiding_attempts"][0].__setitem__("parent_verification_ordinal", True),
                 lambda d: d["run"]["braiding_attempts"][0].__setitem__("request_ordinal", 17),
                 lambda d: d["attempt_files"].pop(),
-                lambda d: d["run"]["fusion_attempt"]["receipts"].pop()]
+                lambda d: d["run"]["fusion_attempt"]["records"].pop()]
             for mutate in mutations:
                 bad = copy.deepcopy(complete)
                 mutate(bad)
@@ -628,7 +627,6 @@ class BoundedScalarTests(unittest.TestCase):
 def check_native_identity_occurrences():
     """Actual F/R occurrences, complete archive intake, SP2 and read boundaries."""
     import causal_discovery_positive_test as FIXTURE
-    from autotqft.verification import closed_object as OBJECT
 
     def rejects(action, expected=(ValueError, RuntimeError)):
         try:
@@ -645,16 +643,16 @@ def check_native_identity_occurrences():
             attempt = CORE.ATTEMPT.supervise_scalar_fusion(n_reference, n_raw, base_directory=root,
                 attempt_nonce="identity-fusion", invocation_ordinal=1,
                 proposal_session=proposer, source_mode="synthetic_regression")
-            with CORE.LOCAL_CAMPAIGN.LocalVerificationCampaignSession() as verifier:
+            with CORE.EXECUTION.CategoryVerificationSession() as verifier:
                 parents = tuple(attempt.verify_many(verifier_session=verifier))
                 parent_index, fusion = next((i, p) for i, p in enumerate(parents, 1)
-                                           if p.receipt["body"]["outcome"] == "PROVED")
+                                           if p.category_record.outcome == "PROVED")
                 child_attempt = CORE.ATTEMPT.supervise_scalar_braiding(fusion, base_directory=root,
                     attempt_nonce="identity-braiding", invocation_ordinal=2,
                     proposal_session=proposer, source_mode="synthetic_regression")
                 children = tuple(child_attempt.verify_many(parent_verification=fusion, verifier_session=verifier))
                 selected = [(i, child) for i, child in enumerate(children, 1)
-                            if child.receipt["body"]["outcome"] == "PROVED"]
+                            if child.category_record.outcome == "PROVED"]
                 assert len(selected) >= 2
                 # Reproduce the SAME complete F bytes and exact verifier receipt
                 # in another attempt. They are not the R occurrence's parent.
@@ -663,15 +661,28 @@ def check_native_identity_occurrences():
                     proposal_session=proposer, source_mode="synthetic_regression")
                 duplicate = next(p for p in duplicate_attempt.verify_many(verifier_session=verifier)
                                  if p.proposal_id == fusion.proposal_id)
-                assert duplicate.receipt == fusion.receipt
+                assert duplicate.category_record.raw == fusion.category_record.raw
+            # Actual completed-ring re-verification: reuse the archive, not a
+            # verdict or native producer state. This is one ring, not a census.
+            ring_one = runner.load_cohort()["rings"][0]
+            with CORE.EXECUTION.CategoryVerificationSession() as repeated_verifier:
+                run, survivors = runner.verify_ring_attempts(ring_one, base_directory=root,
+                    environment=None, verifier=repeated_verifier, proposer=proposer)
+                request_count = proposer.telemetry["request_count"]
+                replayed, repeated = runner.verify_ring_attempts(ring_one, base_directory=root,
+                    environment=None, verifier=repeated_verifier, recorded_run=run)
+            assert run == replayed and [row[0] for row in survivors] == [row[0] for row in repeated]
+            assert proposer.telemetry["request_count"] == request_count
+            with mock.patch("subprocess.Popen", side_effect=AssertionError("completed ring read ran algebra")):
+                runner.validate_ring_run(ring_one, run, base_directory=root,
+                    session_binding=CORE.ATTEMPT.session_reference(CI.loads_canonical_document(survivors[0][1]._record_raw, "original F request")))
             _, f_summary = CORE.ATTEMPT.summarize_verified_attempt(attempt, parents, "fusion")
             _, r_summary = CORE.ATTEMPT.summarize_verified_attempt(child_attempt, children, "braiding")
             ring = {"ring_id": "R2_001", "cohort_ordinal": 1}
             live = []
             for ordinal, (child_index, child) in enumerate((selected[0], selected[1], selected[0]), 1):
                 locator = runner._survivor_locator(ring, parent_index, 1, child_index,
-                    f_summary["receipts"][parent_index - 1],
-                    r_summary["receipts"][child_index - 1], ordinal)
+                    fusion.category_record, child.category_record, ordinal)
                 live.append((locator, fusion, child))
             runs = [dict(ring, fusion_attempt=f_summary, braiding_attempts=[{"attempt": r_summary}])]
             frozen = {"body": {"survivor_locators": [r[0] for r in live], "ring_runs": runs}}
@@ -682,9 +693,7 @@ def check_native_identity_occurrences():
                                    wraps=CORE.IDENTITY.validate_braided_kernel) as checks, \
                  mock.patch.object(CORE.ATTEMPT, "_open_completed_attempt_state",
                                    wraps=CORE.ATTEMPT._open_completed_attempt_state) as archives, \
-                 mock.patch.object(OBJECT, "execute_closed_presentation", side_effect=AssertionError("SP2 reran C4")), \
-                 mock.patch.object(CORE.LOCAL_CAMPAIGN, "execute_braided_child_presentation",
-                                   side_effect=AssertionError("SP2 reran C5")), \
+                 mock.patch.object(CORE.EXECUTION, "verify_record", side_effect=AssertionError("SP2 reran category verification")), \
                  mock.patch("subprocess.Popen", side_effect=AssertionError("selected batch launched native")), \
                  redirect_stderr(visible):
                 identities = compute()
@@ -709,7 +718,7 @@ def check_native_identity_occurrences():
                 rejects(lambda: compute([*live[:-1], (live[-1][0], live[-1][2], fusion)]))
                 for change in ({"_record_raw": b"{}"}, {"_selection_raw": b"{}"},
                                {"_route": "unsupported"}, {"proposal_id": selected[1][1].proposal_id},
-                               {"execution": selected[1][1].execution}):
+                               {"category_record": selected[1][1].category_record}):
                     rejects(lambda: compute([*live[:-1], (live[-1][0], fusion,
                         replace(live[-1][2], **change))]))
             with mock.patch.object(CORE.ATTEMPT, "reopen_archive_qualified_verifications", side_effect=OSError):
@@ -741,7 +750,7 @@ def check_native_identity_occurrences():
                  mock.patch("subprocess.Popen", side_effect=AssertionError("recorded read ran native")):
                 for (locator, _parent, child), identity in zip(live, identities):
                     runner._identity_archive_join(identity, locator, runs)
-                    raw = child.execution.artifact_bytes(child.proposal_id)
+                    raw = child.category_record.input_bytes
                     assert CORE.IDENTITY.validate_complete_scalar_braided_identity_kernel(raw, identity["kernel"]) == identity["kernel"]
                     for change in ("extra-authority", "subject", "late-kernel", "foreign-occurrence"):
                         bad = copy.deepcopy(identity)

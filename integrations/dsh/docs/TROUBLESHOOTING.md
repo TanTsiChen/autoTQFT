@@ -129,9 +129,12 @@ method or representation; this is not a category refutation. Unknown failures
 and malformed bindings remain `unresolved`, even if their message says
 "unsupported". Review constructor/verifier qualification before extending a
 domain; registering a route is not qualification. The shared
-`autotqft.completion.finite_symmetry.FAMILIES` owner supplies the route bindings.
+`autotqft.search.execution.FAMILIES` supplies research route bindings;
+mathematical construction operations in `autotqft.completion` do not load this table.
 
-**`unresolved` at stage `identity` with `verification_proved: true`.** Read
+**A complete positive with identity not computed.** Current complete-method
+outputs report `verifier_positive`; historical or later-failed structured
+attempts can report `unresolved` with `verification_proved: true`. Read
 the original complete proof and the separate identity reason. Identity may
 be unsupported, exceed its declared budget or fail operationally; a stage
 name alone does not identify the cause. Complete N/F or N/F/R remains useful

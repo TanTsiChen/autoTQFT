@@ -12,6 +12,15 @@ This handover is deliberately short. Current facts live in
 [STATUS.md](../STATUS.md), execution order in the [roadmap](ROADMAP.md), and
 module ownership in the [architecture](ARCHITECTURE.md). Do not rebuild a
 second status timeline here.
+For theory reconstruction, begin with the
+[successor construction procedure](design/theory-development-execution-plan.md#construction-procedure-for-the-successor)
+and its semantic acceptance. The independent mathematical/product path and
+its raw/structured CLI, research Worker and known-reference callers are locally
+qualified. Bounded scalar/batch execution and runtime reuse are the next actual
+caller cutover, not another boundary-definition round. Qualified mathematics is
+selectively reusable; current modules and control paths are not the successor
+skeleton. A passing preservation suite does not close architectural independence;
+the [current residuals](../STATUS.md#current-code-state) remain open.
 
 Theory, full-chain integration and numerical methods are the three development
 sessions in the [working agreement](FULLCHAIN_PARALLEL_WORK.md). Numerical
@@ -24,35 +33,49 @@ do not replace isolated scientific numerical planning and initial analysis.
 Qualified category/TQFT inputs support lattice-model proposals, finite-size
 numerical characterization and evidence-based feedback. Category proof alone
 is not a physical realization result; the [session agreement](FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation)
-keeps these responsibilities distinct. The theory contribution to this loop is:
+keeps these responsibilities distinct.
+
+The [theory package](ARCHITECTURE.md#theory-package-boundary) supports open method
+research and direct mathematical calls. Its complete-category acceptance path is:
 
 ```text
 method-labelled untrusted proposal
   -> construction or necessary exact completion to complete N/F or N/F/R
   -> qualified exact verification
-  -> scoped identity/equivalence where computed
   -> content-bound retained evidence
+
+scoped identity/equivalence and conditional TQFT interpretation: separate operations
 ```
 
 Bounded enumeration and symmetry/structured construction are search lanes.
 LLM, GAP, deterministic constructors, literature and humans supply proposal
 and research methods. Results and failures inform revision and later research;
 experimental code cannot self-certify. Trusted tools can evolve through
-separate qualification, not through their proposer declaring success.
+separate qualification, not through their proposer declaring success. The
+[product boundary](ARCHITECTURE.md#research-products-and-maintained-tools)
+separates preservation, experimental reuse and maintained-tool adoption. The
+[conditional interpretation boundary](design/category-proposal-input.md#first-release-interpretation-boundary)
+keeps theory's supported mathematical output distinct from downstream target
+comparison and numerical measurements.
 
 Development delivers a framework for symmetry plus LLM category proposal on
 high-rank/multiplicity problems, including complete generators and isolated
 mathematical methods. Research exposes capability gaps and qualifies the tools;
 neither a case's next question nor an incoming campaign extends the release
 agenda automatically. Whole-repository P1-A/P1-R closeout remains the goal, not
-one case study or theory-only cut. “Rapid” never weakens complete N/F or N/F/R
+one case study or theory-only cut. P1-R is the agreed reconstruction line, with
+scientific and architectural duties completed there; extract necessary structure
+from the supported science instead of inheriting and repeatedly pruning the old
+framework. Its [finite scope](ROADMAP.md#p1-r--physical-repository-focus-and-usability)
+is not permission to leave known redundancy or defer required work to maintenance.
+“Rapid” never weakens complete N/F or N/F/R
 verification and declared identity scope. The roadmap's
 [P1-A allocation](ROADMAP.md#p1-a-allocation-framework-capability-and-research-validation)
 owns development selection; independent research retains its value without
 becoming an extra release condition.
 
 The shared construction/result path retains complete scalar and matrix N/F
-or N/F/R through the same closed-object owner, preserving unknown identity.
+or N/F/R through independent verification and category records, preserving unknown identity.
 Supplied-source cyclic fusion results retain their scoped source identity,
 not an implied braiding or unrestricted GL quotient. Selected exact matrix
 pair and finite-partition evidence is separate from global identity. Use the
@@ -99,6 +122,25 @@ The flat `prototype/` corpus is mostly claim-scoped. Consult
 current. Do not restore deleted flat owners through compatibility wrappers.
 
 ## Work order
+
+The current [reconstruction plan](design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+targets clear control-path ownership with qualified mathematical inheritance,
+not a second
+permanent framework or mandatory replacement of an adequate existing operation.
+The [finite units](design/theory-development-execution-plan.md#finite-transition-to-the-first-release)
+retain their acceptance boundaries; the preparation unit is already complete.
+Qualify the remaining supported routes of the running successor, then switch
+actual direct/open-research callers and reconcile capabilities/receiving. Earlier
+transition tests remain valid at their scientific scopes, not as architectural
+acceptance. Category DBs, findings and methods retain distinct authority. Inspect
+actual execution dependencies when borrowing implementations; do not restore
+old policy to satisfy an old fixture or launch a heavy study just because this
+documentation refinement is complete.
+Status records completed units; the roadmap selects the next responsibility.
+Apply the plan's [implementation/receiving boundary](design/theory-development-execution-plan.md#implementation-and-receiving-ownership):
+theory owns its category research/operation/product chain, not every downstream
+calculation involving categories. Keep consumer implementation and category
+meaning co-review distinct; existing F-R2 assignments remain unchanged.
 
 The [roadmap](ROADMAP.md) is the only current ordered backlog and release map;
 read it rather than reconstructing priority from dated reports or task order.
@@ -152,7 +194,7 @@ from transport.
 
 | Owner | Delivery or receiving obligation |
 | --- | --- |
-| Theory | Deliver qualified complete-data/method increments and shared P1-R guidance separately from numerical changes. Include actual consumers, exact scope, adverse controls and complete costs. Own the all-active documentation inventory and coordinated update; attribute original campaign research separately from later repairs/adoption. |
+| Theory | Prepare the complete reconstruction and required consumers under the [PR scope rule](FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary), separately from unrelated lattice/numerical work. Include exact source, adverse controls and complete costs. Use the [current delivery map](reports/theory-p1r-owner-handoff-2026-09-30.md#complete-cutover-publication-packet--2026-10-04), not the whole development branch. Own the all-active documentation inventory and coordinated update; attribute original campaign research separately from later repairs/adoption. |
 | Full-chain | Receive on an explicit combined head through category input, actual lattice-task preparation and worker reads. Preserve complete N/F versus N/F/R, bases/metrics, optional symmetry data and unresolved identity. Own shared-consumer integration and harness behavior; current experiments and defects belong in Status and the ledger. |
 | Numerical | Own numerical methods, execution and measurement/precision qualification. Jointly review duality, orientation, metric or modular conventions when the theory increment affects physical inputs or interpretation. Unchanged category storage or research-tool guidance does not require another numerical study. |
 

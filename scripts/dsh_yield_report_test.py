@@ -54,6 +54,20 @@ def _candidate(ordinal, outcome, reference=None):
 
 
 class DshYieldReportTest(unittest.TestCase):
+    def test_complete_proof_without_identity_counts_validity_not_distinctness(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as root:
+            candidate = _candidate(1, "verifier_positive")
+            candidate.update(candidate_record_id="complete-input:1", artifact="candidates/0001-input.json")
+            candidate["identity"]["retained_root_reference"] = "receipt-id"
+            validation = dict(_validation(1, "verifier_positive"), candidate_record_id="complete-input:1",
+                              verification_proved=True, complete_verification_root="verification/0001")
+            document = _manifest("method-development", "test", "max", [validation], [candidate], 0.0)
+            path = Path(root) / module.MANIFEST
+            path.write_text(json.dumps(document))
+            row, = module.report([path])["groups"]
+            self.assertEqual((row["terminal_positive"], row["distinct_identities"], row["unresolved"]), (1, 0, 0))
+
     def test_cli_discloses_preterminal_and_invalid_manifests_without_zero_cost(self):
         module = _load_module()
         with tempfile.TemporaryDirectory() as directory:

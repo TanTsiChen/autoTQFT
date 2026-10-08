@@ -5,6 +5,11 @@ the live search evidence store, product current view, or public writer.
 Current product work is later priority; see [Status](../STATUS.md) and the
 [Roadmap](../docs/ROADMAP.md).
 
+The [theory package's scientific products](../docs/ARCHITECTURE.md#theory-package-boundary)
+include current complete category results, research findings and method source.
+That direction does not reactivate this debug tree or select a new DB schema;
+the reconstruction study preserves its original data and historical authority.
+
 ## Contents
 
 - `objects/`: materialized presentation records, including exact payloads and

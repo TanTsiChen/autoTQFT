@@ -332,7 +332,8 @@
        },
        "candidate_record_id": {
         "type": "string",
-        "pattern": "^theory-candidate-sha256:[0-9a-f]{64}$"
+        "minLength": 1,
+        "description": "Run-local proposal/input record id; not a mathematical identity."
        },
        "artifact": {
         "type": "string",
@@ -347,6 +348,7 @@
          "unsupported",
          "verifier_rejection",
          "unresolved",
+         "verifier_positive",
          "verifier_positive_identity_terminal"
         ]
        },
@@ -785,7 +787,7 @@
        },
        "candidate_record_id": {
         "type": "string",
-        "pattern": "^theory-candidate-sha256:[0-9a-f]{64}$"
+        "minLength": 1
        },
        "requested_by": {
         "enum": [
@@ -809,6 +811,7 @@
          "unsupported",
          "verifier_rejection",
          "unresolved",
+         "verifier_positive",
          "verifier_positive_identity_terminal",
          "budget_exhausted"
         ]

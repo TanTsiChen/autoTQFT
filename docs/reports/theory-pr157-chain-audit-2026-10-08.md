@@ -1,5 +1,12 @@
 # PR #157: theory reconstruction chain audit
 
+Current disposition: F1–F3 and B1–B2 are repaired on executable source
+`a2e8f4f5b85d3f3f8af91d22f5538a7f65876fbf`; the corrected-source regression
+passes 193 tests with no skips. The initial findings below remain as the audit
+record. See [repair and post-fix review](#repair-and-post-fix-review) for the
+implemented boundary, validation and receiving limits. This is a sender review,
+not independent approval or whole-reconstruction closeout.
+
 ## Initial audit: decision and scope
 
 The two latest independent reviews describe **one real P2 defect**, not two
@@ -335,6 +342,56 @@ the finite numeric annotation preserves all F coordinates and the same splitting
 witness, as do the absent/text annotations. No expensive category reproof or
 rewrite of its original products was used to obtain this result.
 
-Broader corrected-source regression, publication-gate and final receiving
-disposition are recorded below as they finish. Passing sender tests is not an
-independent review or full-chain acceptance of the changed selection semantics.
+### Corrected-source regression and second review
+
+The frozen executable commit `a2e8f4f5b85d3f3f8af91d22f5538a7f65876fbf`
+passes **193 tests in 1,486.349 s, with no skips**. This broader run includes
+the focused pilot controls above; their counts must not be added as distinct
+tests. Native matrix and near-group checks were explicitly enabled.
+
+| Affected responsibility | Corrected-source checks |
+| --- | --- |
+| Complete input and verification | Scalar/matrix core, command and batch; actual multiplicity NF/NFR, units, non-rigidity and degenerate-braiding adverse cases |
+| Optional data and original evidence | Omitted/null/supplied witnesses; inert numeric annotations; malformed optional enrichment; altered non-null inputs and original byte bindings |
+| Research execution and reuse | The complete method-development loop class, including typed nonresults, revision, confined execution, original inputs, selected parents and comparison feedback |
+| Receiving | Complete record and original compact-archive readers, optional representation views, single-result selection, explicit whole-run inspection, and no-subprocess proof/input/handoff reads |
+| Qualified mathematics | Splitting-parent reuse, annotated near-group source verification/reuse, false-source and unbound-F controls, matrix gauge/all-map exclusion, and dependent braided comparison/replay |
+| Reconstruction boundary | Independent mathematical execution/product reads and failure controls with excluded producer/control layers unavailable |
+
+The post-fix source review retraced the input selector, occurrence/proof join,
+restriction, evidence readers, method reuse, comparison parent and category
+handoff. It also checked the consumers of the changed readiness/ordinal lists.
+No additional confirmed defect was found in this reviewed scope. In particular,
+the repair adds no new verifier, retained format, version lock, persistent
+validity cache or constructor-on-read. Required original archive readers and
+the exact native mathematical predicates remain unchanged.
+
+The normal native pre-push hook runs the development gate on the final clean
+publication commit. Its actual terminal result and remote head are recorded in
+the accompanying PR publication comment; this report does not predeclare a
+future gate pass. The documentation-only validation closeout following the
+executable commit does not change the tested mathematical code.
+
+### Receiving and lifecycle limits
+
+- B3 is resolved for this publication by repairing the exact published source,
+  not by treating the dirty ongoing worktree as that source. That worktree was
+  neither reset nor hot-patched and is not claimed to contain this repair;
+  receiving the published increment there remains a separate reconciliation
+  with its unpublished work.
+- Independent review is still required before merge. Full-chain review should
+  check the explicit selection semantics: unselected outcomes are recorded
+  observations, not checked products; whole-run inspection retains its former
+  exhaustive checks. Sender tests are not receiving acceptance.
+- No fresh live-model campaign, full release qualification, exhaustive
+  constructor-family sweep, R4 completion or new generic high-rank performance
+  claim is included. The D(A4) replay establishes restored access/reduction
+  selection, not a newly measured speedup or new mathematical category.
+- Evidence lives at `WORK/theory-pr157-repair-20261008-7F48SZsd`: pilot,
+  unchanged D(A4) replay, frozen-source regression and publication logs plus
+  their local runners. A corrected startup is recorded separately; it is not
+  counted as a completed regression. Small unittest products are temporary;
+  original scientific products are read in place. One repair worktree is kept
+  while the PR needs review, using the existing environment. No additional
+  source snapshots or DB copies are retained. C12 keeps its original process
+  and frozen source; no terminal C12 result is claimed here.

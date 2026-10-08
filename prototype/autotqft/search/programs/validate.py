@@ -366,7 +366,7 @@ def read_validation_proof(run_root, validation):
     if marker is None:
         raise ValueError("validation has no retained category proof")
     CANDIDATE.resolve_file(run_root, relative + "/" + marker)
-    inspected = CATEGORY_PROOF.read(root)
+    inspected = CATEGORY_PROOF.read(root, include_construction=False)
     identifier = inspected["result_reference"]["artifact_id"]
     # Original completed research records remain readable. Fresh attempts only
     # write CATEGORY.json and the verification_record_id field.
@@ -407,8 +407,8 @@ def read_validation_input(record, validation, run_root, inspected):
                                     "symmetry-braided-subcategory-parameter@v1-candidate"):
             from autotqft.completion.subcategory import check_restriction
             check_restriction(body["parent"]["spec"], body["simple_labels"], original["spec"])
-        for name in ("splitting_basis", "coefficient_coordinates", "near_group_source"):
-            if name in body and CI.source_bytes(body[name]) != CI.source_bytes(original.get(name)):
+        for name in CONTRACT.WITNESS_NAMES:
+            if body.get(name) is not None and CI.source_bytes(body[name]) != CI.source_bytes(original.get(name)):
                 raise ValueError("complete proof changed its supplied mathematical witness")
     if inspected["proposition_profile"] != _MATRIX_PROPOSITIONS[profile]:
         raise ValueError("complete proof differs from its original NF/NFR profile")

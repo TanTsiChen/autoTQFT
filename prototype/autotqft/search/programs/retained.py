@@ -110,7 +110,7 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                 representation = information.get("representation_data")
             if include_mathematical_inputs and not {"splitting_basis", "near_group_source"} & mathematical_inputs.keys():
                 basis = CONSTRUCTION.splitting_basis(spec, information)
-                if basis is not None:
+                if isinstance(basis, dict):
                     mathematical_inputs["splitting_basis"] = basis
             proof = inspected if include_proof else None
             result_id = inspected["result_reference"]["artifact_id"]

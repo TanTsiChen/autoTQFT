@@ -80,6 +80,140 @@ def run_cli(parameter, output):
     return status, CI.loads_exact_json(stdout.getvalue())
 
 
+@unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
+                     "exact native verifier is required; no scientific verdict")
+class ConstructedWitnessConsumerTest(unittest.TestCase):
+    """Actual matrix proof -> occurrence, handoff and reusable method inputs."""
+
+    @staticmethod
+    def parameter(*, braided):
+        from autotqft.search import subcategory
+        from autotqft.verification.category_test import matrix_c2
+
+        spec = matrix_c2(braided=braided)
+        one = {"rat": [1, 1]}
+        note = {"seconds": 0.5, "rat": "annotation, not a coefficient"}
+        data = dict(group={"order": 2}, research_note=note,
+            simple_modules=[dict(label=a, vector_space_dimension=1, note=note) for a in spec["labels"]],
+            fusion_basis=dict(indexing="multiplicity@v2", note=note,
+                object_gram_matrices={a: [[one]] for a in spec["labels"]},
+                channels=[dict(labels=row[:3], injections=[[[one]]], coordinate_metric=[[one]], note=note)
+                          for row in spec["N"]]))
+        owner = subcategory.BRAIDED if braided else subcategory.FUSION
+        return owner.build_parameter("explicit-matrix-parent", spec, spec["labels"], representation_data=data)
+
+    def run_parameter(self, root, parameter):
+        from autotqft.dshworker import Worker
+
+        worker = Worker(root, "finite-symmetry")
+        self.addCleanup(worker.close)
+        (root / "parameter.json").write_bytes(CI.source_bytes(parameter))
+        envelope = CANDIDATE.build_parameter_candidate(root, "parameter.json", parameter["schema"],
+            "symmetry_coordinate", "deterministic_constructor", "construction-consumer-control")
+        (root / "candidate.json").write_bytes(CI.canonical_bytes(envelope))
+        candidate = dict(ordinal=1, program="finite-symmetry", outcome="proposed",
+            candidate_record_id=envelope["candidate_record_id"], artifact="candidate.json")
+        worker.ledger["candidates"].append(candidate)
+        result = worker.dispatch("finite-symmetry.validate", {"candidate_record_id": envelope["candidate_record_id"]})
+        self.assertEqual(result["verification_outcome"], "PROVED", result)
+        worker.checkpoint()
+        return worker, candidate, worker.ledger["validations"][0]
+
+    def test_inferred_and_supplied_witnesses_survive_all_consumers(self):
+        from autotqft.evidence import construction
+        from autotqft.realization import category_handoff
+        from autotqft.search.programs.method_development import verbs
+
+        for braided in (False, True):
+            for mode in ("omitted", "null", "supplied"):
+                with self.subTest(braided=braided, mode=mode), tempfile.TemporaryDirectory() as temporary:
+                    root = Path(temporary)
+                    parameter = self.parameter(braided=braided)
+                    if mode == "null":
+                        parameter["body"].update(dict.fromkeys(CONTRACT.WITNESS_NAMES))
+                    elif mode == "supplied":
+                        _spec, _profile, _construction, witnesses = EXECUTION.resolve_parameter(parameter)
+                        parameter["body"].update(witnesses)
+                    worker, candidate, validation = self.run_parameter(root, parameter)
+                    proof_root = root / validation["retained_root"]
+                    proof = RECORD.reopen(proof_root / RECORD.FILE)
+                    self.assertIn("complete splitting basis", proof.body["checks"][1]["detail"])
+                    self.assertIn("splitting_basis", proof.witnesses)
+                    before = {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+                    with patch.object(subprocess, "Popen", side_effect=AssertionError("consumer ran mathematics")), \
+                            patch.object(construction, "read", wraps=construction.read) as context:
+                        inspected = VALIDATE.read_validation_proof(root, validation)
+                        context.assert_not_called()
+                        inputs = VALIDATE.read_validation_input(candidate, validation, root, inspected)
+                        self.assertEqual(context.call_count, 1)
+                        feedback = category_handoff.inspect_category_run(root)
+                        self.assertEqual(feedback["complete_category_input_ordinals"], [1])
+                        self.assertEqual(category_handoff.select_category(category_run=root, validation=1)[1], proof_root)
+                        profile = "braided_fusion_category" if braided else "fusion_category"
+                        VALIDATE._matrix_parent(root, candidate, validation, profile)
+                        files = verbs._input_files(worker, {"parent.json": inspected["result_reference"]["artifact_id"]})
+                        self.assertEqual(CI.loads_source_json(files["parent.json"], allow_float=True), inputs)
+                        if mode == "supplied":
+                            # Isolate the occurrence join's own non-null check;
+                            # original proof corruption has separate controls.
+                            with patch.object(CATEGORY_PROOF, "mathematical_inputs",
+                                    return_value={**inputs, "splitting_basis": {}}):
+                                with self.assertRaisesRegex(ValueError, "supplied mathematical witness"):
+                                    VALIDATE.read_validation_input(candidate, validation, root, inspected)
+                    self.assertEqual({p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}, before)
+
+    def test_optional_representation_cannot_hide_original_method_inputs(self):
+        from types import SimpleNamespace
+        from autotqft.evidence import construction
+        from autotqft.realization.category_input import export_category_input
+        from autotqft.search.programs import retained
+        from autotqft.search.programs.method_development import verbs
+        from autotqft.verification.category_test import matrix_c2
+
+        spec = matrix_c2()
+        proof = VERIFICATION.verify_record(CI.source_bytes(spec), braided=True)
+        self.assertEqual(proof.outcome, "PROVED")
+        information_cases = [{"representation_data": data} for data in (
+            None, [], {"fusion_basis": {}}, {"fusion_basis": {}, "simple_modules": [None]},
+            {"fusion_basis": None}, {"fusion_basis": {}, "simple_modules": [{}]})]
+        information_cases += [{"splitting_basis": value} for value in ([], False, 0.5)]
+        for information in information_cases:
+            with self.subTest(information=information), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                RECORD.retain(proof, root / RECORD.FILE)
+                construction.retain(root, RECORD.input_reference(proof), information)
+                worker = SimpleNamespace(run_root=root, ledger={})
+                identifier = RECORD.reference(proof)["artifact_id"]
+                with patch.object(retained, "_roots", return_value=iter([root])), \
+                        patch.object(subprocess, "Popen", side_effect=AssertionError("consumer ran mathematics")):
+                    self.assertEqual(export_category_input(root)["presentation_summary"]["completeness"], "complete_N_F_R")
+                    files = verbs._input_files(worker, {"parent.json": identifier})
+                    self.assertEqual(CI.loads_source_json(files["parent.json"]), {"spec": spec})
+
+    def test_restriction_checks_coefficients_not_opaque_annotations(self):
+        from autotqft.completion import subcategory
+        from autotqft.evidence import construction
+
+        parameter = self.parameter(braided=True)
+        parent = parameter["body"]["parent"]
+        data, spec = parent["representation_data"], parent["spec"]
+        restricted = subcategory.restrict_representation(spec, spec["labels"], data)
+        self.assertEqual(restricted["fusion_basis"], data["fusion_basis"])
+        inferred = construction.splitting_basis(spec, {"splitting_basis": None, "representation_data": restricted})
+        self.assertEqual(inferred["fusion_basis"], data["fusion_basis"])
+        self.assertEqual(construction.splitting_basis(spec, {"splitting_basis": {}, "representation_data": restricted}), {})
+        for field in ("gram", "injection", "metric"):
+            changed = copy.deepcopy(data)
+            basis = changed["fusion_basis"]
+            matrix = (basis["object_gram_matrices"][spec["unit"]] if field == "gram" else
+                      basis["channels"][0]["injections"][0] if field == "injection" else
+                      basis["channels"][0]["coordinate_metric"])
+            matrix[0][0] = {"rat": [1.0, 1]}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                subcategory.restrict_representation(spec, spec["labels"], changed)
+        self.assertEqual(parameter["body"]["parent"]["representation_data"], data)
+
+
 class StructuredProofCLITest(unittest.TestCase):
     def test_optional_absence_and_finite_parameters_reach_cli_and_worker(self):
         from autotqft.dshworker import Worker

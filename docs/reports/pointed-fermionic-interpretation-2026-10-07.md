@@ -1,8 +1,10 @@
 # Bounded pointed fermionic interpretation and receiving supplement
 
-Producer qualification: 2026-10-07. Receiver qualification: 2026-10-08, recorded
-below. The extension is a separate change based on PR #157 at `308a2eb30`;
-independent PR review remains pending. This is not a replacement of the already fixed
+Producer qualification: 2026-10-07. Receiver qualification and merged-main
+reconciliation: 2026-10-08, recorded below. The extension is published separately
+as [PR #158](https://github.com/TanTsiChen/autoTQFT/pull/158); its current source
+includes main `21538dcdc` after PR #157 merged. Independent PR review remains
+pending. This is not a replacement of the already fixed
 [reconstruction delivery](theory-p1r-owner-handoff-2026-09-30.md#receiver-probe-recheck-and-fixed-source-tail--2026-10-07).
 
 ## Decision and scientific boundary
@@ -204,3 +206,52 @@ by the receiver, not an independent PR review or an additional phase claim.
 This PR depends on the category core in #157 but has separate review and merge
 decisions. Accepting the extension does not complete general fermionic
 classification, physical observation matching or full-chain reconstruction.
+
+## Merged-main reconciliation and bounded self-review (2026-10-08)
+
+The published extension `9c44fffb` originally branched from `308a2eb30`.
+PR #157 subsequently merged as main `21538dcdc`, including its optional-witness,
+selected-proof and method-input corrections. An ordinary merge brings that
+baseline into this extension without rewriting either history. The interpretation
+implementation and its test source are unchanged from `9c44fffb`; relative to
+main the delivery still contains only the original five extension files. The
+automatically merged input guide preserves both the fermionic scope and the
+selected-proof receiving semantics. No completed DB, original proof or another
+session's working source is changed.
+
+The combined tree passes **154 tests in 170.407 s**, with the native runtime
+configured and no skips, using the four modules in the reproduction command
+above. This includes the seven fermionic controls, genuine-multiplicity matrix
+interpretation, exact-input/nonresult controls, original-proof tampering,
+optional-construction failure, selected-only receiving and actual lattice task
+preparation. The earlier C10 arithmetic control remains evidence for the
+unchanged mathematical implementation; it was not rerun or counted in this total.
+
+The bounded self-review traces supplied data through complete verification,
+retention, public reading, optional interpretation, prepared-task receiving and
+the existing comparison consumers. It found no actionable defect in that scope:
+
+- The extra profile checks the complete pointed monodromy kernel and unitary
+  ribbon premises, not merely the existence of an object with twist -1.
+- The implementation's free fermion pairing and opposite twists agree with
+  [Bruillard et al., Theorem 3.5](https://arxiv.org/html/1603.09294v3).
+  Its reduced normalization, character identities and representative-independent
+  squared twists are checked in the existing exact controls. No covering spin
+  category is assumed in order to apply a theorem about such a cover.
+- Default bosonic behavior is unchanged. Existing modular, ground-space and
+  entropy comparisons return unavailable predictions for this profile; they do
+  not turn orbit data into a complete spin TQFT or a physical phase verdict.
+- Direct mathematics does not require research or consumer modules. Receiving
+  preserves the checked original proof without launching its backend again.
+  This extension adds no verifier, store, host controller or compatibility layer.
+
+This is maintainer self-review and affected-consumer qualification, **not an
+independent PR approval**. No live-agent study, numerical solve, general
+nonpointed fermionic interpretation or joint M3 acceptance was performed.
+The ordinary development gate runs on the committed publication head; its
+result belongs to the PR publication record, not an anticipated pass here.
+Independent review and the subsequent merge decision remain outstanding.
+
+The existing receiving command and environment were reused. Run logs are in
+`WORK/theory-pr158-main-20261008-ZTu86P`; no additional source checkout, category
+DB copy or long scientific computation was created for this reconciliation.

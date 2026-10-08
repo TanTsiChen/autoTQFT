@@ -65,14 +65,25 @@ def read(root, subject):
 
 
 def splitting_basis(spec, information):
-    """Select supplied exact basis coordinates, not a verification verdict."""
+    """Select proposed basis coordinates, not a verification verdict.
+
+    Explicit non-null proposals keep their original value for their consumer to
+    check. Incomplete optional representation information supplies no inferred
+    basis; it must not prevent access to an independently proved category.
+    A proof that actually used a basis still binds it at its evidence reader.
+    """
     if information is None or spec["indexing"] != "multiplicity@v2":
         return None
     if information.get("splitting_basis") is not None:
         return information["splitting_basis"]
     data = information.get("representation_data")
-    if data is None or data.get("fusion_basis") is None:
+    if not isinstance(data, dict) or not isinstance(data.get("fusion_basis"), dict):
+        return None
+    modules = data.get("simple_modules")
+    if not isinstance(modules, list) or any(
+            not isinstance(row, dict) or not {"label", "vector_space_dimension"} <= row.keys()
+            for row in modules):
         return None
     return {"simple_modules": [
         {"label": row["label"], "vector_space_dimension": row["vector_space_dimension"]}
-        for row in data["simple_modules"]], "fusion_basis": data["fusion_basis"]}
+        for row in modules], "fusion_basis": data["fusion_basis"]}

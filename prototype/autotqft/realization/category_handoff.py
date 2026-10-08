@@ -1,7 +1,7 @@
 """Connect actual category-program outcomes to a prepared lattice-proposal task.
 
-This reads a snapshot of the existing worker ledger, reopens every recorded
-positive through the public category reader and checks its source joins.
+This reads a snapshot of the existing worker ledger. Inspection checks every
+recorded positive; selection checks only its selected product and source joins.
 An explicit validation ordinal selects the target. No search, verification,
 Hamiltonian construction or numerical calculation is implemented here.
 """
@@ -63,12 +63,14 @@ def _complete_product(root, row, candidates):
     return relative, reference, identity
 
 
-def inspect_category_run(run_root):
-    """Return all recorded worker outcomes and evidence-checked positive joins.
+def inspect_category_run(run_root, *, validation=None):
+    """Return recorded outcomes with all or one selected positive join checked.
 
     The ledger is operational provenance, not validity authority or a promise
     that a still-running producer has finished. A supplied DSH accounting
     manifest adds policy-denied requests; it does not replace evidence checks.
+    Selection preserves the other recorded outcomes without opening their
+    products or claiming those outcomes/identity comparisons were checked.
     """
     root = Path(run_root).resolve(strict=True)
     raw = _read(root, "worker/ledger.json")
@@ -78,6 +80,9 @@ def inspect_category_run(run_root):
             any(not isinstance(ledger.get(k), list) for k in ("candidates", "validations", "errors"))):
         raise ValueError("Expected an existing category-program worker ledger.")
     candidates = ledger["candidates"]
+    if validation is not None and (type(validation) is not int or
+            not 1 <= validation <= len(ledger["validations"])):
+        raise ValueError("Select a recorded category validation explicitly.")
     if any(not isinstance(c, dict) for c in candidates + ledger["errors"]):
         raise ValueError("Malformed category proposal accounting.")
     fields = ("ordinal", "program", "matrix_code", "candidate_record_id", "artifact",
@@ -100,7 +105,9 @@ def inspect_category_run(run_root):
             raise ValueError("A validation must join a recorded category proposal.")
         view["identity_comparison"] = {
             "status": "not_computed", "prior_validation_ordinals": [], "novelty_assessed": False}
-        if row.get("outcome") in {POSITIVE, "verifier_positive"} or row.get("retained_root") is not None:
+        view["evidence_checked"] = False
+        if (validation is None or ordinal == validation) and (
+                row.get("outcome") in {POSITIVE, "verifier_positive"} or row.get("retained_root") is not None):
             identified = row["outcome"] == POSITIVE
             if row.get("retained_root") == "verification/%04d" % ordinal:
                 relative, reference, identity = _complete_product(root, row, matches)
@@ -123,23 +130,26 @@ def inspect_category_run(run_root):
                     raise ValueError("The recorded validation receipt differs from the retained complete proof.")
             if row.get("identity") != identity or bool(identity) != identified or row.get("verification_proved") is not True:
                 raise ValueError("Category proposal, validation and retained evidence do not match.")
-            previous = [i for i, value in prior_identities if value == identity] if identified else []
-            if identified:
+            compare_prior = identified and validation is None
+            previous = [i for i, value in prior_identities if value == identity] if compare_prior else []
+            if compare_prior:
                 prior_identities.append((ordinal, identity))
             view.update({
                 "retained_root": relative,
                 "retained_result_reference": reference,
                 "complete_category_input_ready": True,
+                "evidence_checked": True,
                 "identity": identity,
                 "identity_comparison": {
-                    "scope": "earlier successful validations in this run and identity domain",
-                    "status": ("duplicate" if previous else "first_observed") if identified else "not_computed",
+                    "scope": ("earlier successful validations in this run and identity domain"
+                              if validation is None else "selected proof only; other products not inspected"),
+                    "status": ("duplicate" if previous else "first_observed") if compare_prior else "not_computed",
                     "prior_validation_ordinals": previous, "novelty_assessed": False,
                 },
             })
         outcomes.append(view)
     accounting = None
-    if (root / "autotqft-dsh-run.json").exists():
+    if validation is None and (root / "autotqft-dsh-run.json").exists():
         manifest_raw = _read(root, "autotqft-dsh-run.json")
         manifest = json.loads(manifest_raw)
         if (programs.contract_errors(manifest, programs.RUN_SCHEMA) or
@@ -158,10 +168,12 @@ def inspect_category_run(run_root):
         "run_accounting": accounting, "proposals": proposal_views, "validations": outcomes,
         "errors": [{k: e[k] for k in ("method", "class", "reason") if k in e}
                    for e in ledger["errors"]],
-        "positive_validation_ordinals": [r["ordinal"] for r in outcomes if r["outcome"] == POSITIVE],
+        "positive_validation_ordinals": [r["ordinal"] for r in outcomes
+                                         if r["outcome"] == POSITIVE and r["evidence_checked"]],
         "complete_category_input_ordinals": [r["ordinal"] for r in outcomes
-                                            if r["outcome"] == POSITIVE or r.get("complete_category_input_ready")],
+                                            if r.get("complete_category_input_ready")],
         "limits": ["Retained evidence, not a worker status, establishes complete category validity.",
+                   "Only evidence_checked rows have had their positive proof joins inspected in this read.",
                    "Identity comparisons are scoped to this run, not global novelty.",
                    "Category validity does not supply a physical interpretation or lattice realization."],
     }
@@ -187,9 +199,9 @@ def select_category(*, category_run=None, validation=None, category_root=None):
                            "Complete category validity does not establish physical interpretation or realization."]}, root
     if category_run is None:
         raise ValueError("Supply a retained category or an explicit category-worker validation.")
-    category = inspect_category_run(category_run)
-    if type(validation) is not int or not 1 <= validation <= len(category["validations"]):
+    if type(validation) is not int:
         raise ValueError("Select a recorded category validation explicitly.")
+    category = inspect_category_run(category_run, validation=validation)
     selected = category["validations"][validation - 1]
     relative = selected.get("retained_root") if selected.get("complete_category_input_ready") else None
     root = Path(category_run) / relative if relative else None

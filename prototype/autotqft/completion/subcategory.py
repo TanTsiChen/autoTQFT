@@ -190,7 +190,6 @@ def restrict_representation(parent, labels, data):
     proofs or an identification of the child with all representations of G.
     """
     try:
-        CI.reject_floats(data)
         data = deepcopy(data)
         modules = data["simple_modules"]
         by_label = {row["label"]: row for row in modules}
@@ -215,8 +214,13 @@ def restrict_representation(parent, labels, data):
                     set(basis["object_gram_matrices"]) != set(parent["labels"])):
                 raise ValueError("supplied fusion basis omits or repeats parent coordinates")
             def shape(matrix, rows, columns):
-                return (type(matrix) is list and len(matrix) == rows and
-                        all(type(row) is list and len(row) == columns for row in matrix))
+                if not (type(matrix) is list and len(matrix) == rows and
+                        all(type(row) is list and len(row) == columns for row in matrix)):
+                    return False
+                # Only actual coefficients are exact literals. Research notes
+                # elsewhere in this open record do not select a proof route.
+                CI.reject_floats(matrix)
+                return True
             if any(not shape(basis["object_gram_matrices"][a], n, n) for a, n in dimensions.items()):
                 raise ValueError("object Gram matrix shape differs from its supplied module")
             for row, (a, b, c) in zip(channels, keys, strict=True):
@@ -227,6 +231,8 @@ def restrict_representation(parent, labels, data):
                         (not shape(row["coordinate_metric"],n,n) if matrix else
                          type(row["coordinate_metric"]) is not dict)):
                     raise ValueError("fusion injection/metric shape differs from its supplied channel")
+                if not matrix:
+                    CI.reject_floats(row["coordinate_metric"])
             selected = set(labels)
             basis["channels"] = [row for row in channels if set(row["labels"]) <= selected]
             basis["object_gram_matrices"] = {a: basis["object_gram_matrices"][a] for a in labels}

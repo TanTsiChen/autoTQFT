@@ -732,7 +732,7 @@ or full external-database census is required for development targets.
 ## Category-program output to a proposal task
 
 [`category_handoff.inspect_category_run`](../../prototype/autotqft/realization/category_handoff.py)
-reads the existing category worker ledger and reopens every recorded positive
+by default reads the existing category worker ledger and reopens every recorded positive
 through the public exporter. It checks proposal bytes, candidate ID, validation
 ordinal, retained result and qualified identity against each other. The view
 preserves malformed proposal slots, all recorded validation outcomes and tool
@@ -748,6 +748,13 @@ has outcome `verifier_positive` and `identity_comparison=not_computed`, includin
 after a later identity failure. It appears in `complete_category_input_ordinals`;
 `positive_validation_ordinals` counts only existing identity terminals. Neither
 an identity failure nor an unrelated research failure negates retained validity.
+
+Selecting a validation uses that same reader with only the selected proof join
+enabled. Other ledger outcomes remain visible with `evidence_checked=false`,
+without readiness or checked identity-comparison claims. The two ordinal lists
+then contain only checked results, not every recorded positive. Optional DSH
+accounting and other products are not opened; whole-run inspection remains
+available when its complete evidence/accounting assessment is wanted.
 
 Each positive occurrence binds its original proposal/input to its proof,
 including the NF/NFR profile and any supplied reduction witnesses. It does not

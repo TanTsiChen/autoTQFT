@@ -175,7 +175,8 @@ class CategoryHandoffTest(unittest.TestCase):
         self.assertEqual(feedback["validations"][0]["candidate_record_id"], self.results[0]["candidate_record_id"])
         self.assertEqual(len(feedback["proposals"]), 5)
         self.assertEqual(len(feedback["validations"]), 4)
-        self.assertEqual(feedback["positive_validation_ordinals"], [1, 2])
+        self.assertEqual(feedback["positive_validation_ordinals"], [1])
+        self.assertFalse(feedback["validations"][1]["evidence_checked"])
         lattice = Worker(self.output("lattice-run"), "lattice-proposal", output)
         reply = lattice.dispatch("lattice-proposal.read", {"resource": "inputs/interpretation.json"})
         self.assertIn("bosonic_unitary_modular", reply["text"])
@@ -217,7 +218,47 @@ class CategoryHandoffTest(unittest.TestCase):
         summary = category_handoff.prepare_category_run_task(
             self.output("duplicate"), run_root=self.category_run, validation=2, brief=self.brief)
         self.assertTrue(summary["task_created"])
-        self.assertEqual(summary["category_feedback"]["validations"][1]["identity_comparison"]["status"], "duplicate")
+        feedback = summary["category_feedback"]
+        self.assertEqual(feedback["complete_category_input_ordinals"], [2])
+        self.assertEqual(feedback["validations"][1]["identity_comparison"]["status"], "not_computed")
+        self.assertFalse(feedback["validations"][0]["evidence_checked"])
+        # Exhaustive inspection still proves the run-scoped duplicate claim.
+        inspected = category_handoff.inspect_category_run(self.category_run)
+        self.assertEqual(inspected["validations"][1]["identity_comparison"]["status"], "duplicate")
+
+    def test_selection_does_not_open_other_positive_products(self):
+        original = CATEGORY_PROOF.read
+        reads = []
+        def selected_only(root, **kwargs):
+            reads.append(Path(root).name)
+            if Path(root).name == "0002":
+                raise OSError("unselected proof unavailable")
+            return original(root, **kwargs)
+        with patch.object(CATEGORY_PROOF, "read", side_effect=selected_only), \
+                patch.object(subprocess, "Popen", side_effect=AssertionError("read ran mathematics")):
+            feedback, root = category_handoff.select_category(category_run=self.category_run, validation=1)
+            self.assertEqual(root, self.category_run / "verification/0001")
+            self.assertEqual(reads, ["0001"])
+            self.assertEqual(feedback["complete_category_input_ordinals"], [1])
+            self.assertEqual(feedback["positive_validation_ordinals"], [1])
+            self.assertFalse(feedback["validations"][1]["evidence_checked"])
+            self.assertNotIn("complete_category_input_ready", feedback["validations"][1])
+            with self.assertRaisesRegex(OSError, "unselected proof"):
+                category_handoff.inspect_category_run(self.category_run)
+            with self.assertRaisesRegex(OSError, "unselected proof"):
+                category_handoff.select_category(category_run=self.category_run, validation=2)
+
+    def test_selected_proof_does_not_require_optional_host_accounting(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "run"
+            shutil.copytree(self.category_run, root)
+            (root / "autotqft-dsh-run.json").write_text("{}")
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("read ran mathematics")):
+                feedback, selected = category_handoff.select_category(category_run=root, validation=1)
+                self.assertEqual(selected, root / "verification/0001")
+                self.assertIsNone(feedback["run_accounting"])
+                with self.assertRaisesRegex(ValueError, "accounting"):
+                    category_handoff.inspect_category_run(root)
 
     def test_run_selected_task_survives_retirement_of_its_producer(self):
         producer = self.output("retired-producer")

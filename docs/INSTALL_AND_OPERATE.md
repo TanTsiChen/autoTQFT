@@ -2312,6 +2312,11 @@ Use it with the lattice session below. Exit 3 returns a structured non-ready
 category or unavailable interpretation and creates no task; exit 2 reports an
 invalid or inconsistent input. A same-run duplicate remains a usable known
 target. This command does not launch category verification, a model or numerics.
+Preparation checks only the selected proof and its proposal join. Other ledger
+outcomes are reported as unchecked; their products and optional host accounting
+cannot block selection. Use `inspect` for all-proof and run-accounting checks,
+including checked within-run identity comparisons. Preparation does not repeat
+that whole-run audit or claim a new duplicate/first-observed comparison.
 The [input design](design/category-proposal-input.md#category-program-output-to-a-proposal-task)
 specifies the source joins and the interpretation's limited mathematical scope.
 

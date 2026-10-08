@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from autotqft.realization import numerical_storage, study_handoff
+from autotqft.lattice import materials
 from autotqft.realization.lattice_task import read_task
 
 
@@ -24,6 +25,9 @@ def text(value):
 
 
 def link(path, label, base):
+    path = Path(path)
+    if (path.parent / materials.INDEX).is_file():
+        path, _ = materials.location(path.parent, path.name)
     return '['+text(label)+']('+quote(os.path.relpath(Path(path).resolve(), Path(base).resolve()), safe='/.-_')+')'
 
 
@@ -148,7 +152,7 @@ def lattice_report(run, *, base):
         f"Model submissions in this context: {len(archive['revisions'])}. "
         f"Research records: {len(archive['research'])}. Retention counts do not establish method improvement.\n"]
     for ref in archive['research']:
-        value = json.loads(study_handoff.read_file(run/'lattice', ref['resource'], ref))
+        value = json.loads(materials.read(run/'lattice', ref['resource'], ref))
         if value.get('operation') == 'research_note':
             for item in value['files']:
                 result.append('- Research material: '+link(run/'lattice'/item['resource'],
@@ -172,9 +176,9 @@ def lattice_report(run, *, base):
         result.append('- '+link(run/'lattice/inputs'/entry['name'], entry['name'], base)+
             '; qualification '+text(review.get('qualification', 'not separately qualified'))+
             '; recorded rows '+text(dict(Counter(row['status'] for row in review['checks'])))+'.\n')
-    decision = archive['responses'][-1] if archive['responses'] else archive.get('research_decision')
+    decision = archive.get('decision')
     if decision:
-        result += ['**Recorded research disposition:** '+text(decision['decision'])+
+        result += ['**Recorded research disposition:** '+text(decision['action'])+
                    (' / '+text(decision['stop_kind']) if decision.get('stop_kind') else '')+'.\n',
                    text(decision['reason'])+'\n']
     else:
@@ -250,7 +254,7 @@ def write_loop_report(loop, output):
             shown.add(first.resolve())
     checks = state.get('check_route', {})
     contexts = [state.get('construction_research', {}).get('research_run'),
-                checks.get('candidate', {}).get('proposal_run'), checks.get('research_run'),
+                (checks.get('candidate') or {}).get('proposal_run'), checks.get('research_run'),
                 checks.get('research', {}).get('research_run')]
     contexts += [item.get('research_run') for item in state.get('research_continuations', [])]
     selected = list(dict.fromkeys(Path(run).resolve() for run in contexts if run is not None))

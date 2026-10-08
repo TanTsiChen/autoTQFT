@@ -18,7 +18,7 @@ from autotqft.lattice import interpretation_test as source_oracles
 from autotqft.lattice.expressions import DefinitionError, load
 from autotqft.lattice.model import FORMAT, interpret
 from autotqft.lattice.render import render
-from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.lattice.numerical_input import prepare_numerical_input
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -226,7 +226,7 @@ class NumericalInputChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "model.json"
             def run(*args):
-                return subprocess.run([sys.executable, "-B", "-m", "autotqft.realization.numerical_input", *map(str, args)],
+                return subprocess.run([sys.executable, "-B", "-m", "autotqft.lattice.numerical_input", *map(str, args)],
                                       capture_output=True, text=True, check=False)
             result = run(EXAMPLES / "edge-qubits.json", "--output", target)
             self.assertEqual(result.returncode, 0, result.stderr)

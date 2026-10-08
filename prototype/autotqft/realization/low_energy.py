@@ -26,7 +26,7 @@ import sympy as sp
 
 from autotqft.lattice.model import interpret
 from autotqft.realization import dense_reference, observables, spectral_window, slepc_solver
-from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.lattice.numerical_input import prepare_numerical_input
 from autotqft.realization.matrix_free import Hamiltonian, compile_hamiltonian
 from autotqft.realization.numerical_precision import double_array, require_double_dtype, PrecisionError
 

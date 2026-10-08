@@ -1,0 +1,93 @@
+/** Native DSH tools over ordinary files and C, independent of scientific Workers. */
+import type { Context } from '@deepseek-ai/cordis'
+import { defineTool, type ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
+import type {} from '@deepseek-ai/dsh-system-prompt'
+import { spawn } from 'node:child_process'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+export const name = 'autotqft-research-files'
+export const inject = ['tools', 'systemPrompt']
+
+// Host authentication is never inherited by generated research code or C.
+export function runtimeEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const names = ['PATH', 'LANG', 'LC_ALL', 'SDKROOT', 'CPATH', 'LIBRARY_PATH',
+    'DYLD_LIBRARY_PATH', 'PETSC_DIR', 'SLEPC_DIR', 'PETSC_ARCH',
+    'AUTOTQFT_PETSC_REAL_ARCH', 'AUTOTQFT_PETSC_COMPLEX_ARCH']
+  return Object.fromEntries(names.filter(key => env[key] !== undefined).map(key => [key, env[key]]))
+}
+
+export async function callFiles(operation: string, args: unknown): Promise<unknown> {
+  const checkout = process.env.AUTOTQFT_CHECKOUT!
+  const config = process.env.AUTOTQFT_FILE_CONFIG!
+  return await new Promise((resolve, reject) => {
+    const child = spawn(process.env.AUTOTQFT_PYTHON!, ['-B', join(checkout, 'integrations/dsh/research_files.py'), config], {
+      env: { ...runtimeEnvironment(process.env), PYTHONPATH: join(checkout, 'prototype'), PYTHONDONTWRITEBYTECODE: '1' },
+      stdio: ['pipe', 'pipe', 'pipe'],
+    })
+    let stdout = '', stderr = ''
+    child.stdout.setEncoding('utf8').on('data', data => { stdout += data })
+    child.stderr.setEncoding('utf8').on('data', data => { stderr += data })
+    child.on('error', reject)
+    child.on('close', code => {
+      try {
+        const answer = JSON.parse(stdout) as { result?: unknown; error?: string }
+        if (code !== 0 || answer.error !== undefined) reject(new Error(answer.error ?? stderr))
+        else resolve(answer.result)
+      } catch (error) { reject(new Error(`File operation failed: ${stderr || String(error)}`)) }
+    })
+    child.stdin.end(JSON.stringify({ operation, arguments: args }))
+  })
+}
+
+type Parameters = Record<string, ValueSchemaSpec & { required?: true }>
+const string = (description: string): ValueSchemaSpec & { required: true } => ({ type: 'string', required: true, description })
+const tools: Array<{ operation: string; description: string; parameters: Parameters }> = [
+  { operation: 'read', description: 'Read a selected original or research text file, or list a granted directory. Paths may be absolute or relative to the research workspace. Large arrays stay on disk; analyze them with Python.', parameters: {
+    path: string('Selected file or directory.'), offset: { type: 'integer', description: 'Byte offset, or directory entry offset; default 0.' }, length: { type: 'integer', description: 'Page length, 1..64000; default 16000.' },
+  } },
+  { operation: 'write', description: 'Create a research code, data or report text file in the workspace. Use a new name for a revision; existing files are preserved. Code and scientific JSON remain exact text.', parameters: {
+    path: string('New workspace-relative file.'), text: string('Complete file text.'),
+  } },
+  { operation: 'run', description: 'Submit a Python script through the independent command runner. Work outlives inference and network interruptions. Name identifies one submission; repeating it observes the same job. Estimate the whole command peak (sequential phases do not add), with runtime allowance. Requirements are occupancy estimates, not a scientific rejection or memory kill threshold. Waiting jobs can be revisited.', parameters: {
+    name: string('Unique single job name.'), script: string('Existing Python script in the research workspace.'),
+    memory_bytes: { type: 'integer', required: true, description: 'Estimated whole-command peak memory including runtime and outputs.' },
+    threads: { type: 'integer', required: true, description: 'Per-job thread ceiling, set before numerical imports.' },
+  } },
+  { operation: 'job', description: 'Inspect a submitted command and its output tail, including after reconnecting. Process success is not scientific acceptance. Stop only when research or execution evidence justifies it.', parameters: {
+    name: { type: 'string', description: 'Original job name. Omit to list this workspace\'s jobs, including after interruption.' }, stop: { type: 'boolean', description: 'Request termination of this job; default false.' },
+  } },
+  { operation: 'finish', description: 'Deliver an existing ordinary research report and end this inference turn. Cite original observations, physical assumptions, limitations and useful next work. This is a delivery receipt, not automatic scientific acceptance. Pending commands are not stopped.', parameters: {
+    report: string('Workspace-relative report filename.'),
+    files: { type: 'array', items: { type: 'string' }, description: 'Optional workspace-relative completed text records cited by the report. Exclude mutable progress, scratch and state arrays; arrays stay at their original numerical paths.' },
+  } },
+]
+
+export function apply(ctx: Context): void {
+  // The pinned native runner flushes the session before disposing the host.
+  // Its shutdown controller can leave provider keepalives alive after disposal.
+  // Bound that final CLI exit only; C commands have their own process lifetime.
+  ctx.effect(() => () => {
+    setTimeout(() => {
+      // A plugin reload alone is not a request to terminate the CLI.
+      if (process.exitCode === undefined) return
+      process.stderr.write('research-files: exiting disposed host after shutdown grace\n')
+      process.exit(process.exitCode)
+    }, 6000).unref()
+  })
+  const config = JSON.parse(readFileSync(process.env.AUTOTQFT_FILE_CONFIG!, 'utf8')) as { workspace: string; read_paths: string[] }
+  ctx.systemPrompt.section({ name: 'autotqft:selected-files', order: 4900,
+    text: `Research workspace: ${config.workspace}\nSelected read-only originals and API documentation:\n${config.read_paths.join('\n')}\nUse research_* tools. Python runs without network or credentials and can read only selected files and its configured runtime. Scientific results remain ordinary files, independent of host sessions and execution records. The task supplies the scientific question and role; these tools impose no research method or phase verdict.` })
+  for (const tool of tools) ctx.tools.register(defineTool({
+    name: `research_${tool.operation}`, description: tool.description, parameters: tool.parameters,
+    output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value }] },
+    async execute(args, exec) {
+      const value = await callFiles(tool.operation, args)
+      if (tool.operation === 'finish') {
+        writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT!, 'delivered.json'), JSON.stringify(value, null, 2)+'\n')
+        exec.concludeTurn()
+      }
+      return JSON.stringify(value)
+    },
+  }))
+}

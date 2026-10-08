@@ -357,8 +357,13 @@ class ConservedSectorsTest(unittest.TestCase):
 
     def test_reused_exact_charge_evidence_stays_bound_to_charge_and_hamiltonian(self):
         document, charges = model_for('hardcore_boson', complex_hopping=True)
-        operator = matrix_free.compile_hamiltonian(document, memory_bytes=2**30)
+        events = []
+        operator = matrix_free.compile_hamiltonian(document, memory_bytes=2**30, observer=events.append)
         evidence = operator.check_diagonal_charge(**charges[0])
+        returned = next(event for event in events if event['phase'] == 'charge_check_return')
+        self.assertTrue(returned['established'])
+        self.assertEqual(returned['completed'], len(operator.exact_terms))
+        self.assertEqual(returned['total'], len(operator.exact_terms))
         original = deepcopy(evidence)
         evidence['local_values'][0][1] = 17
         self.assertEqual(operator.check_diagonal_charge(**charges[0]), original)
@@ -366,6 +371,14 @@ class ConservedSectorsTest(unittest.TestCase):
         changed_charge['local_values'][0] = [0, 2]
         with self.assertRaisesRegex(ReferenceUnavailable, 'conservation'):
             operator.check_diagonal_charge(**changed_charge)
+        self.assertFalse(events[-1]['established'])
+        def failed_observer(event):
+            raise OSError('injected observation failure')
+        independent = matrix_free.compile_hamiltonian(document, memory_bytes=2**30,
+            observer=failed_observer)
+        self.assertEqual(independent.check_diagonal_charge(**charges[0]), original)
+        with self.assertRaisesRegex(ReferenceUnavailable, 'conservation'):
+            independent.check_diagonal_charge(**changed_charge)
         document['terms'].append({'id': 'source', 'domain': 'cell', 'coefficient': 1,
             'operators': [['Q', 'ad', 'a']], 'hc': True})
         other = matrix_free.compile_hamiltonian(document, memory_bytes=2**30)

@@ -259,8 +259,10 @@ is not a qualified construction; an inventory is not scientific assimilation.
 `T-SCI-ARCH-REVIEW` remains the recurring scientific/architecture responsibility.
 Review affected claims and whole owners after a substantial capability change,
 external-design reception or replacement; review the combined public chain and
-active documents at release. Full-chain and numerical owners co-review their
-semantics. Record finite scope, evidence and the resulting decision in existing
+whole-corpus guidance/applicability at release under the
+[documentation policy](docs/DOCUMENTATION.md#whole-repository-review-scope).
+Full-chain and numerical owners co-review their affected semantics. Record
+finite scope, evidence and the resulting decision in existing
 records, not a new all-tests gate, review daemon or framework. Reuse adequate
 evidence and test changed propositions/consumers. Add ledger events for changed
 decisions or material outcomes, not unchanged clock ticks. Completing one review
@@ -1077,7 +1079,9 @@ boundary and its scientific or operational failure cases instead.
 
 Git preserves old living documents. Released scientific artifacts, databases,
 ADRs, and dated reports are preserved at their own historical boundary and
-must not be rewritten to match new code.
+must not be rewritten to match new code. They still need review for misleading
+current authority, supersession and references; historical classification is
+not an exemption from the whole-repository review scope.
 
 ## Human decisions remain explicit
 

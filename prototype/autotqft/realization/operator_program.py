@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from autotqft.lattice import materials
 import shlex
 import shutil
 import subprocess
@@ -22,7 +23,7 @@ import jsonschema
 
 from autotqft.evidence import category as CATEGORY
 from autotqft.realization.lattice_task import (
-    REFERENCES, artifact_name, binding, json_text, prepare_lattice_task, read_task)
+    REFERENCES, RESEARCH_PREFERENCES, artifact_name, binding, json_text, prepare_lattice_task, read_task)
 from autotqft.search.programs import AUTHORITY
 
 _REPO = Path(__file__).resolve().parents[3]
@@ -41,8 +42,8 @@ TASK_ROLES = {"lattice-proposal": "lattice_proposer", "proposal-check": "proposa
 # Fixed task sentences. Neither the model nor the human types text for a blind role.
 CATEGORY_TASK = ("Read the program skill, then propose candidates within the run's proposal budget "
                  "and validate each candidate within the run's validation budget. Report every typed outcome verbatim.")
-LATTICE_TASK = ("Read the prepared research task, author an explicit candidate, check and freeze it, "
-                "and record your response to available feedback.")
+LATTICE_TASK = ("Read the prepared research task and original feedback. Research the selected "
+                "question and deliver the next action using decide.")
 DEFAULT_BRIEFS = {"first-open-lattice-proposal-task.md": _REPO / "docs/design/examples/first-open-lattice-proposal-task.md"}
 
 TRANSITIONS = {
@@ -50,7 +51,7 @@ TRANSITIONS = {
                         "optional": ["slots"], "from": ["nothing"],
                         "meaning": "An accounted category proposal/validation run with the fixed task sentence."},
     "lattice_task": {"program": "lattice-proposal", "requires": ["category_root", "brief"],
-                     "optional": ["interpretation", "interpretation_profile", "interpretation_witness", "interpretation_seconds"],
+                     "optional": ["interpretation", "interpretation_profile", "interpretation_witness", "interpretation_seconds", "preference"],
                      "from": ["retained_category"],
                      "meaning": "Prepare a lattice-proposer input from one retained complete category and a catalogued brief."},
     "proposal_check": {"program": "proposal-check", "requires": ["proposal_run", "revision"], "optional": [],
@@ -71,7 +72,7 @@ TRANSITIONS = {
     "followup": {"program": "numerical-study",
                  "requires": ["proposal_run", "revision", "category_root", "checks", "numerical_run", "comparison_run", "feedback_run", "policy"],
                  "optional": [], "from": ["feedback run"],
-                 "meaning": "Route a recorded continue decision to the next blind numerical study."},
+                 "meaning": "Route a recorded study decision to the next blind numerical study."},
 }
 
 
@@ -101,9 +102,11 @@ def _sha(raw):
 
 def _read_bytes(path):
     path = Path(path)
-    if path.is_symlink() or not path.is_file():
+    if path.is_symlink():
         return None
-    return path.read_bytes()
+    if not materials.exists(path.parent, path.name):
+        return None
+    return materials.read(path.parent, path.name)
 
 
 def _role_summary(root, program, ledger, manifest_body):
@@ -118,6 +121,8 @@ def _role_summary(root, program, ledger, manifest_body):
         summary["revisions"] = [{"revision": r.get("revision"), "status": r.get("status")} for r in entry.get("revisions", [])]
         responses = entry.get("responses", [])
         summary["responses"] = len(responses)
+        if entry.get('decision'):
+            summary['decision'] = entry['decision']
         if responses:
             last = responses[-1]
             summary["last_response"] = {k: last.get(k) for k in ("revision", "decision", "stop_kind") if k in last}
@@ -399,7 +404,7 @@ class Session:
         for value in values:
             run = self.confine(value, label="check run")
             report = run / "checks" / "report.json"
-            if not report.is_file():
+            if not materials.exists(report.parent, report.name):
                 raise ValueError("A check run has no frozen report: " + os.fspath(run))
             reports.append(report)
         return reports
@@ -432,7 +437,7 @@ class Session:
         if name == "proposal_check":
             proposal_run, revision = self._proposal(params)
             from autotqft.realization.research_loop import CHECK_BRIEF
-            files = {key: study_handoff.read_file(proposal_run / "lattice" / "revisions" / revision, key)
+            files = {key: materials.select(proposal_run / "lattice" / "revisions" / revision, key)
                      for key in ("model.json", "source.md")}
             inputs.update(proposal_run=os.fspath(proposal_run), revision=revision)
             proposal_check_program.prepare_check_task(task, brief=CHECK_BRIEF,
@@ -672,6 +677,9 @@ def inspect(params, session):
             details["responses"] = [{k: r.get(k) for k in ("revision", "decision", "stop_kind", "reason") if k in r}
                                     for r in ledger["lattice_proposal"].get("responses", [])]
             details["revisions"] = ledger["lattice_proposal"].get("revisions", [])
+            if ledger['lattice_proposal'].get('decision'):
+                from autotqft.realization.study_handoff import reopen_lattice_run
+                details['decision'] = reopen_lattice_run(root)['decision']
         if "proposal_check" in ledger:
             report = _read_bytes(root / "checks" / "report.json")
             if report is not None:
@@ -700,6 +708,7 @@ def inspect(params, session):
        "category_root": TEXT, "brief": NAME, "proposal_run": TEXT, "revision": REVISION,
        "interpretation": TEXT, "interpretation_profile": TEXT, "interpretation_witness": TEXT,
        "interpretation_seconds": {"type": "number", "exclusiveMinimum": 0},
+       "preference": {"type": "string", "enum": list(RESEARCH_PREFERENCES)},
        "checks": {"type": "array", "items": TEXT, "minItems": 1, "maxItems": 8},
        "numerical_run": TEXT, "comparison_run": TEXT, "feedback_run": TEXT, "policy": NAME}, ("transition",))
 def prepare(params, session):

@@ -3,6 +3,12 @@
 This document owns the live system shape. It does not restate historical
 implementation chronology; dated reports and ADRs retain that record.
 
+The [joint reconstruction target](design/fullchain-p1r-replacement-plan.md#target-structure-and-dependencies)
+defines the intended domain responsibilities and dependencies. It is a target,
+not the implemented owner map below; update actual owners here as qualified
+consumer cutovers land. Directory sketches and producer test reports alone do
+not establish a completed replacement.
+
 ## 1. Scientific vertical
 
 ### Research systems and reusable tools
@@ -298,7 +304,7 @@ The live Python code is under `prototype/autotqft/`:
 | `identity` | based-ring spine, scalar SP2, scoped finite-abelian source orbits and exact matrix pair/finite-partition evidence | compute or validate the selected identity/equivalence claim for the same complete proofs; no implicit global matrix quotient |
 | `evidence` | exact JSON, references, atomic files and original products | `category_record` stores/reads already computed proofs; `category.read` selects original formats; the thin `category` CLI connects files to the independent execution adapter |
 | `backends` | runtime adapters and scoped exact kernels | observe the configured exact runtime; evaluate explicitly supplied finite operator questions without assigning category or phase evidence |
-| `lattice` | v2 model-definition interpretation, independent of the theory loop | `Geometry`/`expand_domain`, `LocalSpace`, `resolve_terms`, and unified `interpret` |
+| `lattice` | v2 model interpretation; research decisions, selected candidates and scoped checks | `Geometry`/`expand_domain`, `LocalSpace`, `resolve_terms`, `interpret`, `research.decide`/`read_decision`, `products.read_candidate` and `checks.read_check`. Selected product readers need no Worker or theory runtime. Whole-run restoration and cross-domain joins remain in the integration owner `realization.study_handoff`. |
 | `realization` | category input, lattice proposal, physical handoff, numerical study and frozen comparison | Public readers; separate proposal, numerical and comparison roles; `study_handoff` joins; complete and partial numerical consumers with independent execution |
 
 Development ownership follows the [three-session agreement](FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation),
@@ -312,11 +318,26 @@ verification and identity scope; physical interpretation is a separate consumer.
 Public interfaces and physical representations may evolve through
 [implemented, validated proposals](FULLCHAIN_PARALLEL_WORK.md#public-contract-evolution).
 Full-chain coordinates acceptance and role exposure. Theory owns the
-original-proof/supplied-witness mathematical interpretation; full-chain owns
-its target, comparison and feedback consumers. Numerical methods co-reviews
-consequential physical conventions and owns numerical observations. Scientific
-co-review does not transfer downstream lattice or numerical implementation to
-theory; preserve the [first-release interpretation boundary](design/category-proposal-input.md#first-release-interpretation-boundary).
+original-proof/supplied-witness mathematical interpretation; numerical methods
+co-reviews physical observable conventions. Full-chain forwards those inputs
+and delivers the checked output through the existing public consumers. These
+responsibilities retain separate scientific meanings.
+
+The [joint P1-R plan](design/fullchain-p1r-replacement-plan.md#resulting-scientific-responsibilities)
+uses these existing owners for a direct control path, selected mathematical or
+numerical kernels and retained evidence. Its remaining work does not introduce
+another runtime hierarchy, shared agent context or evidence store. Development
+of experimental methods remains separate from qualification of trusted science.
+
+The [lattice reconstruction target](design/lattice-proposer.md#reconstruction-target-and-scientific-preferences)
+adds task-level research orientations and separates analytical decision-making,
+reusable operations and independent checking within the lattice domain.
+Three soft task preferences and selected-method reuse have bounded local
+qualification at `9568c18e5`; they add neither a domain nor a workflow dispatch
+condition. Broader scientific efficacy remains to be tested. The existing finite-operator kernel and confined
+algebra entry are already callable independently of a lattice Session.
+Remaining operation, adapter and product separation follows actual consumers;
+the target does not establish that all such separation is complete.
 
 The [first matrix research release](ROADMAP.md#first-matrix-research-release)
 preserves these scientific responsibilities, not necessarily their current API
@@ -901,19 +922,80 @@ preimages. Historical protocol recovery and measured retirements belong in
 and [current P1-R evidence](reports/p1r-release-target-review-2026-09-21.md),
 not another active architecture.
 
+### Independent ED operations
+
+The independent computational owner is `autotqft.numerical`: physical lattice
+definitions and explicitly selected arrays enter; energies, vectors and
+operation diagnostics leave. `Hamiltonian` supplies matrix-free full, charge
+and ordinary-translation actions. SLEPc owns iteration; the caller selects one
+solve, expansion or recovery. `vectors` owns physical array retention and
+contractions, `entanglement` finite entropy subtraction, `mes` the explicit-cut
+optimization, and `modular` conditional small-matrix extraction formulas.
+The shared Hamiltonian lowering retains a lazy native-MPO constructor; it is
+not an ED dependency or a qualified DMRG workflow in this delivery.
+
+The [research role and method help](../prototype/autotqft/numerical/README.md)
+guide evidence-dependent manifold, gap, geometry, measurement and stopping
+decisions. The upstream task may permit only ED or also finite DMRG. That
+instruction is understood by the agent, not propagated as a control mode into
+solvers, measurements, data or C. Defaults secure numerical operations; they
+do not classify physical phases or require ideal modular data.
+
+`autotqft.execution.local` executes ordinary ready commands with declared
+memory/thread occupation. The caller owns dependencies, concurrency, work
+selection and scientific files. C supplies process/log facts and explicit stop;
+it neither chooses methods nor collects scientific results. Saved ED arrays
+remain usable without a producer, job, Study, plan or Worker record.
+
+Full-chain owns actual host launch, separate target-aware comparison and
+consequential lattice feedback. Receiving adopts ordinary scientific values,
+selected files and the original assessment rather than recreating the old
+research ledger. The [ED delivery](reports/numerical-ed-delivery-2026-10-06.md)
+qualifies computations and local execution. The
+[actual hosted receiving](reports/fullchain-independent-ed-host-2026-10-07.md)
+uses the native DSH headless runner with selected original-file and C tools
+(`integrations/dsh/research_files.py` and the bundle's `research-files.ts`).
+Numerical research, target comparison and lattice feedback have separate grants
+and ordinary reports; the host receipt is not scientific authority. Scientific
+files survive disposal of the producer. The default `research_loop.main` now
+enters `research_host`, which supplies the study callback to the existing single
+`run_lattice_research` decision consumer. It retains original H/conditions,
+questions, reports and selected completed records, and preserves cumulative
+blind history across explicit continuation. The [cutover qualification](reports/fullchain-default-files-cutover-2026-10-07.md)
+covers actual scientific roles and cold original-file reuse. Explicit
+`run_loop`/`legacy_main`, operator numerical transitions and older-format
+consumers remain separate. The [remaining-path audit](reports/fullchain-reconstruction-dependencies-2026-10-07.md)
+distinguishes active creation, original-result reads and pending-work
+continuation. Their dependent replacements are not qualified by this ED
+cutover; final adaptation uses the relevant received producer. Shared lattice
+readers and the common decision consumer are not wholesale retirement targets.
+
 ### Full-chain and numerical owners
 
 The following owners retain their own development scope. Changes to shared
 category meaning require theory co-review; the numerical/lattice implementation
 is not part of the theory rewrite.
 
+The older numerical Study/comparison consumers described below remain explicit
+old-format paths. Their envelopes are neither inputs to independent ED nor a
+fallback of the default ordinary-file host above. Shared lattice operations
+continue to serve the current entry.
+
 `proposal.prepare_proposal` binds the supplied formula, physical
 model and assembly declarations without inferring source fidelity or a phase.
-`numerical_input.prepare_numerical_input` transports the existing v2 definition
+`lattice.numerical_input.prepare_numerical_input` transports the existing v2 definition
 to neutral identifiers and excludes source metadata. It implements the physical
 input boundary only; numerical algorithms and agent access controls remain
 separate. Its dependency is the public lattice interpreter, with no theory or
 numerical-reference imports.
+`lattice.numerical_input.prepare_numerical_study` transports that H and its
+explicit physical conditions with one name mapping. The lattice-owned
+`physical_conditions` operation resolves finite diagonal local charges; numerical
+operations establish conservation and coverage. The candidate retains the scope
+declaration, while the ordinary-file feedback join binds the original H and
+conditions with the reports. Historical omission stays unspecified. The retained
+H-only Study path cannot consume imposed charge restrictions; its envelopes do
+not become prerequisites of the independent numerical path.
 `lattice_task` prepares read-only research inputs through the public exporter.
 It stages the advertised original construction members through the public
 artifact reader and maps them to flat task resources. The optional resource
@@ -940,7 +1022,7 @@ the shared Python/Julia process lifecycle; `backends.julia_process` retains
 Julia runtime/project selection and staging. The two former polling, capture,
 resource-stop and cleanup implementations are replaced, not retained as
 fallbacks. Existing lattice diagnostic defaults and public result meanings
-are unchanged. Original sources, copied inputs, generated code, outputs
+are unchanged. Original sources, selected immutable inputs, generated code, outputs
 and nonresults remain research material; they have no independent-check or
 numerical-evidence authority. The first execution backend is macOS Seatbelt,
 with read/write grants, denied network/children and clean environment. Missing
@@ -998,12 +1080,38 @@ subject task, confined calculations and existing scoped report output. Its
 generated checker remains unqualified; mathematical independence, adequacy
 and scientific acceptance require separate claim-selected qualification.
 It imports no whole proposer history and owns no model or numerical study.
-Optional `principle.check_request` binds a construction question and selected
-materials. `research_loop.run_construction_research` routes those exact subjects
-through the same check role and full-history feedback writer before model
-selection. `research_decision` also allows a fresh research context without a
-model, principle or check: the original task, recorded intent and complete
-history supply the continuation. The lattice proposer owns method selection;
+The direct `lattice.research.decide` operation gives initial and feedback
+research one decision meaning: research, explicit check, selected candidate study,
+or scoped stop. `lattice.products.read_candidate` reads a selected proposal and
+its bound model/source independently of the producing Worker and target.
+`realization.study_handoff` owns complete invocation recovery and cross-domain
+joins; independent scientific product reading does not require those archives.
+The [candidate receiving unit](reports/lattice-candidate-product-boundary-2026-10-04.md)
+qualifies their actual consumer separation. The [selected-check replacement](reports/lattice-selected-check-boundary-2026-10-04.md)
+adds independent `checks.read_check` and `research.read_decision` operations.
+Named check subjects need no principle container. Actual analytical delivery now
+selects materials and original reports without importing whole research history.
+The host owns task packaging, discovery of committed decisions and invocation
+recovery. Existing byte-binding validation remains at each selected read boundary. The Worker resolves
+selected resources, calls operations and retains products; DSH exposes those
+calls and ends the turn on a successful decision. It does not own another
+scientific decision. Existing research routing sends explicitly selected checks
+to the separate check role and returns original evidence to lattice research.
+The shared `research_loop.run_lattice_research` consumes initial decisions and
+analytical or numerical feedback through the same research/check/study/stop
+semantics. The `research_host` callback transports ordinary scientific files;
+`research_question` owns the shared target-exposure validation without importing
+the old numerical program. `lattice.materials` separately owns local file
+selection and retention:
+new scientific bytes live outside the host invocation, while ordinary task,
+calculation, checking and feedback views reference checked originals. A mutable
+draft freezes at selection. Explicit independent export validates and writes
+the selected scientific closure; ordinary references retain their original
+dependencies. The scientific product readers still consume ordinary bytes.
+Neither the locator index nor DSH state is a scientific contract or numerical
+storage format. The [material qualification](reports/lattice-material-ownership-2026-10-04.md)
+records affected direct, host and real-agent controls.
+The lattice proposer owns method selection;
 the driver supplies no scientific recipe. Explicit pause/completion stops the
 route, while allocation exhaustion remains operational. It retains all requested outcomes, exact-version responses and
 remaining operational allocation. Explicit model selection keeps the existing
@@ -1327,8 +1435,9 @@ preliminary ED or later disclosure stage is required. Self-generated hypotheses
 do not establish coverage, a ground space or a gap. Comparison retains separate
 original-target and alternative assessments using the same axes. The execution
 backend and solver methods keep their separate numerical owners.
-`research_loop` is a bounded driver over these public handoffs and the shared
-DSH launcher. It can start from an explicitly selected checked candidate via
+The explicit older-format `research_loop.run_loop` / `legacy_main` driver uses
+these Study handoffs and the shared DSH launcher. It can start from an explicitly
+selected checked candidate via
 `prepare_initial_task`, or continue a completed episode. Initial requests are
 retained before preparation; only a complete frozen first study/comparison/
 feedback join creates round zero. Optional candidate generation uses
@@ -1339,11 +1448,17 @@ resolves either a recorded worker validation or an explicit retained complete
 category through the public reader. `study_handoff` and the driver share this
 selection boundary; a direct retained source carries no invented worker ledger.
 Prepared inputs must bind the same category before any model-provider launch.
-Candidate selection is an explicit `respond` choice. `run_candidate_checks`
-routes selected model/source bytes through `proposal_check_program` and fresh
-lattice feedback, including selected revisions after numerical comparison.
-The check reader reopens original inputs, calculations and bound report evidence;
-it supplies no generated-checker qualification. The driver reopens each actual result
+Candidate selection uses the exact record in `decide(action=study)`.
+`run_lattice_research` consumes all research/check/study/stop decisions in one
+loop, before a first study and after check or numerical feedback. Checks return
+scoped evidence to lattice research; only that role chooses the next action.
+The outer `run_loop` delivers the resulting candidate to numerical research,
+then comparison and lattice feedback; it does not reinterpret the action.
+A research context can retain a candidate without supplied checks, while study
+preparation still requires its own conformance evidence. The selected-check
+reader follows original request and bound evidence, not every calculation in
+the producer invocation, and grants no generated-checker qualification.
+The driver reopens each actual result
 before launching the next isolated
 role and imports prior lattice research through `construction_research`.
 It records each completed candidate summary, research decision and pending

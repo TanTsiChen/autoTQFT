@@ -120,9 +120,7 @@ This acceptance path is not the whole research loop. The
 [theory package boundary](docs/ARCHITECTURE.md#theory-package-boundary) preserves
 direct mathematical calls, open experimental methods and distinct category,
 research-finding and method products. A partial investigation need not manufacture
-a complete category. The [product boundary](docs/ARCHITECTURE.md#research-products-and-maintained-tools)
-separates preservation, experimental reuse and trusted-tool adoption; none
-requires inheriting the original campaign's interfaces.
+a complete category, and preserving method source does not make it trusted code.
 
 For the current braided pilots, only complete exact `N/F/R` enters a positive
 terminal. A ring, family label, ansatz, model response, numerical fit, partial
@@ -143,16 +141,12 @@ in immutable contracts; use the less ambiguous lane names in current prose.
 
 After P0 correctness/receiving closeout, theory development prioritizes the
 usable high-rank/genuine-multiplicity research framework: P1-A closes capability
-and qualification gaps; P1-R completes the agreed reconstruction line's
-scientific and architectural work. Extract necessary structure from supported
-science and use cases, not by repeatedly pruning or wrapping the old framework.
-Old interfaces have no default inheritance right; missing reconstruction duties
-cannot be deferred to maintenance to claim completion. Follow the
-[finite scope](docs/ROADMAP.md#p1-r--physical-repository-focus-and-usability).
-The [implementation/receiving boundary](docs/design/theory-development-execution-plan.md#implementation-and-receiving-ownership)
-separates theory-owned work from consumer implementation and scientific co-review;
-needing category mathematics does not assign a downstream research system to theory.
-Research through symmetry, LLM proposal and mathematical
+and qualification gaps; P1-R completes the agreed finite scientific and
+architectural reconstruction. Derive necessary structure from supported science,
+without inheriting old interfaces by default or deferring unfinished cutovers
+as maintenance. Follow the [implementation/receiving allocation](docs/FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation):
+category mathematics or scientific co-review does not transfer downstream
+lattice or numerical implementation to theory. Research through symmetry, LLM proposal and mathematical
 methods discovers those gaps and tests their resolution. A case's next theorem,
 larger parameter or contributed campaign does not automatically extend either
 release task. Preserve independent research and its attribution without making
@@ -523,9 +517,10 @@ independently of the selected host. Explicit CLI or machine-local
 configuration may select another model/effort; never silently downgrade after
 an error. Keep credential and provider configuration local, and retain actual
 effective model/effort in run evidence. Existing DSH runs use the shared launcher;
-scientific operations and products do not acquire a host-session dependency
-from that choice. Qualify the selected host's actual research and recovery path.
-See the existing DSH
+all three domain reconstructions follow the
+[replaceable-host boundary](docs/design/fullchain-p1r-replacement-plan.md#replaceable-research-hosts-across-all-domains).
+Qualify the selected host's actual research and recovery path without coupling
+scientific operations or products to its sessions. See the existing DSH
 [operating interface](docs/INSTALL_AND_OPERATE.md#local-codex-login-for-model-tests).
 These configurable scientific defaults are distinct from the development
 subagent requirement above. Frozen experiments retain their declared models.
@@ -552,7 +547,11 @@ Follow [Documentation policy](docs/DOCUMENTATION.md):
 - detailed dated results belong in reports.
 
 Replace obsolete current prose. Do not prepend successor or override blocks.
-Historical ADRs and reports retain then-current paths and conclusions.
+Historical ADRs and reports retain their original decisions and scientific
+conclusions, but are also reviewed for misleading applicability and references
+under the [whole-repository review scope](docs/DOCUMENTATION.md#whole-repository-review-scope).
+Their dated status is not a current instruction; retired source references
+should identify the historical producing revision.
 
 Before publication run stale-path, link, privacy, lifecycle, documentation,
 and exact outbound-diff reviews.

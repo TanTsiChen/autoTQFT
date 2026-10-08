@@ -1,5 +1,10 @@
 # Theory recommendations for joint repository reconstruction
 
+Receiving note (full-chain): three links into sections present only in the
+reviewed theory draft are written as source references in this copy. The
+recommendation content is unchanged; the joint plan owns the coordinated
+target, and receiving this report does not import that draft implementation.
+
 Date: 2026-10-03. Author: theory development session. Recipients: full-chain
 integration and numerical methods sessions, with the project maintainer.
 
@@ -24,7 +29,7 @@ review or an acceptance test:
 
 | Material reviewed | Observed state and limitation |
 | --- | --- |
-| Theory at `f2bbe6c76`, with the subsequent local scope clarification | The [minimum mainline](../design/theory-development-execution-plan.md#minimum-mainline-scope) selects shared mathematical operations, independent products and actual caller cutover. The preceding three repairs and passing gate are inheritance evidence; the ordinary `validate_candidate -> evidence.finite_symmetry.run_real` control chain has not been rebuilt. |
+| Theory at `f2bbe6c76`, with the subsequent local scope clarification | The minimum mainline (theory draft, `docs/design/theory-development-execution-plan.md#minimum-mainline-scope`) selects shared mathematical operations, independent products and actual caller cutover. The preceding three repairs and passing gate are inheritance evidence; the ordinary `validate_candidate -> evidence.finite_symmetry.run_real` control chain has not been rebuilt. |
 | Full-chain at `3fd8be078`, with its working joint-plan and lattice-design drafts | The joint plan already maps owners and receiving. Its theory section still records the earlier bounded return rather than the newly selected control replacement. The lattice draft selects a research-control rebuild while leaving concrete APIs and source organization open. |
 | Numerical methods at `9b2099195`, with its working architecture and implementation | The numerical replacement separates research decisions, computation, C execution and retained states. The new `autotqft.numerical.ed` source exposes direct solve/save/load operations. This inspection does not independently qualify that implementation or its consumer cutover. |
 | Current theory-tree package and caller inspection | `realization/` contains lattice research, numerical methods/execution, result readers, comparison and feedback. `lattice/` already supplies mechanical physical-model definitions. These are migration seams, not proof that all their code is redundant. |
@@ -94,7 +99,7 @@ qualified and adopted; their existence does not require an installed tool entry.
 
 | Existing responsibility | Proposed destination and important limit |
 | --- | --- |
-| Theory `search`, `completion`, `verification`, `identity` and scientific evidence | Cohesive theory ownership with the [selected control-path cutover](../design/theory-development-execution-plan.md#concrete-inheritance-and-control-path-cutover). Preserve qualified mathematics, not all historical orchestration or packaging. |
+| Theory `search`, `completion`, `verification`, `identity` and scientific evidence | Cohesive theory ownership with the selected control-path cutover (theory draft, `docs/design/theory-development-execution-plan.md#concrete-inheritance-and-control-path-cutover`). Preserve qualified mathematics, not all historical orchestration or packaging. |
 | Mechanical definitions in `lattice/` | Keep a small public physical-model surface usable by lattice construction and numerical tools. Importing these definitions must not load a lattice research session, model provider or numerical solver. A separate shared-definition package is an option only if the actual dependency trace justifies it. |
 | Lattice research currently under `realization/` | Lattice domain: question/candidate selection, construction tools, useful research records and local revision. Distinguish these decisions from cross-domain handoff and target comparison. |
 | Solvers, measurements, state readers and C execution currently under `realization/` | Numerical domain: retain its qualified methods, direct operations, resources and compute lifetime. C remains maintained by numerical methods; it is not absorbed into a new general agent supervisor. |
@@ -218,7 +223,7 @@ Implementation details internal to one domain do not require a three-session
 vote. Agreement on this report would establish direction, not implementation,
 qualification, receiving or publication. No new queued approval gate is created
 for independent theory work; its next implementation remains the
-[first minimal-mainline cutover](../design/theory-development-execution-plan.md#finite-transition-to-the-first-release).
+first minimal-mainline cutover (theory draft, `docs/design/theory-development-execution-plan.md#finite-transition-to-the-first-release`).
 
 ## Delivery scope
 

@@ -14,6 +14,7 @@ from pathlib import Path
 
 from autotqft.lattice.expressions import DefinitionError, load, require
 from autotqft.lattice.model import FORMAT, interpret
+from autotqft.lattice.physical_conditions import validate_conditions, describe_conditions
 from autotqft.lattice.render import render
 
 
@@ -167,12 +168,39 @@ def prepare_numerical_input(document):
     original identifiers. Only the return value and views rendered from it may
     cross this boundary, never the source, source path or proposal envelope.
     """
+    _, _, result = _prepare(document)
+    return result
+
+
+def prepare_numerical_study(document, conditions):
+    """Transfer H and its physical charge restrictions using one name mapping.
+
+    Returns ordinary ``model`` and ``physical_conditions`` JSON values. There
+    is no solver plan, session identity, target answer or inferred restriction.
+    Supply {'charges': []} explicitly when no physical sector is imposed.
+    A separate general research question need not repeat parameter/operator
+    definitions. Render condition text from these returned values, not from
+    pre-transport free text containing the original names.
+    """
+    model, names, result = _prepare(document)
+    validate_conditions(model, conditions)
+    mapped = {'charges': [
+        {'sum': {names.spaces[space]: names.operators[space][operator]
+                 for space, operator in condition['sum'].items()},
+         'value': names.expression(condition['value']),
+         **({'modulus': condition['modulus']} if 'modulus' in condition else {})}
+        for condition in conditions['charges']]}
+    return {'model': result, 'physical_conditions': mapped}
+
+
+def _prepare(document):
     require(isinstance(document, dict) and document.get("format") == FORMAT,
             "numerical input requires lattice-model@v2")
     require(set(document) <= {"format", "units", "lattice", "local_spaces", "assignment", "domains", "terms",
                               "instance", "id", "source_map", "reference_order", "boundary", "fields", "conditions"},
             "unknown numerical input source fields")
-    source = interpret(document).document
+    model = interpret(document)
+    source = model.document
     names = _Transport(source)
     lattice = source["lattice"]
     result = {"format": FORMAT, "units": {"energy": "E0", "length": "a0"},
@@ -217,7 +245,7 @@ def prepare_numerical_input(document):
             item["hc"] = term["hc"]
         result["terms"].append(item)
     interpret(result)
-    return result
+    return model, names, result
 
 
 def main(argv=None):
@@ -225,10 +253,19 @@ def main(argv=None):
     parser.add_argument("input", type=Path)
     parser.add_argument("--output", type=Path, help="Fresh output file; default stdout. Run on the trusted handoff side.")
     parser.add_argument("--render", action="store_true", help="Render only the transferred physical definition as Markdown.")
+    parser.add_argument("--conditions", type=Path,
+                        help="Physical charge conditions; transfer jointly with H, without a solver plan.")
     args = parser.parse_args(argv)
     try:
-        document = prepare_numerical_input(load(args.input))
-        text = render(interpret(document), resolved=True) if args.render else json.dumps(document, indent=2, allow_nan=False) + "\n"
+        document = (prepare_numerical_input(load(args.input)) if args.conditions is None else
+                    prepare_numerical_study(load(args.input), load(args.conditions)))
+        if args.render:
+            model = interpret(document if args.conditions is None else document['model'])
+            text = render(model, resolved=True)
+            if args.conditions is not None:
+                text += '\n' + describe_conditions(model, document['physical_conditions']) + '\n'
+        else:
+            text = json.dumps(document, indent=2, allow_nan=False) + "\n"
         if args.output is None:
             print(text, end="")
         else:

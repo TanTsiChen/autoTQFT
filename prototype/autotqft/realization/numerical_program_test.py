@@ -34,6 +34,23 @@ def bell_dimer_model(*, z_field=0.):
 
 
 class NumericalProgramTest(unittest.TestCase):
+    def test_ed_preparation_exposes_actual_compilation_progress(self):
+        document = load(EXAMPLES / 'binary-cell.json')
+        document['instance']['shape'] = [1, 1]
+        sector = {'charges': [{'kind': 'sum', 'local_values': [[0, 1], [0, 1]]}], 'label': [1]}
+        for method, selection in (('dense', sector), ('sparse', None)):
+            with self.subTest(method=method):
+                events = []
+                policy = {**POLICY, 'low_energy': {'dense_pilot_max_dimension': 1,
+                    'initial_count': 2, 'max_count': 4, 'memory_bytes': 512*2**20}}
+                result = numerical.method_request(document, policy, method=method,
+                    sector=selection, observer=events.append)
+                self.assertEqual(result.get('availability', 'ready'), 'ready')
+                phases = [event['phase'] for event in events]
+                self.assertIn('operator_compile_start', phases)
+                self.assertIn('operator_compile_terms', phases)
+                self.assertIn('operator_compile_return', phases)
+
     def native_control(self, method):
         import subprocess, sys
         # Real and complex PETSc builds cannot share one initialized process.

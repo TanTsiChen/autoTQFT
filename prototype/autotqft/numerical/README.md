@@ -12,6 +12,16 @@ separate work. See the [reproduction commands](../../../docs/INSTALL_AND_OPERATE
 
 ## Research role
 
+Read H and the supplied physical conditions together. Use
+`autotqft.lattice.physical_conditions.resolve_charges` for explicit finite
+diagonal-charge conditions; numerical sector construction checks conservation.
+Reevaluate filling expressions at each chosen size without rounding. Record the
+actual finite target with observations and distinguish imposed restrictions
+from additional computational blocks. An unused N parameter or initial state's
+charge does not establish the physical problem. A fixed-charge separation is
+not an unrestricted or charge-addition/removal gap. Missing historical scope
+must be explained from its evidence, not silently guessed.
+
 Answer the supplied physical question with actual double-precision calculations.
 Use an available qualified operation when it fits; develop isolated scientific
 code when a concrete missing capability or measured cost justifies it, and check

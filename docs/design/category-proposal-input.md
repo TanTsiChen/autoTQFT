@@ -70,6 +70,20 @@ Complete fusion N/F is a construction input, not a braided target
 or an identification of its center. Validity, identity and physical
 interpretation remain separate; none requires reminting the original archive.
 
+Selecting a recorded validation checks that occurrence's original source/proof
+join. It does not inspect other results, consult current programme registration
+or require DSH run accounting. Whole-run inspection remains a separate operation.
+The workflow resolves a run selection once, then carries the independent proof
+into later joins. Selected feedback contains one validation and makes no
+run-wide identity, yield or novelty comparison.
+
+A retained lattice target keeps its original bound category bytes. Reopening
+compares complete data, machine-declared schema/indexing, proof and provenance;
+current reader names and rendered explanatory sentences are not target identity.
+Derived construction claims retain their existing checks and availability scope.
+This permits reader evolution without changing old inputs or weakening their
+original byte bindings.
+
 The category-search worker can now derive a complete full fusion subcategory
 from a retained scalar or matrix N/F or N/F/R proof. Its complete child result
 uses the independent complete proof and public category reader. The run handoff binds the recorded selection, complete
@@ -521,8 +535,7 @@ Retain a scoped derived supplement, not another copy of N/F/R or a rewritten DB.
 Reconstruction may change packaging with affected consumer qualification; it
 neither reopens already received unchanged mathematics nor mandates a new service.
 
-The [modular-data/R-symbol inquiry](theory-development-execution-plan.md#modular-data-and-r-symbol-literature-inquiry)
-supports conventions and possible later mathematical constraints. Its bounded
+The theory modular-data/R-symbol inquiry supports conventions and possible later mathematical constraints. Its bounded
 study is not a production R-recovery tool, a modular-data catalogue importer or
 a new first-release gate. A future operation on partial S/T should take those
 actual inputs without inventing a category proof; approximate observations do

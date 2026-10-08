@@ -28,6 +28,78 @@ parent/
 checkout. Heavy computations use additional frozen safe copies and fresh
 external output roots; they never write run artifacts into the repository.
 
+### Lattice research storage layout
+
+The isolated lattice reconstruction implements separate scientific material
+ownership and invocation views within the existing external root. The following
+layout is an operator-selected organization, not permission to move existing
+bound archives. The
+[storage contract](design/lattice-proposer.md#selected-reconstruction-storage-boundary)
+owns the reference, isolation and export semantics.
+
+```text
+data/
+  external/                         retained source material and provenance
+  results/
+    lattice/<research-id>/          durable models, methods, findings and checks
+  work/
+    checkouts/<source-revision>/    reusable frozen framework source when needed
+    lattice/<inquiry-id>/           writable drafts and execution scratch
+  run-logs/
+    lattice/<invocation-id>/        host session, delivery and recovery records
+```
+
+New prepared tasks own a small `inputs.json` selection. `freeze_task` freezes
+new byte inputs under a sibling `<task>-materials` directory by default and
+reuses explicitly selected `autotqft.lattice.materials.Material` originals.
+`material_root` selects another durable owner. Preparing a new category view
+from a byte-only public producer freezes that ingress once; later inquiries
+reuse its selected files rather than re-exporting the category. Mutable briefs,
+repository helpers and new drafts are frozen when supplied as new bytes.
+
+Lattice, check and comparison invocations place new scientific products under
+`<run>-products/<role>` by default, outside the invocation. The launcher option
+`--research-products PATH` (or local `AUTOTQFT_RESEARCH_PRODUCTS`) selects the
+parent of that invocation's new role directory. Use a fresh destination for
+each invocation; this is not a shared mutable database. Drafts remain under the
+invocation's role directory; confined computation uses disposable private staging.
+
+Local `.materials.json` files resolve logical resource names to bound original
+regular files. They are filesystem locators, not model-visible scientific data,
+proof authority or a portable archive. `materials.select` and the existing
+scientific readers check the original bytes. Independent product readers need
+selected product files, not their producer's conversation or Worker ledger.
+Retiring an invocation does not authorize retiring its separate product owner.
+
+For an explicitly independent export, supply the selected scientific dependency
+closure to `materials.export`, then reopen it with the owning product reader.
+This operation checks originals before publishing new plain files. Ordinary
+local views depend on their selected originals and must not be moved or copied
+as if they were independent archives. No automatic deletion, link-based sharing,
+content-store service or numerical-state migration is introduced.
+
+Existing theory and numerical product locations keep their own owners. A
+lattice finding points to the selected public evidence; it does not import
+their database, state arrays or producer workspace. Shared references are kept
+once at a durable original location, with selected read access. A study-specific
+derivation or program can live with its originating lattice products and be
+referenced there; no second shared-library copy is required. Small indices help
+find models, their assumptions and conclusions without duplicating payloads.
+
+An agent's writable research workspace is distinct from a Git worktree. Reuse a
+suitable fixed framework revision and qualified environment across invocations.
+Use an isolated source worktree when framework development actually requires
+one; do not create one merely because a new model, preference or session starts.
+Research program edits remain isolated experimental source, not changes to the
+trusted verifier or shared framework. Record the actual version used.
+
+The eventual launcher must make the durable product location, invocation
+location and writable workspace explicit. Existing launchers still create
+self-contained task/run inputs; do not remove those inputs or relocate their
+dependencies under this target layout. Apply the qualified replacement before
+ending their existing lifetimes. A portable export deliberately copies selected
+required material; it is separate from ordinary local reference/reuse.
+
 ## Independent ED operations
 
 The [independent ED package](../prototype/autotqft/numerical/README.md) consumes
@@ -1520,13 +1592,13 @@ a launch-path error.
 Prepare the v2 consumer view on the trusted proposal/handoff side:
 
 ```sh
-"$AUTOTQFT_PYTHON" -B -m autotqft.realization.numerical_input \
+"$AUTOTQFT_PYTHON" -B -m autotqft.lattice.numerical_input \
   harness/contracts/examples/lattice-v2/square-fermion.json \
   --output "$AUTOTQFT_WORK/numerical-model.json"
-"$AUTOTQFT_PYTHON" -B -m autotqft.realization.numerical_input \
+"$AUTOTQFT_PYTHON" -B -m autotqft.lattice.numerical_input \
   harness/contracts/examples/lattice-v2/square-fermion.json --render \
   --output "$AUTOTQFT_WORK/numerical-model.md"
-"$AUTOTQFT_PYTHON" -B -m unittest autotqft.realization.numerical_input_test
+"$AUTOTQFT_PYTHON" -B -m unittest autotqft.lattice.numerical_input_test
 ```
 
 Output files must be fresh and their parent must exist. The JSON remains
@@ -2463,7 +2535,7 @@ wall time:
   --output "$AUTOTQFT_WORK/matrix-lattice-task-01"
 ```
 
-The direct `lattice_task` and brief-driven `research_loop` commands use
+The direct `lattice_task` command uses
 `--interpretation-profile` for the profile and the same two new flags. The
 operator's `lattice_task` transition accepts `interpretation_profile`,
 `interpretation_witness` and `interpretation_seconds`; file inputs must be
@@ -2473,6 +2545,30 @@ witness. Nonpredictions and their supplied witnesses remain inspectable in
 the prepared research task; a prepared-task continuation does not recompute
 them. Native progress is written to stderr. These inputs are never added to
 the blind numerical task. See the [receiving scope](reports/fullchain-matrix-interpretation-2026-10-01.md).
+
+### Lattice research preference and selected methods
+
+The existing task writer accepts `--preference microscopic`, `--preference exact`
+or `--preference neutral`; the Python argument is `preference`, also available
+on the operator's `lattice_task` preparation. Omission adds no output preference.
+State the scientific purpose in the research brief. The prepared task carries
+one `research_preference` text resource; `describe` exposes its value separately
+from `research_policy` permissions. The same tools, decisions and evidence
+standards apply to all three preferences. Feed a prepared task to `research_loop`
+through its existing `--proposal-task` option; no numerical mode is introduced.
+
+Continuation preserves the active task preference. Importing earlier methods
+or history does not activate that earlier task's preference. To change the
+research objective, prepare a new task and explicitly select useful original
+products. Do not edit an interrupted invocation's original inputs.
+
+For analytical continuation, selecting a calculation record carries that
+attempt's original program, inputs, outputs and failure information. The next
+context can discover it through `recall(kind="programs")` and run the original
+source against new explicit inputs. Renamed resource identifiers are resolved
+through their original bindings. No method installation, producer conversation
+or numerical implementation is needed. Execution and retention alone do not
+qualify a mathematical claim.
 
 ### Local Codex login for model tests
 
@@ -3552,7 +3648,67 @@ Previously started frozen jobs and services retain their original owner;
 use that owner for its queued/dependent requests. Low-energy ED and adaptive scientific
 study policy remain separate numerical work.
 
+### Independent scientific-file feedback
+
+The replacement numerical operations write ordinary scientific files. Keep the
+original numerical question and empirical report; produce target-aware comparison
+separately. The received preparation entry delivers both reports and explicitly
+selected evidence to the current lattice consumer:
+
+```python
+from autotqft.realization.study_handoff import selected_proposal, prepare_scientific_feedback
+
+candidate = selected_proposal(
+    candidate_reference, read=read_original_candidate_resource,
+    category_root=category_root)
+
+prepare_scientific_feedback(
+    feedback_task, candidate=candidate,
+    model=numerical_model_file, question=numerical_question_file,
+    assessment=numerical_assessment_file,
+    observations={"spectra.json": spectra_file, "tee.json": tee_file},
+    comparison=comparison_report_file,
+    comparisons={"tee-comparison.json": tee_comparison_file})
+```
+
+`model` is the original numerical input for the selected candidate. Observation
+files retain the actual parameters, geometry, state/sector and source quality of
+each calculation. Mapping keys preserve original citation names; reports and
+selected bytes are unchanged. Supply small records, not NPZ/HDF5 state archives.
+When the candidate declares physical conditions, prepare the numerical H and
+conditions together with `autotqft.lattice.numerical_input.prepare_numerical_study`.
+Save both returned values as ordinary input files and additionally supply
+`physical_conditions=numerical_conditions_file` to the feedback call. It checks
+that original scope against the candidate; omission is not an unrestricted
+declaration. Returned observations identify their finite target and computational
+coverage, including explicit changes of filling or physical problem.
+The resulting `numerical-feedback.json` maps them into the lattice task. Both
+reports must be addressed by its next decision. Preparation neither grades the
+reports nor certifies their evidence selection as complete.
+
+`candidate_reference` is the originally selected record's resource name, SHA-256
+and byte count. The supplied reader resolves its original payloads, including
+the bound proposal, model, source and selected target/context. Keep that original
+reference; recomputing a reference from changed bytes is not evidence validation.
+Hosted discovery can call `reopen_proposal(run, revision, category_root)` once
+and retain its `reference`. A later read with that reference or the direct
+`selected_proposal` reader needs no producing Worker ledger or original task.
+The original complete category proof remains required for target association.
+An earlier record lacking `proposal_binding` still needs its original archive
+reader rather than a fabricated successor record.
+
+This entry needs no lattice/numerical producer session or C connection. It is qualified
+with actual finite calculations, retained report bytes and the hosted lattice
+consumer. The [ordinary-file default](#ordinary-file-default-research-loop) connects this
+handoff to the shared lattice decision consumer. The Study-format path below
+retains its historical operating scope and original-result controls.
+
 ### Frozen target comparison and proposer feedback
+
+This and the following Study-format inspection subsection describe predecessor
+records and their explicit historical consumers. They are not the default for
+new research. Use the [ordinary-file path](#ordinary-file-default-research-loop)
+for new H/physical-condition studies; it does not reconstruct these envelopes.
 
 Prepare a fresh comparison task only after numerical `analysis.json` freezes.
 The inputs below identify the original lattice run/revision, retained category
@@ -3600,7 +3756,7 @@ node integrations/dsh/packages/bundle/lib/launch.js \
 
 `previous` identifies the original retained candidate, not a new submission in
 this session. The lattice proposer receives the complete original numerical analysis and
-separate comparison; `respond` requires both references. It may retain the model
+separate comparison; `decide` requires both references. It may retain the model
 with no new revision, or submit a justified successor. This does not overwrite
 earlier decisions, observations or comparisons and does not start a new numerical
 study. Follow-up microscopic proposals go through the physical input boundary
@@ -3658,8 +3814,8 @@ the selected model and new numerical run. A changed model uses its successor
 run/revision and fresh checks. A frozen operational failure remains a nonresult;
 none of these commands grades phase evidence or admits a DB record.
 
-For bounded automatic continuation, use the existing source selectors with the
-small research-loop driver. Run it in a named `tmux` session from a frozen source
+For explicitly retained Study-format continuation, the historical driver accepts
+the original source selectors. New research uses the ordinary-file default. Run it in a named `tmux` session from a frozen source
 when the selected work is long. The shared DSH launcher reads the same local
 model/auth configuration as an individual role launch. Supply an existing shared
 numerical pool; the driver calls `numerical_jobs.prepare` for each new task,
@@ -3671,7 +3827,7 @@ the numerical agent may explicitly allocate a different thread count to an
 individual job within the existing pool.
 
 ```sh
-"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop \
+"$AUTOTQFT_PYTHON" -B -c 'from autotqft.realization.research_loop import legacy_main; raise SystemExit(legacy_main())' \
   --category-run "$AUTOTQFT_CATEGORY_RUN" --validation 1 \
   --proposal-run "$AUTOTQFT_PROPOSAL_RUN" --revision r0001 \
   --check "$AUTOTQFT_PROPOSAL_CHECK" \
@@ -3755,7 +3911,7 @@ To include initial candidate generation, replace the proposal/revision/check
 selectors with a brief and enable check routing:
 
 ```sh
-"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop \
+"$AUTOTQFT_PYTHON" -B -c 'from autotqft.realization.research_loop import legacy_main; raise SystemExit(legacy_main())' \
   --initial --category-run "$AUTOTQFT_CATEGORY_RUN" --validation 1 \
   --proposal-brief "$AUTOTQFT_RESEARCH_BRIEF" --max-check-rounds 2 \
   --policy "$AUTOTQFT_NEXT_NUMERICAL_POLICY" \
@@ -3793,42 +3949,47 @@ derived index supplies no truth rank or inherited program qualification.
 Add `--max-research-rounds 2` to enable up to two fresh lattice research contexts
 across initial selection and both candidate-feedback boundaries. The value is an example
 allocation, separate from candidate checks and numerical rounds. The lattice
-proposer can use `research_decision` with `decision = continue`, its own `reason`
-and immutable `sources`; the driver carries the same task and complete history
-forward without a new operator-written scientific brief. No model, principle or
-check is required. `pause` and `complete_episode` stop research routing without
-a phase verdict. End the current session to deliver these requests. The latest
-research decision applies before model selection.
-After candidate-check or numerical feedback, use `respond` on `previous` with
-`decision=research`, an intended inquiry in `reason`, and all required frozen
-feedback. This requests research without another numerical task or model edit.
-All three entry points share the invocation's research allowance. Use `stop`
-with a `stop_kind` to pause or complete a candidate episode. Old research guides
-remain historical references when a new comparison/feedback stage begins.
+proposer uses `decide(action=research)` with its intended inquiry and immutable
+`sources`; no Hamiltonian or principle is required. All initial and feedback
+entry points use this same operation and share the research allowance. Use
+`action=stop` and a scoped `stop_kind` to pause or complete an episode. Successful
+decision delivery ends the turn. A committed decision survives loss of its tool
+acknowledgement and can be restored without a fresh inference request.
 
-The lattice proposer requests a check using `principle.check_request` with `question` and
-immutable `resources`; the principle and its note are included automatically.
-No request is inferred from an unchecked principle. Every requested subject in
-one session receives a separate check context, followed by one fresh lattice
-feedback session containing all reports and original evidence. The current
-feedback guide supplies exact principle/check identifiers, the prior explicit
-continuation when present, and remaining rounds.
-Historical feedback is retained without becoming another unanswered batch.
+`decide(action=check)` explicitly selects named `subjects`, a `question`
+and allowed `resources`. A principle alone does not dispatch anything. Each
+selected subject receives a separate check context; a fresh lattice research
+context receives the original reports, programs, results and failures. Cite the
+current feedback before choosing the next action. No fabricated principle
+revision is required just to deliver a decision. Earlier guides remain historical
+references, not another batch of mandatory checks.
 
-`construction-checks/research-*/`, `candidate-checks/check-*/construction-research/`
-and `feedback-research-*/` preserve each request, check, evidence and
-feedback at their respective entry points. `result.json.research_rounds_completed`
-records total consumption, and `construction_research` / `research_continuations` record the
-current research run and pending requests. `research_round_limit_reached`,
-`research_feedback_required` and `stage_incomplete` are operational nonresults,
-not rejected principles or phases. `research_paused` and
-`research_episode_completed` report the lattice proposer's scoped research stop.
-A frozen model response explicitly selects
-the existing candidate path, leaving optional construction questions as research
-material. No model submission or positive check is required for a research-only
-episode. The public Python `run_construction_research` entry can also consume an
-existing lattice research run with the caller's isolated-role `launch` callback;
-it requires no numerical policy, execution pool or solver.
+`lattice-NNNN/research-*/` and `lattice-NNNN/check-*/` retain requests,
+original checks and fresh lattice feedback. Both branches return to the same
+`run_lattice_research` decision consumer. `result.json.research_rounds_completed`
+records total research-context consumption; `research_continuations` retains
+the decision, selected candidate, current run and pending work for each entry.
+`research_round_limit_reached`, `research_feedback_required`,
+`candidate_checks_required` and `stage_incomplete` do not reject a phase.
+A scoped stop preserves its `stop_kind`. No model submission or positive check
+is required for a research-only episode.
+
+The public Python `run_lattice_research` accepts a committed `research_run`, or
+an explicit `candidate` containing `proposal_run`, `revision` and original
+`checks`. Supply `category_root` and `max_check_rounds` when requesting automatic
+candidate conformance checks. Without a category/check allocation it can deliver
+an analytical decision without a numerical policy, execution pool or solver.
+The caller's `launch` callback retains role isolation. `completed_check_run`
+receives an already committed first candidate check against the exact prepared
+request; a changed candidate requires its own evidence. Missing allocation is
+reported as pending work, not an automatic retry or scientific refusal.
+
+The old nested `run_construction_research` and `run_candidate_checks` entry
+points are retired. Their scientific roles use this one consumer; historical
+reports retain their producing paths and readers. DSH still owns interrupted
+conversation recovery. Use its original checkpoint to resume an unfinished role,
+or deliver an independently completed check/study through its explicit input;
+this driver does not resume partial calculations or relaunch failed inference.
 
 `calculate(code=...)` accepts an exact immutable research resource as well as a
 draft. Supply the new input resources and declared outputs explicitly. Retained
@@ -3851,10 +4012,11 @@ It does not qualify supplied physical claims. A brief alone uses the existing
 default interpretation profile; an unavailable profile remains an explicit
 nonresult. Initial request provenance records which entry was supplied.
 
-The lattice proposer selects its initial submitted revision with a final
-`respond`/`continue` citing its record. In feedback it responds to `previous`,
-citing every required check or both frozen analyses. A revision selects its
-already submitted direct successor with `successor_revision`. The driver sends
+The lattice proposer uses `decide(action=study, candidate=...)` to select an
+exact candidate record resource from `describe.decision_guidance.candidates`.
+It cites the candidate and, in feedback, every required check or both frozen
+analyses. A revised candidate is selected directly; the original candidate need
+not act as an intermediate selector. The driver sends
 each selected model/source pair to a fresh `proposal-check` context and then
 returns the report to the lattice proposer. New candidates are checked again;
 the original checks and nonselected/failed submissions remain. Generated checks
@@ -3904,10 +4066,10 @@ not an unfinished solver or agent session.
 The small operational surface can check readiness before a model allocation:
 
 ```sh
-"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop preflight
-"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop inspect \
+"$AUTOTQFT_PYTHON" -B -c 'from autotqft.realization.research_loop import legacy_main; raise SystemExit(legacy_main())' preflight
+"$AUTOTQFT_PYTHON" -B -c 'from autotqft.realization.research_loop import legacy_main; raise SystemExit(legacy_main())' inspect \
   --step "$AUTOTQFT_EPISODE/step-0000"
-"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop continue-step \
+"$AUTOTQFT_PYTHON" -B -c 'from autotqft.realization.research_loop import legacy_main; raise SystemExit(legacy_main())' continue-step \
   --step "$AUTOTQFT_EPISODE/step-0000" --output "$AUTOTQFT_WORK/continued-step"
 ```
 
@@ -3918,7 +4080,7 @@ execution/PDF capability; add
 `--require confined_python` or `--require pdf_pages` when essential to the
 selected task. Missing optional capabilities do not block unrelated routes.
 It does not probe credentials, credits or the network. Normal CLI research
-entry also runs this local preflight.
+predecessor entry also runs this local preflight.
 
 New study steps retain their explicit selection before launch. `inspect`
 reopens requested stages; `continue-step` requires a whole frozen numerical
@@ -4303,3 +4465,146 @@ When a check fails, rerun the named command directly and preserve its complete
 stderr. Report the profile, exact commit, command, exit status, and first
 failing proposition. Do not “repair” a scientific artifact, frozen database,
 or source snapshot in place to make a new implementation pass.
+
+## Ordinary file research host
+
+The independent numerical receiving path calls physical operations from ordinary
+Python research scripts. Use the existing launcher with `--program research-files`,
+`--file-config "$LOCAL_FILE_GRANTS"`, `--run-root "$FRESH_HOST_RUN"` and an explicit
+research question. The pinned native DSH headless runner owns inference and its
+session log. This entry has no scientific Worker, study/plan registry, method mode
+or alternate conversation engine. The default automatic entry below uses it;
+explicit historical Study callers retain their separate format and controls.
+
+The local JSON configuration selects an existing `workspace`, interpreter
+`python`, configured C `pool`, `read_paths`, installed `runtime_paths`, and optional
+command `environment` overrides. Use absolute local paths. The workspace must be
+separate from the host invocation and DSH home (including path aliases), inputs,
+runtime and C. The launcher freezes the local grants outside the writable
+workspace before inference; changing the supplied configuration cannot widen
+an active agent's reads. Configure C through
+`autotqft.execution.local.configure` before launch, using the actual authorized
+allocation. These settings stay local; they are neither scientific products nor
+repository defaults. No account name, credential or target category belongs in a
+numerical configuration or its command environment.
+
+Grant a selected standalone scientific library and its API/research documentation,
+the physical model and necessary original evidence. An installed package root is
+readable by Python's import machinery; selecting only individual source files is
+not generally an importable runtime. Do not grant a whole checkout, research
+campaign or home merely to obtain imports. A small, source-bound copy of selected
+library code is an acceptable local test installation; reuse that installation
+across invocations. Large scientific arrays remain at their original owner.
+
+Five native tools read bounded text pages, create research files, submit a Python
+script, inspect/stop the original C job, and deliver an existing report. Revisions
+use new filenames. Text paging completes a UTF-8 character before returning its
+next byte offset; binary arrays are read by scientific code, not decoded as text.
+The host strips inherited credentials before command execution.
+The qualified host backend uses macOS Seatbelt to restrict reads to selected
+originals/runtime and writes to the research workspace, with network and child
+execution denied. Unsupported confinement is an operational nonresult, with no
+unconfined fallback. This host restriction is not an ED argument or a C policy.
+
+Memory/thread requirements describe the whole ready command, including its
+concurrent peak and runtime allowance. C supplies admission/process facts and
+detached execution; inference failure does not kill work. Pending commands are
+revisited by their original names. The adapter does not create per-observable
+quotas, solver selection, a scheduler, collection or an automatic retry loop.
+Generated research code and report conclusions remain untrusted scientific work.
+
+`research_finish` records `delivered.json` in the host invocation and concludes
+the inference turn. That receipt identifies the original report; it does not
+certify its science. The report and its observations/states live in the scientific
+workspace. The optional `research_finish.files` selects completed cited text
+records; it does not freeze every file in a mutable workspace. A later invocation can receive selected original files and inspect
+the same pending jobs without restoring a producer ledger or copying arrays.
+This is scientific continuation; this entry does not implement transcript-resume
+conversion. Keep the native DSH home when its conversation is needed.
+After the native runner flushes and disposes its host, a short exit grace handles
+provider keepalives left by the pinned runtime. This does not stop C commands or
+place a deadline on research, inference or scientific computation.
+
+Numerical research receives the physical question and the guidance in
+`autotqft/numerical/README.md` and `ed-research.md`, without the target. Separate
+comparison receives target predictions and the unchanged numerical report and
+observations. Lattice proposer feedback cites both originals. Each is a different
+file grant, not a solver mode; neither target mismatch nor unavailable computation
+erases evidence for another or unclassified TQFT.
+
+### Ordinary-file default research loop
+
+Prepare lattice inputs with the existing task writer, then run:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop \
+  --proposal-task "$LATTICE_TASK" --category-root "$CATEGORY_ROOT" \
+  --runtime "$LOCAL_RESEARCH_RUNTIME" --max-studies 1 \
+  --max-check-rounds 1 --max-research-rounds 1 \
+  --output "$FRESH_RESEARCH_OUTPUT"
+```
+
+These counts are illustrative operator allocations, not production defaults or
+physical stopping rules. `--research-run` selects an already committed lattice
+decision instead of launching initial authoring. The single
+`run_lattice_research` consumer owns research/check/study/stop routing. The
+`research_host` adapter implements its study callback using original scientific
+files: neutral H, optional explicit physical conditions and the selected general
+question enter numerical research; the original assessment and observations
+reach separate target comparison; both reports return to lattice research.
+Numerics chooses points, sizes, methods and accuracy. Comparison has no new-solve
+mandate; neither transport nor a report receipt certifies a physical conclusion.
+
+If an independent candidate check completed before a later host failure, pass
+`--completed-check-run "$ORIGINAL_CHECK_RUN"` with the original research
+selection. The existing reader checks the complete original check inputs before
+continuing at lattice feedback. A different candidate requires its own check;
+this option does not resume unfinished checker computations.
+
+The local runtime JSON uses the file host's `python`, configured `pool`,
+`runtime_paths`, `read_paths` and optional clean command `environment`, without
+`workspace`. Supply an installed independent numerical library and its research
+guidance in these grants. The adapter adds only the selected scientific inputs
+and one workspace per role. Do not put category data, whole checkouts, personal
+authentication or target-aware results in the shared runtime grants. The host's
+existing local model/auth settings remain separate and are not copied into C.
+
+Each episode records its original input/candidate references and ordinary
+scientific workspaces. Explicitly selected completed text records are bound for downstream receiving;
+state arrays are neither embedded in feedback nor copied between roles. They
+remain available to numerical/comparison scripts through original directories.
+Later numerical episodes receive the original blind inputs and numerical
+observations with their own parameter/scope identities, never comparison or
+lattice feedback. A changed question does not relabel earlier data.
+
+For blind research, use neutral names for directories, files and execution
+jobs visible to the numerical role. Excluding target documents is insufficient
+if a path names the intended phase or category. Check the actual visible
+inputs and paths when qualifying an experiment. If an earlier invocation saw
+such a hint, retain its records as integration evidence; a fresh blind control
+must use a new context without that invocation's numerical history.
+
+For an interrupted episode, explicitly continue its existing work:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop \
+  --continue-episode "$ORIGINAL_EPISODE" --category-root "$CATEGORY_ROOT" \
+  --runtime "$ORIGINAL_LOCAL_RUNTIME" --max-studies 0 \
+  --output "$FRESH_CONTINUATION_OUTPUT"
+```
+
+Completed reports are checked and reused, including a delivery made before
+launcher failure. An unfinished numerical/comparison role starts a fresh native
+context over the same scientific workspace and C jobs; it does not pretend to
+restore a conversation. `research_job` without a name lists that workspace's
+original jobs, so the agent can inspect existing work before another submission.
+Interrupted lattice feedback uses the qualified lattice checkpoint/session
+recovery when available. No stage is automatically retried and no computation
+is cancelled by this adapter. Missing or changed required evidence remains an
+error. A `study_limit_reached` result preserves the actual continuation decision;
+it does not turn an operational allocation into a scientific stop.
+
+The predecessor `run_loop`/`legacy_main` and Study readers retain explicit
+historical consumers and regression controls. They are not a fallback from
+this entry or a second numerical core. Their final retirement is separate from
+this default-host cutover; DMRG receiving is also separate.

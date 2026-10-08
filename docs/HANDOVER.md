@@ -12,15 +12,23 @@ This handover is deliberately short. Current facts live in
 [STATUS.md](../STATUS.md), execution order in the [roadmap](ROADMAP.md), and
 module ownership in the [architecture](ARCHITECTURE.md). Do not rebuild a
 second status timeline here.
-For theory reconstruction, begin with the
-[successor construction procedure](design/theory-development-execution-plan.md#construction-procedure-for-the-successor)
-and its semantic acceptance. The independent mathematical/product path and
-its raw/structured CLI, research Worker and known-reference callers are locally
-qualified. Bounded scalar/batch execution and runtime reuse are the next actual
-caller cutover, not another boundary-definition round. Qualified mathematics is
-selectively reusable; current modules and control paths are not the successor
-skeleton. A passing preservation suite does not close architectural independence;
-the [current residuals](../STATUS.md#current-code-state) remain open.
+For theory reconstruction, the category-record successor was initially received
+at `dd55edb9`. PR #157's corrected head `3fd466387` passed independent review and
+was merged into main at `21538dcdc` on 2026-10-08; the merge has the same source
+tree as the reviewed head. The [original receiving scope](reports/fullchain-category-record-receiving-2026-10-07.md)
+and [boundary-audit closeout](reports/theory-construction-boundary-audit-2026-10-08.md#repair-and-merge-receipt)
+distinguish these stages. The [repair delta is received on the newer full-chain branch](reports/fullchain-core-receiving-2026-10-08.md);
+joint closeout remains separate. Do not restart completed
+caller migrations from an older handoff. Optional later interpretations have
+their own receiving and publication scope.
+
+The [historical research disposition](design/fullchain-p1r-replacement-plan.md#historical-research-disposition)
+defines the three owners' responsibilities, required content decisions and
+finite acceptance criteria. The
+2026-10-08 user order is core code reconstruction/receiving first, then the
+relevant historical-content batches. A selected current consumer's required
+original evidence stays usable throughout. The pointed fermionic extension
+is a separate PR, not a prerequisite for core acceptance or a new cleanup gate.
 
 Theory, full-chain integration and numerical methods are the three development
 sessions in the [working agreement](FULLCHAIN_PARALLEL_WORK.md). Numerical
@@ -39,12 +47,12 @@ The [theory package](ARCHITECTURE.md#theory-package-boundary) supports open meth
 research and direct mathematical calls. Its complete-category acceptance path is:
 
 ```text
-method-labelled untrusted proposal
-  -> construction or necessary exact completion to complete N/F or N/F/R
+complete supplied/generated N/F or N/F/R
   -> qualified exact verification
   -> content-bound retained evidence
 
-scoped identity/equivalence and conditional TQFT interpretation: separate operations
+optional construction/completion/research methods -> data or findings/methods
+optional identity/equivalence and TQFT interpretation -> separate scoped claims
 ```
 
 Bounded enumeration and symmetry/structured construction are search lanes.
@@ -123,24 +131,29 @@ current. Do not restore deleted flat owners through compatibility wrappers.
 
 ## Work order
 
-The current [reconstruction plan](design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
-targets clear control-path ownership with qualified mathematical inheritance,
-not a second
-permanent framework or mandatory replacement of an adequate existing operation.
-The [finite units](design/theory-development-execution-plan.md#finite-transition-to-the-first-release)
-retain their acceptance boundaries; the preparation unit is already complete.
-Qualify the remaining supported routes of the running successor, then switch
-actual direct/open-research callers and reconcile capabilities/receiving. Earlier
-transition tests remain valid at their scientific scopes, not as architectural
-acceptance. Category DBs, findings and methods retain distinct authority. Inspect
-actual execution dependencies when borrowing implementations; do not restore
-old policy to satisfy an old fixture or launch a heavy study just because this
-documentation refinement is complete.
-Status records completed units; the roadmap selects the next responsibility.
-Apply the plan's [implementation/receiving boundary](design/theory-development-execution-plan.md#implementation-and-receiving-ownership):
-theory owns its category research/operation/product chain, not every downstream
-calculation involving categories. Keep consumer implementation and category
-meaning co-review distinct; existing F-R2 assignments remain unchanged.
+The [finite reconstruction criteria](design/theory-development-execution-plan.md#finite-transition-to-the-first-release)
+define scientific and architectural obligations, not a queue to repeat locally
+qualified implementation. The fixed category-record successor and its actual
+consumers are [received at their stated scope](reports/fullchain-category-record-receiving-2026-10-07.md).
+The final #157 review and merge are complete; newer full-chain publication and
+whole-release acceptance remain separate. A reproduced defect reopens its affected responsibility and analogous
+paths; earlier work orders do not restart completed caller switches.
+
+Use the [remaining-path audit](reports/fullchain-reconstruction-dependencies-2026-10-07.md)
+with the roadmap: independent lattice/ED work can proceed, while dependent
+adaptation and retirement require the relevant producer delivery and actual
+consumer review. The audit records duties, not permission for wholesale removal.
+The [selected-decision correction](reports/fullchain-core-receiving-2026-10-08.md#selected-decision-and-delivery-correction)
+separates completed product delivery from exhaustive invocation audit. Keep that
+boundary through publication; do not publish the accumulated lattice, numerical
+delivery and host-composition history as one undifferentiated PR.
+
+Apply the [implementation/receiving boundary](design/theory-development-execution-plan.md#implementation-and-receiving-ownership):
+theory owns category research tools, exact mathematics and independent products.
+Full-chain owns its consumer integration and physical comparison; numerical
+methods owns numerical operations and measurements. Existing F-R2 assignments
+remain distinct. Category DBs, findings and methods have different authority;
+unchanged original proofs are not regenerated merely to receive an implementation.
 
 The [roadmap](ROADMAP.md) is the only current ordered backlog and release map;
 read it rather than reconstructing priority from dated reports or task order.
@@ -165,36 +178,38 @@ This is a receiving brief, not acceptance on another owner's behalf. The
 theory, main, full-chain and numerical revisions. Preserve unrelated work and
 running frozen-source studies when reconciling them.
 
-Start with the [incremental packet's receiver guide](reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start).
-It identifies the proposed source, campaign/scientific and implementation
-batches, existing evidence, affected consumers and the receiver's response.
-The [development-allocation correction](reports/theory-incremental-receiving-2026-09-24.md#development-allocation-correction--2026-09-26)
-is a separate documentation handoff: shared decision semantics, not new runtime
-authority, mathematical qualification or acceptance of optional case results.
-The [P1-R documentation clarification](reports/theory-incremental-receiving-2026-09-24.md#p1-r-documentation-clarification--2026-09-28)
-likewise needs shared-guidance review, not a new scientific run. It changes no
-runtime permission, scientific predicate or release capability.
-The [framework-first allocation correction](reports/theory-incremental-receiving-2026-09-24.md#framework-first-guidance-handoff--2026-09-30)
-separates finite framework closeout from continuing scientific studies. Its [separate receiving record](reports/theory-records-receiving-2026-10-01.md#separate-shared-guidance-receiving)
-preserves numerical status and excludes theory's task state and campaign code.
-Published matrix/method and quotient/comparison receiving is closed through
-main `1daef8c4` at the scopes in [Status](../STATUS.md#receiving-and-shared-baseline).
-The later [receiving return](reports/theory-increment-receiving-2026-09-26.md)
-accepts source-native and complete-consumer contraction, method admission and
-shared guidance through implementation `ab5a9a7b` and documentation `447cbc15`.
-PRs #87–#92 publish that scope and the explicit-zero repair on main `a115350a`.
-Do not reopen those batches or infer acceptance of later changes or whole
-P1-A/P1-R closure. The packet's quick start now selects only the bounded delta
-beyond that cutoff, not a whole-branch merge.
-Old task/phase labels are reconciled against the [current release scope](ROADMAP.md#first-release-task-scope),
-not inherited as mandatory experiments or frameworks.
-Review independent batches without waiting for all campaign questions or whole P1-R to finish;
-integrate their actual dependencies and keep research usefulness separate
-from transport.
+Select a delivery by its scientific responsibility and actual source:
+
+| Delivery | Current receiving boundary |
+| --- | --- |
+| Fixed complete theory reconstruction | Combined category/lattice consumer receipt is `dd55edb9`. PR #157's independently reviewed corrected head `3fd466387` is merged into main at `21538dcdc`, with identical source trees. The [receiving report](reports/fullchain-category-record-receiving-2026-10-07.md) and [repair receipt](reports/theory-construction-boundary-audit-2026-10-08.md#repair-and-merge-receipt) preserve scope and validation limits. The [newer full-chain consumer receiving](reports/fullchain-core-receiving-2026-10-08.md) passes 187 distinct tests. Joint closeout remains separate. |
+| Later pointed fermionic interpretation | This remains a separate, unreceived producer increment. Qualify its exact output and affected reads if selected. Reduced S and squared twists alone do not identify a phase or supply a complete spin TQFT; no universal fermionic comparison or numerical campaign is implied. |
+| Shared documentation correction | The [documentation receiving record](reports/fullchain-category-record-receiving-2026-10-07.md#documentation-receiving-follow-through) distinguishes accepted review principles and corrected receiving entrypoints from the sender's remaining prose. Historical instructions do not override current science, completed receiving or owner responsibilities. |
+| Independent numerical operations | ED is [received at its declared scope](reports/fullchain-independent-ed-receiving-2026-10-06.md), with a separately qualified [ordinary-file host/comparison/feedback path](reports/fullchain-independent-ed-host-2026-10-07.md). Later DMRG remains distinct work. Closed #145/#149 do not constitute numerical release acceptance; their [surviving duties](reports/open-pr-reconstruction-disposition-2026-10-07.md) remain recorded. |
+| Physical conditions alongside H | The [qualified receiving](reports/fullchain-physical-conditions-receiving-2026-10-07.md) integrates explicit physical scope through lattice submission, joint input transport, recovery and ordinary-file feedback at `bcf14d489`. The 106 affected Python tests, two native-host controls and actual four-stage agent control pass. The latter preserves fixed filling at two sizes, distinguishes the unrestricted control and ends with a sourced lattice decision. Do not import the numerical owner's whole working tree or DMRG qualification. |
+| Return to numerical methods after DMRG reconstruction | Receive `7c5029de`'s zero-winding local-charge correction and its controls from the [2D receiving handoff](reports/fullchain-2d-physical-conditions-2026-10-07.md#handoff-and-ending-decision) with the post-reconstruction DMRG handoff. This is nonurgent and does not interrupt numerical development. Full-chain already uses the qualified correction; numerical-owner acceptance remains pending. The physical contract and ED API are unchanged. |
+| Default lattice research entry | The [ordinary-file cutover](reports/fullchain-default-files-cutover-2026-10-07.md) at `0a16a15c` connects these operations to the existing single decision loop. Actual checking, blind numerical research, comparison and cited lattice feedback complete; 209 affected Python tests and cold original-file continuation pass. Preserve cumulative blind history and original check locators. Remaining explicit old-format retirement, consequential construction research and independent publication review are separate. |
+
+Theory supplies supported exact quantities and conventions; full-chain owns
+physical comparison and feedback, with numerical co-review of affected measured
+meanings. Optional output is still required to be correct when advertised or
+used. An unavailable interpretation preserves category access and is not a
+negative physical result. Later capabilities do not silently expand the fixed
+publication candidate.
+
+Earlier batch reports preserve their producing sources and qualifications.
+They are not today's receiving queue or acceptance of changed consumers. Receive
+actual dependencies independently, without waiting for unrelated research or
+reopening closed batches. The current joint plan and Status own full-chain
+coordination; a theory-local receipt of those boundaries does not replace them.
+The later numerical MPS/MES work is sender-qualified research until a coherent
+delivery is received. Its actual state, measurement and continuation operations
+determine the affected adaptation; old Study interfaces and this receiver's
+current ED host are not requirements imposed on that delivery.
 
 | Owner | Delivery or receiving obligation |
 | --- | --- |
-| Theory | Prepare the complete reconstruction and required consumers under the [PR scope rule](FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary), separately from unrelated lattice/numerical work. Include exact source, adverse controls and complete costs. Use the [current delivery map](reports/theory-p1r-owner-handoff-2026-09-30.md#complete-cutover-publication-packet--2026-10-04), not the whole development branch. Own the all-active documentation inventory and coordinated update; attribute original campaign research separately from later repairs/adoption. |
+| Theory | Deliver qualified complete-data/method increments and shared guidance separately from numerical changes, with necessary consumers, exact scope, adverse controls and costs. Trace theory instructions and claims across the documentation corpus; other owners co-review their affected meanings and status. Attribute original campaign research separately from later repairs/adoption. |
 | Full-chain | Receive on an explicit combined head through category input, actual lattice-task preparation and worker reads. Preserve complete N/F versus N/F/R, bases/metrics, optional symmetry data and unresolved identity. Own shared-consumer integration and harness behavior; current experiments and defects belong in Status and the ledger. |
 | Numerical | Own numerical methods, execution and measurement/precision qualification. Jointly review duality, orientation, metric or modular conventions when the theory increment affects physical inputs or interpretation. Unchanged category storage or research-tool guidance does not require another numerical study. |
 
@@ -215,10 +230,11 @@ acceptance of subsequent methods or the entire campaign.
 The [documentation checkpoints](ROADMAP.md#sustained-execution-and-self-review)
 start after baseline reconciliation and recur at the next actual receiving,
 not only when all research ends. The [inventory](reports/active-documentation-inventory-2026-09-24.md)
-covers all active prose; full semantic reconciliation remains open and owned
-by theory. Other owners co-review their affected meanings without taking over
-the inventory. Dated scientific evidence and merged history are not rewritten
-to fit today's roles.
+records theory-led current and historical applicability review at its source.
+Other owners co-review their own meanings and status; coverage is not approval
+of every document or acceptance of another domain. Preserve original decisions
+and scientific evidence. A bounded guidance correction does not require
+repeating every historical experiment.
 
 ## Claims to keep separate
 

@@ -45,10 +45,7 @@ Theory is a [programmable research package backed by exact mathematics](docs/ARC
 Agents and researchers can develop and revise methods; direct callers can use
 mathematical operations without conceptually launching a search campaign.
 Complete category DBs, scoped research findings and reusable methods are distinct
-products with a [preservation and adoption boundary](docs/ARCHITECTURE.md#research-products-and-maintained-tools).
-Keeping a method does not make it trusted acceptance code. The already scoped
-[conditional TQFT output](docs/design/category-proposal-input.md#first-release-interpretation-boundary)
-is separate from category validity and from full-chain observation comparison.
+products. Keeping a method does not make it trusted acceptance code.
 
 The current complete-category acceptance path within that research loop is:
 
@@ -171,10 +168,13 @@ baseline, not reconstruction completion. The
 also tests semantic independence from old input/protocol assumptions. Current
 reconstructed interfaces are selective reuse candidates, not the default
 foundation. Follow the [successor construction procedure](docs/design/theory-development-execution-plan.md#construction-procedure-for-the-successor):
-the independent scalar/matrix mathematical/product slice and its structured
-CLI, public consumers and research Worker path are implemented locally. Qualify
-the assembled research path and remaining direct/reference caller replacements,
-not another boundary-definition round or a wrapper around the old executor.
+the independent scalar/matrix mathematical/product path and its structured/raw
+CLI, public/research and direct/reference callers are locally qualified. Their
+[fixed consumer receiving](docs/reports/fullchain-category-record-receiving-2026-10-07.md)
+records the accepted scope; independent review of the publication candidate and
+joint release acceptance remain separate. A demonstrated gap can reopen its
+affected responsibility, without repeating completed caller switches or wrapping
+the retired executor.
 Original scientific qualifications remain evidence at their scope.
 The operator guide names the current executor CLI; retained data and original
 readers are unchanged. Status records completed

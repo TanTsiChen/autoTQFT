@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from autotqft.lattice.materials_test import fixture_file
 from autotqft.dshworker import Worker
 from autotqft.realization import operator_program as OP
 from autotqft.realization.lattice_task import binding, json_text
@@ -19,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def write(path, document):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json_text(document) if not isinstance(document, str) else document, encoding="utf-8")
+    fixture_file(path).write_text(json_text(document) if not isinstance(document, str) else document, encoding="utf-8")
 
 
 def synthetic_run(root, program, *, manifest=True, terminal="completed", ledger=None):
@@ -127,9 +128,9 @@ class SessionTest(unittest.TestCase):
     def check_run(self, name):
         """A check run root in the current format around a routing-control report."""
         run = self.fixture / name
-        record = json.loads((self.fixture / "proposal/lattice/revisions/r0001/record.json").read_bytes())
+        record = json.loads((fixture_file(self.fixture / "proposal/lattice/revisions/r0001/record.json")).read_bytes())
         report = {"subject": {k: record[k] for k in ("model_binding", "source_binding")},
-                  "checker": {"name": "routing control", "source_binding": binding(Path(__file__).read_bytes())},
+                  "checker": {"name": "routing control", "source_binding": binding(fixture_file(Path(__file__)).read_bytes())},
                   "checks": [{"id": "source", "area": "source_fidelity", "status": "unsupported",
                               "claim": "No scientific claim in this control.", "scope": "Transport only.", "findings": {}}],
                   "phase_assessment": "not_assessed"}
@@ -163,18 +164,20 @@ class SessionTest(unittest.TestCase):
         self.assertEqual(sorted(self.session.briefs), ["first-open-lattice-proposal-task.md"])
 
     def test_interpretation_inputs_use_confined_paths_and_the_existing_task_owner(self):
-        witness = self.fixture/'metric.json'; witness.write_text('{}')
+        witness = self.fixture/'metric.json'; fixture_file(witness).write_text('{}')
         params = {'transition': 'lattice_task', 'category_root': str(self.fixture/'proposal'),
                   'brief': 'first-open-lattice-proposal-task.md',
                   'interpretation_profile': 'matrix-supplied-unitary-ribbon@v1',
-                  'interpretation_witness': str(witness), 'interpretation_seconds': 9}
+                  'interpretation_witness': str(witness), 'interpretation_seconds': 9,
+                  'preference': 'exact'}
         with patch.object(OP, 'prepare_lattice_task') as prepare:
             result = self.session.prepare(params)
             self.assertEqual(result['ignored_inputs'], [])
             self.assertEqual(prepare.call_args.kwargs['interpretation_witness'], str(witness.resolve()))
             self.assertEqual(prepare.call_args.kwargs['interpretation_seconds'], 9)
+            self.assertEqual(prepare.call_args.kwargs['preference'], 'exact')
             self.assertTrue(prepare.call_args.kwargs['allow_uninterpreted'])
-            outside = self.root/'outside-metric.json'; outside.write_text('{}')
+            outside = self.root/'outside-metric.json'; fixture_file(outside).write_text('{}')
             with self.assertRaisesRegex(ValueError, 'outside'):
                 self.session.prepare({**params, 'interpretation_witness': str(outside)})
             self.assertEqual(prepare.call_count, 1)
@@ -184,11 +187,11 @@ class SessionTest(unittest.TestCase):
         prepared = self.session.prepare({"transition": "proposal_check", "proposal_run": proposal, "revision": "r0001"})
         task = Path(prepared["task"])
         self.assertTrue(task.is_relative_to(self.root / "run" / "operator" / "tasks"))
-        manifest = json.loads((task / "inputs.json").read_bytes())
+        manifest = json.loads((fixture_file(task / "inputs.json")).read_bytes())
         self.assertEqual(manifest["role"], "proposal_check")
         names = {e["name"] for e in manifest["files"]}
         self.assertTrue({"brief.md", "subject.json", "model.json", "source.md"} <= names)
-        self.assertEqual((task / "model.json").read_bytes(), (self.fixture / "proposal/lattice/revisions/r0001/model.json").read_bytes())
+        self.assertEqual((fixture_file(task / "model.json")).read_bytes(), (fixture_file(self.fixture / "proposal/lattice/revisions/r0001/model.json")).read_bytes())
         # The prepared task is itself inventory now, and the ledger record is immutable on disk.
         rows = {r["name"]: r for r in self.session.rows()}
         self.assertEqual(rows[task.name]["kind"], "prepared_task")
@@ -233,7 +236,7 @@ class SessionTest(unittest.TestCase):
         self.assertEqual(numerical["route_status"], "numerical_input_ready")
         task = Path(numerical["task"])
         self.assertEqual(sorted(p.name for p in task.iterdir()), ["model.json", "policy.json"])
-        self.assertEqual(json.loads((task / "policy.json").read_bytes())["max_dimension"], 256)
+        self.assertEqual(json.loads((fixture_file(task / "policy.json")).read_bytes())["max_dimension"], 256)
         self.assertIsNone(numerical["execution_receipt"])
         dispatched = self.session.dispatch({"prepared": numerical["ordinal"]})
         self.assertEqual(dispatched["argv"][4:8], ["--program", "numerical-study", "--numerical-task", os.fspath(task)])
@@ -247,7 +250,7 @@ class SessionTest(unittest.TestCase):
         pool = LocalExecution.create(self.root / 'pool', threads=2, memory_bytes=512*2**20)
         check = self.check_run('pool-check')
         policy_path = self.root / 'policies' / 'tiny.json'
-        original = policy_path.read_bytes()
+        original = fixture_file(policy_path).read_bytes()
         for ordinal, (memory, threads) in enumerate((('', ''), ('', '1'), (str(256*2**20), ''), (str(256*2**20), '1'))):
             with self.subTest(memory=memory, threads=threads):
                 session = OP.Session(self.root / ('capacity-%d' % ordinal), [self.fixture],
@@ -257,12 +260,12 @@ class SessionTest(unittest.TestCase):
                     'transition': 'numerical_initial', 'proposal_run': str(self.fixture / 'proposal'),
                     'revision': 'r0001', 'category_root': str(self.fixture / 'proposal-input'),
                     'checks': [str(check)], 'policy': 'tiny.json'})
-                receipt = json.loads(Path(prepared['execution_receipt']).read_bytes())
+                receipt = json.loads(fixture_file(Path(prepared['execution_receipt'])).read_bytes())
                 self.assertEqual(receipt['allocation']['memory_bytes'], int(memory) if memory else None)
                 self.assertEqual(receipt['allocation']['threads'], int(threads) if threads else None)
                 self.assertEqual(receipt['jobs'], {})
-                self.assertEqual(json.loads((Path(prepared['task']) / 'policy.json').read_bytes()), json.loads(original))
-        self.assertEqual(policy_path.read_bytes(), original)
+                self.assertEqual(json.loads((fixture_file(Path(prepared['task']) / 'policy.json')).read_bytes()), json.loads(original))
+        self.assertEqual(fixture_file(policy_path).read_bytes(), original)
         self.assertEqual(list((pool.root / 'jobs').iterdir()), [])
 
     def test_tmux_spawn_assembles_a_quoted_shell_command_without_model_text(self):
@@ -281,8 +284,8 @@ class SessionTest(unittest.TestCase):
         with patch.object(OP.shutil, "which", return_value="/usr/bin/tmux"), \
                 patch.object(OP.subprocess, "run", side_effect=fake_run), \
                 patch.object(OP, "ENV_LOCAL", self.root / "env.local"), patch.object(OP, "LAUNCHER", self.root / "launch.js"):
-            (self.root / "env.local").write_text("export X=1\n")
-            (self.root / "launch.js").write_text("")
+            (fixture_file(self.root / "env.local")).write_text("export X=1\n")
+            (fixture_file(self.root / "launch.js")).write_text("")
             observation = OP.tmux_spawn(plan)
         self.assertEqual(observation["backend"], "tmux")
         self.assertEqual(calls[0][:6], ["/usr/bin/tmux", "new-session", "-d", "-s", "autotqft-test", "-n"])
@@ -305,7 +308,7 @@ class SessionTest(unittest.TestCase):
         inspected = worker.dispatch("operator.inspect", {"path": os.fspath(self.fixture / "proposal")})
         self.assertEqual(inspected["details"]["revisions"][0]["revision"], "r0001")
         worker.checkpoint()
-        on_disk = json.loads((self.root / "worker-run/worker/ledger.json").read_bytes())
+        on_disk = json.loads((fixture_file(self.root / "worker-run/worker/ledger.json")).read_bytes())
         self.assertEqual(on_disk["operator"]["prepared"], [])
 
 

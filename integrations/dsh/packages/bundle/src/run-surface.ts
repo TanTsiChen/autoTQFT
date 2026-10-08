@@ -82,6 +82,7 @@ interface WorkerLedger {
     input_binding: { sha256: string; byte_count: number }
     revisions: Array<{ revision: string; status: string; artifact: string; model_binding: { sha256: string; byte_count: number } }>
     responses: unknown[]
+    decision?: { resource: string; sha256: string; byte_count: number } | null
   }
   numerical_study?: {
     input_bindings: Record<string, { sha256: string; byte_count: number }>
@@ -379,8 +380,14 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
   await agent.whenIdle()
   let terminal: 'completed' | 'failed' | 'interrupted' | 'accounting_mismatch' | 'profile_drift' = 'failed'
   try {
-    agent.followup(createUserMessage({ content: [{ type: 'text', text: config.task }], source: { kind: 'user' } }))
-    await agent.whenIdle()
+    // The owning Worker has already validated a restored checkpoint. A committed
+    // lattice choice needs delivery, not another model request or re-execution.
+    const restoredDecision = resumeId !== undefined && worker.config.program === 'lattice-proposal'
+      && (await worker.call('ledger', {}) as WorkerLedger).lattice_proposal?.decision != null
+    if (!restoredDecision) {
+      agent.followup(createUserMessage({ content: [{ type: 'text', text: config.task }], source: { kind: 'user' } }))
+      await agent.whenIdle()
+    }
     if (worker.config.program === 'numerical-study' && numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure) !== 'interrupted') {
       await reviewNumericalJobs((method, params) => worker.call(method, params), async message => {
         agent.followup(createUserMessage({ content: [{ type: 'text', text: message }], source: { kind: 'user' } }))
@@ -443,8 +450,10 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     const comparison = program?.coordinate === 'comparison'
     const checking = program?.coordinate === 'check'
     if (checking && workerLedger.proposal_check === undefined) terminal = 'accounting_mismatch'
+    else if (checking && workerLedger.proposal_check?.report != null) terminal = 'completed'
     const symbolic = program?.coordinate === 'symbolic'
     if (lattice && workerLedger.lattice_proposal === undefined) terminal = 'accounting_mismatch'
+    else if (lattice && workerLedger.lattice_proposal?.decision != null) terminal = 'completed'
     if (numerical && workerLedger.numerical_study === undefined) terminal = 'accounting_mismatch'
     if (comparison && workerLedger.target_comparison === undefined) terminal = 'accounting_mismatch'
     if (symbolic && workerLedger.symbolic_study === undefined) terminal = 'accounting_mismatch'
@@ -528,7 +537,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       program: {
         name: worker.config.program, version: program?.version ?? '0.0.0',
         coordinate: program?.coordinate ?? 'symmetry', heavy: hello.programs.some(p => p.heavy),
-        method_label: { program: worker.config.program, route: selection.provider, model: selection.model, ruleset: `dsh-tools-on@${config.bundleVersion}`, feedback_round_count: lattice ? workerLedger.lattice_proposal?.responses.length ?? 0 : policy.budget.validation_requests, configured_tools: [...policy.allowed].sort() },
+        method_label: { program: worker.config.program, route: selection.provider, model: selection.model, ruleset: `dsh-tools-on@${config.bundleVersion}`, feedback_round_count: lattice ? (workerLedger.lattice_proposal?.responses.length ?? 0) + Number(workerLedger.lattice_proposal?.decision != null) : policy.budget.validation_requests, configured_tools: [...policy.allowed].sort() },
       },
       firewall: { program_class: program?.firewall_class ?? 'source_blind', workspace_kind: 'empty_scratch', loaded_classes: [program?.firewall_class ?? 'source_blind', 'none'], external_rows_loaded: false },
       budget: {
@@ -556,7 +565,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
         lattice_proposal: {
           input_binding: workerLedger.lattice_proposal.input_binding,
           ledger_artifact: 'worker/ledger.json',
-          response_count: workerLedger.lattice_proposal.responses.length,
+          response_count: workerLedger.lattice_proposal.responses.length + Number(workerLedger.lattice_proposal.decision != null),
           revisions: workerLedger.lattice_proposal.revisions.map(({ revision, status, artifact, model_binding }) => ({ revision, status, artifact, model_binding })),
         },
       },

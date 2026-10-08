@@ -4,6 +4,8 @@ The category fixture is transport-only; actual retained-category reopening is
 qualified separately. No simulated analysis establishes a physical phase.
 """
 
+from autotqft.lattice.materials_test import fixture_tree, fixture_file, inline_fixture
+from autotqft.realization.lattice_program_test import candidate_ref
 from copy import deepcopy
 import importlib.util
 import json
@@ -41,12 +43,12 @@ def setup_fixture(root, *, literature_access=None, policy_name="access.json"):
         files[policy_name] = ("research_policy", json_text({"literature_access": literature_access}).encode())
     freeze_task(root / "proposal-input", role="lattice_proposer", files=files)
     author = Worker(root / "proposal", "lattice-proposal", lattice_task=root / "proposal-input")
-    model = (ROOT / "harness/contracts/examples/lattice-v2/binary-cell.json").read_text()
+    model = (fixture_file(ROOT / "harness/contracts/examples/lattice-v2/binary-cell.json")).read_text()
     author.dispatch("lattice-proposal.write", {"name": "model.json", "text": model})
     author.dispatch("lattice-proposal.write", {"name": "source.md", "text": "Fixture density Hamiltonian; no independent source-conformance claim."})
     author.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md", "assembly_notes": ["Transport control."]})
     author.checkpoint()
-    prepare_task(root / "proposal/lattice/revisions/r0001/model.json", root / "numerical-input",
+    prepare_task(fixture_file(root / "proposal/lattice/revisions/r0001/model.json"), root / "numerical-input",
                  {"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9})
     numerical = Worker(root / "numerical", "numerical-study", numerical_task=root / "numerical-input")
     numerical.dispatch("numerical-study.create_experiment", {"shape": [1, 1], "reason": "Complete tiny reference spectrum."})
@@ -425,8 +427,8 @@ class StudyHandoffTest(unittest.TestCase):
         handoff.prepare_feedback_task(self.root/'results-feedback', comparison_run=comparison.run_root)
         author = Worker(self.root/'results-author', 'lattice-proposal', lattice_task=self.root/'results-feedback')
         self.addCleanup(author.close)
-        guidance = author.dispatch('lattice-proposal.describe', {})['response_guidance']
-        self.assertIn('inputs/comparison.json', guidance['previous']['feedback_resources'])
+        guidance = author.dispatch('lattice-proposal.describe', {})['decision_guidance']
+        self.assertIn('inputs/comparison.json', guidance['required_sources'])
         self.assertEqual(handoff.reopen_numerical(archive, physical), expected)
 
     def setUp(self):
@@ -443,14 +445,14 @@ class StudyHandoffTest(unittest.TestCase):
                     revision="r0001", category_root=self.root / "category", numerical_run=self.root / "numerical")
 
     def snapshot(self):
-        return {str(p.relative_to(self.root)): p.read_bytes() for name in ("proposal", "numerical")
-                for p in (self.root / name).rglob('*') if p.is_file()}
+        return {str(p.relative_to(self.root)): fixture_file(p).read_bytes() for name in ("proposal", "numerical")
+                for p in fixture_tree(self.root / name) }
 
     def test_proposal_category_reference_and_recorded_embedded_target(self):
         path = self.root/'proposal/lattice/revisions/r0001/proposal.json'
-        original = path.read_bytes()
+        original = fixture_file(path).read_bytes()
         proposal = json.loads(original)
-        category = (self.root/'proposal/lattice/inputs/category.json').read_bytes()
+        category = (fixture_file(self.root/'proposal/lattice/inputs/category.json')).read_bytes()
         self.assertNotIn('category_input', proposal)
         self.assertEqual(proposal['category_resource'],
             {'resource': 'inputs/category.json', **binding(category)})
@@ -458,46 +460,52 @@ class StudyHandoffTest(unittest.TestCase):
         def reopen():
             return handoff.reopen_proposal(self.root/'proposal', 'r0001', self.root/'category')
 
-        self.assertEqual(reopen()['inputs']['category.json'], category)
+        self.assertEqual(reopen()['context']['category.json'][1], category)
         for field, value in [('resource', 'inputs/other.json'), ('sha256', '0'*64),
                              ('byte_count', len(category)+1)]:
             with self.subTest(field=field):
                 changed = deepcopy(proposal)
                 changed['category_resource'][field] = value
-                path.write_text(json_text(changed))
-                with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
+                fixture_file(path).write_text(json_text(changed))
+                with self.assertRaisesRegex(ValueError, 'Changed (research artifact|selected candidate resource)'):
                     reopen()
         # Reconstruct the earlier producer's actual format for legacy semantic
         # checks. A new bound proposal cannot be repackaged without changing its
         # recorded identity; ordinary old evidence remains read-only.
+        fixture_file(path).write_bytes(original)
+        inline_fixture(self.root / 'proposal/lattice')
         ledger_path = self.root/'proposal/worker/ledger.json'
-        ledger = json.loads(ledger_path.read_bytes())
+        ledger = json.loads(fixture_file(ledger_path).read_bytes())
         del ledger['lattice_proposal']['resources']
-        ledger_path.write_text(json_text(ledger))
+        record = ledger['lattice_proposal']['revisions'][0]
+        del record['proposal_binding']
+        (fixture_file(path.parent/'record.json')).write_text(json_text(record))
+        fixture_file(ledger_path).write_text(json_text(ledger))
         legacy = deepcopy(proposal)
         del legacy['category_resource']
-        path.write_text(json_text(legacy))
+        del legacy['research_context']
+        fixture_file(path).write_text(json_text(legacy))
         with self.assertRaisesRegex(ValueError, 'target does not match'):
             reopen()
         legacy['category_input'] = CATEGORY
-        path.write_text(json_text(legacy))
-        before = path.read_bytes()
-        self.assertEqual(reopen()['inputs']['category.json'], category)
-        self.assertEqual(path.read_bytes(), before)
+        fixture_file(path).write_text(json_text(legacy))
+        before = fixture_file(path).read_bytes()
+        self.assertEqual(reopen()['context']['category.json'][1], category)
+        self.assertEqual(fixture_file(path).read_bytes(), before)
         for document in (legacy, proposal):
             changed = {**document, 'category_input': {'different': 'target'}}
-            path.write_text(json_text(changed))
+            fixture_file(path).write_text(json_text(changed))
             with self.assertRaisesRegex(ValueError, 'target does not match'):
                 reopen()
-        path.write_bytes(original)
+        fixture_file(path).write_bytes(original)
 
     def test_comparison_refuses_changed_proposal_explanation_before_freezing_inputs(self):
         path = self.root/'proposal/lattice/revisions/r0001/proposal.json'
-        proposal = json.loads(path.read_bytes())
+        proposal = json.loads(fixture_file(path).read_bytes())
         proposal['source']['text'] = 'A changed explanation unsupported by the retained source.'
         proposal['assembly']['notes'] = ['Changed assumptions.']
-        path.write_text(json_text(proposal))
-        with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
+        fixture_file(path).write_text(json_text(proposal))
+        with self.assertRaisesRegex(ValueError, 'Changed (research artifact|selected candidate resource)'):
             self.prepare()
         self.assertFalse((self.root/'comparison-input').exists())
 
@@ -507,20 +515,18 @@ class StudyHandoffTest(unittest.TestCase):
                             comparison_task=self.root/'comparison-input')
         comparison.dispatch('target-comparison.assess', comparison_args(comparison))
         comparison.checkpoint()
-        before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        before = {p: fixture_file(p).read_bytes() for p in fixture_tree(self.root) }
         from autotqft.realization.construction_research import construction_inputs
         files = construction_inputs(handoff.feedback_inputs(comparison.run_root),
                                     research_run=self.root/'proposal')
-        self.assertEqual({p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}, before)
+        self.assertEqual({p: fixture_file(p).read_bytes() for p in fixture_tree(self.root) }, before)
         freeze_task(self.root/'final-input', role='lattice_proposer', files=files)
         feedback = Worker(self.root/'feedback', 'lattice-proposal', self.root/'final-input')
         previous = feedback.lattice_session.predecessor
         self.assertEqual(previous['feedback_stage'], 'numerical_comparison')
-        feedback.dispatch('lattice-proposal.respond', {'revision': 'previous', 'decision': 'continue',
-            'reason': 'The limited finite evidence needs another study.',
-            'feedback_resources': previous['required_feedback']})
+        feedback.dispatch('lattice-proposal.decide', {'action': 'study', 'reason': 'The limited finite evidence needs another study.', 'candidate': candidate_ref(feedback, 'previous'), 'sources': previous['required_feedback']})
         feedback.checkpoint()
-        self.assertEqual(handoff.reopen_lattice_run(feedback.run_root)['responses'][-1]['decision'], 'continue')
+        self.assertEqual(handoff.reopen_lattice_run(feedback.run_root)['decision']['action'], 'study')
 
     def quantity_worker(self, numerical_run=None, prediction=None):
         from autotqft.verification.tqft import derive_pointed
@@ -549,7 +555,7 @@ class StudyHandoffTest(unittest.TestCase):
         policy = {'max_dimension': 32, 'max_cells': 8, 'max_runs': 1,
                   'memory_bytes': 512*2**20, 'quality_tolerance': 1e-9}
         model = self.root/'proposal/lattice/revisions/r0001/model.json'
-        prepare_task(model, self.root/'modular-input', policy)
+        prepare_task(fixture_file(model), self.root/'modular-input', policy)
         numerical = Worker(self.root/'modular-run', 'numerical-study', numerical_task=self.root/'modular-input')
         call = lambda verb, **params: numerical.dispatch('numerical-study.'+verb, params)
         plan = call('create_experiment', shape=[2, 1], **({'method': method, 'mps_options': OPTIONS} if method == 'dmrg' else {}))
@@ -582,7 +588,7 @@ class StudyHandoffTest(unittest.TestCase):
             for ref in measurements]
         call('analyze', **analysis, modular_interpretations=interpretations); numerical.checkpoint()
         physical = numerical.numerical_session.document
-        before = {p: p.read_bytes() for p in numerical.run_root.rglob('*') if p.is_file()}
+        before = {p: fixture_file(p).read_bytes() for p in fixture_tree(numerical.run_root) }
         trivial = {'schema': 'spec@v3', 'indexing': 'scalar@v1', 'ring': 'trivial', 'cat': 'test',
             'labels': ['1'], 'unit': '1', 'multiplicity_free': True, 'unrecognised': [],
             'N': [['1', '1', '1', 1]], 'F': {}, 'R': {}}
@@ -592,7 +598,7 @@ class StudyHandoffTest(unittest.TestCase):
              patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No repeated sparse ED')), \
              patch.object(mps, 'load_result', side_effect=AssertionError('No MPS load for comparison')):
             retained = handoff.reopen_numerical(numerical.run_root, physical)
-            prepare_task(model, self.root/'text-history-input', {**policy, 'max_runs': 0},
+            prepare_task(fixture_file(model), self.root/'text-history-input', {**policy, 'max_runs': 0},
                          history=handoff.blind_history(retained, physical))
             later = Worker(self.root/'text-history', 'numerical-study', numerical_task=self.root/'text-history-input')
             later.dispatch('numerical-study.analyze', {**analysis, 'modular_interpretations': [
@@ -633,7 +639,7 @@ class StudyHandoffTest(unittest.TestCase):
             _, files, _ = read_task(self.root/'modular-feedback-input')
             self.assertTrue(any(raw == session.resources[answer['resource']] for raw in files.values()))
             feedback.checkpoint()
-        self.assertEqual(before, {p: p.read_bytes() for p in numerical.run_root.rglob('*') if p.is_file()})
+        self.assertEqual(before, {p: fixture_file(p).read_bytes() for p in fixture_tree(numerical.run_root) })
 
     def test_actual_ed_modular_measurements_reach_history_comparison_and_feedback(self):
         self.modular_handoff('dense')
@@ -643,7 +649,7 @@ class StudyHandoffTest(unittest.TestCase):
         self.modular_handoff('dmrg')
 
     def test_actual_tee_measurement_reopens_its_source_run_for_comparison(self):
-        prepare_task(self.root / "proposal/lattice/revisions/r0001/model.json", self.root / "tee-input",
+        prepare_task(fixture_file(self.root / "proposal/lattice/revisions/r0001/model.json"), self.root / "tee-input",
             {"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9})
         numerical = Worker(self.root / "tee-run", "numerical-study", numerical_task=self.root / "tee-input")
         numerical.dispatch("numerical-study.create_experiment", {"shape": [2, 1], "reason": "Four-factor product-state entropy control."})
@@ -677,7 +683,7 @@ class StudyHandoffTest(unittest.TestCase):
         policy = {'max_dimension': 256, 'max_cells': 8, 'max_runs': 1,
                   'memory_bytes': 512*2**20, 'quality_tolerance': 1e-9}
         model = self.root/'proposal/lattice/revisions/r0001/model.json'
-        prepare_task(model, self.root/'mps-input', policy)
+        prepare_task(fixture_file(model), self.root/'mps-input', policy)
         original = Worker(self.root/'mps', 'numerical-study', numerical_task=self.root/'mps-input')
         experiment_id = original.dispatch('numerical-study.create_experiment', {'shape': [2, 1], 'method': 'dmrg',
             'mps_options': OPTIONS, 'reason': 'Finite MPS interface control; no topological claim.'})
@@ -687,9 +693,9 @@ class StudyHandoffTest(unittest.TestCase):
                     'next_questions': 'Finite observable receiving only.'}
         original.dispatch('numerical-study.analyze', analysis); original.checkpoint()
         physical = original.numerical_session.document
-        before = {p: p.read_bytes() for p in original.run_root.rglob('*') if p.is_file()}
+        before = {p: fixture_file(p).read_bytes() for p in fixture_tree(original.run_root) }
         with patch.object(mps, 'solve', side_effect=AssertionError('No solve in historical measurement/comparison')):
-            prepare_task(model, self.root/'mps-remeasure-input', {**policy, 'max_runs': 0},
+            prepare_task(fixture_file(model), self.root/'mps-remeasure-input', {**policy, 'max_runs': 0},
                 history=handoff.blind_history(handoff.reopen_numerical(original.run_root, physical), physical),
                 history_run=original.run_root)
             numerical = Worker(self.root/'mps-remeasure', 'numerical-study',
@@ -725,24 +731,24 @@ class StudyHandoffTest(unittest.TestCase):
                 'json_path': ['result', 'thermodynamic_gamma']})
             self.assertIsNone(json.loads(page['text']))
             feedback.checkpoint()
-        self.assertEqual(before, {p: p.read_bytes() for p in original.run_root.rglob('*') if p.is_file()})
+        self.assertEqual(before, {p: fixture_file(p).read_bytes() for p in fixture_tree(original.run_root) })
 
     def test_historical_remeasurement_reaches_frozen_quantity_comparison_without_ed(self):
         from autotqft.realization import dense_reference, low_energy, matrix_free
         policy = {'max_dimension': 256, 'max_cells': 8, 'max_runs': 1, 'quality_tolerance': 1e-9}
         model = self.root/'proposal/lattice/revisions/r0001/model.json'
-        prepare_task(model, self.root/'retained-input', policy)
+        prepare_task(fixture_file(model), self.root/'retained-input', policy)
         original = Worker(self.root/'retained', 'numerical-study', numerical_task=self.root/'retained-input')
         original.dispatch('numerical-study.create_experiment', {'shape': [2, 1], 'reason': 'Original four-factor reference.'})
         original.dispatch('numerical-study.run', {'experiment_id': 'p0001'})
         analysis = {'observations': 'Original finite spectrum.', 'limitations': 'No phase claim.', 'next_questions': 'Independent subsequent observables.'}
         original.dispatch('numerical-study.analyze', analysis); original.checkpoint()
         physical = original.numerical_session.document
-        before = {p: p.read_bytes() for p in original.run_root.rglob('*') if p.is_file()}
+        before = {p: fixture_file(p).read_bytes() for p in fixture_tree(original.run_root) }
         with patch.object(dense_reference, 'solve', side_effect=AssertionError('No ED in remeasurement/comparison')), \
              patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No partial ED in remeasurement/comparison')), \
              patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('No H construction in remeasurement/comparison')):
-            prepare_task(model, self.root/'reanalysis-input', policy,
+            prepare_task(fixture_file(model), self.root/'reanalysis-input', policy,
                 history=handoff.blind_history(handoff.reopen_numerical(original.run_root, physical), physical),
                 history_run=original.run_root)
             numerical = Worker(self.root/'reanalysis', 'numerical-study', numerical_task=self.root/'reanalysis-input')
@@ -766,7 +772,7 @@ class StudyHandoffTest(unittest.TestCase):
             worker.dispatch('target-comparison.assess', comparison_args()); worker.checkpoint()
             self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), 3)
             self.assertEqual(handoff.reopen_numerical(numerical.run_root, physical)['attempts'], [])
-        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertEqual(before, {p: fixture_file(p).read_bytes() for p in before})
 
     def test_legacy_informed_reanalysis_preserves_complete_history_for_comparison(self):
         physical = self.numerical.numerical_session.document
@@ -779,7 +785,7 @@ class StudyHandoffTest(unittest.TestCase):
         # Reconstruct a legacy record, then use today's unmodified readers.
         with patch.object(numerical_program, 'validate_research',
                           side_effect=lambda value, **_: original_validator(value)):
-            prepare_task(model, self.root/'interpretation-only-input', policy, history=history,
+            prepare_task(fixture_file(model), self.root/'interpretation-only-input', policy, history=history,
                          history_run=self.numerical.run_root, research=research)
             fresh = Worker(self.root/'interpretation-only', 'numerical-study', numerical_task=self.root/'interpretation-only-input')
         analysis = {'observations': 'The supplied q is a hypothesis; the original finite evidence and failure remain unchanged.',
@@ -806,9 +812,9 @@ class StudyHandoffTest(unittest.TestCase):
         handoff.reopen_comparison(comparison.run_root)
         handoff.prepare_feedback_task(self.root/'interpretation-feedback', comparison_run=comparison.run_root)
         with self.assertRaisesRegex(ValueError, 'supplied or unknown'):
-            prepare_task(model, self.root/'next-interpretation-input', policy, history=retained, history_run=fresh.run_root)
+            prepare_task(fixture_file(model), self.root/'next-interpretation-input', policy, history=retained, history_run=fresh.run_root)
         self.assertFalse((self.root/'next-interpretation-input').exists())
-        prepare_task(model, self.root/'empty-input', policy)
+        prepare_task(fixture_file(model), self.root/'empty-input', policy)
         empty = Worker(self.root/'empty-study', 'numerical-study', numerical_task=self.root/'empty-input')
         with self.assertRaises(WorkerRefused):
             empty.dispatch('numerical-study.analyze', analysis)
@@ -825,8 +831,8 @@ class StudyHandoffTest(unittest.TestCase):
                     'next_questions': 'Compare hypotheses on these original observations.'}
         original.dispatch('numerical-study.analyze', analysis); original.checkpoint()
         physical = original.numerical_session.document
-        before = {p: p.read_bytes() for p in original.run_root.rglob('*') if p.is_file()}
-        prepare_task(self.root/'proposal/lattice/revisions/r0001/model.json', self.root/'history-input',
+        before = {p: fixture_file(p).read_bytes() for p in fixture_tree(original.run_root) }
+        prepare_task(fixture_file(self.root/'proposal/lattice/revisions/r0001/model.json'), self.root/'history-input',
             {**original.numerical_session.policy, 'max_runs': 0},
             history=handoff.study_history(handoff.reopen_numerical(original.run_root, physical), physical),
             history_run=original.run_root)
@@ -846,7 +852,7 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertEqual([(r['resource'], r['study']) for r in catalogue], [(key, 'history/s0001')])
         worker.checkpoint(); handoff.reopen_comparison(worker.run_root)
         self.assertEqual(handoff.reopen_numerical(fresh.run_root, physical)['attempts'], [])
-        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertEqual(before, {p: fixture_file(p).read_bytes() for p in before})
 
     def test_comparison_selective_reads_preserve_the_original_resource(self):
         worker = self.quantity_worker()
@@ -919,7 +925,7 @@ class StudyHandoffTest(unittest.TestCase):
             worker.dispatch("target-comparison.compare_quantity", {
                 "quantity": "closed_surface_dimension", "observation": key, "prediction": "inputs/interpretation.json"})
         path = self.root / "comparison/comparison" / result["resource"]
-        path.write_bytes(b'{}')
+        fixture_file(path).write_bytes(b'{}')
         with self.assertRaises(ValueError):
             handoff.reopen_comparison(self.root / "comparison")
 
@@ -1047,7 +1053,7 @@ class StudyHandoffTest(unittest.TestCase):
         research = {'question': 'Evaluate a hypothesis derived from the retained pilot.', 'target_answers': 'not_supplied',
                     'resources': {'hypothesis.md': {'kind': 'reference',
                         'text': 'A possible mechanism suggested after the original pilot, before this new study.'}}}
-        prepare_task(self.root/'proposal/lattice/revisions/r0001/model.json', self.root/'hypothesis-input',
+        prepare_task(fixture_file(self.root/'proposal/lattice/revisions/r0001/model.json'), self.root/'hypothesis-input',
                      {**self.numerical.numerical_session.policy, 'max_runs': 0}, history=history, research=research)
         numerical = Worker(self.root/'hypothesis-study', 'numerical-study', numerical_task=self.root/'hypothesis-input')
         numerical.dispatch('numerical-study.analyze', {'observations': 'The original evidence remains inconclusive.',
@@ -1328,7 +1334,7 @@ class StudyHandoffTest(unittest.TestCase):
         numerical.dispatch("numerical-study.analyze", {"observations": "Two complete tiny spectra.",
             "limitations": "No state precision or phase claim.", "next_questions": "Read their finite intervals."})
         numerical.checkpoint()
-        original = {p: p.read_bytes() for p in (self.root / "legacy-run").rglob("*") if p.is_file()}
+        original = {p: fixture_file(p).read_bytes() for p in fixture_tree(self.root / "legacy-run") }
         worker = self.quantity_worker(numerical_run=self.root / "legacy-run")
         session = worker.comparison_session
         for resource in ("runs/p0002/prefixes.json", sizes["resource"]):
@@ -1346,13 +1352,13 @@ class StudyHandoffTest(unittest.TestCase):
         worker.dispatch("target-comparison.assess", comparison_args())
         worker.checkpoint()
         self.assertEqual(len(handoff.reopen_comparison(self.root / "comparison")["quantity_files"]), 2)
-        self.assertEqual(original, {p: p.read_bytes() for p in original})
+        self.assertEqual(original, {p: fixture_file(p).read_bytes() for p in original})
 
     def sector_union_study(self, *, fixed_charge=False):
         """Retain small actual charge partitions for the comparison consumer."""
         from itertools import product
         model = self.root / 'proposal/lattice/revisions/r0001/model.json'
-        prepare_task(model, self.root / 'union-input',
+        prepare_task(fixture_file(model), self.root / 'union-input',
             {'max_dimension': 64, 'max_cells': 8, 'max_runs': 8, 'memory_bytes': 2**30,
              'quality_tolerance': 1e-9})
         numerical = Worker(self.root / 'union-run', 'numerical-study', numerical_task=self.root / 'union-input')
@@ -1413,12 +1419,12 @@ class StudyHandoffTest(unittest.TestCase):
         from autotqft.realization import dense_reference, low_energy, matrix_free
         numerical, anchors, unions, sizes = self.sector_union_study()
         physical = numerical.numerical_session.document
-        original = {p: p.read_bytes() for p in numerical.run_root.rglob('*') if p.is_file()}
+        original = {p: fixture_file(p).read_bytes() for p in fixture_tree(numerical.run_root) }
         with patch.object(dense_reference, 'solve', side_effect=AssertionError('No repeated ED')), \
              patch.object(low_energy, 'solve_sector_dense', side_effect=AssertionError('No repeated sector ED')), \
              patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('No H construction')):
             history = handoff.blind_history(handoff.reopen_numerical(numerical.run_root, physical), physical)
-            prepare_task(self.root / 'proposal/lattice/revisions/r0001/model.json', self.root / 'union-history-input',
+            prepare_task(fixture_file(self.root / 'proposal/lattice/revisions/r0001/model.json'), self.root / 'union-history-input',
                 numerical.numerical_session.policy, history=history, history_run=numerical.run_root)
             continued = Worker(self.root / 'union-history', 'numerical-study', numerical_task=self.root / 'union-history-input')
             prefix = 'history/s0001/'
@@ -1471,13 +1477,13 @@ class StudyHandoffTest(unittest.TestCase):
                     self.assertEqual(union_ref['resource'], prefix+unions[anchors[-1]])
             worker.dispatch('target-comparison.assess', comparison_args(worker)); worker.checkpoint()
             self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), 5)
-        self.assertEqual(original, {p: p.read_bytes() for p in original})
+        self.assertEqual(original, {p: fixture_file(p).read_bytes() for p in original})
 
     def test_target_size_comparison_composes_experiments_and_historical_unions(self):
         numerical, _, _, sizes = self.sector_union_study()
         physical = numerical.numerical_session.document
         history = handoff.blind_history(handoff.reopen_numerical(numerical.run_root, physical), physical)
-        prepare_task(self.root / 'proposal/lattice/revisions/r0001/model.json', self.root / 'mixed-input',
+        prepare_task(fixture_file(self.root / 'proposal/lattice/revisions/r0001/model.json'), self.root / 'mixed-input',
             numerical.numerical_session.policy, history=history, history_run=numerical.run_root)
         continued = Worker(self.root / 'mixed-run', 'numerical-study', numerical_task=self.root / 'mixed-input')
         call = lambda verb, **params: continued.dispatch('numerical-study.'+verb, params)
@@ -1494,7 +1500,7 @@ class StudyHandoffTest(unittest.TestCase):
         call('analyze', observations='Mixed source types at distinct physical sizes.',
              limitations='No fit, ground manifold or phase claim.', next_questions='Preserve every source downstream.')
         continued.checkpoint()
-        protected = {p: p.read_bytes() for p in continued.run_root.rglob('*') if p.is_file()}
+        protected = {p: fixture_file(p).read_bytes() for p in fixture_tree(continued.run_root) }
         from autotqft.realization import dense_reference, low_energy
         with patch.object(dense_reference, 'solve', side_effect=AssertionError('No repeated ED')), \
              patch.object(low_energy, 'solve_sector_dense', side_effect=AssertionError('No repeated sector ED')):
@@ -1526,7 +1532,7 @@ class StudyHandoffTest(unittest.TestCase):
                 self.assertIsNone(record['bulk_gap']); self.assertIsNone(record['ground_state_degeneracy'])
             worker.dispatch('target-comparison.assess', comparison_args(worker)); worker.checkpoint()
             self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), 4)
-        self.assertEqual(protected, {p: p.read_bytes() for p in protected})
+        self.assertEqual(protected, {p: fixture_file(p).read_bytes() for p in protected})
 
     def test_target_size_comparison_keeps_complete_fixed_charge_unions_restricted(self):
         numerical, anchors, unions, sizes = self.sector_union_study(fixed_charge=True)
@@ -1596,8 +1602,8 @@ class StudyHandoffTest(unittest.TestCase):
         numerical.dispatch("numerical-study.analyze", {"observations": "Two tiny spectra and one unavailable size.",
             "limitations": "No phase or scaling inference.", "next_questions": "Preserve unselected prefixes."})
         numerical.checkpoint()
-        original = {str(p.relative_to(self.root / "size-run")): p.read_bytes()
-                    for p in (self.root / "size-run").rglob("*") if p.is_file()}
+        original = {str(p.relative_to(self.root / "size-run")): fixture_file(p).read_bytes()
+                    for p in fixture_tree(self.root / "size-run") }
         worker = self.quantity_worker(numerical_run=self.root / "size-run")
         session = worker.comparison_session
         key = "inputs/" + session.index["numerical_resources"][compared["resource"]]["name"]
@@ -1621,8 +1627,8 @@ class StudyHandoffTest(unittest.TestCase):
         worker.dispatch("target-comparison.assess", args)
         worker.checkpoint()
         self.assertEqual(len(handoff.reopen_comparison(self.root / "comparison")["quantity_files"]), 1)
-        self.assertEqual(original, {str(p.relative_to(self.root / "size-run")): p.read_bytes()
-                         for p in (self.root / "size-run").rglob("*") if p.is_file()})
+        self.assertEqual(original, {str(p.relative_to(self.root / "size-run")): fixture_file(p).read_bytes()
+                         for p in fixture_tree(self.root / "size-run") })
 
     def test_comparison_feedback_keeps_research_policy_outside_numerical_inputs(self):
         root = self.root / "closed"
@@ -1637,9 +1643,9 @@ class StudyHandoffTest(unittest.TestCase):
         author = Worker(root / "feedback", "lattice-proposal", lattice_task=root / "feedback-input")
         self.assertEqual(author.dispatch("lattice-proposal.describe", {})["research_policy"], {"literature_access": "disabled"})
         for path in (root / "numerical/numerical/inputs").iterdir():
-            self.assertNotIn(b'literature_access', path.read_bytes())
-        self.assertEqual((root / "numerical/numerical/inputs/model.json").read_bytes(),
-                         (self.root / "numerical/numerical/inputs/model.json").read_bytes())
+            self.assertNotIn(b'literature_access', fixture_file(path).read_bytes())
+        self.assertEqual((fixture_file(root / "numerical/numerical/inputs/model.json")).read_bytes(),
+                         (fixture_file(self.root / "numerical/numerical/inputs/model.json")).read_bytes())
 
     def test_policy_collision_is_refused_before_comparison_inputs_are_written(self):
         root = self.root / "collision"
@@ -1652,31 +1658,30 @@ class StudyHandoffTest(unittest.TestCase):
     def test_complete_join_comparison_and_old_candidate_response_preserve_upstream(self):
         before = self.snapshot()
         self.prepare()
-        self.assertEqual((self.root / "comparison-input/blind-inputs-model.md").read_bytes(),
-                         (self.root / "numerical/numerical/inputs/model.md").read_bytes())
+        self.assertEqual((fixture_file(self.root / "comparison-input/blind-inputs-model.md")).read_bytes(),
+                         (fixture_file(self.root / "numerical/numerical/inputs/model.md")).read_bytes())
         comparison = Worker(self.root / "comparison", "target-comparison", comparison_task=self.root / "comparison-input")
         result = comparison.dispatch("target-comparison.assess", comparison_args())
         self.assertEqual(result["status"], "frozen")
         comparison.checkpoint()
-        record = json.loads((self.root / "comparison/comparison/assessment.json").read_text())
+        record = json.loads((fixture_file(self.root / "comparison/comparison/assessment.json")).read_text())
         self.assertEqual(len(record["all_numerical_runs"]), 2)
         handoff.prepare_feedback_task(self.root / "feedback-input", comparison_run=self.root / "comparison")
         author = Worker(self.root / "feedback", "lattice-proposal", lattice_task=self.root / "feedback-input")
         description = author.dispatch("lattice-proposal.describe", {})
         self.assertEqual(description["predecessor"]["revision"], "previous")
-        guidance = description["response_guidance"]
-        self.assertEqual(set(guidance["previous"]["feedback_resources"]),
+        guidance = description["decision_guidance"]
+        self.assertEqual(set(guidance["required_sources"]),
                          {"inputs/blind-analysis.json", "inputs/comparison.json"})
-        self.assertTrue(set(guidance["previous"]["feedback_resources"]) <= set(guidance["available_feedback_resources"]))
-        response = author.dispatch("lattice-proposal.respond", {**guidance["previous"], "decision": "continue",
+        self.assertTrue(all(key in author.lattice_session.resources for key in guidance["required_sources"]))
+        response = author.dispatch("lattice-proposal.decide", {"action": "study", "candidate": candidate_ref(author, "previous"), "sources": guidance["required_sources"],
                     "reason": "Retain both the numerical nonresult and the distinct comparison.",
                     })
-        self.assertEqual(response["subject"]["model_binding"], description["predecessor"]["model_binding"])
+        self.assertEqual(description["decision_guidance"]["candidates"][response["candidate"]["resource"]]["model_binding"], description["predecessor"]["model_binding"])
         self.assertEqual(author.ledger["lattice_proposal"]["revisions"], [])
         self.assertEqual(self.snapshot(), before)
-        with self.assertRaisesRegex(WorkerRefused, "both"):
-            author.dispatch("lattice-proposal.respond", {"revision": "previous", "decision": "stop", "reason": "Incomplete citation control.",
-                            "feedback_resources": ["inputs/comparison.json"]})
+        with self.assertRaisesRegex(WorkerRefused, "required feedback"):
+            author.dispatch('lattice-proposal.decide', {'action': 'stop', 'reason': 'Incomplete citation control.', 'candidate': candidate_ref(author, 'previous'), 'sources': ['inputs/comparison.json']})
 
     def test_comparison_cannot_execute_or_edit_and_only_freezes_once(self):
         self.prepare()
@@ -1713,14 +1718,15 @@ class StudyHandoffTest(unittest.TestCase):
         record = handoff.reopen_comparison(self.root / "comparison")
         self.assertEqual(record["assessment"]["summary"], comparison_args()["summary"])
         # A synthetic historical record, produced before summaries existed.
+        inline_fixture(self.root / 'comparison/comparison')
         old = record["assessment"]; old.pop("summary")
         path = self.root / "comparison/comparison/assessment.json"
-        path.write_text(json_text(old))
-        worker.ledger["target_comparison"]["assessment"].update(binding(path.read_bytes()))
+        fixture_file(path).write_text(json_text(old))
+        worker.ledger["target_comparison"]["assessment"].update(binding(fixture_file(path).read_bytes()))
         worker.checkpoint()
-        original = path.read_bytes()
+        original = fixture_file(path).read_bytes()
         self.assertNotIn("summary", handoff.reopen_comparison(self.root / "comparison")["assessment"])
-        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(fixture_file(path).read_bytes(), original)
 
     def test_changed_numeric_model_cannot_be_joined_to_the_original_proposal(self):
         physical = handoff.reopen_proposal(self.root / "proposal", "r0001", self.root / "category")["physical"]
@@ -1739,9 +1745,9 @@ class StudyHandoffTest(unittest.TestCase):
         worker = self.numerical
         worker.ledger["numerical_study"]["runs"].pop()
         p = self.root / "numerical/numerical/analysis.json"
-        analysis = json.loads(p.read_text()); analysis["runs"].pop()
-        p.write_text(json_text(analysis))
-        worker.ledger["numerical_study"]["analysis"].update(binding(p.read_bytes()))
+        analysis = json.loads(fixture_file(p).read_text()); analysis["runs"].pop()
+        fixture_file(p).write_text(json_text(analysis))
+        worker.ledger["numerical_study"]["analysis"].update(binding(fixture_file(p).read_bytes()))
         worker.checkpoint()
         with self.assertRaisesRegex(ValueError, "attempt directory"):
             self.prepare()
@@ -1749,19 +1755,19 @@ class StudyHandoffTest(unittest.TestCase):
     def test_rebound_plan_cannot_change_microscopic_terms(self):
         directory = self.root / "numerical/numerical/plans/p0001"
         p = directory / "model.json"
-        model = json.loads(p.read_text()); model["terms"][0]["coefficient"] = 2
-        p.write_text(json_text(model))
-        request = json.loads((directory / "request.json").read_text())
-        request["model"].update(binding(p.read_bytes()))
-        (directory / "request.json").write_text(json_text(request))
-        self.numerical.ledger["numerical_study"]["plans"][0].update(binding((directory / "request.json").read_bytes()))
+        model = json.loads(fixture_file(p).read_text()); model["terms"][0]["coefficient"] = 2
+        fixture_file(p).write_text(json_text(model))
+        request = json.loads((fixture_file(directory / "request.json")).read_text())
+        request["model"].update(binding(fixture_file(p).read_bytes()))
+        (fixture_file(directory / "request.json")).write_text(json_text(request))
+        self.numerical.ledger["numerical_study"]["plans"][0].update(binding((fixture_file(directory / "request.json")).read_bytes()))
         self.numerical.checkpoint()
         with self.assertRaisesRegex(ValueError, "microscopic"):
             self.prepare()
 
     def test_changed_output_and_unfrozen_analysis_are_refused(self):
         p = self.root / "numerical/numerical/runs/p0001/spectrum.json"
-        p.write_bytes(p.read_bytes() + b" ")
+        fixture_file(p).write_bytes(fixture_file(p).read_bytes() + b" ")
         with self.assertRaisesRegex(ValueError, "Changed research"):
             self.prepare()
         self.numerical.ledger["numerical_study"]["analysis"] = None
@@ -1773,7 +1779,7 @@ class StudyHandoffTest(unittest.TestCase):
         from autotqft.realization.resource_read import checked_reader
         path = self.root/'owned-evidence.json'
         raw = b'{"value": 1}\n'
-        path.write_bytes(raw)
+        fixture_file(path).write_bytes(raw)
         expected = binding(raw)
         read = checked_reader()
         self.assertEqual(read(self.root, path.name, expected), raw)
@@ -1782,11 +1788,11 @@ class StudyHandoffTest(unittest.TestCase):
             read(self.root, path.name, binding(b'{"value": 2}\n'), check_only=True)
         with self.assertRaisesRegex(ValueError, 'Invalid artifact'):
             read(self.root, 'folder/../'+path.name, expected, check_only=True)
-        path.unlink()
+        fixture_file(path).unlink()
         with self.assertRaisesRegex(ValueError, 'Missing research'):
             read(self.root, path.name, expected, check_only=True)
         # A separate consumer must see intervening corruption, never an old cache.
-        path.write_bytes(b'{"value": 2}\n')
+        fixture_file(path).write_bytes(b'{"value": 2}\n')
         with self.assertRaisesRegex(ValueError, 'Changed research'):
             checked_reader()(self.root, path.name, expected, check_only=True)
 
@@ -1804,7 +1810,7 @@ class StudyHandoffTest(unittest.TestCase):
         handoff.prepare_feedback_task(self.root / "feedback-input", comparison_run=self.root / "comparison")
         author = Worker(self.root / "feedback", "lattice-proposal", lattice_task=self.root / "feedback-input")
         for name, resource in (("model.json", "proposal-model.json"), ("source.md", "proposal-source.md")):
-            author.dispatch("lattice-proposal.write", {"name": name, "text": (self.root / "feedback-input" / resource).read_text()})
+            author.dispatch("lattice-proposal.write", {"name": name, "text": (fixture_file(self.root / "feedback-input" / resource)).read_text()})
         revision = author.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
                     "assembly_notes": ["Mechanism-note refinement control; Hamiltonian unchanged."], "predecessor": "previous",
                     "change_reason": "Record the refined scope separately without replacing the prior proposal."})
@@ -1886,13 +1892,19 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.root = Path(temporary.name)
         self.numerical = setup_fixture(self.root)
         for target, value in (("autotqft.realization.study_handoff.export_category_input", CATEGORY),
-                              ("autotqft.realization.category_handoff.inspect_category_run", {
-                                  "validations": [{"outcome": "verifier_positive_identity_terminal",
-                                                   "complete_category_input_ready": True,
-                                                   "retained_root": "validations/0001"}],
-                                  "fixture": "Transport-only category join, not fabricated category evidence."})):
+                              ("autotqft.realization.category_handoff.select_category", (
+                                  {"source_scope":"selected_category_validation",
+                                   "fixture":"Transport-only category join, not fabricated category evidence."},
+                                  self.root / "category-run/validations/0001"))):
             mocked = patch(target, return_value=deepcopy(value))
-            mocked.start(); self.addCleanup(mocked.stop)
+            reader = mocked.start(); self.addCleanup(mocked.stop)
+            if target.endswith('select_category'):
+                def select(*, category_run=None, validation=None, category_root=None):
+                    if category_run is not None and validation != 1:
+                        raise ValueError('Select a recorded category validation explicitly.')
+                    return ({'source_scope':'selected_category_validation', 'fixture':'Transport-only category join.'},
+                            category_root or self.root/'category-run/validations/0001')
+                reader.side_effect = select
         self.check = self.check_report(self.root / "proposal", "r0001", "check.json")
         self.sources = {"category_run": self.root / "category-run", "validation": 1,
                         "proposal_run": self.root / "proposal", "revision": "r0001",
@@ -1901,10 +1913,10 @@ class EpisodeHandoffTest(unittest.TestCase):
 
     def check_report(self, run, revision, name, status="unsupported"):
         root = Path(run) / "lattice/revisions" / revision
-        record = json.loads((root / "record.json").read_bytes())
+        record = json.loads((fixture_file(root / "record.json")).read_bytes())
         report = {"subject": {k: record[k] for k in ("model_binding", "source_binding")},
                   "checker": {"name": "explicit nonresult routing control",
-                              "source_binding": binding(Path(__file__).read_bytes())},
+                              "source_binding": binding(fixture_file(Path(__file__)).read_bytes())},
                   "checks": [{"id": "source", "area": "source_fidelity", "status": status,
                               "claim": "No scientific source-conformance proof in this transport control.",
                               "scope": "Synthetic checker outcome only.", "findings": {}},
@@ -1913,7 +1925,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                               "scope": "Injected routing counterexample, not a physical theorem.", "findings": {}}],
                   "phase_assessment": "not_assessed"}
         path = self.root / name
-        path.write_text(json_text(report))
+        fixture_file(path).write_text(json_text(report))
         return path
 
     def compare_and_respond(self, stem, decision):
@@ -1935,12 +1947,16 @@ class EpisodeHandoffTest(unittest.TestCase):
         return author
 
     def respond(self, author, decision, **extra):
-        author.dispatch("lattice-proposal.respond", {
-            "revision": "previous", "decision": decision,
-            **({"stop_kind": "pause"} if decision == "stop" else {}),
-            "reason": "TARGET_AWARE_PROPOSER_CANARY: scoped research decision, not a numerical instruction.",
-            "feedback_resources": author.lattice_session.predecessor["required_feedback"], **extra})
+        successor = extra.pop('successor_revision', None)
+        action = {'continue': 'study', 'revise': 'study' if successor else 'research',
+                  'research': 'research', 'stop': 'stop'}[decision]
+        result = author.dispatch('lattice-proposal.decide', {
+            'action': action, 'candidate': candidate_ref(author, successor or 'previous'),
+            **({'stop_kind': 'pause'} if decision == 'stop' else {}),
+            'reason': 'TARGET_AWARE_PROPOSER_CANARY: scoped research choice, not a numerical instruction.',
+            'sources': author.dispatch('lattice-proposal.describe', {})['decision_guidance']['required_sources'], **extra})
         author.checkpoint()
+        return result
 
     def prepare(self, name="next-input", **kwargs):
         return handoff.prepare_followup_task(self.root / name,
@@ -1998,7 +2014,7 @@ class EpisodeHandoffTest(unittest.TestCase):
 
     def test_actual_followup_uses_complete_blind_history_without_target_feedback(self):
         episode = handoff.inspect_episode(**self.sources)
-        self.assertEqual(episode["decision"], "continue")
+        self.assertEqual(episode["decision"], "study")
         route = self.prepare()
         self.assertTrue(route["task_created"])
         self.assertEqual(route["history_studies"], 1)
@@ -2057,7 +2073,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             launch=self.loop_launcher(["stop"], calls,
                 research={**packet, "selection_context": "target_aware_lattice_proposer"}))
         self.assertEqual(result["status"], "stopped_by_proposer", result)
-        observed = json.loads((self.root / "question-loop/step-0001/numerical-input/research.json").read_bytes())
+        observed = json.loads((fixture_file(self.root / "question-loop/step-0001/numerical-input/research.json")).read_bytes())
         self.assertEqual(observed["question"], packet["question"])
         self.assertEqual(observed["selection_context"], "target_aware_lattice_proposer")
         self.assertEqual(handoff.inspect_episode(**result["latest_episode_sources"])["decision"], "stop")
@@ -2104,7 +2120,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                     category_run=self.sources['category_run'], validation=1,
                     proposal_run=root/'proposal', revision='r0001', checks=[check],
                     previous_numerical_run=self.sources['numerical_run'])
-                inputs.append({p.name: p.read_bytes() for p in (root/'prepared').iterdir() if p.is_file()})
+                inputs.append({p.name: fixture_file(p).read_bytes() for p in (root/'prepared').iterdir() if p.is_file()})
                 self.assertIsNone(route['research_context']['current'])
                 worker = Worker(root/'probe', 'numerical-study', numerical_task=root/'prepared')
                 for raw in worker.numerical_session.resources.values():
@@ -2125,28 +2141,48 @@ class EpisodeHandoffTest(unittest.TestCase):
             max_rounds=2, numerical_research=packet,
             launch=self.loop_launcher(['continue', 'stop'], calls, research=packet))
         self.assertEqual(result['status'], 'stopped_by_proposer', result)
-        self.assertEqual(json.loads((root/'step-0001/numerical-input/research.json').read_bytes()), packet)
+        self.assertEqual(json.loads((fixture_file(root/'step-0001/numerical-input/research.json')).read_bytes()), packet)
         self.assertFalse((root/'step-0002/numerical-input/research.json').exists())
-        history = json.loads((root/'step-0002/numerical-input/history.json').read_bytes())
+        history = json.loads((fixture_file(root/'step-0002/numerical-input/history.json')).read_bytes())
         self.assertEqual(json.loads(history['studies'][-1]['files']['inputs/research.json']), packet)
         self.assertEqual(result['candidate_summary']['summary']['assessment']['data_adequacy'], 'INSUFFICIENT_DATA')
 
     def test_candidate_summary_is_independent_of_research_stop(self):
         original = handoff.inspect_episode(**self.sources)["candidate_summary"]
         self.assertEqual(original["summary"], comparison_args()["summary"])
-        args = {"revision": "previous", "decision": "stop", "reason": "Allocation exhausted, no physical rejection.",
-                "feedback_resources": ["inputs/blind-analysis.json", "inputs/comparison.json"]}
-        with self.assertRaisesRegex(WorkerRefused, "stop_kind"):
-            self.author.dispatch("lattice-proposal.respond", args)
+        args = {"candidate": candidate_ref(self.author, "previous"), "action": "stop", "reason": "Allocation exhausted, no physical rejection.",
+                "sources": ["inputs/blind-analysis.json", "inputs/comparison.json"]}
+        with self.assertRaisesRegex(WorkerRefused, "Specify pause"):
+            self.author.dispatch("lattice-proposal.decide", args)
         for kind in ("pause", "abandon_candidate", "complete_episode"):
-            self.author.dispatch("lattice-proposal.respond", {**args, "stop_kind": kind}); self.author.checkpoint()
+            self.author.dispatch("lattice-proposal.decide", {**args, "stop_kind": kind}); self.author.checkpoint()
             episode = handoff.inspect_episode(**self.sources)
             self.assertEqual(episode["candidate_summary"], original)
-            self.assertEqual(episode["feedback"]["responses"][-1]["stop_kind"], kind)
+            self.assertEqual(episode["feedback"]["decision"]["stop_kind"], kind)
         # A stop qualifier on a non-stop decision is ignored and recorded, not refused.
-        tolerated = self.author.dispatch("lattice-proposal.respond", {**args, "decision": "continue", "stop_kind": "pause"})
-        self.assertEqual((tolerated["decision"], tolerated["ignored_inputs"]), ("continue", ["stop_kind"]))
+        tolerated = self.author.dispatch("lattice-proposal.decide", {**args, "action": "study", "stop_kind": "pause"})
+        self.assertEqual((tolerated["action"], tolerated["ignored_inputs"]), ("study", ["stop_kind"]))
         self.assertNotIn("stop_kind", tolerated)
+
+    def test_independent_candidate_reaches_the_whole_loop_without_its_producer(self):
+        import shutil
+        run = self.root/'proposal'
+        selected = handoff.reopen_proposal(run, 'r0001', self.root/'category')
+        shutil.rmtree(run/'worker')
+        (fixture_file(run/'lattice/inputs/inputs.json')).unlink()
+        calls = []
+        result = research_loop.run_loop(self.root/'independent-candidate',
+            sources={'category_root':self.root/'category', 'proposal_run':run, 'revision':'r0001',
+                     'candidate_reference':selected['reference'], 'checks':[self.check]},
+            policy={'max_dimension':256, 'max_cells':8, 'max_runs':1, 'quality_tolerance':1e-9},
+            initial=True, max_rounds=0, launch=self.loop_launcher(['stop'], calls, initial=True))
+        self.assertEqual(result['status'], 'stopped_by_proposer', result)
+        self.assertEqual(calls, ['numerical-study','target-comparison','lattice-proposal'])
+        handoff.inspect_episode(**result['latest_episode_sources'])
+        selection = json.loads((fixture_file(self.root/'independent-candidate/step-0000/selection.json')).read_bytes())
+        self.assertIsNone(selection['research_origin'])
+        self.assertEqual(selection['sources']['candidate_reference'], selected['reference'])
+        self.assertFalse((run/'worker').exists())
 
     def loop_launcher(self, decisions, calls, *, failure=None, execution=None, initial=False, research=None):
         decisions = iter(decisions)
@@ -2195,7 +2231,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         decisions = iter(numerical_decisions)
 
         def submit(worker, coefficient, previous=None):
-            model = json.loads((self.root / "proposal/lattice/revisions/r0001/model.json").read_bytes())
+            model = json.loads((fixture_file(self.root / "proposal/lattice/revisions/r0001/model.json")).read_bytes())
             model["terms"][-1]["coefficient"] = coefficient
             worker.dispatch("lattice-proposal.write", {"name": "model.json", "text": json_text(model)})
             worker.dispatch("lattice-proposal.write", {"name": "source.md", "text": "TARGET_AWARE_SOURCE_CANARY: synthetic density formula."})
@@ -2236,9 +2272,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                     submit(worker, 3)
                     submit(worker, 7)  # Retain this later submission without selecting it.
                     if choose:
-                        worker.dispatch("lattice-proposal.respond", {"revision": "r0001", "decision": "continue",
-                            "reason": "Explicitly select the first candidate; the later submission remains unselected.",
-                            "feedback_resources": ["revisions/r0001/record.json"]})
+                        worker.dispatch('lattice-proposal.decide', {'action': 'study', 'reason': 'Explicitly select the first candidate; the later submission remains unselected.', 'candidate': candidate_ref(worker, 'r0001'), 'sources': ['revisions/r0001/record.json', *worker.dispatch('lattice-proposal.describe', {})['decision_guidance']['required_sources']]})
                 else:
                     decision = "continue" if previous["feedback_stage"] == "proposal_checks" else next(decisions)
                     args = {"revision": "previous", "decision": decision,
@@ -2249,26 +2283,146 @@ class EpisodeHandoffTest(unittest.TestCase):
                         args["successor_revision"] = successor["revision"]
                     elif decision == "stop":
                         args["stop_kind"] = "pause"
-                    worker.dispatch("lattice-proposal.respond", args)
+                    worker.dispatch('lattice-proposal.decide', {
+                        'action': {'continue': 'study', 'revise': 'study', 'stop': 'stop', 'research': 'research'}[args['decision']],
+                        'candidate': candidate_ref(worker, args.get('successor_revision', args['revision'])),
+                        'sources': list(dict.fromkeys(args['feedback_resources'] + worker.dispatch('lattice-proposal.describe', {})['decision_guidance']['required_sources'])), 'reason': args['reason'],
+                        **{key: args[key] for key in ('stop_kind', 'numerical_research') if key in args}})
             worker.checkpoint()
             return 0
         return launch
 
-    def prepare_generation(self, output, *, run_root, validation, brief, **options):
+    def prepare_generation(self, output, *, category_root, brief, **options):
         # The production category writer is separately exercised with retained
         # exact evidence. These are explicit transport-only category fixtures.
         manifest, inputs, _ = read_task(self.root / "proposal-input")
         files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
-        files["brief.md"] = ("brief", Path(brief).read_bytes())
-        return {"task_created": True, "status": "proposal_input_ready",
-                "input_manifest": freeze_task(output, role="lattice_proposer", files=files)}
+        files["brief.md"] = ("brief", fixture_file(Path(brief)).read_bytes())
+        return freeze_task(output, role="lattice_proposer", files=files)
+
+    def test_named_material_check_reaches_study_without_rechecking_on_continuation(self):
+        from autotqft.realization import proposal_check_program
+        from autotqft.lattice import materials
+        for status in ('passed', 'failed'):
+            with self.subTest(status=status):
+                author = Worker(self.root / ('named-author-' + status), 'lattice-proposal',
+                                lattice_task=self.root / 'proposal-input')
+                self.addCleanup(author.close)
+                model = fixture_file(self.root / 'proposal/lattice/revisions/r0001/model.json').read_text()
+                author.dispatch('lattice-proposal.write', {'name': 'model.json', 'text': model})
+                author.dispatch('lattice-proposal.write', {'name': 'source.md', 'text': 'A finite physical source.'})
+                revision = author.dispatch('lattice-proposal.propose', {'model': 'model.json',
+                    'source': 'source.md', 'assembly_notes': ['Explicit routing control.']})
+                author.dispatch('lattice-proposal.decide', {'action': 'check',
+                    'candidate': candidate_ref(author, revision['revision']),
+                    'sources': [candidate_ref(author, revision['revision'])],
+                    'reason': 'Check the exact physical definition before studying it.',
+                    'checks': [{'subjects': {
+                        'physical_H': 'revisions/r0001/model.json',
+                        'physical_formula': 'revisions/r0001/source.md',
+                        'complete_record': 'revisions/r0001/record.json'},
+                        'question': 'Check the formula and its representation.', 'resources': []}]})
+                author.checkpoint()
+                calls = []
+
+                def launch(program, task, run):
+                    calls.append(program)
+                    key = 'check_task' if program == 'proposal-check' else 'lattice_task'
+                    worker = Worker(run, program, **{key: task})
+                    self.addCleanup(worker.close)
+                    if program == 'proposal-check':
+                        report = {'phase_assessment': 'not_assessed', 'checks': [{
+                            'id': 'source', 'role': 'subject_claim', 'area': 'source_fidelity',
+                            'status': status, 'claim': 'The representation matches its physical source.',
+                            'scope': 'Synthetic routing control, not physical qualification.', 'findings': {}}]}
+                        worker.dispatch('proposal-check.write', {'name': 'checker.txt', 'text': '# Routing control'})
+                        worker.dispatch('proposal-check.write', {'name': 'report.json', 'text': json_text(report)})
+                        worker.dispatch('proposal-check.report', {'report': 'report.json',
+                            'checker': 'drafts/checker.txt', 'evidence': ['inputs/subject.json']})
+                    else:
+                        guidance = worker.dispatch('lattice-proposal.describe', {})['decision_guidance']
+                        worker.dispatch('lattice-proposal.decide', {'action': 'study',
+                            'candidate': candidate_ref(worker, 'previous'),
+                            'sources': guidance['required_sources'],
+                            'reason': 'Select the unchanged candidate with the original scoped feedback.'})
+                    worker.checkpoint()
+                    return 0
+
+                result = research_loop.run_lattice_research(self.root / ('named-route-' + status),
+                    research_run=author.run_root, category_root=self.root / 'category',
+                    max_rounds=1, max_check_rounds=0, launch=launch)
+                expected = 'candidate_ready' if status == 'passed' else 'definition_or_source_repair_required'
+                self.assertEqual(result['status'], expected, result)
+                self.assertEqual(calls, ['proposal-check', 'lattice-proposal'])
+                self.assertEqual(len(result['candidate']['checks']), 1)
+                path = Path(result['candidate']['checks'][0])
+                original = materials.read(path.parent, path.name)
+                report = json.loads(original)
+                self.assertEqual(set(report['subject']), {'physical_H', 'physical_formula', 'complete_record'})
+
+                # The new invocation discovers original evidence from its bound
+                # inputs. It neither requires remembered in-process state nor
+                # reopens the original checker as an executable producer.
+                candidate = {**result['candidate'], 'checks': []}
+                with patch.object(proposal_check_program, 'reopen_check_run',
+                                  side_effect=AssertionError('Do not recover the producer.')):
+                    resumed = research_loop.run_lattice_research(self.root / ('named-cold-' + status),
+                        research_run=result['research_run'], candidate=candidate,
+                        category_root=self.root / 'category', max_rounds=0, max_check_rounds=0,
+                        launch=lambda *_: self.fail('Do not repeat completed checking.'))
+                self.assertEqual(resumed['status'], expected, resumed)
+                self.assertEqual(materials.read(path.parent, path.name), original)
+
+    def test_candidate_check_preserves_named_scope_and_rejects_changed_inputs(self):
+        from autotqft.realization.lattice_task import read_proposal_check
+        original = json.loads(fixture_file(self.check).read_bytes())
+        subject = deepcopy(original['subject'])
+        renamed = deepcopy(original)
+        renamed['subject'] = {'formula': subject['source_binding'], 'Hamiltonian': subject['model_binding'],
+                              'conditions': binding(b'{"charges": []}')}
+        self.assertEqual(read_proposal_check(json_text(renamed).encode(), subject), renamed)
+        for key in ('model_binding', 'source_binding'):
+            changed = {**subject, key: binding(b'a different scientific input')}
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                read_proposal_check(json_text(renamed).encode(), changed)
+        with self.assertRaises(ValueError):
+            read_proposal_check(b'[]', subject)
+
+    def test_authored_report_cannot_replace_independently_supplied_check(self):
+        author = Worker(self.root / 'authored-report', 'lattice-proposal',
+                        lattice_task=self.root / 'proposal-input')
+        self.addCleanup(author.close)
+        for name in ('model.json', 'source.md'):
+            author.dispatch('lattice-proposal.write', {'name': name, 'text': fixture_file(
+                self.root / 'proposal/lattice/revisions/r0001' / name).read_text()})
+        author.dispatch('lattice-proposal.propose', {'model': 'model.json', 'source': 'source.md',
+            'assembly_notes': ['Check-source routing control.']})
+        report = self.check_report(author.run_root, 'r0001', 'authored-check.json', status='passed')
+        author.dispatch('lattice-proposal.write', {'name': 'report.md', 'text': report.read_text()})
+        authored = author.dispatch('lattice-proposal.principle', {
+            'title': 'Authored report lookalike', 'note': 'report.md', 'decision': 'propose',
+            'claims': [{'id': 'routing', 'statement': 'Synthetic ownership control.',
+                        'assumptions': [], 'scope': 'No scientific claim.'}],
+            'reason': 'Retain authored text without granting independent-check authority.',
+            'sources': ['revisions/r0001/record.json'], 'feedback': []})
+        author.dispatch('lattice-proposal.decide', {'action': 'study',
+            'candidate': candidate_ref(author, 'r0001'),
+            'sources': ['revisions/r0001/record.json', authored['files'][0]['resource']],
+            'reason': 'A cited authored report is not an independently supplied check.'})
+        author.checkpoint()
+        result = research_loop.run_lattice_research(self.root / 'authored-route',
+            research_run=author.run_root, category_root=self.root / 'category',
+            max_rounds=0, max_check_rounds=0,
+            launch=lambda *_: self.fail('This control permits no new check.'))
+        self.assertEqual(result['status'], 'check_round_limit_reached', result)
+        self.assertEqual(result['candidate']['checks'], [])
 
     def test_automatic_generation_checks_and_numerical_revision_form_one_chain(self):
         for change in (True, False):
             with self.subTest(change=change):
                 calls = []
                 root = self.root / ("generated-change" if change else "generated-same")
-                with patch.object(research_loop.category_handoff, "prepare_category_run_task", side_effect=self.prepare_generation):
+                with patch.object(research_loop, "prepare_lattice_task", side_effect=self.prepare_generation):
                     result = research_loop.run_loop(root, sources={"category_run": self.sources["category_run"], "validation": 1},
                         policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
                         initial=True, proposal_brief="Explicit category-to-candidate interface control.",
@@ -2281,14 +2435,82 @@ class EpisodeHandoffTest(unittest.TestCase):
                     "numerical-study", "target-comparison", "lattice-proposal"])
                 generated = handoff.reopen_lattice_run(root / "proposal-run")
                 self.assertEqual(len(generated["revisions"]), 2)
-                round0 = json.loads((root / "round-0000.json").read_bytes())
-                round1 = json.loads((root / "round-0001.json").read_bytes())
+                round0 = json.loads((fixture_file(root / "round-0000.json")).read_bytes())
+                round1 = json.loads((fixture_file(root / "round-0001.json")).read_bytes())
                 self.assertEqual(round0["sources"]["revision"], "r0001")
                 self.assertEqual(round1["sources"]["proposal_run"], round0["sources"]["feedback_run"])
                 self.assertEqual(handoff.inspect_episode(**round1["sources"])["candidate_summary"], result["candidate_summary"])
-                route = json.loads((root / "step-0001/route.json").read_bytes())
+                route = json.loads((fixture_file(root / "step-0001/route.json")).read_bytes())
                 self.assertEqual(route["history_studies"], 0 if change else 1)
                 self.assertEqual(result["candidate_summary"]["summary"]["assessment"]["data_adequacy"], "INSUFFICIENT_DATA")
+
+    def test_selected_numerical_question_survives_checks_only_for_its_candidate(self):
+        old = {"question": "Investigate the original density interaction.",
+               "target_answers": "not_supplied", "resources": {}}
+        new = {**old, "question": "Investigate the revised physical hypothesis."}
+        for change, update, after_numerics in (
+                (None, False, False), (None, True, False),
+                ("model", False, False), ("model", True, False),
+                ("source", False, False), ("source", True, False),
+                ("model", True, True)):
+            with self.subTest(change=change, update=update, after_numerics=after_numerics):
+                calls, seen = [], []
+                revised = False
+
+                def before(program, worker):
+                    nonlocal revised
+                    if program == "numerical-study":
+                        raw = worker.numerical_session.resources.get("inputs/research.json")
+                        seen.append(json.loads(raw) if raw is not None else None)
+                        return False
+                    if program != "lattice-proposal":
+                        return False
+                    previous = worker.lattice_session.predecessor
+                    if previous:
+                        selected_stage = "numerical_comparison" if after_numerics else "proposal_checks"
+                        if previous["feedback_stage"] != selected_stage or revised:
+                            return False
+                        revised = True
+                        if change is None:
+                            self.respond(worker, "continue", **({"numerical_research": new} if update else {}))
+                            return True
+                    model = json.loads((fixture_file(self.root / "proposal/lattice/revisions/r0001/model.json")).read_bytes())
+                    model["terms"][-1]["coefficient"] = 5 if previous and change == "model" else 3
+                    worker.dispatch("lattice-proposal.write", {"name": "model.json", "text": json_text(model)})
+                    worker.dispatch("lattice-proposal.write", {"name": "source.md", "text":
+                        "Changed physical premise." if previous and change == "source" else "Density interaction control."})
+                    record = worker.dispatch("lattice-proposal.propose", {
+                        "model": "model.json", "source": "source.md", "assembly_notes": ["Question transfer control."],
+                        **({"predecessor": "previous", "change_reason": "Revise the physical hypothesis."} if previous else {})})
+                    args = {"revision": "previous" if previous else record["revision"],
+                            "decision": "revise" if previous else "continue", "reason": "Select this physical inquiry.",
+                            "feedback_resources": previous["required_feedback"] if previous else
+                                ["revisions/" + record["revision"] + "/record.json"]}
+                    if previous:
+                        args["successor_revision"] = record["revision"]
+                    if not previous or update:
+                        args["numerical_research"] = new if previous else old
+                    worker.dispatch('lattice-proposal.decide', {
+                        'action': {'continue': 'study', 'revise': 'study', 'stop': 'stop', 'research': 'research'}[args['decision']],
+                        'candidate': candidate_ref(worker, args.get('successor_revision', args['revision'])),
+                        'sources': list(dict.fromkeys(args['feedback_resources'] + worker.dispatch('lattice-proposal.describe', {})['decision_guidance']['required_sources'])), 'reason': args['reason'],
+                        **{key: args[key] for key in ('stop_kind', 'numerical_research') if key in args}})
+                    return True
+
+                root = self.root / ("selected-question-%s-%s-%s" % (change, update, after_numerics))
+                with patch.object(research_loop, "prepare_lattice_task", side_effect=self.prepare_generation):
+                    result = research_loop.run_loop(root,
+                        sources={"category_run": self.sources["category_run"], "validation": 1},
+                        policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
+                        initial=True, proposal_brief="Candidate-bound question transfer, not a phase test.",
+                        max_check_rounds=2, max_rounds=int(after_numerics),
+                        launch=self.automatic_launcher(calls, before=before))
+                self.assertEqual(result["status"], "stopped_by_proposer", result)
+                expected = new if update else old if change is None else None
+                expected = [old, expected] if after_numerics else [expected]
+                self.assertEqual(seen, [None if packet is None else
+                    {**packet, "selection_context": "target_aware_lattice_proposer"} for packet in expected])
+                self.assertEqual(handoff.inspect_episode(**result["latest_episode_sources"])["decision"], "stop")
 
     def test_prepared_retained_target_reaches_revisions_and_default_restricted_studies(self):
         # Actual small numerical calculations, with an explicitly mocked
@@ -2307,7 +2529,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                 launch=self.automatic_launcher(calls, numerical_decisions=("revise", "stop")))
             self.assertEqual(result["status"], "stopped_by_proposer", result)
             self.assertEqual(result["additional_rounds_completed"], 1)
-            last = json.loads((root / "round-0001.json").read_bytes())
+            last = json.loads((fixture_file(root / "round-0001.json")).read_bytes())
             self.assertNotIn("category_run", last["sources"])
             self.assertNotIn("validation", last["sources"])
             episode = handoff.inspect_episode(**last["sources"])
@@ -2322,7 +2544,7 @@ class EpisodeHandoffTest(unittest.TestCase):
 
     def test_automatic_generation_requires_explicit_selection_and_retains_all_submissions(self):
         calls = []
-        with patch.object(research_loop.category_handoff, "prepare_category_run_task", side_effect=self.prepare_generation):
+        with patch.object(research_loop, "prepare_lattice_task", side_effect=self.prepare_generation):
             result = research_loop.run_loop(self.root / "unselected-generation",
                 sources={"category_run": self.sources["category_run"], "validation": 1}, policy={},
                 initial=True, proposal_brief="Transport control.", max_check_rounds=1, max_rounds=0,
@@ -2331,7 +2553,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual([c[0] for c in calls], ["lattice-proposal"])
         self.assertIsNone(result["candidate_summary"])
         self.assertFalse((self.root / "unselected-generation/round-0000.json").exists())
-        record = json.loads((self.root / "unselected-generation/proposal-result.json").read_bytes())
+        record = json.loads((fixture_file(self.root / "unselected-generation/proposal-result.json")).read_bytes())
         self.assertEqual(len(record["revisions"]), 2)
 
     def test_research_question_feedback_then_candidate_uses_the_existing_blind_chain(self):
@@ -2345,35 +2567,33 @@ class EpisodeHandoffTest(unittest.TestCase):
                     "phase_assessment": "not_assessed", "checks": [{"id": "question", "role": "subject_claim", "area": "mechanism",
                     "status": "unsupported", "claim": "TARGET_AWARE_RESEARCH_CANARY", "scope": "No phase evidence",
                     "findings": "The synthetic optional question remains unresolved."}]})})
-                worker.dispatch("proposal-check.report", {"report": "report.json", "checker": "drafts/checker.txt", "evidence": ["inputs/principle.json"]})
+                worker.dispatch("proposal-check.report", {"report": "report.json", "checker": "drafts/checker.txt", "evidence": ["inputs/" + json.loads(worker.check_session.resources["inputs/subject.json"])["principle_binding"]["name"]]})
                 return True
             if program != "lattice-proposal" or worker.lattice_session.predecessor:
                 return False
             session = worker.lattice_session
-            if "inputs/construction-feedback.json" not in session.resources:
-                worker.dispatch("lattice-proposal.research_decision", {"decision": "continue",
-                    "reason": "TARGET_AWARE_RESEARCH_CANARY: agent-selected further inquiry without a model or principle.",
-                    "sources": ["inputs/brief.md"]})
+            if "inputs/research-feedback.json" not in session.resources:
+                worker.dispatch('lattice-proposal.decide', {'action': 'research', 'reason': 'TARGET_AWARE_RESEARCH_CANARY: agent-selected further inquiry without a model or principle.', 'sources': ['inputs/brief.md']})
                 return True
-            guide = worker.dispatch("lattice-proposal.describe", {})["construction_research"]["current_feedback"]
+            guide = worker.dispatch("lattice-proposal.describe", {})["research_feedback"]
             worker.dispatch("lattice-proposal.write", {"name": "principle.md", "text": "TARGET_AWARE_RESEARCH_CANARY: no physical theorem."})
             args = {"title": "A conditional construction question", "note": "principle.md",
                 "claims": [{"id": "question", "statement": "Synthetic claim", "assumptions": [], "scope": "Transport only"}],
                 "decision": "propose", "reason": "An optional mechanism question before selecting a model.", "sources": [], "feedback": []}
-            if not guide["requests"]:
-                self.assertIn("continuation", guide)
-                args["check_request"] = {"question": "Check the explicit finite proposition.", "resources": []}
-                worker.dispatch("lattice-proposal.principle", args)
+            if not guide["reports"]:
+                self.assertIsNotNone(guide["decision"])
+                principle = worker.dispatch("lattice-proposal.principle", args)
+                worker.dispatch('lattice-proposal.decide', {'action': 'check', 'reason': 'Check the explicit finite proposition.',
+                    'sources': ['inputs/brief.md'], 'checks': [{'subjects': {'principle_binding': principle['resource']}, 'question': 'Check the explicit finite proposition.', 'resources': []}]})
                 return True
-            parent = session.principles[0]
-            args.update(decision="retain", predecessor=parent["resource"], feedback=[{
-                "resource": key, "response": "Keep the nonresult. It does not prohibit an independently checked model."}
-                for key in parent["required_feedback"]])
-            worker.dispatch("lattice-proposal.principle", args)
+            for ref in guide['reports']:
+                report = json.loads(session.resources[ref['resource']])
+                self.assertEqual(report['checks'][0]['status'], 'unsupported')
+                self.assertEqual(report['phase_assessment'], 'not_assessed')
             return False  # The existing fixture now submits and selects a candidate.
 
         root = self.root / "construction-to-study"
-        with patch.object(research_loop.category_handoff, "prepare_category_run_task", side_effect=self.prepare_generation):
+        with patch.object(research_loop, "prepare_lattice_task", side_effect=self.prepare_generation):
             result = research_loop.run_loop(root,
                 sources={"category_run": self.sources["category_run"], "validation": 1},
                 policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
@@ -2385,7 +2605,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertTrue(result["initial_study_completed"])
         self.assertEqual([p for p, _, _ in calls], ["lattice-proposal", "lattice-proposal", "proposal-check", "lattice-proposal",
             "proposal-check", "lattice-proposal", "numerical-study", "target-comparison", "lattice-proposal"])
-        record = json.loads((root / "round-0000.json").read_bytes())
+        record = json.loads((fixture_file(root / "round-0000.json")).read_bytes())
         episode = handoff.inspect_episode(**record["sources"])
         self.assertTrue(episode["numerical"]["runs"])
 
@@ -2403,7 +2623,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                             "area": "mechanism", "status": "unresolved", "claim": "Selected research question",
                             "scope": "Transport control", "findings": "Preserve the unresolved premise."}]})})
                         worker.dispatch("proposal-check.report", {"report": "report.json", "checker": "drafts/checker.txt",
-                            "evidence": ["inputs/principle.json"]})
+                            "evidence": ["inputs/" + json.loads(worker.check_session.resources["inputs/subject.json"])["principle_binding"]["name"]]})
                         return True
                     if program != "lattice-proposal" or worker.lattice_session.predecessor is None:
                         return False
@@ -2411,40 +2631,35 @@ class EpisodeHandoffTest(unittest.TestCase):
                     if previous["feedback_stage"] == "proposal_checks" and not requested:
                         requested.append(previous["origin"])
                         with self.assertRaises(WorkerRefused):
-                            worker.dispatch("lattice-proposal.research_decision", {
-                                "decision": "continue", "reason": "Use the bound candidate response instead.",
-                                "sources": ["inputs/brief.md"]})
-                        worker.dispatch("lattice-proposal.respond", {"revision": "previous", "decision": "research",
-                            "reason": "TARGET_AWARE_RESEARCH_CANARY: investigate without changing the candidate.",
-                            "feedback_resources": previous["required_feedback"]})
+                            worker.dispatch('lattice-proposal.decide', {'action': 'research', 'reason': 'Use the bound candidate response instead.', 'sources': ['inputs/brief.md']})
+                        worker.dispatch('lattice-proposal.decide', {'action': 'research', 'reason': 'TARGET_AWARE_RESEARCH_CANARY: investigate without changing the candidate.', 'candidate': candidate_ref(worker, 'previous'), 'sources': previous['required_feedback']})
                         if final_action == "revise":
                             worker.dispatch("lattice-proposal.write", {"name": "question.md", "text": "TARGET_AWARE_RESEARCH_CANARY"})
-                            worker.dispatch("lattice-proposal.principle", {"title": "Optional inquiry", "note": "question.md",
+                            principle = worker.dispatch("lattice-proposal.principle", {"title": "Optional inquiry", "note": "question.md",
                                 "decision": "propose", "reason": "Investigate the returned limitation.",
                                 "claims": [{"id": "q", "statement": "Unresolved premise", "assumptions": [], "scope": "Transport only"}],
-                                "sources": previous["required_feedback"], "feedback": [],
-                                "check_request": {"question": "Check the explicit premise.", "resources": previous["required_feedback"]}})
+                                "sources": previous["required_feedback"], "feedback": []})
+                            worker.dispatch('lattice-proposal.decide', {'action': 'check', 'candidate': candidate_ref(worker, 'previous'),
+                                'reason': 'Check the explicit premise.', 'sources': previous['required_feedback'],
+                                'checks': [{'subjects': {'principle_binding': principle['resource']}, 'question': 'Check the explicit premise.', 'resources': previous['required_feedback']}]})
                         return True
-                    guide = worker.dispatch("lattice-proposal.describe", {})["construction_research"]["current_feedback"]
-                    if guide and guide.get("continuation"):
-                        continuation = guide["continuation"]
+                    guide = worker.dispatch("lattice-proposal.describe", {})["research_feedback"]
+                    if guide and guide.get("decision"):
+                        continuation = guide["decision"]
                         raw = worker.lattice_session.resources[continuation["resource"]]
                         intent = json.loads(raw)
-                        self.assertEqual(intent["decision"], "research")
-                        self.assertEqual(intent["subject"]["origin"], previous["origin"])
-                        self.assertEqual(len(continuation["sources"]), len(previous["required_feedback"]))
+                        self.assertIn(intent["action"], {"research", "check"})
+                        self.assertEqual(intent["candidate"]["sha256"], binding(worker.lattice_session.resources[candidate_ref(worker, "previous")])["sha256"])
+                        self.assertEqual(len(intent["sources"]), len(previous["required_feedback"]))
                         continued.append(previous["feedback_stage"])
-                        for request in guide["requests"]:
-                            worker.dispatch("lattice-proposal.write", {"name": "reply.md", "text": "The premise remains unresolved."})
-                            worker.dispatch("lattice-proposal.principle", {"title": "Retained question", "note": "reply.md",
-                                "decision": "retain", "reason": "Preserve the check's nonresult.",
-                                "claims": [{"id": "q", "statement": "Unresolved premise", "assumptions": [], "scope": "Transport only"}],
-                                "predecessor": request["principle"], "sources": [],
-                                "feedback": [{"resource": request["check"], "response": "Keep the unresolved premise."}]})
+                        for ref in guide['reports']:
+                            report = json.loads(worker.lattice_session.resources[ref['resource']])
+                            self.assertEqual(report['checks'][0]['status'], 'unresolved')
+                            self.assertEqual(report['phase_assessment'], 'not_assessed')
                     return False
 
                 root = self.root / ("feedback-research-%s-%s" % (allowance, final_action))
-                with patch.object(research_loop.category_handoff, "prepare_category_run_task", side_effect=self.prepare_generation):
+                with patch.object(research_loop, "prepare_lattice_task", side_effect=self.prepare_generation):
                     result = research_loop.run_loop(root,
                         sources={"category_run": self.sources["category_run"], "validation": 1},
                         policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
@@ -2461,18 +2676,18 @@ class EpisodeHandoffTest(unittest.TestCase):
                 self.assertEqual(len(numerical), 0 if not allowance else 1 if allowance == 1 else 2)
                 if not allowance:
                     from autotqft.realization import research_report
-                    before = {p: p.read_bytes() for p in root.rglob('*') if p.is_file()}
-                    report = research_report.write_loop_report(root, self.root/(root.name+'.md')).read_text()
+                    before = {p: fixture_file(p).read_bytes() for p in fixture_tree(root) }
+                    report = fixture_file(research_report.write_loop_report(root, self.root/(root.name+'.md'))).read_text()
                     self.assertIn('TARGET\\_AWARE\\_RESEARCH\\_CANARY: investigate without changing the candidate.', report)
                     self.assertIn('Source formula', report)
-                    self.assertEqual(before, {p: p.read_bytes() for p in before})
+                    self.assertEqual(before, {p: fixture_file(p).read_bytes() for p in before})
                 if allowance == 2:
-                    first = json.loads((root / "round-0000.json").read_bytes())
-                    self.assertEqual(first["response"]["decision"], "research")
-                    last = json.loads((root / "round-0001.json").read_bytes())
+                    first = json.loads((fixture_file(root / "round-0000.json")).read_bytes())
+                    self.assertEqual(first["response"]["action"], "research")
+                    last = json.loads((fixture_file(root / "round-0001.json")).read_bytes())
                     self.assertEqual(handoff.inspect_episode(**last["sources"])["candidate_summary"], result["candidate_summary"])
                     self.assertEqual([c[0] for c in calls].count("proposal-check"), 3 if final_action == "revise" else 1)
-                    route = json.loads((root / "step-0001/route.json").read_bytes())
+                    route = json.loads((fixture_file(root / "step-0001/route.json")).read_bytes())
                     self.assertEqual(route["history_studies"], 0 if final_action == "revise" else 1)
 
     def test_adverse_control_does_not_block_candidate_but_subject_failure_does(self):
@@ -2495,7 +2710,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                     worker.dispatch("proposal-check.report", {"report": "report.json", "checker": "drafts/checker.txt",
                         "evidence": ["inputs/model.json"]})
                     return True
-                with patch.object(research_loop.category_handoff, "prepare_category_run_task", side_effect=self.prepare_generation):
+                with patch.object(research_loop, "prepare_lattice_task", side_effect=self.prepare_generation):
                     result = research_loop.run_loop(self.root / ("role-route-" + role),
                         sources={"category_run": self.sources["category_run"], "validation": 1},
                         policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
@@ -2512,17 +2727,17 @@ class EpisodeHandoffTest(unittest.TestCase):
                 "title": "Optional mechanism", "note": "question.md", "decision": "propose",
                 "claims": [{"id": "q", "statement": "Unresolved", "assumptions": [], "scope": "Transport only"}],
                 "reason": "Preserve a research question without making it a physical eligibility condition.",
-                "sources": [], "feedback": [], "check_request": {"question": "Optional question", "resources": []}})
+                "sources": [], "feedback": []})
             return False
         launch = self.automatic_launcher(calls, before=before)
         run = self.root / "selected-model-with-question"
         launch("lattice-proposal", self.root / "proposal-input", run)
         before = len(calls)
-        result = research_loop.run_construction_research(self.root / "selected-route", research_run=run,
+        result = research_loop.run_lattice_research(self.root / "selected-route", research_run=run,
             max_rounds=0, launch=launch)
         self.assertEqual(result["status"], "candidate_response", result)
-        self.assertEqual(result["response"]["revision"], "r0001")
-        self.assertEqual(len(result["pending_requests"]), 1)
+        self.assertEqual(result["decision"]["revision"], "r0001")
+        self.assertEqual(result["pending_requests"], [])
         self.assertEqual(len(calls), before)
 
     def test_research_only_feedback_records_the_latest_episode_recovery_source(self):
@@ -2534,31 +2749,31 @@ class EpisodeHandoffTest(unittest.TestCase):
             max_rounds=0, max_research_rounds=1, launch=self.loop_launcher(["stop"], calls))
         self.assertEqual(result["status"], "stopped_by_proposer", result)
         self.assertEqual(calls, ["lattice-proposal"])
-        old = json.loads((root / result["last_completed_round"]).read_bytes())
-        self.assertEqual(old["response"]["decision"], "research")
+        old = json.loads((fixture_file(root / result["last_completed_round"])).read_bytes())
+        self.assertEqual(old["response"]["action"], "research")
         self.assertNotEqual(old["sources"]["feedback_run"], result["latest_episode_sources"]["feedback_run"])
         self.assertEqual(result["latest_research_run"], result["latest_episode_sources"]["feedback_run"])
         self.assertEqual(handoff.inspect_episode(**result["latest_episode_sources"])["decision"], "stop")
 
     def test_driver_executes_two_rounds_and_preserves_scoped_exit(self):
-        before = {p: p.read_bytes() for name in ("proposal", "numerical", "first-comparison", "first-feedback")
-                  for p in (self.root / name).rglob("*") if p.is_file()}
+        before = {p: fixture_file(p).read_bytes() for name in ("proposal", "numerical", "first-comparison", "first-feedback")
+                  for p in fixture_tree(self.root / name) }
         result, calls = self.run_loop("loop", ["continue", "stop"])
         self.assertEqual(calls, ["numerical-study", "target-comparison", "lattice-proposal"] * 2)
         self.assertEqual(result["additional_rounds_completed"], 2)
         self.assertEqual(result["status"], "stopped_by_proposer")
         self.assertEqual(result["stop_kind"], "pause")
         self.assertEqual(result["candidate_summary"]["summary"]["assessment"]["data_adequacy"], "INSUFFICIENT_DATA")
-        record = json.loads((self.root / "loop/round-0002.json").read_bytes())
+        record = json.loads((fixture_file(self.root / "loop/round-0002.json")).read_bytes())
         self.assertEqual(handoff.inspect_episode(**record["sources"])["candidate_summary"], result["candidate_summary"])
         prior = self.root / "loop/step-0002/feedback-input"
-        self.assertIn(b"PRIOR_LATTICE_RESEARCH_CANARY", b"\n".join(p.read_bytes() for p in prior.iterdir()))
+        self.assertIn(b"PRIOR_LATTICE_RESEARCH_CANARY", b"\n".join(read_task(prior)[1].values()))
         self.assertEqual(len(list((self.root / "loop").glob("round-*.json"))), 3)
         self.assertEqual(list((self.root / "loop").rglob('feedback-base')), [])
-        self.assertEqual({p: p.read_bytes() for p in before}, before)
+        self.assertEqual({p: fixture_file(p).read_bytes() for p in before}, before)
 
     def test_cohort_runs_declared_requests_and_retains_every_episode(self):
-        before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        before = {p: fixture_file(p).read_bytes() for p in fixture_tree(self.root) }
         requests = [{'sources': self.sources, 'policy': {'max_dimension': 256, 'max_cells': 8,
                      'max_runs': count, 'quality_tolerance': 1e-9}, 'max_rounds': 1} for count in (1, 2)]
         calls = []
@@ -2568,11 +2783,11 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(result['unstarted'], [])
         self.assertEqual(calls, ['numerical-study', 'target-comparison', 'lattice-proposal']*2)
         for entry in result['entries']:
-            record = json.loads((self.root/'cohort'/entry['entry']/'round-0001.json').read_bytes())
+            record = json.loads((fixture_file(self.root/'cohort'/entry['entry']/'round-0001.json')).read_bytes())
             reopened = handoff.inspect_episode(**record['sources'])
             self.assertEqual(reopened['candidate_summary']['summary']['assessment']['data_adequacy'], 'INSUFFICIENT_DATA')
             self.assertEqual(entry['result']['status'], 'stopped_by_proposer')
-        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertEqual(before, {p: fixture_file(p).read_bytes() for p in before})
 
     def test_cohort_stops_operational_failure_without_resubmission(self):
         request = {'sources': self.sources, 'policy': {'max_dimension': 256, 'max_cells': 8,
@@ -2599,18 +2814,18 @@ class EpisodeHandoffTest(unittest.TestCase):
     def test_linked_report_reopens_original_evidence_without_calculation(self):
         from autotqft.realization import dense_reference, research_report
         result, _ = self.run_loop('reported', ['stop'], rounds=1)
-        before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        before = {p: fixture_file(p).read_bytes() for p in fixture_tree(self.root) }
         output = self.root/'derived/evidence.md'
         with patch.object(dense_reference, 'solve', side_effect=AssertionError('Rendering must not calculate')):
             research_report.write_loop_report(self.root/'reported', output)
-        report = output.read_text()
+        report = fixture_file(output).read_text()
         self.assertIn('INSUFFICIENT\\_DATA', report)
         self.assertIn('unavailable', report)
         self.assertIn('failed', report)
         self.assertIn('Historical study 1', report)
         self.assertIn('Separate target-aware interpretation', report)
         self.assertIn('pause', report)
-        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertEqual(before, {p: fixture_file(p).read_bytes() for p in before})
         self.assertEqual(result['status'], 'stopped_by_proposer')
         import re
         from urllib.parse import unquote
@@ -2621,7 +2836,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                 research_report.write_loop_report(self.root/'reported', self.root/owner/'forbidden.md')
         with self.assertRaises(FileExistsError):
             research_report.write_loop_report(self.root/'reported', output)
-        (self.root/'numerical/numerical/analysis.json').write_text('{}')
+        (fixture_file(self.root/'numerical/numerical/analysis.json')).write_text('{}')
         with self.assertRaises(ValueError):
             research_report.write_loop_report(self.root/'reported', self.root/'corrupt.md')
         self.assertFalse((self.root/'corrupt.md').exists())
@@ -2642,16 +2857,16 @@ class EpisodeHandoffTest(unittest.TestCase):
         first = self.root / "initial-loop/step-0000/numerical-input"
         self.assertEqual({p.name for p in first.iterdir()}, {"model.json", "policy.json"})
         second = self.root / "initial-loop/step-0001/numerical-input"
-        self.assertEqual(len(json.loads((second / "history.json").read_bytes())["studies"]), 1)
+        self.assertEqual(len(json.loads((fixture_file(second / "history.json")).read_bytes())["studies"]), 1)
         for ordinal in (0, 1):
-            record = json.loads((self.root / ("initial-loop/round-%04d.json" % ordinal)).read_bytes())
+            record = json.loads((fixture_file(self.root / ("initial-loop/round-%04d.json" % ordinal))).read_bytes())
             episode = handoff.inspect_episode(**record["sources"])
             self.assertEqual(episode["candidate_summary"], record["candidate_summary"])
             self.assertEqual(len(episode["numerical"]["runs"]), policy["max_runs"])
 
     def test_fresh_research_receives_only_matching_original_numerical_history(self):
         old = self.sources['numerical_run']
-        original = {p: p.read_bytes() for p in Path(old).rglob('*') if p.is_file()}
+        original = {p: fixture_file(p).read_bytes() for p in fixture_tree(Path(old)) }
         sources = {key: value for key, value in self.sources.items()
                    if key not in {'numerical_run', 'comparison_run', 'feedback_run'}}
         policy = {'max_dimension': 256, 'max_cells': 8, 'max_runs': 1, 'quality_tolerance': 1e-9}
@@ -2661,7 +2876,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                 if change:
                     author = Worker(self.root/'changed-proposal', 'lattice-proposal',
                                     lattice_task=self.root/'proposal-input')
-                    model = json.loads((self.root/'proposal/lattice/revisions/r0001/model.json').read_bytes())
+                    model = json.loads((fixture_file(self.root/'proposal/lattice/revisions/r0001/model.json')).read_bytes())
                     model['terms'][-1]['coefficient'] = 17
                     author.dispatch('lattice-proposal.write', {'name': 'model.json', 'text': json_text(model)})
                     author.dispatch('lattice-proposal.write', {'name': 'source.md', 'text': 'Changed physical coupling control.'})
@@ -2676,21 +2891,21 @@ class EpisodeHandoffTest(unittest.TestCase):
                     launch=self.loop_launcher(['stop'], calls, initial=True))
                 self.assertEqual(result['status'], 'stopped_by_proposer', result)
                 self.assertEqual(calls, ['numerical-study', 'target-comparison', 'lattice-proposal'])
-                route = json.loads((root/'step-0000/route.json').read_bytes())
+                route = json.loads((fixture_file(root/'step-0000/route.json')).read_bytes())
                 self.assertEqual(route['history_studies'], 0 if change else 1)
                 if not change:
-                    history = json.loads((root/'step-0000/numerical-input/history.json').read_bytes())
+                    history = json.loads((fixture_file(root/'step-0000/numerical-input/history.json')).read_bytes())
                     self.assertEqual(history['studies'][0]['attempts'], [
                         {'plan': 'p0001', 'status': 'computed'}, {'plan': 'p0002', 'status': 'unavailable'}])
-                    exposed = b'\n'.join(p.read_bytes() for p in (root/'step-0000/numerical-input').iterdir() if p.is_file())
+                    exposed = b'\n'.join(fixture_file(p).read_bytes() for p in (root/'step-0000/numerical-input').iterdir() if p.is_file())
                     self.assertNotIn(b'TARGET_AWARE_', exposed)
                     self.assertNotIn(b'conditional target data', exposed)
-                request = json.loads((root/'initial-request.json').read_bytes())
+                request = json.loads((fixture_file(root/'initial-request.json')).read_bytes())
                 self.assertEqual(request['previous_numerical_run'], str(Path(old).resolve()))
-                round0 = json.loads((root/'round-0000.json').read_bytes())
+                round0 = json.loads((fixture_file(root/'round-0000.json')).read_bytes())
                 episode = handoff.inspect_episode(**round0['sources'])
                 self.assertEqual(episode['candidate_summary'], result['candidate_summary'])
-        self.assertEqual({p: p.read_bytes() for p in original}, original)
+        self.assertEqual({p: fixture_file(p).read_bytes() for p in original}, original)
         request = dict(sources=sources, policy=policy, max_rounds=0,
                        initial=True, previous_numerical_run=old)
         for entry in (research_loop.run_loop, research_loop.run_cohort):
@@ -2707,7 +2922,9 @@ class EpisodeHandoffTest(unittest.TestCase):
         # then exercise today's real reader and intake without this override.
         original_validator = numerical_program.validate_research
         with patch.object(numerical_program, 'validate_research',
-                          side_effect=lambda value, **_: original_validator(value)):
+                          side_effect=lambda value, **_: original_validator(value)), \
+             patch('autotqft.realization.research_question.validate_research',
+                   side_effect=lambda value, **_: original_validator(value)):
             self.prepare('informed-input', research={
                 'question': 'Legacy supplied target hypothesis.', 'target_answers': 'supplied',
                 'resources': {'hypothesis.txt': {'kind': 'reference',
@@ -2750,8 +2967,8 @@ class EpisodeHandoffTest(unittest.TestCase):
             launch=self.loop_launcher([], calls, initial=True, failure="target-comparison"))
         self.assertEqual(result["status"], "stage_incomplete")
         old = self.root / "interrupted/step-0000"
-        before = {p: p.read_bytes() for name in ("interrupted", "numerical")
-                  for p in (self.root / name).rglob('*') if p.is_file()}
+        before = {p: fixture_file(p).read_bytes() for name in ("interrupted", "numerical")
+                  for p in fixture_tree(self.root / name) }
         inspected = research_loop.inspect_step(old)
         self.assertTrue(inspected["can_continue_after_numerics"])
         self.assertEqual(inspected["stages"]["target-comparison"]["status"], "not_frozen")
@@ -2768,7 +2985,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(calls, ["lattice-proposal"])
         self.assertEqual(final["sources"]["numerical_run"], str(self.sources["numerical_run"].resolve()))
         self.assertEqual(final["sources"]["comparison_run"], str((self.root / "second/comparison-run").resolve()))
-        self.assertEqual({p: p.read_bytes() for p in before}, before)
+        self.assertEqual({p: fixture_file(p).read_bytes() for p in before}, before)
         handoff.inspect_episode(**final["sources"])
         # Even the final complete step can be reopened with no model call.
         again = research_loop.continue_completed_step(self.root / "fourth", step=self.root / "third",
@@ -2784,7 +3001,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                   *(Path(value).resolve() for key, value in inspected['selection']['sources'].items()
                     if key.endswith('_run') or key == 'category_root'),
                   *(Path(stage['run']).resolve() for stage in inspected['stages'].values() if 'run' in stage)}
-        before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        before = {p: fixture_file(p).read_bytes() for p in fixture_tree(self.root) }
         for owner in owners:
             output = owner/'nested-continuation'
             with self.subTest(owner=owner.name):
@@ -2792,7 +3009,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                     research_loop.continue_completed_step(output, step=step,
                         launch=lambda *_: self.fail('Invalid placement must not start a role.'))
                 self.assertFalse(output.exists())
-        self.assertEqual({p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}, before)
+        self.assertEqual({p: fixture_file(p).read_bytes() for p in fixture_tree(self.root) }, before)
 
     def test_incomplete_numerics_cannot_be_resubmitted_by_step_continuation(self):
         result, calls = self.run_loop("not-computed", failure="numerical-study")
@@ -2882,7 +3099,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         worker.dispatch('numerical-study.analyze', {'observations': 'A finite spectrum.', 'limitations': 'No phase claim.',
                         'next_questions': 'Independent comparison and feedback.'})
         worker.checkpoint(); worker.close()
-        numerical_before = {p: p.read_bytes() for p in worker.numerical_session.root.rglob('*') if p.is_file()}
+        numerical_before = {p: fixture_file(p).read_bytes() for p in fixture_tree(worker.numerical_session.root) }
         launches = []
         ordinary = self.loop_launcher(['stop'], launches)
         def interrupt(program, task, run):
@@ -2894,7 +3111,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             store = author.lattice_session._store
             def publish(key, raw):
                 store(key, raw)
-                if key == 'responses/0001.json':
+                if key == 'research/0001/record.json':
                     raise KeyboardInterrupt('Before response registration')
             with patch.object(author.lattice_session, '_store', side_effect=publish):
                 self.respond(author, 'stop')
@@ -2905,7 +3122,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(result['status'], 'stage_incomplete', result)
         self.assertEqual(launches, ['target-comparison', 'lattice-proposal'])
         partial = downstream / 'lattice-run'
-        original = {p: p.read_bytes() for p in partial.rglob('*') if p.is_file()}
+        original = {p: fixture_file(p).read_bytes() for p in fixture_tree(partial) }
         comparison = handoff.reopen_comparison(downstream / 'comparison-run')
         resumed_calls = []
         def resume(program, task, run):
@@ -2917,8 +3134,8 @@ class EpisodeHandoffTest(unittest.TestCase):
         final = research_loop.continue_completed_step(self.root / 'finished', step=downstream, launch=resume)
         self.assertEqual(final['status'], 'episode_frozen', final)
         self.assertEqual(resumed_calls, ['lattice-proposal'])
-        self.assertEqual(numerical_before, {p: p.read_bytes() for p in numerical_before})
-        self.assertEqual(original, {p: p.read_bytes() for p in partial.rglob('*') if p.is_file()})
+        self.assertEqual(numerical_before, {p: fixture_file(p).read_bytes() for p in numerical_before})
+        self.assertEqual(original, {p: fixture_file(p).read_bytes() for p in fixture_tree(partial) })
         self.assertEqual(comparison, handoff.reopen_comparison(downstream / 'comparison-run'))
 
     def test_launch_failure_preserves_only_a_verified_research_pause(self):
@@ -2934,7 +3151,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                     worker.checkpoint(); worker.close()
                     if corrupt:
                         path = worker.numerical_session.root / 'inputs/model.json'
-                        path.write_bytes(path.read_bytes() + b' ')
+                        fixture_file(path).write_bytes(fixture_file(path).read_bytes() + b' ')
                     return 17
                 result = research_loop.run_loop(self.root / ('pause-failure-' + str(corrupt)),
                     sources=self.sources, max_rounds=1, launch=pause,
@@ -2960,7 +3177,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         bad_check = self.check_report(self.root / "proposal", "r0001", "initial-bad-check.json", status="failed")
         for name, selected, failure, status, expected_calls in (
                 ("repair", dict(sources, checks=[bad_check]), None, "definition_or_source_repair_required", []),
-                ("no-check", dict(sources, checks=[]), None, "stage_incomplete", []),
+                ("no-check", dict(sources, checks=[]), None, "candidate_checks_required", []),
                 ("interrupted", sources, "numerical-study", "stage_incomplete", ["numerical-study"])):
             calls = []
             result = research_loop.run_loop(self.root / name, sources=selected, policy=policy,
@@ -2970,7 +3187,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             self.assertIsNone(result["candidate_summary"])
             self.assertIsNone(result["last_completed_round"])
             self.assertFalse((self.root / name / "round-0000.json").exists())
-            request = json.loads((self.root / name / "initial-request.json").read_bytes())
+            request = json.loads((fixture_file(self.root / name / "initial-request.json")).read_bytes())
             self.assertEqual(request["sources"]["checks"], [str(p.resolve()) for p in selected["checks"]])
             self.assertEqual(request["policy"], policy)
             self.assertEqual(request["sources"]["proposal_run"], str(sources["proposal_run"].resolve()))
@@ -2985,15 +3202,15 @@ class EpisodeHandoffTest(unittest.TestCase):
         result, calls = self.run_loop("one", ["continue"], rounds=1)
         self.assertEqual(len(calls), 3)
         self.assertEqual(result["status"], "round_limit_reached")
-        self.assertEqual(result["response"]["decision"], "continue")
+        self.assertEqual(result["response"]["action"], "study")
         self.assertFalse((self.root / "one/step-0002").exists())
 
     def test_driver_waits_for_revision_checks_and_retains_failed_launch(self):
         self.respond(self.author, "revise")
         result, calls = self.run_loop("revision")
-        self.assertEqual((result["status"], calls), ("revision_required", []))
+        self.assertEqual((result["status"], calls), ("research_continuation_required", []))
         result, calls = self.run_loop("checks", successor_revision="r0001")
-        self.assertEqual((result["status"], calls), ("successor_checks_required", []))
+        self.assertEqual((result["status"], calls), ("research_continuation_required", []))
         self.respond(self.author, "continue")
         for stage in ("numerical-study", "target-comparison", "lattice-proposal"):
             result, calls = self.run_loop(stage, failure=stage)
@@ -3015,13 +3232,13 @@ class EpisodeHandoffTest(unittest.TestCase):
 
     def test_driver_consumes_only_an_exact_completed_followup_without_recomputation(self):
         self.prepare(); self.execute()
-        before = {p: p.read_bytes() for p in (self.root / "next").rglob('*') if p.is_file()}
+        before = {p: fixture_file(p).read_bytes() for p in fixture_tree(self.root / "next") }
         result, calls = self.run_loop("completed", ["stop"], completed_numerical_run=self.root / "next")
         self.assertEqual(calls, ["target-comparison", "lattice-proposal"])
         self.assertEqual(result["additional_rounds_completed"], 1)
         self.assertEqual(result["status"], "stopped_by_proposer")
         self.assertFalse((self.root / "completed/step-0001/numerical-run").exists())
-        self.assertEqual({p: p.read_bytes() for p in before}, before)
+        self.assertEqual({p: fixture_file(p).read_bytes() for p in before}, before)
         result, calls = self.run_loop("old-completed", completed_numerical_run=self.root / "numerical")
         self.assertEqual(calls, [])
         self.assertEqual(result["status"], "stage_incomplete")
@@ -3043,7 +3260,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         pool = self.root / "pool"
         LocalExecution.create(pool, threads=1, memory_bytes=512*1024**2)
         policy = self.root / "loop-policy.json"
-        policy.write_text(json_text({"max_dimension": 256, "max_cells": 8, "max_runs": 2,
+        fixture_file(policy).write_text(json_text({"max_dimension": 256, "max_cells": 8, "max_runs": 2,
                                     "quality_tolerance": 1e-9, "memory_bytes": 512*1024**2}))
         args = ["research_loop", "--pool", str(pool), "--policy", str(policy), "--threads", "1",
                 "--review-after-seconds", "30", "--max-rounds", "2", "--output", str(self.root / "cli")]
@@ -3068,7 +3285,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             self.assertNotIn("AUTOTQFT_NUMERICAL_CONTEXT", env)
             if program == "numerical-study":
                 connections[str(run)] = env["AUTOTQFT_NUMERICAL_EXECUTION"]
-                receipts.append(json.loads(Path(connections[str(run)]).read_bytes()))
+                receipts.append(json.loads(fixture_file(Path(connections[str(run)])).read_bytes()))
             else:
                 self.assertNotIn("AUTOTQFT_NUMERICAL_EXECUTION", env)
             return SimpleNamespace(returncode=actor(program, task, run))
@@ -3078,7 +3295,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                 patch("sys.argv", args), patch.object(research_loop, "subprocess",
                     SimpleNamespace(run=invoke, STDOUT=-2)), patch("builtins.print"), \
                 patch.object(research_loop, "preflight", return_value={"status": "ready"}):
-            self.assertEqual(research_loop.main(), 0)
+            self.assertEqual(research_loop.legacy_main(), 0)
             self.assertEqual(os.environ["AUTOTQFT_NUMERICAL_EXECUTION"], "wrong-old-task.json")
         self.assertEqual(len(receipts), 2)
         self.assertNotEqual(receipts[0]["session_id"], receipts[1]["session_id"])
@@ -3092,7 +3309,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.author = self.compare_and_respond("second", "continue")
         route = self.prepare("second-next-input")
         self.assertEqual(route["history_studies"], 2)
-        history = json.loads((self.root / "second-next-input/history.json").read_bytes())
+        history = json.loads((fixture_file(self.root / "second-next-input/history.json")).read_bytes())
         self.assertEqual([len(s["attempts"]) for s in history["studies"]], [2, 1])
         self.assertTrue(all("inputs/history.json" not in s["files"] for s in history["studies"]))
         worker = Worker(self.root / "second-next", "numerical-study", numerical_task=self.root / "second-next-input")
@@ -3102,18 +3319,18 @@ class EpisodeHandoffTest(unittest.TestCase):
             numerical_program.validate_history(history, worker.numerical_session.document)
 
     def test_stop_and_unsubmitted_revision_do_not_create_numerical_tasks(self):
-        for decision, status in (("stop", "stopped_by_proposer"), ("revise", "revision_required")):
+        for decision, status in (("stop", "stopped_by_proposer"), ("revise", "research_continuation_required")):
             self.respond(self.author, decision)
             result = self.prepare(decision)
             self.assertEqual(result["status"], status)
             self.assertFalse(result["task_created"])
             self.assertFalse((self.root / decision).exists())
-        self.assertEqual(len(result["episode"]["feedback"]["responses"]), 3)
+        self.assertEqual(len(result["episode"]["feedback"]["research"]), 3)
 
     def test_revised_model_needs_its_own_checks_and_starts_fresh_history(self):
         self.respond(self.author, "revise")
         original = self.root / "proposal/lattice/revisions/r0001"
-        model = json.loads((original / "model.json").read_bytes())
+        model = json.loads((fixture_file(original / "model.json")).read_bytes())
         model["terms"][-1]["coefficient"] = 4
         self.author.dispatch("lattice-proposal.write", {"name": "model.json", "text": json_text(model)})
         self.author.dispatch("lattice-proposal.write", {"name": "source.md", "text": "Revised density formula, separately checked scope required."})
@@ -3121,6 +3338,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             "assembly_notes": ["A changed-operator routing control."], "predecessor": "previous",
             "change_reason": "Change the density coefficient; prior numerical evidence belongs to the original H."})
         self.author.checkpoint()
+        self.respond(self.author, "revise", successor_revision="r0001")
         with self.assertRaisesRegex(ValueError, "model/source"):
             self.prepare(successor_revision="r0001", successor_checks=[self.check])
         revised_check = self.check_report(self.sources["feedback_run"], "r0001", "revised-check.json")
@@ -3153,8 +3371,8 @@ class EpisodeHandoffTest(unittest.TestCase):
 
     def test_target_payload_missing_failure_and_changed_history_are_refused(self):
         self.prepare()
-        raw = (self.root / "next-input/history.json").read_bytes()
-        physical = json.loads((self.root / "next-input/model.json").read_bytes())
+        raw = (fixture_file(self.root / "next-input/history.json")).read_bytes()
+        physical = json.loads((fixture_file(self.root / "next-input/model.json")).read_bytes())
         cases = []
         item = json.loads(raw); item["studies"][0]["files"]["comparison.json"] = "TARGET_AWARE_CANARY"; cases.append(item)
         item = json.loads(raw); item["studies"][0]["runs"].pop(); cases.append(item)
@@ -3173,10 +3391,10 @@ class EpisodeHandoffTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "validation"):
             handoff.inspect_episode(**self.sources)
         self.sources["validation"] = 1
-        response = self.sources["feedback_run"] / "lattice/responses/0001.json"
-        row = json.loads(response.read_bytes()); row["decision"] = "stop"
-        response.write_text(json_text(row))
-        with self.assertRaisesRegex(ValueError, "Changed research artifact"):
+        response = self.sources["feedback_run"] / "lattice/research/0001/record.json"
+        row = json.loads(fixture_file(response).read_bytes()); row["action"] = "stop"
+        fixture_file(response).write_text(json_text(row))
+        with self.assertRaisesRegex(ValueError, "Changed (research artifact|selected candidate resource)"):
             handoff.inspect_episode(**self.sources)
 
     def test_feedback_research_payloads_are_reopened_and_stay_target_aware(self):
@@ -3185,17 +3403,17 @@ class EpisodeHandoffTest(unittest.TestCase):
             "freeze": True})
         self.author.checkpoint()
         episode = handoff.inspect_episode(**self.sources)
-        self.assertEqual(len(episode["feedback"]["research"]), 1)
+        self.assertEqual(len(episode["feedback"]["research"]), 2)
         self.assertEqual(episode["feedback"]["request_errors"], [])
         self.prepare()
         for path in (self.root / "next-input").rglob('*'):
             if path.is_file():
-                self.assertNotIn(b"TARGET_AWARE_RESEARCH_NOTE", path.read_bytes())
-        note = self.sources["feedback_run"] / "lattice/research/0001/rationale.md"
-        note.write_text("Changed argument after feedback.")
-        with self.assertRaisesRegex(ValueError, "Changed research artifact"):
+                self.assertNotIn(b"TARGET_AWARE_RESEARCH_NOTE", fixture_file(path).read_bytes())
+        note = self.sources["feedback_run"] / "lattice/research/0002/rationale.md"
+        fixture_file(note).write_text("Changed argument after feedback.")
+        with self.assertRaisesRegex(ValueError, "Changed (research artifact|selected candidate resource)"):
             handoff.inspect_episode(**self.sources)
-        note.unlink()
+        fixture_file(note).unlink()
         with self.assertRaisesRegex(ValueError, "Missing research artifact"):
             self.prepare("missing-note-input")
 

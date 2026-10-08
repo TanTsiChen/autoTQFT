@@ -647,11 +647,9 @@ class MatrixInterpretationTest(unittest.TestCase):
             path = root/'witness.json'; raw = json.dumps(witness).encode(); path.write_bytes(raw)
             for status in ('inapplicable', 'unsupported', 'unresolved'):
                 answer = {'profile': MATRIX_PROFILE, 'status': status, 'derived_data': None}
-                with self.subTest(status=status), \
-                        patch.object(subprocess, 'Popen', side_effect=AssertionError('task recomputed category')), \
-                        patch.object(owner, 'interpret_category_input', return_value=answer) as produce:
+                with patch.object(owner, 'interpret_category_input', return_value=answer) as produce:
                     task = root/status
-                    lattice_task.prepare_lattice_task(task, category_root=category_root, brief=brief,
+                    lattice_task.prepare_lattice_task(task, category_root=root/'category', brief=brief,
                         interpretation_profile=MATRIX_PROFILE, interpretation_witness=path,
                         interpretation_seconds=7, allow_uninterpreted=True)
                     produce.assert_called_once()

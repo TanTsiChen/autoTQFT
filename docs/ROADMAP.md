@@ -71,8 +71,8 @@ distinguishes mathematical feasibility, equation generation and executable cost.
 After concrete P0 correctness or relevant baseline work, **usable high-rank/
 genuine-multiplicity research capability is the highest theory development
 priority**. P1-A closes the declared capability and qualification gaps; P1-R
-implements and accepts the agreed reconstruction line, including its scientific
-and architectural obligations. It is not a standing maintenance queue. Select
+completes the agreed finite scientific and architectural reconstruction, including
+actual consumer receiving. It is not a standing maintenance queue. Select
 the unit with the greatest justified framework benefit and its actual
 dependencies. A unit may advance both; neither fixed alternation nor
 refactor-first ordering is required. Research is a way to discover gaps and
@@ -240,21 +240,22 @@ do not redevelop transport, the producer or unchanged proofs. Full-chain's
 scientific purpose remains consequential lattice construction and
 feedback-driven research.
 
-In parallel, each owner develops a concrete P1-R responsibility replacement
-where justified. The bounded F-R3/F-R4 trace and checked-input replacement
-now have a passing theory co-review and are published through #144,
-without treating them as a sufficient whole-repository contraction.
-Numerical capability development and #136 scientific acceptance proceed
-independently. The [three-session discussion](reports/theory-p1r-owner-handoff-2026-09-30.md#three-session-discussion-evidence)
-has produced an explicit owner/implementation handoff at `18f7f92f8`, not a
-promise to close the whole source-count gap. The approved order is now to
-complete the justified owner implementations and actual consumer receiving
-first, then make the joint scale decision from the resulting code and measured
-outcomes. Keep the existing constraints; do not make that decision a prerequisite
-to implementation or trade away science to meet a count. Final qualification
-joins the required capabilities and actual consumers on the release candidate; it does
-not import every contributed campaign or require another numerical campaign
-merely to check an interface.
+The [joint P1-R target](design/fullchain-p1r-replacement-plan.md#target-structure-and-dependencies)
+organizes three domain research systems around public scientific operations and
+independent products, with thin cross-domain handoff/comparison. First settle
+consequential shared boundaries; theory replaces complete-operation control and
+its research callers, numerical methods develops direct solve/state/measurement
+research, and full-chain replaces lattice research control and receives the
+actual consumers. The earlier structural return and F-R3/F-R4 qualifications
+remain evidence, not limits on these replacements or another pending audit.
+Concrete APIs and source placement follow complete-path review. Complete the
+agreed implementations and actual consumer receiving, combine nonoverlapping
+measured outcomes, then explicitly resolve
+the core/scale decision before claiming whole P1-R completion. Concrete fixes
+and useful research may proceed meanwhile. Numerical #136 remains a separate
+scientific acceptance obligation. F-R6 qualifies the selected combined source,
+not every contributed campaign. The unchanged constraints and five structural
+conditions still govern closeout.
 
 The #93/#94 P0 repair is merged through PR #96. The
 [post-#96 delivery boundary](reports/theory-incremental-receiving-2026-09-24.md#post-96-delivery-batches)
@@ -283,8 +284,8 @@ P1-A before P1-R or delaying actual receiving until the final batch.
 | P1-A/P1-R: finite reconstruction and combined closeout | Apply the data/operation/research/product boundaries through the corrected sequence, selectively inheriting mathematical functions and necessary dependencies rather than old protocols. Distinguish scientific test results from structural acceptance; retain distinct high-rank controls and all release duties. | Actual independent operations/products, practical method extension, caller cutover, preserved scientific evidence and the five structural conditions. Reconcile the combined implementation and scale outcome; a plan or local test pass alone does not close P1-A/P1-R. APIs follow scientific responsibilities and allowed dependencies, with affected consumer receiving. |
 | P1-A: research capability | Close missing or insufficiently qualified capabilities in the declared high-rank/genuine-multiplicity chain through the [allocation below](#p1-a-allocation-framework-capability-and-research-validation). Use representative research to discover limits and test repairs; reuse adequate existing evidence. Deliver qualified tools through the [existing packet](reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start), separately from independent scientific results. | Actual proposal/task/worker consumption of complete NF/NFR, retained mathematical inputs, informative failures, authorized revision, fresh proof and scoped comparison/retention. Preserve zeros, multiplicities, exact fields, bases and unknown identity. A constructor/export alone is not integration; completing a new case is not an additional acceptance condition. |
 | Same unit: mathematics/performance | Address a demonstrated capability/cost gap or investigate an unknown framework limit. Prefer structure, support/grading, field/basis choice, block decomposition, exact elimination and sufficient certificates to a longer naive CAS sweep. Python owns control/evidence; qualify a native replacement on its whole consumer. | Preserve all predicates, zero strata, embeddings and failure meanings. Measure complete construction/conversion/proof/identity/read costs and meaningful internal progress under the execution host's authorized allocation and time-first policy. Discharge every premise of an adopted reduction. A neutral or failed alternative may close the experiment; it does not require another optimization. |
-| P1-R: agreed reconstruction line | Complete the scientific and architectural responsibilities of the [bounded reconstruction](design/theory-development-execution-plan.md#finite-transition-to-the-first-release) and its actual consumer cutovers. Theory owns its mathematical/research/product chain and justified kernels; other owners implement their agreed domain units. | Qualify the new line's science, actual consumers and practical method extension; retire replaced production responsibilities and complete receiving, affected instructions and lifecycle disposition. Meet the five conditions below and explicitly resolve the existing joint scale obligation. Neither general maintenance nor another family/optimization automatically enlarges this scope. |
-| P1: continuous receiving | Review and receive coherent scientific/method, refactor and shared-document increments locally in dependency order through the existing packet. Do not wait for all P1-R or create a PR per source commit; publication follows the [complete-cutover boundary](FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary). | Full-chain checks actual combined category/task/worker consumers and records its accepting source; numerical co-reviews affected physical meanings. Method completion, integration and publication remain separate. Sender tests and baseline synchronization are not receiving. |
+| P1-R: agreed reconstruction | Complete the scientific and architectural responsibilities in the [joint plan](design/fullchain-p1r-replacement-plan.md#remaining-work-and-handoffs), including necessary operations/products, research callers and actual consumer receiving. Each domain retains its implementation ownership. | Qualify affected science, practical method extension and caller replacement; resolve predecessor responsibilities and current guidance. Preserve the [structural conditions](#p1-r--physical-repository-focus-and-usability) and explicit scale decision. Do not defer missing reconstruction to maintenance or add unrelated research as a new prerequisite. |
+| P1: continuous receiving | Deliver coherent scientific/method, refactor and shared-document increments in actual dependency order through the existing packet. Do not wait for all P1-R or create a PR per source commit. | Full-chain checks actual combined category/task/worker consumers and records its accepting source; numerical co-reviews affected physical meanings. Method completion, integration and publication remain separate. Sender tests and baseline synchronization are not receiving. |
 | P2: claim-required controls/issues | Maintain bounded enumeration, selected source-native/external comparisons, independent assurance and real repairs at their [routed scopes](#remaining-task-ledger-routing). Reconcile DSH operation meanings with full-chain. | Every advertised claim has its required evidence or an explicitly approved scope change. Preserve finite denominators and distinguish exact equivalence, decimal compatibility, missing evidence and source errors. No automatic higher-rank/three-DB census or issue-driven framework. |
 | P2: all-active documentation | Theory completes the existing [inventory's semantic review](reports/active-documentation-inventory-2026-09-24.md), including maintained guides, designs, skills and examples; other owners co-review their meanings. | Current instructions match actual owners, domains, commands and receiving. Replace stale text, preserve historical records, and review the combined result before publication. An inventory or link check is not semantic approval. |
 | M3: joint closeout | Reconcile all [release capabilities](#release-nodes), P1-R conditions, retained scoped obligations and actual downstream use on the release candidate. | Normal G0/G1 and only claim-required additional assurance; original reads, independent evidence, current docs, actual receiving and storage closeout. Remote publication and M4 product/DB activation require separate authority. |
@@ -679,16 +680,42 @@ The following order is a development allocation, not a research recipe for the
 lattice proposer. The active tasks remain
 `T-FULLCHAIN-MICROSCOPIC-TRANSFER` and `T-FULLCHAIN-F-2D-EVIDENCE`.
 
-The [joint P1-R implementation map](design/fullchain-p1r-replacement-plan.md)
-now combines the theory/numerical handoffs with actual full-chain call traces.
-The independently reviewed F-R2 input join and bounded F-R3/F-R4 reader changes
-are published through #143/#144. Continue consequential construction/parameter
-research. Numerical #136 scientific acceptance proceeds in its own scope;
-the joint scale decision follows the remaining owner implementations and
-their consumer receiving. Neither is a reason to repeat completed theory
-delivery or block useful independent lattice work.
-F-R6 qualifies the selected combined candidate; a local consumer pass is not
-whole-P1-R or numerical release acceptance.
+<a id="full-chain-p1-r-handoff-order"></a>
+
+The [joint target and dependency map](design/fullchain-p1r-replacement-plan.md#target-structure-and-dependencies)
+incorporates the reviewed theory recommendation and three owner reconstruction
+directions. The [receiver quick start](design/fullchain-p1r-replacement-plan.md#receiver-quick-start)
+defines returns; [status](../STATUS.md#repository-contraction-and-scientific-evidence)
+records actual qualification and receiving. The
+[reconstruction review points](FULLCHAIN_PARALLEL_WORK.md#reconstruction-review-points)
+specify when all three owners review together and when producer/consumer
+receiving suffices; internal work proceeds independently between those points.
+
+| Order | Concrete work and owner | Ending condition |
+| --- | --- | --- |
+| Now: shared boundaries | Full-chain reconciles domain ownership, data/evidence meaning, dependency direction and lattice/workflow separation with the theory and numerical owners. This is the first part of full-chain P0-2. | Consequential shared meanings and affected consumers are explicit before dependent edits. Current packages and universal API shapes are not frozen; internal implementation does not wait for a three-session vote. |
+| In parallel: first complete owner paths | Theory replaces shared complete-operation control and research callers; numerical methods develops direct solve/state/measurement research; full-chain replaces lattice research intent/action/record handling. | Each selected path works with qualified scientific operations and explicit products, without retaining the old control framework by default. Preserve genuine multiplicity, method development, analytical-only research and blind numerical evidence. |
+| At each coherent delivery: independent receiving | Full-chain tests affected public theory/numerical inputs and products, task preparation, comparison, feedback and execution continuation. Producers qualify their operations; category meaning receives theory co-review. | Complete actual caller cutover, original scientific values/evidence, correct subject and state attribution, usable nonresults and qualified retirement of replaced live responsibility. Update affected operating instructions with the implementation. |
+| Once the first usable combined paths are available: scientific integration review | All three review their scientific boundaries on the selected combined head; full-chain exercises actual research and feedback consumers. | A traceable category-to-lattice-to-numerical-to-feedback path, relevant real-agent evidence for changed behavior and focused adverse/recovery controls. Reuse this evidence in F-R6 where unchanged; other independent owner work continues. |
+| After implementation and receiving: joint scale decision | Full-chain combines measured nonoverlapping outcomes from all three owners. | Compare actual architecture and preserved science with the five conditions and unchanged ceilings. Explicitly resolve a remaining scope/constraint conflict; no proposed saving, deletion quota or indefinite cleanup loop. |
+| Final: F-R6 | Full-chain joins owner evidence and affected consumers on the selected combined candidate. | Declared scientific scope, all five structural conditions, approved scale outcome, current docs, ordinary gates and appropriate changed-path/agent qualification. A directory move or passing example is insufficient. |
+
+PR #149's old repair package is closed as superseded. Preserve its scientific
+obligations and original evidence through the
+[receiving disposition](reports/open-pr-reconstruction-disposition-2026-10-07.md),
+including MPS measurement and supported historical-reader checks. Receive new
+numerical operations separately; merging the old package is not a prerequisite.
+Numerical readiness constrains only dependent receiving and final acceptance,
+not unrelated lattice work.
+
+Each implementation unit is separately reviewable and covers its affected real
+consumers. Theory science/refactor publication stays separate from numerical/
+full-chain changes. Preserve the main ledger prefix and replay divergent events
+through the official writer. No reduction is booked for a plan or file move.
+Scientific research exposes and qualifies framework needs; it does not extend
+this finite reconstruction into every open scientific question. Numerical #136
+retains its separate scientific qualification scope. PR #145 is closed as
+superseded by task-level method eligibility; it adds no numerical mode controller.
 
 The [hypothesis-selection allocation](reports/lattice-hypothesis-selection-2026-09-16.md)
 completes P1-1 -> P1-3 -> P1-2 and its P1-4 review through an actual selected
@@ -751,7 +778,7 @@ and a favorable candidate remain optional outcomes.
 | P0-1: shared numerical baseline received | Published main `84d22b4a` includes PR #53, PR #57 and PR #58: correlation, entropy/source-quality, requirement-only estimates, and retained ED/MPS measurement execution with original-source collection and recovery. | Reviewed public consumers and original-evidence boundaries are received. The constrained nine-role E2E and scripted integration controls retain their scopes; neither qualifies general autonomous size growth or TQFT identification. Preserve original authors/evidence and replay later incoming ledger events through the writer. |
 | P0-2: selected public category increments received | Splitting-basis delivery `461230b2` and named symmetry entry `804e85a3` pass [public receiving](reports/category-public-receiving-2026-09-16.md). Child-construction and complete-reader increments pass [receiving at b0e3035e](reports/subcategory-construction-receiving-2026-09-16.md). | Original records and actual lattice readers preserve complete data; affected controls and ordinary G0/G1 pass. No reconstruction on read, physical-profile upgrade or unrelated ongoing theory refactor. |
 | P1-1: autonomous microscopic construction | Pursue an unanswered construction or correspondence question using a qualified category, explicit optional context and existing tools. | A defined candidate when justified, or substantive scoped progress/counterevidence about microscopic degrees of freedom, interactions, controlled regimes or low-energy correspondence. Neither a full analytic proof nor a selected candidate is compulsory. A research-only allocation does not close the capability objective. |
-| P1-2: consequential method evolution | Retain, revise, combine or reject methods based on feedback; observe their use or reasoned rejection in a fresh relevant inquiry. | Useful changed construction steps or avoided errors. More notes, retrievals or tool calls alone are not improvement. A maintained tool requires a useful further application and independent qualification of its asserted domain. |
+| P1-2: consequential method evolution | Retain, revise, combine or reject methods based on feedback; observe their use or reasoned rejection in a fresh relevant inquiry. | Useful changed construction steps or avoided errors. More notes, retrievals or tool calls alone are not improvement. Public-tool adoption needs a concrete scientific use, maintainable operation boundary and qualification of its asserted domain; a second application is useful evidence, not a universal admission rule. |
 | P1-3: independent evidence and consequential feedback | Independently check selected construction claims. For a selected candidate, receive the numerical role's original observations before target/alternative comparison and execute the lattice proposer's justified next action. | Traceable effects on the model, physical hypothesis or next experiment; retain target failure, alternative phases, conventional/coexisting order and unresolved outcomes. The runtime numerical role selects sizes, methods and analyses through numerical-owner tools. |
 | P1-4: review at complete boundaries | Assess microscopic progress, declared inputs, method use, failures and whole cost. Use matched controls when making a causal improvement claim. | A scoped keep/change/retire decision; distinguish supplied/recalled constructions, known-model reproduction, generalization and new frameworks. Test affected interfaces and reopen original evidence. |
 | Parallel P1: receive coherent public capabilities | Numerical capabilities through PR #62 and retained-MES delivery `37e1ef56` are received. The latter and isolated theory `c563bf30` pass local [combined receiving](reports/fullchain-pointed-numerical-receiving-2026-09-22.md) on `5b719ff1`; those publication heads were separate. Receive later coherent useful changes at their actual consumers. Theory's complete matrix/generated-method and basis/proof output through `93f09330` is independently qualified on combined `aa874b4d`; later deltas need their own scoped receiving. | Full-chain owns shared joins and consequential feedback; numerical methods owns numerical semantics, direct consumers, convergence and cost. Theory owns complete-category mathematics and co-reviews interpretation changes. Apply the [PR scope boundary](FULLCHAIN_PARALLEL_WORK.md#pr-scope-boundary): unrelated owner work stays separate; necessary coupled consumers travel with their reconstruction. Complete ground-manifold discovery, thermodynamic identification and general causal learning remain open. C stays minimal. |
@@ -771,21 +798,201 @@ correspondence proof before candidate submission or impose a parameter scan.
 Broad construction yield, method transfer and autonomous physical identification
 remain open; later theory/numerical deliveries receive separate scoped review.
 
-On published main `03681352`, including PR #60, PR #61 and PR #62, full-chain continues
-**P1-1 -> P1-2 -> P1-3**, with P1-4 at complete boundaries and a bounded
-receiving step for a coherent useful delivery. The
+The [2026-10-02 follow-through](reports/lattice-feedback-receiving-2026-10-02.md)
+completes one actual independent check and consequential lattice feedback,
+including an explicit episode-completion decision. The source-specific
+coupling/common-kernel and conditional fluctuation arguments retain their
+missing thermodynamic premise; no model or numerical study is selected.
+Current original-evidence readers accept all completed roles. The measured
+catalogue correction preserves complete history and later damage checks.
+The subsequent [matrix-input inquiry](reports/lattice-matrix-construction-research-2026-10-02.md)
+receives a complete rank-eight/max-two theory result and closes actual
+construction/check/feedback research. It preserves the distinction between
+complete category validity, conditional central reduction and an unavailable
+physical realization; no model is selected. The subsequent
+[interpreted matrix-target unit](reports/lattice-interpreted-matrix-research-2026-10-02.md)
+closes on 2026-10-03 with two check/feedback rounds, explicit module data and a
+reasoned pause before microscopic model selection. Original evidence and
+failures remain intact; no general compiler or phase follows. The subsequent
+[shared-exact-tool unit](reports/lattice-exact-tools-research-2026-10-03.md)
+qualifies optional existing arithmetic in the actual lattice/check/history
+consumers. Its three real roles produce an explicit spin-bilayer trial and a
+feedback-derived 35-state compression source, then pause with the physical
+mechanism unresolved. These definitions and scoped checks are retained research
+assets, not selected numerical candidates or evidence of a phase. New
+compression claims are not covered by the predecessor's check.
+
+The [physical-decision followthrough](reports/lattice-physical-decision-research-2026-10-03.md)
+selects that complete bilayer through the ordinary independent-check and
+numerical route, then returns an explicit numerical research pause after
+preparation nonresults and resource estimates. No ED/DMRG solve or phase
+conclusion is produced. The candidate-bound
+question repair and shared exact preparation repairs have their own qualified
+controls and source boundaries. Original receiving and owned-staging closeout
+are complete; the pause does not validate or refute the model.
+
+<a id="lattice-proposer-reconstruction-order"></a>
+
+The next full-chain development sequence is the agreed
+[lattice proposer replacement](design/fullchain-p1r-replacement-plan.md#lattice-proposer-replacement).
+The [selected-check unit](reports/lattice-selected-check-boundary-2026-10-04.md)
+qualifies selected material, independent reports and analytical feedback at its
+recorded scope. The [candidate receiving unit](reports/lattice-candidate-product-boundary-2026-10-04.md)
+adds independent physical candidate reads and the bounded theory-product intake.
+Later selected-product and common-decision receiving close their bounded caller
+and nested-routing replacements; their qualified scopes are recorded below. The target
+keeps one research loop, three soft task orientations, independently callable
+analytical operations within the lattice domain and separate checking/numerical
+authority. These labels describe development work, not a mandatory sequence for
+a scientific agent or three separate execution pipelines.
+
+Continue using the qualified DSH model/tool loop, sessions and recovery under
+the [host-reuse boundary](design/fullchain-p1r-replacement-plan.md#replaceable-research-hosts-across-all-domains).
+The work below simplifies scientific control and evidence use; it creates no
+host-removal milestone or independent runtime. Scientific decisions, useful
+method extension and consequential feedback are the primary acceptance evidence.
+
+Full-chain coordinates the [shared DSH adapter replacement](design/fullchain-p1r-replacement-plan.md#shared-adapter-ownership-and-incremental-replacement).
+Any of the three sessions may design and implement a coherent boundary change
+from its actual consumer needs, with one coordinated editing owner and shared
+receiving instead of separate Worker forks. Carry each adapter cutover with the
+actual P1-1 consumer change and affected direct/hosted controls; no independent
+generic Worker milestone or wait for all three domain implementations is added.
+
+Before changing cross-domain consumers, use the
+[public-boundary receiving decision](design/fullchain-p1r-replacement-plan.md#public-boundaries-during-concurrent-reconstruction).
+The proof/context/export and research-record receiving is recorded in
+`220ff890` / `040432d3`; the [subsequent theory follow-through](reports/theory-reconstruction-followthrough-receiving-2026-10-04.md)
+receives fixed delivery `309aa42c` with actual combined consumer and inherited-dependency
+controls. The [release-scope receiving](reports/theory-p1r-owner-handoff-2026-09-30.md#theory-release-scope-receiving-and-full-chain-order--2026-10-05)
+receives theory's later product/F-R2 clarification and confirms its separate
+publication consumer closure. The later category-record successor and final
+#157 corrections are now merged and [received with the newer lattice consumers](reports/fullchain-core-receiving-2026-10-08.md).
+Prepare the accumulated lattice, fixed numerical delivery and host-composition
+responsibilities as coherent publication units; preserve their required shared
+consumers instead of restoring predecessor interfaces to split files.
+Subsequent lattice construction and method research continue on their own
+qualified source. Numerical evidence/assessment and its actual
+comparison/feedback consumers follow the numerical owner's qualified delivery.
+Each receiving unit, including lattice proposer integration, also applies the
+[reconstruction acceptance](design/fullchain-p1r-replacement-plan.md#reconstruction-acceptance):
+trace inherited implementation, protocol and interface dependencies through the
+actual next consumer, and distinguish scientific test results from completion
+of the intended boundary replacement. A renamed or wrapped predecessor does
+not close the reconstruction milestone.
+
+| Priority | Work | Completion condition |
+| --- | --- | --- |
+| P0-1: closed | Original physical-decision receiving and owned-staging closeout. | Four original roles reopen before and after removal of five verified transfer copies; 55 original files, producing source and paused numerical continuation remain. No solve or phase claim and no automatic larger-model restart. |
+| P0-2: boundary decision recorded | Apply the [scientific input/result/ownership decision](design/lattice-proposer.md#selected-scientific-boundaries) to the actual reconstruction. | Analytical subject/check, candidate/parameter feedback and method reuse now have explicit responsibilities and inheritance choices. Whole-run products and principle-only check selection are not successor constraints. This closes design work, not runtime implementation or architectural acceptance. |
+| P1-1a: bounded caller cutover qualified locally | Preserve the [selected-product repair](reports/theory-fullchain-boundary-repair-2026-10-04.md) and the received mathematical capabilities. | Complete NF/NFR/proof and optional construction information reach actual lattice consumers without reminting the category or making optional interpretation mandatory. Later feedback uses the selected product and original evidence without unrelated run results, today's rendered reader description or a compulsory producer ledger. Full-run inspection/recovery and explicitly selected research history keep their own integrity obligations. Receive later theory operations as separate bounded increments. |
+| P1-1b: qualified locally | Preserve the [single lattice decision consumer](reports/lattice-routing-unification-2026-10-04.md). | Initial, analytical/check and numerical feedback use one research/check/study/stop loop. Exact candidate continuity, original checks, changed questions and affected DSH recovery pass; replaced nested routers are retired. Publication and broader scientific capability qualification remain separate. |
+| P1-1c: default entry qualified locally; explicit old-format retirement remains | Preserve [received ED `1a654662`](reports/fullchain-independent-ed-receiving-2026-10-06.md), [actual three-role receiving](reports/fullchain-independent-ed-host-2026-10-07.md), [physical-condition receiving `bcf14d489`](reports/fullchain-physical-conditions-receiving-2026-10-07.md), and [default-entry cutover `0a16a15c`](reports/fullchain-default-files-cutover-2026-10-07.md). Review remaining creation, original-read and pending-work duties before scheduling replacement; dependent changes require the relevant received producer and affected-owner review. | Jointly transported H/conditions and the selected question enter target-blind research; original scoped observations reach separate comparison and the existing single lattice decision loop. Actual stages and cold continuation pass; cumulative blind history and original check locators are preserved. Keep parameters, geometry, physical restrictions, computational coverage, state selection, precision and applicability distinct. No mode controller, old study-envelope reconstruction, common state wrapper or second numerical core. DMRG proceeds independently. |
+| P1-2: within the affected cutovers | Inherit analytical operations, method programs and product readers selectively. | Choose inherited functions by actual semantics and dependencies, not their current public API or test status. A method can be developed, retained, reused or revised without changing research control or being installed as a tool. Preserve premises, failures and exact/conditional/approximate scope. Keep theory mathematics and numerical work with their owners; add no universal analytical engine, tool registry or memory service. |
+| P1-2: implemented; focused qualification complete | Preserve selected-program reuse and microscopic, exactly-solvable and neutral task preferences in preparation, common guidance and continuation. | The [independent follow-through](reports/lattice-independent-followthrough-2026-10-04.md) tests fresh-context execution, changed inputs and retained failures. Three matched live-agent invocations also complete, but their requested checks and numerical verification have not run. All preferences use the same operations and downstream scientific meanings. No hard model-eligibility filter, known-framework rejection, method registry or orientation-specific pipeline is added; general scientific efficacy remains open. |
+| P1-2: material ownership implemented and bounded receiving complete | Preserve the [selected storage boundary](design/lattice-proposer.md#selected-reconstruction-storage-boundary) through task, invocation, calculation, check and feedback. | The [qualification](reports/lattice-material-ownership-2026-10-04.md) records original reuse, changed inputs/failures, affected host recovery and explicit independent export. A real-agent reuse/check/feedback episode completes without errors; category and method references each retain one original. The ordinary development gate passes after the shared consumer-test correction. No numerical reconstruction dependency, common storage service or general learning claim is introduced. |
+| P1-3: after each usable path and on the combined head | Qualify scientific behavior and the effect of task preference. | Exercise analytical completion without compulsory numerics, a tractable non-exact candidate, consequential H(lambda)/question feedback, fresh-context method reuse and affected recovery. Compare the three orientations on matched starting conditions, assessing decisions and evidence rather than labels or tool counts. Preserve alternative-phase evidence and usable nonresults without automatic retry loops; no new model or framework is required to pass. |
+| P1-4 | Independently review the selected integration head; distinguish bounded publication from joint reconstruction closeout. | Receive required owner deliveries, agree actual dependent interfaces, qualify affected paths, and then retire covered responsibilities/instructions. Complete the bounded [historical research disposition](design/fullchain-p1r-replacement-plan.md#historical-research-disposition) after the relevant core boundaries, preserving useful methods, failures and original evidence. Publish theory separately from numerical/full-chain changes. Final combined numerical qualification waits for its declared DMRG delivery; independent lattice/ED work does not. Complete the joint F-R6 structural and scale decision at its declared scope. |
+
+P1-1a's selected-product callers and P1-1b's shared decision consumer are qualified
+locally at their recorded scope. The whole-path audit's three confirmed caller
+defects are repaired; original science, byte bindings and affected recovery
+remain checked. Publication, later theory deliveries and whole reconstruction
+acceptance retain their separate scopes. Commit `dda85c8e` isolates these lattice
+changes from the provisional numerical reconstruction. The earlier numerical
+transport and audit evidence retains its original source and scope. Independent ED and its selected original-file host path are now received.
+The default-entry cutover is qualified. The
+[selected-decision correction](reports/fullchain-core-receiving-2026-10-08.md#selected-decision-and-delivery-correction)
+now also separates selected research routing and completed-feedback delivery
+from whole-invocation audit. Preserve original materials and required feedback
+at those distinct boundaries. The
+[remaining-path audit](reports/fullchain-reconstruction-dependencies-2026-10-07.md)
+distinguishes creation, original-result reading and pending-work continuation;
+it does not authorize deleting every explicit old-format caller. Dependent
+adaptation waits for the relevant stable theory/numerical delivery, not the end
+of every research activity in those domains. Preserve the
+[receiving boundary](reports/numerical-reconstruction-receiving-audit-2026-10-04.md#implementation-and-receiving-handoff)
+when an actual consumer cutover becomes ready. Do not develop duplicate numerical replacements or
+preserve an old signature as an acceptance condition.
+Carry P1-2 method/operation work and P1-3 focused
+scientific, original-read and recovery controls within each changed path.
+P1-1c starts at a qualified numerical delivery. The independent lattice
+material-ownership replacement now has direct, hosted and bounded real-agent
+receiving evidence and a passing common gate. The 2026-10-08 user decision
+prioritizes core code reconstruction and receiving before another research
+episode or the broad historical-content batches. Review the actual current
+theory publication head, preserve the already received lattice/ED boundaries,
+and select remaining caller replacements by their qualified producer and
+consumer obligations. Publish the optional pointed fermionic extension in its
+own PR, not inside the core or historical-content work. The historical plan is
+recorded now; its execution and the unresolved joint closure are not silently
+dropped. When construction research resumes, select a consequential microscopic
+or candidate/domain question informed by analytical or retained numerical
+evidence. Use new ED when it answers that question;
+when larger-scale evidence requires DMRG, retain the unresolved question until
+that capability is received. Do not restrict construction to ED-accessible
+models or launch another small control merely to keep the chain running.
+Preserve original evidence and keep numerical execution with its owner; do not
+substitute a scripted assessment for acceptance of the actual return. Qualify
+and publish coherent independent increments at their own scopes. Complete the
+dependent combined P1-3/P1-4 work after its required deliveries and consumer
+joins. Each unit ends on its stated consumer
+evidence, not another round of architectural demonstration.
+
+Apply the [DSH/Pi engineering study](reports/harness-boundaries-and-research-evolution-2026-10-04.md)
+within these units. The [reconciled joint plan](design/fullchain-p1r-replacement-plan.md#remaining-work-and-handoffs)
+retains accepted theory, lattice and independent ED capabilities, and records
+the remaining explicit old-format retirement and joint structural obligations.
+Ordinary method evolution needs no host/router
+change. No all-domain restart or new harness is selected. The active source
+census at `dd55edb9` is 505 /234,259; the 300 /120,000 scale outcome remains unresolved and
+must be reconciled at the next joint receiving node, without counting unknown
+savings or removing scientific tests.
+
+The theory intake and follow-through through fixed delivery `309aa42c` are
+received locally. The [follow-through report](reports/theory-reconstruction-followthrough-receiving-2026-10-04.md)
+records Deligne/stacking, direct CLI/known-control retirement, method-helper
+capture/reuse and shared original-proof reading, with actual consumer and
+reconstruction evidence. These selected replacements are no longer pending.
+Receive later coherent owner deliveries separately; scientific qualification
+does not automatically advance with another worktree's head.
+
+Preserve the already qualified selected-check path and its original real-agent
+evidence. Test meaningful scientific behavior after changes: a finite analytical
+question may end without a Hamiltonian, an applicable non-exact candidate may
+enter numerics, and a reused method must retain its premises and failures on new
+inputs. Parameter feedback should justify the information expected from the next
+experiment or why research should stop; an operational round limit is not a
+scientific judgment. Known models are useful controls, not the intended main
+research output. Subsequent tool development follows an observed scientific
+obstacle, not a predefined algebra catalogue.
+
+Coherent theory receiving proceeds independently. Receive numerical replacements
+through qualified physical inputs, instantiated parameters, state/measurement
+results and empirical assessment; do not reimplement the numerical controller or
+force old workflow packaging to survive. Pending numerical delivery holds only
+dependent integration and final acceptance. Lattice boundary decisions and
+independent operation work do not require those owner replacements. Implemented and received
+facts remain in [status](../STATUS.md).
+
+Prefer this reconstruction to another large-local-space bilayer run or a mode
+management system. Known frameworks remain useful knowledge and controls, with
+their actual additional contribution stated rather than assumed or rejected.
+Parameter feedback must support a consequential next experiment, changed model
+or reasoned end to a direction. Resource limits, inadequate evidence, an optional
+failed algebraic relation and evidence for another admissible TQFT retain their
+separate meanings. See the [acceptance boundaries](design/fullchain-p1r-replacement-plan.md#implementation-baseline-and-qualified-boundary)
+for the concrete controls and limits on research-improvement claims.
+
+Earlier research on published main `03681352`, including PR #60, PR #61 and
+PR #62, supplies retained evidence for this work rather than a second active
+task sequence. The
 [post-PR #58 continuation](reports/lattice-method-evolution-2026-09-21.md)
 answers the pending qubit local-algebra check, revises its method and receives
 the independent follow-up. That allocation is closed with an operational pause
-and unchanged numerical uncertainty. Do not repeat it or mistake it for a gap,
-stability or phase proof. The next inquiry should test consequential method
-transfer or address a materially different microscopic/correspondence obstacle,
-including the S3 representation question or physical protection when justified.
-Let the lattice proposer select the research step from original evidence;
-retain other mechanisms and failed controls. The complete theory input and
-optional-diagnostic boundaries are received through PR #60. Subsequent theory
-research remains on its own publication head and does not block construction
-research. The [post-PR #60 work unit](reports/lattice-construction-and-numerical-continuation-2026-09-22.md)
+and unchanged numerical uncertainty, without a gap, stability or phase proof.
+The complete theory input and optional-diagnostic boundaries are received
+through PR #60. The [post-PR #60 work unit](reports/lattice-construction-and-numerical-continuation-2026-09-22.md)
 completes conditional S3 method transfer and the initial same-model numerical,
 comparison and lattice feedback episode. Two further independent checks and
 lattice proposer responses develop source-level common-kernel population and
@@ -800,9 +1007,8 @@ then exposed optional-planning and capacity/scope-ordering defects. The
 selected controls passing and no production-code change. PR #62 is merged
 after independent review. Subsequent numerical MES work and isolated theory
 interpretation have separate receiving/publication records in the linked
-reports. Select the next substantive inquiry from both retained research
-archives without reopening that completed review. Broader microscopic
-correspondence, mathematical method
+reports. Both research archives remain available without reopening that
+completed review. Broader microscopic correspondence, mathematical method
 qualification and useful two-dimensional evidence remain open. Repeating the
 answered finite fixtures or polishing constants does not close the capability
 objective; tools follow a demonstrated consumer need.
@@ -1042,6 +1248,24 @@ still waits for frozen blind results. DMRG examples inform these interfaces
 without bringing DMRG implementation ahead of ED.
 
 ### Numerical topological-extraction release
+
+The current numerical delivery unit is [independent ED](reports/numerical-ed-delivery-2026-10-06.md).
+Receive its coherent commit first, then make the minimal real host/comparison/
+feedback join and run full-chain E2E on that fixed candidate. Full-chain owns
+the join and method-scope instruction; numerics owns the operations and their
+qualification. No old numerical-study adapter or numerical mode controller is
+part of the delivery. Another six-model ED campaign is not an automatic
+prerequisite for testing the changed receiving boundary.
+
+After ED delivery, numerical development addresses the separately observed
+native-MPS preparation/entropy correctness gap, appropriate native regional
+entropy routes, then MPS MES and applicable modular measurements. Interleave
+focused actual calculations and agent decisions before broader ED/DMRG research
+qualification. Reuse qualified mathematics and Hu/Xiao evidence, not predecessor
+protocols. More general action performance and uninterrupted, from-Hamiltonian
+fermion ED autonomy are useful enhancements, not blockers for accepting this ED
+core. Whole numerical release retains its actual scientific obligations below;
+an ED commit does not claim DMRG or integrated release completion.
 
 The first numerical release is defined by the current 2026-09-27 scientific
 discussion, not by completing every historical item below. Deliver a useful
@@ -2202,46 +2426,20 @@ R4/Z14 computations.
 
 <a id="p1-r--physical-repository-focus-and-usability"></a>
 
-### P1-R — agreed scientific and architectural reconstruction
-
-P1-R is the implementation, qualification and acceptance of the **already agreed
-reconstruction line**, not an indefinitely renewable repository-improvement axis.
-Its scientific and architectural duties must both be completed within that line.
-Do not declare it complete by moving missing mathematics, scientific qualification
-or architectural replacement to a later maintenance task. The
-[finite theory sequence](design/theory-development-execution-plan.md#finite-transition-to-the-first-release)
-names the responsibilities and caller cutovers; the
-[joint owner plan](design/fullchain-p1r-replacement-plan.md) keeps each domain's
-implementation with its owner. Their current implementation/receiving state is
-recorded in [Status](../STATUS.md#current-code-state), not a second checklist here.
-
-For theory this covers exact data and mathematical operations; the shared
-complete verifier and selected identity/derived operations; open method execution
-and its host boundary; independent category, finding and method products; and
-theory's direct/research callers plus the public boundaries used downstream.
-Full-chain implements and accepts its consumers; theory supplies the changed
-mathematics/products and reviews affected category meaning. Follow the
-[ownership boundary](design/theory-development-execution-plan.md#implementation-and-receiving-ownership),
-not an all-category-related-code migration. Preserve all agreed supported
-science, including genuine multiplicities, coefficient/basis conventions,
-reduction premises, independent assurance and original evidence. Reuse qualified
-mathematical kernels where adequate, not their obsolete surrounding protocols.
-A lower independent kernel, a narrow new facade or a toy subset cannot discharge
-the whole cutover. Required original-archive reads are not a parallel production
-framework.
-
-Rebuild from the required scientific capabilities and use cases, not by pruning
-or migrating the old module inventory one item at a time. Select only structures
-with a necessary mathematical, evidence, execution or consumer responsibility;
-old interfaces and workflows have no default inheritance right. This permits
-whole redundant control/packaging chains to disappear rather than survive behind
-new adapters. Known unnecessary structure within the agreed scope blocks its
-architectural acceptance; a finite scope is not an allowance for redundancy.
-
-The following five conditions qualify that defined reconstruction, not a search
-for every possible future improvement. Use the
-[actual owner map](ARCHITECTURE.md#one-complete-category-through-the-actual-owners)
-and complete consumers to demonstrate:
+P1-R completes the agreed scientific and architectural reconstruction across
+the three domains and their necessary shared consumers. It has a finite scope:
+supported scientific capabilities, usable research and product boundaries,
+actual caller replacement and qualified receiving. It is not an indefinitely
+renewable maintenance or deletion programme. This
+[clarifies the existing task](../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research),
+without transferring implementation between owners or changing scientific
+acceptance. Do not defer required science, boundary replacement or qualification
+to later maintenance in order to close it. The
+[joint owner plan](design/fullchain-p1r-replacement-plan.md#remaining-work-and-handoffs)
+and [actual theory owner map](ARCHITECTURE.md#one-complete-category-through-the-actual-owners)
+locate the responsibilities. The following conditions apply to each affected
+path and the combined implementation; complete theory consumers must demonstrate
+their category-specific obligations below:
 
 1. **Scientific ownership:** one current owner and a small explicit public
    boundary per responsibility. Necessary independent mathematics retains its
@@ -2613,10 +2811,10 @@ maintenance cost and proposed scope separately:
 The [2026-10-01 issue review](reports/theory-scientific-architecture-review-2026-09-25.md#remote-issue-scope-and-disposition--2026-10-01)
 records main-source checks, bounded fresh tests, closure reasons and the twenty
 remaining numerical/full-chain issues. These are not twenty new theory tasks.
-F-R2's supplied-witness consumers are received through #143/#144; do not
-reschedule that closed delivery. The remaining agreed owner implementations
-and their affected consumer receiving precede the joint P1-R structural/scale
-decision and final candidate qualification.
+With F-R2 and bounded F-R3/F-R4 published, use the
+[joint work packages](design/fullchain-p1r-replacement-plan.md#remaining-work-and-handoffs)
+for remaining core, receiving and feedback qualification. The core/scale
+decision and F-R6 remain joint obligations; unchanged F-R2 is not a new task.
 The [bounded theory co-review](reports/theory-scientific-architecture-review-2026-09-25.md#numerical-interpretation-co-review--2026-10-01)
 of numerical PR #138 at `69c50d82` closes the current #114/#122/#124/#130
 meaning review, not whole-PR approval or receiving. Unresolved precision is

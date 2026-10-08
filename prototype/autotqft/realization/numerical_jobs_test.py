@@ -3465,7 +3465,7 @@ time.sleep(60)
                     patch.object(research_loop, 'preflight', return_value={'status': 'ready'}), \
                     patch.object(research_loop, 'make_launcher', wraps=research_loop.make_launcher) as launcher, \
                     patch.object(research_loop, 'run_loop', return_value={'status': 'allocation_paused'}) as loop:
-                self.assertEqual(research_loop.main(), 0)
+                self.assertEqual(research_loop.legacy_main(), 0)
                 self.assertEqual(launcher.call_args.kwargs['memory_bytes'], capacity)
                 self.assertEqual(loop.call_args.kwargs['policy']['memory_bytes'], 1)
         self.assertEqual(policy.read_bytes(), original)

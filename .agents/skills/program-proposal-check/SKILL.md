@@ -10,6 +10,11 @@ task; the lattice proposer is untrusted, and no desired result is supplied by th
 Select checks from the actual claims. A second context alone does not establish
 algorithmic independence or scientific reliability.
 
+Subjects are explicitly named files, not a fixed list of construction types.
+A claim or derivation needs no Hamiltonian or principle wrapper. A model/source
+check uses the same boundary. The report preserves its question, selected input
+bytes and cited calculations; unrelated attempts remain in the invocation.
+
 The host retains this run's input/output bytes and bindings. Rechecking those
 bindings is not independent mathematical evidence; investigate a concrete
 mismatch when it affects the selected claim. Do not turn qualification of the

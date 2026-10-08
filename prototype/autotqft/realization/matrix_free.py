@@ -207,6 +207,17 @@ def _hermiticity(terms, dimensions, memory_bytes, observer, memory_peak=None):
 
 def _product_norm_squared(terms, dimensions, memory_bytes, observer, phase, memory_peak=None):
     """Exact Frobenius norm squared divided by dimension, using local factors."""
+    return _product_gram(terms, dimensions, memory_bytes, observer, phase, memory_peak)[0]
+
+
+def _product_gram(terms, dimensions, memory_bytes, observer, phase, memory_peak=None, *, zero_only=False):
+    """Return (squared norm, is_zero); a nonzero witness need not compute the norm.
+
+    For D=sum a_j M_j, a complete nonzero <M_i,D> proves D != 0.
+    Finish one Gram row at a time, retaining future row sums and visiting each
+    unordered pair once. Cancellation requires the whole row, not a positive
+    partial norm. If no row proves nonzero, retain the complete norm decision.
+    """
     # Linear dependencies between product strings can defeat direct matching.
     # Tr(D†D)/dimension checks their sum without constructing the full operator.
     # Local overlaps are cached; no R-by-R Gram matrix is allocated.
@@ -214,11 +225,12 @@ def _product_norm_squared(terms, dimensions, memory_bytes, observer, phase, memo
     local_dimensions = {dimensions[axis] for factors, _ in rows for axis in factors}
     identities = {d: sp.ImmutableMatrix(sp.eye(d)) for d in local_dimensions}
     overlaps = {}
+    pending = [sp.Integer(0)] * len(rows) if zero_only else []
     total = len(rows) * (len(rows) + 1) // 2
     _emit(observer, phase + "_gram_start", total=total)
     value, completed = sp.Integer(0), 0
     for i, (lm, a) in enumerate(rows):
-        for j in range(i + 1):
+        for j in range(i, len(rows)):
             rm, b = rows[j]
             inner = sp.Integer(1)
             # Scalar local overlaps commute. Visit the support union once,
@@ -230,17 +242,27 @@ def _product_norm_squared(terms, dimensions, memory_bytes, observer, phase, memo
                 if key not in overlaps:
                     overlaps[key] = sp.simplify(sum(sp.conjugate(u) * v for u, v in zip(x, y)) / x.rows)
                     if memory_peak is not None:
-                        memory_peak[0] = max(memory_peak[0], 1024*len(overlaps) + RUNTIME_ALLOWANCE_BYTES)
+                        memory_peak[0] = max(memory_peak[0], 1024*(len(overlaps)+len(pending)) + RUNTIME_ALLOWANCE_BYTES)
                 inner *= overlaps[key]
                 if inner == 0:
                     break
             entry = sp.conjugate(a) * b * inner
             value += entry if i == j else entry + sp.conjugate(entry)
+            if zero_only:
+                pending[i] += b * inner
+                if i != j:
+                    pending[j] += a * sp.conjugate(inner)
             completed += 1
         _emit(observer, phase + "_gram_pairs", completed=completed, total=total)
+        if zero_only:
+            nonzero = sp.simplify(pending[i]).is_zero is False
+            pending[i] = sp.Integer(0)
+            if nonzero:
+                _emit(observer, phase + "_gram_return", completed=completed, total=total)
+                return None, False
     value = sp.simplify(value)
     _emit(observer, phase + "_gram_return", completed=completed, total=total)
-    return value
+    return value, value.is_zero
 
 
 def _real_sum(terms, dimensions, memory_bytes, observer, memory_peak=None):
@@ -254,7 +276,7 @@ def _real_sum(terms, dimensions, memory_bytes, observer, memory_peak=None):
         _compile_estimate(terms, difference, memory_bytes, memory_peak, elements=elements, cache_reserve=cache_reserve)
     if not difference:
         return True
-    return _product_norm_squared(difference, dimensions, memory_bytes, observer, 'reality', memory_peak).is_zero
+    return _product_gram(difference, dimensions, memory_bytes, observer, 'reality', memory_peak, zero_only=True)[1]
 
 
 def _number(value):
@@ -375,17 +397,32 @@ def _diagonal_charge_evidence(self, local_values, *, kind):
         return evidence
     diagonal = [sp.ImmutableMatrix(sp.diag(*values)) for values in local_values]
     difference = {}
-    for key, coefficient in self.exact_terms.items():
+    normalize, cache_reserve = _normalizer(self.dimensions, self.memory_bytes)
+    elements = 0
+    observer = getattr(self, 'observer', None)
+    started = time.monotonic()
+    total = len(self.exact_terms)
+    stride = max(1, total//100)
+    _emit(observer, 'charge_check_start', total=total, kind=kind)
+    for number, (key, coefficient) in enumerate(self.exact_terms.items(), 1):
         if kind == 'sum':
             for axis, matrix in key:
                 factors = dict(key)
                 factors[axis] = diagonal[axis]*matrix-matrix*diagonal[axis]
-                _add(difference, coefficient, factors)
+                elements += _add(difference, coefficient, factors, normalize)
         else:
             factors = dict(key)
-            _add(difference, coefficient, {i: d*factors.get(i, sp.eye(d.rows)) for i, d in enumerate(diagonal)})
-            _add(difference, -coefficient, {i: factors.get(i, sp.eye(d.rows))*d for i, d in enumerate(diagonal)})
-        _compile_estimate(difference, self.exact_terms, self.memory_bytes, getattr(self, 'compilation_peak', None))
+            elements += _add(difference, coefficient,
+                {i: d*factors.get(i, sp.eye(d.rows)) for i, d in enumerate(diagonal)}, normalize)
+            elements += _add(difference, -coefficient,
+                {i: factors.get(i, sp.eye(d.rows))*d for i, d in enumerate(diagonal)}, normalize)
+        _compile_estimate(difference, self.exact_terms, self.memory_bytes, getattr(self, 'compilation_peak', None),
+            elements=elements, cache_reserve=cache_reserve)
+        if number % stride == 0 or number == total:
+            _emit(observer, 'charge_check_terms', completed=number, total=total,
+                elapsed_seconds=time.monotonic()-started)
+    _emit(observer, 'charge_check_return', completed=total, total=total,
+        established=not difference, elapsed_seconds=time.monotonic()-started)
     if difference:
         raise ReferenceUnavailable("Exact diagonal-charge conservation was not established by tensor cancellation.")
     checked.add(key_checked)

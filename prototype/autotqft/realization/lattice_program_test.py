@@ -1,6 +1,7 @@
 """Authoring, provenance and tool-access controls; no mathematical or phase verdicts."""
 
 from __future__ import annotations
+from autotqft.lattice.materials_test import fixture_tree, fixture_file
 
 from copy import deepcopy
 import hashlib
@@ -14,12 +15,19 @@ from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
 from autotqft.realization import lattice_task
-from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.lattice.numerical_input import prepare_numerical_input
 from autotqft.search.programs import PROGRAM_SCHEMA, Program, contract_errors
 
 
 REPO = Path(__file__).resolve().parents[3]
 EXAMPLE = REPO / "harness/contracts/examples/lattice-v2/square-fermion.json"
+
+
+def candidate_ref(worker, revision):
+    """Resolve the fixture's explicit choice through the public catalogue."""
+    choices = worker.dispatch('lattice-proposal.describe', {})['decision_guidance']['candidates']
+    return next((key for key, row in choices.items() if row['revision'] == revision),
+                'revisions/' + revision + '/record.json')
 
 
 class LatticeProgramTest(unittest.TestCase):
@@ -29,9 +37,9 @@ class LatticeProgramTest(unittest.TestCase):
         self.root = Path(temporary.name)
         self.category_root = self.root / "category"
         self.category_root.mkdir()
-        (self.root / "brief.md").write_text("Propose a general microscopic Hamiltonian.\n")
-        (self.root / "blind.json").write_text('{"fixture":"frozen numerical feedback, no phase claim"}\n')
-        (self.root / "aware.json").write_text('{"fixture":"separate target-aware analysis"}\n')
+        (fixture_file(self.root / "brief.md")).write_text("Propose a general microscopic Hamiltonian.\n")
+        (fixture_file(self.root / "blind.json")).write_text('{"fixture":"frozen numerical feedback, no phase claim"}\n')
+        (fixture_file(self.root / "aware.json")).write_text('{"fixture":"separate target-aware analysis"}\n')
         self.task = self.root / "task"
         # The task-boundary unit tests substitute a public reader value, never
         # a synthetic positive verifier receipt. The real-reader composition
@@ -56,6 +64,232 @@ class LatticeProgramTest(unittest.TestCase):
                         if item["resource"].endswith("/output-action.json"))
         return json.loads(self.call("read", resource=resource, characters=200000)["text"])
 
+    def test_selected_candidate_decision_does_not_audit_unrelated_revisions(self):
+        from autotqft.realization import research_loop, study_handoff
+
+        self.write('model.json', fixture_file(EXAMPLE).read_text())
+        self.write('source.md', 'Square spinless-fermion candidate; no phase claim.')
+        for _ in range(2):
+            self.call('propose', model='model.json', source='source.md', assembly_notes=['Selected-subject control.'])
+        selected = candidate_ref(self.worker, 'r0001')
+        run = self.root / 'run'
+        fixture_file(run / 'lattice/revisions/r0002/record.json').write_text('{}')
+        for action in ('study', 'research', 'stop'):
+            params = {'stop_kind': 'pause'} if action == 'stop' else {}
+            if action == 'study':
+                params['numerical_research'] = {'question': 'Resolve the finite low-energy spectrum.',
+                                               'resources': {}, 'target_answers': 'not_supplied'}
+            self.call('decide', action=action, candidate=selected,
+                      reason='Investigate only the explicitly selected physical candidate.',
+                      sources=['inputs/brief.md'], **params)
+            self.worker.checkpoint()
+            with self.subTest(action=action):
+                choice = study_handoff.read_lattice_decision(run)
+                self.assertEqual((choice['revision'], choice['action']), ('r0001', action))
+                self.assertEqual(choice['subject']['model_binding'],
+                                 self.worker.lattice_session.ledger['revisions'][0]['model_binding'])
+                if action == 'study':
+                    self.assertEqual(choice['numerical_research']['selection_context'],
+                                     'target_aware_lattice_proposer')
+        result = research_loop.run_lattice_research(self.root / 'stopped', research_run=run,
+            launch=lambda *args: self.fail('A recorded stop must not launch another role.'))
+        self.assertEqual((result['status'], result['stop_kind']), ('stopped_by_proposer', 'pause'))
+        # Exhaustive audit and invocation recovery still own all registered work.
+        for checkpoint in (False, True):
+            with self.subTest(checkpoint=checkpoint), self.assertRaises(ValueError):
+                study_handoff.reopen_lattice_run(run, checkpoint=checkpoint)
+
+    def test_selected_decision_checks_its_own_candidate_payloads(self):
+        from autotqft.realization import study_handoff
+
+        self.write('model.json', fixture_file(EXAMPLE).read_text())
+        self.write('source.md', 'Retain the original square fermion Hamiltonian.')
+        self.call('propose', model='model.json', source='source.md', assembly_notes=['Original evidence.'])
+        self.call('decide', action='stop', candidate=candidate_ref(self.worker, 'r0001'),
+                  reason='Pause pending useful additional evidence.', sources=['inputs/brief.md'], stop_kind='pause')
+        self.worker.checkpoint()
+        run = self.root / 'run'
+        for name in ('record.json', 'proposal.json', 'model.json', 'source.md'):
+            path = fixture_file(run / 'lattice/revisions/r0001' / name)
+            original = path.read_bytes()
+            path.write_bytes(original + b'\n')
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                study_handoff.read_lattice_decision(run)
+            path.write_bytes(original)
+        self.assertEqual(study_handoff.read_lattice_decision(run)['revision'], 'r0001')
+
+    def test_invalid_candidate_can_be_abandoned_without_a_valid_proposal(self):
+        from autotqft.realization import study_handoff
+
+        self.write('model.json', '{"format":"lattice-model@v2"}')
+        self.write('source.md', 'An incomplete definition retained for correction or abandonment.')
+        result = self.call('propose', model='model.json', source='source.md', assembly_notes=['Incomplete trial.'])
+        self.assertEqual(result['status'], 'definition_invalid')
+        self.call('decide', action='stop', candidate=candidate_ref(self.worker, 'r0001'),
+                  reason='Abandon this incomplete definition.', sources=['inputs/brief.md'],
+                  stop_kind='abandon_candidate')
+        self.worker.checkpoint()
+        choice = study_handoff.read_lattice_decision(self.root / 'run')
+        self.assertEqual((choice['revision'], choice['stop_kind']), ('r0001', 'abandon_candidate'))
+        self.assertEqual(choice['subject']['source_binding'], result['source_binding'])
+
+    def test_physical_conditions_survive_submission_and_checkpoint_recovery(self):
+        from autotqft.lattice.products import read_candidate
+        from autotqft.realization.lattice_program import Session
+        from autotqft.realization.study_handoff import reopen_lattice_run
+        self.write('model.json', fixture_file(EXAMPLE).read_text())
+        self.write('source.md', 'Study the specified H at the supplied particle number.\n')
+        self.write('conditions.json', '{"charges":[{"sum":{"F":"n"},"value":2.0}]}')
+        result = self.call('propose', model='model.json', source='source.md',
+                           physical_conditions='conditions.json', assembly_notes=['Explicit canonical scope.'])
+        self.assertEqual(result['status'], 'definition_valid_proposal')
+        self.worker.checkpoint()
+        restored = Session(self.root/'continued', self.task, context=self.root/'run')
+        prefix = 'revisions/r0001/'
+        original = self.worker.lattice_session.resources[prefix+'proposal.json']
+        self.assertEqual(restored.resources[prefix+'proposal.json'], original)
+        candidate = read_candidate(original, model=restored.resources[prefix+'model.json'],
+                                   source=restored.resources[prefix+'source.md'])
+        self.assertEqual(candidate['physical_conditions'],
+                         {'charges': [{'sum': {'F': 'n'}, 'value': {'rational': [2, 1]}}]})
+        self.assertEqual(reopen_lattice_run(self.root/'run', checkpoint=True)['revisions'][0]['revision'], 'r0001')
+
+    def test_changed_physical_scope_is_a_distinct_candidate_with_same_hamiltonian(self):
+        self.write('model.json', fixture_file(EXAMPLE).read_text())
+        self.write('source.md', 'The same microscopic operator permits distinct physical questions.\n')
+        results = []
+        for i, conditions in enumerate((None, {'charges': []}, {'charges': [{'sum': {'F': 'n'}, 'value': 2}]})):
+            args = {}
+            if conditions is not None:
+                self.write(f'conditions-{i}.json', json.dumps(conditions))
+                args['physical_conditions'] = f'conditions-{i}.json'
+            result = self.call('propose', model='model.json', source='source.md',
+                               assembly_notes=['Scope is not inferred from a model parameter.'], **args)
+            raw = self.call('read', resource=f"revisions/{result['revision']}/proposal.json", characters=200000)['text']
+            proposal = json.loads(raw)
+            self.assertEqual('physical_conditions' in proposal, conditions is not None)
+            if conditions is not None:
+                self.assertEqual(proposal['physical_conditions'], conditions)
+            results.append(result)
+        self.assertEqual(len({row['model_binding']['sha256'] for row in results}), 1)
+        self.assertEqual(len({row['proposal_binding']['sha256'] for row in results}), 3)
+
+    def test_scientific_feedback_requires_original_physical_scope(self):
+        from autotqft.lattice.numerical_input import prepare_numerical_study
+        from autotqft.realization import study_handoff as handoff
+        self.write('model.json', fixture_file(EXAMPLE).read_text())
+        self.write('source.md', 'A fixed-N physical research question, with no supplied numerical answer.\n')
+        conditions = {'charges': [{'sum': {'F': 'n'}, 'value': 2}]}
+        self.write('conditions.json', json.dumps(conditions))
+        self.call('propose', model='model.json', source='source.md', physical_conditions='conditions.json',
+                  assembly_notes=['Retain the physical restriction independently of computational sectors.'])
+        self.worker.checkpoint()
+        category = json.loads(self.worker.lattice_session.resources['inputs/category.json'])
+        with patch.object(handoff, 'export_category_input', return_value=category):
+            candidate = handoff.reopen_proposal(self.root/'run', 'r0001', self.category_root)
+        packet = prepare_numerical_study(candidate['model'], conditions)
+        evidence = self.root/'evidence'; evidence.mkdir()
+        for name, value in (('model.json', packet['model']), ('conditions.json', packet['physical_conditions'])):
+            (evidence/name).write_text(json.dumps(value))
+        for name in ('question.md', 'assessment.md', 'comparison.md'):
+            (evidence/name).write_text('Transport fixture only; no phase or solver-quality claim.\n')
+        arguments = dict(candidate=candidate, model=evidence/'model.json', question=evidence/'question.md',
+                         assessment=evidence/'assessment.md', observations={}, comparison=evidence/'comparison.md')
+        with self.assertRaisesRegex(ValueError, 'physical conditions'):
+            handoff.prepare_scientific_feedback(self.root/'missing', **arguments)
+        (evidence/'other.json').write_text('{"charges": []}')
+        with self.assertRaisesRegex(ValueError, 'physical conditions'):
+            handoff.prepare_scientific_feedback(self.root/'wrong', physical_conditions=evidence/'other.json', **arguments)
+        handoff.prepare_scientific_feedback(self.root/'feedback', physical_conditions=evidence/'conditions.json', **arguments)
+        _, inputs, _ = lattice_task.read_task(self.root/'feedback')
+        index = json.loads(inputs['numerical-feedback.json'])
+        ref = index['physical_conditions']
+        self.assertEqual(inputs[ref['resource'].removeprefix('inputs/')], (evidence/'conditions.json').read_bytes())
+        # Retained H-only Study readers cannot silently compare full-space
+        # evidence to this restricted problem. The ordinary-file join above works.
+        with patch.object(handoff, 'reopen_proposal', return_value=candidate), \
+             patch.object(handoff, 'reopen_numerical') as numerical:
+            with self.assertRaisesRegex(ValueError, 'ordinary-file'):
+                handoff.prepare_comparison_task(self.root/'legacy', proposal_run=self.root/'run', revision='r0001',
+                    category_root=self.category_root, numerical_run=self.root/'no-study')
+            numerical.assert_not_called()
+
+    def test_incompatible_trial_size_does_not_erase_a_physical_family_declaration(self):
+        from autotqft.lattice.numerical_input import prepare_numerical_study
+        self.write('model.json', fixture_file(EXAMPLE).read_text())
+        self.write('source.md', 'Research this family at one seventh particle per cell.\n')
+        conditions = {'charges': [{'sum': {'F': 'n'}, 'value': {
+            'multiply': [{'rational': [1, 7]}, {'extent': 0}, {'extent': 1}]}}]}
+        self.write('conditions.json', json.dumps(conditions))
+        result = self.call('propose', model='model.json', source='source.md', physical_conditions='conditions.json',
+                           assembly_notes=['Select a compatible finite instance before numerical work.'])
+        self.assertEqual(result['status'], 'definition_valid_proposal')
+        with self.assertRaisesRegex(ValueError, 'do not round'):
+            prepare_numerical_study(load(fixture_file(EXAMPLE)), conditions)
+
+    def test_selected_candidate_survives_without_its_producer_or_target(self):
+        import os
+        import shutil
+        import subprocess
+        import sys
+        from autotqft.lattice.products import read_candidate
+        from autotqft.realization.dense_reference import solve
+        from autotqft.realization.resource_read import read_file
+
+        self.write('model.json', fixture_file(EXAMPLE).read_text())
+        self.write('source.md', 'H is the bound interacting fermion Hamiltonian; no phase claim.\n')
+        result = self.call('propose', model='model.json', source='source.md',
+                           assembly_notes=['Retain the ordered fermion products and nonuniform fields.'])
+        self.worker.checkpoint()
+        ref = next(r for r in result['read_resources'] if r['resource'].endswith('/proposal.json'))
+        selected = self.root / 'selected'
+        selected.mkdir()
+        for name in ('proposal.json', 'model.json', 'source.md'):
+            (fixture_file(selected / name)).write_bytes((fixture_file(self.worker.lattice_session.root / 'revisions/r0001' / name)).read_bytes())
+        for path in (self.root / 'run', self.task, self.category_root):
+            shutil.rmtree(path)
+        # A fresh scientific reader cannot accidentally use already imported
+        # producers, the original Worker or its now-absent target/task/history.
+        program = '''import importlib.abc, json, sys
+from pathlib import Path
+class NoHost(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.startswith(('autotqft.realization', 'autotqft.search', 'autotqft.evidence',
+                                'autotqft.completion', 'autotqft.dshworker')):
+            raise AssertionError('Candidate read loaded another domain or its host: ' + fullname)
+sys.meta_path.insert(0, NoHost())
+from autotqft.lattice.products import read_candidate
+root = Path(sys.argv[1])
+value = read_candidate((root/'proposal.json').read_bytes(),
+    model=(root/'model.json').read_bytes(), source=(root/'source.md').read_bytes())
+assert value['model']['format'] == 'lattice-model@v2'
+assert value['proposal']['assembly']['source_fidelity'] == 'requires_separate_conformance_or_review'
+print('selected candidate independently readable')
+'''
+        read = subprocess.run([sys.executable, '-B', '-c', program, str(selected)],
+            env={**os.environ, 'PYTHONPATH': str(REPO / 'prototype')}, capture_output=True, text=True)
+        self.assertEqual(read.returncode, 0, read.stderr)
+        # The integration boundary binds the original proposal, while its
+        # independent reader checks the selected physical payloads only.
+        raw = read_file(selected, 'proposal.json', ref)
+        model, source = (fixture_file(selected/'model.json')).read_bytes(), (fixture_file(selected/'source.md')).read_bytes()
+        with patch('autotqft.lattice.model.interpret', side_effect=AssertionError('read reran science')):
+            candidate = read_candidate(raw, model=model, source=source)
+        physical = prepare_numerical_input(candidate['model'])
+        solved = solve(physical, max_dimension=64, tolerance=1e-9)
+        self.assertEqual(solved.quality['status'], 'passed_finite_matrix_checks')
+        self.assertEqual(solved.summary()['target_data_consumed'], [])
+        self.assertNotIn('category_resource', physical)
+        self.assertNotIn('category_input', physical)
+        for changed_model, changed_source in ((model+b' ', source), (model, source+b' ')):
+            with self.assertRaisesRegex(ValueError, 'source/model binding'):
+                read_candidate(raw, model=changed_model, source=changed_source)
+        changed = json.loads(raw)
+        changed['assembly']['notes'] = ['Altered after selection']
+        (fixture_file(selected/'proposal.json')).write_text(json.dumps(changed))
+        with self.assertRaisesRegex(ValueError, 'Changed (research artifact|selected candidate resource)'):
+            read_file(selected, 'proposal.json', ref)
+
     def test_continuation_restores_original_resources_drafts_and_research_order(self):
         from autotqft.realization.study_handoff import reopen_lattice_run
         note = self.call("write", name="note.md", text="Unfinished construction, no phase claim.", freeze=True)
@@ -67,7 +301,7 @@ class LatticeProgramTest(unittest.TestCase):
         self.worker.ledger["errors"].append(dict(method="lattice-proposal.read", **{
             "class": "invalid_request", "reason": "Earlier failed read remains recorded."}))
         self.worker.checkpoint()
-        original = {p: p.read_bytes() for p in (self.root / "run").rglob("*") if p.is_file()}
+        original = {p: fixture_file(p).read_bytes() for p in fixture_tree(self.root / "run") }
         first = self.worker
         self.worker = Worker(self.root / "resumed", "lattice-proposal", self.task,
                              lattice_context=self.root / "run")
@@ -79,7 +313,7 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertEqual(next_note["retained"]["resource"], "research/0003/record.json")
         self.worker.checkpoint()
         self.assertEqual(len(reopen_lattice_run(self.root / "resumed")["research"]), 3)
-        self.assertEqual(original, {p: p.read_bytes() for p in original})
+        self.assertEqual(original, {p: fixture_file(p).read_bytes() for p in original})
 
     def test_continuation_refuses_changed_evidence_and_changed_task(self):
         self.call("write", name="note.md", text="Original", freeze=True)
@@ -92,18 +326,17 @@ class LatticeProgramTest(unittest.TestCase):
         lattice_task.freeze_task(self.root / "changed", role="lattice_proposer", files=files)
         with self.assertRaisesRegex(ValueError, "original task"):
             Worker(self.root / "different", "lattice-proposal", self.root / "changed", lattice_context=self.root / "run")
-        (self.root / "run/lattice/research/0001/note.md").write_text("Corrupted")
-        with self.assertRaisesRegex(ValueError, "Changed research artifact"):
+        (fixture_file(self.root / "run/lattice/research/0001/note.md")).write_text("Corrupted")
+        with self.assertRaisesRegex(ValueError, "Changed (research artifact|selected candidate resource)"):
             Worker(self.root / "bad", "lattice-proposal", self.task, lattice_context=self.root / "run")
 
     def test_continuation_preserves_every_catalogue_cursor_across_interleaved_units(self):
         self.call('write', name='first.md', text='Original research note.', freeze=True)
-        self.write('model.json', EXAMPLE.read_text())
+        self.write('model.json', fixture_file(EXAMPLE).read_text())
         self.write('source.md', 'Original physical formula.')
         self.call('propose', model='model.json', source='source.md', assembly_notes=['No phase claim.'])
         self.call('write', name='second.md', text='Follow-up research note.', freeze=True)
-        self.call('respond', revision='r0001', decision='continue', reason='Test the next question.',
-                  feedback_resources=['inputs/blind.json', 'inputs/aware.json'])
+        self.worker.dispatch('lattice-proposal.decide', {'action': 'study', 'reason': 'Test the next question.', 'candidate': candidate_ref(self.worker, 'r0001'), 'sources': ['inputs/blind.json', 'inputs/aware.json']})
         before = self.call('describe', count=50)['resources']
         self.assertNotIn('resources', self.call('describe', count=1)['feedback'])
         self.worker.checkpoint()
@@ -119,43 +352,47 @@ class LatticeProgramTest(unittest.TestCase):
 
     def test_full_proposal_binding_rejects_explanation_only_changes(self):
         from autotqft.realization.study_handoff import reopen_lattice_run, reopen_proposal
-        self.write('model.json', EXAMPLE.read_text())
+        self.write('model.json', fixture_file(EXAMPLE).read_text())
         self.write('source.md', 'Original physical formula.')
         self.call('propose', model='model.json', source='source.md', assembly_notes=['Original limitation.'])
         self.worker.checkpoint()
         path = self.root / 'run/lattice/revisions/r0001/proposal.json'
-        original = path.read_bytes()
+        original = fixture_file(path).read_bytes()
         for field, name in (('source', 'text'), ('assembly', 'notes')):
             with self.subTest(field=field):
                 proposal = json.loads(original)
                 proposal[field][name] = 'Altered explanation.' if field == 'source' else ['Altered claim.']
-                path.write_text(lattice_task.json_text(proposal))
+                fixture_file(path).write_text(lattice_task.json_text(proposal))
                 for read in (lambda: reopen_lattice_run(self.root / 'run'),
                              lambda: reopen_proposal(self.root / 'run', 'r0001', self.category_root),
                              lambda: Worker(self.root / ('rejected-' + field), 'lattice-proposal', self.task,
                                             lattice_context=self.root / 'run')):
-                    with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
+                    with self.assertRaisesRegex(ValueError, 'Changed (research artifact|selected candidate resource)'):
                         read()
                 self.assertFalse((self.root / ('rejected-' + field)).exists())
-        path.write_bytes(original)
+        fixture_file(path).write_bytes(original)
 
     def test_recovery_joins_native_invocation_to_complete_worker_checkpoint(self):
+        from autotqft.realization.study_handoff import read_lattice_decision
+
         self.call('write', name='first.md', text='First committed unit.', freeze=True)
         self.worker.checkpoint()
         path = self.root / 'run/worker/ledger.json'
-        earlier = path.read_bytes()
+        earlier = fixture_file(path).read_bytes()
         self.call('write', name='second.md', text='Second committed unit.', freeze=True)
         self.worker.checkpoint()
-        latest = path.read_bytes()
-        (self.root / 'run/autotqft-dsh-run.json').write_text(json.dumps({'body': {'session': {
+        latest = fixture_file(path).read_bytes()
+        (fixture_file(self.root / 'run/autotqft-dsh-run.json')).write_text(json.dumps({'body': {'session': {
             'worker_ledger_sha256': lattice_task.binding(latest)['sha256']}}}))
         restored = Worker(self.root / 'intact', 'lattice-proposal', self.task, lattice_context=self.root / 'run')
         self.assertEqual(len(restored.lattice_session.ledger['research']), 2)
-        path.write_bytes(earlier)
+        fixture_file(path).write_bytes(earlier)
         with self.assertRaisesRegex(ValueError, 'checkpoint differs from its retained invocation'):
             Worker(self.root / 'stale', 'lattice-proposal', self.task, lattice_context=self.root / 'run')
+        with self.assertRaisesRegex(ValueError, 'checkpoint differs from its retained invocation'):
+            read_lattice_decision(self.root / 'run', checkpoint=True)
         self.assertFalse((self.root / 'stale').exists())
-        path.write_bytes(latest)
+        fixture_file(path).write_bytes(latest)
 
     def test_continuation_leaves_unregistered_partial_research_in_original_run(self):
         from autotqft.realization.study_handoff import reopen_lattice_run
@@ -166,9 +403,9 @@ class LatticeProgramTest(unittest.TestCase):
         # completed tool call checkpoints its registration. Neither is resumed.
         orphan = self.root / "run/lattice/research/0002"
         orphan.mkdir()
-        (orphan / "second.md").write_text("Incomplete payload")
-        (orphan / "record.json").write_text('{"unfinished":true}')
-        original = {p: p.read_bytes() for p in (self.root / "run").rglob("*") if p.is_file()}
+        (fixture_file(orphan / "second.md")).write_text("Incomplete payload")
+        (fixture_file(orphan / "record.json")).write_text('{"unfinished":true}')
+        original = {p: fixture_file(p).read_bytes() for p in fixture_tree(self.root / "run") }
         self.worker = Worker(self.root / "resumed", "lattice-proposal", self.task,
                              lattice_context=self.root / "run")
         self.assertFalse((self.root / "resumed/lattice/research/0002").exists())
@@ -178,7 +415,7 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertEqual(result["retained"]["resource"], "research/0002/record.json")
         self.worker.checkpoint()
         self.assertEqual(len(reopen_lattice_run(self.root / "resumed")["research"]), 2)
-        self.assertEqual(original, {p: p.read_bytes() for p in original})
+        self.assertEqual(original, {p: fixture_file(p).read_bytes() for p in original})
 
     def test_failed_publication_does_not_change_the_visible_catalogue(self):
         self.call('write', name='first.md', text='Original note.', freeze=True)
@@ -194,7 +431,7 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertEqual(self.call('describe', count=50)['resources'], before)
         with self.assertRaises(WorkerRefused):
             self.call('read', resource='research/0002/second.md')
-        self.assertTrue((self.root/'run/lattice/research/0002/second.md').exists())
+        self.assertTrue(fixture_file(self.root/'run/lattice/research/0002/second.md').exists())
         self.worker.checkpoint()
         self.worker = Worker(self.root/'resumed', 'lattice-proposal', self.task,
                              lattice_context=self.root/'run')
@@ -202,17 +439,17 @@ class LatticeProgramTest(unittest.TestCase):
 
     def test_continuation_restores_registered_units_after_interrupted_publication(self):
         from autotqft.realization.study_handoff import reopen_lattice_run
-        for stop_after in ('revisions/r0002/model.json', 'revisions/r0002/record.json', 'responses/0002.json'):
+        for stop_after in ('revisions/r0002/model.json', 'revisions/r0002/record.json', 'research/0002/record.json'):
             with self.subTest(stop_after=stop_after):
                 original = self.root / ('original-' + stop_after.replace('/', '-'))
                 self.worker = Worker(original, 'lattice-proposal', self.task)
-                self.write('model.json', EXAMPLE.read_text())
+                self.write('model.json', fixture_file(EXAMPLE).read_text())
                 self.write('source.md', 'Physical formula retained for a recovery control.')
                 proposal = dict(model='model.json', source='source.md', assembly_notes=['No phase claim.'])
                 self.call('propose', **proposal)
-                response = dict(revision='r0001', decision='continue', reason='A checked next question.',
-                    feedback_resources=['inputs/blind.json', 'inputs/aware.json'])
-                self.call('respond', **response)
+                self.call('write', name='question.md', text='A retained, unanswered question.', freeze=True)
+                choice = dict(action='study', candidate='revisions/r0001/record.json', reason='Study this candidate.',
+                              sources=['inputs/blind.json', 'inputs/aware.json'])
                 self.worker.checkpoint()
                 session = self.worker.lattice_session
                 store = session._store
@@ -221,51 +458,54 @@ class LatticeProgramTest(unittest.TestCase):
                     if key == stop_after:
                         raise KeyboardInterrupt('Interrupted before ledger registration')
                 with patch.object(session, '_store', side_effect=interrupted), self.assertRaises(KeyboardInterrupt):
-                    self.call('respond', **response) if stop_after.startswith('responses/') else self.call('propose', **proposal)
-                before = {p: p.read_bytes() for p in original.rglob('*') if p.is_file()}
-                with self.assertRaisesRegex(ValueError, 'missing from the recorded history'):
-                    reopen_lattice_run(original)
+                    self.call('decide', **choice) if stop_after.startswith('research/') else self.call('propose', **proposal)
+                before = {p: fixture_file(p).read_bytes() for p in fixture_tree(original) }
+                if stop_after.startswith('revisions/'):
+                    with self.assertRaisesRegex(ValueError, 'missing from the recorded history'):
+                        reopen_lattice_run(original)
+                else:
+                    self.assertIsNone(reopen_lattice_run(original)['decision'])
                 self.worker.close()
                 resumed = self.root / ('resumed-' + stop_after.replace('/', '-'))
                 self.worker = Worker(resumed, 'lattice-proposal', self.task, lattice_context=original)
                 self.assertFalse((resumed / 'lattice' / stop_after).exists())
-                # The resumed checkpoint itself is complete, then the next
-                # public operations reuse the uncommitted ordinal safely.
                 self.worker.checkpoint()
                 reopened = reopen_lattice_run(resumed)
-                self.assertEqual((len(reopened['revisions']), len(reopened['responses'])), (1, 1))
+                self.assertEqual(len(reopened['revisions']), 1)
+                self.assertIsNone(reopened['decision'])
                 self.assertEqual(self.call('propose', **proposal)['revision'], 'r0002')
-                self.assertEqual(self.call('respond', **{**response, 'revision': 'r0002'})['resource'], 'responses/0002.json')
+                decided = self.call('decide', **{**choice, 'candidate': 'revisions/r0002/record.json'})
+                self.assertEqual(decided['resource'], 'research/0002/record.json')
                 self.worker.checkpoint()
                 complete = reopen_lattice_run(resumed)
-                self.assertEqual((len(complete['revisions']), len(complete['responses'])), (2, 2))
-                self.assertEqual(before, {p: p.read_bytes() for p in original.rglob('*') if p.is_file()})
+                self.assertEqual(len(complete['revisions']), 2)
+                self.assertEqual(complete['decision']['candidate']['resource'], 'revisions/r0002/record.json')
+                self.assertEqual(before, {p: fixture_file(p).read_bytes() for p in fixture_tree(original) })
                 self.worker.close()
 
     def test_continuation_requires_every_registered_payload_before_writing(self):
-        self.write('model.json', EXAMPLE.read_text())
+        self.write('model.json', fixture_file(EXAMPLE).read_text())
         self.write('source.md', 'Original formula.')
         self.call('propose', model='model.json', source='source.md', assembly_notes=['Recovery control.'])
-        self.call('respond', revision='r0001', decision='continue', reason='Original question.',
-                  feedback_resources=['inputs/blind.json', 'inputs/aware.json'])
+        self.worker.dispatch('lattice-proposal.decide', {'action': 'study', 'reason': 'Original question.', 'candidate': candidate_ref(self.worker, 'r0001'), 'sources': ['inputs/blind.json', 'inputs/aware.json']})
         self.worker.checkpoint()
         for resource in ('revisions/r0001/model.json', 'revisions/r0001/source.md',
-                         'revisions/r0001/proposal.json', 'responses/0001.json'):
+                         'revisions/r0001/proposal.json', 'research/0001/record.json'):
             for missing in (False, True):
                 with self.subTest(resource=resource, missing=missing):
                     path = self.root / 'run/lattice' / resource
-                    raw = path.read_bytes()
+                    raw = fixture_file(path).read_bytes()
                     if missing:
-                        path.unlink()
+                        fixture_file(path).unlink()
                     else:
-                        path.write_bytes(b'{}')
+                        fixture_file(path).write_bytes(b'{}')
                     destination = self.root / ('invalid-' + resource.replace('/', '-') + str(missing))
                     try:
                         with self.assertRaises(ValueError):
                             Worker(destination, 'lattice-proposal', self.task, lattice_context=self.root / 'run')
                         self.assertFalse(destination.exists())
                     finally:
-                        path.write_bytes(raw)
+                        fixture_file(path).write_bytes(raw)
 
     def test_continuation_preserves_a_registered_invalid_definition(self):
         from autotqft.realization.study_handoff import reopen_lattice_run
@@ -276,7 +516,7 @@ class LatticeProgramTest(unittest.TestCase):
         self.worker = Worker(self.root / 'resumed', 'lattice-proposal', self.task, lattice_context=self.root / 'run')
         self.assertEqual(self.worker.lattice_session.ledger['revisions'][0]['status'], 'definition_invalid')
         self.assertEqual(json.loads(self.call('read', resource='revisions/r0001/record.json')['text'])['reason'], original['reason'])
-        self.write('model.json', EXAMPLE.read_text())
+        self.write('model.json', fixture_file(EXAMPLE).read_text())
         self.assertEqual(self.call('propose', model='model.json', source='source.md', assembly_notes=['Corrected.'])['revision'], 'r0002')
         self.worker.checkpoint()
         self.assertEqual([r['status'] for r in reopen_lattice_run(self.root / 'resumed')['revisions']],
@@ -379,11 +619,93 @@ class LatticeProgramTest(unittest.TestCase):
                 lattice_task.freeze_task(self.root / ("invalid-"+kind), role="lattice_proposer", files={
                     **files, "bad.bin": (kind, raw)})
 
+    def test_exact_arithmetic_source_executes_and_reuses_its_original_embedding(self):
+        from autotqft.realization.construction_research import prepare_construction_task
+        from autotqft.realization.proposal_check_program import prepare_check_task
+        helper = self.worker.lattice_session.resources["inputs/exact-algebraic.txt"]
+        self.assertEqual(helper, (fixture_file(REPO / lattice_task.REFERENCES["exact-algebraic.txt"])).read_bytes())
+        code = (
+            "import json, os, runpy, sympy as s\nfrom pathlib import Path\n"
+            "a=runpy.run_path('algebra.txt')\n"
+            "rows=json.loads(Path('values.json').read_text())\n"
+            "values=[a['decode'](row['literal']) for row in rows]\n"
+            "result={'roundtrip':[a['serialize'](v) for v in values],\n"
+            " 'residuals':[a['zero_status'](v-s.sympify(row['expected'])) for v,row in zip(values,rows)],\n"
+            " 'symbolic':a['zero_status'](s.Symbol('x')),\n"
+            " 'approximate':a['zero_status'](s.Float('0.01'))}\n"
+            "field=a['Field']([s.sqrt(2),s.I])\n"
+            "result['field_identity']=(field(s.sqrt(2)+s.I)*field(s.sqrt(2)-s.I)==field(3))\n"
+            "Path(os.environ['RESEARCH_OUTPUT'],'result.json').write_text(json.dumps(result))\n")
+        def root(coeffs, index):
+            return dict(coeffs=coeffs, root_order="real_imag_lex_exact@v1", root_index=index)
+        rows = [
+            dict(literal=root([-2, 0, 1], 2), expected="sqrt(2)"),
+            dict(literal={"rat": [1, 3]}, expected="1/3"),
+            dict(literal=root([1, 1, 1, 1, 1], 1), expected="exp(-4*pi*I/5)"),
+            dict(literal=root([1, 0, 0, 0, 1], 1), expected="-(1+I)/sqrt(2)"),
+            dict(literal=root([1, 0, 0, 0, 0, 0, 0, 0, 1], 1), expected="exp(-7*pi*I/8)"),
+        ]
+        self.write("arithmetic.txt", code)
+
+        def calculate(worker, program, source, selected):
+            worker.dispatch("lattice-proposal.write", {"name": "values.json", "text": json.dumps(selected)})
+            result = worker.dispatch("lattice-proposal.calculate", {"code": program, "seconds": 60,
+                "inputs": [{"name": "algebra.txt", "resource": source},
+                           {"name": "values.json", "resource": "drafts/values.json"}],
+                "outputs": ["result.json"]})
+            return result
+
+        first = calculate(self.worker, "arithmetic.txt", "inputs/exact-algebraic.txt", rows)
+        self.assertEqual(first["status"], "completed", first)
+        expected = {"roundtrip": [row["literal"] for row in rows], "residuals": ["zero"]*5,
+                    "symbolic": "unknown", "approximate": "unknown", "field_identity": True}
+        output = next(ref["resource"] for ref in first["files"] if ref["resource"].endswith("/output-result.json"))
+        self.assertEqual(json.loads(self.worker.lattice_session.resources[output]), expected)
+        self.worker.checkpoint()
+        original = {p: fixture_file(p).read_bytes() for p in fixture_tree(self.root / "run") }
+        manifest, inputs, _ = lattice_task.read_task(self.task)
+        files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+        files["exact-algebraic.txt"] = ("reference", b"raise RuntimeError('Different helper must not replace retained code')\n")
+        base = self.root / "changed-helper-task"
+        lattice_task.freeze_task(base, role="lattice_proposer", files=files)
+        history = self.root / "arithmetic-history"
+        prepare_construction_task(history, base_task=base, research_run=self.root / "run")
+        successor = Worker(self.root / "successor", "lattice-proposal", history)
+        program = successor.dispatch("lattice-proposal.recall", {"kind": "programs"})["matches"][0]
+        source = next(ref["resource"] for ref in program["attempts"][0]["files"]
+                      if ref["original_resource"].endswith("/input-algebra.txt"))
+        changed = deepcopy(rows)
+        changed[0]["literal"]["root_index"] = 1
+        second = calculate(successor, program["code"]["resource"], source, changed)
+        self.assertEqual(second["status"], "completed", second)
+        output = next(ref["resource"] for ref in second["files"] if ref["resource"].endswith("/output-result.json"))
+        self.assertEqual(json.loads(successor.lattice_session.resources[output]),
+                         {**expected, "roundtrip": [row["literal"] for row in changed],
+                          "residuals": ["nonzero", "zero", "zero", "zero", "zero"]})
+        changed[0]["literal"]["root_index"] = 3
+        invalid = calculate(successor, program["code"]["resource"], source, changed)
+        self.assertEqual(invalid["status"], "execution_failed", invalid)
+        self.assertEqual({p: fixture_file(p).read_bytes() for p in original}, original)
+
+        # Explicit sharing reaches the existing check role, without granting
+        # independence to its use of the same arithmetic implementation.
+        check_task = self.root / "arithmetic-check-task"
+        prepare_check_task(check_task, brief="Check the selected exact scalar identities, not a category or phase.",
+            subjects={"principle_binding": ("claim.json", b"{}")},
+            references=[("algebra.txt", helper), ("values.json", json.dumps(rows).encode()), ("code.txt", code.encode())])
+        checker = Worker(self.root / "arithmetic-check", "proposal-check", check_task=check_task)
+        checked = checker.dispatch("proposal-check.calculate", {"code": "inputs/code.txt", "seconds": 60,
+            "inputs": [{"name": name, "resource": "inputs/"+name} for name in ("algebra.txt", "values.json")],
+            "outputs": ["result.json"]})
+        self.assertEqual(checked["status"], "completed", checked)
+        output = next(ref["resource"] for ref in checked["files"] if ref["resource"].endswith("/output-result.json"))
+        self.assertEqual(json.loads(checker.check_session.resources[output]), expected)
+
     def test_confined_action_preserves_complex_hopping_fermion_sign_and_full_destinations(self):
         import sympy as sp
         model = {"format": "lattice-model@v2", "units": {"energy": "E", "length": "a"},
             "lattice": {"vectors": [[1]], "basis": [{"id": "A", "position": [0]}]},
-            "local_spaces": json.loads(EXAMPLE.read_text())["local_spaces"], "assignment": {"A": "F"},
+            "local_spaces": json.loads(fixture_file(EXAMPLE).read_text())["local_spaces"], "assignment": {"A": "F"},
             "domains": {"bond": {"members": ["a", "b"], "records": [{"id": "one", "members": {
                 "a": {"basis": "A", "cell": [0]}, "b": {"basis": "A", "cell": [2]}}}]},
                 "middle": {"members": ["a"], "records": [{"id": "one", "members": {
@@ -418,11 +740,11 @@ class LatticeProgramTest(unittest.TestCase):
         from importlib.resources import files
         for name in ("expressions", "geometry", "operators", "couplings", "model"):
             ref = next(f["resource"] for f in result["files"] if f["resource"].endswith("/input-"+name+".py"))
-            self.assertEqual(self.worker.lattice_session.resources[ref], files("autotqft.lattice").joinpath(name+".py").read_bytes())
+            self.assertEqual(self.worker.lattice_session.resources[ref], fixture_file(files("autotqft.lattice").joinpath(name+".py")).read_bytes())
 
     def test_confined_action_keeps_unrestricted_boson_destinations_without_cutoff(self):
         import sympy as sp
-        model = json.loads((EXAMPLE.parent / "ordinary-boson.json").read_text())
+        model = json.loads((fixture_file(EXAMPLE.parent / "ordinary-boson.json")).read_text())
         # This one-site drive does not inherit the hopping family's size premise.
         model.pop("conditions")
         model["instance"]["shape"] = [1, 1]
@@ -438,7 +760,7 @@ class LatticeProgramTest(unittest.TestCase):
                              {n-1: sp.sqrt(n), n+1: sp.sqrt(n+1)})
 
     def test_action_invalid_state_is_not_a_computed_zero_column(self):
-        self.write("model.json", EXAMPLE.read_text())
+        self.write("model.json", fixture_file(EXAMPLE).read_text())
         for states in ([[0]], [[2]*6]):
             result = self.action_result(self.call("action", model="model.json", states=states))
             self.assertEqual(result["status"], "unsupported_or_invalid")
@@ -451,7 +773,7 @@ class LatticeProgramTest(unittest.TestCase):
                 self.call("action", model="model.json", states=states)
 
     def test_action_reads_saved_states_without_retyping_or_changing_bytes(self):
-        self.write("model.json", EXAMPLE.read_text())
+        self.write("model.json", fixture_file(EXAMPLE).read_text())
         states = [[0]*6, [1, 0, 0, 0, 0, 0]]
         raw = "\n" + json.dumps(states, indent=2) + "\n"
         draft = self.write("states.json", raw)
@@ -475,7 +797,7 @@ class LatticeProgramTest(unittest.TestCase):
             execute.assert_not_called()
 
     def test_action_preserves_execution_nonresults_and_registered_resource_boundary(self):
-        self.write("model.json", EXAMPLE.read_text())
+        self.write("model.json", fixture_file(EXAMPLE).read_text())
         with patch("autotqft.backends.confined.isolated_python") as isolated:
             for status in ("unavailable", "resource_limit", "implementation_failure"):
                 isolated.return_value = ({"status": status}, {"output-action.json": b'{"status":"computed"}'})
@@ -487,6 +809,60 @@ class LatticeProgramTest(unittest.TestCase):
                 with self.assertRaises(WorkerRefused):
                     self.call("action", model=ref, states=[[0]*6])
             isolated.assert_not_called()
+
+    def test_soft_preferences_share_tools_and_physical_candidate_semantics(self):
+        capabilities = self.call("describe")["capabilities"]
+        model = fixture_file(EXAMPLE).read_text()
+        self.assertEqual(self.call("describe")["research_preference"], "neutral")
+        for preference in lattice_task.RESEARCH_PREFERENCES:
+            with self.subTest(preference=preference):
+                task = self.root / (preference + "-task")
+                with patch.object(lattice_task, "read_category_input", return_value=({"fixture": "transport only", "retained_members": {}}, {})):
+                    lattice_task.prepare_lattice_task(task, category_root=self.category_root,
+                        brief=self.root / "brief.md", preference=preference)
+                worker = Worker(self.root / (preference + "-run"), "lattice-proposal", task)
+                self.addCleanup(worker.close)
+                call = lambda verb, **params: worker.dispatch("lattice-proposal." + verb, params)
+                description = call("describe")
+                self.assertEqual(description["research_preference"], preference)
+                self.assertEqual(description["capabilities"], capabilities)
+                call("write", name="model.json", text=model)
+                call("write", name="source.md", text="The same noncommuting interacting fermion fixture.")
+                record = call("propose", model="model.json", source="source.md",
+                    assembly_notes=["Same physical input under each soft preference."])
+                self.assertEqual(record["status"], "definition_valid_proposal")
+                # A preference is lattice research context, never physical input.
+                physical = prepare_numerical_input(load(EXAMPLE))
+                self.assertNotIn("research_preference", physical)
+                manifest, inputs, _ = lattice_task.read_task(task)
+                context = lattice_task.candidate_context(manifest, inputs)
+                self.assertEqual(context['research-preference.txt'], ('research_preference', (preference+'\n').encode()))
+                call("write", name="research-preference.txt", text="neutral")
+                self.assertEqual(call("describe")["research_preference"], preference)
+                worker.checkpoint()
+                resumed = Worker(self.root / (preference + "-resumed"), "lattice-proposal", task,
+                                 lattice_context=worker.run_root)
+                self.addCleanup(resumed.close)
+                self.assertEqual(resumed.dispatch("lattice-proposal.describe", {})["research_preference"], preference)
+
+    def test_task_preference_is_unambiguous_and_not_a_permission(self):
+        manifest, inputs, _ = lattice_task.read_task(self.task)
+        files = {e['name']: (e['kind'], inputs[e['name']]) for e in manifest['files']}
+        for i, additions in enumerate((
+                {'preference.txt': ('research_preference', b'unsupported')},
+                {'one.txt': ('research_preference', b'exact'), 'two.txt': ('research_preference', b'neutral')})):
+            with self.assertRaisesRegex(ValueError, 'preference'):
+                lattice_task.freeze_task(self.root / ('invalid-preference-'+str(i)),
+                    role='lattice_proposer', files={**files, **additions})
+        task = self.root/'preference-and-permission'
+        lattice_task.freeze_task(task, role='lattice_proposer', files={**files,
+            'preference.txt': ('research_preference', b'exact'),
+            'policy.json': ('research_policy', b'{"literature_access":"disabled"}')})
+        worker = Worker(self.root/'preference-and-permission-run', 'lattice-proposal', task)
+        self.addCleanup(worker.close)
+        description = worker.dispatch('lattice-proposal.describe', {})
+        self.assertEqual(description['research_preference'], 'exact')
+        self.assertEqual(description['research_policy'], {'literature_access': 'disabled'})
 
     def test_frozen_research_policy_blocks_retrieval_without_blocking_proposals(self):
         task = self.root / "closed-task"
@@ -509,7 +885,7 @@ class LatticeProgramTest(unittest.TestCase):
                 self.assertEqual(result["reason"], "literature_disabled_by_task_policy")
                 self.assertEqual(result["request"], params)
                 self.assertEqual(result["files"], [])
-        worker.dispatch("lattice-proposal.write", {"name": "model.json", "text": EXAMPLE.read_text()})
+        worker.dispatch("lattice-proposal.write", {"name": "model.json", "text": fixture_file(EXAMPLE).read_text()})
         worker.dispatch("lattice-proposal.write", {"name": "source.md", "text": "Transport fixture, source fidelity unchecked."})
         candidate = worker.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
             "assembly_notes": ["Retrieval permission imposes no exact-solvability requirement."]})
@@ -596,6 +972,36 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertEqual(result["algebra"]["phase_assessment"], "not_assessed")
         self.assertEqual(self.worker.lattice_session.ledger["revisions"], [])
 
+    def test_analytical_products_reopen_without_the_worker_or_scientific_reexecution(self):
+        import os
+        import subprocess
+        import sys
+        from autotqft.lattice.research import decide
+        from autotqft.realization.lattice_task import binding
+        source = {'resource': 'inputs/brief.md', **binding(b'Original question')}
+        choice = decide(action='research', reason='Resolve a physical assumption.', sources=[source])
+        self.assertEqual(choice['action'], 'research')
+        self.assertNotIn('candidate', choice)
+        self.assertIn('not_a_scientific_verdict', choice['decision_authority'])
+        final = self.call('decide', action='stop', stop_kind='complete_episode',
+                          reason='Retain the unresolved analytical result.', sources=['inputs/category.json'])
+        self.worker.checkpoint()
+        read = subprocess.run([sys.executable, '-B', '-c',
+            "import sys; from autotqft.realization.study_handoff import reopen_lattice_run; "
+            "v=reopen_lattice_run(sys.argv[1]); "
+            "assert v['decision']['action']=='stop'; "
+            "assert v['decision']['stop_kind']=='complete_episode'; "
+            "assert not v['revisions']; "
+            "assert 'autotqft.dshworker' not in sys.modules; "
+            "assert 'autotqft.realization.lattice_program' not in sys.modules", str(self.worker.run_root)],
+            env={**os.environ, 'PYTHONPATH': str(REPO / 'prototype')}, capture_output=True, text=True)
+        self.assertEqual(read.returncode, 0, read.stderr)
+        from autotqft.realization.study_handoff import reopen_lattice_run
+        record = self.worker.lattice_session.root / final['resource']
+        fixture_file(record).write_bytes(fixture_file(record).read_bytes() + b' ')
+        with self.assertRaisesRegex(ValueError, 'Changed (research artifact|selected candidate resource)'):
+            reopen_lattice_run(self.worker.run_root)
+
     def test_invalid_revision_correction_and_distinct_feedback_survive(self):
         source = "H = the separately reviewed square-fermion source formula.\n"
         self.write("source.md", source)
@@ -607,11 +1013,8 @@ class LatticeProgramTest(unittest.TestCase):
                         predecessor="", change_reason="")
         self.assertEqual(bad["status"], "definition_invalid")
         self.assertEqual(bad["revision"], "r0001")
-        response = self.call("respond", revision=bad["revision"], decision="revise",
-                             reason="The input format was wrong; fix its physical definition.",
-                             feedback_resources=["revisions/r0001/record.json"])
-        self.assertIn("not_a_scientific_verdict", response["decision_authority"])
-        self.write("model.json", EXAMPLE.read_text())
+        self.call('write', name='repair.md', text='Repair the invalid definition before selecting a numerical study.', freeze=True)
+        self.write("model.json", fixture_file(EXAMPLE).read_text())
         checked = self.call("check", model="model.json", resolved=True)
         self.assertEqual(checked["status"], "definition_valid")
         self.assertEqual(checked["full_dimension"], 64)
@@ -634,20 +1037,20 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertEqual(json.loads(original)["format"], "not-lattice-v2")
         self.write("model.json", "{}")
         good_bytes = self.call("read", resource="revisions/r0002/model.json")["text"]
-        self.assertEqual(good_bytes, EXAMPLE.read_text())
+        self.assertEqual(good_bytes, fixture_file(EXAMPLE).read_text())
         feedback = ["inputs/blind.json", "inputs/aware.json"]
-        decision = self.call("respond", revision=good["revision"], decision="continue", stop_kind="pause",
-                             reason="Retain both analyses and leave the phase unresolved.", feedback_resources=feedback)
-        self.assertEqual([r["resource"] for r in decision["feedback"]], feedback)
+        decision = self.worker.dispatch('lattice-proposal.decide', {'action': 'study', 'stop_kind': 'pause', 'reason': 'Retain both analyses and leave the phase unresolved.', 'candidate': candidate_ref(self.worker, good['revision']), 'sources': feedback})
+        self.assertEqual([r["resource"] for r in decision["sources"]], feedback)
         # A stop qualifier on a non-stop decision is recorded as ignored, not refused.
-        self.assertEqual(decision["decision"], "continue")
+        self.assertEqual(decision["action"], "study")
         self.assertNotIn("stop_kind", decision)
         self.assertEqual(decision["ignored_inputs"], ["stop_kind"])
         self.worker.checkpoint()
-        ledger = json.loads((self.root / "run/worker/ledger.json").read_text())
+        ledger = json.loads((fixture_file(self.root / "run/worker/ledger.json")).read_text())
         self.assertEqual(ledger["candidates"], [])
         self.assertEqual(ledger["validations"], [])
-        self.assertEqual(len(ledger["lattice_proposal"]["responses"]), 2)
+        self.assertEqual(ledger["lattice_proposal"]["responses"], [])
+        self.assertIsNotNone(ledger["lattice_proposal"]["decision"])
         proposal = json.loads(self.call("read", resource="revisions/r0002/proposal.json", characters=100000)["text"])
         self.assertNotIn("category_input", proposal)
         category = self.worker.lattice_session.resources["inputs/category.json"]
@@ -668,7 +1071,7 @@ class LatticeProgramTest(unittest.TestCase):
         lattice_task.freeze_task(task, role='lattice_proposer', files={
             'category.json': ('category', category), 'brief.md': ('brief', b'Transport control.')})
         worker = Worker(self.root/'large-category-run', 'lattice-proposal', task)
-        worker.dispatch('lattice-proposal.write', {'name': 'model.json', 'text': EXAMPLE.read_text()})
+        worker.dispatch('lattice-proposal.write', {'name': 'model.json', 'text': fixture_file(EXAMPLE).read_text()})
         worker.dispatch('lattice-proposal.write', {'name': 'source.md', 'text': 'A formula transport control.'})
         for i in range(3):
             result = worker.dispatch('lattice-proposal.propose', {'model': 'model.json',
@@ -682,10 +1085,10 @@ class LatticeProgramTest(unittest.TestCase):
         page = worker.dispatch('lattice-proposal.read', {'resource': 'inputs/category.json',
             'json_path': ['data', 1]})
         self.assertEqual(json.loads(page['text']), 2**70+1)
-        self.assertEqual((task/'category.json').read_bytes(), category)
+        self.assertEqual((fixture_file(task/'category.json')).read_bytes(), category)
 
     def test_generated_model_can_be_checked_and_submitted_without_retyping(self):
-        raw = EXAMPLE.read_bytes()
+        raw = fixture_file(EXAMPLE).read_bytes()
         self.write("seed.json", raw.decode())
         code = self.write("generate.txt", "import os\nfrom pathlib import Path\n"
                    "out = Path(os.environ['RESEARCH_OUTPUT'])\n"
@@ -734,8 +1137,8 @@ class LatticeProgramTest(unittest.TestCase):
     def test_document_references_do_not_open_unregistered_files(self):
         session = self.worker.lattice_session
         unregistered = session.root / "unregistered.json"
-        unregistered.write_bytes(EXAMPLE.read_bytes())
-        self.write("model.json", EXAMPLE.read_text())
+        fixture_file(unregistered).write_bytes(fixture_file(EXAMPLE).read_bytes())
+        self.write("model.json", fixture_file(EXAMPLE).read_text())
         self.write("source.md", "Source fixture.")
         for key in ("unregistered.json", str(unregistered), "../unregistered.json",
                     "drafts/../unregistered.json", "inputs/../category.json",
@@ -774,16 +1177,18 @@ class LatticeProgramTest(unittest.TestCase):
     def test_snapshot_and_explicit_pagination(self):
         key = "inputs/brief.md"
         original = self.call("read", resource=key)["text"]
-        (self.task / "brief.md").write_text("An external edit after session start.\n")
+        (fixture_file(self.task / "brief.md")).write_text("An external edit after session start.\n")
         pieces, offset = [], 0
         while offset is not None:
             part = self.call("read", resource=key, offset=offset, characters=7)
             pieces.append(part["text"])
             offset = part["next_offset"]
         self.assertEqual("".join(pieces), original)
-        with self.assertRaisesRegex(ValueError, "bytes changed"):
+        with self.assertRaisesRegex(ValueError, "Changed research artifact|bytes changed"):
             lattice_task.read_task(self.task)
-        self.assertEqual((self.root / "run/lattice/inputs/brief.md").read_text(), original)
+        from autotqft.lattice import materials
+        with self.assertRaisesRegex(ValueError, "Changed research artifact"):
+            materials.read(self.root / "run/lattice", "inputs/brief.md")
 
     def test_json_navigation_preserves_whole_resource_and_complete_selected_values(self):
         # Real manifest semantics differ from an invented resources/key map.
@@ -866,20 +1271,20 @@ class LatticeProgramTest(unittest.TestCase):
 
     def test_no_symlink_input_or_draft_escape(self):
         path = self.task / "brief.md"
-        raw = path.read_bytes()
-        path.unlink()
+        raw = fixture_file(path).read_bytes()
+        fixture_file(path).unlink()
         path.symlink_to(self.root / "brief.md")
         with self.assertRaisesRegex(ValueError, "regular files"):
             lattice_task.read_task(self.task)
         outside = self.root / "untouched.md"
-        outside.write_bytes(raw)
+        fixture_file(outside).write_bytes(raw)
         self.write("x.md", "first")
         path = self.root / "run/lattice/drafts/x.md"
-        path.unlink()
+        fixture_file(path).unlink()
         path.symlink_to(outside)
         with self.assertRaises(WorkerRefused):
             self.write("x.md", "overwrite")
-        self.assertEqual(outside.read_bytes(), raw)
+        self.assertEqual(fixture_file(outside).read_bytes(), raw)
         self.write("Model.json", "{}")
         with self.assertRaises(WorkerRefused):
             self.write("model.json", "case alias")
@@ -888,15 +1293,15 @@ class LatticeProgramTest(unittest.TestCase):
         for raw in ('{"format":"lattice-model@v2","format":"x"}', '{"n":NaN}', '[]', '{'):
             self.write("model.json", raw)
             self.assertEqual(self.call("check", model="model.json")["status"], "definition_invalid")
-        self.write("model.json", EXAMPLE.read_text())
+        self.write("model.json", fixture_file(EXAMPLE).read_text())
         self.write("source.md", "A deliberately conflicting formula; source fidelity is not a definition check.")
         record = self.call("propose", model="model.json", source="source.md", assembly_notes=["Fidelity unresolved."])
         self.assertEqual(record["status"], "definition_valid_proposal")
         self.assertEqual(record["physical_constraints"], "not_checked")
         with self.assertRaises(WorkerRefused):
-            self.call("respond", revision=record["revision"], decision="accept_phase", reason="wrong authority", feedback_resources=[])
+            self.worker.dispatch('lattice-proposal.decide', {'action': 'accept_phase', 'reason': 'wrong authority', 'candidate': candidate_ref(self.worker, record['revision']), 'sources': []})
         with self.assertRaises(WorkerRefused):
-            self.call("respond", revision=record["revision"], decision="stop", reason="missing feedback", feedback_resources=["drafts/source.md"])
+            self.worker.dispatch('lattice-proposal.decide', {'action': 'stop', 'reason': 'missing feedback', 'candidate': candidate_ref(self.worker, record['revision']), 'sources': ['drafts/source.md']})
         self.write("source.md", "   ")
         with self.assertRaises(WorkerRefused) as refusal:
             self.call("propose", model="model.json", source="source.md", assembly_notes=["Missing source."])
@@ -917,7 +1322,7 @@ class LatticeProgramTest(unittest.TestCase):
 
     def test_run_accounting_rejects_category_outcomes_in_lattice_sessions(self):
         sample = REPO / "integrations/dsh/contracts/examples/v4_s1_fake_provider.autotqft-dsh-run.json"
-        document = json.loads(sample.read_text())
+        document = json.loads(fixture_file(sample).read_text())
         old_candidates = deepcopy(document["body"]["candidates"])
         body = document["body"]
         body["program"]["coordinate"] = "lattice"

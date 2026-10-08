@@ -14,13 +14,12 @@ PYTHON = os.environ.get("AUTOTQFT_PYTHON", sys.executable)
 
 
 def create_category(driver, root):
-    """One original compact-archive fixture for the browser's read-only path."""
+    """One real, small complete category; browser transport is not involved."""
     code = """
 from pathlib import Path
 import sys
 from autotqft.evidence import exact_json
-from autotqft.evidence.finite_symmetry_test import write_archive
-from autotqft.search import candidate
+from autotqft.search import candidate, execution
 from autotqft.search.pointed_quadratic import BICHARACTER
 root=Path(sys.argv[1]); source=root/'input'; source.mkdir(parents=True)
 parameter=BICHARACTER.all_parameters()[0]
@@ -29,7 +28,7 @@ proposal=candidate.build_parameter_candidate(str(source),'parameter.json',
     BICHARACTER.PARAMETER_SCHEMA,'symmetry_coordinate','deterministic_enumerator',
     'browser-complete-reader-control@v1')
 (source/'candidate.json').write_bytes(exact_json.canonical_bytes(proposal))
-write_archive('candidate.json',source_root=source,output_directory=root/'result')
+execution.CandidateExecution().run('candidate.json',source_root=source,output_directory=root/'result')
 """
     result = driver["repository_python"](PYTHON, code, str(root))
     if result.returncode:

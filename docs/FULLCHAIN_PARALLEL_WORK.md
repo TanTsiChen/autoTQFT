@@ -20,14 +20,15 @@ this work.
 
 | Development session | Responsibility | Handoff and excluded authority |
 | --- | --- | --- |
-| Theory | Develop and qualify the high-rank/multiplicity category research framework: symmetry plus LLM category proposal, candidate-specific methods, exact completion/verification/identity and retained evidence; modularity and maintainability of that owned chain. Research reveals gaps and tests improvements, rather than imposing a parallel case-completion agenda. Bounded enumeration supports explicit finite claims and controls. | Complete typed category data, scoped operations and evidence through public boundaries. Scientific co-review or downstream use does not transfer lattice construction, target comparison, feedback or numerical implementation to theory. Experimental code is not trusted acceptance; complete data is not an implicit physical TQFT interpretation. |
+| Theory | Develop and qualify the high-rank/multiplicity category research framework: symmetry plus LLM category proposal, candidate-specific methods, exact completion/verification/identity and retained evidence; modularity and maintainability of that owned chain. Research reveals gaps and tests improvements, rather than imposing a parallel case-completion agenda. Bounded enumeration supports explicit finite claims and controls. | Complete typed category data and scoped evidence through public boundaries. Scientific co-review does not transfer lattice construction, comparison/feedback or numerical implementation to theory. Experimental code is not trusted acceptance; complete data is not an implicit physical TQFT interpretation. |
 | Full-chain integration | Develop the lattice proposer's autonomous construction research, tools and consequential method evolution; organize F studies, comparison/feedback, public-input receiving and shared-consumer integration. | Research loops preserve independent checking and original evidence. Checked physical inputs enter isolated numerical roles; development context is not an undeclared input. |
 | Numerical methods | ED/DMRG solvers, convergence, spectral coverage, state and measurement semantics, numerical research judgment, complexity reduction and performance; minimal C job/resource tools and durable execution. | Coherent numerical capabilities include affected direct consumers, applicability and validation. Full-chain independently reviews shared integration; category meaning requires theory co-review. |
 
-These are development assignments. Full-chain owns the numerical agent's
-shared research consumer, allowed inputs, history, comparison and feedback
-connections. Numerical methods owns reliable solver, spectral/subspace, error
-and measurement operations and their direct consumer semantics. A runtime
+These are development assignments. Full-chain owns the cross-domain numerical
+research consumers, allowed information exposure, comparison and feedback
+connections. Numerical methods owns numerical research interfaces, reliable
+solver, spectral/subspace, error and measurement operations and their direct
+consumer semantics. A runtime
 numerical role selects concrete sizes, methods, allocations and analyses.
 The three development sessions do not determine the number of scientific
 agents or merge their context and checking boundaries. Development builds and
@@ -61,34 +62,63 @@ does not qualify an untested automatic input path. This does not transfer DSH
 repair or numerical execution to theory. The [bounded owner packet](reports/theory-p1r-owner-handoff-2026-09-30.md)
 separates sender qualification, consumer acceptance and publication.
 
-The [first-release interpretation boundary](design/category-proposal-input.md#first-release-interpretation-boundary)
-states the supported output and nonclaims. Modular-data literature or a useful
-research supplement does not add witness discovery, inverse category inference
-or a numerical measurement campaign to this handoff. Preserve mathematical
-meaning and actual consumers, not the predecessor's task/session envelopes.
-
-Whole-repository P1-R is the agreed reconstruction, not an open-ended maintenance
-programme. Each session completes its scientific and architectural responsibilities
-on its new line; full-chain coordinates shared consumers and combines their
-actual receiving. Extract useful structures from required science rather than
-inherit old interfaces or repeatedly ablate old workflows. Do not shift unfinished
-reconstruction to later maintenance, claim joint acceptance from one local unit,
-or make every future owner update a prerequisite. A repeated representation is
+Whole-repository P1-R completes the agreed finite reconstruction. Each session
+implements and qualifies its owned scientific and architectural changes;
+full-chain coordinates actual consumer receiving and combines the outcomes.
+Extract structure from the supported science, without granting old interfaces
+default inheritance or turning repeated pruning into an open-ended programme.
+Do not postpone unfinished reconstruction as maintenance, or make every future
+research advance a prerequisite for this release. A repeated representation is
 not proven redundant when scientific meaning, input mutability or recovery
 lifetime differs.
-The published F-R3/F-R4 trace closes its bounded consolidation. Numerical
-methods owns physical solve/state/measurement operations, independent results
-and necessary pending-execution dependencies; full-chain independently receives
-their shared consumers. Historical reader names, research envelopes and output
-layouts are not successor requirements. Theory returns its remaining
-category-chain obligations, reusing qualified kernels and original-proof reviews.
-Do not assign the remaining repository gap to one
-session or count proposed changes as savings. Complete the agreed finite
-implementation and consumer-receiving units before the joint scale decision,
-as the user directs; that decision is not an implementation prerequisite.
-Scope/constraint changes still require an explicit decision. Final joint claims
-require the roadmap's structural and scientific acceptance, not merely an
-interface test or a source count.
+The published F-R3/F-R4 trace closes its bounded consolidation. The
+[joint target](design/fullchain-p1r-replacement-plan.md#target-structure-and-dependencies)
+and [receiver quick start](design/fullchain-p1r-replacement-plan.md#receiver-quick-start)
+now cover three control replacements with selective scientific-kernel reuse.
+Theory owns shared complete-operation control and its research callers;
+numerical methods owns direct solve/state/measurement research and minimal C;
+full-chain owns lattice research control and cross-domain receiving/comparison.
+Earlier qualification does not establish that these replacements are complete.
+Scientific results keep their domain owners independently of active sessions;
+workflow does not keep a second scientific state or own either domain's research
+strategy. Physical-model definitions remain usable without lattice research,
+model transport or solvers. Resource authorization is a user/runtime input,
+separate from that model and the lattice proposer's construction hypothesis.
+
+Full-chain owns the lattice task's [research orientation](design/lattice-proposer.md#research-orientation-belongs-to-the-task)
+and [analytical-operation separation](design/lattice-proposer.md#analytical-research-operations-and-checking).
+These remain within the lattice domain, with independent checking and numerical
+evidence retaining their authority. A preference change alone requires no new
+theory or numerical contract and no three-session review. Coordinate a changed
+category operation with theory, and changed physical/effective-model or numerical
+request semantics with their actual consumers. Do not duplicate those owners
+inside an analytical subsystem or introduce a fourth development session.
+
+Settle consequential public-interface changes with the relevant producer and
+consumer before dependent edits. Internal choices do not require a three-session
+vote or a frozen common API. A coupled consumer cutover belongs in one coherent
+receiving unit, with theory publication separate from numerical/full-chain PRs;
+do not leave intermediate production callers broken. Original evidence and
+pending/archived jobs retain their scientific and lifecycle meanings even when
+packaging changes. Each delivery names its source, replaced responsibility,
+preserved scientific premise, actual consumer evidence and remaining limit.
+Existing reports and the ledger carry this record; no additional per-file
+form or approval system is needed. Apply the shared
+[reconstruction acceptance](design/fullchain-p1r-replacement-plan.md#reconstruction-acceptance)
+to theory and numerical deliveries and full-chain's own lattice proposer
+integration. Audit inherited implementation, protocol and interface semantics
+along the actual consumer path; report functional qualification separately from
+whether obsolete ownership and dependencies have been removed.
+
+Full-chain combines the owner outcomes and coordinates the explicit core/scale
+decision and F-R6. It does not implement the other sessions' scientific duties
+or accept a delivery merely because its author reports success. Do not assign
+the remaining repository gap to one session or count proposed changes as savings.
+Complete the agreed finite implementations and actual consumer receiving before
+the joint scale decision. Scope/constraint changes require an explicit decision;
+independent lattice research need not await numerical implementation or its
+separate scientific campaign. Final joint claims require the roadmap's structural
+and scientific acceptance, not merely an interface test or a source count.
 
 All development sessions follow the shared
 [task-selection rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
@@ -203,29 +233,126 @@ episode checks composition but does not replace targeted checks for state
 selection, physical/diagnostic distinctions, decoding/allocation or retained
 evidence. Neither side's passing tests alone establish the other's acceptance.
 
+### Reconstruction review points
+
+The three domain replacements can proceed independently between the following
+review points. These apply to development and receiving, not to every agent
+research action. Joint review checks shared scientific meaning and actual
+dependencies; it does not prescribe matching internal frameworks.
+Apply the [delivery-dependent boundary](design/fullchain-p1r-replacement-plan.md#public-boundaries-during-concurrent-reconstruction)
+and its remaining-path audit at these existing review points. Agreed scientific
+responsibilities do not settle an undelivered producer's concrete interface or
+authorize retirement of its dependent consumers.
+Apply the [reconstruction guidance rule](DOCUMENTATION.md#reconstruction-guidance)
+to the active instructions received with each coherent unit. Sender guidance
+does not become a joint decision solely by being committed; each owner records
+its actual scoped reconciliation. This includes full-chain's own changes.
+
+All three owners apply the joint plan's
+[replaceable-host boundary](design/fullchain-p1r-replacement-plan.md#replaceable-research-hosts-across-all-domains).
+The shared reconstruction direction is to use DSH effectively through thin
+adapters while keeping domain research, operations and products independent of
+DSH. The adapter depends on the host and the domain's public interfaces; the
+domain core does not depend on host sessions or tool-call formats. This includes
+agentic research responsibilities as well as calculation kernels.
+A delivery identifies its host-dependent adapter, independently usable scientific
+operations/products and qualification of the actual selected research entry.
+Review these within the affected replacement below, without requiring identical
+adapter implementations or another review stage. Integration preserves model configuration,
+information exposure, scientific acceptance and durable-compute ownership;
+the existing DSH launcher and Worker are not compulsory successor interfaces.
+Preserve useful qualified host services while removing scientific coupling;
+independence is not a request for each owner to build a runtime. Continue the
+useful pinned DSH services and qualify the actual affected path for each owner.
+A future host change needs its concrete consumer rationale and actual
+qualification; implementing another host is outside this shared decision.
+Exact conversation recovery and scientific continuation from retained products
+have separate obligations. Full-chain receives affected shared consumers; each
+domain owner qualifies its scientific operations and chosen host integration.
+
+For the next theory and numerical handoffs, also apply the
+[project Worker boundary](design/fullchain-p1r-replacement-plan.md#the-project-worker-is-an-adapter-choice).
+Continuing to use DSH does not commit either owner to the current Worker,
+program registry or Session packaging. A thin Python bridge remains a valid
+integration choice; a new research runtime is not implied by removing a
+scientific dependency on that bridge.
+
+The [shared adapter](design/fullchain-p1r-replacement-plan.md#shared-adapter-ownership-and-incremental-replacement)
+has coordinated integration and receiving through the full-chain session.
+All three sessions may design and implement changes to its boundary with
+workflow, lattice proposer, theory or numerical research, based on their actual
+needs. This includes shared transport or lifecycle changes where justified,
+not only delivery of domain bindings. Choose one editing owner per coupled
+shared-file change through the existing handoff and integrate it once on the
+selected baseline. Maintain one implementation of each needed common
+responsibility while permitting different domain interfaces; existing files
+and APIs do not freeze that division. Nonoverlapping domain implementations
+continue independently. Shared code still creates separately scoped research
+sessions; it does not merge their context or grants.
+
+- Theory identifies independently usable construction/completion, verification,
+  proof/product readers and method research, with the selected host adapter
+  calling their actual public boundaries.
+- Numerical methods separates scientific operations and empirical assessment
+  from host sessions, and persistent computation from adapter lifetime. The
+  reported native-host reservation-release failure remains a C ownership and
+  permission issue; changing hosts alone would not qualify its repair.
+- Full-chain receives those scientific boundaries, maintains its selected DSH
+  integration and permitted role exposure, and qualifies actual comparison and
+  feedback. It neither requires a shared Worker nor replaces another domain's
+  research controller.
+
+This records the shared design direction, not evidence that each domain has
+already implemented or qualified its DSH adapter. Record actual cutovers and
+qualification at the existing handoff points below.
+
+| Point and trigger | Participants | Concrete question and completion evidence |
+| --- | --- | --- |
+| Shared boundary baseline, before changing dependent callers | Theory, full-chain and numerical methods | Agree the owners and meanings of category/proof products, physical models, numerical evidence and comparison feedback, including conventions, permitted target exposure, typed nonresults and product lifetimes. Record unresolved consequential choices in the existing joint plan. This agrees responsibilities, not fixed directory names or universal API shapes. |
+| A coherent public operation/product replacement is ready | Producer and actual consumer owners; full-chain independently receives cross-domain uses | Exercise the operation and changed consumers, including affected original-result reads and failure/recovery cases. Record the delivery and accepting commits, preserved scientific propositions and retirement condition. Bring in the third owner only when its scientific meaning or consumer changes. |
+| The first usable combination of the replaced domain paths is ready | All three for their respective scientific claims; full-chain coordinates the actual combined head | Trace category input through lattice research, a selected numerical study, comparison and consequential feedback. Qualify changed agent behavior with an appropriate real-agent episode and use focused controls for affected adverse or recovery paths. Check scientific subject, conventions, target exposure and the distinction between inadequate evidence, target mismatch, alternative-phase evidence and operational failure. New categories or novel phases are not required outcomes. |
+| Joint structural/scale decision and F-R6 closeout | All three contribute qualified owner evidence; full-chain reconciles the combined result | Confirm usable public operations and products, retired replacement responsibilities, declared scientific capability, actual nonoverlapping source/line totals and current guidance on the release candidate. Reuse adequate earlier evidence and test the integration delta; a passing E2E alone does not establish structural or scientific completion. |
+
+The baseline review is bounded by the shared meanings above. Revisit only an
+affected boundary when later evidence changes them. A two-domain change needs
+those producer/consumer owners; reconvene all three only when all three are
+affected. No collective review is required for internal algorithms, tool
+implementations or source organization that preserve their public scientific
+meaning and dependencies. Their owner still qualifies correctness and relevant
+performance. Ordinary model/parameter revision and method research under an
+accepted contract remain research decisions, not development-review triggers.
+
+An unresolved boundary holds up its dependent cutover, not unrelated owner
+work. Receive each usable boundary without waiting for all three replacements
+to finish. Full-chain records the agreement and actual receiving separately in
+the existing plan, handoff or PR; no new approval service, per-edit checklist or
+shared mutable runtime state is introduced.
+
+The [2026-10-04 public-boundary audit](reports/fullchain-public-boundaries-2026-10-04.md)
+supplies concrete input to this baseline review. The complete-proof and optional
+construction-context intake is received in `220ff890`, followed by research-record
+receiving in `040432d3` and the [fixed theory follow-through](reports/theory-reconstruction-followthrough-receiving-2026-10-04.md)
+through delivery `309aa42c`. Their separate receiving records preserve each
+source, actual consumer qualification and architectural limit. The selected physical
+candidate reader also has [combined controls](reports/lattice-candidate-product-boundary-2026-10-04.md).
+Numerical methods
+should identify the coherent physical-input, evidence and empirical-assessment
+boundary, including remaining production-role integration. Full-chain owns
+receiving, separate target comparison and consequential lattice feedback. The
+[joint plan](design/fullchain-p1r-replacement-plan.md#public-boundaries-during-concurrent-reconstruction)
+records these receiver requirements and next units; it does not record approval
+from the other sessions or require their old controllers to remain. Internal
+owner work and independent candidate reading continue between receiving nodes.
+
 ### Shared host adapter changes
 
-Use the useful qualified DSH services through explicit domain bindings; current
-Worker, program and Session packaging is not a required successor interface.
-Scientific operations, necessary domain research state and independently usable
-products keep their owning meanings. Common transport does not imply a common
-research controller, runtime context, grant or information exposure.
-
-Any of the three sessions may propose and own a justified shared-adapter change.
-Name one editing owner and the affected consumers in the existing handoff before
-coupled edits; full-chain coordinates integration and actual receiving. Keep one
-implementation of each needed common transport/lifecycle responsibility, not
-per-domain Worker forks or a universal context/registry. Check other roles where
-shared behavior changes. Independent domain work continues between handoffs.
-
-Theory applies its [research/DSH boundary](design/theory-development-execution-plan.md#theory-research-and-the-dsh-adapter),
+The [reconstruction review points](#reconstruction-review-points) above own
+shared adapter coordination. Theory applies its
+[research/DSH boundary](design/theory-development-execution-plan.md#theory-research-and-the-dsh-adapter),
 including open method execution, feedback, reusable findings and independent
-category products. Joint design input is reviewed against the owner's actual
-code and scientific goals; it is not blanket acceptance of another worktree,
-new runtime permission or a requirement to copy numerical/lattice organization.
-Record accepted design, implemented cutover, qualification and consumer receiving
-separately. Use the [existing owner packet](reports/theory-p1r-owner-handoff-2026-09-30.md#theory-review-of-the-joint-host-boundary--2026-10-04)
-for the current theory disposition, not another coordination mechanism.
+category products. The [owner review](reports/theory-p1r-owner-handoff-2026-09-30.md#theory-review-of-the-joint-host-boundary--2026-10-04)
+records its design disposition. Accepted design, implemented cutover,
+qualification and consumer receiving remain separate facts.
 
 ## Starting and closing work
 

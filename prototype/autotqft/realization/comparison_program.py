@@ -6,6 +6,7 @@ from copy import deepcopy
 import json
 import math
 from pathlib import Path
+from autotqft.lattice import materials
 
 import jsonschema
 
@@ -67,7 +68,7 @@ def verb(properties=None, required=()):
 
 
 class Session:
-    def __init__(self, run_root, task_root):
+    def __init__(self, run_root, task_root, *, products=None):
         if not run_root or not task_root:
             raise ValueError("A fresh comparison session and prepared inputs are required.")
         manifest, inputs, raw_manifest = read_task(task_root, role="target_comparison")
@@ -84,22 +85,20 @@ class Session:
             raise ValueError("Comparison initial analysis binding differs.")
         self.root = Path(run_root) / "comparison"
         self.root.mkdir(exist_ok=False)
-        self.resources = {}
+        self.products = materials.product_root(run_root, "comparison", products)
+        self.resources = materials.Files()
         self.kinds = {"inputs/" + e["name"]: e["kind"] for e in manifest["files"]}
-        for name, raw in {**inputs, "inputs.json": raw_manifest}.items():
-            self.store("inputs/" + name, raw)
+        for name in inputs:
+            self.store("inputs/" + name, inputs.selected(name))
+        self.store("inputs/inputs.json", raw_manifest)
         self.index = index
         self.ledger = {"input_binding": binding(raw_manifest), "assessment": None, "quantity_comparisons": []}
 
     def store(self, key, raw):
-        path = self.root / key
-        path.parent.mkdir(parents=True, exist_ok=True)
-        if any(p.is_symlink() for p in (self.root, path.parent, path)):
-            raise ValueError("Comparison artifacts must be private regular files.")
-        with path.open("xb") as stream:
-            stream.write(raw)
-        self.resources[key] = bytes(raw)
-        return {"resource": key, **binding(raw)}
+        original = materials.retain(self.products, key, raw)
+        materials.retain(self.root, key, original)
+        self.resources.add(key, original)
+        return {"resource": key, **binding(original.raw)}
 
 
 def analysis_resources(session):

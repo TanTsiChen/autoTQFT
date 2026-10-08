@@ -12,10 +12,20 @@ delivery. The qualification snapshot and original proof databases are unchanged.
 
 The receiving source uses the existing theory publication checkout, on a new
 `receive/theory-record-successor-20261007` branch over `a2b277f25`. The combined
-consumer starts at `c6325592f` on the independent ED receiving branch. Their
+consumer starts at `c6325592f` on the independent ED receiving branch. The
+separate qualified theory commit is `308a2eb3`. Their
 publication scopes remain separate. The theory publication excludes numerical
 reconstruction; the combined consumer preserves its already received independent
 ED. No later pointed fermionic interpretation or automatic merge is included.
+
+## Receiving and publication
+
+The separate theory commit is `308a2eb30`; newer full-chain consumer receiving is
+`dd55edb9`. The normal native pre-push gate and push pass in 694.91 seconds, and
+GitHub confirms [PR #157](https://github.com/TanTsiChen/autoTQFT/pull/157) at
+`308a2eb30`. The PR description now describes the complete successor and its
+validation scope. It remains open for independent review; no merge is performed.
+The combined full-chain branch remains separate from this theory publication.
 
 ## Responsibility audit
 
@@ -116,9 +126,9 @@ constraint or justify deleting required scientific methods and tests.
 
 ## Remaining work
 
-Publish the separately qualified theory candidate for independent review. The
-next implementation unit replaces the remaining default full-chain numerical
-callers using the already qualified ordinary-file ED path.
+Independent review of the published theory candidate remains required. The next
+implementation unit replaces the remaining default full-chain numerical callers
+using the already qualified ordinary-file ED path.
 Test that replacement through consequential microscopic, non-exact construction
 or parameter feedback, rather than another enlarged toric-code benchmark.
 Numerical DMRG development and later theory interpretations remain separately
@@ -129,3 +139,68 @@ Local receiving evidence is under
 source and environments, retains small patches, logs and probes, and duplicates
 neither the proof databases nor numerical state archives. Original qualifications
 retain their actual source scopes.
+
+## Documentation receiving follow-through
+
+The subsequent theory documentation handoff is reviewed against receiver
+`a3e988b8`, not copied as a replacement for its current status or architecture.
+The sender's working tree is over `f741ec12c`; that commit alone does not name
+the reviewed bytes. A twelve-document hash manifest and diff against publication
+`308a2eb30` are retained in
+`WORK/fullchain-theory-doc-receiving-20261007-1wu2kbp1`. This is a small prose
+snapshot, not another source/environment or scientific-data copy.
+
+The [owner audit](active-documentation-inventory-2026-09-24.md#theory-scope-and-numerical-editorial-review--2026-10-07)
+correctly separates corpus coverage from domain ownership. Its 794-document
+reference coverage, twelve core checks and one feedback check remain attributed
+sender results, not tests rerun or whole-corpus approval by this receiver.
+The append-only review entries are retained without replacing the receiver's
+earlier inventory changes.
+
+Received shared meanings and affected consumer corrections:
+
+- Review historical applicability and supersession because old material stays
+  discoverable. Preserve original decisions, mathematical claims and producing
+  source; a dated "next" or "accepted" is not a current instruction. Review
+  scope does not create an all-history test gate or perpetual audit service.
+- Theory follows its claims across the corpus, while numerical and lattice
+  owners retain their own scientific and implementation responsibilities.
+  User decisions and affected-owner receiving are separate records.
+- Complete supplied NF/NFR reaches verification and evidence directly. Optional
+  construction/completion, identity and physical interpretation do not become
+  mandatory retention stages. The continuity guide still stated that obsolete
+  linear order; it now matches the accepted implementation.
+- The receiver's root guide and handover still ordered already qualified
+  theory caller switches; the handover selected the September packet. Current routing now
+  names `dd55edb9` / PR #157 `308a2eb30`, later unreceived interpretation,
+  bounded shared guidance, and separately received ED. Earlier evidence remains
+  available; superseded instructions do not reopen its implementation.
+
+Three boundaries prevent an incorrect whole-document import:
+
+1. The theory-local joint-plan file expressly records that owner's receipt of
+   shared boundaries. It does not replace the newer full-chain joint plan,
+   task state, default-caller status or #145/#149 disposition.
+2. The fixed theory source is already received and published for review. The
+   sender's earlier pending-receiving/publication language is historical at this
+   receiver. Later pointed fermionic mathematics remains unreceived and outside
+   #157; guidance alone does not add its outputs or a general classifier.
+3. The two numerical editorial requests remain separated from numerical
+   scientific acceptance. GitHub confirms PR #138 merged at `2dd53d46` on
+   2026-10-01. That verifies chronology, not later numerical capability. The
+   sender's numerical acceptance-heading and dated-recovery edits are not
+   imported here or treated as numerical-owner confirmation. No new execution
+   or release gate follows from them.
+
+This unit receives the bounded common documentation principles and repairs
+their actual handover consumers. It does not receive the sender's entire
+documentation delta, mutable implementation, later physical producer or another
+owner's task state. Remaining active-document reconciliation uses current
+scientific responsibilities and the latest received sources; it does not
+automatically inherit historical P1-A/P1-R implementation orders.
+
+Only prose and coordination records change. No mathematical or numerical tests,
+live-agent campaign or release gate are rerun for this unit. Local-reference,
+privacy, lifecycle, ledger and whitespace checks cover the resulting receiving
+documents. PR #157 remains at its independently reviewable published head;
+no remote publication or merge is performed by this documentation receiving.

@@ -57,7 +57,7 @@ def _git(*args):
 class Worker:
     def __init__(self, run_root, program, lattice_task=None, numerical_task=None, comparison_task=None,
                  numerical_execution=None, check_task=None, numerical_context=None,
-                 operator_roots=None, operator_briefs=None, operator_policies=None, lattice_context=None):
+                 operator_roots=None, operator_briefs=None, operator_policies=None, lattice_context=None, research_products=None):
         self.run_root = Path(run_root).absolute() if run_root else None
         self.program = program
         # Realization roles and the operator are never included in the category exploration union.
@@ -73,7 +73,7 @@ class Worker:
             self.run_root.mkdir(parents=True, exist_ok=True)
         if program == "lattice-proposal":
             from autotqft.realization.lattice_program import Session
-            self.lattice_session = Session(self.run_root, lattice_task, context=lattice_context)
+            self.lattice_session = Session(self.run_root, lattice_task, context=lattice_context, products=research_products)
             self.ledger["lattice_proposal"] = self.lattice_session.ledger
             self.ledger["errors"] = self.lattice_session.previous_errors
         if program == "numerical-study":
@@ -90,11 +90,11 @@ class Worker:
                 raise
         if program == "proposal-check":
             from autotqft.realization.proposal_check_program import Session
-            self.check_session = Session(self.run_root, check_task)
+            self.check_session = Session(self.run_root, check_task, products=research_products)
             self.ledger["proposal_check"] = self.check_session.ledger
         if program == "target-comparison":
             from autotqft.realization.comparison_program import Session
-            self.comparison_session = Session(self.run_root, comparison_task)
+            self.comparison_session = Session(self.run_root, comparison_task, products=research_products)
             self.ledger["target_comparison"] = self.comparison_session.ledger
         if program == "operator":
             from autotqft.realization.operator_program import Session
@@ -269,7 +269,8 @@ def serve(stdin=sys.stdin, stdout=sys.stdout):
                     os.environ.get("AUTOTQFT_OPERATOR_ROOTS"),
                     os.environ.get("AUTOTQFT_OPERATOR_BRIEFS"),
                     os.environ.get("AUTOTQFT_OPERATOR_POLICIES"),
-                    os.environ.get("AUTOTQFT_LATTICE_CONTEXT"))
+                    os.environ.get("AUTOTQFT_LATTICE_CONTEXT"),
+                    os.environ.get("AUTOTQFT_RESEARCH_PRODUCTS") or None)
     integer_error = False
 
     def parse_integer(token):

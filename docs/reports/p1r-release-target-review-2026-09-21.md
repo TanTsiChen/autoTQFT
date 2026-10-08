@@ -4590,7 +4590,10 @@ subprocesses forbidden:
 All 28 original files remain unchanged; identity stays uncomputed. The inputs
 and original mathematical qualification are in the
 [high-multiplicity receiving report](theory-high-multiplicity-receiving-2026-09-25.md)
-and [complete C2 transfer](method-development-loop-2026-09-17.md#complete-coordinate-construction-and-qualification).
+and the complete C2 transfer (theory source `309aa42c`,
+`method-development-loop-2026-09-17.md`, section
+`Complete-coordinate construction and qualification`; that later scientific
+section is not imported by this receiving unit).
 This is consumer preservation, not a fresh proof, independent receiving,
 novelty or physical qualification. A first temporary reader probe completed its
 affine check but used the exact-data encoder for a floating timing statistic;

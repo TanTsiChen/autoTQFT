@@ -5,6 +5,9 @@ qualified separately and in the retained actual-model episode. No synthetic
 positive category receipt or phase evidence is created here.
 """
 
+from autotqft.lattice.materials_test import fixture_tree, fixture_file
+from autotqft.lattice import materials
+from autotqft.realization.lattice_program_test import candidate_ref
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -31,8 +34,8 @@ SOURCE = "H/E0 = 2*n_A + 5*n_B + 3*n_A*n_B on one cell; n=diag(0,1).\n"
 
 def density_check(model_path, source_path):
     """Independent fixed-formula action on all four states; no eigensolve."""
-    model = interpret(load(model_path))
-    if Path(source_path).read_text() != SOURCE or model.dimension != 4:
+    model = interpret(load(fixture_file(model_path)))
+    if fixture_file(Path(source_path)).read_text() != SOURCE or model.dimension != 4:
         raise ValueError("Outside this test checker's source and finite scope.")
     witnesses = []
     for state in model.full_basis():
@@ -43,10 +46,10 @@ def density_check(model_path, source_path):
         if actual != expected:
             witnesses.append({"state": list(state), "expected_energy": energy,
                               "actual_diagonal": str(actual.get(state, 0))})
-    return {"subject": {"model_binding": binding(Path(model_path).read_bytes()),
-                        "source_binding": binding(Path(source_path).read_bytes())},
+    return {"subject": {"model_binding": binding(fixture_file(Path(model_path)).read_bytes()),
+                        "source_binding": binding(fixture_file(Path(source_path)).read_bytes())},
             "checker": {"name": "independent density-formula test control",
-                        "source_binding": binding(Path(__file__).read_bytes())},
+                        "source_binding": binding(fixture_file(Path(__file__)).read_bytes())},
             "checks": [{"id": "density_action", "area": "source_fidelity",
                         "status": "failed" if witnesses else "passed",
                         "claim": "The model expresses H/E0=2*n_A+5*n_B+3*n_A*n_B.",
@@ -75,7 +78,7 @@ def setup_fixture(root, *, literature_access=None):
     worker.checkpoint()
     revision = root / "proposal/lattice/revisions/r0001"
     review = density_check(revision / "model.json", revision / "source.md")
-    (root / "check.json").write_text(json_text(review))
+    (fixture_file(root / "check.json")).write_text(json_text(review))
     return worker, review
 
 
@@ -93,6 +96,80 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
             self.root / output, proposal_run=self.root / proposal, revision="r0001",
             category_root=self.root / "category", checks=checks or [self.root / "check.json"])
 
+    def test_original_candidate_research_keeps_its_explicit_construction_check(self):
+        self.prepare()
+        author = Worker(self.root/'original-research', 'lattice-proposal', self.root/'feedback-input')
+        self.addCleanup(author.close)
+        session = author.lattice_session
+        previous = author.dispatch('lattice-proposal.describe', {})['predecessor']
+        ref = lambda key: {'resource': key, **binding(session.resources[key])}
+        request = {'question': 'Inspect the stated argument before selecting a revised model.',
+                   'resources': [ref('inputs/brief.md')]}
+        # Original-format specimen: the response and explicit check jointly
+        # selected research. The current producer uses one decide call instead.
+        principle = session.record_research('construction_principle', {
+            'title': 'A retained construction question', 'claims': [],
+            'decision': 'propose', 'reason': 'Resolve the original source question.',
+            'sources': [ref('inputs/brief.md')], 'feedback': [], 'predecessor': None,
+            'input_binding': session.ledger['input_binding'], 'check_request': request,
+            'scientific_assessment': 'not_independently_established', 'phase_assessment': 'not_assessed'},
+            {'principle.md': b'Transport control; no scientific claim.\n'})
+        record = {'revision': 'previous', 'decision': 'research', 'reason': 'Request the retained check.',
+            'subject': {k: previous[k] for k in ('model_binding', 'source_binding', 'origin')},
+            'feedback': [ref(key) for key in previous['required_feedback']],
+            'decision_authority': 'proposer_research_decision_not_a_scientific_verdict'}
+        key = 'responses/0001.json'
+        session._store(key, json_text(record).encode())
+        session.ledger['responses'].append({'resource': key, **record})
+        session.register_resources([key])
+        author.checkpoint()
+        route = research_loop.run_lattice_research(self.root/'original-route',
+            research_run=author.run_root, max_rounds=0,
+            launch=lambda *args: self.fail('A zero allocation must retain rather than run this request.'))
+        self.assertEqual(route['status'], 'research_round_limit_reached')
+        self.assertEqual(route['decision']['action'], 'check')
+        self.assertEqual(route['decision']['revision'], 'previous')
+        self.assertEqual(route['decision']['sources'], record['feedback'])
+        self.assertEqual(len(route['pending_requests']), 1)
+        pending = route['pending_requests'][0]
+        self.assertEqual(pending['subjects']['principle_binding']['resource'], principle['resource'])
+        self.assertEqual(pending['question'], request['question'])
+        self.assertEqual(pending['resources'], request['resources'])
+
+    def test_original_successor_response_keeps_its_selected_question_subject(self):
+        self.prepare()
+        author = Worker(self.root/'historical-feedback', 'lattice-proposal', self.root/'feedback-input')
+        self.addCleanup(author.close)
+        previous = author.dispatch('lattice-proposal.describe', {})['predecessor']
+        model = json.loads(author.lattice_session.resources['inputs/proposal-model.json'])
+        model['terms'][-1]['coefficient'] = 7
+        author.dispatch('lattice-proposal.write', {'name': 'model.json', 'text': json_text(model)})
+        successor = author.dispatch('lattice-proposal.propose', {'model': 'model.json',
+            'source': previous['source_resource'], 'predecessor': 'previous', 'change_reason': 'A changed physical inquiry.',
+            'assembly_notes': ['Historical-reader control only.']})
+        question = {'question': 'Investigate the changed physical coupling.', 'target_answers': 'not_supplied',
+                    'resources': {}, 'selection_context': 'target_aware_lattice_proposer'}
+        # Original-format specimen, not a second production writer.
+        record = {'revision': 'previous', 'decision': 'revise', 'reason': 'Select the recorded direct successor.',
+            'subject': {k: previous[k] for k in ('model_binding', 'source_binding', 'origin')},
+            'successor': {k: successor[k] for k in ('revision', 'model_binding', 'source_binding')},
+            'feedback': [{'resource': key, **binding(author.lattice_session.resources[key])} for key in previous['required_feedback']],
+            'numerical_research': question, 'decision_authority': 'proposer_research_decision_not_a_scientific_verdict'}
+        key = 'responses/0001.json'
+        raw = json_text(record).encode()
+        author.lattice_session._store(key, raw)
+        author.lattice_session.ledger['responses'].append({'resource': key, **record})
+        author.lattice_session.register_resources([key])
+        author.checkpoint()
+        view = handoff.reopen_lattice_run(author.run_root)
+        self.assertEqual(view['decision']['action'], 'study')
+        self.assertEqual(view['decision']['revision'], successor['revision'])
+        self.assertEqual(view['decision']['subject'], {k: successor[k] for k in ('model_binding', 'source_binding')})
+        self.assertNotEqual(view['decision']['subject']['model_binding'], previous['model_binding'])
+        self.assertEqual(view['decision']['numerical_research'], question)
+        self.assertEqual((fixture_file(author.lattice_session.root/key)).read_bytes(), raw)
+        self.assertEqual(view['responses'][0]['subject'], record['subject'])
+
     def routing_launcher(self, calls, *, revise=True, select=True, stop=False, failure=None, status=None, action=False):
         def launch(program, task, run):
             calls.append(program)
@@ -100,63 +177,150 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
                 return 19
             worker = Worker(run, program, **{("check_task" if program == "proposal-check" else "lattice_task"): task})
             if program == "proposal-check":
-                self.assertFalse((task / "category.json").exists())
-                self.assertFalse((task / "proposal.json").exists())
+                manifest, _, _ = read_task(task, role='proposal_check')
+                self.assertNotIn('category.json', {row['name'] for row in manifest['files']})
+                self.assertNotIn('proposal.json', {row['name'] for row in manifest['files']})
                 report = density_check(task / "model.json", task / "source.md")
+                evidence = ["inputs/model.json", "inputs/source.md"]
                 if action:
                     result = worker.dispatch("proposal-check.action", {"model": "inputs/model.json",
                         "states": [[0, 0], [0, 1], [1, 0], [1, 1]]})
                     self.assertEqual(result["status"], "completed")
+                    evidence.append(result["resource"])
                 for row in report["checks"]:
                     row["role"] = "subject_claim"
                 if status is not None:
                     report["checks"][0]["status"] = status
-                worker.dispatch("proposal-check.write", {"name": "checker.txt", "text": Path(__file__).read_text()})
+                worker.dispatch("proposal-check.write", {"name": "checker.txt", "text": fixture_file(Path(__file__)).read_text()})
                 worker.dispatch("proposal-check.write", {"name": "report.json", "text": json_text({
                     "checks": report["checks"], "phase_assessment": "not_assessed"})})
                 worker.dispatch("proposal-check.report", {"report": "report.json", "checker": "drafts/checker.txt",
-                    "evidence": ["inputs/model.json", "inputs/source.md"]})
+                    "evidence": evidence})
             else:
                 previous = worker.dispatch("lattice-proposal.describe", {})["predecessor"]
-                report = json.loads((task / "check-0001.json").read_bytes())
-                args = {"revision": "previous", "reason": "Respond to the independently calculated finite action.",
-                        "feedback_resources": previous["required_feedback"], "decision": "continue"}
+                report = json.loads((fixture_file(task / "check-0001.json")).read_bytes())
+                args = {"candidate": candidate_ref(worker, "previous"), "reason": "Respond to the independently calculated finite action.",
+                        "sources": previous["required_feedback"], "action": "study"}
                 if stop:
-                    args.update(decision="stop", stop_kind="pause")
+                    args.update(action="stop", stop_kind="pause")
                 elif revise and report["checks"][0]["status"] == "failed":
-                    model = json.loads((task / "proposal-model.json").read_bytes())
+                    model = json.loads((fixture_file(task / "proposal-model.json")).read_bytes())
                     model["terms"][-1]["coefficient"] = 3
                     worker.dispatch("lattice-proposal.write", {"name": "repair.json", "text": json_text(model)})
                     worker.dispatch("lattice-proposal.propose", {"model": "repair.json", "source": previous["source_resource"],
                         "assembly_notes": ["Restore the source coefficient."], "predecessor": "previous", "change_reason": "Finite action counterexample."})
-                    args["decision"] = "revise"
+                    args["action"] = "research"
                     if select:
-                        args["successor_revision"] = "r0001"
-                worker.dispatch("lattice-proposal.respond", args)
+                        args.update(action="study", candidate=candidate_ref(worker, "r0001"))
+                worker.dispatch("lattice-proposal.decide", args)
             worker.checkpoint()
             return 0
         return launch
 
     def route(self, name, *, rounds=2, **options):
         calls = []
-        result = research_loop.run_candidate_checks(self.root / name, category_root=self.root / "category",
-            proposal_run=self.root / "proposal", revision="r0001", max_rounds=rounds,
+        result = research_loop.run_lattice_research(self.root / name, category_root=self.root / "category",
+            candidate={"proposal_run": self.root / "proposal", "revision": "r0001", "checks": []}, max_check_rounds=rounds,
             launch=self.routing_launcher(calls, **options))
         return result, calls
 
+    def test_selected_candidate_survives_analytical_feedback_without_resubmission(self):
+        self.worker.dispatch('lattice-proposal.decide', {
+            'action': 'check', 'candidate': candidate_ref(self.worker, 'r0001'),
+            'sources': ['revisions/r0001/record.json'], 'reason': 'Examine a premise before numerical selection.',
+            'checks': [{'subjects': {'model_binding': 'revisions/r0001/model.json',
+                                    'source_binding': 'revisions/r0001/source.md'},
+                        'question': 'Examine this optional mechanism without claiming a phase.', 'resources': []}]})
+        self.worker.checkpoint()
+        original = {p: fixture_file(p).read_bytes() for p in fixture_tree(self.worker.run_root) }
+        calls = []
+
+        def launch(program, task, run):
+            calls.append(program)
+            worker = Worker(run, program, **{('check_task' if program == 'proposal-check' else 'lattice_task'): task})
+            self.addCleanup(worker.close)
+            if program == 'proposal-check':
+                worker.dispatch('proposal-check.write', {'name': 'checker.txt', 'text': 'Explicit transport nonresult.'})
+                worker.dispatch('proposal-check.write', {'name': 'report.json', 'text': json_text({
+                    'phase_assessment': 'not_assessed', 'checks': [{'id': 'question', 'role': 'subject_claim',
+                    'area': 'mechanism', 'status': 'unresolved', 'claim': 'The optional premise is unresolved.',
+                    'scope': 'Routing only, no physical evidence.', 'findings': 'No phase conclusion.'}]})})
+                worker.dispatch('proposal-check.report', {'report': 'report.json', 'checker': 'drafts/checker.txt',
+                    'evidence': ['inputs/subject.json']})
+            else:
+                described = worker.dispatch('lattice-proposal.describe', {})
+                self.assertIsNotNone(described['predecessor'])
+                self.assertEqual(described['predecessor']['model_binding'], self.worker.lattice_session.ledger['revisions'][0]['model_binding'])
+                worker.dispatch('lattice-proposal.decide', {'action': 'study',
+                    'candidate': candidate_ref(worker, 'previous'),
+                    'sources': described['decision_guidance']['required_sources'],
+                    'reason': 'Select the same model; the optional unresolved premise is not an eligibility gate.'})
+            worker.checkpoint()
+            return 0
+
+        result = research_loop.run_lattice_research(self.root/'selected-analytical',
+            research_run=self.worker.run_root, category_root=self.root/'category',
+            max_rounds=1, max_check_rounds=1, launch=launch)
+        self.assertEqual(result['status'], 'candidate_ready', result)
+        self.assertEqual(calls, ['proposal-check', 'lattice-proposal'])
+        selected_checks = handoff.proposal_checks(result['candidate']['checks'],
+            self.worker.lattice_session.ledger['revisions'][0])
+        self.assertEqual(len(selected_checks), 1)
+        self.assertEqual(selected_checks[0]['report']['checks'][0]['status'], 'unresolved')
+        self.assertEqual(result['candidate']['proposal_run'], str(self.worker.run_root.resolve()))
+        self.assertEqual(handoff.reopen_lattice_run(result['research_run'])['revisions'], [])
+        self.assertEqual(original, {p: fixture_file(p).read_bytes() for p in original})
+
+    def test_invalid_submission_remains_checkable_before_candidate_repair(self):
+        self.worker.dispatch('lattice-proposal.write', {'name': 'invalid.json', 'text': '{}'})
+        bad = self.worker.dispatch('lattice-proposal.propose', {'model': 'invalid.json', 'source': 'source.md',
+            'assembly_notes': ['Invalid definition control, not a physical claim.']})
+        self.worker.dispatch('lattice-proposal.decide', {'action': 'check',
+            'candidate': candidate_ref(self.worker, bad['revision']),
+            'sources': ['revisions/r0002/record.json'], 'reason': 'Check the failed definition as research material.',
+            'checks': [{'subjects': {'invalid_definition': 'revisions/r0002/model.json'},
+                        'question': 'Describe the missing physical definitions.', 'resources': []}]})
+        self.worker.checkpoint()
+        calls = []
+        def launch(program, task, run):
+            calls.append(program)
+            worker = Worker(run, program, **{('check_task' if program == 'proposal-check' else 'lattice_task'): task})
+            self.addCleanup(worker.close)
+            if program == 'proposal-check':
+                worker.dispatch('proposal-check.write', {'name': 'checker.txt', 'text': 'Explicit definition control.'})
+                worker.dispatch('proposal-check.write', {'name': 'report.json', 'text': json_text({
+                    'phase_assessment': 'not_assessed', 'checks': [{'id': 'definition', 'role': 'subject_claim',
+                    'area': 'definition', 'status': 'failed', 'claim': 'The submitted object defines a model.',
+                    'scope': 'This empty definition only.', 'findings': 'No lattice or Hamiltonian was supplied.'}]})})
+                worker.dispatch('proposal-check.report', {'report': 'report.json', 'checker': 'drafts/checker.txt',
+                    'evidence': ['inputs/subject.json']})
+            else:
+                described = worker.dispatch('lattice-proposal.describe', {})
+                worker.dispatch('lattice-proposal.decide', {'action': 'stop', 'stop_kind': 'pause',
+                    'sources': described['decision_guidance']['required_sources'],
+                    'reason': 'Preserve the definition failure for later repair; no phase rejection.'})
+            worker.checkpoint()
+            return 0
+        result = research_loop.run_lattice_research(self.root/'invalid-analytical',
+            research_run=self.worker.run_root, category_root=self.root/'category',
+            max_rounds=1, max_check_rounds=1, launch=launch)
+        self.assertEqual(result['status'], 'research_paused', result)
+        self.assertEqual(calls, ['proposal-check', 'lattice-proposal'])
+        self.assertEqual(result['check_rounds_completed'], 0)
+
     def test_automatic_check_feedback_repairs_and_rechecks_the_exact_successor(self):
-        before = {p: p.read_bytes() for p in (self.root / "proposal").rglob("*") if p.is_file()}
+        before = {p: fixture_file(p).read_bytes() for p in fixture_tree(self.root / "proposal") }
         result, calls = self.route("automatic")
         self.assertEqual(result["status"], "candidate_ready", result)
         self.assertEqual(calls, ["proposal-check", "lattice-proposal"] * 2)
         candidate = result["candidate"]
         self.assertEqual(candidate["proposal_run"], str((self.root / "automatic/check-0001/feedback-run").resolve()))
-        reports = [json.loads((self.root / ("automatic/check-%04d/check-run/checks/report.json" % n)).read_bytes()) for n in (1, 2)]
+        reports = [json.loads((fixture_file(self.root / ("automatic/check-%04d/check-run/checks/report.json" % n))).read_bytes()) for n in (1, 2)]
         self.assertEqual([r["checks"][0]["status"] for r in reports], ["failed", "passed"])
         self.assertTrue(all(r["qualification"] == "required_separately" for r in reports))
         self.assertNotEqual(reports[0]["subject"], reports[1]["subject"])
         handoff.reopen_check_feedback(result["research_run"], category_root=self.root / "category", **candidate)
-        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertEqual(before, {p: fixture_file(p).read_bytes() for p in before})
         old_report = json_text(reports[0]).encode()
         _, final_inputs, _ = read_task(self.root / "automatic/check-0002/feedback-input")
         self.assertIn(old_report, final_inputs.values())
@@ -164,7 +328,7 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
         self.assertIn("materials/checker.txt", evidence)
         reader = Worker(self.root / "evidence-reader", "lattice-proposal", self.root / "automatic/check-0002/feedback-input")
         for original, ref in evidence.items():
-            expected = (self.root / "automatic/check-0002/check-run/checks" / original).read_bytes()
+            expected = (fixture_file(self.root / "automatic/check-0002/check-run/checks" / original)).read_bytes()
             self.assertEqual(final_inputs[ref["resource"].removeprefix("inputs/")], expected)
             chunks, offset = [], 0
             while True:
@@ -177,7 +341,7 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
     def test_automatic_routing_preserves_limits_unavailable_checks_and_missing_choices(self):
         for name, options, expected, count in (
             ("limit", {"rounds": 1}, "check_round_limit_reached", 2),
-            ("unselected", {"select": False}, "revision_required", 2),
+            ("unselected", {"select": False}, "research_continuation_required", 2),
             ("defect", {"revise": False}, "definition_or_source_repair_required", 2),
             ("pause", {"stop": True}, "stopped_by_proposer", 2),
             ("unavailable", {"status": "unsupported"}, "candidate_ready", 2),
@@ -205,27 +369,38 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
             for original, ref in source_refs:
                 self.assertTrue(ref['resource'].endswith('.txt'))
                 self.assertEqual(inputs[ref['resource'].removeprefix('inputs/')],
-                                 (step / 'check-run/checks' / original).read_bytes())
+                                 (fixture_file(step / 'check-run/checks' / original)).read_bytes())
+        # The unchanged formula crosses two check/revision/feedback rounds.
+        # Count actual selected originals, not identical logical filenames.
+        original = materials.select(self.root/'proposal/lattice', 'revisions/r0001/source.md')
+        owners, references = set(), 0
+        for index in self.root.rglob(materials.INDEX):
+            for name, ref in json.loads(index.read_bytes()).items():
+                if ref['sha256'] == binding(original.raw)['sha256']:
+                    owners.add(materials.select(index.parent, name, ref).path)
+                    references += 1
+        self.assertGreater(references, 8)
+        self.assertEqual(owners, {original.path})
 
     def test_completed_first_check_is_received_once_and_changed_candidate_is_rechecked(self):
         failed, _ = self.route('interrupted-check', failure='lattice-proposal')
         self.assertEqual((failed['status'], failed['stage']), ('stage_incomplete', 'lattice-proposal'))
         old = self.root / 'interrupted-check/check-0001/check-run'
-        before = {p: p.read_bytes() for p in old.rglob('*') if p.is_file()}
+        before = {p: fixture_file(p).read_bytes() for p in fixture_tree(old) }
         calls = []
-        result = research_loop.run_candidate_checks(self.root / 'received-check',
-            category_root=self.root / 'category', proposal_run=self.root / 'proposal', revision='r0001',
-            max_rounds=2, completed_check_run=old, launch=self.routing_launcher(calls))
+        result = research_loop.run_lattice_research(self.root / 'received-check',
+            category_root=self.root / 'category', candidate={'proposal_run': self.root / 'proposal', 'revision': 'r0001', 'checks': []},
+            max_check_rounds=2, completed_check_run=old, launch=self.routing_launcher(calls))
         self.assertEqual(result['status'], 'candidate_ready', result)
         self.assertEqual(calls, ['lattice-proposal', 'proposal-check', 'lattice-proposal'])
-        request = json.loads((self.root / 'received-check/check-0001/proposal-check.json').read_bytes())
+        request = json.loads((fixture_file(self.root / 'received-check/check-0001/proposal-check.json')).read_bytes())
         self.assertTrue(request['completed_input'])
         self.assertEqual(request['run'], str(old.resolve()))
-        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertEqual(before, {p: fixture_file(p).read_bytes() for p in before})
         _, files, _ = read_task(self.root / 'received-check/check-0001/feedback-input')
-        self.assertEqual(files['check-0001.json'], (old / 'checks/report.json').read_bytes())
+        self.assertEqual(files['check-0001.json'], (fixture_file(old / 'checks/report.json')).read_bytes())
 
-        changed = json.loads((self.root / 'proposal/lattice/revisions/r0001/model.json').read_bytes())
+        changed = json.loads((fixture_file(self.root / 'proposal/lattice/revisions/r0001/model.json')).read_bytes())
         changed['terms'][-1]['coefficient'] = 3
         self.worker.dispatch('lattice-proposal.write', {'name': 'changed.json', 'text': json_text(changed)})
         self.worker.dispatch('lattice-proposal.propose', {'model': 'changed.json', 'source': 'source.md',
@@ -233,31 +408,31 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
             'change_reason': 'The original check cannot stand in for this different model.'})
         self.worker.checkpoint()
         calls = []
-        refused = research_loop.run_candidate_checks(self.root / 'wrong-completed-check',
-            category_root=self.root / 'category', proposal_run=self.root / 'proposal', revision='r0002',
-            max_rounds=1, completed_check_run=old, launch=self.routing_launcher(calls))
+        refused = research_loop.run_lattice_research(self.root / 'wrong-completed-check',
+            category_root=self.root / 'category', candidate={'proposal_run': self.root / 'proposal', 'revision': 'r0002', 'checks': []},
+            max_check_rounds=1, completed_check_run=old, launch=self.routing_launcher(calls))
         self.assertEqual((refused['status'], refused['stage']), ('stage_incomplete', 'proposal-check'))
         self.assertEqual(calls, [])
-        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertEqual(before, {p: fixture_file(p).read_bytes() for p in before})
 
     def test_selected_successor_must_be_submitted_directly_and_reopened_unchanged(self):
         self.prepare()
         worker = Worker(self.root / "repair", "lattice-proposal", self.root / "feedback-input")
-        args = {"revision": "previous", "decision": "revise", "reason": "Repair the transcription.",
-                "feedback_resources": ["inputs/check-0001.json"], "successor_revision": "r0001"}
+        args = {"candidate": "revisions/r0001/record.json", "action": "study", "reason": "Repair the transcription.",
+                "sources": ["inputs/check-0001.json"]}
         with self.assertRaises(WorkerRefused):
-            worker.dispatch("lattice-proposal.respond", args)
-        worker.dispatch("lattice-proposal.write", {"name": "same.json", "text": (self.root / "feedback-input/proposal-model.json").read_text()})
+            worker.dispatch("lattice-proposal.decide", args)
+        worker.dispatch("lattice-proposal.write", {"name": "same.json", "text": (fixture_file(self.root / "feedback-input/proposal-model.json")).read_text()})
         worker.dispatch("lattice-proposal.propose", {"model": "same.json", "source": "inputs/proposal-source.md",
             "assembly_notes": ["Direct revision control."], "predecessor": "previous", "change_reason": "Routing control."})
-        for decision in ("continue", "stop"):
+        for action in ("accept_phase", "stop"):
             with self.assertRaises(WorkerRefused):
-                worker.dispatch("lattice-proposal.respond", {**args, "decision": decision})
-        worker.dispatch("lattice-proposal.respond", args); worker.checkpoint()
+                worker.dispatch("lattice-proposal.decide", {**args, "action": action})
+        worker.dispatch("lattice-proposal.decide", args); worker.checkpoint()
         handoff.reopen_check_feedback(self.root / "repair", proposal_run=self.root / "proposal", revision="r0001",
                                      category_root=self.root / "category", checks=[self.root / "check.json"])
         path = self.root / "repair/lattice/revisions/r0001/model.json"
-        path.write_bytes(path.read_bytes() + b" ")
+        fixture_file(path).write_bytes(fixture_file(path).read_bytes() + b" ")
         with self.assertRaises(ValueError): handoff.reopen_lattice_run(self.root / "repair")
 
     def test_independent_check_feedback_preserves_research_permission(self):
@@ -278,10 +453,10 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
                  {"shape": [3, 2], "periodic": [False, True]}]
         with patch.object(honeycomb, "SOURCE_SHA256", binding(SOURCE.encode())["sha256"]):
             with patch.object(honeycomb, "interpret", side_effect=MemoryError):
-                report = honeycomb.review_candidate(path / "model.json", path / "source.md", instances=cases)
+                report = honeycomb.review_candidate(fixture_file(path / "model.json"), fixture_file(path / "source.md"), instances=cases)
             self.assertEqual(report["checks"][0]["status"], "unresolved")
             with patch.object(honeycomb, "check_action", side_effect=[TimeoutError, RuntimeError]):
-                report = honeycomb.review_candidate(path / "model.json", path / "source.md", instances=cases)
+                report = honeycomb.review_candidate(fixture_file(path / "model.json"), fixture_file(path / "source.md"), instances=cases)
             action = next(c for c in report["checks"] if c["id"] == "finite_source_action")
             self.assertEqual(action["status"], "implementation_failure")
             self.assertEqual([c["status"] for c in action["findings"]["instances"]],
@@ -291,7 +466,7 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
             read_proposal_check(json_text(report), report["subject"])
 
     def test_failed_action_feedback_drives_a_revision_and_independent_recheck(self):
-        before = {p.relative_to(self.root): p.read_bytes() for p in (self.root / "proposal").rglob('*') if p.is_file()}
+        before = {p.relative_to(self.root): fixture_file(p).read_bytes() for p in fixture_tree(self.root / "proposal") }
         self.assertEqual(self.review["checks"][0]["findings"]["counterexamples"],
                          [{"state": [1, 1], "expected_energy": 10, "actual_diagonal": "4"}])
         with patch.object(subprocess, "Popen", side_effect=AssertionError("No solver or model in preparation.")):
@@ -299,10 +474,7 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
         author = Worker(self.root / "repair", "lattice-proposal", self.root / "feedback-input")
         previous = author.dispatch("lattice-proposal.describe", {})["predecessor"]
         self.assertEqual(previous["feedback_stage"], "proposal_checks")
-        author.dispatch("lattice-proposal.respond", {"revision": "previous", "decision": "revise",
-                        "reason": "The independent |11> action is 4 rather than 10; restore the density coefficient.",
-                        "feedback_resources": previous["required_feedback"]})
-        model = json.loads((self.root / "feedback-input/proposal-model.json").read_text())
+        model = json.loads((fixture_file(self.root / "feedback-input/proposal-model.json")).read_text())
         model["terms"][-1]["coefficient"] = 3
         author.dispatch("lattice-proposal.write", {"name": "corrected.json", "text": json_text(model)})
         revised = author.dispatch("lattice-proposal.propose", {"model": "corrected.json", "source": previous["source_resource"],
@@ -313,55 +485,52 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
         self.assertNotEqual(revised["model_binding"], previous["model_binding"])
         self.assertEqual(revised["predecessor_origin"], previous["origin"])
         self.assertEqual(revised["physical_constraints"], "not_checked")
-        with self.assertRaisesRegex(WorkerRefused, "bind this model/source"):
-            author.dispatch("lattice-proposal.respond", {"revision": "r0001", "decision": "continue",
-                            "reason": "A stale check must not apply to the changed candidate.",
-                            "feedback_resources": previous["required_feedback"]})
-        response = author.dispatch("lattice-proposal.respond", {"revision": "r0001", "decision": "continue",
-                        "reason": "The new definition is valid; independent source conformance still needs a fresh check.",
-                        "feedback_resources": ["revisions/r0001/record.json"]})
-        self.assertEqual(response["subject"]["model_binding"], revised["model_binding"])
+        response = author.dispatch('lattice-proposal.decide', {'action': 'study',
+            'reason': 'The new candidate needs a fresh independent source check.',
+            'candidate': candidate_ref(author, 'r0001'), 'sources': previous['required_feedback']})
+        self.assertEqual(response['candidate']['resource'], 'revisions/r0001/record.json')
+        author.checkpoint()
+        with self.assertRaisesRegex(ValueError, 'exact subject|bind this model/source'):
+            self.prepare('stale-check-input', [self.root / 'check.json'], 'repair')
         author.checkpoint()
         path = self.root / "repair/lattice/revisions/r0001"
         recheck = density_check(path / "model.json", path / "source.md")
         self.assertEqual(recheck["checks"][0]["status"], "passed")
-        (self.root / "recheck.json").write_text(json_text(recheck))
+        (fixture_file(self.root / "recheck.json")).write_text(json_text(recheck))
         self.prepare("rechecked-input", [self.root / "recheck.json"], "repair")
         _, inputs, _ = read_task(self.root / "rechecked-input")
         self.assertEqual(json.loads(inputs["check-0001.json"])["subject"], recheck["subject"])
         self.assertEqual(json.loads(inputs["prior-check-0001.json"])["subject"], self.review["subject"])
-        self.assertEqual(before, {p.relative_to(self.root): p.read_bytes() for p in (self.root / "proposal").rglob('*') if p.is_file()})
+        self.assertEqual(before, {p.relative_to(self.root): fixture_file(p).read_bytes() for p in fixture_tree(self.root / "proposal") })
 
     def test_every_supplied_check_is_required_including_nonresults(self):
         second = deepcopy(self.review)
         second["checks"] = [{"id": "resource_control", "area": "mechanism", "status": "unresolved",
                              "claim": "Explicitly injected nonresult transport control.", "scope": "Fixture only.",
                              "findings": {"reason": "Injected resource exhaustion, not physical counterevidence."}}]
-        (self.root / "nonresult.json").write_text(json_text(second))
+        (fixture_file(self.root / "nonresult.json")).write_text(json_text(second))
         self.prepare(checks=[self.root / "check.json", self.root / "nonresult.json"])
         author = Worker(self.root / "feedback", "lattice-proposal", self.root / "feedback-input")
-        args = {"revision": "previous", "decision": "stop", "reason": "Retain failure and the separate nonresult.",
+        args = {"candidate": candidate_ref(author, "previous"), "action": "stop", "reason": "Retain failure and the separate nonresult.",
                 "stop_kind": "pause",
-                "feedback_resources": ["inputs/check-0001.json"]}
-        with self.assertRaisesRegex(WorkerRefused, "every required"):
-            author.dispatch("lattice-proposal.respond", args)
-        args["feedback_resources"].append("inputs/check-0002.json")
-        result = author.dispatch("lattice-proposal.respond", args)
-        self.assertEqual(result["decision_authority"], "proposer_research_decision_not_a_scientific_verdict")
+                "sources": ["inputs/check-0001.json"]}
+        with self.assertRaisesRegex(WorkerRefused, "every supplied required"):
+            author.dispatch("lattice-proposal.decide", args)
+        args["sources"].append("inputs/check-0002.json")
+        result = author.dispatch("lattice-proposal.decide", args)
+        self.assertEqual(result["decision_authority"], "lattice_research_choice_not_a_scientific_verdict")
         self.assertEqual(author.ledger["lattice_proposal"]["revisions"], [])
 
     def test_unavailable_source_checker_remains_explicit_feedback(self):
         path = self.root / "proposal/lattice/revisions/r0001"
         with patch.object(honeycomb, "interpret", side_effect=AssertionError("No calculation for an unsupported source.")):
-            unavailable = honeycomb.review_candidate(path / "model.json", path / "source.md")
+            unavailable = honeycomb.review_candidate(fixture_file(path / "model.json"), fixture_file(path / "source.md"))
         self.assertEqual(unavailable["checks"][0]["status"], "unsupported")
-        (self.root / "unavailable.json").write_text(json_text(unavailable))
+        (fixture_file(self.root / "unavailable.json")).write_text(json_text(unavailable))
         self.prepare(checks=[self.root / "unavailable.json"])
         author = Worker(self.root / "feedback", "lattice-proposal", self.root / "feedback-input")
-        result = author.dispatch("lattice-proposal.respond", {"revision": "previous", "decision": "continue",
-                    "reason": "This checker cannot interpret the source; the candidate is not refuted.",
-                    "feedback_resources": ["inputs/check-0001.json"]})
-        self.assertEqual(result["decision"], "continue")
+        result = author.dispatch('lattice-proposal.decide', {'action': 'study', 'reason': 'This checker cannot interpret the source; the candidate is not refuted.', 'candidate': candidate_ref(author, 'previous'), 'sources': ['inputs/check-0001.json']})
+        self.assertEqual(result["action"], "study")
 
     def test_mismatched_and_malformed_check_reports_never_prepare_a_task(self):
         for case in ("model", "source", "phase", "status", "empty", "scope", "duplicate_id", "checker"):
@@ -374,7 +543,7 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
             elif case == "scope": value["checks"][0].pop("scope")
             elif case == "duplicate_id": value["checks"].append(value["checks"][0])
             else: value["checker"]["source_binding"]["byte_count"] = True
-            path = self.root / (case + ".json"); path.write_text(json_text(value))
+            path = self.root / (case + ".json"); fixture_file(path).write_text(json_text(value))
             with self.subTest(case=case), self.assertRaises(ValueError):
                 self.prepare(case, [path])
             self.assertFalse((self.root / case).exists())
@@ -390,7 +559,7 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
 
     def test_linked_reviews_and_output_inside_evidence_are_refused(self):
         linked = self.root / "linked.json"; linked.symlink_to(self.root / "check.json")
-        with self.assertRaisesRegex(ValueError, "Linked"):
+        with self.assertRaisesRegex(ValueError, "Linked|without links"):
             self.prepare(checks=[linked])
         with self.assertRaisesRegex(ValueError, "outside"):
             self.prepare("proposal/new-input")
@@ -417,7 +586,7 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
         self.prepare()
         author = Worker(self.root / "feedback", "lattice-proposal", self.root / "feedback-input")
         previous = author.dispatch("lattice-proposal.describe", {})["predecessor"]
-        author.dispatch("lattice-proposal.write", {"name": "same.json", "text": (self.root / "feedback-input/proposal-model.json").read_text()})
+        author.dispatch("lattice-proposal.write", {"name": "same.json", "text": (fixture_file(self.root / "feedback-input/proposal-model.json")).read_text()})
         with self.assertRaises(WorkerRefused):
             author.dispatch("lattice-proposal.propose", {"model": "same.json", "source": previous["source_resource"],
                             "assembly_notes": ["Must name the predecessor before source reuse."]})

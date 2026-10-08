@@ -59,21 +59,10 @@ its mathematical agenda is not a parallel development target. Coordinate
 GAP, literature or human) remain separate.
 Neither proposal origin nor experimental code grants validity authority.
 
-The [product boundary](../ARCHITECTURE.md#research-products-and-maintained-tools)
-locates complete categories, findings, experimental source and maintained tools.
-The [conditional TQFT output boundary](category-proposal-input.md#first-release-interpretation-boundary)
-preserves the already scoped F-R2 mathematical producer and actual consumers.
-These are parts of the existing release, not additional frameworks. First-release
-capability criteria are not a queue to repeat completed research or receiving.
-
-The [P1-R scope](../ROADMAP.md#p1-r--physical-repository-focus-and-usability)
-is this agreed reconstruction line, including all its scientific and architectural
-work. Extract a necessary, adaptable structure from the supported science and
-actual use cases; do not turn repeated ablation of the old framework into the
-implementation strategy. Old interfaces, protocols and package boundaries are
-not inherited by default. This is not a transfer of scientific responsibility.
-Agents may develop authorized isolated methods, inspect useful failures and
-revise research.
+The [P1-R task clarification](../../PROJECT_CONTINUITY.md#p1-r-supports-scientific-research)
+supports the present research mode through clear, adaptable implementation.
+It does not add a responsibility-transfer or deletion programme. Agents may
+develop authorized isolated methods, inspect useful failures and revise research.
 Current program/data interfaces are implemented entry points, not required
 interfaces for their replacement. The
 [construction procedure](#construction-procedure-for-the-successor) governs
@@ -123,7 +112,7 @@ its own complete reconstruction PR, including necessary shared-consumer
 adaptations. This is not a general mixed-PR exception or permission to import
 independently useful lattice/numerical reconstruction. It neither transfers
 the research agenda nor authorizes publication. The existing
-[delivery map](../reports/theory-p1r-owner-handoff-2026-09-30.md#complete-cutover-publication-packet--2026-10-04)
+[delivery map](../reports/theory-p1r-owner-handoff-2026-09-30.md#theory-release-scope-receiving-and-full-chain-order--2026-10-05)
 records fixed sources, required joins and the consumer-owner confirmation.
 
 ## Select and conclude a work unit
@@ -403,15 +392,9 @@ They keep their own parent proofs, witnesses and applicability. Unknown identity
 does not negate validity or establish novelty; N/F/R alone does not prove UMTC
 or physical realization. No category verdict follows from a method report.
 
-**Included in the theory-owned reconstruction:** exact intake; optional construction or
-necessary completion; shared scalar/matrix verification; supported scoped
-identity/derived operations; independent category, finding and method products;
-and theory's direct/research callers and public boundaries used downstream.
-Full-chain implements and receives its affected consumers; their evidence is a
-joint acceptance obligation, not ownership of those consumers by theory.
-Complete both the scientific and architectural work here, including necessary
-tool integration, mathematical preservation, qualification, caller replacement
-and retirement of superseded production responsibilities. Preserve
+**Included in this reconstruction:** exact intake; optional construction or
+necessary completion; shared scalar/matrix verification; retention and public
+reads; and the real research callers' connection to those operations. Preserve
 advertised high-rank/genuine-multiplicity domains and qualified mathematical
 reductions. Each reduction keeps all sufficient premises and exact subject
 binding; invalid, incomplete, unsupported and operational outcomes remain
@@ -456,10 +439,7 @@ scoped research, not a promised generic inverse operation.
 The [live-owner trace](../ARCHITECTURE.md#one-complete-category-through-the-actual-owners)
 describes the transition implementation, not the target dependency structure.
 In particular, `CandidateExecution`, presented parameters and the family table
-are not prescribed successor interfaces. Start from the mathematical inputs,
-outputs, scientific products and research use cases; select useful source only
-after defining those responsibilities. The old module list is evidence to
-consult, not a migration checklist. The target permits these dependencies:
+are not prescribed successor interfaces. The target permits these dependencies:
 
 ```text
 research host / direct caller -> mathematical operations -> data and exact kernels
@@ -488,10 +468,7 @@ closure, not whole packages merely because their public tests pass. Extract a
 useful kernel from coupled orchestration when needed. Do not rewrite adequate
 mathematics, duplicate a verifier or require a constructor registry to admit
 new research. The current direct verification/proof operations are useful
-starting evidence, not a mandatory wrapper around the future chain. Every
-inherited dependency must serve the selected responsibility; do not retain
-redundant chains merely to preserve an old interface or its tests. Necessary
-independent mathematics and original evidence are not redundant implementations.
+starting evidence, not a mandatory wrapper around the future chain.
 
 Retain one maintained path after each qualified caller switch. Resolve private,
 dynamic and original-read uses before retiring the predecessor. Required old
@@ -617,9 +594,9 @@ old test implies architectural acceptance.
 
 These unit definitions are acceptance criteria, not a queue to repeat closed
 work. Use [current status](../../STATUS.md#current-code-state) and the
-[receiving record](../reports/theory-p1r-owner-handoff-2026-09-30.md)
-for actual completion and owner boundaries. Historical examples and implemented
-entry points do not prescribe successor interfaces.
+[joint receiving record](fullchain-p1r-replacement-plan.md#remaining-work-and-handoffs)
+for actual completion and owner boundaries. Later historical examples and
+implemented entry points do not prescribe successor interfaces.
 
 | Unit | Whole responsibility and callers | Evidence that ends the unit |
 | --- | --- | --- |
@@ -627,7 +604,7 @@ entry points do not prescribe successor interfaces.
 | Independent mathematical/product path | Build the successor's actual data/operation/product path under the construction procedure below. Borrow adequate mathematics and necessary evidence mechanisms after inspecting their execution dependencies; do not start by wrapping or repairing the old executor. | With excluded old control paths unavailable, direct NF/NFR scalar/matrix inputs reach qualified mathematics, retain complete proof and reopen without their producer. One-pass proofs and proofs using an already proved N/F parent reach the same product boundary with all original evidence. Valid input encodings and unrelated host configuration do not change mathematical acceptance; missing/altered parents and bad coordinates still fail. Show the actual path and dependency selection, not just a lower-verifier pass. |
 | Open research and actual caller switch | Connect authorized methods and ordinary/direct consumers to that path. A new isolated method can use helpers, emit complete data or a scoped finding, fail and revise without changing trusted acceptance or registering a construction family. | Actual generated/reused output, feedback and revision preserve scientific outcomes and grants. A complete positive remains positive with unknown identity. Consumer tests show the real cutover and predecessor disposition; a new facade over the old protocol does not qualify. |
 | Capability and receiving reconciliation | Reconcile remaining construction/completion, scoped operations, bounded/external controls, high-rank/multiplicity domains and public readers against the resulting owners. | Every advertised capability and affected consumer has qualified evidence; needed original results remain readable. Full-chain accepts changed public behavior on its actual source. Record complete-path cost and source effects; no permanent parallel stack. |
-| Reconstruction acceptance and release handoff | Conclude the new line's scientific and architectural duties, actual receiving, affected instructions and storage disposition; join the agreed owner units for the existing structural/scale decision. | The agreed responsibilities and all five P1-R conditions hold on explicit combined source, with independent review and required qualification. Settle any remaining scale conflict explicitly; do not export unfinished reconstruction to maintenance, waive a constraint or remove science to satisfy it. M3 additionally requires its P1-A and publication qualification; record these outcomes separately. |
+| Combined release closeout | Join the theory cutovers with other owners' required implementations; finish active instructions, storage disposition and the existing joint structural/scale decision. | All first-release capabilities and five P1-R conditions hold together on the release candidate, with independent review, actual receiving and required qualification. Explicitly settle any remaining scale conflict; do not waive it or remove science to satisfy it. Record implementation, qualification, integration and publication separately. |
 
 Earlier mathematical/product, method and caller cutovers retain their
 [source-scoped qualification](../reports/theory-p1r-owner-handoff-2026-09-30.md#theory-local-reconstruction-disposition--2026-10-04)
@@ -653,19 +630,15 @@ and keep required independent checks. If a retained scientific record needs a
 packaging conversion, scope and check that conversion; do not accumulate a
 permanent compatibility layer or alter the original mathematical evidence.
 
-Full-chain may review public boundaries and receive complete usable units
-locally during development. Those reviews inform the complete publication
-package; they do not require mismatched main-branch merges or repeating every
-accepted mathematical proof. Qualify the actual assembled consumers before its
-review push. Numerical co-review is needed for changed physical meaning, not
-internal theory organization; its reconstruction arrives separately after its
-owner E2E. No independent theory delivery waits for unrelated numerical readiness.
+Full-chain may review a proposed public boundary now. It accepts changed
+consumers incrementally after each usable delivery; final closeout joins those
+acceptances, not the first occasion to request them. Numerical co-review is
+needed for changed physical meaning, not internal theory organization. No
+independent theory batch waits for unrelated numerical readiness.
 
-P1-R owns both the scientific and architectural reconstruction, not just control
-and consumer rearrangement. P1-A's declared capabilities supply the scientific
-requirements; the new line must preserve and qualify them with the necessary
-tools and actual research use. The same evidence may discharge both obligations.
-Do not alternate mechanically or add another known-case campaign. Reuse unchanged
+P1-R owns responsibility and consumer cutover; P1-A supplies scientific
+preservation and practical research qualification in the same units. Do not
+alternate mechanically or add another known-case campaign. Reuse unchanged
 qualification; test changed predicates, failure paths and consumers. Compare
 whole-path cost on fixed inputs, not wrapper timings or different denominators.
 Python/native choices follow the measured kernel and mathematical need, not a
@@ -748,15 +721,11 @@ or silently switch the old implementation back on to make a test pass. Reconside
 the selected implementation, not the already agreed scientific scope. A generic
 host/store, weakened predicate or unrelated owner work is outside this unit.
 
-At subsequent units, compare the new line with its agreed scientific use cases
-and architectural responsibilities, not with the size of the old code corpus.
-Repair a failed obligation here; do not defer it to maintenance or preserve an
-old production route to make the claim pass. Conversely, another optional
-optimization, family or conjecture does not renew P1-R. Required mathematics and
-independent assurance must not be removed in the name of simplicity. Acceptance
-requires the necessary structure and real caller cutover, not merely every old
-test passing. Conclude the defined reconstruction and receiving; later research
-and separately authorized scope additions remain distinct.
+At subsequent units, compare actual structural and scientific evidence with the
+existing release conditions. Continue for a named unmet condition, not the next
+local optimization, new family or campaign conjecture. Required mathematics and
+independent assurance must not be removed in the name of simplicity. Whole P1-R
+needs real ownership/consumer cutover, not merely every old test passing.
 
 ### Executable support, not another harness
 

@@ -64,6 +64,18 @@ re-run the autoTQFT dsh integration checks.
 
 ## How autoTQFT uses dsh
 
+- The independent ED receiving path uses `--program research-files` with a
+  local `--file-config` and an explicit role/question. Its `autotqft-files`
+  profile disables the four predecessor Worker/program/policy/accounting
+  plugins and uses the pinned native headless runner plus five file/command
+  tools. Generated Python reads selected originals and an installed scientific
+  library under host read confinement; C owns detached commands. Ordinary
+  scientific files and the small delivered-report reference survive either
+  host or C removal. Numerical guidance lives with the public operations;
+  target comparison and lattice feedback receive separately selected files.
+  This selected path does not retire the older numerical-study/comparison
+  consumers below. See the [file research entry](../../../docs/INSTALL_AND_OPERATE.md#ordinary-file-research-host)
+  for its implemented scope and local configuration.
 - autoTQFT is one out-of-tree npm bundle, `@autotqft/dsh-bundle`
   (`integrations/dsh/packages/bundle`), whose patch disables every base
   tool that reaches the shell, filesystem, web, subagents, or workflows and

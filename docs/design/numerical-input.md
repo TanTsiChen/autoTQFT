@@ -1,6 +1,6 @@
 # Physical input for numerical consumers
 
-`autotqft.realization.numerical_input.prepare_numerical_input(document)`
+`autotqft.lattice.numerical_input.prepare_numerical_input(document)`
 prepares one consumer view of an existing `lattice-model@v2` definition. It
 serves the [agent information boundary](realization-protocol.md#agent-roles-and-information-boundaries)
 without adding fields to the physical contract or implementing a numerical
@@ -41,6 +41,116 @@ and length units. Coefficients and distances are not rescaled. The source
 record is necessary to recover the original unit labels for comparisons or
 experimental interpretation. Exact JSON decimals are written as rational
 expressions, avoiding conversion through binary floating point.
+
+## Physical research conditions
+
+The lattice model defines H and its physical coordinates. The lattice proposer
+also states which physical problem it asks numerical research to study. This
+scope is distinct from an optional symmetry reduction chosen for efficiency.
+A product MPS's total charge is not evidence that its sector contains the
+unrestricted ground state. A chemical-potential term belongs to H; it does not
+impose fixed particle number.
+
+The current finite, diagonal-charge profile is a small ordinary JSON object:
+
+```json
+{
+  "charges": [
+    {
+      "sum": {"F": "n"},
+      "value": {"multiply": [{"rational": [1, 3]}, {"extent": 0}, {"extent": 1}]}
+    }
+  ]
+}
+```
+
+`F` references an existing local space and `n` one of its existing operators.
+The sum includes every factor assigned that space; other spaces contribute
+zero. Several local spaces may contribute to one sum. Several entries specify
+simultaneous physical charges, such as N_up and N_down. Defining separate
+local spaces permits separately selected layer/species charges; this profile
+does not infer a support selector or a non-diagonal charge basis.
+
+`value` uses the same closed scalar expressions as H, including parameters and
+instance extents. The example fixes N to one third of the number of rectangular
+unit cells, **not** one third of the site count. A constant fixes N itself.
+Parameter and extent references are reevaluated for each finite instance; do
+not round a nonintegral filling into a different physical problem. Existing
+model `conditions`, boundary definitions and couplings retain their existing
+meanings. They are not copied into a second constraint language. Exploratory
+changes of physical parameters are explicitly different points, not implicit
+permission inferred from a solver option.
+
+An optional integer `modulus` greater than one specifies equality modulo that
+integer. It applies to a sum of integer local charges; for example occupation
+number modulo two selects fermion parity. The default/`modulus=1` is additive
+U(1). `{"charges": []}` explicitly supplies no physical charge restriction;
+it is different from fixing a charge to zero. Missing conditions in older
+inputs do not certify either scope and must not be guessed from an unused
+model parameter named N or from a prepared state.
+
+`lattice.physical_conditions.resolve_charges(interpreted_model, conditions)`
+resolves named local operators and returns plain `charges`, `target` and
+`moduli` arguments, or `None` for the unrestricted case. Exact rational diagonal
+charges such as Sz are converted to integer native units using their local
+common denominator; a target is never rounded. Only local definitions are
+read. No Hilbert-space enumeration, Hamiltonian matrix or commutator is built
+by this resolver. Current support is finite local spaces and rational diagonal
+charges; another representation is an explicit extension, not a guessed
+projection of the supplied model.
+Input validation and the short description inspect each local-space definition;
+they do not construct the per-site native charge tables needed only when a
+numerical consumer requests `resolve_charges`.
+
+The existing numerical consumers own their mathematical premises: ED's
+`Hamiltonian.sector` and MPO construction check H's conservation before using
+charge blocks. Sector existence and the selected initial MPS's physical charge
+are checked where that sector/state is constructed. Nonconservation does not
+authorize silently replacing H by P H P. These checks do not select a ground
+sector, tune a solver, or decide intrinsic order.
+
+ED can directly consume `Hamiltonian(model).sector(**resolved)`. DMRG uses
+the same resolved local charges/moduli for native site/MPO construction and
+compares the chosen initial state's native physical charge to `target`.
+Native charge labels may have been scaled for half-integer charges; physical
+reports retain the original condition alongside the actual finite instance.
+The study's neutral excitation gap and comparisons between physical charge
+sectors remain different observations.
+
+H and conditions use one identifier mapping in `prepare_numerical_study`.
+Both parameter references in the value and local operator references are
+rewritten. `describe_conditions` renders the transferred identifiers and actual
+finite targets for the numerical role. Do not pass original-name prose as the
+sole definition of a precise constraint or apply blind string replacement to
+arbitrary prose. A general research question remains ordinary reviewed text;
+additional references must use the transferred physical vocabulary and must
+not contain preset TQFT answers. Filling and physical symmetry information
+are necessary input, not answer leakage.
+
+The lattice proposer supplies H and physical conditions. Full-chain prepares
+their target-free view and returns observations to the correct candidate;
+numerical research chooses sizes, computational sectors, ED/DMRG, initial
+states, state counts and convergence controls within that physical scope.
+No study-ID, job, resource scheduler or parent-session access is required by
+this physical input. A numerical-only benchmark does not establish that the
+actual lattice-proposer handoff preserves these meanings.
+
+The actual lattice submission accepts a `physical_conditions` JSON draft or
+resource. `proposal.prepare_proposal(..., physical_conditions=value)` stores the
+same declaration in the candidate; exact written decimals retain rational
+meaning. Independent product reading and checkpoint recovery preserve that
+candidate. Missing historical declarations remain missing. Numerical preparation
+uses `prepare_numerical_study` at a selected finite instance and saves its two
+ordinary values, model and conditions, together in the research inputs.
+
+`study_handoff.prepare_scientific_feedback` takes the original model file and,
+when supplied by the candidate, its `physical_conditions` file. It checks both
+against the initiating candidate and preserves their original references with
+the reports. Each observation still identifies its actual finite point and
+physical/computational scope; the join does not validate physical reasoning.
+Retained H-only Study consumers reject imposed charge conditions they cannot
+represent. Use the ordinary-file numerical entry for these problems; no old
+Study schema or history migration is required.
 
 ## Responsibilities and limits
 

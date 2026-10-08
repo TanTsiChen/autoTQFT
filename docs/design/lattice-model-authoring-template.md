@@ -86,14 +86,32 @@ A physical Hermiticity check may be useful here without being a mandatory
 proof envelope in the model language. Parser success alone does not establish
 formula fidelity or a low-energy TQFT.
 
-## 5. Attach only the requested numerical information
+## 5. State the physical research conditions
 
-A numerical request can now choose a full basis, verified invariant sector, or
-explicit cutoff representation; its backend order and transformation; an ED
-budget and measurements. Compound operators must be converted before projection
-unless the consumer establishes the shortcut's equality. Exact sector
-invariance, coverage, cutoff convergence, Hermiticity, and stability are
-proposal/numerical checks rather than author-asserted contract acceptance.
+Alongside H, explicitly state any fixed particle number, filling, component
+population, magnetization or parity defining the problem. Use the small
+[physical-condition input](numerical-input.md#physical-research-conditions),
+referencing actual local operators and exact expressions. Supply `charges: []`
+for no imposed restriction. An omitted declaration is unspecified; an N
+parameter, model name or initial state cannot replace it. Hosted `propose`
+accepts a `physical_conditions` JSON draft/resource; direct `prepare_proposal`
+accepts its structured value. Conditions stay with the selected candidate.
+
+For example, if `F.n` is the actual declared number operator,
+`{"charges":[{"sum":{"F":"n"},"value":{"multiply":[{"rational":[1,3]},{"extent":0},{"extent":1}]}}]}`
+fixes particles per cell, not per site, at one third on a rectangular instance.
+The sum covers factors assigned F; unlisted spaces contribute zero. Several
+entries impose simultaneous charges. A constant `value` fixes total number;
+`modulus: 2` on an integer occupation sum selects parity. The current profile
+supports finite rational diagonal local charges; arbitrary names carry no physics.
+
+Numerical research selects compatible instances and computational blocks,
+representation, methods and precision within that physical question. The
+consumer checks conservation before sector restriction; it must not silently
+replace H by P H P. Coverage, cutoff convergence, Hermiticity and stability are
+scientific checks, not acceptance granted by an author's declaration. An
+incompatible trial size is not a rejection of the proposed phase. A changed
+physical restriction is an explicit research revision, even when H is unchanged.
 
 Only an observation that uses regions, cycles, state transformations or paths
 needs their definitions. Reuse the existing

@@ -94,6 +94,47 @@ def checked_boundary_result():
 
 
 class MatrixFreeTest(unittest.TestCase):
+    def test_complex_action_uses_a_complete_nonzero_gram_row(self):
+        document = load(EXAMPLES / 'binary-cell.json')
+        document['instance']['shape'] = [2, 1]
+        document['local_spaces']['Q']['operators']['Y'] = {
+            'matrix': [[0, {'complex': [0, -1]}], [{'complex': [0, 1]}, 0]]}
+        document['terms'] = [{'id': 'imaginary', 'domain': 'cells', 'coefficient': 1,
+                              'operators': [['Q', 'Y', 'a']]}]
+        events = []
+        operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY, observer=events.append)
+        self.assertEqual(operator.dtype, np.dtype('complex128'))
+        returned = next(event for event in events if event['phase'] == 'reality_gram_return')
+        self.assertLess(returned['completed'], returned['total'])
+        local = np.kron([[0, -1j], [1j, 0]], np.eye(2))
+        expected = np.kron(local, np.eye(4)) + np.kron(np.eye(4), local)
+        np.testing.assert_allclose(operator @ np.eye(16), expected, atol=1e-15)
+
+    def test_cancelling_gram_rows_preserve_real_and_complex_actions(self):
+        document = load(EXAMPLES / 'binary-cell.json')
+        document['instance']['shape'] = [1, 1]
+        document['local_spaces']['Q']['operators'].update({
+            'X': {'matrix': [[0, 1], [1, 0]]},
+            'Y': {'matrix': [[0, {'complex': [0, -1]}], [{'complex': [0, 1]}, 0]]},
+            'P0': {'matrix': [[1, 0], [0, 0]]},
+            'P1': {'matrix': [[0, 0], [0, 1]]}})
+        document['terms'] = [
+            {'id': 'part0', 'domain': 'cells', 'coefficient': 1, 'operators': [['Q', 'Y', 'a'], ['Q', 'P0', 'b']]},
+            {'id': 'part1', 'domain': 'cells', 'coefficient': 1, 'operators': [['Q', 'Y', 'a'], ['Q', 'P1', 'b']]},
+            {'id': 'subtract', 'domain': 'cells', 'coefficient': -1, 'operators': [['Q', 'Y', 'a']]}]
+        for extra in (False, True):
+            with self.subTest(complex_action=extra):
+                selected = deepcopy(document)
+                if extra:
+                    selected['terms'].append({'id': 'unseen_entry', 'domain': 'cells', 'coefficient': 1,
+                                              'operators': [['Q', 'Y', 'a'], ['Q', 'X', 'b']]})
+                events = []
+                operator = mf.compile_hamiltonian(selected, memory_bytes=MEMORY, observer=events.append)
+                self.assertTrue(any(event['phase'] == 'reality_gram_start' for event in events))
+                self.assertEqual(operator.dtype, np.dtype('complex128' if extra else 'float64'))
+                expected = np.kron([[0, -1j], [1j, 0]], [[0, 1], [1, 0]]) if extra else np.zeros((4, 4))
+                np.testing.assert_allclose(operator @ np.eye(4), expected, atol=1e-15)
+
     def test_sparse_storage_counts_coalesced_positions_and_native_dtype(self):
         from autotqft.realization.mps_test import document
         for complex_action in (False, True):
@@ -658,6 +699,17 @@ class MatrixFreeTest(unittest.TestCase):
         expected = sp.simplify(sp.trace(full.H*full)/math.prod(dimensions))
         actual = mf._product_norm_squared(terms, dimensions, MEMORY, None, 'test')
         self.assertEqual(actual, expected)
+        norm, zero = mf._product_gram(terms, dimensions, MEMORY, None, 'test', zero_only=True)
+        self.assertIs(zero, False)
+        self.assertIsNone(norm)  # A nonzero contraction is not the full norm.
+        a = sp.ImmutableMatrix([[1, sp.I], [0, 2]])
+        b = sp.ImmutableMatrix([[0, 2], [1-sp.I, -1]])
+        coefficient = 2+sp.I
+        dependent = {((0, a),): coefficient, ((0, b),): coefficient,
+                     ((0, a+b),): -coefficient}
+        norm, zero = mf._product_gram(dependent, [2], MEMORY, None, 'test', zero_only=True)
+        self.assertIs(zero, True)
+        self.assertEqual(norm, 0)
 
     def test_zero_identity_and_open_boundary_keep_complete_action(self):
         for name in ("binary-cell", "edge-qubits"):

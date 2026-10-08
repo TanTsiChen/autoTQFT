@@ -1,0 +1,28 @@
+# A file/command adapter over the pinned native headless runner. No Worker,
+# scientific ledger, mode controller or replacement conversation engine.
+- { id: autotqft-worker, disabled: true }
+- { id: autotqft-tools, disabled: true }
+- { id: autotqft-policy, disabled: true }
+- { id: autotqft-accounting, disabled: true }
+- id: system-prompt
+  config:
+    persona: >-
+      Conduct the supplied scientific research task using selected original
+      files and an independent command runner. Read the supplied domain guidance.
+      Preserve measured observations and uncertainty. Operational failure or
+      unavailable capacity is not scientific counterevidence. Deliver an
+      ordinary report that cites its actual sources and explains its scope.
+- id: agent-default-model
+  config:
+    provider: !!js process.env.AUTOTQFT_DSH_ROUTE
+    model: !!js process.env.AUTOTQFT_DSH_MODEL
+- insert:
+    - id: autotqft-research-files
+      name: '@autotqft/dsh-bundle/research-files'
+    - id: autotqft-run-startup
+      name: '@autotqft/dsh-bundle/run-startup'
+    - id: headless-runner
+      name: '@deepseek-ai/dsh-headless'
+      inject: [autotqftRunStartup]
+      config:
+        task: !!js ctx.autotqftRunStartup.task

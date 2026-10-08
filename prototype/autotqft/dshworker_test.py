@@ -1799,27 +1799,15 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(ready["status"], "proposal_input_ready")
                 _, files, _ = lattice_task.read_task(root / "task")
                 feedback = json.loads(files["category-feedback.json"])
-                self.assertEqual(feedback, ready["category_feedback"])
-                # All attempt history survives transport, but selecting the
-                # first result does not qualify a later positive or compare
-                # identities across uninspected products.
-                inspection_fields = {"identity_comparison", "evidence_checked", "retained_root",
-                    "retained_result_reference", "complete_category_input_ready", "identity"}
-                self.assertEqual(
-                    [{k: v for k, v in row.items() if k not in inspection_fields}
-                     for row in feedback["validations"]],
-                    [{k: v for k, v in row.items() if k not in inspection_fields}
-                     for row in before["validations"]])
-                self.assertEqual(feedback["positive_validation_ordinals"], [1])
-                self.assertEqual(feedback["complete_category_input_ordinals"], [1])
-                self.assertEqual([r["evidence_checked"] for r in feedback["validations"]],
-                                 [True, False, False, False])
-                self.assertTrue(all(r["identity_comparison"]["status"] == "not_computed"
-                                    for r in feedback["validations"]))
+                self.assertEqual(feedback["source_scope"], "selected_category_validation")
+                self.assertNotIn("validations", feedback)
+                for field in ("ordinal", "outcome", "complete_category_input_ready",
+                              "retained_result_reference", "identity"):
+                    self.assertEqual(feedback["validation"][field], before["validations"][0][field])
+                self.assertEqual(feedback["validation"]["identity_comparison"]["status"], "not_compared")
                 unavailable = category_handoff.prepare_category_run_task(
                     root / "no-task", run_root=worker.run_root, validation=3, brief=brief)
                 self.assertEqual(unavailable["status"], "category_not_ready")
-                self.assertEqual(unavailable["category_feedback"]["complete_category_input_ordinals"], [])
                 self.assertFalse((root / "no-task").exists())
             last = worker.dispatch("finite-symmetry.validate", request)
             last = worker.dispatch("finite-symmetry.identify", {"validation_ordinal": last["validation_ordinal"]})

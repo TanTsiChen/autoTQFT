@@ -61,25 +61,44 @@ machine record proves only the proposition its validator checks.
 
 ## Whole-repository review scope
 
-Include all maintained prose: root and nested guides, design contracts, runtime
-skills and their maintained references, authoring templates, examples and
-generated documentation. A filename containing `review` or code labelled
-`claim-scoped` does not make its current instructions historical. Classify by
-purpose; a decisions directory can also contain a maintained navigation index.
+Review the whole repository's documentation, including historical reports,
+decision records, retired designs, task/recovery records, examples and generated
+views, as well as maintained guides, runtime skills and authoring templates.
+Old pages remain reachable through search and citations. Document class selects
+the editing method; it does not exclude a page from review.
 
-Exclude historical reports, decision records and explicitly retired designs
-from routine current-state rewriting. Keep mixed historical/current documents
-in scope until their remaining requirements have an unambiguous owner. Future
-product designs must not silently become present research prerequisites.
-Update generated views through their existing source and renderer.
+Correct current instructions in place. Preserve historical decisions, measured
+results and their producing-source scope; correct misleading applicability,
+supersession and navigation without rewriting the original scientific claim.
+A historical "accepted", "current" or "next" is not today's release requirement.
+Where an old source path has retired, cite its recoverable producing revision,
+not a replacement implementation that did not produce that evidence. Do not
+restore code or rewrite historical commands just to make an old walkthrough run.
+
+A filename containing `review` or code labelled `claim-scoped` does not make
+current instructions historical. Mixed documents need explicit boundaries.
+Future designs must not silently become present research prerequisites.
+Review recovery state against the current roadmap without rewriting ledger
+events or silently dropping unfinished duties. Update generated views through
+their existing source and renderer.
+
+Corpus coverage does not transfer domain ownership. A theory-led pass follows
+theory instructions and claims wherever they occur, including historical and
+cross-session documents. Shared category meanings and receiving contracts need
+the affected owners' co-review. Numerical algorithms, scientific acceptance and
+current execution status remain with the numerical owner; the same applies to
+lattice research with its owner. Record a cross-domain discrepancy and its
+supporting evidence for owner review, rather than inferring a new plan or
+claiming that domain's audit is complete.
 
 An inventory records coverage and dispositions, not semantic approval. Review
 current assertions against the implementation and affected consumers, remove
 competing current claims, and then review the combined result. Use the existing
 work-unit records; no new registry or per-edit audit gate is required.
 
-For a development-policy correction, inspect all active surfaces for conflicting
-instructions but change only affected text. The shared
+For a development-policy correction, inspect current instructions and the
+historical references they rely on, including supersession chains; change only
+affected text. The shared
 [decision rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review) has one
 owner; other guides link to it. Do not copy development release constraints into
 runtime scientific-agent skills or call a targeted consistency pass a complete
@@ -87,13 +106,12 @@ scientific/semantic audit. Documentation work also needs a finite outcome.
 
 ### Reconstruction guidance
 
-Theory, numerical and lattice reconstruction follow the
-[scientific implementation principles](../AGENTS.md#minimal-implementation-rule)
-and their [agreed responsibilities](FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation).
-Distinguish a required scientific capability from its predecessor's interface.
-Operating examples, historical reports, passing fixtures and provisional
-replacements do not make old object shapes, protocols or host dependencies
-successor requirements.
+Theory, numerical and lattice reconstruction use the
+[joint scientific boundaries](design/fullchain-p1r-replacement-plan.md#reconstruction-inheritance-rule)
+and their agreed finite responsibilities. Distinguish a required scientific
+capability from the predecessor's implemented interface. Operating examples,
+historical reports, passing fixtures and provisional replacements do not make
+old object shapes, protocols or host dependencies successor requirements.
 
 When changing reconstruction guidance, reconcile its active entry points and
 links in the same unit. Update conflicting current prose; keep historical

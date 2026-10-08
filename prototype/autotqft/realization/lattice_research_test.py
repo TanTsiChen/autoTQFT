@@ -16,7 +16,7 @@ from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.realization import lattice_research as research
 from autotqft.realization.lattice_task import binding, freeze_task, prepare_lattice_task
 from autotqft.realization.proposal_check_program import prepare_check_task
-from autotqft.realization.study_handoff import reopen_proposal
+from autotqft.realization.study_handoff import reopen_proposal, reopen_lattice_run
 
 
 FEED = b'''<feed xmlns="http://www.w3.org/2005/Atom" xmlns:o="http://a9.com/-/spec/opensearch/1.1/">
@@ -335,6 +335,7 @@ def forbidden(name,fn):
                 self.assertLessEqual(len(files["stdout.txt"]), confined.MAX_OUTPUT_BYTES)
 
     def test_worker_records_research_and_does_not_make_it_independent_feedback(self):
+        from autotqft.lattice.materials_test import fixture_file
         with tempfile.TemporaryDirectory() as root:
             root = Path(root)
             (root / "brief.md").write_text("Research transport fixture only.")
@@ -364,10 +365,12 @@ def forbidden(name,fn):
             self.assertEqual(saved["validations"], [])
             with patch("autotqft.realization.study_handoff.export_category_input", return_value={"fixture": True, "retained_members": {}}):
                 reopened = reopen_proposal(root / "run", "r0001", root / "category")
-                self.assertEqual(len(reopened["research"]), 1)
-                (root / "run/lattice" / ref["resource"]).write_text("changed diagnostic output")
+                self.assertEqual(len(reopened['record']['research']), 1)
+                self.assertEqual(len(reopen_lattice_run(root/'run')['research']), 1)
+                fixture_file(root / "run/lattice" / ref["resource"]).write_text("changed diagnostic output")
+                self.assertEqual(reopen_proposal(root/'run', 'r0001', root/'category'), reopened)
                 with self.assertRaisesRegex(ValueError, "Changed research artifact"):
-                    reopen_proposal(root / "run", "r0001", root / "category")
+                    reopen_lattice_run(root/'run')
 
 
 if __name__ == "__main__":

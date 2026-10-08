@@ -2424,49 +2424,199 @@ all active documents. No other-owner implementation or frozen gate source is
 edited. The changed guidance travels with the existing
 [remaining theory delivery](theory-p1r-owner-handoff-2026-09-30.md#combined-source-qualification-and-receiving-tail--2026-10-04).
 
-### First-release products and conditional-output scope — 2026-10-04
+### Current P1-A/P1-R receiving-guidance reconciliation — 2026-10-07
 
-Base: `510cb6b6`. The current tracked-prose screen covers 121 active Markdown
-paths under the existing historical exclusions. Review affected entrypoints,
-ownership and release instructions against
-the current method source/report readers, independent category proof reader and
-supplied-witness TQFT producer. This is a targeted scope/consistency review, not
-semantic qualification of every theorem, command or other-owner implementation.
+Scope: the theory worktree over `f741ec12c`, including its already qualified
+but uncommitted reconstruction and later pointed fermionic increment. HEAD alone
+does not identify those working bytes. This is a documentation-only correction;
+the fixed receiving source/tail and original scientific products are unchanged.
+The [current handover](../HANDOVER.md#cross-session-receiving) selects deliveries;
+this dated entry records what was reviewed, not another execution queue.
 
-Two current summaries still suggest the predecessor chain: continuity puts
-identity inside a fixed acceptance order, while the system overview describes
-candidate envelopes as the research owner's responsibility and folds identity
-into verification. Correct them in place. The overview also stops prescribing
-one staging/rename protocol to all evidence owners or complete category identity
-as a prerequisite for every source-local assertion comparison.
+The active-set screen covers the existing 121 maintained Markdown paths,
+including skills, nested guides and host instructions. Semantic review here is
+bounded to theory P1-A/P1-R scope, actual mathematical/product ownership,
+research-path freedom and receiving instructions. It is not a complete audit
+of every command, mathematical statement or another owner's implementation.
 
-The architecture now owns a compact preservation/reuse/tool-adoption map.
-Complete category products, findings, experimental methods and maintained code
-retain different authority and actual source requirements. The public category
-design owns the first-release conditional modular/TQFT boundary: preserve the
-qualified F-R2 path and conventions, not a general witness solver or inverse
-classifier. The completed Ng–Rowell–Wen study remains research evidence, without
-a new production method or release task. Current interfaces and profile names
-are implementation facts, not mandatory successor designs.
+| Confirmed stale or misleading instruction | Disposition |
+| --- | --- |
+| Root/architecture/source guides name pending old-executor retirement or the old owner for current proofs. | Replace with the implemented category operation, independent current record, required historical reader and source-scoped receiving distinction. Trace the current reader against `evidence.category`, `category_record` and `programs.retained`. |
+| Handover and execution plan still order scalar/batch migration or repeat boundary preparation after their local qualification. | Remove obsolete work orders in place. Finite reconstruction criteria remain acceptance conditions; Status supplies actual completion, and a demonstrated gap can reopen its affected obligation. |
+| Current receiving links select the September `667a9f62`/#111–#113 packet. | Route current entrypoints to HANDOVER. Label the old quick start by its 2026-09-30 scope; retain original source-specific records and qualify the new fixed source separately. |
+| Diagrams make completion or identity part of every category acceptance path. | Show complete supplied data entering verification directly, with retained proof before optional identity/derived claims. Findings and methods remain independent products. |
+| Candidate-yield and model-allocation language conflates validity with identity, or treats a calibration baseline as every research method's quota. | Distinguish verifier-positive from distinct-identity yield. Matched-comparison methodology does not impose a fixed path, share or mandatory campaign on open research. |
+| First-release wording can turn pointed super-modular output into a general fermionic-comparison gate. | Keep the approved bounded producer and affected receiving obligation; unavailable predictions remain explicit. A separately advertised comparison needs its own qualification. No spin-TQFT engine, universal classifier or numerical campaign is assigned. |
+| A local copy of the joint plan reads as a current full-chain implementation plan, permanent producer freeze or current count. | Identify it as theory's receipt of joint boundaries. Date the earlier F-R implementation/counts and retain owner responsibilities, current receiving and explicit joint scale decision. |
 
-Reconcile the roadmap, reconstruction plan, entry guides, operating instructions,
-session boundary and status through those owners. Remaining execution is the
-actual complete candidate's qualification and necessary consumer-closure
-confirmation, coherent independent review/publication, then joint structure/
-scale and M3 qualification. Existing unfinished obligations remain; no closed
-case or receiving unit is reopened and no other-owner implementation is absorbed.
+The reconstruction harness remains the existing semantic obligations, ordinary
+tests and actual dependency/consumer review. No new runtime, registry, approval,
+hash lock, interface or authority was added. Existing documentation policy
+already required in-place correction; this batch applies it to the conflicting
+instructions instead of adding a second policy layer.
 
-This is a documentation-only increment. The running `a0b4f93c` qualification
-source is unchanged; its terminal result must be recorded separately. Carry the
-reviewed guidance with the final delivery after the frozen run ends. No scientific
-data, runtime code, permissions, other-owner checkout or remote ref is changed.
+Historical review results and merged history remain evidence at their original
+scope. Only active navigation within the two mixed receiving reports changes;
+the scientific records and their then-current conclusions are not rewritten.
+The later fermionic supplement stays separate from the fixed reconstruction,
+and guidance review does not imply another session's acceptance.
 
-Validation: all 1,858 local links in the 121 active documents and 325 in the
-two updated reports resolve, including Markdown anchors. Lifecycle inventory,
-task-ledger validation, whitespace checks and all 20 privacy self-tests pass.
-The reports and ledger preserve their previous bytes as exact prefixes; the
-checkpoint changes only the current focus review, retaining all 64 completed
-entries and 14 remaining duty groups. Fifteen Markdown files and the existing
-two task records change; no executable source or scientific artifact changes.
-These checks establish the documentation increment, not mathematical or
-combined-release qualification.
+Validation: 121 active documents plus the four affected/relied-on receiving
+reports contain **2,408 checked local inline references**, with no missing path
+or Markdown anchor. The targeted obsolete-instruction screen has no remaining
+matches in the active set. Scientific-reference checks pass for 83 dependencies;
+task-ledger, whitespace and scoped privacy checks pass. This is a structural and
+targeted semantic documentation check, not rerun mathematical tests, live-agent
+qualification, external-link verification or whole-release acceptance.
+
+Sixteen active documents are corrected in place; two older receiving reports
+have only their active navigation clarified, and this existing inventory records
+the unit. The checkpoint preserves the goal, completed history and all fourteen
+remaining duty groups while replacing its current documentation/focus summary.
+No source/environment copy, executable change, original-data migration, new
+experiment, other-worktree edit, publication or acceptance on another owner's
+behalf occurs.
+
+### Whole-corpus historical applicability and reference review — 2026-10-07
+
+The preceding 121-active-document pass was insufficient for stale-guidance
+risk: reports, ADRs and retired designs remain reachable through search and
+current citations. This follow-up covers the same theory worktree over
+`f741ec12c`; it does not receive newer remote or other-session source.
+
+Inventory and local-reference screening cover **800 text-extension files**:
+**794 Markdown documents**, including **606 reports** and **58 numbered ADRs**,
+plus six dependency manifests. No additional rst/adoc/org/HTML prose or
+extensionless root guide was found. Review also checks the task/recovery
+boundary and the eleven JSON example inputs without rewriting generated views.
+Ignored run stores, credentials and other worktrees are not this corpus.
+These counts describe coverage, not a full semantic reading of every report.
+
+Semantic inspection follows the ADR status/supersession chain and high-risk
+historical references: release ordering, mathematical scope, research-path
+requirements, method reuse, retired execution protocols and resource policy.
+
+| Confirmed misleading guidance | Correction |
+| --- | --- |
+| ADRs still affirm classification-first M3, global theory-before-realization, or a universal bosonic/UMTC input. | Mark the original decisions' actual applicability and link the present release/scientific owners; retain classification, equivalence and refinement evidence obligations for claims that require them. |
+| Initial method/design records present scalar-only qualification, hash locks, compulsory identity and full producer-ledger replay as current. | Distinguish the recorded original protocol from current complete-data verification, authorized experimental execution and separate finding/method products. Execution grants and original proof binding remain necessary. |
+| Old audit headers route "current status" to another old audit, or revive retired registry/scope-policy gates. | Correct those navigation/status blocks and route present duties directly to Status, Roadmap and Handover. Keep dated scientific and operational observations. |
+| The 32 GB review profile reads as a universal launch setting; an old PR source reads as live remote state. | Scope the resource figure to its measured allocation and the PR reference to its recorded source. Neither asserts a current machine or remote state. |
+| Fourteen inline source links name retired files. | Link exact historical Git blobs at the six report/ADR-introduction revisions; all files exist there and all six commits are ancestors of locally recorded `origin/main`. This repairs navigation, not proof that a historical run used a different source. No old code is restored. |
+
+The documentation policy now distinguishes reviewing historical material from
+rewriting it. No generic warning is appended to every report, no experiment is
+silently promoted to an implemented feature, and no original decision body or
+scientific result is normalized to today's implementation. The catalogue
+identity/certificate ADRs are not blanket-deleted as "hash redundancy":
+mathematical equivalence and original proof binding have distinct valid roles.
+Already explicit retired source-parser, KB-migration, lattice-data and symbolic
+study notes retain their historical scope. Task events remain append-only;
+recovery summaries do not reopen completed local construction work.
+
+The local-reference check spans all 794 Markdown files and reports no missing
+path or anchor after repair. The fourteen historical source targets are checked
+with Git; the 83-dependency scientific-reference check, task-ledger validation,
+scoped privacy and whitespace checks pass. Example JSON parsing is structural,
+not physical or mathematical qualification. These checks do not establish the
+correctness of every historical theorem/command, verify external URLs, rerun
+scientific gates or grant receiving/release acceptance.
+
+This closes the bounded stale-authority/reference correction, not all P1-A/P1-R.
+Current consumer receiving and joint release duties remain with their existing
+owners. This unit changes documentation and recovery notes only: no executable
+source, original DB/proof, frozen source, permissions, other worktree or remote
+state changes. The privacy review keeps local configuration out of shared prose.
+
+### Receiving-instruction propagation recheck — 2026-10-07
+
+This follow-up reviews the result of the whole-corpus correction, not a new
+scientific qualification. The previous pass repaired the documentation policy
+and historical applicability but missed several current entrypoints and
+receiving-table summaries. Correcting an owner without reconciling those
+consumers can still reintroduce obsolete work.
+
+Six current documents are corrected in place:
+
+- README no longer orders the already locally qualified direct/reference
+  caller migrations again; actual-source receiving remains outstanding.
+- Handover, Roadmap, Continuity and the theory execution plan consistently
+  apply whole-corpus guidance/applicability review, not an active-file-only
+  cutoff. Historical decisions/results are preserved; review coverage does
+  not become a requirement to rerun all historical research.
+- Status scopes the numerical 2026-10-01 repair observations to their original
+  sources and recorded later PR #138 merge, removing the contradictory
+  "ready for independent review" instruction. This uses existing local
+  receiving evidence, not a fresh remote check or numerical-owner acceptance.
+- Roadmap has one strict numerical-acceptance heading. The later dated
+  scientific-receiving follow-through is identified as such, with its link
+  pointing to the unchanged acceptance conditions. Earlier controller and
+  environment observations do not authorize a current restart.
+
+All 794 Markdown files are rechecked for local references. A supplementary
+backticked-source-path screen outside the historical report/ADR directories
+finds twelve upstream DSH path occurrences and one explicitly historical
+receipt-test path, not missing current local entrypoints. They are retained
+at their stated scopes. This limited path recognizer is not proof that every
+command or dynamic import in prose executes.
+
+The theory P1-R criteria and M3 capability table, numerical seven-obligation
+list and common-head follow-through list are unchanged byte-for-byte.
+All local Markdown paths/anchors, 83 registered scientific dependencies,
+task-ledger validation, scoped privacy and whitespace checks pass. No
+mathematical, live-agent, full-release or external-URL validation was rerun.
+The current fixed reconstruction, later pointed fermionic producer and shared
+guidance remain separate receiving scopes; no other owner is declared done.
+
+The existing checkpoint retains its task, baseline, completed history and all
+fourteen remaining duty groups. Only its current documentation/focus summary
+changes. No code, original scientific record, frozen source, other worktree,
+permissions or remote state changes. This closes the identified propagation
+and stale-instruction issues at the reviewed source; final combined-source
+receiving still checks the actual instructions delivered to its consumers.
+The numerical chronology/navigation edits above remain subject to the owner
+confirmation below, not a numerical audit conclusion.
+
+### Theory scope and numerical editorial review — 2026-10-07
+
+This continuation follows the user's clarification: trace theory claims across
+the whole documentation corpus, including historical material, without taking
+over numerical scientific review. Documentation policy and the receiving brief
+now state this ownership boundary explicitly. No numerical implementation,
+acceptance obligation, study plan or scientific result changes in this unit.
+
+Two earlier editorial changes need numerical-owner confirmation:
+
+- **Status, numerical E2E/precision paragraph:** dated 2026-10-01 source and
+  PR #138 publication wording were reconciled with the existing local record.
+  Confirm that chronology and the removal of the obsolete review-ready
+  instruction; this was not a fresh remote or numerical-source audit.
+- **Roadmap, numerical sections:** the duplicate acceptance heading was
+  separated from dated receiving follow-through, with a link to the unchanged
+  strict acceptance list. Old controller/recovery observations were marked
+  historical, not current restart instructions. Confirm that interpretation
+  and navigation; the seven obligations and common-head follow-through list
+  were preserved byte-for-byte in the preceding correction.
+
+Neither confirmation is required to continue independent theory work. These
+items do not request numerical execution, impose a new gate or assert that
+another owner's audit/receiving is complete.
+
+The theory trace checks the complete-data verifier, record retention/reopening,
+research validation/feedback and their documented boundaries. Twelve selected
+`CategoryCoreTest` controls pass in 4.003 s, including direct NF/NFR checking,
+equivalent encodings, typed nonresults, required parent evidence and cold reads
+with constructors, verification and subprocess execution excluded. The existing
+`test_recorded_nonresults_reach_feedback_and_method_reads` control also passes
+in 0.233 s; its injected outcomes test propagation, not new mathematical claims.
+No new defect is established in that bounded trace. It is not a matrix/native,
+live-agent, physical-interpretation or full-release qualification. The fixed
+reconstruction and later pointed fermionic supplement keep separate receiving
+scopes; neither is accepted on a receiver's behalf.
+
+The local-reference check covers 794 Markdown files and 3,918 references with
+no failures; the 83 registered scientific dependencies, scoped privacy,
+whitespace and task-ledger checks pass. This is reference/consistency coverage,
+not semantic approval of every document or independent numerical review.
+No code, original scientific data, frozen source, other worktree or remote state
+was changed in this continuation.

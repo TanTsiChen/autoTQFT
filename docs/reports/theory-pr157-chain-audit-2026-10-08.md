@@ -539,6 +539,26 @@ run has its separate patch and log. No live calculation needs the removed copy.
 Ordinary test products are cleaned by their test owners. Original scientific records, the unpublished
 Multiplicity Laws materials and the running C12 source are untouched.
 
+### Publication qualification followthrough
+
+The expanded publication regression on `79c4066c2` ran 221 tests in
+1,470.658 seconds. It exposed four failed subtests in two native method tests:
+their shared helper still asserted that an original NFR proof must be refused
+for explicit NF comparison. That obsolete assertion contradicted this
+delivery's premise selection; it was not four separate production defects.
+The failed run is retained at
+`WORK/theory-boundary-delivery-20261008-xL1Dth/output/qualification.log`.
+
+The shared control now exercises both directions on the actual proved inputs:
+NFR-to-NF reflexive comparison keeps the original bytes, reopens an NF result
+and performs neither category verification nor native algebra; NF-to-NFR
+still refuses before comparison. The same-scope, result-scope-tampering and
+retained-parent controls remain. No production rule was weakened or changed
+to satisfy a fixture. The two affected complete native chains are rerun before
+publication; the PR records their results and the ordinary final-head gate.
+Earlier passing controls whose source is unchanged are not represented as a
+second full 221-test run. This failed run is not a qualification pass.
+
 ### Full-chain receiving packet
 
 This followup is a separate theory delivery over published main `8ae22bbf`,

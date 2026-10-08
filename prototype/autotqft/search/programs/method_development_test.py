@@ -2948,13 +2948,26 @@ def construct(parameters):
                     self.assertEqual(row["outcome_class"], "complete_verified_identity_unresolved")
                     self.assertIn("complete category and proof retained", row["validation"]["reason"])
                     self.assertNotIn("construction retained", row["validation"]["reason"])
-                    if constructor.braided:
-                        with patch.object(PAIR, "compare_inputs", side_effect=AssertionError("braided input reached fusion comparison")) as compare:
-                            pair = _call(worker, "compare_matrix", {
-                                "presentation_ids": [run["candidates"][0]["candidate_record_id"]]*2,
-                                "categorical_profile":"fusion_category", "seconds":10})
-                        compare.assert_not_called()
-                        self.assertEqual((pair["outcome"], pair["stage"]), ("unresolved", "parents"))
+                    # Reuse the proved NF premise of NFR without reminting it;
+                    # the reverse direction must not invent a braiding proof.
+                    with patch.object(PAIR, "compare_inputs", wraps=PAIR.compare_inputs) as compare, \
+                            patch.object(VALIDATE.VERIFICATION, "verify_record", side_effect=AssertionError("scope selection repeated verification")) as verify, \
+                            patch.object(subprocess, "Popen", side_effect=AssertionError("reflexive comparison launched algebra")):
+                        pair = _call(worker, "compare_matrix", {
+                            "presentation_ids": [run["candidates"][0]["candidate_record_id"]]*2,
+                            "categorical_profile": "fusion_category" if constructor.braided else "braided_fusion_category",
+                            "seconds": 10})
+                        if constructor.braided:
+                            compare.assert_called_once()
+                            self.assertEqual(compare.call_args.args, (execution.input_bytes,)*2)
+                            self.assertFalse(compare.call_args.kwargs["braided"])
+                            self.assertEqual((pair["outcome"], pair["stage"]), ("EQUIVALENT", "complete"), pair)
+                            self.assertEqual(VALIDATE.read_matrix_comparison(tmp, pair)["scope"], "NF")
+                        else:
+                            compare.assert_not_called()
+                            self.assertEqual((pair["outcome"], pair["stage"]), ("unresolved", "parents"), pair)
+                        verify.assert_not_called()
+                        self.assertEqual(RECORD.reopen(proof_root / RECORD.FILE).raw, execution.raw)
                     # One actual proof serves execution, public receiving and
                     # lattice navigation; no second matrix verification fixture.
                     (proof_root / "RESULT.json").write_bytes(b'{"note":"unbound research summary"}')

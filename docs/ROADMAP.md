@@ -108,8 +108,8 @@ affected claim.
 
 Remaining work is separated by responsibility:
 
-1. **Publish the qualified boundary correction at the next agreed checkpoint.**
-   The [local followup](reports/theory-pr157-chain-audit-2026-10-08.md#post-merge-research-boundary-followup)
+1. **Publish and receive the qualified boundary correction.**
+   The [separate delivery](reports/theory-pr157-chain-audit-2026-10-08.md#full-chain-receiving-packet)
    completes explicit NF reuse of NFR proofs, comparison-scope binding,
    independent optional context, isolated method discovery and safe diagnostics.
    Direct/public/Worker and actual matrix research controls pass. The selection

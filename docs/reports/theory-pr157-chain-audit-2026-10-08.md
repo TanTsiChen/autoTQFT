@@ -542,7 +542,8 @@ Multiplicity Laws materials and the running C12 source are untouched.
 ### Full-chain receiving packet
 
 This followup is a separate theory delivery over published main `8ae22bbf`,
-with documentation closeout `954cba434` retained as its first commit. The
+with documentation closeout `954cba434` retained as its first commit and the
+implementation fixed at `7df0b34c`. The
 publication branch is `publish/theory-research-boundaries-20261008`; the PR
 records its actual submitted tip and final gate result. Do not substitute a
 mutable theory worktree or the earlier #157/#158 acceptance for this increment.

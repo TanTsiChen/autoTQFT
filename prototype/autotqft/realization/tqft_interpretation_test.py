@@ -14,7 +14,8 @@ import unittest
 from unittest.mock import patch
 
 from autotqft.verification.tqft import (
-    FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE, POINTED_PROFILE, MATRIX_PROFILE,
+    FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE, POINTED_PROFILE,
+    FERMIONIC_POINTED_PROFILE, MATRIX_PROFILE,
     derive_pointed, derive_self_dual,
     pointed_v4_genus_dimension)
 from autotqft.realization.tqft_interpretation import interpret_category_input
@@ -55,6 +56,216 @@ def cyclic_four_presentation():
                   phase(2*a*((b+c)//4)) for a in range(1, 4) for b in range(1, 4) for c in range(1, 4)},
             'R': {'|'.join(map(str, (a, b, (a+b) % 4))): eighth(a*b)
                   for a in range(1, 4) for b in range(1, 4)}}
+
+
+def cyclic_sixth_root_presentation(n=6, k=1):
+    """Independent strict cyclic bicharacter control, n dividing six."""
+    from itertools import product
+    roots = [{'rat': [1, 1]},
+             {'coeffs': [1, -1, 1], 'root_order': 'real_imag_lex_exact@v1', 'root_index': 2},
+             {'coeffs': [1, 1, 1], 'root_order': 'real_imag_lex_exact@v1', 'root_index': 2},
+             {'rat': [-1, 1]},
+             {'coeffs': [1, 1, 1], 'root_order': 'real_imag_lex_exact@v1', 'root_index': 1},
+             {'coeffs': [1, -1, 1], 'root_order': 'real_imag_lex_exact@v1', 'root_index': 1}]
+    assert n in (2, 3, 6)
+    return {'schema': 'spec@v3', 'indexing': 'scalar@v1', 'unit': '0',
+            'labels': list(map(str, range(n))), 'multiplicity_free': True, 'unrecognised': [],
+            'N': [[str(a), str(b), str((a+b) % n), 1] for a, b in product(range(n), repeat=2)],
+            'F': {'|'.join(map(str, (a, b, c, (a+b+c) % n, (a+b) % n, (b+c) % n))): {'rat': [1, 1]}
+                  for a, b, c in product(range(1, n), repeat=3)},
+            'R': {'|'.join(map(str, (a, b, (a+b) % n))): deepcopy(roots[(6*k*a*b//n) % 6])
+                  for a, b in product(range(1, n), repeat=2)}}
+
+
+def semion_fermion_presentation():
+    """sVec times semion with nontrivial F, in explicit C2 x C2 coordinates."""
+    from itertools import product
+    labels = ['00', '01', '10', '11']
+    add = lambda a, b: ''.join(str(int(x)^int(y)) for x, y in zip(a, b))
+    return {'schema': 'spec@v3', 'indexing': 'scalar@v1', 'unit': '00', 'labels': labels,
+            'multiplicity_free': True, 'unrecognised': [],
+            'N': [[a, b, add(a, b), 1] for a, b in product(labels, repeat=2)],
+            'F': {'|'.join((a, b, c, add(add(a, b), c), add(a, b), add(b, c))):
+                  phase(2*int(a[0])*int(b[0])*int(c[0]))
+                  for a, b, c in product(labels[1:], repeat=3)},
+            'R': {'|'.join((a, b, add(a, b))): phase(int(a[0])*int(b[0])+2*int(a[1])*int(b[1]))
+                  for a, b in product(labels[1:], repeat=2)}}
+
+
+class FermionicPointedInterpretationTest(unittest.TestCase):
+    def interpret(self, spec, **options):
+        return derive_pointed(spec, profile=FERMIONIC_POINTED_PROFILE, **options)
+
+    def verify(self, spec):
+        from autotqft.verification.category import verify
+        result = verify(json.dumps(spec).encode(), braided=True)
+        self.assertEqual(result.outcome, 'PROVED', result.checks)
+
+    def test_complete_controls_and_independent_quotient_arithmetic(self):
+        from itertools import product
+        import sympy as sp
+        from autotqft.backends import exact_algebraic as exact
+        for spec in (cyclic_sixth_root_presentation(2), cyclic_sixth_root_presentation(),
+                     cyclic_sixth_root_presentation(k=5), semion_fermion_presentation()):
+            self.verify(spec)
+            original = deepcopy(spec)
+            result = self.interpret(spec)
+            self.assertEqual(result['status'], 'interpreted', result)
+            self.assertEqual(spec, original)
+            data, reduced = result['derived_data'], result['derived_data']['reduced']
+            self.assertEqual(result['physical_scope']['type'], 'fermionic_super_modular')
+            self.assertEqual(result['physical_scope']['spin_TQFT'], 'not_specified')
+            self.assertEqual(set(data['transparent_simple_objects']), {spec['unit'], data['local_fermion']})
+            self.assertFalse(result['checks']['coherence_reverified'])
+            reps, q = reduced['representatives'], len(reduced['representatives'])
+            field = sp.QQ.algebraic_field(sp.exp(2*sp.pi*sp.I/24))
+            decode = lambda raw: field.from_sympy(exact.decode(raw))
+            s = [[decode(raw) for raw in row] for row in reduced['normalized_S']]
+            theta2 = list(map(decode, reduced['twist_squares']))
+            fusion = {(a, b): c for a, b, c, n in spec['N'] if n}
+            r = lambda a, b: field.one if spec['unit'] in (a, b) else decode(spec['R'][f'{a}|{b}|{fusion[a,b]}'])
+            sqrt_q = field.from_sympy(sp.sqrt(q))
+            # Independent full quotient contraction, not the production cubic character proof.
+            for i, j, k in product(range(q), repeat=3):
+                dual_k = reps.index(reduced['duals'][k])
+                coefficient = sum((s[i][l]*s[j][l]*s[dual_k][l]/s[0][l] for l in range(q)), field.zero)
+                self.assertEqual(coefficient, field.one*int(reduced['fusion_table'][i][j] == reps[k]))
+            for i, (a, af) in enumerate(data['fermion_pairs']):
+                self.assertEqual(theta2[i], r(a, a)**2)
+                self.assertEqual(theta2[i], r(af, af)**2)
+                for j, (b, bf) in enumerate(data['fermion_pairs']):
+                    for x, y in product((a, af), (b, bf)):
+                        self.assertEqual(s[i][j]*r(x, y)*r(y, x)*sqrt_q, field.one)
+            for forbidden in ('normalized_S', 'topological_T', 'closed_surface_ground_space',
+                              'topological_entanglement_entropy', 'chiral_central_charge_mod_8'):
+                self.assertNotIn(forbidden, data)
+            self.assertNotIn('twists', reduced)
+
+    def test_boson_larger_center_and_nontransparent_fermion_are_not_svec_center(self):
+        for spec in (cyclic_sixth_root_presentation(2, 0), cyclic_sixth_root_presentation(6, 0),
+                     cyclic_sixth_root_presentation(3, 2), presentation('0010')):
+            self.verify(spec)
+            result = self.interpret(spec)
+            self.assertEqual(result['status'], 'inapplicable', result)
+            self.assertIsNone(result['derived_data'])
+        self.assertEqual(derive_pointed(cyclic_sixth_root_presentation(), profile=POINTED_PROFILE)['status'], 'inapplicable')
+        self.assertEqual(derive_pointed(cyclic_sixth_root_presentation(3, 2), profile=POINTED_PROFILE)['status'], 'interpreted')
+
+    def test_gauge_unicode_zero_rows_and_representative_choice(self):
+        import sympy as sp
+        from autotqft.backends import exact_algebraic as exact
+        original = cyclic_sixth_root_presentation()
+        expected = self.interpret(original)['derived_data']
+        changed = deepcopy(original)
+        u = lambda a, b: sp.I if (a, b) == ('1', '2') else sp.Integer(1)
+        for key, raw in original['F'].items():
+            a, b, c, d, e, f = key.split('|')
+            changed['F'][key] = exact.serialize(exact.decode(raw)*u(b,c)*u(a,f)/(u(a,b)*u(e,c)))
+        for key, raw in original['R'].items():
+            a, b, c = key.split('|')
+            changed['R'][key] = exact.serialize(exact.decode(raw)*u(b,a)/u(a,b))
+        names = dict(zip(original['labels'], ['unit', 'é', 'e\u0301', 'local', 'α', 'β']))
+        changed.update(labels=[names[x] for x in reversed(original['labels'])], unit=names['0'])
+        changed['N'] = [[names[a], names[b], names[c], n] for a,b,c,n in changed['N']]
+        changed['N'].append([names['0'], names['0'], names['1'], 0])
+        for table in ('F', 'R'):
+            changed[table] = {'|'.join(names[x] for x in key.split('|')): raw for key,raw in changed[table].items()}
+        self.verify(changed)
+        actual = self.interpret(changed)['derived_data']
+        self.assertEqual(actual['local_fermion'], names[expected['local_fermion']])
+        self.assertEqual(actual['labels'], changed['labels'])
+        original_orbits = [frozenset(names[a] for a in pair) for pair in expected['fermion_pairs']]
+        permutation = [original_orbits.index(frozenset(pair)) for pair in actual['fermion_pairs']]
+        for i, old_i in enumerate(permutation):
+            self.assertEqual(actual['reduced']['twist_squares'][i], expected['reduced']['twist_squares'][old_i])
+            for j, old_j in enumerate(permutation):
+                self.assertEqual(actual['reduced']['normalized_S'][i][j], expected['reduced']['normalized_S'][old_i][old_j])
+
+    def test_equal_s_and_squared_twists_do_not_identify_a_phase(self):
+        from itertools import product
+        reduced = self.interpret(cyclic_sixth_root_presentation())['derived_data']['reduced']
+        bosonic = derive_pointed(cyclic_sixth_root_presentation(3, 2), profile=POINTED_PROFILE)['derived_data']
+        from autotqft.backends import exact_algebraic as exact
+        self.assertEqual(reduced['normalized_S'], bosonic['normalized_S'])
+        self.assertEqual(reduced['twist_squares'], [exact.serialize(exact.decode(v)**2) for v in bosonic['twists']])
+        # This is not a pair of proved-distinct fermionic phases. The full
+        # strict Z6 presentation splits as Z3 x sVec under label(x,e)=2*x+3*e.
+        label = lambda x, e: (2*x+3*e) % 6
+        self.assertEqual({label(x,e) for x,e in product(range(3),range(2))}, set(range(6)))
+        for x,e,y,h in product(range(3),range(2),range(3),range(2)):
+            self.assertEqual(label((x+y)%3,(e+h)%2), (label(x,e)+label(y,h))%6)
+            self.assertEqual(label(x,e)*label(y,h)%6, (4*x*y+3*e*h)%6)
+
+    def test_nonresults_and_observation_failure(self):
+        from autotqft.backends import exact_algebraic as exact
+        spec = cyclic_sixth_root_presentation()
+        expected = self.interpret(spec)
+        events = []
+        self.assertEqual(self.interpret(spec, progress=events.append), expected)
+        self.assertEqual([event['state'] for event in events
+                          if event['stage'] == 'ribbon_and_modular_data'], ['started', 'returned'])
+        with patch.object(exact, 'serialize', side_effect=exact.ProductExactAlgebraicOperationalUnavailable('injected')):
+            failed = self.interpret(spec)
+        self.assertEqual(failed['status'], 'unresolved')
+        self.assertIsNone(failed['derived_data'])
+        def broken(event):
+            raise OSError('observer unavailable')
+        self.assertEqual(self.interpret(spec, progress=broken), expected)
+        bad = cyclic_sixth_root_presentation(2)
+        bad['R']['1|1|0'] = {'rat': [2, 1]}
+        self.assertEqual(self.interpret(bad)['status'], 'inapplicable')
+        bad['R'] = {}
+        with self.assertRaises(ValueError):
+            self.interpret(bad)
+
+    def test_actual_proof_public_task_and_comparison_nonpromotion(self):
+        from autotqft.backends.category_execution import verify_record
+        from autotqft.evidence import category_record as record
+        from autotqft.realization import category_input, lattice_task, tqft_interpretation as owner
+        from autotqft.realization.comparison_program import finite_quantity_comparison
+        spec = cyclic_sixth_root_presentation()
+        raw = json.dumps(spec).encode()
+        proof = verify_record(raw, braided=True)
+        self.assertEqual(proof.outcome, 'PROVED')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            retained = root / 'category'; retained.mkdir()
+            record.retain(proof, retained / record.FILE)
+            before = {p.name: p.read_bytes() for p in retained.iterdir()}
+            category = category_input.export_category_input(retained)
+            result = owner.interpret_category_input(category, profile=FERMIONIC_POINTED_PROFILE)
+            self.assertEqual(owner.check_supplied_interpretation(json.dumps(result).encode(), category), result)
+            brief = root / 'brief.md'; brief.write_text('Inspect the scoped category data; no phase identity is supplied.')
+            with patch.object(subprocess, 'Popen', side_effect=AssertionError('receiving launched a backend')):
+                task = root / 'task'
+                lattice_task.prepare_lattice_task(task, category_root=retained, brief=brief,
+                                                  interpretation_profile=FERMIONIC_POINTED_PROFILE)
+                _, inputs, _ = lattice_task.read_task(task)
+                self.assertEqual(json.loads(inputs['interpretation.json']), result)
+                self.assertEqual(json.loads(inputs['category.json'])['complete_presentation'], spec)
+            for quantity in ('modular_data', 'closed_surface_dimension', 'tee_gamma'):
+                self.assertEqual(finite_quantity_comparison(quantity, result, {}, {})['status'], 'prediction_unavailable')
+            self.assertEqual(before, {p.name: p.read_bytes() for p in retained.iterdir()})
+            self.assertEqual(record.reopen(retained / record.FILE).input_bytes, raw)
+
+    def test_direct_mathematics_has_no_research_or_consumer_dependency(self):
+        program = '''
+import importlib.abc, json, sys
+class NoHost(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.startswith(('autotqft.search', 'autotqft.realization', 'autotqft.dshworker')):
+            raise AssertionError(fullname)
+sys.meta_path.insert(0, NoHost())
+from autotqft.verification import tqft
+result = tqft.derive_pointed(json.load(sys.stdin), profile=tqft.FERMIONIC_POINTED_PROFILE)
+assert result['status'] == 'interpreted', result
+print(json.dumps(result))
+'''
+        spec = cyclic_sixth_root_presentation()
+        result = subprocess.run([sys.executable, '-B', '-c', program], input=json.dumps(spec),
+                                text=True, capture_output=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), self.interpret(spec))
 
 
 class PointedInterpretationTest(unittest.TestCase):

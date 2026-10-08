@@ -491,8 +491,12 @@ exist or that no realization is possible.
 ### First-release interpretation boundary
 
 For the [first matrix research release](../ROADMAP.md#first-matrix-research-release),
-preserve and qualify the already supported conditional interpretation path,
-including supplied matrix witnesses. It is not a promise to interpret every
+preserve and qualify the supported conditional interpretation paths,
+including supplied matrix witnesses. The bounded pointed super-modular
+extension below is separately received and optional; it does not condition
+acceptance of the complete-category core. The research package is not restricted to UMTCs: complete
+ordinary NF/NFR validity does not require modularity or physical unitarity.
+It is not a promise to interpret every
 verified category, discover missing unitary/ribbon structure or infer a complete
 category from numerical observations. Complete NF remains useful without R;
 complete NFR remains useful without a successful physical interpretation.
@@ -500,12 +504,22 @@ complete NFR remains useful without a successful physical interpretation.
 Theory owns the mathematical derivation and checks on the original presentation
 and required extra structure. The result preserves exact values, label/dual
 order, normalization, gauge/orientation conventions, assumptions and original
-subject/witness association. Supported profiles supply dimensions, normalized
-S, twists/topological T, Gauss anomaly and central charge modulo eight, with
+subject/witness association. Supported bosonic modular profiles supply dimensions,
+normalized S, twists/topological T, Gauss anomaly and central charge modulo eight, with
 conditional closed-surface dimensions and TEE. They do not supply absolute
 central charge, finite-lattice degeneracy, a gap or realization evidence.
 Unavailable structure, failed supplied premises and operational failure retain
 different meanings; none invalidates the original complete category proof.
+
+The pointed fermionic profile instead supplies its exact sVec center, local
+fermion and orbit data with reduced S and squared twists. It supplies no
+spin-TQFT state spaces, modular extension, invertible-sector choice, central
+charge, ground-space count or entropy prediction. This finite mathematical
+extension is not a universal unknown-phase classifier or a new numerical
+campaign. Super-modular ordinary categories and categories with genuinely
+graded morphism spaces (superfusion categories) are different inputs; the
+ordinary NF/NFR verifier does not acquire super-pentagon verification by naming
+a fermion.
 
 Full-chain owns target exposure, actual consumer preparation, comparison with
 observations and feedback; numerics owns measurements and their uncertainty,
@@ -586,6 +600,37 @@ conjugate or invert observed matrices merely to improve a match. All vacuum
 candidates and finite numerical uncertainty remain visible. The
 [pointed receiving report](../reports/pointed-interpretation-handoff-2026-09-22.md)
 records local qualification and the separate receiving-owner boundary.
+
+The opt-in `pointed-unitary-super-modular@v1` uses the same finite-abelian fusion,
+exact unitary F/R, positive ribbon and monodromy checks, but requires the full
+transparent center to be exactly the unit and an order-two object `f` with
+`theta(f)=-1`. It retains all original labels, duals and twists; the free
+pairs `{a,f*a}` and their chosen representatives are explicit. A transparent
+boson, a larger center or a nontransparent fermionic excitation does not meet
+this scope. Failure of these extra premises is not rejection of the category.
+
+For `q=rank/2`, the separate `derived_data.reduced` block contains
+`S([a],[b])=conjugate(B(a,b))/sqrt(q)` and `twist_squares([a])=theta(a)^2`,
+along with quotient fusion and duals. Both are independent of the representative;
+an unsquared twist is not. Exact checks establish reduced S unitarity and
+`S^2=C`; character orthogonality proves the quotient Verlinde coefficients.
+The quotient is mathematical data, not another complete category or a spin TQFT.
+Its normalization and the full-category total dimension are named separately;
+neither is automatically a TEE or finite-size prediction. See
+[Bruillard et al., Sections 2.5 and 3.1](https://arxiv.org/abs/1603.09294v3).
+
+Equal reduced S and squared twists do not identify a physical phase: the
+qualified Z6 control and its Z3 bosonic factor have these same data. The
+existing bosonic comparison deliberately returns `prediction_unavailable`
+for the fermionic scope. Full-chain must separately receive the output and
+preserve that nonprediction. If a physical comparison is introduced, it needs
+qualification against independently stated cycles, framing and spin/parity
+conventions before it is advertised. The producer does not require introducing
+such a comparer to receive the fixed reconstruction or its exact output.
+No adjustment of numerical data to the target or new numerical implementation
+is implied. The
+[fermionic receiving supplement](../reports/pointed-fermionic-interpretation-2026-10-07.md)
+records the producer's finite tests and the remaining consumer boundary.
 
 The fourth-root V4 profile preserves imaginary phases as the original exact
 indexed roots of x²+1. Gauges outside that profile return `unsupported`; this

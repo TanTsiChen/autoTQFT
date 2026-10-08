@@ -9,6 +9,14 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `Bruillard_et_al_super_modular@arxiv_1603_09294v3`
+
+- **Source:** Paul Bruillard, Cesar Galindo, Tobias Hagge, Siu-Hung Ng, Julia Yael Plavnik, Eric C. Rowell and Zhenghan Wang, [*Fermionic Modular Categories and the 16-fold Way*](https://arxiv.org/abs/1603.09294v3).
+- **Pin:** arXiv:1603.09294v3, inspected 2026-10-07.
+- **Locator:** Section 2.4, Proposition 2.5 and Theorem 2.6 (fermion-orbit normalization and fusion data), Section 2.5 (S and squared T); Section 3.1, Theorem 3.5 and its proof (super-modular block S/T and free pairing); Section 2 and Sections 3.3–3.4 distinguish spin modular categories, super-modular categories and their modular extensions.
+- **Repository role:** the pointed interpretation checks a positive unitary ribbon presentation whose complete transparent center is exactly sVec, then derives fermion orbits, reduced S and squared twists. The original object list and twists remain separate from the quotient data.
+- **Applicability:** complete exact N/F/R coherence is an upstream prerequisite; identity-metric unitarity, balancing, dual twists, the entire monodromy kernel, order-two fermion with twist -1, free pairing, orbit independence and reduced S relations are checked exactly. The pointed bicharacter and unitary S prove the quotient fusion character identity locally. The implementation uses conjugate monodromy and normalizes reduced S by sqrt(full rank/2). It does not construct a modular extension, identify a microscopic phase, prove general super-fusion coherence or supply spin-sector state spaces, central charge, TEE or an invertible-sector choice.
+
 ### `Python_FLINT_certified_balls@0.9.0`
 
 - **Source:** python-flint developers, [Arb ball arithmetic](https://python-flint.readthedocs.io/en/latest/arb.html), [Acb rectangular enclosures and `exp_pi_i`](https://python-flint.readthedocs.io/en/latest/acb.html#flint.acb.exp_pi_i), and [versioned Arb comparison implementation](https://github.com/flintlib/python-flint/blob/0.9.0/src/flint/types/arb.pyx).

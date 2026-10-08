@@ -1,8 +1,8 @@
 """Deterministic physical interpretation of explicitly bounded category profiles.
 
 The category evidence owner establishes complete N/F/R validity. This mathematical operation
-checks additional structure in the supplied presentation and
-derives conditional bosonic 2+1D modular-TQFT data. It selects no Hamiltonian,
+checks additional structure in the supplied presentation and derives conditional
+bosonic modular data or pointed super-modular data. It selects no Hamiltonian,
 numerical study, absolute chiral central charge or scientific admission.
 """
 
@@ -31,9 +31,11 @@ FOURTH_ROOT_PROFILE = "pointed-v4-fourth-root-positive-ribbon@v1"
 SELF_DUAL_PROFILE = "self-dual-scalar-positive-cups@v1"
 UNITARY_SELF_DUAL_PROFILE = "self-dual-scalar-positive-ribbon@v1"
 POINTED_PROFILE = "pointed-unitary-positive-ribbon@v1"
+FERMIONIC_POINTED_PROFILE = "pointed-unitary-super-modular@v1"
 MATRIX_PROFILE = "matrix-supplied-unitary-ribbon@v1"
 # Automatic consumers cannot supply a matrix witness merely by naming a profile.
-PROFILES = (PROFILE, FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE, POINTED_PROFILE)
+PROFILES = (PROFILE, FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE,
+            POINTED_PROFILE, FERMIONIC_POINTED_PROFILE)
 SOURCES = {
     "pointed_structure": "https://arxiv.org/abs/2005.05243v1",
     "ribbon_and_modular_data": "https://math.mit.edu/~etingof/egnobookfinal.pdf",
@@ -97,7 +99,9 @@ def derive_pointed(spec, *, profile=PROFILE, progress=None):
     structure. The canonical positive spherical structure has d(a)=1 and
     theta(a)=R(a,a), including nontrivial associators (EGNO 8.4, 8.15, 9.5).
     The default retains the strict V4 domain and original output encoding;
-    POINTED_PROFILE permits general finite abelian groups and exact phases.
+    POINTED_PROFILE permits general finite abelian groups and exact phases;
+    FERMIONIC_POINTED_PROFILE instead requires center sVec and returns fermion
+    orbits with reduced S and squared twists, not a complete spin TQFT.
     This consumer does not establish retained category validity.
     The evidence/consumer boundary supplies the complete-category proof. Labels
     and source names have no semantics; fusion determines the group operation.
@@ -115,7 +119,8 @@ def derive_pointed(spec, *, profile=PROFILE, progress=None):
 def _derive_pointed(spec, profile, progress):
     labels = spec["labels"]
     rank = len(labels)
-    general = profile == POINTED_PROFILE
+    fermionic = profile == FERMIONIC_POINTED_PROFILE
+    general = profile in (POINTED_PROFILE, FERMIONIC_POINTED_PROFILE)
 
     def observe(stage, **counts):
         if progress is not None:
@@ -128,7 +133,7 @@ def _derive_pointed(spec, profile, progress):
         return {"profile": profile, "status": status, "reason": reason,
                 "diagnostics": diagnostics, "derived_data": None}
 
-    if profile not in (PROFILE, FOURTH_ROOT_PROFILE, POINTED_PROFILE):
+    if profile not in (PROFILE, FOURTH_ROOT_PROFILE, POINTED_PROFILE, FERMIONIC_POINTED_PROFILE):
         return unavailable("No implemented interpreter for the requested profile.")
     if not general and rank != 4:
         return unavailable("This interpretation requires four invertible simple objects.")
@@ -166,7 +171,8 @@ def _derive_pointed(spec, profile, progress):
             return unavailable("This profile requires exact fourth-root R phases in the supplied gauge.")
     f_expr, r_expr, phase_orders = _decode_coordinates(spec, observe)
     total_expr = sp.sqrt(rank)
-    field = _number_field(list(f_expr.values())+list(r_expr.values())+[total_expr], phase_orders, observe)
+    dimensions = [total_expr] + ([sp.sqrt(sp.Rational(rank, 2))] if fermionic else [])
+    field = _number_field(list(f_expr.values())+list(r_expr.values())+dimensions, phase_orders, observe)
     zero, one = field.zero, field.one
     total = field.from_sympy(total_expr)
     literals = set(f_expr.values()) | set(r_expr.values()) | {sp.Integer(1)}
@@ -200,6 +206,15 @@ def _derive_pointed(spec, profile, progress):
         return unavailable("The chosen twist does not satisfy ribbon balancing.",
                            status="inapplicable")
     transparent = [a for a in labels if all(monodromy[a, b] == one for b in labels)]
+    if fermionic:
+        if len(transparent) != 2 or unit not in transparent:
+            return unavailable("The transparent center is not exactly sVec.",
+                               status="inapplicable", transparent_simple_objects=transparent)
+        f = next(a for a in transparent if a != unit)
+        if fusion[f, f] != unit or twists[f] != -one:
+            return unavailable("The nontrivial transparent object is not an order-two fermion with twist -1.",
+                               status="inapplicable", transparent_simple_objects=transparent)
+        return _pointed_fermionic_data(spec, fusion, duals, monodromy, twists, f, field, observe)
     if transparent != [unit]:
         return unavailable("Nontrivial transparent objects prevent this modular interpretation.",
                            status="inapplicable", transparent_simple_objects=transparent)
@@ -283,6 +298,100 @@ def _derive_pointed(spec, profile, progress):
             "Unavailable profile interpretation does not invalidate a verified category or rule out realization.",
         ],
         "sources": {**SOURCES, **({"unitary_ribbon": "https://arxiv.org/abs/1209.2022v3"} if general else {})},
+    }
+
+
+def _pointed_fermionic_data(spec, fusion, duals, monodromy, twists, fermion, field, observe):
+    """Fermion-orbit data after complete pointed unitary/ribbon/center checks.
+
+    The quotient is data, not a separately verified category or spin TQFT.
+    Representatives are a readable choice in input order, with the unit first;
+    all original labels and their two-element orbits remain explicit.
+    """
+    # scientific-ref: Bruillard_et_al_super_modular@arxiv_1603_09294v3
+    labels, unit = spec['labels'], spec['unit']
+    zero, one = field.zero, field.one
+    partners = {a: fusion[fermion, a] for a in labels}
+    if any(partners[a] == a or partners[partners[a]] != a or
+           twists[partners[a]] != -twists[a] for a in labels):
+        return {'profile': FERMIONIC_POINTED_PROFILE, 'status': 'unresolved', 'derived_data': None,
+                'reason': 'The checked fermion did not give the required free pairing and opposite twists.'}
+    pairs, representative = [], {}
+    for a in [unit] + [a for a in labels if a != unit]:
+        if a not in representative:
+            b = partners[a]
+            pairs.append([a, b])
+            representative[a] = representative[b] = a
+    reps = [a for a, _ in pairs]
+    q = len(reps)
+    reduced_total = field.from_sympy(sp.sqrt(q))
+    # Positive-unitary monodromy has conjugate equal to its inverse. Its full
+    # bicharacter and kernel were checked above; it descends to a nondegenerate
+    # pairing on these orbits. Squared twists do not depend on the representative.
+    if any(monodromy[partners[a], b] != monodromy[a, b] or
+           monodromy[a, partners[b]] != monodromy[a, b] for a, b in product(labels, repeat=2)):
+        return {'profile': FERMIONIC_POINTED_PROFILE, 'status': 'unresolved', 'derived_data': None,
+                'reason': 'The checked monodromy did not descend to the fermion orbits.'}
+    s = [[one / monodromy[a, b] / reduced_total for b in reps] for a in reps]
+    adjoint = [[monodromy[b, a] / reduced_total for b in reps] for a in reps]
+    identity = [[one if a == b else zero for b in reps] for a in reps]
+    conjugation = [[one if a == representative[duals[b]] else zero for b in reps] for a in reps]
+    if (_multiply(s, adjoint, zero) != identity or _multiply(s, s, zero) != conjugation):
+        return {'profile': FERMIONIC_POINTED_PROFILE, 'status': 'unresolved', 'derived_data': None,
+                'reason': 'Reduced S failed exact unitarity or charge conjugation.'}
+    encode = _field_encoder(field, observe)
+    observe('ribbon_and_modular_data', state='returned', fermion_orbits=q,
+            reduced_Verlinde_coefficients=q**3)
+    return {
+        'profile': FERMIONIC_POINTED_PROFILE, 'status': 'interpreted', 'reason': None,
+        'physical_scope': {
+            'spacetime_dimension': '2+1', 'type': 'fermionic_super_modular',
+            'unitary_structure': 'Identity fusion-space metric; all supplied scalar F/R have exact unit modulus.',
+            'rigidity_and_ribbon': 'Canonical positive pointed ribbon structure, d(a)=1 and theta(a)=R(a,a); the complete transparent center is sVec.',
+            'framing_convention': 'Reduced S([a],[b])=conjugate(R(a,b)R(b,a))/sqrt(full_rank/2); reduced twist_squares=theta(a)^2, with no framing phase.',
+            'spin_TQFT': 'not_specified',
+        },
+        'derived_data': {
+            'labels': list(labels), 'unit': unit, 'vacuum_index': labels.index(unit),
+            'duals': [duals[a] for a in labels],
+            'quantum_dimensions': [encode(one) for a in labels],
+            'total_quantum_dimension': encode(field.from_sympy(sp.sqrt(len(labels)))),
+            'twists': [encode(twists[a]) for a in labels],
+            'transparent_simple_objects': [a for a in labels if a in (unit, fermion)],
+            'local_fermion': fermion, 'fermion_pairs': pairs,
+            'reduced': {
+                'representatives': reps, 'vacuum_index': 0,
+                'duals': [representative[duals[a]] for a in reps],
+                'fusion_table': [[representative[fusion[a, b]] for b in reps] for a in reps],
+                'quantum_dimensions': [encode(one) for a in reps],
+                'total_quantum_dimension': encode(reduced_total),
+                'normalized_S': [[encode(v) for v in row] for row in s],
+                'twist_squares': [encode(twists[a]**2) for a in reps],
+            },
+        },
+        'checks': {
+            'coherence_reverified': False, 'positive_dimensions': True,
+            'unit_modulus_F_coordinates': len(spec['F']), 'unit_modulus_R_coordinates': len(spec['R']),
+            'monodromy_bicharacter_equations': 2*len(labels)**3,
+            'balancing_equations': len(labels)**2, 'ribbon_dual_equations': len(labels),
+            'center_exactly_sVec': True, 'fermion_square_is_unit': True,
+            'fermion_twist_is_minus_one': True, 'free_fermion_pairing': True,
+            'reduced_data_representative_independent': True,
+            'reduced_S_unitarity': True, 'reduced_S_squared_is_charge_conjugation': True,
+            'reduced_Verlinde_coefficients': q**3,
+            'reduced_Verlinde_method': 'descended_group_character_products_and_S_unitarity',
+        },
+        'limitations': [
+            'Requires complete category verification of the supplied N/F/R; this checks additional structure only.',
+            'Fermion-orbit data are not a new complete category, a unique phase identification or a complete spin TQFT.',
+            'No modular extension, spin/parity-sector state space, invertible-sector choice, central charge, charge response, ground-space count or TEE prediction is supplied.',
+            'Full twists belong to the original objects; reduced twists are defined only up to sign. Equal reduced S and squared twists need not distinguish physical phases.',
+            'Numerical correspondence needs independently established physical cycles, framing, spin structure and parity conventions; no lattice or measurement is prescribed.',
+        ],
+        'sources': {
+            'unitary_ribbon': 'https://arxiv.org/abs/1209.2022v3',
+            'super_modular': 'https://arxiv.org/abs/1603.09294v3',
+        },
     }
 
 

@@ -1,6 +1,6 @@
 # Project status
 
-Theory state reconciled: 2026-10-08; scientific qualifications and other-owner
+Theory state reconciled: 2026-10-09 UTC; scientific qualifications and other-owner
 scopes retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
@@ -30,6 +30,17 @@ is baseline evidence, not acceptance of the expanded matrix release or M4.
 | Whole-repository closeout | Fixed delivery, T1–T3, later tools and intake repairs retain their published scopes. #141/#142 publish the separately received central-module NF, bounded campaign intake and shared guidance; #143/#144 publish automatic matrix inputs and operation-local reader reuse. No campaign implementation or physical promotion is implied. A sufficient joint structural/scale outcome and final release qualification remain open. [Exact receiving boundary](#receiving-and-shared-baseline). |
 
 Closed R4/model controls and optional-case subproblems are not a restart queue.
+The separately authorized research campaign has finished and its
+[bounded scientific receiving](docs/reports/theory-research-architecture-assessment-2026-10-07.md#completed-campaign-and-bounded-scientific-receiving--2026-10-09-utc)
+passes: complete rank-17/max-16 NF, a literature-backed known-family Galois
+identification, and two source-model obstruction certificates. Eight short
+replay groups, coverage/cardinality and exact four-root binding checks pass.
+This is not a new-category claim, unrestricted nonexistence result or production
+method adoption. The [obstruction scope review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#three-generator-obstructions-prior-art-and-scope--2026-10-09-utc)
+locates the two exclusions under the existing two-generator conjecture and
+checks why their proofs do not automatically generalize. Priority is unestablished.
+The original independent C12 generic verifier is still running;
+its final proof and exact literature identification are separate open claims.
 The [modular-data and R-symbol study](docs/reports/modular-data-r-symbol-study-2026-10-04.md)
 has completed its bounded reading and exact C3/A2 convention controls, including
 genuine multiplicity. Its main project application is scoped theoretical
@@ -53,20 +64,28 @@ assertion, command or consumer across all maintained documentation.
 The agreed theory reconstruction unit is **closed**: #157 is independently
 reviewed and merged at `21538dcdc`; the separately reviewed optional pointed
 fermionic extension #158 is merged at `8ae22bbf`. The merged extension tree
-equals its reviewed `25d8ea974` source. Local main, the theory development
-baseline and the extension worktree now contain that same implementation.
+equals its reviewed `25d8ea974` source. Published main is now `d79dc6cb`,
+including the independently reviewed #161 research-boundary correction.
+Local main has fast-forwarded to it; theory receiving merge `ed72334f` has
+the same tree, with unpublished research restored separately. Other-owner
+worktrees and frozen scientific sources were not merged or rewritten.
 The [closeout record](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08)
 separates theory implementation/receiving/publication from joint P1-A/P1-R and
 M3 acceptance; the latter remain open.
 The separate [research-boundary delivery](docs/reports/theory-pr157-chain-audit-2026-10-08.md#full-chain-receiving-packet)
-now passes its affected qualification: explicit NF comparison reuses NFR proof
+is independently received and merged: explicit NF comparison reuses NFR proof
 without changing the comparison's scope, optional construction/index damage
 does not block independent inputs, and owned failures retain safe diagnostics.
 The complete category-input suite and actual matrix method/comparison/replay
-chain pass. Implementation is fixed at `7df0b34c`; the separate PR records the
-final submitted tip and publication gate. Independent review and actual
-full-chain receiving remain open. Shared host cancellation/lifetime is a separate coordination item, and
-specialized source-theorem tools retain their declared domains. This does not
+chain pass. Full-chain receiving is recorded at `ee667582`, with continuation
+and consumer controls at `d0794376` and `2fe45e4e`. The later optional-context
+comparison repair `25720a41` preserves required proof and selected-input checks.
+The final independent review passed 77 selected tests without skips on
+`54d05819`; its tree equals merge `d79dc6cb`, and post-merge CI passes. The
+[closeout record](docs/reports/theory-pr157-chain-audit-2026-10-08.md#pr-161-receiving-and-merge-closeout--2026-10-09-utc)
+keeps those qualifications distinct. Shared host cancellation/lifetime is a
+separate coordination item; specialized source-theorem tools retain their
+declared domains. This does not
 reopen the concluded core reconstruction or declare the project release ready.
 The [finite capability/consumer reconciliation](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#finite-release-capability-and-consumer-reconciliation--2026-10-06)
 maps the eight M3 duties and five P1-R conditions to actual owners and evidence.
@@ -224,8 +243,8 @@ qualification remain open. A new implementation
 needs a named scientific or structural gap, not continuation of an already
 closed cutover. The whole-repository size constraints remain unmet.
 
-The local theory baseline is published main **`8ae22bbf`**, after independently
-reviewed #157 and #158. It includes #141–#144 and the earlier numerical
+The local theory baseline receives published main **`d79dc6cb`**, after independently
+reviewed #157, #158 and #161. It includes #141–#144 and the earlier numerical
 repairs #138, theory delivery #111–#113/#137, continuation/recovery #104/#106,
 exact DSH transport #121 and matrix interpretation producer #125. Later local
 theory research and task history remain recoverable in Git; unpublished research
@@ -590,6 +609,7 @@ sender HEAD, scientific claim or physical interpretation.
 | Scientific target association and downstream consumers | Theory receives only the `category_input.py` repair at `175fe6a4f`, preserving original task/proof bytes while excluding regenerated explanations from target identity. The [committed-consumer closeout](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#committed-consumer-receiving-closeout--2026-10-04) reviews `dda85c8e4` through `2c7a41f6b` with sixteen passing controls; no further theory-code dependency is found. Lattice/feedback/material implementation stays with full-chain, without blanket whole-owner or release acceptance. |
 | Published theory reconstruction | #157 merged at `21538dcdc`, with the final reviewed source `3fd466387` and [independent category-record receiving](docs/reports/fullchain-category-record-receiving-2026-10-07.md). Earlier candidate qualifications remain historical evidence, not pending work. The agreed theory unit is concluded; joint structural/scale, numerical and M3 acceptance are separate. |
 | Optional pointed fermionic extension | #158 merged at `8ae22bbf`, tree-equal to reviewed `25d8ea974`; [independent reviews and full-chain receiving](docs/reports/pointed-fermionic-interpretation-2026-10-07.md#independent-review-receiving-and-merge--2026-10-08) cover the finite interpretation and explicit nonpredictions. The receiver's later host-retry repair and numerical reconstruction are not part of this theory PR. |
+| Research-boundary correction | #161 is independently reviewed and merged at `d79dc6cb`; full-chain receiving and final-head qualification are recorded in the [closeout](docs/reports/theory-pr157-chain-audit-2026-10-08.md#pr-161-receiving-and-merge-closeout--2026-10-09-utc). This concludes the finite correction, not the shared-host lifetime question or joint M3 release. |
 
 **F-R2's supplied-witness automatic input is integrated and published.**
 PR #125, merged at `5ca520ce`, publishes the qualified original-proof-bound

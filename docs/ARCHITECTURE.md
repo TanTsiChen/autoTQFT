@@ -243,7 +243,7 @@ does not require extracting every host verb, a second method manager or a
 uniform controller across the three domains. Adapter functions may depend on
 their host; scientific operations and reusable category products may not depend
 on a whole producing session. [Status](../STATUS.md#current-code-state) separates
-qualified local cutovers from pending receiving and joint release acceptance.
+qualified and received theory cutovers from still-open joint release acceptance.
 The later [research-entry decision](design/theory-development-execution-plan.md#research-entry-and-route-choice)
 does not change these dependencies: entry placement remains open, and humans
 or research agents choose scientific routes rather than inheriting a host's

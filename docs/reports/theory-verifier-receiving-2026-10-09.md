@@ -1,10 +1,10 @@
 # Verifier ownership and storage repair: independent receiving packet
 
 This is a finite theory-tool delivery for full-chain independent audit and
-consumer receiving, followed by a separately authorized PR. Sender implementation
-and local qualification are complete; independent acceptance and publication
-are not. It is not a new category, a research-method delivery or a new
-reconstruction programme.
+consumer receiving, followed by a separately authorized PR. The sender packet
+and its qualification are recorded below; the final section records subsequent
+independent receiving. It is not a new category, a research-method delivery or
+a new reconstruction programme.
 
 ## Fixed source and scope
 
@@ -176,3 +176,52 @@ independent audit/reproduction needs them. The receiver reports remaining path
 dependencies and when they end; then retire only obsolete temporary material.
 Do not create another durable supervisor, environment copy, DB copy or large
 frozen checkout just to transport this seven-file repair.
+
+## Independent full-chain receiving — 2026-10-09
+
+Received fixed sender `2842feefa9d67acaa928b417453331da3c4a50d3` on main-based
+source `3156ca6e1d35272686d5ec81d5e222e5c291da69`. Its complete tree matches the
+sender commit. The same seven implementation/test files are integrated with the
+newer local full-chain consumers at `3d3430f9dc1ea2defe0925af407662c4156febbd`.
+The separate publication contains this verifier responsibility and its receiving
+record; it does not publish those newer lattice/numerical consumers or the
+theory owner's dirty research/planning changes.
+
+No actionable scientific or consumer regression was identified. The ownership
+audit followed the private decoder through generic equations, exact coefficient
+transport, splitting/tensor/source witnesses, batch return and retained proof
+reading. Shared mutable exact values remain internal to read-only verification
+calls; ordinary editable loads retain independent elements and blocks. No new
+protocol, construction whitelist, current-code lock or acceptance predicate was
+introduced. F/R joint-field checks and complete coordinate checks remain in
+place. Operational failures remain nonresults at their actual stage.
+
+Independent validation on the fixed receiving source:
+
+| Check | Result |
+| --- | --- |
+| Category batch, core, CLI, native core, original-record and optional-context consumers | 74 tests pass without skips in 228.466 s. This includes native failure injection, genuine multiplicity, parent retention, invalid data and cold readers with old owners unavailable. |
+| Native matrix ownership/equations | 6,842 assertions pass, including shared/editable input isolation, exact transport, adverse coordinates and unchanged inputs after kernel calls. |
+| Scalar reconstruction and progress/unit controls | 42,898 assertions pass. |
+| Newer local full-chain consumer join | All 15 original-record/optional-context tests pass in 5.619 s on `3d3430f9d`; these are a separate integration run, not additional distinct tests to add to the first row. |
+| D(A4) complete public proof and actual lattice task/Worker handoff | All three paths below pass; original input, proof, parent and optional construction bytes survive. Handoff runs with subprocess creation forbidden. |
+| Structural and publication-scope checks | Lifecycle inventory, ledger validity, unchanged source scope, changed-file privacy and diff whitespace pass. The normal publication gate is recorded by the PR. |
+
+The independent D(A4) probe reuses the sender's original input files without
+copying or rewriting them: rank 14, maximum multiplicity 2, 497 N rows, 62,317 F
+and 539 R coordinates. Generic N/F/R returns `PROVED` after all 8,982,806
+pentagon and 127,948 hexagon predicates. Splitting-witness N/F returns `PROVED`;
+its original NF record then supports a `PROVED` conditional-R child without a
+second pentagon pass. Each result reaches the current category exporter,
+ordinary lattice task and actual Worker with the original complete values,
+uncomputed identity and separate construction annotation. These are functional
+receiving controls, not a new performance comparison, physical TQFT result or
+live-agent research campaign.
+
+Receiving source, scripts and logs are retained under
+`WORK/theory-verifier-receiving-20261009-prxy3gbw`. Temporary generated proof/task
+trees were removed by their scoped test lifetime; original research inputs and
+proofs are unchanged. The qualified environment was reused without copying it.
+No large C12 calculation or complete theory release battery was restarted.
+Sender qualification, this independent receiving, PR publication and subsequent
+independent PR review remain distinct. Merge is not part of this receiving.
